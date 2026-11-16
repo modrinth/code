@@ -647,15 +647,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "התקן תוכן זה בשרת שלך."
   },
-  "content.filter.disabled": {
-    "defaultMessage": "מושבת"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "מופעל"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "עדכונים"
-  },
   "content.filter.warnings": {
     "defaultMessage": "אזהרות"
   },
@@ -754,9 +745,6 @@
   },
   "content.page-layout.filter.add": {
     "defaultMessage": "מיין"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "טוען תוכן..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "לא נמצא תוכן."
