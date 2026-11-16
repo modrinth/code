@@ -680,15 +680,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Instalovat tento obsah na váš server."
   },
-  "content.filter.disabled": {
-    "defaultMessage": "Vypnutý"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "Zapnutý"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "Aktualizace"
-  },
   "content.filter.warnings": {
     "defaultMessage": "Varování"
   },
@@ -794,14 +785,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Dodatečný obsah"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Prozkoumat"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Před úpravou obsahu prosím počkej, až se operace dokončí."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Pro začátek prozkoumej nebo nahraj {contentType}"
   },
   "content.page-layout.empty.modpack-hint": {
     "defaultMessage": "Přidejte další obsah k tomuto modpacku"
@@ -820,9 +805,6 @@
   },
   "content.page-layout.filter.add": {
     "defaultMessage": "Třídit podle"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "Načítání obsahu..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nebyl nalezen obsah."
@@ -5379,4 +5361,3 @@
     "defaultMessage": "Typ"
   }
 }
-
