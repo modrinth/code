@@ -632,9 +632,6 @@
   "content.enabled-for.server-only-filter": {
     "defaultMessage": "Alleen server"
   },
-  "content.filter.warnings": {
-    "defaultMessage": "Waarschuwingen"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Backup aan het maken..."
   },
