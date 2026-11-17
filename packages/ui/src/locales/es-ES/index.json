@@ -683,9 +683,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Instala este contenido en tu servidor."
   },
-  "content.filter.warnings": {
-    "defaultMessage": "Advertencias"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Creando copia de seguridad..."
   },

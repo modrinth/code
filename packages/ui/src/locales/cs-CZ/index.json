@@ -680,9 +680,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Instalovat tento obsah na váš server."
   },
-  "content.filter.warnings": {
-    "defaultMessage": "Varování"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Vytvářim zálohu..."
   },
