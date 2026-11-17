@@ -680,9 +680,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Installeer deze inhoud op uw server."
   },
-  "content.filter.warnings": {
-    "defaultMessage": "Waarschuwingen"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Backup aan het maken..."
   },

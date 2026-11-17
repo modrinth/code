@@ -659,9 +659,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "將這個內容安裝到你的伺服器上。"
   },
-  "content.filter.warnings": {
-    "defaultMessage": "警告"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "正在建立備份..."
   },

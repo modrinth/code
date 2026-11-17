@@ -647,9 +647,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "התקן תוכן זה בשרת שלך."
   },
-  "content.filter.warnings": {
-    "defaultMessage": "אזהרות"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "יוצר גיבוי..."
   },
