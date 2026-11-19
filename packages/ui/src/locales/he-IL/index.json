@@ -749,21 +749,6 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "חיפוש {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "שמות קבצים"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "שתף"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "קישורי Markdown"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "קישורים לפרויקט"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "שמות פרויקטים"
-  },
   "content.page-layout.sort.alphabetical-ascending": {
     "defaultMessage": "שם (Z-A)"
   },
