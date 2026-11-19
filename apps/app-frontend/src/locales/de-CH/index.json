@@ -299,9 +299,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Das Hinzufügen von Inhalten kann verhindern, dass du diesem Server beitreten kannst. Alle Inhalte, die du hinzufügst, werden entfernt, wenn die verwalteten Serverinhalte aktualisiert werden."
   },
-  "app.browse.server.installing": {
-    "message": "Wird installiert"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Keine verfügbaren Versionen stimmen mit {compatibilityLabel} überein. Wähle eine Version aus, um sie trotzdem zu installieren. Abhängigkeiten werden nicht automatisch installiert."
   },
