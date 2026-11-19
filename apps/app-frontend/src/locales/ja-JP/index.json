@@ -299,9 +299,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "コンテンツを追加すると、このサーバーに参加できなくなる場合があります。追加したコンテンツは、サーバーで管理されているコンテンツが更新されると削除されます。"
   },
-  "app.browse.server.installing": {
-    "message": "インストール中"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "{compatibilityLabel} に一致する利用可能なバージョンがありません。このままインストールしますか？依存関係は自動的にインストールされません。"
   },
