@@ -152,9 +152,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Geselecteerde projecten die nog niet zijn geïnstalleerd"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "Bekijk:"
-  },
   "button.accept": {
     "defaultMessage": "Accepteer"
   },
@@ -4484,17 +4481,11 @@
   "search.filter.dependency_type.required_or_optional": {
     "defaultMessage": "Vereist of optioneel"
   },
-  "search.filter.dependent_project": {
-    "defaultMessage": "Afhankelijk van {project}"
-  },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Afhankelijke filter wissen"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "Zoek naar een project..."
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "Exclusief: {projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "Uitsluiten"
@@ -4510,9 +4501,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "Inhoud zoeken..."
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "Exclusief: {projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "Filter vergrendeld"
