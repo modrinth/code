@@ -4424,9 +4424,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Csatorna"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} kiválasztva"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Szűrő kiválasztása a következőhöz: {filter}"
   },
@@ -4939,12 +4936,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Rang nem frissíthető"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Összes"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rang: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Szerkesztő"

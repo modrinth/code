@@ -4871,9 +4871,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kanał"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "Wybrano {count, number}"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Przełącz filtrowanie dla {filter}"
   },
@@ -5428,12 +5425,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Nie udało się zmienić roli"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Wszystkie"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rola: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Edytor"

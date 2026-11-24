@@ -2168,9 +2168,6 @@
   "servers.access-page.notification.remove-failed.title": {
     "defaultMessage": "Acesso não conseguiu ser removido"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Todos"
-  },
   "servers.access-page.role.owner": {
     "defaultMessage": "Dono"
   },

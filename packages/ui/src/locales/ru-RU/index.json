@@ -4799,9 +4799,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Канал"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, plural, one {# выбран} other {# выбрано}}"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Переключить фильтр: {filter}"
   },
@@ -5356,12 +5353,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Не удалось обновить роль"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Все"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Роль: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Редактор"

@@ -4295,9 +4295,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kanaal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} geselecteerd"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Filter voor {filter} in- of uitschakelen"
   },
@@ -4795,12 +4792,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Rol kon niet worden bijgewerkt"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alle"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rol: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Redacteur"
