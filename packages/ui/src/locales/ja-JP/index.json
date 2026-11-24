@@ -5450,12 +5450,6 @@
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "役割を更新することができませんでした"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "すべて"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "役割: {role}"
-  },
   "servers.access-page.role.editor": {
     "defaultMessage": "編集"
   },

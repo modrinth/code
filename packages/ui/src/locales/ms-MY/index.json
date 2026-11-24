@@ -3218,12 +3218,6 @@
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "Jemputan dihantar"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Semua"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Peranan: {role}"
-  },
   "servers.access-page.role.editor": {
     "defaultMessage": "Penyunting"
   },
