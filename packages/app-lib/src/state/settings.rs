@@ -114,6 +114,7 @@ pub enum FeatureFlag {
     I18nDebug,
     LocalhostSignIn,
     AppZoom,
+    UseLocalYoutubeEmbeds,
 }
 
 impl Settings {
