@@ -4094,9 +4094,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kênh"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "Đã chọn {count, number}"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Bật/tắt bộ lọc {filter}"
   },
@@ -4597,12 +4594,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Không thể cập nhật vai trò"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Tất cả"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Vai trò: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Người chỉnh sửa"

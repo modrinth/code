@@ -3302,9 +3302,6 @@
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "ההזמנה נשלחה"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "הכל"
-  },
   "servers.access-page.role.editor": {
     "defaultMessage": "עורך"
   },

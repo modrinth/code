@@ -4235,12 +4235,6 @@
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "Pozvánka odeslána"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Vše"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Role: {role}"
-  },
   "servers.access-page.role.editor": {
     "defaultMessage": "Editor"
   },

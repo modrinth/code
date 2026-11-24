@@ -4136,9 +4136,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kanal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} seçildi"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "{filter} olarak filtrele"
   },
@@ -4636,12 +4633,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Rol güncellenemedi"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Tüm"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rol: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Editör"

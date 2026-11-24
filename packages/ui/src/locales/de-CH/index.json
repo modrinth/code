@@ -4889,9 +4889,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kanal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} ausgewählt"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Filter für {filter} umschalten"
   },
@@ -5446,12 +5443,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Rolle konnte nicht aktualisiert werden"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alle"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rolle: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Bearbeiter"

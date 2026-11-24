@@ -4361,12 +4361,6 @@
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Uloga nije mogla biti ažuirana"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Sve"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Uloga: {role}"
-  },
   "servers.access-page.role.editor": {
     "defaultMessage": "Urednik"
   },
