@@ -5,7 +5,7 @@
 		}}</span>
 		<div>
 			<Button :disabled="!!offline || !auth.user.value" @click="relinkModal?.show($event)">
-				<LinkIcon class="size-5" />
+				<LinkIcon aria-hidden="true" />
 				{{ formatMessage(messages.relinkButton) }}
 			</Button>
 		</div>
