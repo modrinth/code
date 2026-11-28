@@ -4413,7 +4413,7 @@
     "message": "Upload versions before adding disclosures"
   },
   "project.settings.editing-project": {
-    "message": "Editing {projectType} project"
+    "message": "Editing {projectType}"
   },
   "project.settings.general.name.description": {
     "message": "Avoid prefixes, suffixes, parentheticals, or added descriptions—just the project's actual name."
