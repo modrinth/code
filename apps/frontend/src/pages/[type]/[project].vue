@@ -951,7 +951,7 @@ const messages = defineMessages({
 	},
 	editingProject: {
 		id: 'project.settings.editing-project',
-		defaultMessage: 'Editing {projectType} project',
+		defaultMessage: 'Editing {projectType}',
 	},
 })
 
