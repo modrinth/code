@@ -47,7 +47,7 @@ export const messageLibrary: readonly MessageLibraryEntry[] = [
 	},
 	{
 		label: 'Private-use modpack',
-		body: privateProject + sharedInstances,
+		body: [privateProject.trimEnd(), sharedInstances.trimStart()].join('\n\n'),
 		shown: ({ project }) => !project.minecraft_server && project.project_types.includes('modpack'),
 	},
 	{
