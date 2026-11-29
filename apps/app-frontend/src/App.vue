@@ -1398,7 +1398,17 @@ watch(
 )
 
 onMounted(() => {
-	invoke('show_window')
+	debugStartup('Calling show_window')
+	void invoke('show_window')
+		.then(() => {
+			debugStartup('show_window completed')
+		})
+		.catch((err) => {
+			console.error('Failed to invoke show_window', err)
+			void getCurrentWindow()
+				.show()
+				.catch((showErr) => console.error('Failed to show window via fallback', showErr))
+		})
 
 	error.setErrorModal(errorModal.value)
 	error.setMinecraftAuthErrorModal(minecraftAuthErrorModal.value)

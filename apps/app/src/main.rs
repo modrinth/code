@@ -56,11 +56,47 @@ async fn initialize_state(
     Ok(())
 }
 
+#[cfg(target_os = "windows")]
+fn ensure_window_visible_windows(win: &tauri::Window) {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        IsIconic, IsWindowVisible, SW_RESTORE, SW_SHOWNORMAL,
+        SetForegroundWindow, ShowWindow,
+    };
+
+    let hwnd = match win.hwnd() {
+        Ok(hwnd) => hwnd,
+        Err(e) => {
+            tracing::warn!("Failed to get main window handle: {e}");
+            return;
+        }
+    };
+
+    unsafe {
+        let visible_before = IsWindowVisible(hwnd).as_bool();
+        let minimized = IsIconic(hwnd).as_bool();
+        if minimized {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        } else if !visible_before {
+            let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
+        }
+        let _ = SetForegroundWindow(hwnd);
+        let visible_after = IsWindowVisible(hwnd).as_bool();
+        tracing::info!(
+            visible_before,
+            minimized,
+            visible_after,
+            "Ensured Windows main window visibility"
+        );
+    }
+}
+
 // Should be call once Vue has mounted the app
 #[tracing::instrument(skip_all)]
 #[tauri::command]
 fn show_window(app: tauri::AppHandle) {
+    tracing::info!("show_window invoked");
     let win = app.get_window("main").unwrap();
+    let _ = win.unminimize();
     if let Err(e) = win.show() {
         DialogBuilder::message()
             .set_level(MessageLevel::Error)
@@ -74,6 +110,13 @@ fn show_window(app: tauri::AppHandle) {
         panic!("cannot display application window")
     } else {
         let _ = win.set_focus();
+        #[cfg(target_os = "windows")]
+        {
+            let win_clone = win.clone();
+            let _ = app.run_on_main_thread(move || {
+                ensure_window_visible_windows(&win_clone);
+            });
+        }
     }
 }
 
@@ -309,6 +352,15 @@ fn main() {
                 && let Err(e) = window.set_shadow(true)
             {
                 tracing::warn!("Failed to set window shadow: {e}");
+            }
+
+            #[cfg(all(debug_assertions, target_os = "windows"))]
+            if let Some(window) = app.get_window("main") {
+                let app_handle = app.handle().clone();
+                let win_clone = window.clone();
+                let _ = app_handle.run_on_main_thread(move || {
+                    ensure_window_visible_windows(&win_clone);
+                });
             }
 
             Ok(())
