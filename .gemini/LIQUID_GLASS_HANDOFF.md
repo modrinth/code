@@ -3,7 +3,7 @@
 ## Current State
 - **Git Branch:** `ui-liquid-glass`
 - **Base Commit:** `1d0aac58b5f22a00d921e9b68db574ea82ede8cb`
-- **Phase:** Phase 5 (Optical Liquid Glass Redesign) — Step 5.1 complete; Steps 5.2 → 5.4 remaining.
+- **Phase:** Phase 5 (Optical Liquid Glass Redesign) — Steps 5.1 & 5.2 complete; Steps 5.3 → 5.4 remaining.
 - **Plan / Spec Artifact:** [`.gemini/LIQUID_GLASS_PLAN.md`](.gemini/LIQUID_GLASS_PLAN.md)
 
 ## Completed Tasks
@@ -11,16 +11,16 @@
 - [x] **Phase 2 — Optical Prototype:** Verified build & committed in `56394454f`.
 - [x] **Phase 3 Wave 1 — Agent 1 & Agent 2:** Settings, boot hydration, SVG filters, and scoped `liquid-glass.scss` committed in `f0dbb5d58`.
 - [x] **Phase 3 Wave 2 — Agent 3 (Visual & Animation Guard):** Audited modals, stacking contexts, avatars/ads, animations, and 4-mode contrast (`01de81c68`).
-- [x] **Phase 4 — Code Review, `ponytail-audit`, Review Fixes & Verification:** Committed in `7ae6c2ae1`:
-  - Fixed `<Promotion>` `.absolute.bottom-[250px]` layout in `.app-sidebar` (`> :not(.absolute)`), `ButtonMenuSubmenu` `[role='menu'].fixed` trapping & double-blur, `[role='radiogroup']:has(> .indicator)` scoping, `.chips .selected` / quiet button / `AppUpdateButton` contrast, `ContentListPanel` selector scoping, `.modal-overlay.shown` warning/danger/fallback scrims, `16px` blur alignment, `--lg-hover-sheen`, `@mixin lg-edge-lens-rim`, dead CSS pruning, and `.ui-theme-preview--no-blur` preview fallback.
+- [x] **Phase 4 — Code Review, `ponytail-audit`, Review Fixes & Verification:** Committed in `7ae6c2ae1`.
 - [x] **Dev Startup Window Visibility Hardening (`show_window`):** Committed in `d1ed793c3` (`apps/app/src/main.rs`, `apps/app-frontend/src/App.vue`, `apps/app/tauri.conf.json`).
 - [x] **Phase 5 Audit & Gate 1 Approved:** Appended Section 5 (Apple HIG Liquid Glass audit + Optical Redesign Plan) to `.gemini/LIQUID_GLASS_PLAN.md`.
-- [x] **Step 5.1 — Fix Right Sidebar Overlap Bug:**
-  - Moved `<a href="https://modrinth.plus?app">` in `apps/app-frontend/src/app/shell/sidebar/promotion.vue` out of `absolute bottom-[250px]` into normal flex flow (`sidebar-upgrade-link relative z-10 w-full shrink-0`) above `.ad-parent` (`shrink-0`), keeping `.ad-parent` anchored at `300x250` bottom-right.
-  - Updated `apps/app-frontend/src/app/shell/sidebar/index.vue` so the scroll container clips cleanly above `<Promotion>` and `.sidebar-scroll-fade` bottom triggers only on `showBottomFade`.
+- [x] **Step 5.1 — Fix Right Sidebar Overlap Bug:** Committed in `794d931a9` (`promotion.vue`, `sidebar/index.vue`).
+- [x] **Step 5.2 — Physics-Based SVG `<feDisplacementMap>` Bezel Refraction Pipeline:**
+  - Created `apps/app-frontend/src/app/shell/liquid-glass-displacement.ts` generating 3 sRGB PNG displacement data URIs (`pill` 160x48, `panel` 192x128, `chip` 72x72) via convex-squircle Snell's Law bezel refraction (`128, 128, 128` flat center for 0% foreground/center text distortion) + Chromium/accessibility guards (`supportsBackdropUrlDisplacement`).
+  - Rewrote `apps/app-frontend/src/app/shell/liquid-glass-filters.vue` with `#lg-refract-pill`, `#lg-refract-panel`, `#lg-refract-chip` (`color-interpolation-filters="sRGB"`, 3-channel RGB chromatic bezel dispersion, `mode="screen"` recombination) and reactive `html[data-lg-refraction="on"|"off"]`.
+  - Added semantic hook class `skin-demo-floating-bar` in `apps/app-frontend/src/pages/Skins.vue` (zero Default impact); preserved `apps/app/src/main.rs` and `apps/app-frontend/src/App.vue` untouched.
 
 ## Remaining Tasks (Phase 5)
-- [ ] **Step 5.2:** Physics-based SVG `<feDisplacementMap>` bezel refraction (`liquid-glass-displacement.ts`, `liquid-glass-filters.vue`, `.skin-demo-floating-bar` hook in `Skins.vue`).
 - [ ] **Step 5.3:** Redesign `liquid-glass.scss` optical layers across all 4 color modes + Version/Files/Content/Skins/`NavTabs`/`ProjectCard`/buttons + WebView2 `data-lg-refraction="on"` + fallbacks.
 - [ ] **Step 5.4:** Full verification (`prepr:frontend:app`, `turbo run build`, Sass scoping check), `ponytail-review` + `code-review`, final handoff update + commit.
 
@@ -30,6 +30,7 @@
 - `apps/app-frontend/index.html`
 - `apps/app-frontend/public/theme-boot.js`
 - `apps/app-frontend/src/App.vue`
+- `apps/app-frontend/src/app/shell/liquid-glass-displacement.ts`
 - `apps/app-frontend/src/app/shell/liquid-glass-filters.vue`
 - `apps/app-frontend/src/app/shell/sidebar/index.vue`
 - `apps/app-frontend/src/app/shell/sidebar/promotion.vue`
@@ -39,6 +40,7 @@
 - `apps/app-frontend/src/features/settings/display/appearance-settings.vue`
 - `apps/app-frontend/src/features/settings/display/ui-theme-selector.vue`
 - `apps/app-frontend/src/locales/en-US/index.json`
+- `apps/app-frontend/src/pages/Skins.vue`
 - `packages/ui/src/layouts/shared/appearance-settings/layout.vue`
 - `.gemini/LIQUID_GLASS_PLAN.md`
 - `.gemini/LIQUID_GLASS_HANDOFF.md`

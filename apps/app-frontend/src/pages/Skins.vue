@@ -1268,7 +1268,7 @@ await loadSkins()
 
 	<div v-if="!currentUser" class="sticky w-full bottom-0 z-20 p-4 pt-0">
 		<div
-			class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[20px] border border-solid border-surface-5 bg-surface-3 p-4"
+			class="skin-demo-floating-bar mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[20px] border border-solid border-surface-5 bg-surface-3 p-4"
 		>
 			<div class="flex min-w-0 grow items-start gap-3">
 				<InfoIcon class="size-6 shrink-0 text-blue" />
