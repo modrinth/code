@@ -1,3 +1,5 @@
+import { formatRelativeTime } from '@modrinth/ui'
+
 const numberFormatter = new Intl.NumberFormat('en-US')
 const compactFormatter = new Intl.NumberFormat('en-US', {
 	notation: 'compact',
@@ -35,24 +37,5 @@ export function createRelativeTimeFormatter(options?: Intl.RelativeTimeFormatOpt
 		numeric: 'auto',
 		...options,
 	})
-	return (value: Date | number | string | null | undefined) => {
-		if (value == null) return ''
-		const timestamp = new Date(value).getTime()
-		if (Number.isNaN(timestamp)) return ''
-		const difference = timestamp - Date.now()
-		const units: [Intl.RelativeTimeFormatUnit, number, number][] = [
-			['second', 1000, 60],
-			['minute', 60_000, 60],
-			['hour', 3_600_000, 24],
-			['day', 86_400_000, 7],
-			['week', 604_800_000, 4],
-			['month', 2_629_746_000, 12],
-			['year', 31_556_952_000, Infinity],
-		]
-		for (const [unit, duration, limit] of units) {
-			const amount = Math.round(difference / duration)
-			if (Math.abs(amount) < limit) return formatter.format(amount, unit)
-		}
-		return ''
-	}
+	return (value: Date | number | string | null | undefined) => formatRelativeTime(value, formatter)
 }
