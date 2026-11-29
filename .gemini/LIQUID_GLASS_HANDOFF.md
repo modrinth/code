@@ -2,56 +2,39 @@
 
 ## Current State
 - **Git Branch:** `ui-liquid-glass`
-- **Phase:** Phase 3 Wave 1 (Agent 1 + Agent 2) complete; ready for Phase 3 Wave 2 (Agent 3 Visual & Animation Guard audit).
+- **Phase:** Phase 3 Wave 2 (Agent 3 Visual & Animation Guard audit) complete; ready for Phase 4 (Full Build, Pre-PR Lint/Typecheck, Ponytail Audit, and Code Review).
 - **Plan / Spec Artifact:** [`.gemini/LIQUID_GLASS_PLAN.md`](.gemini/LIQUID_GLASS_PLAN.md)
 
 ## Completed Tasks
 - [x] **Step 0 — Plan & Spec Persisted:** Committed in `9a77d7910`.
 - [x] **Phase 2 — Optical Prototype:** Verified build & committed in `56394454f`.
-- [x] **Phase 3 Wave 1 — Agent 1 (Settings & Boot State):**
-  - Created `apps/app-frontend/public/theme-boot.js` (CSP-safe external boot script hydrating `data-ui-theme` before first paint).
-  - Updated `apps/app-frontend/index.html` (`data-ui-theme="default"` + `<script src="/theme-boot.js"></script>`).
-  - Updated `apps/app-frontend/src/composables/use-theme.ts` (`UI_THEME_OPTIONS`, `UiTheme`, `uiThemePreferred`, `uiThemePreview`, `uiThemeActive`, `localStorage['modrinth-ui-theme']`, `data-advanced-rendering` watcher).
-  - Added 1-line `<slot name="after-color-theme" />` in `packages/ui/src/layouts/shared/appearance-settings/layout.vue`.
-  - Created `apps/app-frontend/src/features/settings/display/ui-theme-selector.vue` (2 `.preview-radio` cards with FormatJS messages & 4-mode miniature previews).
-  - Wired `uiTheme` into `apps/app-frontend/src/features/settings/display/appearance-settings.vue` (`useSavable` + live preview + Save/Reset).
-  - Extracted 4 new i18n keys via `intl:extract` into `apps/app-frontend/src/locales/en-US/index.json`.
-- [x] **Phase 3 Wave 1 — Agent 2 (Liquid Glass Theme Layer):**
-  - Created `apps/app-frontend/src/app/shell/liquid-glass-filters.vue` (`#lg-edge-lens` `<feDisplacementMap>` filter).
-  - Conditionally mounted `<LiquidGlassFilters>` in `apps/app-frontend/src/App.vue`.
-  - Created production `apps/app-frontend/src/assets/stylesheets/liquid-glass.scss` scoped under `html[data-ui-theme='liquid-glass']` across all 4 color modes (`dark-mode`, `light-mode`, `oled-mode`, `retro-mode`).
-  - Removed `apps/app-frontend/src/assets/stylesheets/liquid-glass-prototype.scss` and updated `apps/app-frontend/src/assets/stylesheets/global.scss`.
+- [x] **Phase 3 Wave 1 — Agent 1 & Agent 2:** Settings, boot hydration, SVG filters, and full `liquid-glass.scss` committed in `f0dbb5d58`.
+- [x] **Phase 3 Wave 2 — Agent 3 (Visual & Animation Guard):**
+  - Verified 135 Sass-compiled rules with `0` unscoped selectors outside `html[data-ui-theme="liquid-glass"]`.
+  - Audited modals, z-index ladder, stacking contexts, `Avatar`/icon/`.ad-parent` integrity, `::before` pseudo-elements, WAAPI/Vue/`@dnd-kit` animations, 4-mode WCAG AA contrast, `[data-advanced-rendering='false']`, and `prefers-reduced-motion`.
+  - Patched `apps/app-frontend/src/assets/stylesheets/liquid-glass.scss` for: `TabbedModal` `[data-modal-content]` pane selectors & scoped sidebar `.tabbed-modal-scrollbar`, `ButtonMenuSubmenu` `[role='menu'].fixed::before` backdrop-root avoidance, directional `clip-path` popover arrows, `FloatingActionBar` `filter: none` Backdrop Root fix, `DownloadManagerPanel` selector, `MultiSelect`/`DropdownFilterBar` sticky header & search input guards, `scale`/hover `filter: none` transitions, and `light-mode`/`retro-mode` WCAG AA contrast improvements.
 
-## Modified / Created / Deleted Files (since `56394454f`)
-- Created `apps/app-frontend/public/theme-boot.js`
-- Created `apps/app-frontend/src/features/settings/display/ui-theme-selector.vue`
-- Created `apps/app-frontend/src/app/shell/liquid-glass-filters.vue`
-- Created `apps/app-frontend/src/assets/stylesheets/liquid-glass.scss`
-- Deleted `apps/app-frontend/src/assets/stylesheets/liquid-glass-prototype.scss`
-- Modified `apps/app-frontend/index.html`
-- Modified `apps/app-frontend/src/composables/use-theme.ts`
-- Modified `apps/app-frontend/src/features/settings/display/appearance-settings.vue`
-- Modified `apps/app-frontend/src/locales/en-US/index.json`
-- Modified `apps/app-frontend/src/App.vue`
-- Modified `apps/app-frontend/src/assets/stylesheets/global.scss`
-- Modified `packages/ui/src/layouts/shared/appearance-settings/layout.vue` (1-line slot only)
+## Modified / Created Files (this checkpoint)
+- Modified `apps/app-frontend/src/assets/stylesheets/liquid-glass.scss`
+- Updated `.gemini/LIQUID_GLASS_HANDOFF.md`
 
 ## Verification Results
-- `npx --yes pnpm@12.11.2 --filter @modrinth/app-frontend intl:extract` → **PASS**.
-- `sass` compiled `liquid-glass.scss` (121 rule blocks, 0 unscoped) and `global.scss` cleanly.
-- `prettier --check` & `eslint` passed on Wave 1 modified files (pre-existing `vue/no-v-html` warning on `App.vue:2216` only).
+- `sass.compile('apps/app-frontend/src/assets/stylesheets/liquid-glass.scss')` → **PASS** (135 CSS rules, 0 unscoped selectors).
+- `npx --yes pnpm@12.11.2 exec prettier --check apps/app-frontend/src/assets/stylesheets/liquid-glass.scss` → **PASS**.
 
 ## Remaining Tasks
-- [ ] **Phase 3 (Wave 2):** Agent 3 visual, stacking, media, and animation guard audit.
-- [ ] **Phase 4:** Full `turbo run build --filter=@modrinth/app-frontend`, `pnpm prepr:frontend:app`, `ponytail-audit`, `code-review`, and final handoff.
+- [ ] **Phase 4:**
+  - Full `npx --yes pnpm@12.11.2 exec turbo run build --filter=@modrinth/app-frontend` + verify `dist/theme-boot.js` & `dist/index.html`.
+  - Full `npx --yes pnpm@12.11.2 prepr:frontend:app` (lint, format, i18n, `vue-tsc`).
+  - Scope verification (`git diff --name-only 9a77d7910~1..HEAD`).
+  - `ponytail-audit` + `code-review` pass over full diff, fix any findings, re-verify.
+  - Final handoff update + commit.
 
 ## Next Step
-Dispatch Agent 3 (`Visual & Animation Guard`) to audit all modals, tooltips, context menus, instance/mod icons, z-index/stacking contexts, pseudo-elements, and Vue/WAAPI animations, patch any findings, then commit `wip(liquid-glass)`.
+Execute Phase 4 full build, `prepr:frontend:app`, `ponytail-audit`, and `code-review`.
 
 ## Suggested Skills
 - `using-superpowers`
-- `ios26-liquid-glass`
-- `systematic-debugging`
 - `verification-before-completion`
 - `ponytail-audit`
 - `code-review`
