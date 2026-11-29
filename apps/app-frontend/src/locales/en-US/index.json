@@ -188,6 +188,18 @@
   "app.appearance-settings.toggle-sidebar.title": {
     "message": "Hide right sidebar"
   },
+  "app.appearance-settings.ui-theme.default": {
+    "message": "Default"
+  },
+  "app.appearance-settings.ui-theme.description": {
+    "message": "Choose the visual material style of the Modrinth App interface."
+  },
+  "app.appearance-settings.ui-theme.liquid-glass": {
+    "message": "Liquid Glass"
+  },
+  "app.appearance-settings.ui-theme.title": {
+    "message": "Theme"
+  },
   "app.appearance-settings.unknown-pack-warning.description": {
     "message": "Show a safety warning before installing a Modrinth Pack (.mrpack) that isn't hosted on Modrinth."
   },

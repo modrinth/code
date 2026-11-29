@@ -71,6 +71,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
 import { useSharedInstanceLockSync } from '@/app/runtime/use-shared-instance-lock-sync'
+import LiquidGlassFilters from '@/app/shell/liquid-glass-filters.vue'
 import AppSidebar from '@/app/shell/sidebar/index.vue'
 import AppTitleBar from '@/app/shell/title-bar/index.vue'
 import { trackExternalFileDownload } from '@/components/ui/download-manager/external-file-downloads'
@@ -1972,6 +1973,9 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 <template>
 	<TooltipDirective />
+	<LiquidGlassFilters
+		v-if="appTheme.uiThemeActive === 'liquid-glass' && appTheme.advancedRendering"
+	/>
 	<SplashScreen v-if="!stateFailed" ref="splashScreen" data-tauri-drag-region />
 	<div id="teleports"></div>
 	<AccountSwitchOverlay :show="isSwitchingAccount" />

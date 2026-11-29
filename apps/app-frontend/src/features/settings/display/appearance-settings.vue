@@ -10,9 +10,11 @@ import { platform } from '@tauri-apps/plugin-os'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { type ColorTheme, isDarkTheme, useTheme } from '@/composables/use-theme.ts'
+import { type ColorTheme, isDarkTheme, type UiTheme, useTheme } from '@/composables/use-theme.ts'
 import { injectAppSettingsModal } from '@/features/settings/app-settings-modal/context'
 import { type AppSettings, get, set } from '@/helpers/settings.ts'
+
+import UiThemeSelector from './ui-theme-selector.vue'
 
 const theme = useTheme()
 const appSettings = useAppSettings()
@@ -23,6 +25,7 @@ const os = platform()
 
 type AppearanceSettingsState = {
 	theme: ColorTheme
+	uiTheme: UiTheme
 	syncAcrossDevices: boolean
 	advancedRendering: boolean
 	nativeDecorations: boolean
@@ -31,6 +34,7 @@ type AppearanceSettingsState = {
 function getAppearanceSettingsState(): AppearanceSettingsState {
 	return {
 		theme: theme.preferred,
+		uiTheme: theme.uiThemePreferred,
 		syncAcrossDevices: theme.syncAcrossDevices,
 		advancedRendering: theme.advancedRendering,
 		nativeDecorations: appSettings.nativeDecorations,
@@ -51,22 +55,32 @@ const { saved, current, changes, saving, hasChanges, reset, save } = useSavable(
 			})
 		}
 
-		const nextSettings: AppSettings = {
-			...(await get()),
-			theme: value.theme,
-			sync_theme_across_devices: value.syncAcrossDevices,
-			advanced_rendering: value.advancedRendering,
-			native_decorations: value.nativeDecorations,
+		const rustSettingsChanged =
+			appearanceChanges.theme !== undefined ||
+			appearanceChanges.syncAcrossDevices !== undefined ||
+			appearanceChanges.advancedRendering !== undefined ||
+			appearanceChanges.nativeDecorations !== undefined
+
+		if (rustSettingsChanged) {
+			const nextSettings: AppSettings = {
+				...(await get()),
+				theme: value.theme,
+				sync_theme_across_devices: value.syncAcrossDevices,
+				advanced_rendering: value.advancedRendering,
+				native_decorations: value.nativeDecorations,
+			}
+
+			await set(nextSettings)
+			if (isDarkTheme(value.theme)) {
+				theme.preferredDark = value.theme
+			}
+			theme.preferred = value.theme
+			theme.syncAcrossDevices = value.syncAcrossDevices
+			theme.advancedRendering = value.advancedRendering
+			appSettings.nativeDecorations = value.nativeDecorations
 		}
 
-		await set(nextSettings)
-		if (isDarkTheme(value.theme)) {
-			theme.preferredDark = value.theme
-		}
-		theme.preferred = value.theme
-		theme.syncAcrossDevices = value.syncAcrossDevices
-		theme.advancedRendering = value.advancedRendering
-		appSettings.nativeDecorations = value.nativeDecorations
+		theme.uiThemePreferred = value.uiTheme
 	},
 )
 
@@ -82,6 +96,10 @@ const preferredDarkTheme = computed(() =>
 
 function setTheme(value: ColorTheme): void {
 	current.value.theme = value
+}
+
+function setUiTheme(value: UiTheme): void {
+	current.value.uiTheme = value
 }
 
 function setSyncAcrossDevices(enabled: boolean): void {
@@ -100,6 +118,14 @@ watch(
 	[() => current.value.theme, () => saved.value.theme],
 	([selectedTheme, savedTheme]) => {
 		theme.preview = selectedTheme === savedTheme ? null : selectedTheme
+	},
+	{ immediate: true },
+)
+
+watch(
+	[() => current.value.uiTheme, () => saved.value.uiTheme],
+	([selectedUiTheme, savedUiTheme]) => {
+		theme.uiThemePreview = selectedUiTheme === savedUiTheme ? null : selectedUiTheme
 	},
 	{ immediate: true },
 )
@@ -125,6 +151,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	theme.preview = null
+	theme.uiThemePreview = null
 	settingsModal.registerUnsavedChangesController(null)
 })
 
@@ -158,5 +185,14 @@ provideAppearanceSettings({
 </script>
 
 <template>
-	<AppearanceSettingsLayout />
+	<AppearanceSettingsLayout>
+		<template #after-color-theme>
+			<UiThemeSelector
+				:model-value="current.uiTheme"
+				:options="theme.uiThemeOptions"
+				:active-color-mode="theme.active"
+				@update:model-value="setUiTheme"
+			/>
+		</template>
+	</AppearanceSettingsLayout>
 </template>
