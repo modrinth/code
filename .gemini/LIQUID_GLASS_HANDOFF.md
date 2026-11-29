@@ -2,31 +2,31 @@
 
 ## Current State
 - **Git Branch:** `ui-liquid-glass`
-- **Phase:** Step 0 complete — Plan & Spec persisted; ready for Phase 2 (Optical Prototype).
+- **Phase:** Phase 2 (Focused Optical Prototype) complete and build-verified; ready for Phase 3 Wave 1 (Parallel Sub-Agent Execution).
 - **Plan / Spec Artifact:** [`.gemini/LIQUID_GLASS_PLAN.md`](.gemini/LIQUID_GLASS_PLAN.md)
 
 ## Completed Tasks
-- [x] **Phase 1 — Monorepo Mapping & Spec:** Located desktop Appearance Settings (`apps/app-frontend/src/features/settings/display/appearance-settings.vue`), shared layout (`packages/ui/src/layouts/shared/appearance-settings/layout.vue`), theme composable (`apps/app-frontend/src/composables/use-theme.ts`), CSS tokens (`packages/assets/styles/variables.scss`, `apps/app-frontend/src/assets/stylesheets/global.scss`), entry bootstrap (`apps/app-frontend/index.html`), and Tauri CSP constraints (`apps/app/tauri.conf.json`).
-- [x] **[GATE 1] Approved:** Q1 live-preview + Save/Reset, Q2 2 `.preview-radio` cards, Q3 ambient mesh + pure CSS optical glass + conservative conditional SVG `#lg-edge-lens`, Q4 all 4 color modes (Light/Dark/OLED/Retro), Q5 work directly on `ui-liquid-glass`, Q6 1-line `<slot name="after-color-theme" />` in `packages/ui`.
-- [x] **Step 0 — Anti-Quota-Loss Persistence:** Saved full plan/spec to `.gemini/LIQUID_GLASS_PLAN.md`.
+- [x] **Step 0 — Plan & Spec Persisted:** Committed in `9a77d7910`.
+- [x] **Environment Bootstrap:** Installed scoped lockfile-frozen workspace dependencies via `npx --yes pnpm@12.11.2 install --frozen-lockfile --filter @modrinth/app-frontend... --filter .` (`pnpm-lock.yaml` untouched).
+- [x] **Phase 2 — Optical Prototype:** Created `apps/app-frontend/src/assets/stylesheets/liquid-glass-prototype.scss` strictly scoped under `html[data-ui-theme='liquid-glass']` covering 4-mode adaptive optical tokens (`dark-mode`, `light-mode`, `oled-mode`, `retro-mode`), shell canvas mesh, `.app-title-bar`, `.app-grid-navbar`, `WindowControls`, `.app-sidebar` (preserving `::before` and `.ad-parent`), Settings Modal / `TabbedModal`, and `[data-advanced-rendering='false']` + `prefers-reduced-motion` fallbacks. Temporarily imported in `apps/app-frontend/src/assets/stylesheets/global.scss`.
 
-## Modified / Created Files
-- Created `.gemini/LIQUID_GLASS_PLAN.md`
-- Created `.gemini/LIQUID_GLASS_HANDOFF.md`
-
-## Remaining Tasks
-- [ ] **Phase 2:** Build and compile-verify `liquid-glass-prototype.scss` on Sidebar, Title Bar, and Settings Modal.
-- [ ] **Phase 3 (Wave 1):** Run parallel sub-agents:
-  - Agent 1: Boot hydration (`theme-boot.js`, `index.html`), `use-theme.ts`, `layout.vue` slot, `ui-theme-selector.vue`, `appearance-settings.vue`, `intl:extract`.
-  - Agent 2: Full `liquid-glass.scss` + `liquid-glass-filters.vue` + `App.vue` + `global.scss` switch.
-- [ ] **Phase 3 (Wave 2):** Agent 3 visual, stacking, media, and animation guard audit.
-- [ ] **Phase 4:** Full `vite build`, `pnpm prepr:frontend:app`, `ponytail-audit`, `code-review`, and final handoff.
+## Modified / Created Files (since `9a77d7910`)
+- Created `apps/app-frontend/src/assets/stylesheets/liquid-glass-prototype.scss`
+- Modified `apps/app-frontend/src/assets/stylesheets/global.scss`
+- Updated `.gemini/LIQUID_GLASS_HANDOFF.md`
 
 ## Verification Results
-- Pending Phase 2 build verification.
+- `npx --yes pnpm@12.11.2 exec turbo run build --filter=@modrinth/app-frontend` → **PASS** (`3 successful, 3 total`, `vue-tsc --noEmit && vite build`, `23.944s`, zero CSS/TS errors).
+
+## Remaining Tasks
+- [ ] **Phase 3 (Wave 1 — Parallel):**
+  - Agent 1: Boot script `public/theme-boot.js`, `index.html`, `use-theme.ts` (`uiTheme` + `data-advanced-rendering`), 1-line slot in `packages/ui/.../layout.vue`, `ui-theme-selector.vue`, `appearance-settings.vue`, `intl:extract`.
+  - Agent 2: Production `liquid-glass.scss` + `liquid-glass-filters.vue` (`#lg-edge-lens`) + `App.vue` mount + swap prototype import in `global.scss`.
+- [ ] **Phase 3 (Wave 2):** Agent 3 visual, stacking, media, and animation guard audit.
+- [ ] **Phase 4:** Full build, `pnpm prepr:frontend:app`, `ponytail-audit`, `code-review`, and final handoff.
 
 ## Next Step
-Execute Phase 2 (`liquid-glass-prototype.scss` + `global.scss` import + `pnpm --filter @modrinth/app-frontend build`), then update this handoff and commit `wip(liquid-glass)`.
+Dispatch Agent 1 and Agent 2 in parallel to implement Phase 3 Wave 1, then update this handoff and commit `wip(liquid-glass)`.
 
 ## Suggested Skills
 - `using-superpowers`
