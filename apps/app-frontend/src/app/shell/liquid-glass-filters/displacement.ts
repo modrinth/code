@@ -1,8 +1,13 @@
 export interface LiquidGlassDisplacementMaps {
 	pill: string
 	panel: string
-	chip: string
 }
+
+export const REDUCED_REFRACTION_MEDIA_QUERIES = [
+	'(prefers-reduced-transparency: reduce)',
+	'(prefers-contrast: more)',
+	'(prefers-reduced-motion: reduce)',
+] as const
 
 const REFRACTIVE_INDEX_GLASS = 1.52
 
@@ -126,13 +131,17 @@ function createBezelDisplacementDataUri(
 	return canvas.toDataURL('image/png')
 }
 
-export function supportsBackdropUrlDisplacement(): boolean {
-	if (typeof window === 'undefined' || typeof CSS === 'undefined') {
+export function isChromiumWebView(): boolean {
+	if (typeof navigator === 'undefined') {
 		return false
 	}
 
 	// Only Chromium / Edge WebView2 reliably evaluates SVG feDisplacementMap in backdrop-filter.
-	if (!/Chrome\/|Edg\//.test(navigator.userAgent)) {
+	return /Chrome\/|Edg\//.test(navigator.userAgent)
+}
+
+export function supportsBackdropUrlDisplacement(): boolean {
+	if (typeof window === 'undefined' || typeof CSS === 'undefined' || !isChromiumWebView()) {
 		return false
 	}
 
@@ -140,15 +149,7 @@ export function supportsBackdropUrlDisplacement(): boolean {
 		return false
 	}
 
-	if (
-		window.matchMedia('(prefers-reduced-transparency: reduce)').matches ||
-		window.matchMedia('(prefers-contrast: more)').matches ||
-		window.matchMedia('(prefers-reduced-motion: reduce)').matches
-	) {
-		return false
-	}
-
-	return true
+	return !REDUCED_REFRACTION_MEDIA_QUERIES.some((query) => window.matchMedia(query).matches)
 }
 
 export function getLiquidGlassDisplacementMaps(): LiquidGlassDisplacementMaps | null {
@@ -157,9 +158,8 @@ export function getLiquidGlassDisplacementMaps(): LiquidGlassDisplacementMaps | 
 
 	const pill = createBezelDisplacementDataUri(160, 48, 24, 9)
 	const panel = createBezelDisplacementDataUri(192, 128, 20, 12)
-	const chip = createBezelDisplacementDataUri(72, 72, 18, 11)
-	if (!pill || !panel || !chip) return null
+	if (!pill || !panel) return null
 
-	cachedMaps = { pill, panel, chip }
+	cachedMaps = { pill, panel }
 	return cachedMaps
 }
