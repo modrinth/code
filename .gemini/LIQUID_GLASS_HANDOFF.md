@@ -3,7 +3,7 @@
 ## Current State
 - **Git Branch:** `ui-liquid-glass`
 - **Base Commit:** `1d0aac58b5f22a00d921e9b68db574ea82ede8cb`
-- **Phase:** Phase 5 (Optical Liquid Glass Redesign) — Steps 5.1 & 5.2 complete; Steps 5.3 → 5.4 remaining.
+- **Phase:** Phase 5 (Optical Liquid Glass Redesign) — Steps 5.1, 5.2 & 5.3 complete; Step 5.4 (verification, review & final checkpoint) remaining.
 - **Plan / Spec Artifact:** [`.gemini/LIQUID_GLASS_PLAN.md`](.gemini/LIQUID_GLASS_PLAN.md)
 
 ## Completed Tasks
@@ -15,13 +15,13 @@
 - [x] **Dev Startup Window Visibility Hardening (`show_window`):** Committed in `d1ed793c3` (`apps/app/src/main.rs`, `apps/app-frontend/src/App.vue`, `apps/app/tauri.conf.json`).
 - [x] **Phase 5 Audit & Gate 1 Approved:** Appended Section 5 (Apple HIG Liquid Glass audit + Optical Redesign Plan) to `.gemini/LIQUID_GLASS_PLAN.md`.
 - [x] **Step 5.1 — Fix Right Sidebar Overlap Bug:** Committed in `794d931a9` (`promotion.vue`, `sidebar/index.vue`).
-- [x] **Step 5.2 — Physics-Based SVG `<feDisplacementMap>` Bezel Refraction Pipeline:**
-  - Created `apps/app-frontend/src/app/shell/liquid-glass-displacement.ts` generating 3 sRGB PNG displacement data URIs (`pill` 160x48, `panel` 192x128, `chip` 72x72) via convex-squircle Snell's Law bezel refraction (`128, 128, 128` flat center for 0% foreground/center text distortion) + Chromium/accessibility guards (`supportsBackdropUrlDisplacement`).
-  - Rewrote `apps/app-frontend/src/app/shell/liquid-glass-filters.vue` with `#lg-refract-pill`, `#lg-refract-panel`, `#lg-refract-chip` (`color-interpolation-filters="sRGB"`, 3-channel RGB chromatic bezel dispersion, `mode="screen"` recombination) and reactive `html[data-lg-refraction="on"|"off"]`.
-  - Added semantic hook class `skin-demo-floating-bar` in `apps/app-frontend/src/pages/Skins.vue` (zero Default impact); preserved `apps/app/src/main.rs` and `apps/app-frontend/src/App.vue` untouched.
+- [x] **Step 5.2 — Physics-Based SVG `<feDisplacementMap>` Bezel Refraction Pipeline:** Committed in `b56de232a` (`liquid-glass-displacement.ts`, `liquid-glass-filters.vue`, `Skins.vue`).
+- [x] **Step 5.3 — Redesign Optical Liquid Glass Stylesheet (`liquid-glass.scss`):**
+  - Rewrote `apps/app-frontend/src/assets/stylesheets/liquid-glass.scss` strictly scoped under `html[data-ui-theme='liquid-glass']` across all 4 color modes (`dark`, `light-mode`, `oled-mode`, `retro-mode`).
+  - Added live WebView2 `html[data-lg-refraction='on']` `backdrop-filter: url(#lg-refract-*)` upgrades, crisp Dark/OLED chromatic specular rims (`--lg-edge-lens-rim`, `--lg-specular-rim-pill`), restored `--brand-gradient-fade-out-color: var(--lg-sidebar-fade-bg)` + `.sidebar-upgrade-link` glass bar, and spring transitions while keeping `Default` untouched.
+  - Added full coverage across `NavTabs` capsule & slider, `Table.vue` (Version table) + file chips + neutral `TagItem`, `Files` tab sticky header + rows, `ManagedContentCard` + `ContentCardTable` + `FilterPills`, `Skins` (`.skin-button`, dashed dropzone, `.skin-demo-floating-bar`), `ProjectCard`, `WorldItem`, `Pagination`, `ButtonFrame` filter triggers, modals/popovers/menus/inputs/toggles, and `@mixin lg-opaque-fallback-surfaces` accessibility/advanced-rendering fallbacks.
 
 ## Remaining Tasks (Phase 5)
-- [ ] **Step 5.3:** Redesign `liquid-glass.scss` optical layers across all 4 color modes + Version/Files/Content/Skins/`NavTabs`/`ProjectCard`/buttons + WebView2 `data-lg-refraction="on"` + fallbacks.
 - [ ] **Step 5.4:** Full verification (`prepr:frontend:app`, `turbo run build`, Sass scoping check), `ponytail-review` + `code-review`, final handoff update + commit.
 
 ## Modified / Created Files
