@@ -3,7 +3,7 @@
 ## Current State
 - **Git Branch:** `ui-liquid-glass`
 - **Base Commit:** `1d0aac58b5f22a00d921e9b68db574ea82ede8cb`
-- **Phase:** Phase 4 + Windows `show_window` visibility hardening complete and verified (`prepr:frontend:app`, `vue-tsc` + `vite build`, and `cargo check`).
+- **Phase:** Phase 5 (Optical Liquid Glass Redesign) — Step 5.1 complete; Steps 5.2 → 5.4 remaining.
 - **Plan / Spec Artifact:** [`.gemini/LIQUID_GLASS_PLAN.md`](.gemini/LIQUID_GLASS_PLAN.md)
 
 ## Completed Tasks
@@ -13,11 +13,16 @@
 - [x] **Phase 3 Wave 2 — Agent 3 (Visual & Animation Guard):** Audited modals, stacking contexts, avatars/ads, animations, and 4-mode contrast (`01de81c68`).
 - [x] **Phase 4 — Code Review, `ponytail-audit`, Review Fixes & Verification:** Committed in `7ae6c2ae1`:
   - Fixed `<Promotion>` `.absolute.bottom-[250px]` layout in `.app-sidebar` (`> :not(.absolute)`), `ButtonMenuSubmenu` `[role='menu'].fixed` trapping & double-blur, `[role='radiogroup']:has(> .indicator)` scoping, `.chips .selected` / quiet button / `AppUpdateButton` contrast, `ContentListPanel` selector scoping, `.modal-overlay.shown` warning/danger/fallback scrims, `16px` blur alignment, `--lg-hover-sheen`, `@mixin lg-edge-lens-rim`, dead CSS pruning, and `.ui-theme-preview--no-blur` preview fallback.
-- [x] **Dev Startup Window Visibility Hardening (`show_window`):**
-  - Diagnosed `MainWindowHandle = 0` after `Route loading release check`: Liquid Glass changes did not block mount; rather, under Windows `STARTUPINFO.wShowWindow = SW_HIDE` with `"visible": true`, `tao 0.36.0`'s initial `WM_CREATE` `ShowWindow` is swallowed and subsequent `win.show()` is skipped by `WindowFlags::VISIBLE` `apply_diff`.
-  - Updated `apps/app/src/main.rs` with `#[cfg(target_os = "windows")] ensure_window_visible_windows`, `win.unminimize()`, main-thread Win32 `IsWindowVisible` / `IsIconic` / `ShowWindow` / `SetForegroundWindow` checks + tracing in `show_window`, and a dev-only `#[cfg(all(debug_assertions, target_os = "windows"))]` `.setup()` safeguard.
-  - Updated `apps/app-frontend/src/App.vue` (`onMounted`) with `Calling show_window` / `show_window completed` dev startup traces and `getCurrentWindow().show()` fallback on invoke rejection.
-  - Included current `apps/app/tauri.conf.json` (`"visible": true` for dev startup) in this checkpoint; can be reverted to `"visible": false` anytime once verified.
+- [x] **Dev Startup Window Visibility Hardening (`show_window`):** Committed in `d1ed793c3` (`apps/app/src/main.rs`, `apps/app-frontend/src/App.vue`, `apps/app/tauri.conf.json`).
+- [x] **Phase 5 Audit & Gate 1 Approved:** Appended Section 5 (Apple HIG Liquid Glass audit + Optical Redesign Plan) to `.gemini/LIQUID_GLASS_PLAN.md`.
+- [x] **Step 5.1 — Fix Right Sidebar Overlap Bug:**
+  - Moved `<a href="https://modrinth.plus?app">` in `apps/app-frontend/src/app/shell/sidebar/promotion.vue` out of `absolute bottom-[250px]` into normal flex flow (`sidebar-upgrade-link relative z-10 w-full shrink-0`) above `.ad-parent` (`shrink-0`), keeping `.ad-parent` anchored at `300x250` bottom-right.
+  - Updated `apps/app-frontend/src/app/shell/sidebar/index.vue` so the scroll container clips cleanly above `<Promotion>` and `.sidebar-scroll-fade` bottom triggers only on `showBottomFade`.
+
+## Remaining Tasks (Phase 5)
+- [ ] **Step 5.2:** Physics-based SVG `<feDisplacementMap>` bezel refraction (`liquid-glass-displacement.ts`, `liquid-glass-filters.vue`, `.skin-demo-floating-bar` hook in `Skins.vue`).
+- [ ] **Step 5.3:** Redesign `liquid-glass.scss` optical layers across all 4 color modes + Version/Files/Content/Skins/`NavTabs`/`ProjectCard`/buttons + WebView2 `data-lg-refraction="on"` + fallbacks.
+- [ ] **Step 5.4:** Full verification (`prepr:frontend:app`, `turbo run build`, Sass scoping check), `ponytail-review` + `code-review`, final handoff update + commit.
 
 ## Modified / Created Files
 - `apps/app/src/main.rs`
@@ -26,6 +31,8 @@
 - `apps/app-frontend/public/theme-boot.js`
 - `apps/app-frontend/src/App.vue`
 - `apps/app-frontend/src/app/shell/liquid-glass-filters.vue`
+- `apps/app-frontend/src/app/shell/sidebar/index.vue`
+- `apps/app-frontend/src/app/shell/sidebar/promotion.vue`
 - `apps/app-frontend/src/assets/stylesheets/global.scss`
 - `apps/app-frontend/src/assets/stylesheets/liquid-glass.scss`
 - `apps/app-frontend/src/composables/use-theme.ts`

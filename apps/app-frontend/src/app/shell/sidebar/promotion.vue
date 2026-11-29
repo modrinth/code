@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ArrowBigUpDashIcon } from '@modrinth/assets'
 import { defineMessages, useVIntl } from '@modrinth/ui'
-import { useResizeObserver } from '@vueuse/core'
 import { onMounted, onScopeDispose, ref } from 'vue'
 
 import { init_ads_window } from '@/helpers/ads.js'
@@ -14,14 +13,6 @@ const messages = defineMessages({
 	},
 })
 const adsWrapper = ref<HTMLElement | null>(null)
-const upgradeLink = ref<HTMLElement | null>(null)
-const emit = defineEmits<{
-	'upgrade-height': [height: number]
-}>()
-
-useResizeObserver(upgradeLink, () => {
-	emit('upgrade-height', upgradeLink.value?.getBoundingClientRect().height ?? 0)
-})
 
 let devicePixelRatioWatcher: MediaQueryList | null = null
 
@@ -56,9 +47,8 @@ function updateAdPosition() {
 
 <template>
 	<a
-		ref="upgradeLink"
 		href="https://modrinth.plus?app"
-		class="absolute bottom-[250px] w-full flex justify-center items-center gap-1 px-4 py-3 text-purple font-medium hover:underline z-10"
+		class="sidebar-upgrade-link relative z-10 w-full shrink-0 flex justify-center items-center gap-1 px-4 py-3 text-purple font-medium hover:underline"
 		target="_blank"
 	>
 		<ArrowBigUpDashIcon class="text-2xl" />
@@ -66,7 +56,7 @@ function updateAdPosition() {
 	</a>
 	<div
 		ref="adsWrapper"
-		class="ad-parent relative flex w-full justify-center cursor-pointer bg-surface-1"
+		class="ad-parent relative flex w-full shrink-0 justify-center cursor-pointer bg-surface-1"
 	>
 		<a
 			href="https://modrinth.com/hosting?from=app-placeholder"
