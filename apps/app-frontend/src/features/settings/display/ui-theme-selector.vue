@@ -2,9 +2,10 @@
 import { RadioButtonCheckedIcon, RadioButtonIcon } from '@modrinth/assets'
 import { defineMessages, useVIntl } from '@modrinth/ui'
 
-import type { UiTheme } from '@/composables/use-theme.ts'
+import { type UiTheme, useTheme } from '@/composables/use-theme.ts'
 
 const { formatMessage } = useVIntl()
+const theme = useTheme()
 
 const { modelValue, options, activeColorMode } = defineProps<{
 	modelValue: UiTheme
@@ -72,6 +73,7 @@ function getColorModeClass(colorMode: string): string {
 						option === 'liquid-glass'
 							? 'ui-theme-preview--liquid-glass'
 							: 'ui-theme-preview--default',
+						{ 'ui-theme-preview--no-blur': !theme.advancedRendering },
 					]"
 					aria-hidden="true"
 				>
@@ -114,7 +116,7 @@ function getColorModeClass(colorMode: string): string {
 			grid-area: icon;
 			width: 2rem;
 			height: 2rem;
-			background-color: var(--color-button-bg);
+			background-color: var(--surface-4);
 			border-radius: var(--radius-sm);
 			outline: 2px solid transparent;
 		}
@@ -129,13 +131,13 @@ function getColorModeClass(colorMode: string): string {
 		.example-text-1 {
 			grid-area: text1;
 			width: 100%;
-			background-color: var(--color-base);
+			background-color: var(--color-text-default);
 		}
 
 		.example-text-2 {
 			grid-area: text2;
 			width: 60%;
-			background-color: var(--color-secondary);
+			background-color: var(--color-text-tertiary);
 		}
 	}
 
@@ -153,21 +155,18 @@ function getColorModeClass(colorMode: string): string {
 		background:
 			radial-gradient(68% 64% at 14% 12%, rgba(27, 217, 106, 0.28) 0%, transparent 70%),
 			radial-gradient(58% 62% at 90% 18%, rgba(56, 189, 248, 0.24) 0%, transparent 68%),
-			radial-gradient(62% 56% at 68% 92%, rgba(167, 139, 250, 0.2) 0%, transparent 72%),
-			#0d1117;
+			radial-gradient(62% 56% at 68% 92%, rgba(167, 139, 250, 0.2) 0%, transparent 72%), #0d1117;
 
 		&.oled-mode {
 			background:
 				radial-gradient(64% 60% at 14% 12%, rgba(27, 217, 106, 0.22) 0%, transparent 72%),
-				radial-gradient(56% 58% at 90% 18%, rgba(56, 189, 248, 0.18) 0%, transparent 70%),
-				#020305;
+				radial-gradient(56% 58% at 90% 18%, rgba(56, 189, 248, 0.18) 0%, transparent 70%), #020305;
 		}
 
 		&.retro-mode {
 			background:
 				radial-gradient(64% 60% at 14% 12%, rgba(77, 146, 39, 0.28) 0%, transparent 72%),
-				radial-gradient(56% 58% at 90% 18%, rgba(232, 141, 13, 0.18) 0%, transparent 70%),
-				#141612;
+				radial-gradient(56% 58% at 90% 18%, rgba(232, 141, 13, 0.18) 0%, transparent 70%), #141612;
 		}
 
 		.example-card {
@@ -180,8 +179,8 @@ function getColorModeClass(colorMode: string): string {
 				rgba(255, 255, 255, 0.08) 100%
 			);
 			border-color: rgba(255, 255, 255, 0.28);
-			backdrop-filter: blur(14px) saturate(185%);
-			-webkit-backdrop-filter: blur(14px) saturate(185%);
+			backdrop-filter: blur(16px) saturate(185%);
+			-webkit-backdrop-filter: blur(16px) saturate(185%);
 			box-shadow:
 				inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
 				inset 0 -1px 2px rgba(255, 255, 255, 0.16),
@@ -212,8 +211,7 @@ function getColorModeClass(colorMode: string): string {
 			background:
 				radial-gradient(68% 64% at 14% 12%, rgba(0, 175, 92, 0.22) 0%, transparent 70%),
 				radial-gradient(58% 62% at 90% 18%, rgba(37, 99, 235, 0.2) 0%, transparent 68%),
-				radial-gradient(62% 56% at 68% 92%, rgba(139, 92, 246, 0.16) 0%, transparent 72%),
-				#eaf0f7;
+				radial-gradient(62% 56% at 68% 92%, rgba(139, 92, 246, 0.16) 0%, transparent 72%), #eaf0f7;
 
 			.example-card {
 				background: linear-gradient(
@@ -248,6 +246,16 @@ function getColorModeClass(colorMode: string): string {
 					background-color: rgba(51, 65, 85, 0.48);
 				}
 			}
+
+			&.ui-theme-preview--no-blur .example-card {
+				background: linear-gradient(145deg, #ffffff 0%, #f1f6fc 100%);
+			}
+		}
+
+		&.ui-theme-preview--no-blur .example-card {
+			background: linear-gradient(145deg, #252b36 0%, #1d222b 100%);
+			backdrop-filter: none !important;
+			-webkit-backdrop-filter: none !important;
 		}
 	}
 }
