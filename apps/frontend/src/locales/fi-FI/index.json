@@ -5,6 +5,21 @@
   "action.continue": {
     "message": "Jatka"
   },
+  "ads-consent.accept": {
+    "message": "Hyväksy kaikki"
+  },
+  "ads-consent.body": {
+    "message": "Mainokset mahdollistavat Modrinthin toiminnan ja rahoittavat tekijöiden osuuksia. Meidän kumppanimme saattavat tallentaa tai hyödyntää ohjelman evästeitä henkilökohtaistaakseen mainoksia ja mitatakseen tuloksia."
+  },
+  "ads-consent.manage": {
+    "message": "Hallinnoi asetuksia"
+  },
+  "ads-consent.reject": {
+    "message": "Hylkää kaikki"
+  },
+  "ads-consent.title": {
+    "message": "Sinun yksityisyys ja miten mainkoset tukevat Modrinthia"
+  },
   "analytics.action.add": {
     "message": "Lisää"
   },

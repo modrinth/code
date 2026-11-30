@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Přidejte externí odkazy"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Přidejte krátké shrnutí, které poutavě představí váš projekt."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Přidejte shrnutí"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Nadpisy stejné úrovně by neměly být umišťovány vedle sebe."
   },
@@ -393,7 +399,7 @@
     "defaultMessage": "Vyberte si přesné jazyky"
   },
   "nags.too-many-tags-server.description": {
-    "defaultMessage": "Vybrali jste {tagCount, plural, one {# štítek} few {# štítky} other {# štítků}}. Prosíme, snižte je na {maxTagCount} nebo méně, abyste zajistili, že se váš server zobrazí v relevantních výsledcích vyhledávání."
+    "defaultMessage": "Vybrali jste {tagCount, plural, one {# štítek} few {# štítky} other {# štítků}}. Snižte počet štítků na maximálně {maxTagCount}, aby se váš server zobrazoval v relevantních výsledcích vyhledávání."
   },
   "nags.too-many-tags-server.title": {
     "defaultMessage": "Vyberte odpovídající štítky"

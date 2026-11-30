@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "添加外部链接"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "添加一段简短的摘要，为您的项目提供吸引人的介绍。"
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "添加摘要"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "同级标题不应连续相邻使用。"
   },

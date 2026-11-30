@@ -27,13 +27,13 @@
     "defaultMessage": "Add meg a projekthez kapcsolódó külső források, például webhely, áruház vagy állandó Discord-meghívó hivatkozásait."
   },
   "nags.add-links-server.title": {
-    "defaultMessage": "Adj hozzá külső linkeket"
+    "defaultMessage": "Adj hozzá külső hivatkozásokat"
   },
   "nags.add-links.description": {
     "defaultMessage": "Add meg a projekthez kapcsolódó külső források, például forráskód, hibakövető vagy állandó Discord-meghívó hivatkozásait."
   },
   "nags.add-links.title": {
-    "defaultMessage": "Adj hozzá külső linkeket"
+    "defaultMessage": "Adj hozzá külső hivatkozásokat"
   },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Az azonos szintű fejlécek nem szerepelhetnek közvetlenül egymás mellett."

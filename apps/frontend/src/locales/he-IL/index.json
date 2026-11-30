@@ -8,11 +8,17 @@
   "ads-consent.accept": {
     "message": "אשר הכול"
   },
+  "ads-consent.body": {
+    "message": "פרסומות מאפשרות את הפעילות של Modrinth ואת הון התשלום ליוצרים. ייתכן כי השותפים שלנו ישמרו או יגשו לעוגיות באתר על מנת להגיש פרסומות אישיות ולמדוד ביצועים."
+  },
   "ads-consent.manage": {
     "message": "ניהול העדפות"
   },
   "ads-consent.reject": {
     "message": "דחיית כל השינויים"
+  },
+  "ads-consent.title": {
+    "message": "הפרטיות שלך ואיך פרסומות תומכות ב-Modrinth"
   },
   "analytics.action.add": {
     "message": "לְהוֹסִיף"
@@ -20,23 +26,47 @@
   "analytics.action.cancel": {
     "message": "ביטול"
   },
+  "analytics.action.refresh": {
+    "message": "רענן"
+  },
   "analytics.action.reset": {
     "message": "איפוס"
   },
   "analytics.breakdown.country": {
     "message": "מדינה"
   },
+  "analytics.breakdown.dependent-on": {
+    "message": "תלוי ב-"
+  },
+  "analytics.breakdown.dependent-project-download": {
+    "message": "פרויקט תלוי"
+  },
+  "analytics.breakdown.dependent-project-type": {
+    "message": "סוג פרויקט תלוי"
+  },
   "analytics.breakdown.download-reason": {
     "message": "סיבת ההורדה"
   },
+  "analytics.breakdown.download-source": {
+    "message": "מקור הורדה"
+  },
   "analytics.breakdown.game-version": {
     "message": "גרסת משחק"
+  },
+  "analytics.breakdown.generic": {
+    "message": "פירוט"
+  },
+  "analytics.breakdown.loader": {
+    "message": "מפעיל"
   },
   "analytics.breakdown.members": {
     "message": "חבר"
   },
   "analytics.breakdown.monetization": {
     "message": "ייצור הכנסות"
+  },
+  "analytics.breakdown.none.selected": {
+    "message": "אין פירוט"
   },
   "analytics.breakdown.project": {
     "message": "פּרוֹיֶקט"
@@ -47,8 +77,14 @@
   "analytics.breakdown.project-version": {
     "message": "גרסת פרויקט"
   },
+  "analytics.breakdown.selected": {
+    "message": "פירוט לפי {breakdown}"
+  },
   "analytics.chart.action.show-all": {
     "message": "להציג הכול"
+  },
+  "analytics.chart.action.show-limited": {
+    "message": "הצג בהגבלה"
   },
   "analytics.chart.action.show-top-eight": {
     "message": "לרואת טופ 8"
@@ -56,11 +92,38 @@
   "analytics.chart.axis.playtime-hours": {
     "message": "{hours} שעות"
   },
+  "analytics.chart.controls.active-count": {
+    "message": "{count} מוצגים"
+  },
+  "analytics.chart.controls.annotations": {
+    "message": "הערות"
+  },
+  "analytics.chart.controls.button": {
+    "message": "הצג גם"
+  },
+  "analytics.chart.controls.display": {
+    "message": "תצוגה"
+  },
+  "analytics.chart.controls.ratio": {
+    "message": "יחס"
+  },
   "analytics.chart.legend.monetization-details.description": {
     "message": "רק צפיות והורדות שבוצעו דרך Modrinth נספרות לצורך מונטיזציה, והורדות מחייבות את המשתמשים להיות מחוברים לחשבונם."
   },
   "analytics.chart.render-limit.header": {
     "message": "להציג את כל {count} הקווים בגרף?"
+  },
+  "analytics.chart.tooltip.no-data": {
+    "message": "אין נתונים"
+  },
+  "analytics.chart.tooltip.pinned-aria": {
+    "message": "מוצמד"
+  },
+  "analytics.chart.tooltip.previous-period-short": {
+    "message": "(קודם)"
+  },
+  "analytics.chart.tooltip.show-entry": {
+    "message": "הצג את {name} בגרף"
   },
   "analytics.chart.tooltip.total": {
     "message": "סך הכול"
@@ -68,11 +131,185 @@
   "analytics.chart.view.area": {
     "message": "שטח"
   },
+  "analytics.chart.view.bar": {
+    "message": "עמודות"
+  },
+  "analytics.chart.view.line": {
+    "message": "קו"
+  },
+  "analytics.group-by.1h": {
+    "message": "1שע"
+  },
+  "analytics.group-by.6h": {
+    "message": "6שע"
+  },
+  "analytics.group-by.date": {
+    "message": "תאריך"
+  },
+  "analytics.group-by.day": {
+    "message": "יום"
+  },
+  "analytics.group-by.month": {
+    "message": "חודש"
+  },
+  "analytics.group-by.selected.day": {
+    "message": "קבץ לפי תאריך"
+  },
+  "analytics.group-by.selected.hour": {
+    "message": "קבץ לפי שעה"
+  },
+  "analytics.group-by.selected.month": {
+    "message": "קבץ לפי חודש"
+  },
+  "analytics.group-by.selected.six-hours": {
+    "message": "קבץ לפי 6 שעות"
+  },
+  "analytics.group-by.selected.week": {
+    "message": "קבץ לפי שבוע"
+  },
+  "analytics.group-by.selected.year": {
+    "message": "קבץ לפי שנה"
+  },
+  "analytics.group-by.week": {
+    "message": "שבוע"
+  },
+  "analytics.group-by.year": {
+    "message": "שנה"
+  },
+  "analytics.loading.fetching-results": {
+    "message": "מקבל נתונים..."
+  },
+  "analytics.options.loading": {
+    "message": "טוען..."
+  },
+  "analytics.project-event.project-approved": {
+    "message": "הפרויקט מאושר"
+  },
+  "analytics.project-event.project-private": {
+    "message": "הפרויקט פרטי"
+  },
+  "analytics.project-event.project-status-changed": {
+    "message": "סטטוס הפרויקט השתנה"
+  },
+  "analytics.project-event.project-unlisted": {
+    "message": "הפרויקט אינו רשום"
+  },
+  "analytics.project-status.approved": {
+    "message": "מאושר"
+  },
+  "analytics.project-status.archived": {
+    "message": "בארכיון"
+  },
+  "analytics.project-status.draft": {
+    "message": "טיוטה"
+  },
+  "analytics.project-status.other": {
+    "message": "אחר"
+  },
+  "analytics.project-status.private": {
+    "message": "פרטי"
+  },
+  "analytics.project-status.rejected": {
+    "message": "נדחה"
+  },
+  "analytics.project-status.unlisted": {
+    "message": "לא רשום"
+  },
+  "analytics.project-status.withheld": {
+    "message": "מוסתר"
+  },
+  "analytics.project.all": {
+    "message": "כל הפרויקטים"
+  },
+  "analytics.project.count": {
+    "message": "{count, plural, one {פרויקט #} two {# פרויקטים} other {# פרויקטים}}"
+  },
+  "analytics.project.icon-alt": {
+    "message": "סימול {name}"
+  },
+  "analytics.project.select": {
+    "message": "בחרו פרויקטים"
+  },
+  "analytics.project.user": {
+    "message": "הפרויקטים של {username}"
+  },
+  "analytics.project.your": {
+    "message": "הפרויקטים שלך"
+  },
+  "analytics.query.filter.add": {
+    "message": "הוסף פילטר"
+  },
+  "analytics.query.label.breakdown": {
+    "message": "פירוט:"
+  },
+  "analytics.query.label.grouped-by": {
+    "message": "מקובץ על פי"
+  },
+  "analytics.query.label.project": {
+    "message": "פרויקט:"
+  },
+  "analytics.query.label.timeframe": {
+    "message": "חלון זמן:"
+  },
+  "analytics.stat.downloads": {
+    "message": "הורדות"
+  },
+  "analytics.stat.monetization-banner.learn-more": {
+    "message": "מידע נוסף"
+  },
+  "analytics.stat.playtime": {
+    "message": "זמן משחק"
+  },
+  "analytics.stat.playtime-hours": {
+    "message": "{hours} שעות"
+  },
+  "analytics.stat.previous-period-comparison": {
+    "message": "נגד חלון זמן קודם"
+  },
+  "analytics.stat.previous-period-comparison-short": {
+    "message": "נגד קודם"
+  },
+  "analytics.stat.revenue": {
+    "message": "הכנסה"
+  },
+  "analytics.stat.unavailable": {
+    "message": "לא זמין"
+  },
+  "analytics.stat.views": {
+    "message": "צפיות"
+  },
+  "analytics.value.monetized": {
+    "message": "בתשלום"
+  },
+  "analytics.value.no-dependent": {
+    "message": "אין"
+  },
+  "analytics.value.no-dependent-tooltip": {
+    "message": "הורד מסיבות שאינן קשורות לחובה או תליה"
+  },
+  "analytics.value.none": {
+    "message": "ללא"
+  },
+  "analytics.value.other": {
+    "message": "אחר"
+  },
+  "analytics.value.unknown": {
+    "message": "לא ידוע"
+  },
+  "analytics.value.unknown-dependent-tooltip": {
+    "message": "אין metadata בכדי לדעת איזה הורדה תלויה בפרויקט זה."
+  },
+  "analytics.value.unmonetized": {
+    "message": "ללא תשלום"
+  },
   "app-marketing.download.description": {
     "message": "היישום השולחני שלנו זמין לכל הפלטפורמות. אנא בחר את הגרסה הרצויה."
   },
   "app-marketing.download.download-appimage": {
     "message": "הורד את קובץ ה-AppImage"
+  },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "הורד AppImage (עבור מעבד ARM64)"
   },
   "app-marketing.download.download-beta": {
     "message": "הורד את גרסת הבטא"
@@ -80,8 +317,14 @@
   "app-marketing.download.download-deb": {
     "message": "הורד את קובץ ה-DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "הורד DEB (עבור מעבד ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "הורד את קובץ ה-RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "הורד RPM (עבור מעבד ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "השג בFlathub"
@@ -107,11 +350,17 @@
   "app-marketing.download.windows": {
     "message": "ווינדוס"
   },
+  "app-marketing.features.importing.description": {
+    "message": "ייבא את כל הפרופילים שלך מהמפעיל שבו השתמשת לפני כן, והתחל להשתמש באפליקציית מודרינת' תוך שניות!"
+  },
   "app-marketing.features.importing.gdlauncher-alt": {
     "message": "GDLauncher"
   },
   "app-marketing.features.importing.multimc-alt": {
     "message": "MultiMC"
+  },
+  "app-marketing.features.manage-skins.title": {
+    "message": "בוחר סקינים"
   },
   "app-marketing.features.mod-management.actions": {
     "message": "פעולות"
@@ -136,6 +385,9 @@
   },
   "app-marketing.features.mod-management.version": {
     "message": "גרסה"
+  },
+  "app-marketing.features.open-source.description": {
+    "message": "Modrinth App הינו קוד פתוח לחלוטין. אתם יכולים לראות את הקוד מקור ב<github-link>גיטהאב</github-link> שלנו!"
   },
   "app-marketing.features.open-source.title": {
     "message": "קוד פתוח"
@@ -251,6 +503,51 @@
   "auth.authorize.redirect-url": {
     "message": "אתם תנתבו ל<redirect-url>{url}</redirect-url>"
   },
+  "auth.create-account.page-title": {
+    "message": "יצירת חשבון"
+  },
+  "auth.create-account.security-check.label": {
+    "message": "בדיקת אבטחה"
+  },
+  "auth.create-account.subscribe.label": {
+    "message": "עדכנו אותי בדברים המגניבים ש-Modrinth עובד עליהם דרך האימייל"
+  },
+  "auth.create-account.title": {
+    "message": "יצירת חשבון"
+  },
+  "auth.create-account.username.label": {
+    "message": "שם משתמש"
+  },
+  "auth.create-account.username.placeholder": {
+    "message": "הזן שם משתמש"
+  },
+  "auth.oauth.opening.description": {
+    "message": "סיים את ההרשמה שלך אצל {provider}"
+  },
+  "auth.oauth.opening.title": {
+    "message": "פותח את {provider}..."
+  },
+  "auth.reauthenticate.2fa.description": {
+    "message": "הכניסו את הקוד בעל 6ה- ספרות מתוך ה-Authenticator שהשתמשתם, או אחד מקודי הגיבוי שלך."
+  },
+  "auth.reauthenticate.2fa.label": {
+    "message": "אימות דו-שלבי"
+  },
+  "auth.reauthenticate.continue-with-passkey": {
+    "message": "המשך עם Passkey"
+  },
+  "auth.reauthenticate.page-title": {
+    "message": "התחבר מחדש"
+  },
+  "auth.reauthenticate.sign-in-another-way": {
+    "message": "התחבר עם משהו אחר"
+  },
+  "auth.reauthenticate.sign-in-with-provider": {
+    "message": "התחבר עם {provider}"
+  },
+  "auth.reauthenticate.title": {
+    "message": "{name} צריך חיבור מחדש."
+  },
   "auth.reset-password.method-choice.action": {
     "message": "שלח דואר שחזור לאימייל"
   },
@@ -283,6 +580,21 @@
   },
   "auth.reset-password.title.long": {
     "message": "הפס סיסמתכם"
+  },
+  "auth.sign-in.2fa.description": {
+    "message": "הכניסו את הקוד בעל 6ה- ספרות מתוך ה-Authenticator שהשתמשתם, או אחד מקודי הגיבוי שלך."
+  },
+  "auth.sign-in.2fa.label": {
+    "message": "אימות דו-שלבי"
+  },
+  "auth.sign-in.add-account": {
+    "message": "הוסף חשבון"
+  },
+  "auth.sign-in.choose-account": {
+    "message": "בחר משתמש בשביל להשתמש ב-Modrinth App"
+  },
+  "auth.sign-in.choose-existing-account": {
+    "message": "השתמש במשתמש קיים"
   },
   "auth.sign-in.title": {
     "message": "הכנס"
@@ -2155,9 +2467,6 @@
   },
   "scopes.userRead.label": {
     "message": "קרא נתוני משתמש"
-  },
-  "scopes.userReadEmail.description": {
-    "message": "קרא את הדוא\"ל שלך"
   },
   "scopes.userReadEmail.label": {
     "message": "צפייה בכתובת האימייל של המשתמש"

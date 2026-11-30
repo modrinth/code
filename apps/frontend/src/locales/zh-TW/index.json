@@ -3017,6 +3017,9 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "升級至 Modrinth+"
   },
+  "layout.nav.use-signed-out": {
+    "message": "以訪客身分查看"
+  },
   "layout.publish.email-verification-required.description": {
     "message": "在 Modrinth 上發行內容之前，你必須先驗證你的電子郵件地址。"
   },
@@ -3079,6 +3082,12 @@
   },
   "moderation.appearance.import": {
     "message": "匯入主題"
+  },
+  "moderation.appearance.import-help": {
+    "message": "貼上主題 JSON 或選擇 JSON 檔案，套用後即可預覽外觀。"
+  },
+  "moderation.appearance.invalid": {
+    "message": "無效的主題。請使用包含全部七項數值的第 1 版外觀匯出檔，並確保十六進位色碼有效、不透明度介於 0–100 之間，且邊框寬度介於 0–8 之間。"
   },
   "moderation.appearance.json": {
     "message": "主題 JSON"
@@ -3167,17 +3176,38 @@
   "moderation.keybinds.transfer.copy": {
     "message": "複製 JSON"
   },
+  "moderation.keybinds.transfer.copy-error": {
+    "message": "無法自動複製。請選取並複製下方的 JSON。"
+  },
   "moderation.keybinds.transfer.download": {
     "message": "下載 JSON"
+  },
+  "moderation.keybinds.transfer.export": {
+    "message": "匯出按鍵綁定"
+  },
+  "moderation.keybinds.transfer.export-help": {
+    "message": "將你的外觀以JSON複製或將其下載，以便稍後分享或匯入。"
   },
   "moderation.keybinds.transfer.file": {
     "message": "選擇 JSON 檔案"
   },
+  "moderation.keybinds.transfer.file-error": {
+    "message": "無法讀取檔案。請選擇小於 64 KB 的 JSON 檔案。"
+  },
   "moderation.keybinds.transfer.import": {
     "message": "匯入按鍵綁定"
   },
+  "moderation.keybinds.transfer.import-help": {
+    "message": "貼上按鍵綁定 JSON 或選擇 JSON 檔案。套用後將會取代你目前的按鍵綁定；未列出的動作將恢復為預設值。"
+  },
+  "moderation.keybinds.transfer.invalid": {
+    "message": "無效的按鍵綁定。請使用第 1 版按鍵綁定匯出檔，並確保包含已知的動作 ID、按鍵定義陣列以及布林值修飾鍵。"
+  },
   "moderation.keybinds.transfer.json": {
     "message": "按鍵綁定 JSON"
+  },
+  "moderation.keybinds.transfer.too-large": {
+    "message": "這些按鍵綁定超出了你儲存的審查設定所允許的數量。請減少自訂按鍵綁定的數量，然後再試一次。"
   },
   "moderation.moderate": {
     "message": "管理"
@@ -5294,11 +5324,17 @@
   "servers.sharing-update.notification.dismiss": {
     "message": "忽略"
   },
+  "servers.sharing-update.notification.purchase-description": {
+    "message": "取得伺服器，並邀請好友一同遊玩由你的伺服器管理的實例。"
+  },
   "servers.sharing-update.notification.title": {
     "message": "與好友共遊伺服器"
   },
   "servers.sharing-update.notification.view-update": {
     "message": "查看更新"
+  },
+  "servers.sharing-update.web-description": {
+    "message": "你現在可以直接與好友分享你的伺服器。當他們在 Modrinth App 中接受邀請後，我們會為他們建立一個由你的伺服器管理的實例。"
   },
   "settings.account.button.complete-setup": {
     "message": "完成設定"
@@ -5907,7 +5943,7 @@
     "message": "開發人員模式已停用"
   },
   "settings.head-title": {
-    "message": "顯示設定"
+    "message": "外觀設定"
   },
   "settings.pats.action.create": {
     "message": "建立個人存取權杖"
@@ -5917,6 +5953,9 @@
   },
   "settings.pats.empty-state.description": {
     "message": "你建立的權杖將顯示在這裡。"
+  },
+  "settings.pats.empty-state.heading": {
+    "message": "沒有個人存取權杖"
   },
   "settings.pats.modal.create.action": {
     "message": "建立個人存取權杖"
@@ -5939,6 +5978,12 @@
   "settings.pats.modal.revoke.action": {
     "message": "撤銷這個權杖"
   },
+  "settings.pats.modal.revoke.description": {
+    "message": "這個權杖將立即失效，你使用它設定的所有功能都將停止運作，這項動作無法復原。"
+  },
+  "settings.pats.modal.revoke.title": {
+    "message": "確定要撤銷這個權杖嗎？"
+  },
   "settings.pats.token.access-token": {
     "message": "存取權杖"
   },
@@ -5947,6 +5992,9 @@
   },
   "settings.pats.token.action.revoke": {
     "message": "撤銷權杖"
+  },
+  "settings.pats.token.disclaimer": {
+    "message": "請立即儲存權杖。你只能查看一次。一旦離開這個頁面，你將無法再次查看。"
   },
   "settings.pats.token.expired-ago": {
     "message": "已於 {ago}到期"
@@ -5973,7 +6021,7 @@
     "message": "目前的工作階段"
   },
   "settings.sessions.description.1": {
-    "message": "你目前已在下列裝置上登入 Modrinth 帳號。你可以分別撤銷每部裝置的工作階段來將其登出。如果你對某部裝置沒有印象，請立即登出該裝置，並變更你的 Modrinth 帳號密碼。"
+    "message": "你目前已在下列裝置上登入 Modrinth 帳號。你可以分別撤銷任何裝置的工作階段來將其登出。如果你對某部裝置沒有印象，請立即登出該裝置，並變更你的 Modrinth 帳號密碼。"
   },
   "settings.sessions.description.2": {
     "message": "下列位置是根據 IP 位址推算而來，可能不準確。VPN 和部分網際網路服務提供商可能會隱藏實際位置。"
@@ -6056,6 +6104,12 @@
   "thread-issues.change-facet-first": {
     "message": "請先做出所要求的變更，再標記為已處理。"
   },
+  "thread-issues.facet.acknowledge-checkbox": {
+    "message": "確認這項請求"
+  },
+  "thread-issues.facet.acknowledge-reply": {
+    "message": "在回覆中說明你的變更內容"
+  },
   "thread-issues.facet.version.changelog": {
     "message": "變更版本更新日誌"
   },
@@ -6065,11 +6119,17 @@
   "thread-issues.facet.version.environment": {
     "message": "變更版本執行環境"
   },
+  "thread-issues.facet.version.file-type": {
+    "message": "變更附加檔案類型"
+  },
   "thread-issues.facet.version.game-versions": {
     "message": "變更支援的遊戲版本"
   },
   "thread-issues.facet.version.remove": {
     "message": "移除此版本"
+  },
+  "thread-issues.facet.version.remove-files": {
+    "message": "移除所要求的附加檔案"
   },
   "thread-issues.hide-addressed": {
     "message": "隱藏已處理問題"
