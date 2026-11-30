@@ -45,13 +45,15 @@ pub(crate) async fn refresh_content_updates(
     instance_id: &str,
     state: &State,
 ) -> crate::Result<()> {
-    check_content_updates_with_cache_behaviours(
-        instance_id,
-        None,
-        Some(CacheBehaviour::Bypass),
-        state,
-    )
-    .await?;
+    tokio::try_join!(
+        check_content_updates_with_cache_behaviours(
+            instance_id,
+            None,
+            Some(CacheBehaviour::Bypass),
+            state,
+        ),
+        super::refresh_linked_modpack_update(instance_id, state),
+    )?;
 
     Ok(())
 }
