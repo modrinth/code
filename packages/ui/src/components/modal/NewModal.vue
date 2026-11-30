@@ -159,9 +159,9 @@
 					<div
 						v-if="$slots.actions"
 						:class="{
-						'pt-4 border-0 border-t border-solid border-surface-5': actionsDivider,
-						'pt-3': !actionsDivider && !props.noPadding,
-					}"
+							'pt-4 border-0 border-t border-solid border-surface-5': actionsDivider,
+							'pt-3': !actionsDivider && !props.noPadding,
+						}"
 						class="p-4"
 					>
 						<slot name="actions" />
