@@ -71,14 +71,18 @@ pub async fn get_content_items(
     cache_behaviour: Option<CacheBehaviour>,
 ) -> crate::Result<Vec<ContentItem>> {
     let state = State::get().await?;
+    let mut timer =
+        crate::util::timing::StageTimer::new("get_content_items", instance_id);
     let mut items = crate::state::list_indexed_content(
         instance_id,
         cache_behaviour,
         &state,
     )
     .await?;
+    timer.mark("list_indexed_content");
     super::synced_packs::decorate_content(instance_id, &mut items, &state)
         .await?;
+    timer.mark("decorate_content");
     Ok(items)
 }
 
@@ -124,11 +128,17 @@ pub async fn get_linked_modpack_info(
     cache_behaviour: Option<CacheBehaviour>,
 ) -> crate::Result<Option<LinkedModpackInfo>> {
     let state = State::get().await?;
-    crate::state::get_linked_modpack_info(
+    let mut timer = crate::util::timing::StageTimer::new(
+        "get_linked_modpack_info",
+        instance_id,
+    );
+    let info = crate::state::get_linked_modpack_info(
         instance_id,
         None,
         cache_behaviour,
         &state,
     )
-    .await
+    .await;
+    timer.mark("total");
+    info
 }

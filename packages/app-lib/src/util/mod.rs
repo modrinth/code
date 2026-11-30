@@ -9,3 +9,4 @@ pub mod protocol_version;
 pub mod redactions;
 pub mod rpc;
 pub mod server_ping;
+pub(crate) mod timing;

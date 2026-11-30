@@ -967,6 +967,22 @@ macro_rules! impl_cache_methods {
                             None
                         }).collect())
                     }
+
+                    #[tracing::instrument(skip(pool))]
+                    pub async fn [<get_cached_ $variant:snake _many>](
+                        ids: &[&str],
+                        pool: &SqlitePool,
+                    ) -> crate::Result<Vec<$type>>
+                    {
+                        let entry =
+                            CachedEntry::get_cached_many(CacheValueType::$variant, ids, pool).await?;
+
+                        Ok(entry.into_iter().filter_map(|x| if let Some(CacheValue::$variant(value)) = x.data {
+                            Some(value)
+                        } else {
+                            None
+                        }).collect())
+                    }
                 }
             )*
         }
@@ -1058,6 +1074,32 @@ impl CachedEntry {
         pool: &SqlitePool,
         fetch_semaphore: &FetchSemaphore,
     ) -> crate::Result<Vec<Self>> {
+        Self::get_many_inner(
+            type_,
+            keys,
+            cache_behaviour,
+            pool,
+            Some(fetch_semaphore),
+        )
+        .await
+    }
+
+    #[tracing::instrument(skip(pool))]
+    pub async fn get_cached_many(
+        type_: CacheValueType,
+        keys: &[&str],
+        pool: &SqlitePool,
+    ) -> crate::Result<Vec<Self>> {
+        Self::get_many_inner(type_, keys, None, pool, None).await
+    }
+
+    async fn get_many_inner(
+        type_: CacheValueType,
+        keys: &[&str],
+        cache_behaviour: Option<CacheBehaviour>,
+        pool: &SqlitePool,
+        fetch_semaphore: Option<&FetchSemaphore>,
+    ) -> crate::Result<Vec<Self>> {
         if keys.is_empty() {
             return Ok(Vec::new());
         }
@@ -1089,10 +1131,12 @@ impl CachedEntry {
                 r#"
                 SELECT id, data_type, json(data) as "data?: serde_json::Value", alias, expires
                 FROM cache
-                WHERE data_type = $1 AND (
-                    id IN (SELECT value FROM json_each($2))
-                    OR
-                    alias IN (SELECT value FROM json_each($3))
+                WHERE rowid IN (
+                    SELECT rowid FROM cache
+                    WHERE data_type = $1 AND id IN (SELECT value FROM json_each($2))
+                    UNION
+                    SELECT rowid FROM cache
+                    WHERE data_type = $1 AND alias IN (SELECT value FROM json_each($3))
                 )
                 "#,
                 type_str,
@@ -1156,7 +1200,9 @@ impl CachedEntry {
             }
         }
 
-        if !remaining_keys.is_empty() {
+        if let Some(fetch_semaphore) = fetch_semaphore
+            && !remaining_keys.is_empty()
+        {
             let res = Self::fetch_many(
                 type_,
                 remaining_keys.clone(),
@@ -1189,7 +1235,8 @@ impl CachedEntry {
             }
         }
 
-        if !expired_keys.is_empty()
+        if fetch_semaphore.is_some()
+            && !expired_keys.is_empty()
             && (cache_behaviour == CacheBehaviour::StaleWhileRevalidate
                 || cache_behaviour
                     == CacheBehaviour::StaleWhileRevalidateSkipOffline)
@@ -2389,6 +2436,89 @@ impl CachedEntry {
 
         Ok(None)
     }
+
+    pub async fn get_project_version_summaries(
+        project_id: &str,
+        cache_behaviour: Option<CacheBehaviour>,
+        pool: &SqlitePool,
+        fetch_semaphore: &FetchSemaphore,
+    ) -> crate::Result<Option<Vec<CachedVersionSummary>>> {
+        let behaviour = cache_behaviour.unwrap_or_default();
+        if !matches!(
+            behaviour,
+            CacheBehaviour::MustRevalidate | CacheBehaviour::Bypass
+        ) {
+            let row = sqlx::query!(
+                r#"
+                SELECT
+                    expires,
+                    data IS NOT NULL AS "has_data!: bool",
+                    (
+                        SELECT json_group_array(json_object(
+                            'id', json_extract(version.value, '$.id'),
+                            'version_type', json_extract(version.value, '$.version_type'),
+                            'date_published', json_extract(version.value, '$.date_published')
+                        ))
+                        FROM json_each(cache.data, '$.versions') version
+                    ) AS "summaries?: String"
+                FROM cache
+                WHERE data_type = 'project_versions' AND id = $1
+                "#,
+                project_id
+            )
+            .fetch_optional(pool)
+            .await?;
+
+            if let Some(row) = row {
+                if row.expires <= Utc::now().timestamp() {
+                    let project_id = project_id.to_owned();
+                    tokio::task::spawn(async move {
+                        let state = crate::state::State::get().await?;
+                        Self::get_project_versions(
+                            &project_id,
+                            Some(CacheBehaviour::MustRevalidate),
+                            &state.pool,
+                            &state.api_semaphore,
+                        )
+                        .await?;
+                        Ok::<(), crate::Error>(())
+                    });
+                }
+
+                return match (row.has_data, row.summaries) {
+                    (true, Some(summaries)) => {
+                        Ok(Some(serde_json::from_str(&summaries)?))
+                    }
+                    _ => Ok(None),
+                };
+            }
+        }
+
+        Ok(Self::get_project_versions(
+            project_id,
+            cache_behaviour,
+            pool,
+            fetch_semaphore,
+        )
+        .await?
+        .map(|versions| {
+            versions
+                .into_iter()
+                .map(|version| CachedVersionSummary {
+                    id: version.id,
+                    version_type: version.version_type,
+                    date_published: version.date_published,
+                })
+                .collect()
+        }))
+    }
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct CachedVersionSummary {
+    pub id: String,
+    pub version_type: String,
+    pub date_published: DateTime<Utc>,
 }
 
 pub async fn cache_file_hash_metadata(

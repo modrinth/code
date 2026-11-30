@@ -1,0 +1,40 @@
+{
+  "db_name": "SQLite",
+  "query": "\n                SELECT\n                    expires,\n                    data IS NOT NULL AS \"has_data!: bool\",\n                    (\n                        SELECT json_group_array(json_object(\n                            'id', json_extract(version.value, '$.id'),\n                            'version_type', json_extract(version.value, '$.version_type'),\n                            'date_published', json_extract(version.value, '$.date_published')\n                        ))\n                        FROM json_each(cache.data, '$.versions') version\n                    ) AS \"summaries?: String\"\n                FROM cache\n                WHERE data_type = 'project_versions' AND id = $1\n                ",
+  "describe": {
+    "columns": [
+      {
+        "name": "expires",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "cache",
+            "name": "expires"
+          }
+        }
+      },
+      {
+        "name": "has_data!: bool",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "summaries?: String",
+        "ordinal": 2,
+        "type_info": "Null",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "e4c9bbb801a79918d744e5c49fcb8712b0adca4216f784bc50103c8174be8b87"
+}

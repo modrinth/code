@@ -9,7 +9,8 @@ use crate::state::instances::{
     InstanceInstallCandidate, InstanceInstallTarget, InstanceLink,
 };
 use crate::state::{
-    CacheBehaviour, CachedEntry, CachedFile, ContentFile, ContentItem,
+    CacheBehaviour, CachedEntry, CachedFile, CachedVersionSummary,
+    ContentFile, ContentItem,
     ContentItemOwner, ContentItemProject, ContentItemVersion, Dependency,
     LinkedModpackInfo, ModLoader, Organization, OwnerType, Project,
     ProjectType, ReleaseChannel, TeamMember, Version, VersionEnvironment,
@@ -252,17 +253,21 @@ async fn list_content_inner(
     read_mode: ContentReadMode,
     state: &State,
 ) -> crate::Result<Vec<ContentItem>> {
+    let mut timer =
+        crate::util::timing::StageTimer::new("list_content_inner", instance_id);
     let resolved = resolve_content_scope_with_instance(
         instance_id,
         content_set_id,
         &state.pool,
     )
     .await?;
+    timer.mark("resolve_content_scope");
     let link = sqlite::instance_rows::get_instance_link(
         &resolved.instance.id,
         &state.pool,
     )
     .await?;
+    timer.mark("get_instance_link");
     let imported_modpack_scope = is_imported_modpack_scope(&link);
     let linked_modpack_source_kind = linked_modpack_source_kind(&link);
     let modpack_ids = if imported_modpack_scope {
@@ -280,6 +285,7 @@ async fn list_content_inner(
             None => None,
         }
     };
+    timer.mark("modpack_identifiers");
     let filter = if imported_modpack_scope {
         ContentFilter::ExcludeSourceKind {
             source_kind: ContentSourceKind::ImportedModpack,
@@ -305,16 +311,19 @@ async fn list_content_inner(
         read_mode,
     )
     .await?;
+    timer.mark("content_projects_for_scope");
     let files = files.into_iter().collect::<Vec<_>>();
 
-    content_files_to_content_items(
+    let items = content_files_to_content_items(
         &resolved.instance,
         resolved.content_set.loader,
         &files,
         cache_behaviour,
         state,
     )
-    .await
+    .await;
+    timer.mark("content_files_to_content_items");
+    items
 }
 
 pub(crate) async fn list_linked_modpack_content(
@@ -440,7 +449,7 @@ pub(crate) async fn get_linked_modpack_info(
             &state.pool,
             &state.api_semaphore,
         ),
-        CachedEntry::get_project_versions(
+        CachedEntry::get_project_version_summaries(
             &project_id,
             cache_behaviour,
             &state.pool,
@@ -460,7 +469,7 @@ pub(crate) async fn get_linked_modpack_info(
                     &state.pool,
                     &state.api_semaphore,
                 ),
-                CachedEntry::get_project_versions(
+                CachedEntry::get_project_version_summaries(
                     &version_project_id,
                     cache_behaviour,
                     &state.pool,
@@ -507,17 +516,27 @@ pub(crate) async fn get_linked_modpack_info(
                 })
         })
     };
-    let (has_update, update_version_id, update_version) = version
-        .as_ref()
-        .map(|version| {
-            check_modpack_update(
-                &version_id,
-                version,
-                all_versions,
-                resolved.instance.update_channel,
+    let update_version_id = version.as_ref().and_then(|version| {
+        check_modpack_update(
+            &version_id,
+            version,
+            all_versions,
+            resolved.instance.update_channel,
+        )
+    });
+    let update_version = match &update_version_id {
+        Some(update_version_id) => {
+            CachedEntry::get_version(
+                update_version_id,
+                cache_behaviour,
+                &state.pool,
+                &state.api_semaphore,
             )
-        })
-        .unwrap_or((false, None, None));
+            .await?
+        }
+        None => None,
+    };
+    let has_update = update_version_id.is_some();
 
     Ok(Some(LinkedModpackInfo {
         project,
@@ -689,6 +708,10 @@ async fn content_projects_for_scope_inner(
     packs_only: bool,
     read_mode: ContentReadMode,
 ) -> crate::Result<DashMap<String, ContentFile>> {
+    let mut timer = crate::util::timing::StageTimer::new(
+        "content_projects_for_scope",
+        &resolved.instance.id,
+    );
     let mut files = match read_mode {
         ContentReadMode::Indexed => {
             sqlite::content_rows::get_instance_files(
@@ -701,6 +724,7 @@ async fn content_projects_for_scope_inner(
             sync_instance_content_files(&resolved.instance, state).await?
         }
     };
+    timer.mark("get_instance_files");
     if packs_only {
         files.retain(|file| {
             matches!(
@@ -725,6 +749,16 @@ async fn content_projects_for_scope_inner(
         &state.pool,
     )
     .await?;
+    timer.mark("entries_and_locks");
+    files.retain(|file| {
+        !file.missing
+            && project_type_for_file(file).is_some()
+            && !excluded_before_lookup(
+                filter,
+                &file.sha1,
+                entries_by_file_id.get(file.id.as_str()).copied(),
+            )
+    });
     let hashes = files
         .iter()
         .map(|file| file.sha1.as_str())
@@ -736,6 +770,7 @@ async fn content_projects_for_scope_inner(
         &state.api_semaphore,
     )
     .await?;
+    timer.mark("cache_get_file_many");
     let file_info_by_hash = file_info
         .into_iter()
         .map(|file| (file.hash.clone(), file))
@@ -751,6 +786,7 @@ async fn content_projects_for_scope_inner(
         )
         .await?
     };
+    timer.mark("installed_update_channels");
     let update_keys = files
         .iter()
         .filter(|_| !packs_only)
@@ -773,74 +809,69 @@ async fn content_projects_for_scope_inner(
         .collect::<Vec<_>>();
     let update_key_refs =
         update_keys.iter().map(String::as_str).collect::<Vec<_>>();
-    let file_updates = CachedEntry::get_file_update_many(
-        &update_key_refs,
+    let revalidate_updates = matches!(
         cache_behaviour,
-        &state.pool,
-        &state.api_semaphore,
-    )
-    .await?;
-    let mut updates_by_hash =
+        Some(CacheBehaviour::MustRevalidate | CacheBehaviour::Bypass)
+    );
+    let file_updates = if revalidate_updates {
+        CachedEntry::get_file_update_many(
+            &update_key_refs,
+            cache_behaviour,
+            &state.pool,
+            &state.api_semaphore,
+        )
+        .await?
+    } else {
+        CachedEntry::get_cached_file_update_many(&update_key_refs, &state.pool)
+            .await?
+    };
+    timer.mark("cache_get_file_update_many");
+    let mut updates_by_hash = if revalidate_updates {
         super::check_content_updates::resolve_update_versions(
             file_updates,
             cache_behaviour,
             state,
         )
-        .await?;
+        .await?
+    } else {
+        super::check_content_updates::resolve_cached_update_versions(
+            file_updates,
+            &state.pool,
+        )
+        .await?
+    };
+    timer.mark("resolve_update_versions");
     let output = DashMap::new();
 
     for file in files {
-        if file.missing {
-            continue;
-        }
-
         let Some(project_type) = project_type_for_file(&file) else {
             continue;
         };
         let metadata = file_info_by_hash.get(&file.sha1).cloned();
         let entry = entries_by_file_id.get(file.id.as_str()).copied();
+        let entry_project_id =
+            entry.and_then(|entry| entry.project_id.as_deref());
 
         match filter {
-            ContentFilter::All => {}
-            ContentFilter::ExcludeModpack(ids) => {
+            ContentFilter::ExcludeModpack(ids)
                 if ids.is_modpack_file(
                     &file.sha1,
                     metadata.as_ref(),
-                    entry.and_then(|entry| entry.project_id.as_deref()),
-                ) {
-                    continue;
-                }
+                    entry_project_id,
+                ) =>
+            {
+                continue;
             }
-            ContentFilter::ExcludeSourceKind {
-                source_kind,
-                exclude_untracked,
-            } => {
-                if entry.is_some_and(|entry| entry.source_kind == source_kind)
-                    || (exclude_untracked && entry.is_none())
-                {
-                    continue;
-                }
-            }
-            ContentFilter::OnlyModpack(ids) => {
+            ContentFilter::OnlyModpack(ids)
                 if !ids.is_modpack_file(
                     &file.sha1,
                     metadata.as_ref(),
-                    entry.and_then(|entry| entry.project_id.as_deref()),
-                ) {
-                    continue;
-                }
+                    entry_project_id,
+                ) =>
+            {
+                continue;
             }
-            ContentFilter::OnlySourceKind {
-                source_kind,
-                include_untracked,
-            } => {
-                if !(entry
-                    .is_some_and(|entry| entry.source_kind == source_kind)
-                    || include_untracked && entry.is_none())
-                {
-                    continue;
-                }
-            }
+            _ => {}
         }
 
         let update_version_id = metadata.as_ref().and_then(|metadata| {
@@ -884,6 +915,35 @@ async fn content_projects_for_scope_inner(
     }
 
     Ok(output)
+}
+
+fn excluded_before_lookup(
+    filter: ContentFilter<'_>,
+    hash: &str,
+    entry: Option<&ContentEntry>,
+) -> bool {
+    match filter {
+        ContentFilter::All | ContentFilter::OnlyModpack(_) => false,
+        ContentFilter::ExcludeModpack(ids) => ids.is_modpack_file(
+            hash,
+            None,
+            entry.and_then(|entry| entry.project_id.as_deref()),
+        ),
+        ContentFilter::ExcludeSourceKind {
+            source_kind,
+            exclude_untracked,
+        } => {
+            entry.is_some_and(|entry| entry.source_kind == source_kind)
+                || (exclude_untracked && entry.is_none())
+        }
+        ContentFilter::OnlySourceKind {
+            source_kind,
+            include_untracked,
+        } => {
+            !(entry.is_some_and(|entry| entry.source_kind == source_kind)
+                || include_untracked && entry.is_none())
+        }
+    }
 }
 
 async fn get_installed_update_channels(
@@ -956,6 +1016,10 @@ async fn content_files_to_content_items(
     cache_behaviour: Option<CacheBehaviour>,
     state: &State,
 ) -> crate::Result<Vec<ContentItem>> {
+    let mut timer = crate::util::timing::StageTimer::new(
+        "content_files_to_content_items",
+        &instance.id,
+    );
     let project_ids = files
         .iter()
         .filter_map(|(_, file)| {
@@ -980,11 +1044,13 @@ async fn content_files_to_content_items(
         &state.api_semaphore,
     )
     .await?;
+    timer.mark("resolve_metadata");
     let embedded_metadata =
         super::embedded_content_metadata::resolve_embedded_content_metadata(
             instance, loader, files, state,
         )
         .await?;
+    timer.mark("embedded_metadata");
     let instance_path = state.directories.instances_dir().join(&instance.path);
     let paths = files
         .iter()
@@ -1006,6 +1072,7 @@ async fn content_files_to_content_items(
                 .collect()
         })
         .await?;
+    timer.mark("modification_times");
     let mut items = files
         .iter()
         .enumerate()
@@ -1308,12 +1375,10 @@ fn linked_modpack_source_kind(
 fn check_modpack_update(
     installed_version_id: &str,
     installed_version: &Version,
-    all_versions: Option<Vec<Version>>,
+    all_versions: Option<Vec<CachedVersionSummary>>,
     preferred_update_channel: ReleaseChannel,
-) -> (bool, Option<String>, Option<Version>) {
-    let Some(versions) = all_versions else {
-        return (false, None, None);
-    };
+) -> Option<String> {
+    let versions = all_versions?;
     let installed_channel =
         ReleaseChannel::from_version_type(&installed_version.version_type);
     let effective_channel =
@@ -1337,14 +1402,10 @@ fn check_modpack_update(
         newer_versions
             .sort_by_key(|version| std::cmp::Reverse(version.date_published));
 
-        if let Some(newest) = newer_versions.first() {
-            return (true, Some(newest.id.clone()), Some((*newest).clone()));
-        }
-
-        return (false, None, None);
+        return newer_versions.first().map(|newest| newest.id.clone());
     }
 
-    (false, None, None)
+    None
 }
 
 #[derive(Clone, Debug)]

@@ -276,6 +276,29 @@ pub(super) async fn resolve_update_versions(
         &state.api_semaphore,
     )
     .await?;
+    Ok(group_update_versions(updates, versions))
+}
+
+pub(super) async fn resolve_cached_update_versions(
+    updates: Vec<CachedFileUpdate>,
+    pool: &sqlx::SqlitePool,
+) -> crate::Result<HashMap<String, Vec<crate::state::Version>>> {
+    if updates.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let version_ids = updates
+        .iter()
+        .map(|update| update.update_version_id.as_str())
+        .collect::<Vec<_>>();
+    let versions =
+        CachedEntry::get_cached_version_many(&version_ids, pool).await?;
+    Ok(group_update_versions(updates, versions))
+}
+
+fn group_update_versions(
+    updates: Vec<CachedFileUpdate>,
+    versions: Vec<crate::state::Version>,
+) -> HashMap<String, Vec<crate::state::Version>> {
     let versions_by_id = versions
         .into_iter()
         .map(|version| (version.id.clone(), version))
@@ -287,5 +310,5 @@ pub(super) async fn resolve_update_versions(
             output.entry(update.hash).or_default().push(version.clone());
         }
     }
-    Ok(output)
+    output
 }
