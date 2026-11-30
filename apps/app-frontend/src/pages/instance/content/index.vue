@@ -421,7 +421,7 @@ watch(
 )
 
 const managedContentSummary = computed(() =>
-	modpackContentCountsQuery.isLoading.value && modpackContentCountsQuery.data.value === undefined
+	modpackContentCountsQuery.isLoading.value
 		? undefined
 		: summarizeManagedContentCounts(
 				instance.value.link ? (modpackContentCountsQuery.data.value ?? {}) : {},
@@ -438,7 +438,7 @@ const managedContent = computed<ManagedContentData | null>(() => {
 
 	if (
 		(linkType === 'server_project' || linkType === 'server_project_modpack') &&
-		!managedContentSummary.value?.some((item) => item.count > 0)
+		!managedContentSummary.value?.length
 	) {
 		return null
 	}

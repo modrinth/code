@@ -45,7 +45,7 @@ export function summarizeManagedContent(items: ContentItem[]): ManagedContentSum
 
 export function summarizeManagedContentCounts(
 	typeCounts: Partial<Record<string, number>>,
-	items: ContentItem[] = [],
+	items: ContentItem[],
 ): ManagedContentSummaryItem[] {
 	const counts = new Map<ManagedContentSummaryType, number>()
 	for (const [projectType, count] of Object.entries(typeCounts)) {

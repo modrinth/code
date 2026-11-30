@@ -45,9 +45,6 @@ pub(crate) async fn refresh_content_updates(
     instance_id: &str,
     state: &State,
 ) -> crate::Result<()> {
-    let instance = instance_rows::get_instance_by_id(instance_id, &state.pool)
-        .await?
-        .ok_or(crate::ErrorKind::InputError("unknown instance".to_string()))?;
     tokio::try_join!(
         check_content_updates_with_cache_behaviours(
             instance_id,
@@ -55,7 +52,7 @@ pub(crate) async fn refresh_content_updates(
             Some(CacheBehaviour::Bypass),
             state,
         ),
-        super::refresh_linked_modpack_update(&instance, state),
+        super::refresh_linked_modpack_update(instance_id, state),
     )?;
 
     Ok(())
@@ -281,29 +278,6 @@ pub(super) async fn resolve_update_versions(
         &state.api_semaphore,
     )
     .await?;
-    Ok(group_update_versions(updates, versions))
-}
-
-pub(super) async fn resolve_cached_update_versions(
-    updates: Vec<CachedFileUpdate>,
-    pool: &sqlx::SqlitePool,
-) -> crate::Result<HashMap<String, Vec<crate::state::Version>>> {
-    if updates.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let version_ids = updates
-        .iter()
-        .map(|update| update.update_version_id.as_str())
-        .collect::<Vec<_>>();
-    let versions =
-        CachedEntry::get_cached_version_many(&version_ids, pool).await?;
-    Ok(group_update_versions(updates, versions))
-}
-
-fn group_update_versions(
-    updates: Vec<CachedFileUpdate>,
-    versions: Vec<crate::state::Version>,
-) -> HashMap<String, Vec<crate::state::Version>> {
     let versions_by_id = versions
         .into_iter()
         .map(|version| (version.id.clone(), version))
@@ -315,5 +289,5 @@ fn group_update_versions(
             output.entry(update.hash).or_default().push(version.clone());
         }
     }
-    output
+    Ok(output)
 }

@@ -10,9 +10,8 @@ use crate::state::instances::{
 };
 use crate::state::{
     CacheBehaviour, CachedEntry, CachedFile, CachedFileUpdate, ContentFile,
-    ContentItem,
-    ContentItemOwner, ContentItemProject, ContentItemVersion, Dependency,
-    LinkedModpackInfo, ModLoader, Organization, OwnerType, Project,
+    ContentItem, ContentItemOwner, ContentItemProject, ContentItemVersion,
+    Dependency, LinkedModpackInfo, ModLoader, Organization, OwnerType, Project,
     ProjectType, ReleaseChannel, TeamMember, Version, VersionEnvironment,
     VersionV3,
 };
@@ -886,11 +885,10 @@ async fn content_projects_for_scope_inner(
         .collect::<Vec<_>>();
     let update_key_refs =
         update_keys.iter().map(String::as_str).collect::<Vec<_>>();
-    let revalidate_updates = matches!(
+    let file_updates = if matches!(
         cache_behaviour,
         Some(CacheBehaviour::MustRevalidate | CacheBehaviour::Bypass)
-    );
-    let file_updates = if revalidate_updates {
+    ) {
         CachedEntry::get_file_update_many(
             &update_key_refs,
             cache_behaviour,
@@ -903,20 +901,13 @@ async fn content_projects_for_scope_inner(
             .await?
     };
     timer.mark("cache_get_file_update_many");
-    let mut updates_by_hash = if revalidate_updates {
+    let mut updates_by_hash =
         super::check_content_updates::resolve_update_versions(
             file_updates,
             cache_behaviour,
             state,
         )
-        .await?
-    } else {
-        super::check_content_updates::resolve_cached_update_versions(
-            file_updates,
-            &state.pool,
-        )
-        .await?
-    };
+        .await?;
     timer.mark("resolve_update_versions");
     let output = DashMap::new();
 
@@ -1481,19 +1472,27 @@ async fn linked_modpack_update(
         )
         .await
     } else {
-        Ok(CachedEntry::get_cached_file_update_many(&[&key], &state.pool)
-            .await?
-            .into_iter()
-            .next())
+        Ok(
+            CachedEntry::get_cached_file_update_many(&[&key], &state.pool)
+                .await?
+                .into_iter()
+                .next(),
+        )
     }
 }
 
 pub(crate) async fn refresh_linked_modpack_update(
-    instance: &Instance,
+    instance_id: &str,
     state: &State,
 ) -> crate::Result<()> {
+    let Some(instance) =
+        sqlite::instance_rows::get_instance_by_id(instance_id, &state.pool)
+            .await?
+    else {
+        return Ok(());
+    };
     let Some((_, version_id)) =
-        linked_modpack_ids_for_instance(&instance.id, &state.pool).await?
+        linked_modpack_ids_for_instance(instance_id, &state.pool).await?
     else {
         return Ok(());
     };

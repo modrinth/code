@@ -706,8 +706,10 @@ pub async fn instance_get_linked_modpack_content(
 pub async fn instance_get_linked_modpack_content_counts(
     instance_id: &str,
 ) -> Result<HashMap<ProjectType, u32>> {
-    Ok(theseus::instance::get_linked_modpack_content_counts(instance_id)
-        .await?)
+    Ok(
+        theseus::instance::get_linked_modpack_content_counts(instance_id)
+            .await?,
+    )
 }
 
 #[tauri::command]
