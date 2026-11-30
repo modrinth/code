@@ -135,7 +135,7 @@ impl FromStr for StringCsv {
 
 vars! {
     SENTRY_ENVIRONMENT: String = "development";
-    SENTRY_TRACES_SAMPLE_RATE: f32 = 0.1f32;
+    SENTRY_TRACES_SAMPLE_RATE: f32 = 0.05f32;
     SITE_URL: String = "http://localhost:3000";
     CDN_URL: String = "file:///tmp/modrinth";
     LABRINTH_ADMIN_KEY: String = "";
