@@ -837,7 +837,7 @@
     "message": "Continue with passkey"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Sign in with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} } to continue."
+    "message": "You last signed in with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "Reauthenticate"
@@ -849,7 +849,7 @@
     "message": "Sign in with {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} needs to be reauthenticated."
+    "message": "Sign in as {name} to continue"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Send recovery email"
