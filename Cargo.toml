@@ -105,11 +105,9 @@ enum_dispatch = { version = "0.3.13" }
 enumset = "1.1.14"
 figment = { version = "0.10.19" }
 flate2 = "1.1.10"
-foldhash = { version = "0.2.0" }
 fs4 = { version = "1.1.0", default-features = false }
 fuser = "0.18.0"
 futures = "0.3.34"
-futures-lite = "2.6.1"
 futures-util = "0.3.34"
 glam = "0.34.3"
 gltf = "1.4.1"
@@ -176,7 +174,6 @@ native-dialog = "0.9.7"
 neverbounce = { path = "packages/neverbounce" }
 notify = { version = "8.2.0", default-features = false }
 notify-debouncer-full = { version = "0.6.0", default-features = false }
-notify-debouncer-mini = { version = "0.7.0", default-features = false }
 objc2 = "0.6.4"
 objc2-app-kit = "0.3.2"
 objc2-foundation = "0.3.2"
