@@ -19,8 +19,8 @@ use crate::api::instance::{
 use crate::api::pack::install_from::CreatePackLocation;
 use crate::state::instances::adapters::sqlite::content_rows;
 use crate::state::{
-    CachedEntry, ContentSetSyncStatus, ContentSourceKind, InstanceLink,
-    ProjectType, SharedInstanceAttachmentInput, State,
+    CacheBehaviour, CachedEntry, ContentSetSyncStatus, ContentSourceKind,
+    InstanceLink, ProjectType, SharedInstanceAttachmentInput, State,
 };
 use crate::util::fetch::{DownloadReason, REQWEST_CLIENT};
 use anyhow::{Context, bail};
@@ -254,7 +254,10 @@ impl SharedInstanceApplyPlan {
             .projects
             .values()
             .filter(|current| {
+                // Versions that are still requested but whose metadata is
+                // unavailable are missing from `desired`; keep them installed.
                 !desired.projects.contains_key(&current.version_id)
+                    && !data.modrinth_ids.contains(&current.version_id)
             })
             .cloned()
             .collect();
@@ -798,10 +801,9 @@ async fn desired_shared_instance_content(
     let mut content = DesiredSharedInstanceContent::default();
 
     for version_id in &data.modrinth_ids {
-        let version =
-            versions_by_id.get(version_id).ok_or(ErrorKind::InputError(
-                format!("shared instance version {version_id} was not found"),
-            ))?;
+        let Some(version) = versions_by_id.get(version_id) else {
+            continue;
+        };
         content.projects.insert(
             version.id.clone(),
             DesiredSharedInstanceProject {
@@ -853,9 +855,11 @@ async fn shared_instance_versions_by_id(
     let mut ids = version_ids.iter().map(String::as_str).collect::<Vec<_>>();
     ids.sort_unstable();
     ids.dedup();
+    // Fetch failures must fail the job rather than being silently treated as
+    // unavailable versions; successful responses may still omit versions.
     let versions = CachedEntry::get_version_many(
         &ids,
-        None,
+        Some(CacheBehaviour::StaleWhileRevalidate),
         &state.pool,
         &state.api_semaphore,
     )
@@ -867,9 +871,10 @@ async fn shared_instance_versions_by_id(
 
     for id in ids {
         if !versions_by_id.contains_key(id) {
-            bail!(ErrorKind::InputError(format!(
-                "shared instance version {id} was not found"
-            )));
+            tracing::warn!(
+                version_id = id,
+                "Skipping shared instance version that is unavailable to this user"
+            );
         }
     }
 
@@ -1270,18 +1275,15 @@ async fn install_shared_instance_downloads(
     let versions = shared_instance_versions_by_id(&version_ids, state).await?;
     let mut mods = mods
         .into_iter()
-        .map(|install| {
-            let size = versions
-                .get(install.version_id)
-                .and_then(|version| {
-                    version
-                        .files
-                        .iter()
-                        .find(|file| file.primary)
-                        .or_else(|| version.files.first())
-                })
+        .filter_map(|install| {
+            let version = versions.get(install.version_id)?;
+            let size = version
+                .files
+                .iter()
+                .find(|file| file.primary)
+                .or_else(|| version.files.first())
                 .map_or(0, |file| u64::from(file.size));
-            (install, size)
+            Some((install, size))
         })
         .collect::<Vec<_>>();
     mods.sort_by_key(|(_, size)| Reverse(*size));
