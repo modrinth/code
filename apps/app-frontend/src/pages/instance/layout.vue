@@ -180,6 +180,7 @@ import {
 	instanceContentQueryOptions,
 	instanceDetailQueryOptions,
 	instanceKeys,
+	instanceLinkedContentCountsQueryOptions,
 	instanceLinkedProjectQueryOptions,
 	instanceProcessesQueryOptions,
 } from './query-options'
@@ -358,10 +359,17 @@ async function ensureCriticalContent(targetInstanceId: string) {
 	)
 }
 
+async function prefetchLinkedContentCounts(targetInstanceId: string) {
+	const instance = await queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId))
+	if (!instance.link || instance.install_stage !== 'installed') return
+	await queryClient.prefetchQuery(instanceLinkedContentCountsQueryOptions(targetInstanceId))
+}
+
 async function ensureCriticalInstanceData(targetInstanceId: string) {
 	await Promise.all([
 		queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId)),
 		ensureCriticalContent(targetInstanceId),
+		prefetchLinkedContentCounts(targetInstanceId),
 	])
 }
 

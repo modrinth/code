@@ -21,7 +21,8 @@ pub(crate) use self::commands::{
     list_instances, refresh_all_instances, remove_instance,
 };
 pub(crate) use self::commands::{
-    dependencies_to_content_items, get_content_projects,
+    count_linked_modpack_content, dependencies_to_content_items,
+    get_content_projects,
     get_installed_project_ids_for_instance, get_instance_install_candidates,
     get_linked_modpack_info, list_content, list_content_sets,
     list_indexed_content, list_linked_modpack_content, refresh_content_updates,

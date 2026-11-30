@@ -111,7 +111,7 @@ import {
 	type ManagedContentVersion,
 	provideContentManager,
 	ReadyTransition,
-	summarizeManagedContent,
+	summarizeManagedContentCounts,
 	UnknownFileWarningModal,
 	type UpdateAllSelection,
 	useDebugLogger,
@@ -155,7 +155,11 @@ import { highlightModInInstance } from '@/helpers/utils.js'
 import { injectContentInstall } from '@/providers/content-install'
 
 import { injectInstancePage } from '../instance-context'
-import { instanceContentQueryOptions, instanceKeys } from '../query-options'
+import {
+	instanceContentQueryOptions,
+	instanceKeys,
+	instanceLinkedContentCountsQueryOptions,
+} from '../query-options'
 import { injectSharedInstance } from '../shared-instance-context'
 
 const messages = defineMessages({
@@ -359,18 +363,23 @@ const unknownFileWarningModal = ref<InstanceType<typeof UnknownFileWarningModal>
 const unknownFileName = ref('')
 let resolveUnknownFileConfirmation: ((confirmed: boolean) => void) | null = null
 
+const modpackContentEnabled = computed(
+	() =>
+		!!instance.value?.id && !!instance.value?.link && instance.value.install_stage === 'installed',
+)
 const modpackContentQueryKey = computed(() => instanceKeys.linkedContent(instance.value.id))
 const modpackContentQuery = useQuery({
 	queryKey: modpackContentQueryKey,
 	networkMode: 'always',
 	queryFn: () => get_linked_modpack_content(instance.value.id),
-	enabled: computed(
-		() =>
-			!!instance.value?.id &&
-			!!instance.value?.link &&
-			instance.value.install_stage === 'installed',
-	),
+	enabled: modpackContentEnabled,
 })
+const modpackContentCountsQuery = useQuery(
+	computed(() => ({
+		...instanceLinkedContentCountsQueryOptions(instance.value.id),
+		enabled: modpackContentEnabled.value,
+	})),
+)
 
 const hasSharedManagedContent = computed(() => {
 	if (instance.value.shared_instance?.role === 'owner') return false
@@ -383,15 +392,18 @@ const hasSharedManagedContent = computed(() => {
 	)
 })
 
-const managedContentItems = computed(() => {
-	const linkedContent = instance.value.link ? (modpackContentQuery.data.value ?? []) : []
-	const sourcedContent = hasSharedManagedContent.value
+const sourcedManagedContentItems = computed(() =>
+	hasSharedManagedContent.value
 		? projects.value.filter((item) =>
 				['server_project', 'shared_instance'].includes(item.source_kind ?? ''),
 			)
-		: []
+		: [],
+)
 
-	return dedupeManagedContentItems([...linkedContent, ...sourcedContent])
+const managedContentItems = computed(() => {
+	const linkedContent = instance.value.link ? (modpackContentQuery.data.value ?? []) : []
+
+	return dedupeManagedContentItems([...linkedContent, ...sourcedManagedContentItems.value])
 })
 
 const highlightedManagedItemId = computed(() =>
@@ -409,9 +421,12 @@ watch(
 )
 
 const managedContentSummary = computed(() =>
-	modpackContentQuery.isLoading.value && modpackContentQuery.data.value === undefined
+	modpackContentCountsQuery.isLoading.value && modpackContentCountsQuery.data.value === undefined
 		? undefined
-		: summarizeManagedContent(managedContentItems.value),
+		: summarizeManagedContentCounts(
+				instance.value.link ? (modpackContentCountsQuery.data.value ?? {}) : {},
+				sourcedManagedContentItems.value,
+			),
 )
 
 const managedContent = computed<ManagedContentData | null>(() => {
@@ -423,7 +438,7 @@ const managedContent = computed<ManagedContentData | null>(() => {
 
 	if (
 		(linkType === 'server_project' || linkType === 'server_project_modpack') &&
-		managedContentItems.value.length === 0
+		!managedContentSummary.value?.some((item) => item.count > 0)
 	) {
 		return null
 	}

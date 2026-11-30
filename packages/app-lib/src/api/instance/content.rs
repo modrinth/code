@@ -4,6 +4,7 @@ use crate::state::{
     ProjectType, State,
 };
 use dashmap::DashMap;
+use std::collections::HashMap;
 
 #[tracing::instrument]
 pub async fn sync_content_files(
@@ -98,13 +99,34 @@ pub async fn get_linked_modpack_content(
     cache_behaviour: Option<CacheBehaviour>,
 ) -> crate::Result<Vec<ContentItem>> {
     let state = State::get().await?;
-    crate::state::list_linked_modpack_content(
+    let mut timer = crate::util::timing::StageTimer::new(
+        "get_linked_modpack_content",
+        instance_id,
+    );
+    let items = crate::state::list_linked_modpack_content(
         instance_id,
         None,
         cache_behaviour,
         &state,
     )
-    .await
+    .await;
+    timer.mark("total");
+    items
+}
+
+#[tracing::instrument]
+pub async fn get_linked_modpack_content_counts(
+    instance_id: &str,
+) -> crate::Result<HashMap<ProjectType, u32>> {
+    let state = State::get().await?;
+    let mut timer = crate::util::timing::StageTimer::new(
+        "get_linked_modpack_content_counts",
+        instance_id,
+    );
+    let counts =
+        crate::state::count_linked_modpack_content(instance_id, &state).await;
+    timer.mark("total");
+    counts
 }
 
 #[tracing::instrument]

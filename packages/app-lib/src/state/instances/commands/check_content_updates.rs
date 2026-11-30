@@ -45,13 +45,18 @@ pub(crate) async fn refresh_content_updates(
     instance_id: &str,
     state: &State,
 ) -> crate::Result<()> {
-    check_content_updates_with_cache_behaviours(
-        instance_id,
-        None,
-        Some(CacheBehaviour::Bypass),
-        state,
-    )
-    .await?;
+    let instance = instance_rows::get_instance_by_id(instance_id, &state.pool)
+        .await?
+        .ok_or(crate::ErrorKind::InputError("unknown instance".to_string()))?;
+    tokio::try_join!(
+        check_content_updates_with_cache_behaviours(
+            instance_id,
+            None,
+            Some(CacheBehaviour::Bypass),
+            state,
+        ),
+        super::refresh_linked_modpack_update(&instance, state),
+    )?;
 
     Ok(())
 }
