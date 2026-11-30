@@ -65,15 +65,30 @@
 					<p v-if="section.collections.length === 0" class="m-0 px-2 py-2 text-sm text-secondary">
 						No collections
 					</p>
-					<Checkbox
+					<div
 						v-for="collection in section.collections"
 						:key="collection.id"
-						:model-value="containsProject(collection)"
-						:disabled="isPendingCollection(collection.id)"
-						:label="collection.name"
-						class="popout-checkbox"
-						@update:model-value="toggleProject.mutate(collection)"
-					/>
+						class="flex items-center"
+					>
+						<Checkbox
+							:model-value="containsProject(collection)"
+							:disabled="isPendingCollection(collection.id)"
+							:label="collection.name"
+							class="popout-checkbox min-w-0 flex-1"
+							@update:model-value="toggleProject.mutate(collection)"
+						/>
+						<ButtonLink
+							v-tooltip="`Open ${collection.name} in a new tab`"
+							type="quiet"
+							size="sm"
+							target="_blank"
+							:to="`/collection/${collection.id}`"
+							class="!w-8 shrink-0 !rounded-full !px-0"
+							:aria-label="`Open ${collection.name} in a new tab`"
+						>
+							<ExternalIcon aria-hidden="true" />
+						</ButtonLink>
+					</div>
 				</Accordion>
 			</div>
 		</template>
@@ -82,9 +97,10 @@
 
 <script setup lang="ts">
 import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
-import { CircleStarIcon, DropdownIcon, ListTodoIcon, StarIcon } from '@modrinth/assets'
+import { CircleStarIcon, DropdownIcon, ExternalIcon, ListTodoIcon, StarIcon } from '@modrinth/assets'
 import {
 	Accordion,
+	ButtonLink,
 	Checkbox,
 	injectModrinthClient,
 	injectNotificationManager,
