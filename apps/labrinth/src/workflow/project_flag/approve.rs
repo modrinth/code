@@ -131,16 +131,14 @@ pub async fn current_execution(
     )))
 }
 
-/// Completes only the captured run, never a later review using the same workflow ID.
-/// The workflow's finish branch does not await activities, so a requeue barrier can
-/// safely hold the project lock even if an old approval activity is waiting for it.
-pub async fn finish_execution(handle: Option<ApprovalHandle>) -> Result<()> {
+/// Terminates only the captured run without requiring a workflow worker.
+pub async fn terminate_execution(handle: Option<ApprovalHandle>) -> Result<()> {
     if let Some(handle) = handle {
         match handle
-            .signal(
-                ApproveProjectWorkflow::finish,
-                (),
-                temporalio_client::WorkflowSignalOptions::default(),
+            .terminate(
+                temporalio_client::WorkflowTerminateOptions::builder()
+                    .reason("project review ended or restarted")
+                    .build(),
             )
             .await
         {
@@ -152,16 +150,6 @@ pub async fn finish_execution(handle: Option<ApprovalHandle>) -> Result<()> {
             ) => {}
             Err(error) => return Err(error.into()),
         }
-        tokio::time::timeout(
-            Duration::from_secs(60),
-            handle.get_result(
-                temporalio_client::WorkflowGetResultOptions::builder()
-                    .follow_runs(false)
-                    .build(),
-            ),
-        )
-        .await
-        .context("waiting for project approval workflow completion")??;
     }
     Ok(())
 }
@@ -190,14 +178,64 @@ pub struct ApprovalSchedule {
     pub scheduled_for: chrono::DateTime<chrono::Utc>,
 }
 
-/// Checked under the project lock shared with cancellation.
-pub async fn approval_permitted(
+pub fn activity_execution(
     temporal: &temporalio_client::Client,
-    project_id: ProjectId,
-) -> Result<bool> {
-    Ok(status(temporal, project_id)
-        .await?
-        .is_some_and(|state| state.permits_approval()))
+    ctx: &ActivityContext,
+) -> Result<ApprovalHandle> {
+    let activity = ctx.info();
+    let workflow_id = activity
+        .workflow_id
+        .as_ref()
+        .context("approval activity has no workflow ID")?;
+    let run_id = activity
+        .workflow_run_id
+        .as_ref()
+        .filter(|run_id| !run_id.is_empty())
+        .context("approval activity has no workflow run ID")?;
+    let handle = temporal
+        .get_workflow_handle::<ApproveProjectWorkflow>(workflow_id.clone());
+    let mut info = handle.info().clone();
+    info.run_id = Some(run_id.clone());
+    Ok(ApprovalHandle::new(temporal.clone(), info))
+}
+
+/// Checked under the project lock shared with review transitions and cancellation.
+pub async fn approval_permitted(handle: &ApprovalHandle) -> Result<bool> {
+    let description = match handle
+        .describe(temporalio_client::WorkflowDescribeOptions::default())
+        .await
+    {
+        Ok(description) => description,
+        Err(temporalio_client::errors::WorkflowInteractionError::NotFound(
+            _,
+        )) => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    if description.status()
+        != temporalio_client::WorkflowExecutionStatus::Running
+    {
+        return Ok(false);
+    }
+    let state = match handle
+        .query(
+            ApproveProjectWorkflow::status,
+            (),
+            temporalio_client::WorkflowQueryOptions::builder()
+                .reject_condition(
+                    temporalio_client::QueryRejectCondition::NotOpen,
+                )
+                .build(),
+        )
+        .await
+    {
+        Ok(state) => state,
+        Err(
+            temporalio_client::errors::WorkflowQueryError::NotFound(_)
+            | temporalio_client::errors::WorkflowQueryError::Rejected { .. },
+        ) => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    Ok(state.permits_approval())
 }
 
 #[workflow]
@@ -465,18 +503,19 @@ impl ApprovalActivities {
     #[activity]
     pub async fn record_approval_schedule(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ApprovalSchedule,
     ) -> Result<bool, ActivityError> {
         if !self.config.auto_approve_enabled {
             return Ok(false);
         }
+        let execution = activity_execution(&self.temporal, &ctx)?;
         crate::routes::v3::projects::mutation::delayed_auto_approval_eligible(
             input.project_id.into(),
             &self.pool,
             &self.redis,
             false,
-            Some(&self.temporal),
+            Some(&execution),
             Some(&input),
         )
         .await
@@ -498,7 +537,7 @@ impl ApprovalActivities {
         _ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<(), ActivityError> {
-        let eligible = self.eligible(&input).await?;
+        let eligible = self.eligible(&input, None).await?;
         update_approval(&self.temporal, input.project_id, eligible).await?;
         Ok(())
     }
@@ -506,10 +545,11 @@ impl ApprovalActivities {
     #[activity]
     pub async fn auto_approval_eligible(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<bool, ActivityError> {
-        self.eligible(&input).await
+        let execution = activity_execution(&self.temporal, &ctx)?;
+        self.eligible(&input, Some(&execution)).await
     }
 }
 
@@ -517,6 +557,7 @@ impl ApprovalActivities {
     async fn eligible(
         &self,
         input: &ReconcileRulesInput,
+        execution: Option<&ApprovalHandle>,
     ) -> Result<bool, ActivityError> {
         if !self.config.auto_approve_enabled {
             return Ok(false);
@@ -526,7 +567,7 @@ impl ApprovalActivities {
             &self.pool,
             &self.redis,
             input.approval_due && input.ruleset_id.is_none(),
-            input.approval_due.then_some(&self.temporal),
+            if input.approval_due { execution } else { None },
             None,
         )
         .await

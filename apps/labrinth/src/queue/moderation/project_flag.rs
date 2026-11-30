@@ -42,7 +42,9 @@ use crate::{
         v3::disclosures::ProjectDisclosureData,
     },
     util::error::Context,
-    workflow::project_flag::scan_cache::ProjectFlagScanKind,
+    workflow::project_flag::{
+        approve::ApprovalHandle, scan_cache::ProjectFlagScanKind,
+    },
 };
 
 #[derive(Clone, Copy)]
@@ -832,7 +834,7 @@ impl ProjectFlagEngine {
         ruleset_id: uuid::Uuid,
         file_manifest_hash: blake3::Hash,
         approval_due: bool,
-        approval_workflow: Option<&temporalio_client::Client>,
+        approval_workflow: Option<&ApprovalHandle>,
     ) -> Result<()> {
         crate::routes::v3::projects::mutation::apply_project_flag_reconciliation_after_delay(
             context, result, ruleset_id, file_manifest_hash, pool, &self.redis,
