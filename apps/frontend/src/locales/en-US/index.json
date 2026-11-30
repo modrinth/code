@@ -4412,8 +4412,11 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Upload versions before adding disclosures"
   },
+  "project.settings.editing-generic-project": {
+    "message": "Editing project"
+  },
   "project.settings.editing-project": {
-    "message": "Editing {projectType}"
+    "message": "Editing {projectType} project"
   },
   "project.settings.general.name.description": {
     "message": "Avoid prefixes, suffixes, parentheticals, or added descriptions—just the project's actual name."
