@@ -149,8 +149,8 @@ const filteredGroups = computed(() => {
 		.map((group) => ({
 			...group,
 			settings: group.settings.filter((setting) =>
-				[formatMessage(group.title), setting.title, setting.description].some((text) =>
-					text.toLocaleLowerCase().includes(query),
+				[formatMessage(group.title), setting.title, setting.description].some(
+					(text) => text?.toLocaleLowerCase().includes(query) ?? false,
 				),
 			),
 		}))

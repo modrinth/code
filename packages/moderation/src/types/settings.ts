@@ -2,7 +2,7 @@ export interface SettingDefinitionBase<T> {
 	type: SettingDefinitionTypes
 	id: string
 	title: string
-	description: string
+	description?: string
 	default: T
 	onChange?(previous: T | undefined, current: T): void
 }

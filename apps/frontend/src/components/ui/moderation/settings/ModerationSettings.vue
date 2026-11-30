@@ -107,8 +107,8 @@ const filteredGroups = computed(() => {
 		.map((group) => ({
 			...group,
 			settings: group.settings.filter((setting) =>
-				[group.title, setting.title, setting.description].some((text) =>
-					text.toLowerCase().includes(query),
+				[group.title, setting.title, setting.description].some(
+					(text) => text?.toLowerCase().includes(query) ?? false,
 				),
 			),
 		}))
