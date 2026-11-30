@@ -54,7 +54,6 @@
 								class="shrink-0"
 								:disabled="removeProject.isPending.value"
 								:aria-label="`Remove ${project.name} from collection`"
-								@mousedown.prevent
 								@click="remove(project)"
 							>
 								<SpinnerIcon
