@@ -2737,6 +2737,8 @@ export namespace Labrinth {
 			user_id?: string
 			// staff only
 			collection_flags?: number
+			// `rejected` and `unknown` require moderation write access. Omitted collections are listed.
+			status?: CollectionStatus
 		}
 
 		export type EditCollectionRequest = {

@@ -224,6 +224,30 @@ function onDocumentClick(event: MouseEvent) {
 	}
 }
 
+function onFocusOut(event: FocusEvent) {
+	if (!hover.value) {
+		return
+	}
+	const next = event.relatedTarget
+	const inside =
+		next instanceof Node && (triggerEl.value?.contains(next) || floating.value?.contains(next))
+	if (inside) {
+		return
+	}
+	const ownerDocument = triggerEl.value?.ownerDocument
+	const focusDropped =
+		!(next instanceof Node) ||
+		next === ownerDocument?.body ||
+		next === ownerDocument?.documentElement
+	const pointerInside = Boolean(
+		triggerEl.value?.matches(':hover') || floating.value?.matches(':hover'),
+	)
+	if (focusDropped && pointerInside) {
+		return
+	}
+	hide()
+}
+
 function onKeydown(event: KeyboardEvent) {
 	if (event.key === 'Escape') {
 		close()
@@ -248,7 +272,7 @@ defineExpose({ show, hide: close })
 		@mouseenter="hover && scheduleShow()"
 		@mouseleave="hover && hide()"
 		@focusin="hover && show()"
-		@focusout="hover && hide()"
+		@focusout="onFocusOut"
 	>
 		<slot />
 		<Teleport :to="teleportTarget">
@@ -264,7 +288,7 @@ defineExpose({ show, hide: close })
 					@mouseenter="hover && show()"
 					@mouseleave="hover && hide()"
 					@focusin="hover && show()"
-					@focusout="hover && hide()"
+					@focusout="onFocusOut"
 				>
 					<div
 						:class="[

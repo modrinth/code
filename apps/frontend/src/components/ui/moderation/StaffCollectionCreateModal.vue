@@ -307,6 +307,7 @@ const createCollection = useMutation({
 			name: input.name,
 			description: input.description,
 			user_id: MODRINTH_USER_ID,
+			status: input.status,
 			...(input.projects?.length ? { projects: input.projects } : {}),
 			...(COLLECTION_FLAGS && input.collection_flags
 				? { collection_flags: input.collection_flags }
@@ -333,13 +334,6 @@ const createCollection = useMutation({
 				)
 			} catch (error) {
 				warnings.push(`Could not save the icon. ${collectionErrorMessage(error)}`)
-			}
-		}
-		if (input.status !== 'listed') {
-			try {
-				await client.labrinth.collections.edit(collection.id, { status: input.status })
-			} catch (error) {
-				warnings.push(`Could not save visibility. ${collectionErrorMessage(error)}`)
 			}
 		}
 		if (includeIds.length > 0 && input.status === 'listed') {

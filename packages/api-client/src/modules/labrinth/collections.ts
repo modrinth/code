@@ -10,7 +10,9 @@ export class LabrinthCollectionsModule extends AbstractModule {
 	 * Create a collection (v3).
 	 *
 	 * Staff with moderation write access may set `user_id` to create the
-	 * collection on another user's account.
+	 * collection on another user's account. `status` is stored with the
+	 * collection, so projects are not exposed before the chosen visibility
+	 * applies. Omitted status creates a listed collection.
 	 *
 	 * @param data - Collection creation data
 	 * @returns Promise resolving to the created collection

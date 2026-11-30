@@ -67,6 +67,12 @@ pub struct CollectionCreateData {
     #[serde(default)]
     /// MODERATION_WRITE-only bitfield. `1` is featured, `2` is potw. Omitted flags are empty.
     pub collection_flags: Option<CollectionFlags>,
+    #[serde(default)]
+    /// Visibility of the new collection. Omitted collections are listed.
+    ///
+    /// `rejected` and `unknown` require the `MODERATION_WRITE` scope.
+    #[schema(value_type = Option<String>)]
+    pub status: Option<CollectionStatus>,
 }
 
 #[utoipa::path(tag = "collections", responses((status = OK)))]
@@ -124,6 +130,17 @@ pub async fn collection_create(
         ));
     }
 
+    let status = collection_create_data
+        .status
+        .unwrap_or(CollectionStatus::Listed);
+    if !status.can_be_requested()
+        && !current_user.scopes.contains(Scopes::MODERATION_WRITE)
+    {
+        return Err(CreateError::CustomAuthenticationError(
+            "you do not have permission to set this status".to_string(),
+        ));
+    }
+
     crate::routes::resolve_body_refs(
         collection_create_data.projects.iter_mut().collect(),
         &Some(current_user.clone()),
@@ -153,7 +170,7 @@ pub async fn collection_create(
         user_id: owner_id,
         name: collection_create_data.name,
         description: collection_create_data.description,
-        status: CollectionStatus::Listed,
+        status,
         flags: collection_flags,
         projects: initial_project_ids
             .iter()
