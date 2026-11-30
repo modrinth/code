@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Ignora"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Ispeziona info"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Apri istanza"
   },
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Gestore di download"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Copiati"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Ispeziona info di debug"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Apri la cartella dei backup"
@@ -2498,6 +2507,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Creature ostili"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Nebbia migliorata"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Trasparenza migliorata"
   },
@@ -2672,6 +2684,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Azioni rapide"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Ripeti ricetta o scambio"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Cammina verso destra"
   },
@@ -2794,6 +2809,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Giocatori"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Presentazione DirectX"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Compila chunk"
@@ -2949,16 +2967,31 @@
     "message": "Rich Presence su Discord"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth raccoglie dati anonimizzati di analisi e utilizzo per migliorare l'esperienza utente e personalizzarla. Disabilitando questa opzione neghi il consenso e i tuoi dati non saranno più raccolti."
+    "message": "Modrinth raccoglie dati analitici e di utilizzo per aiutarci a migliorare l'app, come quali funzioni vengono usate. Questi dati non sono collegati al tuo nome, email o account Modrinth. Disabilitando questa opzione, i tuoi dati non saranno più raccolti."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Abilita telemetria"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "L'ID installazione è un identificatore generato casualmente per questa copia di Modrinth App. Non è collegato al tuo nome, email o account."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "ID installazione"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Reimposta ID installazione"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "ID installazione reimpostato"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetria"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Mostra il pulsante Copia info mentre un'installazione è in coda o in esecuzione. Verrà sempre mostrato in caso di errore o di interruzione."
+    "message": "Mostra il pulsante Ispeziona info mentre un'installazione è in coda o in esecuzione. Verrà sempre mostrato in caso di errore o di interruzione."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Mostra sempre Copia info"
+    "message": "Mostra sempre Ispeziona info"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "L'app potrebbe caricarsi più lentamente finché la cache non sarà ripristinata."
@@ -2979,7 +3012,7 @@
     "message": "Backup del database dell'app"
   },
   "app.settings.resource-management.app-directory.cancel-move": {
-    "message": "Annulla spostamento"
+    "message": "Annulla"
   },
   "app.settings.resource-management.app-directory.change": {
     "message": "Cambia cartella"
@@ -2994,7 +3027,7 @@
     "message": "Non potrai usare l'app durante il processo. Potrebbe richiedere alcuni minuti."
   },
   "app.settings.resource-management.app-directory.modal.admonition-header": {
-    "message": "Tutti i file saranno spostati"
+    "message": "Tutti i file verranno spostati"
   },
   "app.settings.resource-management.app-directory.modal.choose": {
     "message": "Scegli una cartella"

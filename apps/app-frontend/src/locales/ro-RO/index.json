@@ -203,6 +203,9 @@
   "app.behavior-settings.content.title": {
     "message": "Acasă și conținut"
   },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "Instanțele pe care le-ați ascuns din biblioteca dvs. de pe acest dispozitiv. Instanțele ascunse nu sunt sincronizate cu contul dvs. Modrinth."
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Afișează aplicația Modrinth în prim-plan la închiderea Minecraft."
   },
@@ -605,6 +608,9 @@
   "app.instance.admonitions.shared-instance.changes-header": {
     "message": "Modificările dvs. nu au fost încă partajate"
   },
+  "app.instance.admonitions.shared-instance.owner-update-body": {
+    "message": "Ați împins o actualizare la această instanță partajată din altă instalare a aplicației Modrinth. Descărcați cele mai recente modificări pentru a o gestiona în continuare."
+  },
   "app.instance.admonitions.shared-instance.publish-button": {
     "message": "Actualizare push"
   },
@@ -613,6 +619,9 @@
   },
   "app.instance.admonitions.shared-instance.removed-label": {
     "message": "Eliminat"
+  },
+  "app.instance.admonitions.shared-instance.restored-body": {
+    "message": "Această instanță a fost restaurată de la ultima versiune pe care ați apăsat-o. Orice nu te-ai împins încă, cum ar fi modificările de configurare sau conținutul de pe cealaltă instalare, nu este inclus."
   },
   "app.instance.admonitions.shared-instance.review-admonition-header": {
     "message": "Actualizare push"
@@ -716,6 +725,9 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Înapoi la instanță"
   },
+  "app.instance.server.offline.description": {
+    "message": "Acest server este momentan offline. Încă puteți lansa Minecraft, dar este posibil să nu vă puteți conecta."
+  },
   "app.instance.share.empty.description": {
     "message": "Poți distribui această instanță prietenilor tăi!"
   },
@@ -731,17 +743,32 @@
   "app.instance.share.invite-modal.user-limit-reached": {
     "message": "Această instanță a atins limita de utilizatori {limit}."
   },
+  "app.instance.share.remove-user-modal.warning-body": {
+    "message": "Dacă revocați accesul lui {username} la acest exemplu partajat, va trebui să îl invitați din nou înainte de a primi actualizări."
+  },
   "app.instance.share.sign-in.button": {
     "message": "Conectează-te"
   },
+  "app.instance.share.unable-to-connect.description": {
+    "message": "Serviciul de instanțe partajate nu este accesibil momentan, vă rugăm să încercați din nou mai târziu"
+  },
+  "app.instance.shared-instance-already-installed.body": {
+    "message": "Această instanță partajată este deja instalată ca <bold>{instanceName}</bold>. Sigur doriți să instalați o altă copie?"
+  },
   "app.instance.shared-instance-already-installed.instance": {
     "message": "Instanță"
+  },
+  "app.instance.shared-instance-wrong-account.owner-admonition-body-v2": {
+    "message": "pentru a gestiona această instanță partajată. Nu veți putea să împingeți actualizările către utilizatori."
   },
   "app.instance.worlds.delete-world-modal.delete-button": {
     "message": "Șterge lumea"
   },
   "app.instance.worlds.delete-world-modal.title": {
     "message": "Șterge lumea"
+  },
+  "app.instance.worlds.delete-world-modal.warning-body": {
+    "message": "Această lume va fi ștearsă definitiv din această instanță. Această acțiune nu poate fi anulată."
   },
   "app.instance.worlds.delete-world-modal.warning-header": {
     "message": "Se șterge {name}"
@@ -757,6 +784,12 @@
   },
   "app.instance.worlds.refreshing": {
     "message": "Se reîmprospătează..."
+  },
+  "app.instance.worlds.remove-server-modal.synced-description": {
+    "message": "Îl puteți elimina doar din această instanță sau din toate cazurile sincronizate. Eliminarea acesteia doar din această instanță va permite suprascrieri, iar această instanță nu va mai primi modificări de server sincronizate."
+  },
+  "app.instance.worlds.remove-server-modal.warning-body": {
+    "message": "Acest server va fi eliminat din lista ta de servere şi din lista de servere în joc. Îl puteți adăuga din nou mai târziu dacă știți adresa."
   },
   "app.java-detection.cancel": {
     "message": "Anulează"

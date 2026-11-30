@@ -3,7 +3,7 @@
     "message": "Завантаження Java {version}"
   },
   "app.action-bar.downloading-update": {
-    "message": "Завантаження оновлення"
+    "message": "Завантажуємо оновлення"
   },
   "app.action-bar.downloads": {
     "message": "Завантаження"
@@ -19,6 +19,9 @@
   },
   "app.action-bar.install.dismiss": {
     "message": "Відхилити"
+  },
+  "app.action-bar.install.inspect-details": {
+    "message": "Переглянути подробиці"
   },
   "app.action-bar.install.open-instance": {
     "message": "Відкрити примірник"
@@ -36,7 +39,7 @@
     "message": "Скасовано"
   },
   "app.action-bar.install.summary.cleanup-incomplete": {
-    "message": "Очищення не завершено"
+    "message": "Чищення не завершено"
   },
   "app.action-bar.install.summary.content-download-failed": {
     "message": "Не вдалося завантажити файли"
@@ -78,7 +81,7 @@
     "message": "Не вдалося зʼєднатися з Modrinth"
   },
   "app.action-bar.install.summary.no-write-permission": {
-    "message": "Бракує прав для запису"
+    "message": "Немає прав на запис"
   },
   "app.action-bar.install.summary.pack-download-failed": {
     "message": "Не вдалося встановити збірку"
@@ -159,10 +162,10 @@
     "message": "Приховати ім'я користувача над попереднім переглядом у меню «Вибір скіна»."
   },
   "app.appearance-settings.hide-nametag.title": {
-    "message": "Приховати ім'я"
+    "message": "Приховати імʼя над скіном"
   },
   "app.appearance-settings.minimize-launcher.description": {
-    "message": "Згортати Modrinth App під час запуску Minecraft."
+    "message": "Згортати Modrinth App, коли запуститься Minecraft."
   },
   "app.appearance-settings.minimize-launcher.title": {
     "message": "Згортати застосунок"
@@ -186,7 +189,7 @@
     "message": "Приховати праву бічну панель"
   },
   "app.appearance-settings.unknown-pack-warning.description": {
-    "message": "Показувати попередження про безпеку перед встановленням Modrinth Pack (.mrpack), який не розміщено на Modrinth."
+    "message": "Показувати попередження про небезпеку встановлення Modrinth Pack (.mrpack), який не розміщено на Modrinth."
   },
   "app.appearance-settings.unknown-pack-warning.title": {
     "message": "Попереджати перед установленням невідомих збірок"
@@ -306,7 +309,7 @@
     "message": "Розсинхронізувати"
   },
   "app.content.sync-data-packs-disabled": {
-    "message": "Спершу ввімкніть синхронізацію пакетів даних в налаштуваннях застосунку."
+    "message": "Спершу ввімкніть синхронізацію пакетів даних у налаштуваннях застосунку."
   },
   "app.content.sync-pack": {
     "message": "Синхронізувати"
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Менеджер завантажень"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Скопійовано"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Переглянути інформацію налагодження"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Відкрити теку резервних копій"
@@ -558,7 +567,7 @@
     "message": "У черзі на встановлення"
   },
   "app.install.phase.preparing_java": {
-    "message": "Підготовлення Java"
+    "message": "Підготовка Java"
   },
   "app.install.phase.preparing_java.downloading": {
     "message": "Завантаження Java {version}"
@@ -570,28 +579,28 @@
     "message": "Отримання Java {version}"
   },
   "app.install.phase.preparing_java.resolving": {
-    "message": "Підготовлення Java {version}"
+    "message": "Підготовка Java {version}"
   },
   "app.install.phase.preparing_java.validating": {
     "message": "Перевірка Java {version}"
   },
   "app.install.phase.reading_pack_manifest": {
-    "message": "Читання маніфесту пакета"
+    "message": "Читаємо маніфест збірки"
   },
   "app.install.phase.resolving_loader": {
-    "message": "Визначення завантажувача"
+    "message": "Визначаємо завантажувач"
   },
   "app.install.phase.resolving_minecraft": {
-    "message": "Узгодження версії Minecraft"
+    "message": "Узгоджуємо версії Minecraft"
   },
   "app.install.phase.resolving_pack": {
-    "message": "Узгодження вмісту"
+    "message": "Узгоджуємо вміст"
   },
   "app.install.phase.rolling_back": {
     "message": "Повернення"
   },
   "app.install.phase.running_loader_processors": {
-    "message": "Запуск процесорів завантажувача"
+    "message": "Запускаємо процесори завантажувача"
   },
   "app.instance.action.add-content": {
     "message": "Додати вміст"
@@ -609,7 +618,7 @@
     "message": "Грати"
   },
   "app.instance.action.stop": {
-    "message": "Зупинити"
+    "message": "Спинити"
   },
   "app.instance.actions.label": {
     "message": "Дії з примірником"
@@ -684,7 +693,7 @@
     "message": "Значок примірника"
   },
   "app.instance.card.installing": {
-    "message": "Установлення..."
+    "message": "Установлюємо..."
   },
   "app.instance.card.loading": {
     "message": "Примірник завантажується…"
@@ -708,7 +717,7 @@
     "message": "Усі дані вашого примірника будуть видалені назавжди, включно з вашими світами, налаштуваннями та всім установленим умістом."
   },
   "app.instance.confirm-delete.admonition-header": {
-    "message": "Ця дія є незворотною"
+    "message": "Цю дію неможливо скасувати"
   },
   "app.instance.confirm-delete.delete-button": {
     "message": "Видалити примірник"
@@ -768,13 +777,13 @@
     "message": "Назад до примірника"
   },
   "app.instance.server.offline.description": {
-    "message": "Цей сервер не в мережі. Ви можете запустити Minecraft, але не зможете підʼєднатися до нього."
+    "message": "Цей сервер поза мережею. Ви можете запустити Minecraft, але не підʼєднаєтесь до нього."
   },
   "app.instance.server.offline.launch-anyway": {
     "message": "Усе одно запустити"
   },
   "app.instance.server.offline.title": {
-    "message": "Сервер не в мережі"
+    "message": "Сервер поза мережею"
   },
   "app.instance.server.status.unknown": {
     "message": "Статус невідомий"
@@ -795,13 +804,13 @@
     "message": "Поділитися {name}"
   },
   "app.instance.share.invite-modal.user-limit-reached": {
-    "message": "Цей примірник досяг ліміту в {limit} користувачів."
+    "message": "Цей примірник досяг межі в {limit} користувачів."
   },
   "app.instance.share.limit-reached.description": {
     "message": "Ви вже завантажили максимальну кількість у {limit} примірників."
   },
   "app.instance.share.limit-reached.heading": {
-    "message": "Досягнено обмеження спільних примірників"
+    "message": "Досягнено межі спільних примірників"
   },
   "app.instance.share.limit-reached.manage-button": {
     "message": "Керувати спільними примірниками"
@@ -912,7 +921,7 @@
     "message": "Журнали"
   },
   "app.instance.tab.screenshots": {
-    "message": "Знімки екрана"
+    "message": "Знятки"
   },
   "app.instance.tab.share": {
     "message": "Поділитися"
@@ -951,7 +960,7 @@
     "message": "Стандартний"
   },
   "app.instance.worlds.no-worlds-description": {
-    "message": "Додати сервер або переглянути, щоб почати"
+    "message": "Додайте сервер або знайдіть його, щоб почати"
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Сервера або світи не додано"
@@ -1062,7 +1071,7 @@
     "message": "Додати фільтр"
   },
   "app.library.filter.clear": {
-    "message": "Очистити фільтри"
+    "message": "Очистити цідила"
   },
   "app.library.filter.game-version": {
     "message": "Версія гри"
@@ -1560,7 +1569,7 @@
     "message": "Вилучити обліковий запис"
   },
   "app.nav.screenshots": {
-    "message": "Знімки екрана"
+    "message": "Знятки"
   },
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Увійти до Modrinth"
@@ -1719,7 +1728,7 @@
     "message": "Змінити назву групи"
   },
   "app.screenshots.group.empty": {
-    "message": "Перетягніть, щоб додати знімки екрана."
+    "message": "Перетягніть, щоб додати знятки."
   },
   "app.screenshots.group.expand": {
     "message": "Розгорнути групу"
@@ -1749,13 +1758,13 @@
     "message": "Учора"
   },
   "app.screenshots.heading": {
-    "message": "Знімки екрана"
+    "message": "Знятки"
   },
   "app.screenshots.more-actions": {
     "message": "Інші дії"
   },
   "app.screenshots.no-results-description": {
-    "message": "Спробуйте змінити запит або фільтр."
+    "message": "Змініть запит або фільтр."
   },
   "app.screenshots.no-results-heading": {
     "message": "Немає відповідних знімків"
@@ -1785,10 +1794,10 @@
     "message": "Експортувати ZIP"
   },
   "app.screenshots.selection.global-export-filename": {
-    "message": "Знімки екрана Modrinth.zip"
+    "message": "Знятки Modrinth.zip"
   },
   "app.screenshots.selection.instance-export-filename": {
-    "message": "Знімки екрана {instance}.zip"
+    "message": "Знятки {instance}.zip"
   },
   "app.screenshots.selection.remove-from-group": {
     "message": "Вилучити з групи"
@@ -2489,6 +2498,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Ворожі сутності"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Покращений туман"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Покращена прозорість"
   },
@@ -2663,6 +2675,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Швидкі дії"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Повторити рецепт/обмін"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Рух праворуч"
   },
@@ -2748,7 +2763,7 @@
     "message": "Частота музики"
   },
   "app.settings.game-options.setting.music-toast.description": {
-    "message": "Укажіть, чи показувати назву музики в меню паузи та спливному вікні."
+    "message": "Укажіть, чи показувати назву музики в меню павзи та спливному вікні."
   },
   "app.settings.game-options.setting.music-toast.label": {
     "message": "Сповіщення музики"
@@ -2785,6 +2800,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Гравці"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Надавати перевагу DXGI"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Пріоритет оновлень чанків"
@@ -2940,16 +2958,31 @@
     "message": "Discord Rich Presence"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth збирає анонімні дані про використання, щоб покращити зручність сервісу та адаптувати його під вас. Якщо вимкнете цю опцію, то відмовитеся від цього, і ваші дані більше не збиратимуться."
+    "message": "Modrinth збирає аналітику та дані про використання (наприклад, які функції використовуються), щоб допомагати нам покращувати застосунок. Ці дані не привʼязуються до вашого імені, електронної пошти чи облікового запису Modrinth. Якщо ви вимкнете цю опцію, ваші дані більше не збиратимуться."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Увімкнути телеметрію"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "Ідентифікатор інсталяції генерується випадковим чином для цієї копії Modrinth App. Він не привʼязується до електронної пошти, імені чи облікового запису."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "Ідентифікатор інсталяції"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Скинути ідентифікатор інсталяції"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "Ідентифікатор інсталяції скинуто"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Телеметрія"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Показувати кнопку «Копіювати деталі», коли встановлення перебуває в черзі або виконується. Вона завжди доступна для невдалих або перерваних встановлень."
+    "message": "Показувати дію перегляду деталей, поки триває встановлення. Вона завжди показується для невдалих або перерваних установлень."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Завжди показувати деталі копіювання"
+    "message": "Завжди показувати деталі"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "Застосунок може завантажуватися повільніше, поки кеш не відновиться."
@@ -2976,7 +3009,7 @@
     "message": "Змінити директорію"
   },
   "app.settings.resource-management.app-directory.change-to-default": {
-    "message": "Змінити на усталене"
+    "message": "Змінити на усталену"
   },
   "app.settings.resource-management.app-directory.description": {
     "message": "Де Modrinth App зберігає примірники та інші файли."
@@ -3066,7 +3099,7 @@
     "message": "Максимум одночасних завантажень"
   },
   "app.settings.resource-management.maximum-concurrent-writes.description": {
-    "message": "Кількість файлів, які застосунок може записувати на диск одночасно. Зменште це значення, якщо ви часто стикаєтеся з помилками вводу-виводу I/O. Потребує перезапуску застосунку."
+    "message": "Кількість файлів, які застосунок може записувати на диск одночасно. Зменште це значення, якщо часто стикаєтеся з помилками вводу-виводу. Потребує перезапуску застосунку."
   },
   "app.settings.resource-management.maximum-concurrent-writes.title": {
     "message": "Максимум одночасних записів"
@@ -3225,7 +3258,7 @@
     "message": "Увімкніть синхронізацію налаштувань гри, перш ніж вибрати окремі налаштування."
   },
   "app.settings.synced-options.game-settings.empty": {
-    "message": "Жодні налаштування не відповідають вашому пошуку чи фільтру."
+    "message": "Жодні налаштування не відповідають запиту чи цідилу."
   },
   "app.settings.synced-options.game-settings.enable-all": {
     "message": "Синхронізувати все"
@@ -3243,7 +3276,7 @@
     "message": "Не синхронізується"
   },
   "app.settings.synced-options.game-settings.retry": {
-    "message": "Повторіть спробу ще раз"
+    "message": "Повторити"
   },
   "app.settings.synced-options.game-settings.save": {
     "message": "Зберегти налаштування"
@@ -3318,7 +3351,7 @@
     "message": "Назва сервера"
   },
   "app.settings.synced-options.multiplayer-servers.no-results": {
-    "message": "Жоден синхронізований сервер не відповідає вашому пошуку чи фільтру."
+    "message": "Жоден синхронізований сервер не відповідає запиту чи цідилам."
   },
   "app.settings.synced-options.multiplayer-servers.none-synced-yet": {
     "message": "Ви ще не синхронізували жодних серверів"
@@ -4002,7 +4035,7 @@
     "message": "Запускаємо..."
   },
   "instance.action.stopping": {
-    "message": "Зупиняємо..."
+    "message": "Спиняємо..."
   },
   "instance.add-server.add-and-play": {
     "message": "Додати й грати"
@@ -4512,7 +4545,7 @@
     "message": "Інші опції"
   },
   "instance.worlds.no_contact": {
-    "message": "Не вдалося зв’язатися зі сервером"
+    "message": "Не вдалося зв’язатися із сервером"
   },
   "instance.worlds.no_server_quick_play": {
     "message": "Запускатися у сервери напряму можливо лише починаючи з версії Minecraft Alpha 1.0.5"
@@ -4623,10 +4656,10 @@
     "message": "Увійти в Modrinth"
   },
   "onboarding-checklist.title": {
-    "message": "Почнімо"
+    "message": "Для початку"
   },
   "project.server.status.offline": {
-    "message": "Не в мережі"
+    "message": "Поза мережею"
   },
   "project.server.status.online": {
     "message": "У мережі"

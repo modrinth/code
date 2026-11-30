@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "新增外部連結"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "新增一段簡短摘要，介紹你的專案的吸引人之處。"
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "新增摘要"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "同層級的標題不應彼此相鄰。"
   },

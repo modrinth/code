@@ -8,8 +8,23 @@
   "app.appearance-settings.native-decorations.title": {
     "defaultMessage": "Marco de ventana del sistema"
   },
+  "app.instance.admonitions.shared-instance.changes-header": {
+    "defaultMessage": "Tus cambios aún no se han compartido"
+  },
   "app.instance.admonitions.shared-instance.publish-button": {
     "defaultMessage": "Lanzar actualización"
+  },
+  "app.instance.admonitions.shared-instance.publishing-button": {
+    "defaultMessage": "Publicando..."
+  },
+  "app.instance.admonitions.shared-instance.reviewing-button": {
+    "defaultMessage": "Revisando..."
+  },
+  "app.instance.share.members.empty": {
+    "defaultMessage": "Aún no se ha unido ningún usuario"
+  },
+  "app.instance.share.members.no-filter-results": {
+    "defaultMessage": "Ningún usuario coincide con tus filtros."
   },
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "No se han podido cargar las versiones del servidor"
@@ -29,11 +44,26 @@
   "badge.release": {
     "defaultMessage": "Lanzamiento"
   },
+  "billing.resubscribe-modal.add-payment-method": {
+    "defaultMessage": "Añadir método de pago"
+  },
   "billing.resubscribe-modal.cancel": {
     "defaultMessage": "Cancelar"
   },
+  "billing.resubscribe-modal.change-payment-method": {
+    "defaultMessage": "Cambiar"
+  },
+  "billing.resubscribe-modal.charged-now": {
+    "defaultMessage": "Se te cobrará {total} hoy y, a partir de entonces, cada {period} hasta que canceles. Puedes cancelar en cualquier momento desde tu página de ajustes."
+  },
+  "billing.resubscribe-modal.charged-on-date": {
+    "defaultMessage": "Se te cobrará {total} el <charge-date>{date}</charge-date> y, a partir de entonces, cada {period} hasta que canceles. Puedes cancelar en cualquier momento desde tu página de ajustes."
+  },
   "billing.resubscribe-modal.description": {
     "defaultMessage": "Estas a punto de renovar tu suscripción a <server-name>{serverName}</server-name>. Tu suscripción será reactivada y tu servidor seguirá funcionando ininterrumpidamente."
+  },
+  "billing.resubscribe-modal.error.payment-method": {
+    "defaultMessage": "No se pudo cambiar tu método de pago."
   },
   "billing.resubscribe-modal.error.text": {
     "defaultMessage": "No se pudo renovar la suscripción, no se ha podido cargar los detalles de la suscripción."
@@ -44,11 +74,41 @@
   "billing.resubscribe-modal.failed-load": {
     "defaultMessage": "No se ha podido cargar los detalles de la suscripción."
   },
+  "billing.resubscribe-modal.no-payment-method": {
+    "defaultMessage": "Ningún método de pago seleccionado"
+  },
+  "billing.resubscribe-modal.period": {
+    "defaultMessage": "{interval, select, fiveDays {5 días} monthly {mes} quarterly {3 meses} yearly {año} other {{interval}}}"
+  },
+  "billing.resubscribe-modal.plan-item": {
+    "defaultMessage": "Modrinth Hosting ({plan})"
+  },
+  "billing.resubscribe-modal.plan.custom": {
+    "defaultMessage": "Personalizado"
+  },
+  "billing.resubscribe-modal.plan.large": {
+    "defaultMessage": "Grande"
+  },
+  "billing.resubscribe-modal.plan.medium": {
+    "defaultMessage": "Mediano"
+  },
+  "billing.resubscribe-modal.plan.small": {
+    "defaultMessage": "Pequeño"
+  },
+  "billing.resubscribe-modal.preview-error": {
+    "defaultMessage": "No pudimos calcular el coste de volver a suscribirte. Asegúrate de que tu método de pago tenga una dirección de facturación e inténtalo de nuevo."
+  },
+  "billing.resubscribe-modal.recurring-notice": {
+    "defaultMessage": "Al hacer clic en «Volver a suscribirse», reanudas una suscripción recurrente."
+  },
   "billing.resubscribe-modal.resubscribe": {
     "defaultMessage": "Volver a suscribirse"
   },
   "billing.resubscribe-modal.tax-item": {
     "defaultMessage": "Impuestos"
+  },
+  "billing.resubscribe-modal.title": {
+    "defaultMessage": "Volver a suscribirse a Modrinth Hosting"
   },
   "browse.advanced-filters.apply-saved-preferences": {
     "defaultMessage": "Aplicar preferencias guardadas"
@@ -121,6 +181,9 @@
   },
   "button.close": {
     "defaultMessage": "Cerrar"
+  },
+  "button.confirm": {
+    "defaultMessage": "Confirmar"
   },
   "button.continue": {
     "defaultMessage": "Continuar"
@@ -211,6 +274,9 @@
   },
   "button.refresh": {
     "defaultMessage": "Recargar"
+  },
+  "button.reinstall-modpack": {
+    "defaultMessage": "Reinstalar modpack"
   },
   "button.remove": {
     "defaultMessage": "Eliminar"
@@ -314,6 +380,15 @@
   "collections.label.private": {
     "defaultMessage": "Privado"
   },
+  "color-picker.hex-value": {
+    "defaultMessage": "Valor hexadecimal de {label}"
+  },
+  "color-picker.hue": {
+    "defaultMessage": "Tono de {label}"
+  },
+  "color-picker.saturation-and-brightness": {
+    "defaultMessage": "Saturación y brillo de {label}"
+  },
   "console.actions.collapse": {
     "defaultMessage": "Colapsar"
   },
@@ -329,8 +404,14 @@
   "content-type.item.lowercase": {
     "defaultMessage": "{count, plural, one {# ítem} other {# ítems}}"
   },
+  "content.card.external-file": {
+    "defaultMessage": "Archivo externo"
+  },
   "content.card.frozen": {
     "defaultMessage": "Este proyecto está bloqueado a su versión actual hasta que se desbloquee."
+  },
+  "content.card.override-file": {
+    "defaultMessage": "Archivo de sobrescritura"
   },
   "content.card.select-project": {
     "defaultMessage": "Seleccionar {project}"
@@ -340,6 +421,9 @@
   },
   "content.card.synced": {
     "defaultMessage": "Sincronizado entre instancias"
+  },
+  "content.card.uploaded-file": {
+    "defaultMessage": "Archivo subido"
   },
   "content.confirm-bulk-update.admonition-body": {
     "defaultMessage": "¿Estás seguro de que quieres actualizar {count, plural, one {# proyecto} other {# proyectos}} a su última versión compatible? Se recomienda actualizar el contenido uno por uno."
@@ -370,6 +454,45 @@
   },
   "content.confirm-disable.header": {
     "defaultMessage": "Desactivar {itemType}"
+  },
+  "content.confirm-environment.admonition-title": {
+    "defaultMessage": "Este contenido puede ser incompatible"
+  },
+  "content.confirm-environment.disable-player-body": {
+    "defaultMessage": "{project} es necesario en los clientes de los jugadores. Desactivarlo puede impedir que los jugadores utilicen este contenido correctamente."
+  },
+  "content.confirm-environment.disable-player-title": {
+    "defaultMessage": "¿Desactivar para los jugadores?"
+  },
+  "content.confirm-environment.disable-server-body": {
+    "defaultMessage": "{project} es necesario en el servidor. Desactivarlo puede impedir que tu servidor funcione correctamente."
+  },
+  "content.confirm-environment.disable-server-title": {
+    "defaultMessage": "¿Desactivar para tu servidor?"
+  },
+  "content.confirm-environment.distant-horizons-server-body": {
+    "defaultMessage": "Distant Horizons puede aumentar significativamente el uso de CPU en tu servidor y causar lag. Se recomienda mantenerlo activado únicamente en el lado del jugador."
+  },
+  "content.confirm-environment.performance-admonition-title": {
+    "defaultMessage": "Advertencia de rendimiento"
+  },
+  "content.confirm-environment.player-body": {
+    "defaultMessage": "{project} no está diseñado para ejecutarse en los clientes de los jugadores. Activarlo podría causar errores o impedir que su juego se inicie."
+  },
+  "content.confirm-environment.player-title": {
+    "defaultMessage": "¿Activar para los jugadores?"
+  },
+  "content.confirm-environment.required-admonition-title": {
+    "defaultMessage": "Este contenido es necesario aquí"
+  },
+  "content.confirm-environment.server-body": {
+    "defaultMessage": "{project} no está diseñado para ejecutarse en un servidor. Activarlo podría causar errores o impedir que tu servidor se inicie."
+  },
+  "content.confirm-environment.server-title": {
+    "defaultMessage": "¿Activar para tu servidor?"
+  },
+  "content.confirm-environment.singleplayer-body": {
+    "defaultMessage": "{project} está diseñado para un jugador. Activarlo en tu servidor podría causar errores o impedir que tu servidor se inicie."
   },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select,downgrade {Bajar de versión} other {Actualizar}} puede causar problemas de compatibilidad. Mods o contenido que tu has añandido encima del modpack se quedara, pero no podria ser compatible con la nueva version."
@@ -440,6 +563,12 @@
   "content.diff-modal.added-count": {
     "defaultMessage": "{count} añadido/s"
   },
+  "content.diff-modal.config-file-count": {
+    "defaultMessage": "{count, plural, one {# archivo de configuración} other {# archivos de configuración}}"
+  },
+  "content.diff-modal.config-files-updated": {
+    "defaultMessage": "Archivos de configuración"
+  },
   "content.diff-modal.diff-type.added": {
     "defaultMessage": "Añadido (dependencia)"
   },
@@ -472,6 +601,9 @@
   },
   "content.diff-modal.install-anyway": {
     "defaultMessage": "Instalar de todas formas"
+  },
+  "content.diff-modal.instance-folder": {
+    "defaultMessage": "Carpeta de la instancia"
   },
   "content.diff-modal.loader-updated": {
     "defaultMessage": "Cargador"
@@ -526,6 +658,27 @@
   },
   "content.enabled-for.player-only-filter": {
     "defaultMessage": "Solo para jugadores"
+  },
+  "content.enabled-for.player-tooltip": {
+    "defaultMessage": "Incluir este contenido en la instancia compartida o en el archivo .mrpack que descargan los jugadores."
+  },
+  "content.enabled-for.please-wait": {
+    "defaultMessage": "Por favor, espera"
+  },
+  "content.enabled-for.required-here": {
+    "defaultMessage": "Este contenido debe estar activado aquí para funcionar correctamente."
+  },
+  "content.enabled-for.server": {
+    "defaultMessage": "Servidor"
+  },
+  "content.enabled-for.server-and-player": {
+    "defaultMessage": "Servidor y jugador"
+  },
+  "content.enabled-for.server-only-filter": {
+    "defaultMessage": "Solo-Servidor"
+  },
+  "content.enabled-for.server-tooltip": {
+    "defaultMessage": "Instala este contenido en tu servidor."
   },
   "content.filter.disabled": {
     "defaultMessage": "Deshabilitados"
@@ -637,6 +790,18 @@
   },
   "content.metadata-filter.warning.client-only": {
     "defaultMessage": "Contenido exclusivo del cliente"
+  },
+  "content.metadata-filter.warning.client-only-dependency-on-server": {
+    "defaultMessage": "Mod solo para cliente en el servidor"
+  },
+  "content.metadata-filter.warning.compatibility-unknown": {
+    "defaultMessage": "Compatibilidad desconocida"
+  },
+  "content.metadata-filter.warning.requires-client-only-dependency": {
+    "defaultMessage": "Requiere un mod solo para cliente"
+  },
+  "content.metadata-filter.warning.server-only": {
+    "defaultMessage": "Contenido solo para servidor"
   },
   "content.metadata-filter.warnings": {
     "defaultMessage": "Advertencias"
@@ -787,6 +952,75 @@
   },
   "creation-flow.button.setup-server": {
     "defaultMessage": "Configurar servidor"
+  },
+  "creation-flow.curseforge.change-button": {
+    "defaultMessage": "Cambiar"
+  },
+  "creation-flow.curseforge.checking-server-pack": {
+    "defaultMessage": "Buscando un paquete de servidor..."
+  },
+  "creation-flow.curseforge.description": {
+    "defaultMessage": "Usa un modpack que no esté disponible en Modrinth."
+  },
+  "creation-flow.curseforge.file-description": {
+    "defaultMessage": "Necesitarás el archivo normal del modpack y, opcionalmente, podrás añadir un paquete de servidor después si no encontramos ninguno."
+  },
+  "creation-flow.curseforge.file-label": {
+    "defaultMessage": "Archivo de modpack de CurseForge"
+  },
+  "creation-flow.curseforge.ftb-installer": {
+    "defaultMessage": "Esta versión incluye el instalador de servidor de FTB, que usaremos para configurar el servidor."
+  },
+  "creation-flow.curseforge.invalid-link": {
+    "defaultMessage": "Introduce un enlace a un modpack de Minecraft de CurseForge o a una versión de un modpack."
+  },
+  "creation-flow.curseforge.link-description": {
+    "defaultMessage": "Puedes usar un enlace a un modpack o a una versión específica de un modpack."
+  },
+  "creation-flow.curseforge.link-label": {
+    "defaultMessage": "Enlace del modpack de CurseForge"
+  },
+  "creation-flow.curseforge.lookup-failed": {
+    "defaultMessage": "No pudimos conectar con CurseForge. Por favor, inténtalo de nuevo."
+  },
+  "creation-flow.curseforge.minecraft-version": {
+    "defaultMessage": "Minecraft {version}"
+  },
+  "creation-flow.curseforge.not-found": {
+    "defaultMessage": "No pudimos encontrar este modpack en CurseForge."
+  },
+  "creation-flow.curseforge.or-upload": {
+    "defaultMessage": "O súbelo tú mismo"
+  },
+  "creation-flow.curseforge.processing-file": {
+    "defaultMessage": "Procesando..."
+  },
+  "creation-flow.curseforge.remove-file": {
+    "defaultMessage": "Eliminar {filename}"
+  },
+  "creation-flow.curseforge.selected-file-label": {
+    "defaultMessage": "Archivo del modpack"
+  },
+  "creation-flow.curseforge.server-pack-available": {
+    "defaultMessage": "Hay un paquete de servidor disponible para esta versión. Instalaremos {filename} en el servidor."
+  },
+  "creation-flow.curseforge.server-pack-closest": {
+    "defaultMessage": "No hay un paquete de servidor disponible para esta versión. La versión más cercana con un paquete de servidor es <link>{version}</link>."
+  },
+  "creation-flow.curseforge.server-pack-description": {
+    "defaultMessage": "Opcionalmente, puedes añadir un paquete de servidor para facilitar la identificación de lo que debe instalarse en el servidor."
+  },
+  "creation-flow.curseforge.server-pack-label": {
+    "defaultMessage": "Paquete de servidor <optional>(opcional)</optional>"
+  },
+  "creation-flow.curseforge.server-pack-none": {
+    "defaultMessage": "No pudimos encontrar un paquete de servidor para ninguna versión de este proyecto. Te recomendamos elegir otro paquete o subir el paquete de servidor manualmente."
+  },
+  "creation-flow.curseforge.title": {
+    "defaultMessage": "Subir un modpack de CurseForge"
+  },
+  "creation-flow.curseforge.upload-prompt": {
+    "defaultMessage": "Arrastra y suelta el archivo o haz clic para explorarlo"
   },
   "creation-flow.modal.custom-setup.build-number.label": {
     "defaultMessage": "Número de Build"
@@ -1043,6 +1277,9 @@
   "creation-flow.modal.setup-type.title.world": {
     "defaultMessage": "Seleccione tipo de mundo"
   },
+  "creation-flow.modal.uploading.mrpack-file-label": {
+    "defaultMessage": "Archivo .mrpack"
+  },
   "creation-flow.title.create-instance": {
     "defaultMessage": "Crear instancia"
   },
@@ -1184,6 +1421,9 @@
   "external-files.permissions-card.editor.save": {
     "defaultMessage": "Guardar atribución"
   },
+  "external-files.permissions-card.editor.select-license-label": {
+    "defaultMessage": "Buscar licencias..."
+  },
   "external-files.permissions-card.editor.type-label": {
     "defaultMessage": "Motivo del permiso"
   },
@@ -1217,6 +1457,9 @@
   "external-files.permissions-card.file-count": {
     "defaultMessage": "{count, plural, one {# archivo} other {# archivos}}"
   },
+  "external-files.permissions-card.file-database-id": {
+    "defaultMessage": "ID de la base de datos"
+  },
   "external-files.permissions-card.included-files": {
     "defaultMessage": "Archivos incluidos:"
   },
@@ -1225,6 +1468,9 @@
   },
   "external-files.permissions-card.last-updated": {
     "defaultMessage": "Última actualización el {date} por {user}"
+  },
+  "external-files.permissions-card.license.all-rights": {
+    "defaultMessage": "Todos los derechos reservados/Sin licencia"
   },
   "external-files.permissions-card.license.unknown": {
     "defaultMessage": "Desconocido"
@@ -1706,6 +1952,9 @@
   "files.validation.name-required": {
     "defaultMessage": "El nombre es obligatorio."
   },
+  "files.zip-url-modal.backup-name": {
+    "defaultMessage": "Antes de subir la URL del .zip"
+  },
   "files.zip-url-modal.error-url-invalid": {
     "defaultMessage": "La URL debe ser válida."
   },
@@ -1868,6 +2117,24 @@
   "header.category.resolutions": {
     "defaultMessage": "Resolución"
   },
+  "hosting.content.enabled-for.client-only-on-server-warning": {
+    "defaultMessage": "Este contenido solo para cliente está activado en el servidor y puede impedir que el servidor se inicie."
+  },
+  "hosting.content.enabled-for.compatibility-unknown-warning": {
+    "defaultMessage": "No pudimos determinar si este contenido funciona en el servidor, para los jugadores o en ambos."
+  },
+  "hosting.content.enabled-for.resource-pack-lock": {
+    "defaultMessage": "Los paquetes de recursos solo pueden activarse para los jugadores."
+  },
+  "hosting.content.enabled-for.server-only-for-players-warning": {
+    "defaultMessage": "Este contenido solo para servidor está incluido para los jugadores y puede causar problemas al iniciar el juego."
+  },
+  "hosting.content.enabled-for.shader-lock": {
+    "defaultMessage": "Los shaders solo pueden activarse para los jugadores."
+  },
+  "hosting.content.enabled-for.singleplayer-only-on-server-warning": {
+    "defaultMessage": "Este contenido solo para un jugador está activado en el servidor y puede impedir que el servidor se inicie."
+  },
   "hosting.content.failed-to-bulk-delete": {
     "defaultMessage": "No se ha podido eliminar el contenido"
   },
@@ -1885,6 +2152,12 @@
   },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "No se ha podido eliminar el contenido"
+  },
+  "hosting.content.failed-to-set-enabled-for": {
+    "defaultMessage": "No se pudo cambiar dónde está activado {name}"
+  },
+  "hosting.content.failed-to-toggle": {
+    "defaultMessage": "No se pudo activar o desactivar {name}"
   },
   "hosting.content.failed-to-unlink": {
     "defaultMessage": "No se ha podido desvincular el modpack"
@@ -1931,6 +2204,9 @@
   "hosting.loader.reset-server": {
     "defaultMessage": "Resetear servidor"
   },
+  "hosting.loader.reset-server-description": {
+    "defaultMessage": "Elimina todos los datos de tu servidor, incluidos tus mundos, mods y archivos de configuración. Las copias de seguridad se conservarán y podrán restaurarse. Los jugadores invitados mantendrán su acceso."
+  },
   "hosting.loader.reset-to-onboarding-button": {
     "defaultMessage": "Volver a la configuración inicial"
   },
@@ -1945,6 +2221,54 @@
   },
   "hosting.loader.reset-to-onboarding-success-title": {
     "defaultMessage": "Servidor restablecido a la configuración inicial"
+  },
+  "hosting.save-banner.resolve-errors": {
+    "defaultMessage": "Por favor, resuelve los errores en tus cambios antes de guardar."
+  },
+  "hosting.save-banner.saved": {
+    "defaultMessage": "Guardado"
+  },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Reiniciar automáticamente tu servidor cuando falle tras iniciarse."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Reiniciar en caso de fallo"
+  },
+  "hosting.settings.properties.motd-profanity": {
+    "defaultMessage": "Debido a las directrices de uso de Minecraft, el MOTD de tu servidor no puede contener lenguaje malsonante. Detectado: «{value}»."
+  },
+  "hosting.settings.properties.motd-profanity-save-error": {
+    "defaultMessage": "Debido a las directrices de uso de Minecraft, el MOTD de tu servidor no puede contener lenguaje malsonante. Detectado: «{value}»"
+  },
+  "hosting.settings.update-channel": {
+    "defaultMessage": "Canal de actualizaciones"
+  },
+  "hosting.settings.update-channel.alpha": {
+    "defaultMessage": "Alfa"
+  },
+  "hosting.settings.update-channel.alpha.description": {
+    "defaultMessage": "Se mostrarán las versiones finales, beta y alfa como actualizaciones disponibles."
+  },
+  "hosting.settings.update-channel.beta": {
+    "defaultMessage": "Beta"
+  },
+  "hosting.settings.update-channel.beta.description": {
+    "defaultMessage": "Se mostrarán las versiones finales y beta como actualizaciones disponibles."
+  },
+  "hosting.settings.update-channel.release": {
+    "defaultMessage": "Final"
+  },
+  "hosting.settings.update-channel.release.description": {
+    "defaultMessage": "Solo se mostrarán las versiones finales como actualizaciones disponibles."
+  },
+  "hosting.settings.update-channel.select": {
+    "defaultMessage": "Seleccionar canal de actualizaciones"
+  },
+  "hosting.settings.warn-environment-changes.description": {
+    "defaultMessage": "Pedir confirmación antes de activar contenido en un lado no compatible o desactivarlo en un lado obligatorio."
+  },
+  "hosting.settings.warn-environment-changes.title": {
+    "defaultMessage": "Advertir sobre contenido incompatible o necesario"
   },
   "hosting.specs.burst": {
     "defaultMessage": "Aumenta hasta {cpus} CPUs"
@@ -2159,6 +2483,12 @@
   "installation-settings.platform-lock-tooltip": {
     "defaultMessage": "Tendrás que reiniciar el servidor para cambiar de loader."
   },
+  "installation-settings.reinstall-modpack.description": {
+    "defaultMessage": "Reinstalar el modpack restablece el contenido de {type} a su estado original, eliminando cualquier mod o contenido que hayas añadido."
+  },
+  "installation-settings.reinstall-modpack.title": {
+    "defaultMessage": "Reinstalar modpack"
+  },
   "installation-settings.reinstalling-modpack": {
     "defaultMessage": "Reinstalando el modpack"
   },
@@ -2183,6 +2513,15 @@
   "installation-settings.search-game-version": {
     "defaultMessage": "Buscar versión del juego..."
   },
+  "installation-settings.shared-instance.title": {
+    "defaultMessage": "Despublicar instancia"
+  },
+  "installation-settings.shared-instance.unpublish-button": {
+    "defaultMessage": "Despublicar instancia compartida"
+  },
+  "installation-settings.shared-instance.unpublishing-button": {
+    "defaultMessage": "Despublicando..."
+  },
   "installation-settings.type.instance": {
     "defaultMessage": "instancia"
   },
@@ -2200,6 +2539,12 @@
   },
   "installation-settings.unlink.description": {
     "defaultMessage": "Al desvincular este {type} se desconecta permanentemente del proyecto {projectType}, lo que te permite cambiar el loader y la versión de Minecraft, pero no recibirás futuras actualizaciones."
+  },
+  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
+    "defaultMessage": "Despublicando instancia compartida"
+  },
+  "installation-settings.unpublish-shared-instance.modal.header": {
+    "defaultMessage": "Despublicar instancia compartida"
   },
   "installation-settings.verifying": {
     "defaultMessage": "Verificando..."
@@ -2233,6 +2578,309 @@
   },
   "instance.confirm-repair.server-label": {
     "defaultMessage": "servidor"
+  },
+  "instance.icon-editor.background": {
+    "defaultMessage": "Fondo"
+  },
+  "instance.icon-editor.background.blue": {
+    "defaultMessage": "Azul"
+  },
+  "instance.icon-editor.background.dark-gray": {
+    "defaultMessage": "Gris oscuro"
+  },
+  "instance.icon-editor.background.dark-green": {
+    "defaultMessage": "Verde oscuro"
+  },
+  "instance.icon-editor.background.gray": {
+    "defaultMessage": "Gris"
+  },
+  "instance.icon-editor.background.green": {
+    "defaultMessage": "Verde"
+  },
+  "instance.icon-editor.background.indigo": {
+    "defaultMessage": "Índigo"
+  },
+  "instance.icon-editor.background.lavender": {
+    "defaultMessage": "Lavanda"
+  },
+  "instance.icon-editor.background.light-gray": {
+    "defaultMessage": "Gris claro"
+  },
+  "instance.icon-editor.background.lime": {
+    "defaultMessage": "Lima"
+  },
+  "instance.icon-editor.background.orange": {
+    "defaultMessage": "Naranja"
+  },
+  "instance.icon-editor.background.pink": {
+    "defaultMessage": "Rosa"
+  },
+  "instance.icon-editor.background.purple": {
+    "defaultMessage": "Morado"
+  },
+  "instance.icon-editor.background.red": {
+    "defaultMessage": "Rojo"
+  },
+  "instance.icon-editor.background.rose": {
+    "defaultMessage": "Fucsia"
+  },
+  "instance.icon-editor.background.yellow": {
+    "defaultMessage": "Amarillo"
+  },
+  "instance.icon-editor.description": {
+    "defaultMessage": "Combina elementos para crear un icono personalizado."
+  },
+  "instance.icon-editor.recents": {
+    "defaultMessage": "Recientes"
+  },
+  "instance.icon-editor.save": {
+    "defaultMessage": "Guardar icono"
+  },
+  "instance.icon-editor.surprise-me": {
+    "defaultMessage": "Aleatorio"
+  },
+  "instance.icon-editor.symbol": {
+    "defaultMessage": "Símbolo"
+  },
+  "instance.icon-editor.symbol.backpack": {
+    "defaultMessage": "Mochila"
+  },
+  "instance.icon-editor.symbol.beacon": {
+    "defaultMessage": "Faro"
+  },
+  "instance.icon-editor.symbol.blue-shark": {
+    "defaultMessage": "Tiburón azul"
+  },
+  "instance.icon-editor.symbol.bookshelf": {
+    "defaultMessage": "Estantería"
+  },
+  "instance.icon-editor.symbol.brown-bear": {
+    "defaultMessage": "Oso pardo"
+  },
+  "instance.icon-editor.symbol.cake": {
+    "defaultMessage": "Tarta"
+  },
+  "instance.icon-editor.symbol.campfire": {
+    "defaultMessage": "Hoguera"
+  },
+  "instance.icon-editor.symbol.chest": {
+    "defaultMessage": "Cofre"
+  },
+  "instance.icon-editor.symbol.cogwheel": {
+    "defaultMessage": "Engranaje"
+  },
+  "instance.icon-editor.symbol.command-block": {
+    "defaultMessage": "Bloque de comandos"
+  },
+  "instance.icon-editor.symbol.cooking-pot": {
+    "defaultMessage": "Olla"
+  },
+  "instance.icon-editor.symbol.couch": {
+    "defaultMessage": "Sofá"
+  },
+  "instance.icon-editor.symbol.crafting-table": {
+    "defaultMessage": "Mesa de trabajo"
+  },
+  "instance.icon-editor.symbol.create-wrench": {
+    "defaultMessage": "Llave inglesa"
+  },
+  "instance.icon-editor.symbol.creeper": {
+    "defaultMessage": "Creeper"
+  },
+  "instance.icon-editor.symbol.enchanting-table": {
+    "defaultMessage": "Mesa de encantamientos"
+  },
+  "instance.icon-editor.symbol.ender-chest": {
+    "defaultMessage": "Cofre de Ender"
+  },
+  "instance.icon-editor.symbol.ender-dragon": {
+    "defaultMessage": "Enderdragón"
+  },
+  "instance.icon-editor.symbol.engine": {
+    "defaultMessage": "Motor"
+  },
+  "instance.icon-editor.symbol.fabric": {
+    "defaultMessage": "Fabric"
+  },
+  "instance.icon-editor.symbol.forge": {
+    "defaultMessage": "Forge"
+  },
+  "instance.icon-editor.symbol.furnace": {
+    "defaultMessage": "Horno"
+  },
+  "instance.icon-editor.symbol.gizmo": {
+    "defaultMessage": "Artilugio"
+  },
+  "instance.icon-editor.symbol.globe": {
+    "defaultMessage": "Globo Terráqueo"
+  },
+  "instance.icon-editor.symbol.grass-block": {
+    "defaultMessage": "Bloque de Césped"
+  },
+  "instance.icon-editor.symbol.lantern": {
+    "defaultMessage": "Farol"
+  },
+  "instance.icon-editor.symbol.moobloom": {
+    "defaultMessage": "Moobloom"
+  },
+  "instance.icon-editor.symbol.mr-pack": {
+    "defaultMessage": "Mr Pack"
+  },
+  "instance.icon-editor.symbol.neoforge": {
+    "defaultMessage": "NeoForge"
+  },
+  "instance.icon-editor.symbol.orb": {
+    "defaultMessage": "Orbe"
+  },
+  "instance.icon-editor.symbol.oxygen-distributor": {
+    "defaultMessage": "Distribuidor de Oxígeno"
+  },
+  "instance.icon-editor.symbol.pancakes": {
+    "defaultMessage": "Tortitas"
+  },
+  "instance.icon-editor.symbol.pickaxe": {
+    "defaultMessage": "Pico"
+  },
+  "instance.icon-editor.symbol.poke-ball": {
+    "defaultMessage": "Poké Ball"
+  },
+  "instance.icon-editor.symbol.quilt": {
+    "defaultMessage": "Quilt"
+  },
+  "instance.icon-editor.symbol.redstone-block": {
+    "defaultMessage": "Bloque de Redstone"
+  },
+  "instance.icon-editor.symbol.sculk-sensor": {
+    "defaultMessage": "Sensor de Sculk"
+  },
+  "instance.icon-editor.symbol.skeleton": {
+    "defaultMessage": "Esqueleto"
+  },
+  "instance.icon-editor.symbol.skillet": {
+    "defaultMessage": "Sartén"
+  },
+  "instance.icon-editor.symbol.slime-block": {
+    "defaultMessage": "Bloque de Slime"
+  },
+  "instance.icon-editor.symbol.space-helmet": {
+    "defaultMessage": "Casco Espacial"
+  },
+  "instance.icon-editor.symbol.sticky-piston": {
+    "defaultMessage": "Pistón Pegajoso"
+  },
+  "instance.icon-editor.symbol.sword": {
+    "defaultMessage": "Espada"
+  },
+  "instance.icon-editor.symbol.terminal": {
+    "defaultMessage": "Terminal"
+  },
+  "instance.icon-editor.symbol.tiny-potato": {
+    "defaultMessage": "Patata Pequeña"
+  },
+  "instance.icon-editor.symbol.tire": {
+    "defaultMessage": "Rueda"
+  },
+  "instance.icon-editor.symbol.tnt": {
+    "defaultMessage": "Dinamita"
+  },
+  "instance.icon-editor.symbol.wrenth-rinth": {
+    "defaultMessage": "Llave inglesa de Modrinth"
+  },
+  "instance.icon-editor.symbol.zombie": {
+    "defaultMessage": "Zombi"
+  },
+  "instance.icon-editor.title": {
+    "defaultMessage": "Editor de iconos"
+  },
+  "instance.settings.sharing.active-invites.actions": {
+    "defaultMessage": "Acciones"
+  },
+  "instance.settings.sharing.active-invites.code": {
+    "defaultMessage": "Enlace de invitación"
+  },
+  "instance.settings.sharing.active-invites.empty": {
+    "defaultMessage": "No hay invitaciones activas."
+  },
+  "instance.settings.sharing.active-invites.expires": {
+    "defaultMessage": "Caduca"
+  },
+  "instance.settings.sharing.active-invites.revoke": {
+    "defaultMessage": "Revocar invitación"
+  },
+  "instance.settings.sharing.active-invites.revoke-with-code": {
+    "defaultMessage": "Revocar invitación {code}"
+  },
+  "instance.settings.sharing.active-invites.title": {
+    "defaultMessage": "Invitaciones activas"
+  },
+  "instance.settings.sharing.active-invites.uses": {
+    "defaultMessage": "Usos"
+  },
+  "instance.settings.sharing.revoke-invite.admonition-body": {
+    "defaultMessage": "El enlace de invitación <monospace>{code}</monospace> dejará de funcionar de inmediato. Las personas que ya se hayan unido mantendrán el acceso."
+  },
+  "instance.settings.sharing.revoke-invite.admonition-header": {
+    "defaultMessage": "Esta acción no se puede deshacer"
+  },
+  "instance.settings.sharing.revoke-invite.confirm": {
+    "defaultMessage": "Revocar invitación"
+  },
+  "instance.settings.sharing.revoke-invite.header": {
+    "defaultMessage": "Revocar invitación"
+  },
+  "instance.shared-instance.publish-review.added-label": {
+    "defaultMessage": "Añadido"
+  },
+  "instance.shared-instance.publish-review.changes-description": {
+    "defaultMessage": "Revisa los cambios que hemos detectado desde tu última actualización. Estos se incluirán automáticamente cuando publiques."
+  },
+  "instance.shared-instance.publish-review.changes-tab": {
+    "defaultMessage": "Cambios"
+  },
+  "instance.shared-instance.publish-review.file-type-not-allowed": {
+    "defaultMessage": "No tienes permiso para subir este tipo de archivo."
+  },
+  "instance.shared-instance.publish-review.files-description": {
+    "defaultMessage": "También puedes incluir archivos individuales junto con los cambios detectados. Selecciona cualquier archivo adicional que quieras publicar."
+  },
+  "instance.shared-instance.publish-review.files-error": {
+    "defaultMessage": "No se pudieron cargar los archivos que puedes compartir."
+  },
+  "instance.shared-instance.publish-review.files-tab": {
+    "defaultMessage": "Archivos"
+  },
+  "instance.shared-instance.publish-review.header": {
+    "defaultMessage": "Publicar actualización"
+  },
+  "instance.shared-instance.publish-review.loading-files": {
+    "defaultMessage": "Cargando archivos..."
+  },
+  "instance.shared-instance.publish-review.more-options": {
+    "defaultMessage": "Más opciones de publicación"
+  },
+  "instance.shared-instance.publish-review.publish-button": {
+    "defaultMessage": "Publicar actualización"
+  },
+  "instance.shared-instance.publish-review.push-and-restart-button": {
+    "defaultMessage": "Publicar y reiniciar"
+  },
+  "instance.shared-instance.publish-review.push-only-button": {
+    "defaultMessage": "Solo publicar actualización"
+  },
+  "instance.shared-instance.publish-review.removed-label": {
+    "defaultMessage": "Eliminado"
+  },
+  "instance.shared-instance.publish-review.restart-warning": {
+    "defaultMessage": "Estos cambios requieren reiniciar el servidor para aplicarse."
+  },
+  "instance.shared-instance.publish-review.storage-over-limit": {
+    "defaultMessage": "{size} por encima del límite. Desmarca algunos archivos para publicar esta actualización."
+  },
+  "instance.shared-instance.publish-review.storage-title": {
+    "defaultMessage": "Límite de almacenamiento"
+  },
+  "instance.shared-instance.publish-review.storage-usage": {
+    "defaultMessage": "{used} de {limit}"
   },
   "instance.worlds.game_mode.adventure": {
     "defaultMessage": "Modo aventura"
@@ -2408,6 +3056,12 @@
   "label.changes-saved": {
     "defaultMessage": "Cambios guardados"
   },
+  "label.client-only-dependency-on-server-warning": {
+    "defaultMessage": "Este mod solo para cliente se instaló en el servidor como una dependencia y puede impedir que el servidor se inicie."
+  },
+  "label.client-only-mod-on-server-warning": {
+    "defaultMessage": "Este mod solo para cliente está instalado en el servidor y puede impedir que el servidor se inicie."
+  },
   "label.collections": {
     "defaultMessage": "Colecciones"
   },
@@ -2566,6 +3220,9 @@
   },
   "label.rename-failed": {
     "defaultMessage": "Error al renombrar"
+  },
+  "label.requires-client-only-dependency-warning": {
+    "defaultMessage": "Este mod requiere una dependencia solo para cliente y puede impedir que el servidor se inicie."
   },
   "label.rewards-program-terms-agreement": {
     "defaultMessage": "Acepto los <terms-link>Términos del programa de recompensas</terms-link>."
@@ -2915,6 +3572,15 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "¿Por qué usar la aplicación Modrinth?"
   },
+  "modal.tabbed.collapse": {
+    "defaultMessage": "Contraer"
+  },
+  "modal.tabbed.collapse-sidebar": {
+    "defaultMessage": "Contraer barra lateral"
+  },
+  "modal.tabbed.expand-sidebar": {
+    "defaultMessage": "Expandir barra lateral"
+  },
   "notification.error.title": {
     "defaultMessage": "Ha ocurrido un error"
   },
@@ -2933,6 +3599,12 @@
   "notifications.instance-invite.body": {
     "defaultMessage": "<actor>{actor}</actor> te invitó a una instancia <entity>{entity}</entity>."
   },
+  "notifications.instance-quarantined-member.body": {
+    "defaultMessage": "La instancia compartida «<entity>{entity}</entity>» ha sido bloqueada por el equipo de moderación de Modrinth."
+  },
+  "notifications.instance-quarantined.body": {
+    "defaultMessage": "Tu instancia compartida «<entity>{entity}</entity>» ha sido bloqueada por el equipo de moderación de Modrinth."
+  },
   "notifications.instance-ready.launch-game": {
     "defaultMessage": "Iniciar juego"
   },
@@ -2947,6 +3619,9 @@
   },
   "notifications.invite.decline": {
     "defaultMessage": "Rechazar"
+  },
+  "notifications.invite.review": {
+    "defaultMessage": "Revisar"
   },
   "notifications.server-invite.body": {
     "defaultMessage": "<actor>{actor}</actor> te invitó a administrar el servidor <entity>{entity}</entity>."
@@ -3140,11 +3815,32 @@
   "profile.button.create-project": {
     "defaultMessage": "Crear un proyecto"
   },
+  "profile.button.edit-restrictions": {
+    "defaultMessage": "Editar restricciones"
+  },
+  "profile.button.edit-user": {
+    "defaultMessage": "Editar usuario"
+  },
+  "profile.button.force-password-reset": {
+    "defaultMessage": "Forzar restablecimiento de contraseña"
+  },
   "profile.button.info": {
     "defaultMessage": "Ver detalles del usuario"
   },
+  "profile.button.lock": {
+    "defaultMessage": "Bloquear cuenta"
+  },
   "profile.button.manage-projects": {
     "defaultMessage": "Gestionar proyectos"
+  },
+  "profile.button.reset-2fa": {
+    "defaultMessage": "Restablecer autenticación en dos pasos"
+  },
+  "profile.button.restrict": {
+    "defaultMessage": "Restringir usuario"
+  },
+  "profile.button.revoke-sessions": {
+    "defaultMessage": "Revocar todas las sesiones"
   },
   "profile.button.shared-instances": {
     "defaultMessage": "Ver instancias compartidas"
@@ -3203,6 +3899,36 @@
   "profile.error.not-found": {
     "defaultMessage": "Usuario no encontrado"
   },
+  "profile.force-password-reset.admonition-body": {
+    "defaultMessage": "Se eliminará inmediatamente la contraseña de {username}, se cerrará su sesión en todos los dispositivos y se enviará un enlace para establecer una nueva al correo electrónico que aparece a continuación. Si cambias el correo electrónico, reemplazará al de la cuenta. El enlace caduca a las 24 horas y se puede usar incluso mientras la cuenta esté bloqueada."
+  },
+  "profile.force-password-reset.admonition-title": {
+    "defaultMessage": "La contraseña actual dejará de funcionar"
+  },
+  "profile.force-password-reset.button": {
+    "defaultMessage": "Restablecer contraseña"
+  },
+  "profile.force-password-reset.email-label": {
+    "defaultMessage": "Correo electrónico de la cuenta"
+  },
+  "profile.force-password-reset.email-placeholder": {
+    "defaultMessage": "Déjalo en blanco para usar el correo electrónico de la cuenta"
+  },
+  "profile.force-password-reset.error-description": {
+    "defaultMessage": "Se produjo un error al restablecer la contraseña. Por favor, inténtalo de nuevo."
+  },
+  "profile.force-password-reset.error-title": {
+    "defaultMessage": "No se pudo restablecer la contraseña"
+  },
+  "profile.force-password-reset.success-description": {
+    "defaultMessage": "Se ha enviado un enlace para restablecer la contraseña a {username}."
+  },
+  "profile.force-password-reset.success-title": {
+    "defaultMessage": "Contraseña restablecida"
+  },
+  "profile.force-password-reset.title": {
+    "defaultMessage": "Forzar restablecimiento de contraseña para {username}"
+  },
   "profile.label.badges": {
     "defaultMessage": "Medallas"
   },
@@ -3214,6 +3940,9 @@
   },
   "profile.label.joined": {
     "defaultMessage": "Se unió hace"
+  },
+  "profile.label.locked": {
+    "defaultMessage": "Bloqueado"
   },
   "profile.label.no-collections": {
     "defaultMessage": "¡Este usuario no tiene colecciones!"
@@ -3233,17 +3962,122 @@
   "profile.label.project-count": {
     "defaultMessage": "{count, plural, one {proyecto} other {proyectos}}"
   },
+  "profile.label.restricted": {
+    "defaultMessage": "Restringido"
+  },
   "profile.official-account": {
     "defaultMessage": "Cuenta oficial de Modrinth"
   },
   "profile.official-account.bio": {
     "defaultMessage": "Cuenta oficial de Modrinth. Obtén soporte en <support-link></support-link> o vía correo a <email></email>"
   },
+  "profile.reset-2fa.admonition-body": {
+    "defaultMessage": "Se eliminarán el autenticador y los códigos de respaldo de {username} y se le notificará. Haz esto únicamente después de verificar su identidad."
+  },
+  "profile.reset-2fa.admonition-title": {
+    "defaultMessage": "¿Estás seguro de que quieres restablecer la autenticación en dos pasos?"
+  },
+  "profile.reset-2fa.button": {
+    "defaultMessage": "Restablecer 2FA"
+  },
+  "profile.reset-2fa.error-description": {
+    "defaultMessage": "Se produjo un error al restablecer la autenticación en dos pasos. Por favor, inténtalo de nuevo."
+  },
+  "profile.reset-2fa.error-title": {
+    "defaultMessage": "No se pudo restablecer la autenticación en dos pasos"
+  },
+  "profile.reset-2fa.success-description": {
+    "defaultMessage": "Se ha eliminado la autenticación en dos pasos de {username}."
+  },
+  "profile.reset-2fa.success-title": {
+    "defaultMessage": "Autenticación en dos pasos restablecida"
+  },
+  "profile.reset-2fa.title": {
+    "defaultMessage": "Restablecer autenticación en dos pasos para {username}"
+  },
+  "profile.restrict-user.admonition-body": {
+    "defaultMessage": "{username} permanecerá con la sesión iniciada, pero se rechazará cualquier solicitud que requiera un permiso eliminado hasta que se levante la restricción."
+  },
+  "profile.restrict-user.admonition-title": {
+    "defaultMessage": "Se eliminarán los permisos seleccionados"
+  },
+  "profile.restrict-user.deselect-all-button": {
+    "defaultMessage": "Deseleccionar todo"
+  },
+  "profile.restrict-user.error-description": {
+    "defaultMessage": "Se produjo un error al actualizar este usuario. Por favor, inténtalo de nuevo."
+  },
+  "profile.restrict-user.header": {
+    "defaultMessage": "Restringir a {username}"
+  },
+  "profile.restrict-user.private-reason-label": {
+    "defaultMessage": "Nota privada (solo para el equipo)"
+  },
+  "profile.restrict-user.private-reason-placeholder": {
+    "defaultMessage": "Opcional"
+  },
+  "profile.restrict-user.reason-label": {
+    "defaultMessage": "Motivo (visible para el usuario)"
+  },
+  "profile.restrict-user.reason-placeholder": {
+    "defaultMessage": "Opcional"
+  },
+  "profile.restrict-user.remove-button": {
+    "defaultMessage": "Eliminar restricciones"
+  },
+  "profile.restrict-user.remove-error-title": {
+    "defaultMessage": "No se pudieron eliminar las restricciones"
+  },
+  "profile.restrict-user.remove-success-description": {
+    "defaultMessage": "Se han levantado las restricciones de {username}."
+  },
+  "profile.restrict-user.remove-success-title": {
+    "defaultMessage": "Restricciones eliminadas"
+  },
+  "profile.restrict-user.reset-button": {
+    "defaultMessage": "Restablecer"
+  },
+  "profile.restrict-user.restrictions-label": {
+    "defaultMessage": "Restricciones"
+  },
+  "profile.restrict-user.save-button": {
+    "defaultMessage": "Guardar restricciones"
+  },
+  "profile.restrict-user.save-error-title": {
+    "defaultMessage": "No se pudieron guardar las restricciones"
+  },
+  "profile.restrict-user.save-success-description": {
+    "defaultMessage": "Se han actualizado las restricciones de {username}."
+  },
+  "profile.restrict-user.save-success-title": {
+    "defaultMessage": "Restricciones guardadas"
+  },
+  "profile.restrict-user.select-all-button": {
+    "defaultMessage": "Seleccionar todo"
+  },
   "profile.revoke-sessions.admonition-body": {
     "defaultMessage": "{username} será cerrado sesión en todos los dispositivos y tendrá que iniciar sesión de nuevo. Los tokens de acceso personal no están afectados."
   },
+  "profile.revoke-sessions.admonition-title": {
+    "defaultMessage": "¿Estás seguro de que quieres revocar todas las sesiones?"
+  },
+  "profile.revoke-sessions.button": {
+    "defaultMessage": "Revocar sesiones"
+  },
+  "profile.revoke-sessions.error-description": {
+    "defaultMessage": "Se produjo un error al revocar las sesiones. Por favor, inténtalo de nuevo."
+  },
   "profile.revoke-sessions.error-title": {
     "defaultMessage": "Error al cerrar las sesiones"
+  },
+  "profile.revoke-sessions.success-description": {
+    "defaultMessage": "Se ha cerrado la sesión de {username} en todos los dispositivos."
+  },
+  "profile.revoke-sessions.success-title": {
+    "defaultMessage": "Sesiones revocadas"
+  },
+  "profile.revoke-sessions.title": {
+    "defaultMessage": "Revocar sesiones de {username}"
   },
   "profile.unblock-user.error-description": {
     "defaultMessage": "Ocurrió un error al desbloquear este usuario. Por favor intenta de nuevo."
@@ -3256,6 +4090,18 @@
   },
   "profile.unblock-user.success-title": {
     "defaultMessage": "Usuario desbloqueado"
+  },
+  "profile.unlock-user.error-description": {
+    "defaultMessage": "Se produjo un error al desbloquear esta cuenta. Por favor, inténtalo de nuevo."
+  },
+  "profile.unlock-user.error-title": {
+    "defaultMessage": "No se pudo desbloquear la cuenta"
+  },
+  "profile.unlock-user.success-description": {
+    "defaultMessage": "Se ha desbloqueado la cuenta de {username}."
+  },
+  "profile.unlock-user.success-title": {
+    "defaultMessage": "Cuenta desbloqueada"
   },
   "project-card.date.published.tooltip": {
     "defaultMessage": "Publicado el {date}"
@@ -3599,6 +4445,33 @@
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} {count, plural, one {seguidor} other {seguidores}}"
   },
+  "project.game-awards.body": {
+    "defaultMessage": "¡{projectName} es uno de los cinco nominados! ¡Ahora necesita tu voto!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Mejor creación de usuario"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {# día restante} other {# días restantes}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "The Game Awards {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "Ocultar detalles de la votación"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "Nominado a {category}"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "Nominado oficial"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "Votar en The Game Awards"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "Votar ahora"
+  },
   "project.license.error": {
     "defaultMessage": "No se pudo coger el texto de la Licencia."
   },
@@ -3911,6 +4784,15 @@
   "project.settings.disclosures.title": {
     "defaultMessage": "Divulgaciones"
   },
+  "project.settings.environment.bulk.apply-button": {
+    "defaultMessage": "Aplicar a todas las versiones"
+  },
+  "project.settings.environment.bulk.description": {
+    "defaultMessage": "Esto reemplazará el entorno en todas las versiones de este proyecto."
+  },
+  "project.settings.environment.bulk.title": {
+    "defaultMessage": "Aplicar entorno a todas las versiones"
+  },
   "project.settings.environment.client_and_server.description": {
     "defaultMessage": "Tiene alguna funcionalidad tanto en el cliente como en el servidor, incluso si solo es parcialmente."
   },
@@ -3937,6 +4819,9 @@
   },
   "project.settings.environment.client_only.title": {
     "defaultMessage": "Cliente solo"
+  },
+  "project.settings.environment.modal.title": {
+    "defaultMessage": "Editar entorno del proyecto"
   },
   "project.settings.environment.notice.missing-env.description": {
     "defaultMessage": "A su proyecto le faltan metadatos de entorno, seleccione la opción adecuada a continuación."
@@ -4217,6 +5102,9 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Limpiar búsqueda"
   },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "No se encontraron resultados"
+  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Búsqueda..."
   },
@@ -4337,11 +5225,35 @@
   "search.photosensitivity-warning-modal.title": {
     "defaultMessage": "Los resultados no están garantizados para ser seguros"
   },
+  "search.server-environment.player-and-server": {
+    "defaultMessage": "Jugador y servidor"
+  },
+  "search.server-environment.player-only": {
+    "defaultMessage": "Solo jugador"
+  },
+  "search.server-environment.title": {
+    "defaultMessage": "Entorno"
+  },
   "search.server_content_type.modpack": {
     "defaultMessage": "Modificado"
   },
   "search.server_content_type.vanilla": {
     "defaultMessage": "Vanilla"
+  },
+  "server.settings.sharing.invites-error": {
+    "defaultMessage": "No se pudieron cargar las invitaciones activas"
+  },
+  "server.settings.sharing.not-shared": {
+    "defaultMessage": "Este mundo no está compartido. Usa «Jugar en el servidor» o «Invitar jugadores» en la página Jugar para publicar su contenido."
+  },
+  "server.settings.sharing.retry": {
+    "defaultMessage": "Reintentar"
+  },
+  "server.settings.sharing.unpublish-confirmation": {
+    "defaultMessage": "Esto elimina la instancia compartida y desactiva sus enlaces de invitación. Los jugadores dejarán de recibir actualizaciones de contenido compartido. Tu servidor y su contenido seguirán disponibles."
+  },
+  "server.settings.sharing.unpublish-description": {
+    "defaultMessage": "Elimina la instancia compartida de este servidor de Modrinth y deja de enviar actualizaciones de contenido a los jugadores. Tu servidor y su contenido no se verán afectados."
   },
   "servers.access-page.activity-log-filter.action-group.backups": {
     "defaultMessage": "Backups"
@@ -4381,6 +5293,15 @@
   },
   "servers.access-page.activity-log-filter.action.addon-enabled": {
     "defaultMessage": "Contenido habilitado"
+  },
+  "servers.access-page.activity-log-filter.action.addon-player-enabled": {
+    "defaultMessage": "Se cambió la activación de contenido del jugador"
+  },
+  "servers.access-page.activity-log-filter.action.addon-server-enabled": {
+    "defaultMessage": "Se cambió la activación de contenido del servidor"
+  },
+  "servers.access-page.activity-log-filter.action.addon-side-toggle-locked": {
+    "defaultMessage": "Se cambió el bloqueo de selección de lado del contenido"
   },
   "servers.access-page.activity-log-filter.action.addon-updated": {
     "defaultMessage": "Contenido actualizado"
@@ -4448,6 +5369,9 @@
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "Asignación del puerto eliminada"
   },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "Servidor reiniciado automáticamente tras un fallo"
+  },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "Servidor creado"
   },
@@ -4472,11 +5396,26 @@
   "servers.access-page.activity-log-filter.action.server-restarted": {
     "defaultMessage": "Servidor reiniciado"
   },
+  "servers.access-page.activity-log-filter.action.server-resuspended": {
+    "defaultMessage": "Servidor suspendido de nuevo"
+  },
   "servers.access-page.activity-log-filter.action.server-started": {
     "defaultMessage": "Servidor iniciado"
   },
   "servers.access-page.activity-log-filter.action.server-stopped": {
     "defaultMessage": "Servidor detenido"
+  },
+  "servers.access-page.activity-log-filter.action.server-suspended": {
+    "defaultMessage": "Servidor suspendido"
+  },
+  "servers.access-page.activity-log-filter.action.server-suspension-lifted": {
+    "defaultMessage": "Suspensión levantada temporalmente"
+  },
+  "servers.access-page.activity-log-filter.action.server-unsuspended": {
+    "defaultMessage": "Suspensión del servidor levantada"
+  },
+  "servers.access-page.activity-log-filter.action.sftp-credentials-rolled": {
+    "defaultMessage": "Credenciales SFTP rotadas"
   },
   "servers.access-page.activity-log-filter.action.sftp-login": {
     "defaultMessage": "Sesión iniciada vía SFTP"
@@ -4495,6 +5434,9 @@
   },
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Acceso revocado"
+  },
+  "servers.access-page.activity-log-filter.action.world-data-reset": {
+    "defaultMessage": "Datos del mundo restablecidos"
   },
   "servers.access-page.activity-log-filter.add": {
     "defaultMessage": "Añadir filtro"
@@ -4646,6 +5588,15 @@
   "servers.admonitions.background-task-running": {
     "defaultMessage": "Tarea en segundo plano ejecutándose"
   },
+  "servers.admonitions.curseforge-files.body": {
+    "defaultMessage": "No pudimos determinar dónde debe instalarse {count, plural, one {# archivo} other {# archivos}} de tu modpack, así que los hemos activado tanto para el servidor como para los jugadores. Revísalos, ya que los archivos que no corresponden al servidor pueden impedir que se inicie."
+  },
+  "servers.admonitions.curseforge-files.review": {
+    "defaultMessage": "Revisar archivos"
+  },
+  "servers.admonitions.curseforge-files.title": {
+    "defaultMessage": "Revisa dónde deben instalarse estos archivos"
+  },
   "servers.audit-log.actor.support": {
     "defaultMessage": "Soporte"
   },
@@ -4690,6 +5641,24 @@
   },
   "servers.audit-log.event.addon-enabled": {
     "defaultMessage": "Contenido <content></content> activado"
+  },
+  "servers.audit-log.event.addon-player-disabled": {
+    "defaultMessage": "Se desactivó <files></files> para los jugadores"
+  },
+  "servers.audit-log.event.addon-player-enabled": {
+    "defaultMessage": "Se activó <files></files> para los jugadores"
+  },
+  "servers.audit-log.event.addon-server-disabled": {
+    "defaultMessage": "Se desactivó <files></files> en el servidor"
+  },
+  "servers.audit-log.event.addon-server-enabled": {
+    "defaultMessage": "Se activó <files></files> en el servidor"
+  },
+  "servers.audit-log.event.addon-side-locked": {
+    "defaultMessage": "Se bloquearon los selectores de lado para <files></files>"
+  },
+  "servers.audit-log.event.addon-side-unlocked": {
+    "defaultMessage": "Se desbloquearon los selectores de lado para <files></files>"
   },
   "servers.audit-log.event.addon-updated": {
     "defaultMessage": "Contenido <content></content> actualizado"
@@ -4799,6 +5768,9 @@
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "Asignación de puerto <port></port> eliminada"
   },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "Servidor reiniciado automáticamente tras un fallo"
+  },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "Servidor creado"
   },
@@ -4850,6 +5822,12 @@
   "servers.audit-log.event.server-restarted": {
     "defaultMessage": "Servidor reiniciado"
   },
+  "servers.audit-log.event.server-resuspended": {
+    "defaultMessage": "Se finalizó antes de tiempo el levantamiento de la suspensión; servidor suspendido de nuevo"
+  },
+  "servers.audit-log.event.server-resuspended-expired": {
+    "defaultMessage": "Expiró el levantamiento de la suspensión; servidor suspendido de nuevo"
+  },
   "servers.audit-log.event.server-started": {
     "defaultMessage": "Servidor iniciado"
   },
@@ -4858,6 +5836,21 @@
   },
   "servers.audit-log.event.server-subdomain-changed": {
     "defaultMessage": "Subdominio del servidor cambiado a <subdomain></subdomain>"
+  },
+  "servers.audit-log.event.server-suspended": {
+    "defaultMessage": "{reason, select, moderated {Servidor suspendido por acción de moderación} paymentfailed {Servidor suspendido por un fallo en el pago} cancelled {Servidor suspendido por cancelación de la suscripción} other {Servidor suspendido}}"
+  },
+  "servers.audit-log.event.server-suspension-lifted": {
+    "defaultMessage": "Suspensión levantada temporalmente hasta <until></until>"
+  },
+  "servers.audit-log.event.server-suspension-lifted-restricted": {
+    "defaultMessage": "Suspensión levantada temporalmente hasta <until></until> con las acciones de encendido bloqueadas"
+  },
+  "servers.audit-log.event.server-unsuspended": {
+    "defaultMessage": "Suspensión del servidor levantada"
+  },
+  "servers.audit-log.event.sftp-credentials-rolled": {
+    "defaultMessage": "Credenciales SFTP rotadas"
   },
   "servers.audit-log.event.sftp-login": {
     "defaultMessage": "Sesión iniciada mediante SFTP"
@@ -4888,6 +5881,9 @@
   },
   "servers.audit-log.event.user-removed": {
     "defaultMessage": "Acceso de <target-user></target-user> revocado"
+  },
+  "servers.audit-log.event.world-data-reset": {
+    "defaultMessage": "Datos del mundo restablecidos"
   },
   "servers.audit-log.scope.server": {
     "defaultMessage": "Servidor"
@@ -4934,6 +5930,45 @@
   "servers.backups.admonition.fallback-name": {
     "defaultMessage": "Tu copia de seguridad"
   },
+  "servers.backups.admonition.migration-backing-up.description": {
+    "defaultMessage": "Creando una copia de seguridad de tu servidor para mantener tus datos a salvo."
+  },
+  "servers.backups.admonition.migration-backing-up.title": {
+    "defaultMessage": "Creando copia de seguridad de tu servidor"
+  },
+  "servers.backups.admonition.migration-backup-failed.description": {
+    "defaultMessage": "Algo salió mal al crear {backupName}, por lo que tu contenido no se ha modificado. Por favor, inténtalo de nuevo desde la pestaña Jugar."
+  },
+  "servers.backups.admonition.migration-cancelled.description": {
+    "defaultMessage": "El contenido de tu servidor no se ha modificado."
+  },
+  "servers.backups.admonition.migration-cancelled.title": {
+    "defaultMessage": "Actualización del servidor cancelada"
+  },
+  "servers.backups.admonition.migration-completed.description": {
+    "defaultMessage": "Tu servidor está listo para compartirlo con amigos."
+  },
+  "servers.backups.admonition.migration-completed.title": {
+    "defaultMessage": "Contenido del servidor actualizado"
+  },
+  "servers.backups.admonition.migration-failed.description": {
+    "defaultMessage": "Algo salió mal al actualizar tu contenido. Puedes restaurar {backupName} desde tus copias de seguridad o contactar con soporte."
+  },
+  "servers.backups.admonition.migration-failed.title": {
+    "defaultMessage": "Error al actualizar el servidor"
+  },
+  "servers.backups.admonition.migration-queued.description": {
+    "defaultMessage": "Se creará una copia de seguridad de tu servidor y su contenido se actualizará en breve."
+  },
+  "servers.backups.admonition.migration-queued.title": {
+    "defaultMessage": "Actualización del servidor en cola"
+  },
+  "servers.backups.admonition.migration-updating.description": {
+    "defaultMessage": "Reinstalando tu contenido y configurándolo para el servidor, los jugadores o ambos. Esto puede tardar un par de minutos."
+  },
+  "servers.backups.admonition.migration-updating.title": {
+    "defaultMessage": "Actualizando contenido del servidor"
+  },
   "servers.backups.admonition.restore-cancelled.description": {
     "defaultMessage": "Recuperación de {backupName} fue cancelada."
   },
@@ -4973,6 +6008,12 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# respaldo seleccionado} other {# respaldos seleccionados}}"
   },
+  "servers.backups.create.in-progress": {
+    "defaultMessage": "Ya hay una copia de seguridad en cola o en curso"
+  },
+  "servers.backups.create.slots-full": {
+    "defaultMessage": "{limit, plural, one {El # espacio de copia de seguridad manual está} other {Los # espacios de copias de seguridad manuales están}} en uso"
+  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Una vez borrado, {count, plural, one {este respaldo no puede} other {estos respaldos no pueden}} ser recuperado. Se borra permanentemente."
   },
@@ -4988,17 +6029,218 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Borrar {count, plural, one {respaldo} other {respaldos}}"
   },
+  "servers.backups.delete.error": {
+    "defaultMessage": "No se pudo eliminar {count, plural, one {la copia de seguridad} other {# copias de seguridad}}"
+  },
+  "servers.backups.deleted.auto-badge": {
+    "defaultMessage": "Automática"
+  },
+  "servers.backups.deleted.bulk-bar.none-recoverable": {
+    "defaultMessage": "Ninguna de las copias de seguridad seleccionadas se puede recuperar"
+  },
+  "servers.backups.deleted.bulk-bar.selected-count": {
+    "defaultMessage": "{count, plural, one {# copia de seguridad seleccionada} other {# copias de seguridad seleccionadas}}"
+  },
+  "servers.backups.deleted.bulk-bar.some-unrecoverable": {
+    "defaultMessage": "Solo se puede recuperar {recoverable} de {count, plural, one {# copia de seguridad seleccionada} other {# copias de seguridad seleccionadas}}"
+  },
+  "servers.backups.deleted.column.created": {
+    "defaultMessage": "Creada"
+  },
+  "servers.backups.deleted.column.name": {
+    "defaultMessage": "Nombre"
+  },
+  "servers.backups.deleted.column.reason": {
+    "defaultMessage": "Motivo"
+  },
+  "servers.backups.deleted.column.recoverable-until": {
+    "defaultMessage": "Recuperable hasta"
+  },
+  "servers.backups.deleted.filter.add": {
+    "defaultMessage": "Añadir filtro"
+  },
+  "servers.backups.deleted.filter.clear": {
+    "defaultMessage": "Limpiar filtros"
+  },
+  "servers.backups.deleted.filter.reason": {
+    "defaultMessage": "Motivo"
+  },
+  "servers.backups.deleted.filter.recoverable": {
+    "defaultMessage": "Recuperabilidad"
+  },
+  "servers.backups.deleted.filter.recoverable.yes": {
+    "defaultMessage": "Recuperable"
+  },
+  "servers.backups.deleted.filter.type": {
+    "defaultMessage": "Tipo"
+  },
+  "servers.backups.deleted.filter.type.auto": {
+    "defaultMessage": "Automática"
+  },
+  "servers.backups.deleted.filter.type.manual": {
+    "defaultMessage": "Manual"
+  },
+  "servers.backups.deleted.no-results": {
+    "defaultMessage": "Ninguna copia de seguridad eliminada coincide con tu búsqueda."
+  },
+  "servers.backups.deleted.reason.deleted": {
+    "defaultMessage": "Eliminada manualmente"
+  },
+  "servers.backups.deleted.reason.suspension": {
+    "defaultMessage": "Suspensión"
+  },
+  "servers.backups.deleted.search-label": {
+    "defaultMessage": "Buscar copias de seguridad eliminadas"
+  },
+  "servers.backups.deleted.search-placeholder": {
+    "defaultMessage": "Buscar {count, plural, one {# copia de seguridad eliminada} other {# copias de seguridad eliminadas}}..."
+  },
+  "servers.backups.deleted.title": {
+    "defaultMessage": "Copias de seguridad eliminadas"
+  },
+  "servers.backups.deleted.undelete": {
+    "defaultMessage": "Recuperar"
+  },
+  "servers.backups.deleted.undelete.error": {
+    "defaultMessage": "No se pudo recuperar {count, plural, one {la copia de seguridad} other {# copias de seguridad}}"
+  },
+  "servers.backups.deleted.undelete.success": {
+    "defaultMessage": "{count, plural, one {Copia de seguridad recuperada} other {# copias de seguridad recuperadas}}"
+  },
+  "servers.backups.deleted.unrecoverable": {
+    "defaultMessage": "Irrecuperable"
+  },
   "servers.backups.empty.description": {
     "defaultMessage": "Crea tu primer respaldo"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "Ningún respaldo todavía"
   },
+  "servers.backups.history.auto-badge": {
+    "defaultMessage": "Automática"
+  },
+  "servers.backups.history.column.created": {
+    "defaultMessage": "Creada"
+  },
+  "servers.backups.history.column.created-by": {
+    "defaultMessage": "Creada por"
+  },
+  "servers.backups.history.column.name": {
+    "defaultMessage": "Nombre"
+  },
+  "servers.backups.history.creator-avatar-alt": {
+    "defaultMessage": "Avatar de {username}"
+  },
+  "servers.backups.history.creator.support": {
+    "defaultMessage": "Soporte"
+  },
+  "servers.backups.history.more-options": {
+    "defaultMessage": "Más opciones para {name}"
+  },
+  "servers.backups.history.no-results": {
+    "defaultMessage": "Ninguna copia de seguridad coincide con tu búsqueda."
+  },
+  "servers.backups.history.rename": {
+    "defaultMessage": "Renombrar"
+  },
+  "servers.backups.history.restore": {
+    "defaultMessage": "Restaurar"
+  },
+  "servers.backups.history.search-label": {
+    "defaultMessage": "Buscar copias de seguridad"
+  },
+  "servers.backups.history.search-placeholder": {
+    "defaultMessage": "Buscar {count, plural, one {# copia de seguridad} other {# copias de seguridad}}..."
+  },
+  "servers.backups.history.title": {
+    "defaultMessage": "Historial de copias de seguridad"
+  },
+  "servers.backups.interval.days": {
+    "defaultMessage": "{days, plural, one {# día} other {# días}}"
+  },
+  "servers.backups.interval.every-days": {
+    "defaultMessage": "Cada {days, plural, one {día} other {# días}}"
+  },
+  "servers.backups.interval.every-hours": {
+    "defaultMessage": "Cada {hours} h"
+  },
+  "servers.backups.interval.hours": {
+    "defaultMessage": "{hours} h"
+  },
+  "servers.backups.interval.weekly": {
+    "defaultMessage": "Semanalmente"
+  },
   "servers.backups.item.auto": {
     "defaultMessage": "Auto"
   },
+  "servers.backups.load-error.description": {
+    "defaultMessage": "No pudimos cargar las copias de seguridad de tu servidor."
+  },
+  "servers.backups.load-error.title": {
+    "defaultMessage": "Error al cargar las copias de seguridad"
+  },
+  "servers.backups.restore.operation-in-progress": {
+    "defaultMessage": "Ya hay una operación de copia de seguridad en cola o en curso"
+  },
+  "servers.backups.restore.server-running": {
+    "defaultMessage": "Detén tu servidor antes de restaurar una copia de seguridad"
+  },
+  "servers.backups.rotation-modal.admonition-body": {
+    "defaultMessage": "Tener menos espacios para copias de seguridad automáticas significa que {count, plural, one {tu copia de seguridad automática más antigua se eliminará} other {tus # copias de seguridad automáticas más antiguas se eliminarán}} permanentemente. Esta acción no se puede deshacer."
+  },
+  "servers.backups.rotation-modal.admonition-header": {
+    "defaultMessage": "Advertencia de eliminación"
+  },
+  "servers.backups.rotation-modal.backups-label": {
+    "defaultMessage": "{count, plural, one {Copia de seguridad} other {Copias de seguridad ({count})}}"
+  },
+  "servers.backups.rotation-modal.confirm": {
+    "defaultMessage": "Guardar y eliminar"
+  },
+  "servers.backups.rotation-modal.header": {
+    "defaultMessage": "¿Eliminar copias de seguridad automáticas?"
+  },
+  "servers.backups.slots.auto.duration-hours-minutes": {
+    "defaultMessage": "{hours} h {minutes} m"
+  },
+  "servers.backups.slots.auto.duration-minutes": {
+    "defaultMessage": "{minutes} m"
+  },
+  "servers.backups.slots.auto.next-in": {
+    "defaultMessage": "Siguiente en {time}"
+  },
+  "servers.backups.slots.auto.next-soon": {
+    "defaultMessage": "Siguiente copia de seguridad en breve"
+  },
+  "servers.backups.slots.auto.off": {
+    "defaultMessage": "Desactivadas"
+  },
+  "servers.backups.slots.auto.off-description": {
+    "defaultMessage": "Activa las copias de seguridad automáticas en los ajustes"
+  },
+  "servers.backups.slots.auto.replaces-oldest": {
+    "defaultMessage": "Reemplaza la más antigua en {time}"
+  },
+  "servers.backups.slots.auto.replaces-oldest-soon": {
+    "defaultMessage": "Reemplazando copia de seguridad más antigua en breve"
+  },
+  "servers.backups.slots.auto.title": {
+    "defaultMessage": "Copias de seguridad automáticas"
+  },
+  "servers.backups.slots.limit": {
+    "defaultMessage": "/ {limit, plural, one {# espacio} other {# espacios}}"
+  },
+  "servers.backups.slots.manual.kept-until-deleted": {
+    "defaultMessage": "Se conservan hasta que las elimines"
+  },
+  "servers.backups.slots.manual.title": {
+    "defaultMessage": "Copias de seguridad manuales"
+  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Crear respaldo"
+  },
+  "servers.backups.toolbar.more-create-options": {
+    "defaultMessage": "Más opciones de copia de seguridad"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Creación de copia de seguridad en curso"
@@ -5008,6 +6250,15 @@
   },
   "servers.busy.installing": {
     "defaultMessage": "El servidor se está instalando"
+  },
+  "servers.busy.migrating": {
+    "defaultMessage": "Actualización de contenido del servidor en curso"
+  },
+  "servers.curseforge-files-review.body": {
+    "defaultMessage": "{count, plural, one {# archivo} other {# archivos}} de este modpack {count, plural, one {no está publicado} other {no están publicados}} en Modrinth, o no podemos determinar si {count, plural, one {debe} other {deben}} instalarse en el servidor, estar disponibles para los jugadores o ambos. Revisa y completa {count, plural, one {este archivo} other {estos archivos}} en la columna <bold>Activado para</bold>."
+  },
+  "servers.curseforge-files-review.header": {
+    "defaultMessage": "Revisar archivos del modpack"
   },
   "servers.download.failed.description": {
     "defaultMessage": "Ocurrió un error al descargar los archivos del mundo."
@@ -5020,6 +6271,27 @@
   },
   "servers.download.unavailable.title": {
     "defaultMessage": "Descarga no disponible"
+  },
+  "servers.files.config-push.admonition-body": {
+    "defaultMessage": "Has editado {path}. Publica una actualización para que los jugadores reciban este cambio la próxima vez que jueguen."
+  },
+  "servers.files.config-push.admonition-header": {
+    "defaultMessage": "Compartir esta configuración con los jugadores"
+  },
+  "servers.files.config-push.header": {
+    "defaultMessage": "¿Publicar configuración para los jugadores?"
+  },
+  "servers.files.config-push.later": {
+    "defaultMessage": "Más tarde"
+  },
+  "servers.files.config-push.other-changes-body": {
+    "defaultMessage": "También se incluirán tus otros cambios de contenido no compartidos."
+  },
+  "servers.files.config-push.restart-body": {
+    "defaultMessage": "Publicar una actualización reiniciará tu servidor y se desconectará a los jugadores que estén en línea."
+  },
+  "servers.files.server-locked": {
+    "defaultMessage": "Este servidor está bloqueado y sus archivos son de solo lectura."
   },
   "servers.files.zip-created": {
     "defaultMessage": "ZIP creado"
@@ -5129,6 +6401,63 @@
   "servers.installing-banner.preparing.header": {
     "defaultMessage": "Preparando tu servidor"
   },
+  "servers.lift-suspension.duration": {
+    "defaultMessage": "Duración"
+  },
+  "servers.lift-suspension.duration.custom": {
+    "defaultMessage": "Personalizada"
+  },
+  "servers.lift-suspension.duration.days": {
+    "defaultMessage": "{count, plural, one {# día} other {# días}}"
+  },
+  "servers.lift-suspension.duration.hours": {
+    "defaultMessage": "{count, plural, one {# hora} other {# horas}}"
+  },
+  "servers.lift-suspension.duration.minutes": {
+    "defaultMessage": "{count, plural, one {# minuto} other {# minutos}}"
+  },
+  "servers.lift-suspension.ends-at": {
+    "defaultMessage": "El servidor volverá a suspenderse alrededor de {date}."
+  },
+  "servers.lift-suspension.error.title": {
+    "defaultMessage": "No se pudo levantar la suspensión"
+  },
+  "servers.lift-suspension.header": {
+    "defaultMessage": "Levantar suspensión de {name}"
+  },
+  "servers.lift-suspension.lift-button": {
+    "defaultMessage": "Levantar suspensión"
+  },
+  "servers.lift-suspension.minutes": {
+    "defaultMessage": "Minutos"
+  },
+  "servers.lift-suspension.minutes.invalid": {
+    "defaultMessage": "Introduce un número entero de minutos entre 1 y {max} (3 días)."
+  },
+  "servers.lift-suspension.minutes.placeholder": {
+    "defaultMessage": "Introduce un número de minutos"
+  },
+  "servers.lift-suspension.restrict-power.description": {
+    "defaultMessage": "El servidor no se puede iniciar, por lo que se puede usar su panel y sus archivos sin jugar en el servidor."
+  },
+  "servers.lift-suspension.restrict-power.label": {
+    "defaultMessage": "Bloquear acciones de encendido mientras la suspensión esté levantada"
+  },
+  "servers.lift-suspension.success.text": {
+    "defaultMessage": "La suspensión de {name} se ha levantado hasta {date}."
+  },
+  "servers.lift-suspension.success.text-restricted": {
+    "defaultMessage": "La suspensión de {name} se ha levantado hasta {date}, con las acciones de encendido bloqueadas."
+  },
+  "servers.lift-suspension.success.title": {
+    "defaultMessage": "Suspensión levantada"
+  },
+  "servers.lift-suspension.temporary.body": {
+    "defaultMessage": "El servidor volverá a suspenderse automáticamente cuando finalice el levantamiento. Su subdominio permanecerá sin asignar mientras la suspensión esté levantada."
+  },
+  "servers.lift-suspension.temporary.header": {
+    "defaultMessage": "Este levantamiento es temporal"
+  },
   "servers.list-empty.already-have-server-label": {
     "defaultMessage": "¿Ya tienes un servidor?"
   },
@@ -5237,6 +6566,36 @@
   "servers.listing.using-project-label": {
     "defaultMessage": "Usando {projectTitle}"
   },
+  "servers.lock.modal.error-text": {
+    "defaultMessage": "Se produjo un error al bloquear este servidor. Por favor, inténtalo de nuevo."
+  },
+  "servers.lock.modal.error-title": {
+    "defaultMessage": "No se pudo bloquear el servidor"
+  },
+  "servers.lock.modal.header": {
+    "defaultMessage": "Bloquear {name}"
+  },
+  "servers.lock.modal.lock-button": {
+    "defaultMessage": "Bloquear servidor"
+  },
+  "servers.lock.modal.reason-label": {
+    "defaultMessage": "Motivo"
+  },
+  "servers.lock.modal.reason-placeholder": {
+    "defaultMessage": "Visible para otros administradores"
+  },
+  "servers.lock.modal.success-text": {
+    "defaultMessage": "{name} ha sido bloqueado."
+  },
+  "servers.lock.modal.success-title": {
+    "defaultMessage": "Servidor bloqueado"
+  },
+  "servers.lock.modal.warning-body": {
+    "defaultMessage": "{name} será de solo lectura para su propietario y sus miembros hasta que un administrador lo desbloquee."
+  },
+  "servers.lock.modal.warning-header": {
+    "defaultMessage": "Este servidor pasará a ser de solo lectura"
+  },
   "servers.manage.checking-for-new-servers": {
     "defaultMessage": "Buscando nuevos servidores..."
   },
@@ -5272,6 +6631,21 @@
   },
   "servers.manage.handle-error.title": {
     "defaultMessage": "Se ha producido un error"
+  },
+  "servers.manage.lock-server": {
+    "defaultMessage": "Bloquear servidor"
+  },
+  "servers.manage.locked.badge": {
+    "defaultMessage": "Bloqueado"
+  },
+  "servers.manage.locked.badge-tooltip": {
+    "defaultMessage": "Bloqueado desde {date}"
+  },
+  "servers.manage.locked.body": {
+    "defaultMessage": "El equipo de soporte ha bloqueado temporalmente este servidor, por lo que no puedes realizar cambios. <support-link>Contacta con soporte</support-link> si crees que se trata de un error."
+  },
+  "servers.manage.locked.header": {
+    "defaultMessage": "Servidor bloqueado por soporte"
   },
   "servers.manage.new-server-button": {
     "defaultMessage": "Nuevo servidor"
@@ -5321,6 +6695,27 @@
   "servers.manage.shared-servers-title": {
     "defaultMessage": "Servidores compartidos"
   },
+  "servers.manage.suspended.go-to-admin-billing": {
+    "defaultMessage": "Ir a la facturación de administración"
+  },
+  "servers.manage.suspended.lift-suspension": {
+    "defaultMessage": "Levantar suspensión"
+  },
+  "servers.manage.unlock-server": {
+    "defaultMessage": "Desbloquear servidor"
+  },
+  "servers.manage.unlock.error-text": {
+    "defaultMessage": "Se produjo un error al desbloquear este servidor. Por favor, inténtalo de nuevo."
+  },
+  "servers.manage.unlock.error-title": {
+    "defaultMessage": "No se pudo desbloquear el servidor"
+  },
+  "servers.manage.unlock.success-text": {
+    "defaultMessage": "{name} ha sido desbloqueado."
+  },
+  "servers.manage.unlock.success-title": {
+    "defaultMessage": "Servidor desbloqueado"
+  },
   "servers.manage.your-servers-title": {
     "defaultMessage": "Tus servidores"
   },
@@ -5357,6 +6752,9 @@
   "servers.medal-listing.using-project-label": {
     "defaultMessage": "Usando {projectTitle}"
   },
+  "servers.modpack-upload.file-label": {
+    "defaultMessage": "Archivo  .mrpack"
+  },
   "servers.notice.dismiss": {
     "defaultMessage": "Descartar"
   },
@@ -5383,6 +6781,198 @@
   },
   "servers.notice.undismissable": {
     "defaultMessage": "Inadmisible"
+  },
+  "servers.play-migration.acknowledge": {
+    "defaultMessage": "Entiendo que mi servidor se reinstalará y se reiniciará."
+  },
+  "servers.play-migration.backup.description": {
+    "defaultMessage": "Haremos una copia de seguridad llamada «{name}» que podrás restaurar si algo sale mal."
+  },
+  "servers.play-migration.backup.name": {
+    "defaultMessage": "Antes de reinstalar el contenido del servidor"
+  },
+  "servers.play-migration.backup.title": {
+    "defaultMessage": "Haz una copia de seguridad de tu servidor"
+  },
+  "servers.play-migration.confirm": {
+    "defaultMessage": "Hacer copia de seguridad y reinstalar"
+  },
+  "servers.play-migration.content-locked": {
+    "defaultMessage": "Comparte tu servidor en la pestaña Jugar para elegir dónde se activa el contenido."
+  },
+  "servers.play-migration.curseforge.warning": {
+    "defaultMessage": "Parece que tu servidor se configuró usando un modpack de CurseForge. Tendrás que volver a subir <exact>exactamente</exact> el mismo paquete para evitar dañar tu mundo."
+  },
+  "servers.play-migration.description": {
+    "defaultMessage": "¡Necesitamos hacer algunos cambios en el contenido de tu servidor para prepararlo y compartirlo con tus amigos!"
+  },
+  "servers.play-migration.mrpack.file-description": {
+    "defaultMessage": "El paquete puede incluir contenido del lado del cliente, como mods y paquetes de recursos, para que podamos compartirlo con tus jugadores."
+  },
+  "servers.play-migration.mrpack.file-label": {
+    "defaultMessage": "Archivo .mrpack"
+  },
+  "servers.play-migration.mrpack.warning": {
+    "defaultMessage": "Parece que tu servidor se configuró usando un archivo .mrpack externo. Tendrás que volver a subir <exact>exactamente</exact> el mismo paquete para evitar dañar tu mundo."
+  },
+  "servers.play-migration.reinstall.custom-description": {
+    "defaultMessage": "Reinstalaremos el contenido de tu servidor, activando cada proyecto para el servidor, los jugadores o ambos según su entorno."
+  },
+  "servers.play-migration.reinstall.modpack-description": {
+    "defaultMessage": "Reinstalaremos {modpack} y cualquier contenido adicional, activando cada proyecto para el servidor, los jugadores o ambos según su entorno."
+  },
+  "servers.play-migration.reinstall.title": {
+    "defaultMessage": "Reinstala tu contenido"
+  },
+  "servers.play-migration.restart.description": {
+    "defaultMessage": "Reiniciaremos tu servidor, lo que puede tardar unos minutos."
+  },
+  "servers.play-migration.restart.title": {
+    "defaultMessage": "Reinicia tu servidor"
+  },
+  "servers.play-migration.title": {
+    "defaultMessage": "Prepara tu servidor"
+  },
+  "servers.play-migration.what-will-happen": {
+    "defaultMessage": "Qué sucederá"
+  },
+  "servers.play.busy": {
+    "defaultMessage": "Espera a que finalice la operación actual del servidor."
+  },
+  "servers.play.card.address.copied": {
+    "defaultMessage": "Dirección del servidor copiada"
+  },
+  "servers.play.card.address.copy": {
+    "defaultMessage": "Copiar dirección del servidor"
+  },
+  "servers.play.card.app.description": {
+    "defaultMessage": "La forma más fácil de jugar es con la aplicación de Modrinth, que instala automáticamente todo el contenido necesario para ti y los jugadores de tu servidor."
+  },
+  "servers.play.card.app.invite-button": {
+    "defaultMessage": "Invitar jugadores"
+  },
+  "servers.play.card.app.play-button": {
+    "defaultMessage": "Jugar en el servidor"
+  },
+  "servers.play.card.app.title": {
+    "defaultMessage": "Jugar con la aplicación de Modrinth"
+  },
+  "servers.play.card.launcher.description": {
+    "defaultMessage": "Instala el contenido necesario usando tu lanzador preferido y luego añade la dirección del servidor dentro del juego para unirte."
+  },
+  "servers.play.card.launcher.download-button": {
+    "defaultMessage": "Descargar modpack"
+  },
+  "servers.play.card.launcher.title": {
+    "defaultMessage": "¿Usas un lanzador diferente?"
+  },
+  "servers.play.invite-header": {
+    "defaultMessage": "Invitar jugadores a {name}"
+  },
+  "servers.play.invites-unavailable": {
+    "defaultMessage": "Las invitaciones no están disponibles mientras haya una acción en curso o se haya alcanzado el límite de jugadores."
+  },
+  "servers.play.not-ready": {
+    "defaultMessage": "El contenido compartido aún no está listo. Por favor, inténtalo de nuevo en breve."
+  },
+  "servers.play.not-shared": {
+    "defaultMessage": "Un propietario o editor debe compartir este mundo primero."
+  },
+  "servers.play.permission": {
+    "defaultMessage": "No tienes permiso para compartir este mundo."
+  },
+  "servers.play.players-error": {
+    "defaultMessage": "No se pudieron cargar los jugadores invitados"
+  },
+  "servers.play.players.actions": {
+    "defaultMessage": "Acciones"
+  },
+  "servers.play.players.all": {
+    "defaultMessage": "Todos"
+  },
+  "servers.play.players.avatar-alt": {
+    "defaultMessage": "Avatar de {username}"
+  },
+  "servers.play.players.joined": {
+    "defaultMessage": "Se unió"
+  },
+  "servers.play.players.last-played": {
+    "defaultMessage": "Última partida"
+  },
+  "servers.play.players.loading": {
+    "defaultMessage": "Cargando usuarios..."
+  },
+  "servers.play.players.method.direct": {
+    "defaultMessage": "Invitación directa"
+  },
+  "servers.play.players.method.link": {
+    "defaultMessage": "Enlace para compartir"
+  },
+  "servers.play.players.never": {
+    "defaultMessage": "Nunca"
+  },
+  "servers.play.players.pending": {
+    "defaultMessage": "Pendiente"
+  },
+  "servers.play.players.revoke-access": {
+    "defaultMessage": "Revocar acceso"
+  },
+  "servers.play.players.revoke-access-for": {
+    "defaultMessage": "Revocar acceso a {username}"
+  },
+  "servers.play.players.search-users": {
+    "defaultMessage": "Buscar {count} usuarios..."
+  },
+  "servers.play.players.title": {
+    "defaultMessage": "Jugadores invitados"
+  },
+  "servers.play.players.username": {
+    "defaultMessage": "Nombre de usuario"
+  },
+  "servers.play.preview-error": {
+    "defaultMessage": "No se pudieron actualizar los cambios. Inténtalo de nuevo antes de publicar."
+  },
+  "servers.play.push-and-play": {
+    "defaultMessage": "Publicar actualización y jugar"
+  },
+  "servers.play.push-restart-and-play": {
+    "defaultMessage": "Publicar, reiniciar y jugar"
+  },
+  "servers.play.refreshing-preview": {
+    "defaultMessage": "Actualizando cambios..."
+  },
+  "servers.play.remove-description": {
+    "defaultMessage": "¿Eliminar a {username} de esta instancia compartida? Esto no lo vetará del servidor de Minecraft."
+  },
+  "servers.play.remove-player": {
+    "defaultMessage": "Eliminar jugador"
+  },
+  "servers.play.retry": {
+    "defaultMessage": "Reintentar"
+  },
+  "servers.play.share-changes-play-body": {
+    "defaultMessage": "Iniciar el servidor enviará estos cambios a todos los jugadores invitados. Se les pedirá que actualicen su instancia la próxima vez que jueguen."
+  },
+  "servers.play.start-failed": {
+    "defaultMessage": "El servidor se detuvo antes de estar listo. Revisa la consola antes de volver a intentarlo."
+  },
+  "servers.play.start-timeout": {
+    "defaultMessage": "El servidor está tardando demasiado en iniciarse. Revisa la consola antes de volver a intentarlo."
+  },
+  "servers.play.unpublished-body": {
+    "defaultMessage": "Publica una actualización para compartir los cambios de contenido de tu servidor con los jugadores."
+  },
+  "servers.power.push-and-restart": {
+    "defaultMessage": "Publicar actualización y reiniciar"
+  },
+  "servers.power.push-and-start": {
+    "defaultMessage": "Publicar actualización e iniciar"
+  },
+  "servers.power.share-changes-restart-body": {
+    "defaultMessage": "Reiniciar el servidor enviará estos cambios a todos los jugadores invitados. Se les pedirá que actualicen su instancia la próxima vez que jueguen."
+  },
+  "servers.power.share-changes-start-body": {
+    "defaultMessage": "Iniciar el servidor enviará estos cambios a todos los jugadores invitados. Se les pedirá que actualicen su instancia la próxima vez que jueguen."
   },
   "servers.purchase.notification.success.text": {
     "defaultMessage": "Tu compra de Servidores de Modrinth fue completada exitosamente."
@@ -5450,17 +7040,50 @@
   "servers.purchase.step.review.title": {
     "defaultMessage": "Revisión"
   },
+  "servers.region.australia": {
+    "defaultMessage": "Australia (Sídney)"
+  },
+  "servers.region.central-europe": {
+    "defaultMessage": "Alemania (Limburgo)"
+  },
   "servers.region.custom.prompt": {
     "defaultMessage": "¿Cuánta memoria RAM quieres que tenga tu servidor?"
   },
   "servers.region.custom.prompt-ram-only": {
     "defaultMessage": "Memoria"
   },
+  "servers.region.north-america-central": {
+    "defaultMessage": "Estados Unidos (Dallas)"
+  },
+  "servers.region.north-america-east": {
+    "defaultMessage": "Estados Unidos (Virginia)"
+  },
+  "servers.region.north-america-west": {
+    "defaultMessage": "Estados Unidos (San José)"
+  },
+  "servers.region.out-of-stock": {
+    "defaultMessage": "(Agotado)"
+  },
+  "servers.region.ping.failed": {
+    "defaultMessage": "Error al hacer ping"
+  },
+  "servers.region.ping.latency": {
+    "defaultMessage": "{ping} ms"
+  },
+  "servers.region.ping.testing": {
+    "defaultMessage": "Probando conexión..."
+  },
   "servers.region.prompt": {
     "defaultMessage": "¿Dónde le gustaría que estuviera ubicado su servidor?"
   },
   "servers.region.region-unsupported": {
     "defaultMessage": "¿Tu región no aparece en la lista? <link>¡Dinos dónde te gustaría ver los servidores Modrinth la próxima vez!</link>"
+  },
+  "servers.region.southeast-asia": {
+    "defaultMessage": "Singapur"
+  },
+  "servers.region.western-europe": {
+    "defaultMessage": "Reino Unido (Coventry)"
   },
   "servers.remove-access-modal.added-label": {
     "defaultMessage": "Añadido {time}"
@@ -5531,6 +7154,111 @@
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Credenciales SFTP rotadas"
   },
+  "servers.settings.backups.auto.description": {
+    "defaultMessage": "Haz copias de seguridad de tu servidor automáticamente a intervalos regulares."
+  },
+  "servers.settings.backups.auto.title": {
+    "defaultMessage": "Copias de seguridad automáticas"
+  },
+  "servers.settings.backups.interval.title": {
+    "defaultMessage": "Intervalo de copias de seguridad"
+  },
+  "servers.settings.backups.manual-slots.description": {
+    "defaultMessage": "Elige cuántos de tus {limit} espacios de copia de seguridad quieres usar para copias manuales y automáticas."
+  },
+  "servers.settings.backups.manual-slots.title": {
+    "defaultMessage": "Espacios para copias de seguridad manuales"
+  },
+  "servers.settings.backups.save.error-title": {
+    "defaultMessage": "No se pudieron actualizar los ajustes de las copias de seguridad"
+  },
+  "servers.settings.support.action-log-title": {
+    "defaultMessage": "Registro de acciones"
+  },
+  "servers.settings.support.clear-action-log-button": {
+    "defaultMessage": "Limpiar registro de acciones"
+  },
+  "servers.settings.support.clear-action-log-confirmation": {
+    "defaultMessage": "Esto eliminará permanentemente todas las entradas del registro de acciones de este servidor. ¿Continuar?"
+  },
+  "servers.settings.support.clear-action-log-description": {
+    "defaultMessage": "Elimina todas las entradas del registro de acciones de este servidor."
+  },
+  "servers.settings.support.clear-action-log-error": {
+    "defaultMessage": "No se pudo limpiar el registro de acciones"
+  },
+  "servers.settings.support.clear-action-log-success": {
+    "defaultMessage": "Registro de acciones limpiado"
+  },
+  "servers.settings.support.clear-action-log-title": {
+    "defaultMessage": "¿Limpiar registro de acciones?"
+  },
+  "servers.settings.support.hide-support-features.description": {
+    "defaultMessage": "Ve el panel del servidor como un usuario normal ocultando las opciones de soporte, como copias de seguridad eliminadas y facturación de administración. Esta pestaña de Soporte seguirá visible. Se aplica a todos los servidores en este dispositivo."
+  },
+  "servers.settings.support.hide-support-features.title": {
+    "defaultMessage": "Ocultar funciones de soporte"
+  },
+  "servers.settings.support.resuspend.button": {
+    "defaultMessage": "Finalizar ahora"
+  },
+  "servers.settings.support.resuspend.description": {
+    "defaultMessage": "Esto finaliza antes de tiempo el levantamiento temporal de la suspensión de {name}. El servidor volverá a suspenderse de inmediato."
+  },
+  "servers.settings.support.resuspend.error-title": {
+    "defaultMessage": "No se pudo finalizar el levantamiento de la suspensión"
+  },
+  "servers.settings.support.resuspend.success-text": {
+    "defaultMessage": "{name} ha sido suspendido de nuevo."
+  },
+  "servers.settings.support.resuspend.success-title": {
+    "defaultMessage": "Servidor suspendido"
+  },
+  "servers.settings.support.resuspend.title": {
+    "defaultMessage": "¿Finalizar levantamiento de suspensión ahora?"
+  },
+  "servers.settings.support.suspend-server": {
+    "defaultMessage": "Suspender servidor"
+  },
+  "servers.settings.support.suspension-lifted.power-allowed": {
+    "defaultMessage": "Las acciones de encendido están permitidas mientras la suspensión esté levantada."
+  },
+  "servers.settings.support.suspension-lifted.power-blocked": {
+    "defaultMessage": "Las acciones de encendido están bloqueadas mientras la suspensión esté levantada."
+  },
+  "servers.settings.support.suspension-lifted.suspended-again": {
+    "defaultMessage": "Suspendido de nuevo {time}"
+  },
+  "servers.settings.support.suspension-lifted.title": {
+    "defaultMessage": "Suspensión levantada"
+  },
+  "servers.setup.onboarding.invite.copied": {
+    "defaultMessage": "Enlace copiado"
+  },
+  "servers.setup.onboarding.invite.copy-failed": {
+    "defaultMessage": "No se pudo copiar el enlace"
+  },
+  "servers.setup.onboarding.invite.description": {
+    "defaultMessage": "¡Comparte este enlace para que puedan crear una instancia compartida con todo lo que necesitan para jugar, gestionada directamente desde tu servidor!"
+  },
+  "servers.setup.onboarding.invite.done": {
+    "defaultMessage": "Listo"
+  },
+  "servers.setup.onboarding.invite.invite-later": {
+    "defaultMessage": "Invita a más jugadores en cualquier momento desde la página Jugar de tu servidor."
+  },
+  "servers.setup.onboarding.invite.preparing": {
+    "defaultMessage": "Preparando tu enlace de invitación..."
+  },
+  "servers.setup.onboarding.invite.retry": {
+    "defaultMessage": "Reintentar"
+  },
+  "servers.setup.onboarding.invite.title": {
+    "defaultMessage": "Invita a amigos a unirse"
+  },
+  "servers.setup.onboarding.invite.unavailable": {
+    "defaultMessage": "Enlace de invitación no disponible"
+  },
   "servers.setup.onboarding.setup-server.button": {
     "defaultMessage": "Configurar servidor"
   },
@@ -5545,6 +7273,9 @@
   },
   "servers.setup.onboarding.step.configure-world.title": {
     "defaultMessage": "Configure tu mundo"
+  },
+  "servers.setup.onboarding.step.invite-friends.description": {
+    "defaultMessage": "Invita a tus amigos a tu servidor con un enlace y deja que se unan con un solo clic desde la aplicación de Modrinth."
   },
   "servers.setup.onboarding.step.invite-friends.title": {
     "defaultMessage": "Invita a tus amigos"
@@ -5575,6 +7306,75 @@
   },
   "servers.setup.uploading-modpack.header": {
     "defaultMessage": "Subiendo modpack"
+  },
+  "servers.sharing-update.badge": {
+    "defaultMessage": "Nueva actualización"
+  },
+  "servers.sharing-update.blog": {
+    "defaultMessage": "Lee más sobre esta versión en el blog de <link>compartir servidores</link>."
+  },
+  "servers.sharing-update.continue": {
+    "defaultMessage": "Continuar"
+  },
+  "servers.sharing-update.description": {
+    "defaultMessage": "Ahora puedes compartir tu servidor directamente con amigos en la aplicación. Cuando acepten, crearemos una instancia para ellos gestionada por tu servidor."
+  },
+  "servers.sharing-update.get-server": {
+    "defaultMessage": "Obtener un servidor"
+  },
+  "servers.sharing-update.mute": {
+    "defaultMessage": "Silenciar vídeo"
+  },
+  "servers.sharing-update.pause": {
+    "defaultMessage": "Pausar vídeo"
+  },
+  "servers.sharing-update.purchase-description": {
+    "defaultMessage": "Obtén un servidor y compártelo directamente con amigos. Cuando acepten en la aplicación de Modrinth, crearemos una instancia para ellos gestionada por tu servidor."
+  },
+  "servers.sharing-update.resume": {
+    "defaultMessage": "Reanudar"
+  },
+  "servers.sharing-update.skip": {
+    "defaultMessage": "Omitir"
+  },
+  "servers.sharing-update.title": {
+    "defaultMessage": "Comparte servidores con amigos"
+  },
+  "servers.sharing-update.unmute": {
+    "defaultMessage": "Activar sonido del vídeo"
+  },
+  "servers.sharing-update.watch": {
+    "defaultMessage": "Ver"
+  },
+  "servers.suspend.modal.error-title": {
+    "defaultMessage": "No se pudo suspender el servidor"
+  },
+  "servers.suspend.modal.header": {
+    "defaultMessage": "Suspender a {name}"
+  },
+  "servers.suspend.modal.reason-label": {
+    "defaultMessage": "Motivo"
+  },
+  "servers.suspend.modal.reason-moderated": {
+    "defaultMessage": "Moderación"
+  },
+  "servers.suspend.modal.reason-other": {
+    "defaultMessage": "Otro"
+  },
+  "servers.suspend.modal.success-text": {
+    "defaultMessage": "{name} ha sido suspendido."
+  },
+  "servers.suspend.modal.success-title": {
+    "defaultMessage": "Servidor suspendido"
+  },
+  "servers.suspend.modal.suspend-button": {
+    "defaultMessage": "Suspender servidor"
+  },
+  "servers.suspend.modal.warning-body": {
+    "defaultMessage": "{name} se detendrá y su subdominio quedará sin asignar. Sus copias de seguridad se eliminarán en 60 días a menos que se levante la suspensión."
+  },
+  "servers.suspend.modal.warning-header": {
+    "defaultMessage": "Este servidor dejará de ejecutarse"
   },
   "settings.account.title": {
     "defaultMessage": "Cuenta y seguridad"
@@ -5756,6 +7556,9 @@
   "settings.profile.public-information.description": {
     "defaultMessage": "La información de tu perfil está <profile-link>visible públicamente en Modrinth</profile-link> y a la <docs-link>Modrinth API</docs-link>."
   },
+  "settings.profile.refresh": {
+    "defaultMessage": "Actualizar perfil"
+  },
   "settings.profile.save-error": {
     "defaultMessage": "No se pudo actualizar el perfil"
   },
@@ -5767,6 +7570,9 @@
   },
   "settings.profile.sign-in-required.title": {
     "defaultMessage": "Cuenta de Modrinth requerida"
+  },
+  "settings.profile.username.change": {
+    "defaultMessage": "Cambiar nombre de usuario"
   },
   "settings.profile.username.description": {
     "defaultMessage": "Un nombre que no distingue de mayúsculas o minúsculas para identificar tu perfil."
@@ -5794,6 +7600,9 @@
   },
   "settings.social.blocked-users.restriction.friend-requests": {
     "defaultMessage": "Enviar solicitudes de amistad"
+  },
+  "settings.social.blocked-users.restriction.hosting": {
+    "defaultMessage": "Invitarte a gestionar un servidor de Modrinth Hosting"
   },
   "settings.social.blocked-users.restriction.shared-instances": {
     "defaultMessage": "Invitarte a instancias compartidas"
@@ -6631,6 +8440,63 @@
   },
   "update-all-modal.warning-server": {
     "defaultMessage": "No podemos garantizar que las actualizaciones sean seguras para tus mundos. Revisa el registro de cambios de todas las versiones intermedias y considera crear una copia de seguridad."
+  },
+  "user-restrictions.group.collections": {
+    "defaultMessage": "Colecciones"
+  },
+  "user-restrictions.group.create-projects": {
+    "defaultMessage": "Crear proyectos"
+  },
+  "user-restrictions.group.edit-projects": {
+    "defaultMessage": "Editar proyectos"
+  },
+  "user-restrictions.group.organizations": {
+    "defaultMessage": "Organizaciones"
+  },
+  "user-restrictions.group.profile": {
+    "defaultMessage": "Perfil"
+  },
+  "user-restrictions.group.versions": {
+    "defaultMessage": "Versiones"
+  },
+  "user-restrictions.scope.collection-create": {
+    "defaultMessage": "Crear colecciones"
+  },
+  "user-restrictions.scope.collection-delete": {
+    "defaultMessage": "Eliminar colecciones"
+  },
+  "user-restrictions.scope.collection-write": {
+    "defaultMessage": "Editar colecciones"
+  },
+  "user-restrictions.scope.organization-create": {
+    "defaultMessage": "Crear organizaciones"
+  },
+  "user-restrictions.scope.organization-delete": {
+    "defaultMessage": "Eliminar organizaciones"
+  },
+  "user-restrictions.scope.organization-write": {
+    "defaultMessage": "Editar organizaciones"
+  },
+  "user-restrictions.scope.project-create": {
+    "defaultMessage": "Crear nuevos proyectos"
+  },
+  "user-restrictions.scope.project-delete": {
+    "defaultMessage": "Eliminar proyectos"
+  },
+  "user-restrictions.scope.project-write": {
+    "defaultMessage": "Editar proyectos, gestionar miembros del equipo y aceptar invitaciones"
+  },
+  "user-restrictions.scope.user-write": {
+    "defaultMessage": "Editar perfil, seguir proyectos y cambiar preferencias"
+  },
+  "user-restrictions.scope.version-create": {
+    "defaultMessage": "Subir nuevas versiones"
+  },
+  "user-restrictions.scope.version-delete": {
+    "defaultMessage": "Eliminar versiones y archivos de versión"
+  },
+  "user-restrictions.scope.version-write": {
+    "defaultMessage": "Editar versiones y añadir archivos a las versiones"
   },
   "user.profile.badge.alpha.about.1": {
     "defaultMessage": "Este usuario ha estado presente desde la Alpha de Modrinth, la cuál terminó en noviembre de 2020."

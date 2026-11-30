@@ -249,7 +249,7 @@
     "message": "分析対象のプロジェクトがありません"
   },
   "analytics.empty.select-project": {
-    "message": "データを表示するには、プロジェクトを1つ以上選択してください"
+    "message": "データを表示するには、プロジェクトを一つ以上選択してください"
   },
   "analytics.filter.dependent-project-search-failed-title": {
     "message": "依存プロジェクトの読み込みに失敗しました"
@@ -267,10 +267,10 @@
     "message": "国を検索…"
   },
   "analytics.filter.search.dependent-projects": {
-    "message": "プロジェクトを検索..."
+    "message": "プロジェクトを検索…"
   },
   "analytics.filter.search.download-sources": {
-    "message": "ソースを検索..."
+    "message": "ソースを検索…"
   },
   "analytics.filter.search.members": {
     "message": "メンバーを検索…"
@@ -303,16 +303,16 @@
     "message": "日付"
   },
   "analytics.group-by.day": {
-    "message": "1 日"
+    "message": "一 日"
   },
   "analytics.group-by.month": {
-    "message": "1 月"
+    "message": "一 月"
   },
   "analytics.group-by.selected.day": {
     "message": "日足"
   },
   "analytics.group-by.selected.hour": {
-    "message": "1時間足"
+    "message": "一時間足"
   },
   "analytics.group-by.selected.month": {
     "message": "月足"
@@ -327,16 +327,16 @@
     "message": "年足"
   },
   "analytics.group-by.week": {
-    "message": "1 週"
+    "message": "一 週"
   },
   "analytics.group-by.year": {
-    "message": "1 年"
+    "message": "一 年"
   },
   "analytics.loading.fetching-results": {
-    "message": "データを取得中..."
+    "message": "データを取得中…"
   },
   "analytics.options.loading": {
-    "message": "ロード中..."
+    "message": "ロード中…"
   },
   "analytics.project-event.project-approved": {
     "message": "承認済み"
@@ -402,16 +402,16 @@
     "message": "条件を追加"
   },
   "analytics.query.label.breakdown": {
-    "message": "分析"
+    "message": "分析："
   },
   "analytics.query.label.grouped-by": {
     "message": "時間足"
   },
   "analytics.query.label.project": {
-    "message": "プロジェクト"
+    "message": "プロジェクト："
   },
   "analytics.query.label.timeframe": {
-    "message": "期間"
+    "message": "期間："
   },
   "analytics.stat.downloads": {
     "message": "ダウンロード"
@@ -435,7 +435,7 @@
     "message": "前期比"
   },
   "analytics.stat.previous-period-comparison-short": {
-    "message": "前期比"
+    "message": "前期比。"
   },
   "analytics.stat.revenue": {
     "message": "収益"
@@ -465,13 +465,13 @@
     "message": "選択範囲"
   },
   "analytics.table.duration.days": {
-    "message": "{count, number}日"
+    "message": "{count, plural, other {#日}}"
   },
   "analytics.table.duration.hours": {
-    "message": "{count, number}時間"
+    "message": "{count, plural, other {#時間}}"
   },
   "analytics.table.duration.minutes": {
-    "message": "{count, number}分"
+    "message": "{count, plural, =1 {#分} other {#分}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "該当するアナリティクスデータがありません"
@@ -486,7 +486,7 @@
     "message": "{groupBy} でグループ化"
   },
   "analytics.table.pagination.summary": {
-    "message": "{start}～{end}件目を表示中 (全{total}件)"
+    "message": "全{total}件のうち{start}～{end}件目を表示中"
   },
   "analytics.table.search.placeholder": {
     "message": "検索…"
@@ -801,7 +801,7 @@
     "message": "関連するソースコード"
   },
   "auth.create-account.info-panel.text": {
-    "message": "入力された生年月日は保存されません。登録時にCOPPA（児童オンラインプライバシー保護法）への準拠を確認するためにのみ使用いたします。"
+    "message": "生年月日は保存されません。登録時に児童オンラインプライバシー保護法への準拠を確認するためだけに使用します。"
   },
   "auth.create-account.page-title": {
     "message": "アカウントの作成"
@@ -933,7 +933,7 @@
     "message": "アプリが開かない場合は、下のボタンを使用してサインインしてください。"
   },
   "auth.sign-in.launcher.opening.title": {
-    "message": "Modrinth Appを開いています..."
+    "message": "Modrinth Appを開いています…"
   },
   "auth.sign-in.launcher.reauthenticate.title": {
     "message": "Modrinthへサインイン"
@@ -1044,7 +1044,7 @@
     "message": "{description} - Modrinth の {username} によるコレクション {name} を表示します"
   },
   "collection.description-placeholder": {
-    "message": "このコレクションは..."
+    "message": "このコレクションは…"
   },
   "collection.description.following": {
     "message": "あなたがフォローしているプロジェクトがすべて含まれた自動生成のコレクションです。"
@@ -1074,7 +1074,7 @@
     "message": "{ago}に更新"
   },
   "collection.name-placeholder": {
-    "message": "コレクション名を入力してください..."
+    "message": "コレクション名を入力してください…"
   },
   "collection.return-link.dashboard-collections": {
     "message": "コレクション"
@@ -1107,76 +1107,76 @@
     "message": "返信して拒否する"
   },
   "conversation-thread.action.reopen-thread": {
-    "message": "スレッドを再開する\n"
+    "message": "スレッドを再開する"
   },
   "conversation-thread.action.reply": {
     "message": "返信"
   },
   "conversation-thread.action.reply-to-thread": {
-    "message": "スレッドに返信する\n"
+    "message": "スレッドに返信する"
   },
   "conversation-thread.action.resubmit-for-review": {
-    "message": "再審査を申請する\n"
+    "message": "再審査を申請する"
   },
   "conversation-thread.action.resubmit-for-review-with-reply": {
-    "message": "返信付きで再審査を申請する\n"
+    "message": "返信付きで再審査を申請する"
   },
   "conversation-thread.action.send": {
     "message": "送信"
   },
   "conversation-thread.action.send-to-review": {
-    "message": "審査に送信する\n"
+    "message": "審査に送信する"
   },
   "conversation-thread.action.send-to-review-with-reply": {
-    "message": "返信付きで審査に送信する\n"
+    "message": "返信付きで審査に送信する"
   },
   "conversation-thread.action.set-to-draft": {
     "message": "下書きとして保存"
   },
   "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "返信付きで下書きに戻す\n"
+    "message": "返信付きで下書きに戻す"
   },
   "conversation-thread.action.withhold": {
-    "message": "保留にする\n"
+    "message": "保留にする"
   },
   "conversation-thread.action.withhold-with-reply": {
-    "message": "返信付きで保留にする\n"
+    "message": "返信付きで保留にする"
   },
   "conversation-thread.closed-thread.description": {
-    "message": "このスレッドは閉じられているため、新しいメッセージを送信できません。\n"
+    "message": "このスレッドは閉じられているため、新しいメッセージを送信できません。"
   },
   "conversation-thread.error.closing-report": {
-    "message": "報告を閉じる際にエラーが発生しました。\n"
+    "message": "報告を閉じる際にエラーが発生しました"
   },
   "conversation-thread.error.reopening-report": {
-    "message": "報告を再開する際にエラーが発生しました。\n"
+    "message": "報告を再開する際にエラーが発生しました"
   },
   "conversation-thread.error.sending-message": {
-    "message": "メッセージの送信中にエラーが発生しました。\n"
+    "message": "メッセージの送信中にエラーが発生しました"
   },
   "conversation-thread.image.open-externally": {
     "message": "外部で開く"
   },
   "conversation-thread.reply-editor.placeholder.reply": {
-    "message": "スレッドに返信…\n"
+    "message": "スレッドに返信…"
   },
   "conversation-thread.reply-editor.placeholder.send": {
     "message": "メッセージを送る…"
   },
   "conversation-thread.reply-modal.confirmation.description": {
-    "message": "モデレーターが積極的に監視していないことを確認する\n"
+    "message": "モデレーターが積極的に監視していないことを確認する"
   },
   "conversation-thread.reply-modal.confirmation.label": {
-    "message": "モデレーターがこのスレッドを積極的に監視していないことを理解しました。\n"
+    "message": "モデレーターがこのスレッドを積極的に監視していないことを理解しました。"
   },
   "conversation-thread.reply-modal.description": {
-    "message": "あなたのプロジェクトはすでに承認されています。そのため、モデレーションチームはこのスレッドを積極的に監視していません。ただし、プロジェクトに問題がある場合は、メッセージを確認することがあります。\n"
+    "message": "あなたのプロジェクトはすでに承認されています。そのため、モデレーションチームはこのスレッドを積極的に監視していません。ただし、プロジェクトに問題がある場合は、メッセージを確認することがあります。"
   },
   "conversation-thread.reply-modal.header": {
-    "message": "スレッドに返信する\n"
+    "message": "スレッドに返信する"
   },
   "conversation-thread.reply-modal.help-center-note": {
-    "message": "モデレーションチームに連絡する必要がある場合は、<help-center-link>Modrinthヘルプセンター</help-center-link>を利用し、右下の青い吹き出しをクリックしてサポートにお問い合わせください。\n"
+    "message": "モデレーションチームに連絡する必要がある場合は、<help-center-link>Modrinthヘルプセンター</help-center-link>を利用し、右下の青い吹き出しをクリックしてサポートにお問い合わせください。"
   },
   "conversation-thread.reply.addresses": {
     "message": "この返信は、次の要求された説明に対応します。"
@@ -1191,37 +1191,37 @@
     "message": "モデレーションに関する問題"
   },
   "conversation-thread.resubmit-modal.confirmation.description": {
-    "message": "モデレーターからのメッセージに対応したことを確認する\n"
+    "message": "モデレーターからのメッセージに対応したことを確認する"
   },
   "conversation-thread.resubmit-modal.confirmation.label": {
-    "message": "モデレーターからのコメントに適切に対応したことを確認します。\n"
+    "message": "モデレーターからのコメントに適切に対応したことを確認します。"
   },
   "conversation-thread.resubmit-modal.description.auto-approval": {
-    "message": "<project-title>{projectTitle}</project-title>を再送信しています。すべてのモデレーションの問題が解決された場合、自動的に承認される場合もあります。 それ以外の場合は、レビューのためにモデレータに送信されます"
+    "message": "<project-title>{projectTitle}</project-title>を再送信しています。すべてのモデレーションの問題が解決された場合、自動的に承認される場合もあります。 それ以外の場合は、レビューのためにモデレータに送信されます。"
   },
   "conversation-thread.resubmit-modal.header.resubmitting": {
-    "message": "再審査に再提出しています…\n"
+    "message": "再審査に再提出しています"
   },
   "conversation-thread.resubmit-modal.header.submitting": {
-    "message": "審査に提出しています…\n"
+    "message": "審査に提出しています"
   },
   "conversation-thread.resubmit-modal.reminder": {
-    "message": "モデレーションチームからのすべてのコメントに対応したことを確認してください。\n"
+    "message": "モデレーションチームからのすべてのコメントに対応したことを確認してください。"
   },
   "conversation-thread.resubmit-modal.warning": {
-    "message": "モデレーターのコメントに対応せずに繰り返し再提出すると、アカウントが停止される場合があります。\n"
+    "message": "モデレーターのコメントに対応せずに繰り返し再提出すると、アカウントが停止される場合があります。"
   },
   "conversation-thread.resubmit-required-actions-tooltip": {
     "message": "再提出するには、上記の必要なすべてのアクションを完了する必要があります"
   },
   "conversation-thread.submit-modal.description": {
-    "message": "<project-title>{projectTitle}</project-title>をモデレーターによる再審査に提出します。\n"
+    "message": "<project-title>{projectTitle}</project-title>をモデレーターによる再審査に提出します。"
   },
   "create-project-version.create-modal.stage.add-files.admonition": {
     "message": "補足ファイルはソースコードなどの支援用リソースのためのものであり、別バージョンや派生版を配布するためのものではありません。"
   },
   "create-project-version.create-modal.stage.add-files.details-tab": {
-    "message": "詳細\n"
+    "message": "詳細"
   },
   "create-project-version.create-modal.stage.add-files.files-tab": {
     "message": "ファイル"
@@ -1230,25 +1230,25 @@
     "message": "メタデータ"
   },
   "create-project-version.create-modal.stage.add-files.primary-file-description": {
-    "message": "プライマリファイルは、プロジェクトをインストールする際にユーザーがデフォルトでダウンロードするファイルです。\n"
+    "message": "プライマリファイルは、プロジェクトをインストールする際にユーザーがデフォルトでダウンロードするファイルです。"
   },
   "create-project-version.create-modal.stage.add-files.primary-file-label": {
-    "message": "プライマリファイル\n"
+    "message": "プライマリファイル"
   },
   "create-project-version.create-modal.stage.add-files.supplementary-files-description": {
-    "message": "ソースコード、ドキュメント、必須のリソースパックなどの補足ファイルを任意で追加できます。\n"
+    "message": "ソースコード、ドキュメント、必須のリソースパックなどの補足ファイルを任意で追加できます。"
   },
   "create-project-version.create-modal.stage.add-files.supplementary-files-label": {
-    "message": "補足ファイル\n"
+    "message": "補足ファイル"
   },
   "create-project-version.create-modal.stage.add-files.upload-additional-file-aria-label": {
-    "message": "追加ファイルをアップロードする\n"
+    "message": "追加ファイルをアップロードする"
   },
   "create-project-version.create-modal.stage.add-files.upload-file-aria-label": {
-    "message": "ファイルをアップロードする\n"
+    "message": "ファイルをアップロードする"
   },
   "create-project-version.create-modal.stage.add-files.upload-primary-prompt": {
-    "message": "プライマリファイルと補足ファイルをアップロードする\n"
+    "message": "プライマリファイルと補足ファイルをアップロードする"
   },
   "create-project-version.create-modal.stage.add-files.upload-secondary-prompt": {
     "message": "ファイルをドラッグ＆ドロップ、またはクリックして選択"
@@ -1272,7 +1272,7 @@
     "message": "​バージョン番号は、このバージョンを他のバージョンと区別するためのものです。"
   },
   "create-project-version.create-modal.stage.details.version-number-placeholder": {
-    "message": "​バージョン番号を入力（例: 1.2.3-alpha.1）"
+    "message": "バージョン番号を入力。例：1.2.3-alpha.1"
   },
   "create-project-version.create-modal.stage.details.version-subtitle": {
     "message": "バージョンサブタイトル"
@@ -1362,7 +1362,7 @@
     "message": "コレクション名を入力…"
   },
   "create.collection.summary-description": {
-    "message": "1〜2文程度のコレクションの説明。"
+    "message": "コレクションの説明を一、二文で入力してください。"
   },
   "create.collection.summary-label": {
     "message": "概要"
@@ -1419,7 +1419,7 @@
     "message": "あなたはこの組織のオーナーになりますが、いつでも他のメンバーを招待して所有権を譲渡することができます。"
   },
   "create.organization.summary-description": {
-    "message": "1〜2文程度のあなたの組織の説明。"
+    "message": "組織の説明を一、二文で入力してください。"
   },
   "create.organization.summary-label": {
     "message": "概要"
@@ -1458,7 +1458,7 @@
     "message": "サーバープロジェクトを作成"
   },
   "create.project.summary-description": {
-    "message": "1〜2文程度のプロジェクトの説明。"
+    "message": "プロジェクトの説明を一、二文で入力してください。"
   },
   "create.project.summary-label": {
     "message": "概要"
@@ -1503,7 +1503,7 @@
     "message": "モデレーターがあなたのアカウントからこの権限を削除しました。"
   },
   "create.restricted-alert.header": {
-    "message": "この操作は行えません！"
+    "message": "この操作は行えません"
   },
   "create.restricted-alert.view-standing": {
     "message": "アカウントの状態を見る"
@@ -1512,10 +1512,7 @@
     "message": "モデレーターがあなたのアカウントからこの権限を削除しました。詳細については、アカウント設定の「アカウント」を参照してください。"
   },
   "create.version.restricted-title": {
-    "message": "この操作は行えません！"
-  },
-  "dashboard.analytics.from-projects": {
-    "message": "{count} 件のプロジェクトから"
+    "message": "この操作は行えません"
   },
   "dashboard.analytics.total-downloads": {
     "message": "総ダウンロード数"
@@ -1554,10 +1551,10 @@
     "message": "名前順(昇順)"
   },
   "dashboard.collections.sort.recently-created": {
-    "message": "作成順(新しい順)"
+    "message": "作成日時の新しい順"
   },
   "dashboard.collections.sort.recently-updated": {
-    "message": "更新順(新しい順)"
+    "message": "更新日時の新しい順"
   },
   "dashboard.creator-tax-form-modal.confirmation.download-button": {
     "message": "{formType} をダウンロード"
@@ -1881,7 +1878,7 @@
     "message": "ダッシュボード"
   },
   "dashboard.notifications.empty.no-unread": {
-    "message": "未読の通知はありません"
+    "message": "未読の通知はありません。"
   },
   "dashboard.notifications.link.see-all": {
     "message": "すべて見る"
@@ -1890,7 +1887,7 @@
     "message": "通知履歴を表示"
   },
   "dashboard.notifications.link.view-more": {
-    "message": "{extraNotifs} 件の通知をさらに表示"
+    "message": "さらに{extraNotifs}件の{extraNotifs, plural, other {通知}}を表示"
   },
   "dashboard.organizations.button.create": {
     "message": "組織を作成"
@@ -1902,7 +1899,7 @@
     "message": "組織の取得に失敗しました"
   },
   "dashboard.organizations.member-count": {
-    "message": "{count} 人のメンバー"
+    "message": "{count}人の{count, plural, other {メンバー}}"
   },
   "dashboard.organizations.title": {
     "message": "組織"
@@ -1914,10 +1911,10 @@
     "message": "履歴を表示"
   },
   "dashboard.overview.notifications.empty.no-unread": {
-    "message": "通知は届いていません"
+    "message": "通知は届いていません。"
   },
   "dashboard.overview.notifications.error.loading": {
-    "message": "通知の読み込み中にエラーが発生しました"
+    "message": "通知の読み込み中にエラーが発生しました："
   },
   "dashboard.overview.notifications.history.label": {
     "message": "履歴"
@@ -1947,7 +1944,7 @@
     "message": "リンクを編集"
   },
   "dashboard.projects.links.changes-applied": {
-    "message": "変更は <strong>{count}</strong> 件のプロジェクトに適用されます"
+    "message": "変更は<strong>{count}</strong>件の{count, plural, other {プロジェクト}}に適用されます。"
   },
   "dashboard.projects.links.description": {
     "message": "下記に入力したリンクは、選択した各プロジェクトに上書きされます。空欄のままにしたリンクは無視されます。ゴミ箱ボタンを使用すると、選択したすべてのプロジェクトからリンクを削除できます。"
@@ -2193,10 +2190,10 @@
     "message": "残高不足"
   },
   "dashboard.withdraw.error.invalid-address.text": {
-    "message": "提供された住所を確認できませんでした。住所の詳細を再確認してください。"
+    "message": "提供されたアドレスを検証できませんでした。アドレスの詳細を確認してください。"
   },
   "dashboard.withdraw.error.invalid-address.title": {
-    "message": "住所の確認に失敗しました"
+    "message": "アドレスの検証に失敗しました"
   },
   "dashboard.withdraw.error.invalid-bank.text": {
     "message": "入力された銀行口座情報が無効です。情報を確認してください。"
@@ -2303,6 +2300,9 @@
   "error.generic.default.list_item.1": {
     "message": "Modrinthがダウンしていないか、<status-link>ステータスページ</status-link>で確認してください。"
   },
+  "error.generic.default.list_item.support": {
+    "message": "この問題が繰り返し発生する場合は、<support-link>サポートポータル</support-link>からModrinthチームにご連絡ください。"
+  },
   "error.generic.default.list_title": {
     "message": "数分後に再度試してください。"
   },
@@ -2394,7 +2394,7 @@
     "message": "Modrinth Hostingのサーバーはどのような種類のCPUを使用していますか？"
   },
   "hosting-marketing.faq.cpu-kind.answer": {
-    "message": "Modrinth Hostingのサーバーは、5GHz以上のクロック速度を持つ、AMD Ryzen 7900および7950X3D相当のCPUとDDR5メモリを搭載しています。"
+    "message": "Modrinth Hostingのサーバーは、AMD Ryzen 7950X または 9950X 相当のCPUと、DDR5メモリを搭載しています。"
   },
   "hosting-marketing.faq.currency": {
     "message": "価格はどの通貨で表示されていますか？"
@@ -2513,6 +2513,9 @@
   "hosting-marketing.know-what-you-need": {
     "message": "必要なものが正確にわかっていますか？"
   },
+  "hosting-marketing.medal.info": {
+    "message": "<orange>3 GBのサーバー</orange>を5日間無料でお試しください。提供は<orange>Medal</orange>"
+  },
   "hosting-marketing.medal.learn-more": {
     "message": "もっと詳しく知る"
   },
@@ -2535,7 +2538,7 @@
     "message": "サーバーの容量が上限です"
   },
   "hosting-marketing.notification.unexpected-error-text": {
-    "message": "不明なエラーが発生しました。"
+    "message": "不明なエラーが発生しました"
   },
   "hosting-marketing.pick-customized-plan": {
     "message": "必要な仕様だけを選んでカスタマイズプランを選びましょう。"
@@ -3039,7 +3042,7 @@
     "message": "管理者"
   },
   "modal.shared-instance.open-in-app.opening-automatically": {
-    "message": "Modrinth Appは自動的に開きます..."
+    "message": "Modrinth Appは自動的に開きます…"
   },
   "modal.shared-instance.open-in-app.title": {
     "message": "Modrinth Appで開く"
@@ -3081,7 +3084,7 @@
     "message": "テーマのJSONを貼り付けるか、JSONファイルを選択し、適用して外観をプレビューします。"
   },
   "moderation.appearance.invalid": {
-    "message": "無効なテーマです。バージョン1のレビューの外観を、すべての7つの値、有効な16進数の色、0-100の不透明度、および0-8の境界幅でエクスポートします。"
+    "message": "無効なテーマです。レビュー表示設定をバージョン1の形式でエクスポートしたデータを使用してください。七つの値すべてに加え、有効なカラーコード、不透明度0～100、枠線の幅0～8が必要です。"
   },
   "moderation.appearance.json": {
     "message": "テーマ JSON"
@@ -3513,7 +3516,7 @@
     "message": "ウォレットアドレス"
   },
   "muralpay.help.cbu-cvu": {
-    "message": "CBU (統一銀行コード) またはCVU (仮想銀行コード)"
+    "message": "統一銀行コードまたは統一仮想口座コード"
   },
   "muralpay.help.cci": {
     "message": "Código de Cuenta Interbancaria"
@@ -3669,7 +3672,7 @@
     "message": "名前"
   },
   "organization.project-transfer.no-projects-available": {
-    "message": "分析対象のプロジェクトがありません."
+    "message": "分析対象のプロジェクトがありません。"
   },
   "organization.project-transfer.project-icon-alt": {
     "message": "{name}のアイコン"
@@ -3684,7 +3687,7 @@
     "message": "タイプ"
   },
   "organization.projects.none": {
-    "message": "この組織にはまだプロジェクトはありません"
+    "message": "この組織にはまだプロジェクトはありません。"
   },
   "organization.projects.none-with-create-prompt": {
     "message": "この組織にはプロジェクトがまだありません。プロジェクトを<create-link>作成しますか</create-link>？"
@@ -3855,7 +3858,7 @@
     "message": "{projectType} の依存関係を表示"
   },
   "project.ai-image-warning-modal.body.1": {
-    "message": "プロジェクト画像（サムネイル等）にAI生成画像を使用することは許可されていません。検出を回避しよう（AI画像だと隠そう）とすると、Modrinthアカウントが停止される場合があります。"
+    "message": "プロジェクトを紹介する画像には、AIで生成した画像を使用できません。検出を回避しようとした場合、Modrinthアカウントの利用が停止されることがあります。"
   },
   "project.ai-image-warning-modal.body.2": {
     "message": "生成型AIに関するポリシーの詳細については、<rules>Modrinthのコンテンツルール</rules>のセクション6をご覧ください。"
@@ -3906,7 +3909,7 @@
     "message": "このローダーはベースプロジェクトと互換性がありません。"
   },
   "project.download.compatible-version-title": {
-    "message": "互換性のあるバージョン:"
+    "message": "互換性のあるバージョン"
   },
   "project.download.dependencies-title": {
     "message": "依存関係"
@@ -3948,7 +3951,7 @@
     "message": "ダウンロード"
   },
   "project.download.download-as-zip": {
-    "message": "ZIPでダウンロード"
+    "message": ".zip形式でダウンロード"
   },
   "project.download.download-version": {
     "message": "ダウンロード{version}"
@@ -4101,13 +4104,16 @@
     "message": "提出されたプロジェクトは24～48時間以内に審査することを目指していますが、プロジェクトによっては遅れが発生してしまう場合があります。プロジェクトに問題があることを意味するというわけではありません。"
   },
   "project.moderation.admonition.under-review.body.4.alt-week": {
-    "message": "プロジェクトの審査は1週間以内に行うことを目標としていますが、遅れが発生する場合があります。審査の遅れは、プロジェクトに問題があることを意味するものではありません。"
+    "message": "プロジェクトの審査は一週間以内に行うことを目標としていますが、遅れが発生する場合があります。審査の遅れは、プロジェクトに問題があることを意味するものではありません。"
   },
   "project.moderation.admonition.under-review.body.5": {
     "message": "<emphasis>モデレーターがModrinthの安全を守るために尽くしております。ご協力お願いします。皆様のプロジェクト審査をサポートできることを楽しみにしております💚</emphasis>"
   },
   "project.moderation.admonition.under-review.header": {
     "message": "プロジェクトは審査中です"
+  },
+  "project.moderation.admonition.withheld.body": {
+    "message": "プロジェクトは一般公開されず、直接リンクからのみアクセスできます。{requestedStatus, select, unlisted { 選択した<visibility-settings-link>公開設定</visibility-settings-link>では、通常、対応は不要です。} other { 再提出する前に、以下のメッセージに記載された問題など、モデレーションで指摘されたすべての問題に対応してください。}}"
   },
   "project.moderation.admonition.withheld.header": {
     "message": "スタッフにより限定公開"
@@ -4173,7 +4179,7 @@
     "message": "プロジェクトが更新されました"
   },
   "project.review.approved": {
-    "message": "プロジェクトは{status, select, unlisted {非掲載} private {非公開} other {}}として承認されました。"
+    "message": "プロジェクトが{status, select, unlisted { 限定公開で} private { 非公開で} other {}}承認されました。"
   },
   "project.settings.back-to-all-projects": {
     "message": "すべてのプロジェクトに戻る"
@@ -4188,13 +4194,16 @@
     "message": "プロジェクトを削除する"
   },
   "project.settings.delete-project.confirmation.description": {
-    "message": "続行すると、このプロジェクトのすべての情報と全ファイルがデータベースから削除されます。この作業を行うと二度と元の状態には戻せなくなります。\nプロジェクトを非公開設定にするだけで永続的なオプションを選択できます"
+    "message": "続行すると、このプロジェクトのすべての情報と全ファイルがデータベースから削除されます。この作業を行うと二度と元の状態には戻せなくなります。\nプロジェクトを非公開設定にするだけで永続的なオプションを選択できます。"
   },
   "project.settings.delete-project.confirmation.proceed-text": {
     "message": "プロジェクトを削除する"
   },
   "project.settings.delete-project.confirmation.title": {
     "message": "本当にプロジェクトを削除しますか？"
+  },
+  "project.settings.delete-project.description.1": {
+    "message": "このプロジェクトをModrinthから完全に削除します。削除したプロジェクトはModrinthのスタッフやサポートでも<emphasis>復元できません</emphasis>。"
   },
   "project.settings.delete-project.description.2": {
     "message": "ModrinthでホストされているModパックでアクティブに使用されているこのプロジェクトにアップロードされたファイルは、引き続き存在する可能性があります。"
@@ -4347,7 +4356,7 @@
     "message": "広告の開示事項は説明が必要です。"
   },
   "project.settings.disclosures.save-blocked.derivative-empty": {
-    "message": "派生作品の開示事項には、少なくとも1つの元の作品が記載されている必要があります。"
+    "message": "派生作品の開示事項には、少なくとも一つの元の作品が記載されている必要があります。"
   },
   "project.settings.disclosures.save-blocked.derivative-source-label": {
     "message": "派生作品の元の作品の名前が必要です。"
@@ -4356,7 +4365,7 @@
     "message": "このプロジェクトの開示情報を編集する権限がありません。"
   },
   "project.settings.disclosures.save-blocked.paid-features-empty": {
-    "message": "有料機能の公開には、少なくとも1つの有料機能が含まれている必要があります。"
+    "message": "有料機能の公開には、少なくとも一つの有料機能が含まれている必要があります。"
   },
   "project.settings.disclosures.save-blocked.photosensitivity-note": {
     "message": "光に過敏な方への注意の開示事項には説明を含める必要があります。"
@@ -4365,7 +4374,7 @@
     "message": "外部システムの相互作用の開示事項には説明を含める必要があります。"
   },
   "project.settings.disclosures.save-blocked.telemetry-empty": {
-    "message": "テレメトリーの開示には、収集された少なくとも1つのデータの種類が記載されている必要があります。"
+    "message": "テレメトリーの開示には、収集された少なくとも一つのデータの種類が記載されている必要があります。"
   },
   "project.settings.disclosures.system-interactions.description": {
     "message": "プロジェクトがゲーム外のユーザーのシステムのものを読み込んだり編集する場合は、これを有効にする必要があります。"
@@ -4383,7 +4392,7 @@
     "message": "テレメトリーの同意モデルは何ですか？"
   },
   "project.settings.disclosures.telemetry.data-description": {
-    "message": "プライバシーポリシー、または収集されたデータの種類のリストを追加することができます。 匿名であるか、個人を特定できる情報が含まれている場合は、必ず明示してください。"
+    "message": "プライバシーポリシー、または収集するデータの種類の一覧を追加できます。匿名データか、個人を特定できる情報（PII）を含むかを明記してください。"
   },
   "project.settings.disclosures.telemetry.data-label": {
     "message": "どのようなデータが収集されますか？"
@@ -4466,8 +4475,23 @@
   "project.settings.license.custom-url-description": {
     "message": "完全なライセンステキストのリンク。カスタムライセンスであるため、リンクを提供する必要があります。"
   },
+  "project.settings.license.intro": {
+    "message": "{type}に適したライセンスを選ぶことが重要です。一覧から選ぶか、独自のライセンスを指定できます。選んだライセンスのURLを指定することもできます。URLを指定しない場合は、ライセンスの全文が表示されます。詳しくは<guide>ライセンスガイド</guide>をご覧ください。"
+  },
+  "project.settings.license.later": {
+    "message": "以降のバージョン"
+  },
+  "project.settings.license.later-description": {
+    "message": "選択したライセンスには「またはそれ以降」の条項があります。ここにチェックを入れると、利用者は以降のバージョンのライセンスでもプロジェクトを利用できます。"
+  },
+  "project.settings.license.missing-url": {
+    "message": "独自ライセンスの全文を掲載しているページのURLを入力してください。"
+  },
   "project.settings.license.name": {
     "message": "ライセンス名"
+  },
+  "project.settings.license.name-description": {
+    "message": "独自ライセンスの正式名称。"
   },
   "project.settings.license.name-placeholder": {
     "message": "ライセンス名"
@@ -4475,14 +4499,29 @@
   "project.settings.license.optional-label": {
     "message": "任意"
   },
+  "project.settings.license.optional-url": {
+    "message": "ライセンスのURL（任意）"
+  },
+  "project.settings.license.select": {
+    "message": "ライセンス"
+  },
+  "project.settings.license.select-placeholder": {
+    "message": "ライセンスを検索…"
+  },
   "project.settings.license.title": {
     "message": "ライセンス"
+  },
+  "project.settings.license.updated": {
+    "message": "ライセンスを更新しました"
   },
   "project.settings.license.updated-text": {
     "message": "ライセンスが更新されました。"
   },
   "project.settings.license.url": {
     "message": "ライセンスURL"
+  },
+  "project.settings.license.url-description": {
+    "message": "ライセンスの全文を掲載しているページのURLです。リンクを指定しない場合は、ライセンスの全文が表示されます。"
   },
   "project.settings.license.url-placeholder": {
     "message": "ライセンスURL"
@@ -4492,6 +4531,9 @@
   },
   "project.settings.links.discord": {
     "message": "Discordの招待"
+  },
+  "project.settings.links.discord-description": {
+    "message": "Discordサーバーへの招待リンク。"
   },
   "project.settings.links.donation-link": {
     "message": "リンク"
@@ -4505,8 +4547,17 @@
   "project.settings.links.donation-username": {
     "message": "ユーザー名"
   },
+  "project.settings.links.donation-username-placeholder": {
+    "message": "{platform}のユーザー名を入力"
+  },
   "project.settings.links.donations": {
     "message": "寄付リンク"
+  },
+  "project.settings.links.donations-description": {
+    "message": "ユーザーから直接支援を受け取れるよう、寄付先のリンクを追加してください。"
+  },
+  "project.settings.links.issues": {
+    "message": "課題トラッカー"
   },
   "project.settings.links.issues-description": {
     "message": "ユーザーがプロジェクトに関するバグ、問題、懸念事項を報告できる場所。"
@@ -4530,7 +4581,7 @@
     "message": "ウェブサイト"
   },
   "project.settings.links.site-description": {
-    "message": "あなたのサーバーの公式サイト"
+    "message": "あなたのサーバーの公式サイト。"
   },
   "project.settings.links.source": {
     "message": "ソースコード"
@@ -4540,6 +4591,9 @@
   },
   "project.settings.links.store": {
     "message": "ストア"
+  },
+  "project.settings.links.store-description": {
+    "message": "サーバーのストアやショップへのリンク。"
   },
   "project.settings.links.title": {
     "message": "リンク"
@@ -4560,16 +4614,61 @@
     "message": "ウィキページ"
   },
   "project.settings.links.wiki-description": {
-    "message": "プロジェクトに関する情報、ドキュメント、ヘルプが掲載されているページ"
+    "message": "プロジェクトに関する情報、ドキュメント、ヘルプが掲載されているページ。"
+  },
+  "project.settings.monetization.description": {
+    "message": "Modrinthのプロジェクトは、<rewards-program-link>報酬プログラム</rewards-program-link>に自動で参加します。このプロジェクトで収益を得たくない場合（または法的な理由で収益を得られない場合）は、ここで収益化を無効にできます。"
+  },
+  "project.settings.monetization.disabled-description": {
+    "message": "このプロジェクトは収益化の対象外です。誤りだと思われる場合は、<contact-support-link>サポートにお問い合わせください</contact-support-link>。"
   },
   "project.settings.monetization.title": {
     "message": "収益化"
   },
+  "project.settings.permissions.attention-needed.description.proj-approved": {
+    "message": "以下のすべてのファイルについて、再配布の許可を示す証拠を提出してください。手続きが完了すると、保留中のバージョンは自動的に公開されます。"
+  },
+  "project.settings.permissions.attention-needed.description.proj-draft": {
+    "message": "プロジェクトを審査に提出する前に、以下のすべてのファイルについて、再配布の許可を示す証拠を提出してください。"
+  },
+  "project.settings.permissions.attention-needed.title": {
+    "message": "出所不明の外部コンテンツ"
+  },
+  "project.settings.permissions.awaiting-review-count": {
+    "message": "{count, plural, =0 {審査待ちはありません} other {#件が審査待ち}}"
+  },
+  "project.settings.permissions.bad-proof.description": {
+    "message": "一部の外部コンテンツについて、提出された許可情報がModrinthのモデレーションチームに却下されました。以下の項目を確認し、有効な証拠を提出するか、該当するコンテンツを削除してください。"
+  },
+  "project.settings.permissions.bad-proof.title": {
+    "message": "一部の証拠が却下されました"
+  },
+  "project.settings.permissions.collapse-all": {
+    "message": "すべて折りたたむ"
+  },
+  "project.settings.permissions.completed.description": {
+    "message": "すべての外部コンテンツについて、許可情報とクレジットが登録されています。"
+  },
+  "project.settings.permissions.completed.title": {
+    "message": "許可情報の登録が完了しました！"
+  },
   "project.settings.permissions.delete-all-groups": {
     "message": "すべてのグループを削除"
   },
+  "project.settings.permissions.delete-all-groups-confirmation.description": {
+    "message": "このプロジェクトにある{count, plural, other {#件のクレジットグループ}}と、それらに含まれるすべてのファイルを完全に削除します。この操作は取り消せません。"
+  },
   "project.settings.permissions.delete-all-groups-confirmation.title": {
     "message": "すべての属性グループを削除しますか？"
+  },
+  "project.settings.permissions.delete-all-groups-error": {
+    "message": "クレジットグループをすべて削除できませんでした"
+  },
+  "project.settings.permissions.delete-all-groups-success": {
+    "message": "すべてのクレジットグループを削除しました。"
+  },
+  "project.settings.permissions.empty-state.description": {
+    "message": "どのバージョンにも外部コンテンツが含まれていないため、許可を取得する必要はありません。"
   },
   "project.settings.permissions.empty-state.heading": {
     "message": "準備完了です！"
@@ -4577,11 +4676,44 @@
   "project.settings.permissions.expand-all": {
     "message": "すべて展開する"
   },
+  "project.settings.permissions.fail.description": {
+    "message": "プロジェクトに含まれる一部の外部コンテンツについて、再配布が許可されていない可能性があります。Modrinthで公開するには、該当するコンテンツを削除するか、使用許可を示す証拠を提出してください。"
+  },
+  "project.settings.permissions.fail.title": {
+    "message": "一部のコンテンツを含められません"
+  },
+  "project.settings.permissions.info-banner.description": {
+    "message": "Modrinthで配布されていないコンテンツを含める場合は、その入手元とファイルの配布許可を確認できる情報をお知らせください。詳しくは、<link>新しい仕組みについてのお知らせ</link>をご覧ください！"
+  },
+  "project.settings.permissions.info-banner.title": {
+    "message": "配布許可について詳しく見る"
+  },
   "project.settings.permissions.learn-more": {
     "message": "もっと詳しく"
   },
+  "project.settings.permissions.no-permission-count": {
+    "message": "許可なし：{count}件"
+  },
+  "project.settings.permissions.no-results": {
+    "message": "検索条件に一致する外部ファイルがありません。"
+  },
   "project.settings.permissions.not-allowed.description": {
     "message": "含まれる外部コンテンツの一部は、当社のコンテンツルールに違反しているため、Modrinth に配布できず、削除する必要があります。"
+  },
+  "project.settings.permissions.open-image-in-new-tab": {
+    "message": "画像を新しいタブで開く"
+  },
+  "project.settings.permissions.pending-approval-count": {
+    "message": "{count, plural, =0 {承認待ちのクレジットはありません} other {#件のクレジットが承認待ちです}}"
+  },
+  "project.settings.permissions.search-placeholder": {
+    "message": "{count}件の{count, plural, other {プロジェクト}}を検索…"
+  },
+  "project.settings.permissions.sort.most-files": {
+    "message": "ファイル数が多い順"
+  },
+  "project.settings.permissions.sort.recently-edited": {
+    "message": "最近編集された"
   },
   "project.settings.permissions.sort.rejected": {
     "message": "却下"
@@ -4589,17 +4721,77 @@
   "project.settings.permissions.sort.status": {
     "message": "ステータス"
   },
+  "project.settings.permissions.user-action-count": {
+    "message": "ユーザーの対応が必要：{count}件"
+  },
+  "project.settings.server.bedrock-address-label": {
+    "message": "統合版のアドレス"
+  },
+  "project.settings.server.cannot-save-text": {
+    "message": "保存するにはJavaサーバーに接続できる必要があります。Pingに応答することを確認してください。"
+  },
+  "project.settings.server.cannot-save-title": {
+    "message": "保存できません"
+  },
+  "project.settings.server.details-heading": {
+    "message": "サーバーの詳細"
+  },
+  "project.settings.server.enter-address-placeholder": {
+    "message": "アドレスを入力"
+  },
+  "project.settings.server.java-address-label": {
+    "message": "Javaのアドレス"
+  },
   "project.settings.server.languages-label": {
     "message": "言語設定"
+  },
+  "project.settings.server.latency-label": {
+    "message": "レイテンシ: {latency}ms"
+  },
+  "project.settings.server.optional-label": {
+    "message": "任意"
+  },
+  "project.settings.server.ping-failed-message": {
+    "message": "サーバーがPingに応答しませんでした。ホスティング事業者がブロックしている可能性があるため、何度か再試行してください。それでも応答がない場合は、<support-link>サポートにお問い合わせください</support-link>。"
+  },
+  "project.settings.server.refresh-ping-tooltip": {
+    "message": "Pingを再試行"
   },
   "project.settings.server.region-label": {
     "message": "地域"
   },
+  "project.settings.server.select-languages-placeholder": {
+    "message": "言語を選択"
+  },
   "project.settings.server.select-region-placeholder": {
     "message": "地域を選択"
   },
+  "project.settings.server.server-online": {
+    "message": "サーバーはオンラインです！"
+  },
+  "project.settings.server.srv-records-hint": {
+    "message": "<srv-tooltip>［SRVレコード］</srv-tooltip>を設定している場合、ポート番号の指定は不要です。設定しておらず、25565以外のポートを使う場合は、:12345 のように指定できます"
+  },
+  "project.settings.server.srv-records-tooltip": {
+    "message": "ここに入力するアドレスには、Minecraftサーバーのアドレスとポートを指定するDNSのSRVレコード _minecraft._tcp.(ご利用のドメイン) を設定できます。"
+  },
+  "project.settings.tags.all-tags-selected-warning": {
+    "message": "選択できるタグ{count}件をすべて選んでいます。プロジェクトに実際に当てはまるタグだけを選択してください。"
+  },
+  "project.settings.tags.categories-description": {
+    "message": "{type}のテーマや機能に当てはまるカテゴリをすべて選択してください。"
+  },
+  "project.settings.tags.featured-tags": {
+    "message": "注目タグ"
+  },
+  "project.settings.tags.featured-tags-required": {
+    "message": "注目タグを少なくとも一つ設定してください。"
+  },
   "project.settings.tags.featured-tags-select-description": {
     "message": "関連するタグを選択してください。タグの残りのタグの前に表示されます。"
+  },
+  "project.settings.tags.features-description": {
+    "message": "{type}で使われている機能をすべて選択してください。"
   },
   "project.settings.tags.group-title.categories": {
     "message": "{showType, select, yes {{types}のカテゴリ} other {カテゴリ}}"
@@ -4613,8 +4805,32 @@
   "project.settings.tags.group-title.resolutions": {
     "message": "{showType, select, yes {{types}の解像度} other {解像度}}"
   },
+  "project.settings.tags.multiple-resolution-tags-warning": {
+    "message": "解像度タグを{count}件選択しています（{tags}）。通常、リソースパックの解像度タグは一つだけです。"
+  },
+  "project.settings.tags.performance-impact-description": {
+    "message": "{type}が実際にどの程度パフォーマンスに影響するかを選択してください。{type}の設定によって負荷が変わる場合は、複数選択できます。"
+  },
+  "project.settings.tags.resolutions-description": {
+    "message": "{type}に含まれるテクスチャの解像度を選択してください（複数選択可）。"
+  },
+  "project.settings.tags.select-at-least-one-category": {
+    "message": "注目カテゴリを設定するには、少なくとも一つのカテゴリを選択してください。"
+  },
   "project.settings.tags.title": {
     "message": "タグ"
+  },
+  "project.settings.tags.too-many-tags-project-warning": {
+    "message": "タグを{count}件選択しています。プロジェクトの特徴を伝え、見つけやすくするため、8件以下に絞ることをおすすめします。"
+  },
+  "project.settings.tags.too-many-tags-server-hard-warning": {
+    "message": "タグを{count}件選択しています。サーバーの特徴を伝え、見つけやすくするため、18件以下に絞ってください。"
+  },
+  "project.settings.tags.too-many-tags-server-soft-warning": {
+    "message": "タグを{count}件選択しています。サーバーの特徴を伝え、見つけやすくするため、12件以下に絞ることをおすすめします。"
+  },
+  "project.settings.tags.upload-version-first.heading": {
+    "message": "タグを追加する前にバージョンをアップロードしてください"
   },
   "project.slug-suggestions.label": {
     "message": "提案:"
@@ -4625,8 +4841,14 @@
   "project.versions.copy-link-option": {
     "message": "リンクをコピー"
   },
+  "project.versions.copy-maven-coordinates-option": {
+    "message": "Maven座標をコピー"
+  },
   "project.versions.delete-button": {
     "message": "削除"
+  },
+  "project.versions.delete-confirm.description": {
+    "message": "このバージョンを完全に削除します（元に戻せません）。"
   },
   "project.versions.delete-confirm.title": {
     "message": "本当にこのバージョンを削除してよろしいですか？"
@@ -4653,10 +4875,16 @@
     "message": "バージョン"
   },
   "project.versions.version-deleted-text": {
-    "message": "バージョンは正常に削除されました"
+    "message": "バージョンは正常に削除されました。"
   },
   "project.versions.version-deleted-title": {
     "message": "バージョンが削除されました"
+  },
+  "project.versions.withheld-versions-warning.description": {
+    "message": "{count, plural, other {対象のバージョンは}}現在公開が保留されており、一覧には表示されません。Modパックに含まれる特定のファイルを再配布する許可があることを証明する資料を提出してください（{count, plural, other {対象バージョン}}）。"
+  },
+  "project.versions.withheld-versions-warning.title": {
+    "message": "{count, plural, =1 {バージョン「{version_name}」} other {複数のバージョン}}に出所不明のコンテンツが含まれているため、公開を保留しています"
   },
   "report.already-reported": {
     "message": "既に {title} をレポートしています"
@@ -4674,10 +4902,10 @@
     "message": "報告に関する追加情報をご提供ください"
   },
   "report.checking": {
-    "message": "{item}を確認しています…\n"
+    "message": "{item}を確認しています…"
   },
   "report.could-not-find": {
-    "message": "{item}が見つかりませんでした\n"
+    "message": "{item}が見つかりませんでした"
   },
   "report.for.violation": {
     "message": "Modrinthの<rules-link>ルール</rules-link>または<terms-link>利用規約</terms-link>に違反している"
@@ -4703,11 +4931,20 @@
   "report.not-for.dmca.description": {
     "message": "<policy-link>著作権ポリシー</policy-link>をご覧ください。"
   },
+  "report.note.ai-images.1b": {
+    "message": "現在、報告に適切に対応できるようモデレーションツールを作り直しているため、AI生成画像の報告はまだ受け付けていません。"
+  },
+  "report.note.check-back-later.b": {
+    "message": "近日中に受付を開始する予定です。お待ちいただき、より安全で使いやすいModrinthづくりにご協力いただきありがとうございます！"
+  },
   "report.note.copyright.1": {
     "message": "ご注意ください：これはDMCA削除要請ではなく、再アップロードされたコンテンツへの報告です。"
   },
   "report.note.copyright.2": {
     "message": "DMCAに基づく削除要請 (法的措置) を提出する意図であった場合は、当社の<copyright-policy-link>著作権ポリシー</copyright-policy-link>をご参照ください。"
+  },
+  "report.note.fully-ai-generated.1b": {
+    "message": "現在、報告に適切に対応できるようモデレーションツールを作り直しているため、すべてAIで生成されたプロジェクトの報告はまだ受け付けていません。"
   },
   "report.note.malicious.1": {
     "message": "悪意のあるコンテンツまたは虚偽的なコンテンツに関する報告には、コードサンプルなど、当該行為を裏付ける十分な証拠を含める必要があります。"
@@ -4715,17 +4952,20 @@
   "report.note.malicious.2": {
     "message": "Microsoft Defender、VirusTotal、またはAIマルウェア検出による要約は、十分な証拠形式とはみなされず、受理されません。"
   },
+  "report.note.missing-disclosure.1b": {
+    "message": "現在、報告に適切に対応できるようモデレーションツールを作り直しているため、必要な情報の開示がないことについての報告はまだ受け付けていません。"
+  },
   "report.please-report": {
     "message": "是非報告ください："
   },
   "report.question.content-id": {
-    "message": "この{item}のIDは何ですか？\n"
+    "message": "この{item}のIDは何ですか？"
   },
   "report.question.content-type": {
     "message": "どの種類のコンテンツに関する報告ですか？"
   },
   "report.question.report-reason": {
-    "message": "この{item}は、Modrinthのどのルールに違反していますか？\n"
+    "message": "この{item}は、Modrinthのどのルールに違反していますか？"
   },
   "report.report-content": {
     "message": "コンテンツをモデレーターに報告する"
@@ -4734,7 +4974,7 @@
     "message": "{title} をモデレーターに報告する"
   },
   "report.reported-for": {
-    "message": "{type}として報告済みです\n"
+    "message": "{type}として報告済みです"
   },
   "report.submit": {
     "message": "レポートを提出する"
@@ -4848,19 +5088,19 @@
     "message": "PATを作成する"
   },
   "scopes.patDelete.description": {
-    "message": "アクセストークンを削除する\n"
+    "message": "アクセストークンを削除する"
   },
   "scopes.patDelete.label": {
     "message": "PATを削除する"
   },
   "scopes.patRead.description": {
-    "message": "作成したアクセストークンを表示する\n"
+    "message": "作成したアクセストークンを表示する"
   },
   "scopes.patRead.label": {
     "message": "PATを読み取る"
   },
   "scopes.patWrite.description": {
-    "message": "アクセストークンを編集する\n"
+    "message": "アクセストークンを編集する"
   },
   "scopes.patWrite.label": {
     "message": "PATの書き込み"
@@ -4980,7 +5220,7 @@
     "message": "ユーザーデータを読み込む"
   },
   "scopes.userReadEmail.description": {
-    "message": "メールを読み込む"
+    "message": "メールアドレスの読み取り"
   },
   "scopes.userReadEmail.label": {
     "message": "ユーザーのメールを読み込む"
@@ -5070,10 +5310,28 @@
     "message": "いくつかの軽量なModで1〜5人に最適。"
   },
   "servers.purchase.step.plan.most-popular": {
-    "message": "最も人気のプラン\n"
+    "message": "最も人気のプラン"
   },
   "servers.purchase.step.plan.per-month-billing": {
-    "message": "/ 月{interval, select, monthly {} quarterly {（四半期払い）} yearly {（年払い）} other {（{interval}払い）}}"
+    "message": "/ 月{interval, select, monthly {} other {、{interval, select, quarterly {四半期} yearly {年} other {{interval}}}ごとに請求}}"
+  },
+  "servers.sharing-update.notification.description": {
+    "message": "友達を招待して、サーバーが管理するインスタンスで一緒にプレイできます。"
+  },
+  "servers.sharing-update.notification.dismiss": {
+    "message": "閉じる"
+  },
+  "servers.sharing-update.notification.purchase-description": {
+    "message": "サーバーを用意し、サーバーが管理するインスタンスに友達を招待して一緒にプレイしましょう。"
+  },
+  "servers.sharing-update.notification.title": {
+    "message": "友達とサーバーを共有"
+  },
+  "servers.sharing-update.notification.view-update": {
+    "message": "アップデートを見る"
+  },
+  "servers.sharing-update.web-description": {
+    "message": "サーバーを友達と直接共有できるようになりました。友達がModrinthアプリで招待を承諾すると、サーバーが管理するインスタンスが作成されます。"
   },
   "settings.account.button.complete-setup": {
     "message": "セットアップを完了"
@@ -5297,6 +5555,21 @@
   "settings.account.security.two-factor.title": {
     "message": "2段階認証"
   },
+  "settings.account.standing.good": {
+    "message": "アカウントに制限はありません。"
+  },
+  "settings.account.standing.reason-label": {
+    "message": "理由："
+  },
+  "settings.account.standing.restricted.description": {
+    "message": "モデレーターがアカウントから以下の権限を取り消しました："
+  },
+  "settings.account.standing.restricted.header": {
+    "message": "アカウントの利用が制限されています"
+  },
+  "settings.account.standing.title": {
+    "message": "アカウントの状態"
+  },
   "settings.account.two-factor.backup.intro": {
     "message": "バックアップコードをダウンロードし、安全な場所に保存してください。デバイスにアクセスできなくなった場合、2段階認証コードの代わりにこれらのコードを使用できます。パスワードと同様に、厳重に管理してください。"
   },
@@ -5305,6 +5578,9 @@
   },
   "settings.account.two-factor.error.incorrect-code": {
     "message": "入力されたコードが間違っています！"
+  },
+  "settings.account.two-factor.field.code.description": {
+    "message": "認証アプリのコードを入力するか、バックアップコードを使ってください。"
   },
   "settings.account.two-factor.field.code.label": {
     "message": "二要素認証コードを入力"
@@ -5316,7 +5592,7 @@
     "message": "QRコードが読み取れない場合は、コードを手動で入力してください："
   },
   "settings.account.two-factor.setup.scan": {
-    "message": "以下のQRコードを　<authy-link>Authy</authy-link>, <microsoft-authenticator-link>Microsoft Authenticator</microsoft-authenticator-link>, またはその他の2FA(二要素認証)アプリで読み取って設定しましょう。"
+    "message": "設定を始めるには、<authy-link>Authy</authy-link>、<microsoft-authenticator-link>Microsoft Authenticator</microsoft-authenticator-link>、またはその他の二要素認証アプリでQRコードを読み取ってください。"
   },
   "settings.account.two-factor.verify.description": {
     "message": "認証アプリに表示されたワンタイムコードを入力してアクセスを認証します。"
@@ -5366,6 +5642,12 @@
   "settings.applications.description.intro": {
     "message": "アプリケーションを使用することで、Modrinthのユーザーをご自身の製品で認証できます。\n詳細については<docs-link>ModrinthのAPIドキュメント</docs-link>をご覧ください。"
   },
+  "settings.applications.empty-state.description": {
+    "message": "作成したアプリケーションがここに表示されます。"
+  },
+  "settings.applications.empty-state.heading": {
+    "message": "アプリケーションがありません"
+  },
   "settings.applications.field.description": {
     "message": "説明"
   },
@@ -5402,6 +5684,9 @@
   "settings.applications.modal.header": {
     "message": "アプリケーション情報"
   },
+  "settings.applications.no-scopes": {
+    "message": "スコープがありません"
+  },
   "settings.applications.notification.icon-updated.description": {
     "message": "アプリケーションのアイコンが更新されました。"
   },
@@ -5415,7 +5700,7 @@
     "message": "このアプリについて"
   },
   "settings.authorizations.created-by": {
-    "message": "{user}によって作成されました\n"
+    "message": "{user}によって作成されました"
   },
   "settings.authorizations.description": {
     "message": "Modrinthアカウントでアプリケーションを認証すると、そのアプリケーションにアカウントへのアクセス権を付与したことになります。アカウントへのアクセス権は、いつでもこちらから管理・確認できます。"
@@ -5424,13 +5709,13 @@
     "message": "認証したアプリがここに表示されます。"
   },
   "settings.authorizations.empty-state.heading": {
-    "message": "認証済みアプリはありません\n"
+    "message": "認証済みアプリはありません"
   },
   "settings.authorizations.head-title": {
     "message": "承認"
   },
   "settings.authorizations.official-tooltip": {
-    "message": "このアプリは、Modrinth公式アカウントによって作成されています。\n"
+    "message": "このアプリは、Modrinth公式アカウントによって作成されています。"
   },
   "settings.authorizations.revoke.action": {
     "message": "取り消す"
@@ -5442,7 +5727,7 @@
     "message": "アプリケーションのアクセス権を取り消してもよろしいですか？"
   },
   "settings.authorizations.unofficial-disclosure": {
-    "message": "このアプリは、その名前に反して、Modrinthとは一切関係ありません。\n"
+    "message": "このアプリは、その名前に反して、Modrinthとは一切関係ありません。"
   },
   "settings.billing.charges.description": {
     "message": "Modrinthアカウントでの過去の支払い履歴は、こちらに表示されます："
@@ -5472,7 +5757,7 @@
     "message": "年"
   },
   "settings.billing.midas.benefits.ad-free": {
-    "message": "modrinth.comおよびModrinthアプリでの広告なしのブラウジング"
+    "message": "ウェブ版のmodrinth.comとModrinthアプリで広告なしで閲覧"
   },
   "settings.billing.midas.benefits.badge": {
     "message": "Modrinth+バッジをプロフィールに表示"
@@ -5553,7 +5838,7 @@
     "message": "{size}プラン"
   },
   "settings.billing.price.includes-tax": {
-    "message": "{amount} 税込："
+    "message": "{amount} 税込"
   },
   "settings.billing.price.per-interval": {
     "message": "{price} / {interval}"
@@ -5562,7 +5847,7 @@
     "message": "{shared}個の共有されたCPU ({bursts}個のCPUに増加)"
   },
   "settings.billing.pyro.linked-server.not-found": {
-    "message": "このサブスクリプションに紐づくサーバーが見つかりませんでした。これにはいくつかの理由が考えられます。サーバーを購入したばかりの場合は、これは正常な動作です。サーバーのプロビジョニング（構築）に最大1時間かかることがあります。それ以外の場合で、サーバーをしばらく前に購入していた場合は、その後停止（サスペンド）された可能性が高いです。お心当たりがない場合は、以下の情報とともにModrinthサポートまでお問い合わせください:"
+    "message": "このサブスクリプションに紐づくサーバーが見つかりませんでした。いくつかの理由が考えられます。サーバーを購入したばかりなら、セットアップに最大一時間かかることがあります。購入から時間が経っている場合は、サーバーの利用が停止された可能性があります。お心当たりがない場合は、以下の情報を添えてModrinthサポートにお問い合わせください："
   },
   "settings.billing.pyro.linked-server.server-id": {
     "message": "サーバーID: {id}"
@@ -5624,8 +5909,17 @@
   "settings.billing.subscription.title": {
     "message": "サブスクリプション"
   },
+  "settings.billing.switch.switching-to-interval": {
+    "message": "{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替え中"
+  },
+  "settings.billing.switch.to-interval": {
+    "message": "{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替える"
+  },
   "settings.billing.switch.tooltip.monthly-additional-per-year": {
     "message": "月払いの場合年間で {amount} 高くなります"
+  },
+  "settings.billing.switches-to-billing-on": {
+    "message": "{date}に{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替わります"
   },
   "settings.billing.update-method": {
     "message": "支払い方法を更新"
@@ -5654,6 +5948,12 @@
   "settings.pats.description": {
     "message": "PATはModrinthのAPIにアクセスするために使用できます。いつでも作成と取り消しができます。詳しくは<doc-link>Modrinth APIドキュメント</doc-link>を確認してください。"
   },
+  "settings.pats.empty-state.description": {
+    "message": "作成したトークンがここに表示されます。"
+  },
+  "settings.pats.empty-state.heading": {
+    "message": "個人用アクセストークンがありません"
+  },
   "settings.pats.modal.create.action": {
     "message": "PATを作成"
   },
@@ -5672,11 +5972,26 @@
   "settings.pats.modal.edit.title": {
     "message": "個人用アクセストークンを編集"
   },
+  "settings.pats.modal.revoke.action": {
+    "message": "このトークンを無効にする"
+  },
+  "settings.pats.modal.revoke.description": {
+    "message": "このトークンはすぐに無効になり、トークンを使って設定した連携は動作しなくなります。この操作は元に戻せません。"
+  },
+  "settings.pats.modal.revoke.title": {
+    "message": "このトークンを無効にしますか？"
+  },
+  "settings.pats.token.access-token": {
+    "message": "アクセストークン"
+  },
   "settings.pats.token.action.edit": {
     "message": "トークンを編集する"
   },
   "settings.pats.token.action.revoke": {
     "message": "トークンを取り消す"
+  },
+  "settings.pats.token.disclaimer": {
+    "message": "このトークンを今すぐ保存してください。確認できるのは一度だけです。このページを離れると、再表示できなくなります。"
   },
   "settings.pats.token.expired-ago": {
     "message": "{ago}に期限切れ"
@@ -5690,14 +6005,38 @@
   "settings.pats.token.never-used": {
     "message": "未使用"
   },
+  "settings.pats.token.no-permissions": {
+    "message": "権限がありません"
+  },
   "settings.sessions.action.revoke-session": {
     "message": "セッションを取り消す"
+  },
+  "settings.sessions.created-ago": {
+    "message": "{ago}にログイン"
   },
   "settings.sessions.current-session": {
     "message": "現在のセッション"
   },
+  "settings.sessions.description.1": {
+    "message": "現在Modrinthアカウントにログインしている端末の一覧です。各端末のセッションを無効にすると、個別にログアウトできます。心当たりのない端末があれば、すぐにその端末をログアウトさせ、Modrinthアカウントのパスワードを変更してください。"
+  },
+  "settings.sessions.description.2": {
+    "message": "位置情報はIPアドレスに基づく概算です。VPNや一部のインターネット接続サービスを利用している場合、実際の場所と異なることがあります。"
+  },
+  "settings.sessions.empty-state.description": {
+    "message": "アカウントにログインしている端末がここに表示されます。"
+  },
+  "settings.sessions.empty-state.heading": {
+    "message": "有効なセッションがありません"
+  },
+  "settings.sessions.ip": {
+    "message": "IPアドレス：{ip}"
+  },
   "settings.sessions.last-accessed-ago": {
     "message": "最終アクセス: {ago}"
+  },
+  "settings.sessions.modrinth-app": {
+    "message": "Modrinthアプリ"
   },
   "settings.sessions.unknown-os": {
     "message": "不明なOS"
@@ -5715,31 +6054,226 @@
     "message": "表示"
   },
   "shared-instance.invite.accept": {
-    "message": "招待を受け入れる\n"
+    "message": "招待を受け入れる"
   },
   "shared-instance.invite.inviter.unknown": {
-    "message": "Modrinthユーザー\n"
+    "message": "Modrinthユーザー"
   },
   "shared-instance.invite.joined-count": {
     "message": "すでに {count, plural, other {# 人}}が参加しています"
   },
   "shared-instance.invite.loading": {
-    "message": "招待を読み込んでいます…\n"
+    "message": "招待を読み込んでいます…"
   },
   "shared-instance.invite.title": {
-    "message": "{name}さんからゲームへの招待が届いています\n"
+    "message": "{name}さんからゲームへの招待が届いています"
   },
   "shared-instance.invite.trust.description": {
-    "message": "この招待はModrinthではなく、別のModrinthユーザーによって作成されたものです。信頼できる人からの招待のみ受け入れてください。\n"
+    "message": "この招待はModrinthではなく、別のModrinthユーザーによって作成されたものです。信頼できる人からの招待のみ受け入れてください。"
   },
   "shared-instance.invite.trust.heading": {
-    "message": "このユーザーを知っていますか？\n"
+    "message": "このユーザーを知っていますか？"
   },
   "shared-instance.invite.unavailable.description": {
-    "message": "招待の有効期限が切れているか、使用回数の上限に達したか、共有したユーザーによって削除された可能性があります。\n"
+    "message": "招待の有効期限が切れているか、使用回数の上限に達したか、共有したユーザーによって削除された可能性があります。"
   },
   "shared-instance.invite.unavailable.title": {
-    "message": "この招待は利用できません。\n"
+    "message": "この招待は利用できません"
+  },
+  "thread-issues.address-failed": {
+    "message": "指摘を対応済みにできませんでした"
+  },
+  "thread-issues.address-requirements-unchanged": {
+    "message": "指摘を対応済みにする前に、依頼された変更を行ってください。"
+  },
+  "thread-issues.address-save-failed": {
+    "message": "変更を保存できませんでした。入力内容のエラーを修正してから、指摘を対応済みにしてください。"
+  },
+  "thread-issues.addressed": {
+    "message": "対応済みにしました"
+  },
+  "thread-issues.addressed-progress": {
+    "message": "{total, number}件中{completed, number}件に対応済み"
+  },
+  "thread-issues.addressed-progress-tooltip": {
+    "message": "この指摘では、{total, number}項目中{completed, number}項目に対応済みです"
+  },
+  "thread-issues.change-facet-first": {
+    "message": "対応済みにする前に、依頼された変更を行ってください。"
+  },
+  "thread-issues.facet.acknowledge-checkbox": {
+    "message": "この依頼を確認する"
+  },
+  "thread-issues.facet.acknowledge-reply": {
+    "message": "返信で変更内容を説明する"
+  },
+  "thread-issues.facet.version.changelog": {
+    "message": "バージョンの変更履歴を変更する"
+  },
+  "thread-issues.facet.version.dependencies": {
+    "message": "バージョンの依存関係を変更する"
+  },
+  "thread-issues.facet.version.environment": {
+    "message": "バージョンの動作環境を変更する"
+  },
+  "thread-issues.facet.version.file-type": {
+    "message": "追加ファイルの種類を変更する"
+  },
+  "thread-issues.facet.version.game-versions": {
+    "message": "対応するゲームバージョンを変更する"
+  },
+  "thread-issues.facet.version.remove": {
+    "message": "このバージョンを削除する"
+  },
+  "thread-issues.facet.version.remove-files": {
+    "message": "指定された追加ファイルを削除する"
+  },
+  "thread-issues.hide-addressed": {
+    "message": "対応済みを非表示"
+  },
+  "thread-issues.hide-issue": {
+    "message": "指摘を非表示"
+  },
+  "thread-issues.hide-resolved": {
+    "message": "解決済みを非表示"
+  },
+  "thread-issues.mark-addressed": {
+    "message": "対応済みにする"
+  },
+  "thread-issues.mark-addressed-progress": {
+    "message": "対応済みにする {completed, number}/{total, number}"
+  },
+  "thread-issues.mark-resolved": {
+    "message": "解決済みにする"
+  },
+  "thread-issues.mark-unresolved": {
+    "message": "未解決に戻す"
+  },
+  "thread-issues.more-actions": {
+    "message": "追加の対応が必要です"
+  },
+  "thread-issues.options": {
+    "message": "指摘のオプション"
+  },
+  "thread-issues.reply-to-address": {
+    "message": "返信して対応する"
+  },
+  "thread-issues.resolve-failed": {
+    "message": "指摘を解決済みにできませんでした"
+  },
+  "thread-issues.resolved": {
+    "message": "解決済み"
+  },
+  "thread-issues.show-addressed": {
+    "message": "対応済みを表示"
+  },
+  "thread-issues.show-issue": {
+    "message": "指摘を表示"
+  },
+  "thread-issues.show-resolved": {
+    "message": "解決済みを表示"
+  },
+  "thread-issues.target.edit-name": {
+    "message": "名前を編集"
+  },
+  "thread-issues.target.edit-summary": {
+    "message": "概要を編集"
+  },
+  "thread-issues.target.edit-url": {
+    "message": "URLを編集"
+  },
+  "thread-issues.unresolve-failed": {
+    "message": "指摘を未解決に戻せませんでした"
+  },
+  "thread.issue-history.flagged": {
+    "message": "{count, plural, other {#件の問題を指摘しました}}"
+  },
+  "thread.issue-history.private-note": {
+    "message": "モデレーターにのみ表示"
+  },
+  "thread.message.auto-approval": {
+    "message": "すべての指摘を解決しました。プロジェクトのステータスは自動で<status>承認済み</status>になりました。"
+  },
+  "thread.message.delete": {
+    "message": "削除"
+  },
+  "thread.message.deleted-message": {
+    "message": "削除済みのメッセージを投稿しました。"
+  },
+  "thread.message.legacy-project-message": {
+    "message": "このプロジェクトは、モデレーションスレッドが導入される前にModrinthで公開されたため、モデレーション履歴の一部が表示されない場合があります。"
+  },
+  "thread.message.moderator": {
+    "message": "モデレーター"
+  },
+  "thread.message.modrinth-team": {
+    "message": "Modrinthチーム"
+  },
+  "thread.message.more-options": {
+    "message": "その他のオプション"
+  },
+  "thread.message.open-image": {
+    "message": "画像を開く"
+  },
+  "thread.message.preview": {
+    "message": "プレビュー"
+  },
+  "thread.message.private-message": {
+    "message": "モデレーターにのみ表示"
+  },
+  "thread.message.project-owner": {
+    "message": "プロジェクトの所有者"
+  },
+  "thread.message.reporter": {
+    "message": "報告者"
+  },
+  "thread.message.reverted-to-draft": {
+    "message": "このプロジェクトを<status>に戻しました。</status>"
+  },
+  "thread.message.review": {
+    "message": "プロジェクトを審査し、ステータスを<status>ステータス</status>に設定しました。"
+  },
+  "thread.message.review-with-issues": {
+    "message": "プロジェクトを審査し、ステータスを<status>ステータス</status>に設定し、{count, plural, other {#件の問題を指摘しました}}。"
+  },
+  "thread.message.sent-image": {
+    "message": "画像を送信しました。"
+  },
+  "thread.message.sent-message": {
+    "message": "メッセージを送信しました。"
+  },
+  "thread.message.status-changed": {
+    "message": "プロジェクトのステータスを<old-status>以前のステータス</old-status>から<status>に変更しました。</status>"
+  },
+  "thread.message.submitted-for-review": {
+    "message": "プロジェクトを審査に提出しました。"
+  },
+  "thread.message.system": {
+    "message": "Modrinth"
+  },
+  "thread.message.tech-review-completed": {
+    "message": "技術審査を完了し、プロジェクトを<status>と判定しました。</status>"
+  },
+  "thread.message.tech-review-entered": {
+    "message": "プロジェクトが技術審査待ちになりました。"
+  },
+  "thread.message.tech-review-exit-file-deleted": {
+    "message": "ユーザーが審査待ちのファイルをすべて削除したため、プロジェクトは技術審査の対象から外れました。"
+  },
+  "thread.message.tech-review-exited": {
+    "message": "保留中の検出項目がすべて解決されたため、プロジェクトは技術審査の対象から外れました。"
+  },
+  "thread.message.tech-review-failed": {
+    "message": "技術審査で安全と判定された項目{safe}件と、安全性に問題がある項目{unsafe, plural, other {#件}}を確認し、プロジェクトを不合格にしました。"
+  },
+  "thread.message.tech-review-passed": {
+    "message": "技術審査で{safe, plural, other {#件の安全な項目}}を確認し、プロジェクトを合格としました。"
+  },
+  "thread.message.thread-closed": {
+    "message": "スレッドを閉じました。"
+  },
+  "thread.message.thread-reopened": {
+    "message": "スレッドを再開しました。"
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinthの最新ニュース"
@@ -5757,7 +6291,7 @@
     "message": "Modrinthのニュースレターに登録する"
   },
   "ui.two-factor-code.authentication-code": {
-    "message": "6桁の認証コード"
+    "message": "六桁の認証コード"
   },
   "ui.two-factor-code.backup-code": {
     "message": "バックアップコード"
@@ -5775,13 +6309,13 @@
     "message": "全てのバージョン"
   },
   "version.confirm-delete.description": {
-    "message": "このバージョンは完全に削除されます。この操作は取り消せません。\n"
+    "message": "このバージョンは完全に削除されます。この操作は取り消せません。"
   },
   "version.confirm-delete.proceed": {
-    "message": "バージョンを削除する\n"
+    "message": "バージョンを削除する"
   },
   "version.confirm-delete.title": {
-    "message": "このバージョンを削除してもよろしいですか？\n"
+    "message": "このバージョンを削除してもよろしいですか？"
   },
   "version.dependency.view-project": {
     "message": "プロジェクトを見る"
@@ -5790,7 +6324,10 @@
     "message": "バージョンを見る"
   },
   "version.download.download-dependency": {
-    "message": "ダウンロードするバージョンを選択してください\n"
+    "message": "ダウンロードするバージョンを選択してください"
+  },
+  "version.download.more-options": {
+    "message": "その他のダウンロードオプション"
   },
   "version.download.no-primary-file": {
     "message": "エラー：メインファイルが見つかりません"
@@ -5802,7 +6339,7 @@
     "message": "必須のリソースパック"
   },
   "version.download.version": {
-    "message": "ダウンロード{version}{size}"
+    "message": "{version}をダウンロード（{size}）"
   },
   "version.edit.button": {
     "message": "編集"
@@ -5859,19 +6396,22 @@
     "message": "Modローダーを選択…"
   },
   "version.package-as-mod.submit-button": {
-    "message": "データパックをパッケージ化する\n"
+    "message": "データパックをパッケージ化する"
   },
   "version.section.content.dev-info": {
-    "message": "開発者情報\n"
+    "message": "開発者情報"
   },
   "version.section.content.dev-info.gradle-snippet": {
-    "message": "build.gradle"
+    "message": "build.gradle："
+  },
+  "version.section.content.dev-info.maven-coordinates": {
+    "message": "Maven座標："
   },
   "version.section.content.dev-info.maven-description": {
     "message": "Modrinthのプロジェクトは、<gradle-link>Gradle</gradle-link>などのJVMビルドツールで利用できるMavenリポジトリから自動的に取得できます。Modrinth Maven APIの詳細については、<article-link>こちら</article-link>をご覧ください。"
   },
   "version.section.content.dev-info.maven-note": {
-    "message": "注: 利用可能な場合は、Modrinth Maven APIではなく、クリエイターのMavenリポジトリを使用することをおすすめします。クリエイターのMavenリポジトリには、Modrinth Maven APIでは提供されない推移的依存関係の情報が含まれているためです。また、Modrinthとそれ以外のMavenリポジトリを組み合わせて依存関係を指定すると、重複した依存関係が発生する場合があります。これは、Modrinth Maven APIを介して提供される場合、グループ識別子が異なるためです。\n"
+    "message": "注: 利用可能な場合は、Modrinth Maven APIではなく、クリエイターのMavenリポジトリを使用することをおすすめします。クリエイターのMavenリポジトリには、Modrinth Maven APIでは提供されない推移的依存関係の情報が含まれているためです。また、Modrinthとそれ以外のMavenリポジトリを組み合わせて依存関係を指定すると、重複した依存関係が発生する場合があります。これは、Modrinth Maven APIを介して提供される場合、グループ識別子が異なるためです。"
   },
   "version.section.content.dev-info.version-id": {
     "message": "バージョンID："
@@ -5883,7 +6423,7 @@
     "message": "SHA-512をコピー"
   },
   "version.unknown-embedded-content.description": {
-    "message": "このバージョンは現在保留されており、一般公開されていません。含まれている特定のファイルを再配布する許可を得ていることを証明する資料を提出してください。\n"
+    "message": "このバージョンは現在保留されており、一般公開されていません。含まれている特定のファイルを再配布する許可を得ていることを証明する資料を提出してください。"
   },
   "version.unknown-embedded-content.title": {
     "message": "不明な埋め込みコンテンツが含まれているため保留中"

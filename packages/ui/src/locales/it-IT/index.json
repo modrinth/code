@@ -2228,6 +2228,12 @@
   "hosting.save-banner.saved": {
     "defaultMessage": "Salvato"
   },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Riavvia automaticamente il server quando riscontra un crash dopo l'avvio."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Riavvia al crash"
+  },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "A causa delle Linee guida sull’utilizzo di Minecraft, il messaggio del giorno non può contenere profanità. Rilevato: \"{value}\"."
   },
@@ -3999,7 +4005,7 @@
     "defaultMessage": "I permessi selezionati saranno rimossi"
   },
   "profile.restrict-user.deselect-all-button": {
-    "defaultMessage": "Deseleziona tutto"
+    "defaultMessage": "Nessuna selezione"
   },
   "profile.restrict-user.error-description": {
     "defaultMessage": "Sì è verificato un errore nell'aggiornare l'utente. Riprova più tardi."
@@ -4441,6 +4447,33 @@
   },
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} follower"
+  },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} è uno dei cinque candidati. Ha bisogno del tuo voto!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Miglior creazione"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {# giorno rimanente} other {# giorni rimanenti}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "The Game Awards {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "Nascondi info voti"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "Candidati per: {category}"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "Candidato ufficiale"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "Vota ai The Game Awards"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "Vota ora"
   },
   "project.license.error": {
     "defaultMessage": "Impossibile recuperare la descrizione della licenza."
@@ -5072,6 +5105,9 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Cancella ricerca"
   },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "Nessun risultato trovato"
+  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Cerca..."
   },
@@ -5335,6 +5371,9 @@
   },
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "Allocazione della porta rimossa"
+  },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "Server riavviato dopo un crash"
   },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "Server creato"
@@ -5731,6 +5770,9 @@
   },
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "Ha rimosso l'allocazione della porta <port></port>"
+  },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "Server riavviato dopo il crash"
   },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "Ha creato il server"
