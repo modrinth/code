@@ -12,108 +12,18 @@
 			:proceed-label="formatMessage(commonMessages.deleteLabel)"
 			@proceed="deleteCollection()"
 		/>
-		<NewModal
-			v-if="canEdit"
-			ref="editModal"
-			:header="formatMessage(messages.editCollection)"
-			max-width="550px"
-			width="550px"
-		>
-			<div class="flex w-full flex-col gap-6">
-				<div class="flex flex-col gap-2.5">
-					<span class="text-md font-semibold text-contrast">
-						{{ formatMessage(messages.iconLabel) }}
-					</span>
-					<div class="flex items-center gap-4">
-						<Avatar
-							:src="deletedIcon ? null : previewImage ? previewImage : collection.icon_url"
-							:alt="collection.name"
-							size="108px"
-							no-shadow
-						/>
-						<div class="flex flex-col items-start gap-2">
-							<FileButton
-								id="collection-icon-input"
-								:disabled="!globals?.max_collection_icon_size"
-								:max-size="globals?.max_collection_icon_size"
-								accept="image/png,image/jpeg,image/gif,image/webp"
-								:prompt="formatMessage(messages.uploadIconAriaLabel)"
-								:aria-label="formatMessage(messages.uploadIconAriaLabel)"
-								@change="showPreviewImage"
-							>
-								<UploadIcon aria-hidden="true" />
-							</FileButton>
-							<Button
-								v-if="!deletedIcon && (previewImage || collection.icon_url)"
-								@click="removeIcon"
-							>
-								<TrashIcon aria-hidden="true" />
-								{{ formatMessage(messages.removeIconButton) }}
-							</Button>
-						</div>
-					</div>
-				</div>
-				<div class="flex flex-col gap-2.5">
-					<label class="text-md font-semibold text-contrast" for="collection-title">
-						{{ formatMessage(commonMessages.titleLabel) }}
-					</label>
-					<Input
-						id="collection-title"
-						v-model="current.name"
-						:maxlength="255"
-						:placeholder="formatMessage(messages.namePlaceholder)"
-						autocomplete="off"
-					/>
-				</div>
-				<div class="flex flex-col gap-2.5">
-					<label class="text-md font-semibold text-contrast" for="collection-description">
-						{{ formatMessage(commonMessages.descriptionLabel) }}
-					</label>
-					<Textarea
-						id="collection-description"
-						v-model="current.description"
-						:maxlength="255"
-						:placeholder="formatMessage(messages.descriptionPlaceholder)"
-					/>
-				</div>
-				<div class="flex flex-col gap-2.5">
-					<label for="collection-visibility" class="text-md font-semibold text-contrast">
-						{{ formatMessage(commonMessages.visibilityLabel) }}
-					</label>
-					<Chips
-						id="collection-visibility"
-						v-model="current.status"
-						:aria-label="formatMessage(commonMessages.visibilityLabel)"
-						:items="['listed', 'unlisted', 'private']"
-						:format-label="
-							(item) =>
-								item === 'listed'
-									? formatMessage(commonMessages.publicLabel)
-									: formatMessage(commonMessages[`${item}Label`])
-						"
-						:capitalize="false"
-					/>
-				</div>
-				<div class="flex justify-end gap-2.5">
-					<Button type="outlined" @click="() => editModal?.hide()">
-						<XIcon aria-hidden="true" />
-						{{ formatMessage(commonMessages.cancelButton) }}
-					</Button>
-					<Button type="colored" color="brand" :disabled="saving" @click="save()">
-						<SpinnerIcon v-if="saving" class="animate-spin" aria-hidden="true" />
-						<SaveIcon v-else aria-hidden="true" />
-						{{
-							saving
-								? formatMessage(commonMessages.savingButton)
-								: formatMessage(commonMessages.saveButton)
-						}}
-					</Button>
-				</div>
-			</div>
-		</NewModal>
+		<CollectionEditModal v-if="canEdit" ref="editModal" @saved="onCollectionEdited" />
 		<NormalPage :sidebar="cosmetics.leftContentLayout ? 'left' : 'right'">
 			<template #header>
 				<div class="flex flex-col gap-4">
+					<nuxt-link
+						v-if="showFeaturedCollectionsLink"
+						to="/moderation/featured-collections"
+						class="flex w-fit items-center gap-1 text-brand-orange hover:underline"
+					>
+						<ChevronLeftIcon aria-hidden="true" />
+						Manage featured collections
+					</nuxt-link>
 					<ClientOnly>
 						<nuxt-link
 							v-if="returnLink"
@@ -349,11 +259,9 @@ import {
 	LinkIcon,
 	LockIcon,
 	MoreVerticalIcon,
-	SaveIcon,
 	SpinnerIcon,
 	TrashIcon,
 	UpdatedIcon,
-	UploadIcon,
 	XIcon,
 } from '@modrinth/assets'
 import {
@@ -361,7 +269,6 @@ import {
 	Button,
 	ButtonLink,
 	catalogProjectTypes,
-	Chips,
 	commonMessages,
 	commonProjectTypeCategoryMessages,
 	commonProjectTypeSentenceMessages,
@@ -369,43 +276,36 @@ import {
 	defineMessage,
 	defineMessages,
 	EmptyState,
-	FileButton,
 	filterProjectsByType,
 	HorizontalRule,
 	injectModrinthClient,
 	injectNotificationManager,
-	Input,
 	IntlFormatted,
 	NavTabs,
-	NewModal,
 	normalizeChildren,
 	NormalPage,
 	parseProjectTypeRouteParam,
 	ProjectList,
 	SidebarCard,
 	TeleportOverflowMenu,
-	Textarea,
 	useCompactNumber,
 	useFormatDateTime,
-	useGlobals,
 	useRelativeTime,
-	useSavable,
 	useVIntl,
 } from '@modrinth/ui'
-import { isAdmin, renderString } from '@modrinth/utils'
+import { isAdmin, isModrinthUser, isStaff, renderString } from '@modrinth/utils'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import dayjs from 'dayjs'
 import { onServerPrefetch } from 'vue'
 
 import CreatorStatusStats from '~/components/CreatorStatusStats.vue'
 import AdPlaceholder from '~/components/ui/AdPlaceholder.vue'
+import CollectionEditModal from '~/components/ui/create/CollectionEditModal.vue'
 import { useShowCreatorStatsOnPublicPages } from '~/composables/creator-project-stats'
 
 useSeoMeta({
 	robots: 'noindex',
 })
-
-const { data: globals } = useGlobals()
 
 const { handleError } = injectNotificationManager()
 const api = injectModrinthClient()
@@ -448,26 +348,6 @@ const messages = defineMessages({
 		id: 'collection.title',
 		defaultMessage: '{name} - Collection',
 	},
-	removeIconButton: {
-		id: 'collection.button.remove-icon',
-		defaultMessage: 'Remove icon',
-	},
-	iconLabel: {
-		id: 'collection.icon-label',
-		defaultMessage: 'Icon',
-	},
-	editCollection: {
-		id: 'collection.edit',
-		defaultMessage: 'Edit collection',
-	},
-	namePlaceholder: {
-		id: 'collection.name-placeholder',
-		defaultMessage: 'Enter collection name...',
-	},
-	descriptionPlaceholder: {
-		id: 'collection.description-placeholder',
-		defaultMessage: 'This is a collection of...',
-	},
 	createdAtLabel: {
 		id: 'collection.label.created-at',
 		defaultMessage: 'Created {ago}',
@@ -499,10 +379,6 @@ const messages = defineMessages({
 	discoverModsButton: {
 		id: 'collection.button.discover-mods',
 		defaultMessage: 'Discover mods',
-	},
-	uploadIconAriaLabel: {
-		id: 'collection.aria-label.upload-icon',
-		defaultMessage: 'Upload icon',
 	},
 	projectsCountLabel: {
 		id: 'collection.label.projects-count',
@@ -552,7 +428,7 @@ const followingCollection = computed(() =>
 	isFollowingCollection.value
 		? {
 				id: 'following',
-				icon_url: 'https://cdn.modrinth.com/follow-collection.png',
+				icon_url: '/assets/icons/following-collection.webp',
 				name: formatMessage(commonMessages.followedProjectsLabel),
 				description: formatMessage(messages.followingCollectionDescription),
 				status: 'private',
@@ -745,6 +621,10 @@ watch(
 	{ immediate: true },
 )
 
+const showFeaturedCollectionsLink = computed(
+	() => isStaff(auth.value.user) && isModrinthUser(collection.value?.user),
+)
+
 const canEdit = computed(
 	() =>
 		collection.value &&
@@ -778,55 +658,7 @@ const showUpdatedDate = computed(() => {
 
 const editModal = ref(null)
 const deleteModal = ref(null)
-const icon = ref(null)
-const deletedIcon = ref(false)
-const previewImage = ref(null)
-const saving = ref(false)
 const removing = ref(false)
-
-const {
-	saved,
-	current,
-	reset,
-	save: saveCollection,
-} = useSavable(
-	() => ({
-		name: collection.value?.name ?? '',
-		description: collection.value?.description || null,
-		status: collection.value?.status ?? 'private',
-	}),
-	async (changes) => {
-		saving.value = true
-		startLoading()
-		try {
-			if (deletedIcon.value) {
-				await api.labrinth.collections.deleteIcon(collection.value.id)
-			} else if (icon.value) {
-				const ext = icon.value?.type?.split('/').pop()
-				if (!ext) throw new Error('Invalid file type')
-				await api.labrinth.collections.editIcon(collection.value.id, icon.value, ext)
-			}
-
-			if (Object.keys(changes).length > 0) {
-				await api.labrinth.collections.edit(collection.value.id, changes)
-			}
-
-			await refreshCollection().then(reset)
-
-			icon.value = null
-			deletedIcon.value = false
-			previewImage.value = null
-
-			editModal.value?.hide()
-		} catch (err) {
-			handleError(err)
-		} finally {
-			await initUserCollections()
-			stopLoading()
-			saving.value = false
-		}
-	},
-)
 
 async function unfollowProject(project) {
 	await userFollowProject(project)
@@ -855,53 +687,6 @@ async function removeProject(project) {
 	}
 }
 
-const save = async () => {
-	const hasIconChanges = deletedIcon.value || icon.value
-	const hasCollectionChanges = computed(() => {
-		const keys = Object.keys(current.value)
-		for (const key of keys) {
-			if (saved.value[key] !== current.value[key]) {
-				return true
-			}
-		}
-		return false
-	}).value
-
-	if (!hasCollectionChanges && !hasIconChanges) {
-		return
-	}
-
-	if (hasCollectionChanges) {
-		saveCollection()
-	} else {
-		saving.value = true
-		startLoading()
-		try {
-			if (deletedIcon.value) {
-				await api.labrinth.collections.deleteIcon(collection.value.id)
-			} else if (icon.value) {
-				const ext = icon.value?.type?.split('/').pop()
-				if (!ext) throw new Error('Invalid file type')
-				await api.labrinth.collections.editIcon(collection.value.id, icon.value, ext)
-			}
-
-			await refreshCollection().then(reset)
-
-			icon.value = null
-			deletedIcon.value = false
-			previewImage.value = null
-
-			editModal.value?.hide()
-		} catch (err) {
-			handleError(err)
-		} finally {
-			await initUserCollections()
-			stopLoading()
-			saving.value = false
-		}
-	}
-}
-
 async function deleteCollection() {
 	startLoading()
 	try {
@@ -918,28 +703,14 @@ async function deleteCollection() {
 	stopLoading()
 }
 
-function removeIcon() {
-	deletedIcon.value = true
-	icon.value = null
-	previewImage.value = null
-}
-
-function showPreviewImage(files) {
-	const reader = new FileReader()
-	icon.value = files[0]
-	deletedIcon.value = false
-	reader.readAsDataURL(icon.value)
-	reader.onload = (event) => {
-		previewImage.value = event.target.result
-	}
+async function onCollectionEdited() {
+	await refreshCollection()
+	await initUserCollections()
 }
 
 function openEditModal(event) {
-	reset()
-	icon.value = null
-	deletedIcon.value = false
-	previewImage.value = null
-	editModal.value?.show(event)
+	if (!collection.value) return
+	editModal.value?.show(collection.value, event)
 }
 </script>
 

@@ -20,7 +20,7 @@ use itertools::Itertools;
 use minecraft_meta_model::model::MinecraftVersionName;
 use serde::{Deserialize, Serialize};
 use serde_binhum::serde_binhum;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt::{Debug, Display};
 use std::hash::Hash;
 use xredis::RedisPool;
@@ -969,18 +969,19 @@ impl DBProject {
                 .fetch_all(&mut exec)
                 .await
                 .context("fetching featured collections")?;
-                let featured_in: DashMap<DBProjectId, Vec<DBCollectionId>> =
-                    DashMap::new();
-                for row in featured_in_rows {
-                    let mut collection_ids = row
-                        .collection_ids
-                        .unwrap_or_default()
-                        .into_iter()
-                        .map(DBCollectionId)
-                        .collect::<Vec<_>>();
-                    collection_ids.sort_by_key(|id| id.0);
-                    featured_in.insert(DBProjectId(row.mod_id), collection_ids);
-                }
+                let mut featured_in = featured_in_rows
+                    .into_iter()
+                    .map(|row| {
+                        let mut collection_ids = row
+                            .collection_ids
+                            .unwrap_or_default()
+                            .into_iter()
+                            .map(DBCollectionId)
+                            .collect::<Vec<_>>();
+                        collection_ids.sort_by_key(|id| id.0);
+                        (DBProjectId(row.mod_id), collection_ids)
+                    })
+                    .collect::<HashMap<_, _>>();
 
                 let project_components = project_rows
                     .iter()
@@ -1075,7 +1076,6 @@ impl DBProject {
                             components,
                             featured_in: featured_in
                                 .remove(&project_id)
-                                .map(|(_, ids)| ids)
                                 .unwrap_or_default(),
                         };
 

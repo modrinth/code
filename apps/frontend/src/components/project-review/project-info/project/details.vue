@@ -136,6 +136,7 @@
 					Analytics
 					<ExternalIcon aria-hidden="true" />
 				</ButtonLink>
+				<ProjectFeatureButton appearance="action" :project-id="project.id" />
 			</dd>
 		</dl>
 	</Section>
@@ -157,6 +158,7 @@ import { getPrimaryProjectType } from '@modrinth/utils'
 import { useClipboard, useMagicKeys } from '@vueuse/core'
 import { computed, useTemplateRef } from 'vue'
 
+import ProjectFeatureButton from '~/components/ui/moderation/ProjectFeatureButton.vue'
 import { injectProjectReviewPageContext } from '~/providers/project-review'
 
 import { createDateFormatter, createRelativeTimeFormatter, formatNumber } from '../../format'
