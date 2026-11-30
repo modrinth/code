@@ -253,7 +253,7 @@ const messages = defineMessages({
 	lastSignedInWith: {
 		id: 'auth.reauthenticate.last-signed-in-with',
 		defaultMessage:
-			'It was last signed into with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }.',
+			'Sign in with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} } to continue.',
 	},
 	signInWithProvider: {
 		id: 'auth.reauthenticate.sign-in-with-provider',
