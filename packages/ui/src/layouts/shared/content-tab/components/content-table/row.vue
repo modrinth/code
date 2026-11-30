@@ -96,11 +96,20 @@ function splitHalves(value: string) {
 		@click="handleRowClick"
 	>
 		<div class="flex min-w-0 items-center gap-4" :class="{ 'col-span-full': stacked }">
-			<GripVerticalIcon
-				v-if="dragHandle"
-				aria-hidden="true"
-				class="size-5 shrink-0 cursor-grab text-secondary"
-			/>
+			<Transition
+				enter-active-class="transition-[max-width,margin,opacity,transform] duration-200 ease-in-out"
+				enter-from-class="max-w-0 -mr-4 -translate-x-2 opacity-0"
+				enter-to-class="max-w-5"
+				leave-active-class="transition-[max-width,margin,opacity,transform] duration-200 ease-in-out"
+				leave-from-class="max-w-5"
+				leave-to-class="max-w-0 -mr-4 -translate-x-2 opacity-0"
+			>
+				<GripVerticalIcon
+					v-if="dragHandle"
+					aria-hidden="true"
+					class="size-5 shrink-0 cursor-grab text-secondary"
+				/>
+			</Transition>
 			<Checkbox
 				v-if="selection"
 				:model-value="selected"
