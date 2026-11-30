@@ -19,8 +19,8 @@ use crate::api::instance::{
 use crate::api::pack::install_from::CreatePackLocation;
 use crate::state::instances::adapters::sqlite::content_rows;
 use crate::state::{
-    CachedEntry, ContentSetSyncStatus, ContentSourceKind, InstanceLink,
-    ProjectType, SharedInstanceAttachmentInput, State,
+    CacheBehaviour, CachedEntry, ContentSetSyncStatus, ContentSourceKind,
+    InstanceLink, ProjectType, SharedInstanceAttachmentInput, State,
 };
 use crate::util::fetch::{DownloadReason, REQWEST_CLIENT};
 use anyhow::{Context, bail};
@@ -254,7 +254,10 @@ impl SharedInstanceApplyPlan {
             .projects
             .values()
             .filter(|current| {
+                // Versions that are still requested but whose metadata is
+                // unavailable are missing from `desired`; keep them installed.
                 !desired.projects.contains_key(&current.version_id)
+                    && !data.modrinth_ids.contains(&current.version_id)
             })
             .cloned()
             .collect();
@@ -852,9 +855,11 @@ async fn shared_instance_versions_by_id(
     let mut ids = version_ids.iter().map(String::as_str).collect::<Vec<_>>();
     ids.sort_unstable();
     ids.dedup();
+    // Fetch failures must fail the job rather than being silently treated as
+    // unavailable versions; successful responses may still omit versions.
     let versions = CachedEntry::get_version_many(
         &ids,
-        None,
+        Some(CacheBehaviour::StaleWhileRevalidate),
         &state.pool,
         &state.api_semaphore,
     )
