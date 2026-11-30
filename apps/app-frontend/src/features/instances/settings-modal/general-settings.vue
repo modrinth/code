@@ -132,7 +132,7 @@ async function setIcon() {
 		filters: [
 			{
 				name: 'Image',
-				extensions: ['png', 'jpeg', 'svg', 'webp', 'gif', 'jpg'],
+				extensions: ['png', 'jpeg', 'webp', 'gif', 'jpg'],
 			},
 		],
 	})
