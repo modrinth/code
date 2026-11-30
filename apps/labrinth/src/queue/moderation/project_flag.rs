@@ -1,7 +1,7 @@
 use std::{
     cell::{Cell, RefCell},
     collections::{BTreeMap, HashMap},
-    sync::{Arc, LazyLock},
+    sync::Arc,
     time::Duration,
 };
 
@@ -60,12 +60,6 @@ pub(crate) fn sort_versions_newest_first(versions: &mut [Version]) {
             .then_with(|| b.id.0.cmp(&a.id.0))
     });
 }
-
-static DOWNLOADS: LazyLock<Arc<tokio::sync::Semaphore>> = LazyLock::new(|| {
-    Arc::new(tokio::sync::Semaphore::new(
-        ENV.PROJECT_FLAG_SCAN_DOWNLOAD_CONCURRENCY.get(),
-    ))
-});
 
 thread_local! {
     static EVALUATION_LOG: RefCell<Option<CappedLog>> = const { RefCell::new(None) };
@@ -370,6 +364,7 @@ pub struct ProjectFlagEngine {
     redis: RedisPool,
     file_host: Arc<dyn FileHost>,
     scanner_config: crate::env::ProjectFlags,
+    downloads: Arc<tokio::sync::Semaphore>,
 }
 
 impl ProjectFlagEngine {
@@ -384,6 +379,9 @@ impl ProjectFlagEngine {
             ro_pool,
             redis,
             file_host,
+            downloads: Arc::new(tokio::sync::Semaphore::new(
+                scanner_config.archive_scan.download_concurrency.get(),
+            )),
             scanner_config,
         })
     }
@@ -979,7 +977,8 @@ impl ProjectFlagEngine {
             files,
             patterns,
             self.file_host.as_ref(),
-            &DOWNLOADS,
+            &self.downloads,
+            &self.scanner_config.archive_scan,
         )
         .await?;
         Ok(context)
