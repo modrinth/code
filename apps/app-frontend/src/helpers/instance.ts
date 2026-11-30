@@ -133,14 +133,6 @@ export async function get_linked_modpack_content(
 	return adaptContentItems(items)
 }
 
-export async function get_linked_modpack_content_counts(
-	instanceId: string,
-): Promise<Partial<Record<string, number>>> {
-	return await invoke('plugin:instance|instance_get_linked_modpack_content_counts', {
-		instanceId,
-	})
-}
-
 // Convert a list of dependencies into ContentItems with rich metadata
 export async function get_dependencies_as_content_items(
 	dependencies: Labrinth.Versions.v3.Dependency[],

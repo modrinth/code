@@ -581,7 +581,7 @@ pub(crate) async fn get_linked_modpack_info(
                 })
         })
     };
-    let update_version_id = match &version {
+    let update = match &version {
         Some(version) => linked_modpack_update(
             version,
             resolved.instance.update_channel,
@@ -589,22 +589,26 @@ pub(crate) async fn get_linked_modpack_info(
             state,
         )
         .await?
-        .map(|update| update.update_version_id),
+        .map(|update| (version, update)),
         None => None,
     };
-    let update_version = match &update_version_id {
-        Some(update_version_id) => {
-            CachedEntry::get_version(
-                update_version_id,
-                cache_behaviour,
-                &state.pool,
-                &state.api_semaphore,
-            )
-            .await?
-        }
+    let update_version = match update {
+        Some((installed_version, update)) => CachedEntry::get_version(
+            &update.update_version_id,
+            cache_behaviour,
+            &state.pool,
+            &state.api_semaphore,
+        )
+        .await?
+        .filter(|update_version| {
+            update_version.project_id == installed_version.project_id
+        }),
         None => None,
     };
-    let has_update = update_version_id.is_some();
+    let update_version_id = update_version
+        .as_ref()
+        .map(|update_version| update_version.id.clone());
+    let has_update = update_version.is_some();
 
     Ok(Some(LinkedModpackInfo {
         project,

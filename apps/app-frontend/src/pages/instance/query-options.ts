@@ -4,7 +4,6 @@ import { get_project_v3 } from '@/helpers/cache.js'
 import { install_get_shared_instance_update_preview } from '@/helpers/install'
 import {
 	get as getInstance,
-	get_linked_modpack_content_counts,
 	list as listInstances,
 	list_instance_screenshots,
 	list_screenshot_groups,
@@ -39,8 +38,6 @@ export const instanceKeys = {
 	installedProjectIds: (instanceId: string, source: 'content' | 'worlds') =>
 		[...instanceKeys.detail(instanceId), 'installed-project-ids', source] as const,
 	linkedContent: (instanceId: string) => ['linkedModpackContent', instanceId] as const,
-	linkedContentCounts: (instanceId: string) =>
-		[...instanceKeys.linkedContent(instanceId), 'counts'] as const,
 	worlds: (instanceId: string) => ['worlds', instanceId] as const,
 	linkedProject: (projectId: string) => ['project', 'v3', projectId] as const,
 	sharedEligibility: (userId: string | null | undefined) =>
@@ -110,15 +107,6 @@ export function instanceRecommendedJavaQueryOptions(instance: RecommendedJavaIns
 		networkMode: 'always',
 		queryFn: () => getRecommendedJavaVersion(instance.id),
 		staleTime: Infinity,
-	})
-}
-
-export function instanceLinkedContentCountsQueryOptions(instanceId: string) {
-	return queryOptions({
-		queryKey: instanceKeys.linkedContentCounts(instanceId),
-		networkMode: 'always',
-		queryFn: () => get_linked_modpack_content_counts(instanceId),
-		staleTime: 30_000,
 	})
 }
 

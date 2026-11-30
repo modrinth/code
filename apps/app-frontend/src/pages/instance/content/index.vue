@@ -131,6 +131,7 @@ import { useManagedContentPolicy } from '@/composables/instances/use-managed-con
 import { useSyncedPackActions } from '@/composables/instances/use-synced-pack-actions'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { linkedModpackContentCountsQueryOptions } from '@/features/instances/queries'
 import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
 import { install_bulk_update_content } from '@/helpers/install'
 import {
@@ -155,11 +156,7 @@ import { highlightModInInstance } from '@/helpers/utils.js'
 import { injectContentInstall } from '@/providers/content-install'
 
 import { injectInstancePage } from '../instance-context'
-import {
-	instanceContentQueryOptions,
-	instanceKeys,
-	instanceLinkedContentCountsQueryOptions,
-} from '../query-options'
+import { instanceContentQueryOptions, instanceKeys } from '../query-options'
 import { injectSharedInstance } from '../shared-instance-context'
 
 const messages = defineMessages({
@@ -376,7 +373,7 @@ const modpackContentQuery = useQuery({
 })
 const modpackContentCountsQuery = useQuery(
 	computed(() => ({
-		...instanceLinkedContentCountsQueryOptions(instance.value.id),
+		...linkedModpackContentCountsQueryOptions(instance.value.id),
 		enabled: modpackContentEnabled.value,
 	})),
 )
