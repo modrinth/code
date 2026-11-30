@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Elutasítás"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Részletek megtekintése"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Példány megnyitása"
   },
@@ -202,6 +205,21 @@
   },
   "app.behavior-settings.content.title": {
     "message": "Kezdőlap és tartalom"
+  },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "Azok az példányok, amelyeket elrejtettél a könyvtáradból ezen az eszközön. A rejtett példányok nem szinkronizálódnak a Modrinth-fiókoddal."
+  },
+  "app.behavior-settings.hidden-instances.empty": {
+    "message": "Még nem rejtettél el egyetlen példányt sem."
+  },
+  "app.behavior-settings.hidden-instances.more-options": {
+    "message": "További opciók"
+  },
+  "app.behavior-settings.hidden-instances.not-installed": {
+    "message": "Nincs telepítve"
+  },
+  "app.behavior-settings.hidden-instances.title": {
+    "message": "Rejtett példányok"
   },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Előtérbe hozza a Modrinth appot amikor a Minecraft bezáródik."
@@ -394,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Letöltéskezelő"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Másolva"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Hibakeresési adatok megtekintése"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "A biztonsági mentések mappájának megnyitása"
@@ -986,14 +1010,38 @@
   "app.java-selector.browse": {
     "message": "Tallózás"
   },
+  "app.java-selector.copy-path": {
+    "message": "Elérési út másolása"
+  },
   "app.java-selector.detect": {
     "message": "Észlelés"
+  },
+  "app.java-selector.edit-path": {
+    "message": "Elérési út szerkesztése"
+  },
+  "app.java-selector.install-java": {
+    "message": "Java {version} telepítése"
   },
   "app.java-selector.installing": {
     "message": "Telepítés..."
   },
+  "app.java-selector.invalid": {
+    "message": "Érvénytelen"
+  },
+  "app.java-selector.more-options": {
+    "message": "További Java lehetőségek"
+  },
+  "app.java-selector.not-set": {
+    "message": "Nincs Java kiválasztva"
+  },
+  "app.java-selector.path-copied-title": {
+    "message": "Útvonal másolva"
+  },
   "app.java-selector.path.placeholder": {
     "message": "/eleresi/ut/a/javahoz"
+  },
+  "app.java-selector.valid": {
+    "message": "Érvényes"
   },
   "app.library.actions.label": {
     "message": "Könyvtárműveletek"
@@ -1009,6 +1057,15 @@
   },
   "app.library.filter.game-version": {
     "message": "Játékverzió"
+  },
+  "app.library.filter.install-state": {
+    "message": "Telepítés állapota"
+  },
+  "app.library.filter.install-state.installed": {
+    "message": "Telepítve"
+  },
+  "app.library.filter.install-state.not-installed": {
+    "message": "Nincs telepítve"
   },
   "app.library.filter.instance-type": {
     "message": "A példány típusa"
@@ -1027,6 +1084,24 @@
   },
   "app.library.filter.loader": {
     "message": "Betöltő"
+  },
+  "app.library.filter.owner": {
+    "message": "Tulajdonos"
+  },
+  "app.library.filter.owner.me": {
+    "message": "Te"
+  },
+  "app.library.filter.owner.others": {
+    "message": "Egyebek"
+  },
+  "app.library.filter.sharing": {
+    "message": "Megosztás"
+  },
+  "app.library.filter.sharing.not-shared": {
+    "message": "Nincs megosztva"
+  },
+  "app.library.filter.sharing.shared": {
+    "message": "Megosztott"
   },
   "app.library.group-by.custom-group": {
     "message": "Egyéni csoport"
@@ -1154,6 +1229,9 @@
   "app.library.instance.action.duplicate": {
     "message": "Példány megkettőzése"
   },
+  "app.library.instance.action.leave": {
+    "message": "Elhagyás"
+  },
   "app.library.instance.action.open-folder": {
     "message": "Mappa megnyitása"
   },
@@ -1166,8 +1244,17 @@
   "app.library.instance.action.remove-from-group": {
     "message": "Eltávolítás a csoportból"
   },
+  "app.library.instance.action.show-in-library": {
+    "message": "Megjelenítés a könyvtárban"
+  },
   "app.library.instance.action.stop": {
     "message": "Stop"
+  },
+  "app.library.instance.action.unpublish": {
+    "message": "Közzététel visszavonása"
+  },
+  "app.library.instance.action.unpublish-and-leave": {
+    "message": "Közzététel visszavonása és kilépés"
   },
   "app.library.instance.action.view-instance": {
     "message": "Játékprofil megtekintése"
@@ -1180,6 +1267,12 @@
   },
   "app.library.instance.deselect-with-name": {
     "message": "{name} kijelölésének megszüntetése"
+  },
+  "app.library.instance.install": {
+    "message": "Telepítés"
+  },
+  "app.library.instance.install-with-name": {
+    "message": "{name} telepítése"
   },
   "app.library.instance.installing": {
     "message": "Telepítés..."
@@ -1204,6 +1297,12 @@
   },
   "app.library.instance.select-with-name": {
     "message": "{name} kiválasztása"
+  },
+  "app.library.instance.shared-by": {
+    "message": "{name} megosztása"
+  },
+  "app.library.instance.shared-by-you": {
+    "message": "Altalad megosztva"
   },
   "app.library.instance.stop": {
     "message": "Leállítás"
@@ -2762,17 +2861,8 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
   },
-  "app.settings.privacy.telemetry.description": {
-    "message": "A Modrinth névtelen használati és telemetriai adatokat gyűjt a felhasználói élmény javítása és személyre szabása érdekében. Ha kikapcsolod ezt a beállítást, leiratkozol erről, és a rendszer többé nem gyűjti az adataidat."
-  },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetria"
-  },
-  "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "A „Részletek másolása” művelet megjelenítése, amíg a telepítés várólistán van vagy fut. A művelet mindig elérhető a sikertelen vagy megszakított telepítések esetén."
-  },
-  "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Mindig mutasd a Részletek másolását"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "Az alkalmazás betöltése lassabb lehet, amíg a gyorsítótár újra nem települ."

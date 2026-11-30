@@ -345,6 +345,7 @@ fn main() {
                         "cancel_directory_change",
                         "default_app_directory",
                         "settings_sandbox_unavailable_reason",
+                        "reset_analytics_installation_id",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

@@ -140,6 +140,11 @@
 		'sidebar'
 		/ 100%;
 
+	.normal-page__sidebar {
+		grid-area: sidebar;
+		margin-top: 0.75rem;
+	}
+
 	@media screen and (min-width: 1024px) {
 		&.sidebar {
 			grid-template:
@@ -160,11 +165,8 @@
 		.normal-page__sidebar {
 			min-width: 18.75rem;
 			width: 18.75rem;
+			margin-top: 0;
 		}
-	}
-
-	.normal-page__sidebar {
-		grid-area: sidebar;
 	}
 
 	.normal-page__content {

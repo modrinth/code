@@ -2228,6 +2228,12 @@
   "hosting.save-banner.saved": {
     "defaultMessage": "Salvo"
   },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Reinicie automaticamente o seu servidor quando ele falhar após a inicialização."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Reiniciar em caso de falha"
+  },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "Devido aos guias de uso do Minecraft, o MOTD do seu servidor não pode conter palavrões. Detectado: “{value}”."
   },
@@ -4442,6 +4448,33 @@
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, plural, =0 {Nenhum seguidor} one {{count} seguidor} other {{count} seguidores}}"
   },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} é um dos cinco nomeados. Agora é preciso seu voto!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Melhor Criação de Usuário"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {# dia restante} other {# dias restantes}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "The Game Awards {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "Ocultar detalhes da votação"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "Indicado para {category}"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "Oficialmente indicado"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "Vote no The Game Awards"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "Vote agora"
+  },
   "project.license.error": {
     "defaultMessage": "Não foi possível obter o texto da licença."
   },
@@ -5072,6 +5105,9 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Limpar busca"
   },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "Nenhum resultado encontrado"
+  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Buscar..."
   },
@@ -5335,6 +5371,9 @@
   },
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "Alocação de porta removida"
+  },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "O servidor reiniciou automaticamente após uma falha"
   },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "Servidor criado"
@@ -5731,6 +5770,9 @@
   },
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "Removeu a alocação de porta <port></port>"
+  },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "O servidor reiniciou automaticamente após uma falha"
   },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "Servidor criado"

@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Externe Links hinzufügen"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Füge eine kurze Zusammenfassung hinzu, die dein Projekt ansprechend vorstellt."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Zusammenfassung hinzufügen"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Überschriften derselben Ebene sollten nicht nebeneinander platziert werden."
   },

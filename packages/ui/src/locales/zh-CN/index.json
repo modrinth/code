@@ -665,6 +665,9 @@
   "content.enabled-for.please-wait": {
     "defaultMessage": "请稍等"
   },
+  "content.enabled-for.required-here": {
+    "defaultMessage": "此内容需要在此处启用才能正常工作。"
+  },
   "content.enabled-for.server": {
     "defaultMessage": "服务器"
   },
@@ -959,8 +962,20 @@
   "creation-flow.curseforge.description": {
     "defaultMessage": "使用一个在 Modrinth 上不存在的整合包。"
   },
+  "creation-flow.curseforge.file-description": {
+    "defaultMessage": "您将需要常规的模组包文件，如果我们找不到服务器包，可以在其后添加一个服务器包。"
+  },
   "creation-flow.curseforge.file-label": {
     "defaultMessage": "CurseForge 整合包文件"
+  },
+  "creation-flow.curseforge.ftb-installer": {
+    "defaultMessage": "这个版本自带FTB服务器版安装包，我们将用它来设置服务器。"
+  },
+  "creation-flow.curseforge.invalid-link": {
+    "defaultMessage": "输入 CurseForge 麦块模组包 或 模组包版本链接。"
+  },
+  "creation-flow.curseforge.link-description": {
+    "defaultMessage": "您可以使用 modpack 或特定 modpack 版本的链接。"
   },
   "creation-flow.curseforge.link-label": {
     "defaultMessage": "CurseForge 整合包链接"
@@ -986,8 +1001,20 @@
   "creation-flow.curseforge.selected-file-label": {
     "defaultMessage": "整合包文件"
   },
+  "creation-flow.curseforge.server-pack-available": {
+    "defaultMessage": "务器整合包已提供。我们将在服务器上安装 {filename}。"
+  },
+  "creation-flow.curseforge.server-pack-closest": {
+    "defaultMessage": "该版本没有对应的服务器整合包。最接近且带有服务器整合包的版本是 <link>{version}</link>。"
+  },
+  "creation-flow.curseforge.server-pack-description": {
+    "defaultMessage": "您可以选择添加一个服务器包，使其更容易确定需要在服务器上安装什么。"
+  },
   "creation-flow.curseforge.server-pack-label": {
     "defaultMessage": "服务器包 <optional>（可选）</optional>"
+  },
+  "creation-flow.curseforge.server-pack-none": {
+    "defaultMessage": "我们找不到此项目的任何版本的服务器包。我们建议选择不同的包或手动上传服务器包。"
   },
   "creation-flow.curseforge.title": {
     "defaultMessage": "上传一个 CurseForge 整合包"
@@ -2090,6 +2117,24 @@
   "header.category.resolutions": {
     "defaultMessage": "分辨率"
   },
+  "hosting.content.enabled-for.client-only-on-server-warning": {
+    "defaultMessage": "此客户端专属内容已在服务器上启用，可能导致服务器无法启动"
+  },
+  "hosting.content.enabled-for.compatibility-unknown-warning": {
+    "defaultMessage": "我们无法确定此内容是在服务器端运行、对玩家生效，还是两者兼有。"
+  },
+  "hosting.content.enabled-for.resource-pack-lock": {
+    "defaultMessage": "资源包只能为玩家启用"
+  },
+  "hosting.content.enabled-for.server-only-for-players-warning": {
+    "defaultMessage": "这个仅限服务器的内容包含在玩家身上，并可能在他们启动游戏时引起问题。"
+  },
+  "hosting.content.enabled-for.shader-lock": {
+    "defaultMessage": "只能为玩家启用阴影功能。"
+  },
+  "hosting.content.enabled-for.singleplayer-only-on-server-warning": {
+    "defaultMessage": "此仅限单人游戏的内容已在服务器上启用，可能导致服务器无法启动。"
+  },
   "hosting.content.failed-to-bulk-delete": {
     "defaultMessage": "删除内容失败"
   },
@@ -2107,6 +2152,12 @@
   },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "移除内容失败"
+  },
+  "hosting.content.failed-to-set-enabled-for": {
+    "defaultMessage": "无法更改 {name} 的启用位置"
+  },
+  "hosting.content.failed-to-toggle": {
+    "defaultMessage": "启用或禁用 {name} 失败"
   },
   "hosting.content.failed-to-unlink": {
     "defaultMessage": "链接整合包失败"
@@ -2153,6 +2204,9 @@
   "hosting.loader.reset-server": {
     "defaultMessage": "重置服务器"
   },
+  "hosting.loader.reset-server-description": {
+    "defaultMessage": "将删除服务器上的所有数据，包括世界、模组和配置文件。备份仍会保留，并且可以恢复。受邀玩家将保留其访问权限。"
+  },
   "hosting.loader.reset-to-onboarding-button": {
     "defaultMessage": "重置为初始设置"
   },
@@ -2174,6 +2228,12 @@
   "hosting.save-banner.saved": {
     "defaultMessage": "已保存"
   },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "启动后若服务器崩溃，将自动重启。"
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "在崩溃时重新启动"
+  },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "根据《Minecraft Usage Guidelines》，服务器的 MOTD不得包含粗俗用语。检测到的粗俗用语：“{value}”。"
   },
@@ -2186,14 +2246,29 @@
   "hosting.settings.update-channel.alpha": {
     "defaultMessage": "Alpha 版"
   },
+  "hosting.settings.update-channel.alpha.description": {
+    "defaultMessage": "正式版，beta 和 alpha 测试版会被显示为可用更新。"
+  },
   "hosting.settings.update-channel.beta": {
     "defaultMessage": "Beta 版"
+  },
+  "hosting.settings.update-channel.beta.description": {
+    "defaultMessage": "正式版和 beta 测试版会被显示为可用更新。"
   },
   "hosting.settings.update-channel.release": {
     "defaultMessage": "正式版"
   },
+  "hosting.settings.update-channel.release.description": {
+    "defaultMessage": "只有正式版会被显示为可用更新。"
+  },
   "hosting.settings.update-channel.select": {
     "defaultMessage": "选择更新渠道"
+  },
+  "hosting.settings.warn-environment-changes.description": {
+    "defaultMessage": "在不受支持的一侧启用内容，或在必需的一侧停用内容之前，先请求确认。"
+  },
+  "hosting.settings.warn-environment-changes.title": {
+    "defaultMessage": "警告不兼容或需要的内容"
   },
   "hosting.specs.burst": {
     "defaultMessage": "爆发时最多 {cpus} CPU"
@@ -2407,6 +2482,9 @@
   },
   "installation-settings.platform-lock-tooltip": {
     "defaultMessage": "你需要重置服务器以切换加载器。"
+  },
+  "installation-settings.reinstall-modpack.description": {
+    "defaultMessage": "重新安装整合包会将{type}内容重置到其初始状态，此操作将删除所有您自行添加的模组或内容。"
   },
   "installation-settings.reinstall-modpack.title": {
     "defaultMessage": "重新安装整合包"
@@ -2738,6 +2816,9 @@
   "instance.settings.sharing.active-invites.uses": {
     "defaultMessage": "使用"
   },
+  "instance.settings.sharing.revoke-invite.admonition-body": {
+    "defaultMessage": "邀请链接 <monospace>{code}</monospace> 将立即失效。已加入的成员将保留访问权限。"
+  },
   "instance.settings.sharing.revoke-invite.admonition-header": {
     "defaultMessage": "此操作无法撤销"
   },
@@ -2750,11 +2831,20 @@
   "instance.shared-instance.publish-review.added-label": {
     "defaultMessage": "添加"
   },
+  "instance.shared-instance.publish-review.changes-description": {
+    "defaultMessage": "查看自您上次更新以来我们检测到的更改。这些更改将在您推送时自动包含。"
+  },
   "instance.shared-instance.publish-review.changes-tab": {
     "defaultMessage": "更改"
   },
   "instance.shared-instance.publish-review.file-type-not-allowed": {
     "defaultMessage": "您无权推送此文件类型。"
+  },
+  "instance.shared-instance.publish-review.files-description": {
+    "defaultMessage": "您也可以在检测到的更改旁包含个别文件。请选择您想要发布的任何其他文件。"
+  },
+  "instance.shared-instance.publish-review.files-error": {
+    "defaultMessage": "无法加载您可以共享的文件。"
   },
   "instance.shared-instance.publish-review.files-tab": {
     "defaultMessage": "文件"
@@ -2774,11 +2864,23 @@
   "instance.shared-instance.publish-review.push-and-restart-button": {
     "defaultMessage": "推送并重启"
   },
+  "instance.shared-instance.publish-review.push-only-button": {
+    "defaultMessage": "仅更新推送"
+  },
   "instance.shared-instance.publish-review.removed-label": {
     "defaultMessage": "已移除"
   },
+  "instance.shared-instance.publish-review.restart-warning": {
+    "defaultMessage": "这些更改需要重新启动服务器才能生效。"
+  },
+  "instance.shared-instance.publish-review.storage-over-limit": {
+    "defaultMessage": "{size} 超出限制。 取消选择一些文件以推送此更新。"
+  },
   "instance.shared-instance.publish-review.storage-title": {
     "defaultMessage": "存储允许量"
+  },
+  "instance.shared-instance.publish-review.storage-usage": {
+    "defaultMessage": "{used}/{limit}"
   },
   "instance.worlds.game_mode.adventure": {
     "defaultMessage": "冒险模式"
@@ -2957,6 +3059,12 @@
   "label.changes-saved": {
     "defaultMessage": "更改已保存"
   },
+  "label.client-only-dependency-on-server-warning": {
+    "defaultMessage": "此仅限客户端的模组作为依赖项安装在服务器上，可能会阻止服务器启动。"
+  },
+  "label.client-only-mod-on-server-warning": {
+    "defaultMessage": "此仅限客户端的模组已安装在服务器上，可能会阻止服务器启动。"
+  },
   "label.collections": {
     "defaultMessage": "收藏"
   },
@@ -3115,6 +3223,9 @@
   },
   "label.rename-failed": {
     "defaultMessage": "重命名失败"
+  },
+  "label.requires-client-only-dependency-warning": {
+    "defaultMessage": "这个模组需要只依赖客户端，可能会阻止服务器启动。"
   },
   "label.rewards-program-terms-agreement": {
     "defaultMessage": "我同意 <terms-link>激励计划条款</terms-link>"
@@ -3467,6 +3578,12 @@
   "modal.tabbed.collapse": {
     "defaultMessage": "折叠"
   },
+  "modal.tabbed.collapse-sidebar": {
+    "defaultMessage": "收起侧边栏"
+  },
+  "modal.tabbed.expand-sidebar": {
+    "defaultMessage": "展开侧边栏"
+  },
   "notification.error.title": {
     "defaultMessage": "发生错误"
   },
@@ -3485,6 +3602,12 @@
   "notifications.instance-invite.body": {
     "defaultMessage": "<actor>{actor}</actor> 邀请您游玩 <entity>{entity}</entity> 实例。"
   },
+  "notifications.instance-quarantined-member.body": {
+    "defaultMessage": "共用实例“<entity>{entity}</entity>”已被 Modrinth 管理团队锁定。"
+  },
+  "notifications.instance-quarantined.body": {
+    "defaultMessage": "您的共用实例“<entity>{entity}</entity>”已被 Modrinth 管理团队锁定。"
+  },
   "notifications.instance-ready.launch-game": {
     "defaultMessage": "启动游戏"
   },
@@ -3499,6 +3622,9 @@
   },
   "notifications.invite.decline": {
     "defaultMessage": "拒绝"
+  },
+  "notifications.invite.review": {
+    "defaultMessage": "再次确认"
   },
   "notifications.server-invite.body": {
     "defaultMessage": "<actor>{actor}</actor> 邀请您管理服务器 <entity>{entity}</entity>。"
@@ -3878,6 +4004,9 @@
   "profile.restrict-user.admonition-title": {
     "defaultMessage": "所选权限将被删除"
   },
+  "profile.restrict-user.deselect-all-button": {
+    "defaultMessage": "反选全部"
+  },
   "profile.restrict-user.error-description": {
     "defaultMessage": "更新此用户时发生错误。请重试。"
   },
@@ -3907,6 +4036,12 @@
   },
   "profile.restrict-user.remove-success-title": {
     "defaultMessage": "限制已移除"
+  },
+  "profile.restrict-user.reset-button": {
+    "defaultMessage": "重置"
+  },
+  "profile.restrict-user.restrictions-label": {
+    "defaultMessage": "限制"
   },
   "profile.restrict-user.save-button": {
     "defaultMessage": "保存描述"
@@ -4312,6 +4447,33 @@
   },
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} {count, plural, other {人关注}}"
+  },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} 是五个提名作品之一，现在它需要你投上一票！"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "最佳用户创作"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {剩余 # 天} other {剩余 # 天}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "The Game Awards {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "隐藏投票详情"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "{category} 提名作品"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "正式提名"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "对游戏奖投票"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "立即投票"
   },
   "project.license.error": {
     "defaultMessage": "获取许可证文本内容时出错。"
@@ -4943,6 +5105,9 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "清除搜索"
   },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "未找到相关结果"
+  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "搜索…"
   },
@@ -5063,6 +5228,12 @@
   "search.photosensitivity-warning-modal.title": {
     "defaultMessage": "搜索结果不能保证安全"
   },
+  "search.server-environment.player-and-server": {
+    "defaultMessage": "玩家和服务器"
+  },
+  "search.server-environment.player-only": {
+    "defaultMessage": "仅限玩家"
+  },
   "search.server-environment.title": {
     "defaultMessage": "运行环境"
   },
@@ -5072,8 +5243,20 @@
   "search.server_content_type.vanilla": {
     "defaultMessage": "原版"
   },
+  "server.settings.sharing.invites-error": {
+    "defaultMessage": "未能加载有效邀请"
+  },
+  "server.settings.sharing.not-shared": {
+    "defaultMessage": "这个世界不共享。使用 Play 服务器或在 Play 页面上邀请其他玩家即发布其内容。"
+  },
   "server.settings.sharing.retry": {
     "defaultMessage": "重试"
+  },
+  "server.settings.sharing.unpublish-confirmation": {
+    "defaultMessage": "此操作将删除共享实例，并使其邀请链接失效。玩家将不再收到共享内容的更新。你的服务器及其内容仍可正常使用。."
+  },
+  "server.settings.sharing.unpublish-description": {
+    "defaultMessage": "从Modrint中删除此服务器的共享实例，并停止向玩家发送内容更新。您的服务器及其内容不会受到影响。"
   },
   "servers.access-page.activity-log-filter.action-group.backups": {
     "defaultMessage": "备份"
@@ -5113,6 +5296,15 @@
   },
   "servers.access-page.activity-log-filter.action.addon-enabled": {
     "defaultMessage": "启用内容"
+  },
+  "servers.access-page.activity-log-filter.action.addon-player-enabled": {
+    "defaultMessage": "已修改玩家内容启用"
+  },
+  "servers.access-page.activity-log-filter.action.addon-server-enabled": {
+    "defaultMessage": "已更改服务器内容的启用设置"
+  },
+  "servers.access-page.activity-log-filter.action.addon-side-toggle-locked": {
+    "defaultMessage": "已更改内容侧开关的锁定状态。"
   },
   "servers.access-page.activity-log-filter.action.addon-updated": {
     "defaultMessage": "更新内容"
@@ -5180,6 +5372,9 @@
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "移除端口分配"
   },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "服务器崩溃后已自动重启"
+  },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "创建服务器"
   },
@@ -5216,6 +5411,9 @@
   "servers.access-page.activity-log-filter.action.server-suspended": {
     "defaultMessage": "服务器停止服务"
   },
+  "servers.access-page.activity-log-filter.action.server-suspension-lifted": {
+    "defaultMessage": "暂停状态已临时解除"
+  },
   "servers.access-page.activity-log-filter.action.server-unsuspended": {
     "defaultMessage": "服务器没有停止服务"
   },
@@ -5239,6 +5437,9 @@
   },
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "撤回访问权"
+  },
+  "servers.access-page.activity-log-filter.action.world-data-reset": {
+    "defaultMessage": "重置世界数据"
   },
   "servers.access-page.activity-log-filter.add": {
     "defaultMessage": "添加筛选"
@@ -5390,6 +5591,15 @@
   "servers.admonitions.background-task-running": {
     "defaultMessage": "后台任务正在运行"
   },
+  "servers.admonitions.curseforge-files.body": {
+    "defaultMessage": "我们无法确定你的整合包中的 {count, plural, one {# 个文件} other {# 个文件}} 应安装到哪一侧，因此已同时对服务器和玩家启用这些文件。请检查这些内容，因为不应放在服务器上的文件可能会导致服务器无法启动。"
+  },
+  "servers.admonitions.curseforge-files.review": {
+    "defaultMessage": "审核文件"
+  },
+  "servers.admonitions.curseforge-files.title": {
+    "defaultMessage": "检查应该安装这些文件的位置"
+  },
   "servers.audit-log.actor.support": {
     "defaultMessage": "支持"
   },
@@ -5434,6 +5644,24 @@
   },
   "servers.audit-log.event.addon-enabled": {
     "defaultMessage": "启用了 <content></content>"
+  },
+  "servers.audit-log.event.addon-player-disabled": {
+    "defaultMessage": "已为玩家停用 <files></files>。"
+  },
+  "servers.audit-log.event.addon-player-enabled": {
+    "defaultMessage": "已为玩家启用 <files></files>。"
+  },
+  "servers.audit-log.event.addon-server-disabled": {
+    "defaultMessage": "已在服务器上停用 <files></files>"
+  },
+  "servers.audit-log.event.addon-server-enabled": {
+    "defaultMessage": "已在服务器上启用 <files></files>"
+  },
+  "servers.audit-log.event.addon-side-locked": {
+    "defaultMessage": "已锁定 <files></files> 的侧开关"
+  },
+  "servers.audit-log.event.addon-side-unlocked": {
+    "defaultMessage": "已解锁 <files></files> 的侧开关"
   },
   "servers.audit-log.event.addon-updated": {
     "defaultMessage": "更新了 <content></content>"
@@ -5543,6 +5771,9 @@
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "移除了端口分配 <port></port>"
   },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "服务器崩溃后已自动重启"
+  },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "创建了服务器"
   },
@@ -5594,6 +5825,12 @@
   "servers.audit-log.event.server-restarted": {
     "defaultMessage": "重启了服务器"
   },
+  "servers.audit-log.event.server-resuspended": {
+    "defaultMessage": "暂停的临时解除已提前结束，服务器已再次停用。"
+  },
+  "servers.audit-log.event.server-resuspended-expired": {
+    "defaultMessage": "暂停的临时解除已到期，服务器已再次停用。"
+  },
   "servers.audit-log.event.server-started": {
     "defaultMessage": "开启了服务器"
   },
@@ -5602,6 +5839,18 @@
   },
   "servers.audit-log.event.server-subdomain-changed": {
     "defaultMessage": "已将服务器子域更改为 <subdomain></subdomain>"
+  },
+  "servers.audit-log.event.server-suspended": {
+    "defaultMessage": "{reason, select, moderated {服务器因管理处置被暂停} paymentfailed {服务器因付款失败被暂停} cancelled {服务器因订阅取消被暂停} other {服务器已暂停}}"
+  },
+  "servers.audit-log.event.server-suspension-lifted": {
+    "defaultMessage": "暂停已临时解除，有效期至 <until></until>。"
+  },
+  "servers.audit-log.event.server-suspension-lifted-restricted": {
+    "defaultMessage": "暂停已临时解除，有效期至 <until></until>；在此期间，电源操作仍不可用。"
+  },
+  "servers.audit-log.event.server-unsuspended": {
+    "defaultMessage": "服务器已解除暂停"
   },
   "servers.audit-log.event.sftp-credentials-rolled": {
     "defaultMessage": "轮转 SFTP 凭据"
@@ -5635,6 +5884,9 @@
   },
   "servers.audit-log.event.user-removed": {
     "defaultMessage": "已撤销 <target-user></target-user> 的访问权限"
+  },
+  "servers.audit-log.event.world-data-reset": {
+    "defaultMessage": "重置世界数据"
   },
   "servers.audit-log.scope.server": {
     "defaultMessage": "服务器"
@@ -5681,6 +5933,45 @@
   "servers.backups.admonition.fallback-name": {
     "defaultMessage": "你的备份"
   },
+  "servers.backups.admonition.migration-backing-up.description": {
+    "defaultMessage": "正在为你的服务器创建备份，以保障数据安全。"
+  },
+  "servers.backups.admonition.migration-backing-up.title": {
+    "defaultMessage": "正在备份您的服务器"
+  },
+  "servers.backups.admonition.migration-backup-failed.description": {
+    "defaultMessage": "创建 {backupName} 时出现问题，因此你的内容未被改动。请从 “Play” 标签页重试。"
+  },
+  "servers.backups.admonition.migration-cancelled.description": {
+    "defaultMessage": "您的服务器的内容未被改动"
+  },
+  "servers.backups.admonition.migration-cancelled.title": {
+    "defaultMessage": "服务器更新已取消"
+  },
+  "servers.backups.admonition.migration-completed.description": {
+    "defaultMessage": "您的服务器已准备好与好友共享。"
+  },
+  "servers.backups.admonition.migration-completed.title": {
+    "defaultMessage": "服务器内容已更新"
+  },
+  "servers.backups.admonition.migration-failed.description": {
+    "defaultMessage": "更新内容时出现问题。你可以从备份中恢复 {backupName}，或联系客服。"
+  },
+  "servers.backups.admonition.migration-failed.title": {
+    "defaultMessage": "服务器更新失败"
+  },
+  "servers.backups.admonition.migration-queued.description": {
+    "defaultMessage": "你的服务器即将进行备份并更新内容。"
+  },
+  "servers.backups.admonition.migration-queued.title": {
+    "defaultMessage": "服务器更新已进入队列。"
+  },
+  "servers.backups.admonition.migration-updating.description": {
+    "defaultMessage": "正在重新安装你的内容，并将其配置为供服务器使用、供玩家使用或两者兼用。此过程可能需要几分钟。"
+  },
+  "servers.backups.admonition.migration-updating.title": {
+    "defaultMessage": "正在更新服务器内容"
+  },
   "servers.backups.admonition.restore-cancelled.description": {
     "defaultMessage": "从{backupName}恢复已取消。"
   },
@@ -5723,6 +6014,9 @@
   "servers.backups.create.in-progress": {
     "defaultMessage": "备份已排队或正在进行中"
   },
+  "servers.backups.create.slots-full": {
+    "defaultMessage": "所有 {limit, plural, one {# 个手动备份槽位} other {# 个手动备份槽位}} 均已被占用。"
+  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "一旦删除， {count, plural, one {这个备份将不能} other {这些备份将不能}}被恢复。删除是永久性的。"
   },
@@ -5744,6 +6038,15 @@
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "自动"
   },
+  "servers.backups.deleted.bulk-bar.none-recoverable": {
+    "defaultMessage": "所选备份均无法取消删除。"
+  },
+  "servers.backups.deleted.bulk-bar.selected-count": {
+    "defaultMessage": "{count,plural,one {#个备份被选中} other {个备份被选中}}"
+  },
+  "servers.backups.deleted.bulk-bar.some-unrecoverable": {
+    "defaultMessage": "在 {count, plural, one {# 个所选备份} other {# 个所选备份}} 中，只有 {recoverable} 个可取消删除。"
+  },
   "servers.backups.deleted.column.created": {
     "defaultMessage": "已创建"
   },
@@ -5752,6 +6055,9 @@
   },
   "servers.backups.deleted.column.reason": {
     "defaultMessage": "原因"
+  },
+  "servers.backups.deleted.column.recoverable-until": {
+    "defaultMessage": "可恢复至"
   },
   "servers.backups.deleted.filter.add": {
     "defaultMessage": "添加筛选条件"
@@ -5783,14 +6089,26 @@
   "servers.backups.deleted.reason.deleted": {
     "defaultMessage": "手动删除"
   },
+  "servers.backups.deleted.reason.suspension": {
+    "defaultMessage": "暂停"
+  },
   "servers.backups.deleted.search-label": {
     "defaultMessage": "搜索已删除的备份"
+  },
+  "servers.backups.deleted.search-placeholder": {
+    "defaultMessage": "搜索 {count, plural, one {# 个已删除备份} other {# 个已删除备份}}..."
   },
   "servers.backups.deleted.title": {
     "defaultMessage": "删除备份"
   },
   "servers.backups.deleted.undelete": {
     "defaultMessage": "撤消删除"
+  },
+  "servers.backups.deleted.undelete.error": {
+    "defaultMessage": "无法取消删除 {count, plural, one {备份} other {# 个备份}}"
+  },
+  "servers.backups.deleted.undelete.success": {
+    "defaultMessage": "{count, plural, one {备份已取消删除} other {已取消删除 # 个备份}}"
   },
   "servers.backups.deleted.unrecoverable": {
     "defaultMessage": "不可恢复"
@@ -5840,6 +6158,12 @@
   "servers.backups.history.title": {
     "defaultMessage": "备份历史"
   },
+  "servers.backups.interval.days": {
+    "defaultMessage": "{days, plural, one {# 天} other {# 天}}"
+  },
+  "servers.backups.interval.every-days": {
+    "defaultMessage": "每 {days, plural, other {# 天}}"
+  },
   "servers.backups.interval.every-hours": {
     "defaultMessage": "每{hours}小时"
   },
@@ -5864,14 +6188,29 @@
   "servers.backups.restore.server-running": {
     "defaultMessage": "在恢复备份之前停止您的服务器"
   },
+  "servers.backups.rotation-modal.admonition-body": {
+    "defaultMessage": "减少自动备份槽位意味着 {count, plural, one {你最旧的自动备份} other {你最旧的 # 个自动备份}} 将被永久删除。此操作无法撤销。"
+  },
   "servers.backups.rotation-modal.admonition-header": {
     "defaultMessage": "删除警告"
+  },
+  "servers.backups.rotation-modal.backups-label": {
+    "defaultMessage": "{count, plural, one {备份} other {备份 ({count})}}"
   },
   "servers.backups.rotation-modal.confirm": {
     "defaultMessage": "保存并删除"
   },
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "移除自动备份吗？"
+  },
+  "servers.backups.slots.auto.duration-hours-minutes": {
+    "defaultMessage": "{hours}小时{minutes}分钟"
+  },
+  "servers.backups.slots.auto.duration-minutes": {
+    "defaultMessage": "{minutes} 分"
+  },
+  "servers.backups.slots.auto.next-in": {
+    "defaultMessage": "下次 {time} 后"
   },
   "servers.backups.slots.auto.next-soon": {
     "defaultMessage": "下一次备份即将开始"
@@ -5882,8 +6221,20 @@
   "servers.backups.slots.auto.off-description": {
     "defaultMessage": "在设置中打开自动备份"
   },
+  "servers.backups.slots.auto.replaces-oldest": {
+    "defaultMessage": "将在 {time} 后替换最旧的备份"
+  },
+  "servers.backups.slots.auto.replaces-oldest-soon": {
+    "defaultMessage": "即将替换最早的备份"
+  },
   "servers.backups.slots.auto.title": {
     "defaultMessage": "自动备份"
+  },
+  "servers.backups.slots.limit": {
+    "defaultMessage": "/ {limit, plural, one {# 个槽位} other {# 个槽位}}"
+  },
+  "servers.backups.slots.manual.kept-until-deleted": {
+    "defaultMessage": "保留直到你删除它们"
   },
   "servers.backups.slots.manual.title": {
     "defaultMessage": "手动备份"
@@ -5903,6 +6254,15 @@
   "servers.busy.installing": {
     "defaultMessage": "正在安装服务器"
   },
+  "servers.busy.migrating": {
+    "defaultMessage": "服务器内容更新正在进行"
+  },
+  "servers.curseforge-files-review.body": {
+    "defaultMessage": "在整合包中，{count, plural, one {# 个文件} other {# 个文件}} {count, plural, one {尚未} other {尚未}} 在 Modrinth 上发布；或者，我们无法确定 {count, plural, one {它} other {它们}} 应安装到服务器、提供给玩家，还是两者都需要。请在 <bold>启用位置</bold> 列中检查并补全 {count, plural, one {它} other {这些文件}}。"
+  },
+  "servers.curseforge-files-review.header": {
+    "defaultMessage": "查看模组文件"
+  },
   "servers.download.failed.description": {
     "defaultMessage": "尝试下载世界文件时出错。"
   },
@@ -5914,6 +6274,24 @@
   },
   "servers.download.unavailable.title": {
     "defaultMessage": "下载不可用"
+  },
+  "servers.files.config-push.admonition-body": {
+    "defaultMessage": "你已编辑 {path}。请推送更新，以便玩家在下次游玩时获得这项改动。"
+  },
+  "servers.files.config-push.admonition-header": {
+    "defaultMessage": "与玩家分享此配置"
+  },
+  "servers.files.config-push.header": {
+    "defaultMessage": "向玩家推送配置？"
+  },
+  "servers.files.config-push.later": {
+    "defaultMessage": "稍后"
+  },
+  "servers.files.config-push.other-changes-body": {
+    "defaultMessage": "你的其他未共享内容的更改也将被包括在内。"
+  },
+  "servers.files.config-push.restart-body": {
+    "defaultMessage": "推送更新将重启您的服务器，在线玩家将会断开连接。"
   },
   "servers.files.server-locked": {
     "defaultMessage": "此服务器已被锁定，其文件现在只读。"
@@ -6032,6 +6410,27 @@
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "自定义"
   },
+  "servers.lift-suspension.duration.days": {
+    "defaultMessage": "{count, plural, one {# 天} other {# 天}}"
+  },
+  "servers.lift-suspension.duration.hours": {
+    "defaultMessage": "{count, plural, one {# 小时} other {# 小时}}"
+  },
+  "servers.lift-suspension.duration.minutes": {
+    "defaultMessage": "{count, plural, other {# 分钟}}"
+  },
+  "servers.lift-suspension.ends-at": {
+    "defaultMessage": "服务器将于{date}左右再次暂停服务。"
+  },
+  "servers.lift-suspension.error.title": {
+    "defaultMessage": "无法解除暂停"
+  },
+  "servers.lift-suspension.header": {
+    "defaultMessage": "解除 {name} 的暂停"
+  },
+  "servers.lift-suspension.lift-button": {
+    "defaultMessage": "解除暂停"
+  },
   "servers.lift-suspension.minutes": {
     "defaultMessage": "分钟"
   },
@@ -6040,6 +6439,27 @@
   },
   "servers.lift-suspension.minutes.placeholder": {
     "defaultMessage": "输入分钟数"
+  },
+  "servers.lift-suspension.restrict-power.description": {
+    "defaultMessage": "服务器无法启动，但你仍可使用它的面板和文件，无需进入服务器游玩。"
+  },
+  "servers.lift-suspension.restrict-power.label": {
+    "defaultMessage": "解除暂停期间禁用电源操作"
+  },
+  "servers.lift-suspension.success.text": {
+    "defaultMessage": "{name}的暂停状态已解除，至{date}。"
+  },
+  "servers.lift-suspension.success.text-restricted": {
+    "defaultMessage": "{name} 的暂停已解除，有效期至 {date}；在此期间，电源操作仍不可用。"
+  },
+  "servers.lift-suspension.success.title": {
+    "defaultMessage": "暂停已解除。"
+  },
+  "servers.lift-suspension.temporary.body": {
+    "defaultMessage": "解除暂停结束后，服务器将自动重新暂停。解除暂停期间，其子域名仍保持未分配状态。"
+  },
+  "servers.lift-suspension.temporary.header": {
+    "defaultMessage": "本次解除暂停为临时操作"
   },
   "servers.list-empty.already-have-server-label": {
     "defaultMessage": "已经有服务器了吗？"
@@ -6281,6 +6701,9 @@
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "转到账单管理"
   },
+  "servers.manage.suspended.lift-suspension": {
+    "defaultMessage": "解除暂停"
+  },
   "servers.manage.unlock-server": {
     "defaultMessage": "解锁服务器"
   },
@@ -6332,6 +6755,9 @@
   "servers.medal-listing.using-project-label": {
     "defaultMessage": "正在使用 {projectTitle}"
   },
+  "servers.modpack-upload.file-label": {
+    "defaultMessage": ".mrpack文件"
+  },
   "servers.notice.dismiss": {
     "defaultMessage": "隐藏"
   },
@@ -6358,6 +6784,198 @@
   },
   "servers.notice.undismissable": {
     "defaultMessage": "不可隐藏"
+  },
+  "servers.play-migration.acknowledge": {
+    "defaultMessage": "我明白我的服务器将被重装并重启。"
+  },
+  "servers.play-migration.backup.description": {
+    "defaultMessage": "我们会创建一个名为 “{name}” 的备份，万一出问题可以恢复。"
+  },
+  "servers.play-migration.backup.name": {
+    "defaultMessage": "重装服务器内容之前"
+  },
+  "servers.play-migration.backup.title": {
+    "defaultMessage": "备份您的服务器"
+  },
+  "servers.play-migration.confirm": {
+    "defaultMessage": "备份并重新安装"
+  },
+  "servers.play-migration.content-locked": {
+    "defaultMessage": "在 “Play” 标签页分享你的服务器，即可选择内容的启用范围。"
+  },
+  "servers.play-migration.curseforge.warning": {
+    "defaultMessage": "看起来你的服务器是用 CurseForge 整合包搭建的。你需要重新上传<exact>完全相同</exact>的整合包，以免损坏你的世界。"
+  },
+  "servers.play-migration.description": {
+    "defaultMessage": "我们需要对你的服务器内容做几处调整，好让它准备好分享给你的朋友！"
+  },
+  "servers.play-migration.mrpack.file-description": {
+    "defaultMessage": "整合包可以包含客户端内容，比如模组和资源包，这样我们就能把它分享给你的玩家。"
+  },
+  "servers.play-migration.mrpack.file-label": {
+    "defaultMessage": ".mrpack 文件"
+  },
+  "servers.play-migration.mrpack.warning": {
+    "defaultMessage": "看起来你的服务器是用外部 .mrpack 搭建的。你需要重新上传<exact>完全相同</exact>的整合包，以免损坏你的世界。"
+  },
+  "servers.play-migration.reinstall.custom-description": {
+    "defaultMessage": "我们将重装你的服务器内容，并根据各项目所处的环境，分别设为对服务器、对玩家或对两者同时启用。"
+  },
+  "servers.play-migration.reinstall.modpack-description": {
+    "defaultMessage": "我们将重装 {modpack} 及其他附加内容，并根据各项目所处的环境，分别设为对服务器、对玩家或对两者同时启用。"
+  },
+  "servers.play-migration.reinstall.title": {
+    "defaultMessage": "重装你的内容"
+  },
+  "servers.play-migration.restart.description": {
+    "defaultMessage": "我们将重启你的服务器，这可能需要几分钟。"
+  },
+  "servers.play-migration.restart.title": {
+    "defaultMessage": "重启你的服务器"
+  },
+  "servers.play-migration.title": {
+    "defaultMessage": "让你的服务器准备就绪"
+  },
+  "servers.play-migration.what-will-happen": {
+    "defaultMessage": "将会发生什么"
+  },
+  "servers.play.busy": {
+    "defaultMessage": "请等待当前的服务器操作完成"
+  },
+  "servers.play.card.address.copied": {
+    "defaultMessage": "已复制服务器地址"
+  },
+  "servers.play.card.address.copy": {
+    "defaultMessage": "复制服务器地址"
+  },
+  "servers.play.card.app.description": {
+    "defaultMessage": "最省事的游玩方式是使用 Modrinth App，它会自动为你和服务器上的玩家安装所有必需的内容。"
+  },
+  "servers.play.card.app.invite-button": {
+    "defaultMessage": "邀请玩家"
+  },
+  "servers.play.card.app.play-button": {
+    "defaultMessage": "游玩服务器"
+  },
+  "servers.play.card.app.title": {
+    "defaultMessage": "使用 Modrinth App 游玩"
+  },
+  "servers.play.card.launcher.description": {
+    "defaultMessage": "用你惯用的启动器安装必需内容，然后在游戏内添加服务器地址即可加入。"
+  },
+  "servers.play.card.launcher.download-button": {
+    "defaultMessage": "下载整合包"
+  },
+  "servers.play.card.launcher.title": {
+    "defaultMessage": "用的是别的启动器？"
+  },
+  "servers.play.invite-header": {
+    "defaultMessage": "邀请玩家加入 {name}"
+  },
+  "servers.play.invites-unavailable": {
+    "defaultMessage": "操作进行中或玩家人数已达上限时，无法发送邀请。"
+  },
+  "servers.play.not-ready": {
+    "defaultMessage": "共享的内容还没准备好，请稍后再试。"
+  },
+  "servers.play.not-shared": {
+    "defaultMessage": "需要由所有者或编辑者先共享这个世界。"
+  },
+  "servers.play.permission": {
+    "defaultMessage": "你无权共享这个世界。"
+  },
+  "servers.play.players-error": {
+    "defaultMessage": "无法加载已邀请的玩家"
+  },
+  "servers.play.players.actions": {
+    "defaultMessage": "操作"
+  },
+  "servers.play.players.all": {
+    "defaultMessage": "全部"
+  },
+  "servers.play.players.avatar-alt": {
+    "defaultMessage": "{username} 的头像"
+  },
+  "servers.play.players.joined": {
+    "defaultMessage": "加入时间"
+  },
+  "servers.play.players.last-played": {
+    "defaultMessage": "最近游玩"
+  },
+  "servers.play.players.loading": {
+    "defaultMessage": "正在加载用户…"
+  },
+  "servers.play.players.method.direct": {
+    "defaultMessage": "直接邀请"
+  },
+  "servers.play.players.method.link": {
+    "defaultMessage": "分享链接"
+  },
+  "servers.play.players.never": {
+    "defaultMessage": "从不"
+  },
+  "servers.play.players.pending": {
+    "defaultMessage": "待处理"
+  },
+  "servers.play.players.revoke-access": {
+    "defaultMessage": "撤销访问权限"
+  },
+  "servers.play.players.revoke-access-for": {
+    "defaultMessage": "撤销 {username} 的访问权限"
+  },
+  "servers.play.players.search-users": {
+    "defaultMessage": "搜索 {count} 位用户…"
+  },
+  "servers.play.players.title": {
+    "defaultMessage": "受邀玩家"
+  },
+  "servers.play.players.username": {
+    "defaultMessage": "用户名"
+  },
+  "servers.play.preview-error": {
+    "defaultMessage": "无法刷新更改内容，请重试后再发布。"
+  },
+  "servers.play.push-and-play": {
+    "defaultMessage": "推送更新并游玩"
+  },
+  "servers.play.push-restart-and-play": {
+    "defaultMessage": "推送、重启并游玩"
+  },
+  "servers.play.refreshing-preview": {
+    "defaultMessage": "正在刷新更改…"
+  },
+  "servers.play.remove-description": {
+    "defaultMessage": "确定要将 {username} 从此共享实例中移除吗？这不会在 Minecraft 服务器上封禁对方。"
+  },
+  "servers.play.remove-player": {
+    "defaultMessage": "移除玩家"
+  },
+  "servers.play.retry": {
+    "defaultMessage": "重试"
+  },
+  "servers.play.share-changes-play-body": {
+    "defaultMessage": "启动服务器会将此更改推送给所有受邀玩家。他们下次游玩时，会被要求更新自己的实例。"
+  },
+  "servers.play.start-failed": {
+    "defaultMessage": "服务器在就绪前就已停止。请先检查控制台再重试。"
+  },
+  "servers.play.start-timeout": {
+    "defaultMessage": "服务器启动耗时过长。请先检查控制台再重试。"
+  },
+  "servers.play.unpublished-body": {
+    "defaultMessage": "推送更新，把你的服务器内容更改分享给玩家。"
+  },
+  "servers.power.push-and-restart": {
+    "defaultMessage": "推送更新并重启"
+  },
+  "servers.power.push-and-start": {
+    "defaultMessage": "推送更新并启动"
+  },
+  "servers.power.share-changes-restart-body": {
+    "defaultMessage": "重启服务器会将此更改推送给所有受邀玩家。他们下次游玩时，会被要求更新自己的实例。"
+  },
+  "servers.power.share-changes-start-body": {
+    "defaultMessage": "启动服务器时会将此更改推送给所有受邀玩家，他们下次游玩时会被要求更新自己的实例。"
   },
   "servers.purchase.notification.success.text": {
     "defaultMessage": "你的 Modrinth Hosting 购买已完成。"
@@ -6425,11 +7043,26 @@
   "servers.purchase.step.review.title": {
     "defaultMessage": "再次确认"
   },
+  "servers.region.australia": {
+    "defaultMessage": "澳大利亚（悉尼）"
+  },
+  "servers.region.central-europe": {
+    "defaultMessage": "德国（林堡）"
+  },
   "servers.region.custom.prompt": {
     "defaultMessage": "你需要服务器有多少运行内存？"
   },
   "servers.region.custom.prompt-ram-only": {
     "defaultMessage": "内存"
+  },
+  "servers.region.north-america-central": {
+    "defaultMessage": "美国（达拉斯）"
+  },
+  "servers.region.north-america-east": {
+    "defaultMessage": "美国（弗吉尼亚）"
+  },
+  "servers.region.north-america-west": {
+    "defaultMessage": "美国（圣何塞）"
   },
   "servers.region.out-of-stock": {
     "defaultMessage": "(缺货)"
@@ -6448,6 +7081,12 @@
   },
   "servers.region.region-unsupported": {
     "defaultMessage": "没有想要的地区？<link>推荐 Modrinth Hosting 的下一个服务区域！</link>"
+  },
+  "servers.region.southeast-asia": {
+    "defaultMessage": "新加坡"
+  },
+  "servers.region.western-europe": {
+    "defaultMessage": "英国（考文垂）"
   },
   "servers.remove-access-modal.added-label": {
     "defaultMessage": "{time}添加"
@@ -6527,6 +7166,9 @@
   "servers.settings.backups.interval.title": {
     "defaultMessage": "备份间隔"
   },
+  "servers.settings.backups.manual-slots.description": {
+    "defaultMessage": "指定从 {limit} 个备份槽位中拿出多少个用于手动和自动备份。"
+  },
   "servers.settings.backups.manual-slots.title": {
     "defaultMessage": "手动备份槽位"
   },
@@ -6554,8 +7196,71 @@
   "servers.settings.support.clear-action-log-title": {
     "defaultMessage": "是否清除操作日志？"
   },
+  "servers.settings.support.hide-support-features.description": {
+    "defaultMessage": "隐藏已删除备份、管理账单等客服附加内容，以普通用户的视角查看服务器面板。此“客服”标签页仍然可见，且对本设备上的所有服务器生效。"
+  },
+  "servers.settings.support.hide-support-features.title": {
+    "defaultMessage": "隐藏客服功能"
+  },
   "servers.settings.support.resuspend.button": {
     "defaultMessage": "立即取消"
+  },
+  "servers.settings.support.resuspend.description": {
+    "defaultMessage": "这会提前结束 {name} 暂停状态的临时解除，服务器将立即再次被暂停。"
+  },
+  "servers.settings.support.resuspend.error-title": {
+    "defaultMessage": "撤销解除暂停失败"
+  },
+  "servers.settings.support.resuspend.success-text": {
+    "defaultMessage": "{name} 已再次被暂停。"
+  },
+  "servers.settings.support.resuspend.success-title": {
+    "defaultMessage": "服务器已暂停"
+  },
+  "servers.settings.support.resuspend.title": {
+    "defaultMessage": "要立即撤销解除暂停吗？"
+  },
+  "servers.settings.support.suspend-server": {
+    "defaultMessage": "暂停服务器"
+  },
+  "servers.settings.support.suspension-lifted.power-allowed": {
+    "defaultMessage": "暂停解除期间可以执行电源操作。"
+  },
+  "servers.settings.support.suspension-lifted.power-blocked": {
+    "defaultMessage": "暂停解除期间禁止执行电源操作。"
+  },
+  "servers.settings.support.suspension-lifted.suspended-again": {
+    "defaultMessage": "已于 {time} 再次暂停"
+  },
+  "servers.settings.support.suspension-lifted.title": {
+    "defaultMessage": "暂停已解除"
+  },
+  "servers.setup.onboarding.invite.copied": {
+    "defaultMessage": "已复制链接"
+  },
+  "servers.setup.onboarding.invite.copy-failed": {
+    "defaultMessage": "复制链接失败"
+  },
+  "servers.setup.onboarding.invite.description": {
+    "defaultMessage": "把此链接分享出去，对方就能创建一个共享实例，里面已备好游玩所需的一切，并由你的服务器直接管理！"
+  },
+  "servers.setup.onboarding.invite.done": {
+    "defaultMessage": "完成"
+  },
+  "servers.setup.onboarding.invite.invite-later": {
+    "defaultMessage": "你随时可以在服务器的“Play”页面邀请更多玩家。"
+  },
+  "servers.setup.onboarding.invite.preparing": {
+    "defaultMessage": "正在准备你的邀请链接……"
+  },
+  "servers.setup.onboarding.invite.retry": {
+    "defaultMessage": "重试"
+  },
+  "servers.setup.onboarding.invite.title": {
+    "defaultMessage": "邀请好友加入"
+  },
+  "servers.setup.onboarding.invite.unavailable": {
+    "defaultMessage": "邀请链接不可用"
   },
   "servers.setup.onboarding.setup-server.button": {
     "defaultMessage": "初始化服务器"
@@ -6571,6 +7276,9 @@
   },
   "servers.setup.onboarding.step.configure-world.title": {
     "defaultMessage": "配置你的世界"
+  },
+  "servers.setup.onboarding.step.invite-friends.description": {
+    "defaultMessage": "用一条链接邀请好友加入你的服务器，他们只需在 Modrinth App 里点一下就能加入。"
   },
   "servers.setup.onboarding.step.invite-friends.title": {
     "defaultMessage": "邀请你的朋友"
@@ -6601,6 +7309,75 @@
   },
   "servers.setup.uploading-modpack.header": {
     "defaultMessage": "上传整合包"
+  },
+  "servers.sharing-update.badge": {
+    "defaultMessage": "新更新"
+  },
+  "servers.sharing-update.blog": {
+    "defaultMessage": "在 <link>服务器共享</link> 博客中了解此版本的更多内容。"
+  },
+  "servers.sharing-update.continue": {
+    "defaultMessage": "继续"
+  },
+  "servers.sharing-update.description": {
+    "defaultMessage": "现在你可以在应用里直接把服务器分享给好友。对方接受后，我们会为其创建一个由你的服务器管理的实例。"
+  },
+  "servers.sharing-update.get-server": {
+    "defaultMessage": "获取服务器"
+  },
+  "servers.sharing-update.mute": {
+    "defaultMessage": "静音视频"
+  },
+  "servers.sharing-update.pause": {
+    "defaultMessage": "暂停视频"
+  },
+  "servers.sharing-update.purchase-description": {
+    "defaultMessage": "获取服务器并直接分享给好友。对方在 Modrinth App 中接受后，我们会为其创建一个由你的服务器管理的实例。"
+  },
+  "servers.sharing-update.resume": {
+    "defaultMessage": "继续播放"
+  },
+  "servers.sharing-update.skip": {
+    "defaultMessage": "跳过"
+  },
+  "servers.sharing-update.title": {
+    "defaultMessage": "与好友共享服务器"
+  },
+  "servers.sharing-update.unmute": {
+    "defaultMessage": "取消静音"
+  },
+  "servers.sharing-update.watch": {
+    "defaultMessage": "观看"
+  },
+  "servers.suspend.modal.error-title": {
+    "defaultMessage": "无法暂停服务器"
+  },
+  "servers.suspend.modal.header": {
+    "defaultMessage": "暂停 {name}"
+  },
+  "servers.suspend.modal.reason-label": {
+    "defaultMessage": "原因"
+  },
+  "servers.suspend.modal.reason-moderated": {
+    "defaultMessage": "审核"
+  },
+  "servers.suspend.modal.reason-other": {
+    "defaultMessage": "其它"
+  },
+  "servers.suspend.modal.success-text": {
+    "defaultMessage": "{name} 已被暂停。"
+  },
+  "servers.suspend.modal.success-title": {
+    "defaultMessage": "服务器已暂停"
+  },
+  "servers.suspend.modal.suspend-button": {
+    "defaultMessage": "暂停服务器"
+  },
+  "servers.suspend.modal.warning-body": {
+    "defaultMessage": "{name} 将停止运行，其子域名也将被取消分配。若 60 天内未解除暂停，其备份将被删除。"
+  },
+  "servers.suspend.modal.warning-header": {
+    "defaultMessage": "此服务器将停止运行"
   },
   "settings.account.title": {
     "defaultMessage": "账户与安全性"
@@ -6782,6 +7559,9 @@
   "settings.profile.public-information.description": {
     "defaultMessage": "您的个人资料信息可以在 <profile-link>Modrinth 上公开查看</profile-link>，也可通过 <docs-link>Modrinth API</docs-link> 获取。"
   },
+  "settings.profile.refresh": {
+    "defaultMessage": "刷新个人资料"
+  },
   "settings.profile.save-error": {
     "defaultMessage": "更新档案失败"
   },
@@ -6793,6 +7573,9 @@
   },
   "settings.profile.sign-in-required.title": {
     "defaultMessage": "需要 Modrinth 账户"
+  },
+  "settings.profile.username.change": {
+    "defaultMessage": "更改用户名"
   },
   "settings.profile.username.description": {
     "defaultMessage": "用于识别您个人资料的唯一名称。"
@@ -6820,6 +7603,9 @@
   },
   "settings.social.blocked-users.restriction.friend-requests": {
     "defaultMessage": "给你发送好友邀请"
+  },
+  "settings.social.blocked-users.restriction.hosting": {
+    "defaultMessage": "邀请你管理一台 Modrinth Hosting 服务器"
   },
   "settings.social.blocked-users.restriction.shared-instances": {
     "defaultMessage": "邀请你加入共享实例"

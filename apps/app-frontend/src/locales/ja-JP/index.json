@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "閉じる"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "詳細を確認する"
+  },
   "app.action-bar.install.open-instance": {
     "message": "インスタンスを表示"
   },
@@ -207,7 +210,7 @@
     "message": "このデバイス上のライブラリから非表示にしたインスタンス。非表示のインスタンスは、Modrinthアカウントと同期されません。"
   },
   "app.behavior-settings.hidden-instances.empty": {
-    "message": "まだどのインスタンスも非表示にしていません"
+    "message": "まだどのインスタンスも非表示にしていません。"
   },
   "app.behavior-settings.hidden-instances.more-options": {
     "message": "追加のオプション"
@@ -318,16 +321,16 @@
     "message": "アプリの設定で最初にリソースパックの同期をオンにしてください。"
   },
   "app.debug-export.canceling": {
-    "message": "エクスポートを取り消しています"
+    "message": "エクスポートを取り消しています…"
   },
   "app.debug-export.exporting": {
-    "message": "エクスポートしています"
+    "message": "エクスポートしています…"
   },
   "app.debug-export.finishing": {
-    "message": "終了処理をしています"
+    "message": "終了処理をしています…"
   },
   "app.debug-export.preparing": {
-    "message": "ファイルを準備しています"
+    "message": "ファイルを準備しています…"
   },
   "app.download-manager.active": {
     "message": "有効"
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "ダウンロードマネージャー"
+  },
+  "app.error.copied-debug-info": {
+    "message": "コピーしました"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "デバッグ情報を確認する"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "バックアップフォルダーを開く"
@@ -1338,7 +1347,7 @@
     "message": "停止"
   },
   "app.library.leave-shared-instance.modal.admonition-body": {
-    "message": "{count, plural, =1 {この} other {これらの}}共有インスタンスへのアクセスを失ったためライブラリから削除されます。再度参加するには新しく招待を受ける必要があります。"
+    "message": "{count, plural, one {この共有インスタンスにはアクセスできなくなり、ライブラリから削除されます。再参加するには新たな招待が必要です。} other {これらの共有インスタンスにはアクセスできなくなり、ライブラリから削除されます。再参加するには新たな招待が必要です。}}"
   },
   "app.library.leave-shared-instance.modal.admonition-header": {
     "message": "{count, plural, =1 {} other {#件の}}共有インスタンスを解除する"
@@ -1398,7 +1407,7 @@
     "message": "ライブラリ"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-body": {
-    "message": "{unpublishCount, plural, other {あなたが所有する#件の共有インスタンスはModrinthのサーバーから削除され、利用者の}}更新の受け取りが停止されます。\n他の{leaveCount, plural, =1 {} other {#件の}}共有インスタンスへのアクセスを失い、再度参加するには新しく招待を受ける必要があります。これらすべてはライブラリから削除されます。"
+    "message": "{unpublishCount, plural, one {あなたが所有する#件の共有インスタンスがModrinthのサーバーから削除され、その利用者は} other {あなたが所有する#件の共有インスタンスがModrinthのサーバーから削除され、その利用者は}}更新を受け取れなくなります。{leaveCount, plural, one {もう一方の共有インスタンスにはアクセスできなくなり、再参加には新たな招待が必要です。} other {ほかの#件の共有インスタンスにはアクセスできなくなり、再参加には新たな招待が必要です。}}すべてライブラリから削除されます。"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "共有インスタンスの公開解除と終了"
@@ -1407,7 +1416,7 @@
     "message": "{count} 共有インスタンスを非公開にして終了"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
-    "message": "これにより{count, plural, =1 {} other {#件の}}共有インスタンスがModrinthのサーバーから削除されます。Modrinth Appでこれを使っている人は更新の受け取りが停止され、あなたのライブラリから削除されます。"
+    "message": "{count, plural, one {この共有インスタンスがModrinthのサーバーとあなたのライブラリから削除されます。Modrinthアプリでこのインスタンスを使っている人には更新が届かなくなります。} other {これらの共有インスタンスがModrinthのサーバーとあなたのライブラリから削除されます。Modrinthアプリでこれらのインスタンスを使っている人には更新が届かなくなります。}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-header": {
     "message": "{count, plural, =1 {} other {#件の}}共有インスタンスの公開を取り消す"
@@ -1668,7 +1677,7 @@
     "message": "インスタンスを表示"
   },
   "app.restarting": {
-    "message": "再起動中..."
+    "message": "再起動中…"
   },
   "app.screenshots.copied": {
     "message": "コピーしました"
@@ -2307,7 +2316,7 @@
     "message": "攻撃力変動の表示"
   },
   "app.settings.game-options.setting.auto-jump.description": {
-    "message": "1ブロックの高さの障害物を自動でジャンプします。"
+    "message": "一ブロックの高さの障害物を自動でジャンプします。"
   },
   "app.settings.game-options.setting.auto-jump.label": {
     "message": "自動ジャンプ"
@@ -2498,6 +2507,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "敵対的生物"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "改良された霧"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "透明度の向上"
   },
@@ -2672,6 +2684,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "クイックアクション"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "レシピ/取引を繰り返す"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "右"
   },
@@ -2794,6 +2809,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "プレイヤー"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "DXGI presentを優先"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "チャンクの更新を優先"
@@ -2949,16 +2967,31 @@
     "message": "Discord Rich Presence"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinthはユーザー体験の向上および最適化のために、匿名化されたアナリティクスと利用データを収集しています。このオプションをオフにすることで無効化（オプトアウト）され、以降データの収集は行われません。"
+    "message": "Modrinthは、アプリの改善に役立つように、どの機能が使用されるかなどの分析データと使用状況データを収集します。 このデータは、お客様の名前、メールアドレス、Modrinthアカウントにリンクされていません。 このオプションを無効にすると、オプトアウトし、データは収集されなくなります。"
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "データ収集を許可"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "インストール ID は、Modrinth アプリのこのコピーに対してランダムに生成された識別子です。名前、メールアドレス、またはアカウントにリンクされていません。"
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "インストール ID"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "インストールIDをリセット"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "インストールIDのリセット"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "テレメトリ"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "インストールの保留中または実行中に「詳細をコピー」アクションを表示します。失敗または中断されたインストールでは常に利用可能です。"
+    "message": "インストールがキューに入っている間または実行中に、「詳細を確認」アクションを表示します。失敗または中断されたインストールでは、常に利用できます。"
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "「詳細をコピー」を常に表示"
+    "message": "常に「詳細を確認」を表示する"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "キャッシュが再構築されるまで、アプリの読み込みが遅くなる場合があります。"
@@ -3825,7 +3858,7 @@
     "message": "フレンドを追加"
   },
   "friends.action.view-friend-requests": {
-    "message": "{count}件のフレンドリクエスト"
+    "message": "{count}件の{count, plural, one {フレンドリクエスト} other {フレンドリクエスト}}"
   },
   "friends.add-friend.submit": {
     "message": "フレンド申請を送信"
@@ -3936,7 +3969,7 @@
     "message": "招待リンクまたは共有インスタンスID"
   },
   "installation-settings.relink-shared-instance.modal.input-placeholder": {
-    "message": "https://modrinth.com/share/..."
+    "message": "https://modrinth.com/share/…"
   },
   "installation-settings.relink-shared-instance.modal.mismatch-body": {
     "message": "このインスタンスは {localLoader} {localGameVersion}を使用しますが、共有インスタンスは {loader} {gameVersion}を使用します。 次回の公開は、共有インスタンスをこのインスタンスに一致させるために変更します。"

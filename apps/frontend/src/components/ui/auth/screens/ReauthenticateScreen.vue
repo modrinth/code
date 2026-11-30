@@ -248,12 +248,12 @@ const messages = defineMessages({
 	},
 	title: {
 		id: 'auth.reauthenticate.title',
-		defaultMessage: '{name} needs to be reauthenticated.',
+		defaultMessage: 'Sign in as {name} to continue',
 	},
 	lastSignedInWith: {
 		id: 'auth.reauthenticate.last-signed-in-with',
 		defaultMessage:
-			'It was last signed into with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }.',
+			'You last signed in with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }.',
 	},
 	signInWithProvider: {
 		id: 'auth.reauthenticate.sign-in-with-provider',

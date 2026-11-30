@@ -2,6 +2,30 @@
   "action.no-permission": {
     "defaultMessage": "Nemáte oprávnění."
   },
+  "app.appearance-settings.native-decorations.description": {
+    "defaultMessage": "Používat titulní lištu a ovládací prvky oken operačního systému. Vyžaduje restart aplikace."
+  },
+  "app.appearance-settings.native-decorations.title": {
+    "defaultMessage": "Rám systémového okna"
+  },
+  "app.instance.admonitions.shared-instance.changes-header": {
+    "defaultMessage": "Vaše změny ještě nebyly sdíleny"
+  },
+  "app.instance.admonitions.shared-instance.publish-button": {
+    "defaultMessage": "Zveřejnit aktualizaci"
+  },
+  "app.instance.admonitions.shared-instance.publishing-button": {
+    "defaultMessage": "Zveřejňování..."
+  },
+  "app.instance.admonitions.shared-instance.reviewing-button": {
+    "defaultMessage": "Kontrolování..."
+  },
+  "app.instance.share.members.empty": {
+    "defaultMessage": "Zatím se nepřipojili žádní uživatelé"
+  },
+  "app.instance.share.members.no-filter-results": {
+    "defaultMessage": "Vašim filtrům neodpovídají žádní uživatelé."
+  },
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Načtení nastavení serveru se nezdařilo"
   },
@@ -29,6 +53,12 @@
   "billing.resubscribe-modal.change-payment-method": {
     "defaultMessage": "Změnit"
   },
+  "billing.resubscribe-modal.charged-now": {
+    "defaultMessage": "Dnes vám bude účtována částka {total} a poté každé {period}, dokud nezrušíte předplatné. Předplatné můžete kdykoli zrušit na stránce nastavení."
+  },
+  "billing.resubscribe-modal.charged-on-date": {
+    "defaultMessage": "Bude vám účtována částka {total} dne <charge-date>{date}</charge-date> a poté každé {period}, dokud nezrušíte předplatné. Předplatné můžete kdykoli zrušit na stránce nastavení."
+  },
   "billing.resubscribe-modal.description": {
     "defaultMessage": "Chystáte se znovu přihlásit k odběru <server-name>{serverName}</server-name>. Vaše předplatné bude znovu aktivováno a váš server bude pokračovat v provozu bez přerušení."
   },
@@ -46,6 +76,9 @@
   },
   "billing.resubscribe-modal.no-payment-method": {
     "defaultMessage": "Nebyl zvolen žádný způsob platby"
+  },
+  "billing.resubscribe-modal.period": {
+    "defaultMessage": "{interval, select, fiveDays {5 dní} monthly {month} quarterly {3 měsíce} yearly {year} other {{interval}}}"
   },
   "billing.resubscribe-modal.plan-item": {
     "defaultMessage": "Modrinth Hosting ({plan})"
@@ -65,6 +98,9 @@
   "billing.resubscribe-modal.preview-error": {
     "defaultMessage": "Nemohli jsme vypočítat náklady na opětovné přihlášení. Ujistěte se, že vaše platební metoda má fakturační adresu, a zkuste to znovu."
   },
+  "billing.resubscribe-modal.recurring-notice": {
+    "defaultMessage": "Kliknutím na „Obnovit předplatné“ obnovíte automaticky obnovované předplatné."
+  },
   "billing.resubscribe-modal.resubscribe": {
     "defaultMessage": "Znovu se přihlásit k odběru"
   },
@@ -76,6 +112,12 @@
   },
   "browse.advanced-filters.apply-saved-preferences": {
     "defaultMessage": "Používat uložené preference"
+  },
+  "browse.advanced-filters.link-overriding-preferences": {
+    "defaultMessage": "Filtry tohoto odkazu se liší od vašich uložených pokročilých vyloučení"
+  },
+  "browse.advanced-filters.persistence-note": {
+    "defaultMessage": "Pokročilá vyloučení zůstávají uložena i mezi relacemi. Otevřením sdíleného odkazu s filtry je přepíšete."
   },
   "browse.filter-results": {
     "defaultMessage": "Filtrovat výsledky..."
@@ -233,6 +275,9 @@
   "button.refresh": {
     "defaultMessage": "Obnovit"
   },
+  "button.reinstall-modpack": {
+    "defaultMessage": "Přeinstalovat modpack"
+  },
   "button.remove": {
     "defaultMessage": "Odstranit"
   },
@@ -359,14 +404,26 @@
   "content-type.item.lowercase": {
     "defaultMessage": "{count, plural, one {předmět} few {předměty} other {předmětů}}"
   },
+  "content.card.external-file": {
+    "defaultMessage": "Externí soubor"
+  },
   "content.card.frozen": {
     "defaultMessage": "Tento projekt je uzamčen ve své současné verzi, dokud nebude rozmrazen."
+  },
+  "content.card.override-file": {
+    "defaultMessage": "Přepisující soubor"
   },
   "content.card.select-project": {
     "defaultMessage": "Vybrat {project}"
   },
+  "content.card.sync-update-pending": {
+    "defaultMessage": "Některé synchronizované kopie čekají na změny. Instance může být spuštěná, mít uzamčenou nebo nekompatibilní verzi, případně již obsahovat vlastní kopii."
+  },
   "content.card.synced": {
     "defaultMessage": "Synchronizováno napříč instancemi"
+  },
+  "content.card.uploaded-file": {
+    "defaultMessage": "Nahraný soubor"
   },
   "content.confirm-bulk-update.admonition-body": {
     "defaultMessage": "Skutečně chceš aktualizovat {count, plural, one {# projekt} other {# projektů}} na jejich poslední kompatibilní verzi? Doporučujeme aktualizovat obsah jeden po jednom."
@@ -397,6 +454,45 @@
   },
   "content.confirm-disable.header": {
     "defaultMessage": "Vypnout {itemType}"
+  },
+  "content.confirm-environment.admonition-title": {
+    "defaultMessage": "Tento obsah může být nekompatibilní"
+  },
+  "content.confirm-environment.disable-player-body": {
+    "defaultMessage": "{project} je vyžadován na straně klienta hráčů. Jeho vypnutí může hráčům zabránit ve správném používání tohoto obsahu."
+  },
+  "content.confirm-environment.disable-player-title": {
+    "defaultMessage": "Zakázat pro hráče?"
+  },
+  "content.confirm-environment.disable-server-body": {
+    "defaultMessage": "{project} je vyžadován na serveru. Jeho vypnutí může způsobit, že váš server nebude fungovat správně."
+  },
+  "content.confirm-environment.disable-server-title": {
+    "defaultMessage": "Zakázat pro váš server?"
+  },
+  "content.confirm-environment.distant-horizons-server-body": {
+    "defaultMessage": "Distant Horizons může výrazně zvýšit vytížení procesoru vašeho serveru a způsobit lagy. Doporučujeme jej ponechat zapnutý pouze na straně hráčů."
+  },
+  "content.confirm-environment.performance-admonition-title": {
+    "defaultMessage": "Upozornění na výkon"
+  },
+  "content.confirm-environment.player-body": {
+    "defaultMessage": "{project} není určen ke spuštění na straně klienta hráčů. Jeho zapnutí může způsobit chyby nebo zabránit spuštění jejich hry."
+  },
+  "content.confirm-environment.player-title": {
+    "defaultMessage": "Povolit pro hráče?"
+  },
+  "content.confirm-environment.required-admonition-title": {
+    "defaultMessage": "Tento obsah je zde vyžadován"
+  },
+  "content.confirm-environment.server-body": {
+    "defaultMessage": "{project} není určen ke spuštění na serveru. Jeho zapnutí může způsobit chyby nebo zabránit spuštění vašeho serveru."
+  },
+  "content.confirm-environment.server-title": {
+    "defaultMessage": "Povolit pro váš server?"
+  },
+  "content.confirm-environment.singleplayer-body": {
+    "defaultMessage": "{project} je určen pro hru jednoho hráče. Jeho povolení na vašem serveru může způsobit chyby nebo zabránit spuštění serveru."
   },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {Downgrading} other {Updating}} může způsobit problémy s kompatibilitou. Mody nebo obsah, který jste přidali na modpack, zůstanou zachovány, ale nemusí být kompatibilní s novou verzí."
@@ -467,6 +563,12 @@
   "content.diff-modal.added-count": {
     "defaultMessage": "Přidáno {count}"
   },
+  "content.diff-modal.config-file-count": {
+    "defaultMessage": "{count, plural, one {# konfigurační soubor} few {# konfigurační soubory} many {# konfiguračního souboru} other {# konfiguračních souborů}}"
+  },
+  "content.diff-modal.config-files-updated": {
+    "defaultMessage": "Konfigurační soubory"
+  },
   "content.diff-modal.diff-type.added": {
     "defaultMessage": "Přidáno (závislost)"
   },
@@ -499,6 +601,9 @@
   },
   "content.diff-modal.install-anyway": {
     "defaultMessage": "Přesto nainstalovat"
+  },
+  "content.diff-modal.instance-folder": {
+    "defaultMessage": "Instalační složka"
   },
   "content.diff-modal.loader-updated": {
     "defaultMessage": "Načítač"
@@ -538,6 +643,42 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "Aktualizováno {count}"
+  },
+  "content.enabled-for.description": {
+    "defaultMessage": "Vyberte, kde má být tento obsah povolen. Pomocí přepínače v části Akce jej můžete zcela povolit nebo zakázat."
+  },
+  "content.enabled-for.label": {
+    "defaultMessage": "Povoleno pro"
+  },
+  "content.enabled-for.not-supported-here": {
+    "defaultMessage": "Tento obsah není upravený tak, aby zde mohl být povolen."
+  },
+  "content.enabled-for.player": {
+    "defaultMessage": "Hráč"
+  },
+  "content.enabled-for.player-only-filter": {
+    "defaultMessage": "Pouze pro hráče"
+  },
+  "content.enabled-for.player-tooltip": {
+    "defaultMessage": "Zahrnout tento obsah do sdílené instance nebo souboru .mrpack, který si hráči stáhnou."
+  },
+  "content.enabled-for.please-wait": {
+    "defaultMessage": "Vyčkeje prosím"
+  },
+  "content.enabled-for.required-here": {
+    "defaultMessage": "Tento obsah musí být povolen zde aby fungoval správně."
+  },
+  "content.enabled-for.server": {
+    "defaultMessage": "Server"
+  },
+  "content.enabled-for.server-and-player": {
+    "defaultMessage": "Server a hráč"
+  },
+  "content.enabled-for.server-only-filter": {
+    "defaultMessage": "Pouze server"
+  },
+  "content.enabled-for.server-tooltip": {
+    "defaultMessage": "Instalovat tento obsah na váš server."
   },
   "content.filter.disabled": {
     "defaultMessage": "Vypnutý"
@@ -790,6 +931,33 @@
   },
   "creation-flow.button.setup-server": {
     "defaultMessage": "Nastavit server"
+  },
+  "creation-flow.curseforge.change-button": {
+    "defaultMessage": "Změnit"
+  },
+  "creation-flow.curseforge.file-label": {
+    "defaultMessage": "CurseForge Modpack soubor"
+  },
+  "creation-flow.curseforge.link-label": {
+    "defaultMessage": "CurseForge modpack odkaz"
+  },
+  "creation-flow.curseforge.lookup-failed": {
+    "defaultMessage": "Nemohly jsme dosáhnout CurseForge. Prosím zkuste to později."
+  },
+  "creation-flow.curseforge.minecraft-version": {
+    "defaultMessage": "Minecraft {version}"
+  },
+  "creation-flow.curseforge.not-found": {
+    "defaultMessage": "Nemohly jsme najít tento modpack na CurseForge."
+  },
+  "creation-flow.curseforge.remove-file": {
+    "defaultMessage": "Odstranit {filename}"
+  },
+  "creation-flow.curseforge.selected-file-label": {
+    "defaultMessage": "Modpack soubor"
+  },
+  "creation-flow.curseforge.title": {
+    "defaultMessage": "Nahrát CurseForge modpack"
   },
   "creation-flow.modal.custom-setup.build-number.label": {
     "defaultMessage": "Číslo buildu"
@@ -1045,6 +1213,9 @@
   },
   "creation-flow.modal.setup-type.title.world": {
     "defaultMessage": "Vyber typ světa"
+  },
+  "creation-flow.modal.uploading.mrpack-file-label": {
+    "defaultMessage": ".mrpack soubor"
   },
   "creation-flow.title.create-instance": {
     "defaultMessage": "Vytvoření instance"
@@ -1322,6 +1493,9 @@
   "external-project-license-status.yes": {
     "defaultMessage": "Ano"
   },
+  "file-button.file-too-large.title": {
+    "defaultMessage": "Soubor je až moc velký"
+  },
   "files.conflict-modal.header": {
     "defaultMessage": "Shrnutí extrakce"
   },
@@ -1330,6 +1504,9 @@
   },
   "files.conflict-modal.overwrite-file-label": {
     "defaultMessage": "Přepíše <file-path>{path}</file-path>"
+  },
+  "files.conflict-modal.overwrite-warning": {
+    "defaultMessage": "Následujících {count} souborů již existují na vašem serveru, a budou přepsány pokud budete pokračovat s extrakcí."
   },
   "files.conflict-modal.overwritten-count": {
     "defaultMessage": "{count} přepsáno"
@@ -1354,6 +1531,9 @@
   },
   "files.create-zip-modal.header": {
     "defaultMessage": "Vytvořit ZIP"
+  },
+  "files.create-zip-modal.required": {
+    "defaultMessage": "Zadejte jméno archivu."
   },
   "files.delete-modal.deleting-name": {
     "defaultMessage": "Smazání „{name}“"
@@ -1543,6 +1723,9 @@
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Nahrát ze souboru .zip URL"
+  },
+  "files.operations.compressed": {
+    "defaultMessage": "{progress}% komprimováno"
   },
   "files.operations.compressing": {
     "defaultMessage": "Vytváření {source}"
@@ -1811,6 +1994,9 @@
   "header.category.resolutions": {
     "defaultMessage": "Rozlišení"
   },
+  "hosting.content.enabled-for.shader-lock": {
+    "defaultMessage": "Shadery mohou být povoleny pouze pro hráče."
+  },
   "hosting.content.failed-to-bulk-delete": {
     "defaultMessage": "Obsah se nepodařilo smazat"
   },
@@ -1871,6 +2057,18 @@
   "hosting.loader.reset-server": {
     "defaultMessage": "Resetovat server"
   },
+  "hosting.save-banner.saved": {
+    "defaultMessage": "Uloženo"
+  },
+  "hosting.settings.update-channel.alpha": {
+    "defaultMessage": "Alfa"
+  },
+  "hosting.settings.update-channel.beta": {
+    "defaultMessage": "Beta"
+  },
+  "hosting.settings.warn-environment-changes.title": {
+    "defaultMessage": "Upozornit mě na nekompatibilní nebo potřebný obsah"
+  },
   "hosting.specs.burst": {
     "defaultMessage": "Vylítne až na {cpus} CPUs"
   },
@@ -1913,11 +2111,17 @@
   "image-viewer.editor.eraser.area": {
     "defaultMessage": "Plocha"
   },
+  "image-viewer.editor.eraser.element": {
+    "defaultMessage": "Element"
+  },
   "image-viewer.editor.eraser.mode": {
     "defaultMessage": "Režim mazání"
   },
   "image-viewer.editor.image-editing-tools": {
     "defaultMessage": "Nástroje pro úpravu obrázků"
+  },
+  "image-viewer.editor.overwrite": {
+    "defaultMessage": "Přepsat"
   },
   "image-viewer.editor.redo": {
     "defaultMessage": "Opakovat"
@@ -2048,6 +2252,9 @@
   "installation-settings.loader-version": {
     "defaultMessage": "{loader} verze"
   },
+  "installation-settings.reinstall-modpack.title": {
+    "defaultMessage": "Přeinstalovat modpack"
+  },
   "installation-settings.reinstalling-modpack": {
     "defaultMessage": "Přeinstalování modpacku"
   },
@@ -2104,6 +2311,57 @@
   },
   "instance.confirm-repair.server-label": {
     "defaultMessage": "server"
+  },
+  "instance.icon-editor.background.orange": {
+    "defaultMessage": "Orandžová"
+  },
+  "instance.icon-editor.symbol.space-helmet": {
+    "defaultMessage": "Vesmírná Helma"
+  },
+  "instance.icon-editor.symbol.sword": {
+    "defaultMessage": "Meč"
+  },
+  "instance.icon-editor.symbol.terminal": {
+    "defaultMessage": "Terminál"
+  },
+  "instance.icon-editor.symbol.tnt": {
+    "defaultMessage": "TNT"
+  },
+  "instance.icon-editor.title": {
+    "defaultMessage": "Editor ikon"
+  },
+  "instance.settings.sharing.active-invites.actions": {
+    "defaultMessage": "Akce"
+  },
+  "instance.settings.sharing.active-invites.title": {
+    "defaultMessage": "Aktivní pozvánky"
+  },
+  "instance.settings.sharing.active-invites.uses": {
+    "defaultMessage": "Použití"
+  },
+  "instance.settings.sharing.revoke-invite.admonition-body": {
+    "defaultMessage": "Pozvánkový odkaz <monospace>{code}</monospace> přestane fungovat hned. Lidem co se již připojily zůstane přístup."
+  },
+  "instance.settings.sharing.revoke-invite.admonition-header": {
+    "defaultMessage": "Tato akce nemůže být zrušena"
+  },
+  "instance.shared-instance.publish-review.added-label": {
+    "defaultMessage": "Přidáno"
+  },
+  "instance.shared-instance.publish-review.changes-tab": {
+    "defaultMessage": "Změny"
+  },
+  "instance.shared-instance.publish-review.files-tab": {
+    "defaultMessage": "Soubory"
+  },
+  "instance.shared-instance.publish-review.loading-files": {
+    "defaultMessage": "Načítání souborů..."
+  },
+  "instance.shared-instance.publish-review.removed-label": {
+    "defaultMessage": "Odstraněno"
+  },
+  "instance.shared-instance.publish-review.storage-usage": {
+    "defaultMessage": "{used} z {limit}"
   },
   "instance.worlds.game_mode.adventure": {
     "defaultMessage": "Dobrodružná hra"
@@ -2165,11 +2423,17 @@
   "instances.content-install.show-unavailable": {
     "defaultMessage": "Zobrazit nedostupné"
   },
+  "instances.managed-content-modal.disabled": {
+    "defaultMessage": "Vypnuto"
+  },
   "instances.managed-content-modal.download-file": {
     "defaultMessage": "Stáhnout soubor"
   },
   "instances.managed-content-modal.empty-title": {
     "defaultMessage": "Nebyl nalezen obsah"
+  },
+  "instances.managed-content-modal.enabled": {
+    "defaultMessage": "Zapnuto"
   },
   "instances.managed-content-modal.loading": {
     "defaultMessage": "Načítání obsahu..."

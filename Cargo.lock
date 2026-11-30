@@ -8511,7 +8511,6 @@ dependencies = [
 name = "modrinth-app-analytics-sdk"
 version = "0.0.0"
 dependencies = [
- "arc-swap",
  "chrono",
  "modrinth-app-analytics-types",
  "parking_lot",
@@ -14594,6 +14593,7 @@ dependencies = [
  "itertools 0.15.0",
  "json5",
  "minecraft-meta-manifest",
+ "modrinth-app-analytics-sdk",
  "modrinth-content-management",
  "modrinth-sandbox",
  "modrinth-skin-rendering",

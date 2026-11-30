@@ -1896,7 +1896,7 @@
     "message": "Hivatkozás törlése"
   },
   "dashboard.projects.links.button.edit": {
-    "message": "Linkek szerkesztése"
+    "message": "Hivatkozások szerkesztése"
   },
   "dashboard.projects.links.changes-applied": {
     "message": "A változtatások <strong>{count}</strong> projektre vonatkoznak."
@@ -3942,7 +3942,7 @@
     "message": "Pl.: A kínai és arab fordításokat MI generálta."
   },
   "project.settings.disclosures.ai.still-unsure": {
-    "message": "Még mindig bizonytalan vagy? További információért tekintsd meg az <faq-link>AI közzétételéről és használatáról szóló útmutatónkat</faq-link> és a <rules>Modrinth tartalmi szabályainak</rules> 6. szakaszát."
+    "message": "Még mindig bizonytalan vagy? További információért tekintsd meg az <faq-link>MI közzétételéről és használatáról szóló útmutatónkat</faq-link> és a <rules>Modrinth tartalmi szabályainak</rules> 6. szakaszát."
   },
   "project.settings.disclosures.ai.title": {
     "message": "MI által generált tartalmat tartalmaz"
@@ -4191,7 +4191,7 @@
     "message": "A licenc linkje"
   },
   "project.settings.license.url-description": {
-    "message": "Az internetes elérhetősége a teljes licenc tartalomnak. Ha nem adod meg az elérési utat, a licenced szövege lesz megjelenítve."
+    "message": "Az internetes elérhetősége a teljes licenc tartalomnak. Ha nem adod meg a hivatkozást, a licenced szövege lesz megjelenítve."
   },
   "project.settings.license.url-placeholder": {
     "message": "A licenc URL-címe"
@@ -4266,13 +4266,13 @@
     "message": "Hivatkozás a szervered áruházához vagy boltjához."
   },
   "project.settings.links.title": {
-    "message": "Elérési utak"
+    "message": "Hivatkozások"
   },
   "project.settings.links.updated": {
-    "message": "Az elérési utaid frissítve lettek."
+    "message": "A hivatkozások frissítve lettek."
   },
   "project.settings.links.updated-title": {
-    "message": "Elérési utak frissítve"
+    "message": "Hivatkozások frissítve"
   },
   "project.settings.links.url-placeholder": {
     "message": "Érvényes URL-t adj meg"
@@ -4864,9 +4864,6 @@
   },
   "scopes.userRead.label": {
     "message": "Felhasználói adatok olvasása"
-  },
-  "scopes.userReadEmail.description": {
-    "message": "Olvasd el az e-mailedet"
   },
   "scopes.userReadEmail.label": {
     "message": "Felhasználói e-mail olvasása"

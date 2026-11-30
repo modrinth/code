@@ -8,10 +8,10 @@ import correctionsApplied from './messages/checklist/messages/status-alerts/corr
 import correctionsAppliedApproved from './messages/checklist/messages/status-alerts/corrections-applied-approved.md'
 import demonetized from './messages/checklist/messages/status-alerts/demonetized.md'
 import demonetizedModpack from './messages/checklist/messages/status-alerts/demonetized-modpack.md'
+import sharedInstances from './messages/checklist/messages/status-alerts/private-use/note/shared-instance.md'
 import privateProject from './messages/checklist/messages/status-alerts/private-use/project.md'
 import privateServer from './messages/checklist/messages/status-alerts/private-use/server.md'
 import serverUse from './messages/checklist/messages/status-alerts/server-use.md'
-// import temporaryServer from './messages/checklist/messages/status-alerts/temporary-server.md'
 import malware from './messages/checklist/messages/tech-review/malware.md'
 
 export interface MessageTemplate {
@@ -43,7 +43,12 @@ export const messageLibrary: readonly MessageLibraryEntry[] = [
 	{
 		label: 'Private-use project',
 		body: privateProject,
-		shown: ({ project }) => !project.minecraft_server,
+		shown: ({ project }) => !project.minecraft_server && !project.project_types.includes('modpack'),
+	},
+	{
+		label: 'Private-use modpack',
+		body: [privateProject.trimEnd(), sharedInstances.trimStart()].join('\n\n'),
+		shown: ({ project }) => !project.minecraft_server && project.project_types.includes('modpack'),
 	},
 	{
 		label: 'Private-use server',
