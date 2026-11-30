@@ -3,7 +3,7 @@ use anyhow::Context;
 use dashmap::DashMap;
 use path_util::SafeRelativeUtf8UnixPathBuf;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_fs::FsExt;
@@ -46,6 +46,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             instance_get_dependencies_as_content_items,
             instance_get_linked_modpack_info,
             instance_get_linked_modpack_content,
+            instance_get_linked_modpack_content_counts,
             instance_get_optimal_jre_key,
             instance_get_recommended_java_version,
             instance_get_full_path,
@@ -699,6 +700,16 @@ pub async fn instance_get_linked_modpack_content(
         cache_behaviour,
     )
     .await?)
+}
+
+#[tauri::command]
+pub async fn instance_get_linked_modpack_content_counts(
+    instance_id: &str,
+) -> Result<HashMap<ProjectType, u32>> {
+    Ok(
+        theseus::instance::get_linked_modpack_content_counts(instance_id)
+            .await?,
+    )
 }
 
 #[tauri::command]

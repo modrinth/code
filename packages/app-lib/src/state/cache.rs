@@ -967,6 +967,22 @@ macro_rules! impl_cache_methods {
                             None
                         }).collect())
                     }
+
+                    #[tracing::instrument(skip(pool))]
+                    pub async fn [<get_cached_ $variant:snake _many>](
+                        ids: &[&str],
+                        pool: &SqlitePool,
+                    ) -> crate::Result<Vec<$type>>
+                    {
+                        let entry =
+                            CachedEntry::get_cached_many(CacheValueType::$variant, ids, pool).await?;
+
+                        Ok(entry.into_iter().filter_map(|x| if let Some(CacheValue::$variant(value)) = x.data {
+                            Some(value)
+                        } else {
+                            None
+                        }).collect())
+                    }
                 }
             )*
         }
@@ -1058,6 +1074,32 @@ impl CachedEntry {
         pool: &SqlitePool,
         fetch_semaphore: &FetchSemaphore,
     ) -> crate::Result<Vec<Self>> {
+        Self::get_many_inner(
+            type_,
+            keys,
+            cache_behaviour,
+            pool,
+            Some(fetch_semaphore),
+        )
+        .await
+    }
+
+    #[tracing::instrument(skip(pool))]
+    pub async fn get_cached_many(
+        type_: CacheValueType,
+        keys: &[&str],
+        pool: &SqlitePool,
+    ) -> crate::Result<Vec<Self>> {
+        Self::get_many_inner(type_, keys, None, pool, None).await
+    }
+
+    async fn get_many_inner(
+        type_: CacheValueType,
+        keys: &[&str],
+        cache_behaviour: Option<CacheBehaviour>,
+        pool: &SqlitePool,
+        fetch_semaphore: Option<&FetchSemaphore>,
+    ) -> crate::Result<Vec<Self>> {
         if keys.is_empty() {
             return Ok(Vec::new());
         }
@@ -1089,10 +1131,12 @@ impl CachedEntry {
                 r#"
                 SELECT id, data_type, json(data) as "data?: serde_json::Value", alias, expires
                 FROM cache
-                WHERE data_type = $1 AND (
-                    id IN (SELECT value FROM json_each($2))
-                    OR
-                    alias IN (SELECT value FROM json_each($3))
+                WHERE rowid IN (
+                    SELECT rowid FROM cache
+                    WHERE data_type = $1 AND id IN (SELECT value FROM json_each($2))
+                    UNION
+                    SELECT rowid FROM cache
+                    WHERE data_type = $1 AND alias IN (SELECT value FROM json_each($3))
                 )
                 "#,
                 type_str,
@@ -1156,7 +1200,9 @@ impl CachedEntry {
             }
         }
 
-        if !remaining_keys.is_empty() {
+        if let Some(fetch_semaphore) = fetch_semaphore
+            && !remaining_keys.is_empty()
+        {
             let res = Self::fetch_many(
                 type_,
                 remaining_keys.clone(),
@@ -1189,7 +1235,8 @@ impl CachedEntry {
             }
         }
 
-        if !expired_keys.is_empty()
+        if fetch_semaphore.is_some()
+            && !expired_keys.is_empty()
             && (cache_behaviour == CacheBehaviour::StaleWhileRevalidate
                 || cache_behaviour
                     == CacheBehaviour::StaleWhileRevalidateSkipOffline)
@@ -1812,8 +1859,12 @@ impl CachedEntry {
                                     Some(serde_json::json!({
                                         "algorithm": "sha1",
                                         "hashes": remaining_hashes.clone(),
-                                        "loaders": loaders_key.split('+').collect::<Vec<_>>(),
-                                        "game_versions": [game_version],
+                                        "loaders": loaders_key.split('+').filter(|loader| !loader.is_empty()).collect::<Vec<_>>(),
+                                        "game_versions": if game_version.is_empty() {
+                                            Vec::new()
+                                        } else {
+                                            vec![game_version.as_str()]
+                                        },
                                         "version_types": version_types
                                     })),
                                     Some("/v2/version_files/update_many"),
@@ -1885,6 +1936,7 @@ impl CachedEntry {
                                         game_version: game_version.clone(),
                                         loaders: loaders_key
                                             .split('+')
+                                            .filter(|loader| !loader.is_empty())
                                             .map(|x| x.to_string())
                                             .collect(),
                                         channel_policy: channel_policy_key
