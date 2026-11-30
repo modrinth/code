@@ -519,7 +519,7 @@ impl ApprovalActivities {
             Some(&input),
         )
         .await
-        .map_err(|error| ActivityError::from(anyhow::anyhow!("{error}")))
+        .map_err(ActivityError::from)
     }
 
     #[activity]
@@ -571,7 +571,7 @@ impl ApprovalActivities {
             None,
         )
         .await
-        .map_err(|error| ActivityError::from(anyhow::anyhow!("{error}")))?;
+        .map_err(ActivityError::from)?;
         crate::routes::v3::projects::mutation::publish_automatic_review_search_update(
             input.project_id.into(),
             &self.pool,
@@ -579,7 +579,7 @@ impl ApprovalActivities {
             self.kafka.clone(),
         )
         .await
-        .map_err(|error| ActivityError::from(anyhow::anyhow!("{error}")))?;
+        .map_err(ActivityError::from)?;
         Ok(eligible)
     }
 }

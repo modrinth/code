@@ -796,7 +796,7 @@ pub async fn eval_rule(
                             flags: Vec::new(),
                             log: Vec::new(),
                         },
-                        error: Some(error.to_string()),
+                        error: Some(format!("{error:#}")),
                     },
                 }
             }

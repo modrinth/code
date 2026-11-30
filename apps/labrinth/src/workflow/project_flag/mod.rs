@@ -340,7 +340,7 @@ impl ProjectFlagActivities {
                     self.kafka.clone(),
                 )
                 .await
-                .map_err(|error| ActivityError::from(anyhow::anyhow!("{error}")))?;
+                .map_err(ActivityError::from)?;
                 Ok(true)
             }
             Err(error)
