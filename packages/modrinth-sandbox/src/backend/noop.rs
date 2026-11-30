@@ -179,7 +179,7 @@ impl SandboxHandleOp for NoopSandboxHandle {
         true
     }
 
-    fn is_path_writeable(&self, _path: &Path) -> bool {
+    fn is_path_writable(&self, _path: &Path) -> bool {
         true
     }
 

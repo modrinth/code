@@ -336,7 +336,7 @@ impl BubblewrapCommandBuilder {
         }
 
         for write_path in std::mem::take(&mut self.write).iter() {
-            read_write_path_set.insert_writeable(write_path.clone());
+            read_write_path_set.insert_writable(write_path.clone());
 
             self.push("--bind-try");
             self.push(write_path.clone());
@@ -772,7 +772,7 @@ impl SandboxHandleOp for BubblewrapSandboxHandle {
     ) -> anyhow::Result<ExposedPath> {
         let is_accessible = |path: &Path, permission| match permission {
             PathPermission::ReadOnly => self.is_path_readable(path),
-            PathPermission::ReadWrite => self.is_path_writeable(path),
+            PathPermission::ReadWrite => self.is_path_writable(path),
         };
         if is_accessible(path, permission) {
             return Ok(ExposedPath::Direct);
@@ -796,7 +796,7 @@ impl SandboxHandleOp for BubblewrapSandboxHandle {
         self.path_set.can_read(path.to_path_buf())
     }
 
-    fn is_path_writeable(&self, path: &Path) -> bool {
+    fn is_path_writable(&self, path: &Path) -> bool {
         self.path_set.can_write(path.to_path_buf())
     }
 

@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class NFDFileDialog {
 
-    private static final Set<Long> overridenAllocations = ConcurrentHashMap.newKeySet();
+    private static final Set<Long> overriddenAllocations = ConcurrentHashMap.newKeySet();
     private static final Map<Long, List<String>> overriddenPathSets = new ConcurrentHashMap<>();
     private static final Map<Long, PathSetCursor> overriddenEnums = new ConcurrentHashMap<>();
 
@@ -33,7 +33,7 @@ public class NFDFileDialog {
 
     private static long allocatePath(String path) {
         long allocation = MemoryUtil.memAddress(MemoryUtil.memUTF8(path));
-        overridenAllocations.add(allocation);
+        overriddenAllocations.add(allocation);
         return allocation;
     }
 
@@ -42,7 +42,7 @@ public class NFDFileDialog {
     }
 
     public static boolean handleNfdFreeLong(long path) {
-        if (overridenAllocations.remove(path)) {
+        if (overriddenAllocations.remove(path)) {
             MemoryUtil.nmemFree(path);
             return true;
         }

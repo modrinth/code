@@ -11,7 +11,7 @@ pub struct PathSet {
 #[derive(Debug, Default)]
 pub struct ReadWritePathSet {
     readable: PathSet,
-    writeable: PathSet,
+    writable: PathSet,
 }
 
 impl PathSet {
@@ -66,7 +66,7 @@ impl ReadWritePathSet {
         read_write.sort();
         read_write.dedup();
         for path in read_write {
-            set.insert_writeable(path);
+            set.insert_writable(path);
         }
 
         read_only.sort();
@@ -82,9 +82,9 @@ impl ReadWritePathSet {
         self.readable.insert(path)
     }
 
-    pub fn insert_writeable(&mut self, path: PathBuf) -> bool {
+    pub fn insert_writable(&mut self, path: PathBuf) -> bool {
         self.readable.insert(path.clone());
-        self.writeable.insert(path)
+        self.writable.insert(path)
     }
 
     pub fn can_read(&self, path: PathBuf) -> bool {
@@ -92,7 +92,7 @@ impl ReadWritePathSet {
     }
 
     pub fn can_write(&self, path: PathBuf) -> bool {
-        self.writeable.contains(path)
+        self.writable.contains(path)
     }
 
     #[cfg_attr(not(windows), allow(unused))]
@@ -104,11 +104,11 @@ impl ReadWritePathSet {
         self.readable
             .paths
             .iter()
-            .filter(|path| !self.writeable.contains(path.to_path_buf()))
+            .filter(|path| !self.writable.contains(path.to_path_buf()))
     }
 
     pub fn iter_read_write(&self) -> impl Iterator<Item = &PathBuf> {
-        self.writeable.paths.iter()
+        self.writable.paths.iter()
     }
 }
 
@@ -150,7 +150,7 @@ mod tests {
             assert!(!set.can_read(path.into()), "{path} should be unreadable");
             assert!(
                 !set.can_write(path.into()),
-                "{path} should be unwriteable"
+                "{path} should be unwritable"
             );
         }
     }
@@ -166,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    fn read_only_child_of_writeable_parent_is_writeable() {
+    fn read_only_child_of_writable_parent_is_writable() {
         let set = set(&["/inst/mods"], &["/inst"]);
 
         assert!(set.can_write("/inst/mods/mod.jar".into()));
@@ -177,7 +177,7 @@ mod tests {
     }
 
     #[test]
-    fn writeable_child_of_read_only_parent_stays_writeable() {
+    fn writable_child_of_read_only_parent_stays_writable() {
         let set = set(&["/ro"], &["/ro/rw"]);
 
         assert!(set.can_read("/ro/file".into()));

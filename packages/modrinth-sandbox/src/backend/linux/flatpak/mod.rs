@@ -459,7 +459,7 @@ impl SandboxHandleOp for FlatpakSandboxHandle {
         self.path_set.can_read(path.to_path_buf())
     }
 
-    fn is_path_writeable(&self, path: &std::path::Path) -> bool {
+    fn is_path_writable(&self, path: &std::path::Path) -> bool {
         self.path_set.can_write(path.to_path_buf())
     }
 

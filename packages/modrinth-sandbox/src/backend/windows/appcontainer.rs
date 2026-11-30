@@ -607,7 +607,7 @@ impl SandboxHandleOp for WindowsSandboxHandle {
     ) -> anyhow::Result<ExposedPath> {
         let is_accessible = |path: &Path, permission| match permission {
             PathPermission::ReadOnly => self.is_path_readable(path),
-            PathPermission::ReadWrite => self.is_path_writeable(path),
+            PathPermission::ReadWrite => self.is_path_writable(path),
         };
 
         if is_accessible(path, permission) {
@@ -715,7 +715,7 @@ impl SandboxHandleOp for WindowsSandboxHandle {
         let mut path_set = self.path_set.lock();
         match permission {
             PathPermission::ReadOnly => path_set.insert_readable(path),
-            PathPermission::ReadWrite => path_set.insert_writeable(path),
+            PathPermission::ReadWrite => path_set.insert_writable(path),
         };
         Ok(exposed)
     }
@@ -724,7 +724,7 @@ impl SandboxHandleOp for WindowsSandboxHandle {
         self.path_set.lock().can_read(path.to_path_buf())
     }
 
-    fn is_path_writeable(&self, path: &Path) -> bool {
+    fn is_path_writable(&self, path: &Path) -> bool {
         self.path_set.lock().can_write(path.to_path_buf())
     }
 
@@ -1208,7 +1208,7 @@ fn set_acl(
     }
 
     let err = if ea.grfInheritance == NO_INHERITANCE {
-        // We use SetFileSecurityW (obselete) instead of SetNamedSecurityInfoW (recommended)
+        // We use SetFileSecurityW (obsolete) instead of SetNamedSecurityInfoW (recommended)
         // because SetFileSecurityW doesn't automatically propagate changes to children.
         // Ideally SetNamedSecurityInfoW would realize that the changes don't affect the
         // children, but it's not smart enough.

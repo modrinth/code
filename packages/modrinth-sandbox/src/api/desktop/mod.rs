@@ -48,7 +48,7 @@ fn resolve_trusted_application(
         .chain(user_applications.as_deref())
         .any(|folder| path.starts_with(folder));
 
-    if !in_trusted_folder || sandbox_handle.is_path_writeable(&path) {
+    if !in_trusted_folder || sandbox_handle.is_path_writable(&path) {
         tracing::warn!(
             path = %path.display(),
             "SandboxAPI refusing to use untrusted application"

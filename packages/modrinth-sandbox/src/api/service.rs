@@ -1287,7 +1287,7 @@ impl SandboxApiService {
         };
 
         for path in &mut paths {
-            if !sandbox_handle.is_path_writeable(path) {
+            if !sandbox_handle.is_path_writable(path) {
                 match sandbox_handle
                     .expose_path(path, PathPermission::ReadWrite)
                 {

@@ -388,8 +388,8 @@ impl SandboxHandle {
     }
 
     /// Whether the sandbox already has write access to a path.
-    pub fn is_path_writeable(&self, path: &Path) -> bool {
-        self.imp.is_path_writeable(path)
+    pub fn is_path_writable(&self, path: &Path) -> bool {
+        self.imp.is_path_writable(path)
     }
 
     /// Whether a path given by the sandboxed process shouldn't be accessed on its

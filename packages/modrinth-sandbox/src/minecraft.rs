@@ -545,7 +545,7 @@ pub async fn setup_minecraft_command(
 }
 
 /// Writes a JAR that's used to launch the game, unless it already exists, and returns
-/// its path. The directory must not be writeable by the game.
+/// its path. The directory must not be writable by the game.
 ///
 /// This also attempts to remove other versions of the JAR that haven't been used
 /// recently.

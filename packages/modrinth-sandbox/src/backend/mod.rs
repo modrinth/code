@@ -244,7 +244,7 @@ pub trait SandboxHandleOp {
         permission: PathPermission,
     ) -> anyhow::Result<ExposedPath>;
     fn is_path_readable(&self, path: &Path) -> bool;
-    fn is_path_writeable(&self, path: &Path) -> bool;
+    fn is_path_writable(&self, path: &Path) -> bool;
     fn is_path_blocked(&self, path: &Path) -> bool;
 }
 
