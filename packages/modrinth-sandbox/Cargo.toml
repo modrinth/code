@@ -3,6 +3,7 @@ name = "modrinth-sandbox"
 version = "0.1.0"
 edition.workspace = true
 readme = "README.md"
+license = "MIT OR Apache-2.0"
 
 [lib]
 crate-type = ["cdylib", "rlib", "staticlib"]

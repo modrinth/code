@@ -74,6 +74,10 @@ The general flow of spawning a sandboxed process is:
 
 	This starts the sandboxed process, and gives us back a `SandboxChild`, which we can use to wait for process termination, or kill the process, or anything else we need to do.
 
+# License
+
+This crate is dual-licensed under either the MIT or Apache License version 2.
+
 [AppContainers]: https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation
 [Seatbelt]: https://theapplewiki.com/wiki/Dev:Seatbelt
 [`org.freedesktop.portal.Flatpak`]: https://docs.flatpak.org/en/latest/libflatpak-api-reference.html#gdbus-org.freedesktop.portal.Flatpak
