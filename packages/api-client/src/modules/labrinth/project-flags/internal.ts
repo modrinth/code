@@ -195,8 +195,8 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			{
 				api: 'labrinth',
 				version: 'internal',
-				method: 'GET',
-				params,
+				method: 'QUERY',
+				body: params,
 			},
 		)
 	}

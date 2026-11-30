@@ -8,7 +8,8 @@ use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
 use crate::database::models::project_flag_item::{
-    DBProjectFlagRunResult, ProjectFlagRunResults, ProjectRuleParams,
+    DBProjectFlagRunResult, ProjectFlagRunResultFilters, ProjectFlagRunResults,
+    ProjectRuleParams,
 };
 use crate::database::models::{DBProject, DBProjectFlagRule, ProjectFlagRunId};
 use crate::database::{PgPool, ReadOnlyPgPool};
@@ -280,15 +281,16 @@ pub async fn delete_rule(
     Ok(())
 }
 
-#[derive(Deserialize, utoipa::IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize, utoipa::ToSchema)]
 pub struct ListRunResults {
     #[serde(default = "default_results_limit")]
-    #[param(default = 25, minimum = 1)]
+    #[schema(default = 25, minimum = 1, maximum = 200)]
     pub limit: u32,
     #[serde(default)]
-    #[param(default = 0)]
+    #[schema(default = 0)]
     pub offset: u32,
+    #[serde(flatten)]
+    pub filters: ProjectFlagRunResultFilters,
 }
 
 fn default_results_limit() -> u32 {
@@ -297,10 +299,13 @@ fn default_results_limit() -> u32 {
 
 /// List completed project evaluations for a project flag run.
 #[utoipa::path(
+    get,
+    path = "/rules/run/{id}/results",
     context_path = "/moderation/project-flag",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    params(("id" = ProjectFlagRunId, Path), ListRunResults),
+    params(("id" = ProjectFlagRunId, Path)),
+    request_body = ListRunResults,
     responses(
         (status = OK, body = ProjectFlagRunResults),
         (status = BAD_REQUEST),
@@ -309,11 +314,11 @@ fn default_results_limit() -> u32 {
         (status = NOT_FOUND)
     )
 )]
-#[get("/rules/run/{id}/results")]
+#[actix_web::query("/rules/run/{id}/results")]
 pub async fn list_run_results(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
-    query: web::Query<ListRunResults>,
+    body: web::Json<ListRunResults>,
     temporal: web::Data<TemporalClient>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
@@ -329,7 +334,7 @@ pub async fn list_run_results(
     .await
     .auth_context("authenticating moderator")?;
 
-    if query.limit == 0 || query.limit > 200 {
+    if body.limit == 0 || body.limit > 200 {
         return Err(ApiError::Request(anyhow!(
             "`limit` must be between 1 and 200"
         )));
@@ -340,8 +345,9 @@ pub async fn list_run_results(
         .internal_context("fetching project flag run summary")?;
     let mut results = DBProjectFlagRunResult::list(
         id,
-        i64::from(query.limit),
-        i64::from(query.offset),
+        i64::from(body.limit),
+        i64::from(body.offset),
+        &body.filters,
         &ro_pool,
     )
     .await
@@ -380,6 +386,36 @@ pub async fn list_run_results(
             .collect();
     }
     Ok(web::Json(results))
+}
+
+// utoipa's route macro cannot represent QUERY, so register its operation explicitly.
+impl utoipa_actix_web::OpenApiFactory for list_run_results {
+    fn paths(&self) -> utoipa::openapi::path::Paths {
+        use utoipa::Path;
+
+        let mut operation = __path_list_run_results::operation();
+        operation.tags = Some(vec!["moderation".to_owned()]);
+        utoipa::openapi::path::PathsBuilder::new()
+            .path(
+                __path_list_run_results::path(),
+                utoipa::openapi::path::PathItemBuilder::new()
+                    .query(Some(operation))
+                    .build(),
+            )
+            .build()
+    }
+
+    fn schemas(
+        &self,
+        schemas: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+        <__path_list_run_results as utoipa::__dev::SchemaReferences>::schemas(
+            schemas,
+        );
+    }
 }
 
 #[derive(serde::Serialize, utoipa::ToSchema)]
@@ -822,6 +858,59 @@ pub async fn eval_rule(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn run_results_json_defaults_and_flattened_filters() {
+        let defaults: ListRunResults =
+            serde_json::from_value(json!({})).unwrap();
+        assert_eq!(defaults.limit, 25);
+        assert_eq!(defaults.offset, 0);
+        assert!(defaults.filters.status.is_none());
+        assert!(defaults.filters.rule_id.is_none());
+        assert!(defaults.filters.flag_key.is_none());
+        assert!(defaults.filters.project_type.is_none());
+
+        let rule_id = ProjectFlagRuleId(123);
+        let body: ListRunResults = serde_json::from_value(json!({
+            "limit": 200,
+            "offset": 50,
+            "status": "flagged",
+            "rule_id": rule_id,
+            "flag_key": "test_flag",
+            "project_type": "mod"
+        }))
+        .unwrap();
+        assert_eq!(body.limit, 200);
+        assert_eq!(body.offset, 50);
+        assert!(body.filters.status.is_some());
+        assert_eq!(body.filters.rule_id, Some(rule_id));
+        assert_eq!(body.filters.flag_key.as_deref(), Some("test_flag"));
+        assert_eq!(body.filters.project_type.as_deref(), Some("mod"));
+        for body in [
+            json!({"limit": -1}),
+            json!({"offset": -1}),
+            json!({"status": "invalid"}),
+        ] {
+            assert!(serde_json::from_value::<ListRunResults>(body).is_err());
+        }
+    }
+
+    #[test]
+    fn run_results_openapi_uses_query_with_json_body() {
+        use utoipa_actix_web::OpenApiFactory;
+
+        let paths = serde_json::to_value(list_run_results.paths()).unwrap();
+        let path = &paths["/moderation/project-flag/rules/run/{id}/results"];
+        assert!(path.get("get").is_none());
+        let operation = &path["query"];
+        assert!(
+            operation["requestBody"]["content"]["application/json"].is_object()
+        );
+        let parameters = operation["parameters"].as_array().unwrap();
+        assert_eq!(parameters.len(), 1);
+        assert_eq!(parameters[0]["in"], "path");
+        assert_eq!(parameters[0]["name"], "id");
+    }
 
     #[test]
     fn deployment_status_compares_definitions_not_audit_or_other_rules() {

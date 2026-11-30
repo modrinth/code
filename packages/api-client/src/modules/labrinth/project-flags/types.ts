@@ -168,7 +168,7 @@ export interface ProjectFlagRunResult {
 
 export interface ProjectFlagRunResults {
 	results: ProjectFlagRunResult[]
-	/** Completed results for projects that still exist, independent of pagination. */
+	/** Matching completed results for projects that still exist, independent of pagination. */
 	total: number
 	/**
 	 * Projects containing each distinct effective flag key, including retained evidence and errors.
@@ -182,7 +182,15 @@ export interface ProjectFlagRunResults {
 }
 
 export type ListProjectFlagRunsParams = ListProjectFlagRulesParams
-export type ListProjectFlagRunResultsParams = ListProjectFlagRulesParams
+export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesParams {
+	status?: 'flagged' | 'no_flags' | 'approvable' | 'errors'
+	/** Public rule ID; selects recorded evaluations and returns only this rule. */
+	rule_id?: string
+	/** Emitted rule flag key when rule_id is set; otherwise an effective flag key. */
+	flag_key?: string
+	/** Current canonical project type, derived from version loaders. */
+	project_type?: string
+}
 
 export type ProjectFlagValue =
 	| null

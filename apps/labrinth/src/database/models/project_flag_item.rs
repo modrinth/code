@@ -638,6 +638,23 @@ pub struct ProjectFlagRunCounts {
     pub num_skipped: i64,
 }
 
+#[derive(Debug, Default, Deserialize, ToSchema)]
+pub struct ProjectFlagRunResultFilters {
+    pub status: Option<ProjectFlagRunResultStatus>,
+    pub rule_id: Option<crate::models::ids::ProjectFlagRuleId>,
+    pub flag_key: Option<String>,
+    pub project_type: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ProjectFlagRunResultStatus {
+    Flagged,
+    NoFlags,
+    Approvable,
+    Errors,
+}
+
 impl DBProjectFlagRunResult {
     /// Freeze the existing-project result population. The caller holds the run lock.
     pub(crate) async fn finalize_summary(
@@ -729,14 +746,47 @@ impl DBProjectFlagRunResult {
         run_id: ProjectFlagRunId,
         limit: i64,
         offset: i64,
+        filters: &ProjectFlagRunResultFilters,
         pool: &ReadOnlyPgPool,
     ) -> Result<ProjectFlagRunResults> {
+        let rule_id = filters
+            .rule_id
+            .map(|id| DBProjectFlagRuleId::from(id).0.to_string());
+        let status = filters.status.as_ref().map(|status| match status {
+            ProjectFlagRunResultStatus::Flagged => "flagged",
+            ProjectFlagRunResultStatus::NoFlags => "no_flags",
+            ProjectFlagRunResultStatus::Approvable => "approvable",
+            ProjectFlagRunResultStatus::Errors => "errors",
+        });
         let total = sqlx::query_scalar!(
             r#"SELECT COUNT(*) AS "total!"
             FROM project_flag_run_results AS results
             INNER JOIN mods AS projects ON projects.id = results.project_id
-            WHERE results.run_id = $1"#,
+            WHERE results.run_id = $1
+                AND ($2::text IS NULL OR results.rule_results ? $2)
+                AND ($3::text IS NULL OR CASE $3
+                    WHEN 'flagged' THEN jsonb_array_length(CASE WHEN $2::text IS NULL THEN results.effective_flags ELSE results.rule_results->$2->'flags' END) > 0
+                    WHEN 'no_flags' THEN (CASE WHEN $2::text IS NULL THEN results.error IS NULL ELSE results.rule_results->$2->>'error' IS NULL END)
+                        AND jsonb_array_length(CASE WHEN $2::text IS NULL THEN results.effective_flags ELSE results.rule_results->$2->'flags' END) = 0
+                    WHEN 'approvable' THEN results.proposed_review_outcome = 'approved'
+                    WHEN 'errors' THEN CASE WHEN $2::text IS NULL THEN results.error IS NOT NULL ELSE results.rule_results->$2->>'error' IS NOT NULL END
+                END)
+                AND ($4::text IS NULL OR EXISTS (
+                    SELECT 1 FROM jsonb_array_elements(CASE WHEN $2::text IS NULL THEN results.effective_flags ELSE results.rule_results->$2->'flags' END) flag
+                    WHERE flag->>'key' = $4
+                ))
+                AND ($5::text IS NULL OR EXISTS (
+                    SELECT 1 FROM versions v
+                    INNER JOIN loaders_versions lv ON lv.version_id = v.id
+                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
+                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                    WHERE v.mod_id = projects.id AND pt.name = $5
+                ))"#,
             run_id.0,
+            rule_id,
+            status,
+            filters.flag_key,
+            filters.project_type,
         )
         .fetch_one(&**pool)
         .await
@@ -751,16 +801,45 @@ impl DBProjectFlagRunResult {
             FROM project_flag_run_results AS results
             INNER JOIN mods AS projects ON projects.id = results.project_id
             WHERE results.run_id = $1
+                AND ($4::text IS NULL OR results.rule_results ? $4)
+                AND ($5::text IS NULL OR CASE $5
+                    WHEN 'flagged' THEN jsonb_array_length(CASE WHEN $4::text IS NULL THEN results.effective_flags ELSE results.rule_results->$4->'flags' END) > 0
+                    WHEN 'no_flags' THEN (CASE WHEN $4::text IS NULL THEN results.error IS NULL ELSE results.rule_results->$4->>'error' IS NULL END)
+                        AND jsonb_array_length(CASE WHEN $4::text IS NULL THEN results.effective_flags ELSE results.rule_results->$4->'flags' END) = 0
+                    WHEN 'approvable' THEN results.proposed_review_outcome = 'approved'
+                    WHEN 'errors' THEN CASE WHEN $4::text IS NULL THEN results.error IS NOT NULL ELSE results.rule_results->$4->>'error' IS NOT NULL END
+                END)
+                AND ($6::text IS NULL OR EXISTS (
+                    SELECT 1 FROM jsonb_array_elements(CASE WHEN $4::text IS NULL THEN results.effective_flags ELSE results.rule_results->$4->'flags' END) flag
+                    WHERE flag->>'key' = $6
+                ))
+                AND ($7::text IS NULL OR EXISTS (
+                    SELECT 1 FROM versions v
+                    INNER JOIN loaders_versions lv ON lv.version_id = v.id
+                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
+                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                    WHERE v.mod_id = projects.id AND pt.name = $7
+                ))
             ORDER BY results.project_id
             LIMIT $2 OFFSET $3
             "#,
             run_id.0,
             limit,
             offset,
+            rule_id,
+            status,
+            filters.flag_key,
+            filters.project_type,
         )
         .fetch_all(&**pool)
         .await
         .context("fetching project flag run results")?;
+        let mut rows = rows;
+        if let Some(rule_id) = &rule_id {
+            for row in &mut rows {
+                row.rules.0.retain(|id, _| id == rule_id);
+            }
+        }
         let mut rule_ids = rows
             .iter()
             .flat_map(|row| row.rules.0.keys())
@@ -1009,6 +1088,76 @@ mod skipped_result_tests {
     };
 
     #[actix_rt::test]
+    async fn result_filters_intersect_before_pagination() {
+        with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
+            let pool = &env.db.pool;
+            let ro_pool = ReadOnlyPgPool::from(pool.clone());
+            let run_id = ProjectFlagRunId(uuid::Uuid::now_v7());
+            let projects = sqlx::query_scalar!("SELECT id FROM mods ORDER BY id LIMIT 4")
+                .fetch_all(pool).await.unwrap();
+            assert_eq!(projects.len(), 4);
+            for (index, project) in projects.iter().enumerate() {
+                let rule = match index {
+                    0 => serde_json::json!({"flags": [{"key": "emitted"}], "log": [], "error": null}),
+                    1 => serde_json::json!({"flags": [], "log": [], "error": null}),
+                    _ => serde_json::json!({"flags": [], "log": [], "error": "scan failed"}),
+                };
+                let rules = if index == 3 { serde_json::json!({}) } else {
+                    serde_json::json!({"123": rule, "456": {"flags": [], "log": [], "error": null}})
+                };
+                let error = (index == 2).then_some("evaluation failed");
+                let outcome = (index == 1).then_some("approved");
+                let flags = if index == 0 { serde_json::json!([{"key": "retained", "active": false}]) } else { serde_json::json!([]) };
+                sqlx::query!(r#"INSERT INTO project_flag_run_results
+                    (id, run_id, project_id, rule_results, num_flags, effective_flags, error, proposed_review_outcome)
+                    VALUES ($1, $2, $3, $4, 0, $5, $6, $7)"#,
+                    uuid::Uuid::now_v7(), run_id.0, project, rules, flags, error, outcome)
+                    .execute(pool).await.unwrap();
+            }
+            for (rule, status, key, expected) in [
+                (false, None, None, 4),
+                (true, None, None, 3),
+                (true, Some(ProjectFlagRunResultStatus::NoFlags), None, 1),
+                (false, Some(ProjectFlagRunResultStatus::NoFlags), None, 2),
+                (true, Some(ProjectFlagRunResultStatus::Errors), None, 1),
+                (false, Some(ProjectFlagRunResultStatus::Errors), None, 1),
+                (true, Some(ProjectFlagRunResultStatus::Flagged), Some("emitted"), 1),
+                (false, Some(ProjectFlagRunResultStatus::Flagged), Some("emitted"), 0),
+                (false, None, Some("retained"), 1),
+                (true, None, Some("retained"), 0),
+                (true, Some(ProjectFlagRunResultStatus::Approvable), None, 1),
+                (true, Some(ProjectFlagRunResultStatus::Approvable), Some("emitted"), 0),
+            ] {
+                let filters = ProjectFlagRunResultFilters {
+                    rule_id: rule.then_some(crate::models::ids::ProjectFlagRuleId(123)),
+                    status, flag_key: key.map(str::to_owned), project_type: None,
+                };
+                for offset in [0, 1, 100] {
+                    let page = DBProjectFlagRunResult::list(run_id, 1, offset, &filters, &ro_pool).await.unwrap();
+                    assert_eq!(page.total, expected);
+                    assert_eq!(page.results.len() as i64, (expected - offset).clamp(0, 1));
+                    if rule {
+                        assert!(page.results.iter().all(|result| result.rules.len() == 1 && result.rules.contains_key("123")));
+                    }
+                    assert!(page.flag_counts.is_none());
+                }
+            }
+            let types = sqlx::query!(r#"SELECT DISTINCT pt.name, v.mod_id
+                FROM versions v
+                JOIN loaders_versions lv ON lv.version_id = v.id
+                JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
+                JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                WHERE v.mod_id = ANY($1)"#, &projects).fetch_all(pool).await.unwrap();
+            assert!(!types.is_empty());
+            for name in types.iter().map(|row| &row.name) {
+                let filters = ProjectFlagRunResultFilters { project_type: Some(name.clone()), ..Default::default() };
+                let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ro_pool).await.unwrap();
+                assert_eq!(page.total as usize, types.iter().filter(|row| &row.name == name).count());
+            }
+        }).await;
+    }
+
+    #[actix_rt::test]
     async fn result_aggregates_use_snapshots_and_ignore_pagination() {
         with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
             let pool = &env.db.pool;
@@ -1034,7 +1183,7 @@ mod skipped_result_tests {
                 "#, uuid::Uuid::now_v7(), run_id.0, project_id, flags, outcome, error, index == 4)
                     .execute(pool).await.unwrap();
             }
-            let pending = DBProjectFlagRunResult::list(run_id, 1, 0, &ro_pool).await.unwrap();
+            let pending = DBProjectFlagRunResult::list(run_id, 1, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
             assert_eq!(pending.total, 4);
             assert!(pending.flag_counts.is_none());
             assert!(pending.total_flagged.is_none());
@@ -1045,13 +1194,13 @@ mod skipped_result_tests {
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.rollback().await.unwrap();
-            assert!(DBProjectFlagRunResult::list(run_id, 1, 0, &ro_pool).await.unwrap().flag_counts.is_none());
+            assert!(DBProjectFlagRunResult::list(run_id, 1, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap().flag_counts.is_none());
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
             for (limit, offset, expected_len) in [(1, 0, 1), (2, 2, 2), (1, 100, 0)] {
-                let results = DBProjectFlagRunResult::list(run_id, limit, offset, &ro_pool).await.unwrap();
+                let results = DBProjectFlagRunResult::list(run_id, limit, offset, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
                 assert_eq!(results.results.len(), expected_len);
                 assert_eq!(results.total, 4);
 
@@ -1066,20 +1215,20 @@ mod skipped_result_tests {
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
-            let retried = DBProjectFlagRunResult::list(run_id, 10, 0, &ro_pool).await.unwrap();
+            let retried = DBProjectFlagRunResult::list(run_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
             assert_eq!(retried.total, 3);
             assert_eq!(retried.results.len(), 3);
 
             assert_eq!(retried.total_flagged, Some(2));
             assert_eq!(retried.flag_counts, Some(BTreeMap::from([("shared".into(), 2), ("retained".into(), 1)])));
             let empty_id = ProjectFlagRunId(uuid::Uuid::now_v7());
-            let historical = DBProjectFlagRunResult::list(empty_id, 10, 0, &ro_pool).await.unwrap();
+            let historical = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
             assert!(historical.flag_counts.is_none());
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, empty_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(empty_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
-            let empty = DBProjectFlagRunResult::list(empty_id, 10, 0, &ro_pool).await.unwrap();
+            let empty = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
             assert!(empty.results.is_empty());
             assert!(empty.flag_counts.unwrap().is_empty());
             assert_eq!(empty.total, 0);
