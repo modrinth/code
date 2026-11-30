@@ -314,6 +314,7 @@ pub async fn list_run_results(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
     query: web::Query<ListRunResults>,
+    temporal: web::Data<TemporalClient>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -333,14 +334,24 @@ pub async fn list_run_results(
             "`limit` must be between 1 and 200"
         )));
     }
+    let id = path.into_inner();
+    let summary = run::summary(&temporal.client, id)
+        .await
+        .internal_context("fetching project flag run summary")?;
     let mut results = DBProjectFlagRunResult::list(
-        path.into_inner(),
+        id,
         i64::from(query.limit),
         i64::from(query.offset),
         &ro_pool,
     )
     .await
     .internal_context("listing project flag run results")?;
+    if let Some(summary) = summary {
+        results.flag_counts = Some(summary.flag_counts);
+        results.total_flagged = Some(summary.total_flagged);
+        results.total_by_outcome = Some(summary.total_by_outcome);
+        results.total_errors = Some(summary.total_errors);
+    }
     for result in &mut results.results {
         result.error = result.error.take().map(|message| {
             message

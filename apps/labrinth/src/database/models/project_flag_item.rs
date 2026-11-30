@@ -608,6 +608,24 @@ pub struct ProjectFlagRunResult {
 pub struct ProjectFlagRunResults {
     pub results: Vec<ProjectFlagRunResult>,
     pub total: i64,
+    pub flag_counts: Option<BTreeMap<String, i64>>,
+    pub total_flagged: Option<i64>,
+    pub total_by_outcome: Option<ProjectFlagRunOutcomeCounts>,
+    pub total_errors: Option<i64>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ProjectFlagRunSummary {
+    pub flag_counts: BTreeMap<String, i64>,
+    pub total_flagged: i64,
+    pub total_by_outcome: ProjectFlagRunOutcomeCounts,
+    pub total_errors: i64,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct ProjectFlagRunOutcomeCounts {
+    pub approved: i64,
+    pub withheld: i64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -621,6 +639,52 @@ pub struct ProjectFlagRunCounts {
 }
 
 impl DBProjectFlagRunResult {
+    /// Freeze the existing-project result population. The caller holds the run lock.
+    pub(crate) async fn finalize_summary(
+        run_id: ProjectFlagRunId,
+        transaction: &mut sqlx_tracing::Transaction<'_, sqlx::Postgres>,
+    ) -> Result<ProjectFlagRunSummary> {
+        let summary = sqlx::query!(
+            r#"
+            WITH results AS MATERIALIZED (
+                SELECT results.effective_flags, results.error, results.proposed_review_outcome
+                FROM project_flag_run_results AS results
+                INNER JOIN mods AS projects ON projects.id = results.project_id
+                WHERE results.run_id = $1
+
+            ), flag_counts AS (
+                SELECT flags.key, COUNT(*) AS count
+                FROM results
+                CROSS JOIN LATERAL (
+                    SELECT DISTINCT flag->>'key' AS key
+                    FROM jsonb_array_elements(results.effective_flags) AS flag
+                ) AS flags
+                GROUP BY flags.key
+            )
+            SELECT
+                COALESCE((SELECT jsonb_object_agg(key, count) FROM flag_counts), '{}'::jsonb) AS "flag_counts!: sqlx::types::Json<BTreeMap<String, i64>>",
+                COUNT(*) FILTER (WHERE jsonb_array_length(effective_flags) > 0) AS "total_flagged!",
+                COUNT(*) FILTER (WHERE proposed_review_outcome = 'approved') AS "approved!",
+                COUNT(*) FILTER (WHERE proposed_review_outcome = 'withheld') AS "withheld!",
+                COUNT(*) FILTER (WHERE error IS NOT NULL) AS "total_errors!"
+            FROM results
+            "#,
+            run_id.0,
+        )
+        .fetch_one(&mut *transaction)
+        .await
+        .context("aggregating project flag run summary")?;
+        Ok(ProjectFlagRunSummary {
+            flag_counts: summary.flag_counts.0,
+            total_flagged: summary.total_flagged,
+            total_by_outcome: ProjectFlagRunOutcomeCounts {
+                approved: summary.approved,
+                withheld: summary.withheld,
+            },
+            total_errors: summary.total_errors,
+        })
+    }
+
     pub async fn counts(
         run_ids: &[ProjectFlagRunId],
         pool: &PgPool,
@@ -667,17 +731,17 @@ impl DBProjectFlagRunResult {
         offset: i64,
         pool: &ReadOnlyPgPool,
     ) -> Result<ProjectFlagRunResults> {
-        let run = sqlx::query!(
-            r#"
-            SELECT COUNT(*) AS "total!" FROM project_flag_run_results AS results
+        let total = sqlx::query_scalar!(
+            r#"SELECT COUNT(*) AS "total!"
+            FROM project_flag_run_results AS results
             INNER JOIN mods AS projects ON projects.id = results.project_id
-            WHERE results.run_id = $1
-        "#,
-            run_id.0
+            WHERE results.run_id = $1"#,
+            run_id.0,
         )
         .fetch_one(&**pool)
         .await
         .context("counting project flag run results")?;
+
         let rows = sqlx::query!(
             r#"
             SELECT projects.id, projects.name AS title, projects.slug, projects.icon_url,
@@ -743,7 +807,11 @@ impl DBProjectFlagRunResult {
                     evaluated_at: row.evaluated_at,
                 })
                 .collect(),
-            total: run.total,
+            total,
+            flag_counts: None,
+            total_flagged: None,
+            total_by_outcome: None,
+            total_errors: None,
         })
     }
 
@@ -939,6 +1007,89 @@ mod skipped_result_tests {
         api_v3::ApiV3,
         environment::{TestEnvironment, with_test_environment},
     };
+
+    #[actix_rt::test]
+    async fn result_aggregates_use_snapshots_and_ignore_pagination() {
+        with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
+            let pool = &env.db.pool;
+            let ro_pool = ReadOnlyPgPool::from(pool.clone());
+            let run_id = ProjectFlagRunId(uuid::Uuid::now_v7());
+            let projects = sqlx::query_scalar!(r#"SELECT id FROM mods ORDER BY id LIMIT 4"#)
+                .fetch_all(pool).await.unwrap();
+            assert_eq!(projects.len(), 4);
+            let flag = serde_json::json!({"key": "shared", "active": true});
+            let retained = serde_json::json!({"key": "retained", "active": false, "retain_when_resolved": true});
+            for (index, project_id) in projects.iter().copied().chain(std::iter::once(-1)).enumerate() {
+                let (flags, outcome, error) = match index {
+                    0 => (serde_json::json!([flag, flag, retained]), Some("withheld"), None),
+                    1 => (serde_json::json!([flag]), None, Some("rule failed")),
+                    2 => (serde_json::json!([]), Some("approved"), None),
+                    3 => (serde_json::json!([]), None, None),
+                    _ => (serde_json::json!([flag]), Some("withheld"), Some("deleted")),
+                };
+                sqlx::query!(r#"
+                    INSERT INTO project_flag_run_results
+                        (id, run_id, project_id, effective_flags, num_flags, proposed_review_outcome, error, skipped)
+                    VALUES ($1, $2, $3, $4, 0, $5, $6, $7)
+                "#, uuid::Uuid::now_v7(), run_id.0, project_id, flags, outcome, error, index == 4)
+                    .execute(pool).await.unwrap();
+            }
+            let pending = DBProjectFlagRunResult::list(run_id, 1, 0, &ro_pool).await.unwrap();
+            assert_eq!(pending.total, 4);
+            assert!(pending.flag_counts.is_none());
+            assert!(pending.total_flagged.is_none());
+            assert!(pending.total_errors.is_none());
+            assert!(pending.total_by_outcome.is_none());
+
+            let mut transaction = pool.begin().await.unwrap();
+            crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
+            DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
+            transaction.rollback().await.unwrap();
+            assert!(DBProjectFlagRunResult::list(run_id, 1, 0, &ro_pool).await.unwrap().flag_counts.is_none());
+            let mut transaction = pool.begin().await.unwrap();
+            crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
+            DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
+            transaction.commit().await.unwrap();
+            for (limit, offset, expected_len) in [(1, 0, 1), (2, 2, 2), (1, 100, 0)] {
+                let results = DBProjectFlagRunResult::list(run_id, limit, offset, &ro_pool).await.unwrap();
+                assert_eq!(results.results.len(), expected_len);
+                assert_eq!(results.total, 4);
+
+                assert_eq!(results.total_flagged, Some(2));
+                assert_eq!(results.total_errors, Some(1));
+                assert_eq!(results.total_by_outcome.as_ref().unwrap().approved, 1);
+                assert_eq!(results.total_by_outcome.as_ref().unwrap().withheld, 1);
+                assert_eq!(results.flag_counts, Some(BTreeMap::from([("shared".into(), 2), ("retained".into(), 1)])));
+            }
+            sqlx::query!(r#"DELETE FROM mods WHERE id = $1"#, projects[0]).execute(pool).await.unwrap();
+            let mut transaction = pool.begin().await.unwrap();
+            crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
+            DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
+            transaction.commit().await.unwrap();
+            let retried = DBProjectFlagRunResult::list(run_id, 10, 0, &ro_pool).await.unwrap();
+            assert_eq!(retried.total, 3);
+            assert_eq!(retried.results.len(), 3);
+
+            assert_eq!(retried.total_flagged, Some(2));
+            assert_eq!(retried.flag_counts, Some(BTreeMap::from([("shared".into(), 2), ("retained".into(), 1)])));
+            let empty_id = ProjectFlagRunId(uuid::Uuid::now_v7());
+            let historical = DBProjectFlagRunResult::list(empty_id, 10, 0, &ro_pool).await.unwrap();
+            assert!(historical.flag_counts.is_none());
+            let mut transaction = pool.begin().await.unwrap();
+            crate::workflow::project_flag::run::lock_run(&mut transaction, empty_id).await.unwrap();
+            DBProjectFlagRunResult::finalize_summary(empty_id, &mut transaction).await.unwrap();
+            transaction.commit().await.unwrap();
+            let empty = DBProjectFlagRunResult::list(empty_id, 10, 0, &ro_pool).await.unwrap();
+            assert!(empty.results.is_empty());
+            assert!(empty.flag_counts.unwrap().is_empty());
+            assert_eq!(empty.total, 0);
+
+            assert_eq!(empty.total_flagged, Some(0));
+            assert_eq!(empty.total_errors, Some(0));
+            assert_eq!(empty.total_by_outcome.as_ref().unwrap().approved, 0);
+            assert_eq!(empty.total_by_outcome.as_ref().unwrap().withheld, 0);
+        }).await;
+    }
 
     #[actix_rt::test]
     async fn deleted_projects_complete_idempotently_without_resurrecting_runs()

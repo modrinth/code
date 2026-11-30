@@ -168,7 +168,17 @@ export interface ProjectFlagRunResult {
 
 export interface ProjectFlagRunResults {
 	results: ProjectFlagRunResult[]
+	/** Completed results for projects that still exist, independent of pagination. */
 	total: number
+	/**
+	 * Projects containing each distinct effective flag key, including retained evidence and errors.
+	 * Computed by the final activity and frozen in Temporal memo before completion.
+	 * Null before memo publication, for historical runs without a summary, or after Temporal retention expires.
+	 */
+	flag_counts: Record<string, number> | null
+	total_flagged: number | null
+	total_by_outcome: { approved: number; withheld: number } | null
+	total_errors: number | null
 }
 
 export type ListProjectFlagRunsParams = ListProjectFlagRulesParams
