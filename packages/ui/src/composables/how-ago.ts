@@ -11,48 +11,51 @@ export function daysLeft(end: Date | number, now = Date.now()): number {
 	return Math.max(0, Math.ceil((endTime - now) / MS_PER_DAY))
 }
 
+export function formatRelativeTime(
+	value: Date | number | string | null | undefined,
+	formatter: Intl.RelativeTimeFormat,
+): string {
+	if (value == null) {
+		return ''
+	}
+
+	const date = value instanceof Date ? value : new Date(value)
+
+	if (Number.isNaN(date.getTime())) {
+		return ''
+	}
+
+	const diff = date.getTime() - Date.now()
+	const seconds = Math.round(diff / 1000)
+	const minutes = Math.round(diff / 60000)
+	const hours = Math.round(diff / 3600000)
+	const days = Math.trunc(diff / 86400000)
+	const weeks = Math.trunc(diff / 604800000)
+	const months = Math.trunc(diff / 2629746000)
+	const years = Math.trunc(diff / 31556952000)
+
+	if (Math.abs(seconds) < 60) {
+		return formatter.format(seconds, 'second')
+	} else if (Math.abs(minutes) < 60) {
+		return formatter.format(minutes, 'minute')
+	} else if (Math.abs(hours) < 48) {
+		return formatter.format(hours, 'hour')
+	} else if (Math.abs(months) < 1) {
+		return formatter.format(days, 'day')
+	} else if (Math.abs(months) < 3) {
+		return formatter.format(weeks, 'week')
+	} else if (Math.abs(months) < 24) {
+		return formatter.format(months, 'month')
+	} else {
+		return formatter.format(years, 'year')
+	}
+}
+
 export function useRelativeTime(options?: Intl.RelativeTimeFormatOptions) {
 	const { locale } = injectI18n()
 
-	return (value: Date | number | string | null | undefined) => {
-		if (value == null) {
-			return ''
-		}
-
-		const date = value instanceof Date ? value : new Date(value)
-
-		if (Number.isNaN(date.getTime())) {
-			return ''
-		}
-		const now = Date.now()
-		const diff = date.getTime() - now
-
-		const seconds = Math.round(diff / 1000)
-		const minutes = Math.round(diff / 60000)
-		const hours = Math.round(diff / 3600000)
-		const days = Math.round(diff / 86400000)
-		const weeks = Math.round(diff / 604800000)
-		const months = Math.round(diff / 2629746000)
-		const years = Math.round(diff / 31556952000)
-
-		const rtf = getFormatter(locale.value, options)
-
-		if (Math.abs(seconds) < 60) {
-			return rtf.format(seconds, 'second')
-		} else if (Math.abs(minutes) < 60) {
-			return rtf.format(minutes, 'minute')
-		} else if (Math.abs(hours) < 24) {
-			return rtf.format(hours, 'hour')
-		} else if (Math.abs(days) < 7) {
-			return rtf.format(days, 'day')
-		} else if (Math.abs(weeks) < 4) {
-			return rtf.format(weeks, 'week')
-		} else if (Math.abs(months) < 12) {
-			return rtf.format(months, 'month')
-		} else {
-			return rtf.format(years, 'year')
-		}
-	}
+	return (value: Date | number | string | null | undefined) =>
+		formatRelativeTime(value, getFormatter(locale.value, options))
 }
 
 function getFormatter(
