@@ -252,21 +252,17 @@ async fn list_content_inner(
     read_mode: ContentReadMode,
     state: &State,
 ) -> crate::Result<Vec<ContentItem>> {
-    let mut timer =
-        crate::util::timing::StageTimer::new("list_content_inner", instance_id);
     let resolved = resolve_content_scope_with_instance(
         instance_id,
         content_set_id,
         &state.pool,
     )
     .await?;
-    timer.mark("resolve_content_scope");
     let link = sqlite::instance_rows::get_instance_link(
         &resolved.instance.id,
         &state.pool,
     )
     .await?;
-    timer.mark("get_instance_link");
     let imported_modpack_scope = is_imported_modpack_scope(&link);
     let linked_modpack_source_kind = linked_modpack_source_kind(&link);
     let modpack_ids = if imported_modpack_scope {
@@ -284,7 +280,6 @@ async fn list_content_inner(
             None => None,
         }
     };
-    timer.mark("modpack_identifiers");
     let filter = if imported_modpack_scope {
         ContentFilter::ExcludeSourceKind {
             source_kind: ContentSourceKind::ImportedModpack,
@@ -310,19 +305,16 @@ async fn list_content_inner(
         read_mode,
     )
     .await?;
-    timer.mark("content_projects_for_scope");
     let files = files.into_iter().collect::<Vec<_>>();
 
-    let items = content_files_to_content_items(
+    content_files_to_content_items(
         &resolved.instance,
         resolved.content_set.loader,
         &files,
         cache_behaviour,
         state,
     )
-    .await;
-    timer.mark("content_files_to_content_items");
-    items
+    .await
 }
 
 pub(crate) async fn list_linked_modpack_content(
@@ -784,10 +776,6 @@ async fn content_projects_for_scope_inner(
     packs_only: bool,
     read_mode: ContentReadMode,
 ) -> crate::Result<DashMap<String, ContentFile>> {
-    let mut timer = crate::util::timing::StageTimer::new(
-        "content_projects_for_scope",
-        &resolved.instance.id,
-    );
     let mut files = match read_mode {
         ContentReadMode::Indexed => {
             sqlite::content_rows::get_instance_files(
@@ -800,7 +788,6 @@ async fn content_projects_for_scope_inner(
             sync_instance_content_files(&resolved.instance, state).await?
         }
     };
-    timer.mark("get_instance_files");
     if packs_only {
         files.retain(|file| {
             matches!(
@@ -825,7 +812,6 @@ async fn content_projects_for_scope_inner(
         &state.pool,
     )
     .await?;
-    timer.mark("entries_and_locks");
     files.retain(|file| {
         !file.missing
             && project_type_for_file(file).is_some()
@@ -846,7 +832,6 @@ async fn content_projects_for_scope_inner(
         &state.api_semaphore,
     )
     .await?;
-    timer.mark("cache_get_file_many");
     let file_info_by_hash = file_info
         .into_iter()
         .map(|file| (file.hash.clone(), file))
@@ -862,7 +847,6 @@ async fn content_projects_for_scope_inner(
         )
         .await?
     };
-    timer.mark("installed_update_channels");
     let update_keys = files
         .iter()
         .filter(|_| !packs_only)
@@ -900,7 +884,6 @@ async fn content_projects_for_scope_inner(
         CachedEntry::get_cached_file_update_many(&update_key_refs, &state.pool)
             .await?
     };
-    timer.mark("cache_get_file_update_many");
     let mut updates_by_hash =
         super::check_content_updates::resolve_update_versions(
             file_updates,
@@ -908,7 +891,6 @@ async fn content_projects_for_scope_inner(
             state,
         )
         .await?;
-    timer.mark("resolve_update_versions");
     let output = DashMap::new();
 
     for file in files {
@@ -1084,10 +1066,6 @@ async fn content_files_to_content_items(
     cache_behaviour: Option<CacheBehaviour>,
     state: &State,
 ) -> crate::Result<Vec<ContentItem>> {
-    let mut timer = crate::util::timing::StageTimer::new(
-        "content_files_to_content_items",
-        &instance.id,
-    );
     let project_ids = files
         .iter()
         .filter_map(|(_, file)| {
@@ -1112,13 +1090,11 @@ async fn content_files_to_content_items(
         &state.api_semaphore,
     )
     .await?;
-    timer.mark("resolve_metadata");
     let embedded_metadata =
         super::embedded_content_metadata::resolve_embedded_content_metadata(
             instance, loader, files, state,
         )
         .await?;
-    timer.mark("embedded_metadata");
     let instance_path = state.directories.instances_dir().join(&instance.path);
     let paths = files
         .iter()
@@ -1140,7 +1116,6 @@ async fn content_files_to_content_items(
                 .collect()
         })
         .await?;
-    timer.mark("modification_times");
     let mut items = files
         .iter()
         .enumerate()
