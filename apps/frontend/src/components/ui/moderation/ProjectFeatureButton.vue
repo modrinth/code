@@ -97,7 +97,13 @@
 
 <script setup lang="ts">
 import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
-import { CircleStarIcon, DropdownIcon, ExternalIcon, ListTodoIcon, StarIcon } from '@modrinth/assets'
+import {
+	CircleStarIcon,
+	DropdownIcon,
+	ExternalIcon,
+	ListTodoIcon,
+	StarIcon,
+} from '@modrinth/assets'
 import {
 	Accordion,
 	ButtonLink,
