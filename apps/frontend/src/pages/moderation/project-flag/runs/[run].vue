@@ -27,7 +27,7 @@
 				@change-category="showCategory"
 				@select-project="selectProject"
 			>
-				<template #default="{ uniqueFlagKeyCount, approvedCount, flaggedCount }">
+				<template #default="{ approvedCount, flaggedCount }">
 					<header v-if="run" class="universal-card !mb-4 flex min-w-0 flex-col gap-3">
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex flex-wrap items-center gap-2">
@@ -41,7 +41,6 @@
 							<div class="flex flex-wrap items-center gap-2">
 								<ProjectFlagRunCountBadges
 									:run="run"
-									:unique-flag-key-count="uniqueFlagKeyCount"
 									:approved-count="approvedCount"
 									:flagged-count="flaggedCount"
 								/>

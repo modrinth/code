@@ -1,12 +1,4 @@
-import type { ProjectFlagRun, ProjectFlagRunResult } from '@modrinth/api-client'
-
-export function countUniqueFlagKeys(results: ProjectFlagRunResult[]) {
-	const keys = new Set<string>()
-	for (const result of results) {
-		for (const flag of result.effective_flags) keys.add(flag.key)
-	}
-	return keys.size
-}
+import type { ProjectFlagRun } from '@modrinth/api-client'
 
 export function formatRunStatus(status: ProjectFlagRun['status']) {
 	if (typeof status === 'object') return `Running (${status.running.num_queued} queued)`
@@ -20,13 +12,6 @@ export function formatRunStatus(status: ProjectFlagRun['status']) {
 		unknown: 'Unknown',
 	}
 	return labels[status]
-}
-
-export function flagCountTooltip(count: number, uniqueCount: number, label = 'flagged') {
-	return {
-		text: `${count.toLocaleString('en-US')} ${label}\n${uniqueCount.toLocaleString('en-US')} unique flag${uniqueCount === 1 ? '' : 's'}`,
-		class: 'whitespace-pre-line',
-	}
 }
 
 export function formatDate(value: string, withTime = false) {

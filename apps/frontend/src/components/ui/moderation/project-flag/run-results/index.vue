@@ -1,6 +1,5 @@
 <template>
 	<slot
-		:unique-flag-key-count="uniqueFlagKeyCount"
 		:approved-count="memo?.total_by_outcome?.approved"
 		:flagged-count="memo?.total_flagged ?? undefined"
 	/>
@@ -148,7 +147,6 @@ import {
 	projectFlagRunResultsPageOptions,
 } from '~/composables/queries/project-flag-run'
 
-import { countUniqueFlagKeys } from '../run-format'
 import ProjectDetail from './project-detail.vue'
 import ProjectList from './project-list.vue'
 import { useResultProjects, useResultProjectOwners } from './use-result-projects'
@@ -298,12 +296,6 @@ function loadResultFilters() {
 	if (loadFilterOptions.value) void filterResults.refetch()
 	else loadFilterOptions.value = true
 }
-
-const uniqueFlagKeyCount = computed(() =>
-	memo.value?.flag_counts
-		? Object.keys(memo.value.flag_counts).length
-		: filterData.value && countUniqueFlagKeys(filterData.value),
-)
 
 function matchesCategory(result: ProjectFlagRunResult, category: Category) {
 	switch (category) {
