@@ -216,10 +216,10 @@
     "defaultMessage": "Fix incorrect links"
   },
   "nags.long-headers.description": {
-    "defaultMessage": "{count, plural, one {# header} other {# headers}} in your description {count, plural, one {is} other {are}} too long. Headers should be concise and act as section titles, not full sentences."
+    "defaultMessage": "{count, plural, one {# heading} other {# headings}} in your description {count, plural, one {is} other {are}} too long. Headings should be concise and act as section titles, not full sentences."
   },
   "nags.long-headers.title": {
-    "defaultMessage": "Shorten headers"
+    "defaultMessage": "Shorten headings"
   },
   "nags.minecraft-title-clause.description": {
     "defaultMessage": "Projects must not use Minecraft's branding or include \"Minecraft\" as a significant part of the name."

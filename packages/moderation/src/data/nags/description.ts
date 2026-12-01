@@ -34,11 +34,11 @@ const messages = defineMessages({
 		id: 'nags.description-too-short.description',
 		defaultMessage: `Your project's description is too brief. Add more details to clearly describe the project's content, purpose, and appeal.`,
 	},
-	longTitle: { id: 'nags.long-headers.title', defaultMessage: 'Shorten headers' },
+	longTitle: { id: 'nags.long-headers.title', defaultMessage: 'Shorten headings' },
 	long: {
 		id: 'nags.long-headers.description',
 		defaultMessage:
-			'{count, plural, one {# header} other {# headers}} in your description {count, plural, one {is} other {are}} too long. Headers should be concise and act as section titles, not full sentences.',
+			'{count, plural, one {# heading} other {# headings}} in your description {count, plural, one {is} other {are}} too long. Headings should be concise and act as section titles, not full sentences.',
 	},
 	altTitle: { id: 'nags.missing-alt-text.title', defaultMessage: 'Add image alt text' },
 	alt: {
