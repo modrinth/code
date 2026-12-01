@@ -92,6 +92,8 @@ export async function isGithubLinkUnavailable(
 			(repository.archived === true || repository.has_issues === false)
 		)
 	} catch (error) {
-		return error instanceof ModrinthApiError && (error.statusCode === 404 || error.statusCode === 410)
+		return (
+			error instanceof ModrinthApiError && (error.statusCode === 404 || error.statusCode === 410)
+		)
 	}
 }
