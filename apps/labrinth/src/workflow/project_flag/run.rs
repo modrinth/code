@@ -77,6 +77,7 @@ mod ruleset_tests {
                     "expression": "[]", "decision_questions": {"q": {"question": "Question", "include_context": ["title"]}},
                 }))
                 .unwrap(),
+                enabled: true,
             }],
             modules: HashMap::from([(
                 "shared".into(),

@@ -158,6 +158,11 @@ pub struct CreateRule {
     pub name: String,
     #[validate(nested)]
     pub params: ProjectRuleParams,
+    /// Whether the rule is included in the next frozen ruleset, i.e. the next
+    /// run or deployment. Defaults to `true` on creation; when omitted on
+    /// update, the current value is kept.
+    #[serde(default)]
+    pub enabled: Option<bool>,
 }
 
 #[utoipa::path(
@@ -193,6 +198,7 @@ pub async fn create_rule(
     let rule = DBProjectFlagRule::create(
         &body.name,
         &body.params,
+        body.enabled.unwrap_or(true),
         user.user.id.into(),
         &pool,
     )
@@ -238,6 +244,7 @@ pub async fn update_rule(
         path.into_inner().into(),
         &body.name,
         &body.params,
+        body.enabled,
         user.user.id.into(),
         &pool,
     )
@@ -925,6 +932,7 @@ mod tests {
                 serde_json::json!({"expression": "[]"}),
             )
             .unwrap(),
+            enabled: true,
         };
         let deployed = HashMap::from([(
             rule.id.0,
@@ -953,6 +961,16 @@ mod tests {
         assert_eq!(
             rule_deployment_status(&current, &deployed),
             RuleDeploymentStatus::Outdated
+        );
+        current = rule.clone();
+        current.enabled = false;
+        assert_eq!(
+            rule_deployment_status(&current, &deployed),
+            RuleDeploymentStatus::Outdated
+        );
+        assert_eq!(
+            rule_deployment_status(&current, &HashMap::new()),
+            RuleDeploymentStatus::NotDeployed
         );
         current = rule.clone();
         current.id = crate::database::models::DBProjectFlagRuleId(2);
@@ -1019,6 +1037,7 @@ pub struct ProjectFlagRuleResponse {
     pub updated_by: Option<crate::database::models::DBUserId>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
     pub params: ProjectRuleParams,
+    pub enabled: bool,
     pub deployment_status: RuleDeploymentStatus,
 }
 
@@ -1037,6 +1056,7 @@ impl ProjectFlagRuleResponse {
             updated_by: rule.updated_by,
             updated_at: rule.updated_at,
             params: rule.params,
+            enabled: rule.enabled,
         }
     }
 }
@@ -1137,7 +1157,8 @@ fn rule_deployment_status(
     match deployed.get(&rule.id.0) {
         None => RuleDeploymentStatus::NotDeployed,
         Some(previous)
-            if *previous == run::RunSnapshot::rule_definition(rule) =>
+            if rule.enabled
+                && *previous == run::RunSnapshot::rule_definition(rule) =>
         {
             RuleDeploymentStatus::Current
         }

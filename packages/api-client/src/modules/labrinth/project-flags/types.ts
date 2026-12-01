@@ -48,6 +48,8 @@ export interface ProjectFlagRule {
 	updated_by: number | null
 	updated_at: string
 	params: ProjectFlagRuleParams
+	/** Disabled rules are excluded from the next run and deployment. */
+	enabled: boolean
 	deployment_status: 'current' | 'outdated' | 'not_deployed'
 }
 
@@ -62,6 +64,8 @@ export interface CreateProjectFlagRuleRequest {
 		scan_files_for?: Record<string, string>
 		decision_questions?: Record<string, ProjectFlagDecisionQuestion>
 	}
+	/** Defaults to `true` on create; omitting it on update keeps the current value. */
+	enabled?: boolean
 }
 
 export interface EvalProjectFlagRuleRequest {

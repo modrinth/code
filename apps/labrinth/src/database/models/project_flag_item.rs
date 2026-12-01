@@ -226,6 +226,12 @@ pub struct DBProjectFlagRule {
     pub updated_by: Option<DBUserId>,
     pub updated_at: DateTime<Utc>,
     pub params: ProjectRuleParams,
+    #[serde(default = "default_rule_enabled")]
+    pub enabled: bool,
+}
+
+fn default_rule_enabled() -> bool {
+    true
 }
 
 impl DBProjectFlagRule {
@@ -233,7 +239,7 @@ impl DBProjectFlagRule {
         let rows = sqlx::query!(
             r#"
             SELECT id, name, params AS "params: sqlx::types::Json<ProjectRuleParams>",
-                created_by, created_at, updated_by, updated_at
+                created_by, created_at, updated_by, updated_at, enabled
             FROM project_flag_rules
             ORDER BY id
             "#,
@@ -252,6 +258,7 @@ impl DBProjectFlagRule {
                 created_at: row.created_at,
                 updated_by: row.updated_by.map(DBUserId),
                 updated_at: row.updated_at,
+                enabled: row.enabled,
             })
             .collect())
     }
@@ -264,7 +271,7 @@ impl DBProjectFlagRule {
         let rows = sqlx::query!(
             r#"
             SELECT id, name, params AS "params: sqlx::types::Json<ProjectRuleParams>",
-                created_by, created_at, updated_by, updated_at
+                created_by, created_at, updated_by, updated_at, enabled
             FROM project_flag_rules
             ORDER BY created_at DESC, id DESC
             LIMIT $1 OFFSET $2
@@ -286,6 +293,7 @@ impl DBProjectFlagRule {
                 created_at: row.created_at,
                 updated_by: row.updated_by.map(DBUserId),
                 updated_at: row.updated_at,
+                enabled: row.enabled,
             })
             .collect())
     }
@@ -297,7 +305,7 @@ impl DBProjectFlagRule {
         let row = sqlx::query!(
             r#"
             SELECT id, name, params AS "params: sqlx::types::Json<ProjectRuleParams>",
-                created_by, created_at, updated_by, updated_at
+                created_by, created_at, updated_by, updated_at, enabled
             FROM project_flag_rules
             WHERE id = $1
             "#,
@@ -315,12 +323,14 @@ impl DBProjectFlagRule {
             created_at: row.created_at,
             updated_by: row.updated_by.map(DBUserId),
             updated_at: row.updated_at,
+            enabled: row.enabled,
         }))
     }
 
     pub async fn create(
         name: &str,
         params: &ProjectRuleParams,
+        enabled: bool,
         user_id: DBUserId,
         pool: &PgPool,
     ) -> Result<Self> {
@@ -329,16 +339,17 @@ impl DBProjectFlagRule {
         let row = sqlx::query!(
             r#"
             INSERT INTO project_flag_rules
-                (id, name, params, created_by, created_at, updated_by, updated_at)
-            VALUES ($1, $2, $3, $4, $5, $4, $5)
+                (id, name, params, created_by, created_at, updated_by, updated_at, enabled)
+            VALUES ($1, $2, $3, $4, $5, $4, $5, $6)
             RETURNING id, name, params AS "params: sqlx::types::Json<ProjectRuleParams>",
-                created_by, created_at, updated_by, updated_at
+                created_by, created_at, updated_by, updated_at, enabled
             "#,
             id,
             name,
             sqlx::types::Json(params) as _,
             user_id.0,
             now,
+            enabled,
         )
         .fetch_one(pool)
         .await
@@ -352,6 +363,7 @@ impl DBProjectFlagRule {
             created_at: row.created_at,
             updated_by: row.updated_by.map(DBUserId),
             updated_at: row.updated_at,
+            enabled: row.enabled,
         })
     }
 
@@ -359,6 +371,7 @@ impl DBProjectFlagRule {
         id: DBProjectFlagRuleId,
         name: &str,
         params: &ProjectRuleParams,
+        enabled: Option<bool>,
         user_id: DBUserId,
         pool: &PgPool,
     ) -> Result<Option<Self>> {
@@ -366,16 +379,18 @@ impl DBProjectFlagRule {
         let row = sqlx::query!(
             r#"
             UPDATE project_flag_rules
-            SET name = $2, params = $3, updated_by = $4, updated_at = $5
+            SET name = $2, params = $3, updated_by = $4, updated_at = $5,
+                enabled = COALESCE($6, enabled)
             WHERE id = $1
             RETURNING id, name, params AS "params: sqlx::types::Json<ProjectRuleParams>",
-                created_by, created_at, updated_by, updated_at
+                created_by, created_at, updated_by, updated_at, enabled
             "#,
             id.0,
             name,
             sqlx::types::Json(params) as _,
             user_id.0,
             now,
+            enabled,
         )
         .fetch_optional(pool)
         .await
@@ -389,6 +404,7 @@ impl DBProjectFlagRule {
             created_at: row.created_at,
             updated_by: row.updated_by.map(DBUserId),
             updated_at: row.updated_at,
+            enabled: row.enabled,
         }))
     }
 
@@ -1324,7 +1340,7 @@ pub(crate) async fn freeze_project_flag_ruleset(
 ) -> Result<uuid::Uuid> {
     let row = sqlx::query!(r#"
         SELECT
-            COALESCE((SELECT jsonb_agg(to_jsonb(rules) ORDER BY rules.id) FROM project_flag_rules AS rules), '[]'::jsonb) AS "rules!",
+            COALESCE((SELECT jsonb_agg(to_jsonb(rules) ORDER BY rules.id) FROM project_flag_rules AS rules WHERE rules.enabled), '[]'::jsonb) AS "rules!",
             COALESCE((SELECT jsonb_object_agg(name, script) FROM project_flag_modules), '{}'::jsonb) AS "modules!"
     "#).fetch_one(&mut *transaction).await.context("freezing staging project flag content")?;
     let snapshot = crate::workflow::project_flag::run::RunSnapshot {
