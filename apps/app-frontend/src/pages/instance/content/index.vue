@@ -359,6 +359,7 @@ const pendingManagedContentDisableItems = ref<ContentItem[]>([])
 const unknownFileWarningModal = ref<InstanceType<typeof UnknownFileWarningModal> | null>()
 const unknownFileName = ref('')
 let resolveUnknownFileConfirmation: ((confirmed: boolean) => void) | null = null
+let isInstallingFiles = false
 
 const modpackContentEnabled = computed(
 	() =>
@@ -746,6 +747,16 @@ async function handleUploadFiles() {
 }
 
 async function installFilesFromPaths(paths: string[]) {
+	if (isInstallingFiles) return
+	isInstallingFiles = true
+	try {
+		await addFilesFromPaths(paths)
+	} finally {
+		isInstallingFiles = false
+	}
+}
+
+async function addFilesFromPaths(paths: string[]) {
 	if (!instance.value || paths.length === 0) return
 	const selectedFiles = paths.map((path) => ({
 		path,
