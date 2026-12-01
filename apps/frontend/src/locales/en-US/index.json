@@ -4412,6 +4412,9 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Upload versions before adding disclosures"
   },
+  "project.settings.editing-generic-project": {
+    "message": "Editing project"
+  },
   "project.settings.editing-project": {
     "message": "Editing {projectType} project"
   },

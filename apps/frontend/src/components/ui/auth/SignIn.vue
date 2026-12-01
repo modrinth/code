@@ -12,31 +12,36 @@
 		/>
 		<template v-else-if="flow">
 			<div class="flex flex-col gap-4" :aria-busy="twoFactorPending">
-				<div class="flex w-full flex-col gap-1.5">
-					<label for="two-factor-code">
-						<span id="two-factor-label" class="label__title">
-							{{ formatMessage(messages.twoFactorCodeLabel) }}
-						</span>
-						<span id="two-factor-description" class="label__description">
-							{{ formatMessage(messages.twoFactorCodeLabelDescription) }}
-						</span>
-					</label>
-					<TwoFactorAuthCodeInput
-						id="two-factor-code"
-						ref="twoFactorInput"
-						v-model="twoFactorCode"
-						class="mx-auto mt-3"
-						allow-backup-code
-						autofocus
-						:readonly="twoFactorPending"
-						:error="twoFactorError"
-						aria-labelledby="two-factor-label"
-						:aria-describedby="
-							twoFactorError ? 'two-factor-description two-factor-error' : 'two-factor-description'
-						"
-						@complete="begin2FASignIn"
+				<div class="flex flex-col items-center gap-3 text-center">
+					<Avatar
+						v-if="twoFactorAccount"
+						:src="twoFactorAccount.avatarUrl"
+						size="64px"
+						circle
+						alt=""
 					/>
+					<div class="flex flex-col gap-2">
+						<h1 class="m-0 text-2xl font-semibold text-contrast">
+							{{ formatMessage(messages.twoFactorCodeLabel) }}
+						</h1>
+						<p id="two-factor-description" class="m-0 text-primary">
+							{{ formatMessage(messages.twoFactorCodeLabelDescription) }}
+						</p>
+					</div>
 				</div>
+				<TwoFactorAuthCodeInput
+					id="two-factor-code"
+					ref="twoFactorInput"
+					v-model="twoFactorCode"
+					class="mx-auto"
+					allow-backup-code
+					autofocus
+					:readonly="twoFactorPending"
+					:error="twoFactorError"
+					aria-labelledby="two-factor-description"
+					:aria-describedby="twoFactorError ? 'two-factor-error' : undefined"
+					@complete="begin2FASignIn"
+				/>
 				<Admonition v-if="twoFactorError" id="two-factor-error" type="critical" role="alert">
 					{{ formatMessage(messages.twoFactorIncorrect) }}
 				</Admonition>
@@ -323,6 +328,12 @@ watch(twoFactorPending, async (pending) => {
 const lastSignInOAuthProvider = useLastSignInAuthMethod()
 const focusedOauthProvider = computed(() =>
 	oauthProviders.find((provider) => provider.id === reauthAccount.value?.authMethod),
+)
+const twoFactorAccount = computed(
+	() =>
+		reauthAccount.value ??
+		accounts.value.find((account) => account.username === email.value) ??
+		null,
 )
 const focusedReauthAccount = computed(() => {
 	const account = reauthAccount.value

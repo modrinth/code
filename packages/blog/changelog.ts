@@ -11,6 +11,44 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
+		date: `2026-11-30T19:30:53+00:00`,
+		product: 'app',
+		version: '0.23.6',
+		body: `## Added
+- Added support for Minecraft 26.4 to Sync game settings.
+- Added the Improved fog and Prefer DXGI present video options to Game settings for Minecraft 26.4.
+- Added the Repeat recipe/trade keybinding to Game settings for Minecraft 26.4.
+- Added extra debug information when "Check java" action fails in java installation settings page.
+
+## Changed
+- Date formatting now shows smaller units to help show time more accurately, and no longer rounds up.
+- Changed tooltip animation max distance to be half of what it was, so tooltips don't zoom across the screen anymore.
+- Updated the Social interactions keybinding in Game settings to sync with the Other players keybinding in Minecraft 26.4.
+- Updated app analytics to use new system instead of Posthog.
+
+## Fixed
+- Fixed .mrpack exports not using the specified name.
+- Dramatically improved performance of instance content loading and checking for updates.
+- Fixed SVG files being pickable when selecting an instance icon despite not working.
+- Fixed .mrpack exports failing if the instance has invalid characters in its name.
+- Fixed instance import not working when using the app via Flatpak.
+- Fixed cache issue relating to minecraft account information.`,
+	},
+	{
+		date: `2026-11-30T19:30:53+00:00`,
+		product: 'web',
+		body: `## Changed
+- Improved API error handling on frontend to show more human-readable errors when possible.
+- Date formatting now shows smaller units to help show time more accurately, and no longer rounds up.
+- Changed the Reauthentication modal text to sound less technical.
+- Changed tooltip animation max distance to be half of what it was, so tooltips don't zoom across the screen anymore.
+
+## Fixed
+- Fixed the Two-factor authentication modal's title not displaying properly.
+- Improved Legacy Fabric and Orinthe loader detection.
+- Fixed some spacing issues on project pages above the sidebar on mobile.`,
+	},
+	{
 		date: `2026-11-24T20:34:37+00:00`,
 		product: 'app',
 		version: '0.23.5',
@@ -3403,7 +3441,7 @@ const VERSIONS: VersionEntry[] = [
 		product: 'app',
 		version: '0.10.16',
 		body: `## Security fixes
-- Fixed a security vulnerability with .mrpack import zip parsing.
+- Fixed a security vulnerability with .mrpack import zip parsing. Thanks to [Thinkseal](https://github.com/Thinkseal) for reporting this.
 
 ## Improvements
 - Fixed stacking multiple instance wrapper commands.
