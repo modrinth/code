@@ -123,7 +123,6 @@ const tabs = [
 		category: tabCategories.display,
 		icon: LanguagesIcon,
 		content: LanguageSettings,
-		badge: commonMessages.beta,
 	},
 	{
 		name: commonSettingsMessages.featureFlags,
@@ -161,6 +160,7 @@ const tabs = [
 		category: tabCategories.instanceDefaults,
 		icon: ShieldIcon,
 		content: SandboxSettings,
+		badge: commonMessages.beta,
 	},
 	{
 		name: defineMessage({

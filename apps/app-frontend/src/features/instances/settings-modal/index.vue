@@ -141,6 +141,7 @@ const tabs = computed<TabbedModalTab[]>(() => [
 		icon: ShieldIcon,
 		category: tabCategories.game,
 		content: SandboxSettings,
+		badge: commonMessages.beta,
 	},
 	{
 		name: defineMessage({
