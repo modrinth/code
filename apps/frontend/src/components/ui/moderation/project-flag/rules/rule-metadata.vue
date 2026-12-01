@@ -1,12 +1,13 @@
 <template>
 	<div class="flex flex-wrap items-center gap-1 text-sm text-secondary">
-		<time :datetime="rule.updated_at" :title="formatTimestamp(rule.updated_at)">
-			Last edited {{ formatDate(rule.updated_at) }}
-		</time>
+		<RuleTimestamp
+			label="Last edited"
+			:timestamp="rule.updated_at"
+			:user-id="rule.updated_by"
+			lazy
+		/>
 		<BulletDivider aria-hidden="true" />
-		<time :datetime="rule.created_at" :title="formatTimestamp(rule.created_at)">
-			Created {{ formatDate(rule.created_at) }}
-		</time>
+		<RuleTimestamp label="Created" :timestamp="rule.created_at" :user-id="rule.created_by" lazy />
 		<BulletDivider aria-hidden="true" />
 		<CopyCode
 			v-tooltip="`Rule ID: ${rule.id}`"
@@ -22,17 +23,7 @@
 import type { ProjectFlagRule } from '@modrinth/api-client'
 import { BulletDivider, CopyCode } from '@modrinth/ui'
 
+import RuleTimestamp from './rule-timestamp.vue'
+
 defineProps<{ rule: ProjectFlagRule }>()
-
-function formatDate(value: string) {
-	return new Date(value).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
-}
-
-function formatTimestamp(value: string) {
-	return new Date(value).toLocaleString('en-US', {
-		dateStyle: 'full',
-		timeStyle: 'long',
-		timeZone: 'UTC',
-	})
-}
 </script>

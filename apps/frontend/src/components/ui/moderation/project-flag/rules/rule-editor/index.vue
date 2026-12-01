@@ -3,7 +3,9 @@
 		<header
 			class="flex shrink-0 flex-wrap items-center justify-between gap-x-5 gap-y-2 border-0 border-b border-solid border-surface-4 px-4 py-3"
 		>
-			<div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+			<div
+				class="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap md:basis-0"
+			>
 				<button
 					type="button"
 					class="inline-flex shrink-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-sm font-medium text-secondary hover:text-contrast"
@@ -13,7 +15,10 @@
 					<ArrowLeftIcon class="size-4" aria-hidden="true" />
 					{{ backLabel }}
 				</button>
-				<h1 class="m-0 min-w-0 max-w-sm text-base font-bold text-contrast">
+				<h1
+					class="m-0 min-w-0 max-w-full text-base font-bold text-contrast"
+					:class="{ 'grid grid-cols-[minmax(0,1fr)]': editingName }"
+				>
 					<button
 						v-if="!editingName"
 						ref="nameButton"
@@ -34,26 +39,32 @@
 						ref="nameInput"
 						v-model="name"
 						appearance="transparent"
-						input-class="!font-bold"
+						wrapper-class="col-start-1 row-start-1 w-0 !min-w-full"
+						input-class="!text-lg !font-bold"
 						aria-label="Rule name"
 						:disabled="isSaving"
 						:error="Boolean(name && nameError)"
 						:aria-describedby="name && nameError ? nameErrorId : undefined"
-						placeholder="Enter a rule name"
+						:placeholder="namePlaceholder"
 						autocomplete="off"
 						@blur="editingName = false"
 						@keydown.enter.prevent="finishEditingName"
 					/>
+					<span
+						v-if="editingName"
+						aria-hidden="true"
+						class="invisible col-start-1 row-start-1 whitespace-pre border border-solid border-transparent px-3 text-lg font-bold"
+						>{{ name || namePlaceholder }}</span
+					>
 					<span v-if="name && nameError" :id="nameErrorId" class="sr-only">{{ nameError }}</span>
 				</h1>
-				<CopyCode :text="rule.id" title="" :aria-label="`Copy rule ID ${rule.id}`" />
-				<time
-					:datetime="rule.updated_at"
-					:title="formatDate(rule.updated_at, true)"
+				<CopyCode :text="rule.id" title="" :aria-label="`Copy rule ID ${rule.id}`" class="shrink-0" />
+				<RuleTimestamp
+					label="Edited"
+					:timestamp="rule.updated_at"
+					:user-id="rule.updated_by"
 					class="shrink-0 text-sm text-secondary"
-				>
-					Edited {{ formatDate(rule.updated_at) }}
-				</time>
+				/>
 			</div>
 			<div class="ml-auto flex shrink-0 flex-wrap items-center gap-2">
 				<Button :disabled="!hasChanges || isSaving" @click="discardRule">Discard</Button>
@@ -89,6 +100,7 @@
 		>
 			<ProjectFlagInputSchema
 				v-model:project-id="sampleProjectId"
+				:tokenize-rhai="rhaiEditor.tokenize"
 				:saved-rule="rule"
 				:questions="params.decision_questions"
 				:patterns="patterns"
@@ -245,8 +257,8 @@ import HeightDivider from '~/components/project-review/tech-review/height-divide
 import PanelDivider from '~/components/project-review/tech-review/panel-divider.vue'
 import { projectFlagModulesQueryOptions } from '~/composables/queries/project-flag'
 
-import { formatDate } from '../../run-format'
 import { useFlagErrorNotification } from '../../use-flag-error-notification'
+import RuleTimestamp from '../rule-timestamp.vue'
 import { getRuleNameError, useSaveRule } from '../use-rules'
 import DecisionQuestionsEditor, {
 	type DecisionQuestionEntry,
@@ -292,6 +304,7 @@ function inputsResizeReserve(workspace: HTMLElement) {
 const editorPane = useTemplateRef<HTMLElement>('editorPane')
 const tester = useTemplateRef<InstanceType<typeof ProjectFlagRuleTester>>('tester')
 const rule = shallowRef(props.initialRule)
+const namePlaceholder = 'Enter a rule name'
 const name = ref('')
 const editingName = ref(false)
 const nameInput = useTemplateRef<InstanceType<typeof Input>>('nameInput')

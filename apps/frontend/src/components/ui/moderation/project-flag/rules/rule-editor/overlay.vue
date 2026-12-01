@@ -60,6 +60,7 @@
 		noblur
 		class="project-flag-editor-dialog !inset-0 !h-dvh !max-h-none !w-full !max-w-none !rounded-none !border-0 !bg-surface-2 !shadow-none ![scale:1]"
 		@keydown.capture="onSaveKeydown"
+		@keydown.esc="onEscapeKeydown"
 	>
 		<div
 			v-if="editor"
@@ -209,6 +210,20 @@ function closeEditor() {
 
 function onRuleSaved(rule: ProjectFlagRule) {
 	if (editor.value) editor.value = { ...editor.value, rule }
+}
+
+function onEscapeKeydown(event: KeyboardEvent) {
+	const target = event.target
+	if (
+		target instanceof HTMLElement &&
+		(target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))
+	) {
+		event.stopPropagation()
+		if (!event.isComposing) {
+			event.preventDefault()
+			target.blur()
+		}
+	}
 }
 
 function onSaveKeydown(event: KeyboardEvent) {

@@ -1,5 +1,5 @@
 <template>
-	<aside class="flex flex-col gap-4 overflow-x-clip" aria-label="Rule reference">
+	<aside ref="sidebar" class="flex flex-col gap-4 overflow-x-clip" aria-label="Rule reference">
 		<Accordion
 			role="region"
 			aria-label="Rule context"
@@ -61,7 +61,7 @@
 				aria-label="Modules"
 				open-by-default
 				:button-class="sectionButtonClass"
-				content-class="flex min-w-0 flex-col gap-1 pt-1"
+				content-class="flex min-w-0 flex-col pt-1"
 			>
 				<template #title>Modules</template>
 				<p v-if="modulesPending" role="status" class="m-0 text-sm text-secondary">
@@ -71,17 +71,34 @@
 					<p class="m-0 text-sm text-red">Could not load modules.</p>
 					<Button size="sm" @click="refetchModules()">Try again</Button>
 				</div>
-				<ul v-else class="m-0 flex list-none flex-col gap-1 p-0">
-					<li v-for="module in modules" :key="module.name">
-						<button
-							type="button"
-							class="custom-focus-indicator cursor-pointer break-all border-0 bg-transparent p-0 text-left font-mono text-sm text-link hover:underline focus-visible:underline focus-visible:decoration-brand focus-visible:decoration-2 focus-visible:underline-offset-2"
-							@click="emit('openModule', module)"
-						>
-							{{ module.name }}
-						</button>
-					</li>
-				</ul>
+				<ModulePreviewPopover
+					v-else
+					v-slot="{ triggerAttrs, close }"
+					:placement="modulePreviewPlacement"
+					:tokenize="tokenizeRhai"
+				>
+					<ul class="m-0 list-none p-0">
+						<li v-for="module in modules" :key="module.name" class="flex items-center gap-x-1">
+							<button
+								type="button"
+								class="custom-focus-indicator min-w-0 flex-1 cursor-pointer break-all border-0 bg-transparent px-0 py-0.5 text-left font-mono text-sm text-link hover:underline focus-visible:underline focus-visible:decoration-brand focus-visible:decoration-2 focus-visible:underline-offset-2"
+								@click="openModule(module, close)"
+							>
+								{{ module.name }}
+							</button>
+							<IconButton
+								v-bind="triggerAttrs(module)"
+								type="quiet"
+								interaction="none"
+								size="xs"
+								class="!size-6 shrink-0 !cursor-default"
+								:label="`Preview code for ${module.name}`"
+							>
+									<CodeXmlIcon aria-hidden="true" />
+							</IconButton>
+						</li>
+					</ul>
+				</ModulePreviewPopover>
 				<p
 					v-if="!modulesPending && !modulesError && !modules?.length"
 					class="m-0 text-sm text-secondary"
@@ -109,7 +126,7 @@
 			content-class="pt-1"
 		>
 			<template #title>Packages</template>
-			<ul class="m-0 flex list-none flex-col gap-1 p-0">
+			<ul class="m-0 list-none p-0">
 				<li v-for="pkg in packages" :key="pkg.name" class="font-mono text-sm">
 					<a
 						v-tooltip="pkg.description"
@@ -117,7 +134,7 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						:aria-label="`${pkg.name} documentation`"
-						class="inline-flex items-center gap-1 text-link"
+						class="flex w-fit items-center gap-1 py-0.5 text-link"
 					>
 						{{ pkg.name }} <ExternalIcon class="size-3 shrink-0" aria-hidden="true" />
 					</a>
@@ -134,10 +151,17 @@ import type {
 	ProjectFlagRuleParams,
 	ProjectFlagValue,
 } from '@modrinth/api-client'
-import { ExternalIcon, ListFilterIcon, LoaderCircleIcon, PackagePlusIcon } from '@modrinth/assets'
+import {
+	CodeXmlIcon,
+	ExternalIcon,
+	ListFilterIcon,
+	LoaderCircleIcon,
+	PackagePlusIcon,
+} from '@modrinth/assets'
 import { Accordion, Button, IconButton, Input, injectModrinthClient } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
+import { useElementBounding, useElementSize } from '@vueuse/core'
+import { computed, ref, useTemplateRef } from 'vue'
 
 import {
 	projectFlagInputSchemaQueryOptions,
@@ -145,17 +169,37 @@ import {
 } from '~/composables/queries/project-flag'
 
 import type { FileScanPattern } from '../file-scan-patterns-editor.vue'
+import type { RhaiEditorRuntime } from '../rhai-editor-runtime'
 import SchemaField from './field.vue'
 import { createFieldSearch, recordValue } from './fields'
+import ModulePreviewPopover from './module-preview-popover.vue'
 import SampleProjectPicker from './sample-project-picker.vue'
 
 const props = defineProps<{
+	tokenizeRhai: RhaiEditorRuntime['tokenize']
 	savedRule?: ProjectFlagRule
 	questions: ProjectFlagRuleParams['decision_questions']
 	patterns: FileScanPattern[]
 }>()
 const emit = defineEmits<{ openModule: [module: ProjectFlagModule]; newModule: [] }>()
+
+function openModule(module: ProjectFlagModule, closePreview: () => void) {
+	closePreview()
+	emit('openModule', module)
+}
+
 const projectId = defineModel<string | undefined>('projectId', { required: true })
+const sidebar = useTemplateRef<HTMLElement>('sidebar')
+const { width: viewportWidth } = useElementSize(
+	computed(() => sidebar.value?.ownerDocument.documentElement),
+)
+const { right: sidebarRight } = useElementBounding(sidebar, {
+	windowResize: false,
+	windowScroll: false,
+})
+const modulePreviewPlacement = computed(() =>
+	viewportWidth.value - sidebarRight.value >= 636 ? 'right-start' : 'bottom-end',
+)
 const client = injectModrinthClient()
 const { data, isPending, isError, isFetching, refetch } = useQuery(
 	computed(() => projectFlagInputSchemaQueryOptions(client, projectId.value)),
@@ -168,7 +212,7 @@ const {
 } = useQuery(projectFlagModulesQueryOptions(client))
 
 const sectionButtonClass =
-	'flex min-h-[38px] w-full cursor-pointer items-center rounded border-0 bg-transparent px-0 py-1 text-left text-sm font-semibold transition-[filter] hover:brightness-125 focus-visible:brightness-125 motion-reduce:transition-none [&>div]:text-primary [&_svg]:text-secondary [&_svg]:size-4'
+	'flex min-h-[38px] w-full cursor-pointer items-center rounded border-0 bg-transparent py-1 pl-0 pr-1 text-left text-sm font-semibold transition-[filter] hover:brightness-125 focus-visible:brightness-125 motion-reduce:transition-none [&>div]:text-primary [&_svg]:text-secondary [&_svg]:size-4'
 const packages = [
 	{
 		name: 'StandardPackage',

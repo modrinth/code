@@ -2,16 +2,17 @@
 	<NewModal
 		ref="editorModal"
 		:header="original ? 'Edit shared module' : 'New shared module'"
-		width="52rem"
-		scrollable
+		width="1000px"
+		max-width="1000px"
+		class="[&>[data-modal-content]]:flex [&>[data-modal-content]]:flex-col"
 		:close-on-click-outside="!isDirty"
 		:disable-close="isBusy"
 		:before-hide="allowEditorClose"
 		:on-hide="() => (isOpen = false)"
 		@keydown.capture="onSaveKeydown"
 	>
-		<div class="flex min-w-0 flex-col gap-3">
-			<div class="flex flex-col gap-2">
+		<div class="flex min-h-0 min-w-0 flex-col gap-3">
+			<div class="flex shrink-0 flex-col gap-2">
 				<label :for="nameId" class="text-sm font-medium text-contrast">Module name</label>
 				<Input
 					:id="nameId"
@@ -31,16 +32,16 @@
 				:id="scriptId"
 				:runtime="runtime"
 				v-model="draft.script"
-				class="h-[clamp(12rem,48dvh,32rem)]"
+				class="h-[clamp(12rem,62dvh,1000px)] min-h-0 shrink"
 				:disabled="isBusy"
 				:word-wrap="wordWrap"
 				label="Module script"
 				variant="source"
 			/>
-			<p v-if="isDirty && validationError" role="alert" class="m-0 text-sm text-red">
+			<p v-if="isDirty && validationError" role="alert" class="m-0 shrink-0 text-sm text-red">
 				{{ validationError }}
 			</p>
-			<p v-if="saveError" role="alert" class="m-0 break-words text-sm text-red">
+			<p v-if="saveError" role="alert" class="m-0 shrink-0 break-words text-sm text-red">
 				Could not save module. {{ saveError.message }}
 			</p>
 		</div>

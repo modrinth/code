@@ -98,19 +98,22 @@
 					</div>
 
 					<div
-						class="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary"
+						class="flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-secondary"
 					>
 						<span>Started by</span>
 						<NuxtLink
 							v-if="run.started_by"
 							:to="`/user/${run.started_by.id}`"
-							class="inline-flex min-w-0 items-center gap-2 font-medium text-contrast hover:underline"
+							class="ml-0.5 inline-flex min-w-0 items-center gap-2 font-medium text-contrast hover:underline"
 							@click.stop
 						>
 							<Avatar :src="starterAvatars.get(run.started_by.id)" size="1.5rem" circle no-shadow />
 							<span class="break-all">{{ run.started_by.username }}</span>
 						</NuxtLink>
 						<span v-else>unknown user</span>
+						<time v-tooltip="formatDate(run.started_at, true)" :datetime="run.started_at">
+							{{ formatRelativeTime(run.started_at) }}
+						</time>
 					</div>
 				</li>
 			</ul>
@@ -176,6 +179,7 @@ import {
 	TeleportOverflowMenu,
 	TimeFramePicker,
 	type TimeFramePickerSelection,
+	useRelativeTime,
 } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useNow } from '@vueuse/core'
@@ -197,6 +201,7 @@ import ProjectFlagScanBadge from './scan-badge.vue'
 const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal
 const { addNotification } = injectNotificationManager()
+const formatRelativeTime = useRelativeTime({ numeric: 'always' })
 const PAGE_SIZE = 25
 const offset = ref(0)
 const search = ref('')
