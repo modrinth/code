@@ -2377,6 +2377,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	height: 100%;
 	overflow: auto;
 	overflow-x: hidden;
+	overscroll-behavior: none;
 	scrollbar-gutter: stable;
 }
 

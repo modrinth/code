@@ -77,12 +77,18 @@ const searchPlaceholder = computed(() =>
 </script>
 
 <template>
-	<div class="flex flex-col gap-4">
-		<div class="flex min-h-[42px] flex-wrap items-center justify-between gap-2">
-			<h1 v-if="heading" class="m-0 text-2xl font-bold text-contrast">
+	<div class="flex flex-col gap-3">
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<h1 v-if="heading" class="m-0 text-2xl font-semibold text-contrast">
 				{{ heading }}
 			</h1>
-			<Button type="outlined" size="lg" class="ml-auto" @click="emit('newGroup')">
+			<Button
+				type="outlined"
+				size="lg"
+				class="ml-auto"
+				:class="{ '-my-1': heading }"
+				@click="emit('newGroup')"
+			>
 				<SquarePlusIcon aria-hidden="true" />
 				{{ formatMessage(messages.newGroup) }}
 			</Button>
