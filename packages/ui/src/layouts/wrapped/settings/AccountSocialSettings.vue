@@ -19,13 +19,12 @@
 				<h2 class="m-0 text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.friendRequestsTitle) }}
 				</h2>
-				<Chips
+				<SegmentedControl
 					:model-value="friendPrivacy"
 					:items="friendPrivacyOptions"
 					:format-label="formatInteractionSource"
 					:disabled-items="preferenceControlsDisabled ? friendPrivacyOptions : undefined"
 					:disabled-tooltip="preferenceControlsTooltip"
-					:capitalize="false"
 					:aria-label="formatMessage(messages.friendRequestsTitle)"
 					@update:model-value="setFriendPrivacy"
 				/>
@@ -38,13 +37,12 @@
 				<h2 class="m-0 text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.sharedInstanceInvitesTitle) }}
 				</h2>
-				<Chips
+				<SegmentedControl
 					:model-value="sharedInstancesPrivacy"
 					:items="invitePrivacyOptions"
 					:format-label="formatInteractionSource"
 					:disabled-items="preferenceControlsDisabled ? invitePrivacyOptions : undefined"
 					:disabled-tooltip="preferenceControlsTooltip"
-					:capitalize="false"
 					:aria-label="formatMessage(messages.sharedInstanceInvitesTitle)"
 					@update:model-value="setSharedInstancesPrivacy"
 				/>
@@ -57,13 +55,12 @@
 				<h2 class="m-0 text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.hostingAccessTitle) }}
 				</h2>
-				<Chips
+				<SegmentedControl
 					:model-value="hostingAccessPrivacy"
 					:items="invitePrivacyOptions"
 					:format-label="formatInteractionSource"
 					:disabled-items="preferenceControlsDisabled ? invitePrivacyOptions : undefined"
 					:disabled-tooltip="preferenceControlsTooltip"
-					:capitalize="false"
 					:aria-label="formatMessage(messages.hostingAccessTitle)"
 					@update:model-value="setHostingAccessPrivacy"
 				/>
@@ -203,9 +200,9 @@ import { computed, type Ref, ref, watch } from 'vue'
 
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button } from '#ui/components/base/buttons'
-import Chips from '#ui/components/base/Chips.vue'
 import EmptyState from '#ui/components/base/EmptyState.vue'
 import Table, { type TableColumn } from '#ui/components/base/Table.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import { defineMessages, useScrollIndicator, useVIntl } from '#ui/composables'
 import { injectAuth, injectNotificationManager, injectUserPreferences } from '#ui/providers'
 import { commonMessages } from '#ui/utils'

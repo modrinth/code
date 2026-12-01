@@ -39,12 +39,20 @@
 
 		<div class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">{{ formatMessage(messages.gamemodeLabel) }}</span>
-			<Chips v-model="gamemode" :items="gamemodeItems" :format-label="formatGamemodeLabel" />
+			<SegmentedControl
+				v-model="gamemode"
+				:items="gamemodeItems"
+				:format-label="formatGamemodeLabel"
+			/>
 		</div>
 
 		<div v-if="gamemode !== 'hardcore'" class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">{{ formatMessage(messages.difficultyLabel) }}</span>
-			<Chips v-model="difficulty" :items="difficultyItems" :format-label="formatDifficultyLabel" />
+			<SegmentedControl
+				v-model="difficulty"
+				:items="difficultyItems"
+				:format-label="formatDifficultyLabel"
+			/>
 		</div>
 
 		<div class="flex flex-col gap-2">
@@ -135,10 +143,10 @@ import { useDebugLogger } from '#ui/composables/debug-logger'
 import InlineBackupCreator from '../../../../layouts/shared/content-tab/components/modals/InlineBackupCreator.vue'
 import { injectTags } from '../../../../providers'
 import Accordion from '../../../base/Accordion.vue'
-import Chips from '../../../base/Chips.vue'
 import Combobox, { type ComboboxOption } from '../../../base/Combobox.vue'
 import Input from '../../../base/inputs/Input.vue'
 import Textarea from '../../../base/inputs/Textarea.vue'
+import SegmentedControl from '../../../base/tabs/SegmentedControl.vue'
 import Toggle from '../../../base/Toggle.vue'
 import type { Difficulty, Gamemode, GeneratorSettingsMode } from '../creation-flow-context'
 import { injectCreationFlowContext } from '../creation-flow-context'

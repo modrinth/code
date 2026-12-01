@@ -3,12 +3,12 @@ import type { IconConfig } from '@modrinth/api-client'
 import { CopyIcon, SpinnerIcon, TrashIcon } from '@modrinth/assets'
 import {
 	Button,
-	Chips,
 	defineMessages,
 	injectFilePicker,
 	injectNotificationManager,
 	Input,
 	InstanceIconPicker,
+	SegmentedControl,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'
@@ -315,11 +315,10 @@ const messages = defineMessages({
 			<h2 class="m-0 text-lg font-semibold text-contrast block">
 				{{ formatMessage(messages.updateChannel) }}
 			</h2>
-			<Chips
+			<SegmentedControl
 				v-model="selectedReleaseChannel"
 				:items="releaseChannelOptions"
 				:format-label="formatReleaseChannelLabel"
-				:capitalize="false"
 				:disabled-items="releaseChannelDisabledItems"
 				:aria-label="formatMessage(messages.selectUpdateChannelAriaLabel)"
 			/>

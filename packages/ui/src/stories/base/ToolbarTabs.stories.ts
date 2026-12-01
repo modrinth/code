@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 
-import ToolbarTabs from '../../components/base/ToolbarTabs.vue'
+import ToolbarTabs from '../../components/base/tabs/ToolbarTabs.vue'
 
 const meta = {
 	title: 'Base/ToolbarTabs',

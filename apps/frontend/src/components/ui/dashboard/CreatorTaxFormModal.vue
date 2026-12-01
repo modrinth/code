@@ -37,7 +37,7 @@
 							<span class="text-brand-red">*</span>
 						</span>
 					</label>
-					<Chips
+					<SegmentedControl
 						v-model="isUSCitizen"
 						:items="['yes', 'no']"
 						:format-label="
@@ -46,8 +46,6 @@
 									? formatMessage(commonMessages.yesLabel)
 									: formatMessage(commonMessages.noLabel)
 						"
-						:never-empty="false"
-						:capitalize="true"
 					/>
 				</div>
 
@@ -66,7 +64,7 @@
 								<span class="text-brand-red">*</span>
 							</span>
 						</label>
-						<Chips
+						<SegmentedControl
 							v-model="entityType"
 							:items="['private-individual', 'foreign-entity']"
 							:format-label="
@@ -75,8 +73,6 @@
 										? formatMessage(messages.privateIndividual)
 										: formatMessage(messages.foreignEntity)
 							"
-							:never-empty="false"
-							:capitalize="false"
 							class="mt-2"
 						/>
 						<span class="text-md mt-2 leading-tight">
@@ -167,13 +163,13 @@ import {
 import {
 	Admonition,
 	Button,
-	Chips,
 	commonMessages,
 	defineMessages,
 	injectNotificationManager,
 	IntlFormatted,
 	NewModal,
 	normalizeChildren,
+	SegmentedControl,
 	useVIntl,
 } from '@modrinth/ui'
 
