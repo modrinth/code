@@ -1,4 +1,5 @@
 // `esm-resolver` reads the global `ace`, so `ace-core` must be evaluated first.
+// eslint-disable-next-line simple-import-sort/imports
 import ace from './ace-core'
 import 'ace-builds/esm-resolver'
 

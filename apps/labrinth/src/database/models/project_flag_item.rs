@@ -1139,9 +1139,37 @@ impl DBProjectFlagRunResult {
 mod skipped_result_tests {
     use super::*;
     use crate::test::{
+        api_common::ApiProject,
         api_v3::ApiV3,
+        database::{USER_USER_PAT, generate_random_name},
+        dummy_data::TestFile,
         environment::{TestEnvironment, with_test_environment},
     };
+
+    /// Returns four projects, creating fixture projects when the template DB
+    /// does not already provide enough (it only seeds two).
+    async fn four_run_projects(env: &TestEnvironment<ApiV3>) -> Vec<i64> {
+        let projects =
+            sqlx::query_scalar!("SELECT id FROM mods ORDER BY id LIMIT 4")
+                .fetch_all(&env.db.pool)
+                .await
+                .unwrap();
+        for _ in projects.len()..4 {
+            let slug = generate_random_name("run-fixture");
+            env.setup_api
+                .add_public_project(
+                    &slug,
+                    Some(TestFile::build_random_jar()),
+                    None,
+                    USER_USER_PAT,
+                )
+                .await;
+        }
+        sqlx::query_scalar!("SELECT id FROM mods ORDER BY id LIMIT 4")
+            .fetch_all(&env.db.pool)
+            .await
+            .unwrap()
+    }
 
     #[actix_rt::test]
     async fn result_filters_intersect_before_pagination() {
@@ -1149,8 +1177,7 @@ mod skipped_result_tests {
             let pool = &env.db.pool;
             let ro_pool = ReadOnlyPgPool::from(pool.clone());
             let run_id = ProjectFlagRunId(uuid::Uuid::now_v7());
-            let projects = sqlx::query_scalar!("SELECT id FROM mods ORDER BY id LIMIT 4")
-                .fetch_all(pool).await.unwrap();
+            let projects = four_run_projects(&env).await;
             assert_eq!(projects.len(), 4);
             for (index, project) in projects.iter().enumerate() {
                 let rule = match index {
@@ -1219,8 +1246,7 @@ mod skipped_result_tests {
             let pool = &env.db.pool;
             let ro_pool = ReadOnlyPgPool::from(pool.clone());
             let run_id = ProjectFlagRunId(uuid::Uuid::now_v7());
-            let projects = sqlx::query_scalar!(r#"SELECT id FROM mods ORDER BY id LIMIT 4"#)
-                .fetch_all(pool).await.unwrap();
+            let projects = four_run_projects(&env).await;
             assert_eq!(projects.len(), 4);
             let flag = serde_json::json!({"key": "shared", "active": true});
             let retained = serde_json::json!({"key": "retained", "active": false, "retain_when_resolved": true});

@@ -131,7 +131,7 @@ mod tests {
         let mut engine = Engine::new();
         engine.register_static_module(
             "regex",
-            std::sync::Arc::new(super::module()).into(),
+            std::sync::Arc::new(super::module()),
         );
         engine
     }
@@ -196,7 +196,7 @@ mod tests {
         let mut engine = Engine::new();
         engine.register_static_module(
             "regex",
-            std::sync::Arc::new(super::module_with_cache(cache.clone())).into(),
+            std::sync::Arc::new(super::module_with_cache(cache.clone())),
         );
 
         engine
