@@ -12,6 +12,7 @@ use std::{
     time::Duration,
 };
 
+use anyhow::{anyhow, ensure};
 use parking_lot::Mutex;
 use rand::{RngExt, distr::Alphanumeric};
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
@@ -1108,38 +1109,37 @@ impl SandboxApiService {
             path = %path.display(),
             "got request to access dropped file"
         );
-        if sandbox_handle.is_path_risky_or_blocked(path) {
-            warn!(
-                path = %path.display(),
-                "rejecting dropped-file access because the path is risky or blocked"
-            );
-            return Err(RequestStatus::Unauthorized);
-        }
-        if !path.exists() {
-            // This API should only be used for DnD file paths
-            // Therefore, it should only ever be called for files that actually exist
-            // If we're receiving a request for a file that doesn't exist, it's possible
-            // that a malicious program is attempting to enumerate files on the computer
-            // To prevent this, we return Unauthorized and block the process from further requests
-            warn!(
-                path = %path.display(),
-                "rejecting dropped-file access because the path doesn't exist"
-            );
-            child_state
-                .disallow_request_access
-                .store(true, Ordering::SeqCst);
-            return Err(RequestStatus::Unauthorized);
-        }
+        Self::expose_dropped_file(&sandbox_handle, path)
+            .await
+            .map_err(|err| {
+                // This API should only be used for DnD file paths
+                // Therefore, it should only ever be called for files that actually exist
+                // If we're receiving a request for a file that doesn't exist, it's possible
+                // that a malicious program is attempting to enumerate files on the computer
+                // To prevent this, we return Unauthorized and block the process from further requests
+                warn!("rejecting dropped-file access: {err:#}");
+                child_state
+                    .disallow_request_access
+                    .store(true, Ordering::SeqCst);
+                RequestStatus::Unauthorized
+            })
+    }
+
+    async fn expose_dropped_file(
+        sandbox_handle: &SandboxHandle,
+        path: &Path,
+    ) -> anyhow::Result<PathBuf> {
+        ensure!(
+            !sandbox_handle.is_path_risky_or_blocked(path),
+            "path is risky or blocked"
+        );
+        ensure!(path.exists(), "path doesn't exist");
 
         // We only allow certain zip file formats (resourcepacks, mods, shaders, etc.)
         let Ok(archive) =
             async_zip::tokio::read::fs::ZipFileReader::new(path).await
         else {
-            warn!(
-                path = %path.display(),
-                "rejecting dropped-file access because the file is not a readable ZIP archive"
-            );
-            return Err(RequestStatus::InternalServerError);
+            return Err(anyhow!("file is not a readable ZIP archive"));
         };
 
         let mut allow = false;
@@ -1172,13 +1172,7 @@ impl SandboxApiService {
             }
         }
 
-        if !allow {
-            warn!(
-                path = %path.display(),
-                "rejecting dropped-file access because this content type is not allowed"
-            );
-            return Err(RequestStatus::Unauthorized);
-        }
+        ensure!(allow, "content type is not allowed");
 
         info!(
             path = %path.display(),
@@ -1201,8 +1195,7 @@ impl SandboxApiService {
                 Ok(proxied)
             }
             Err(err) => {
-                error!("unable to expose path to sandbox: {err:#}");
-                Err(RequestStatus::InternalServerError)
+                Err(anyhow!(err).context("unable to expose path to sandbox"))
             }
         }
     }
