@@ -1,19 +1,19 @@
 ---
-title: A safer way to play modded
-summary: We've sandboxed the Modrinth App to help protect your computer from malicious mods.
+title: 'Sandboxing: A safer way to play with mods'
+summary: We need help testing our new beta anti-malware feature.
 date: 2026-12-01T12:00:00+00:00
 authors: [BLF3MwX8, xSQqYYIN, bOHH0P9Z, AJfd8YH6]
 ---
 
 Hey everyone,
 
-Malicious mods have been a problem for as long as modding has been around. While we extensively review content on Modrinth, no review process is perfect, and we don't want your safety to depend solely on where you download your mods. To provide an additional layer of protection, we've introduced sandboxing in the Modrinth App, which limits what mods can access on your computer.
+Malicious mods have been a problem for as long as modding has been around. While we extensively review content on Modrinth, no review process is perfect, and we don't want your safety to depend solely on where you download your mods. To provide an additional layer of protection, we've introduced sandboxing in Modrinth App, which limits what mods can access on your computer.
 
-We want this protection to extend beyond the Modrinth App, so we've made our [sandboxing crate available here](https://github.com/modrinth/code/tree/main/packages/modrinth-sandbox) for other launchers to experiment with. Once we're happy with how it works, we plan to work with a handful of launchers to help them implement it as well.
+We want this protection to extend beyond Modrinth App, so we've made our [sandboxing crate available here](https://github.com/modrinth/code/tree/main/packages/modrinth-sandbox) for other launchers to experiment with. Once we're completely happy with how it works, we plan to work with a handful of launchers to help them implement it as well.
 
 ### We need your help testing
 
-Before enabling sandboxing by default, we need to find compatibility issues. If you're a creator, please enable sandboxing in the Modrinth App and test your mods in-game. Make sure to test the individual features of your project and not just whether the game launches.
+Before enabling sandboxing by default, we need to find compatibility issues. If you're a creator, please enable sandboxing in Modrinth App and test your mods in-game. Make sure to test the individual features of your project and not just whether the game launches.
 
 If you run into any issues, let us know in the #sandboxing channel on our [Discord](https://discord.modrinth.com). We'll work with you to either support your use case or find an alternative implementation that works within the sandbox.
 
@@ -22,11 +22,11 @@ If you run into any issues, let us know in the #sandboxing channel on our [Disco
 - Sandboxing limits what Minecraft and mods can access on your computer.
 - It's disabled by default for the initial release.
 - Please enable it, test your projects, and report issues.
-- Sandboxing crate: [modrinth/code](https://github.com/modrinth/code/tree/main/packages/modrinth-sandbox)
+- Sandboxing crate: [modrinth-sandbox](https://github.com/modrinth/code/tree/main/packages/modrinth-sandbox)
 
 ## What is sandboxing?
 
-Sandboxing is a security feature in the Modrinth App that limits what Minecraft and mods can access on your computer.
+Sandboxing is a security feature in Modrinth App that limits what Minecraft and mods can access on your computer.
 
 When you run an instance, you're allowing Minecraft and any mods you've installed to run code on your computer. This means a malicious mod could access your personal files, steal your account credentials, or make unwanted changes to your system.
 
@@ -36,7 +36,7 @@ While we have a content review process to help prevent malicious mods from being
 
 Modrinth's sandbox uses features of your operating system (Windows, macOS, Linux) to restrict what Minecraft can do on your computer. It's designed to be as permissive as possible while still protecting your system. An instance running with the sandbox enabled can still make network requests, interact with devices (mouse, keyboard, controllers, etc.), and access the files required for Minecraft to run.
 
-The main restriction is around which files and folders on your computer the instance can access. This is limited to files required for Minecraft to run, certain system files, and anything else you explicitly allow.
+The main restriction is around which files and folders on your computer the instance can access. This is limited to files required for Minecraft to run, certain system files, and anything else you explicitly allow. This means that a mod may be able to read your modpack's config files, but not your Discord files to steal your token.
 
 ## When should I use sandboxing?
 

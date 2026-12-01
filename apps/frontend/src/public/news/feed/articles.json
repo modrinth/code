@@ -1,8 +1,8 @@
 {
 	"articles": [
 		{
-			"title": "A safer way to play modded",
-			"summary": "We've sandboxed the Modrinth App to help protect your computer from malicious mods.",
+			"title": "Sandboxing: A safer way to play with mods",
+			"summary": "We need help testing our new beta anti-malware feature.",
 			"thumbnail": "https://modrinth.com/news/article/sandboxing/thumbnail.webp",
 			"date": "2026-12-01T12:00:00.000Z",
 			"link": "https://modrinth.com/news/article/sandboxing"
