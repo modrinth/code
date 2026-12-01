@@ -57,7 +57,7 @@ export const stageConfig: StageConfigInput<CreationFlowContextValue> = {
 			label,
 			icon: isReset ? RotateCounterClockwiseIcon : isFinish ? PlusIcon : RightArrowIcon,
 			iconPosition: isFinish ? ('before' as const) : ('after' as const),
-			color: isReset ? ('red' as const) : isFinish ? ('brand' as const) : undefined,
+			color: isReset ? ('red' as const) : ('brand' as const),
 			disabled:
 				isForwardBlocked(ctx) || ctx.isBackingUp.value || (isFinish && ctx.finishDisabled.value),
 			loading: isFinish && ctx.loading.value,
