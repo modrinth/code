@@ -10,7 +10,7 @@ use zip::ZipArchive;
 
 use crate::database::ReadOnlyPgPool;
 use crate::database::models::ids::{DBFileId, DBProjectId, DBVersionId};
-use crate::env::ENV;
+use crate::env::{ArchiveScan, ENV};
 use crate::file_hosting::{FileHost, FileHostPublicity};
 
 use crate::database::models::project_flag_item::PatternName;
@@ -28,8 +28,8 @@ struct Budget {
 }
 
 impl Budget {
-    fn consume(&mut self, bytes: u64) -> Result<()> {
-        (bytes <= ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES - self.bytes).then_some(()).ok_or_else(|| anyhow!("project file scan exceeds total byte budget")).with_context(|| anyhow!("requested {bytes} bytes, remaining {} bytes, maximum {} bytes", ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES - self.bytes, ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES))?;
+    fn consume(&mut self, bytes: u64, config: &ArchiveScan) -> Result<()> {
+        (bytes <= config.max_total_bytes - self.bytes).then_some(()).ok_or_else(|| anyhow!("project file scan exceeds total byte budget")).with_context(|| anyhow!("requested {bytes} bytes, remaining {} bytes, maximum {} bytes", config.max_total_bytes - self.bytes, config.max_total_bytes))?;
         self.bytes += bytes;
         Ok(())
     }
@@ -89,13 +89,13 @@ pub(super) async fn scan_project_files(
     patterns: &BTreeMap<PatternName, Regex>,
     file_host: &dyn FileHost,
     downloads: &Arc<tokio::sync::Semaphore>,
+    config: &ArchiveScan,
 ) -> Result<Vec<ScannedFile>> {
     let mut scanned_files = Vec::new();
     let mut budget = Budget::default();
     let patterns = Arc::new(patterns.clone());
     for file in files {
-        (file.size >= 0
-            && file.size as u64 <= ENV.PROJECT_FLAG_SCAN_MAX_ARTIFACT_BYTES)
+        (file.size >= 0 && file.size as u64 <= config.max_artifact_bytes)
             .then_some(())
             .ok_or_else(|| {
                 anyhow!(
@@ -107,12 +107,12 @@ pub(super) async fn scan_project_files(
                 anyhow!(
                     "declared size {} bytes, maximum {} bytes",
                     file.size,
-                    ENV.PROJECT_FLAG_SCAN_MAX_ARTIFACT_BYTES
+                    config.max_artifact_bytes
                 )
             })?;
         (file.size as u64
-                <= ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES - budget.bytes).then_some(()).ok_or_else(|| anyhow!("file {} exceeds remaining declared byte budget",
-            file.file_id.0)).with_context(|| anyhow!("declared size {} bytes, remaining {} bytes, maximum {} bytes", file.size, ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES - budget.bytes, ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES))?;
+                <= config.max_total_bytes - budget.bytes).then_some(()).ok_or_else(|| anyhow!("file {} exceeds remaining declared byte budget",
+            file.file_id.0)).with_context(|| anyhow!("declared size {} bytes, remaining {} bytes, maximum {} bytes", file.size, config.max_total_bytes - budget.bytes, config.max_total_bytes))?;
         let cdn_prefix = format!("{}/", ENV.CDN_URL.trim_end_matches('/'));
         let key = file.url.strip_prefix(&cdn_prefix).ok_or_else(|| {
             anyhow!("project file url is outside the configured cdn")
@@ -136,19 +136,20 @@ pub(super) async fn scan_project_files(
             format!("reading project file {} from storage", file.file_id.0)
         })?;
 
-        (data.len() as u64 <= ENV.PROJECT_FLAG_SCAN_MAX_ARTIFACT_BYTES)
+        (data.len() as u64 <= config.max_artifact_bytes)
             .then_some(())
             .ok_or_else(|| anyhow!("project file exceeds artifact size budget"))
             .with_context(|| {
                 anyhow!(
                     "actual size {} bytes, maximum {} bytes",
                     data.len(),
-                    ENV.PROJECT_FLAG_SCAN_MAX_ARTIFACT_BYTES
+                    config.max_artifact_bytes
                 )
             })?;
-        budget.consume(data.len() as u64)?;
+        budget.consume(data.len() as u64, config)?;
         let path = format!("{}/{}", file.version_id.0, file.filename);
         let patterns = Arc::clone(&patterns);
+        let config = config.clone();
         let (artifact_leaves, next_budget) =
             tokio::task::spawn_blocking(move || {
                 let _permit = permit;
@@ -160,6 +161,7 @@ pub(super) async fn scan_project_files(
                     &patterns,
                     &mut budget,
                     &mut leaves,
+                    &config,
                 )?;
                 anyhow::Ok((leaves, budget))
             })
@@ -212,9 +214,10 @@ fn scan_contents(
     patterns: &BTreeMap<PatternName, Regex>,
     budget: &mut Budget,
     leaves: &mut Vec<ScannedLeaf>,
+    config: &ArchiveScan,
 ) -> Result<()> {
     if is_archive(data, path) {
-        (depth < ENV.PROJECT_FLAG_SCAN_MAX_DEPTH)
+        (depth < config.max_depth)
             .then_some(())
             .ok_or_else(|| {
                 anyhow!("archive nesting depth budget exceeded at {path}")
@@ -223,12 +226,12 @@ fn scan_contents(
                 anyhow!(
                     "attempted archive layer {}, maximum {} layers",
                     depth + 1,
-                    ENV.PROJECT_FLAG_SCAN_MAX_DEPTH
+                    config.max_depth
                 )
             })?;
         let mut archive = ZipArchive::new(Cursor::new(data))
             .with_context(|| format!("opening archive {path}"))?;
-        (archive.len() <= ENV.PROJECT_FLAG_SCAN_MAX_ENTRIES - budget.entries).then_some(()).ok_or_else(|| anyhow!("archive entry budget exceeded at {path}")).with_context(|| anyhow!("archive contains {} entries, remaining {} entries, maximum {} entries", archive.len(), ENV.PROJECT_FLAG_SCAN_MAX_ENTRIES - budget.entries, ENV.PROJECT_FLAG_SCAN_MAX_ENTRIES))?;
+        (archive.len() <= config.max_entries - budget.entries).then_some(()).ok_or_else(|| anyhow!("archive entry budget exceeded at {path}")).with_context(|| anyhow!("archive contains {} entries, remaining {} entries, maximum {} entries", archive.len(), config.max_entries - budget.entries, config.max_entries))?;
         budget.entries += archive.len();
         for index in 0..archive.len() {
             let mut entry = archive
@@ -251,7 +254,7 @@ fn scan_contents(
                 if count == 0 {
                     break;
                 }
-                budget.consume(count as u64)?;
+                budget.consume(count as u64, config)?;
                 contents.extend_from_slice(&prefix[..count]);
             }
             let archive_entry = is_archive(&contents, &entry_path);
@@ -259,9 +262,9 @@ fn scan_contents(
                 continue;
             }
             let limit = if archive_entry {
-                ENV.PROJECT_FLAG_SCAN_MAX_ARTIFACT_BYTES
+                config.max_artifact_bytes
             } else {
-                ENV.PROJECT_FLAG_SCAN_MAX_TEXT_BYTES
+                config.max_text_bytes
             };
             (entry.size() <= limit)
                 .then_some(())
@@ -277,7 +280,7 @@ fn scan_contents(
                     )
                 })?;
             (entry.size().saturating_sub(contents.len() as u64)
-                    <= ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES - budget.bytes).then_some(()).ok_or_else(|| anyhow!("remaining byte budget exceeded at {entry_path}")).with_context(|| anyhow!("requested {} bytes, remaining {} bytes, maximum {} bytes", entry.size().saturating_sub(contents.len() as u64), ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES - budget.bytes, ENV.PROJECT_FLAG_SCAN_MAX_TOTAL_BYTES))?;
+                    <= config.max_total_bytes - budget.bytes).then_some(()).ok_or_else(|| anyhow!("remaining byte budget exceeded at {entry_path}")).with_context(|| anyhow!("requested {} bytes, remaining {} bytes, maximum {} bytes", entry.size().saturating_sub(contents.len() as u64), config.max_total_bytes - budget.bytes, config.max_total_bytes))?;
             loop {
                 let count = entry
                     .read(&mut prefix)
@@ -286,7 +289,7 @@ fn scan_contents(
                     break;
                 }
                 (contents.len() as u64 + count as u64 <= limit).then_some(()).ok_or_else(|| anyhow!("archive entry size budget exceeded at {entry_path}")).with_context(|| anyhow!("actual size at least {} bytes, maximum {limit} bytes", contents.len() as u64 + count as u64))?;
-                budget.consume(count as u64)?;
+                budget.consume(count as u64, config)?;
                 contents.extend_from_slice(&prefix[..count]);
             }
             scan_contents(
@@ -296,17 +299,18 @@ fn scan_contents(
                 patterns,
                 budget,
                 leaves,
+                config,
             )?;
         }
     } else if is_text_prefix(&data[..data.len().min(PREFIX_BYTES)]) {
-        (data.len() as u64 <= ENV.PROJECT_FLAG_SCAN_MAX_TEXT_BYTES)
+        (data.len() as u64 <= config.max_text_bytes)
             .then_some(())
             .ok_or_else(|| anyhow!("text size budget exceeded at {path}"))
             .with_context(|| {
                 anyhow!(
                     "actual size {} bytes, maximum {} bytes",
                     data.len(),
-                    ENV.PROJECT_FLAG_SCAN_MAX_TEXT_BYTES
+                    config.max_text_bytes
                 )
             })?;
         if let Ok(text) = std::str::from_utf8(data)

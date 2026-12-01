@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COUNT(*) AS \"total!\"\n            FROM project_flag_run_results AS results\n            INNER JOIN mods AS projects ON projects.id = results.project_id\n            WHERE results.run_id = $1\n                AND ($2::text IS NULL OR results.rule_results ? $2)\n                AND ($3::text IS NULL OR CASE $3\n                    WHEN 'flagged' THEN jsonb_array_length(CASE WHEN $2::text IS NULL THEN results.effective_flags ELSE results.rule_results->$2->'flags' END) > 0\n                    WHEN 'no_flags' THEN (CASE WHEN $2::text IS NULL THEN results.error IS NULL ELSE results.rule_results->$2->>'error' IS NULL END)\n                        AND jsonb_array_length(CASE WHEN $2::text IS NULL THEN results.effective_flags ELSE results.rule_results->$2->'flags' END) = 0\n                    WHEN 'approvable' THEN results.proposed_review_outcome = 'approved'\n                    WHEN 'errors' THEN CASE WHEN $2::text IS NULL THEN results.error IS NOT NULL ELSE results.rule_results->$2->>'error' IS NOT NULL END\n                END)\n                AND ($4::text IS NULL OR EXISTS (\n                    SELECT 1 FROM jsonb_array_elements(CASE WHEN $2::text IS NULL THEN results.effective_flags ELSE results.rule_results->$2->'flags' END) flag\n                    WHERE flag->>'key' = $4\n                ))\n                AND ($5::text IS NULL OR EXISTS (\n                    SELECT 1 FROM versions v\n                    INNER JOIN loaders_versions lv ON lv.version_id = v.id\n                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id\n                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id\n                    WHERE v.mod_id = projects.id AND pt.name = $5\n                ))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fdfef49a13f17df5d8d33ae40ea5fab55c477bebca9eae35fa291883d7cecd8c"
+}

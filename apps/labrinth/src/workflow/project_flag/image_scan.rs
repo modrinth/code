@@ -62,9 +62,30 @@ pub(super) struct InferenceQuotaReached {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ProjectImageSource {
+    Icon,
+    Gallery { id: i32 },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImageScanInput {
     pub project_id: ProjectId,
+    /// Raw image URL used for scanning and scan-cache identity.
     pub url: Url,
+    /// Display URL of the processed image, when available.
+    #[serde(default)]
+    pub image_url: Option<Url>,
+    #[serde(default)]
+    pub source: Option<ProjectImageSource>,
+}
+
+/// Bump when the cached image metadata format or extraction changes.
+pub(crate) const IMAGE_METADATA_VERSION: i64 = 1;
+
+/// Shares cache identity between image scanning and cache-only context loading.
+pub(crate) fn image_metadata_hash(url: &str) -> blake3::Hash {
+    input_hash(url, &[])
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -157,7 +178,7 @@ pub(crate) async fn project_images(
 
     let gallery = sqlx::query!(
         r#"
-        SELECT raw_image_url
+        SELECT id, image_url, raw_image_url
         FROM mods_gallery
         WHERE mod_id = $1
         ORDER BY ordering, id
@@ -167,18 +188,34 @@ pub(crate) async fn project_images(
     .fetch_all(pool)
     .await
     .context("loading project gallery for reconciliation")?;
-    let icon = project.raw_icon_url.or(project.icon_url);
-    gallery
-        .iter()
-        .map(|image| image.raw_image_url.as_str())
-        .chain(icon.as_deref())
-        .map(|url| {
+
+    let mut images = gallery
+        .into_iter()
+        .map(|image| {
             Ok(ImageScanInput {
                 project_id,
-                url: Url::parse(url).context("parsing project image URL")?,
+                url: Url::parse(&image.raw_image_url)
+                    .context("parsing project gallery image URL")?,
+                image_url: Url::parse(&image.image_url).ok(),
+                source: Some(ProjectImageSource::Gallery { id: image.id }),
             })
         })
-        .collect()
+        .collect::<Result<Vec<_>>>()?;
+
+    let icon_url = project.icon_url;
+    if let Some(raw_url) =
+        project.raw_icon_url.clone().or_else(|| icon_url.clone())
+    {
+        let display_url = icon_url.or_else(|| Some(raw_url.clone()));
+        images.push(ImageScanInput {
+            project_id,
+            url: Url::parse(&raw_url).context("parsing project icon URL")?,
+            image_url: display_url.and_then(|url| Url::parse(&url).ok()),
+            source: Some(ProjectImageSource::Icon),
+        });
+    }
+
+    Ok(images)
 }
 
 pub(super) async fn scan_image(
@@ -224,11 +261,40 @@ pub(super) async fn scan_image(
         explicit_version.is_some() && cached.explicit_probability.is_none();
     let needs_ai_generated = ai_generated_version.is_some()
         && cached.ai_generated_probability.is_none();
-    if !needs_explicit && !needs_ai_generated {
+    let scan_enabled =
+        explicit_version.is_some() || ai_generated_version.is_some();
+    let metadata_hash = image_metadata_hash(input.url.as_str());
+    let cached_metadata = if scan_enabled {
+        load_scan(
+            pool,
+            ProjectFlagScanKind::ImageMetadata,
+            metadata_hash.as_bytes(),
+            IMAGE_METADATA_VERSION,
+        )
+        .await?
+    } else {
+        None
+    };
+    let needs_metadata = scan_enabled && cached_metadata.is_none();
+    if !needs_explicit && !needs_ai_generated && !needs_metadata {
         return Ok(cached);
     }
 
     let (bytes, content_type) = scanner.read_image(&input).await?;
+    if needs_metadata {
+        let (width, height) = read_image_dimensions(&bytes)?;
+        persist_scan(
+            pool,
+            ProjectFlagScanKind::ImageMetadata,
+            metadata_hash.as_bytes(),
+            IMAGE_METADATA_VERSION,
+            &serde_json::json!({
+                "width": width.get(),
+                "height": height.get(),
+            }),
+        )
+        .await?;
+    }
     let explicit = async {
         if let Some(version) = explicit_version.filter(|_| needs_explicit) {
             let probability = scanner
@@ -272,6 +338,33 @@ pub(super) async fn scan_image(
         explicit_probability: explicit?,
         ai_generated_probability: ai_generated?,
     })
+}
+
+pub(crate) fn read_image_dimensions(
+    bytes: &[u8],
+) -> Result<(NonZero<u32>, NonZero<u32>)> {
+    let (width, height) = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .context("guessing image format")?
+        .into_dimensions()
+        .context("reading image dimensions")?;
+    Ok((
+        NonZero::new(width).context("image width must be non-zero")?,
+        NonZero::new(height).context("image height must be non-zero")?,
+    ))
+}
+
+pub(crate) fn image_metadata_dimensions(
+    result: &serde_json::Value,
+) -> (Option<NonZero<u32>>, Option<NonZero<u32>>) {
+    fn dimension(value: &serde_json::Value) -> Option<NonZero<u32>> {
+        value
+            .as_u64()
+            .and_then(|value| u32::try_from(value).ok())
+            .and_then(NonZero::new)
+    }
+
+    (dimension(&result["width"]), dimension(&result["height"]))
 }
 
 pub(crate) fn image_scan_probability(

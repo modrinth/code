@@ -48,6 +48,8 @@ export interface ProjectFlagRule {
 	updated_by: number | null
 	updated_at: string
 	params: ProjectFlagRuleParams
+	/** Disabled rules are excluded from the next run and deployment. */
+	enabled: boolean
 	deployment_status: 'current' | 'outdated' | 'not_deployed'
 }
 
@@ -62,6 +64,8 @@ export interface CreateProjectFlagRuleRequest {
 		scan_files_for?: Record<string, string>
 		decision_questions?: Record<string, ProjectFlagDecisionQuestion>
 	}
+	/** Defaults to `true` on create; omitting it on update keeps the current value. */
+	enabled?: boolean
 }
 
 export interface EvalProjectFlagRuleRequest {
@@ -168,11 +172,45 @@ export interface ProjectFlagRunResult {
 
 export interface ProjectFlagRunResults {
 	results: ProjectFlagRunResult[]
+	/** Matching completed results for projects that still exist, independent of pagination. */
 	total: number
+	/**
+	 * Projects containing each distinct effective flag key, including retained evidence and errors.
+	 * Computed by the final activity and frozen in Temporal memo before completion.
+	 * Null before memo publication, for historical runs without a summary, or after Temporal retention expires.
+	 */
+	flag_counts: Record<string, number> | null
+	total_flagged: number | null
+	total_by_outcome: { approved: number; withheld: number } | null
+	total_errors: number | null
 }
 
+export type ProjectFlagRunResultSort =
+	| 'project_name'
+	| 'flag_count'
+	| 'submitted'
+	| 'created'
+	| 'updated'
+	| 'project_id'
+
 export type ListProjectFlagRunsParams = ListProjectFlagRulesParams
-export type ListProjectFlagRunResultsParams = ListProjectFlagRulesParams
+
+export interface StartProjectFlagRunRequest {
+	/** Project IDs to scan. If empty or omitted, every project in the review queue is scanned. */
+	project_ids?: string[]
+}
+
+export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesParams {
+	/** Server-side result ordering. Defaults to stable project ID order. */
+	sort?: ProjectFlagRunResultSort
+	status?: 'flagged' | 'no_flags' | 'approvable' | 'errors'
+	/** Public rule ID; selects recorded evaluations and returns only this rule. */
+	rule_id?: string
+	/** Emitted rule flag key when rule_id is set; otherwise an effective flag key. */
+	flag_key?: string
+	/** Current canonical project type, derived from version loaders. */
+	project_type?: string
+}
 
 export type ProjectFlagValue =
 	| null

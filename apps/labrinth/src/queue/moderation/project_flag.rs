@@ -1,7 +1,8 @@
 use std::{
     cell::{Cell, RefCell},
-    collections::{BTreeMap, HashMap},
-    sync::{Arc, LazyLock},
+    collections::{BTreeMap, HashMap, HashSet},
+    num::NonZero,
+    sync::Arc,
     time::Duration,
 };
 
@@ -33,7 +34,7 @@ use crate::{
     env::ENV,
     file_hosting::FileHost,
     models::{
-        ids::{FileId, TeamId, ThreadId, VersionId},
+        ids::{FileId, GalleryImageId, TeamId, ThreadId, VersionId},
         organizations::Organization,
         projects::{Project, Version},
         teams::TeamMember,
@@ -41,8 +42,11 @@ use crate::{
         users::User,
         v3::disclosures::ProjectDisclosureData,
     },
-    util::error::Context,
-    workflow::project_flag::scan_cache::ProjectFlagScanKind,
+    util::{error::Context, rhai::regex as rhai_regex},
+    workflow::project_flag::{
+        approve::ApprovalHandle, image_scan::ProjectImageSource,
+        scan_cache::ProjectFlagScanKind,
+    },
 };
 
 #[derive(Clone, Copy)]
@@ -58,12 +62,6 @@ pub(crate) fn sort_versions_newest_first(versions: &mut [Version]) {
             .then_with(|| b.id.0.cmp(&a.id.0))
     });
 }
-
-static DOWNLOADS: LazyLock<Arc<tokio::sync::Semaphore>> = LazyLock::new(|| {
-    Arc::new(tokio::sync::Semaphore::new(
-        ENV.PROJECT_FLAG_SCAN_DOWNLOAD_CONCURRENCY.get(),
-    ))
-});
 
 thread_local! {
     static EVALUATION_LOG: RefCell<Option<CappedLog>> = const { RefCell::new(None) };
@@ -179,6 +177,8 @@ pub struct ProjectFlagEvaluation {
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
 pub struct FlagContext {
     pub ai: FlagAiContext,
+    /// Project icon and gallery images with cached scan results attached.
+    pub images: FlagImages,
     pub project: Project,
     pub team: FlagTeam,
     pub users: Vec<FlagUser>,
@@ -193,7 +193,6 @@ pub struct FlagContext {
 /// Cached AI results only. Missing or disabled scans are null, never zero.
 #[derive(Clone, Default, serde::Serialize, utoipa::ToSchema)]
 pub struct FlagAiContext {
-    pub images: Vec<FlagAiImage>,
     /// Named answers for the rule currently being evaluated.
     #[schema(example = json!({"advertising": 0.9, "unavailable": null}))]
     pub decisions: BTreeMap<String, Option<f64>>,
@@ -201,13 +200,51 @@ pub struct FlagAiContext {
     pub decisions_by_rule: BTreeMap<String, BTreeMap<String, Option<f64>>>,
 }
 
+#[derive(Clone, Default, serde::Serialize, utoipa::ToSchema)]
+pub struct FlagImages {
+    pub icon: Option<FlagImage>,
+    pub gallery: Vec<FlagGalleryImage>,
+}
+
+impl FlagImages {
+    fn iter(&self) -> impl Iterator<Item = (&str, &FlagImageAi)> {
+        self.icon
+            .iter()
+            .map(|image| (image.url.as_str(), &image.ai))
+            .chain(
+                self.gallery
+                    .iter()
+                    .map(|image| (image.url.as_str(), &image.ai)),
+            )
+    }
+}
+
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
-pub struct FlagAiImage {
+pub struct FlagImage {
     pub url: String,
+    pub raw_url: String,
+    pub ai: FlagImageAi,
+}
+
+#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct FlagGalleryImage {
+    pub id: GalleryImageId,
+    pub url: String,
+    pub raw_url: String,
+    pub ai: FlagImageAi,
+}
+
+/// Cached image-scan metadata and probabilities, measured on the raw image.
+#[derive(Clone, Default, serde::Serialize, utoipa::ToSchema)]
+pub struct FlagImageAi {
+    #[schema(value_type = Option<u32>, minimum = 1)]
+    pub width: Option<NonZero<u32>>,
+    #[schema(value_type = Option<u32>, minimum = 1)]
+    pub height: Option<NonZero<u32>>,
     #[schema(example = 0.02)]
-    pub explicit: Option<f64>,
+    pub probability_explicit: Option<f64>,
     #[schema(example = 0.85)]
-    pub ai_generated: Option<f64>,
+    pub probability_ai_generated: Option<f64>,
 }
 
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
@@ -368,6 +405,7 @@ pub struct ProjectFlagEngine {
     redis: RedisPool,
     file_host: Arc<dyn FileHost>,
     scanner_config: crate::env::ProjectFlags,
+    downloads: Arc<tokio::sync::Semaphore>,
 }
 
 impl ProjectFlagEngine {
@@ -382,6 +420,9 @@ impl ProjectFlagEngine {
             ro_pool,
             redis,
             file_host,
+            downloads: Arc::new(tokio::sync::Semaphore::new(
+                scanner_config.archive_scan.download_concurrency.get(),
+            )),
             scanner_config,
         })
     }
@@ -406,6 +447,7 @@ impl ProjectFlagEngine {
         let mut rhai = rhai::Engine::new();
         ChronoPackage::new().register_into_engine(&mut rhai);
         UrlPackage::new().register_into_engine(&mut rhai);
+        rhai.register_static_module("regex", rhai_regex::module().into());
         rhai.set_module_resolver(DatabaseModuleResolver { scripts });
         rhai.set_max_modules(128);
         rhai.set_max_expr_depths(64, 64);
@@ -737,15 +779,30 @@ impl ProjectFlagEngine {
                     })
                     .collect(),
             };
+            let mut users = members
+                .iter()
+                .map(|member| member.user.clone())
+                .collect::<Vec<_>>();
+            let mut seen_users = users
+                .iter()
+                .map(|user| user.user.id)
+                .collect::<HashSet<_>>();
+            if let Some(organization) = &organization {
+                users.extend(
+                    organization
+                        .members
+                        .iter()
+                        .filter(|member| seen_users.insert(member.user.user.id))
+                        .map(|member| member.user.clone()),
+                );
+            }
             contexts.insert(
                 id,
                 FlagContext {
                     ai: FlagAiContext::default(),
+                    images: FlagImages::default(),
                     project: Project::from(project),
-                    users: members
-                        .iter()
-                        .map(|member| member.user.clone())
-                        .collect(),
+                    users,
                     team: FlagTeam {
                         id: team_id.into(),
                         members,
@@ -832,7 +889,7 @@ impl ProjectFlagEngine {
         ruleset_id: uuid::Uuid,
         file_manifest_hash: blake3::Hash,
         approval_due: bool,
-        approval_workflow: Option<&temporalio_client::Client>,
+        approval_workflow: Option<&ApprovalHandle>,
     ) -> Result<()> {
         crate::routes::v3::projects::mutation::apply_project_flag_reconciliation_after_delay(
             context, result, ruleset_id, file_manifest_hash, pool, &self.redis,
@@ -862,22 +919,22 @@ impl ProjectFlagEngine {
                 )?;
             }
         }
-        for image in &context.ai.images {
+        for (url, ai) in context.images.iter() {
             for (kind, required, answer) in [
                 (
                     ProjectFlagScanKind::Explicit,
                     self.scanner_config.infer_decisions.is_some(),
-                    image.explicit,
+                    ai.probability_explicit,
                 ),
                 (
                     ProjectFlagScanKind::AiGenerated,
                     self.scanner_config.infer_ai_generated.is_some(),
-                    image.ai_generated,
+                    ai.probability_ai_generated,
                 ),
             ] {
                 if required {
                     require_probability(answer).with_context(|| {
-                        format!("missing or invalid required `{kind}` image answer for `{}`", image.url)
+                        format!("missing or invalid required `{kind}` image answer for `{url}`")
                     })?;
                 }
             }
@@ -893,20 +950,19 @@ impl ProjectFlagEngine {
     ) -> Result<()> {
         use crate::workflow::project_flag::{
             image_scan::{
-                image_input_hash, image_scan_probability, project_images,
+                IMAGE_METADATA_VERSION, image_input_hash,
+                image_metadata_dimensions, image_metadata_hash,
+                image_scan_probability, project_images,
             },
             scan_cache::load_scan,
         };
         context.ai = FlagAiContext::default();
+        context.images = FlagImages::default();
         for image in project_images(&self.ro_pool, id.into())
             .await
             .map_err(|e| anyhow!("{e:#}"))?
         {
-            let mut result = FlagAiImage {
-                url: image.url.to_string(),
-                explicit: None,
-                ai_generated: None,
-            };
+            let mut ai = FlagImageAi::default();
             for (kind, version, target) in [
                 (
                     ProjectFlagScanKind::Explicit,
@@ -914,7 +970,7 @@ impl ProjectFlagEngine {
                         .infer_decisions
                         .as_ref()
                         .map(|c| c.model_version),
-                    &mut result.explicit,
+                    &mut ai.probability_explicit,
                 ),
                 (
                     ProjectFlagScanKind::AiGenerated,
@@ -922,7 +978,7 @@ impl ProjectFlagEngine {
                         .infer_ai_generated
                         .as_ref()
                         .map(|c| c.model_version),
-                    &mut result.ai_generated,
+                    &mut ai.probability_ai_generated,
                 ),
             ] {
                 if let Some(version) = version {
@@ -947,7 +1003,38 @@ impl ProjectFlagEngine {
                     .map_err(|e| anyhow!("{e:#}"))?;
                 }
             }
-            context.ai.images.push(result);
+            let metadata_hash = image_metadata_hash(image.url.as_str());
+            if let Some(metadata) = load_scan(
+                &self.ro_pool,
+                ProjectFlagScanKind::ImageMetadata,
+                metadata_hash.as_bytes(),
+                IMAGE_METADATA_VERSION,
+            )
+            .await
+            .map_err(|e| anyhow!("{e:#}"))?
+            {
+                (ai.width, ai.height) = image_metadata_dimensions(&metadata);
+            }
+            let raw_url = image.url.to_string();
+            let url = image
+                .image_url
+                .as_ref()
+                .map(ToString::to_string)
+                .unwrap_or_else(|| raw_url.clone());
+            match image.source {
+                Some(ProjectImageSource::Icon) => {
+                    context.images.icon = Some(FlagImage { url, raw_url, ai });
+                }
+                Some(ProjectImageSource::Gallery { id }) => {
+                    context.images.gallery.push(FlagGalleryImage {
+                        id: GalleryImageId(id as u32),
+                        url,
+                        raw_url,
+                        ai,
+                    });
+                }
+                None => {}
+            }
         }
         for rule in rules {
             context.ai.decisions_by_rule.insert(
@@ -977,7 +1064,8 @@ impl ProjectFlagEngine {
             files,
             patterns,
             self.file_host.as_ref(),
-            &DOWNLOADS,
+            &self.downloads,
+            &self.scanner_config.archive_scan,
         )
         .await?;
         Ok(context)
@@ -1285,14 +1373,53 @@ mod ai_context_tests {
 
     #[test]
     fn absent_probabilities_serialize_as_null() {
-        let image = FlagAiImage {
-            url: "https://cdn.example/image.png".into(),
-            explicit: None,
-            ai_generated: None,
+        let ai = FlagImageAi::default();
+        let value = serde_json::to_value(ai).unwrap();
+        assert_eq!(value["probability_explicit"], serde_json::Value::Null);
+        assert_eq!(value["probability_ai_generated"], serde_json::Value::Null);
+        assert_eq!(value["width"], serde_json::Value::Null);
+        assert_eq!(value["height"], serde_json::Value::Null);
+    }
+
+    #[test]
+    fn images_context_serializes_metadata_and_cached_scores() {
+        let images = FlagImages {
+            icon: Some(FlagImage {
+                url: "https://cdn.example/icon.webp".into(),
+                raw_url: "https://cdn.example/icon.png".into(),
+                ai: FlagImageAi {
+                    width: NonZero::new(96),
+                    height: NonZero::new(96),
+                    probability_explicit: Some(0.1),
+                    probability_ai_generated: None,
+                },
+            }),
+            gallery: vec![FlagGalleryImage {
+                id: GalleryImageId(7),
+                url: "https://cdn.example/gallery.webp".into(),
+                raw_url: "https://cdn.example/gallery.png".into(),
+                ai: FlagImageAi {
+                    width: None,
+                    height: None,
+                    probability_explicit: None,
+                    probability_ai_generated: Some(0.9),
+                },
+            }],
         };
-        let value = serde_json::to_value(image).unwrap();
-        assert_eq!(value["explicit"], serde_json::Value::Null);
-        assert_eq!(value["ai_generated"], serde_json::Value::Null);
+
+        let value = serde_json::to_value(images).unwrap();
+        assert_eq!(value["icon"]["ai"]["width"], 96);
+        assert_eq!(value["icon"]["ai"]["probability_explicit"], 0.1);
+        assert_eq!(
+            value["icon"]["ai"]["probability_ai_generated"],
+            serde_json::Value::Null
+        );
+        assert_eq!(
+            value["gallery"][0]["id"],
+            serde_json::to_value(GalleryImageId(7)).unwrap()
+        );
+        assert_eq!(value["gallery"][0]["ai"]["probability_ai_generated"], 0.9);
+        assert_eq!(value["gallery"][0]["ai"]["width"], serde_json::Value::Null);
     }
 
     #[test]

@@ -315,16 +315,20 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn evaluate_and_apply_rules(
         self: Arc<Self>,
-        _ctx: ActivityContext,
+        ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<bool, ActivityError> {
+        let approval_workflow = input
+            .approval_due
+            .then(|| approve::activity_execution(&self.temporal, &ctx))
+            .transpose()?;
         match run_rules::reconcile_rules(
             &self.engine,
             &self.pool,
             input.project_id().into(),
             input.ruleset_id(),
             input.approval_due,
-            input.approval_due.then(|| self.temporal.clone()),
+            approval_workflow,
         )
         .await
         {
@@ -336,7 +340,7 @@ impl ProjectFlagActivities {
                     self.kafka.clone(),
                 )
                 .await
-                .map_err(|error| ActivityError::from(anyhow::anyhow!("{error}")))?;
+                .map_err(ActivityError::from)?;
                 Ok(true)
             }
             Err(error)

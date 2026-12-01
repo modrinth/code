@@ -132,6 +132,12 @@ const packages = [
 		description: 'URL parsing, properties, and query parameters.',
 		docs: 'https://docs.rs/rhai-url/0.0.6/rhai_url/',
 	},
+	{
+		name: 'rhai-regex',
+		description:
+			'Regular expressions exposed as regex::is_match, regex::find, regex::find_all, and regex::replace_all.',
+		docs: 'https://docs.rs/regex/latest/regex/#syntax',
+	},
 ]
 
 const client = injectModrinthClient()

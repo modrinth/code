@@ -1,4 +1,5 @@
 use crate::util::temporal::TemporalClient;
+use crate::workflow::project_flag::approve::ApprovalHandle;
 use anyhow::anyhow;
 use xredis::RedisPool;
 
@@ -445,7 +446,7 @@ pub(crate) async fn delayed_auto_approval_eligible(
     pool: &PgPool,
     redis: &RedisPool,
     approve_without_ruleset: bool,
-    approval_workflow: Option<&temporalio_client::Client>,
+    approval_workflow: Option<&ApprovalHandle>,
     schedule: Option<&crate::workflow::project_flag::approve::ApprovalSchedule>,
 ) -> Result<bool, ApiError> {
     let mut transaction = pool
@@ -482,10 +483,9 @@ pub(crate) async fn delayed_auto_approval_eligible(
     if let Some(schedule) = schedule {
         if !eligible
             || !match approval_workflow {
-                Some(temporal) => {
+                Some(handle) => {
                     crate::workflow::project_flag::approve::approval_permitted(
-                        temporal,
-                        project_id.into(),
+                        handle,
                     )
                     .await
                     .internal_context(
@@ -526,10 +526,9 @@ pub(crate) async fn delayed_auto_approval_eligible(
         && approve_without_ruleset
         && deployed.is_none()
         && match approval_workflow {
-            Some(temporal) => {
+            Some(handle) => {
                 crate::workflow::project_flag::approve::approval_permitted(
-                    temporal,
-                    project_id.into(),
+                    handle,
                 )
                 .await
                 .internal_context("checking workflow approval permission")?
@@ -984,7 +983,7 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
     pool: &PgPool,
     redis: &RedisPool,
     approval_due: bool,
-    approval_workflow: Option<&temporalio_client::Client>,
+    approval_workflow: Option<&ApprovalHandle>,
     auto_withhold_enabled: bool,
 ) -> Result<(), ApiError> {
     use db_models::project_flag_item::ProjectFlag;
@@ -1150,10 +1149,9 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
     if approval_due
         && desired == Some(ProjectReviewOutcome::Approved)
         && match approval_workflow {
-            Some(temporal) => {
+            Some(handle) => {
                 crate::workflow::project_flag::approve::approval_permitted(
-                    temporal,
-                    project_id.into(),
+                    handle,
                 )
                 .await
                 .internal_context("checking workflow approval permission")?
@@ -1382,9 +1380,11 @@ impl PreparedMutations {
         self.commit_without_reconciliation(transaction, redis)
             .await?;
         for execution in approval_executions {
-            crate::workflow::project_flag::approve::finish_execution(execution)
-                .await
-                .internal_context("completing approval execution")?;
+            crate::workflow::project_flag::approve::terminate_execution(
+                execution,
+            )
+            .await
+            .internal_context("terminating approval execution")?;
         }
         self.dispatch_reconciliation(temporal).await
     }
@@ -1493,22 +1493,22 @@ pub(crate) async fn finalize_project_edit(
         None
     };
     if entered_review {
-        crate::workflow::project_flag::approve::finish_execution(
+        crate::workflow::project_flag::approve::terminate_execution(
             approval_execution.clone(),
         )
         .await
-        .internal_context("completing previous review approval execution")?;
+        .internal_context("terminating previous review approval execution")?;
     }
     transaction
         .commit()
         .await
         .internal_context("committing project mutation")?;
     if !state.in_review() {
-        crate::workflow::project_flag::approve::finish_execution(
+        crate::workflow::project_flag::approve::terminate_execution(
             approval_execution,
         )
         .await
-        .internal_context("completing approval execution")?;
+        .internal_context("terminating approval execution")?;
     }
 
     db_models::DBProject::clear_cache(
@@ -1677,7 +1677,9 @@ mod tests {
                 assert!(cached.inner.in_review);
                 crate::queue::moderation::project_flag::sort_versions_newest_first(&mut state.versions);
                 let context = FlagContext {
-                    ai: crate::queue::moderation::project_flag::FlagAiContext::default(), project: state.project,
+                    ai: crate::queue::moderation::project_flag::FlagAiContext::default(),
+                    images: crate::queue::moderation::project_flag::FlagImages::default(),
+                    project: state.project,
                     team: FlagTeam { id: state.data.inner.team_id.into(), members: vec![] },
                     users: vec![], organization: None, scanned_files: vec![],
                     versions: state.versions, disclosures: vec![], attributions: vec![],
