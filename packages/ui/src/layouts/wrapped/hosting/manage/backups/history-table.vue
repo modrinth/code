@@ -56,6 +56,7 @@
 				<div class="flex items-center justify-end gap-1">
 					<Button
 						v-tooltip="restoreDisabled"
+						class="!text-secondary [&>svg]:!text-secondary"
 						:disabled="!!restoreDisabled"
 						@click="emit('restore', backup)"
 					>
@@ -141,6 +142,7 @@
 							v-tooltip="restoreDisabled ?? formatMessage(messages.restore)"
 							:label="formatMessage(messages.restore)"
 							:circular="false"
+							class="[&>svg]:!text-secondary"
 							:disabled="!!restoreDisabled"
 							@click="emit('restore', backup)"
 						>
