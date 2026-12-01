@@ -28,7 +28,7 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	tabsLabel: { id: 'app.library.tabs.label', defaultMessage: 'Library sections' },
 	installedTab: { id: 'app.library.tabs.installed', defaultMessage: 'Installed' },
-	availableTab: { id: 'app.library.tabs.available', defaultMessage: 'Available' },
+	availableTab: { id: 'app.library.tabs.cloud', defaultMessage: 'Cloud' },
 	searchLabel: { id: 'app.library.search.label', defaultMessage: 'Search instances' },
 	searchPlaceholder: {
 		id: 'app.library.search.instances-placeholder',
