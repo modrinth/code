@@ -373,6 +373,7 @@ const props = withDefaults(
 		animateDropdown: true,
 		dropdownAlign: 'left',
 		outsideClickIgnore: () => [],
+		ariaLabelledby: undefined,
 	},
 )
 

@@ -7,10 +7,7 @@
 		<h1 class="mb-4 mt-0 text-3xl font-semibold">Moderation</h1>
 		<NavTabs :links="moderationLinks" class="mb-4 hidden sm:flex" />
 		<div class="mb-4 sm:hidden">
-			<SegmentedControl
-				v-model="selectedChip"
-				:items="mobileNavOptions"
-			/>
+			<SegmentedControl v-model="selectedChip" :items="mobileNavOptions" />
 		</div>
 		<NuxtPage />
 	</div>

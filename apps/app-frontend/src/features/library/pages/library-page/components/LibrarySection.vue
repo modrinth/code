@@ -68,8 +68,7 @@ const messages = defineMessages({
 	},
 	emptyAvailableDescription: {
 		id: 'app.library.empty.available.description',
-		defaultMessage:
-			"Any shared instances that aren't installed on this device will appear here.",
+		defaultMessage: "Any shared instances that aren't installed on this device will appear here.",
 	},
 	newInstance: {
 		id: 'app.library.context-menu.create-instance',
@@ -322,7 +321,7 @@ function handleToggleInstance(groupId: string, instanceId: string, shiftKey: boo
 								"
 							/>
 						</div>
-	
+
 						<Draggable
 							:list="draggableGroups"
 							class="flex flex-col"
@@ -367,7 +366,7 @@ function handleToggleInstance(groupId: string, instanceId: string, shiftKey: boo
 							</template>
 						</Draggable>
 					</div>
-	
+
 					<TransitionGroup
 						v-else-if="groupsLoaded"
 						:css="animationsReady"
