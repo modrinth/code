@@ -3441,7 +3441,7 @@ const VERSIONS: VersionEntry[] = [
 		product: 'app',
 		version: '0.10.16',
 		body: `## Security fixes
-- Fixed a security vulnerability with .mrpack import zip parsing.
+- Fixed a security vulnerability with .mrpack import zip parsing. Thanks to [Thinkseal](https://github.com/Thinkseal) for reporting this.
 
 ## Improvements
 - Fixed stacking multiple instance wrapper commands.
