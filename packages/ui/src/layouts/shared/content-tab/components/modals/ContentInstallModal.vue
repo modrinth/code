@@ -49,11 +49,7 @@
 			<span class="font-semibold text-contrast">
 				{{ formatMessage(messages.instanceType) }}
 			</span>
-			<SegmentedControl
-				v-model="tab"
-				:items="tabs"
-				:format-label="formatTabLabel"
-			/>
+			<SegmentedControl v-model="tab" :items="tabs" :format-label="formatTabLabel" />
 		</div>
 
 		<div class="h-px bg-divider" />

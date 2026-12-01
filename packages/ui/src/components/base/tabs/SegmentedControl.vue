@@ -16,6 +16,7 @@ const props = withDefaults(
 		equalWidth?: boolean
 	}>(),
 	{
+		ariaLabel: undefined,
 		formatLabel: (item: T) => String(item),
 		neutralItems: () => [],
 		disabled: false,
@@ -29,7 +30,9 @@ const props = withDefaults(
 const selected = defineModel<T | null>()
 
 const selectedIndex = computed(() => props.items.indexOf(selected.value as T))
-const color = computed(() => (props.neutralItems.includes(selected.value as T) ? 'neutral' : 'green'))
+const color = computed(() =>
+	props.neutralItems.includes(selected.value as T) ? 'neutral' : 'green',
+)
 
 function isItemDisabled(item: T) {
 	return props.disabled || props.disabledItems.includes(item)

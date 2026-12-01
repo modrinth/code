@@ -6524,9 +6524,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "검색과 일치하는 서버가 없습니다."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "서버를 찾을 수 없습니다."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "검색과 일치하는 공유된 서버가 없습니다."
   },
@@ -6563,9 +6560,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "공유된 서버"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "관리 결제로 이동"
   },
@@ -6586,9 +6580,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "서버 잠금 해제됨"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "내 서버"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {일} other {일}} <hours-count>{hours}</hours-count> {hours, plural, one {시간} other {시간}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {분} other {분}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {초} other {초}} 남음..."

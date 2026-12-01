@@ -6548,9 +6548,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Żaden z Twoich serwerów nie pasuje do Twojego wyszukiwania."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Nie znaleziono żadnych serwerów."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Żaden z Twoich współdzielonych serwerów nie pasuje do Twojego wyszukiwania."
   },
@@ -6587,9 +6584,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Współdzielone serwery"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Przejdź do rozliczeń administratora"
   },
@@ -6610,9 +6604,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Serwer odblokowany"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Twoje serwery"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {dzień} other {dni}}, <hours-count>{hours}</hours-count> {hours, plural, one {godzina} few {godziny} other {godzin}}, <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minuta} few {minuty} other {minut}}, <seconds-count>{seconds}</seconds-count> {seconds, plural, one {sekunda} few {sekundy} other {sekund}} do końca..."
