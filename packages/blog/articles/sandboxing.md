@@ -46,10 +46,10 @@ For now, the sandbox is disabled by default for all instances. We encourage you 
 
 ## Managing your sandbox settings
 
-You can configure the sandbox globally in the Modrinth App's settings. This includes when the sandbox is enabled and any additional permissions you'd like your instances to have, such as access to specific files or folders on your computer.
+You can configure the sandbox globally in Modrinth App's settings. This includes when the sandbox is enabled and any additional permissions you'd like your instances to have, such as access to specific files or folders on your computer.
 
 <div class="video-wrapper mb-8">
-	<video autoplay loop muted playsinline aria-label="Customizing the sandboxing settings for an instance in the Modrinth App, then confirming the risks shown in the Disable the sandbox dialog.">
+	<video autoplay loop muted playsinline aria-label="Customizing the sandboxing settings for an instance in Modrinth App, then confirming the risks shown in the Disable the sandbox dialog.">
 		<source src="/news/article/sandboxing/settings.webm" type="video/webm" />
 	</video>
 </div>
