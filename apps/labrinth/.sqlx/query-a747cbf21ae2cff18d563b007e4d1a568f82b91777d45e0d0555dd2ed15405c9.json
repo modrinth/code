@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    INSERT INTO project_flag_run_results\n                        (id, run_id, project_id, effective_flags, num_flags, proposed_review_outcome, error, skipped)\n                    VALUES ($1, $2, $3, $4, 0, $5, $6, $7)\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Jsonb",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a747cbf21ae2cff18d563b007e4d1a568f82b91777d45e0d0555dd2ed15405c9"
+}

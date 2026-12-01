@@ -1,0 +1,51 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH results AS MATERIALIZED (\n                SELECT results.effective_flags, results.error, results.proposed_review_outcome\n                FROM project_flag_run_results AS results\n                INNER JOIN mods AS projects ON projects.id = results.project_id\n                WHERE results.run_id = $1\n\n            ), flag_counts AS (\n                SELECT flags.key, COUNT(*) AS count\n                FROM results\n                CROSS JOIN LATERAL (\n                    SELECT DISTINCT flag->>'key' AS key\n                    FROM jsonb_array_elements(results.effective_flags) AS flag\n                ) AS flags\n                GROUP BY flags.key\n            )\n            SELECT\n                COALESCE((SELECT jsonb_object_agg(key, count) FROM flag_counts), '{}'::jsonb) AS \"flag_counts!: sqlx::types::Json<BTreeMap<String, i64>>\",\n                COUNT(*) FILTER (WHERE jsonb_array_length(effective_flags) > 0) AS \"total_flagged!\",\n                COUNT(*) FILTER (WHERE proposed_review_outcome = 'approved') AS \"approved!\",\n                COUNT(*) FILTER (WHERE proposed_review_outcome = 'withheld') AS \"withheld!\",\n                COUNT(*) FILTER (WHERE error IS NOT NULL) AS \"total_errors!\"\n            FROM results\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "flag_counts!: sqlx::types::Json<BTreeMap<String, i64>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "total_flagged!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "approved!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "withheld!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "total_errors!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "0e9c3e881cfc7e703f260c87f5276983d2718d92354189bb67c6dbfeefebf372"
+}

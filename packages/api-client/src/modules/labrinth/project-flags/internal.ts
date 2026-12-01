@@ -16,6 +16,7 @@ import type {
 	ProjectFlagRunActivity,
 	ProjectFlagRunResults,
 	SaveProjectFlagModuleRequest,
+	StartProjectFlagRunRequest,
 } from './types'
 
 export class LabrinthProjectFlagsInternalModule extends AbstractModule {
@@ -143,11 +144,12 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
-	public async startRun(): Promise<ProjectFlagRun> {
+	public async startRun(data: StartProjectFlagRunRequest = {}): Promise<ProjectFlagRun> {
 		return this.client.request<ProjectFlagRun>('/moderation/project-flag/rules/run', {
 			api: 'labrinth',
 			version: 'internal',
 			method: 'POST',
+			body: data,
 			retry: false,
 		})
 	}
@@ -195,8 +197,8 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			{
 				api: 'labrinth',
 				version: 'internal',
-				method: 'GET',
-				params,
+				method: 'QUERY',
+				body: params,
 			},
 		)
 	}

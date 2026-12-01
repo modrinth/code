@@ -1,8 +1,9 @@
+// `esm-resolver` reads the global `ace`, so `ace-core` must be evaluated first.
+// eslint-disable-next-line simple-import-sort/imports
+import ace from './ace-core'
 import 'ace-builds/esm-resolver'
 
 import cssText from '@modrinth/assets/styles/ace.css?raw'
-
-import ace from './ace-core'
 
 ace['define'](
 	'ace/theme/modrinth',

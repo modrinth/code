@@ -26,6 +26,7 @@ impl Config {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default)]
 pub struct ProjectFlags {
+    pub archive_scan: ArchiveScan,
     /// Allow automatic approval after the configured delay and final checks.
     pub auto_approve_enabled: bool,
     /// Allow project flag rules to automatically withhold projects.
@@ -47,6 +48,7 @@ pub struct ProjectFlags {
 impl Default for ProjectFlags {
     fn default() -> Self {
         Self {
+            archive_scan: ArchiveScan::default(),
             auto_approve_enabled: false,
             auto_withhold_enabled: false,
             auto_approve_min_delay: Duration::ZERO,
@@ -56,6 +58,36 @@ impl Default for ProjectFlags {
             infer_ai_generated: None,
             inference_requests_limit: NonZero::new(20).unwrap(),
             inference_requests_window: Duration::from_secs(3600),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default)]
+pub struct ArchiveScan {
+    /// Maximum concurrent artifact downloads and scans per engine, shared by its clones.
+    pub download_concurrency: NonZero<usize>,
+    /// Maximum buffered artifact size in bytes.
+    pub max_artifact_bytes: u64,
+    /// Maximum scanned text file size in bytes.
+    pub max_text_bytes: u64,
+    /// Maximum cumulative downloaded and decompressed bytes per project scan.
+    pub max_total_bytes: u64,
+    /// Maximum archive entries per project scan, including directories.
+    pub max_entries: usize,
+    /// Maximum archive nesting layers, including the uploaded archive.
+    pub max_depth: usize,
+}
+
+impl Default for ArchiveScan {
+    fn default() -> Self {
+        Self {
+            download_concurrency: NonZero::new(8).unwrap(),
+            max_artifact_bytes: 512 * 1024 * 1024,
+            max_text_bytes: 8 * 1024 * 1024,
+            max_total_bytes: 2 * 1024 * 1024 * 1024,
+            max_entries: 1_000_000,
+            max_depth: 4,
         }
     }
 }

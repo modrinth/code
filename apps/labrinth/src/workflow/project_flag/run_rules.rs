@@ -2,6 +2,7 @@ use std::{collections::BTreeMap, sync::Arc};
 
 use anyhow::{Context, Result, anyhow};
 
+use super::approve::ApprovalHandle;
 use super::run::RunSnapshot;
 use super::scan_cache::ProjectFlagScanKind;
 use crate::{
@@ -31,7 +32,7 @@ pub(super) async fn reconcile_rules(
     project_id: DBProjectId,
     ruleset_id: Option<uuid::Uuid>,
     approval_due: bool,
-    approval_workflow: Option<temporalio_client::Client>,
+    approval_workflow: Option<ApprovalHandle>,
 ) -> Result<()> {
     if !super::project_in_review(pool, project_id.into()).await? {
         return Ok(());
@@ -97,7 +98,7 @@ async fn scan_batch_inner(
         &temporalio_client::Client,
         &temporalio_sdk::activities::ActivityContext,
     )>,
-    approval_workflow: Option<&temporalio_client::Client>,
+    approval_workflow: Option<&ApprovalHandle>,
 ) -> Result<()> {
     let snapshot_hash = if run_id.is_none() {
         Some(super::scan_cache::rules_input_hash(&snapshot)?)
