@@ -1,6 +1,6 @@
 ---
 title: 'Sandboxing: A safer way to play with mods'
-summary: We need help testing our new beta anti-malware feature.
+summary: We need your help testing our new safety feature with your mods.
 date: 2026-12-01T12:00:00+00:00
 authors: [BLF3MwX8, xSQqYYIN, bOHH0P9Z, AJfd8YH6]
 ---
@@ -23,6 +23,7 @@ If you run into any issues, let us know in the #sandboxing channel on our [Disco
 - It's disabled by default for the initial release.
 - Please enable it, test your projects, and report issues.
 - Sandboxing crate: [modrinth-sandbox](https://github.com/modrinth/code/tree/main/packages/modrinth-sandbox)
+- For more technical details about how our sandboxing works under the hood, [check out this article](https://support.modrinth.com/en/articles/18689719-sandboxing-technical-details).
 
 ## What is sandboxing?
 
