@@ -40,6 +40,11 @@ const messages = defineMessages({
 		defaultMessage:
 			'{count, plural, one {# heading} other {# headings}} in your description {count, plural, one {is} other {are}} too long. Headings should be concise and act as section titles, not full sentences.',
 	},
+	longWithDetectedHeadings: {
+		id: 'nags.long-headers.description-with-detected-headings',
+		defaultMessage:
+			'{count, plural, one {# heading} other {# headings}} in your description {count, plural, one {is} other {are}} too long. Headings should be concise and act as section titles, not full sentences. Detected: {value}',
+	},
 	altTitle: { id: 'nags.missing-alt-text.title', defaultMessage: 'Add image alt text' },
 	alt: {
 		id: 'nags.missing-alt-text.description',
@@ -108,7 +113,12 @@ export const descriptionNags = {
 	},
 	'long-headers': {
 		title: messages.longTitle,
-		description: messages.long,
+		description: ({ nag }) => {
+			const values = nag.details?.values
+			return Array.isArray(values) && values.length > 0
+				? messages.longWithDetectedHeadings
+				: messages.long
+		},
 		destination: 'description',
 	},
 	'missing-alt-text': {

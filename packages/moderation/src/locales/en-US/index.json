@@ -218,6 +218,9 @@
   "nags.long-headers.description": {
     "defaultMessage": "{count, plural, one {# heading} other {# headings}} in your description {count, plural, one {is} other {are}} too long. Headings should be concise and act as section titles, not full sentences."
   },
+  "nags.long-headers.description-with-detected-headings": {
+    "defaultMessage": "{count, plural, one {# heading} other {# headings}} in your description {count, plural, one {is} other {are}} too long. Headings should be concise and act as section titles, not full sentences. Detected: {value}"
+  },
   "nags.long-headers.title": {
     "defaultMessage": "Shorten headings"
   },
