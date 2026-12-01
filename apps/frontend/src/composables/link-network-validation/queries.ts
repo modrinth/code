@@ -53,7 +53,12 @@ export async function validateProjectLinkNetwork(
 		}
 		if (check.image) return
 
-		const unavailable = await isGithubLinkUnavailable(queryClient, client, check.url)
+		const unavailable = await isGithubLinkUnavailable(
+			queryClient,
+			client,
+			check.url,
+			check.field === 'issues',
+		)
 		return unavailable ? linkNag(check, 'unverifiable', 'warning') : undefined
 	})
 	return results.filter((nag) => nag !== undefined)

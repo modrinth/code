@@ -57,6 +57,7 @@ export async function isGithubLinkUnavailable(
 	queryClient: QueryClient,
 	client: AbstractModrinthClient,
 	url: string,
+	isIssueTrackerField: boolean,
 ): Promise<boolean> {
 	const link = parseGithubLink(url)
 	if (!link) return false
@@ -85,7 +86,11 @@ export async function isGithubLinkUnavailable(
 			repositoryLink.issueTracker
 		)
 			return true
-		return link.issueTracker && (repository.archived === true || repository.has_issues === false)
+		return (
+			isIssueTrackerField &&
+			link.issueTracker &&
+			(repository.archived === true || repository.has_issues === false)
+		)
 	} catch (error) {
 		return error instanceof ModrinthApiError && (error.statusCode === 404 || error.statusCode === 410)
 	}

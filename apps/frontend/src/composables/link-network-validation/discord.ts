@@ -1,4 +1,4 @@
-import type { AbstractModrinthClient } from '@modrinth/api-client'
+import { type AbstractModrinthClient, ModrinthApiError } from '@modrinth/api-client'
 import type { QueryClient } from '@tanstack/vue-query'
 
 import { normalizeProjectUrl } from '../../helpers/project-url.ts'
@@ -7,6 +7,7 @@ import { fetchLinkMetadata } from './network.ts'
 const DISCORD_API = 'https://discord.com/api'
 const DISCORD_INVITE_DOMAINS = ['discord.com', 'discordapp.com']
 const DISCORD_SHORT_INVITE_DOMAIN = 'discord.gg'
+const DISCORD_UNKNOWN_INVITE = 10006
 
 interface DiscordInvite {
 	guild?: unknown
@@ -56,7 +57,14 @@ export async function isDiscordInviteInvalid(
 			!invite.guild ||
 			(typeof invite.expires_at === 'string' && Date.parse(invite.expires_at) <= Date.now())
 		)
-	} catch {
-		return false
+	} catch (error) {
+		if (!(error instanceof ModrinthApiError) || error.statusCode !== 404) return false
+		const response = error.responseData
+		return (
+			typeof response === 'object' &&
+			response !== null &&
+			'code' in response &&
+			response.code === DISCORD_UNKNOWN_INVITE
+		)
 	}
 }
