@@ -1217,9 +1217,10 @@ pub async fn launch_minecraft(
 
     let rpc_server = RpcServerBuilder::new().launch().await?;
 
+    let libraries_dir = state.directories.libraries_dir();
     let mut classpath = vec![client_path];
     classpath.extend(args::get_class_paths(
-        &state.directories.libraries_dir(),
+        &libraries_dir,
         version_info.libraries.as_slice(),
         &java_version.architecture,
         minecraft_updated,
@@ -1227,6 +1228,8 @@ pub async fn launch_minecraft(
     let jvm_args = args::get_jvm_arguments(
         args.get(&d::minecraft::ArgumentType::Jvm)
             .map(|x| x.as_slice()),
+        &natives_dir,
+        &libraries_dir,
         &version_jar,
         *memory,
         Vec::from(java_args),

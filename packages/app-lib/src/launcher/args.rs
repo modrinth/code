@@ -100,6 +100,8 @@ pub fn get_lib_path(
 
 pub fn get_jvm_arguments(
     arguments: Option<&[Argument]>,
+    natives_path: &Path,
+    libraries_path: &Path,
     version_name: &str,
     memory: MemorySettings,
     custom_args: Vec<String>,
@@ -115,7 +117,13 @@ pub fn get_jvm_arguments(
             args,
             &mut parsed_arguments,
             |arg| {
-                Ok(parse_jvm_argument(arg.to_string(), version_name, java_arch))
+                parse_jvm_argument(
+                    arg.to_string(),
+                    natives_path,
+                    libraries_path,
+                    version_name,
+                    java_arch,
+                )
             },
             java_arch,
             quick_play_type,
@@ -171,15 +179,35 @@ const MIN_JAVA_FOR_BASE64_INTRINSICS_FLAG: u32 = 17;
 
 fn parse_jvm_argument(
     mut argument: String,
+    natives_path: &Path,
+    libraries_path: &Path,
     version_name: &str,
     java_arch: &str,
-) -> String {
+) -> crate::Result<String> {
     argument.retain(|c| !c.is_whitespace());
-    argument
+    Ok(argument
+        .replace(
+            "${natives_directory}",
+            &canonicalize(natives_path)
+                .context(crate::ErrorKind::LauncherError(format!(
+                    "specified natives path {} does not exist",
+                    natives_path.display()
+                )))?
+                .to_string_lossy(),
+        )
+        .replace(
+            "${library_directory}",
+            &canonicalize(libraries_path)
+                .context(crate::ErrorKind::LauncherError(format!(
+                    "specified libraries path {} does not exist",
+                    libraries_path.display()
+                )))?
+                .to_string_lossy(),
+        )
         .replace("${classpath_separator}", classpath_separator(java_arch))
         .replace("${launcher_name}", "theseus")
         .replace("${launcher_version}", env!("CARGO_PKG_VERSION"))
-        .replace("${version_name}", version_name)
+        .replace("${version_name}", version_name))
 }
 
 fn is_launcher_managed_jvm_argument(argument: &str) -> bool {
@@ -461,4 +489,64 @@ pub async fn get_processor_main_class(
     .await??;
 
     Ok(main_class)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::launcher::quick_play_version::{
+        QuickPlayServerVersion, QuickPlaySingleplayerVersion,
+    };
+
+    #[test]
+    fn module_path_arguments_are_preserved() -> crate::Result<()> {
+        // NeoForge passes `-p ${library_directory}/...` as separate arguments.
+        // `-p` must keep its resolved value, otherwise Java fails at startup
+        // with "-p requires module path specification".
+        let natives = tempfile::tempdir()?;
+        let libraries = tempfile::tempdir()?;
+        let libraries_path = canonicalize(libraries.path())?
+            .to_string_lossy()
+            .to_string();
+
+        let arguments = vec![
+            Argument::Normal("-p".to_string()),
+            Argument::Normal("${library_directory}/lib.jar".to_string()),
+            Argument::Normal(
+                "-DlibraryDirectory=${library_directory}".to_string(),
+            ),
+            Argument::Normal("-cp".to_string()),
+            Argument::Normal("${classpath}".to_string()),
+        ];
+
+        let parsed = get_jvm_arguments(
+            Some(&arguments),
+            natives.path(),
+            libraries.path(),
+            "1.21.1",
+            MemorySettings { maximum: 4096 },
+            Vec::new(),
+            "amd64",
+            21,
+            &QuickPlayType::None,
+            QuickPlayVersion {
+                server: QuickPlayServerVersion::Builtin,
+                singleplayer: QuickPlaySingleplayerVersion::Builtin,
+            },
+        )?;
+
+        assert!(parsed.iter().any(|arg| arg == "-p"));
+        assert!(
+            parsed
+                .iter()
+                .any(|arg| arg == &format!("{libraries_path}/lib.jar"))
+        );
+        assert!(parsed.iter().any(|arg| {
+            arg == &format!("-DlibraryDirectory={libraries_path}")
+        }));
+        assert!(!parsed.iter().any(|arg| arg == "-cp"));
+        assert!(!parsed.iter().any(|arg| arg.contains("${classpath}")));
+
+        Ok(())
+    }
 }
