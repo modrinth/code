@@ -202,8 +202,7 @@ export function useGameSettingsEditor(
 			const setting = settings.get(optionId)
 			if (!setting || value === null) continue
 			const unchanged =
-				setting.value_state === 'canonical' &&
-				canonicalValuesEqual(setting.canonical_value, value)
+				setting.value_state === 'canonical' && canonicalValuesEqual(setting.canonical_value, value)
 			if (unchanged) continue
 			edits.push({ option_id: optionId, canonical_value: value })
 		}

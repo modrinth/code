@@ -144,7 +144,9 @@ const messages = defineMessages({
 					:placeholder="formatMessage(messages.enterWidth)"
 					@focus="width.onFocus"
 					@blur="width.onBlur"
-					@update:model-value="(value) => (width.model = typeof value === 'number' ? value : undefined)"
+					@update:model-value="
+						(value) => (width.model = typeof value === 'number' ? value : undefined)
+					"
 				/>
 			</div>
 
@@ -166,7 +168,9 @@ const messages = defineMessages({
 					:placeholder="formatMessage(messages.enterHeight)"
 					@focus="height.onFocus"
 					@blur="height.onBlur"
-					@update:model-value="(value) => (height.model = typeof value === 'number' ? value : undefined)"
+					@update:model-value="
+						(value) => (height.model = typeof value === 'number' ? value : undefined)
+					"
 				/>
 			</div>
 		</div>

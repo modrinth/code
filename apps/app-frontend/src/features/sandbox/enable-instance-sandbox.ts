@@ -1,4 +1,4 @@
-import { type InstallJobSnapshot, installJobInstanceId } from '@/helpers/install'
+import { installJobInstanceId, type InstallJobSnapshot } from '@/helpers/install'
 import { edit, get } from '@/helpers/instance'
 
 export type InstallSandboxChoice = { sandbox: boolean }

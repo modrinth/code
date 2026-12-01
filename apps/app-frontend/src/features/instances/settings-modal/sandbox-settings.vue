@@ -24,7 +24,11 @@ const messages = defineMessages({
 const settingsQuery = useQuery(appSettingsQueryOptions())
 await settingsQuery.suspense().catch(handleError)
 
-const { source, values: overrides, update } = useSettingsSource<SandboxOverrides>({
+const {
+	source,
+	values: overrides,
+	update,
+} = useSettingsSource<SandboxOverrides>({
 	read: (current) => ({
 		mode: current.sandbox?.mode ?? null,
 		allow_network: current.sandbox?.allow_network ?? null,

@@ -133,8 +133,7 @@ const showAllScreenshots = computed(() => globalOptionsQuery.data.value!.screens
 
 const pendingQuickInstanceCount = ref<number | null>(null)
 const quickInstanceCount = computed(
-	() =>
-		pendingQuickInstanceCount.value ?? quickInstances.limit.value ?? QUICK_INSTANCE_LIMIT_MAX,
+	() => pendingQuickInstanceCount.value ?? quickInstances.limit.value ?? QUICK_INSTANCE_LIMIT_MAX,
 )
 
 function applyFeatureSettings(value: AppSettings): void {
