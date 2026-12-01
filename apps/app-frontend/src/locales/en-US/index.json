@@ -1436,8 +1436,8 @@
   "app.library.sort.name": {
     "message": "Name"
   },
-  "app.library.tabs.available": {
-    "message": "Available"
+  "app.library.tabs.cloud": {
+    "message": "Cloud"
   },
   "app.library.tabs.installed": {
     "message": "Installed"
