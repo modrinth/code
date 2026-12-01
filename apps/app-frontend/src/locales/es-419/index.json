@@ -1553,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Es necesario actualizar"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Se necesita una actualización para jugar en {name}. Por favor actualiza a a la versión más reciente para iniciar el juego."
-  },
   "app.nav.add-account": {
     "message": "Añadir una cuenta"
   },
@@ -3287,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Reintentar"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Guardar cambios"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Buscar configuraciones..."
   },
@@ -3307,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Opciones de juego"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Tienes cambios sin guardar."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Detener la sincronización de {setting} entre instancias"
@@ -4115,17 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Paquete de recursos"
   },
-
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Gestionar ajustes predeterminados"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Borrar {setting} a predeterminado"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Borrar a predeterminado"
-  },
-
   "instance.settings.sidebar.label.game": {
     "message": "Juego"
   },
@@ -4396,9 +4376,6 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "No sincronizar los servidores multijugador de esta instancia."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Administrar ajustes de sincronizacion"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Anula la sincronización para mantener la configuración propia de esta instancia."
   },
@@ -4431,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Ingresa el ancho..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Utilizando predeterminados"
   },
   "instance.shared-instance.error.title": {
     "message": "Algo ha salido mal"

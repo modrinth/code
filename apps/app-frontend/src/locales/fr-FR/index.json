@@ -1550,9 +1550,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Mise à jour requise"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Une mise à jour est requise pour jouer à {name}. Veuillez mettre à jour vers la dernière version pour lancer le jeu."
-  },
   "app.nav.add-account": {
     "message": "Ajouter un compte"
   },
@@ -3257,9 +3254,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Réessayer"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Enregistrer les paramètres"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Rechercher des paramètres..."
   },
@@ -3277,9 +3271,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Paramètres de jeu"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Vous avez des modifications non enregistrées."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Arrêter la synchronisation de {setting} entre les instances"
@@ -4085,17 +4076,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Pack de ressources"
   },
-
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Modifier les paramètres par défaut"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Réinitialiser {setting} aux paramètres par défaut"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Rétablir les paramètres par défaut"
-  },
-
   "instance.settings.sidebar.label.game": {
     "message": "Jeu"
   },
@@ -4366,9 +4346,6 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Conserver les serveurs multijoueurs de cette instance séparés des serveurs synchronisés."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Gérer les paramètres synchronisés"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Activer une exception pour conserver un paramètre synchronisé séparé pour cette instance."
   },
@@ -4401,9 +4378,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Entrer la largeur..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Utilisation des paramètres par défaut"
   },
   "instance.shared-instance.error.title": {
     "message": "Quelque chose s'est mal passé"
