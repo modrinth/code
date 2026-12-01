@@ -322,7 +322,6 @@ const columns = computed<TableColumn<InvitedPlayerColumn>[]>(() => {
 		{
 			key: 'username',
 			label: formatMessage(messages.username),
-			width: 'clamp(14rem, 30%, 26rem)',
 			enableSorting: true,
 			headerClass: '!pr-3',
 			cellClass: '!pr-3',
@@ -330,7 +329,7 @@ const columns = computed<TableColumn<InvitedPlayerColumn>[]>(() => {
 		{
 			key: 'joined',
 			label: formatMessage(messages.joined),
-			width: 'clamp(7rem, 14%, 12rem)',
+			width: '10rem',
 			enableSorting: true,
 			defaultSortDirection: 'desc',
 			headerClass: 'whitespace-nowrap !px-2',
@@ -339,7 +338,7 @@ const columns = computed<TableColumn<InvitedPlayerColumn>[]>(() => {
 		{
 			key: 'lastPlayed',
 			label: formatMessage(messages.lastPlayed),
-			width: 'clamp(7rem, 15%, 13rem)',
+			width: '10rem',
 			enableSorting: true,
 			headerClass: 'whitespace-nowrap !px-2',
 			cellClass: 'whitespace-nowrap !px-2',
@@ -350,7 +349,7 @@ const columns = computed<TableColumn<InvitedPlayerColumn>[]>(() => {
 			key: 'actions',
 			label: formatMessage(messages.actions),
 			align: 'right',
-			width: 'clamp(5.5rem, 7%, 7rem)',
+			width: '6rem',
 			headerClass: 'whitespace-nowrap !pl-2 !pr-4',
 			cellClass: 'whitespace-nowrap !pl-2 !pr-4',
 		})
