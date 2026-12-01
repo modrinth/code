@@ -48,6 +48,7 @@
 			</template>
 			<template #cell-view="{ row }">
 				<div class="flex items-center gap-2" data-no-row-click>
+					<Button :aria-label="`View run ${row.id}`" @click="openRun(row)">View</Button>
 					<IconButton
 						type="quiet"
 						color="red"
@@ -768,7 +769,9 @@ function cancelDeploy() {
 }
 
 async function copyProjectIds() {
-	if (!selectedRun.value || copyingProjectIds.value) return
+	const run = selectedRun.value
+	if (!run || copyingProjectIds.value) return
+	const runId = run.id
 	copyingProjectIds.value = true
 	copyProjectIdsError.value = null
 	try {
@@ -776,7 +779,7 @@ async function copyProjectIds() {
 		const pageSize = 200
 		let offset = 0
 		while (true) {
-			const page = await api.getRunResults(selectedRun.value.id, { limit: pageSize, offset })
+			const page = await api.getRunResults(runId, { limit: pageSize, offset })
 			ids.push(...page.results.map((result) => result.project.id))
 			offset += page.results.length
 			if (page.results.length === 0 || offset >= page.total) break

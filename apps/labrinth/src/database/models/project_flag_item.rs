@@ -1253,46 +1253,55 @@ mod skipped_result_tests {
             assert!(DBProjectFlagRunResult::list(run_id, 1, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap().flag_counts.is_none());
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
-            DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
+            let summary = DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
+            assert_eq!(summary.total_flagged, 2);
+            assert_eq!(summary.total_errors, 1);
+            assert_eq!(summary.total_by_outcome.approved, 1);
+            assert_eq!(summary.total_by_outcome.withheld, 1);
+            assert_eq!(summary.flag_counts, BTreeMap::from([("shared".into(), 2), ("retained".into(), 1)]));
             for (limit, offset, expected_len) in [(1, 0, 1), (2, 2, 2), (1, 100, 0)] {
                 let results = DBProjectFlagRunResult::list(run_id, limit, offset, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
                 assert_eq!(results.results.len(), expected_len);
                 assert_eq!(results.total, 4);
 
-                assert_eq!(results.total_flagged, Some(2));
-                assert_eq!(results.total_errors, Some(1));
-                assert_eq!(results.total_by_outcome.as_ref().unwrap().approved, 1);
-                assert_eq!(results.total_by_outcome.as_ref().unwrap().withheld, 1);
-                assert_eq!(results.flag_counts, Some(BTreeMap::from([("shared".into(), 2), ("retained".into(), 1)])));
+                assert!(results.flag_counts.is_none());
+                assert!(results.total_flagged.is_none());
+                assert!(results.total_errors.is_none());
+                assert!(results.total_by_outcome.is_none());
             }
             sqlx::query!(r#"DELETE FROM mods WHERE id = $1"#, projects[0]).execute(pool).await.unwrap();
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
-            DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
+            let retried_summary = DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
             let retried = DBProjectFlagRunResult::list(run_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert_eq!(retried.total, 3);
             assert_eq!(retried.results.len(), 3);
+            assert!(retried.flag_counts.is_none());
 
-            assert_eq!(retried.total_flagged, Some(2));
-            assert_eq!(retried.flag_counts, Some(BTreeMap::from([("shared".into(), 2), ("retained".into(), 1)])));
+            assert_eq!(retried_summary.total_flagged, 1);
+            assert_eq!(retried_summary.total_errors, 1);
+            assert_eq!(retried_summary.total_by_outcome.approved, 1);
+            assert_eq!(retried_summary.total_by_outcome.withheld, 0);
+            assert_eq!(retried_summary.flag_counts, BTreeMap::from([("shared".into(), 1)]));
             let empty_id = ProjectFlagRunId(uuid::Uuid::now_v7());
             let historical = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert!(historical.flag_counts.is_none());
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, empty_id).await.unwrap();
-            DBProjectFlagRunResult::finalize_summary(empty_id, &mut transaction).await.unwrap();
+            let empty_summary = DBProjectFlagRunResult::finalize_summary(empty_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
             let empty = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert!(empty.results.is_empty());
-            assert!(empty.flag_counts.unwrap().is_empty());
             assert_eq!(empty.total, 0);
+            assert!(empty.flag_counts.is_none());
 
-            assert_eq!(empty.total_flagged, Some(0));
-            assert_eq!(empty.total_errors, Some(0));
-            assert_eq!(empty.total_by_outcome.as_ref().unwrap().approved, 0);
-            assert_eq!(empty.total_by_outcome.as_ref().unwrap().withheld, 0);
+            assert!(empty_summary.flag_counts.is_empty());
+            assert_eq!(empty_summary.total_flagged, 0);
+            assert_eq!(empty_summary.total_errors, 0);
+            assert_eq!(empty_summary.total_by_outcome.approved, 0);
+            assert_eq!(empty_summary.total_by_outcome.withheld, 0);
         }).await;
     }
 
