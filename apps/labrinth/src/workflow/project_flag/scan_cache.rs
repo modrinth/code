@@ -9,6 +9,7 @@ use crate::database::PgPool;
 pub(crate) enum ProjectFlagScanKind {
     Explicit,
     AiGenerated,
+    ImageMetadata,
     Text,
     Rules,
 }
@@ -18,6 +19,7 @@ impl ProjectFlagScanKind {
         match self {
             Self::Explicit => "explicit",
             Self::AiGenerated => "ai_generated",
+            Self::ImageMetadata => "image_metadata",
             Self::Text => "text",
             Self::Rules => "rules",
         }
@@ -117,6 +119,7 @@ mod tests {
         for (kind, name) in [
             (ProjectFlagScanKind::Explicit, "explicit"),
             (ProjectFlagScanKind::AiGenerated, "ai_generated"),
+            (ProjectFlagScanKind::ImageMetadata, "image_metadata"),
             (ProjectFlagScanKind::Text, "text"),
             (ProjectFlagScanKind::Rules, "rules"),
         ] {

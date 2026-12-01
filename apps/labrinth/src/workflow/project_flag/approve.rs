@@ -2,7 +2,8 @@ use std::{sync::Arc, time::Duration};
 
 use anyhow::{Context, Result};
 use temporalio_client::{
-    WorkflowIdConflictPolicy, WorkflowIdReusePolicy, WorkflowStartOptions,
+    WorkflowExecutionDescription, WorkflowIdConflictPolicy,
+    WorkflowIdReusePolicy, WorkflowStartOptions,
 };
 use temporalio_macros::{activities, workflow, workflow_methods};
 use temporalio_sdk::{
@@ -101,10 +102,10 @@ pub type ApprovalHandle = temporalio_client::WorkflowHandle<
     ApproveProjectWorkflow,
 >;
 
-pub async fn current_execution(
+async fn running_description(
     temporal: &temporalio_client::Client,
     project_id: ProjectId,
-) -> Result<Option<ApprovalHandle>> {
+) -> Result<Option<WorkflowExecutionDescription>> {
     let handle = temporal.get_workflow_handle::<ApproveProjectWorkflow>(
         format!("approve-project:{project_id}"),
     );
@@ -123,6 +124,20 @@ pub async fn current_execution(
     {
         return Ok(None);
     }
+    Ok(Some(description))
+}
+
+pub async fn current_execution(
+    temporal: &temporalio_client::Client,
+    project_id: ProjectId,
+) -> Result<Option<ApprovalHandle>> {
+    let Some(description) = running_description(temporal, project_id).await?
+    else {
+        return Ok(None);
+    };
+    let handle = temporal.get_workflow_handle::<ApproveProjectWorkflow>(
+        format!("approve-project:{project_id}"),
+    );
     let mut info = handle.info().clone();
     info.run_id = Some(description.run_id().to_owned());
     Ok(Some(temporalio_client::WorkflowHandle::new(
@@ -154,22 +169,20 @@ pub async fn terminate_execution(handle: Option<ApprovalHandle>) -> Result<()> {
     Ok(())
 }
 
+/// Reads the eventually consistent `auto_approval` memo instead of querying
+/// the workflow. Queries are buffered per execution by the Temporal server
+/// (`history.MaxBufferedQueryCount`, default 1), so a read endpoint can fail
+/// with `ResourceExhausted` during concurrent reads or while the worker is not
+/// processing tasks fast enough.
 pub async fn status(
     temporal: &temporalio_client::Client,
     project_id: ProjectId,
 ) -> Result<Option<ApprovalStatus>> {
-    match current_execution(temporal, project_id).await? {
-        Some(handle) => Ok(Some(
-            handle
-                .query(
-                    ApproveProjectWorkflow::status,
-                    (),
-                    temporalio_client::WorkflowQueryOptions::default(),
-                )
-                .await?,
-        )),
-        None => Ok(None),
-    }
+    let Some(description) = running_description(temporal, project_id).await?
+    else {
+        return Ok(None);
+    };
+    Ok(description.memo().get("auto_approval")?)
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

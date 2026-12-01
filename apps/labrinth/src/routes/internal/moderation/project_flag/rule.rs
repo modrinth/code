@@ -560,15 +560,26 @@ pub async fn get_run(
     Ok(web::Json(response))
 }
 
+#[derive(Deserialize, utoipa::ToSchema)]
+pub struct StartRun {
+    /// Project IDs to scan. If empty or omitted, every project in the review
+    /// queue is scanned.
+    #[serde(default)]
+    #[schema(default = json!([]))]
+    pub project_ids: Vec<ProjectId>,
+}
+
 #[utoipa::path(
     context_path = "/moderation/project-flag",
     tag = "moderation",
     security(("bearer_auth" = [])),
+    request_body = StartRun,
     responses((status = OK, body = ProjectFlagRunResponse))
 )]
 #[post("/rules/run")]
 pub async fn start_run(
     req: HttpRequest,
+    body: web::Json<StartRun>,
     temporal: web::Data<TemporalClient>,
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
@@ -584,14 +595,20 @@ pub async fn start_run(
     .await
     .auth_context("authenticating moderator")?;
 
-    let project_ids =
+    let project_ids = if body.project_ids.is_empty() {
         sqlx::query_scalar!(r#"SELECT id FROM mods WHERE in_review"#)
             .fetch_all(&**pool)
             .await
             .internal_context("fetching queued project IDs")?
             .into_iter()
             .map(crate::database::models::DBProjectId)
-            .collect();
+            .collect()
+    } else {
+        body.project_ids
+            .iter()
+            .map(|id| crate::database::models::DBProjectId::from(*id))
+            .collect()
+    };
     let mut transaction = pool
         .begin()
         .await

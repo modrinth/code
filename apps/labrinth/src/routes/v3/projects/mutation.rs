@@ -1677,7 +1677,9 @@ mod tests {
                 assert!(cached.inner.in_review);
                 crate::queue::moderation::project_flag::sort_versions_newest_first(&mut state.versions);
                 let context = FlagContext {
-                    ai: crate::queue::moderation::project_flag::FlagAiContext::default(), project: state.project,
+                    ai: crate::queue::moderation::project_flag::FlagAiContext::default(),
+                    images: crate::queue::moderation::project_flag::FlagImages::default(),
+                    project: state.project,
                     team: FlagTeam { id: state.data.inner.team_id.into(), members: vec![] },
                     users: vec![], organization: None, scanned_files: vec![],
                     versions: state.versions, disclosures: vec![], attributions: vec![],

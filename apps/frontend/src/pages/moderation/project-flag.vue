@@ -68,7 +68,7 @@
 					type="colored"
 					color="brand"
 					:disabled="!runsView || runsView.isStarting"
-					@click="runsView?.startRun()"
+					@click="runsView?.openStartRun()"
 				>
 					<LoaderCircleIcon v-if="runsView?.isStarting" class="animate-spin" />
 					<PlusIcon v-else />

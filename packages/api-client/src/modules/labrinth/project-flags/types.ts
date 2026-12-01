@@ -194,6 +194,12 @@ export type ProjectFlagRunResultSort =
 	| 'project_id'
 
 export type ListProjectFlagRunsParams = ListProjectFlagRulesParams
+
+export interface StartProjectFlagRunRequest {
+	/** Project IDs to scan. If empty or omitted, every project in the review queue is scanned. */
+	project_ids?: string[]
+}
+
 export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesParams {
 	/** Server-side result ordering. Defaults to stable project ID order. */
 	sort?: ProjectFlagRunResultSort

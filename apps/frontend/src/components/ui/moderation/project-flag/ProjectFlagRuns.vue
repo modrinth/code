@@ -7,9 +7,6 @@
 			Runs are listed from Temporal and remain available for its configured history retention
 			period. Stored evaluation results and deployed rulesets outlive that history.
 		</p>
-		<p v-if="startError" role="alert" class="m-0 text-red">
-			Could not start the run: {{ errorMessage(startError) }}
-		</p>
 		<div v-if="isPending" role="status" class="universal-card flex items-center gap-2">
 			<LoaderCircleIcon class="animate-spin" /> Loading project flag runs…
 		</div>
@@ -51,7 +48,6 @@
 			</template>
 			<template #cell-view="{ row }">
 				<div class="flex items-center gap-2" data-no-row-click>
-					<Button :aria-label="`View run ${row.id}`" @click="openRun(row)">View</Button>
 					<IconButton
 						type="quiet"
 						color="red"
@@ -113,6 +109,58 @@
 						<LoaderCircleIcon v-if="isDeleting" class="animate-spin" />
 						<TrashIcon v-else />
 						{{ isDeleting ? 'Deleting…' : 'Delete run' }}
+					</Button>
+				</div>
+			</div>
+		</NewModal>
+
+		<NewModal
+			ref="startRunModal"
+			header="Start run"
+			:disable-close="isStarting"
+			:on-hide="resetStartRun"
+		>
+			<div class="flex w-[36rem] max-w-full flex-col gap-4">
+				<p class="m-0 text-secondary">
+					Scan projects with the current staged rules. Starting a run does not deploy rules or apply
+					results.
+				</p>
+				<RadioButtons v-model="startMode" :items="startRunModes">
+					<template #default="{ item }">
+						{{
+							item === 'all' ? 'Full run (all projects in the review queue)' : 'Selected projects'
+						}}
+					</template>
+				</RadioButtons>
+				<div v-if="startMode === 'selected'" class="flex flex-col gap-2">
+					<label for="start-run-project-ids" class="font-semibold text-contrast">Project IDs</label>
+					<p class="m-0 text-sm text-secondary">One project ID per line.</p>
+					<Textarea
+						id="start-run-project-ids"
+						v-model="projectIdsInput"
+						:rows="8"
+						resize="vertical"
+						:disabled="isStarting"
+						placeholder="abcdefgh"
+					/>
+					<p class="m-0 text-sm text-secondary">
+						{{ projectIdInputs.length }}
+						{{ projectIdInputs.length === 1 ? 'project' : 'projects' }}
+					</p>
+				</div>
+				<p v-if="startError" role="alert" class="m-0 text-red">
+					Could not start the run: {{ errorMessage(startError) }}
+				</p>
+				<div class="flex justify-end gap-2">
+					<Button :disabled="isStarting" @click="startRunModal?.hide()">Cancel</Button>
+					<Button
+						type="colored"
+						color="brand"
+						:disabled="!canStartRun || isStarting"
+						@click="submitStartRun"
+					>
+						<LoaderCircleIcon v-if="isStarting" class="animate-spin" />
+						{{ isStarting ? 'Starting…' : 'Start run' }}
 					</Button>
 				</div>
 			</div>
@@ -233,13 +281,24 @@
 				</div>
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<h2 class="m-0 text-lg font-semibold text-contrast">Project results</h2>
-					<Combobox
-						v-model="resultsSort"
-						class="!w-full sm:!w-[16rem]"
-						:options="resultSortOptions"
-						placeholder="Sort by"
-					/>
+					<div class="flex flex-wrap items-center gap-2">
+						<Button :disabled="copyingProjectIds" @click="copyProjectIds">
+							<LoaderCircleIcon v-if="copyingProjectIds" class="animate-spin" />
+							<CheckIcon v-else-if="projectIdsCopied" />
+							<ClipboardCopyIcon v-else />
+							{{ projectIdsCopied ? 'Copied' : 'Copy Project IDs' }}
+						</Button>
+						<Combobox
+							v-model="resultsSort"
+							class="!w-full sm:!w-[16rem]"
+							:options="resultSortOptions"
+							placeholder="Sort by"
+						/>
+					</div>
 				</div>
+				<p v-if="copyProjectIdsError" role="alert" class="m-0 text-red">
+					Could not copy project IDs: {{ errorMessage(copyProjectIdsError) }}
+				</p>
 				<p v-if="resultsPending" role="status" class="m-0 flex items-center gap-2">
 					<LoaderCircleIcon class="animate-spin" /> Loading project results…
 				</p>
@@ -397,7 +456,13 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRunResultSort } from '@modrinth/api-client'
-import { ChevronRightIcon, LoaderCircleIcon, TrashIcon } from '@modrinth/assets'
+import {
+	CheckIcon,
+	ChevronRightIcon,
+	ClipboardCopyIcon,
+	LoaderCircleIcon,
+	TrashIcon,
+} from '@modrinth/assets'
 import {
 	Button,
 	Combobox,
@@ -405,9 +470,12 @@ import {
 	IconButton,
 	injectModrinthClient,
 	NewModal,
+	RadioButtons,
 	Table,
+	Textarea,
 } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useClipboard } from '@vueuse/core'
 
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
 
@@ -432,14 +500,30 @@ const { data: activity, error: activityError } = useQuery({
 const numScanning = computed(() => activity.value?.num_scanning ?? 0)
 const numWorkers = computed(() => activity.value?.num_workers ?? 0)
 const queryClient = useQueryClient()
+type StartRunMode = 'all' | 'selected'
+const startRunModal = useTemplateRef<InstanceType<typeof NewModal>>('startRunModal')
+const startRunModes: StartRunMode[] = ['all', 'selected']
+const startMode = ref<StartRunMode>('all')
+const projectIdsInput = ref('')
+const projectIdInputs = computed(() => [
+	...new Set(
+		projectIdsInput.value
+			.split(/\s+/)
+			.map((id) => id.trim())
+			.filter(Boolean),
+	),
+])
+const canStartRun = computed(() => startMode.value === 'all' || projectIdInputs.value.length > 0)
 const {
 	mutate: startRun,
 	isPending: isStarting,
 	error: startError,
+	reset: resetStartRun,
 } = useMutation({
-	mutationFn: () => api.startRun(),
+	mutationFn: (projectIds: string[]) => api.startRun({ project_ids: projectIds }),
 	retry: false,
 	onSuccess: async () => {
+		startRunModal.value?.hide()
 		offset.value = 0
 		await queryClient.invalidateQueries({ queryKey: ['moderation', 'project-flag', 'runs'] })
 	},
@@ -464,6 +548,9 @@ const {
 	},
 })
 const selectedSnapshot = ref<Run | null>(null)
+const { copy: copyToClipboard, copied: projectIdsCopied } = useClipboard({ copiedDuring: 2000 })
+const copyingProjectIds = ref(false)
+const copyProjectIdsError = ref<unknown>(null)
 const resultsOffset = ref(0)
 const resultsSort = ref<ProjectFlagRunResultSort>('project_id')
 const resultSortOptions: ComboboxOption<ProjectFlagRunResultSort>[] = [
@@ -650,7 +737,19 @@ watch(
 	},
 )
 
-defineExpose({ startRun, isStarting, numScanning, numWorkers })
+defineExpose({ openStartRun, isStarting, numScanning, numWorkers })
+
+function openStartRun() {
+	resetStartRun()
+	startMode.value = 'all'
+	projectIdsInput.value = ''
+	startRunModal.value?.show()
+}
+
+function submitStartRun() {
+	if (isStarting.value || !canStartRun.value) return
+	startRun(startMode.value === 'all' ? [] : projectIdInputs.value)
+}
 
 function confirmDelete(run: Run) {
 	resetDelete()
@@ -666,6 +765,28 @@ function closeDelete() {
 function cancelDeploy() {
 	confirmingDeploy.value = false
 	resetDeploy()
+}
+
+async function copyProjectIds() {
+	if (!selectedRun.value || copyingProjectIds.value) return
+	copyingProjectIds.value = true
+	copyProjectIdsError.value = null
+	try {
+		const ids: string[] = []
+		const pageSize = 200
+		let offset = 0
+		while (true) {
+			const page = await api.getRunResults(selectedRun.value.id, { limit: pageSize, offset })
+			ids.push(...page.results.map((result) => result.project.id))
+			offset += page.results.length
+			if (page.results.length === 0 || offset >= page.total) break
+		}
+		await copyToClipboard([...new Set(ids)].join('\n'))
+	} catch (error) {
+		copyProjectIdsError.value = error
+	} finally {
+		copyingProjectIds.value = false
+	}
 }
 
 function openRun(run: Run) {
