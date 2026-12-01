@@ -103,6 +103,10 @@ async function handleBack() {
 			/>
 		</template>
 
+		<template v-if="$slots.badges" #badges>
+			<slot name="badges" />
+		</template>
+
 		<template #metadata>
 			<PageHeaderMetadata>
 				<slot name="metadata">

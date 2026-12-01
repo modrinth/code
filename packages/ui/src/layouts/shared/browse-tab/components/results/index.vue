@@ -31,7 +31,7 @@ const messages = defineMessages({
 </script>
 
 <template>
-	<div class="search mt-1 [overflow-anchor:none]">
+	<div class="search mt-2 [overflow-anchor:none]">
 		<section v-if="view.loading.value" class="offline">
 			<component :is="ctx.loadingComponent ?? LoadingIndicator" />
 		</section>
