@@ -2,12 +2,10 @@
 	<div class="flex flex-col gap-2.5">
 		<span class="font-semibold text-contrast">Loaders</span>
 
-		<Chips
+		<SegmentedControl
 			v-model="loaderGroup"
 			:items="groupLabels"
-			:never-empty="true"
-			:capitalize="true"
-			size="small"
+			:format-label="capitalizeString"
 		/>
 
 		<div
@@ -41,7 +39,8 @@
 <script lang="ts" setup>
 import type { Labrinth } from '@modrinth/api-client'
 import { getLoaderIcon } from '@modrinth/assets'
-import { Chips, FormattedTag, TagItem } from '@modrinth/ui'
+import { FormattedTag, SegmentedControl, TagItem } from '@modrinth/ui'
+import { capitalizeString } from '@modrinth/utils'
 
 const selectedLoaders = defineModel<string[]>({ default: [] })
 

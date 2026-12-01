@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 
-import SegmentedControl from '../../components/base/SegmentedControl.vue'
+import SegmentedControl from '../../components/base/tabs/SegmentedControl.vue'
 
 const meta = {
 	title: 'Base/SegmentedControl',
@@ -61,4 +61,29 @@ export const NeutralItems: Story = {
 export const Disabled: Story = {
 	...Default,
 	args: { ...Default.args, disabled: true },
+}
+
+export const DisabledItems: Story = {
+	...Default,
+	args: {
+		...Default.args,
+		disabledItems: ['6h', '12h'],
+		disabledTooltip: 'Not available on your plan',
+	},
+}
+
+export const Overflowing: Story = {
+	...Default,
+	args: {
+		...Default.args,
+		items: ['Projects', 'Reports', 'External projects', 'Global traces', 'Delphi rules', 'Flags'],
+	},
+	render: (args) => ({
+		components: { SegmentedControl },
+		setup() {
+			const selected = ref('Reports')
+			return { args, selected }
+		},
+		template: '<div class="w-[320px]"><SegmentedControl v-bind="args" v-model="selected" /></div>',
+	}),
 }

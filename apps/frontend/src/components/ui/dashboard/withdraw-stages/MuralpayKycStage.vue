@@ -15,7 +15,7 @@
 					<span class="text-red">*</span>
 				</span>
 			</label>
-			<Chips
+			<SegmentedControl
 				v-model="entityType"
 				:items="['individual', 'business']"
 				:format-label="
@@ -24,8 +24,6 @@
 							? formatMessage(messages.privateIndividual)
 							: formatMessage(messages.businessEntity)
 				"
-				:never-empty="false"
-				:capitalize="false"
 			/>
 			<span class="leading-tight text-primary">
 				{{ formatMessage(messages.entityDescription) }}
@@ -220,13 +218,13 @@
 <script setup lang="ts">
 import {
 	Admonition,
-	Chips,
 	Combobox,
 	DatePicker,
 	defineMessages,
 	formFieldLabels,
 	formFieldPlaceholders,
 	Input,
+	SegmentedControl,
 	useVIntl,
 } from '@modrinth/ui'
 // TODO: Switch to using Muralpay's improved endpoint when it's available.

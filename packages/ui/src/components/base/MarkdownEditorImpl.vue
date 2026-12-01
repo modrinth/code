@@ -91,7 +91,7 @@
 				</span>
 			</label>
 			<div v-if="props.onImageUpload" class="image-strategy-chips">
-				<Chips
+				<SegmentedControl
 					v-model="imageUploadOption"
 					:items="['upload', 'link']"
 					:format-label="formatImageUploadOption"
@@ -355,11 +355,11 @@ import { defineMessages, type MessageDescriptor, useVIntl } from '../../composab
 import { commonMessages } from '../../utils/common-messages.ts'
 import { readCodeClipboard } from '../../utils/markdown-code'
 import NewModal from '../modal/NewModal.vue'
-import Chips from './Chips.vue'
 import FileInput from './FileInput.vue'
 import Input from './inputs/Input.vue'
 import InputFrame from './inputs/InputFrame.vue'
 import IntlFormatted from './IntlFormatted.vue'
+import SegmentedControl from './tabs/SegmentedControl.vue'
 import Toggle from './Toggle.vue'
 
 const { formatMessage } = useVIntl()

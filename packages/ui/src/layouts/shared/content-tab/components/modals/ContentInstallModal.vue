@@ -49,12 +49,10 @@
 			<span class="font-semibold text-contrast">
 				{{ formatMessage(messages.instanceType) }}
 			</span>
-			<Chips
+			<SegmentedControl
 				v-model="tab"
 				:items="tabs"
 				:format-label="formatTabLabel"
-				:never-empty="true"
-				:capitalize="false"
 			/>
 		</div>
 
@@ -204,11 +202,10 @@
 				<span class="font-semibold text-contrast">
 					{{ formatMessage(messages.loaderLabel) }}
 				</span>
-				<Chips
+				<SegmentedControl
 					v-model="selectedLoader"
 					:items="compatibleLoaders"
 					:format-label="formatLoaderLabel"
-					:never-empty="true"
 				/>
 			</div>
 
@@ -295,10 +292,10 @@ import { computed, ref, watch } from 'vue'
 import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
-import Chips from '#ui/components/base/Chips.vue'
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
 import LoadingIndicator from '#ui/components/base/LoadingIndicator.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { injectFilePicker } from '#ui/providers'

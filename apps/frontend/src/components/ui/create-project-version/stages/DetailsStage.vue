@@ -11,13 +11,11 @@
 			<span class="font-semibold text-contrast">
 				{{ formatMessage(messages.versionType) }} <span class="text-red">*</span>
 			</span>
-			<Chips
+			<SegmentedControl
 				v-model="draftVersion.version_type"
 				:items="['release', 'beta', 'alpha']"
-				:never-empty="true"
-				:capitalize="true"
+				:format-label="capitalizeString"
 				:disabled="isUploading"
-				hide-checkmark-icon
 			/>
 		</div>
 		<div class="flex flex-col gap-2">
@@ -64,14 +62,15 @@
 
 <script lang="ts" setup>
 import {
-	Chips,
 	defineMessages,
 	Input,
 	MarkdownEditor,
+	SegmentedControl,
 	Tabs,
 	type TabsTab,
 	useVIntl,
 } from '@modrinth/ui'
+import { capitalizeString } from '@modrinth/utils'
 
 import { useImageUpload } from '~/composables/image-upload.ts'
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
