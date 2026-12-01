@@ -2,7 +2,7 @@
 title: A safer way to play modded
 summary: We've sandboxed the Modrinth App to help protect your computer from malicious mods.
 date: 2026-12-01T12:00:00+00:00
-authors: [AJfd8YH6, xSQqYYIN, bOHH0P9Z]
+authors: [BLF3MwX8, xSQqYYIN, bOHH0P9Z, AJfd8YH6]
 ---
 
 Hey everyone,
