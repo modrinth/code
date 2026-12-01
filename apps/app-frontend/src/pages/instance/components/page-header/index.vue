@@ -16,27 +16,8 @@
 			/>
 		</template>
 
-		<template
-			v-if="instance.launch_blocked || (instance.shared_instance && !instance.quarantined)"
-			#badges
-		>
-			<PageHeaderBadgeItem
-				v-if="instance.launch_blocked"
-				:icon="LockIcon"
-				aria-label="Locked instance information"
-				class="!border-orange !bg-highlight-orange !text-orange"
-			>
-				Locked
-			</PageHeaderBadgeItem>
-			<PageHeaderBadgeItem
-				v-else
-				:tooltip="sharedInstanceTooltip"
-				aria-label="Shared instance information"
-				class="!border-blue !bg-highlight-blue !text-blue"
-			>
-				Shared
-				<UnknownIcon class="block size-4 shrink-0 text-current" aria-hidden="true" />
-			</PageHeaderBadgeItem>
+		<template #badges>
+			<InstanceHeaderBadges :instance="instance" />
 		</template>
 
 		<template #metadata>
@@ -173,14 +154,12 @@ import {
 	EyeIcon,
 	EyeOffIcon,
 	FolderOpenIcon,
-	LockIcon,
 	MoreVerticalIcon,
 	PackageIcon,
 	PlayIcon,
 	ReportIcon,
 	SettingsIcon,
 	StopCircleIcon,
-	UnknownIcon,
 } from '@modrinth/assets'
 import { Button, IconButton, SplitButton, TeleportOverflowMenu } from '@modrinth/ui'
 import {
@@ -191,7 +170,6 @@ import {
 	PageHeader,
 	PageHeaderActions,
 	PageHeaderBackButton,
-	PageHeaderBadgeItem,
 	PageHeaderMetadata,
 	PageHeaderMetadataFadeItem,
 	type RouteLinkTransition,
@@ -200,6 +178,7 @@ import {
 import { computed } from 'vue'
 
 import { instanceBrowseHeadingMessage } from '@/features/browse/use-instance-browse-target'
+import InstanceHeaderBadges from '@/features/instances/InstanceHeaderBadges.vue'
 import InstanceMetadataItems from '@/features/instances/InstanceMetadataItems.vue'
 import { formatPlaytime, playtimeMessages } from '@/features/instances/playtime'
 import { libraryInstanceMessages } from '@/features/library/messages'
@@ -247,14 +226,6 @@ const messages = defineMessages({
 	stopping: {
 		id: 'instance.action.stopping',
 		defaultMessage: 'Stopping...',
-	},
-	sharedInstanceTooltip: {
-		id: 'instance.shared-instance.tooltip',
-		defaultMessage: "This instance's content is being managed by someone else.",
-	},
-	sharedInstanceOwnerTooltip: {
-		id: 'instance.shared-instance.owner-tooltip',
-		defaultMessage: "This instance's content is being shared to other users.",
 	},
 })
 
@@ -322,13 +293,6 @@ const browseHeading = computed(() =>
 
 const isInstalling = computed(() => installingStages.includes(props.instance.install_stage))
 
-const sharedInstanceTooltip = computed(() =>
-	formatMessage(
-		props.instance.shared_instance?.role === 'owner'
-			? messages.sharedInstanceOwnerTooltip
-			: messages.sharedInstanceTooltip,
-	),
-)
 const playtimeLabel = computed(() => formatPlaytime(props.timePlayed, formatMessage))
 const serverPlayOptions = computed<ButtonMenuOption[]>(() => [
 	{

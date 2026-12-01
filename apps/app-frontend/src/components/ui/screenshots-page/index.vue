@@ -546,10 +546,11 @@ const screenshotGroupLayouts = computed<ScreenshotGroupLayout[]>(() => {
 				? SCREENSHOT_GRID_MIN_HEIGHT
 				: rowCount * screenshotCardHeight.value + Math.max(0, rowCount - 1) * SCREENSHOT_GRID_GAP
 		const headerHeight = isHeaderHidden ? 0 : SCREENSHOT_GROUP_HEADER_HEIGHT
-		const gridTop = top + headerHeight + SCREENSHOT_GROUP_CONTENT_SPACING
+		const contentSpacing = isHeaderHidden ? 0 : SCREENSHOT_GROUP_CONTENT_SPACING
+		const gridTop = top + headerHeight + contentSpacing
 		const height =
 			headerHeight +
-			(isOpen ? SCREENSHOT_GROUP_CONTENT_SPACING + gridHeight : 0) +
+			(isOpen ? contentSpacing + gridHeight : 0) +
 			SCREENSHOT_GROUP_SPACING
 
 		layouts.push({ id: group.id, group, top, height, isOpen, gridHeight, gridTop })
@@ -1482,7 +1483,7 @@ onBeforeUnmount(() => {
 
 	<div
 		ref="screenshotsPage"
-		class="flex h-full w-full flex-col gap-3"
+		class="flex h-full w-full flex-col gap-4"
 		:class="{ 'justify-center pb-[20vh]': screenshots.length === 0 && !groupIdPendingNameEdit }"
 	>
 		<template v-if="screenshots.length > 0 || groupIdPendingNameEdit">
