@@ -175,7 +175,7 @@ fn header_is_long(header: &str) -> bool {
         }
     }
 
-    rendered.graphemes(true).count() > 80
+    rendered.trim().graphemes(true).count() > 80
 }
 
 #[cfg(test)]
