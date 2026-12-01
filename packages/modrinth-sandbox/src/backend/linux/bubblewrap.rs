@@ -1,5 +1,4 @@
 use std::{
-    borrow::Cow,
     collections::BTreeMap,
     ffi::{CStr, CString, OsStr, OsString},
     os::fd::{AsRawFd, OwnedFd},
@@ -13,7 +12,6 @@ use derive_more::Debug;
 use libseccomp::{
     ScmpAction, ScmpArgCompare, ScmpCompareOp, ScmpFilterContext, ScmpSyscall,
 };
-use parking_lot::Mutex;
 use uuid::Uuid;
 
 use crate::{
@@ -149,8 +147,7 @@ const SYSTEM_FILES_RO: &[&str] = &[
     "/sys/module/nvidia_uvm",
 ];
 
-const FAKE_FLATPAK_APP_NAME: &'static str =
-    "com.modrinth.sandbox.ModrinthSandbox";
+const FAKE_FLATPAK_APP_NAME: &str = "com.modrinth.sandbox.ModrinthSandbox";
 
 #[derive(Default)]
 struct BubblewrapCommandBuilder {
@@ -471,8 +468,9 @@ fn spawn(
 
     // Set up flatpak document portal
     let document_portal_path = xdg_runtime_dir.join("doc");
-    let mut document_portal_path_by_app = document_portal_path.join("by-app");
-    document_portal_path_by_app.push(FAKE_FLATPAK_APP_NAME);
+    let document_portal_path_by_app = document_portal_path
+        .join("by-app")
+        .join(FAKE_FLATPAK_APP_NAME);
     _ = std::fs::create_dir_all(&document_portal_path_by_app);
 
     builder.push("--bind");
@@ -661,7 +659,7 @@ instance-id={instance_id}
     arguments.push("--".into());
     arguments.push(command.executable.into());
     for arg in command.args {
-        arguments.push(arg.into());
+        arguments.push(arg);
     }
 
     let (pipes, child) = unix::spawn(
@@ -822,7 +820,7 @@ fn start_dbus_proxy(
     builder.bind_if_exists(BindBehaviour::FollowRead, Path::new("/usr"));
     builder.bind_if_exists(BindBehaviour::FollowRead, Path::new("/lib64"));
     builder.bind_if_exists(BindBehaviour::FollowRead, Path::new("/nix/store"));
-    builder.bind_if_exists(BindBehaviour::FollowWrite, &runtime_dir);
+    builder.bind_if_exists(BindBehaviour::FollowWrite, runtime_dir);
 
     let (mut arguments, _) = builder.finish();
 

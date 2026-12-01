@@ -148,10 +148,7 @@ mod tests {
 
         for path in ["/", "/in", "/instance", "/inst-2/file", "/zzz", "/aaa"] {
             assert!(!set.can_read(path.into()), "{path} should be unreadable");
-            assert!(
-                !set.can_write(path.into()),
-                "{path} should be unwritable"
-            );
+            assert!(!set.can_write(path.into()), "{path} should be unwritable");
         }
     }
 

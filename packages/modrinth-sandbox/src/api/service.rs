@@ -1015,7 +1015,7 @@ impl SandboxApiService {
             if url.scheme() == "steam" {
                 let allowed = match url.host_str() {
                     Some("forceinputappid") => true,
-                    Some("open") | Some("close") => url.path() == "/keyboard",
+                    Some("open" | "close") => url.path() == "/keyboard",
                     _ => false,
                 };
                 if !allowed {

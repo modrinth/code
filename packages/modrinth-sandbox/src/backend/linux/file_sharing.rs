@@ -186,8 +186,10 @@ impl FileSharing {
                 if node.filename == filename {
                     let hex_bytes = root.hex;
 
-                    let mut path = fs.mountpoint.join(hex::encode(hex_bytes));
-                    path.push(&*filename);
+                    let path = fs
+                        .mountpoint
+                        .join(hex::encode(hex_bytes))
+                        .join(&*filename);
 
                     return Ok(path);
                 }
@@ -223,8 +225,7 @@ impl FileSharing {
             parent_data.ro.push(hex_bytes);
         };
 
-        let mut path = fs.mountpoint.join(hex::encode(hex_bytes));
-        path.push(&*filename);
+        let path = fs.mountpoint.join(hex::encode(hex_bytes)).join(&*filename);
 
         Ok(path)
     }
@@ -327,15 +328,7 @@ impl Eq for IdentifiedFd {}
 
 impl PartialOrd for IdentifiedFd {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        match self.st_ino.partial_cmp(&other.st_ino) {
-            Some(std::cmp::Ordering::Equal) => {}
-            ord => return ord,
-        }
-        match self.st_dev.partial_cmp(&other.st_dev) {
-            Some(std::cmp::Ordering::Equal) => {}
-            ord => return ord,
-        }
-        Some(std::cmp::Ordering::Equal)
+        Some(self.cmp(other))
     }
 }
 
@@ -762,7 +755,7 @@ impl FileSharingFiles {
             refcnt: 0,
             file_type,
             filename,
-            subfiles: Default::default(),
+            subfiles: IndexMap::default(),
             inner: FileNodeInner::RootFile(RootFileNode {
                 hex,
                 dirfd,
@@ -800,7 +793,7 @@ impl FileSharingFiles {
             refcnt,
             file_type: Some(file_type),
             filename,
-            subfiles: Default::default(),
+            subfiles: IndexMap::default(),
             inner: FileNodeInner::Subfile(SubfileNode { parent }),
         };
 
@@ -841,7 +834,7 @@ impl FileSharingFiles {
             INodeType::FileNode(file_node_index) => {
                 let node = self.get_node_mut(file_node_index)?;
 
-                if let Some(removed) = node.subfiles.shift_remove(&*name) {
+                if let Some(removed) = node.subfiles.shift_remove(name) {
                     self.remove_node(removed)
                 } else {
                     Ok(())
@@ -858,8 +851,8 @@ impl FileSharingFiles {
             return Err(fuser::Errno::ENOENT);
         }
 
-        let existing = &mut self.nodes[file_node_index.0 as usize];
-        let Some(mut node) = std::mem::replace(existing, None) else {
+        let existing = &mut self.nodes[file_node_index.0];
+        let Some(mut node) = existing.take() else {
             self.abort.abort(
                 "remove_node: file that was being removed was missing data",
             );
@@ -984,7 +977,7 @@ impl FileSharingFiles {
             Ok((subfile_node_index, subfile_node.generation, stat))
         } else {
             let name: Arc<OsStr> = name.into();
-            let initial_refcnt = if increase_refcnt { 1 } else { 0 };
+            let initial_refcnt = usize::from(increase_refcnt);
             let file_type = to_fuser_filetype(
                 rustix::fs::FileType::from_raw_mode(stat.st_mode),
             );
@@ -1255,9 +1248,9 @@ impl FileSharingFSInner {
         const BASE_OFFSET: u64 = 3;
         match underlying_dir_entries {
             UnderlyingDirEntries::HexFolders { hex_folders } => {
-                let mut next_index = BASE_OFFSET + offset;
-                for (hex_bytes, file_node_index) in
-                    hex_folders.iter().skip(offset as _)
+                let start_index = BASE_OFFSET + offset;
+                for (next_index, (hex_bytes, file_node_index)) in
+                    (start_index..).zip(hex_folders.iter().skip(offset as _))
                 {
                     let name = hex::encode(hex_bytes);
                     let ino = INodeType::HexFolder(*file_node_index).to_ino();
@@ -1270,8 +1263,6 @@ impl FileSharingFSInner {
                     ) {
                         return Ok(());
                     }
-
-                    next_index += 1;
                 }
             }
             UnderlyingDirEntries::Single {
@@ -1280,7 +1271,7 @@ impl FileSharingFSInner {
             } => {
                 if offset == 0 {
                     let filename = filename.clone();
-                    let file_node_index = file_node_index.clone();
+                    let file_node_index = *file_node_index;
 
                     let Ok((attr, _)) = self.do_lookup(
                         INodeType::HexFolder(file_node_index).to_ino(),
@@ -1533,11 +1524,11 @@ impl fuser::Filesystem for FileSharingFS {
         match inode_type {
             INodeType::Root => {
                 let attr = fs.create_root_attr();
-                return reply.attr(&TTL, &attr);
+                reply.attr(&TTL, &attr)
             }
             INodeType::HexFolder(file_node_index) => {
                 let attr = fs.create_hex_folder_attr(file_node_index);
-                return reply.attr(&TTL, &attr);
+                reply.attr(&TTL, &attr)
             }
             INodeType::FileNode(_) => {
                 let (dirfd, name) = match fs.files.open_parent_ino(ino, false) {
@@ -1555,9 +1546,9 @@ impl fuser::Filesystem for FileSharingFS {
                 };
 
                 let attr = fs.create_file_attr(ino, stat);
-                return reply.attr(&TTL, &attr);
+                reply.attr(&TTL, &attr)
             }
-        };
+        }
     }
 
     fn setattr(
@@ -1626,10 +1617,10 @@ impl fuser::Filesystem for FileSharingFS {
         // uid and gid are ignored
 
         // Size
-        if let Some(size) = size {
-            if let Err(errno) = rustix::fs::ftruncate(&file, size) {
-                return reply.error(to_fuser_errno(errno));
-            }
+        if let Some(size) = size
+            && let Err(errno) = rustix::fs::ftruncate(&file, size)
+        {
+            return reply.error(to_fuser_errno(errno));
         }
 
         // Times
@@ -1649,7 +1640,7 @@ impl fuser::Filesystem for FileSharingFS {
         };
 
         let attr = &fs.create_file_attr(ino, stat);
-        return reply.attr(&TTL, attr);
+        reply.attr(&TTL, attr)
     }
 
     fn readlink(
@@ -1678,9 +1669,8 @@ impl fuser::Filesystem for FileSharingFS {
             Ok(target) => {
                 reply.data(target.as_bytes());
                 fs.reuse_buffer = target.into_bytes_with_nul();
-                return;
             }
-            Err(errno) => return reply.error(to_fuser_errno(errno)),
+            Err(errno) => reply.error(to_fuser_errno(errno)),
         }
     }
 
@@ -1813,8 +1803,8 @@ impl fuser::Filesystem for FileSharingFS {
         }
 
         match fs.files.try_remove_ino_child(parent, name) {
-            Ok(_) => return reply.ok(),
-            Err(errno) => return reply.error(errno),
+            Ok(_) => reply.ok(),
+            Err(errno) => reply.error(errno),
         }
     }
 
@@ -1845,8 +1835,8 @@ impl fuser::Filesystem for FileSharingFS {
         }
 
         match fs.files.try_remove_ino_child(parent, name) {
-            Ok(_) => return reply.ok(),
-            Err(errno) => return reply.error(errno),
+            Ok(_) => reply.ok(),
+            Err(errno) => reply.error(errno),
         }
     }
 
@@ -2516,9 +2506,9 @@ impl fuser::Filesystem for FileSharingFS {
         tracing::debug!("readdir(ino: {ino:x?}, fh: {fh:?}, offset: {offset})");
 
         if let Err(errno) = fs.do_read_dir(ino, fh, offset, &mut reply) {
-            return reply.error(errno);
+            reply.error(errno)
         } else {
-            return reply.ok();
+            reply.ok()
         }
     }
 
@@ -2685,7 +2675,7 @@ impl fuser::Filesystem for FileSharingFS {
         reply: fuser::ReplyEmpty,
     ) {
         // We use fuser::MountOption::DefaultPermissions so this isn't necessary
-        return reply.error(fuser::Errno::ENOSYS);
+        reply.error(fuser::Errno::ENOSYS)
     }
 
     fn create(
@@ -3044,7 +3034,7 @@ fn to_fuser_filetype(file_type: rustix::fs::FileType) -> fuser::FileType {
 }
 
 fn check_mode(mut mode: u32) -> u32 {
-    mode &= !(libc::S_ISUID as u32);
-    mode &= !(libc::S_ISGID as u32);
+    mode &= !libc::S_ISUID;
+    mode &= !libc::S_ISGID;
     mode
 }

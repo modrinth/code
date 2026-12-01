@@ -527,7 +527,7 @@ fn edit_to_core(edit_instance: EditInstance) -> Result<CoreEditInstance> {
         content_set_patch: (edit_instance.game_version.is_some()
             || edit_instance.loader.is_some()
             || edit_instance.loader_version.is_some())
-        .then(|| AppliedContentSetPatch {
+        .then_some(AppliedContentSetPatch {
             source_kind: None,
             game_version: edit_instance.game_version,
             protocol_version: Some(None),
