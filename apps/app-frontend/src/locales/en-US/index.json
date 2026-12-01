@@ -1104,7 +1104,7 @@
     "message": "Duplicate to group"
   },
   "app.library.empty.available.description": {
-    "message": "Instances shared with you or by you that you haven't installed yet will appear here."
+    "message": "Any shared instances that aren't installed on this device will appear here."
   },
   "app.library.empty.available.heading": {
     "message": "No shared instances available"
