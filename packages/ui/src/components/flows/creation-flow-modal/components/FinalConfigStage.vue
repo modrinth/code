@@ -14,6 +14,7 @@
 			}}</span>
 			<Combobox
 				v-model="selectedGameVersion"
+				class="max-w-72"
 				:options="gameVersionOptions"
 				searchable
 				sync-with-selection
@@ -59,6 +60,7 @@
 			<span class="font-semibold text-contrast">{{ formatMessage(messages.worldTypeLabel) }}</span>
 			<Combobox
 				v-model="worldTypeOption"
+				class="max-w-72"
 				:options="worldTypeOptions"
 				:placeholder="formatMessage(messages.worldTypePlaceholder)"
 			/>
@@ -106,6 +108,7 @@
 					}}</span>
 					<Combobox
 						v-model="generatorSettingsMode"
+						class="max-w-72"
 						:options="generatorSettingsOptions"
 						:placeholder="formatMessage(messages.generatorSettingsPlaceholder)"
 					/>
