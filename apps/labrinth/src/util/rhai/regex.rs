@@ -147,7 +147,7 @@ mod tests {
         );
         assert!(
             !engine
-                .eval::<bool>(r#"regex::is_match("^ab+c$", "abd")"#)
+                .eval::<bool>(r#"regex::is_match("^ab+c$", "abd")"#) // typos:ignore
                 .unwrap()
         );
 
