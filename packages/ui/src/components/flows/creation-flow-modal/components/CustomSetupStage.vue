@@ -79,6 +79,7 @@
 			}}</span>
 			<Combobox
 				v-model="selectedGameVersion"
+				class="max-w-72"
 				:options="gameVersionOptions"
 				:no-options-message="
 					gameVersionsLoading
@@ -129,6 +130,7 @@
 					<div v-if="isPaperLike || loaderVersionType === 'other'">
 						<Combobox
 							v-model="selectedLoaderVersion"
+							class="max-w-72"
 							:options="loaderVersionOptions"
 							:no-options-message="
 								loaderVersionsLoading
