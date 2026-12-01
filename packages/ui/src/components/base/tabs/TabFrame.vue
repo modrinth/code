@@ -31,12 +31,7 @@ const containerSizeClasses: Record<TabFrameSize, string> = {
 
 const tabSizeClasses: Record<TabFrameSize, string> = {
 	sm: 'h-8 rounded-[10px] px-3 text-sm font-medium',
-	md: 'h-[34px] rounded-xl px-3 text-base font-semibold',
-}
-
-const sliderSizeClasses: Record<TabFrameSize, string> = {
-	sm: 'rounded-[10px]',
-	md: 'rounded-xl',
+	md: 'h-[34px] rounded-[10px] px-3 text-base font-semibold',
 }
 
 const inactiveTextClasses: Record<TabFrameSize, string> = {
@@ -194,8 +189,8 @@ watch(
 		<slot :tab-class="tabClass" />
 		<div
 			v-if="sliderReady && activeIndex !== -1"
-			class="tab-frame-active pointer-events-none absolute border border-solid"
-			:class="[sliderSizeClasses[size], { 'tab-frame-slider-transition': transitionsEnabled }]"
+			class="tab-frame-active pointer-events-none absolute rounded-[10px] border border-solid"
+			:class="{ 'tab-frame-slider-transition': transitionsEnabled }"
 			:style="sliderStyle"
 			aria-hidden="true"
 		/>
@@ -213,7 +208,7 @@ watch(
 
 .tab-frame .tab-frame-active {
 	background-color: color-mix(in srgb, var(--tab-frame-color) 30%, var(--surface-3));
-	border-color: color-mix(in srgb, var(--tab-frame-color) 60%, transparent);
+	border-color: transparent;
 }
 
 .tab-frame[data-color='neutral'] .tab-frame-active {
