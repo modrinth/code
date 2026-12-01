@@ -8,11 +8,12 @@ import {
 	injectPageContext,
 	IntlFormatted,
 	NewModal,
+	SANDBOX_HELP_URL,
 	useVIntl,
 } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
-import { SANDBOX_HELP_URL, SUPPORT_URL } from './links'
+import { SUPPORT_URL } from './links'
 
 const emit = defineEmits<{ confirm: [] }>()
 

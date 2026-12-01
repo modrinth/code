@@ -275,6 +275,7 @@ impl PathRules {
     /// started.
     ///
     /// Fails if the path is blocked, or if it contains a blocked path.
+    #[cfg(any(target_os = "linux", windows))]
     pub fn calculate_expose_permission(
         &self,
         path: &Path,

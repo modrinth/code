@@ -3,7 +3,7 @@
 		<span class="font-semibold text-contrast">{{ formatMessage(messages.title) }}</span>
 		<p class="m-0 text-primary">{{ formatMessage(messages.description) }}</p>
 		<a
-			:href="learnMoreUrl"
+			:href="SANDBOX_HELP_URL"
 			target="_blank"
 			rel="noopener noreferrer"
 			class="flex w-fit items-center gap-1.5 font-medium text-link hover:underline"
@@ -18,9 +18,7 @@
 import { ExternalIcon } from '@modrinth/assets'
 
 import { defineMessages, useVIntl } from '../../composables/i18n'
-
-// TODO: link to the sandbox article when ready
-const learnMoreUrl = 'https://modrinth.com/news'
+import { SANDBOX_HELP_URL } from '../../utils/support-links'
 
 const { formatMessage } = useVIntl()
 

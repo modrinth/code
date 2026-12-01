@@ -16,6 +16,7 @@ import {
 	injectPageContext,
 	Input,
 	IntlFormatted,
+	SANDBOX_HELP_URL,
 	Toggle,
 	useVIntl,
 } from '@modrinth/ui'
@@ -25,7 +26,6 @@ import type { SandboxSettings } from '@/helpers/types'
 import { pickDirectory } from '@/platform/dialogs'
 
 import DisableSandboxModal from './disable-sandbox-modal.vue'
-import { SANDBOX_HELP_URL } from './links'
 
 const props = defineProps<{
 	settings: SandboxSettings
