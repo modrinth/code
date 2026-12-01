@@ -247,7 +247,7 @@ function handleToggleInstance(groupId: string, instanceId: string, shiftKey: boo
 
 <template>
 	<InstanceGroupDnd>
-		<section data-library-page-background class="flex flex-col gap-4 pb-16 min-h-[500px]">
+		<section data-library-page-background class="flex flex-col gap-3 pb-16 min-h-[500px]">
 			<h2 class="m-0 text-2xl font-semibold text-contrast">
 				{{ formatMessage(messages.library) }}
 			</h2>

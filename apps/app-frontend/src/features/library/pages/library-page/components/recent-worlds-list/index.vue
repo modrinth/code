@@ -239,10 +239,12 @@ useAppEvent('process', () => {
 	<Accordion
 		v-if="loading || jumpBackInItems.length > 0"
 		open-by-default
-		button-class="group mt-1 mb-3 flex w-fit cursor-pointer items-center border-0 bg-transparent p-0 text-left"
+		overflow-visible
+		button-class="group flex w-fit cursor-pointer items-center border-0 bg-transparent p-0 text-left"
+		content-class="pt-3"
 	>
 		<template #title>
-			<span class="flex items-center gap-1 text-2xl font-semibold leading-none text-contrast mr-1">
+			<span class="flex items-center gap-1 text-2xl font-semibold text-contrast mr-1">
 				{{ formatMessage(messages.jumpIn) }}
 			</span>
 		</template>
@@ -330,7 +332,7 @@ useAppEvent('process', () => {
 				:aria-valuemin="minVisibleItems"
 				:aria-valuemax="maxVisibleItems"
 				:aria-valuenow="visibleItemCount"
-				class="group/resize relative col-span-full inset-x-0 bottom-0 flex h-6 -mt-3 w-1/3 mx-auto cursor-ns-resize touch-none select-none items-center justify-center"
+				class="group/resize absolute inset-x-0 top-full mx-auto flex h-6 w-1/3 cursor-ns-resize touch-none select-none items-center justify-center"
 				@pointerdown="onResizePointerDown"
 				@pointermove="onResizePointerMove"
 				@pointerup="endResize"
