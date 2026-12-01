@@ -539,7 +539,7 @@ const {
 	setFeaturedIcon: setBulkFeaturedIcon,
 } = useCollectionIconFile()
 
-const SORT_STORAGE_KEY = 'moderation:featured-collections:sort'
+const SORT_STORAGE_KEY = 'moderation:featured-collections:sort:v2'
 const SECTION_IDS = SECTIONS.map((section) => section.id)
 const selectedIds = reactive<Record<SectionId, string[]>>({
 	unfeatured: [],
@@ -553,9 +553,9 @@ type SortState = Record<SectionId, SectionSort>
 
 function defaultSortState(): SortState {
 	return {
-		unfeatured: { column: 'updated', direction: 'desc' },
-		potw: { column: 'updated', direction: 'desc' },
-		featured: { column: 'updated', direction: 'desc' },
+		unfeatured: { column: 'name', direction: 'asc' },
+		potw: { column: 'name', direction: 'asc' },
+		featured: { column: 'name', direction: 'asc' },
 	}
 }
 

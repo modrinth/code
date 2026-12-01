@@ -3884,6 +3884,9 @@
   "project.collections.none-found": {
     "message": "No collections found."
   },
+  "project.collections.view": {
+    "message": "Open {name} in a new tab"
+  },
   "project.description.title": {
     "message": "Description"
   },
