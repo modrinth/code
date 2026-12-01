@@ -549,9 +549,7 @@ const screenshotGroupLayouts = computed<ScreenshotGroupLayout[]>(() => {
 		const contentSpacing = isHeaderHidden ? 0 : SCREENSHOT_GROUP_CONTENT_SPACING
 		const gridTop = top + headerHeight + contentSpacing
 		const height =
-			headerHeight +
-			(isOpen ? contentSpacing + gridHeight : 0) +
-			SCREENSHOT_GROUP_SPACING
+			headerHeight + (isOpen ? contentSpacing + gridHeight : 0) + SCREENSHOT_GROUP_SPACING
 
 		layouts.push({ id: group.id, group, top, height, isOpen, gridHeight, gridTop })
 		top += height

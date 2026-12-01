@@ -1,10 +1,6 @@
 <template>
 	<template v-if="moderation">
-		<SegmentedControl
-			v-model="reasonFilter"
-			:items="reasons"
-			:format-label="formatReasonLabel"
-		/>
+		<SegmentedControl v-model="reasonFilter" :items="reasons" :format-label="formatReasonLabel" />
 		<p v-if="reports.length === MAX_REPORTS" class="text-red">
 			There are at least {{ MAX_REPORTS }} open reports. This page is at its max reports and will
 			not show any more recent ones.

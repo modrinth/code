@@ -2,11 +2,7 @@
 	<div class="flex flex-col gap-2.5">
 		<span class="font-semibold text-contrast">Loaders</span>
 
-		<SegmentedControl
-			v-model="loaderGroup"
-			:items="groupLabels"
-			:format-label="capitalizeString"
-		/>
+		<SegmentedControl v-model="loaderGroup" :items="groupLabels" :format-label="capitalizeString" />
 
 		<div
 			class="flex min-h-[150px] flex-1 flex-col gap-4 overflow-y-auto rounded-xl border border-solid border-surface-5 p-3"

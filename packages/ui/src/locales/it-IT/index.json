@@ -6566,9 +6566,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Nessun server trovato."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Nessun server trovato."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Nessun server condiviso trovato."
   },
@@ -6605,9 +6602,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Server condivisi"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Gestione piano"
   },
@@ -6628,9 +6622,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Server sbloccato"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "I tuoi server"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {giorno} other {giorni}} <hours-count>{hours}</hours-count> {hours, plural, one {ora} other {ore}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minuto} other {minuti}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {secondo rimanente} other {secondi rimanenti}}..."

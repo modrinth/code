@@ -110,7 +110,9 @@
 						name="search"
 						autocomplete="off"
 						:disabled="showServersListLoading"
-						:placeholder="formatMessage(messages.searchPlaceholder, { count: tabServerList.length })"
+						:placeholder="
+							formatMessage(messages.searchPlaceholder, { count: tabServerList.length })
+						"
 						wrapper-class="w-full md:w-72"
 					/>
 					<Button type="colored" color="brand" @click="openPurchaseModal">
@@ -233,7 +235,6 @@
 							{{ formatMessage(messages.noSharedServersFound) }}
 						</div>
 					</section>
-
 				</div>
 			</Transition>
 		</template>
