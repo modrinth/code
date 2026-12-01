@@ -5,12 +5,12 @@ edition.workspace = true
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 
-[lib]
-crate-type = ["cdylib", "rlib", "staticlib"]
-
 [package.metadata.cargo-shear]
 # `#[implement]` expands to `::windows_core::...` paths that cargo-shear can't see
 ignored = ["windows-core"]
+
+[lib]
+crate-type = ["cdylib", "rlib", "staticlib"]
 
 [dependencies]
 anyhow = { workspace = true }
