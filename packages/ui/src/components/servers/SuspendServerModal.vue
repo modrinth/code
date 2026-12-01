@@ -15,11 +15,10 @@
 				<span class="text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.reasonLabel) }}
 				</span>
-				<Chips
+				<SegmentedControl
 					v-model="reason"
 					:items="reasonOptions"
 					:format-label="reasonLabel"
-					:capitalize="false"
 					:aria-label="formatMessage(messages.reasonLabel)"
 				/>
 			</div>
@@ -55,7 +54,7 @@ import { nextTick, ref } from 'vue'
 
 import Admonition from '#ui/components/base/Admonition.vue'
 import { Button } from '#ui/components/base/buttons'
-import Chips from '#ui/components/base/Chips.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { injectModrinthClient, injectNotificationManager } from '#ui/providers'

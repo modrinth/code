@@ -10,7 +10,7 @@ import {
 import { computed } from 'vue'
 
 import { type ButtonMenuOption, TeleportOverflowMenu } from '#ui/components/base/buttons'
-import ToolbarTabs, { type ToolbarTab } from '#ui/components/base/ToolbarTabs.vue'
+import ToolbarTabs, { type ToolbarTab } from '#ui/components/base/tabs/ToolbarTabs.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
 export type SortDirection = 'asc' | 'desc'
