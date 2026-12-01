@@ -615,7 +615,8 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 			@on-close="setSectionCollapsed(instanceGroup.id, true)"
 		>
 			<div
-				class="mt-2.5 overflow-hidden transition-[height] duration-200 ease-out motion-reduce:transition-none"
+				:class="{ 'mt-2.5': !hideHeader }"
+				class="overflow-hidden transition-[height] duration-200 ease-out motion-reduce:transition-none"
 				:style="{
 					height: instanceGridHeight === undefined ? undefined : `${instanceGridHeight}px`,
 				}"
