@@ -1,5 +1,6 @@
 import type {
 	AbstractModrinthClient,
+	ListProjectFlagRunResultsParams,
 	ProjectFlagRun,
 	ProjectFlagRunResult,
 } from '@modrinth/api-client'
@@ -61,17 +62,14 @@ export function projectFlagRunDetailOptions(client: AbstractModrinthClient, id: 
 	})
 }
 
-export function projectFlagResultCategory(result: ProjectFlagRunResult) {
-	const rules = Object.values(result.rules)
-	if (result.error !== null || rules.some((rule) => rule.error !== null)) return 'errors'
-	return result.num_flags > 0 ? 'flagged' : 'approvable'
-}
+type RunResultFilters = Omit<ListProjectFlagRunResultsParams, 'limit' | 'offset'>
 
 export function projectFlagRunResultsPageOptions(
 	client: AbstractModrinthClient,
 	run: Pick<ProjectFlagRun, 'id' | 'status'>,
 	limit: number,
 	offset: number,
+	filters: RunResultFilters = {},
 ) {
 	const done = typeof run.status === 'string'
 	return queryOptions({
@@ -84,36 +82,85 @@ export function projectFlagRunResultsPageOptions(
 			done,
 			limit,
 			offset,
+			filters,
 		] as const,
-		queryFn: () => client.labrinth.project_flags_internal.getRunResults(run.id, { limit, offset }),
+		queryFn: ({ signal }) =>
+			client.labrinth.project_flags_internal.getRunResults(
+				run.id,
+				{ ...filters, limit, offset },
+				signal,
+			),
 		staleTime: done ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL,
 		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,
 		refetchInterval: done ? false : REFRESH_INTERVAL,
 	})
 }
 
-export function projectFlagRunResultsOptions(
+export function projectFlagRunResultPageOffsetOptions(
 	client: AbstractModrinthClient,
 	run: Pick<ProjectFlagRun, 'id' | 'status'>,
+	projectId: string | undefined,
+	pageSize: number,
+	filters: RunResultFilters,
 ) {
 	const done = typeof run.status === 'string'
 	return queryOptions({
-		queryKey: ['moderation', 'project-flag', 'runs', run.id, 'results', done] as const,
+		queryKey: [
+			'moderation',
+			'project-flag',
+			'runs',
+			run.id,
+			'result-page-offset',
+			done,
+			projectId,
+			pageSize,
+			filters,
+		] as const,
 		queryFn: async ({ signal }) => {
-			const results = new Map<string, ProjectFlagRunResult>()
-			let total = 0
-			let offset = 0
-			do {
-				signal.throwIfAborted()
-				const page = await client.labrinth.project_flags_internal.getRunResults(run.id, {
-					limit: PAGE_LIMIT,
-					offset,
-				})
-				if (offset === 0) total = page.total
+			for (let offset = 0; ; offset += PAGE_LIMIT) {
+				const page = await client.labrinth.project_flags_internal.getRunResults(
+					run.id,
+					{ ...filters, offset, limit: PAGE_LIMIT },
+					signal,
+				)
+				const index = page.results.findIndex(({ project }) => project.id === projectId)
+				if (index >= 0) {
+					return { projectId, offset: Math.floor((offset + index) / pageSize) * pageSize }
+				}
+				if (page.results.length < PAGE_LIMIT || offset + PAGE_LIMIT >= page.total) {
+					return { projectId, offset: 0 }
+				}
+			}
+		},
+		staleTime: done ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL,
+		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,
+	})
+}
+
+export function projectFlagRunResultsOptions(
+	client: AbstractModrinthClient,
+	run: Pick<ProjectFlagRun, 'id' | 'status'>,
+	filters: RunResultFilters = {},
+) {
+	const done = typeof run.status === 'string'
+	return queryOptions({
+		queryKey: ['moderation', 'project-flag', 'runs', run.id, 'results', done, filters] as const,
+		queryFn: async ({ signal }) => {
+			const api = client.labrinth.project_flags_internal
+			const firstPage = await api.getRunResults(run.id, { ...filters, limit: PAGE_LIMIT }, signal)
+			const results = new Map<string, ProjectFlagRunResult>(
+				firstPage.results.map((result) => [result.project.id, result]),
+			)
+			for (let offset = PAGE_LIMIT; offset < firstPage.total; offset += PAGE_LIMIT) {
+				const page = await api.getRunResults(
+					run.id,
+					{ ...filters, limit: PAGE_LIMIT, offset },
+					signal,
+				)
 				for (const result of page.results) results.set(result.project.id, result)
-				offset += PAGE_LIMIT
-			} while (offset < total)
-			return [...results.values()]
+				if (page.results.length < PAGE_LIMIT) break
+			}
+			return { ...firstPage, results: [...results.values()] }
 		},
 		staleTime: done ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL,
 		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,

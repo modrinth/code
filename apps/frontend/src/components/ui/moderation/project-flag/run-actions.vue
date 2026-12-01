@@ -212,7 +212,7 @@ const { mutate: deleteRun, isPending: isDeleting } = useMutation({
 function runOptions(run: ProjectFlagRun): ButtonMenuOption[] {
 	const alreadyDeployed = !!run.ruleset_id && deployment.value?.ruleset_id === run.ruleset_id
 	const runJson = async () => {
-		const results = await queryClient.fetchQuery(projectFlagRunResultsOptions(client, run))
+		const { results } = await queryClient.fetchQuery(projectFlagRunResultsOptions(client, run))
 		return JSON.stringify({ ...run, results }, null, 2)
 	}
 	return [

@@ -21,7 +21,8 @@ use crate::{
     database::{
         PgPool,
         models::{
-            DBProjectId, ProjectFlagRunId, project_flag_item::DBProjectFlagRule,
+            DBProjectId, ProjectFlagRunId,
+            project_flag_item::{DBProjectFlagRule, ProjectFlagRunSummary},
         },
     },
     queue::moderation::project_flag::ProjectFlagEngine,
@@ -76,6 +77,7 @@ mod ruleset_tests {
                     "expression": "[]", "decision_questions": {"q": {"question": "Question", "include_context": ["title"]}},
                 }))
                 .unwrap(),
+                enabled: true,
             }],
             modules: HashMap::from([(
                 "shared".into(),
@@ -133,6 +135,7 @@ pub fn workflow_id(id: ProjectFlagRunId) -> String {
 }
 
 const RUN_MEMO: &str = "project_flag_run";
+const SUMMARY_MEMO: &str = "project_flag_run_summary";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunMetadata {
@@ -180,6 +183,26 @@ impl ProjectFlagRunWorkflow {
             let end = (input.offset + BATCH_SIZE).min(input.projects.len());
             let projects = input.projects[input.offset..end].to_vec();
             if projects.is_empty() {
+                if ctx.patched("project-flag-run-summary-v1") {
+                    let summary = ctx
+                        .execute_activity(
+                            RunActivities::finalize,
+                            input.metadata.id,
+                            ActivityOptions::start_to_close_timeout(
+                                Duration::from_secs(600),
+                            ),
+                        )
+                        .await?;
+                    // v1 histories contain a null activity result and no memo command.
+                    if ctx.patched("project-flag-run-summary-memo-v2")
+                        && let Some(summary) = summary
+                    {
+                        ctx.upsert_memo([(
+                            SUMMARY_MEMO,
+                            Some(temporalio_sdk::MemoValue::new(summary)),
+                        )])?;
+                    }
+                }
                 return Ok(());
             }
             ctx.execute_activity(
@@ -248,6 +271,35 @@ pub struct RunActivities {
 
 #[activities]
 impl RunActivities {
+    #[activity]
+    pub async fn finalize(
+        self: Arc<Self>,
+        ctx: ActivityContext,
+        id: ProjectFlagRunId,
+    ) -> Result<Option<ProjectFlagRunSummary>, ActivityError> {
+        let mut transaction = self
+            .pool
+            .begin()
+            .await
+            .context("starting project flag summary transaction")?;
+        lock_run(&mut transaction, id).await?;
+        if ctx.is_cancelled()
+            || !describe(&self.temporal, id)
+                .await?
+                .is_some_and(|run| run.status == RunStatus::Running)
+        {
+            return Err(ActivityError::from(anyhow!(
+                "project flag run is no longer running"
+            )));
+        }
+        let summary = crate::database::models::project_flag_item::DBProjectFlagRunResult::finalize_summary(id, &mut transaction).await?;
+        transaction
+            .commit()
+            .await
+            .context("committing project flag run summary")?;
+        Ok(Some(summary))
+    }
+
     #[activity]
     pub async fn evaluate_batch(
         self: Arc<Self>,
@@ -377,6 +429,30 @@ fn decode_run(
         error: None,
         execution_id: execution.run_id,
     })
+}
+
+/// Read the frozen summary without worker queries or workflow error-history loading.
+pub async fn summary(
+    client: &temporalio_client::Client,
+    id: ProjectFlagRunId,
+) -> Result<Option<ProjectFlagRunSummary>> {
+    let description = match client
+        .get_workflow_handle::<ProjectFlagRunWorkflow>(workflow_id(id))
+        .describe(temporalio_client::WorkflowDescribeOptions::default())
+        .await
+    {
+        Ok(description) => description,
+        Err(temporalio_client::errors::WorkflowInteractionError::NotFound(
+            _,
+        )) => return Ok(None),
+        Err(error) => {
+            return Err(error).context("describing project flag run summary");
+        }
+    };
+    description
+        .memo()
+        .get::<ProjectFlagRunSummary>(SUMMARY_MEMO)
+        .context("decoding project flag run summary memo")
 }
 
 pub async fn describe(
@@ -638,6 +714,7 @@ pub async fn delete(
     .execute(&mut transaction)
     .await
     .context("deleting project flag run results")?;
+
     transaction
         .commit()
         .await
@@ -742,6 +819,41 @@ mod tests {
         .unwrap();
         assert_eq!(run.ruleset_id, Some(ruleset_id));
         assert_eq!(run.status, RunStatus::Running);
+    }
+
+    #[test]
+    fn legacy_final_activity_result_decodes_without_summary() {
+        let summary: Option<ProjectFlagRunSummary> =
+            serde_json::from_str("null").unwrap();
+        assert!(summary.is_none());
+    }
+
+    #[test]
+    fn final_activity_summary_round_trips_with_zero_counts() {
+        let value = serde_json::json!({
+            "flag_counts": {}, "total_flagged": 0,
+            "total_by_outcome": {"approved": 0, "withheld": 0},
+            "total_errors": 0,
+        });
+        let summary: Option<ProjectFlagRunSummary> =
+            serde_json::from_value(value.clone()).unwrap();
+        let summary = summary.unwrap();
+        assert!(summary.flag_counts.is_empty());
+        assert_eq!(serde_json::to_value(summary).unwrap(), value);
+    }
+
+    #[test]
+    fn final_activity_summary_ignores_legacy_total_projects() {
+        let value = serde_json::json!({
+            "flag_counts": {}, "total_flagged": 0,
+            "total_by_outcome": {"approved": 0, "withheld": 0},
+            "total_errors": 0,
+        });
+        let mut legacy = value.clone();
+        legacy["total_projects"] = serde_json::json!(4);
+        let summary: ProjectFlagRunSummary =
+            serde_json::from_value(legacy).unwrap();
+        assert_eq!(serde_json::to_value(summary).unwrap(), value);
     }
 
     #[test]

@@ -7,16 +7,16 @@
 		v-tooltip="
 			uniqueFlagKeyCount === undefined
 				? `${flaggedCount} flagged`
-				: flagCountTooltip(run.num_flagged, uniqueFlagKeyCount)
+				: flagCountTooltip(flaggedTotal, uniqueFlagKeyCount)
 		"
 		style="--_color: var(--color-purple)"
 	>
 		<TagCategoryFlagIcon aria-hidden="true" />
 		{{ flaggedCount }}<span class="sr-only"> flagged</span>
 	</TagItem>
-	<TagItem v-tooltip="`${approvableCount} would be approved`" style="--_color: var(--color-green)">
+	<TagItem v-tooltip="`${approvableCount} ${approvalLabel}`" style="--_color: var(--color-green)">
 		<BadgeCheckIcon aria-hidden="true" />
-		{{ approvableCount }}<span class="sr-only"> would be approved</span>
+		{{ approvableCount }}<span class="sr-only"> {{ approvalLabel }}</span>
 	</TagItem>
 </template>
 
@@ -30,11 +30,19 @@ import { flagCountTooltip } from './run-format'
 const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'num_errors' | 'num_flagged' | 'num_no_flags'>
 	uniqueFlagKeyCount?: number
+	approvedCount?: number
+	flaggedCount?: number
 }>()
 
 const errorCount = computed(() => props.run.num_errors.toLocaleString('en-US'))
 const errorNoun = computed(() => (props.run.num_errors === 1 ? 'scan error' : 'scan errors'))
 const errorLabel = computed(() => `${errorCount.value} ${errorNoun.value}`)
-const flaggedCount = computed(() => props.run.num_flagged.toLocaleString('en-US'))
-const approvableCount = computed(() => props.run.num_no_flags.toLocaleString('en-US'))
+const flaggedTotal = computed(() => props.flaggedCount ?? props.run.num_flagged)
+const flaggedCount = computed(() => flaggedTotal.value.toLocaleString('en-US'))
+const approvableCount = computed(() =>
+	(props.approvedCount ?? props.run.num_no_flags).toLocaleString('en-US'),
+)
+const approvalLabel = computed(() =>
+	props.approvedCount === undefined ? 'without flags' : 'would be approved',
+)
 </script>

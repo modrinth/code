@@ -81,7 +81,7 @@
 			<Pagination
 				:page="currentPage"
 				:count="Math.ceil(filteredVersions.length / 20)"
-				class="mb-2 flex justify-end"
+				class="flex justify-end"
 				:link-function="(page) => `?page=${page}`"
 				@switch-page="switchPage"
 			/>

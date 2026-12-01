@@ -5,6 +5,27 @@
   "app.appearance-settings.native-decorations.description": {
     "defaultMessage": ""
   },
+  "app.appearance-settings.native-decorations.title": {
+    "defaultMessage": "מסגרת חלון מערכת"
+  },
+  "app.instance.admonitions.shared-instance.changes-header": {
+    "defaultMessage": "השינויים שלך עדיין לא נשמרו"
+  },
+  "app.instance.admonitions.shared-instance.publish-button": {
+    "defaultMessage": "קדם עדכון"
+  },
+  "app.instance.admonitions.shared-instance.publishing-button": {
+    "defaultMessage": "מקדם..."
+  },
+  "app.instance.admonitions.shared-instance.reviewing-button": {
+    "defaultMessage": "בודק..."
+  },
+  "app.instance.share.members.empty": {
+    "defaultMessage": "עדיין לא נכנסו שחקנים"
+  },
+  "app.instance.share.members.no-filter-results": {
+    "defaultMessage": "אין שחקנים שתואמים לסינון שלך."
+  },
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "טעינת הגרסה נכשלה"
   },
@@ -23,8 +44,23 @@
   "badge.release": {
     "defaultMessage": "שחרר"
   },
+  "billing.resubscribe-modal.add-payment-method": {
+    "defaultMessage": "הוסף אמצעי תשלום"
+  },
   "billing.resubscribe-modal.cancel": {
     "defaultMessage": "בטל"
+  },
+  "billing.resubscribe-modal.change-payment-method": {
+    "defaultMessage": "שנה"
+  },
+  "billing.resubscribe-modal.charged-now": {
+    "defaultMessage": "אתם תחוייבו היום {total}, ואחרי זה כל {period} עד שתבטלו. אתם יכולים לבטל בכל רגע בהגדרות."
+  },
+  "billing.resubscribe-modal.charged-on-date": {
+    "defaultMessage": "אתם תחוייבו {total} בתאריך <charge-date>{date}</charge-date>, ואחרי זה כל {period} עד שתבטלו. אתם יכולים לבטל בכל רגע בהגדרות."
+  },
+  "billing.resubscribe-modal.error.payment-method": {
+    "defaultMessage": "חלה שגיאה בשינוי אמצעי התשלום."
   },
   "billing.resubscribe-modal.error.title": {
     "defaultMessage": "שגיאה"
@@ -32,8 +68,35 @@
   "billing.resubscribe-modal.failed-load": {
     "defaultMessage": "טעינת פרטי המנוי נכשלה."
   },
+  "billing.resubscribe-modal.plan-item": {
+    "defaultMessage": "Modrinth Hosting ({plan})"
+  },
+  "billing.resubscribe-modal.plan.custom": {
+    "defaultMessage": "מותאם אישית"
+  },
+  "billing.resubscribe-modal.plan.large": {
+    "defaultMessage": "גדול"
+  },
+  "billing.resubscribe-modal.plan.medium": {
+    "defaultMessage": "בינוני"
+  },
+  "billing.resubscribe-modal.plan.small": {
+    "defaultMessage": "קטן"
+  },
+  "billing.resubscribe-modal.preview-error": {
+    "defaultMessage": "לא היינו יכולים לחשב את התשלום עבור ההרשמה מחדש. אנא וודאו שבאמצעי תשלום יש כתובת, ונסו שוב."
+  },
+  "billing.resubscribe-modal.recurring-notice": {
+    "defaultMessage": "על ידי כך שתלחצו על \"הרשם מחדש\", אתם תמשיכו תשלום מתחדש."
+  },
+  "billing.resubscribe-modal.resubscribe": {
+    "defaultMessage": "הרשם מחדש"
+  },
   "billing.resubscribe-modal.tax-item": {
     "defaultMessage": "מס"
+  },
+  "billing.resubscribe-modal.title": {
+    "defaultMessage": "הרשם מחדש ל-Modrinth Hosting"
   },
   "browse.no-results": {
     "defaultMessage": "לא נמצאו תוצאות עבור החיפוש!"
@@ -73,6 +136,9 @@
   },
   "button.close": {
     "defaultMessage": "סגור"
+  },
+  "button.confirm": {
+    "defaultMessage": "אישור"
   },
   "button.continue": {
     "defaultMessage": "המשך"
@@ -164,6 +230,9 @@
   "button.refresh": {
     "defaultMessage": "רענן"
   },
+  "button.reinstall-modpack": {
+    "defaultMessage": "התקן מחדש את חבילת המודים"
+  },
   "button.remove": {
     "defaultMessage": "מחק"
   },
@@ -254,6 +323,9 @@
   "collection-widget.loading-projects": {
     "defaultMessage": "טוען פרופיל..."
   },
+  "collection-widget.no-search-results": {
+    "defaultMessage": "אין פרויקטים שמתאימים לחיפוש שלך."
+  },
   "collection-widget.search-placeholder": {
     "defaultMessage": "חפש פרוייקטים"
   },
@@ -272,8 +344,14 @@
   "content-type.content.lowercase": {
     "defaultMessage": "תוכן"
   },
+  "content.card.external-file": {
+    "defaultMessage": "קובץ חיצוני"
+  },
   "content.card.select-project": {
     "defaultMessage": "בחר {project}"
+  },
+  "content.card.uploaded-file": {
+    "defaultMessage": "קובץ מועלה"
   },
   "content.confirm-bulk-update.admonition-body": {
     "defaultMessage": "אתה בטוח שאתה רוצה לעדכן {count, plural, one {# פרויקט} other {# פרויקטים}} לגרסה המתאימה האחרונה שלהם? מומלץ לעדכן תוכן אחד־אחד."
@@ -293,8 +371,35 @@
   "content.confirm-deletion.admonition-header": {
     "defaultMessage": "אזהרת מחיקה"
   },
+  "content.confirm-environment.disable-player-title": {
+    "defaultMessage": "כיבוי עבור השחקנים?"
+  },
+  "content.confirm-environment.disable-server-body": {
+    "defaultMessage": "{project} הינו מחויב בשרת. הכיבוי עלול לגרום לשרת שלכם להפסיק לעבוד כמו שצריך."
+  },
+  "content.confirm-environment.disable-server-title": {
+    "defaultMessage": "כיבוי לשרת שלכם?"
+  },
   "content.confirm-environment.distant-horizons-server-body": {
     "defaultMessage": "Distant Horizons עלול להגדיל משמעותית את ניצול המעבד בשרת שלך ולגרום להאטה. מומלץ להשאיר אותו פועל בצד השחקן בלבד."
+  },
+  "content.confirm-environment.player-title": {
+    "defaultMessage": "להפעיל עבור השחקנים?"
+  },
+  "content.confirm-environment.server-title": {
+    "defaultMessage": "להפעיל עבור השרת שלכם?"
+  },
+  "content.confirm-environment.singleplayer-body": {
+    "defaultMessage": "{project} נועד עבור משחק של יחיד. ההפעלה בשרת שלכם עלולה להכיל תקלות או יעצור את השרת מלהתחיל."
+  },
+  "content.confirm-unlink.admonition-header": {
+    "defaultMessage": "מבטל קישור לחבילת מודים"
+  },
+  "content.confirm-unlink.header": {
+    "defaultMessage": "ביטול קישור לחבילת מודים"
+  },
+  "content.confirm-unlink.unlink-button": {
+    "defaultMessage": "ביטול קישור"
   },
   "content.diff-modal.added-count": {
     "defaultMessage": "{count} נוספו"

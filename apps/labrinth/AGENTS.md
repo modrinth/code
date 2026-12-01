@@ -35,6 +35,7 @@
   - Hitting the force reindex admin endpoint
 - To seed the database locally: `psql postgresql://labrinth:labrinth@localhost/labrinth -f apps/labrinth/fixtures/labrinth-seed-data-202508052143.sql`
 - When writing `sqlx` queries, prefer `r#` raw strings over escaping quotes
+- After adding or changing `sqlx` queries, regenerate the offline query cache with `cargo sqlx prepare -- --tests` (without `--tests`, queries used only in tests are dropped from `.sqlx`)
 - When interacting with the Postgres database, prefer using a `ro_pool: ReadOnlyPgPool` when performing read-only operations
 - After writing a SQL query, run `EXPLAIN ANALYZE` to see how long the query would take to run. Report to the user the estimated performance impact of the query.
 - When explicitly asked to check query timings, suggest populating the local database with representative dummy data and benchmarking against the populated database. Do not draw performance conclusions from an empty database; ask for confirmation before resetting or replacing existing data.

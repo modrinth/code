@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            UPDATE project_flag_rules\n            SET name = $2, params = $3, updated_by = $4, updated_at = $5\n            WHERE id = $1\n            RETURNING id, name, params AS \"params: sqlx::types::Json<ProjectRuleParams>\",\n                created_by, created_at, updated_by, updated_at\n            ",
+  "query": "\n            SELECT id, name, params AS \"params: sqlx::types::Json<ProjectRuleParams>\",\n                created_by, created_at, updated_by, updated_at, enabled\n            FROM project_flag_rules\n            ORDER BY created_at DESC, id DESC\n            LIMIT $1 OFFSET $2\n            ",
   "describe": {
     "columns": [
       {
@@ -79,15 +79,23 @@
             "name": "updated_at"
           }
         }
+      },
+      {
+        "ordinal": 7,
+        "name": "enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "project_flag_rules",
+            "name": "enabled"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
         "Int8",
-        "Varchar",
-        "Jsonb",
-        "Int8",
-        "Timestamptz"
+        "Int8"
       ]
     },
     "nullable": [
@@ -97,8 +105,9 @@
       true,
       false,
       true,
+      false,
       false
     ]
   },
-  "hash": "052ac329820a9e2fa9951f4b39a10dee885caa54ae8082b6cf9417ce8dd17597"
+  "hash": "33352463e0302421f8da1f6b3985a677ca6e6693d570b7ec9e1064a680691e44"
 }

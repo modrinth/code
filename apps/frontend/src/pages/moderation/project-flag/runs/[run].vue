@@ -20,13 +20,14 @@
 		</div>
 		<ProjectFlagRunActions v-else v-slot="{ runOptions, busy }" @deleted="returnToRuns">
 			<ProjectFlagRunResults
+				:key="resultRun.id"
 				:run="resultRun"
 				:category="category"
 				:project-id="selectedProjectId"
 				@change-category="showCategory"
 				@select-project="selectProject"
 			>
-				<template #default="{ uniqueFlagKeyCount }">
+				<template #default="{ uniqueFlagKeyCount, approvedCount, flaggedCount }">
 					<header v-if="run" class="universal-card !mb-4 flex min-w-0 flex-col gap-3">
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex flex-wrap items-center gap-2">
@@ -38,7 +39,12 @@
 								<ProjectFlagScanBadge :run="run" :num-workers="activity?.num_workers" />
 							</div>
 							<div class="flex flex-wrap items-center gap-2">
-								<ProjectFlagRunCountBadges :run="run" :unique-flag-key-count="uniqueFlagKeyCount" />
+								<ProjectFlagRunCountBadges
+									:run="run"
+									:unique-flag-key-count="uniqueFlagKeyCount"
+									:approved-count="approvedCount"
+									:flagged-count="flaggedCount"
+								/>
 								<TagItem
 									v-if="run.ruleset_id && deployment?.ruleset_id === run.ruleset_id"
 									v-tooltip="formatDate(deployment.deployed_at, true)"

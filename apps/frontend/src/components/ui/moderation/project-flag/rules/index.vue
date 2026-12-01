@@ -63,8 +63,11 @@
 					:key="rule.id"
 					:id="`rule-${rule.id}`"
 					:rule="rule"
+					:edit-disabled="updating && updateVariables?.id === rule.id"
 					:delete-disabled="ruleToDelete?.id === rule.id"
+					:updating="updating"
 					@request-delete="confirmDelete(rule)"
+					@toggle-enabled="toggleEnabled(rule)"
 				>
 					<template #delete-confirmation>
 						<div
@@ -95,14 +98,16 @@ import { useFlagErrorNotification } from '~/components/ui/moderation/project-fla
 
 import type { ProjectFlagRule } from '@modrinth/api-client'
 import { LoaderCircleIcon, PlusIcon, SearchIcon } from '@modrinth/assets'
-import { Button, ButtonLink, Input } from '@modrinth/ui'
+import { Button, ButtonLink, injectNotificationManager, Input } from '@modrinth/ui'
 import Fuse from 'fuse.js'
 
 import ProjectFlagRuleCard from './rule-card.vue'
-import { useRules } from './use-rules'
+import { useRules, useSaveRule } from './use-rules'
 
 const props = defineProps<{ active: boolean }>()
 const route = useRoute()
+const { addNotification } = injectNotificationManager()
+const { mutate: saveRule, isPending: updating, variables: updateVariables } = useSaveRule()
 const ruleToDelete = ref<ProjectFlagRule | null>(null)
 const { data, isPending, isError, error, isFetching, refetch, rules, deleteRule } = useRules(
 	() => props.active,
@@ -131,6 +136,21 @@ function removeRule(rule: ProjectFlagRule) {
 
 function confirmDelete(rule: ProjectFlagRule) {
 	ruleToDelete.value = rule
+}
+
+function toggleEnabled({ id, name, params, enabled }: ProjectFlagRule) {
+	if (updating.value) return
+	saveRule(
+		{ id, body: { name, params, enabled: !enabled } },
+		{
+			onError: (error) =>
+				addNotification({
+					type: 'error',
+					title: enabled ? 'Could not disable the rule' : 'Could not enable the rule',
+					text: error.message,
+				}),
+		},
+	)
 }
 
 useFlagErrorNotification(error, 'Could not load project flag rules')

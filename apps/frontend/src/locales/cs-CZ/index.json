@@ -161,6 +161,15 @@
   "analytics.chart.table-selection.all": {
     "message": "Zobrazuji všechny {itemType, select, project {{count, plural, one {projekt} few {projekty} many {projekty} other {projekty}}} country {{count, plural, one {Země} few {země} many {země} other {země}}} monetization {{count, plural, one {hodnota monetizace} few {hodnoty monetizace} many {hodnoty monetizace} other {hodnoty monetizace}}} downloadSource {{count, plural, one {stáhněte zdroj} few {Stáhněte si zdroje} many {Stáhněte si zdroje} other {Stáhněte si zdroje}}} downloadReason {{count, plural, one {Stáhněte si důvod} few {důvody ke stažení} many {důvody ke stažení} other {důvody ke stažení}}} member {{count, plural, one {člen} few {člen} many {člen} other {člen}}} projectVersion {{count, plural, one {projekt verze} few {projektové verze} many {projektové verze} other {projektové verze}}} loader {{count, plural, one {loader} few {nakladatelé} many {nakladatelé} other {nakladatelé}}} gameVersion {{count, plural, one {verze hry} few {verze hry} many {verze hry} other {verze hry}}} other {{count, plural, one {položka} few {položka} many {položka} other {položka}}}} z tabulky"
   },
+  "analytics.chart.table-selection.count": {
+    "message": "Zobrazeno {count} {itemType, select, project {{count, plural, one {projekt} few {projekty} many {projektu} other {projektů}}} country {{count, plural, one {země} few {země} many {země} other {zemí}}} monetization {{count, plural, one {hodnota monetizace} few {hodnoty monetizace} many {hodnoty monetizace} other {hodnot monetizace}}} downloadSource {{count, plural, one {zdroj stažení} few {zdroje stažení} many {zdroje stažení} other {zdrojů stažení}}} downloadReason {{count, plural, one {důvod stažení} few {důvody stažení} many {důvodu stažení} other {důvodů stažení}}} member {{count, plural, one {člen} few {členové} many {člena} other {členů}}} projectVersion {{count, plural, one {verze projektu} few {verze projektu} many {verze projektu} other {verzí projektu}}} loader {{count, plural, one {zavaděč} few {zavaděče} many {zavaděče} other {zavaděčů}}} gameVersion {{count, plural, one {verze hry} few {verze hry} many {verze hry} other {verzí hry}}} other {{count, plural, one {položka} few {položky} many {položky} other {položek}}}} z tabulky"
+  },
+  "analytics.chart.table-selection.limited": {
+    "message": "Zobrazeno {limit} {itemType, select, project {{limit, plural, one {projekt} few {projekty} many {projektu} other {projektů}}} country {{limit, plural, one {země} few {země} many {země} other {zemí}}} monetization {{limit, plural, one {hodnota monetizace} few {hodnoty monetizace} many {hodnoty monetizace} other {hodnot monetizace}}} downloadSource {{limit, plural, one {zdroj stažení} few {zdroje stažení} many {zdroje stažení} other {zdrojů stažení}}} downloadReason {{limit, plural, one {důvod stažení} few {důvody stažení} many {důvodu stažení} other {důvodů stažení}}} member {{limit, plural, one {člen} few {členové} many {člena} other {členů}}} projectVersion {{limit, plural, one {verze projektu} few {verze projektu} many {verze projektu} other {verzí projektu}}} loader {{limit, plural, one {zavaděč} few {zavaděče} many {zavaděče} other {zavaděčů}}} gameVersion {{limit, plural, one {verze hry} few {verze hry} many {verze hry} other {verzí hry}}} other {{limit, plural, one {položka} few {položky} many {položky} other {položek}}}} z tabulky"
+  },
+  "analytics.chart.table-selection.top": {
+    "message": "Zobrazeno {count} {itemType, select, project {{count, plural, one {projekt} few {projekty} many {projektu} other {projektů}}} country {{count, plural, one {země} few {země} many {země} other {zemí}}} monetization {{count, plural, one {hodnota monetizace} few {hodnoty monetizace} many {hodnoty monetizace} other {hodnot monetizace}}} downloadSource {{count, plural, one {zdroj stažení} few {zdroje stažení} many {zdroje stažení} other {zdrojů stažení}}} downloadReason {{count, plural, one {důvod stažení} few {důvody stažení} many {důvodu stažení} other {důvodů stažení}}} member {{count, plural, one {člen} few {členové} many {člena} other {členů}}} projectVersion {{count, plural, one {verze projektu} few {verze projektu} many {verze projektu} other {verzí projektu}}} loader {{count, plural, one {zavaděč} few {zavaděče} many {zavaděče} other {zavaděčů}}} gameVersion {{count, plural, one {verze hry} few {verze hry} many {verze hry} other {verzí hry}}} other {{count, plural, one {položka} few {položky} many {položky} other {položek}}}} z čela tabulky"
+  },
   "analytics.chart.tooltip.dependent-on-project": {
     "message": "Závisí na {project}"
   },
@@ -181,6 +190,9 @@
   },
   "analytics.chart.tooltip.no-data": {
     "message": "Žádná data"
+  },
+  "analytics.chart.tooltip.pinned": {
+    "message": "Popisek grafu připnut"
   },
   "analytics.chart.tooltip.pinned-aria": {
     "message": "Připnuto"
@@ -238,6 +250,9 @@
   },
   "analytics.empty.select-project": {
     "message": "Vyber alespoň jeden projekt pro zobrazení dat"
+  },
+  "analytics.filter.dependent-project-search-failed-title": {
+    "message": "Závislé projekty se nepodařilo načíst"
   },
   "analytics.filter.game-version-type": {
     "message": "Typ verze hry"
@@ -401,6 +416,9 @@
   "analytics.stat.downloads": {
     "message": "Stažení"
   },
+  "analytics.stat.monetization-banner.body": {
+    "message": "Zpeněžit lze pouze zobrazení a stažení uskutečněná prostřednictvím Modrinthu, která projdou kontrolou proti podvodům. Při stahování prostřednictvím aplikace Modrinth musí být uživatel také přihlášen. Vzhledem k tomu, že všechny projekty mají podobný podíl zpeněžených stažení, vaše příjmy by se výrazně nezměnily, ani kdyby se započítávala všechna stažení."
+  },
   "analytics.stat.monetization-banner.learn-more": {
     "message": "Dozvědět se více"
   },
@@ -455,8 +473,14 @@
   "analytics.table.duration.minutes": {
     "message": "{count, plural, one {# minuta} few {# minuty} other {# minut}}"
   },
+  "analytics.table.empty.no-matching-rows": {
+    "message": "Žádné odpovídající řádky analytických dat"
+  },
   "analytics.table.export-csv": {
     "message": "Exportovat CSV"
+  },
+  "analytics.table.export.cumulative": {
+    "message": "Kumulativní"
   },
   "analytics.table.export.grouped": {
     "message": "Seskupeno podle {groupBy}"
@@ -470,8 +494,20 @@
   "analytics.threshold.countries-above": {
     "message": "Země nad"
   },
+  "analytics.threshold.country-downloads-aria": {
+    "message": "Minimální počet stažení v jednotlivých zemích"
+  },
+  "analytics.threshold.game-version-downloads-aria": {
+    "message": "Minimální počet stažení pro jednotlivé verze hry"
+  },
   "analytics.threshold.game-versions-above": {
     "message": "Verze hry nad"
+  },
+  "analytics.threshold.project-downloads-aria": {
+    "message": "Minimální počet stažení pro jednotlivé projekty"
+  },
+  "analytics.threshold.project-version-downloads-aria": {
+    "message": "Minimální počet stažení pro jednotlivé verze projektu"
   },
   "analytics.threshold.project-versions-above": {
     "message": "Verze projektu nad"
@@ -488,6 +524,9 @@
   "analytics.value.no-dependent": {
     "message": "Žádný"
   },
+  "analytics.value.no-dependent-tooltip": {
+    "message": "Staženo z jiného důvodu než jako závislost"
+  },
   "analytics.value.none": {
     "message": "Žádný"
   },
@@ -496,6 +535,9 @@
   },
   "analytics.value.unknown": {
     "message": "Neznámé"
+  },
+  "analytics.value.unknown-dependent-tooltip": {
+    "message": "Nejsou k dispozici žádná metadata, podle kterých by bylo možné určit, ke kterému závislému projektu toto stažení náleží."
   },
   "analytics.value.unmonetized": {
     "message": "Nemonetizováno"
@@ -506,14 +548,23 @@
   "app-marketing.download.download-appimage": {
     "message": "Stáhnout AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "Stáhnout AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "Stáhnout beta verzi"
   },
   "app-marketing.download.download-deb": {
     "message": "Stáhnout DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Stáhnout DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "Stáhnout RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "Stáhnout RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "Získat na Flathub"
@@ -539,11 +590,17 @@
   "app-marketing.download.windows": {
     "message": "Windows"
   },
+  "app-marketing.features.importing.description": {
+    "message": "Importujte všechny své herní instance z předchozího launcheru a začněte používat aplikaci Modrinth během několika sekund!"
+  },
   "app-marketing.features.importing.gdlauncher-alt": {
     "message": "GDLauncher"
   },
   "app-marketing.features.importing.multimc-alt": {
     "message": "MultiMC"
+  },
+  "app-marketing.features.importing.title": {
+    "message": "Nahrávání instance"
   },
   "app-marketing.features.mod-management.actions": {
     "message": "Akce"
@@ -610,6 +667,9 @@
   },
   "app-marketing.features.play.title": {
     "message": "Hrajte se svými oblíbenými módy"
+  },
+  "app-marketing.features.settings-sync.title": {
+    "message": "Synchronizovat vaše nastavení"
   },
   "app-marketing.features.sharing.description": {
     "message": "Vytvářejte, sdílejte a hrajte modpacky s jakýmikoli z tisíců modů a modpacků hostovaných zde na Modrinthu."
@@ -742,6 +802,9 @@
   },
   "auth.create-account.username.placeholder": {
     "message": "Zadejte uživatelské jméno"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Otevírání {provider}..."
   },
   "auth.reauthenticate.2fa.label": {
     "message": "Dvoufázové ověření"
@@ -1061,6 +1124,9 @@
   "conversation-thread.reply-modal.header": {
     "message": "Odpovědět vláknu"
   },
+  "conversation-thread.reply.facet": {
+    "message": "Vysvětlení pro {issue}"
+  },
   "conversation-thread.reply.unknown-issue": {
     "message": "Moderační problém"
   },
@@ -1121,8 +1187,17 @@
   "create-project-version.create-modal.stage.details.version-type": {
     "message": "Typ verze"
   },
+  "create-project-version.create-modal.stage.metadata.add-dependency": {
+    "message": "Přidat závislost"
+  },
+  "create-project-version.create-modal.stage.metadata.dependencies": {
+    "message": "Závislosti"
+  },
   "create-project-version.create-modal.stage.metadata.details-tab": {
     "message": "Podrobnosti"
+  },
+  "create-project-version.create-modal.stage.metadata.detected-versions": {
+    "message": "Detekovat verze"
   },
   "create-project-version.create-modal.stage.metadata.edit-button": {
     "message": "Upravit"
@@ -1132,6 +1207,12 @@
   },
   "create-project-version.create-modal.stage.metadata.metadata-tab": {
     "message": "Metadata"
+  },
+  "create-project-version.create-modal.stage.metadata.no-dependencies-added": {
+    "message": "Žádné přidané závislosti."
+  },
+  "create-project-version.create-modal.stage.metadata.no-versions-selected": {
+    "message": "Žádná vybraná verze."
   },
   "create-project-version.create-modal.stage.metadata.suggested": {
     "message": "Návrhy"

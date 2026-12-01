@@ -548,11 +548,17 @@
   "app-marketing.download.download-appimage": {
     "message": "AppImage 다운로드"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "AppImage(ARM64) 다운로드"
+  },
   "app-marketing.download.download-beta": {
     "message": "베타 다운로드"
   },
   "app-marketing.download.download-deb": {
     "message": "DEB 다운로드"
+  },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Debian(ARM64) 페키지 다운로드"
   },
   "app-marketing.download.download-rpm": {
     "message": "RPM 다운로드"
@@ -5191,9 +5197,6 @@
   },
   "scopes.userRead.label": {
     "message": "사용자 데이터 읽기"
-  },
-  "scopes.userReadEmail.description": {
-    "message": "이메일 읽기"
   },
   "scopes.userReadEmail.label": {
     "message": "사용자 이메일 읽기"

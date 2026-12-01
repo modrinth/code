@@ -18,7 +18,7 @@
 			<div class="shrink-0">
 				<TeleportOverflowMenu
 					type="quiet"
-					:disabled="deleteDisabled"
+					:disabled="deleteDisabled || updating"
 					:label="`Options for ${rule.name}`"
 					tooltip="Rule options"
 					:options="ruleOptions"
@@ -78,8 +78,8 @@
 				</div>
 			</div>
 
-			<p v-if="rule.deployment_status !== 'not_deployed'" class="m-0 text-sm text-secondary">
-				{{ deploymentStatus[rule.deployment_status] }}
+			<p v-if="deploymentLabel" class="m-0 text-sm text-secondary">
+				{{ deploymentLabel }}
 			</p>
 			<div class="mt-2 flex flex-wrap items-center gap-2">
 				<RuleMetadata :rule="rule" />
@@ -113,8 +113,9 @@ const props = defineProps<{
 	rule: ProjectFlagRule
 	editDisabled?: boolean
 	deleteDisabled?: boolean
+	updating?: boolean
 }>()
-const emit = defineEmits<{ requestDelete: [] }>()
+const emit = defineEmits<{ requestDelete: []; toggleEnabled: [] }>()
 const expanded = ref(false)
 const previewHeightClass = computed(() => (expanded.value ? 'max-h-[600px]' : 'max-h-[180px]'))
 const detailsId = useId()
@@ -131,12 +132,23 @@ const ruleOptions = computed<ButtonMenuOption[]>(() => [
 		shown: !props.editDisabled,
 		to: editorLocation.value,
 	},
+	{
+		label: props.rule.enabled ? 'Disable rule' : 'Enable rule',
+		action: () => emit('toggleEnabled'),
+	},
 	{ label: 'Delete rule', icon: TrashIcon, tone: 'red', action: () => emit('requestDelete') },
 ])
-const deploymentStatus = {
-	current: 'Deployed · current definition',
-	outdated: 'Outdated · definition differs from live',
-}
+const deploymentLabel = computed(() => {
+	const { enabled, deployment_status: status } = props.rule
+	if (!enabled) {
+		return status === 'outdated'
+			? 'Disabled · still live until the next deployment'
+			: 'Disabled · excluded from runs and deployments'
+	}
+	if (status === 'current') return 'Deployed · current definition'
+	if (status === 'outdated') return 'Outdated · definition differs from live'
+	return ''
+})
 const patterns = computed(() => Object.entries(props.rule.params.scan_files_for))
 const questions = computed(() => Object.entries(props.rule.params.decision_questions ?? {}))
 const tokenize = shallowRef<typeof tokenizeRhai>()

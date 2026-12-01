@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Adaugă link-uri externe"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Adăugați un scurt rezumat care oferă o introducere atractivă la proiectul dvs."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Adaugă un rezumat"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Titlurile de același nivel nu trebuie plasate unul lângă altul."
   },
@@ -214,6 +220,12 @@
   },
   "nags.moderator-feedback.title": {
     "defaultMessage": "Examinați feedback-ul"
+  },
+  "nags.modpack-version-not-public.description": {
+    "defaultMessage": "Versiunea modpack selectată nu este disponibilă public. Alegeți o versiune pe care toți jucătorii o pot accesa."
+  },
+  "nags.modpack-version-not-public.title": {
+    "defaultMessage": "Selectaţi o versiune de modpack disponibilă public"
   },
   "nags.multiple-resolution-tags.description": {
     "defaultMessage": "Ați selectat {count, plural, one {# resolution tag} other {# resolution tags}} ({tags}). De obicei, pachetele de resurse ar trebui să conțină doar eticheta care corespunde rezoluției principale."
@@ -400,6 +412,84 @@
   },
   "nags.visit-links-settings.title": {
     "defaultMessage": "Vizitează setările link-urilor"
+  },
+  "project-review.issue-location.disclosures": {
+    "defaultMessage": "Informații privind recenziile"
+  },
+  "project-review.issue-location.gallery": {
+    "defaultMessage": "Editează imagini galerie"
+  },
+  "project-review.issue-location.permissions": {
+    "defaultMessage": "Revizuiește permisiunile"
+  },
+  "project-review.issue-location.versions": {
+    "defaultMessage": "Editează versiuni"
+  },
+  "project-review.issue-target.acknowledge": {
+    "defaultMessage": "Confirmați"
+  },
+  "project-review.issue-target.add-gallery-images": {
+    "defaultMessage": "Adaugă imagini galerie"
+  },
+  "project-review.issue-target.add-project-disclosures": {
+    "defaultMessage": "Adaugă informații"
+  },
+  "project-review.issue-target.mark-addressed": {
+    "defaultMessage": "Marchează adresa"
+  },
+  "project-review.issue-target.modify-description": {
+    "defaultMessage": "Modifică descrierea"
+  },
+  "project-review.issue-target.modify-gallery-image": {
+    "defaultMessage": "Schimbă imaginea galeriei"
+  },
+  "project-review.issue-target.modify-icon": {
+    "defaultMessage": "Schimbă pictograma"
+  },
+  "project-review.issue-target.modify-license": {
+    "defaultMessage": "Schimbă licența"
+  },
+  "project-review.issue-target.modify-links": {
+    "defaultMessage": "Schimba linkul"
+  },
+  "project-review.issue-target.modify-project-disclosure": {
+    "defaultMessage": "Modificarea informațiilor prezentate"
+  },
+  "project-review.issue-target.modify-project-disclosure-note": {
+    "defaultMessage": "Schimbare notă de informare"
+  },
+  "project-review.issue-target.modify-server-address": {
+    "defaultMessage": "Schimbă adresa serverului"
+  },
+  "project-review.issue-target.modify-server-languages": {
+    "defaultMessage": "Schimbă limbile serverului"
+  },
+  "project-review.issue-target.modify-slug": {
+    "defaultMessage": "Schimbă URL-ul slug"
+  },
+  "project-review.issue-target.modify-summary": {
+    "defaultMessage": "Sumarul schimbărilor"
+  },
+  "project-review.issue-target.modify-team-member-role": {
+    "defaultMessage": "Schimbă rolul de membru al echipei"
+  },
+  "project-review.issue-target.modify-title": {
+    "defaultMessage": "Schimbați titlul"
+  },
+  "project-review.issue-target.remove-gallery-images": {
+    "defaultMessage": "Șterge imaginea din galerie"
+  },
+  "project-review.issue-target.remove-icon": {
+    "defaultMessage": "Șterge pictograma"
+  },
+  "project-review.issue-target.remove-project-disclosures": {
+    "defaultMessage": "Eliminați informațiile"
+  },
+  "project-review.issue-target.remove-tags": {
+    "defaultMessage": "Șterge eticheta"
+  },
+  "project-review.issue-target.version": {
+    "defaultMessage": "Schimbă versiunea"
   },
   "project.text-validation.description-matches-summary": {
     "defaultMessage": "Descrierea proiectului tău ar trebui să ofere informații unice și să nu repete rezumatul proiectului."

@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Dispensar"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Inspecionar detalhes"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Abrir instância"
   },
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Gerenciador de Downloads"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Copiado"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Inspecionar informações de depuração"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Abrir pasta das cópias de segurança"
@@ -2498,6 +2507,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Criaturas hostis"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Neblina melhorada"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Transparência melhorada"
   },
@@ -2672,6 +2684,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Ações rápidas"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Repetir receita/troca"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Andar para a direita"
   },
@@ -2794,6 +2809,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Jogadores"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Preferir DXGI Present"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Priorizar atualizações de chunk"
@@ -2949,7 +2967,22 @@
     "message": "Presença Rica do Discord"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "O Modrinth coleta analíticas anonimizadas e uso de dados para aprimorar nossa experiência de usuário e personalizar sua experiência. Ao desativar esta opção, você negará e seus dados não serão mais coletados."
+    "message": "O Modrinth coleta dados analíticos e de uso, como quais recursos são utilizados, para nos ajudar a aprimorar o aplicativo. Esses dados não estão vinculados ao seu nome, e-mail ou conta Modrinth. Ao desativar essa opção, você opta por não participar e seus dados não serão mais coletados."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Ativar telemetria"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "O ID de instalação é um identificador gerado aleatoriamente para esta cópia do Modrinth app. Ele não está vinculado ao seu nome, e-mail ou conta."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "ID de Instalação"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Redefinir ID de instalação"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "ID de Instalação redefinido"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetria"
@@ -2958,7 +2991,7 @@
     "message": "Exibe a ação de copiar detalhes caso uma instalação esteja na fila ou em execução. Essa opção está sempre disponível para instalações interrompidas ou falhas."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Sempre exibir copiar detalhes"
+    "message": "Sempre mostre os detalhes da inspeção"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "O aplicativo talvez carregue mais lentamente até o cache ser refeito."

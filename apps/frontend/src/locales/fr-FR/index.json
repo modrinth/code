@@ -3284,9 +3284,6 @@
   "moderation.settings.highlights-section": {
     "message": "Points forts"
   },
-  "moderation.settings.issue-toggle-preview": {
-    "message": "Aperçu des problèmes"
-  },
   "moderation.settings.issue-toggles-section": {
     "message": "Permuter les anomalies"
   },
@@ -3866,6 +3863,15 @@
   "project.disclosures.lock-status.change": {
     "message": "Modifier le statut de verrouillage"
   },
+  "project.disclosures.lock-status.fully-locked": {
+    "message": "Complètement verrouillé"
+  },
+  "project.disclosures.lock-status.label": {
+    "message": "Statut de verrouillage"
+  },
+  "project.disclosures.lock-status.unlocked": {
+    "message": "Déverrouillé"
+  },
   "project.disclosures.retry": {
     "message": "Réessayer"
   },
@@ -4077,7 +4083,7 @@
     "message": "<emphasis>Nous apprécions votre patience pendant que nos modérateurs travaillent dur pour garder Modrinth en sécurité, et nous sommes impatients de vous aider à partager votre contenu !</emphasis>"
   },
   "project.moderation.admonition.under-review.header": {
-    "message": "Projet en cours de révision"
+    "message": "Projet en cours d'examen"
   },
   "project.moderation.admonition.withheld.body": {
     "message": "Votre projet n'apparaîtra pas en public et ne peut être accédé qu'avec un lien direct. {requestedStatus, select, unlisted {Vu vos <visibility-settings-link>paramètres de visibilité </visibility-settings-link> sélectionnés, il est fort probable qu'aucune action ne soit nécessaire.} other {Veuillez répondre à toutes les préoccupations de modération, y compris tout problème énuméré dans les messages ci-dessous avant de soumettre à nouveau ce projet.}}"
@@ -4098,7 +4104,7 @@
     "message": "Si vous avez besoin d'aide ou si vous avez des demandes de renseignements supplémentaires, veuillez visiter le <help-center-link>Modrinth Help Center</help-center-link> et cliquez sur la bulle bleue pour contacter le support."
   },
   "project.moderation.thread.private-description": {
-    "message": "Il s'agit d'un fil de conversation privé avec les modérateurs du Modrinthe. Ils peuvent vous envoyer un message avec des problèmes concernant ce projet."
+    "message": "Ceci est une conversation privée avec les modérateurs de Modrinth. Il est probable qu'ils vous contactent pour vous faire part de problèmes concernant ce projet."
   },
   "project.moderation.thread.title": {
     "message": "Messages de modération"
@@ -4421,8 +4427,14 @@
   "project.settings.license.later": {
     "message": "Éditions futures"
   },
+  "project.settings.license.missing-url": {
+    "message": "Entrer une URL vers le texte complet de votre licence personnalisée."
+  },
   "project.settings.license.name": {
     "message": "Nom de la licence"
+  },
+  "project.settings.license.name-description": {
+    "message": "Nom complet de la licence personnalisée."
   },
   "project.settings.license.name-placeholder": {
     "message": "Nom de la licence"
@@ -4435,6 +4447,9 @@
   },
   "project.settings.license.select": {
     "message": "Licence"
+  },
+  "project.settings.license.select-placeholder": {
+    "message": "Rechercher des licences..."
   },
   "project.settings.license.title": {
     "message": "Licence"
@@ -4600,6 +4615,9 @@
   },
   "project.settings.permissions.learn-more": {
     "message": "En savoir plus"
+  },
+  "project.settings.permissions.no-permission-count": {
+    "message": "{count} avec aucune permission"
   },
   "project.settings.permissions.no-results": {
     "message": "Aucun fichier externe ne correspond à votre recherche."
@@ -5111,9 +5129,6 @@
   "scopes.userRead.label": {
     "message": "Lire les données de l'utilisateur"
   },
-  "scopes.userReadEmail.description": {
-    "message": "Lire votre adresse e-mail"
-  },
   "scopes.userReadEmail.label": {
     "message": "Lire l'adresse e-mail de l'utilisateur"
   },
@@ -5206,6 +5221,18 @@
   },
   "servers.purchase.step.plan.per-month-billing": {
     "message": "/ mois{interval, select, monthly {} other {, facturé {interval, select, quarterly {trimestriellement} yearly {annuellement} other {{interval}}}}}"
+  },
+  "servers.sharing-update.notification.description": {
+    "message": "Inviter des amis à jouer avec une instance gérée par votre serveur."
+  },
+  "servers.sharing-update.notification.dismiss": {
+    "message": "Ignorer"
+  },
+  "servers.sharing-update.notification.title": {
+    "message": "Partager des serveurs avec des amis"
+  },
+  "servers.sharing-update.notification.view-update": {
+    "message": "Voir la mise à jour"
   },
   "settings.account.button.complete-setup": {
     "message": "Terminer la configuration"
@@ -5434,6 +5461,9 @@
   },
   "settings.account.standing.restricted.description": {
     "message": "Un modérateur a supprimé les autorisations suivantes de votre compte :"
+  },
+  "settings.account.standing.restricted.header": {
+    "message": "Votre compte a été restreint"
   },
   "settings.account.two-factor.backup.intro": {
     "message": "Téléchargez et enregistrez ces codes de secours dans un endroit sûr. Vous pourrez les utiliser à la place d’un code 2FA si vous perdez l’accès à votre appareil ! Vous devez protéger ces codes comme votre mot de passe."
@@ -5852,6 +5882,15 @@
   "settings.sessions.current-session": {
     "message": "Session actuelle"
   },
+  "settings.sessions.description.1": {
+    "message": "Il s'agit de tous les appareils actuellement connectés à votre compte Modrinth. Vous pouvez vous déconnecter de chacun d'entre eux individuellement en révoquant leur session. Si vous ne reconnaissez pas un appareil, déconnectez-vous de cet appareil et changez votre mot de passe de votre compte Modrinth immédiatement."
+  },
+  "settings.sessions.description.2": {
+    "message": "Les emplacements répertoriés peuvent être approximatifs car ils sont basés sur l'adresse IP. Les VPN et certains fournisseurs de service peuvent masquer la localisation actuelle."
+  },
+  "settings.sessions.empty-state.description": {
+    "message": "Les appareils connectés à votre compte vont apparaitre ici."
+  },
   "settings.sessions.empty-state.heading": {
     "message": "Aucun session active"
   },
@@ -5906,14 +5945,98 @@
   "shared-instance.invite.unavailable.title": {
     "message": "Cette invitation n'est pas disponible"
   },
+  "thread-issues.address-failed": {
+    "message": "Impossible de marquer le problème comme résolu"
+  },
+  "thread-issues.address-requirements-unchanged": {
+    "message": "Effectuez les modifications demandées avant de marquer ce problème comme résolu."
+  },
+  "thread-issues.address-save-failed": {
+    "message": "Les changements n'ont pas pu être enregistrées. Corrigez les erreurs de validation avant de marquer ce problème comme résolu."
+  },
+  "thread-issues.addressed": {
+    "message": "Marqué comme pris en compte"
+  },
+  "thread-issues.addressed-progress": {
+    "message": "{completed, number} de {total, number} prise en compte"
+  },
+  "thread-issues.addressed-progress-tooltip": {
+    "message": "{completed, number}/{total, number} Des pièces ont été traitées pour ce problème"
+  },
+  "thread-issues.change-facet-first": {
+    "message": "Veuillez effectuer les changements demandés avant de marquer comme résolu."
+  },
+  "thread-issues.facet.acknowledge-checkbox": {
+    "message": "Reconnaitre cette demande"
+  },
+  "thread-issues.facet.acknowledge-reply": {
+    "message": "Expliquez vos modifications dans une réponse"
+  },
+  "thread-issues.facet.version.changelog": {
+    "message": "Changer la version du changelog"
+  },
+  "thread-issues.facet.version.dependencies": {
+    "message": "Changer la version des dépendances"
+  },
+  "thread-issues.facet.version.environment": {
+    "message": "Changer la version de l'environnement"
+  },
+  "thread-issues.facet.version.file-type": {
+    "message": "Changer le type de fichier additionnel"
+  },
+  "thread-issues.facet.version.game-versions": {
+    "message": "Changer les versions du jeu supportées"
+  },
+  "thread-issues.facet.version.remove": {
+    "message": "Retirer cette version"
+  },
+  "thread-issues.facet.version.remove-files": {
+    "message": "Retirer les fichiers additionnels demandés"
+  },
+  "thread-issues.hide-addressed": {
+    "message": "Masquer l'adresse"
+  },
+  "thread-issues.hide-issue": {
+    "message": "Cacher le problème"
+  },
+  "thread-issues.hide-resolved": {
+    "message": "Masquer les résolus"
+  },
+  "thread-issues.mark-addressed": {
+    "message": "Marqué comme pris en compte"
+  },
+  "thread-issues.mark-addressed-progress": {
+    "message": "Marquer comme pris en compte {completed, number}/{total, number}"
+  },
   "thread-issues.mark-resolved": {
     "message": "Marquer comme résolu"
   },
   "thread-issues.mark-unresolved": {
     "message": "Marquer comme non résolu"
   },
+  "thread-issues.more-actions": {
+    "message": "Plus d'actions requises"
+  },
+  "thread-issues.options": {
+    "message": "Options du problème"
+  },
+  "thread-issues.reply-to-address": {
+    "message": "Répondre à l'adresse"
+  },
+  "thread-issues.resolve-failed": {
+    "message": "Impossible de marquer le problème comme résolu"
+  },
   "thread-issues.resolved": {
     "message": "Résolu"
+  },
+  "thread-issues.show-addressed": {
+    "message": "Afficher l'adresse"
+  },
+  "thread-issues.show-issue": {
+    "message": "Afficher le problème"
+  },
+  "thread-issues.show-resolved": {
+    "message": "Afficher les résolutions"
   },
   "thread-issues.target.edit-name": {
     "message": "Modifier le nom"
@@ -5924,11 +6047,26 @@
   "thread-issues.target.edit-url": {
     "message": "Modifier l'URL"
   },
+  "thread-issues.unresolve-failed": {
+    "message": "Impossible de marquer le problème comme non résolu"
+  },
+  "thread.issue-history.flagged": {
+    "message": "signalé {count, plural, one {# problème} other {# problèmes}}"
+  },
   "thread.issue-history.private-note": {
     "message": "Seulement visible par les modérateurs"
   },
+  "thread.message.auto-approval": {
+    "message": "résolu tous les problèmes et le statut du projet a été automatiquement réglé sur <status>approuvé</status>."
+  },
   "thread.message.delete": {
     "message": "Supprimer"
+  },
+  "thread.message.deleted-message": {
+    "message": "a posté un message qui a été supprimé."
+  },
+  "thread.message.legacy-project-message": {
+    "message": "Ce projet a été publié sur Modrinth avant que les fils de discussion de modération n'existaient et il pourrait manquer un historique de modération."
   },
   "thread.message.moderator": {
     "message": "Modérateur"
@@ -5945,6 +6083,9 @@
   "thread.message.private-message": {
     "message": "Seulement visible par les modérateurs"
   },
+  "thread.message.project-owner": {
+    "message": "Propriétaire du projet"
+  },
   "thread.message.sent-image": {
     "message": "a envoyé une image."
   },
@@ -5953,6 +6094,12 @@
   },
   "thread.message.system": {
     "message": "Modrinth"
+  },
+  "thread.message.thread-closed": {
+    "message": "a fermé le fil de discussion."
+  },
+  "thread.message.thread-reopened": {
+    "message": "a réouvert le fil de discussion."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Dernières nouveautés de Modrinth"
@@ -6004,6 +6151,9 @@
   },
   "version.download.download-dependency": {
     "message": "Sélectionner une version à télécharger"
+  },
+  "version.download.more-options": {
+    "message": "Plus d'options de téléchargement"
   },
   "version.download.no-primary-file": {
     "message": "Erreur : aucun fichier principal trouvé"

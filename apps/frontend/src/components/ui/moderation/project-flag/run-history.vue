@@ -141,13 +141,30 @@
 		</ProjectFlagRunActions>
 		<NewModal ref="startRunModal" header="Start flag rule run?" :disable-close="isStarting">
 			<div class="flex w-[32rem] max-w-full flex-col gap-4">
-				<p class="m-0 text-secondary">
-					Run the current flag rules against all projects in the review queue to preview their
-					outcomes.
-				</p>
+				<p class="m-0 text-secondary">Preview outcomes using the current staged flag rules.</p>
+				<RadioButtons v-model="startMode" :items="startModes">
+					<template #default="{ item }">
+						{{ item === 'queue' ? 'Review queue' : 'Selected projects' }}
+					</template>
+				</RadioButtons>
+				<div v-if="startMode === 'selected'" class="flex flex-col gap-2">
+					<label for="flag-run-project-ids" class="font-semibold text-contrast">Project IDs</label>
+					<Textarea
+						id="flag-run-project-ids"
+						v-model="projectIdsInput"
+						:rows="6"
+						:disabled="isStarting"
+						placeholder="Enter project IDs separated by commas or whitespace"
+					/>
+				</div>
 				<div class="flex justify-end gap-2">
 					<Button :disabled="isStarting" @click="startRunModal?.hide()">Cancel</Button>
-					<Button type="colored" color="brand" :disabled="isStarting" @click="startRun()">
+					<Button
+						type="colored"
+						color="brand"
+						:disabled="isStarting || (startMode === 'selected' && !selectedProjectIds.length)"
+						@click="submitRun"
+					>
 						<LoaderCircleIcon v-if="isStarting" class="animate-spin" />
 						<PlayIcon v-else />
 						{{ isStarting ? 'Starting run…' : 'Start run' }}
@@ -176,7 +193,9 @@ import {
 	Input,
 	NewModal,
 	Pagination,
+	RadioButtons,
 	TeleportOverflowMenu,
+	Textarea,
 	TimeFramePicker,
 	type TimeFramePickerSelection,
 	useRelativeTime,
@@ -219,12 +238,18 @@ const { data: activity, error: activityError } = useQuery(projectFlagRunActivity
 const queryClient = useQueryClient()
 const historyOptions = projectFlagRunHistoryOptions(client)
 const startRunModal = useTemplateRef<InstanceType<typeof NewModal>>('startRunModal')
+const startModes: ('queue' | 'selected')[] = ['queue', 'selected']
+const startMode = ref<(typeof startModes)[number]>('queue')
+const projectIdsInput = ref('')
+const selectedProjectIds = computed(() => [
+	...new Set(projectIdsInput.value.split(/[\s,]+/).filter(Boolean)),
+])
 const {
 	mutate: startRun,
 	isPending: isStarting,
 	isSuccess: startSucceeded,
 } = useMutation({
-	mutationFn: () => api.startRun(),
+	mutationFn: (projectIds: string[]) => api.startRun({ project_ids: projectIds }),
 	retry: false,
 	onSuccess: async (run) => {
 		addNotification({ type: 'success', title: 'Flag rule run started' })
@@ -247,10 +272,19 @@ const {
 watch(
 	startSucceeded,
 	(success) => {
-		if (success) startRunModal.value?.hide()
+		if (success) {
+			startRunModal.value?.hide()
+			startMode.value = 'queue'
+			projectIdsInput.value = ''
+		}
 	},
 	{ flush: 'post' },
 )
+function submitRun() {
+	const ids = startMode.value === 'queue' ? [] : selectedProjectIds.value
+	if (isStarting.value || (startMode.value === 'selected' && !ids.length)) return
+	startRun(ids)
+}
 const { data, isPending, isError, error, isFetching, refetch } = useQuery(historyOptions)
 const timeFilteredRuns = computed(() => {
 	const history = data.value ?? []

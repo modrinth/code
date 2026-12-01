@@ -812,6 +812,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Voer je gebruikersnaam in"
   },
+  "auth.oauth.opening.description": {
+    "message": "Voltooi je aanmelding op"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Opening"
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Voer de 6-cijferige code uit je authenticator-app in, of een van je reservecodes."
   },
@@ -883,6 +889,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Gebruik een bestaand account"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Deze inloglink is ongeldig of verlopen. Probeer het opnieuw."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Doorgaan met e-mail"
@@ -3119,6 +3128,12 @@
   "moderation.page.reports": {
     "message": "Inlichtingen"
   },
+  "moderation.settings.control-label": {
+    "message": "{section}: {setting}"
+  },
+  "moderation.settings.default-value-styled": {
+    "message": "Standaard: <value></value>"
+  },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} per batch"
   },
@@ -4738,9 +4753,6 @@
   },
   "scopes.userRead.label": {
     "message": "Lees gebruokers data"
-  },
-  "scopes.userReadEmail.description": {
-    "message": "Lees je e-mail"
   },
   "scopes.userReadEmail.label": {
     "message": "Lees gebruiker email"

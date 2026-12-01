@@ -1,4 +1,7 @@
 {
+  "nags.add-description.description": {
+    "defaultMessage": "יש להזין תיאור שמתאר באופן ברור את מטרת הפרויקט, מה תפקידו, ולמי הוא מתאים."
+  },
   "nags.add-description.title": {
     "defaultMessage": "הוסף תיאור"
   },
@@ -20,11 +23,23 @@
   "nags.add-license-details.title": {
     "defaultMessage": "הוספת פרטי רישיון"
   },
+  "nags.add-links-server.description": {
+    "defaultMessage": "הוסיפו כל קישור חיצוני אשר יכול להתאים לפרויקט, כגון אתר, חנות, או קישור קבוע לשרת ה-Discord."
+  },
   "nags.add-links-server.title": {
     "defaultMessage": "הוסף קישורים חיצוניים"
   },
+  "nags.add-links.description": {
+    "defaultMessage": "הוסיפו כל קישור חיצוני אשר יכול להתאים לפרויקט, כגון הקוד מקור, מעקב תקלות, או קישור קבוע לשרת ה-Discord."
+  },
   "nags.add-links.title": {
     "defaultMessage": "הוסף קישורים חיצוניים"
+  },
+  "nags.adjacent-headers.description": {
+    "defaultMessage": "כותרות מאותה רמה לא אמורות להיות אחת ליד השניה."
+  },
+  "nags.adjacent-headers.title": {
+    "defaultMessage": "הסירו כותרות סמוכות"
   },
   "nags.all-languages.description": {
     "defaultMessage": "בחרת כל שפות זמינות. תבחר רק שפות שהסרור תומך בהן."
@@ -38,8 +53,26 @@
   "nags.check-disclosures.description": {
     "defaultMessage": "תוודאו שהמשתמשים יודעים מידע חשוב עם פרטים שמתאימים ל{type} שלך."
   },
+  "nags.check-disclosures.title": {
+    "defaultMessage": "וודאו את ההצהרות"
+  },
+  "nags.description-ends-with-header.description": {
+    "defaultMessage": "התיאור של הפרויקט שלך לא אמור להסתיים בכותרת שאין אחריה טקסט."
+  },
+  "nags.description-ends-with-header.title": {
+    "defaultMessage": "הסירו את הכותרת בסוף"
+  },
+  "nags.description-too-short.description": {
+    "defaultMessage": "התיאור של הפרויקט שלכם קצר מדי. אנא הוסיפו פרטים נוספים כגון מה יש בפרויקט, מה המטרה שלו או למי הוא מתאים."
+  },
   "nags.description-too-short.title": {
     "defaultMessage": "הרחב את התיאור"
+  },
+  "nags.disclosures-special-formatting.description": {
+    "defaultMessage": "הצהרות לגבי התוכן אינן אמורות לכלול HTML, מכיוון שהן יכולות להראות רק Markdown וטקסט פשוט."
+  },
+  "nags.disclosures-special-formatting.title": {
+    "defaultMessage": "תקנו את העיצוב של ההצהרות"
   },
   "nags.edit-description.title": {
     "defaultMessage": "ערוך תיאור"
@@ -62,6 +95,9 @@
   "nags.feature-gallery-image.title": {
     "defaultMessage": "הבלט תמונה בגלריה"
   },
+  "nags.gallery-text-non-standard.description": {
+    "defaultMessage": "טקסט שאינו סטנדרתי, כגון \"זלגו\" או \"טקסט מפואר\", אינו מורשה לשימוש בכותרות או תיאורים של התמונות בגלריה."
+  },
   "nags.gallery-text-profanity.description": {
     "defaultMessage": "הכותרות והתיאורים של תמונות הגלריה שלך אינם יכולים לכלול שפה גסה. זוהה: \"{value}\"."
   },
@@ -70,6 +106,9 @@
   },
   "nags.gallery.title": {
     "defaultMessage": "בקר בדף הגלריה"
+  },
+  "nags.gpl-license-source-required.description": {
+    "defaultMessage": "רשיון מסוג {type} מחייב את הקוד מקור להיות מפורסם. אנא הוסיפו את הקישור לקוד מקור, הוסיפו קבצי מקור, או שנו את סוג הרשיון."
   },
   "nags.gpl-license-source-required.title": {
     "defaultMessage": "ספק קוד מקור"
@@ -91,6 +130,24 @@
   },
   "nags.invalid-project-summary.title": {
     "defaultMessage": "שינוי הסיכום"
+  },
+  "nags.license-url.not-in-allowlist.description": {
+    "defaultMessage": "הקישור לרשיון שנתתם אינו מוכר כרשיון. אנא וודאו שהקישור הינו ישיר, ומופיע הרשיון."
+  },
+  "nags.license-url.not-in-allowlist.title": {
+    "defaultMessage": "בדקו את קישור הרשיון"
+  },
+  "nags.link-validation.discord-invite": {
+    "defaultMessage": "קישור ה-Discord לא תקין, פג תוקף, או אינו נותן הזמנה לשרת. החליפו אותו עם קישור בתוקף לשרת."
+  },
+  "nags.link-validation.discord-invite.title": {
+    "defaultMessage": "החליפו קישור שגוי של Discord"
+  },
+  "nags.link-validation.download": {
+    "defaultMessage": "קישורים אשר מתחילים הורדת קובץ אסורים. אנא הסירו כל קישור כזה מהתיאור."
+  },
+  "nags.link-validation.download.title": {
+    "defaultMessage": "הסירו קישורי הורדת קבצים"
   },
   "nags.long-headers.title": {
     "defaultMessage": "קצר כותרות"
@@ -238,6 +295,9 @@
   },
   "nags.visit-links-settings.title": {
     "defaultMessage": "בקר בהגדרות הקישורים"
+  },
+  "project-review.issue-target.acknowledge": {
+    "defaultMessage": "אישור"
   },
   "project-review.issue-target.version": {
     "defaultMessage": "שינוי גרסה"
