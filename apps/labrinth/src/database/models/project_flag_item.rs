@@ -1141,7 +1141,7 @@ mod skipped_result_tests {
     use crate::test::{
         api_common::ApiProject,
         api_v3::ApiV3,
-        database::{USER_USER_PAT, generate_random_name},
+        database::{ADMIN_USER_PAT, USER_USER_PAT, generate_random_name},
         dummy_data::TestFile,
         environment::{TestEnvironment, with_test_environment},
     };
@@ -1296,7 +1296,9 @@ mod skipped_result_tests {
                 assert!(results.total_errors.is_none());
                 assert!(results.total_by_outcome.is_none());
             }
-            sqlx::query!(r#"DELETE FROM mods WHERE id = $1"#, projects[0]).execute(pool).await.unwrap();
+            let deleted = crate::models::ids::ProjectId(projects[0] as u64).to_string();
+            let response = env.api.remove_project(&deleted, ADMIN_USER_PAT).await;
+            assert_eq!(response.status(), actix_http::StatusCode::NO_CONTENT);
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
             let retried_summary = DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
