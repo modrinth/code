@@ -1,6 +1,6 @@
 use std::{
     cell::{Cell, RefCell},
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     sync::Arc,
     time::Duration,
 };
@@ -737,15 +737,29 @@ impl ProjectFlagEngine {
                     })
                     .collect(),
             };
+            let mut users = members
+                .iter()
+                .map(|member| member.user.clone())
+                .collect::<Vec<_>>();
+            let mut seen_users = users
+                .iter()
+                .map(|user| user.user.id)
+                .collect::<HashSet<_>>();
+            if let Some(organization) = &organization {
+                users.extend(
+                    organization
+                        .members
+                        .iter()
+                        .filter(|member| seen_users.insert(member.user.user.id))
+                        .map(|member| member.user.clone()),
+                );
+            }
             contexts.insert(
                 id,
                 FlagContext {
                     ai: FlagAiContext::default(),
                     project: Project::from(project),
-                    users: members
-                        .iter()
-                        .map(|member| member.user.clone())
-                        .collect(),
+                    users,
                     team: FlagTeam {
                         id: team_id.into(),
                         members,
