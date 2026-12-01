@@ -8,8 +8,8 @@ use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
 use crate::database::models::project_flag_item::{
-    DBProjectFlagRunResult, ProjectFlagRunResultFilters, ProjectFlagRunResults,
-    ProjectRuleParams,
+    DBProjectFlagRunResult, ProjectFlagRunResultFilters,
+    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectRuleParams,
 };
 use crate::database::models::{DBProject, DBProjectFlagRule, ProjectFlagRunId};
 use crate::database::{PgPool, ReadOnlyPgPool};
@@ -296,6 +296,8 @@ pub struct ListRunResults {
     #[serde(default)]
     #[schema(default = 0)]
     pub offset: u32,
+    #[serde(default)]
+    pub sort: ProjectFlagRunResultSort,
     #[serde(flatten)]
     pub filters: ProjectFlagRunResultFilters,
 }
@@ -355,6 +357,7 @@ pub async fn list_run_results(
         i64::from(body.limit),
         i64::from(body.offset),
         &body.filters,
+        &body.sort,
         &ro_pool,
     )
     .await
@@ -872,6 +875,7 @@ mod tests {
             serde_json::from_value(json!({})).unwrap();
         assert_eq!(defaults.limit, 25);
         assert_eq!(defaults.offset, 0);
+        assert!(matches!(defaults.sort, ProjectFlagRunResultSort::ProjectId));
         assert!(defaults.filters.status.is_none());
         assert!(defaults.filters.rule_id.is_none());
         assert!(defaults.filters.flag_key.is_none());
@@ -884,11 +888,13 @@ mod tests {
             "status": "flagged",
             "rule_id": rule_id,
             "flag_key": "test_flag",
-            "project_type": "mod"
+            "project_type": "mod",
+            "sort": "flag_count"
         }))
         .unwrap();
         assert_eq!(body.limit, 200);
         assert_eq!(body.offset, 50);
+        assert!(matches!(body.sort, ProjectFlagRunResultSort::FlagCount));
         assert!(body.filters.status.is_some());
         assert_eq!(body.filters.rule_id, Some(rule_id));
         assert_eq!(body.filters.flag_key.as_deref(), Some("test_flag"));
@@ -897,6 +903,7 @@ mod tests {
             json!({"limit": -1}),
             json!({"offset": -1}),
             json!({"status": "invalid"}),
+            json!({"sort": "invalid"}),
         ] {
             assert!(serde_json::from_value::<ListRunResults>(body).is_err());
         }

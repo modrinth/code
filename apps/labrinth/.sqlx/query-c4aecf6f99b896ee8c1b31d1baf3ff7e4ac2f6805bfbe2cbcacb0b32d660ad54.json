@@ -1,0 +1,143 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT projects.id, projects.name AS title, projects.slug, projects.icon_url,\n                results.rule_results AS \"rules: sqlx::types::Json<RuleResults>\",\n                results.num_flags, results.error, results.evaluated_at, results.proposed_review_outcome,\n                results.effective_flags AS \"effective_flags: sqlx::types::Json<Vec<PersistedProjectFlag>>\"\n            FROM project_flag_run_results AS results\n            INNER JOIN mods AS projects ON projects.id = results.project_id\n            WHERE results.run_id = $1\n                AND ($4::text IS NULL OR results.rule_results ? $4)\n                AND ($5::text IS NULL OR CASE $5\n                    WHEN 'flagged' THEN jsonb_array_length(CASE WHEN $4::text IS NULL THEN results.effective_flags ELSE results.rule_results->$4->'flags' END) > 0\n                    WHEN 'no_flags' THEN (CASE WHEN $4::text IS NULL THEN results.error IS NULL ELSE results.rule_results->$4->>'error' IS NULL END)\n                        AND jsonb_array_length(CASE WHEN $4::text IS NULL THEN results.effective_flags ELSE results.rule_results->$4->'flags' END) = 0\n                    WHEN 'approvable' THEN results.proposed_review_outcome = 'approved'\n                    WHEN 'errors' THEN CASE WHEN $4::text IS NULL THEN results.error IS NOT NULL ELSE results.rule_results->$4->>'error' IS NOT NULL END\n                END)\n                AND ($6::text IS NULL OR EXISTS (\n                    SELECT 1 FROM jsonb_array_elements(CASE WHEN $4::text IS NULL THEN results.effective_flags ELSE results.rule_results->$4->'flags' END) flag\n                    WHERE flag->>'key' = $6\n                ))\n                AND ($7::text IS NULL OR EXISTS (\n                    SELECT 1 FROM versions v\n                    INNER JOIN loaders_versions lv ON lv.version_id = v.id\n                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id\n                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id\n                    WHERE v.mod_id = projects.id AND pt.name = $7\n                ))\n            ORDER BY\n                CASE WHEN $8::text = 'project_name' THEN lower(projects.name) END ASC,\n                CASE WHEN $8::text = 'project_name' THEN projects.name END ASC,\n                CASE WHEN $8::text = 'flag_count' THEN results.num_flags END DESC,\n                CASE WHEN $8::text = 'submitted' THEN projects.queued END DESC NULLS LAST,\n                CASE WHEN $8::text = 'created' THEN projects.published END DESC,\n                CASE WHEN $8::text = 'updated' THEN projects.updated END DESC,\n                results.project_id\n            LIMIT $2 OFFSET $3\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slug",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "icon_url",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "icon_url"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "rules: sqlx::types::Json<RuleResults>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "project_flag_run_results",
+            "name": "rule_results"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "num_flags",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_run_results",
+            "name": "num_flags"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_flag_run_results",
+            "name": "error"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "evaluated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project_flag_run_results",
+            "name": "evaluated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "proposed_review_outcome",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_flag_run_results",
+            "name": "proposed_review_outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "effective_flags: sqlx::types::Json<Vec<PersistedProjectFlag>>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "project_flag_run_results",
+            "name": "effective_flags"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "c4aecf6f99b896ee8c1b31d1baf3ff7e4ac2f6805bfbe2cbcacb0b32d660ad54"
+}

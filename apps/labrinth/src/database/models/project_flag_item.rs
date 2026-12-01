@@ -671,6 +671,37 @@ pub enum ProjectFlagRunResultStatus {
     Errors,
 }
 
+#[derive(Debug, Default, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ProjectFlagRunResultSort {
+    /// Alphabetical by project name.
+    ProjectName,
+    /// Descending by the number of flag violations.
+    FlagCount,
+    /// Most recently submitted first.
+    Submitted,
+    /// Most recently created first.
+    Created,
+    /// Most recently updated first.
+    Updated,
+    /// Stable project ID order; preserves the default pagination behavior.
+    #[default]
+    ProjectId,
+}
+
+impl ProjectFlagRunResultSort {
+    fn as_str(&self) -> &'static str {
+        match self {
+            Self::ProjectName => "project_name",
+            Self::FlagCount => "flag_count",
+            Self::Submitted => "submitted",
+            Self::Created => "created",
+            Self::Updated => "updated",
+            Self::ProjectId => "project_id",
+        }
+    }
+}
+
 impl DBProjectFlagRunResult {
     /// Freeze the existing-project result population. The caller holds the run lock.
     pub(crate) async fn finalize_summary(
@@ -763,6 +794,7 @@ impl DBProjectFlagRunResult {
         limit: i64,
         offset: i64,
         filters: &ProjectFlagRunResultFilters,
+        sort: &ProjectFlagRunResultSort,
         pool: &ReadOnlyPgPool,
     ) -> Result<ProjectFlagRunResults> {
         let rule_id = filters
@@ -836,7 +868,14 @@ impl DBProjectFlagRunResult {
                     INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                     WHERE v.mod_id = projects.id AND pt.name = $7
                 ))
-            ORDER BY results.project_id
+            ORDER BY
+                CASE WHEN $8::text = 'project_name' THEN lower(projects.name) END ASC,
+                CASE WHEN $8::text = 'project_name' THEN projects.name END ASC,
+                CASE WHEN $8::text = 'flag_count' THEN results.num_flags END DESC,
+                CASE WHEN $8::text = 'submitted' THEN projects.queued END DESC NULLS LAST,
+                CASE WHEN $8::text = 'created' THEN projects.published END DESC,
+                CASE WHEN $8::text = 'updated' THEN projects.updated END DESC,
+                results.project_id
             LIMIT $2 OFFSET $3
             "#,
             run_id.0,
@@ -846,6 +885,7 @@ impl DBProjectFlagRunResult {
             status,
             filters.flag_key,
             filters.project_type,
+            sort.as_str(),
         )
         .fetch_all(&**pool)
         .await
@@ -1149,7 +1189,7 @@ mod skipped_result_tests {
                     status, flag_key: key.map(str::to_owned), project_type: None,
                 };
                 for offset in [0, 1, 100] {
-                    let page = DBProjectFlagRunResult::list(run_id, 1, offset, &filters, &ro_pool).await.unwrap();
+                    let page = DBProjectFlagRunResult::list(run_id, 1, offset, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
                     assert_eq!(page.total, expected);
                     assert_eq!(page.results.len() as i64, (expected - offset).clamp(0, 1));
                     if rule {
@@ -1167,7 +1207,7 @@ mod skipped_result_tests {
             assert!(!types.is_empty());
             for name in types.iter().map(|row| &row.name) {
                 let filters = ProjectFlagRunResultFilters { project_type: Some(name.clone()), ..Default::default() };
-                let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ro_pool).await.unwrap();
+                let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
                 assert_eq!(page.total as usize, types.iter().filter(|row| &row.name == name).count());
             }
         }).await;
@@ -1199,7 +1239,7 @@ mod skipped_result_tests {
                 "#, uuid::Uuid::now_v7(), run_id.0, project_id, flags, outcome, error, index == 4)
                     .execute(pool).await.unwrap();
             }
-            let pending = DBProjectFlagRunResult::list(run_id, 1, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
+            let pending = DBProjectFlagRunResult::list(run_id, 1, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert_eq!(pending.total, 4);
             assert!(pending.flag_counts.is_none());
             assert!(pending.total_flagged.is_none());
@@ -1210,13 +1250,13 @@ mod skipped_result_tests {
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.rollback().await.unwrap();
-            assert!(DBProjectFlagRunResult::list(run_id, 1, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap().flag_counts.is_none());
+            assert!(DBProjectFlagRunResult::list(run_id, 1, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap().flag_counts.is_none());
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
             for (limit, offset, expected_len) in [(1, 0, 1), (2, 2, 2), (1, 100, 0)] {
-                let results = DBProjectFlagRunResult::list(run_id, limit, offset, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
+                let results = DBProjectFlagRunResult::list(run_id, limit, offset, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
                 assert_eq!(results.results.len(), expected_len);
                 assert_eq!(results.total, 4);
 
@@ -1231,20 +1271,20 @@ mod skipped_result_tests {
             crate::workflow::project_flag::run::lock_run(&mut transaction, run_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(run_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
-            let retried = DBProjectFlagRunResult::list(run_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
+            let retried = DBProjectFlagRunResult::list(run_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert_eq!(retried.total, 3);
             assert_eq!(retried.results.len(), 3);
 
             assert_eq!(retried.total_flagged, Some(2));
             assert_eq!(retried.flag_counts, Some(BTreeMap::from([("shared".into(), 2), ("retained".into(), 1)])));
             let empty_id = ProjectFlagRunId(uuid::Uuid::now_v7());
-            let historical = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
+            let historical = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert!(historical.flag_counts.is_none());
             let mut transaction = pool.begin().await.unwrap();
             crate::workflow::project_flag::run::lock_run(&mut transaction, empty_id).await.unwrap();
             DBProjectFlagRunResult::finalize_summary(empty_id, &mut transaction).await.unwrap();
             transaction.commit().await.unwrap();
-            let empty = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ro_pool).await.unwrap();
+            let empty = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert!(empty.results.is_empty());
             assert!(empty.flag_counts.unwrap().is_empty());
             assert_eq!(empty.total, 0);

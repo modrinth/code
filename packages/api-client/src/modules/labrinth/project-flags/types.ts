@@ -185,8 +185,18 @@ export interface ProjectFlagRunResults {
 	total_errors: number | null
 }
 
+export type ProjectFlagRunResultSort =
+	| 'project_name'
+	| 'flag_count'
+	| 'submitted'
+	| 'created'
+	| 'updated'
+	| 'project_id'
+
 export type ListProjectFlagRunsParams = ListProjectFlagRulesParams
 export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesParams {
+	/** Server-side result ordering. Defaults to stable project ID order. */
+	sort?: ProjectFlagRunResultSort
 	status?: 'flagged' | 'no_flags' | 'approvable' | 'errors'
 	/** Public rule ID; selects recorded evaluations and returns only this rule. */
 	rule_id?: string

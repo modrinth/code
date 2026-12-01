@@ -231,7 +231,15 @@
 						</div>
 					</div>
 				</div>
-				<h2 class="m-0 text-lg font-semibold text-contrast">Project results</h2>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h2 class="m-0 text-lg font-semibold text-contrast">Project results</h2>
+					<Combobox
+						v-model="resultsSort"
+						class="!w-full sm:!w-[16rem]"
+						:options="resultSortOptions"
+						placeholder="Sort by"
+					/>
+				</div>
 				<p v-if="resultsPending" role="status" class="m-0 flex items-center gap-2">
 					<LoaderCircleIcon class="animate-spin" /> Loading project results…
 				</p>
@@ -388,8 +396,17 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjectFlagRunResultSort } from '@modrinth/api-client'
 import { ChevronRightIcon, LoaderCircleIcon, TrashIcon } from '@modrinth/assets'
-import { Button, IconButton, injectModrinthClient, NewModal, Table } from '@modrinth/ui'
+import {
+	Button,
+	Combobox,
+	type ComboboxOption,
+	IconButton,
+	injectModrinthClient,
+	NewModal,
+	Table,
+} from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
@@ -448,6 +465,15 @@ const {
 })
 const selectedSnapshot = ref<Run | null>(null)
 const resultsOffset = ref(0)
+const resultsSort = ref<ProjectFlagRunResultSort>('project_id')
+const resultSortOptions: ComboboxOption<ProjectFlagRunResultSort>[] = [
+	{ value: 'project_id', label: 'Default order' },
+	{ value: 'project_name', label: 'Project name (A-Z)' },
+	{ value: 'flag_count', label: 'Flag count (high to low)' },
+	{ value: 'submitted', label: 'Date submitted (newest)' },
+	{ value: 'created', label: 'Date created (newest)' },
+	{ value: 'updated', label: 'Last updated (newest)' },
+]
 const runModal = useTemplateRef<InstanceType<typeof NewModal>>('runModal')
 const deleteModal = useTemplateRef<InstanceType<typeof NewModal>>('deleteModal')
 const runToDelete = ref<Run | null>(null)
@@ -538,13 +564,18 @@ const {
 		'runs',
 		selectedRun.value?.id,
 		'results',
-		{ limit: PAGE_SIZE, offset: resultsOffset.value },
+		{
+			limit: PAGE_SIZE,
+			offset: resultsOffset.value,
+			sort: resultsSort.value,
+		},
 	]),
 	queryFn: () => {
 		if (!selectedRun.value) throw new Error('No run selected.')
 		return api.getRunResults(selectedRun.value.id, {
 			limit: PAGE_SIZE,
 			offset: resultsOffset.value,
+			sort: resultsSort.value,
 		})
 	},
 	enabled: computed(() => selectedRun.value !== null),
@@ -594,6 +625,9 @@ const resultRows = computed(
 const hasNextResults = computed(
 	() => resultsOffset.value + PAGE_SIZE < (resultsData.value?.total ?? 0),
 )
+watch(resultsSort, () => {
+	resultsOffset.value = 0
+})
 const columns = [
 	{ key: 'id', label: 'Run ID' },
 	{ key: 'started_at', label: 'Started' },
