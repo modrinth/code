@@ -68,7 +68,7 @@ const messages = defineMessages({
 	emptyAvailableDescription: {
 		id: 'app.library.empty.available.description',
 		defaultMessage:
-			"Instances shared with you or by you that you haven't installed yet will appear here.",
+			"Any shared instances that aren't installed on this device will appear here.",
 	},
 	newInstance: {
 		id: 'app.library.context-menu.create-instance',
