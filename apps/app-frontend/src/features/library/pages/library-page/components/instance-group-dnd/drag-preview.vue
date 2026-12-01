@@ -51,15 +51,13 @@ onBeforeUnmount(() => {
 			class="absolute inset-x-1.5 -bottom-1 top-1 rounded-[20px] border border-solid border-surface-4 bg-surface-3 shadow-md motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
 			:class="showGatheredCount ? 'opacity-80' : 'opacity-0'"
 		/>
-		<InstanceCardView :instance="instance" class="opacity-90 shadow-lg">
-			<template #overlay>
-				<TagItem
-					v-if="count > 1"
-					class="!absolute right-3 top-3 z-[2] border-surface-5 bg-surface-2 font-semibold tabular-nums text-contrast motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
-				>
-					{{ count }}
-				</TagItem>
-			</template>
-		</InstanceCardView>
+		<InstanceCardView :instance="instance" class="opacity-90 shadow-lg" />
+		<TagItem
+			v-if="count > 1"
+			class="!absolute -right-2 -top-2 z-10 border-surface-5 bg-surface-4 tabular-nums text-secondary motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
+			:class="showGatheredCount ? 'opacity-100' : 'opacity-0'"
+		>
+			{{ count }}
+		</TagItem>
 	</div>
 </template>
