@@ -13,7 +13,7 @@ import { computed, ref } from 'vue'
 
 import TeleportOverflowMenu from '../../components/base/buttons/TeleportOverflowMenu.vue'
 import type { ButtonMenuOption } from '../../components/base/buttons/types'
-import SegmentedControl from '../../components/base/SegmentedControl.vue'
+import SegmentedControl from '../../components/base/tabs/SegmentedControl.vue'
 
 const options: ButtonMenuOption[] = [
 	{

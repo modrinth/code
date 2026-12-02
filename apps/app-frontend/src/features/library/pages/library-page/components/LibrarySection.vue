@@ -67,8 +67,7 @@ const messages = defineMessages({
 	},
 	emptyAvailableDescription: {
 		id: 'app.library.empty.available.description',
-		defaultMessage:
-			"Instances shared with you or by you that you haven't installed yet will appear here.",
+		defaultMessage: "Any shared instances that aren't installed on this device will appear here.",
 	},
 	newInstance: {
 		id: 'app.library.context-menu.create-instance',
@@ -247,144 +246,146 @@ function handleToggleInstance(groupId: string, instanceId: string, shiftKey: boo
 
 <template>
 	<InstanceGroupDnd>
-		<section data-library-page-background class="flex flex-col gap-4 pb-16 min-h-[500px]">
+		<section data-library-page-background class="flex flex-col gap-3 pb-16 min-h-[500px]">
 			<h2 class="m-0 text-2xl font-semibold text-contrast">
 				{{ formatMessage(messages.library) }}
 			</h2>
-			<LibraryToolbar />
-			<EmptyState
-				v-if="groupsLoaded && activeTab === 'available' && tabInstances.length === 0"
-				:icon="UserPlusIcon"
-				:heading="formatMessage(messages.emptyAvailableHeading)"
-				:description="formatMessage(messages.emptyAvailableDescription)"
-			/>
-			<EmptyState
-				v-else-if="groupsLoaded && tabInstances.length === 0"
-				:icon="LibraryIcon"
-				:heading="formatMessage(messages.emptyHeading)"
-				:description="formatMessage(messages.emptyDescription)"
-			>
-				<template #actions>
-					<Button
-						type="colored"
-						color="brand"
-						size="lg"
-						@click="instanceCreation.showCreationModal()"
-					>
-						<PlusIcon aria-hidden="true" />
-						{{ formatMessage(messages.newInstance) }}
-					</Button>
-				</template>
-			</EmptyState>
-			<div
-				v-else-if="groupsLoaded && isSearching && visibleInstanceGroups.length === 0"
-				class="text-base text-primary"
-			>
-				{{ formatMessage(messages.noSearchResults) }}
-			</div>
-			<Transition
-				v-else
-				:css="animationsReady"
-				enter-active-class="transition-opacity duration-200 ease-out motion-reduce:transition-none"
-				enter-from-class="opacity-0"
-				enter-to-class="opacity-100"
-			>
-				<div
-					v-if="groupsLoaded && displayState.group === 'Group'"
-					ref="libraryGroupsContainer"
-					data-library-page-background
-					class="flex flex-col"
+			<div data-library-page-background class="flex flex-col gap-4">
+				<LibraryToolbar />
+				<EmptyState
+					v-if="groupsLoaded && activeTab === 'available' && tabInstances.length === 0"
+					:icon="UserPlusIcon"
+					:heading="formatMessage(messages.emptyAvailableHeading)"
+					:description="formatMessage(messages.emptyAvailableDescription)"
+				/>
+				<EmptyState
+					v-else-if="groupsLoaded && tabInstances.length === 0"
+					:icon="LibraryIcon"
+					:heading="formatMessage(messages.emptyHeading)"
+					:description="formatMessage(messages.emptyDescription)"
 				>
-					<div v-if="visibleFavoritesGroup" class="min-w-0">
-						<InstanceGroup
-							:animations-ready="animationsReady"
-							:instance-group="visibleFavoritesGroup"
-							:selection-anchor-instance-id="getSelectionAnchorId(FAVORITES_GROUP_ID)"
-							@toggle-selection="
-								(instanceId: string, shiftKey: boolean) =>
-									handleToggleInstance(FAVORITES_GROUP_ID, instanceId, shiftKey)
-							"
-						/>
-					</div>
-
-					<Draggable
-						:list="draggableGroups"
-						class="flex flex-col"
-						item-key="id"
-						:disabled="!canDragReorderGroups"
-						:animation="250"
-						:swap-threshold="0.75"
-						:invert-swap="true"
-						:force-fallback="true"
-						:fallback-on-body="true"
-						:fallback-tolerance="4"
-						filter=".instance-group-reorder-ignore, input, textarea, [contenteditable='true']"
-						handle=".instance-group-reorder-handle"
-						:prevent-on-filter="false"
-						ghost-class="instance-group-reorder-ghost"
-						chosen-class="instance-group-reorder-chosen"
-						drag-class="instance-group-reorder-drag"
-						fallback-class="instance-group-reorder-fallback"
-						@start="onGroupDragStart"
-						@end="onGroupDragEnd"
-					>
-						<template #item="{ element: instanceGroup }">
-							<div
-								:key="instanceGroup.id"
-								class="min-w-0 w-full"
-								:data-instance-group-reorder-id="instanceGroup.id"
-							>
-								<InstanceGroup
-									:animations-ready="animationsReady"
-									:can-drag-reorder="canDragReorderGroups"
-									:hide-header="
-										instanceGroup.id === UNGROUPED_GROUP_ID && visibleInstanceGroups.length === 1
-									"
-									:instance-group="instanceGroup"
-									:selection-anchor-instance-id="getSelectionAnchorId(instanceGroup.id)"
-									@toggle-selection="
-										(instanceId: string, shiftKey: boolean) =>
-											handleToggleInstance(instanceGroup.id, instanceId, shiftKey)
-									"
-								/>
-							</div>
-						</template>
-					</Draggable>
+					<template #actions>
+						<Button
+							type="colored"
+							color="brand"
+							size="lg"
+							@click="instanceCreation.showCreationModal()"
+						>
+							<PlusIcon aria-hidden="true" />
+							{{ formatMessage(messages.newInstance) }}
+						</Button>
+					</template>
+				</EmptyState>
+				<div
+					v-else-if="groupsLoaded && isSearching && visibleInstanceGroups.length === 0"
+					class="text-base text-primary"
+				>
+					{{ formatMessage(messages.noSearchResults) }}
 				</div>
-
-				<TransitionGroup
-					v-else-if="groupsLoaded"
+				<Transition
+					v-else
 					:css="animationsReady"
-					data-library-page-background
-					tag="div"
-					class="flex flex-col"
-					:move-class="
-						animationsReady ? 'transition-transform duration-200 ease-out' : 'transition-none'
-					"
-					enter-active-class="transition-[opacity,transform] duration-200 ease-out"
-					enter-from-class="opacity-0 -translate-y-2"
-					enter-to-class="opacity-100 translate-y-0"
+					enter-active-class="transition-opacity duration-200 ease-out motion-reduce:transition-none"
+					enter-from-class="opacity-0"
+					enter-to-class="opacity-100"
 				>
 					<div
-						v-for="instanceGroup in visibleInstanceGroups"
-						:key="instanceGroup.id"
-						class="min-w-0"
+						v-if="groupsLoaded && displayState.group === 'Group'"
+						ref="libraryGroupsContainer"
+						data-library-page-background
+						class="flex flex-col"
 					>
-						<InstanceGroup
-							:animations-ready="animationsReady"
-							:hide-header="
-								instanceGroup.id === NO_GROUPING_GROUP_ID && visibleInstanceGroups.length === 1
-							"
-							:instance-group="instanceGroup"
-							:selection-anchor-instance-id="getSelectionAnchorId(instanceGroup.id)"
-							@toggle-selection="
-								(instanceId: string, shiftKey: boolean) =>
-									handleToggleInstance(instanceGroup.id, instanceId, shiftKey)
-							"
-						/>
+						<div v-if="visibleFavoritesGroup" class="min-w-0">
+							<InstanceGroup
+								:animations-ready="animationsReady"
+								:instance-group="visibleFavoritesGroup"
+								:selection-anchor-instance-id="getSelectionAnchorId(FAVORITES_GROUP_ID)"
+								@toggle-selection="
+									(instanceId: string, shiftKey: boolean) =>
+										handleToggleInstance(FAVORITES_GROUP_ID, instanceId, shiftKey)
+								"
+							/>
+						</div>
+
+						<Draggable
+							:list="draggableGroups"
+							class="flex flex-col"
+							item-key="id"
+							:disabled="!canDragReorderGroups"
+							:animation="250"
+							:swap-threshold="0.75"
+							:invert-swap="true"
+							:force-fallback="true"
+							:fallback-on-body="true"
+							:fallback-tolerance="4"
+							filter=".instance-group-reorder-ignore, input, textarea, [contenteditable='true']"
+							handle=".instance-group-reorder-handle"
+							:prevent-on-filter="false"
+							ghost-class="instance-group-reorder-ghost"
+							chosen-class="instance-group-reorder-chosen"
+							drag-class="instance-group-reorder-drag"
+							fallback-class="instance-group-reorder-fallback"
+							@start="onGroupDragStart"
+							@end="onGroupDragEnd"
+						>
+							<template #item="{ element: instanceGroup }">
+								<div
+									:key="instanceGroup.id"
+									class="min-w-0 w-full"
+									:data-instance-group-reorder-id="instanceGroup.id"
+								>
+									<InstanceGroup
+										:animations-ready="animationsReady"
+										:can-drag-reorder="canDragReorderGroups"
+										:hide-header="
+											instanceGroup.id === UNGROUPED_GROUP_ID && visibleInstanceGroups.length === 1
+										"
+										:instance-group="instanceGroup"
+										:selection-anchor-instance-id="getSelectionAnchorId(instanceGroup.id)"
+										@toggle-selection="
+											(instanceId: string, shiftKey: boolean) =>
+												handleToggleInstance(instanceGroup.id, instanceId, shiftKey)
+										"
+									/>
+								</div>
+							</template>
+						</Draggable>
 					</div>
-				</TransitionGroup>
-			</Transition>
+
+					<TransitionGroup
+						v-else-if="groupsLoaded"
+						:css="animationsReady"
+						data-library-page-background
+						tag="div"
+						class="flex flex-col"
+						:move-class="
+							animationsReady ? 'transition-transform duration-200 ease-out' : 'transition-none'
+						"
+						enter-active-class="transition-[opacity,transform] duration-200 ease-out"
+						enter-from-class="opacity-0 -translate-y-2"
+						enter-to-class="opacity-100 translate-y-0"
+					>
+						<div
+							v-for="instanceGroup in visibleInstanceGroups"
+							:key="instanceGroup.id"
+							class="min-w-0"
+						>
+							<InstanceGroup
+								:animations-ready="animationsReady"
+								:hide-header="
+									instanceGroup.id === NO_GROUPING_GROUP_ID && visibleInstanceGroups.length === 1
+								"
+								:instance-group="instanceGroup"
+								:selection-anchor-instance-id="getSelectionAnchorId(instanceGroup.id)"
+								@toggle-selection="
+									(instanceId: string, shiftKey: boolean) =>
+										handleToggleInstance(instanceGroup.id, instanceId, shiftKey)
+								"
+							/>
+						</div>
+					</TransitionGroup>
+				</Transition>
+			</div>
 		</section>
 	</InstanceGroupDnd>
 	<LibrarySelectionActionBar />

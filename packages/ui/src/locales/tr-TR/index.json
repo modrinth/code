@@ -5318,9 +5318,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Sizin sahip olduğunuz sunuculardan hiçbiri aramanıza uymuyor."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Sunucular bulunamadı."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Arama sonuçlarına uyan ortak sunucular bulunamadı."
   },
@@ -5356,12 +5353,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
-  },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Paylaşımlı sunucular"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Sunucularınız"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {gün} other {saat}} <hours-count>{hours}</hours-count> {hours, plural, one {saat} other {saat}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {dakika} other {dakika}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {saniye} other {saniye}} kaldı..."

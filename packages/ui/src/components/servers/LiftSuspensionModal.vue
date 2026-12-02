@@ -14,11 +14,10 @@
 				<span class="text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.duration) }}
 				</span>
-				<Chips
+				<SegmentedControl
 					v-model="selectedDuration"
 					:items="durationOptions"
 					:format-label="(option) => durationLabel(option)"
-					:capitalize="false"
 					:aria-label="formatMessage(messages.duration)"
 				/>
 			</div>
@@ -93,8 +92,8 @@ import { computed, ref } from 'vue'
 import Admonition from '#ui/components/base/Admonition.vue'
 import { Button } from '#ui/components/base/buttons'
 import Checkbox from '#ui/components/base/Checkbox.vue'
-import Chips from '#ui/components/base/Chips.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { useFormatDateTime } from '#ui/composables/format-date-time'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'

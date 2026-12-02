@@ -5540,9 +5540,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Inga servrar matchade din sökning."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Inga servar hittades."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Inga delade servrar matchade din sökning."
   },
@@ -5570,9 +5567,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Delade servrar"
-  },
   "servers.manage.unlock-server": {
     "defaultMessage": "Lås upp server"
   },
@@ -5587,9 +5581,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Server upplåst"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Dina servrar"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {dag} other {dagar}} <hours-count>{hours}</hours-count> {hours, plural, one {timme} other {timmar}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minut} other {minuter}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {sekund} other {sekunder}} återstår..."

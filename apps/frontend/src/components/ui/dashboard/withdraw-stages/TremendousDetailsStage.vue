@@ -194,7 +194,7 @@
 							{{ formatMessage(messages.availableDenominationsLabel) }}
 						</span>
 						<div class="p-[2px]">
-							<Chips
+							<SegmentedControl
 								v-model="selectedDenomination"
 								:items="useDenominationSuggestions ? displayedSuggestions : denominationOptions"
 								:format-label="
@@ -205,8 +205,6 @@
 											selectedMethodExchangeRate,
 										)
 								"
-								:never-empty="false"
-								:capitalize="false"
 							/>
 						</div>
 						<span
@@ -315,7 +313,6 @@ import { SearchIcon } from '@modrinth/assets'
 import {
 	Admonition,
 	Checkbox,
-	Chips,
 	Combobox,
 	defineMessages,
 	financialMessages,
@@ -325,6 +322,7 @@ import {
 	IntlFormatted,
 	normalizeChildren,
 	paymentMethodMessages,
+	SegmentedControl,
 	useDebugLogger,
 	useFormatMoney,
 	useVIntl,

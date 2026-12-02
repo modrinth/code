@@ -52,7 +52,7 @@
 							<div class="flex w-full flex-col gap-1.5">
 								<div v-if="isPropertyVisible('gamemode')" class="flex flex-col gap-2.5 my-1">
 									<span class="font-semibold text-contrast">Gamemode</span>
-									<Chips
+									<SegmentedControl
 										v-model="combinedGamemode"
 										:items="gamemodeItems"
 										:format-label="capitalize"
@@ -66,7 +66,7 @@
 									class="flex flex-col gap-2.5 my-1"
 								>
 									<span class="font-semibold text-contrast">Difficulty</span>
-									<Chips
+									<SegmentedControl
 										v-model="selectedDifficulty"
 										:items="difficultyItems"
 										:format-label="capitalize"
@@ -306,9 +306,9 @@ import {
 	Accordion,
 	Admonition,
 	AutoLink,
-	Chips,
 	InlineValidationMessage,
 	Input,
+	SegmentedControl,
 	Toggle,
 } from '#ui/components'
 import SaveBanner from '#ui/components/servers/SaveBanner.vue'

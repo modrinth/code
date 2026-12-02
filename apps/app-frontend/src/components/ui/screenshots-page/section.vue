@@ -161,7 +161,7 @@ watch(
 			@on-open="handleOpen"
 			@on-close="handleClose"
 		>
-			<div class="mt-2.5">
+			<div :class="{ 'mt-2.5': !hideHeader }">
 				<slot />
 			</div>
 		</Accordion>

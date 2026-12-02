@@ -6569,9 +6569,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "所有しているサーバーが検索に一致しません。"
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "サーバーは見つかりませんでした。"
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "検索に一致する共有サーバーはありません。"
   },
@@ -6608,9 +6605,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth ホスティング"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "共有サーバー"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "管理者用の請求情報を開く"
   },
@@ -6631,9 +6625,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "サーバーのロックが解除されました"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "あなたのサーバー"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "残り<days-count>{days}</days-count>{days, plural, other {日}}<hours-count>{hours}</hours-count>{hours, plural, other {時間}}<minutes-count>{minutes}</minutes-count>{minutes, plural, other {分}}<seconds-count>{seconds}</seconds-count>{seconds, plural, other {秒}}…"

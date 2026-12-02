@@ -53,7 +53,7 @@ onBeforeUnmount(() => {
 			:class="showGatheredCount ? 'opacity-80' : 'opacity-0'"
 		/>
 		<div
-			class="relative grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] items-center gap-x-4 rounded-2xl border border-solid border-surface-5 bg-surface-2 px-3 py-3 opacity-95 shadow-lg"
+			class="relative grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-x-4 rounded-2xl border border-solid border-surface-5 bg-surface-2 px-3 py-3 opacity-95 shadow-lg"
 		>
 			<ContentItemSummary
 				:project="row.project"
@@ -84,13 +84,13 @@ onBeforeUnmount(() => {
 					</span>
 				</template>
 			</div>
-			<TagItem
-				v-if="count > 1"
-				class="shrink-0 border-surface-5 bg-surface-4 tabular-nums text-secondary motion-safe:transition-opacity motion-safe:duration-150"
-				:class="showGatheredCount ? 'opacity-100' : 'opacity-0'"
-			>
-				{{ count }}
-			</TagItem>
 		</div>
+		<TagItem
+			v-if="count > 1"
+			class="!absolute -right-2 -top-2 z-10 border-surface-5 bg-surface-4 tabular-nums text-secondary motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
+			:class="showGatheredCount ? 'opacity-100' : 'opacity-0'"
+		>
+			{{ count }}
+		</TagItem>
 	</div>
 </template>

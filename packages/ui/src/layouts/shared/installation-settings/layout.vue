@@ -21,9 +21,9 @@ import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import BulletDivider from '#ui/components/base/BulletDivider.vue'
 import { Button } from '#ui/components/base/buttons'
-import Chips from '#ui/components/base/Chips.vue'
 import Combobox from '#ui/components/base/Combobox.vue'
 import PaperChannelBadge from '#ui/components/base/PaperChannelBadge.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import ConfirmLeaveModal from '#ui/components/modal/ConfirmLeaveModal.vue'
 import { useDebugLogger } from '#ui/composables/debug-logger'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
@@ -847,11 +847,10 @@ const messages = defineMessages({
 							<span class="font-semibold text-contrast">
 								{{ formatMessage(commonMessages.platformLabel) }}
 							</span>
-							<Chips
+							<SegmentedControl
 								v-model="form.selectedPlatform.value"
 								:items="availablePlatforms"
 								:format-label="formatLoaderLabel"
-								:capitalize="false"
 								:disabled-items="platformDisabledItems"
 								:disabled-tooltip="platformDisabledTooltip"
 								:aria-label="formatMessage(messages.selectPlatformAriaLabel)"

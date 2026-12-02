@@ -140,7 +140,7 @@ function openPageContextMenu(event: MouseEvent) {
 	<div
 		v-else-if="isReady"
 		data-library-page-background
-		class="flex flex-col gap-3 p-6"
+		class="flex flex-col gap-6 p-6"
 		@contextmenu="openPageContextMenu"
 	>
 		<RecentWorldsList

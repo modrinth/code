@@ -5,12 +5,10 @@
 				Minecraft versions <span class="text-red">*</span>
 			</span>
 
-			<Chips
+			<SegmentedControl
 				v-model="versionType"
 				:items="['release', 'all']"
-				:never-empty="true"
-				:capitalize="true"
-				size="small"
+				:format-label="capitalizeString"
 			/>
 		</div>
 		<Input
@@ -92,7 +90,8 @@
 <script lang="ts" setup>
 import type { Labrinth } from '@modrinth/api-client'
 import { SearchIcon } from '@modrinth/assets'
-import { Button, Chips, Input } from '@modrinth/ui'
+import { Button, Input, SegmentedControl } from '@modrinth/ui'
+import { capitalizeString } from '@modrinth/utils'
 import { useMagicKeys } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref } from 'vue'
 

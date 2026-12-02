@@ -1086,13 +1086,13 @@ await loadSkins()
 		@proceed="deleteSkin"
 	/>
 
-	<div class="skin-layout box-border grow p-4" :class="{ 'pb-40': !currentUser }">
-		<div class="sticky top-6 self-start p-2 pt-0">
-			<h1 class="m-0 text-2xl font-bold flex items-center gap-2">
+	<div class="skin-layout box-border grow p-6">
+		<div class="sticky top-6 self-start">
+			<h1 class="m-0 text-2xl font-semibold text-contrast flex items-center gap-2">
 				{{ formatMessage(appMessages.skinSelectorLabel) }}
 			</h1>
 			<div
-				class="ml-5 mt-4 flex h-[calc(80vh-1rem)] items-center justify-center max-[700px]:h-[calc(50vh-1rem)]"
+				class="ml-5 mt-3 flex h-[calc(80vh-1rem)] items-center justify-center max-[700px]:h-[calc(50vh-1rem)]"
 			>
 				<SkinPreviewRenderer
 					:cape-src="capeTexture"
@@ -1264,34 +1264,34 @@ await loadSkins()
 				@add-skin-drop="onAddSkinDrop"
 			/>
 		</div>
-	</div>
 
-	<div v-if="!currentUser" class="sticky w-full bottom-0 z-20 p-4 pt-0">
-		<div
-			class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[20px] border border-solid border-surface-5 bg-surface-3 p-4"
-		>
-			<div class="flex min-w-0 grow items-start gap-3">
-				<InfoIcon class="size-6 shrink-0 text-blue" />
-				<div class="flex min-w-0 flex-col gap-1">
-					<p class="m-0 text-lg font-semibold leading-6 text-contrast">
-						{{ formatMessage(messages.demoTitle) }}
-					</p>
-					<p class="m-0 text-base leading-6 text-primary">
-						{{ formatMessage(messages.demoDescription) }}
-					</p>
-				</div>
-			</div>
-			<Button
-				v-show="minecraftAccounts"
-				type="colored"
-				color="brand"
-				:disabled="minecraftAccounts?.loginDisabled"
-				@click="login"
+		<div v-if="!currentUser" class="sticky bottom-6 z-20 col-span-full">
+			<div
+				class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[20px] border border-solid border-surface-5 bg-surface-3 p-4"
 			>
-				<SpinnerIcon v-if="minecraftAccounts?.loginDisabled" class="animate-spin" />
-				<WindowsIcon v-else />
-				{{ formatMessage(messages.signInButton) }}
-			</Button>
+				<div class="flex min-w-0 grow items-start gap-3">
+					<InfoIcon class="size-6 shrink-0 text-blue" />
+					<div class="flex min-w-0 flex-col gap-1">
+						<p class="m-0 text-lg font-semibold leading-6 text-contrast">
+							{{ formatMessage(messages.demoTitle) }}
+						</p>
+						<p class="m-0 text-base leading-6 text-primary">
+							{{ formatMessage(messages.demoDescription) }}
+						</p>
+					</div>
+				</div>
+				<Button
+					v-show="minecraftAccounts"
+					type="colored"
+					color="brand"
+					:disabled="minecraftAccounts?.loginDisabled"
+					@click="login"
+				>
+					<SpinnerIcon v-if="minecraftAccounts?.loginDisabled" class="animate-spin" />
+					<WindowsIcon v-else />
+					{{ formatMessage(messages.signInButton) }}
+				</Button>
+			</div>
 		</div>
 	</div>
 </template>

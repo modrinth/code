@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RadioButtonCheckedIcon, RadioButtonIcon } from '@modrinth/assets'
+import { CheckIcon } from '@modrinth/assets'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -101,17 +101,13 @@ function handleFocus(event: FocusEvent) {
 			@keydown="handleKeydown"
 			@focus="handleFocus"
 		>
-			<RadioButtonCheckedIcon
-				v-if="props.option.selected === true"
-				aria-hidden="true"
-				class="!text-brand"
-			/>
-			<RadioButtonIcon
-				v-else-if="props.option.selected === false"
-				aria-hidden="true"
-				class="!text-secondary"
-			/>
 			<slot />
+			<span
+				v-if="typeof props.option.selected === 'boolean'"
+				class="ml-auto flex size-5 shrink-0 items-center justify-center pl-2 text-brand box-content"
+			>
+				<CheckIcon v-if="props.option.selected" aria-hidden="true" class="size-5" />
+			</span>
 		</RouterLink>
 
 		<a
@@ -130,17 +126,13 @@ function handleFocus(event: FocusEvent) {
 			@keydown="handleKeydown"
 			@focus="handleFocus"
 		>
-			<RadioButtonCheckedIcon
-				v-if="props.option.selected === true"
-				aria-hidden="true"
-				class="!text-brand"
-			/>
-			<RadioButtonIcon
-				v-else-if="props.option.selected === false"
-				aria-hidden="true"
-				class="!text-secondary"
-			/>
 			<slot />
+			<span
+				v-if="typeof props.option.selected === 'boolean'"
+				class="ml-auto flex size-5 shrink-0 items-center justify-center pl-2 text-brand box-content"
+			>
+				<CheckIcon v-if="props.option.selected" aria-hidden="true" class="size-5" />
+			</span>
 		</a>
 
 		<button
@@ -154,17 +146,13 @@ function handleFocus(event: FocusEvent) {
 			@keydown="handleKeydown"
 			@focus="handleFocus"
 		>
-			<RadioButtonCheckedIcon
-				v-if="props.option.selected === true"
-				aria-hidden="true"
-				class="!text-brand"
-			/>
-			<RadioButtonIcon
-				v-else-if="props.option.selected === false"
-				aria-hidden="true"
-				class="!text-secondary"
-			/>
 			<slot />
+			<span
+				v-if="typeof props.option.selected === 'boolean'"
+				class="ml-auto flex size-5 shrink-0 items-center justify-center pl-2 text-brand box-content"
+			>
+				<CheckIcon v-if="props.option.selected" aria-hidden="true" class="size-5" />
+			</span>
 		</button>
 
 		<button

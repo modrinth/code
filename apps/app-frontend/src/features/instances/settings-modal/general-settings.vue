@@ -11,10 +11,10 @@ import {
 import {
 	Avatar,
 	Button,
-	Chips,
 	defineMessages,
 	injectNotificationManager,
 	Input,
+	SegmentedControl,
 	TeleportOverflowMenu,
 	useVIntl,
 } from '@modrinth/ui'
@@ -390,11 +390,10 @@ const messages = defineMessages({
 			<h2 class="m-0 text-lg font-semibold text-contrast block">
 				{{ formatMessage(messages.updateChannel) }}
 			</h2>
-			<Chips
+			<SegmentedControl
 				v-model="selectedReleaseChannel"
 				:items="releaseChannelOptions"
 				:format-label="formatReleaseChannelLabel"
-				:capitalize="false"
 				:disabled-items="releaseChannelDisabledItems"
 				:aria-label="formatMessage(messages.selectUpdateChannelAriaLabel)"
 			/>

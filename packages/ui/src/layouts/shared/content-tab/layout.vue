@@ -221,7 +221,10 @@ async function removeSelectionFromGroups() {
 	if (removingFromGroup.value) return
 	removingFromGroup.value = true
 	try {
-		if (await grouping.moveItems(selectedItems.value, null)) clearSelection()
+		if (await grouping.moveItems(selectedItems.value, null)) {
+			groupBy.value = 'custom'
+			clearSelection()
+		}
 	} finally {
 		removingFromGroup.value = false
 	}
@@ -571,7 +574,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 		>
 			<template #actions>
 				<Button
-					v-if="grouping.customGrouped.value"
+					v-if="grouping.supported.value"
 					v-tooltip="formatMessage(messages.newGroup)"
 					type="quiet"
 					:disabled="removingFromGroup"
@@ -582,7 +585,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					<span class="bar-label">{{ formatMessage(messages.newGroup) }}</span>
 				</Button>
 				<Button
-					v-if="grouping.customGrouped.value && groupedSelectedItems.length > 0"
+					v-if="grouping.supported.value && groupedSelectedItems.length > 0"
 					v-tooltip="formatMessage(messages.removeFromGroup)"
 					type="quiet"
 					:disabled="grouping.creating.value"
