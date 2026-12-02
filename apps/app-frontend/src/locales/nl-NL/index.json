@@ -770,12 +770,6 @@
   "app.instance.mods.projects-were-added": {
     "message": "{count} Projecten waren toegevoegd"
   },
-  "app.instance.mods.share-text": {
-    "message": "Bekijk de projecten die ik in mijn modpack gebruik!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Modpack-inhoud delen"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Succesvol geüpload"
   },
@@ -3883,9 +3877,6 @@
   },
   "hosting.play.update-to-play": {
     "message": "Update om te spelen"
-  },
-  "installation-settings.advanced.title": {
-    "message": "Geavanceerd"
   },
   "installation-settings.relink-shared-instance.modal.input-placeholder": {
     "message": "https://modrinth.com/share/..."

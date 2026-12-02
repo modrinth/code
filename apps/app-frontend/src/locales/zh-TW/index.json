@@ -770,12 +770,6 @@
   "app.instance.mods.projects-were-added": {
     "message": "已新增 {count} 個專案"
   },
-  "app.instance.mods.share-text": {
-    "message": "快來看看我在模組包中使用的專案！"
-  },
-  "app.instance.mods.share-title": {
-    "message": "分享模組包內容"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "已成功上傳"
   },
@@ -3898,9 +3892,6 @@
   },
   "hosting.play.world-changed": {
     "message": "此伺服器目前處於不活躍的活動狀態，或是尚未分享。請開啟你的伺服器面板並再次點擊 「啟動伺服器 (Play server)」。"
-  },
-  "installation-settings.advanced.title": {
-    "message": "進階"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "重新連結共用實例"

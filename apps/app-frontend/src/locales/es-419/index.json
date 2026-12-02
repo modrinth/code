@@ -770,12 +770,6 @@
   "app.instance.mods.projects-were-added": {
     "message": "Se añadieron {count} proyectos"
   },
-  "app.instance.mods.share-text": {
-    "message": "¡Mira los proyectos que estoy usando en mi modpack!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Compartiendo contenido del modpack"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Cargado correctamente"
   },
@@ -3937,9 +3931,6 @@
   },
   "hosting.play.world-changed": {
     "message": "Este mundo ya no está activo o no ha sido compartido. Abra el panel del servidor y presione Jugar servidor nuevamente."
-  },
-  "installation-settings.advanced.title": {
-    "message": "Avanzado"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "Vincule nuevamente la instancia compartida"

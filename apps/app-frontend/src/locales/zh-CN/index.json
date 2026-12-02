@@ -770,12 +770,6 @@
   "app.instance.mods.projects-were-added": {
     "message": "已添加 {count} 个项目"
   },
-  "app.instance.mods.share-text": {
-    "message": "查看我在整合包中使用的项目！"
-  },
-  "app.instance.mods.share-title": {
-    "message": "分享整合包内容"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "上传成功"
   },
@@ -3937,9 +3931,6 @@
   },
   "hosting.play.world-changed": {
     "message": "这个世界已经不再活跃，或没有被共享。请打开服务器面板，并再次按下启动服务器按钮。"
-  },
-  "installation-settings.advanced.title": {
-    "message": "高级"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "重连共享实例"
