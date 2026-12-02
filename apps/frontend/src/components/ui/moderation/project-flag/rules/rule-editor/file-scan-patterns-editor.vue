@@ -102,9 +102,12 @@
 						</p>
 					</div>
 					<div class="flex min-w-0 items-center gap-1">
-						<p class="m-0 min-w-0 flex-1 break-words text-xs text-secondary">
-							Matched names appear in <code class="text-link">scanned_files[].found_patterns</code>.
-						</p>
+						<div class="flex min-w-0 flex-1 flex-col gap-1 text-xs text-secondary">
+							<p class="m-0">Matched names appear in</p>
+							<pre
+								class="m-0 w-fit max-w-full overflow-x-auto rounded-md bg-surface-2 px-2 py-1 text-primary"
+							><code>scanned_files[].found_patterns</code></pre>
+						</div>
 						<IconButton
 							class="shrink-0 enabled:hover:text-red"
 							type="quiet"

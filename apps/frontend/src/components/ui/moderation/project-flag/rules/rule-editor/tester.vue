@@ -117,7 +117,23 @@
 							{{ projectName(activeId) }}
 						</NuxtLink>
 					</h3>
-					<code v-if="projects.has(activeId)" class="text-xs text-secondary">{{ activeId }}</code>
+					<div class="flex items-center gap-0.5">
+						<CopyCode
+							v-if="projects.has(activeId)"
+							:text="activeId"
+							:aria-label="`Copy project ID ${activeId}`"
+						/>
+						<IconButton
+							v-tooltip="setRuleContextLabel"
+							type="quiet"
+							size="xs"
+							circular
+							:label="setRuleContextLabel"
+							@click="emit('setRuleContext', activeId)"
+						>
+							<SquareTextIcon aria-hidden="true" />
+						</IconButton>
+					</div>
 				</div>
 				<RuleResultTabs
 					v-model:value="activeView"
@@ -277,7 +293,7 @@ import type {
 	ProjectFlagRuleParams,
 } from '@modrinth/api-client'
 import { ModrinthServerError } from '@modrinth/api-client'
-import { EditIcon, PlayIcon, PlusIcon, TrashIcon } from '@modrinth/assets'
+import { EditIcon, PlayIcon, PlusIcon, SquareTextIcon, TrashIcon } from '@modrinth/assets'
 import {
 	Avatar,
 	Button,
@@ -305,6 +321,8 @@ const base62Digits = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuv
 const defaultListName = 'Default'
 const projectDetailsBatchSize = 100
 const ruleEvaluationBatchSize = 20
+const setRuleContextLabel = 'Set rule context with this project'
+const emit = defineEmits<{ setRuleContext: [projectId: string] }>()
 const props = defineProps<{
 	initialProjectId?: string
 	params: ProjectFlagRuleParams

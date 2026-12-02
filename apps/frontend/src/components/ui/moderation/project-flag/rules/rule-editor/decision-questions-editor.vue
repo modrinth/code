@@ -104,6 +104,7 @@
 						<MultiSelect
 							v-model="entry.include_context"
 							:options="contextFields"
+							:max-tag-rows="3"
 							:disabled="disabled"
 							:aria-labelledby="`${rowId(entry)}-context`"
 							role="group"
@@ -116,10 +117,12 @@
 						{{ errors[index] }}
 					</p>
 					<div class="flex min-w-0 items-center gap-1">
-						<p class="m-0 min-w-0 flex-1 break-words text-xs text-secondary">
-							Answers appear by key in <code class="text-link">ai.decisions</code> as a confidence
-							value from 0 to 1.
-						</p>
+						<div class="flex min-w-0 flex-1 flex-col gap-1 text-xs text-secondary">
+							<p class="m-0">Answers appear by key as confidence values from 0 to 1 in</p>
+							<pre
+								class="m-0 w-fit max-w-full overflow-x-auto rounded-md bg-surface-2 px-2 py-1 text-primary"
+							><code>ai.decisions</code></pre>
+						</div>
 						<IconButton
 							class="shrink-0 enabled:hover:text-red"
 							type="quiet"
@@ -176,7 +179,7 @@ const contextFields: MultiSelectOption<ProjectFlagContextField>[] = [
 	{ value: 'version_numbers', label: 'Version numbers' },
 	{ value: 'version_changelogs', label: 'Version changelogs' },
 	{ value: 'filenames', label: 'Version filenames' },
-	{ value: 'server_addresses', label: 'Server listing addresses (Java/Bedrock)' },
+	{ value: 'server_addresses', label: 'Server address (java/bedrock)' },
 ]
 
 const entries = defineModel<DecisionQuestionEntry[]>({ required: true })

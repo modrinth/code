@@ -147,6 +147,7 @@
 						</TeleportPopoutMenu>
 					</div>
 					<RhaiExpressionEditor
+						:modules="modules"
 						:runtime="rhaiEditor"
 						:id="expressionId"
 						v-model="expression"
@@ -180,6 +181,7 @@
 					:disabled="isSaving"
 					:has-unsaved-modules="Boolean(moduleEditor?.isDirty)"
 					:can-test="!expressionError && invalidPatternIndex === -1 && invalidQuestionIndex === -1"
+					@set-rule-context="sampleProjectId = $event"
 				/>
 			</section>
 

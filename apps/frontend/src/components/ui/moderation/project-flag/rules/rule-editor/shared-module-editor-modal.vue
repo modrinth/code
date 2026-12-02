@@ -30,6 +30,7 @@
 			</div>
 			<RhaiExpressionEditor
 				:id="scriptId"
+				:modules="modules"
 				:runtime="runtime"
 				v-model="draft.script"
 				class="h-[clamp(12rem,62dvh,1000px)] min-h-0 shrink"

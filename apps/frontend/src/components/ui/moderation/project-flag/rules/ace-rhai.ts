@@ -1,4 +1,5 @@
 // eslint-disable-next-line simple-import-sort/imports -- The Rust mode reads the global initialized by Ace.
+import type { ProjectFlagModule } from '@modrinth/api-client'
 import type { Ace } from 'ace-builds'
 import ace from '@modrinth/ui/src/utils/ace-core.ts'
 import 'ace-builds/src-noconflict/mode-rust'
@@ -16,27 +17,107 @@ const RHAI_SNIPPETS = [
 	{ caption: 'try', snippet: 'try {\n\t${1}\n} catch (${2:error}) {\n\t${0}\n}' },
 ]
 
-const RHAI_COMPLETER: Ace.Completer = {
-	getCompletions(_editor, _session, _position, _prefix, callback) {
-		callback(null, [
-			...`${RHAI_KEYWORDS} true false`.split(' ').map((value) => ({
-				caption: value,
-				value,
-				meta: 'Rhai keyword',
-				score: 100,
-			})),
-			...RHAI_SNIPPETS.map((snippet) => ({ ...snippet, meta: 'Rhai snippet', score: 90 })),
-		])
-	},
+const defaultCompletions: Ace.Completion[] = [
+	...`${RHAI_KEYWORDS} true false`.split(' ').map((value) => ({
+		caption: value,
+		value,
+		meta: 'Rhai keyword',
+		score: 100,
+	})),
+	...RHAI_SNIPPETS.map((snippet) => ({ ...snippet, meta: 'Rhai snippet', score: 90 })),
+]
+
+function moduleFunctions(script: string): Ace.Completion[] {
+	const code = tokenizeRhai(script)
+		.map((line) =>
+			line
+				.map(({ type, value }) => {
+					if (type === 'comment') return ' '
+					if (type === 'string' || type === 'constant.language.escape') return '"'
+					return value
+				})
+				.join(''),
+		)
+		.join('\n')
+	const signatures = /\b(private\s+)?fn\s+([a-zA-Z_]\w*)\s*\(\s*([\w,\s]*)\)/g
+	const functions: Ace.Completion[] = []
+	for (const [, isPrivate, name, parameters] of code.matchAll(signatures)) {
+		if (isPrivate) continue
+		const args = parameters
+			.split(',')
+			.map((arg) => arg.trim())
+			.filter(Boolean)
+		const placeholders = args.map((arg, index) => `\${${index + 1}:${arg}}`)
+		functions.push({
+			caption: `${name}(${args.join(', ')})`,
+			snippet: `${name}(${placeholders.join(', ')})$0`,
+			meta: 'module function',
+			score: 100,
+		})
+	}
+	return functions
 }
 
-export const RHAI_EDITOR_OPTIONS: Partial<Ace.EditorOptions> = {
-	useWorker: false,
-	tabSize: 4,
-	useSoftTabs: false,
-	enableBasicAutocompletion: [RHAI_COMPLETER],
-	enableLiveAutocompletion: [RHAI_COMPLETER],
-	enableSnippets: true,
+function importedModule(session: Ace.EditSession, position: Ace.Point, alias: string) {
+	const scopes: (string | undefined)[] = [undefined]
+	const tokens: Ace.Token[] = []
+	for (let row = 0; row <= position.row; row++) {
+		let column = 0
+		for (const token of session.getTokens(row)) {
+			column += token.value.length
+			if (row === position.row && column > position.column) break
+			if (token.type === 'comment' || !token.value.trim()) continue
+			if (token.type === 'paren.lparen') {
+				for (const char of token.value) if (char === '{') scopes.push(undefined)
+			} else if (token.type === 'paren.rparen') {
+				for (const char of token.value) if (char === '}' && scopes.length > 1) scopes.pop()
+			}
+			if (token.type === 'identifier' && token.value === alias && tokens.at(-1)?.value === 'as') {
+				const literal = tokens.at(-2)
+				if (literal?.type === 'string' && tokens.at(-3)?.value === 'import') {
+					scopes[scopes.length - 1] = literal.value.slice(1, -1)
+				}
+			}
+			tokens.push(token)
+		}
+	}
+	return scopes.reverse().find((name) => name !== undefined)
+}
+
+export function createRhaiEditorOptions(
+	getModules: () => readonly ProjectFlagModule[],
+): Partial<Ace.EditorOptions> {
+	const cache = new WeakMap<ProjectFlagModule, Ace.Completion[]>()
+	const completer: Ace.Completer = {
+		triggerCharacters: [':'],
+		getCompletions(_editor, session, position, prefix, callback) {
+			const before = session.getLine(position.row).slice(0, position.column - prefix.length)
+			const alias = before.match(/\b([a-zA-Z_]\w*)\s*::\s*$/)?.[1]
+			if (!alias) {
+				callback(null, before.endsWith(':') ? [] : defaultCompletions)
+				return
+			}
+			const token = session.getTokenAt(position.row, before.trimEnd().length)
+			if (token?.type !== 'keyword.operator') return callback(null, [])
+			const name = importedModule(session, position, alias)
+			const module = getModules().find((item) => item.name === name)
+			if (!module) return callback(null, [])
+			let functions = cache.get(module)
+			if (!functions) {
+				functions = moduleFunctions(module.script)
+				cache.set(module, functions)
+			}
+			callback(null, functions)
+		},
+	}
+	return {
+		useWorker: false,
+		tabSize: 4,
+		useSoftTabs: false,
+		enableBasicAutocompletion: [completer],
+		enableLiveAutocompletion: [completer],
+		enableSnippets: true,
+	}
 }
 
 ace['define'](

@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjectFlagModule } from '@modrinth/api-client'
 import { LoaderCircleIcon } from '@modrinth/assets'
 import { Button } from '@modrinth/ui'
 import type { Ace } from 'ace-builds'
@@ -55,6 +56,7 @@ const props = withDefaults(
 		label?: string
 		variant?: 'default' | 'source'
 		wordWrap?: boolean
+		modules?: ProjectFlagModule[]
 		runtime?: RhaiEditorRuntime
 	}>(),
 	{ wordWrap: true, label: 'Rhai expression' },
@@ -63,8 +65,9 @@ const localRuntime = shallowRef<RhaiEditorRuntime>()
 const resolvedRuntime = computed(() => props.runtime ?? localRuntime.value)
 const loadFailed = ref(false)
 const editorInput = shallowRef<HTMLTextAreaElement>()
+const rhaiOptions = computed(() => resolvedRuntime.value?.createOptions(() => props.modules ?? []))
 const editorOptions = computed(() => ({
-	...resolvedRuntime.value?.options,
+	...rhaiOptions.value,
 	enableKeyboardAccessibility: true,
 	readOnly: props.disabled ?? false,
 	wrap: props.wordWrap,
