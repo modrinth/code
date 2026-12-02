@@ -125,7 +125,11 @@ export class ArchonContentV1Module extends AbstractModule {
 	 *
 	 * The addons in the group are taken out of it.
 	 */
-	public async deleteContentGroup(serverId: string, worldId: string, groupId: string): Promise<void> {
+	public async deleteContentGroup(
+		serverId: string,
+		worldId: string,
+		groupId: string,
+	): Promise<void> {
 		await this.client.request<void>(
 			`/servers/${serverId}/worlds/${worldId}/content/groups/${encodeURIComponent(groupId)}`,
 			{
@@ -142,15 +146,12 @@ export class ArchonContentV1Module extends AbstractModule {
 		worldId: string,
 		request: Archon.Content.v1.SetWorldContentGroupOrderRequest,
 	): Promise<void> {
-		await this.client.request<void>(
-			`/servers/${serverId}/worlds/${worldId}/content/groups/order`,
-			{
-				api: 'archon',
-				version: 1,
-				method: 'PUT',
-				body: request,
-			},
-		)
+		await this.client.request<void>(`/servers/${serverId}/worlds/${worldId}/content/groups/order`, {
+			api: 'archon',
+			version: 1,
+			method: 'PUT',
+			body: request,
+		})
 	}
 
 	/**
