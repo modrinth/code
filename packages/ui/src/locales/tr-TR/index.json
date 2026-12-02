@@ -431,9 +431,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "{itemType} öğesini sil"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "{itemType} öğesini sil"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Bu içerik uyumsuz olabilir"
   },

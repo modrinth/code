@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Elimina {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Disabilita {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Il contenuto potrebbe essere incompatibile"
   },

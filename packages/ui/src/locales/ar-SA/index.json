@@ -359,9 +359,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "حذف {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "تعطيل {itemType}"
-  },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "قد يتسبب {action, select, downgrade {الرجوع إلى إصدار أقدم} other {التحديث}} في حدوث مشكلات في التوافق. ستظل التعديلات أو المحتوى الذي أضفته إلى المودباك محفوظة، لكنها قد لا تكون متوافقة مع الإصدار الجديد."
   },

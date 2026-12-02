@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "删除 {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "禁用 {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "该内容可能不兼容"
   },
