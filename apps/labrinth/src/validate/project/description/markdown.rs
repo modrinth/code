@@ -249,6 +249,30 @@ image: "![](/missing-alt.png)"
     }
 
     #[test]
+    fn long_headers_count_trimmed_graphemes() {
+        let at_limit = "e\u{301}".repeat(80);
+        let over_limit = format!("{at_limit}x");
+
+        for description in [
+            format!("# {at_limit}"),
+            format!("# &nbsp;{at_limit}&nbsp;"),
+            format!("<h2>&nbsp;{at_limit}&nbsp;</h2>"),
+        ] {
+            assert!(
+                DescriptionMarkdown::parse(&description)
+                    .long_headers()
+                    .is_empty()
+            );
+        }
+
+        let description = format!("# {over_limit}");
+        assert_eq!(
+            DescriptionMarkdown::parse(&description).long_headers(),
+            [over_limit]
+        );
+    }
+
+    #[test]
     fn all_heading_levels_are_validated() {
         for level in 1..=6 {
             let prefix = "#".repeat(level);
