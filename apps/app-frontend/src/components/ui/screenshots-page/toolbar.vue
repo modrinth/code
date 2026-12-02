@@ -48,9 +48,9 @@ const messages = defineMessages({
 
 const groupLabels = {
 	custom: messages.groupCustom,
+	none: messages.groupNone,
 	instance: messages.groupInstance,
 	date: messages.groupDate,
-	none: messages.groupNone,
 } satisfies Record<ScreenshotGroupBy, (typeof messages)[keyof typeof messages]>
 
 const sortFields = computed<SortField<ScreenshotSortField>[]>(() => [

@@ -1,5 +1,13 @@
 <template>
-	<NewModal ref="modal" no-padding scrollable max-width="560px" width="560px" :on-hide="handleHide">
+	<NewModal
+		ref="modal"
+		no-padding
+		scrollable
+		:actions-divider="tab === 'existing'"
+		max-width="560px"
+		width="560px"
+		:on-hide="handleHide"
+	>
 		<template #title>
 			<span class="text-2xl font-semibold text-contrast">
 				{{ formatMessage(messages.header) }}
@@ -198,7 +206,9 @@
 				</span>
 				<SegmentedControl
 					v-model="selectedLoader"
-					:items="compatibleLoaders"
+					:items="loaders"
+					:disabled-items="unsupportedLoaders"
+					:disabled-tooltip="formatMessage(messages.unsupportedLoaderTooltip)"
 					:format-label="formatLoaderLabel"
 				/>
 			</div>
@@ -234,7 +244,7 @@
 		</div>
 
 		<template #actions>
-			<div v-if="tab === 'existing'" class="flex items-center justify-between pt-5 pb-1 px-4">
+			<div v-if="tab === 'existing'" class="flex items-center justify-between px-4 py-1">
 				<div class="flex items-center gap-1.5">
 					<BoxIcon class="size-5" />
 					<span>
@@ -364,6 +374,10 @@ const messages = defineMessages({
 		id: 'instances.content-install.loader-label',
 		defaultMessage: 'Loader',
 	},
+	unsupportedLoaderTooltip: {
+		id: 'instances.content-install.unsupported-loader-tooltip',
+		defaultMessage: 'This project does not support this loader.',
+	},
 	gameVersionPlaceholder: {
 		id: 'instances.content-install.game-version-placeholder',
 		defaultMessage: 'Select game version',
@@ -403,6 +417,7 @@ export interface ContentInstallProjectInfo {
 
 const props = defineProps<{
 	instances: ContentInstallInstance[]
+	loaders: string[]
 	compatibleLoaders: string[]
 	gameVersions: string[]
 	releaseGameVersions?: Set<string>
@@ -463,6 +478,10 @@ const filteredInstances = computed(() => {
 })
 
 const compatibleCount = computed(() => props.instances.filter((i) => i.compatible).length)
+
+const unsupportedLoaders = computed(() =>
+	props.loaders.filter((loader) => !props.compatibleLoaders.includes(loader)),
+)
 
 const instanceName = ref('')
 const selectedLoader = ref<string | null>(null)
