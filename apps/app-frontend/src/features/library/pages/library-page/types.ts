@@ -17,10 +17,10 @@ export const librarySortOptions = [
 
 export const libraryGroupOptions = [
 	'Group',
+	'None',
 	'Instance type',
 	'Loader',
 	'Game version',
-	'None',
 ] as const
 
 export const librarySortKinds: Record<LibrarySort, SortKind> = {

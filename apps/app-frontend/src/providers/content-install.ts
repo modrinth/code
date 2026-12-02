@@ -139,6 +139,7 @@ type InstallTargetInstance = Pick<
 
 export interface ContentInstallContext {
 	instances: Ref<ContentInstallInstance[]>
+	loaders: string[]
 	compatibleLoaders: Ref<string[]>
 	gameVersions: Ref<string[]>
 	loading: Ref<boolean>
@@ -968,6 +969,7 @@ export function createContentInstall(opts: {
 
 	return {
 		instances,
+		loaders: LOADER_ORDER,
 		compatibleLoaders,
 		gameVersions,
 		loading,
