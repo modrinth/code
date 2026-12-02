@@ -2767,7 +2767,7 @@ export namespace Labrinth {
 
 			homePageProjects?: Projects.v2.Project[]
 			homePageSearch?: Search.v2.SearchResults
-			homePageNotifs?: Search.v2.SearchResults
+			homePageNotifs?: Versions.v2.Version[]
 			prideProjectIds?: string[]
 			products?: Billing.Internal.Product[]
 
