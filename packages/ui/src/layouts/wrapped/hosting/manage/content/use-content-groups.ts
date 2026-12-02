@@ -95,7 +95,9 @@ export function useContentGroups({
 		const targets = new Set(filenames)
 		return queries.optimisticallyUpdateAddons((addons) =>
 			addons.map((addon) =>
-				addon.kind === type && targets.has(addon.filename) ? { ...addon, group_id: groupId } : addon,
+				addon.kind === type && targets.has(addon.filename)
+					? { ...addon, group_id: groupId }
+					: addon,
 			),
 		)
 	}
@@ -112,7 +114,15 @@ export function useContentGroups({
 
 	const create = useMutation({
 		mutationKey,
-		mutationFn: ({ type, name, filenames }: { type: ContentType; name: string; filenames: string[] }) =>
+		mutationFn: ({
+			type,
+			name,
+			filenames,
+		}: {
+			type: ContentType
+			name: string
+			filenames: string[]
+		}) =>
 			client.archon.content_v1.createContentGroup(serverId, worldId.value!, {
 				content_type: type,
 				name,
