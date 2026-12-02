@@ -380,9 +380,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Radera {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Inaktivera {itemType}"
-  },
   "content.confirm-environment.disable-player-title": {
     "defaultMessage": "Inaktivera för spelare?"
   },

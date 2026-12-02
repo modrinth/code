@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Részletek megtekintése"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Példány megnyitása"
-  },
   "app.action-bar.install.retry": {
     "message": "Újra"
   },
@@ -739,9 +736,6 @@
   },
   "app.instance.modpack-already-installed.instance": {
     "message": "Példány"
-  },
-  "app.instance.mods.content-type-project": {
-    "message": "projekt"
   },
   "app.instance.mods.freeze-content": {
     "message": "Rögzített verzió"

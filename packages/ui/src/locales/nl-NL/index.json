@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "{itemType} verwijderen"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "{itemType} uitschakelen"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Deze inhoud is mogelijk niet compatibel"
   },

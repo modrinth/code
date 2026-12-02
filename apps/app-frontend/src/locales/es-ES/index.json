@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Inspeccionar detalles"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Abrir instancia"
-  },
   "app.action-bar.install.retry": {
     "message": "Reintentar"
   },
@@ -748,9 +745,6 @@
   },
   "app.instance.modpack-already-installed.instance": {
     "message": "Instancia"
-  },
-  "app.instance.mods.content-type-project": {
-    "message": "proyecto"
   },
   "app.instance.mods.freeze-content": {
     "message": "Congelar versión"

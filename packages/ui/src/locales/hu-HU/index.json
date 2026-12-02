@@ -413,9 +413,6 @@
   "content.confirm-deletion.delete-button": {
     "defaultMessage": "{count, number} {itemType} törlése"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "{itemType} kikapcsolása"
-  },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {A verzió visszaváltása} other {A frissítés}} kompatibilitási problémákat okozhat. A modcsomaghoz hozzáadott modok vagy tartalmak megmaradnak, de előfordulhat, hogy nem lesznek kompatibilisek az új verzióval."
   },
