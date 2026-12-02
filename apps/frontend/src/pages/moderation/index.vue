@@ -15,6 +15,7 @@
 			:hydrated="mounted && moderationQueue.hydrated"
 			:busy="startingQueue"
 			@choose="queueModal?.show()"
+			@clear="clearQueue"
 			@resume="resumeQueue"
 			@view="viewTable"
 		/>
@@ -449,6 +450,19 @@ function viewTable({
 		filters: { project_types, project_flags, submission_kind },
 	}
 	currentPage.value = 1
+}
+
+async function clearQueue() {
+	if (startingQueue.value) return
+	try {
+		await moderationQueue.resetQueue()
+	} catch (error) {
+		addNotification({
+			title: 'Couldn’t clear the queue',
+			text: error instanceof Error ? error.message : 'Try again.',
+			type: 'error',
+		})
+	}
 }
 
 async function runReview(prepare: () => Promise<string | null>, unavailableText: string) {

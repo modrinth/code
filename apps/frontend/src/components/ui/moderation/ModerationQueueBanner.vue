@@ -29,19 +29,23 @@
 					@close="detailsOpen = false"
 				>
 					<BulletDivider class="!bg-current text-contrast opacity-60" aria-hidden="true" />
-					<span
+					<button
 						ref="detailsTrigger"
-						tabindex="0"
-						class="text-contrast underline decoration-dotted underline-offset-4"
-						:aria-describedby="detailsOpen ? detailsId : undefined"
+						type="button"
+						class="cursor-pointer border-0 bg-transparent p-0 text-contrast underline decoration-dotted underline-offset-4"
+						:aria-controls="detailsOpen ? detailsId : undefined"
+						:aria-expanded="detailsOpen"
 						@click="detailsMenu?.show()"
-						@keydown.tab.exact="focusTableAction"
-						@keydown.enter="focusTableAction"
+						@keydown.tab.exact="focusFirstAction"
 					>
 						{{ queue.selection ? 'Filters' : 'Project IDs' }}
-					</span>
+					</button>
 					<template #popper>
-						<div :id="detailsId" class="max-w-[min(20rem,calc(100vw-2rem))] p-3">
+						<div
+							:id="detailsId"
+							class="max-w-[min(20rem,calc(100vw-2rem))] p-3"
+							@keydown.esc.stop="closeDetails"
+						>
 							<dl
 								v-if="queue.selection"
 								class="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2"
@@ -51,21 +55,30 @@
 									<dd class="m-0 break-words">{{ value }}</dd>
 								</template>
 							</dl>
-							<Button
-								v-if="queue.selection"
-								ref="tableAction"
-								type="outlined"
-								size="sm"
-								class="mt-3"
-								@click="viewInTable"
-								@keydown.esc.stop="closeDetails"
-							>
-								View in table
-							</Button>
 							<span v-else>
 								{{ queue.total.toLocaleString('en') }}
 								{{ queue.total === 1 ? 'project ID' : 'project IDs' }} included
 							</span>
+							<div class="mt-3 flex flex-wrap gap-2">
+								<Button
+									v-if="queue.selection"
+									ref="tableAction"
+									size="sm"
+									@click="viewInTable"
+								>
+									View in table
+								</Button>
+								<Button
+									ref="clearAction"
+									type="quiet"
+									size="sm"
+									class="!text-contrast"
+									:disabled="busy"
+									@click="requestClear"
+								>
+									Clear queue
+								</Button>
+							</div>
 						</div>
 					</template>
 				</FloatingMenu>
@@ -74,12 +87,14 @@
 		<template #top-right-actions>
 			<div class="flex flex-wrap items-center gap-2">
 				<Button
-					type="quiet"
-					class="!text-contrast"
+					:type="canResume ? 'quiet' : 'colored'"
+					:color="canResume ? undefined : 'orange'"
+					:class="{ '!text-contrast': canResume }"
 					:disabled="!hydrated || busy"
 					@click="emit('choose')"
 				>
-					New queue
+					<ScaleIcon v-if="!canResume" aria-hidden="true" />
+					{{ canResume ? 'New queue' : 'Moderate' }}
 				</Button>
 				<Button
 					v-if="canResume"
@@ -94,11 +109,19 @@
 			</div>
 		</template>
 	</Admonition>
+	<ConfirmModal
+		ref="clearModal"
+		title="Clear this review queue?"
+		description="This discards your saved queue progress."
+		proceed-label="Clear queue"
+		:markdown="false"
+		@proceed="emit('clear')"
+	/>
 </template>
 
 <script setup lang="ts">
 import { ScaleIcon } from '@modrinth/assets'
-import { Admonition, BulletDivider, Button, FloatingMenu } from '@modrinth/ui'
+import { Admonition, BulletDivider, Button, ConfirmModal, FloatingMenu } from '@modrinth/ui'
 
 import {
 	moderationProjectTypes,
@@ -110,23 +133,35 @@ import {
 import type { ModerationQueue } from '~/services/moderation/queue'
 
 const props = defineProps<{ queue: ModerationQueue; hydrated: boolean; busy: boolean }>()
-const emit = defineEmits<{ choose: []; resume: []; view: [selection: ModerationQueueSelection] }>()
+const emit = defineEmits<{
+	choose: []
+	clear: []
+	resume: []
+	view: [selection: ModerationQueueSelection]
+}>()
 const detailsId = useId()
 const detailsMenu = useTemplateRef<InstanceType<typeof FloatingMenu>>('detailsMenu')
-const detailsTrigger = useTemplateRef<HTMLSpanElement>('detailsTrigger')
+const detailsTrigger = useTemplateRef<HTMLButtonElement>('detailsTrigger')
 const tableAction = useTemplateRef<InstanceType<typeof Button>>('tableAction')
+const clearAction = useTemplateRef<InstanceType<typeof Button>>('clearAction')
+const clearModal = useTemplateRef<InstanceType<typeof ConfirmModal>>('clearModal')
 const detailsOpen = ref(false)
 const showSummary = computed(() => props.hydrated && props.queue.total > 0)
 const canResume = computed(
 	() => props.hydrated && (props.queue.items.length > 0 || props.queue.skipped.length > 0),
 )
 
-async function focusTableAction(event: KeyboardEvent) {
-	if (!props.queue.selection || (event.key === 'Tab' && !detailsOpen.value)) return
+function focusFirstAction(event: KeyboardEvent) {
+	const action = tableAction.value ?? clearAction.value
+	if (!detailsOpen.value || !action?.element || action.element.hasAttribute('disabled')) return
 	event.preventDefault()
-	detailsMenu.value?.show()
-	await nextTick()
-	tableAction.value?.element?.focus()
+	action.element.focus()
+}
+
+function requestClear() {
+	closeDetails()
+	if (canResume.value) clearModal.value?.show()
+	else emit('clear')
 }
 
 function closeDetails() {
