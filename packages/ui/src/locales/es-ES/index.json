@@ -803,9 +803,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Por favor, espere a que finalice la operación antes de editar el contenido."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Añade contenido adicional a este modpack"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "No hay contenido instalado"
   },

@@ -776,9 +776,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Пожалуйста, дождитесь завершения операции перед редактированием."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Добавьте дополнительный контент поверх этой сборки"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Нет контента"
   },

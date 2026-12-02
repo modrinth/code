@@ -800,9 +800,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Дочекайтеся завершення операції, перш ніж редагувати вміст."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Додайте додатковий уміст до цієї збірки"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Немає встановленого вмісту"
   },

@@ -800,9 +800,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Poczekaj, aż operacja zostanie zakończona, zanim zaczniesz edytować treści."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Dodaj dodatkową zawartość do tej paczki modów"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Brak zainstalowanej zawartości"
   },

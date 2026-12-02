@@ -803,9 +803,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "请等待操作完成后再编辑内容。"
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "在这个整合包的基础上添加更多内容"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "没有安装内容"
   },

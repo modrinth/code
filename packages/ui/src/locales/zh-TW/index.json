@@ -779,9 +779,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "請待操作完成後再進行編輯。"
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "在這個模組包之上新增額外內容"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "未安裝內容"
   },

@@ -725,9 +725,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Lütfen içeriği düzenlemeye devam etmeden önce işlemin nitmesini bekleyin."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Bu mod paketinin üzerine ek içerik ekle"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Hiç içerik kurulmamış"
   },
