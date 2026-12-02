@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT project_ids FROM project_flag_runs WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_ids",
+        "type_info": "Int8Array",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "project_ids"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "da59c4d22f06875f0271255c00175571ecd77d0ea8620935ae3a96a99d62fb5a"
+}

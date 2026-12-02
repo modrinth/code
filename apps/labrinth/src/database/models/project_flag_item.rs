@@ -549,20 +549,26 @@ impl DBProjectFlagRun {
         id: ProjectFlagRunId,
         ruleset_id: uuid::Uuid,
         total_projects: i64,
+        project_ids: &[DBProjectId],
         started_by: DBUserId,
         started_at: DateTime<Utc>,
         pool: &PgPool,
     ) -> Result<()> {
+        let project_ids = project_ids
+            .iter()
+            .map(|project_id| project_id.0)
+            .collect::<Vec<_>>();
         sqlx::query!(
             r#"
             INSERT INTO project_flag_runs
-                (id, ruleset_id, status, total_projects, started_by, started_at)
-            VALUES ($1, $2, $3, $4, $5, $6)
+                (id, ruleset_id, status, total_projects, project_ids, started_by, started_at)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
             "#,
             id.0 as i64,
             ruleset_id,
             ProjectFlagRunStatus::Running.as_str(),
             total_projects,
+            &project_ids,
             started_by.0,
             started_at,
         )
@@ -570,6 +576,26 @@ impl DBProjectFlagRun {
         .await
         .context("inserting project flag run")?;
         Ok(())
+    }
+
+    /// Refetches the project set submitted for a run.
+    ///
+    /// We don't put this in `get()` since this also queries all scanned project
+    /// IDs of a run, which is potentially a large blob of data.
+    pub async fn project_ids(
+        id: ProjectFlagRunId,
+        pool: &ReadOnlyPgPool,
+    ) -> Result<Option<Vec<DBProjectId>>> {
+        let project_ids = sqlx::query_scalar!(
+            r#"SELECT project_ids FROM project_flag_runs WHERE id = $1"#,
+            id.0 as i64,
+        )
+        .fetch_optional(&**pool)
+        .await
+        .context("fetching project flag run project IDs")?;
+        Ok(project_ids.map(|project_ids| {
+            project_ids.into_iter().map(DBProjectId).collect()
+        }))
     }
 
     pub async fn get(

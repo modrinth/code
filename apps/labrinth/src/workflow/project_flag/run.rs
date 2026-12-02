@@ -156,17 +156,17 @@ pub async fn start(
     pool: &PgPool,
     input: RunInput,
 ) -> Result<()> {
-    let metadata = &input.metadata;
+    let id = input.metadata.id;
     DBProjectFlagRun::insert(
-        metadata.id,
-        metadata.ruleset_id,
-        metadata.total_projects,
-        DBUserId::from(metadata.started_by.id),
-        metadata.started_at,
+        id,
+        input.metadata.ruleset_id,
+        input.metadata.total_projects,
+        &input.projects,
+        DBUserId::from(input.metadata.started_by.id),
+        input.metadata.started_at,
         pool,
     )
     .await?;
-    let id = metadata.id;
     if let Err(error) = temporal
         .client
         .start_workflow(

@@ -5,6 +5,7 @@ CREATE TABLE project_flag_runs (
     ruleset_id     UUID        NOT NULL REFERENCES project_flag_rulesets(id),
     status         TEXT        NOT NULL,
     total_projects BIGINT      NOT NULL,
+    project_ids    BIGINT[]    NOT NULL DEFAULT '{}'::bigint[],
     started_by     BIGINT      REFERENCES users(id) ON DELETE SET NULL,
     started_at     TIMESTAMPTZ NOT NULL,
     completed_at   TIMESTAMPTZ,
