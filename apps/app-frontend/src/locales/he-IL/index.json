@@ -1418,9 +1418,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "נדרש עדכון"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "עדכון נדרש בשביל לשחק {name}. בבקשה עדכן לגרסה האחרונה בשביל להפעיל את המשחק."
-  },
   "app.nav.add-account": {
     "message": "הוסף חשבון"
   },

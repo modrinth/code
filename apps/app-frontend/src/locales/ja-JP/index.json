@@ -1553,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "更新が必要です"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name}をプレイするにはアップデートが必要です。ゲームを起動するには最新バージョンにアップデートしてください。"
-  },
   "app.nav.add-account": {
     "message": "アカウントを追加"
   },
@@ -3287,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "再試行"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "設定を保存"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "設定を検索…"
   },
@@ -3307,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "ゲーム設定"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "保存されていない変更があります。"
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "インスタンス間で {setting} の同期を停止"
@@ -4115,15 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "リソースパック"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "デフォルト設定を管理する"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "{setting}をデフォルトにリセット"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "デフォルトにリセット"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "ゲーム"
   },
@@ -4250,9 +4232,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "アップデートチャンネルを選択"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "ここでオーバーライドしない限り、インスタンスはデフォルトの起動フックを使用します。"
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "起動フック"
   },
@@ -4312,9 +4291,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "このインスタンスがロックされている間は、インストール設定を利用できません。"
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "ここでオーバーライドしない限り、インスタンスはデフォルトのJavaとメモリ設定を使用します。"
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "環境変数を入力…"
@@ -4400,17 +4376,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "このインスタンスのマルチプレイサーバーは同期されたサーバーとは別で保持されます。"
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "同期設定の管理"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "このインスタンスに対して同期設定を個別に保持するための上書きを有効にします。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同期中"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "ここでオーバーライドしない限り、インスタンスはデフォルトのウィンドウ設定を使用します。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "フルスクリーン"
@@ -4438,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "幅を入力…"
-  },
-  "instance.settings.using-defaults": {
-    "message": "デフォルトを使用する"
   },
   "instance.shared-instance.error.title": {
     "message": "問題が発生しました"

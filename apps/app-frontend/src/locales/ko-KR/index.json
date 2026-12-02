@@ -1544,9 +1544,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "업데이트 필요"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name} 플레이를 진행하려면 업데이트가 필요합니다. 게임을 실행하려면 최신 버전 업데이트를 진행하세요."
-  },
   "app.nav.add-account": {
     "message": "계정 추가"
   },
@@ -3245,9 +3242,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "재시도"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "설정 저장"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "설정 검색..."
   },
@@ -3265,9 +3259,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "게임 설정"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "저장되지 않은 변경 사항이 있습니다."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "인스턴스 간에 {setting} 동기화 중지"
@@ -4073,15 +4064,6 @@
   "instance.server-modal.resource-pack": {
     "message": "리소스 팩"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "기본 설정 관리"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "{setting} 기본값으로 재설정"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "기본값으로 재설정"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "게임"
   },
@@ -4208,9 +4190,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "업데이트 채널 선택"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Java 및 메모리"
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "실행 처리"
   },
@@ -4270,9 +4249,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "이 인스턴스가 잠긴 상태에서는 설치 설정을 사용할 수 없습니다."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "여기에서 별도로 설정하지 않으면 이 인스턴스에는 기본 Java 및 메모리 설정이 적용됩니다."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "환경 변수를 입력하세요..."
@@ -4358,17 +4334,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "이 인스턴스의 멀티플레이 서버를 동기화된 서버로부터 분리하여 유지합니다."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "동기화된 설정 관리"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "재정의를 활성화하여 이 인스턴스를 동기화된 설정과 분리합니다."
   },
   "instance.settings.tabs.syncing": {
     "message": "동기화"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "여기에서 별도로 설정하지 않으면 이 인스턴스에는 기본 창 설정이 적용됩니다."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "전체 화면"
@@ -4396,9 +4366,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "너비 입력..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "기본 설정 사용 중"
   },
   "instance.shared-instance.error.title": {
     "message": "문제가 발생했습니다"

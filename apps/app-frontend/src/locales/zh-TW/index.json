@@ -1541,9 +1541,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "需要更新"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "需要更新才能遊玩「{name}」。請更新至最新版本以啟動遊戲。"
-  },
   "app.nav.add-account": {
     "message": "新增帳號"
   },
@@ -3248,9 +3245,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "重試"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "儲存設定"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "搜尋設定..."
   },
@@ -3268,9 +3262,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "遊戲設定"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "你有未儲存的變更。"
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "停止跨實例同步「{setting}」"
@@ -4076,15 +4067,6 @@
   "instance.server-modal.resource-pack": {
     "message": "資源包"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "管理預設設定"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "將「{setting}」重設為預設值"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "重設為預設值"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "遊戲"
   },
@@ -4211,9 +4193,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "選擇更新通道"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "你的實例會使用預設的啟動掛勾，除非你在這裡覆寫這些設定。"
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "啟動掛勾"
   },
@@ -4273,9 +4252,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "實例被鎖定時無法使用安裝設定選項。"
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "你的實例會使用預設的 Java 和記憶體設定，除非你在這裡覆寫這些設定。"
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "輸入環境變數..."
@@ -4361,17 +4337,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "不要在這個實例同步多人遊戲伺服器。"
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "管理同步設定"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "在這個實例單獨設定下列選項。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同步"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "你的實例會使用預設的視窗設定，除非你在這裡覆寫這些設定。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "全螢幕"
@@ -4399,9 +4369,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "輸入寬度..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "使用預設值"
   },
   "instance.shared-instance.error.title": {
     "message": "出了點狀況"

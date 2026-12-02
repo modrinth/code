@@ -1553,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Aktualisierung erforderlich"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Zum Spielen von {name} ist eine Aktualisierung erforderlich. Bitte aktualisiere auf die neueste Version, um das Spiel zu starten."
-  },
   "app.nav.add-account": {
     "message": "Konto hinzufügen"
   },
@@ -3287,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Erneut versuchen"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Einstellungen speichern"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Einstellungen durchsuchen..."
   },
@@ -3307,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Spieleinstellungen"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Du hast ungespeicherte Änderungen."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Synchronisierung von {setting} zwischen Instanzen beenden"
@@ -4115,15 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Ressourcenpaket"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Standardeinstellungen verwalten"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "{setting} auf Standard zurücksetzen"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Auf Standard zurücksetzen"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Spiel"
   },
@@ -4250,9 +4232,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Update-Kanal auswählen"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Deine Instanz verwendet die vorgegebenen Start-Hooks, solange du diese hier nicht überschreibst."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Start-Hooks"
   },
@@ -4312,9 +4291,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "Installationseinstellungen sind nicht verfügbar, solange diese Instanz gesperrt ist."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Deine Instanz verwendet die vorgegebenen Einstellungen für Java und den Arbeitsspeicher, solange du diese hier nicht überschreibst."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Umgebungsvariablen eingeben..."
@@ -4400,17 +4376,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Halte die Mehrspieler-Server dieser Instanz von den synchronisierten Servern getrennt."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Sync-Einstellungen verwalten"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Aktiviere eine Überschreibung, um eine synchronisierte Einstellung für diese Instanz separat beizubehalten."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronisierung"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Deine Instanz verwendet die vorgegebenen Fenstereinstellungen, solange du diese hier nicht überschreibst."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Vollbild"
@@ -4438,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Breite eingeben..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Standardwerte werden verwendet"
   },
   "instance.shared-instance.error.title": {
     "message": "Etwas ist schiefgelaufen"

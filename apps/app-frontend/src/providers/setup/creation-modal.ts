@@ -81,6 +81,7 @@ export function setupCreationModal(
 	async function proceedWithModpackFileCreation(location: CreatePackLocation) {
 		const job = await install_create_modpack_instance(location)
 		await navigateToCreatedInstance(job)
+		return job
 	}
 
 	async function handleCreate(config: CreationFlowContextValue) {

@@ -1553,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Update vereist"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Er is een update nodig om {name} te spelen. Werk het spel bij naar de nieuwste versie om het te kunnen starten."
-  },
   "app.nav.add-account": {
     "message": "Account toevoegen"
   },
@@ -3254,9 +3251,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Probeer opnieuw"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Sla instellingen op"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Instellingen zoeken..."
   },
@@ -3274,9 +3268,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Spelinstellingen"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Je hebt niet-opgeslagen wijzigingen."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Stop het syncen van {setting} tussen instanties"
@@ -4019,12 +4010,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Bronpakket"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Standaardinstellingen beheren"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "{setting} terugzetten naar standaard"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Game"
   },
@@ -4148,9 +4133,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Selecteer updatekanaal"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Je instantie gebruikt de standaard launch-hooks tenzij je ze hier overschrijft."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Opstart-hooks"
   },
@@ -4210,9 +4192,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "Installatie-instellingen zijn niet beschikbaar zolang deze instantie is vergrendeld."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Je instantie gebruikt de standaard Java en geheugen -instellingen tenzij je ze hier overschrijft."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Voer omgevingsvariabelen in…"
@@ -4286,17 +4265,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Houd de multiplayer servers van deze instantie gescheiden van gesynchroniseerde servers."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Beheer gesynchroniseerde instellingen"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Schakel een override in om een gesynchroniseerde instelling gescheiden te houden voor deze instantie."
   },
   "instance.settings.tabs.syncing": {
     "message": "Syncen"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Je instantie gebruikt de standaard vensterwaarden tenzij je ze hier overschrijft."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Volledig scherm"
