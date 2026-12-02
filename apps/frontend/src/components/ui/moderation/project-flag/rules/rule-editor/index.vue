@@ -213,7 +213,7 @@
 			header="You have unsaved changes"
 			body="Unsaved changes in the rule editor will be lost."
 			stay-label="Cancel"
-			leave-label="Leave"
+			leave-label="Discard changes"
 		/>
 		<ConfirmModal
 			ref="discardModal"
