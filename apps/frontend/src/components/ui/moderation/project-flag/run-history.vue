@@ -139,24 +139,41 @@
 				/>
 			</div>
 		</ProjectFlagRunActions>
-		<NewModal ref="startRunModal" header="Start flag rule run?" :disable-close="isStarting">
+		<NewModal
+			ref="startRunModal"
+			header="Start flag rule run?"
+			:disable-close="isStarting"
+			:on-show="() => refetchReviewQueueCount()"
+			scrollable
+		>
 			<div class="flex w-[32rem] max-w-full flex-col gap-4">
-				<p class="m-0 text-secondary">Preview outcomes using the current staged flag rules.</p>
-				<RadioButtons v-model="startMode" :items="startModes">
-					<template #default="{ item }">
-						{{ item === 'queue' ? 'Review queue' : 'Selected projects' }}
-					</template>
-				</RadioButtons>
-				<div v-if="startMode === 'selected'" class="flex flex-col gap-2">
-					<label for="flag-run-project-ids" class="font-semibold text-contrast">Project IDs</label>
-					<Textarea
-						id="flag-run-project-ids"
-						v-model="projectIdsInput"
-						:rows="6"
-						:disabled="isStarting"
-						placeholder="Enter project IDs separated by commas or whitespace"
-					/>
-				</div>
+				<Tabs
+					v-model:value="startMode"
+					:tabs="startTabs"
+					:disabled="isStarting"
+					aria-label="Projects to scan"
+					wrap
+				/>
+				<Admonition
+					v-if="startMode === 'queue'"
+					type="info"
+					center-content
+					role="tabpanel"
+					aria-label="Review queue"
+					aria-live="polite"
+					tabindex="0"
+				>
+					Start a run on current queue, {{ reviewQueueCountLabel }}
+				</Admonition>
+				<ProjectIdsInput
+					v-show="startMode === 'selected'"
+					v-model="selectedProjectIds"
+					v-model:input="projectIdsInput"
+					:disabled="isStarting"
+					preview-description="Preview the IDs that will be scanned."
+					role="tabpanel"
+					aria-label="Project IDs"
+				/>
 				<div class="flex justify-end gap-2">
 					<Button :disabled="isStarting" @click="startRunModal?.hide()">Cancel</Button>
 					<Button
@@ -186,6 +203,7 @@ import {
 	SearchIcon,
 } from '@modrinth/assets'
 import {
+	Admonition,
 	Avatar,
 	Button,
 	injectModrinthClient,
@@ -193,9 +211,9 @@ import {
 	Input,
 	NewModal,
 	Pagination,
-	RadioButtons,
+	Tabs,
+	type TabsValue,
 	TeleportOverflowMenu,
-	Textarea,
 	TimeFramePicker,
 	type TimeFramePickerSelection,
 	useRelativeTime,
@@ -212,6 +230,7 @@ import {
 	projectFlagRunHistoryOptions,
 } from '~/composables/queries/project-flag-run'
 
+import ProjectIdsInput from '../ProjectIdsInput.vue'
 import ProjectFlagRunActions from './run-actions.vue'
 import ProjectFlagRunCountBadges from './run-count-badges.vue'
 import { formatDate, formatRunStatus } from './run-format'
@@ -238,12 +257,30 @@ const { data: activity, error: activityError } = useQuery(projectFlagRunActivity
 const queryClient = useQueryClient()
 const historyOptions = projectFlagRunHistoryOptions(client)
 const startRunModal = useTemplateRef<InstanceType<typeof NewModal>>('startRunModal')
-const startModes: ('queue' | 'selected')[] = ['queue', 'selected']
-const startMode = ref<(typeof startModes)[number]>('queue')
+const {
+	data: reviewQueueCount,
+	isFetching: isFetchingReviewQueueCount,
+	isError: isReviewQueueCountError,
+	refetch: refetchReviewQueueCount,
+} = useQuery({
+	queryKey: ['moderation', 'review-queue', 'count'],
+	queryFn: () => client.labrinth.moderation_internal.getProjects({ count: 0 }),
+	select: ({ total }) => total,
+	enabled: false,
+})
+const reviewQueueCountLabel = computed(() => {
+	if (isReviewQueueCountError.value) return 'count unavailable'
+	const count = reviewQueueCount.value
+	if (isFetchingReviewQueueCount.value || count === undefined) return 'loading count…'
+	return `${count.toLocaleString('en-US')} ${count === 1 ? 'project' : 'projects'}`
+})
+const startTabs = [
+	{ value: 'queue', label: 'Review queue' },
+	{ value: 'selected', label: 'Project IDs' },
+]
+const startMode = ref<TabsValue>('queue')
 const projectIdsInput = ref('')
-const selectedProjectIds = computed(() => [
-	...new Set(projectIdsInput.value.split(/[\s,]+/).filter(Boolean)),
-])
+const selectedProjectIds = ref<string[]>([])
 const {
 	mutate: startRun,
 	isPending: isStarting,
