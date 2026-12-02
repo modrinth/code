@@ -8,7 +8,7 @@
 use std::{
     ffi::OsString,
     os::windows::ffi::{OsStrExt, OsStringExt},
-    path::{Path, PathBuf},
+    path::PathBuf,
     sync::{
         Arc,
         atomic::{AtomicBool, AtomicU8, Ordering},
@@ -93,7 +93,7 @@ use windows::{
 use super::WindowsSandboxHandle;
 use crate::{
     backend::{ExposedPath, SandboxHandleOp},
-    path_access::{PathPermission, has_executable_extension},
+    path_access::PathPermission,
 };
 
 const DRAG_IMAGE_CLASS: &str = "SysDragImage";
@@ -869,7 +869,11 @@ fn expose_files(
         .into_iter()
         .filter_map(|file| {
             let resolved = file.canonicalize().ok()?;
-            match sandbox.expose_path(&file, get_drop_permission(&resolved)) {
+            match sandbox.expose_path(
+                &file,
+                crate::path_access::get_user_selected_permission(&resolved)
+                    .unwrap_or(PathPermission::ReadOnly),
+            ) {
                 Ok(ExposedPath::Direct) => Some(file),
                 Ok(ExposedPath::Proxied(proxied)) => Some(proxied),
                 Err(err) => {
@@ -882,16 +886,6 @@ fn expose_files(
             }
         })
         .collect()
-}
-
-/// Prevents the sandboxed process from modifying anything which could later be
-/// executed outside of the sandbox.
-fn get_drop_permission(path: &Path) -> PathPermission {
-    if path.is_dir() || has_executable_extension(path) {
-        PathPermission::ReadOnly
-    } else {
-        PathPermission::ReadWrite
-    }
 }
 
 fn post_drop_message(

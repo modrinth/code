@@ -1270,6 +1270,12 @@ impl SandboxApiService {
             }
         }
 
+        let permission_for_new_file = if open_args.save {
+            PathPermission::ReadWrite
+        } else {
+            PathPermission::ReadOnly
+        };
+
         let mut paths = match super::desktop::open_file_dialog(open_args).await
         {
             Ok(paths) => paths,
@@ -1280,18 +1286,24 @@ impl SandboxApiService {
         };
 
         for path in &mut paths {
-            if !sandbox_handle.is_path_writable(path) {
-                match sandbox_handle
-                    .expose_path(path, PathPermission::ReadWrite)
-                {
-                    Ok(ExposedPath::Direct) => {}
-                    Ok(ExposedPath::Proxied(proxied)) => {
-                        *path = proxied;
-                    }
-                    Err(err) => {
-                        error!("unable to expose path to sandbox: {err:#}");
-                        return Err(RequestStatus::InternalServerError);
-                    }
+            let desired_permission = {
+                let path_copy = path.clone();
+                tokio::task::spawn_blocking(move || {
+                    crate::path_access::get_user_selected_permission(&path_copy)
+                        .unwrap_or(permission_for_new_file)
+                })
+                .await
+                .map_err(|_| RequestStatus::InternalServerError)?
+            };
+
+            match sandbox_handle.expose_path(path, desired_permission) {
+                Ok(ExposedPath::Direct) => {}
+                Ok(ExposedPath::Proxied(proxied)) => {
+                    *path = proxied;
+                }
+                Err(err) => {
+                    error!("unable to expose path to sandbox: {err:#}");
+                    return Err(RequestStatus::InternalServerError);
                 }
             }
         }

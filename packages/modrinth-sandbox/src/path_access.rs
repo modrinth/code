@@ -74,6 +74,61 @@ const EXECUTABLE_EXTENSIONS: &[&str] = &[
     "xll",
 ];
 
+/// Types which Linux or macOS desktops, or a common runtime, execute, install
+/// or import when they are opened.
+#[cfg(not(windows))]
+const EXECUTABLE_EXTENSIONS: &[&str] = &[
+    "action",
+    "app",
+    "appimage",
+    "applescript",
+    "bash",
+    "bin",
+    "bundle",
+    "command",
+    "csh",
+    "deb",
+    "desktop",
+    "dylib",
+    "fileloc",
+    "fish",
+    "flatpak",
+    "flatpakref",
+    "flatpakrepo",
+    "inetloc",
+    "jar",
+    "jnlp",
+    "kext",
+    "ko",
+    "ksh",
+    "mdimporter",
+    "mobileconfig",
+    "mpkg",
+    "osax",
+    "pkg",
+    "pl",
+    "plugin",
+    "prefpane",
+    "py",
+    "pyc",
+    "pyz",
+    "qlgenerator",
+    "rb",
+    "rpm",
+    "run",
+    "saver",
+    "scpt",
+    "scptd",
+    "sh",
+    "snap",
+    "so",
+    "terminal",
+    "tool",
+    "webloc",
+    "workflow",
+    "zsh",
+];
+
 /// Whether a path is unsafe to access on behalf of the sandboxed process.
 /// These paths aren't necessarily blocked, just rejected in various places
 /// e.g. default file dialog locations, open uri calls, linux request-access
@@ -135,7 +190,83 @@ fn is_risky_name(name: &std::ffi::OsStr) -> bool {
     )
 }
 
-#[cfg(windows)]
+pub fn get_user_selected_permission(path: &Path) -> Option<PathPermission> {
+    if force_read_for_user_selected(
+        path,
+        std::fs::symlink_metadata(path),
+        true,
+    )? {
+        Some(PathPermission::ReadOnly)
+    } else {
+        Some(PathPermission::ReadWrite)
+    }
+}
+
+fn force_read_for_user_selected(
+    path: &Path,
+    metadata: Result<std::fs::Metadata, std::io::Error>,
+    recurse: bool,
+) -> Option<bool> {
+    if has_executable_extension(path) {
+        return Some(true);
+    }
+
+    let metadata = match metadata {
+        Ok(metadata) => metadata,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            return None;
+        }
+        Err(_) => {
+            return Some(true);
+        }
+    };
+
+    if metadata.is_symlink() || metadata.permissions().readonly() {
+        return Some(true);
+    }
+
+    if metadata.is_dir() {
+        if recurse && let Ok(read_dir) = path.read_dir() {
+            for entry in read_dir {
+                let Ok(entry) = entry else {
+                    return Some(true);
+                };
+
+                if force_read_for_user_selected(
+                    &entry.path(),
+                    entry.metadata(),
+                    false,
+                )
+                .unwrap_or(true)
+                {
+                    return Some(true);
+                }
+            }
+
+            // Allow folder with no subfolders/executable files/symlinks/etc. to be written to
+            // This does allow dropping an executable file inside the folder, but this is an acceptable risk since
+            // the user would have to manually run a file created by the sandbox. A malicious application could
+            // just as easily put an executable file inside its own folders and get the user to run that.
+            // The no-executable protection is simply to prevent overwriting existing executables at this location
+            // (A user could also add an executable to the folder *after* selecting it, which is also acceptable)
+            Some(false)
+        } else {
+            Some(true)
+        }
+    } else {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = metadata.permissions().mode();
+            if (mode & 0o111) != 0 {
+                return Some(true); // Executable bit is set, don't allow file to be modified
+            }
+        }
+
+        Some(false)
+    }
+}
+
 pub fn has_executable_extension(path: &Path) -> bool {
     let Some(name) = path.file_name() else {
         return false;
