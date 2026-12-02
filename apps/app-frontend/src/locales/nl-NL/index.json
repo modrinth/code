@@ -3878,9 +3878,6 @@
   "hosting.play.update-to-play": {
     "message": "Update om te spelen"
   },
-  "installation-settings.advanced.title": {
-    "message": "Geavanceerd"
-  },
   "installation-settings.relink-shared-instance.modal.input-placeholder": {
     "message": "https://modrinth.com/share/..."
   },

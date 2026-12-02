@@ -3917,9 +3917,6 @@
   "hosting.play.world-changed": {
     "message": "Этот мир больше не активен или не совместный. Откройте панель сервера и запустите его."
   },
-  "installation-settings.advanced.title": {
-    "message": "Расширенные"
-  },
   "installation-settings.relink-shared-instance.button": {
     "message": "Повторно связать совместную сборку"
   },

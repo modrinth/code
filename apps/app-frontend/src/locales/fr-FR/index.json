@@ -3902,9 +3902,6 @@
   "hosting.play.world-changed": {
     "message": "Ce monde n'est plus actif ou n'a pas été partagé. Ouvrez le panneau serveur et appuyez à nouveau sur \"Play server\"."
   },
-  "installation-settings.advanced.title": {
-    "message": "Avancé"
-  },
   "installation-settings.relink-shared-instance.button": {
     "message": "Relier une instance partagée"
   },
