@@ -7,8 +7,10 @@
 					ref="unknownFileWarningModal"
 					mode="mod"
 					:file-name="unknownFileName"
+					:offer-sandbox="offerSandbox"
 					@cancel="resolveUnknownFileWarning(false)"
 					@continue="handleUnknownFileContinue"
+					@sandbox="handleUnknownFileSandbox"
 				/>
 				<ShareModalWrapper
 					ref="shareModal"
@@ -111,7 +113,7 @@ import {
 	type ManagedContentVersion,
 	provideContentManager,
 	ReadyTransition,
-	summarizeManagedContent,
+	summarizeManagedContentCounts,
 	UnknownFileWarningModal,
 	type UpdateAllSelection,
 	useDebugLogger,
@@ -131,6 +133,9 @@ import { useManagedContentPolicy } from '@/composables/instances/use-managed-con
 import { useSyncedPackActions } from '@/composables/instances/use-synced-pack-actions'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { linkedModpackContentCountsQueryOptions } from '@/features/instances/queries'
+import { enableInstanceSandbox } from '@/features/sandbox/enable-instance-sandbox'
+import { useOfferSandbox } from '@/features/sandbox/use-offer-sandbox'
 import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
 import { install_bulk_update_content } from '@/helpers/install'
 import {
@@ -228,6 +233,7 @@ const skipNonEssentialWarnings = computed(() => appSettings.skipNonEssentialWarn
 const instancePage = injectInstancePage()
 const sharedInstanceState = injectSharedInstance()
 const instance = instancePage.instance
+const offerSandbox = useOfferSandbox(() => instance.value?.sandbox)
 const isServerInstance = instancePage.isServerInstance
 const openSettings = () => instancePage.openSettings(1)
 const managedContentPolicy = useManagedContentPolicy(computed(() => instance.value))
@@ -358,19 +364,25 @@ const pendingManagedContentDisableItems = ref<ContentItem[]>([])
 const unknownFileWarningModal = ref<InstanceType<typeof UnknownFileWarningModal> | null>()
 const unknownFileName = ref('')
 let resolveUnknownFileConfirmation: ((confirmed: boolean) => void) | null = null
+let isInstallingFiles = false
 
+const modpackContentEnabled = computed(
+	() =>
+		!!instance.value?.id && !!instance.value?.link && instance.value.install_stage === 'installed',
+)
 const modpackContentQueryKey = computed(() => instanceKeys.linkedContent(instance.value.id))
 const modpackContentQuery = useQuery({
 	queryKey: modpackContentQueryKey,
 	networkMode: 'always',
 	queryFn: () => get_linked_modpack_content(instance.value.id),
-	enabled: computed(
-		() =>
-			!!instance.value?.id &&
-			!!instance.value?.link &&
-			instance.value.install_stage === 'installed',
-	),
+	enabled: modpackContentEnabled,
 })
+const modpackContentCountsQuery = useQuery(
+	computed(() => ({
+		...linkedModpackContentCountsQueryOptions(instance.value.id),
+		enabled: modpackContentEnabled.value,
+	})),
+)
 
 const hasSharedManagedContent = computed(() => {
 	if (instance.value.shared_instance?.role === 'owner') return false
@@ -383,15 +395,18 @@ const hasSharedManagedContent = computed(() => {
 	)
 })
 
-const managedContentItems = computed(() => {
-	const linkedContent = instance.value.link ? (modpackContentQuery.data.value ?? []) : []
-	const sourcedContent = hasSharedManagedContent.value
+const sourcedManagedContentItems = computed(() =>
+	hasSharedManagedContent.value
 		? projects.value.filter((item) =>
 				['server_project', 'shared_instance'].includes(item.source_kind ?? ''),
 			)
-		: []
+		: [],
+)
 
-	return dedupeManagedContentItems([...linkedContent, ...sourcedContent])
+const managedContentItems = computed(() => {
+	const linkedContent = instance.value.link ? (modpackContentQuery.data.value ?? []) : []
+
+	return dedupeManagedContentItems([...linkedContent, ...sourcedManagedContentItems.value])
 })
 
 const highlightedManagedItemId = computed(() =>
@@ -409,9 +424,12 @@ watch(
 )
 
 const managedContentSummary = computed(() =>
-	modpackContentQuery.isLoading.value && modpackContentQuery.data.value === undefined
+	modpackContentCountsQuery.isLoading.value
 		? undefined
-		: summarizeManagedContent(managedContentItems.value),
+		: summarizeManagedContentCounts(
+				instance.value.link ? (modpackContentCountsQuery.data.value ?? {}) : {},
+				sourcedManagedContentItems.value,
+			),
 )
 
 const managedContent = computed<ManagedContentData | null>(() => {
@@ -423,7 +441,7 @@ const managedContent = computed<ManagedContentData | null>(() => {
 
 	if (
 		(linkType === 'server_project' || linkType === 'server_project_modpack') &&
-		managedContentItems.value.length === 0
+		!managedContentSummary.value?.length
 	) {
 		return null
 	}
@@ -725,15 +743,30 @@ async function handleUploadFiles() {
 	if (!instance.value || instance.value.content_locked) return
 	const files = await open({ multiple: true })
 	if (!files) return
-	const selectedFiles: Array<{ path: string; filename: string }> = []
+	const paths: string[] = []
 	for (const file of files) {
 		const path = (file as { path?: string }).path ?? file
-		if (typeof path !== 'string') continue
-		selectedFiles.push({
-			path,
-			filename: path.split(/[\\/]/).pop() ?? path,
-		})
+		if (typeof path === 'string') paths.push(path)
 	}
+	await installFilesFromPaths(paths)
+}
+
+async function installFilesFromPaths(paths: string[]) {
+	if (isInstallingFiles) return
+	isInstallingFiles = true
+	try {
+		await addFilesFromPaths(paths)
+	} finally {
+		isInstallingFiles = false
+	}
+}
+
+async function addFilesFromPaths(paths: string[]) {
+	if (!instance.value || paths.length === 0) return
+	const selectedFiles = paths.map((path) => ({
+		path,
+		filename: path.split(/[\\/]/).pop() ?? path,
+	}))
 
 	const fileRecognition = await Promise.all(
 		selectedFiles.map(async ({ path }) => {
@@ -817,6 +850,17 @@ async function handleUnknownFileContinue(dontShowAgain: boolean) {
 		} catch (error) {
 			handleError(error as Error)
 		}
+	}
+	resolveUnknownFileWarning(true)
+}
+
+async function handleUnknownFileSandbox() {
+	try {
+		await enableInstanceSandbox(instance.value.id)
+	} catch (error) {
+		handleError(error as Error)
+		resolveUnknownFileWarning(false)
+		return
 	}
 	resolveUnknownFileWarning(true)
 }
@@ -1827,11 +1871,7 @@ onMounted(() => {
 	void listenNativeDragDrop(async (event) => {
 		if (event.type !== 'drop' || !instance.value || isInstanceBusy.value) return
 
-		for (const file of event.paths) {
-			if (file.endsWith('.mrpack')) continue
-			await add_project_from_path(instance.value.id, file).catch(handleError)
-		}
-		await initProjects()
+		await installFilesFromPaths(event.paths.filter((file) => !file.endsWith('.mrpack')))
 	})
 		.then((unlisten) => {
 			if (isUnmounted) {

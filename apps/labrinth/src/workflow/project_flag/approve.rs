@@ -443,14 +443,20 @@ impl ApproveProjectWorkflow {
         self.snapshot()
     }
 
+    /// Superseded by `cancel_and_status`, kept so histories containing this signal still replay.
     #[signal]
     pub fn cancel(&mut self, ctx: &mut SyncWorkflowContext<Self>, _input: ()) {
-        self.cancel_approval();
-        ctx.upsert_memo([(
-            "auto_approval",
-            Some(temporalio_sdk::MemoValue::new(self.snapshot())),
-        )])
-        .expect("approval state is serializable");
+        self.cancel_and_publish(ctx);
+    }
+
+    #[update]
+    pub fn cancel_and_status(
+        &mut self,
+        ctx: &mut SyncWorkflowContext<Self>,
+        _input: (),
+    ) -> ApprovalStatus {
+        self.cancel_and_publish(ctx);
+        self.snapshot()
     }
 
     #[signal]
@@ -469,6 +475,15 @@ impl ApproveProjectWorkflow {
 }
 
 impl ApproveProjectWorkflow {
+    fn cancel_and_publish(&mut self, ctx: &mut SyncWorkflowContext<Self>) {
+        self.cancel_approval();
+        ctx.upsert_memo([(
+            "auto_approval",
+            Some(temporalio_sdk::MemoValue::new(self.snapshot())),
+        )])
+        .expect("approval state is serializable");
+    }
+
     fn finish_review(&mut self) {
         self.finished = true;
         self.deadline = None;

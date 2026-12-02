@@ -1553,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Actualización requerida"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Se requiere actualizar para jugar a {name}. Por favor, actualiza a la última versión para poder iniciar el juego."
-  },
   "app.nav.add-account": {
     "message": "Añadir cuenta"
   },
@@ -3287,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Reintentar"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Guardar cambios"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Buscar ajustes..."
   },
@@ -3307,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Opciones de juego"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Tienes cambios sin guardar."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Detener la sincronización de {setting} entre instancias"
@@ -4115,12 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Paquete de recursos"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Administrar ajustes predeterminados"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Restablecer a predeterminado"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Juego"
   },
@@ -4247,9 +4232,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Seleccionar canal de actualizaciones"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Tu instancia utiliza los hooks de lanzamiento predeterminados a menos que los cambies aquí."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Hooks de lanzamiento"
   },
@@ -4309,9 +4291,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "Los ajustes de instalación no están disponibles mientras esta instancia esté bloqueada."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Tu instancia utiliza los ajustes de Java y de memoria predeterminados a menos que los cambies aquí."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Introduce las variables de entorno..."
@@ -4397,17 +4376,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "No sincronizar los servers multiplayers de esta instancia."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Administrar ajustes de sincronizacion"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Anula la sincronización para mantener la configuración propia de esta instancia."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronizando"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Tu instancia utiliza los ajustes de ventana predeterminados a menos que los cambies aquí."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Pantalla completa"
@@ -4435,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Introduzca la anchura..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Usando valores predeterminados"
   },
   "instance.shared-instance.error.title": {
     "message": "Algo ha salido mal"

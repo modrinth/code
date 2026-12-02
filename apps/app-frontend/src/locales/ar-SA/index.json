@@ -1340,9 +1340,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "يلزم التحديث"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "يتطلب تحديث للعب {name}. يُرجى التحديث إلى أحدث إصدار لتشغيل اللعبة."
-  },
   "app.nav.add-account": {
     "message": "إضافة حساب"
   },
@@ -2948,9 +2945,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "أعد المحاولة"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "حفظ الإعدادات"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "إعدادات البحث..."
   },
@@ -2968,9 +2962,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "إعدادات اللعبة"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "لديك تغييرات غير محفوظة."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "إيقاف المزامنة {setting} عبر الحالات"
@@ -3683,9 +3674,6 @@
   "instance.server-modal.resource-pack": {
     "message": "حزمة الموارد"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "إدارة الإعدادات الافتراضية"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "لعبة"
   },
@@ -3809,9 +3797,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "اختر قناة التحديث"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "يستخدم مثيل الخادم الخاص بك روابط التشغيل الافتراضية إلا إذا قمت بتجاوزها هنا."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "إطلاق الروابط"
   },
@@ -3872,9 +3857,6 @@
   "instance.settings.tabs.installation.locked": {
     "message": "إعدادات التثبيت غير متاحة أثناء قفل هذه النسخة."
   },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "المثيل الخاص بك يستخدم إعدادات جافا والذاكرة الافتراضية ما لم تقم بتجاوزها هنا."
-  },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "أدخل المتغيرات البيئية..."
   },
@@ -3934,9 +3916,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "احتفظ بخوادم اللعب الجماعي لهذه النسخة منفصلة عن الخوادم المتزامنة."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "إدارة إعدادات المزامنة"
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "تمكين تجاوز للحفاظ على إعدادات متزامنة منفصلة لهذه النسخة."

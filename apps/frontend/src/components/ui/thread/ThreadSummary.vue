@@ -31,7 +31,7 @@ import { ChevronRightIcon } from '@modrinth/assets'
 import ThreadMessage from '~/components/ui/thread/ThreadMessage.vue'
 import { useThreadProjectOwner } from '~/composables/thread-project-owner'
 
-import { countThreadReviewIssues } from './timeline'
+import { countThreadReviewIssues } from './timeline-utils'
 
 const props = defineProps({
 	thread: {

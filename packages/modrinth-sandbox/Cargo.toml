@@ -1,0 +1,82 @@
+[package]
+name = "modrinth-sandbox"
+version = "0.1.0"
+edition.workspace = true
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+
+[package.metadata.cargo-shear]
+# `#[implement]` expands to `::windows_core::...` paths that cargo-shear can't see
+ignored = ["windows-core"]
+
+[lib]
+crate-type = ["cdylib", "rlib", "staticlib"]
+
+[dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+async_zip = { workspace = true, features = [
+  "bzip2",
+  "chrono",
+  "deflate",
+  "deflate64",
+  "tokio-fs",
+  "zstd",
+] }
+bitflags = { workspace = true, features = ["serde"] }
+derive_more = { workspace = true, features = ["debug"] }
+enum_dispatch = { workspace = true }
+futures = { workspace = true }
+hex = { workspace = true }
+httparse = { workspace = true }
+indexmap = { workspace = true }
+infer = { workspace = true }
+libc = { workspace = true }
+open = { workspace = true }
+parking_lot = { workspace = true }
+rand = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha1 = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "process", "rt", "sync"] }
+tracing = { workspace = true }
+url = { workspace = true }
+urlencoding = { workspace = true }
+uuid = { workspace = true, features = ["v7"] }
+zbus = { workspace = true }
+
+[dev-dependencies]
+clap = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["full"] }
+tracing-subscriber = { workspace = true, features = ["chrono", "env-filter"] }
+
+[build-dependencies]
+dunce = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { workspace = true }
+directories = { workspace = true }
+fuser = { workspace = true }
+libseccomp = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = { workspace = true }
+dispatch2 = { workspace = true }
+objc2 = { workspace = true }
+objc2-app-kit = { workspace = true }
+objc2-foundation = { workspace = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+scopeguard = { workspace = true }
+serde_json = { workspace = true }
+windows = { workspace = true, features = ["Win32_Graphics_Gdi", "Win32_System_Com_StructuredStorage", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_UI_Accessibility", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell_Common"] }
+windows-core = { workspace = true }
+winreg = { workspace = true }
+
+[target."cfg(unix)".dependencies]
+rustix = { workspace = true }
+
+[lints]
+workspace = true

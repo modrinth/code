@@ -93,9 +93,15 @@ async function initFiles() {
 		.map((file) => file.path)
 }
 
+const INVALID_FILE_NAME_CHARACTERS = /[<>:"/\\|?*]/g
+
 const exportPack = async () => {
+	const fileName = `${nameInput.value} ${versionInput.value}`.replace(
+		INVALID_FILE_NAME_CHARACTERS,
+		'_',
+	)
 	const outputPath = await save({
-		defaultPath: `${nameInput.value} ${versionInput.value}.mrpack`,
+		defaultPath: `${fileName}.mrpack`,
 		filters: [
 			{
 				name: 'Modrinth Modpack',

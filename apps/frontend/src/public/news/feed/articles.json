@@ -1,6 +1,13 @@
 {
 	"articles": [
 		{
+			"title": "Sandboxing: A safer way to play with mods",
+			"summary": "We need your help testing our new safety feature with your mods.",
+			"thumbnail": "https://modrinth.com/news/article/sandboxing/thumbnail.webp",
+			"date": "2026-12-01T12:00:00.000Z",
+			"link": "https://modrinth.com/news/article/sandboxing"
+		},
+		{
 			"title": "Joining your server just got easier",
 			"summary": "Share your server with friends directly in the app. When they accept, we'll create an instance for them that's managed by your server.",
 			"thumbnail": "https://modrinth.com/news/article/server-play/thumbnail.webp",

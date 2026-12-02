@@ -1550,9 +1550,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Je vyžadována aktualizace"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Je vyžadována aktualizace pro hraní {name}. Prosím aktualizujte na nejnovější verzy pro spuštění hry."
-  },
   "app.nav.add-account": {
     "message": "Přidat účet"
   },
@@ -3194,17 +3191,11 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Opakovat"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Uložit nastavení"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Hledat nastavení..."
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Herní nastavení"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Máte neuložené změny."
   },
   "app.settings.synced-options.game-settings.value-on": {
     "message": "On"
