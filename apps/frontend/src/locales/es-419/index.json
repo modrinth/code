@@ -2231,23 +2231,8 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Por favor, llena el formulario fiscal"
   },
-  "discover.install.back-to-server": {
-    "message": "Volver al servidor"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Volver a configuración"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Cancelar reinicio"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "No hay mundos de servidores disponibles para la instalación."
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "Este tipo de contenido no se puede instalar en un servidor desde Descubrir."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Seleccionando contenido a instalar después de reiniciar"
   },
   "discover.seo.description": {
     "message": "Busca y navega miles de {projectType} de Minecraft en Modrinth en un abrir y cerrar de ojos, con resultados precisos. Nuestros filtros te ayudan a encontrar lo mejor de {projectType} de Minecraft rápidamente."
