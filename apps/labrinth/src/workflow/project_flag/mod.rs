@@ -54,7 +54,6 @@ pub fn project_flag_worker_options(
         .register_workflow::<run::ProjectFlagRunWorkflow>()
         .context("registering project flag run workflow")?
         .register_activities(run::RunActivities {
-            temporal: temporal.clone(),
             pool: pool.clone(),
             engine: engine.clone(),
         })

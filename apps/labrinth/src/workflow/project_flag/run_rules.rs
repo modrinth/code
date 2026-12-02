@@ -9,13 +9,14 @@ use crate::{
     database::{
         PgPool,
         models::{
-            DBProjectFlagRuleId, DBProjectId, ProjectFlagRunId,
+            DBProjectFlagRuleId, DBProjectId,
             project_flag_item::{
                 DBProjectFlagRunResult, PatternName, ProjectFlagRuleResult,
                 project_flag_ruleset_snapshot,
             },
         },
     },
+    models::ids::ProjectFlagRunId,
     models::projects::ProjectReviewOutcome,
     queue::moderation::project_flag::{
         FlagContext, ProjectFlagEngine, ProjectRuleCall,
@@ -69,7 +70,6 @@ pub(super) async fn scan_batch(
     run_id: Option<ProjectFlagRunId>,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
-    temporal: &temporalio_client::Client,
     ctx: &temporalio_sdk::activities::ActivityContext,
 ) -> Result<()> {
     scan_batch_inner(
@@ -80,7 +80,7 @@ pub(super) async fn scan_batch(
         snapshot,
         None,
         false,
-        Some((temporal, ctx)),
+        Some(ctx),
         None,
     )
     .await
@@ -94,10 +94,7 @@ async fn scan_batch_inner(
     snapshot: RunSnapshot,
     deployed_ruleset_id: Option<uuid::Uuid>,
     approval_due: bool,
-    guard: Option<(
-        &temporalio_client::Client,
-        &temporalio_sdk::activities::ActivityContext,
-    )>,
+    activity: Option<&temporalio_sdk::activities::ActivityContext>,
     approval_workflow: Option<&ApprovalHandle>,
 ) -> Result<()> {
     let snapshot_hash = if run_id.is_none() {
@@ -334,7 +331,8 @@ async fn scan_batch_inner(
             }),
     );
     let result_count = results.len();
-    DBProjectFlagRunResult::upsert_many_guarded(results, pool, guard).await?;
+    DBProjectFlagRunResult::upsert_many_guarded(results, pool, activity)
+        .await?;
     tracing::info!(
         ?run_id,
         result_count,

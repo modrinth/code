@@ -1,0 +1,187 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT runs.id, runs.ruleset_id, runs.status, runs.total_projects,\n                runs.started_by, users.username AS \"started_by_username?\",\n                runs.started_at, runs.completed_at,\n                runs.flag_counts AS \"flag_counts: sqlx::types::Json<BTreeMap<String, i64>>\",\n                runs.total_flagged, runs.total_approved, runs.total_withheld,\n                runs.total_errors, runs.error\n            FROM project_flag_runs AS runs\n            LEFT JOIN users ON users.id = runs.started_by\n            WHERE NOT $3 OR runs.status = $4\n            ORDER BY runs.started_at DESC, runs.id DESC\n            LIMIT $1 OFFSET $2\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ruleset_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "ruleset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "total_projects",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "total_projects"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "started_by",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "started_by"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "started_by_username?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "completed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "completed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "flag_counts: sqlx::types::Json<BTreeMap<String, i64>>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "flag_counts"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "total_flagged",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "total_flagged"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "total_approved",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "total_approved"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "total_withheld",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "total_withheld"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "total_errors",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "total_errors"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "error"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "5904d39da60514007c321261393835a025054996857fb2f5ba560595a00ffac6"
+}

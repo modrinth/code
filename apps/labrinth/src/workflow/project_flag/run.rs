@@ -19,12 +19,16 @@ use temporalio_workflow::ContinueAsNewOptions;
 use super::{PROJECT_FLAG_TASK_QUEUE, run_rules};
 use crate::{
     database::{
-        PgPool,
+        PgPool, ReadOnlyPgPool,
         models::{
-            DBProjectId, ProjectFlagRunId,
-            project_flag_item::{DBProjectFlagRule, ProjectFlagRunSummary},
+            DBProjectId, DBUserId,
+            project_flag_item::{
+                DBProjectFlagRule, DBProjectFlagRun, DBProjectFlagRunResult,
+                ProjectFlagRunOutcomeCounts, ProjectFlagRunSummary,
+            },
         },
     },
+    models::ids::ProjectFlagRunId,
     queue::moderation::project_flag::ProjectFlagEngine,
     util::temporal::TemporalClient,
 };
@@ -32,6 +36,8 @@ use crate::{
 const BATCH_SIZE: usize = 64;
 
 const BATCHES_PER_EXECUTION: usize = 100;
+
+pub use crate::database::models::project_flag_item::ProjectFlagRunStatus as RunStatus;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunSnapshot {
@@ -134,9 +140,6 @@ pub fn workflow_id(id: ProjectFlagRunId) -> String {
     format!("project-flag-run:{}", id.0)
 }
 
-const RUN_MEMO: &str = "project_flag_run";
-const SUMMARY_MEMO: &str = "project_flag_run_summary";
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunMetadata {
     pub id: ProjectFlagRunId,
@@ -148,11 +151,23 @@ pub struct RunMetadata {
 
 pub use crate::database::models::project_flag_item::ProjectFlagRunUser;
 
-pub async fn start(temporal: &TemporalClient, input: RunInput) -> Result<()> {
-    let mut memo = temporalio_common::MemoValues::new();
-    memo.insert(RUN_MEMO, input.metadata.clone());
-    let id = input.metadata.id;
-    temporal
+pub async fn start(
+    temporal: &TemporalClient,
+    pool: &PgPool,
+    input: RunInput,
+) -> Result<()> {
+    let metadata = &input.metadata;
+    DBProjectFlagRun::insert(
+        metadata.id,
+        metadata.ruleset_id,
+        metadata.total_projects,
+        DBUserId::from(metadata.started_by.id),
+        metadata.started_at,
+        pool,
+    )
+    .await?;
+    let id = metadata.id;
+    if let Err(error) = temporal
         .client
         .start_workflow(
             ProjectFlagRunWorkflow::run,
@@ -160,11 +175,18 @@ pub async fn start(temporal: &TemporalClient, input: RunInput) -> Result<()> {
             WorkflowStartOptions::new(PROJECT_FLAG_TASK_QUEUE, workflow_id(id))
                 .id_conflict_policy(WorkflowIdConflictPolicy::UseExisting)
                 .id_reuse_policy(WorkflowIdReusePolicy::RejectDuplicate)
-                .memo(memo)
                 .build(),
         )
         .await
-        .context("starting project flag run workflow")?;
+    {
+        let _ = sqlx::query!(
+            r#"DELETE FROM project_flag_runs WHERE id = $1"#,
+            id.0 as i64
+        )
+        .execute(pool)
+        .await;
+        return Err(error).context("starting project flag run workflow");
+    }
     Ok(())
 }
 
@@ -177,53 +199,67 @@ impl ProjectFlagRunWorkflow {
     #[run]
     pub async fn run(
         ctx: &mut WorkflowContext<Self>,
-        mut input: RunInput,
+        input: RunInput,
     ) -> WorkflowResult<()> {
-        for _ in 0..BATCHES_PER_EXECUTION {
-            let end = (input.offset + BATCH_SIZE).min(input.projects.len());
-            let projects = input.projects[input.offset..end].to_vec();
-            if projects.is_empty() {
-                if ctx.patched("project-flag-run-summary-v1") {
-                    let summary = ctx
+        let id = input.metadata.id;
+        match run_inner(ctx, input).await {
+            Ok(()) => Ok(()),
+            Err(termination) => {
+                if matches!(
+                    &termination,
+                    temporalio_sdk::WorkflowTermination::Failed(_)
+                ) {
+                    let error = format!("{termination:?}");
+                    let _ = ctx
                         .execute_activity(
-                            RunActivities::finalize,
-                            input.metadata.id,
+                            RunActivities::mark_failed,
+                            MarkFailedInput { id, error },
                             ActivityOptions::start_to_close_timeout(
-                                Duration::from_secs(600),
+                                Duration::from_secs(60),
                             ),
                         )
-                        .await?;
-                    // v1 histories contain a null activity result and no memo command.
-                    if ctx.patched("project-flag-run-summary-memo-v2")
-                        && let Some(summary) = summary
-                    {
-                        ctx.upsert_memo([(
-                            SUMMARY_MEMO,
-                            Some(temporalio_sdk::MemoValue::new(summary)),
-                        )])?;
-                    }
+                        .await;
                 }
-                return Ok(());
+                Err(termination)
             }
+        }
+    }
+}
+
+async fn run_inner(
+    ctx: &mut WorkflowContext<ProjectFlagRunWorkflow>,
+    mut input: RunInput,
+) -> WorkflowResult<()> {
+    for _ in 0..BATCHES_PER_EXECUTION {
+        let end = (input.offset + BATCH_SIZE).min(input.projects.len());
+        let projects = input.projects[input.offset..end].to_vec();
+        if projects.is_empty() {
             ctx.execute_activity(
-                RunActivities::evaluate_batch,
-                BatchInput {
-                    id: input.metadata.id,
-                    ruleset_id: input.metadata.ruleset_id,
-                    projects,
-                },
+                RunActivities::finalize,
+                input.metadata.id,
                 ActivityOptions::start_to_close_timeout(Duration::from_secs(
                     600,
                 )),
             )
             .await?;
-            input.offset = end;
+            return Ok(());
         }
-        input.projects.drain(..input.offset);
-        input.offset = 0;
-        ctx.continue_as_new(input, ContinueAsNewOptions::default())?;
-        Ok(())
+        ctx.execute_activity(
+            RunActivities::evaluate_batch,
+            BatchInput {
+                id: input.metadata.id,
+                ruleset_id: input.metadata.ruleset_id,
+                projects,
+            },
+            ActivityOptions::start_to_close_timeout(Duration::from_secs(600)),
+        )
+        .await?;
+        input.offset = end;
     }
+    input.projects.drain(..input.offset);
+    input.offset = 0;
+    ctx.continue_as_new(input, ContinueAsNewOptions::default())?;
+    Ok(())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -263,10 +299,15 @@ pub struct BatchInput {
     pub projects: Vec<DBProjectId>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarkFailedInput {
+    pub id: ProjectFlagRunId,
+    pub error: String,
+}
+
 pub struct RunActivities {
     pub pool: PgPool,
     pub engine: ProjectFlagEngine,
-    pub temporal: temporalio_client::Client,
 }
 
 #[activities]
@@ -276,28 +317,44 @@ impl RunActivities {
         self: Arc<Self>,
         ctx: ActivityContext,
         id: ProjectFlagRunId,
-    ) -> Result<Option<ProjectFlagRunSummary>, ActivityError> {
+    ) -> Result<(), ActivityError> {
         let mut transaction = self
             .pool
             .begin()
             .await
             .context("starting project flag summary transaction")?;
-        lock_run(&mut transaction, id).await?;
-        if ctx.is_cancelled()
-            || !describe(&self.temporal, id)
-                .await?
-                .is_some_and(|run| run.status == RunStatus::Running)
-        {
+        let status = lock_run(&mut transaction, id).await?;
+        if ctx.is_cancelled() || status != Some(RunStatus::Running) {
             return Err(ActivityError::from(anyhow!(
                 "project flag run is no longer running"
             )));
         }
-        let summary = crate::database::models::project_flag_item::DBProjectFlagRunResult::finalize_summary(id, &mut transaction).await?;
+        let summary =
+            DBProjectFlagRunResult::finalize_summary(id, &mut transaction)
+                .await?;
+        DBProjectFlagRun::mark_completed(id, &summary, &mut transaction)
+            .await?;
         transaction
             .commit()
             .await
             .context("committing project flag run summary")?;
-        Ok(Some(summary))
+        Ok(())
+    }
+
+    #[activity]
+    pub async fn mark_failed(
+        self: Arc<Self>,
+        _ctx: ActivityContext,
+        input: MarkFailedInput,
+    ) -> Result<(), ActivityError> {
+        DBProjectFlagRun::mark_failed(
+            input.id,
+            RunStatus::Failed,
+            &input.error,
+            &self.pool,
+        )
+        .await?;
+        Ok(())
     }
 
     #[activity]
@@ -314,7 +371,7 @@ impl RunActivities {
         let snapshot = crate::database::models::project_flag_item::project_flag_ruleset_snapshot(&self.pool, input.ruleset_id)
             .await?.context("project flag run snapshot missing")?;
         tokio::select! {
-            result = run_rules::scan_batch(&self.engine, &self.pool, Some(input.id), input.projects, snapshot, &self.temporal, &ctx) => result.map_err(ActivityError::from),
+            result = run_rules::scan_batch(&self.engine, &self.pool, Some(input.id), input.projects, snapshot, &ctx) => result.map_err(ActivityError::from),
             _ = ctx.cancelled() => Err(ActivityError::from(anyhow!("project flag activity cancelled"))),
         }
     }
@@ -354,256 +411,61 @@ pub async fn num_workers(temporal: &TemporalClient) -> Result<usize> {
 use temporalio_client::{NamespacedClient, grpc::WorkflowService};
 use temporalio_common::protos::temporal::api::{
     common::v1::WorkflowExecution,
-    enums::v1::{HistoryEventFilterType, WorkflowExecutionStatus},
-    workflow::v1::WorkflowExecutionInfo,
     workflowservice::v1::{
         DeleteWorkflowExecutionRequest, GetWorkflowExecutionHistoryRequest,
         TerminateWorkflowExecutionRequest,
     },
 };
 
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum RunStatus {
-    Running,
-    Completed,
-    Failed,
-    Canceled,
-    Terminated,
-    TimedOut,
-    ContinuedAsNew,
-    Unknown,
-}
-
-impl From<i32> for RunStatus {
-    fn from(value: i32) -> Self {
-        match WorkflowExecutionStatus::try_from(value).ok() {
-            Some(WorkflowExecutionStatus::Running) => Self::Running,
-            Some(WorkflowExecutionStatus::Completed) => Self::Completed,
-            Some(WorkflowExecutionStatus::Failed) => Self::Failed,
-            Some(WorkflowExecutionStatus::Canceled) => Self::Canceled,
-            Some(WorkflowExecutionStatus::Terminated) => Self::Terminated,
-            Some(WorkflowExecutionStatus::TimedOut) => Self::TimedOut,
-            Some(WorkflowExecutionStatus::ContinuedAsNew) => {
-                Self::ContinuedAsNew
-            }
-            _ => Self::Unknown,
-        }
-    }
-}
-
-#[derive(Debug, Clone)]
-pub struct TemporalRun {
-    pub id: ProjectFlagRunId,
-    pub ruleset_id: Option<uuid::Uuid>,
-    pub status: RunStatus,
-    pub total_projects: i64,
-    pub started_by: Option<ProjectFlagRunUser>,
-    pub started_at: chrono::DateTime<chrono::Utc>,
-    pub completed_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub error: Option<String>,
-    execution_id: String,
-}
-
-fn decode_run(
-    info: WorkflowExecutionInfo,
-    metadata: RunMetadata,
-) -> Result<TemporalRun> {
-    let execution = info.execution.context("missing temporal execution")?;
-    anyhow::ensure!(
-        execution.workflow_id == workflow_id(metadata.id),
-        "project flag run memo does not match workflow id"
-    );
-    Ok(TemporalRun {
-        id: metadata.id,
-        ruleset_id: Some(metadata.ruleset_id),
-        status: info.status.into(),
-        total_projects: metadata.total_projects,
-        started_by: Some(metadata.started_by),
-        started_at: metadata.started_at,
-        completed_at: info.close_time.and_then(|t| {
-            chrono::DateTime::from_timestamp(t.seconds, t.nanos as u32)
-        }),
-        error: None,
-        execution_id: execution.run_id,
-    })
-}
-
-/// Read the frozen summary without worker queries or workflow error-history loading.
+/// Reads the frozen summary stored in Postgres once the run completed.
 pub async fn summary(
-    client: &temporalio_client::Client,
+    pool: &ReadOnlyPgPool,
     id: ProjectFlagRunId,
 ) -> Result<Option<ProjectFlagRunSummary>> {
-    let description = match client
-        .get_workflow_handle::<ProjectFlagRunWorkflow>(workflow_id(id))
-        .describe(temporalio_client::WorkflowDescribeOptions::default())
-        .await
-    {
-        Ok(description) => description,
-        Err(temporalio_client::errors::WorkflowInteractionError::NotFound(
-            _,
-        )) => return Ok(None),
-        Err(error) => {
-            return Err(error).context("describing project flag run summary");
-        }
-    };
-    description
-        .memo()
-        .get::<ProjectFlagRunSummary>(SUMMARY_MEMO)
-        .context("decoding project flag run summary memo")
+    let run = DBProjectFlagRun::get(id, pool).await?;
+    Ok(run
+        .filter(|run| run.status == RunStatus::Completed)
+        .map(|run| ProjectFlagRunSummary {
+            flag_counts: run.flag_counts,
+            total_flagged: run.total_flagged,
+            total_by_outcome: ProjectFlagRunOutcomeCounts {
+                approved: run.total_approved,
+                withheld: run.total_withheld,
+            },
+            total_errors: run.total_errors,
+        }))
 }
 
 pub async fn describe(
-    client: &temporalio_client::Client,
+    pool: &ReadOnlyPgPool,
     id: ProjectFlagRunId,
-) -> Result<Option<TemporalRun>> {
-    let description = match client
-        .get_workflow_handle::<ProjectFlagRunWorkflow>(workflow_id(id))
-        .describe(temporalio_client::WorkflowDescribeOptions::default())
-        .await
-    {
-        Ok(description) => description,
-        Err(temporalio_client::errors::WorkflowInteractionError::NotFound(
-            _,
-        )) => {
-            return Ok(None);
-        }
-        Err(error) => return Err(error).context("describing project flag run"),
-    };
-    let metadata = description
-        .memo()
-        .get::<RunMetadata>(RUN_MEMO)
-        .context("decoding project flag run memo")?
-        .context("missing project flag run metadata")?;
-    let info = description
-        .raw_description
-        .workflow_execution_info
-        .context("missing temporal workflow information")?;
-    let mut run = decode_run(info, metadata)?;
-    let activity_errors = description
-        .raw_description
-        .pending_activities
-        .iter()
-        .filter_map(|activity| activity.last_failure.as_ref())
-        .map(|failure| format!("{failure:?}"))
-        .collect::<Vec<_>>();
-    if !activity_errors.is_empty() {
-        run.error = Some(activity_errors.join("\n"));
-    }
-    load_error(client, &mut run).await?;
-    Ok(Some(run))
-}
-
-async fn load_error(
-    client: &temporalio_client::Client,
-    run: &mut TemporalRun,
-) -> Result<()> {
-    let mut rpc = client.clone();
-    if matches!(
-        run.status,
-        RunStatus::Failed
-            | RunStatus::TimedOut
-            | RunStatus::Canceled
-            | RunStatus::Terminated
-    ) {
-        let history = rpc
-            .get_workflow_execution_history(
-                temporalio_client::tonic::Request::new(
-                    GetWorkflowExecutionHistoryRequest {
-                        namespace: client.namespace(),
-                        execution: Some(WorkflowExecution {
-                            workflow_id: workflow_id(run.id),
-                            run_id: run.execution_id.clone(),
-                        }),
-                        history_event_filter_type:
-                            HistoryEventFilterType::CloseEvent as i32,
-                        ..Default::default()
-                    },
-                ),
-            )
-            .await
-            .context("reading project flag run failure")?
-            .into_inner();
-        use temporalio_common::protos::temporal::api::history::v1::history_event::Attributes;
-        run.error =
-            history.history.into_iter().flat_map(|h| h.events).find_map(
-                |event| match event.attributes? {
-                    Attributes::WorkflowExecutionFailedEventAttributes(a) => {
-                        a.failure.map(|f| format!("{f:?}"))
-                    }
-                    Attributes::WorkflowExecutionTimedOutEventAttributes(_) => {
-                        Some("workflow execution timed out".into())
-                    }
-                    Attributes::WorkflowExecutionCanceledEventAttributes(a) => {
-                        Some(format!(
-                            "workflow execution canceled: {:?}",
-                            a.details
-                        ))
-                    }
-                    Attributes::WorkflowExecutionTerminatedEventAttributes(
-                        a,
-                    ) => Some(a.reason),
-                    _ => None,
-                },
-            );
-    }
-    Ok(())
+) -> Result<Option<DBProjectFlagRun>> {
+    DBProjectFlagRun::get(id, pool).await
 }
 
 pub async fn list(
-    temporal: &TemporalClient,
+    pool: &ReadOnlyPgPool,
     limit: usize,
     offset: usize,
     running_only: bool,
-) -> Result<Vec<TemporalRun>> {
-    use futures::{StreamExt, TryStreamExt};
-    let query = format!(
-        "WorkflowType = 'ProjectFlagRunWorkflow' AND WorkflowId STARTS_WITH 'project-flag-run:'{}",
-        if running_only {
-            " AND ExecutionStatus = 'Running'"
-        } else {
-            " AND ExecutionStatus != 'ContinuedAsNew'"
-        },
-    );
-    let executions = temporal.client.list_workflows(
-        query,
-        temporalio_client::WorkflowListOptions::default(),
-    );
-    executions
-        .try_filter(|execution| {
-            std::future::ready(execution.memo().contains_key(RUN_MEMO))
-        })
-        .skip(offset)
-        .take(limit)
-        .map(|execution| {
-            let execution =
-                execution.context("listing temporal project flag runs")?;
-            let metadata = execution
-                .memo()
-                .get::<RunMetadata>(RUN_MEMO)
-                .context("decoding project flag run memo")?
-                .context("missing project flag run metadata")?;
-            decode_run(execution.raw().clone(), metadata)
-        })
-        .try_collect()
+) -> Result<Vec<DBProjectFlagRun>> {
+    DBProjectFlagRun::list(limit as i64, offset as i64, running_only, pool)
         .await
 }
 
-/// Serialize deletion and result writes without persisting execution state in Postgres.
+/// Locks the run row and reports its status, serializing deletion and result writes.
 pub async fn lock_run(
     transaction: &mut sqlx_tracing::Transaction<'_, sqlx::Postgres>,
     id: ProjectFlagRunId,
-) -> Result<()> {
-    sqlx::query!(
-        r#"SELECT pg_advisory_xact_lock(hashtextextended($1, 0))"#,
-        workflow_id(id)
+) -> Result<Option<RunStatus>> {
+    let status: Option<String> = sqlx::query_scalar!(
+        r#"SELECT status FROM project_flag_runs WHERE id = $1 FOR UPDATE"#,
+        id.0 as i64,
     )
-    .execute(&mut *transaction)
+    .fetch_optional(&mut *transaction)
     .await
-    .context("locking project flag run results")?;
-    Ok(())
+    .context("locking project flag run")?;
+    Ok(status.as_deref().map(RunStatus::from_db))
 }
 
 pub async fn delete(
@@ -701,19 +563,20 @@ pub async fn delete(
             return Err(error).context("deleting temporal project flag run");
         }
     }
-    sqlx::query!(r#"UPDATE project_flags SET run_id = NULL WHERE run_id = $1 AND (active OR (what->>'retain_when_resolved')::bool = TRUE)"#, id.0)
-        .execute(&mut transaction).await.context("preserving active and retained project flags")?;
-    sqlx::query!(r#"DELETE FROM project_flags WHERE run_id = $1"#, id.0)
-        .execute(&mut transaction)
-        .await
-        .context("deleting inactive run flags")?;
     sqlx::query!(
-        r#"DELETE FROM project_flag_run_results WHERE run_id = $1"#,
-        id.0
+        r#"DELETE FROM project_flags WHERE run_id = $1 AND NOT (active OR (what->>'retain_when_resolved')::bool = TRUE)"#,
+        id.0 as i64
     )
     .execute(&mut transaction)
     .await
-    .context("deleting project flag run results")?;
+    .context("deleting inactive run flags")?;
+    sqlx::query!(
+        r#"DELETE FROM project_flag_runs WHERE id = $1"#,
+        id.0 as i64
+    )
+    .execute(&mut transaction)
+    .await
+    .context("deleting project flag run")?;
 
     transaction
         .commit()
@@ -722,13 +585,10 @@ pub async fn delete(
     Ok(())
 }
 
-pub async fn num_scanning(
-    temporal: &TemporalClient,
-    pool: &PgPool,
-) -> Result<i64> {
-    let runs = list(temporal, usize::MAX, 0, true).await?;
+pub async fn num_scanning(pool: &ReadOnlyPgPool) -> Result<i64> {
+    let runs = DBProjectFlagRun::list(i64::MAX, 0, true, pool).await?;
     let ids = runs.iter().map(|r| r.id).collect::<Vec<_>>();
-    let counts = crate::database::models::project_flag_item::DBProjectFlagRunResult::counts(&ids, pool).await?;
+    let counts = DBProjectFlagRunResult::counts(&ids, pool).await?;
     Ok(runs
         .iter()
         .map(|r| {
@@ -742,10 +602,15 @@ pub async fn num_scanning(
 mod tests {
     use super::*;
     use crate::database::models::DBUserId;
+
+    fn run_id() -> ProjectFlagRunId {
+        ProjectFlagRunId(ariadne::ids::random_base62(8))
+    }
+
     #[test]
     fn selection_is_sorted_deduplicated_and_round_trips() {
         let input = RunInput::new(
-            ProjectFlagRunId(uuid::Uuid::now_v7()),
+            run_id(),
             vec![DBProjectId(3), DBProjectId(1), DBProjectId(3)],
             ProjectFlagRunUser {
                 id: DBUserId(42).into(),
@@ -770,7 +635,7 @@ mod tests {
     #[test]
     fn continuation_preserves_original_metadata() {
         let mut input = RunInput::new(
-            ProjectFlagRunId(uuid::Uuid::now_v7()),
+            run_id(),
             vec![DBProjectId(1), DBProjectId(2)],
             ProjectFlagRunUser {
                 id: DBUserId(42).into(),
@@ -785,40 +650,6 @@ mod tests {
                 .unwrap();
         assert_eq!(restored.projects, vec![DBProjectId(2)]);
         assert_eq!(serde_json::to_value(restored.metadata).unwrap(), metadata);
-    }
-    #[test]
-    fn queued_run_memo_exposes_submitted_ruleset() {
-        let id = ProjectFlagRunId(uuid::Uuid::now_v7());
-        let ruleset_id = uuid::Uuid::now_v7();
-        let input = RunInput::new(
-            id,
-            vec![DBProjectId(1)],
-            ProjectFlagRunUser {
-                id: DBUserId(42).into(),
-                username: "moderator".into(),
-            },
-            ruleset_id,
-        );
-        let metadata = serde_json::from_value(
-            serde_json::to_value(&input.metadata).unwrap(),
-        )
-        .unwrap();
-        let run = decode_run(
-            WorkflowExecutionInfo {
-                execution: Some(
-                    temporalio_common::protos::temporal::api::common::v1::WorkflowExecution {
-                        workflow_id: workflow_id(id),
-                        run_id: uuid::Uuid::now_v7().to_string(),
-                    },
-                ),
-                status: 1,
-                ..Default::default()
-            },
-            metadata,
-        )
-        .unwrap();
-        assert_eq!(run.ruleset_id, Some(ruleset_id));
-        assert_eq!(run.status, RunStatus::Running);
     }
 
     #[test]
@@ -857,19 +688,18 @@ mod tests {
     }
 
     #[test]
-    fn statuses_come_from_temporal_not_progress_counts() {
-        for (raw, expected) in [
-            (1, RunStatus::Running),
-            (2, RunStatus::Completed),
-            (3, RunStatus::Failed),
-            (4, RunStatus::Canceled),
-            (5, RunStatus::Terminated),
-            (6, RunStatus::ContinuedAsNew),
-            (7, RunStatus::TimedOut),
-            (0, RunStatus::Unknown),
-            (99, RunStatus::Unknown),
+    fn run_status_round_trips_through_database_text() {
+        for status in [
+            RunStatus::Running,
+            RunStatus::Completed,
+            RunStatus::Failed,
+            RunStatus::Canceled,
+            RunStatus::Terminated,
+            RunStatus::TimedOut,
+            RunStatus::Unknown,
         ] {
-            assert_eq!(RunStatus::from(raw), expected);
+            assert_eq!(RunStatus::from_db(status.as_str()), status);
         }
+        assert_eq!(RunStatus::from_db("unexpected"), RunStatus::Unknown);
     }
 }

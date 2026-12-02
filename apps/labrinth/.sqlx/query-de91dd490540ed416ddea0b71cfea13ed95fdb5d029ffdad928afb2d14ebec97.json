@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM project_flags WHERE run_id = $1 AND NOT (active OR (what->>'retain_when_resolved')::bool = TRUE)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "de91dd490540ed416ddea0b71cfea13ed95fdb5d029ffdad928afb2d14ebec97"
+}

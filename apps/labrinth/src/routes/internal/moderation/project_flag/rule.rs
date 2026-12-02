@@ -11,9 +11,9 @@ use crate::database::models::project_flag_item::{
     DBProjectFlagRunResult, ProjectFlagRunResultFilters,
     ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectRuleParams,
 };
-use crate::database::models::{DBProject, DBProjectFlagRule, ProjectFlagRunId};
+use crate::database::models::{DBProject, DBProjectFlagRule};
 use crate::database::{PgPool, ReadOnlyPgPool};
-use crate::models::ids::{ProjectFlagRuleId, ProjectId};
+use crate::models::ids::{ProjectFlagRuleId, ProjectFlagRunId, ProjectId};
 use crate::models::pats::Scopes;
 
 use crate::queue::moderation::project_flag::{
@@ -328,7 +328,6 @@ pub async fn list_run_results(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
     body: web::Json<ListRunResults>,
-    temporal: web::Data<TemporalClient>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -349,7 +348,7 @@ pub async fn list_run_results(
         )));
     }
     let id = path.into_inner();
-    let summary = run::summary(&temporal.client, id)
+    let summary = run::summary(&ro_pool, id)
         .await
         .internal_context("fetching project flag run summary")?;
     let mut results = DBProjectFlagRunResult::list(
@@ -459,7 +458,7 @@ pub async fn get_run_activity(
     .await
     .auth_context("authenticating moderator")?;
     let (num_scanning, num_workers) = tokio::try_join!(
-        run::num_scanning(&temporal, &ro_pool),
+        run::num_scanning(&ro_pool),
         run::num_workers(&temporal),
     )
     .internal_context("fetching project flag scan activity")?;
@@ -488,7 +487,6 @@ pub struct ListRuns {
 pub async fn list_runs(
     req: HttpRequest,
     query: web::Query<ListRuns>,
-    temporal: web::Data<TemporalClient>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -509,7 +507,7 @@ pub async fn list_runs(
         )));
     }
     let runs = run::list(
-        &temporal,
+        &ro_pool,
         usize::from(query.limit),
         query.offset as usize,
         false,
@@ -523,7 +521,7 @@ pub async fn list_runs(
     ))
 }
 
-/// Returns null when execution history is unavailable (deleted or past Temporal retention).
+/// Returns null when the run does not exist.
 #[utoipa::path(
     context_path = "/moderation/project-flag", tag = "moderation",
     security(("bearer_auth" = [])), params(("id" = ProjectFlagRunId, Path)),
@@ -533,7 +531,6 @@ pub async fn list_runs(
 pub async fn get_run(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
-    temporal: web::Data<TemporalClient>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -547,7 +544,7 @@ pub async fn get_run(
     )
     .await
     .auth_context("authenticating moderator")?;
-    let Some(run) = run::describe(&temporal.client, path.into_inner())
+    let Some(run) = run::describe(&ro_pool, path.into_inner())
         .await
         .internal_context("describing project flag run")?
     else {
@@ -619,11 +616,17 @@ pub async fn start_run(
     )
     .await
     .internal_context("freezing project flag run ruleset")?;
+    let id = ProjectFlagRunId::from(
+        crate::database::models::ids::generate_project_flag_run_id(
+            &mut transaction,
+        )
+        .await
+        .internal_context("generating project flag run ID")?,
+    );
     transaction
         .commit()
         .await
         .internal_context("committing project flag run ruleset")?;
-    let id = ProjectFlagRunId(uuid::Uuid::now_v7());
     let input = run::RunInput::new(
         id,
         project_ids,
@@ -633,14 +636,15 @@ pub async fn start_run(
         },
         ruleset_id,
     );
-    run::start(&temporal, input).await.internal_context(format!(
+    run::start(&temporal, &pool, input).await.internal_context(format!(
         "starting project flag run {}; check Temporal workflow `{}` before retrying an ambiguous start", id.0, run::workflow_id(id)
     ))?;
-    let run = run::describe(&temporal.client, id)
+    let ro_pool = ReadOnlyPgPool::from((**pool).clone());
+    let run = run::describe(&ro_pool, id)
         .await
         .internal_context("describing started project flag run")?
         .not_found_context("started project flag run not found")?;
-    let mut responses = ProjectFlagRunResponse::from_runs(vec![run], &pool)
+    let mut responses = ProjectFlagRunResponse::from_runs(vec![run], &ro_pool)
         .await
         .internal_context("aggregating project flag run counts")?;
     Ok(web::Json(responses.remove(0)))
@@ -732,8 +736,8 @@ pub async fn get_deployment(
 pub async fn deploy_run(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
-    temporal: web::Data<TemporalClient>,
     pool: web::Data<PgPool>,
+    ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<web::Json<ProjectFlagDeployment>, ApiError> {
@@ -750,20 +754,16 @@ pub async fn deploy_run(
         .begin()
         .await
         .internal_context("starting project flag deployment")?;
-    let run = run::describe(&temporal.client, path.into_inner())
+    let run = run::describe(&ro_pool, path.into_inner())
         .await
         .internal_context("describing project flag run for deployment")?
-        .not_found_context(
-            "project flag run not found or temporal history expired",
-        )?;
+        .not_found_context("project flag run not found")?;
     if run.status != run::RunStatus::Completed {
         return Err(ApiError::Request(anyhow!(
             "only completed runs can be deployed"
         )));
     }
-    let ruleset_id = run
-        .ruleset_id
-        .request_context("run has no frozen ruleset")?;
+    let ruleset_id = run.ruleset_id;
     let user_id = crate::database::models::DBUserId::from(user.user.id);
     let deployment =
         deploy_ruleset(ruleset_id, user_id, &mut transaction).await?;

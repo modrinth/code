@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE project_flag_runs\n            SET status = $2, completed_at = CURRENT_TIMESTAMP, error = $3\n            WHERE id = $1 AND status = $4\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "720955007ef69a1e48b8ef08255f0baf90363b189bacf723d5290dd1b10bb2d9"
+}
