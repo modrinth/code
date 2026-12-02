@@ -3,8 +3,9 @@ import type {
 	ListProjectFlagRunResultsParams,
 	ProjectFlagRun,
 	ProjectFlagRunResult,
+	ProjectFlagRunResults,
 } from '@modrinth/api-client'
-import { queryOptions } from '@tanstack/vue-query'
+import { type QueryFunctionContext, queryOptions, skipToken } from '@tanstack/vue-query'
 
 const PAGE_LIMIT = 200
 const REFRESH_INTERVAL = 10_000
@@ -64,6 +65,34 @@ export function projectFlagRunDetailOptions(client: AbstractModrinthClient, id: 
 
 type RunResultFilters = Omit<ListProjectFlagRunResultsParams, 'limit' | 'offset'>
 
+function runResultsKey(run: Pick<ProjectFlagRun, 'id' | 'status'>, filters: RunResultFilters) {
+	return [
+		'moderation',
+		'project-flag',
+		'runs',
+		run.id,
+		'results',
+		typeof run.status === 'string',
+		filters,
+	] as const
+}
+
+function resultsStaleTime(run: Pick<ProjectFlagRun, 'status'>) {
+	return typeof run.status === 'string' ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL
+}
+
+export function freshAllRunResults(
+	queryClient: QueryFunctionContext['client'],
+	run: Pick<ProjectFlagRun, 'id' | 'status'>,
+) {
+	const query = queryClient
+		.getQueryCache()
+		.find<ProjectFlagRunResults>({ queryKey: runResultsKey(run, {}) })
+	if (!query || query.isStaleByTime(resultsStaleTime(run))) return
+	const data = query.state.data
+	if (data && data.results.length === data.total) return data
+}
+
 export function projectFlagRunResultsPageOptions(
 	client: AbstractModrinthClient,
 	run: Pick<ProjectFlagRun, 'id' | 'status'>,
@@ -84,13 +113,23 @@ export function projectFlagRunResultsPageOptions(
 			offset,
 			filters,
 		] as const,
-		queryFn: ({ signal }) =>
-			client.labrinth.project_flags_internal.getRunResults(
+		queryFn: async ({ client: queryClient, signal }) => {
+			const page = await client.labrinth.project_flags_internal.getRunResults(
 				run.id,
 				{ ...filters, limit, offset },
 				signal,
-			),
-		staleTime: done ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL,
+			)
+			if (
+				offset === 0 &&
+				page.results.length === page.total &&
+				Object.values(filters).every((value) => value === undefined)
+			) {
+				signal.throwIfAborted()
+				queryClient.setQueryData(runResultsKey(run, {}), page)
+			}
+			return page
+		},
+		staleTime: resultsStaleTime(run),
 		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,
 		refetchInterval: done ? false : REFRESH_INTERVAL,
 	})
@@ -132,8 +171,26 @@ export function projectFlagRunResultPageOffsetOptions(
 				}
 			}
 		},
-		staleTime: done ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL,
+		staleTime: resultsStaleTime(run),
 		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,
+	})
+}
+
+export function projectFlagRunResultsProgressOptions(
+	run: Pick<ProjectFlagRun, 'id' | 'status'>,
+	filters: RunResultFilters,
+) {
+	return queryOptions<number>({
+		queryKey: [
+			'moderation',
+			'project-flag',
+			'runs',
+			run.id,
+			'results-progress',
+			typeof run.status === 'string',
+			filters,
+		],
+		queryFn: skipToken,
 	})
 }
 
@@ -144,14 +201,38 @@ export function projectFlagRunResultsOptions(
 ) {
 	const done = typeof run.status === 'string'
 	return queryOptions({
-		queryKey: ['moderation', 'project-flag', 'runs', run.id, 'results', done, filters] as const,
-		queryFn: async ({ signal }) => {
+		queryKey: runResultsKey(run, filters),
+		queryFn: async ({ client: queryClient, signal }) => {
+			const { queryKey } = projectFlagRunResultsProgressOptions(run, filters)
+			const setProgress = (percent: number) => queryClient.setQueryData(queryKey, percent)
+			const { status, ...otherFilters } = filters
+			if (status && Object.values(otherFilters).every((value) => value === undefined)) {
+				const all = freshAllRunResults(queryClient, run)
+				if (all) {
+					const results = all.results.filter((row) => {
+						switch (status) {
+							case 'flagged':
+								return row.effective_flags.length > 0
+							case 'approvable':
+								return row.proposed_review_outcome === 'approved'
+							case 'errors':
+								return row.error !== null
+							case 'no_flags':
+								return row.error === null && row.effective_flags.length === 0
+						}
+					})
+					setProgress(100)
+					return { ...all, results, total: results.length }
+				}
+			}
+			setProgress(0)
 			const api = client.labrinth.project_flags_internal
 			const firstPage = await api.getRunResults(run.id, { ...filters, limit: PAGE_LIMIT }, signal)
 			const results = new Map<string, ProjectFlagRunResult>(
 				firstPage.results.map((result) => [result.project.id, result]),
 			)
 			for (let offset = PAGE_LIMIT; offset < firstPage.total; offset += PAGE_LIMIT) {
+				setProgress(Math.floor((offset / firstPage.total) * 100))
 				const page = await api.getRunResults(
 					run.id,
 					{ ...filters, limit: PAGE_LIMIT, offset },
@@ -160,9 +241,11 @@ export function projectFlagRunResultsOptions(
 				for (const result of page.results) results.set(result.project.id, result)
 				if (page.results.length < PAGE_LIMIT) break
 			}
+			signal.throwIfAborted()
+			setProgress(100)
 			return { ...firstPage, results: [...results.values()] }
 		},
-		staleTime: done ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL,
+		staleTime: resultsStaleTime(run),
 		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,
 		refetchInterval: done ? false : REFRESH_INTERVAL,
 	})

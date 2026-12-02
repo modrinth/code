@@ -2,14 +2,6 @@
 	<div class="min-w-0 self-start">
 		<section class="flex min-w-0 flex-col gap-4" aria-label="Project scan results">
 			<template v-if="result">
-				<p class="m-0 text-sm text-secondary">
-					Preview:
-					{{
-						result.proposed_review_outcome
-							? outcomeLabels[result.proposed_review_outcome]
-							: 'No proposed review outcome'
-					}}
-				</p>
 				<section v-if="retainedFlags.length" class="flex flex-col gap-2">
 					<h3 class="m-0 text-base font-medium text-primary">
 						Resolved · Retained ({{ retainedFlags.length }})
@@ -58,18 +50,21 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
+import { Admonition } from '@modrinth/ui'
 import { computed } from 'vue'
 
 import FlagCard from './flag-card.vue'
 import RuleCard from './rule-card.vue'
 
 const props = defineProps<{ result?: ProjectFlagRunResult }>()
-const outcomeLabels = {
-	approved: 'Would approve',
-	withheld: 'Would withhold',
-	rejected: 'Would reject',
-	never_reviewed: 'Would mark as never reviewed',
-}
+const outcomes = {
+	approved: { label: 'Auto approve', type: 'success' },
+	manual: { label: 'Manual review', type: 'warning' },
+	withheld: { label: 'Withhold', type: 'warning' },
+	rejected: { label: 'Reject', type: 'critical' },
+	never_reviewed: { label: 'Mark as never reviewed', type: 'neutral' },
+} as const
+const outcome = computed(() => outcomes[props.result?.proposed_review_outcome ?? 'manual'])
 const retainedFlags = computed(
 	() => props.result?.effective_flags.filter((flag) => !flag.active) ?? [],
 )

@@ -1,8 +1,5 @@
 <template>
-	<slot
-		:approved-count="memo?.total_by_outcome?.approved"
-		:flagged-count="memo?.total_flagged ?? undefined"
-	/>
+	<slot :approved-count="tabCounts.approvable" :flagged-count="tabCounts.flagged" />
 	<section class="flex min-w-0 flex-col gap-3" aria-label="Project results">
 		<Tabs
 			:tabs="resultTabs"
@@ -37,7 +34,9 @@
 				@click="loadResultFilters"
 			>
 				{{
-					loadFilterOptions && filterResults.isFetching.value ? 'Loading filters…' : 'Load filters'
+					loadFilterOptions && filterResults.isFetching.value
+						? `Loading filters (${filterProgress ?? 0}%)`
+						: 'Load filters'
 				}}
 			</Button>
 			<DropdownFilterBar
@@ -64,7 +63,7 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-			<p role="status" class="m-0 text-sm text-secondary">{{ resultCountLabel }}</p>
+			<p role="status" class="m-0 text-sm font-medium text-secondary">{{ resultCountLabel }}</p>
 			<Button type="quiet" size="sm" :disabled="!canCopyProjectIds" @click="copyProjectIds">
 				<CopyIcon aria-hidden="true" />
 				{{ copyingProjectIds ? 'Copying…' : searchTerm ? 'Copy matching IDs' : 'Copy IDs' }}
@@ -140,9 +139,11 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import Fuse from 'fuse.js'
 
 import {
+	freshAllRunResults,
 	projectFlagRunResultPageOffsetOptions,
 	projectFlagRunResultsOptions,
 	projectFlagRunResultsPageOptions,
+	projectFlagRunResultsProgressOptions,
 } from '~/composables/queries/project-flag-run'
 
 import ProjectDetail from './project-detail.vue'
@@ -242,10 +243,25 @@ const fullResults = useQuery(
 		enabled: needsAllResults.value,
 	})),
 )
+const categoryFilters = computed(() => ({
+	status: props.category === 'all' ? undefined : props.category,
+}))
+watch(
+	() => props.category,
+	() => {
+		loadFilterOptions.value = false
+	},
+	{ flush: 'sync' },
+)
+const { data: filterProgress } = useQuery(
+	computed(() => projectFlagRunResultsProgressOptions(props.run, categoryFilters.value)),
+)
 const filterResults = useQuery(
 	computed(() => ({
-		...projectFlagRunResultsOptions(client, props.run),
-		enabled: loadFilterOptions.value,
+		...projectFlagRunResultsOptions(client, props.run, categoryFilters.value),
+		enabled: () =>
+			loadFilterOptions.value ||
+			(props.category !== 'all' && !!freshAllRunResults(queryClient, props.run)),
 		refetchInterval: false,
 		refetchOnWindowFocus: false,
 	})),
@@ -262,25 +278,12 @@ const pagedResults = useQuery(
 		enabled: !needsAllResults.value && !locatingProjectInPages.value,
 	})),
 )
-const { data: allResultsTotal } = useQuery(
-	computed(() => ({
-		...projectFlagRunResultsPageOptions(client, props.run, PAGE_SIZE, 0),
-		select: (page: ProjectFlagRunResults) => page.total,
-	})),
+const { data: allResultsPage } = useQuery(
+	computed(() => projectFlagRunResultsPageOptions(client, props.run, PAGE_SIZE, 0)),
 )
 const data = computed(() => fullResults.data.value?.results)
 const resultPage = pagedResults.data
 const filterData = computed(() => filterResults.data.value?.results)
-const memo = computed<
-	Pick<ProjectFlagRunResults, 'flag_counts' | 'total_flagged' | 'total_by_outcome'> | undefined
->((previous) => {
-	const page = [resultPage.value, fullResults.data.value, filterResults.data.value].find(
-		(page) => page?.flag_counts != null,
-	)
-	if (!page) return previous
-	const { flag_counts, total_flagged, total_by_outcome } = page
-	return { flag_counts, total_flagged, total_by_outcome }
-})
 const activeResults = computed(() => (needsAllResults.value ? fullResults : pagedResults))
 const activeQuery = computed(() =>
 	locatingProjectInPages.value ? projectLocation : activeResults.value,
@@ -296,21 +299,6 @@ function loadResultFilters() {
 	else loadFilterOptions.value = true
 }
 
-function matchesCategory(result: ProjectFlagRunResult, category: Category) {
-	switch (category) {
-		case 'flagged':
-			return result.effective_flags.length > 0
-		case 'approvable':
-			return result.proposed_review_outcome === 'approved'
-		case 'errors':
-			return (
-				result.error !== null || Object.values(result.rules).some((rule) => rule.error !== null)
-			)
-		default:
-			return true
-	}
-}
-
 function resultRow(result: ProjectFlagRunResult) {
 	return {
 		...result,
@@ -318,51 +306,52 @@ function resultRow(result: ProjectFlagRunResult) {
 	}
 }
 
-const resultRows = computed(() =>
-	(data.value ?? []).filter((result) => matchesCategory(result, props.category)).map(resultRow),
+const resultRows = computed(() => (data.value ?? []).map(resultRow))
+function useCategoryCount(
+	category: Exclude<Category, 'all'>,
+	summaryCount: () => number | null | undefined,
+) {
+	const { data: count } = useQuery(
+		computed(() => ({
+			...projectFlagRunResultsPageOptions(client, props.run, 1, 0, { status: category }),
+			enabled: !!allResultsPage.value && summaryCount() == null,
+			select: (page: ProjectFlagRunResults) => page.total,
+		})),
+	)
+	return computed(() => summaryCount() ?? count.value)
+}
+const flaggedCount = useCategoryCount('flagged', () => allResultsPage.value?.total_flagged)
+const approvableCount = useCategoryCount(
+	'approvable',
+	() => allResultsPage.value?.total_by_outcome?.approved,
 )
-const tabCounts = computed(() => {
-	const counts: Partial<Record<Category, number>> = {
-		all:
-			allResultsTotal.value ??
-			Math.max(0, (props.run.num_scanned ?? 0) - (props.run.num_skipped ?? 0)),
-		flagged: memo.value?.total_flagged ?? undefined,
-		approvable: memo.value?.total_by_outcome?.approved,
-		errors: props.run.num_errors,
-	}
-	if (!hasFilters.value) {
-		counts[props.category] ??= activeResults.value.data.value?.total
-	}
-	if (filterData.value) {
-		for (const { category } of filters) {
-			counts[category] ??= filterData.value.filter((result) =>
-				matchesCategory(result, category),
-			).length
-		}
-	}
-	return counts
-})
+const errorCount = useCategoryCount(
+	'errors',
+	() => allResultsPage.value?.total_errors ?? props.run.num_errors,
+)
+const tabCounts = computed(() => ({
+	all:
+		allResultsPage.value?.total ??
+		Math.max(0, (props.run.num_scanned ?? 0) - (props.run.num_skipped ?? 0)),
+	flagged: flaggedCount.value,
+	approvable: approvableCount.value,
+	errors: errorCount.value,
+}))
 const resultTabs = computed(() =>
-	filters
-		.filter(
-			(filter) =>
-				filter.category !== 'errors' || tabCounts.value.errors !== 0 || props.category === 'errors',
-		)
-		.map(({ category, label }) => {
-			const count = tabCounts.value[category]
-			return {
-				value: category,
-				label: count === undefined ? label : `${label} (${count.toLocaleString('en-US')})`,
-			}
-		}),
+	filters.map(({ category, label }) => {
+		const count = tabCounts.value[category]
+		return {
+			value: category,
+			label: count === undefined ? label : `${label} (${count.toLocaleString('en-US')})`,
+		}
+	}),
 )
 const ruleOptions = computed(() => {
 	const rules = new Map<string, { name: string; count: number }>()
 	for (const row of filterData.value ?? []) {
-		const inCategory = matchesCategory(row, props.category)
 		for (const [id, rule] of Object.entries(row.rules)) {
 			const entry = rules.get(id) ?? { name: rule.name ?? `Deleted rule (${id})`, count: 0 }
-			if (inCategory && rule.flags.length > 0) entry.count++
+			if (rule.flags.length > 0) entry.count++
 			rules.set(id, entry)
 		}
 	}
@@ -374,25 +363,15 @@ const ruleOptions = computed(() => {
 		}))
 })
 const flagKeyOptions = computed(() => {
-	const counts = new Map(Object.entries(memo.value?.flag_counts ?? {}))
-	if (filterData.value) {
-		counts.clear()
-		for (const row of filterData.value) {
-			const inCategory = matchesCategory(row, props.category)
-			for (const key of new Set(row.effective_flags.map((flag) => flag.key))) {
-				counts.set(key, (counts.get(key) ?? 0) + (inCategory ? 1 : 0))
-			}
+	const counts = new Map<string, number>()
+	for (const row of filterData.value ?? []) {
+		for (const key of new Set(row.effective_flags.map((flag) => flag.key))) {
+			counts.set(key, (counts.get(key) ?? 0) + 1)
 		}
 	}
 	return [...counts]
 		.sort(([a], [b]) => a.localeCompare(b, 'en'))
-		.map(([value, count]) => ({
-			value,
-			label:
-				filterData.value || props.category === 'all' || props.category === 'flagged'
-					? `${value} (${count.toLocaleString('en-US')})`
-					: value,
-		}))
+		.map(([value, count]) => ({ value, label: `${value} (${count.toLocaleString('en-US')})` }))
 })
 const projectTypeOptions = computed(() => {
 	const counts = new Map<string, number>()
