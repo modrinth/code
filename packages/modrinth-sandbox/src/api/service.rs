@@ -12,7 +12,6 @@ use std::{
     time::Duration,
 };
 
-use anyhow::{anyhow, ensure};
 use parking_lot::Mutex;
 use rand::{RngExt, distr::Alphanumeric};
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
@@ -1076,10 +1075,6 @@ impl SandboxApiService {
             return Err(RequestStatus::InternalServerError);
         };
 
-        if child_state.disallow_request_access.load(Ordering::SeqCst) {
-            return Err(RequestStatus::Unauthorized);
-        }
-
         let Some(sandbox_handle) = child_state.handle else {
             return Err(RequestStatus::InternalServerError);
         };
@@ -1105,41 +1100,47 @@ impl SandboxApiService {
         };
 
         let path = Path::new(&*decoded);
+
+        if sandbox_handle.is_path_readable(path) {
+            return Ok(path.to_path_buf());
+        }
+
+        if child_state.disallow_request_access.load(Ordering::SeqCst) {
+            return Err(RequestStatus::Unauthorized);
+        }
+
         info!(
             path = %path.display(),
             "got request to access dropped file"
         );
-        Self::expose_dropped_file(&sandbox_handle, path)
-            .await
-            .map_err(|err| {
-                // This API should only be used for DnD file paths
-                // Therefore, it should only ever be called for files that actually exist
-                // If we're receiving a request for a file that doesn't exist, it's possible
-                // that a malicious program is attempting to enumerate files on the computer
-                // To prevent this, we return Unauthorized and block the process from further requests
-                warn!("rejecting dropped-file access: {err:#}");
-                child_state
-                    .disallow_request_access
-                    .store(true, Ordering::SeqCst);
-                RequestStatus::Unauthorized
-            })
-    }
 
-    async fn expose_dropped_file(
-        sandbox_handle: &SandboxHandle,
-        path: &Path,
-    ) -> anyhow::Result<PathBuf> {
-        ensure!(
-            !sandbox_handle.is_path_risky_or_blocked(path),
-            "path is risky or blocked"
-        );
-        ensure!(path.exists(), "path doesn't exist");
+        if sandbox_handle.is_path_risky_or_blocked(path) {
+            warn!("rejecting request-access since the path is risky or blocked");
+            return Err(RequestStatus::Unauthorized);
+        }
+
+        if !path.exists() {
+            // This API should only be used for DnD file paths
+            // Therefore, it should only ever be called for files that actually exist
+            // If we're receiving a request for a file that doesn't exist, it's possible
+            // that a malicious program is attempting to enumerate files on the computer
+            // To prevent this, we return Unauthorized and block the process from further requests
+            //
+            // Note: We only prevent access in this specific case. A mod asking for access to a
+            // non-zip file isn't malicious since a user can drag non-zip files into the window
+            child_state
+                .disallow_request_access
+                .store(true, Ordering::SeqCst);
+            warn!("rejecting request-access since the path doesn't exist, blocking application from further requests");
+            return Err(RequestStatus::Unauthorized);
+        }
 
         // We only allow certain zip file formats (resourcepacks, mods, shaders, etc.)
         let Ok(archive) =
             async_zip::tokio::read::fs::ZipFileReader::new(path).await
         else {
-            return Err(anyhow!("file is not a readable ZIP archive"));
+            warn!("rejecting request-access since the path is not a zip");
+            return Err(RequestStatus::Unauthorized);
         };
 
         let mut allow = false;
@@ -1172,7 +1173,10 @@ impl SandboxApiService {
             }
         }
 
-        ensure!(allow, "content type is not allowed");
+        if !allow {
+            warn!("rejecting request-access since the path is not an allowed zip format");
+            return Err(RequestStatus::Unauthorized);
+        }
 
         info!(
             path = %path.display(),
@@ -1195,7 +1199,8 @@ impl SandboxApiService {
                 Ok(proxied)
             }
             Err(err) => {
-                Err(anyhow!(err).context("unable to expose path to sandbox"))
+                warn!("failed to expose path: {err:#}");
+                Err(RequestStatus::InternalServerError)
             }
         }
     }
