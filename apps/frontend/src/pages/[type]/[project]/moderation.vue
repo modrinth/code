@@ -565,7 +565,8 @@ const canWithdraw = computed(
 	() =>
 		userFacingUiVisible.value &&
 		projectV3.value?.in_review &&
-		(staff.value || !!((currentMember.value?.permissions ?? 0) & TeamMemberPermission.EDIT_DETAILS)),
+		(staff.value ||
+			!!((currentMember.value?.permissions ?? 0) & TeamMemberPermission.EDIT_DETAILS)),
 )
 
 const { mutate: withdraw, isPending: isWithdrawing } = useMutation({
