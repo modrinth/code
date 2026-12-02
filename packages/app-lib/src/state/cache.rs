@@ -180,6 +180,8 @@ pub struct CachedModpackFiles {
     pub file_hashes: Vec<String>,
     #[serde(default)]
     pub project_ids: Vec<String>,
+    #[serde(default)]
+    pub paths: Vec<String>,
 }
 
 /// Cached list of versions for a project (without changelogs for fast loading)
@@ -2321,12 +2323,14 @@ impl CachedEntry {
         version_id: &str,
         file_hashes: Vec<String>,
         project_ids: Vec<String>,
+        paths: Vec<String>,
         pool: &SqlitePool,
     ) -> crate::Result<()> {
         let data = CachedModpackFiles {
             version_id: version_id.to_string(),
             file_hashes,
             project_ids,
+            paths,
         };
 
         let entry = CachedEntry {

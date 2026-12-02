@@ -685,6 +685,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
             version_id,
             file_hashes,
             project_ids,
+            mrpack_instance_paths(&file).await?,
             &state.pool,
         )
         .await?;
@@ -1509,6 +1510,33 @@ pub async fn remove_all_related_files(
         )
         .await
         {
+            Ok(_) => (),
+            Err(err) if err.kind() == ErrorKind::NotFound => (),
+            Err(err) => return Err(err.into()),
+        }
+    }
+
+    Ok(())
+}
+
+pub(crate) async fn remove_recorded_pack_files(
+    instance_id: &str,
+    paths: Vec<String>,
+) -> crate::Result<()> {
+    let instance_full_path =
+        crate::api::instance::get_full_path(instance_id).await?;
+    for path in paths {
+        let Ok(path) = SafeRelativeUtf8UnixPathBuf::try_from(path) else {
+            continue;
+        };
+        if matches!(path.as_str(), "icon.png" | "options.txt")
+            || crate::state::content_store::is_managed_content_path(
+                path.as_str(),
+            )
+        {
+            continue;
+        }
+        match io::remove_file(instance_full_path.join(path.as_str())).await {
             Ok(_) => (),
             Err(err) if err.kind() == ErrorKind::NotFound => (),
             Err(err) => return Err(err.into()),

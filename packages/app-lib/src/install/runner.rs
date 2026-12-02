@@ -1785,6 +1785,11 @@ async fn remove_existing_pack_content(
         }
         None => {
             remove_pack_content_entries(instance_id, &metadata, state).await?;
+            crate::api::pack::install_mrpack::remove_recorded_pack_files(
+                instance_id,
+                recorded_pack_paths(&metadata, state).await?,
+            )
+            .await?;
         }
     }
 
@@ -2144,10 +2149,13 @@ async fn update_backup_scope(
             ..
         } => {
             let metadata = instance_metadata(instance_id, state).await?;
-            if let Some(pack) =
-                linked_pack(job_id, job_state, state, &metadata).await?
-            {
-                paths.extend(mrpack_instance_paths(&pack.file).await?);
+            match linked_pack(job_id, job_state, state, &metadata).await? {
+                Some(pack) => {
+                    paths.extend(mrpack_instance_paths(&pack.file).await?);
+                }
+                None => {
+                    paths.extend(recorded_pack_paths(&metadata, state).await?);
+                }
             }
             (instance_id, vec![location.clone()])
         }
@@ -2238,21 +2246,12 @@ async fn linked_pack(
     state: &State,
     metadata: &crate::state::InstanceMetadata,
 ) -> crate::Result<Option<CreatePack>> {
-    let (project_id, version_id) = match &metadata.link {
-        InstanceLink::ModrinthModpack {
-            project_id,
-            version_id,
-        }
-        | InstanceLink::ServerProjectModpack {
-            content_project_id: project_id,
-            content_version_id: version_id,
-            ..
-        } => (project_id.clone(), version_id.clone()),
-        _ => return Ok(None),
+    let Some((project_id, version_id)) = linked_version(metadata) else {
+        return Ok(None);
     };
     let pack = Box::pin(generate_pack_from_version_id_with_reporter(
-        project_id,
-        version_id.clone(),
+        project_id.to_string(),
+        version_id.to_string(),
         metadata.instance.name.clone(),
         None,
         metadata.instance.id.clone(),
@@ -2272,6 +2271,40 @@ async fn linked_pack(
         );
     }
     Ok(pack)
+}
+
+fn linked_version(
+    metadata: &crate::state::InstanceMetadata,
+) -> Option<(&str, &str)> {
+    match &metadata.link {
+        InstanceLink::ModrinthModpack {
+            project_id,
+            version_id,
+        }
+        | InstanceLink::ServerProjectModpack {
+            content_project_id: project_id,
+            content_version_id: version_id,
+            ..
+        } => Some((project_id, version_id)),
+        _ => None,
+    }
+}
+
+async fn recorded_pack_paths(
+    metadata: &crate::state::InstanceMetadata,
+    state: &State,
+) -> crate::Result<Vec<String>> {
+    let Some((_, version_id)) = linked_version(metadata) else {
+        return Ok(Vec::new());
+    };
+    Ok(crate::state::CachedEntry::get_modpack_files(
+        version_id,
+        &state.pool,
+        &state.api_semaphore,
+    )
+    .await?
+    .map(|files| files.paths)
+    .unwrap_or_default())
 }
 
 fn missing_pack_version_error() -> crate::Error {
