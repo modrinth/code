@@ -3080,6 +3080,9 @@
   "instances.content-install.show-unavailable": {
     "defaultMessage": "Show unavailable"
   },
+  "instances.content-install.unsupported-loader-tooltip": {
+    "defaultMessage": "This project does not support this loader."
+  },
   "instances.managed-content-modal.disabled": {
     "defaultMessage": "Disabled"
   },
