@@ -1970,9 +1970,6 @@
   "instance.settings.sidebar.label.game": {
     "message": "משחק"
   },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "הצג את תפריט העולמות"
-  },
   "instance.settings.tabs.general": {
     "message": "כללי"
   },
