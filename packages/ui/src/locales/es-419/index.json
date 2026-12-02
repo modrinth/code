@@ -6566,9 +6566,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "No hay servidores tuyos que coincidan con tu búsqueda."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "No se encontraron servidores."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "No hay servidores compartidos que coincidan con tu búsqueda."
   },
@@ -6605,9 +6602,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Servidores compartidos"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Ir a la facturación de administración"
   },
@@ -6628,9 +6622,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Servidor desbloqueado"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Tus servidores"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {día} other {días}} <hours-count>{hours}</hours-count> {hours, plural, one {hora} other {horas}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minuto} other {minutos}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {segundo} other {segundos}} restantes..."
