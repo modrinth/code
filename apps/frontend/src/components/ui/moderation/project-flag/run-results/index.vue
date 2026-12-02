@@ -20,8 +20,8 @@
 				:icon="SearchIcon"
 				type="search"
 				input-class="[&::-webkit-search-cancel-button]:hidden"
-				aria-label="Search projects"
-				placeholder="Search by name, slug, or ID…"
+				aria-label="Search projects on this page"
+				placeholder="Search this page…"
 				wrapper-class="min-w-0 w-full max-w-sm"
 				clearable
 			/>
@@ -37,14 +37,11 @@
 				@click="loadResultFilters"
 			>
 				{{
-					loadFilterOptions && filterResults.isFetching.value
-						? 'Loading filters…'
-						: memo?.flag_counts
-							? 'Load rule filters'
-							: 'Load rule and flag filters'
+					loadFilterOptions && filterResults.isFetching.value ? 'Loading filters…' : 'Load filters'
 				}}
 			</Button>
 			<DropdownFilterBar
+				v-else
 				v-model="selectedFilters"
 				:categories="filterCategories"
 				:show-label="false"
@@ -70,7 +67,7 @@
 			<p role="status" class="m-0 text-sm text-secondary">{{ resultCountLabel }}</p>
 			<Button type="quiet" size="sm" :disabled="!canCopyProjectIds" @click="copyProjectIds">
 				<CopyIcon aria-hidden="true" />
-				{{ copyingProjectIds ? 'Copying…' : 'Copy IDs' }}
+				{{ copyingProjectIds ? 'Copying…' : searchTerm ? 'Copy matching IDs' : 'Copy IDs' }}
 			</Button>
 		</div>
 
@@ -82,6 +79,7 @@
 				:offset="pageOffset"
 				:page-size="PAGE_SIZE"
 				:category-total="categoryTotal"
+				:searching="Boolean(searchTerm)"
 				@select="selectProject"
 				@change-page="changePage"
 			>
@@ -138,8 +136,8 @@ import {
 	type TabsValue,
 } from '@modrinth/ui'
 import { formatProjectType } from '@modrinth/utils'
-import { useDebounceFn } from '@vueuse/core'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import Fuse from 'fuse.js'
 
 import {
 	projectFlagRunResultPageOffsetOptions,
@@ -179,11 +177,7 @@ const queryClient = useQueryClient()
 const { addNotification } = injectNotificationManager()
 
 const search = ref('')
-const searchTerm = ref('')
-const updateSearch = useDebounceFn((value: string) => {
-	searchTerm.value = value.trim()
-}, 250)
-watch(search, updateSearch)
+const searchTerm = computed(() => search.value.trim())
 const loadFilterOptions = ref(false)
 const pageOffset = ref(0)
 const sort = ref<ProjectFlagRunResultSort>('project_id')
@@ -217,7 +211,7 @@ const serverFilters = computed(
 		}) satisfies ListProjectFlagRunResultsParams,
 )
 watch(
-	[() => props.category, sort, selectedFilters, searchTerm, matchMode],
+	[() => props.category, sort, selectedFilters, matchMode],
 	() => {
 		pageOffset.value = 0
 	},
@@ -225,7 +219,6 @@ watch(
 )
 const needsAllResults = computed(
 	() =>
-		Boolean(searchTerm.value) ||
 		selectedRules.value.length > 0 ||
 		selectedFlagKeys.value.length > 1 ||
 		projectTypeFilterActive.value,
@@ -267,6 +260,12 @@ const pagedResults = useQuery(
 			serverFilters.value,
 		),
 		enabled: !needsAllResults.value && !locatingProjectInPages.value,
+	})),
+)
+const { data: allResultsTotal } = useQuery(
+	computed(() => ({
+		...projectFlagRunResultsPageOptions(client, props.run, PAGE_SIZE, 0),
+		select: (page: ProjectFlagRunResults) => page.total,
 	})),
 )
 const data = computed(() => fullResults.data.value?.results)
@@ -324,6 +323,9 @@ const resultRows = computed(() =>
 )
 const tabCounts = computed(() => {
 	const counts: Partial<Record<Category, number>> = {
+		all:
+			allResultsTotal.value ??
+			Math.max(0, (props.run.num_scanned ?? 0) - (props.run.num_skipped ?? 0)),
 		flagged: memo.value?.total_flagged ?? undefined,
 		approvable: memo.value?.total_by_outcome?.approved,
 		errors: props.run.num_errors,
@@ -447,19 +449,11 @@ function matchesSelection(values: string[], mode: MatchMode, matches: (value: st
 }
 
 const flagFilteredRows = computed(() => {
-	const term = searchTerm.value.toLowerCase()
-	const candidates = term
-		? resultRows.value.filter(({ project }) =>
-				[project.title, project.slug, project.id].some((value) =>
-					value?.toLowerCase().includes(term),
-				),
-			)
-		: resultRows.value
 	const rules = selectedRules.value
 	const keys = selectedFlagKeys.value
-	if (rules.length === 0 && keys.length === 0) return candidates
+	if (rules.length === 0 && keys.length === 0) return resultRows.value
 	const { rule: ruleMode, flagKey: flagKeyMode } = matchMode.value
-	return candidates.filter(
+	return resultRows.value.filter(
 		(row) =>
 			matchesSelection(rules, ruleMode, (id) => (row.rules[id]?.flags.length ?? 0) > 0) &&
 			matchesSelection(keys, flagKeyMode, (key) =>
@@ -494,18 +488,21 @@ const resultsReady = computed(
 		!locatingProjectInPages.value &&
 		!isPending.value &&
 		!isError.value &&
-		search.value.trim() === searchTerm.value &&
 		!(projectTypeFilterActive.value && (loadingProjectTypes.value || projectTypeError.value)),
 )
 const resultCountLabel = computed(() => {
 	if (!resultsReady.value) return ''
+	if (searchTerm.value) {
+		const count = rows.value.length
+		return `${count.toLocaleString('en-US')} ${count === 1 ? 'match' : 'matches'} on this page`
+	}
 	const count = categoryTotal.value
 	const noun = count === 1 ? 'project' : 'projects'
-	const matching = hasFilters.value || searchTerm.value ? ' matching' : ''
+	const matching = hasFilters.value ? ' matching' : ''
 	return `${count.toLocaleString('en-US')}${matching} ${noun}`
 })
 const canCopyProjectIds = computed(
-	() => resultsReady.value && categoryTotal.value > 0 && !copyingProjectIds.value,
+	() => resultsReady.value && rows.value.length > 0 && !copyingProjectIds.value,
 )
 
 function formatProjectIdCount(count: number) {
@@ -520,10 +517,10 @@ async function copyProjectIds(event: MouseEvent) {
 	try {
 		if (!view || !clipboard) throw new Error('Clipboard unavailable')
 		let count: number
-		if (needsAllResults.value || rows.value.length === categoryTotal.value) {
-			const ids = (needsAllResults.value ? categoryRows.value : rows.value).map(
-				(row) => row.project.id,
-			)
+		if (searchTerm.value || needsAllResults.value || rows.value.length === categoryTotal.value) {
+			const ids = (
+				needsAllResults.value && !searchTerm.value ? categoryRows.value : rows.value
+			).map((row) => row.project.id)
 			await clipboard.writeText(ids.join(', '))
 			count = ids.length
 		} else {
@@ -571,18 +568,34 @@ watch(categoryTotal, (total) => {
 	const lastPageOffset = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) * PAGE_SIZE
 	pageOffset.value = Math.min(pageOffset.value, lastPageOffset)
 })
-const rows = computed(() => {
+const pageRows = computed(() => {
 	if (locatingProjectInPages.value) return []
 	if (needsAllResults.value) {
 		return categoryRows.value.slice(pageOffset.value, pageOffset.value + PAGE_SIZE)
 	}
 	return (resultPage.value?.results ?? []).map(resultRow)
 })
+const pageSearch = computed(
+	() =>
+		new Fuse(pageRows.value, {
+			keys: ['project.title', 'project.slug', 'project.id'],
+			threshold: 0.3,
+			ignoreLocation: true,
+			shouldSort: false,
+		}),
+)
+const rows = computed(() =>
+	searchTerm.value
+		? pageSearch.value.search(searchTerm.value).map(({ item }) => item)
+		: pageRows.value,
+)
 watch(
 	() => props.projectId,
 	(projectId) => {
 		projectToLocate.value =
-			projectId && !rows.value.some((row) => row.project.id === projectId) ? projectId : undefined
+			projectId && !pageRows.value.some((row) => row.project.id === projectId)
+				? projectId
+				: undefined
 	},
 )
 const selectedRow = computed(
@@ -590,7 +603,7 @@ const selectedRow = computed(
 )
 
 const { projectsById, ownersByProject } = useResultProjectOwners(
-	() => rows.value.map((row) => row.project.id),
+	() => pageRows.value.map((row) => row.project.id),
 	() => projectTypeFilterActive.value && filterProjects.value !== undefined,
 	(id) => filterProjectsById.value.get(id),
 )
@@ -626,7 +639,8 @@ const emptyMessage = computed(() => {
 		(projectTypeFilterActive.value && projectTypeError.value)
 	)
 		return
-	if (search.value.trim() || hasFilters.value) return 'No projects match your search or filters.'
+	if (searchTerm.value) return 'No projects on this page match your search.'
+	if (hasFilters.value) return 'No projects match your filters.'
 	if (props.category === 'all') return 'No project results yet.'
 	return typeof props.run.status === 'string'
 		? 'No projects in this group.'

@@ -25,7 +25,12 @@
 			class="flex shrink-0 flex-wrap items-center justify-between gap-2"
 		>
 			<p role="status" class="m-0 text-sm text-secondary">
-				Showing {{ offset + 1 }}–{{ offset + rows.length }} of {{ categoryTotal }}
+				<template v-if="searching">
+					Page {{ Math.floor(offset / pageSize) + 1 }} of {{ Math.ceil(categoryTotal / pageSize) }}
+				</template>
+				<template v-else>
+					Showing {{ offset + 1 }}–{{ offset + rows.length }} of {{ categoryTotal }}
+				</template>
 			</p>
 			<Pagination
 				:page="Math.floor(offset / pageSize) + 1"
@@ -54,6 +59,7 @@ const props = defineProps<{
 	offset: number
 	pageSize: number
 	categoryTotal: number
+	searching?: boolean
 }>()
 
 const emit = defineEmits<{ select: [id: string]; changePage: [page: number] }>()
