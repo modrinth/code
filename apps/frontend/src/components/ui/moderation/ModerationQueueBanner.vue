@@ -60,12 +60,7 @@
 								{{ queue.total === 1 ? 'project ID' : 'project IDs' }} included
 							</span>
 							<div class="mt-3 flex flex-wrap gap-2">
-								<Button
-									v-if="queue.selection"
-									ref="tableAction"
-									size="sm"
-									@click="viewInTable"
-								>
+								<Button v-if="queue.selection" ref="tableAction" size="sm" @click="viewInTable">
 									View in table
 								</Button>
 								<Button
@@ -179,7 +174,7 @@ const title = computed(() => {
 	if (!props.hydrated) return 'Restoring review…'
 	if (props.queue.items.length) return 'Continue project review'
 	if (props.queue.skipped.length) return 'Review skipped projects'
-	return props.queue.total ? 'Queue finished' : 'Start a review'
+	return props.queue.total ? 'Queue finished' : 'Start a review queue'
 })
 
 const filterDetails = computed(() => {
