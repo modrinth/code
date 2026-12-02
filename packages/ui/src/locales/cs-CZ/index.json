@@ -785,9 +785,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Před úpravou obsahu prosím počkej, až se operace dokončí."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Přidejte další obsah k tomuto modpacku"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Není nainstalován žádný obsah"
   },

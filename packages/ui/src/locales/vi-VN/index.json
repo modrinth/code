@@ -614,9 +614,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Vui lòng chờ quá trình xử lý hoàn tất trước khi chỉnh sửa nội dung."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Thêm mod vào modpack này"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Chưa cài đặt nội dung nào"
   },

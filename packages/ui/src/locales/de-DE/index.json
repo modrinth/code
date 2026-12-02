@@ -803,9 +803,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Bitte warte, bis der Vorgang abgeschlossen ist, bevor du Inhalte bearbeitest."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Füge zusätzliche Inhalte zu diesem Modpack hinzu"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Keine Inhalte installiert"
   },

@@ -119,7 +119,9 @@ export function useManagedContent({
 
 	const modpackContentEnabled = computed(
 		() =>
-			!!instance.value?.id && !!instance.value?.link && instance.value.install_stage === 'installed',
+			!!instance.value?.id &&
+			!!instance.value?.link &&
+			instance.value.install_stage === 'installed',
 	)
 	const modpackContentQueryKey = computed(() => instanceKeys.linkedContent(instance.value.id))
 	const modpackContentQuery = useQuery({

@@ -212,9 +212,6 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Karagdagang kontento"
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Dargdagan ng karagdagang kontento sa itaas ng modpack na ito"
-  },
   "content.page-layout.please-wait": {
     "defaultMessage": "Mangyaring maghintay"
   },
@@ -2658,4 +2655,3 @@
     "defaultMessage": "Uri"
   }
 }
-

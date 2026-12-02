@@ -458,9 +458,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Aguarde essa operação ser finalizada antes de editar o conteúdo."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Adicione mais conteúdo a este modpack"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Nenhum conteúdo instalado"
   },
