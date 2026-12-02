@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Smazat {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Vypnout {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Tento obsah může být nekompatibilní"
   },

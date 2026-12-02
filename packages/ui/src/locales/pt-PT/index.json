@@ -359,9 +359,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Excluir {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Desativar {itemType}"
-  },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {Reverter} other {Atualizar}} pode causar incompatibilidades. Mods ou conteúdo que tu adicionar ao modpack será mantido, mas pode não ser compatível com a nova versão."
   },
