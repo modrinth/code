@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT project_ids FROM project_flag_runs WHERE id = $1",
+  "query": "SELECT ruleset_id FROM project_flag_runs WHERE id = $1 FOR SHARE",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "project_ids",
-        "type_info": "Int8Array",
+        "name": "ruleset_id",
+        "type_info": "Uuid",
         "origin": {
           "Table": {
             "table": "project_flag_runs",
-            "name": "project_ids"
+            "name": "ruleset_id"
           }
         }
       }
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "da59c4d22f06875f0271255c00175571ecd77d0ea8620935ae3a96a99d62fb5a"
+  "hash": "6607398c5c0b61566a6826cb8517d16e6deda1957cf9e65570bae702fa8af587"
 }

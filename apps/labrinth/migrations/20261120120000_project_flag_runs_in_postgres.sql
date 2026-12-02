@@ -3,7 +3,6 @@ DELETE FROM project_flag_run_results;
 CREATE TABLE project_flag_runs (
     id             BIGINT      PRIMARY KEY,
     ruleset_id     UUID        NOT NULL REFERENCES project_flag_rulesets(id),
-    status         TEXT        NOT NULL,
     total_projects BIGINT      NOT NULL,
     project_ids    BIGINT[]    NOT NULL DEFAULT '{}'::bigint[],
     started_by     BIGINT      REFERENCES users(id) ON DELETE SET NULL,
@@ -13,8 +12,7 @@ CREATE TABLE project_flag_runs (
     total_flagged  BIGINT      NOT NULL DEFAULT 0,
     total_approved BIGINT      NOT NULL DEFAULT 0,
     total_withheld BIGINT      NOT NULL DEFAULT 0,
-    total_errors   BIGINT      NOT NULL DEFAULT 0,
-    error          TEXT
+    total_errors   BIGINT      NOT NULL DEFAULT 0
 );
 
 ALTER TABLE project_flag_run_results

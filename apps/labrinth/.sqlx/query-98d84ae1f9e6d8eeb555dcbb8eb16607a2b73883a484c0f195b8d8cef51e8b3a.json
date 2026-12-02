@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT runs.id, runs.ruleset_id, runs.status, runs.total_projects,\n                runs.started_by, users.username AS \"started_by_username?\",\n                runs.started_at, runs.completed_at,\n                runs.flag_counts AS \"flag_counts: sqlx::types::Json<BTreeMap<String, i64>>\",\n                runs.total_flagged, runs.total_approved, runs.total_withheld,\n                runs.total_errors, runs.error\n            FROM project_flag_runs AS runs\n            LEFT JOIN users ON users.id = runs.started_by\n            WHERE runs.id = $1\n            ",
+  "query": "\n            SELECT runs.id, runs.ruleset_id, runs.total_projects,\n                runs.started_by, users.username AS \"started_by_username?\",\n                runs.started_at, runs.completed_at,\n                runs.flag_counts AS \"flag_counts: sqlx::types::Json<BTreeMap<String, i64>>\",\n                runs.total_flagged, runs.total_approved, runs.total_withheld,\n                runs.total_errors\n            FROM project_flag_runs AS runs\n            LEFT JOIN users ON users.id = runs.started_by\n            WHERE runs.id = ANY($1)\n            ORDER BY runs.started_at DESC, runs.id DESC\n            ",
   "describe": {
     "columns": [
       {
@@ -27,17 +27,6 @@
       },
       {
         "ordinal": 2,
-        "name": "status",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "project_flag_runs",
-            "name": "status"
-          }
-        }
-      },
-      {
-        "ordinal": 3,
         "name": "total_projects",
         "type_info": "Int8",
         "origin": {
@@ -48,7 +37,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 3,
         "name": "started_by",
         "type_info": "Int8",
         "origin": {
@@ -59,7 +48,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 4,
         "name": "started_by_username?",
         "type_info": "Varchar",
         "origin": {
@@ -70,7 +59,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 5,
         "name": "started_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -81,7 +70,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 6,
         "name": "completed_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -92,7 +81,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 7,
         "name": "flag_counts: sqlx::types::Json<BTreeMap<String, i64>>",
         "type_info": "Jsonb",
         "origin": {
@@ -103,7 +92,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "total_flagged",
         "type_info": "Int8",
         "origin": {
@@ -114,7 +103,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "total_approved",
         "type_info": "Int8",
         "origin": {
@@ -125,7 +114,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 10,
         "name": "total_withheld",
         "type_info": "Int8",
         "origin": {
@@ -136,7 +125,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 11,
         "name": "total_errors",
         "type_info": "Int8",
         "origin": {
@@ -145,40 +134,27 @@
             "name": "total_errors"
           }
         }
-      },
-      {
-        "ordinal": 13,
-        "name": "error",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "project_flag_runs",
-            "name": "error"
-          }
-        }
       }
     ],
     "parameters": {
       "Left": [
-        "Int8"
+        "Int8Array"
       ]
     },
     "nullable": [
       false,
       false,
       false,
-      false,
-      true,
-      true,
-      false,
       true,
       false,
       false,
+      true,
       false,
       false,
       false,
-      true
+      false,
+      false
     ]
   },
-  "hash": "6df590a07b5d51ad0990522120fb7219e8741f668ce2443d4e7d1d660be643a8"
+  "hash": "98d84ae1f9e6d8eeb555dcbb8eb16607a2b73883a484c0f195b8d8cef51e8b3a"
 }

@@ -7,7 +7,8 @@ use crate::database::models::project_flag_item::{
     ProjectFlagRunUser,
 };
 use crate::models::ids::ProjectFlagRunId;
-use crate::workflow::project_flag::run::RunStatus;
+use crate::util::temporal::TemporalClient;
+use crate::workflow::project_flag::run::{self, RunState, RunStatus};
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "snake_case")]
@@ -48,38 +49,62 @@ pub struct ProjectFlagRunResponse {
 }
 
 impl ProjectFlagRunResponse {
+    /// Builds responses for many runs, reading their execution state from
+    /// Temporal in a single best-effort visibility query.
     pub async fn from_runs(
         runs: Vec<DBProjectFlagRun>,
+        temporal: &TemporalClient,
         pool: &ReadOnlyPgPool,
     ) -> anyhow::Result<Vec<Self>> {
         let ids = runs.iter().map(|run| run.id).collect::<Vec<_>>();
-        let mut counts = DBProjectFlagRunResult::counts(&ids, pool).await?;
+        let (counts, mut states) = tokio::join!(
+            DBProjectFlagRunResult::counts(&ids, pool),
+            run::states(temporal, &ids),
+        );
+        let mut counts = counts?;
         Ok(runs
             .into_iter()
             .map(|run| {
                 let counts = counts.remove(&run.id).unwrap_or_default();
-                let num_queued =
-                    (run.total_projects - counts.num_scanned).max(0);
-                Self::from_run(run, num_queued, counts)
+                let state = states.remove(&run.id).unwrap_or(RunState::UNKNOWN);
+                Self::from_run(run, state, counts)
             })
             .collect())
     }
 
+    /// Builds the response for a single run, including the reason it closed
+    /// unsuccessfully if Temporal reports one.
+    pub async fn from_run_with_state(
+        run: DBProjectFlagRun,
+        temporal: &TemporalClient,
+        pool: &ReadOnlyPgPool,
+    ) -> anyhow::Result<Self> {
+        let ids = [run.id];
+        let (counts, state) = tokio::join!(
+            DBProjectFlagRunResult::counts(&ids, pool),
+            run::state_or_unknown(temporal, run.id),
+        );
+        let counts = counts?.remove(&run.id).unwrap_or_default();
+        Ok(Self::from_run(run, state, counts))
+    }
+
     fn from_run(
         run: DBProjectFlagRun,
-        num_queued: i64,
+        state: RunState,
         counts: ProjectFlagRunCounts,
     ) -> Self {
+        let num_queued = (run.total_projects - counts.num_scanned).max(0);
         Self {
-            id: run.id,
+            id: run.id.into(),
             ruleset_id: Some(run.ruleset_id),
-            status: match run.status {
+            status: match state.status {
                 RunStatus::Completed => RunResponseStatus::Completed,
                 RunStatus::Running => RunResponseStatus::Running { num_queued },
                 RunStatus::Failed => RunResponseStatus::Failed,
                 RunStatus::Canceled => RunResponseStatus::Canceled,
                 RunStatus::Terminated => RunResponseStatus::Terminated,
                 RunStatus::TimedOut => RunResponseStatus::TimedOut,
+                RunStatus::ContinuedAsNew => RunResponseStatus::ContinuedAsNew,
                 RunStatus::Unknown => RunResponseStatus::Unknown,
             },
             total_projects: run.total_projects,
@@ -91,8 +116,8 @@ impl ProjectFlagRunResponse {
             num_skipped: counts.num_skipped,
             started_by: run.started_by,
             started_at: run.started_at,
-            completed_at: run.completed_at,
-            error: run.error,
+            completed_at: state.closed_at.or(run.completed_at),
+            error: state.error,
         }
     }
 }

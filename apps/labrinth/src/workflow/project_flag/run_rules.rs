@@ -9,14 +9,13 @@ use crate::{
     database::{
         PgPool,
         models::{
-            DBProjectFlagRuleId, DBProjectId,
+            DBProjectFlagRuleId, DBProjectFlagRunId, DBProjectId,
             project_flag_item::{
                 DBProjectFlagRunResult, PatternName, ProjectFlagRuleResult,
                 project_flag_ruleset_snapshot,
             },
         },
     },
-    models::ids::ProjectFlagRunId,
     models::projects::ProjectReviewOutcome,
     queue::moderation::project_flag::{
         FlagContext, ProjectFlagEngine, ProjectRuleCall,
@@ -52,7 +51,6 @@ pub(super) async fn reconcile_rules(
         snapshot,
         Some(ruleset_id),
         approval_due,
-        None,
         approval_workflow.as_ref(),
     )
     .await
@@ -67,7 +65,7 @@ struct PreparedRule {
 pub(super) async fn scan_batch(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    run_id: DBProjectFlagRunId,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
     ctx: &temporalio_sdk::activities::ActivityContext,
@@ -75,28 +73,34 @@ pub(super) async fn scan_batch(
     scan_batch_inner(
         engine,
         pool,
-        run_id,
+        Some((run_id, ctx)),
         project_ids,
         snapshot,
         None,
         false,
-        Some(ctx),
         None,
     )
     .await
 }
 
+/// Evaluates rules for a batch of projects and persists the results.
+///
+/// `run` is set when scanning as part of a run, in which case results are only
+/// persisted if the activity has not been cancelled.
 async fn scan_batch_inner(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    run: Option<(
+        DBProjectFlagRunId,
+        &temporalio_sdk::activities::ActivityContext,
+    )>,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
     deployed_ruleset_id: Option<uuid::Uuid>,
     approval_due: bool,
-    activity: Option<&temporalio_sdk::activities::ActivityContext>,
     approval_workflow: Option<&ApprovalHandle>,
 ) -> Result<()> {
+    let run_id = run.map(|(id, _)| id);
     let snapshot_hash = if run_id.is_none() {
         Some(super::scan_cache::rules_input_hash(&snapshot)?)
     } else {
@@ -331,8 +335,10 @@ async fn scan_batch_inner(
             }),
     );
     let result_count = results.len();
-    DBProjectFlagRunResult::upsert_many_guarded(results, pool, activity)
-        .await?;
+    DBProjectFlagRunResult::upsert_many(results, pool, || {
+        run.is_some_and(|(_, ctx)| ctx.is_cancelled())
+    })
+    .await?;
     tracing::info!(
         ?run_id,
         result_count,
@@ -360,7 +366,7 @@ fn evaluate_rules(
     rules: &[PreparedRule],
     mut context: FlagContext,
     scan_error: Option<String>,
-    run_id: Option<ProjectFlagRunId>,
+    run_id: Option<DBProjectFlagRunId>,
     project_id: DBProjectId,
 ) -> DBProjectFlagRunResult {
     let original_patterns = context
