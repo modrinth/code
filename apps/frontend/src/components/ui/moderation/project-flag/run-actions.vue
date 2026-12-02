@@ -230,6 +230,30 @@ function runOptions(run: ProjectFlagRun): ButtonMenuOption[] {
 			},
 		},
 		{
+			id: 'copy-run-project-ids',
+			label: 'Copy run project IDs',
+			icon: CopyIcon,
+			action: async (event) => {
+				const view = (event.currentTarget as HTMLElement).ownerDocument.defaultView
+				const clipboard = view?.navigator.clipboard
+				try {
+					if (!view || !clipboard) throw new Error('Clipboard unavailable')
+					const projectIds = queryClient
+						.fetchQuery(projectFlagRunResultsOptions(client, run))
+						.then(({ results }) => results.map(({ project }) => project.id).join(', '))
+					if (view.ClipboardItem && clipboard.write) {
+						const text = projectIds.then((ids) => new Blob([ids], { type: 'text/plain' }))
+						await Promise.all([text, clipboard.write([new view.ClipboardItem({ 'text/plain': text })])])
+					} else {
+						await clipboard.writeText(await projectIds)
+					}
+					addNotification({ title: 'Run project IDs copied', type: 'success' })
+				} catch {
+					addNotification({ title: 'Could not copy run project IDs', type: 'error' })
+				}
+			},
+		},
+		{
 			id: 'copy-run-json',
 			label: 'Copy run data',
 			icon: CopyIcon,
