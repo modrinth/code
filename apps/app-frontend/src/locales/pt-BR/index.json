@@ -4019,9 +4019,6 @@
   "hosting.play.world-changed": {
     "message": "Este mundo não está mais ativo ou não foi compartilhado. Abra o painel do servidor e clique em \"Jogar no servidor\" novamente."
   },
-  "installation-settings.advanced.title": {
-    "message": "Avançado"
-  },
   "installation-settings.relink-shared-instance.button": {
     "message": "Vincular novamente a instância compartilhada"
   },

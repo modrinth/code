@@ -4007,9 +4007,6 @@
   "hosting.play.world-changed": {
     "message": "此伺服器目前處於不活躍的活動狀態，或是尚未分享。請開啟你的伺服器面板並再次點擊 「啟動伺服器 (Play server)」。"
   },
-  "installation-settings.advanced.title": {
-    "message": "進階"
-  },
   "installation-settings.relink-shared-instance.button": {
     "message": "重新連結共用實例"
   },

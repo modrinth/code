@@ -4007,9 +4007,6 @@
   "hosting.play.world-changed": {
     "message": "Ten świat już nie jest aktywny lub nie został udostępniony. Otwórz panel serwera i naciśnij Graj na serwerze ponownie."
   },
-  "installation-settings.advanced.title": {
-    "message": "Zaawansowane"
-  },
   "installation-settings.relink-shared-instance.button": {
     "message": "Połącz ponownie udostępnioną instancję"
   },

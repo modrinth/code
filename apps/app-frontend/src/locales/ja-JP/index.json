@@ -4019,9 +4019,6 @@
   "hosting.play.world-changed": {
     "message": "このワールドはアクティブでないか、共有されていません。サーバーパネルを開き、もう一度「サーバーを開始」をしてください。"
   },
-  "installation-settings.advanced.title": {
-    "message": "高度"
-  },
   "installation-settings.relink-shared-instance.button": {
     "message": "共有インスタンスを再リンク"
   },
