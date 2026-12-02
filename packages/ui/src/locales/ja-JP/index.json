@@ -800,9 +800,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "コンテンツを編集する前に、操作の完了をお待ちください。"
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "このModパックに追加コンテンツを導入できます"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "コンテンツがインストールされていません"
   },

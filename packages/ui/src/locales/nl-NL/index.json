@@ -740,9 +740,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Wacht alsjeblieft tot de bewerking is voltooid voordat je de inhoud bewerkt."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Voeg extra inhoud toe aan dit modpack"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Geen inhoud geïnstalleerd"
   },

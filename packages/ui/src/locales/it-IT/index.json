@@ -800,9 +800,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Aspetta che l'operazione giunga al termine prima di modificare i contenuti."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Aggiungi del contenuto aggiuntivo a questo pacchetto"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Nessun contenuto installato"
   },

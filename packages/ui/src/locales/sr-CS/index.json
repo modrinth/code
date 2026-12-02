@@ -614,9 +614,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Molimo sačekaj da se operacija završi pre nego što promeniš sadržaj."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Dodaj dodatni sadržaj preko ovog modpacka"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Nije instaliran sadržaj"
   },

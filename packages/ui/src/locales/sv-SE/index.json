@@ -677,9 +677,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Vänta på att operationen klaras innan du redigerar innehåll."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Lägg till ytterligare innehåll över modpaketet"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Inget innehåll installerat"
   },

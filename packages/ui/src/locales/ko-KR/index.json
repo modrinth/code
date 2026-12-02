@@ -800,9 +800,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "작업이 완료될 때까지 기다린 후 콘텐츠를 편집하세요."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "이 모드팩에 추가 콘텐츠 추가"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "설치된 콘텐츠 없음"
   },

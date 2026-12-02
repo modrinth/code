@@ -800,9 +800,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Bitte warte für das abschliessen der Aktion, bevor du Inhalte bearbeitest."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Inhalte zusätzlich zu Modpack hinzufügen"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Keine Inhalte installiert"
   },

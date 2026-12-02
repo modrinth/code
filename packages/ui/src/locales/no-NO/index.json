@@ -392,9 +392,6 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Vær så snill å vent til operasjonen er fullført før du redigerer innhold."
   },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Legg til yttligere innhold på toppen av denne modpakka"
-  },
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Søk etter {count, number} {contentType}..."
   },
