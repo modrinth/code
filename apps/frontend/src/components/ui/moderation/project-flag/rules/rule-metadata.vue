@@ -8,20 +8,12 @@
 		/>
 		<BulletDivider aria-hidden="true" />
 		<RuleTimestamp label="Created" :timestamp="rule.created_at" :user-id="rule.created_by" lazy />
-		<BulletDivider aria-hidden="true" />
-		<CopyCode
-			v-tooltip="`Rule ID: ${rule.id}`"
-			:text="String(rule.id)"
-			title=""
-			:aria-label="`Copy rule ID ${rule.id}`"
-			@click.stop
-		/>
 	</div>
 </template>
 
 <script setup lang="ts">
 import type { ProjectFlagRule } from '@modrinth/api-client'
-import { BulletDivider, CopyCode } from '@modrinth/ui'
+import { BulletDivider } from '@modrinth/ui'
 
 import RuleTimestamp from './rule-timestamp.vue'
 

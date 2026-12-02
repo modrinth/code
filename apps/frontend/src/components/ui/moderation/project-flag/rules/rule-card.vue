@@ -5,7 +5,7 @@
 		@click="openEditor"
 	>
 		<header class="flex min-w-0 items-center gap-3 p-4 pb-1 pt-2.5">
-			<h2 class="m-0 mr-auto min-w-0 break-words text-lg font-bold text-contrast">
+			<h2 class="m-0 min-w-0 break-words text-lg font-bold text-contrast">
 				<NuxtLink
 					v-if="!editDisabled"
 					:to="editorLocation"
@@ -15,7 +15,15 @@
 				</NuxtLink>
 				<span v-else>{{ rule.name }}</span>
 			</h2>
-			<div class="shrink-0">
+			<CopyCode
+				v-tooltip="`Rule ID: ${rule.id}`"
+				class="shrink-0"
+				:text="String(rule.id)"
+				title=""
+				:aria-label="`Copy rule ID ${rule.id}`"
+				@click.stop
+			/>
+			<div class="ml-auto shrink-0">
 				<TeleportOverflowMenu
 					type="quiet"
 					:disabled="deleteDisabled || updating"
@@ -34,15 +42,17 @@
 				class="grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
 			>
 				<pre
+					ref="expressionPanel"
 					class="ace-modrinth m-0 min-w-0 overflow-auto rounded-xl border border-solid border-surface-4 !bg-surface-1 p-4 text-sm leading-relaxed transition-[max-height] duration-300 motion-reduce:transition-none"
-					:class="previewHeightClass"
+					:style="{ maxHeight: previewMaxHeight }"
 					tabindex="0"
 					aria-label="Rhai expression preview"
 				><code v-if="preview"><template v-for="(line, index) in preview" :key="index"><span v-for="(token, tokenIndex) in line" :key="tokenIndex" :class="token.type.split('.').map((part) => 'ace_' + part)">{{ token.value }}</span>{{ index < preview.length - 1 ? '\n' : '' }}</template></code><code v-else>{{ rule.params.expression }}</code></pre>
 
 				<div
+					ref="detailsPanel"
 					class="flex min-w-0 flex-col gap-4 overflow-y-auto transition-[max-height] duration-300 motion-reduce:transition-none"
-					:class="previewHeightClass"
+					:style="{ maxHeight: previewMaxHeight }"
 					role="group"
 					aria-label="File scan patterns and questions"
 					tabindex="0"
@@ -84,6 +94,7 @@
 			<div class="mt-2 flex flex-wrap items-center gap-2">
 				<RuleMetadata :rule="rule" />
 				<Button
+					v-if="canExpand"
 					type="quiet"
 					size="sm"
 					class="ml-auto shrink-0"
@@ -103,8 +114,9 @@
 import type { ProjectFlagRule } from '@modrinth/api-client'
 import { EditIcon, MoreHorizontalIcon, TrashIcon } from '@modrinth/assets'
 import '@modrinth/assets/styles/ace.css'
-import { Button, type ButtonMenuOption, TeleportOverflowMenu } from '@modrinth/ui'
-import { computed, onMounted, ref, shallowRef, useId } from 'vue'
+import { Button, type ButtonMenuOption, CopyCode, TeleportOverflowMenu } from '@modrinth/ui'
+import { useResizeObserver } from '@vueuse/core'
+import { computed, onMounted, onUpdated, ref, shallowRef, useId, useTemplateRef } from 'vue'
 
 import type { tokenizeRhai } from './ace-rhai'
 import RuleMetadata from './rule-metadata.vue'
@@ -116,8 +128,24 @@ const props = defineProps<{
 	updating?: boolean
 }>()
 const emit = defineEmits<{ requestDelete: []; toggleEnabled: [] }>()
+const collapsedHeight = 180
 const expanded = ref(false)
-const previewHeightClass = computed(() => (expanded.value ? 'max-h-[600px]' : 'max-h-[180px]'))
+const canExpand = ref(false)
+const previewMaxHeight = computed(() => `${expanded.value ? 600 : collapsedHeight}px`)
+const expressionPanel = useTemplateRef<HTMLPreElement>('expressionPanel')
+const detailsPanel = useTemplateRef<HTMLDivElement>('detailsPanel')
+
+function measureOverflow() {
+	canExpand.value = [expressionPanel.value, detailsPanel.value].some(
+		(panel) =>
+			panel && (panel.offsetHeight > collapsedHeight || panel.scrollHeight > panel.clientHeight),
+	)
+	if (!canExpand.value) expanded.value = false
+}
+
+useResizeObserver([expressionPanel, detailsPanel], measureOverflow)
+onUpdated(measureOverflow)
+
 const detailsId = useId()
 const route = useRoute()
 const editorLocation = computed(() => ({
