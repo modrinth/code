@@ -1115,7 +1115,9 @@ impl SandboxApiService {
         );
 
         if sandbox_handle.is_path_risky_or_blocked(path) {
-            warn!("rejecting request-access since the path is risky or blocked");
+            warn!(
+                "rejecting request-access since the path is risky or blocked"
+            );
             return Err(RequestStatus::Unauthorized);
         }
 
@@ -1131,7 +1133,9 @@ impl SandboxApiService {
             child_state
                 .disallow_request_access
                 .store(true, Ordering::SeqCst);
-            warn!("rejecting request-access since the path doesn't exist, blocking application from further requests");
+            warn!(
+                "rejecting request-access since the path doesn't exist, blocking application from further requests"
+            );
             return Err(RequestStatus::Unauthorized);
         }
 
@@ -1174,7 +1178,9 @@ impl SandboxApiService {
         }
 
         if !allow {
-            warn!("rejecting request-access since the path is not an allowed zip format");
+            warn!(
+                "rejecting request-access since the path is not an allowed zip format"
+            );
             return Err(RequestStatus::Unauthorized);
         }
 
