@@ -136,8 +136,9 @@ mod ruleset_tests {
     }
 }
 
+/// Temporal workflow ID for a run, using the same base62 ID exposed by the API.
 pub fn workflow_id(id: ProjectFlagRunId) -> String {
-    format!("project-flag-run:{}", id.0)
+    format!("project-flag-run:{id}")
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

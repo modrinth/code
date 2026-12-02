@@ -637,7 +637,7 @@ pub async fn start_run(
         ruleset_id,
     );
     run::start(&temporal, &pool, input).await.internal_context(format!(
-        "starting project flag run {}; check Temporal workflow `{}` before retrying an ambiguous start", id.0, run::workflow_id(id)
+        "starting project flag run {id}; check Temporal workflow `{}` before retrying an ambiguous start", run::workflow_id(id)
     ))?;
     let ro_pool = ReadOnlyPgPool::from((**pool).clone());
     let run = run::describe(&ro_pool, id)
