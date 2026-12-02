@@ -5960,9 +5960,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Aucun de vos serveurs ne correspond à votre recherche."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Aucun serveur trouvé."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Aucun serveur partagé ne correspond à votre recherche."
   },
@@ -5998,12 +5995,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
-  },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Serveurs partagés"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Vos serveurs"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {jour} other {jours}} <hours-count>{hours}</hours-count> {hours, plural, one {heure} other {heures}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minute} other {minutes}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {seconde} other {secondes}} restantes..."

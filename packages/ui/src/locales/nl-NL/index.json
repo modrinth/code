@@ -5483,9 +5483,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Geen servers in je bezit voldoen aan je zoekopdracht."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Er zijn geen servers gevonden."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Geen gedeelde servers voldoen aan je zoekopdracht."
   },
@@ -5521,12 +5518,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
-  },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Gedeelde servers"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Jouw servers"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {day} other {days}} <hours-count>{hours}</hours-count> {hours, plural, one {hour} other {hours}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minute} other {minutes}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {second} other {seconds}} Resterend..."
