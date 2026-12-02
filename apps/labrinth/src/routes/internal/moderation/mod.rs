@@ -192,46 +192,32 @@ async fn cancel_auto_approval(
     use crate::workflow::project_flag::{
         PROJECT_FLAG_TASK_QUEUE, approve::ApproveProjectWorkflow,
     };
-    let handle = temporal
-        .client
-        .signal_with_start_workflow(
+    let state = tokio::time::timeout(
+        std::time::Duration::from_secs(60),
+        temporal.client.execute_update_with_start_workflow(
             ApproveProjectWorkflow::run,
             project_id,
-            ApproveProjectWorkflow::cancel,
+            ApproveProjectWorkflow::cancel_and_status,
             (),
-            temporalio_client::WorkflowStartOptions::new(
+            temporalio_client::WorkflowUpdateWithStartOptions::new(
                 PROJECT_FLAG_TASK_QUEUE,
                 format!("approve-project:{project_id}"),
-            )
-            .id_conflict_policy(
                 temporalio_client::WorkflowIdConflictPolicy::UseExisting,
             )
             .id_reuse_policy(
                 temporalio_client::WorkflowIdReusePolicy::AllowDuplicate,
             )
             .build(),
-        )
-        .await
-        .internal_context("updating approval cancellation")?;
-    let state =
-        tokio::time::timeout(std::time::Duration::from_secs(60), async {
-            loop {
-                let state = handle
-                    .query(
-                        ApproveProjectWorkflow::status,
-                        (),
-                        temporalio_client::WorkflowQueryOptions::default(),
-                    )
-                    .await?;
-                if state.auto_approve_blocked && !state.finished {
-                    return anyhow::Ok(state);
-                }
-                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-            }
-        })
-        .await
-        .internal_context("waiting for approval cancellation acknowledgement")?
-        .internal_context("reading approval cancellation acknowledgement")?;
+        ),
+    )
+    .await
+    .internal_context("waiting for approval cancellation acknowledgement")?
+    .internal_context("updating approval cancellation")?;
+    if state.finished {
+        return Err(ApiError::Conflict(anyhow!(
+            "auto approval already finished"
+        )));
+    }
     let latest = sqlx::query_scalar!(
         r#"
         SELECT delta->>'kind' AS kind
