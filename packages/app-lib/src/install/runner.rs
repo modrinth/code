@@ -17,7 +17,7 @@ use super::{diagnostics, recovery, store};
 use crate::ErrorKind;
 use crate::analytics::{self, AppEventType};
 use crate::api::pack::install_from::{
-    CreatePackLocation, generate_pack_from_file,
+    CreatePack, CreatePackLocation, generate_pack_from_file,
     generate_pack_from_version_id_with_reporter, get_instance_from_pack,
     get_local_pack_instance,
 };
@@ -1756,27 +1756,15 @@ async fn remove_existing_pack_content(
     )
     .await?
     .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    let (project_id, version_id) = match &metadata.link {
-        InstanceLink::ModrinthModpack {
-            project_id,
-            version_id,
-        } => (project_id.clone(), version_id.clone()),
-        InstanceLink::ServerProjectModpack {
-            content_project_id,
-            content_version_id,
-            ..
-        } => (content_project_id.clone(), content_version_id.clone()),
+    match &metadata.link {
+        InstanceLink::ModrinthModpack { .. }
+        | InstanceLink::ServerProjectModpack { .. } => {}
         InstanceLink::ImportedModpack { .. } => {
-            remove_existing_imported_pack_content(
-                instance_id,
-                &metadata,
-                state,
-            )
-            .await?;
+            remove_pack_content_entries(instance_id, &metadata, state).await?;
             return Ok(HashSet::new());
         }
         _ => return Ok(HashSet::new()),
-    };
+    }
 
     let disabled_project_ids =
         crate::state::instances::commands::list_project_files(
@@ -1787,32 +1775,23 @@ async fn remove_existing_pack_content(
         .into_iter()
         .filter_map(|file| (!file.enabled).then_some(file.project_id?))
         .collect::<HashSet<_>>();
-    let reporter = InstallProgressReporter::new(
-        job_id,
-        job_state.clone(),
-        state.pool.clone(),
-    );
-    let old_pack = generate_pack_from_version_id_with_reporter(
-        project_id.clone(),
-        version_id.clone(),
-        metadata.instance.name.clone(),
-        None,
-        instance_id.to_string(),
-        DownloadReason::Update,
-        reporter,
-    )
-    .await?;
-
-    crate::api::pack::install_mrpack::remove_all_related_files(
-        instance_id.to_string(),
-        old_pack.file,
-    )
-    .await?;
+    match linked_pack(job_id, job_state, state, &metadata).await? {
+        Some(old_pack) => {
+            crate::api::pack::install_mrpack::remove_all_related_files(
+                instance_id.to_string(),
+                old_pack.file,
+            )
+            .await?;
+        }
+        None => {
+            remove_pack_content_entries(instance_id, &metadata, state).await?;
+        }
+    }
 
     Ok(disabled_project_ids)
 }
 
-async fn remove_existing_imported_pack_content(
+async fn remove_pack_content_entries(
     instance_id: &str,
     metadata: &crate::state::InstanceMetadata,
     state: &State,
@@ -2015,26 +1994,17 @@ async fn install_pack_inner(
             version_id,
             title,
             icon_url,
-        } => {
-            reporter
-                .set_context(
-                    InstallErrorContext::new("download modpack file")
-                        .project_id(project_id.clone())
-                        .version_id(version_id.clone())
-                        .build(),
-                )
-                .await?;
-            generate_pack_from_version_id_with_reporter(
-                project_id,
-                version_id,
-                title,
-                icon_url.filter(|_| !preserve_icon && kept_icon.is_none()),
-                instance_id.clone(),
-                reason,
-                reporter.clone(),
-            )
-            .await?
-        }
+        } => generate_pack_from_version_id_with_reporter(
+            project_id,
+            version_id,
+            title,
+            icon_url.filter(|_| !preserve_icon && kept_icon.is_none()),
+            instance_id.clone(),
+            reason,
+            reporter.clone(),
+        )
+        .await?
+        .ok_or_else(missing_pack_version_error)?,
         CreatePackLocation::FromFile { path } => {
             reporter
                 .set_context(
@@ -2174,12 +2144,12 @@ async fn update_backup_scope(
             ..
         } => {
             let metadata = instance_metadata(instance_id, state).await?;
-            let mut packs = vec![(location.clone(), DownloadReason::Modpack)];
-            packs.extend(
-                linked_pack_location(&metadata)
-                    .map(|location| (location, DownloadReason::Update)),
-            );
-            (instance_id, packs)
+            if let Some(pack) =
+                linked_pack(job_id, job_state, state, &metadata).await?
+            {
+                paths.extend(mrpack_instance_paths(&pack.file).await?);
+            }
+            (instance_id, vec![location.clone()])
         }
         InstallRequest::UpdateSharedInstance { instance_id } => {
             let data = shared_update
@@ -2208,12 +2178,7 @@ async fn update_backup_scope(
             let packs = data
                 .modpack
                 .clone()
-                .map(|modpack| {
-                    (
-                        shared_instance_pack_location(modpack),
-                        DownloadReason::Modpack,
-                    )
-                })
+                .map(shared_instance_pack_location)
                 .into_iter()
                 .collect();
             (instance_id, packs)
@@ -2221,29 +2186,28 @@ async fn update_backup_scope(
         _ => return Ok(None),
     };
     paths.extend(SYNCED_OPTION_FILES.map(str::to_string));
-    for (location, reason) in packs {
+    for location in packs {
         let pack = match location {
             CreatePackLocation::FromVersionId {
                 project_id,
                 version_id,
                 title,
                 ..
-            } => {
-                Box::pin(generate_pack_from_version_id_with_reporter(
-                    project_id,
-                    version_id,
-                    title,
-                    None,
-                    instance_id.clone(),
-                    reason,
-                    InstallProgressReporter::new(
-                        job_id,
-                        job_state.clone(),
-                        state.pool.clone(),
-                    ),
-                ))
-                .await?
-            }
+            } => Box::pin(generate_pack_from_version_id_with_reporter(
+                project_id,
+                version_id,
+                title,
+                None,
+                instance_id.clone(),
+                DownloadReason::Modpack,
+                InstallProgressReporter::new(
+                    job_id,
+                    job_state.clone(),
+                    state.pool.clone(),
+                ),
+            ))
+            .await?
+            .ok_or_else(missing_pack_version_error)?,
             CreatePackLocation::FromFile { path } => {
                 generate_pack_from_file(path, instance_id.clone()).await?
             }
@@ -2268,10 +2232,13 @@ async fn instance_metadata(
     })
 }
 
-fn linked_pack_location(
+async fn linked_pack(
+    job_id: Uuid,
+    job_state: &InstallJobState,
+    state: &State,
     metadata: &crate::state::InstanceMetadata,
-) -> Option<CreatePackLocation> {
-    match &metadata.link {
+) -> crate::Result<Option<CreatePack>> {
+    let (project_id, version_id) = match &metadata.link {
         InstanceLink::ModrinthModpack {
             project_id,
             version_id,
@@ -2280,14 +2247,35 @@ fn linked_pack_location(
             content_project_id: project_id,
             content_version_id: version_id,
             ..
-        } => Some(CreatePackLocation::FromVersionId {
-            project_id: project_id.clone(),
-            version_id: version_id.clone(),
-            title: metadata.instance.name.clone(),
-            icon_url: None,
-        }),
-        _ => None,
+        } => (project_id.clone(), version_id.clone()),
+        _ => return Ok(None),
+    };
+    let pack = Box::pin(generate_pack_from_version_id_with_reporter(
+        project_id,
+        version_id.clone(),
+        metadata.instance.name.clone(),
+        None,
+        metadata.instance.id.clone(),
+        DownloadReason::Update,
+        InstallProgressReporter::new(
+            job_id,
+            job_state.clone(),
+            state.pool.clone(),
+        ),
+    ))
+    .await?;
+    if pack.is_none() {
+        tracing::warn!(
+            %job_id,
+            version_id,
+            "Linked modpack version no longer exists on Modrinth"
+        );
     }
+    Ok(pack)
+}
+
+fn missing_pack_version_error() -> crate::Error {
+    ErrorKind::InputError("invalid version ID specified".to_string()).into()
 }
 
 async fn lock_install_target(
