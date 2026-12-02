@@ -587,23 +587,8 @@
   "app.library.context-menu.create-instance": {
     "message": "Nova instanca"
   },
-  "app.library.filter.add": {
-    "message": "Dodaj filter"
-  },
-  "app.library.filter.clear": {
-    "message": "Ukloni filtere"
-  },
   "app.library.filter.game-version": {
     "message": "Verzija igre"
-  },
-  "app.library.filter.install-state": {
-    "message": "Status instalacije"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Instalirano"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Nije instalirano"
   },
   "app.library.filter.instance-type": {
     "message": "Vrsta instance"
@@ -616,9 +601,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "Server"
-  },
-  "app.library.filter.label": {
-    "message": "Filtriraj prema"
   },
   "app.library.filter.loader": {
     "message": "Učitavaču"
@@ -869,9 +851,6 @@
   "app.library.search.no-results.title": {
     "message": "Nijedna instanca se ne podudara sa pretragom."
   },
-  "app.library.search.placeholder": {
-    "message": "Pretraga"
-  },
   "app.library.selection.aria-label": {
     "message": "Odabrane instance"
   },
@@ -901,9 +880,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "Odigranih sati"
-  },
-  "app.library.sort.label": {
-    "message": "Sortiraj prema"
   },
   "app.library.sort.last-played": {
     "message": "Poslednjem igranju"
