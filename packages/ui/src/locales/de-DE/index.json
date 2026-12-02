@@ -1748,9 +1748,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "Navigationspfad"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "Neu erstellen..."
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "Dateinavigation"
   },
@@ -1771,12 +1768,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "Auf mclo.gs teilen"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "Datei hochladen"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "Aus .zip-Datei hochladen"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Aus .zip-URL hochladen"
