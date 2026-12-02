@@ -1031,15 +1031,6 @@
   "app.library.filter.game-version": {
     "message": "Játékverzió"
   },
-  "app.library.filter.install-state": {
-    "message": "Telepítés állapota"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Telepítve"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Nincs telepítve"
-  },
   "app.library.filter.instance-type": {
     "message": "A példány típusa"
   },
