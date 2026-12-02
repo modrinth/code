@@ -359,9 +359,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Izbriši {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Deaktiviraj {itemType}"
-  },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {Vraćanje na stariju verziju} other {Ažuriranje}} može dovesti do problema sa kompatibilnošću. Modovi ili sadržaj koje ste dodali na ovaj mod-pak biće sačuvani, ali možda neće biti kompatibilni sa novom verzijom."
   },
@@ -4360,12 +4357,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Uloga nije mogla biti ažuirana"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Sve"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Uloga: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Urednik"

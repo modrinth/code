@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Elimina {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Disabilita {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Il contenuto potrebbe essere incompatibile"
   },
@@ -4886,9 +4883,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Canale"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "Selezionati: {count, number}"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Abilita filtro per {filter}"
   },
@@ -5443,12 +5437,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Ruolo non aggiornato"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Tutti"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Ruolo: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Gestore"

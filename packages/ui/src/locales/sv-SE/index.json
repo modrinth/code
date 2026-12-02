@@ -380,9 +380,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Radera {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Inaktivera {itemType}"
-  },
   "content.confirm-environment.disable-player-title": {
     "defaultMessage": "Inaktivera för spelare?"
   },
@@ -4244,9 +4241,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kanal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} markerade"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Växla filter för {filter}"
   },
@@ -4711,12 +4705,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Roll kunde inte uppdateras"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alla"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Roll: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Redigerare"

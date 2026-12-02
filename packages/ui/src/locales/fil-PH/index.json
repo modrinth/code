@@ -1922,9 +1922,6 @@
   "servers.access-page.activity-log-filter.users": {
     "defaultMessage": "Tagagamit"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Lahat"
-  },
   "servers.access-page.role.owner": {
     "defaultMessage": "May-ari"
   },

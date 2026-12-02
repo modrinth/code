@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Excluir {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Desativar {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Este conteúdo pode ser incompatível"
   },
@@ -4886,9 +4883,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Canal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} {count, plural, one {selecionado} other {selecionados}}"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Alternar filtro para {filter}"
   },
@@ -5443,12 +5437,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Não foi possível atualizar o cargo"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Tudo"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Função: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Editor"

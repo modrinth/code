@@ -446,9 +446,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "刪除{itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "停用{itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "這個內容可能不相容"
   },
@@ -4784,9 +4781,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "更新通道"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "已選取 {count, number} 項"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "切換篩選 {filter}"
   },
@@ -5320,12 +5314,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "無法更新身分"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "全部"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "身分：{role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "編輯者"
