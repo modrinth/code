@@ -176,6 +176,26 @@ export function useLibraryView({
 
 	const { getSharedInstanceOwner } = useSharedInstanceOwners(libraryInstances)
 
+	const installedTabCount = computed(
+		() =>
+			libraryInstances.value.filter((instance) => !isUninstalledSharedInstance(instance)).length,
+	)
+	const shouldDefaultToCloud = computed(
+		() => installedTabCount.value === 0 && libraryInstances.value.length > 0,
+	)
+
+	watch(
+		shouldDefaultToCloud,
+		(defaultToCloud, wasDefaultingToCloud) => {
+			if (defaultToCloud) {
+				activeTab.value = 'available'
+			} else if (wasDefaultingToCloud && installedTabCount.value > 0) {
+				activeTab.value = 'installed'
+			}
+		},
+		{ immediate: true },
+	)
+
 	const tabInstances = computed(() =>
 		libraryInstances.value.filter(
 			(instance) => isUninstalledSharedInstance(instance) === (activeTab.value === 'available'),
