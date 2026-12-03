@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT EXISTS(\n            SELECT 1\n            FROM project_scheduled_outcomes s\n            JOIN mods m ON m.id = s.project_id\n            WHERE s.project_id = $1\n                AND m.in_review\n                AND s.queued IS NOT DISTINCT FROM m.queued\n                AND s.outcome IS NOT NULL\n                AND NOT s.blocked\n                AND s.scheduled_for <= NOW()\n        ) AS \"due!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "due!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "aa29de2e7d1cb682c04594b17852b4bb36985fac4aca87a698e60c9c552d1518"
+}

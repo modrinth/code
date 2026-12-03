@@ -2490,20 +2490,16 @@ export namespace Labrinth {
 
 	export namespace Moderation {
 		export namespace Internal {
-			export type AutoApprovalStatus = {
-				project_id: string | null
-				auto_approve_blocked: boolean
-				eligible: boolean
-				finished: boolean
+			export type OutcomeSchedule = {
+				project_id: string
+				blocked: boolean
+				outcome: 'approved' | 'withheld' | null
 				deadline: string | null
-				phase: string
-			}
-			export type AutoApprovalQueueEntry = {
-				workflow_id: string
-				state: AutoApprovalStatus | null
+				phase: 'blocked' | 'unscheduled' | 'waiting' | 'due'
 			}
 			export type AutoApprovalDiagnostics = {
-				workflow: AutoApprovalStatus | null
+				/** Scheduled review outcome of the current review, if it has one. */
+				schedule: OutcomeSchedule | null
 				/** Current checks only, not evidence of a successful scan or inference run. */
 				can_auto_approve: boolean
 				eligible_by_checks: boolean

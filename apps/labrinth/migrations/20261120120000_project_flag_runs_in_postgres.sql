@@ -31,3 +31,15 @@ ALTER TABLE project_flags
     ADD COLUMN run_id BIGINT REFERENCES project_flag_runs(id) ON DELETE SET NULL;
 
 CREATE INDEX project_flags_run_id ON project_flags (run_id);
+
+CREATE TABLE project_scheduled_outcomes (
+    project_id    BIGINT      PRIMARY KEY REFERENCES mods(id) ON DELETE CASCADE,
+    queued        TIMESTAMPTZ,
+    outcome       TEXT,
+    blocked       BOOLEAN     NOT NULL DEFAULT FALSE,
+    scheduled_for TIMESTAMPTZ
+);
+
+CREATE INDEX project_scheduled_outcomes_due
+    ON project_scheduled_outcomes (scheduled_for)
+    WHERE outcome IS NOT NULL AND NOT blocked;

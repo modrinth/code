@@ -39,7 +39,6 @@ pub fn project_flag_worker_options(
     pool: PgPool,
     redis: RedisPool,
     file_host: Arc<dyn FileHost>,
-    temporal: temporalio_client::Client,
     kafka: actix_web::web::Data<crate::util::kafka::KafkaClientState>,
 ) -> Result<WorkerOptions> {
     let engine =
@@ -59,21 +58,19 @@ pub fn project_flag_worker_options(
         })
         .register_workflow::<ReconcileProjectFlagsWorkflow>()
         .context("registering project flag reconciliation workflow")?
-        .register_workflow::<approve::ApproveProjectWorkflow>()
-        .context("registering delayed project approval workflow")?
-        .register_activities(approve::ApprovalActivities {
+        .register_workflow::<approve::ApplyScheduledOutcomeWorkflow>()
+        .context("registering scheduled outcome workflow")?
+        .register_activities(approve::ScheduledOutcomeActivities {
             config: config.clone(),
             kafka: kafka.clone(),
             pool: pool.clone(),
             redis: redis.clone(),
-            temporal: temporal.clone(),
         })
         .register_activities(ProjectFlagActivities {
             scanner: ModelScanner::new(config, redis.clone(), file_host),
             redis,
             pool,
             engine,
-            temporal,
             kafka,
         })
         .build())
@@ -155,7 +152,7 @@ impl ReconcileProjectFlagsWorkflow {
             let input = ReconcileRulesInput {
                 project_id,
                 ruleset_id,
-                approval_due: false,
+                outcome_due: false,
             };
             let (images, text) = futures::join!(
                 image_scan::scan_project_images(ctx, project_id),
@@ -184,7 +181,7 @@ impl ReconcileProjectFlagsWorkflow {
                 continue;
             }
             ctx.execute_activity(
-                approve::ApprovalActivities::schedule_approval,
+                approve::ScheduledOutcomeActivities::schedule_outcome,
                 input,
                 ActivityOptions::start_to_close_timeout(Duration::from_secs(
                     60,
@@ -208,7 +205,7 @@ pub struct ReconcileRulesInput {
     project_id: ProjectId,
     ruleset_id: Option<uuid::Uuid>,
     #[serde(default)]
-    approval_due: bool,
+    outcome_due: bool,
 }
 
 impl ReconcileRulesInput {
@@ -282,7 +279,6 @@ pub struct ProjectFlagActivities {
     pub scanner: ModelScanner,
     pub pool: PgPool,
     pub engine: crate::queue::moderation::project_flag::ProjectFlagEngine,
-    pub temporal: temporalio_client::Client,
     pub kafka: actix_web::web::Data<crate::util::kafka::KafkaClientState>,
 }
 
@@ -314,20 +310,15 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn evaluate_and_apply_rules(
         self: Arc<Self>,
-        ctx: ActivityContext,
+        _ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<bool, ActivityError> {
-        let approval_workflow = input
-            .approval_due
-            .then(|| approve::activity_execution(&self.temporal, &ctx))
-            .transpose()?;
         match run_rules::reconcile_rules(
             &self.engine,
             &self.pool,
             input.project_id().into(),
             input.ruleset_id(),
-            input.approval_due,
-            approval_workflow,
+            input.outcome_due,
         )
         .await
         {

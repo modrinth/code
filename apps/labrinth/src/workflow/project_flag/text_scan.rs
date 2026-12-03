@@ -306,7 +306,7 @@ pub(super) async fn text_input_is_current(
         super::ReconcileRulesInput {
             project_id: input.project_id,
             ruleset_id: input.ruleset_id,
-            approval_due: false,
+            outcome_due: false,
         },
     )
     .await?;

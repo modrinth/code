@@ -83,7 +83,6 @@ pub async fn get_project_auto_approve(
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<crate::util::temporal::TemporalClient>,
 ) -> Result<
     web::Json<crate::routes::v3::projects::mutation::AutoApprovalDiagnostics>,
     ApiError,
@@ -109,26 +108,27 @@ pub async fn get_project_auto_approve(
             &redis,
         )
         .await?;
-    diagnostics.workflow = crate::workflow::project_flag::approve::status(
-        &temporal.client,
-        project_id,
+    diagnostics.schedule = crate::workflow::project_flag::approve::status(
+        project_id.into(),
+        &ro_pool,
     )
     .await
-    .internal_context("reading approval workflow state")?;
+    .internal_context("reading approval schedule")?;
     diagnostics.can_auto_approve &= !diagnostics
-        .workflow
+        .schedule
         .as_ref()
-        .is_some_and(|state| state.auto_approve_blocked);
+        .is_some_and(|state| state.blocked);
     Ok(web::Json(diagnostics))
 }
 
-/// Cancel delayed automatic approval for the current review, waiting for workflow acknowledgement.
+/// Cancel scheduled review outcomes (automatic approval or withhold) for the
+/// rest of the current review.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("id" = ProjectId, Path)),
-    responses((status = OK, body = crate::workflow::project_flag::approve::ApprovalStatus), (status = CONFLICT), (status = NOT_FOUND))
+    responses((status = OK, body = crate::workflow::project_flag::approve::OutcomeSchedule), (status = CONFLICT), (status = NOT_FOUND))
 )]
 #[post("/project-auto-approve/{id}/cancel")]
 pub async fn cancel_project_auto_approve(
@@ -137,21 +137,13 @@ pub async fn cancel_project_auto_approve(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<crate::util::temporal::TemporalClient>,
 ) -> Result<
-    web::Json<crate::workflow::project_flag::approve::ApprovalStatus>,
+    web::Json<crate::workflow::project_flag::approve::OutcomeSchedule>,
     ApiError,
 > {
-    cancel_auto_approval(
-        req,
-        path.into_inner(),
-        &pool,
-        &redis,
-        &session_queue,
-        &temporal,
-    )
-    .await
-    .map(web::Json)
+    cancel_auto_approval(req, path.into_inner(), &pool, &redis, &session_queue)
+        .await
+        .map(web::Json)
 }
 
 async fn cancel_auto_approval(
@@ -160,8 +152,7 @@ async fn cancel_auto_approval(
     pool: &PgPool,
     redis: &RedisPool,
     session_queue: &AuthQueue,
-    temporal: &crate::util::temporal::TemporalClient,
-) -> Result<crate::workflow::project_flag::approve::ApprovalStatus, ApiError> {
+) -> Result<crate::workflow::project_flag::approve::OutcomeSchedule, ApiError> {
     let actor = get_user_from_headers(
         &req,
         pool,
@@ -189,52 +180,11 @@ async fn cancel_auto_approval(
             "project is no longer in review"
         )));
     }
-    use crate::workflow::project_flag::{
-        PROJECT_FLAG_TASK_QUEUE, approve::ApproveProjectWorkflow,
-    };
-    let state = tokio::time::timeout(
-        std::time::Duration::from_secs(60),
-        temporal.client.execute_update_with_start_workflow(
-            ApproveProjectWorkflow::run,
-            project_id,
-            ApproveProjectWorkflow::cancel_and_status,
-            (),
-            temporalio_client::WorkflowUpdateWithStartOptions::new(
-                PROJECT_FLAG_TASK_QUEUE,
-                format!("approve-project:{project_id}"),
-                temporalio_client::WorkflowIdConflictPolicy::UseExisting,
-            )
-            .id_reuse_policy(
-                temporalio_client::WorkflowIdReusePolicy::AllowDuplicate,
-            )
-            .build(),
-        ),
-    )
-    .await
-    .internal_context("waiting for approval cancellation acknowledgement")?
-    .internal_context("updating approval cancellation")?;
-    if state.finished {
-        return Err(ApiError::Conflict(anyhow!(
-            "auto approval already finished"
-        )));
-    }
-    let latest = sqlx::query_scalar!(
-        r#"
-        SELECT delta->>'kind' AS kind
-        FROM project_history
-        WHERE project_id = $1
-            AND occurred_at >= (SELECT queued FROM mods WHERE id = $1)
-            AND delta->>'kind' IN ('auto_approval_scheduled', 'auto_approval_cancelled')
-        ORDER BY occurred_at DESC, id DESC
-        LIMIT 1
-        "#,
-        id.0
-    )
-    .fetch_optional(&mut transaction)
-    .await
-    .internal_context("reading approval cancellation history")?
-    .flatten();
-    if latest.as_deref() != Some("auto_approval_cancelled") {
+    let (newly_blocked, state) =
+        crate::workflow::project_flag::approve::block(id, &mut transaction)
+            .await
+            .internal_context("blocking project scheduled outcomes")?;
+    if newly_blocked {
         DBProject::record_history(
             id,
             Some(actor.user.id.into()),
@@ -251,12 +201,12 @@ async fn cancel_auto_approval(
     Ok(state)
 }
 
-/// List active approval executions using eventually consistent Temporal visibility metadata only.
+/// List the scheduled review outcome of every project in review which has one.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = Vec<crate::workflow::project_flag::approve::ApprovalQueueEntry>))
+    responses((status = OK, body = Vec<crate::workflow::project_flag::approve::OutcomeSchedule>))
 )]
 #[get("/project-auto-approve")]
 pub async fn get_auto_approve_queue(
@@ -264,9 +214,8 @@ pub async fn get_auto_approve_queue(
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<crate::util::temporal::TemporalClient>,
 ) -> Result<
-    web::Json<Vec<crate::workflow::project_flag::approve::ApprovalQueueEntry>>,
+    web::Json<Vec<crate::workflow::project_flag::approve::OutcomeSchedule>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -279,9 +228,9 @@ pub async fn get_auto_approve_queue(
     .await
     .auth_context("authenticating moderator")?;
     Ok(web::Json(
-        crate::workflow::project_flag::approve::queue(&temporal.client)
+        crate::workflow::project_flag::approve::list(&ro_pool)
             .await
-            .internal_context("listing approval workflows")?,
+            .internal_context("listing approval schedules")?,
     ))
 }
 

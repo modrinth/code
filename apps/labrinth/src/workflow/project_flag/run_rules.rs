@@ -2,7 +2,6 @@ use std::{collections::BTreeMap, sync::Arc};
 
 use anyhow::{Context, Result, anyhow};
 
-use super::approve::ApprovalHandle;
 use super::run::RunSnapshot;
 use super::scan_cache::ProjectFlagScanKind;
 use crate::{
@@ -31,8 +30,7 @@ pub(super) async fn reconcile_rules(
     pool: &PgPool,
     project_id: DBProjectId,
     ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    approval_workflow: Option<ApprovalHandle>,
+    outcome_due: bool,
 ) -> Result<()> {
     if !super::project_in_review(pool, project_id.into()).await? {
         return Ok(());
@@ -50,8 +48,7 @@ pub(super) async fn reconcile_rules(
         vec![project_id],
         snapshot,
         Some(ruleset_id),
-        approval_due,
-        approval_workflow.as_ref(),
+        outcome_due,
     )
     .await
 }
@@ -78,7 +75,6 @@ pub(super) async fn scan_batch(
         snapshot,
         None,
         false,
-        None,
     )
     .await
 }
@@ -97,8 +93,7 @@ async fn scan_batch_inner(
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
     deployed_ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    approval_workflow: Option<&ApprovalHandle>,
+    outcome_due: bool,
 ) -> Result<()> {
     let run_id = run.map(|(id, _)| id);
     let snapshot_hash = if run_id.is_none() {
@@ -305,8 +300,7 @@ async fn scan_batch_inner(
                                 &result,
                                 ruleset_id,
                                 manifest_hash,
-                                approval_due,
-                                approval_workflow,
+                                outcome_due,
                             )
                             .await?;
                     }

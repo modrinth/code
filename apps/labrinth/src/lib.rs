@@ -149,20 +149,6 @@ pub fn app_setup(
     });
 
     if enable_background_tasks {
-        // Changes statuses of scheduled projects/versions
-        let pool_ref = pool.clone();
-        // TODO: Clear cache when these are run
-        scheduler.run(Duration::from_secs(60 * 5), move || {
-            let pool_ref = pool_ref.clone();
-            async move {
-                if let Err(e) =
-                    background_task::release_scheduled(pool_ref).await
-                {
-                    warn!("Syncing scheduled releases failed: {e:#}");
-                }
-            }
-        });
-
         let pool_ref = pool.clone();
         let redis_ref = redis_pool.clone();
         let stripe_client_ref = stripe_client.clone();
