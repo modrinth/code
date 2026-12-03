@@ -130,6 +130,9 @@
 						<template #status><Badge :type="message.body.new_status" /></template>
 					</IntlFormatted>
 				</span>
+				<span v-else-if="isReviewWithdrawal(message)">
+					{{ formatMessage(imageMessages.withdrewFromReview) }}
+				</span>
 				<template v-else-if="message.body.type === 'status_change'">
 					<span v-if="message.body.new_status === 'processing'">
 						{{ formatMessage(imageMessages.submittedForReview) }}
@@ -270,6 +273,7 @@ import IssueMessage from '~/components/ui/project-issue-card/issue-message.vue'
 import { isStaff } from '~/helpers/users.js'
 
 import ThreadRoleBadge from './ThreadRoleBadge.vue'
+import { isReviewWithdrawal } from './timeline-utils'
 
 const props = defineProps({
 	message: {
@@ -345,6 +349,10 @@ const imageMessages = defineMessages({
 	review: {
 		id: 'thread.message.review',
 		defaultMessage: 'reviewed the project and set its status to <status>status</status>.',
+	},
+	withdrewFromReview: {
+		id: 'thread.message.withdrew-from-review',
+		defaultMessage: 'withdrew the project from review.',
 	},
 	reviewWithIssues: {
 		id: 'thread.message.review-with-issues',
