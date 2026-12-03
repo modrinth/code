@@ -5,7 +5,9 @@ use std::any::type_name;
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-use crate::auth::checks::{filter_visible_versions, is_visible_project};
+use crate::auth::checks::{
+    filter_visible_versions, is_review_visible_project, is_visible_project,
+};
 use crate::auth::{filter_visible_projects, get_user_from_headers};
 use crate::database::models::notification_item::NotificationBuilder;
 use crate::database::models::project_item::{
@@ -220,7 +222,7 @@ pub async fn random_projects_get(
             .await
             .internal_context("fetching projects by ID")?
             .into_iter()
-            .map(Project::from)
+            .map(|project| Project::from_db_for_viewer(project, false))
             .collect::<Vec<_>>();
 
     Ok(HttpResponse::Ok().json(projects_data))
@@ -412,7 +414,16 @@ pub async fn project_get_internal(
             .await
             .internal_context("failed to check project visibility")?
     {
-        return Ok(web::Json(Project::from(data)));
+        let can_view_review =
+            is_review_visible_project(&data.inner, &user_option, &ro_pool)
+                .await
+                .internal_context(
+                    "failed to check project review visibility",
+                )?;
+        return Ok(web::Json(Project::from_db_for_viewer(
+            data,
+            can_view_review,
+        )));
     }
     Err(ApiError::NotFound(anyhow!("resource not found")))
 }
@@ -2342,7 +2353,7 @@ pub async fn projects_edit(
         }
 
         if let Some(links) = &bulk_edit_project.link_urls {
-            let mut candidate = Project::from(project.clone());
+            let mut candidate = Project::from_db_unredacted(project.clone());
             validate::apply_link_changes(&mut candidate, links);
             let nags = crate::validate::project::validate_link_fields(
                 &candidate,

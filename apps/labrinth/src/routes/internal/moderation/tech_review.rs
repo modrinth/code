@@ -933,7 +933,10 @@ pub async fn search_projects(
         .internal_context("failed to fetch projects")?
         .into_iter()
         .map(|project| {
-            (ProjectId::from(project.inner.id), Project::from(project))
+            (
+                ProjectId::from(project.inner.id),
+                Project::from_db_unredacted(project),
+            )
         })
         .collect::<HashMap<_, _>>();
     let db_threads = DBThread::get_many(&thread_ids, &**pool)

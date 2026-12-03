@@ -713,7 +713,7 @@ async fn load_project_state_with_options(
     .into_iter()
     .map(Version::from)
     .collect::<Vec<_>>();
-    let project = Project::from(data.clone());
+    let project = Project::from_db_unredacted(data.clone());
     let available_categories =
         db_models::categories::Category::list(&mut *transaction, redis)
             .await
@@ -1704,7 +1704,7 @@ mod tests {
                 let updated = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
                 assert_eq!(updated.inner.review_outcome, expected);
                 assert_eq!(updated.inner.in_review, !exits_review);
-                let project = Project::from(updated);
+                let project = Project::from_db_unredacted(updated);
                 assert_eq!(project.review_outcome, expected);
                 assert_eq!(project.in_review, !exits_review);
                 assert_eq!(serde_json::to_value(crate::models::v2::projects::ProjectStatus::from_project(&project)).unwrap(), json!(if !exits_review { "processing" } else if expected == ReviewOutcome::Approved { "approved" } else { "withheld" }));

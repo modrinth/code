@@ -212,7 +212,9 @@ mod tests {
             components: exp::ProjectQuery::default(),
         };
         postcard_round_trip(&project);
-        let response = crate::models::projects::Project::from(project.clone());
+        let response = crate::models::projects::Project::from_db_unredacted(
+            project.clone(),
+        );
         assert_eq!(
             response.status,
             crate::models::v2::projects::ProjectStatus::Approved
@@ -224,7 +226,7 @@ mod tests {
         let mut queued = project;
         queued.inner.in_review = true;
         assert_eq!(
-            crate::models::projects::Project::from(queued).status,
+            crate::models::projects::Project::from_db_unredacted(queued).status,
             crate::models::v2::projects::ProjectStatus::Processing
         );
     }

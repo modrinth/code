@@ -231,8 +231,11 @@ fn minecraft_games(java: bool, bedrock: bool) -> Vec<String> {
     games
 }
 
-impl From<ProjectQueryResult> for Project {
-    fn from(data: ProjectQueryResult) -> Self {
+impl Project {
+    /// Raw conversion from the database model. Callers must go through
+    /// [`Project::from_db_for_viewer`] or [`Project::from_db_unredacted`] so
+    /// that review-state visibility is an explicit decision.
+    fn from_db(data: ProjectQueryResult) -> Self {
         let mut fields: HashMap<String, Vec<serde_json::Value>> =
             HashMap::new();
         let mrpack = data.inner.loaders.iter().any(|loader| loader == "mrpack");
@@ -369,6 +372,28 @@ impl From<ProjectQueryResult> for Project {
 }
 
 impl Project {
+    /// Builds a project response for a specific viewer. Review state
+    /// (`in_review`) is hidden from viewers who are neither moderators nor
+    /// members of the project's team or organization.
+    pub fn from_db_for_viewer(
+        data: ProjectQueryResult,
+        can_view_review: bool,
+    ) -> Self {
+        let mut project = Project::from_db(data);
+        if !can_view_review {
+            project.in_review = false;
+        }
+        project
+    }
+
+    /// Builds a complete project with unredacted review state for internal
+    /// server-side use (rule evaluation, validation, moderation internals).
+    /// Never serialize the result to a viewer who is not a moderator or a
+    /// member of the project's team or organization.
+    pub fn from_db_unredacted(data: ProjectQueryResult) -> Self {
+        Project::from_db(data)
+    }
+
     pub fn effective_visibility(&self) -> ProjectVisibility {
         crate::database::models::DBProject::calculate_effective_visibility(
             self.visibility,
