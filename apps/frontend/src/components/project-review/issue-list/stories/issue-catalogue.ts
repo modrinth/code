@@ -71,6 +71,7 @@ const project: Labrinth.Projects.v3.Project = {
 	published: '2026-01-01T00:00:00.000Z',
 	updated: '2026-01-01T00:00:00.000Z',
 	status: 'processing',
+	in_review: true,
 	license: { id: 'MIT', name: 'MIT License' },
 	downloads: 0,
 	followers: 0,
