@@ -39,10 +39,7 @@
 					aria-hidden="true"
 				/>
 				<ShieldCheckIcon v-else-if="action.id === 'tech-review-pass'" aria-hidden="true" />
-				<ShieldAlertIcon
-					v-else-if="techReviewMode && action.id === 'reject'"
-					aria-hidden="true"
-				/>
+				<ShieldAlertIcon v-else-if="techReviewMode && action.id === 'reject'" aria-hidden="true" />
 				{{ action.label }}
 			</Button>
 		</Tooltip>
@@ -257,11 +254,7 @@ function actionAvailable(outcome: OutcomeAction) {
 	if (outcome === 'withhold' && techReviewMode.value) return false
 	if (heldBy.value) return false
 	if (outcome === 'send-to-review')
-		return (
-			!alreadyInState(outcome) &&
-			!pending.value &&
-			advancingAction.value === undefined
-		)
+		return !alreadyInState(outcome) && !pending.value && advancingAction.value === undefined
 	return (
 		canSubmit.value &&
 		!generating.value &&

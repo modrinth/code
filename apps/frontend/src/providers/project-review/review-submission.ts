@@ -448,8 +448,7 @@ export function createReviewSubmission(
 				throw new Error('Please select tags to remove for inaccurate tags issue.')
 			if (panels.validationErrors.value.length)
 				throw new Error('Complete the required review fields before submitting a review decision.')
-			if (action === 'approve' && !canApprove.value)
-				throw new Error(approvalDisabledReason.value)
+			if (action === 'approve' && !canApprove.value) throw new Error(approvalDisabledReason.value)
 			const techReviewVerdict = action === 'reject' && techReview ? 'unsafe' : undefined
 			if (techReviewVerdict && techReviewRejectDisabledReason.value)
 				throw new Error(techReviewRejectDisabledReason.value)
