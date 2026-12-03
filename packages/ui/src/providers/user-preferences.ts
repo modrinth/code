@@ -24,6 +24,19 @@ const [injectUserPreferencesContext, provideUserPreferencesContext] =
 
 export const injectUserPreferences = injectUserPreferencesContext
 
+const updatePreferencesMutationKey = ['user', 'preferences', 'v3', 'update'] as const
+
+function mergePreferences(
+	preferences: Labrinth.Users.v3.UserPreferences,
+	changes: Labrinth.Users.v3.PartialUserPreferences,
+): Labrinth.Users.v3.UserPreferences {
+	const merged: Record<string, object> = { ...preferences }
+	for (const [section, values] of Object.entries(changes)) {
+		merged[section] = { ...merged[section], ...values }
+	}
+	return merged as Labrinth.Users.v3.UserPreferences
+}
+
 const messages = defineMessages({
 	updateFailedTitle: {
 		id: 'settings.preferences.update-failed.title',
@@ -68,6 +81,7 @@ export function setupUserPreferencesProvider({
 
 	let updateQueue = Promise.resolve()
 	const preferencesMutation = useMutation({
+		mutationKey: updatePreferencesMutationKey,
 		mutationFn: ({
 			userId,
 			preferences,
@@ -82,10 +96,26 @@ export function setupUserPreferencesProvider({
 			)
 			return request
 		},
+		onMutate: async ({ userId, preferences }) => {
+			const queryKey = userPreferencesQueryKey(userId)
+			await queryClient.cancelQueries({ queryKey })
+
+			const previous = queryClient.getQueryData<Labrinth.Users.v3.UserPreferences>(queryKey)
+			if (previous) {
+				queryClient.setQueryData(queryKey, mergePreferences(previous, preferences))
+			}
+
+			return { previous }
+		},
 		onSuccess: (preferences, variables) => {
+			if (queryClient.isMutating({ mutationKey: updatePreferencesMutationKey }) > 1) return
+
 			queryClient.setQueryData(userPreferencesQueryKey(variables.userId), preferences)
 		},
-		onError: (_error, variables) => {
+		onError: (_error, variables, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(userPreferencesQueryKey(variables.userId), context.previous)
+			}
 			void queryClient.invalidateQueries({
 				queryKey: userPreferencesQueryKey(variables.userId),
 			})
