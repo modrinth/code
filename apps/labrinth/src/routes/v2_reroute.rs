@@ -242,6 +242,30 @@ pub fn convert_minecraft_environment_to_v2_side_types(
     }
 }
 
+/// Merges the side types of every environment used across a project's versions.
+///
+/// A side which differs between versions is reported as optional, since the
+/// project supports it but does not always require it. Unknown values are
+/// ignored unless nothing else is known.
+pub fn merge_v2_side_types(
+    side_types: impl IntoIterator<Item = (LegacySideType, LegacySideType)>,
+) -> (LegacySideType, LegacySideType) {
+    use LegacySideType::{Optional, Unknown};
+
+    let merge = |a: LegacySideType, b: LegacySideType| match (a, b) {
+        (Unknown, other) | (other, Unknown) => other,
+        (a, b) if a == b => a,
+        _ => Optional,
+    };
+
+    side_types.into_iter().fold(
+        (Unknown, Unknown),
+        |(client, server), (next_client, next_server)| {
+            (merge(client, next_client), merge(server, next_server))
+        },
+    )
+}
+
 pub fn capitalize_first(input: &str) -> String {
     input
         .chars()
@@ -254,8 +278,30 @@ pub fn capitalize_first(input: &str) -> String {
 mod tests {
     use super::*;
     use crate::models::v2::projects::LegacySideType::{
-        Optional, Required, Unsupported,
+        Optional, Required, Unknown, Unsupported,
     };
+
+    #[test]
+    fn merging_side_types_across_versions() {
+        let client_only = (Required, Unsupported);
+        let client_and_server = (Required, Required);
+        let unknown = (Unknown, Unknown);
+
+        assert_eq!(
+            merge_v2_side_types([client_only, client_and_server]),
+            (Required, Optional)
+        );
+        assert_eq!(
+            merge_v2_side_types([client_and_server, client_only]),
+            (Required, Optional)
+        );
+        assert_eq!(merge_v2_side_types([unknown, client_only]), client_only);
+        assert_eq!(
+            merge_v2_side_types([client_only, client_only]),
+            client_only
+        );
+        assert_eq!(merge_v2_side_types([]), unknown);
+    }
 
     #[test]
     fn v2_v3_side_type_conversion() {

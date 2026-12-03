@@ -192,7 +192,7 @@ impl LegacyProject {
             .filter_map(|v| v.as_str())
             .map(|v| v.to_string())
             .collect();
-        let environment = data
+        let environment: Vec<String> = data
             .fields
             .get("environment")
             .unwrap_or(&Vec::new())
@@ -237,6 +237,17 @@ impl LegacyProject {
                     loaders = loaders.into_iter().unique().collect::<Vec<_>>();
                 }
             }
+        }
+
+        if !environment.is_empty() {
+            (client_side, server_side) = v2_reroute::merge_v2_side_types(
+                environment.iter().map(|environment| {
+                    v2_reroute::convert_v3_environment_to_v2_side_types(
+                        environment,
+                        Some(&og_project_type),
+                    )
+                }),
+            );
         }
 
         let issues_url = data.link_urls.get("issues").map(|l| l.url.clone());
