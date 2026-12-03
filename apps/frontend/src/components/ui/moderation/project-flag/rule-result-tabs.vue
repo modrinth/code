@@ -61,6 +61,8 @@ import { TagCategoryFlagIcon } from '@modrinth/assets'
 import { Tabs, type TabsValue } from '@modrinth/ui'
 import { computed } from 'vue'
 
+import { isEvaluationTimeout } from './test-projects'
+
 const props = defineProps<{
 	result?: ProjectFlagRuleResult
 	error?: string | null
@@ -72,7 +74,9 @@ const activeView = defineModel<TabsValue>('value', { required: true })
 const tabs = computed(() => [
 	{ value: 'issues', label: props.result ? `Flags (${props.result.flags.length})` : 'Flags' },
 	{ value: 'log', label: props.result ? `Log (${props.result.log.length})` : 'Log' },
-	...(props.error != null ? [{ value: 'error', label: 'Error' }] : []),
+	...(props.error != null
+		? [{ value: 'error', label: isEvaluationTimeout(props.error) ? 'Timed out' : 'Error' }]
+		: []),
 	{ value: 'raw', label: 'Raw JSON' },
 ])
 </script>

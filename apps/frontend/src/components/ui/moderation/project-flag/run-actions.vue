@@ -11,8 +11,8 @@
 			<p class="m-0 break-words">
 				Deploy revision <code>{{ runToDeploy.ruleset_id }}</code> for live project reviews? This
 				revision contains the rules and modules tested by this run. The run results are a preview.
-				During live review, projects can be automatically approved or withheld when those actions are
-				enabled.
+				During live review, projects can be automatically approved or withheld when those actions
+				are enabled.
 			</p>
 			<p v-if="deploymentPending" class="m-0 text-secondary">Loading deployment status…</p>
 			<p v-else-if="deploymentError" role="alert" class="m-0 text-red">
@@ -73,7 +73,7 @@
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 
 import type { ProjectFlagRun } from '@modrinth/api-client'
-import { CheckIcon, CopyIcon, DownloadIcon, LoaderCircleIcon, TrashIcon } from '@modrinth/assets'
+import { CheckIcon, CopyIcon, LoaderCircleIcon, TrashIcon } from '@modrinth/assets'
 import {
 	Button,
 	type ButtonMenuOption,
@@ -92,6 +92,8 @@ import {
 	projectFlagRunResultsOptions,
 } from '~/composables/queries/project-flag-run'
 
+import { useRunDataOption } from './run-data-option'
+
 const emit = defineEmits<{ deleted: [id: string] }>()
 defineSlots<{
 	default(props: {
@@ -104,6 +106,7 @@ const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal
 const { addNotification } = injectNotificationManager()
 const queryClient = useQueryClient()
+const runDataOption = useRunDataOption()
 
 const deployModal = useTemplateRef<InstanceType<typeof NewModal>>('deployModal')
 const runToDeploy = ref<ProjectFlagRun | null>(null)
@@ -243,7 +246,10 @@ function runOptions(run: ProjectFlagRun): ButtonMenuOption[] {
 						.then(({ results }) => results.map(({ project }) => project.id).join(', '))
 					if (view.ClipboardItem && clipboard.write) {
 						const text = projectIds.then((ids) => new Blob([ids], { type: 'text/plain' }))
-						await Promise.all([text, clipboard.write([new view.ClipboardItem({ 'text/plain': text })])])
+						await Promise.all([
+							text,
+							clipboard.write([new view.ClipboardItem({ 'text/plain': text })]),
+						])
 					} else {
 						await clipboard.writeText(await projectIds)
 					}
@@ -253,48 +259,7 @@ function runOptions(run: ProjectFlagRun): ButtonMenuOption[] {
 				}
 			},
 		},
-		{
-			id: 'copy-run-json',
-			label: 'Copy run data',
-			icon: CopyIcon,
-			action: async () => {
-				try {
-					if (typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
-						await navigator.clipboard.write([
-							new ClipboardItem({
-								'text/plain': runJson().then((json) => new Blob([json], { type: 'text/plain' })),
-							}),
-						])
-					} else {
-						await navigator.clipboard.writeText(await runJson())
-					}
-					addNotification({ title: 'Run data copied', type: 'success' })
-				} catch {
-					addNotification({ title: 'Could not copy run data', type: 'error' })
-				}
-			},
-			trailingAction: {
-				label: 'Download run data as JSON',
-				icon: DownloadIcon,
-				action: async (event) => {
-					const document = (event.currentTarget as HTMLElement).ownerDocument
-					const view = document.defaultView
-					if (!view) return
-
-					try {
-						const blob = new Blob([await runJson()], { type: 'application/json' })
-						const url = view.URL.createObjectURL(blob)
-						const link = document.createElement('a')
-						link.href = url
-						link.download = `project-flag-run-${run.id}.json`
-						link.click()
-						view.setTimeout(() => view.URL.revokeObjectURL(url), 1000)
-					} catch {
-						addNotification({ title: 'Could not download run data', type: 'error' })
-					}
-				},
-			},
-		},
+		runDataOption(`project-flag-run-${run.id}.json`, runJson),
 		{
 			id: 'deploy-run',
 			label: alreadyDeployed ? 'Rules already deployed' : 'Deploy tested rules',

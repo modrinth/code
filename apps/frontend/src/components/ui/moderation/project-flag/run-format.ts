@@ -28,7 +28,10 @@ export function formatDate(value: string, withTime = false) {
 }
 
 export function formatDuration(startedAt: string, completedAt: string, exact = false) {
-	const milliseconds = Math.max(0, Date.parse(completedAt) - Date.parse(startedAt))
+	return formatDurationMs(Math.max(0, Date.parse(completedAt) - Date.parse(startedAt)), exact)
+}
+
+export function formatDurationMs(milliseconds: number, exact = false) {
 	const hours = Math.floor(milliseconds / 3_600_000)
 	const minutes = Math.floor(milliseconds / 60_000) % 60
 	const seconds = (milliseconds % 60_000) / 1_000

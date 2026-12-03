@@ -104,7 +104,11 @@
 				</div>
 			</ProjectList>
 
-			<ProjectDetail :key="selectedRow?.project.id" :result="selectedRow" />
+			<ProjectDetail
+				:key="selectedRow?.project.id"
+				:result="selectedRow"
+				:total-rules="totalRules"
+			/>
 		</div>
 	</section>
 </template>
@@ -113,6 +117,7 @@
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 
 import type {
+	Labrinth,
 	ListProjectFlagRunResultsParams,
 	ProjectFlagRun,
 	ProjectFlagRunResult,
@@ -146,6 +151,7 @@ import {
 	projectFlagRunResultsProgressOptions,
 } from '~/composables/queries/project-flag-run'
 
+import { compareProjectIds } from '../test-projects'
 import ProjectDetail from './project-detail.vue'
 import ProjectList from './project-list.vue'
 import { useResultProjects, useResultProjectOwners } from './use-result-projects'
@@ -171,6 +177,11 @@ const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'id' | 'status'> & Partial<ProjectFlagRun>
 	category: Category
 	projectId?: string
+	totalRules?: number
+	local?: {
+		results: ProjectFlagRunResult[]
+		projects: Labrinth.Projects.v3.Project[]
+	}
 }>()
 const emit = defineEmits<{ changeCategory: [category: Category]; selectProject: [id: string] }>()
 const client = injectModrinthClient()
@@ -220,6 +231,7 @@ watch(
 )
 const needsAllResults = computed(
 	() =>
+		!!props.local ||
 		selectedRules.value.length > 0 ||
 		selectedFlagKeys.value.length > 1 ||
 		projectTypeFilterActive.value,
@@ -240,7 +252,7 @@ const projectLocation = useQuery(
 const fullResults = useQuery(
 	computed(() => ({
 		...projectFlagRunResultsOptions(client, props.run, serverFilters.value),
-		enabled: needsAllResults.value,
+		enabled: !props.local && needsAllResults.value,
 	})),
 )
 const categoryFilters = computed(() => ({
@@ -260,8 +272,9 @@ const filterResults = useQuery(
 	computed(() => ({
 		...projectFlagRunResultsOptions(client, props.run, categoryFilters.value),
 		enabled: () =>
-			loadFilterOptions.value ||
-			(props.category !== 'all' && !!freshAllRunResults(queryClient, props.run)),
+			!props.local &&
+			(loadFilterOptions.value ||
+				(props.category !== 'all' && !!freshAllRunResults(queryClient, props.run))),
 		refetchInterval: false,
 		refetchOnWindowFocus: false,
 	})),
@@ -279,19 +292,67 @@ const pagedResults = useQuery(
 	})),
 )
 const { data: allResultsPage } = useQuery(
-	computed(() => projectFlagRunResultsPageOptions(client, props.run, PAGE_SIZE, 0)),
+	computed(() => ({
+		...projectFlagRunResultsPageOptions(client, props.run, PAGE_SIZE, 0),
+		enabled: !props.local,
+	})),
 )
-const data = computed(() => fullResults.data.value?.results)
+function belongsToCategory(row: ProjectFlagRunResult, category: Category) {
+	switch (category) {
+		case 'flagged':
+			return row.num_flags > 0
+		case 'approvable':
+			return row.proposed_review_outcome === 'approved'
+		case 'errors':
+			return row.error !== null
+		case 'all':
+			return true
+	}
+}
+
+const localProjectsById = computed(
+	() => new Map(props.local?.projects.map((project) => [project.id, project])),
+)
+const localCategoryRows = computed(() =>
+	props.local?.results.filter((row) => belongsToCategory(row, props.category)),
+)
+const localSortedRows = computed(() =>
+	localCategoryRows.value?.slice().sort((a, b) => {
+		const projectA = localProjectsById.value.get(a.project.id)
+		const projectB = localProjectsById.value.get(b.project.id)
+		let difference = 0
+		switch (sort.value) {
+			case 'project_name':
+				difference = a.project.title.localeCompare(b.project.title, 'en')
+				break
+			case 'flag_count':
+				difference = b.num_flags - a.num_flags
+				break
+			case 'submitted':
+			case 'created':
+			case 'updated': {
+				const field = { submitted: 'queued', created: 'published', updated: 'updated' } as const
+				const dateField = field[sort.value]
+				const timeA = projectA?.[dateField]
+				const timeB = projectB?.[dateField]
+				difference = (timeB ? Date.parse(timeB) : 0) - (timeA ? Date.parse(timeA) : 0)
+				break
+			}
+		}
+		return difference || compareProjectIds(a.project.id, b.project.id)
+	}),
+)
+const data = computed(() => localSortedRows.value ?? fullResults.data.value?.results)
 const resultPage = pagedResults.data
-const filterData = computed(() => filterResults.data.value?.results)
+const filterData = computed(() => localCategoryRows.value ?? filterResults.data.value?.results)
 const activeResults = computed(() => (needsAllResults.value ? fullResults : pagedResults))
 const activeQuery = computed(() =>
 	locatingProjectInPages.value ? projectLocation : activeResults.value,
 )
-const isPending = computed(() => activeQuery.value.isPending.value)
-const isError = computed(() => activeQuery.value.isError.value)
-const error = computed(() => activeQuery.value.error.value)
-const isFetching = computed(() => activeQuery.value.isFetching.value)
+const isPending = computed(() => !props.local && activeQuery.value.isPending.value)
+const isError = computed(() => !props.local && activeQuery.value.isError.value)
+const error = computed(() => (props.local ? null : activeQuery.value.error.value))
+const isFetching = computed(() => !props.local && activeQuery.value.isFetching.value)
 const refetch = () => activeQuery.value.refetch()
 
 function loadResultFilters() {
@@ -314,11 +375,15 @@ function useCategoryCount(
 	const { data: count } = useQuery(
 		computed(() => ({
 			...projectFlagRunResultsPageOptions(client, props.run, 1, 0, { status: category }),
-			enabled: !!allResultsPage.value && summaryCount() == null,
+			enabled: !props.local && !!allResultsPage.value && summaryCount() == null,
 			select: (page: ProjectFlagRunResults) => page.total,
 		})),
 	)
-	return computed(() => summaryCount() ?? count.value)
+	return computed(() =>
+		props.local
+			? props.local.results.filter((row) => belongsToCategory(row, category)).length
+			: (summaryCount() ?? count.value),
+	)
 }
 const flaggedCount = useCategoryCount('flagged', () => allResultsPage.value?.total_flagged)
 const approvableCount = useCategoryCount(
@@ -331,6 +396,7 @@ const errorCount = useCategoryCount(
 )
 const tabCounts = computed(() => ({
 	all:
+		props.local?.results.length ??
 		allResultsPage.value?.total ??
 		Math.max(0, (props.run.num_scanned ?? 0) - (props.run.num_skipped ?? 0)),
 	flagged: flaggedCount.value,
@@ -374,13 +440,19 @@ const flagKeyOptions = computed(() => {
 		.map(([value, count]) => ({ value, label: `${value} (${count.toLocaleString('en-US')})` }))
 })
 const projectTypeOptions = computed(() => {
+	const projects = props.local
+		? flagFilteredRows.value.flatMap((row) => {
+				const project = localProjectsById.value.get(row.project.id)
+				return project ? [project] : []
+			})
+		: filterProjects.value
 	const counts = new Map<string, number>()
-	for (const project of filterProjects.value ?? []) {
+	for (const project of projects ?? []) {
 		for (const type of new Set(project.project_types)) {
 			counts.set(type, (counts.get(type) ?? 0) + 1)
 		}
 	}
-	const countsAvailable = filterProjects.value !== undefined
+	const countsAvailable = projects !== undefined
 	return Object.keys(PROJECT_TYPE_ICONS)
 		.filter((type) => type !== 'project')
 		.map((value) => {
@@ -448,12 +520,15 @@ const {
 	refetchProjectTypes,
 } = useResultProjects(
 	() => flagFilteredRows.value.map((row) => row.project.id),
-	() => projectTypeFilterActive.value,
+	() => !props.local && projectTypeFilterActive.value,
+)
+const projectDetailsById = computed(() =>
+	props.local ? localProjectsById.value : filterProjectsById.value,
 )
 const categoryRows = computed(() => {
 	if (!projectTypeFilterActive.value) return flagFilteredRows.value
 	return flagFilteredRows.value.filter((row) =>
-		filterProjectsById.value
+		projectDetailsById.value
 			.get(row.project.id)
 			?.project_types.some((type) => selectedProjectTypes.value.includes(type)),
 	)
@@ -543,7 +618,7 @@ watch(
 	{ immediate: true },
 )
 watch(categoryTotal, (total) => {
-	if (!activeResults.value.data.value) return
+	if (!props.local && !activeResults.value.data.value) return
 	const lastPageOffset = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) * PAGE_SIZE
 	pageOffset.value = Math.min(pageOffset.value, lastPageOffset)
 })
@@ -583,8 +658,8 @@ const selectedRow = computed(
 
 const { projectsById, ownersByProject } = useResultProjectOwners(
 	() => pageRows.value.map((row) => row.project.id),
-	() => projectTypeFilterActive.value && filterProjects.value !== undefined,
-	(id) => filterProjectsById.value.get(id),
+	() => !!props.local || (projectTypeFilterActive.value && filterProjects.value !== undefined),
+	(id) => projectDetailsById.value.get(id),
 )
 
 function showCategory(value: TabsValue) {
@@ -620,7 +695,11 @@ const emptyMessage = computed(() => {
 		return
 	if (searchTerm.value) return 'No projects on this page match your search.'
 	if (hasFilters.value) return 'No projects match your filters.'
-	if (props.category === 'all') return 'No project results yet.'
+	if (props.category === 'all') {
+		return props.local && typeof props.run.status === 'object'
+			? 'Waiting for the first project results…'
+			: 'No project results yet.'
+	}
 	return typeof props.run.status === 'string'
 		? 'No projects in this group.'
 		: 'No projects in this group yet. Results refresh automatically.'

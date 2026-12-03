@@ -1,5 +1,6 @@
 const DB_NAME = 'modrinth-moderation'
-const DB_VERSION = 3
+const DB_VERSION = 4
+export const TEMPORARY_FLAG_TEST_RUN_STORE = 'flag-test-runs'
 
 function hasIndexedDb(): boolean {
 	return typeof window !== 'undefined' && typeof indexedDB !== 'undefined'
@@ -20,6 +21,10 @@ function openDatabase(): Promise<IDBDatabase> {
 			if (!db.objectStoreNames.contains('queue')) {
 				db.createObjectStore('queue')
 			}
+			// When Batch tests is removed, drop this registration and delete the store and its saved runs in the next database upgrade.
+			if (!db.objectStoreNames.contains(TEMPORARY_FLAG_TEST_RUN_STORE)) {
+				db.createObjectStore(TEMPORARY_FLAG_TEST_RUN_STORE)
+			}
 		}
 
 		request.onsuccess = () => resolve(request.result)
@@ -28,7 +33,7 @@ function openDatabase(): Promise<IDBDatabase> {
 	})
 }
 
-function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
+export function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		request.onsuccess = () => resolve(request.result)
 		request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'))
@@ -47,6 +52,17 @@ export async function dbGet<T>(store: string, key: IDBValidKey): Promise<T | nul
 	}
 }
 
+export async function dbGetAll<T>(store: string, range: IDBKeyRange): Promise<T[]> {
+	if (!hasIndexedDb()) throw new Error('IndexedDB unavailable')
+	const db = await openDatabase()
+	try {
+		const tx = db.transaction(store, 'readonly')
+		return await requestToPromise<T[]>(tx.objectStore(store).getAll(range))
+	} finally {
+		db.close()
+	}
+}
+
 export async function dbPut<T>(store: string, key: IDBValidKey, value: T): Promise<void> {
 	if (!hasIndexedDb()) return
 	const db = await openDatabase()
@@ -55,7 +71,7 @@ export async function dbPut<T>(store: string, key: IDBValidKey, value: T): Promi
 		tx.objectStore(store).put(value, key)
 		await new Promise<void>((resolve, reject) => {
 			tx.oncomplete = () => resolve()
-			tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'))
+			tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'))
 		})
 	} finally {
 		db.close()

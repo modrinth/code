@@ -2,6 +2,9 @@
 	<div class="min-w-0 self-start">
 		<section class="flex min-w-0 flex-col gap-4" aria-label="Project scan results">
 			<template v-if="result">
+				<p v-if="totalRules && ruleEntries.length < totalRules" class="m-0 text-sm text-secondary">
+					{{ ruleEntries.length }} of {{ totalRules }} rules checked
+				</p>
 				<section v-if="retainedFlags.length" class="flex flex-col gap-2">
 					<h3 class="m-0 text-base font-medium text-primary">
 						Resolved · Retained ({{ retainedFlags.length }})
@@ -56,7 +59,7 @@ import { computed } from 'vue'
 import FlagCard from './flag-card.vue'
 import RuleCard from './rule-card.vue'
 
-const props = defineProps<{ result?: ProjectFlagRunResult }>()
+const props = defineProps<{ result?: ProjectFlagRunResult; totalRules?: number }>()
 const outcomes = {
 	approved: { label: 'Auto approve', type: 'success' },
 	manual: { label: 'Manual review', type: 'warning' },

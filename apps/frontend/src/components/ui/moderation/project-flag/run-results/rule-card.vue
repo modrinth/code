@@ -23,7 +23,7 @@
 				</span>
 			</div>
 			<TagItem v-if="rule.error !== null" class="shrink-0" style="--_color: var(--color-red)">
-				Error
+				{{ isEvaluationTimeout(rule.error) ? 'Timed out' : 'Error' }}
 			</TagItem>
 			<ButtonLink
 				v-if="rule.name !== null"
@@ -68,6 +68,7 @@ import { ref, useId, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 import RuleResultTabs from '../rule-result-tabs.vue'
+import { isEvaluationTimeout } from '../test-projects'
 
 const props = defineProps<{
 	rule: ProjectFlagRunResult['rules'][string]

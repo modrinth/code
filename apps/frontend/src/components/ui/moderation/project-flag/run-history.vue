@@ -58,13 +58,8 @@
 				<Button :disabled="isFetching" @click="refetch()">Try again</Button>
 			</div>
 			<ul v-if="runs.length" class="m-0 flex list-none flex-col gap-3 p-0">
-				<li
-					v-for="run in runs"
-					:key="run.id"
-					class="shadow-card flex min-w-0 cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4 transition-[border-color,filter] hover:brightness-125"
-					@click="navigateTo(runPath(run.id))"
-				>
-					<div class="flex flex-wrap items-center gap-2">
+				<RunHistoryCard v-for="run in runs" :key="run.id" @open="navigateTo(runPath(run.id))">
+					<template #heading>
 						<NuxtLink
 							:to="runPath(run.id)"
 							:aria-label="`View run from ${formatDate(run.started_at, true)}`"
@@ -80,42 +75,37 @@
 							</time>
 						</NuxtLink>
 						<ProjectFlagScanBadge :run="run" :num-workers="activity?.num_workers" />
-					</div>
+					</template>
 
-					<div class="flex flex-wrap items-center gap-2 sm:ml-auto">
+					<template #counts>
 						<ProjectFlagRunCountBadges :run="run" />
-						<div class="shrink-0" @click.stop>
-							<TeleportOverflowMenu
-								type="quiet"
-								:disabled="busy"
-								:label="`Options for run ${run.id}`"
-								tooltip="Run options"
-								:options="runOptions(run)"
-							>
-								<MoreHorizontalIcon aria-hidden="true" />
-							</TeleportOverflowMenu>
-						</div>
-					</div>
-
-					<div
-						class="flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-secondary"
-					>
-						<span>Started by</span>
-						<NuxtLink
-							v-if="run.started_by"
-							:to="`/user/${run.started_by.id}`"
-							class="ml-0.5 inline-flex min-w-0 items-center gap-2 font-medium text-contrast hover:underline"
-							@click.stop
+					</template>
+					<template #actions>
+						<TeleportOverflowMenu
+							type="quiet"
+							:disabled="busy"
+							:label="`Options for run ${run.id}`"
+							tooltip="Run options"
+							:options="runOptions(run)"
 						>
-							<Avatar :src="starterAvatars.get(run.started_by.id)" size="1.5rem" circle no-shadow />
-							<span class="break-all">{{ run.started_by.username }}</span>
-						</NuxtLink>
-						<span v-else>unknown user</span>
-						<time v-tooltip="formatDate(run.started_at, true)" :datetime="run.started_at">
-							{{ formatRelativeTime(run.started_at) }}
-						</time>
-					</div>
-				</li>
+							<MoreHorizontalIcon aria-hidden="true" />
+						</TeleportOverflowMenu>
+					</template>
+					<span>Started by</span>
+					<NuxtLink
+						v-if="run.started_by"
+						:to="`/user/${run.started_by.id}`"
+						class="ml-0.5 inline-flex min-w-0 items-center gap-2 font-medium text-contrast hover:underline"
+						@click.stop
+					>
+						<Avatar :src="starterAvatars.get(run.started_by.id)" size="1.5rem" circle no-shadow />
+						<span class="break-all">{{ run.started_by.username }}</span>
+					</NuxtLink>
+					<span v-else>unknown user</span>
+					<time v-tooltip="formatDate(run.started_at, true)" :datetime="run.started_at">
+						{{ formatRelativeTime(run.started_at) }}
+					</time>
+				</RunHistoryCard>
 			</ul>
 			<p
 				v-else-if="data"
@@ -234,6 +224,7 @@ import ProjectIdsInput from '../ProjectIdsInput.vue'
 import ProjectFlagRunActions from './run-actions.vue'
 import ProjectFlagRunCountBadges from './run-count-badges.vue'
 import { formatDate, formatRunStatus } from './run-format'
+import RunHistoryCard from './run-history-card.vue'
 import ProjectFlagScanBadge from './scan-badge.vue'
 
 const client = injectModrinthClient()

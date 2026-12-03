@@ -32,42 +32,7 @@
 			<div
 				class="flex min-h-0 min-w-0 flex-col gap-2 border-0 border-solid border-surface-4 p-2 max-[420px]:border-b"
 			>
-				<div class="flex items-center gap-1">
-					<Combobox
-						:model-value="selectedListName"
-						:options="listOptions"
-						:disabled="disabled"
-						class="min-w-0 flex-1"
-						placeholder="Project list"
-						trigger-size="sm"
-						dropdown-min-width="12rem"
-						@update:model-value="selectList"
-					/>
-					<IconButton
-						v-tooltip="'Edit project list'"
-						class="shrink-0"
-						label="Edit project list"
-						aria-haspopup="dialog"
-						size="sm"
-						:circular="false"
-						:disabled="disabled || !selectedListName"
-						@click="openListEditor(selectedListName)"
-					>
-						<EditIcon aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						v-tooltip="'New project list'"
-						class="shrink-0"
-						label="New project list"
-						aria-haspopup="dialog"
-						size="sm"
-						:circular="false"
-						:disabled="disabled"
-						@click="openListEditor()"
-					>
-						<PlusIcon aria-hidden="true" />
-					</IconButton>
-				</div>
+				<TestProjectListPicker :project-lists="projectLists" :disabled="disabled" />
 				<ul class="m-0 flex min-h-0 list-none flex-col gap-1 overflow-y-auto p-0">
 					<li
 						v-for="id in projectIds"
@@ -146,181 +111,37 @@
 			</section>
 			<p v-else class="m-0 p-3 text-sm text-secondary">Add projects to test this rule.</p>
 		</div>
-		<NewModal
-			ref="listModal"
-			:header="editingListName ? 'Edit project list' : 'New project list'"
-			width="100%"
-			max-width="36rem"
-			:initial-focus="() => listForm?.querySelector('input') ?? null"
-		>
-			<form
-				:id="listFormId"
-				ref="listForm"
-				class="flex flex-col gap-4"
-				@submit.prevent="saveList"
-			>
-				<div class="flex flex-col gap-2">
-					<label :for="listNameId" class="text-sm font-medium text-contrast">List name</label>
-					<Input
-						:id="listNameId"
-						v-model="draftListName"
-						:disabled="disabled"
-						autocomplete="off"
-						@input="listError = ''"
-					/>
-				</div>
-				<div class="flex flex-col gap-2">
-					<span class="text-sm font-medium text-contrast">
-						Projects ({{ draftProjectIds.length }})
-					</span>
-					<Combobox
-						:options="addOptions"
-						:search-value="searchInput"
-						:no-options-message="
-							searchPending
-								? 'Searching…'
-								: searchError
-									? 'Could not search projects'
-									: 'No projects found'
-						"
-						:sync-with-selection="false"
-						:show-chevron="false"
-						:disabled="disabled"
-						:min-search-length-to-open="1"
-						:search-input-attrs="{
-							'aria-label': 'Add test projects',
-							class: '[&::-webkit-search-cancel-button]:hidden',
-						}"
-						searchable
-						disable-search-filter
-						search-placeholder="Project name, id or slug"
-						search-type="search"
-						search-name="flag-rule-add-test-projects"
-						search-autocomplete="off"
-						:search-spellcheck="false"
-						@search-input="searchInput = $event"
-						@select="addFromOption"
-					/>
-					<ul
-						v-if="draftProjectIds.length"
-						class="m-0 max-h-40 list-none overflow-y-auto rounded-xl bg-surface-3 p-1"
-					>
-						<li
-							v-for="id in draftProjectIds"
-							:key="id"
-							class="flex items-center gap-2 px-2 py-1 text-sm"
-						>
-							<Avatar :src="draftProjects.get(id)?.icon_url ?? undefined" size="1.5rem" no-shadow />
-							<span class="min-w-0 flex-1 truncate">{{ draftProjects.get(id)?.title ?? id }}</span>
-							<IconButton
-								v-tooltip="'Remove project'"
-								:label="`Remove ${draftProjects.get(id)?.title ?? id}`"
-								:disabled="disabled"
-								type="quiet"
-								size="xs"
-								@click="removeDraftProject(id)"
-							>
-								<TrashIcon aria-hidden="true" />
-							</IconButton>
-						</li>
-					</ul>
-					<div
-						v-if="draftProjectIds.length"
-						class="min-w-0 rounded-xl border border-solid border-surface-5 bg-surface-3 p-2"
-					>
-						<div class="flex items-center justify-between gap-2">
-							<span class="text-sm text-secondary">Project IDs</span>
-							<CopyCode type="button" :text="draftProjectIdsText" display-text="Copy IDs" />
-						</div>
-						<pre
-							class="m-0 mt-2 max-h-24 overflow-auto whitespace-pre-wrap break-words font-mono text-xs"
-							tabindex="0"
-							aria-label="Project IDs"
-							v-text="draftProjectIdsText"
-						/>
-					</div>
-				</div>
-				<div class="flex flex-col gap-2">
-					<label :for="importInputId" class="text-sm text-secondary">
-						Add comma-separated project IDs
-					</label>
-					<Textarea
-						:id="importInputId"
-						v-model="importInput"
-						:rows="5"
-						:spellcheck="false"
-						:disabled="disabled"
-						:error="Boolean(importError)"
-						:aria-describedby="importError ? importErrorId : undefined"
-						@input="importError = ''"
-					/>
-					<p v-if="importError" :id="importErrorId" role="alert" class="m-0 text-sm text-red">
-						{{ importError }}
-					</p>
-					<Button
-						class="self-start"
-						:disabled="disabled || !importInput.trim()"
-						@click="addImportedIds"
-					>
-						Add IDs
-					</Button>
-				</div>
-				<p v-if="listError" role="alert" class="m-0 text-sm text-red">{{ listError }}</p>
-			</form>
-			<template #actions>
-				<div class="flex justify-end gap-2">
-					<Button @click="listModal?.hide()">Cancel</Button>
-					<Button
-						native-type="submit"
-						:form="listFormId"
-						type="colored"
-						color="brand"
-						:disabled="disabled || !draftListName.trim()"
-					>
-						Save list
-					</Button>
-				</div>
-			</template>
-		</NewModal>
 	</section>
 </template>
 
 <script setup lang="ts">
-import type {
-	EvalProjectFlagRuleRequest,
-	Labrinth,
-	ProjectFlagEvaluationResult,
-	ProjectFlagRuleParams,
-} from '@modrinth/api-client'
-import { ModrinthServerError } from '@modrinth/api-client'
-import { EditIcon, PlayIcon, PlusIcon, SquareTextIcon, TrashIcon } from '@modrinth/assets'
+import type { EvalProjectFlagRuleRequest, ProjectFlagRuleParams } from '@modrinth/api-client'
+import { PlayIcon, SquareTextIcon } from '@modrinth/assets'
 import {
 	Avatar,
 	Button,
-	Combobox,
-	type ComboboxOption,
 	CopyCode,
 	IconButton,
-	Input,
 	injectModrinthClient,
-	NewModal,
 	type TabsValue,
-	Textarea,
 } from '@modrinth/ui'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { refDebounced, useLocalStorage } from '@vueuse/core'
-import { computed, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useLocalStorage } from '@vueuse/core'
+import { computed, ref, watch } from 'vue'
 
 import PanelDivider from '~/components/project-review/tech-review/panel-divider.vue'
 import { projectFlagProjectContextQueryKey } from '~/composables/queries/project-flag'
 
 import RuleResultTabs from '../../rule-result-tabs.vue'
+import TestProjectListPicker from '../../test-project-list-picker.vue'
+import {
+	evaluateTestProjects,
+	formatRequestError,
+	isEvaluationTimeout,
+	testProjectDetailsOptions,
+} from '../../test-projects'
+import { useTestProjectIds } from '../../use-test-project-ids'
 
-const projectIdPattern = /^[A-Za-z0-9]{1,11}$/
-const base62Digits = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
-const defaultListName = 'Default'
-const projectDetailsBatchSize = 100
-const ruleEvaluationBatchSize = 20
 const setRuleContextLabel = 'Set rule context with this project'
 const emit = defineEmits<{ setRuleContext: [projectId: string] }>()
 const props = defineProps<{
@@ -330,51 +151,8 @@ const props = defineProps<{
 	canTest: boolean
 	disabled: boolean
 }>()
-const accountId = useAuthState().value.user?.id ?? ''
-const legacyTestProjects = useLocalStorage<Partial<Record<string, string[]>>>(
-	`moderation-project-flag-test-projects:${accountId}`,
-	{},
-	{ initOnMounted: true, writeDefaults: false },
-)
-const savedLists = useLocalStorage<{ lists: Record<string, string[]>; selectedName: string }>(
-	`moderation-project-flag-test-project-lists:${accountId}`,
-	{ lists: {}, selectedName: '' },
-	{ initOnMounted: true },
-)
-const listNames = computed(() => Object.keys(savedLists.value.lists))
-const selectedListName = computed(() => {
-	const { lists, selectedName } = savedLists.value
-	return Object.hasOwn(lists, selectedName) ? selectedName : (listNames.value[0] ?? '')
-})
-const listOptions = computed(() => listNames.value.map((name) => ({ label: name, value: name })))
-const projectIds = computed(() => savedLists.value.lists[selectedListName.value] ?? [])
-
-onMounted(() => {
-	if (!listNames.value.length) {
-		const legacyIds =
-			legacyTestProjects.value.shared ??
-			Object.values(legacyTestProjects.value).flatMap((ids) => ids ?? [])
-		savedLists.value = {
-			lists: { [defaultListName]: [...new Set(legacyIds)] },
-			selectedName: defaultListName,
-		}
-	}
-
-	const id = props.initialProjectId
-	if (id && !projectIds.value.includes(id)) {
-		const selectedName = selectedListName.value
-		savedLists.value = {
-			lists: { ...savedLists.value.lists, [selectedName]: [...projectIds.value, id] },
-			selectedName,
-		}
-	}
-})
-
-function selectList(name: string) {
-	savedLists.value = { ...savedLists.value, selectedName: name }
-	activeProjectId.value = undefined
-}
-
+const projectLists = useTestProjectIds(props.initialProjectId)
+const { busy: listsBusy, loadError: listsError, selectedListName, projectIds } = projectLists
 const savedProjectListWidth = useLocalStorage('moderation-flag-rule-test-list-width', 0)
 const testPanesStyle = computed(() => ({
 	'--project-list-width': savedProjectListWidth.value
@@ -384,6 +162,9 @@ const testPanesStyle = computed(() => ({
 const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const activeProjectId = ref<string>()
+watch(selectedListName, () => {
+	activeProjectId.value = undefined
+})
 const activeId = computed({
 	get: () =>
 		activeProjectId.value && projectIds.value.includes(activeProjectId.value)
@@ -394,171 +175,14 @@ const activeId = computed({
 	},
 })
 const activeView = ref<TabsValue>('issues')
-const searchInput = ref('')
-const query = refDebounced(
-	computed(() => searchInput.value.trim()),
-	250,
-)
-const listModal = useTemplateRef<InstanceType<typeof NewModal>>('listModal')
-const listForm = useTemplateRef<HTMLFormElement>('listForm')
-const listFormId = useId()
-const listNameId = `${listFormId}-name`
-const importInputId = `${listFormId}-ids`
-const importErrorId = `${listFormId}-error`
-const editingListName = ref('')
-const draftListName = ref('')
-const draftProjectIds = ref<string[]>([])
-const draftProjectIdsText = computed(() => draftProjectIds.value.join(', '))
-const listError = ref('')
-const importInput = ref('')
-const importError = ref('')
-
-function* projectBatches(ids: string[], batchSize: number) {
-	for (let offset = 0; offset < ids.length; offset += batchSize) {
-		yield ids.slice(offset, offset + batchSize)
-	}
-}
-
-function projectDetailsOptions(ids: string[]) {
-	return queryOptions({
-		queryKey: ['moderation', 'project-flag', 'test-projects', ids] as const,
-		queryFn: async ({ signal }) => {
-			const projects: Labrinth.Projects.v2.Project[] = []
-			for (const batch of projectBatches(ids, projectDetailsBatchSize)) {
-				signal.throwIfAborted()
-				projects.push(...(await client.labrinth.projects_v2.getMultiple(batch)))
-			}
-			return projects
-		},
-		enabled: ids.length > 0,
-		staleTime: 60_000,
-	})
-}
-
-const { data: projectDetails } = useQuery(computed(() => projectDetailsOptions(projectIds.value)))
-const { data: draftProjectDetails } = useQuery(
-	computed(() => ({
-		...projectDetailsOptions(draftProjectIds.value),
-		placeholderData: (previous) => previous,
-	})),
+const { data: projectDetails } = useQuery(
+	computed(() => testProjectDetailsOptions(client, projectIds.value)),
 )
 const projects = computed(
 	() => new Map(projectDetails.value?.map((project) => [project.id, project])),
 )
-const draftProjects = computed(
-	() => new Map(draftProjectDetails.value?.map((project) => [project.id, project])),
-)
 function projectName(id: string) {
 	return projects.value.get(id)?.title ?? id
-}
-
-const {
-	data: search,
-	isPending: searchPending,
-	isError: searchError,
-} = useQuery(
-	computed(() => ({
-		queryKey: ['moderation', 'project-flag', 'test-project-search', query.value] as const,
-		queryFn: async ({ queryKey: [, , , term] }) => {
-			const [search, exact] = await Promise.all([
-				client.labrinth.projects_v2.search({ query: term, limit: 10 }),
-				/^[\w-]+$/.test(term)
-					? client.labrinth.projects_v2.get(term).catch(() => undefined)
-					: undefined,
-			])
-			return { hits: search.hits, exact }
-		},
-		enabled: Boolean(query.value),
-		staleTime: 30_000,
-	})),
-)
-
-function normalizeProjectId(input: string) {
-	return input.trim().replace(/^0+(?=.)/, '')
-}
-
-function isProjectId(id: string) {
-	if (!projectIdPattern.test(id)) return false
-	const value = Array.from(id).reduce(
-		(acc, digit) => acc * 62n + BigInt(base62Digits.indexOf(digit)),
-		0n,
-	)
-	return value < 1n << 64n
-}
-
-const addOptions = computed<ComboboxOption<string>[]>(() => {
-	const term = searchInput.value.trim()
-	if (!term) return []
-	if (term !== query.value || searchPending.value) return []
-	const options = new Map<string, ComboboxOption<string>>()
-	const exact = search.value?.exact
-	if (exact) options.set(exact.id, { label: exact.title, subLabel: exact.slug, value: exact.id })
-	for (const hit of search.value?.hits ?? []) {
-		if (!options.has(hit.project_id))
-			options.set(hit.project_id, { label: hit.title, subLabel: hit.slug, value: hit.project_id })
-	}
-	for (const id of draftProjectIds.value) options.delete(id)
-	const id = normalizeProjectId(term)
-	if (isProjectId(id) && !exact && !options.has(id) && !draftProjectIds.value.includes(id)) {
-		options.set(id, { label: `Add ID ${id}`, value: id })
-	}
-	return [...options.values()]
-})
-
-function openListEditor(name = '') {
-	editingListName.value = name
-	draftListName.value = name
-	draftProjectIds.value = name ? [...(savedLists.value.lists[name] ?? [])] : []
-	listError.value = ''
-	importInput.value = ''
-	importError.value = ''
-	searchInput.value = ''
-	listModal.value?.show()
-}
-
-function addDraftProjects(ids: string[]) {
-	draftProjectIds.value = [...new Set([...draftProjectIds.value, ...ids])]
-}
-
-function addFromOption(option: ComboboxOption<string>) {
-	if (props.disabled || !option.value) return
-	addDraftProjects([option.value])
-	searchInput.value = ''
-}
-
-function removeDraftProject(id: string) {
-	draftProjectIds.value = draftProjectIds.value.filter((entry) => entry !== id)
-	listError.value = ''
-	importError.value = ''
-}
-
-function addImportedIds() {
-	if (props.disabled) return false
-	if (!importInput.value.trim()) return true
-	const ids = importInput.value.split(',').map(normalizeProjectId)
-	if (!ids.every(isProjectId)) {
-		importError.value = 'Enter valid project IDs separated by commas.'
-		return false
-	}
-	addDraftProjects(ids)
-	importError.value = ''
-	importInput.value = ''
-	return true
-}
-
-function saveList() {
-	const name = draftListName.value.trim()
-	if (props.disabled || !name) return
-	if (name !== editingListName.value && Object.hasOwn(savedLists.value.lists, name)) {
-		listError.value = 'A project list with this name already exists.'
-		return
-	}
-	if (!addImportedIds()) return
-
-	const lists = { ...savedLists.value.lists, [name]: [...draftProjectIds.value] }
-	if (editingListName.value && editingListName.value !== name) delete lists[editingListName.value]
-	savedLists.value = { lists, selectedName: name }
-	listModal.value?.hide()
 }
 
 const {
@@ -570,21 +194,8 @@ const {
 } = useMutation({
 	mutationFn: async (request: EvalProjectFlagRuleRequest) => {
 		const start = performance.now()
-		const results: ProjectFlagEvaluationResult[] = []
-		const requestErrors = new Map<string, string>()
-		for (const batch of projectBatches(request.project_ids, ruleEvaluationBatchSize)) {
-			try {
-				const evaluated = await client.labrinth.project_flags_internal.evalRule({
-					...request,
-					project_ids: batch,
-				})
-				results.push(...evaluated)
-			} catch (failure) {
-				const message = formatRequestError(failure)
-				for (const id of batch) requestErrors.set(id, message)
-			}
-		}
-		return { results, requestErrors, elapsedMs: Math.round(performance.now() - start) }
+		const evaluation = await evaluateTestProjects(client, request)
+		return { ...evaluation, elapsedMs: Math.round(performance.now() - start) }
 	},
 	retry: false,
 	onSuccess: ({ results }) => {
@@ -604,20 +215,6 @@ const results = computed(
 	() => new Map(data.value?.results.map((result) => [result.project_id, result])),
 )
 const result = computed(() => (activeId.value ? results.value.get(activeId.value) : undefined))
-function formatRequestError(failure: unknown) {
-	if (!(failure instanceof ModrinthServerError) || !failure.v1Error) {
-		return failure instanceof Error && failure.message ? failure.message : 'Test request failed.'
-	}
-
-	const { description, details } = failure.v1Error
-	if (details == null) return description
-	const causes = Array.isArray(details) ? details : [details]
-	return [
-		description,
-		...causes.map((cause) => (typeof cause === 'string' ? cause : JSON.stringify(cause, null, 2))),
-	].join('\n')
-}
-
 function projectRequestError(id: string) {
 	if (error.value && requestedProjects.value.has(id)) return formatRequestError(error.value)
 	return data.value?.requestErrors.get(id)
@@ -641,11 +238,12 @@ function isProjectRunning(id: string) {
 
 function status(id: string) {
 	if (isProjectRunning(id)) return { label: 'Running…', color: 'text-secondary' }
-	if (projectRequestError(id)) return { label: 'Error', color: 'text-red' }
 	const result = results.value.get(id)
+	const failure = projectRequestError(id) ?? result?.error
+	if (isEvaluationTimeout(failure)) return { label: 'Timed out', color: 'text-red' }
+	if (failure === 'project not found') return { label: 'Not found', color: 'text-orange' }
+	if (failure) return { label: 'Error', color: 'text-red' }
 	if (!result) return { label: 'Not run', color: 'text-secondary' }
-	if (result.error === 'project not found') return { label: 'Not found', color: 'text-orange' }
-	if (result.error) return { label: 'Error', color: 'text-red' }
 	if (!result.flags.length) return { label: 'Pass', color: 'text-green' }
 	return {
 		label: `${result.flags.length} ${result.flags.length === 1 ? 'flag' : 'flags'}`,
@@ -655,6 +253,8 @@ function status(id: string) {
 
 const runDisabledReason = computed(() => {
 	if (isPending.value) return 'A test is running.'
+	if (listsError.value) return listsError.value
+	if (listsBusy.value) return 'Wait for the project list.'
 	if (!projectIds.value.length) return 'Add a project to test.'
 	if (props.disabled) return 'Wait for the save to finish.'
 	if (props.hasUnsavedModules) return 'Save or discard module changes before testing.'
