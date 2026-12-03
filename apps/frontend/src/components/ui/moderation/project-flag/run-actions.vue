@@ -92,7 +92,7 @@ import {
 	projectFlagRunResultsOptions,
 } from '~/composables/queries/project-flag-run'
 
-import { useRunDataOption } from './run-data-option'
+import { useRunDataOptions } from './run-data-option'
 
 const emit = defineEmits<{ deleted: [id: string] }>()
 defineSlots<{
@@ -106,7 +106,7 @@ const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal
 const { addNotification } = injectNotificationManager()
 const queryClient = useQueryClient()
-const runDataOption = useRunDataOption()
+const { runDataOption, runProjectIdsOption } = useRunDataOptions()
 
 const deployModal = useTemplateRef<InstanceType<typeof NewModal>>('deployModal')
 const runToDeploy = ref<ProjectFlagRun | null>(null)
@@ -232,33 +232,11 @@ function runOptions(run: ProjectFlagRun): ButtonMenuOption[] {
 				}
 			},
 		},
-		{
-			id: 'copy-run-project-ids',
-			label: 'Copy run project IDs',
-			icon: CopyIcon,
-			action: async (event) => {
-				const view = (event.currentTarget as HTMLElement).ownerDocument.defaultView
-				const clipboard = view?.navigator.clipboard
-				try {
-					if (!view || !clipboard) throw new Error('Clipboard unavailable')
-					const projectIds = queryClient
-						.fetchQuery(projectFlagRunResultsOptions(client, run))
-						.then(({ results }) => results.map(({ project }) => project.id).join(', '))
-					if (view.ClipboardItem && clipboard.write) {
-						const text = projectIds.then((ids) => new Blob([ids], { type: 'text/plain' }))
-						await Promise.all([
-							text,
-							clipboard.write([new view.ClipboardItem({ 'text/plain': text })]),
-						])
-					} else {
-						await clipboard.writeText(await projectIds)
-					}
-					addNotification({ title: 'Run project IDs copied', type: 'success' })
-				} catch {
-					addNotification({ title: 'Could not copy run project IDs', type: 'error' })
-				}
-			},
-		},
+		runProjectIdsOption(() =>
+			queryClient
+				.fetchQuery(projectFlagRunResultsOptions(client, run))
+				.then(({ results }) => results.map(({ project }) => project.id).join(', ')),
+		),
 		runDataOption(`project-flag-run-${run.id}.json`, runJson),
 		{
 			id: 'deploy-run',

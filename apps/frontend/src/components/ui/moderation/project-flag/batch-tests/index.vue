@@ -312,7 +312,7 @@ import {
 import { deleteBatchTest, loadBatchTestHistory, saveBatchTest } from './history'
 import { useRules } from '../rules/use-rules'
 import RunCountBadges from '../run-count-badges.vue'
-import { useRunDataOption } from '../run-data-option'
+import { useRunDataOptions } from '../run-data-option'
 import { formatDate, formatDuration, formatDurationMs } from '../run-format'
 import RunHistoryCard from '../run-history-card.vue'
 import RunResults from '../run-results/index.vue'
@@ -329,7 +329,7 @@ const { addNotification } = injectNotificationManager()
 const starter = useAuthState().value.user
 const accountId = starter?.id ?? ''
 const formatRelativeTime = useRelativeTime({ numeric: 'always' })
-const runDataOption = useRunDataOption()
+const { runDataOption, runProjectIdsOption } = useRunDataOptions()
 const startModal = useTemplateRef<InstanceType<typeof NewModal>>('startModal')
 const startTabs = [
 	{ label: 'Project IDs', value: 'ids' },
@@ -523,6 +523,10 @@ function scanBadgeRun(run: FlagBatchTest | LiveFlagBatchTest) {
 
 function runOptions(run: FlagBatchTest | LiveFlagBatchTest): ButtonMenuOption[] {
 	const options = [
+		runProjectIdsOption(
+			() => run.local.results.map(({ project }) => project.id).join(', '),
+			run.local.results.length === 0,
+		),
 		runDataOption(`project-flag-batch-test-${run.id}.json`, () => {
 			const { local, ...details } = run
 			return JSON.stringify({ ...details, ...local }, null, 2)
