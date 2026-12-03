@@ -132,7 +132,6 @@
 								<ProjectCard
 									v-for="result in searchProjects"
 									:key="result.project_id"
-									class="gradient-border"
 									:link="`/${result.project_type}/${result.slug ? result.slug : result.project_id}`"
 									:title="result.title"
 									:author="{
@@ -482,7 +481,7 @@ const formatRelativeTime = useRelativeTime()
 const { formatMessage } = useVIntl()
 const { labrinth } = injectModrinthClient()
 
-const searchQuery = ref('leave')
+const searchQuery = ref('create')
 const sortType = ref('relevance')
 const sortOptions = ['relevance', 'downloads', 'follows', 'updated', 'newest']
 
@@ -992,6 +991,12 @@ const creatorFeatureMessages = defineMessages({
 
 				.demo-search {
 					height: max-content;
+					--color-button-bg: var(--brand-gradient-button);
+					--color-button-bg-hover: var(--brand-gradient-border);
+					--surface-4: var(--brand-gradient-button);
+					--surface-5: var(--brand-gradient-border);
+					--color-divider: var(--brand-gradient-border);
+					--color-divider-dark: var(--brand-gradient-border);
 
 					.search-controls {
 						display: flex;
@@ -999,20 +1004,9 @@ const creatorFeatureMessages = defineMessages({
 						margin-bottom: 1rem;
 						gap: 0.5rem;
 
-						.iconified-input {
-							width: 100%;
-
-							svg {
-								opacity: 1;
-								color: var(--color-button-text-active);
-							}
-
-							input {
-								box-shadow:
-									inset 0 0 0 transparent,
-									0 0 0 0.25rem var(--color-brand-shadow);
-								color: var(--color-button-text-active);
-							}
+						:deep(.selected) {
+							border: 1px solid var(--surface-5);
+							box-shadow: none;
 						}
 
 						.sort-by {
@@ -1027,21 +1021,43 @@ const creatorFeatureMessages = defineMessages({
 						flex-direction: column;
 						gap: 1rem;
 
-						.small-mode {
-							background: var(--landing-card-bg);
+						:deep(.grid-project-card-list) {
+							position: relative;
+							isolation: isolate;
+							background-color: var(--landing-card-bg);
+							border: none;
+							border-radius: 1rem;
 							box-shadow: var(--landing-card-shadow);
-							background-blend-mode: multiply;
-							// backdrop-filter: blur(4px);
+
+							&::before {
+								content: '';
+								position: absolute;
+								inset: 0;
+								padding: 1px;
+								z-index: -1;
+								border-radius: inherit;
+								background: var(--landing-border-gradient);
+								pointer-events: none;
+
+								-webkit-mask:
+									linear-gradient(#fff 0 0) content-box,
+									linear-gradient(#fff 0 0);
+								mask:
+									linear-gradient(#fff 0 0) content-box,
+									linear-gradient(#fff 0 0);
+								-webkit-mask-composite: xor;
+								mask-composite: exclude;
+							}
 						}
 
 						@media screen and (max-width: 450px) {
-							.small-mode:nth-child(n + 2) {
+							> :nth-child(n + 2) {
 								display: none;
 							}
 						}
 
 						@media screen and (max-width: 500px) {
-							.small-mode:nth-child(n + 3) {
+							> :nth-child(n + 3) {
 								display: none;
 							}
 						}
