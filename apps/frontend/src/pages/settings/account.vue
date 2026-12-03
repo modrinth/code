@@ -179,7 +179,7 @@
 						<label
 							id="remove-two-factor-label"
 							for="two-factor-code"
-							class="text-md font-semibold text-contrast"
+							class="text-md text-center font-semibold text-contrast"
 						>
 							{{ formatMessage(messages.twoFactorEnterCodeLabel) }}
 						</label>
@@ -187,6 +187,7 @@
 							id="two-factor-code"
 							ref="removeTwoFactorCodeInput"
 							v-model="twoFactorCode"
+							class="mx-auto"
 							allow-backup-code
 							:error="twoFactorIncorrect"
 							:readonly="twoFactorSubmitting"
@@ -199,14 +200,14 @@
 							@update:model-value="twoFactorIncorrect = false"
 							@keydown.enter.prevent="removeTwoFactor()"
 						/>
-						<span id="remove-two-factor-description" class="label__description">{{
-							formatMessage(messages.twoFactorEnterCodeDescription)
-						}}</span>
+						<span id="remove-two-factor-description" class="label__description text-center">
+							{{ formatMessage(messages.twoFactorEnterCodeDescription) }}
+						</span>
 						<p
 							v-if="twoFactorIncorrect"
 							id="remove-two-factor-error"
 							role="alert"
-							class="known-errors m-0"
+							class="known-errors m-0 text-center"
 						>
 							{{ formatMessage(messages.twoFactorIncorrectError) }}
 						</p>
