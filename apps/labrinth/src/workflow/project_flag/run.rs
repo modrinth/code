@@ -236,15 +236,35 @@ pub async fn start(
         )
         .await
     {
-        let _ = sqlx::query!(
-            r#"DELETE FROM project_flag_runs WHERE id = $1"#,
-            id.0
-        )
-        .execute(pool)
-        .await;
+        if !workflow_started(temporal, id).await {
+            let _ = sqlx::query!(
+                r#"DELETE FROM project_flag_runs WHERE id = $1"#,
+                id.0
+            )
+            .execute(pool)
+            .await;
+        }
         return Err(error).context("starting project flag run workflow");
     }
     Ok(())
+}
+
+/// Checks whether a run's workflow exists after a failed start request, since
+/// Temporal may have accepted the workflow before the request failed.
+///
+/// Only returns `false` if Temporal confirms the workflow does not exist.
+async fn workflow_started(
+    temporal: &TemporalClient,
+    id: DBProjectFlagRunId,
+) -> bool {
+    !matches!(
+        temporal
+            .client
+            .get_workflow_handle::<ProjectFlagRunWorkflow>(workflow_id(id))
+            .describe(temporalio_client::WorkflowDescribeOptions::default())
+            .await,
+        Err(temporalio_client::errors::WorkflowInteractionError::NotFound(_))
+    )
 }
 
 #[workflow]

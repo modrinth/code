@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE project_flag_runs\n            SET completed_at = CURRENT_TIMESTAMP,\n                flag_counts = $2, total_flagged = $3, total_approved = $4,\n                total_withheld = $5, total_errors = $6\n            WHERE id = $1 AND completed_at IS NULL\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Jsonb",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ee4d8e5698a43d5b087434ce42f99706c192170b459495c3245da265a9ba0b5d"
+}

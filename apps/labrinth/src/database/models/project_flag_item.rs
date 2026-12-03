@@ -672,6 +672,8 @@ impl DBProjectFlagRun {
             .collect())
     }
 
+    /// Freezes the run's summary. Runs which were already completed keep their
+    /// original summary, so retried finalization is a no-op.
     pub(crate) async fn mark_completed(
         id: DBProjectFlagRunId,
         summary: &ProjectFlagRunSummary,
@@ -683,7 +685,7 @@ impl DBProjectFlagRun {
             SET completed_at = CURRENT_TIMESTAMP,
                 flag_counts = $2, total_flagged = $3, total_approved = $4,
                 total_withheld = $5, total_errors = $6
-            WHERE id = $1
+            WHERE id = $1 AND completed_at IS NULL
             "#,
             id.0,
             sqlx::types::Json(&summary.flag_counts) as _,
