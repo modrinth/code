@@ -1130,12 +1130,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Enviar para revisão com resposta\t"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Definir como rascunho"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Definir como rascunho com resposta"
-  },
   "conversation-thread.action.withhold": {
     "message": "Reter"
   },

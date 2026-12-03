@@ -1103,12 +1103,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Gửi để xem xét với phản hồi"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Chuyển sang bản nháp"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Chuyển sang bản nháp kèm phản hồi"
-  },
   "conversation-thread.action.withhold": {
     "message": "Thu hồi"
   },

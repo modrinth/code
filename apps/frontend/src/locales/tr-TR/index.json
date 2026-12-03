@@ -1112,12 +1112,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Yanıtla birlikte incelemeye gönder"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Taslağa ayarla"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Yanıtla birlikte taslağa ayarla"
-  },
   "conversation-thread.action.withhold": {
     "message": "Yanıtla birlikte taslağa çevir"
   },

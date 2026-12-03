@@ -1124,12 +1124,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Отправить на проверку с ответом"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Установить в черновик"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Установить в черновик с ответом"
-  },
   "conversation-thread.action.withhold": {
     "message": "Удержать"
   },
