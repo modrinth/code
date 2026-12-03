@@ -152,7 +152,7 @@
 						v-if="projectV3Loaded"
 						:project="project"
 						:project-v3="projectV3"
-						:show-status-badge="!!currentMember || projectV3.status !== 'approved'"
+						:show-status-badge="showProjectStatusBadge"
 						@category="(category) => router.push(`${projectSearchUrl}?f=categories:${category}`)"
 					>
 						<template #actions>
@@ -1774,6 +1774,17 @@ const currentMember = computed(() => {
 	}
 
 	return val
+})
+
+const showProjectStatusBadge = computed(() => {
+	const project = projectV3.value
+	if (!project) return false
+	if (!project.in_review) return !!currentMember.value || project.status !== 'approved'
+
+	const user = auth.value.user
+	return (
+		isStaff(user) || allMembers.value.some((member) => member.accepted && member.user.id === user?.id)
+	)
 })
 
 const {
