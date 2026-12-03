@@ -243,6 +243,23 @@ async fn project_history_records_review_submission_and_cancellation() {
                 submitted_history = Some(submission);
             }
             if !in_review {
+                let response = env
+                    .api
+                    .get_thread(
+                        &env.dummy.project_alpha.thread_id,
+                        ADMIN_USER_PAT,
+                    )
+                    .await;
+                assert_status!(&response, StatusCode::OK);
+                let thread: labrinth::models::threads::Thread =
+                    test::read_body_json(response).await;
+                assert!(thread.messages.iter().any(|message| matches!(
+                    message.body,
+                    labrinth::models::threads::MessageBody::ReviewWithdrawn {
+                        old_status: LegacyProjectStatus::Processing,
+                        new_status: LegacyProjectStatus::Draft,
+                    }
+                )));
                 assert!(matches!(
                     history[1].delta,
                     ProjectDelta::ChangeInReview {

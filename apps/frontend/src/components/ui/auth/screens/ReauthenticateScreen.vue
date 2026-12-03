@@ -10,7 +10,7 @@
 				<div class="flex flex-col items-center gap-3 text-center">
 					<Avatar v-if="account" :src="account.avatarUrl" size="64px" circle />
 					<div class="flex flex-col gap-2">
-						<h1 class="m-0 text-2xl font-semibold text-contrast">
+						<h1 class="m-0 justify-center text-2xl font-semibold text-contrast">
 							{{ formatMessage(messages.twoFactorCodeLabel) }}
 						</h1>
 						<p id="two-factor-description" class="m-0 text-primary">

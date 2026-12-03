@@ -917,9 +917,9 @@ pub async fn project_edit_internal(
         project_item.inner.review_outcome = outcome;
         project_item.inner.in_review = false;
     }
-    if new_project.in_review == Some(false)
-        && new_project.review_outcome.is_none()
-    {
+    let cancel_review = new_project.in_review == Some(false)
+        && new_project.review_outcome.is_none();
+    if cancel_review {
         sqlx::query!(
             "UPDATE mods SET in_review = FALSE WHERE id = $1",
             id as db_ids::DBProjectId
@@ -1018,9 +1018,16 @@ pub async fn project_edit_internal(
 
         ThreadMessageBuilder {
             author_id: Some(user.user.id.into()),
-            body: MessageBody::StatusChange {
-                new_status,
-                old_status,
+            body: if cancel_review && original_in_review {
+                MessageBody::ReviewWithdrawn {
+                    new_status,
+                    old_status,
+                }
+            } else {
+                MessageBody::StatusChange {
+                    new_status,
+                    old_status,
+                }
             },
             thread_id: project_item.thread_id,
             hide_identity: user.scopes.contains(Scopes::MODERATION_WRITE),

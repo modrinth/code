@@ -626,7 +626,7 @@ async fn fetch_project_status_change_events(
         INNER JOIN threads t ON t.id = tm.thread_id
         WHERE
             t.mod_id = ANY($1)
-            AND tm.body->>'type' = 'status_change'
+            AND tm.body->>'type' IN ('status_change', 'auto_approval')
             AND tm.created >= $2
             AND tm.created < $3
         "#,
@@ -643,10 +643,15 @@ async fn fetch_project_status_change_events(
     Ok(rows
         .into_iter()
         .filter_map(|row| {
-            let MessageBody::StatusChange {
+            let (MessageBody::StatusChange {
                 old_status,
                 new_status,
-            } = row.body.0
+            }
+            | MessageBody::AutoApproval {
+                old_status,
+                new_status,
+                ..
+            }) = row.body.0
             else {
                 return None;
             };

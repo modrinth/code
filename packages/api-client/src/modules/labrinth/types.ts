@@ -1229,6 +1229,7 @@ export namespace Labrinth {
 				approved?: string
 				queued?: string
 				status: v2.ProjectStatus
+				in_review: boolean
 				requested_status?: v2.ProjectStatus
 				visibility: ProjectVisibility
 				in_review: boolean
@@ -1346,6 +1347,7 @@ export namespace Labrinth {
 				license_id?: string
 				slug?: string
 				status?: v2.ProjectStatus
+				in_review?: boolean
 				review_reason?: string
 				requested_status?: v2.ProjectStatus | null
 				visibility?: ProjectVisibility
@@ -2362,6 +2364,11 @@ export namespace Labrinth {
 						old_status: Projects.v2.ProjectStatus
 				  }
 				| {
+						type: 'review_withdrawn'
+						new_status: Projects.v2.ProjectStatus
+						old_status: Projects.v2.ProjectStatus
+				  }
+				| {
 						type: 'auto_approval'
 						new_status: Projects.v2.ProjectStatus
 						old_status: Projects.v2.ProjectStatus
@@ -3163,6 +3170,11 @@ export namespace Labrinth {
 				  }
 				| {
 						type: 'status_change'
+						new_status: Projects.v2.ProjectStatus
+						old_status: Projects.v2.ProjectStatus
+				  }
+				| {
+						type: 'review_withdrawn'
 						new_status: Projects.v2.ProjectStatus
 						old_status: Projects.v2.ProjectStatus
 				  }
