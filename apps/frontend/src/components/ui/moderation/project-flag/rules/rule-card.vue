@@ -4,26 +4,37 @@
 		:class="{ 'cursor-pointer transition-[filter] hover:brightness-125': !editDisabled }"
 		@click="openEditor"
 	>
-		<header class="flex min-w-0 items-center gap-3 p-4 pb-1 pt-2.5">
-			<h2 class="m-0 min-w-0 break-words text-lg font-bold text-contrast">
-				<NuxtLink
-					v-if="!editDisabled"
-					:to="editorLocation"
-					class="rounded-md no-underline underline-offset-4 [color:inherit] hover:underline focus-visible:outline-brand"
+		<header class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 p-4 pb-1 pt-2.5">
+			<div class="flex min-w-0 grow basis-48 items-center gap-2">
+				<h2 class="m-0 min-w-0 break-words text-lg font-bold text-contrast">
+					<NuxtLink
+						v-if="!editDisabled"
+						:to="editorLocation"
+						class="rounded-md no-underline underline-offset-4 [color:inherit] hover:underline focus-visible:outline-brand"
+					>
+						{{ rule.name }}
+					</NuxtLink>
+					<span v-else>{{ rule.name }}</span>
+				</h2>
+				<TagItem
+					v-if="!rule.enabled"
+					v-tooltip="deploymentLabel"
+					class="shrink-0"
+					style="--_color: var(--color-red); --_bg-color: var(--color-red-bg)"
+					tabindex="0"
 				>
-					{{ rule.name }}
-				</NuxtLink>
-				<span v-else>{{ rule.name }}</span>
-			</h2>
-			<CopyCode
-				v-tooltip="`Rule ID: ${rule.id}`"
-				class="shrink-0"
-				:text="String(rule.id)"
-				title=""
-				:aria-label="`Copy rule ID ${rule.id}`"
-				@click.stop
-			/>
-			<div class="ml-auto shrink-0">
+					Disabled
+				</TagItem>
+			</div>
+			<div class="ml-auto flex shrink-0 items-center gap-0.5">
+				<CopyCode
+					v-tooltip="`Rule ID: ${rule.id}`"
+					:text="String(rule.id)"
+					title=""
+					:aria-label="`Copy rule ID ${rule.id}`"
+					@click.stop
+				/>
+				<CopyLinkButton :url="flagUrl" copy-label="Copy flag link" type="quiet" />
 				<TeleportOverflowMenu
 					type="quiet"
 					:disabled="deleteDisabled || updating"
@@ -88,7 +99,7 @@
 				</div>
 			</div>
 
-			<p v-if="deploymentLabel" class="m-0 text-sm text-secondary">
+			<p v-if="rule.enabled && deploymentLabel" class="m-0 text-sm text-secondary">
 				{{ deploymentLabel }}
 			</p>
 			<div class="mt-2 flex flex-wrap items-center gap-2">
@@ -112,9 +123,22 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRule } from '@modrinth/api-client'
-import { EditIcon, MoreHorizontalIcon, TrashIcon } from '@modrinth/assets'
+import {
+	CheckCircleIcon,
+	EditIcon,
+	MoreHorizontalIcon,
+	TrashIcon,
+	XCircleIcon,
+} from '@modrinth/assets'
 import '@modrinth/assets/styles/ace.css'
-import { Button, type ButtonMenuOption, CopyCode, TeleportOverflowMenu } from '@modrinth/ui'
+import {
+	Button,
+	type ButtonMenuOption,
+	CopyCode,
+	CopyLinkButton,
+	TagItem,
+	TeleportOverflowMenu,
+} from '@modrinth/ui'
 import { useResizeObserver } from '@vueuse/core'
 import { computed, onMounted, onUpdated, ref, shallowRef, useId, useTemplateRef } from 'vue'
 
@@ -148,6 +172,8 @@ onUpdated(measureOverflow)
 
 const detailsId = useId()
 const route = useRoute()
+const { origin } = useRequestURL()
+const flagUrl = computed(() => `${origin}/project-flag/flag/${props.rule.id}`)
 const editorLocation = computed(() => ({
 	query: { ...route.query, rule: props.rule.id },
 	hash: route.hash,
@@ -162,6 +188,7 @@ const ruleOptions = computed<ButtonMenuOption[]>(() => [
 	},
 	{
 		label: props.rule.enabled ? 'Disable rule' : 'Enable rule',
+		icon: props.rule.enabled ? XCircleIcon : CheckCircleIcon,
 		action: () => emit('toggleEnabled'),
 	},
 	{ label: 'Delete rule', icon: TrashIcon, tone: 'red', action: () => emit('requestDelete') },
