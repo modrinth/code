@@ -55,8 +55,12 @@ export function matchesLibraryFilters(
 	)
 }
 
-const getTimestamp = (instance: LibraryInstance, key: 'last_played' | 'created' | 'modified') =>
-	dayjs(isUninstalledSharedInstance(instance) ? 0 : (instance[key] ?? 0))
+const getTimestamp = (instance: LibraryInstance, key: 'last_played' | 'created' | 'modified') => {
+	if (isUninstalledSharedInstance(instance)) {
+		return dayjs(key === 'last_played' ? (instance.last_played ?? 0) : 0)
+	}
+	return dayjs(instance[key] ?? 0)
+}
 
 const getTimePlayed = (instance: LibraryInstance) =>
 	isUninstalledSharedInstance(instance)

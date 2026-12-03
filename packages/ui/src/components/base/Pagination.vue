@@ -69,9 +69,9 @@
 					:href="linkFunction(item)"
 					type="quiet"
 					:color="page === item ? 'brand' : undefined"
-					:interaction="page === item ? 'filled' : undefined"
+					:interaction="page === item ? 'none' : undefined"
 					:aria-current="page === item ? 'page' : undefined"
-					:class="['!min-w-9 !rounded-full', page === item ? '!bg-brand-highlight' : '']"
+					:class="['!min-w-9 !rounded-full', page === item ? '!cursor-default !bg-brand-highlight' : '']"
 					@click.prevent="page !== item ? switchPage(item) : null"
 				>
 					{{ item }}
@@ -80,9 +80,9 @@
 					v-else
 					type="quiet"
 					:color="page === item ? 'brand' : undefined"
-					:interaction="page === item ? 'filled' : undefined"
+					:interaction="page === item ? 'none' : undefined"
 					:aria-current="page === item ? 'page' : undefined"
-					:class="['!min-w-9 !rounded-full', page === item ? '!bg-brand-highlight' : '']"
+					:class="['!min-w-9 !rounded-full', page === item ? '!cursor-default !bg-brand-highlight' : '']"
 					@click="page !== item ? switchPage(item) : null"
 				>
 					{{ item }}

@@ -25,10 +25,13 @@ import {
 } from '../group-library-instances'
 import { libraryServerProjectIdsQueryOptions } from '../queries'
 import {
+	cloudLibraryGroupOptions,
+	cloudLibrarySortOptions,
 	emptyLibraryFilters,
 	getDefaultSortDirection,
 	type LibraryDisplayState,
 	type LibraryFilters,
+	type LibraryGroupBy,
 	libraryGroupOptions,
 	type LibrarySort,
 	librarySortKinds,
@@ -82,7 +85,7 @@ export function useLibraryView({
 		{ immediate: true },
 	)
 
-	const displayState = useStorage<LibraryDisplayState>(
+	const installedDisplayState = useStorage<LibraryDisplayState>(
 		'Instances-grid-display-state',
 		{
 			group: 'Group',
@@ -94,12 +97,46 @@ export function useLibraryView({
 		{ mergeDefaults: true },
 	)
 
-	if (!librarySortOptions.includes(displayState.value.sortBy)) {
-		displayState.value.sortBy = 'Last played'
+	if (!librarySortOptions.includes(installedDisplayState.value.sortBy)) {
+		installedDisplayState.value.sortBy = 'Last played'
 	}
-	if (!libraryGroupOptions.includes(displayState.value.group)) {
-		displayState.value.group = 'Group'
+	if (!libraryGroupOptions.includes(installedDisplayState.value.group)) {
+		installedDisplayState.value.group = 'Group'
 	}
+
+	const cloudDisplayState = useStorage<LibraryDisplayState>(
+		'Instances-grid-cloud-display-state',
+		{
+			group: 'None',
+			sortBy: 'Name',
+			collapsedGroups: [],
+			ungroupedGroupPosition: Number.MAX_SAFE_INTEGER,
+		},
+		localStorage,
+		{ mergeDefaults: true },
+	)
+
+	if (
+		!(cloudLibrarySortOptions as readonly LibrarySort[]).includes(cloudDisplayState.value.sortBy)
+	) {
+		cloudDisplayState.value.sortBy = 'Name'
+		cloudDisplayState.value.sortDirection = undefined
+	}
+	if (
+		!(cloudLibraryGroupOptions as readonly LibraryGroupBy[]).includes(cloudDisplayState.value.group)
+	) {
+		cloudDisplayState.value.group = 'None'
+	}
+
+	const displayState = computed(() =>
+		activeTab.value === 'available' ? cloudDisplayState.value : installedDisplayState.value,
+	)
+	const sortOptions = computed<readonly LibrarySort[]>(() =>
+		activeTab.value === 'available' ? cloudLibrarySortOptions : librarySortOptions,
+	)
+	const groupOptions = computed<readonly LibraryGroupBy[]>(() =>
+		activeTab.value === 'available' ? cloudLibraryGroupOptions : libraryGroupOptions,
+	)
 
 	const sortMode = computed<SortMode<LibrarySort>>({
 		get: () => ({
@@ -241,6 +278,8 @@ export function useLibraryView({
 		filters,
 		displayState,
 		sortMode,
+		sortOptions,
+		groupOptions,
 		groups,
 		groupsLoaded,
 		orderedGroupIds,
