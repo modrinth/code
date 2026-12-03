@@ -56,10 +56,6 @@
 		</Tooltip>
 		<TeleportOverflowMenu label="More options" :options="overflowActions" :circular="false">
 			<MoreHorizontalIcon aria-hidden="true" />
-			<template #send-to-review>
-				<ScaleIcon aria-hidden="true" />
-				Send to review
-			</template>
 		</TeleportOverflowMenu>
 	</div>
 </template>
@@ -74,6 +70,7 @@ import {
 	ShieldAlertIcon,
 	ShieldCheckIcon,
 	SpinnerIcon,
+	XCircleIcon,
 	XIcon,
 } from '@modrinth/assets'
 import { moderationSettings } from '@modrinth/moderation'
@@ -218,14 +215,26 @@ const overflowActions = computed(() => [
 			generating.value ||
 			advancingAction.value !== undefined,
 	},
-	{
-		id: 'send-to-review',
-		label: 'Send to review',
-		tone: 'orange' as const,
-		hoverFilled: true,
-		action: () => submitDecisionAndContinue('send-to-review', false),
-		disabled: !actionAvailable('send-to-review'),
-	},
+	project.value?.in_review
+		? {
+				id: 'withdraw-from-review',
+				label: 'Withdraw from review',
+				tone: 'orange' as const,
+				icon: XCircleIcon,
+				hoverFilled: true,
+				action: () => submitDecisionAndContinue('withdraw-from-review', false),
+				disabled: !actionAvailable('withdraw-from-review'),
+				tooltip: actionTooltip('withdraw-from-review'),
+			}
+		: {
+				id: 'send-to-review',
+				label: 'Send to review',
+				tone: 'orange' as const,
+				icon: ScaleIcon,
+				hoverFilled: true,
+				action: () => submitDecisionAndContinue('send-to-review', false),
+				disabled: !actionAvailable('send-to-review'),
+			},
 ])
 
 function alreadyInState(outcome: OutcomeAction) {

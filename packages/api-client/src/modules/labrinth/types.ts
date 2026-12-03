@@ -1229,7 +1229,6 @@ export namespace Labrinth {
 				approved?: string
 				queued?: string
 				status: v2.ProjectStatus
-				in_review: boolean
 				requested_status?: v2.ProjectStatus
 				visibility: ProjectVisibility
 				in_review: boolean
@@ -1347,7 +1346,6 @@ export namespace Labrinth {
 				license_id?: string
 				slug?: string
 				status?: v2.ProjectStatus
-				in_review?: boolean
 				review_reason?: string
 				requested_status?: v2.ProjectStatus | null
 				visibility?: ProjectVisibility

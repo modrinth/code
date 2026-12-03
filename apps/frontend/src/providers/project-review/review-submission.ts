@@ -180,6 +180,7 @@ export function createReviewSubmission(
 	const submission = useMutation({
 		mutationFn: async ({
 			id,
+			action,
 			decision,
 			reply,
 			clearIssues,
@@ -253,7 +254,7 @@ export function createReviewSubmission(
 					lock.assertEligible(id)
 				}
 				await applyReviewDecision(decision, client, assertReview, clearMessage)
-				session.clearProject(id)
+				if (action !== 'withdraw-from-review') session.clearProject(id)
 			} else if (reply) {
 				const issueIds = clearIssues ? panels.activeIssues.value.map(({ id }) => id) : []
 				const appliedIssues = clearIssues ? [...previousIssues.appliedIssues.value] : []
@@ -435,6 +436,28 @@ export function createReviewSubmission(
 		const thread = threadQuery.data.value
 		if (!canSubmit.value || !current || !thread || messages.generating.value) return
 		if (!action && !canAddIssues.value) return
+		if (action === 'withdraw-from-review') {
+			if (!current.in_review) return
+			return submission
+				.mutateAsync({
+					id: current.id,
+					threadId: current.thread_id,
+					action,
+					decision: {
+						...reviewDecisionStates[action],
+						projectId: current.id,
+						threadId: current.thread_id,
+						body: '',
+						images: [],
+						privateMessage: false,
+						facetUpdates: [],
+					},
+				})
+				.then(
+					() => true,
+					() => false,
+				)
+		}
 		let mutationStarted = false
 		try {
 			if (disclosures.hasChanges.value || disclosures.saving.value)
