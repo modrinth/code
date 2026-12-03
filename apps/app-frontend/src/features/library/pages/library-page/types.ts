@@ -23,6 +23,19 @@ export const libraryGroupOptions = [
 	'Game version',
 ] as const
 
+export const cloudLibrarySortOptions = [
+	'Name',
+	'Last played',
+	'Loader',
+	'Game version',
+] as const satisfies readonly LibrarySort[]
+
+export const cloudLibraryGroupOptions = [
+	'None',
+	'Loader',
+	'Game version',
+] as const satisfies readonly LibraryGroupBy[]
+
 export const librarySortKinds: Record<LibrarySort, SortKind> = {
 	Name: 'alphabetical',
 	'Last played': 'date',

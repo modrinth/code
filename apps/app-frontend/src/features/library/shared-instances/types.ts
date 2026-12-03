@@ -13,6 +13,7 @@ export type UninstalledSharedInstance = {
 	icon_config?: IconConfig | null
 	game_version: string
 	loader: InstanceLoader
+	last_played?: string | null
 }
 
 export type SharedInstanceInstallOptions = {
@@ -22,11 +23,13 @@ export type SharedInstanceInstallOptions = {
 
 export interface SharedInstanceModalsExposed {
 	loadingIds: Set<string>
+	pendingInstallIds: Set<string>
 	removing: boolean
 	install: (
 		instance: UninstalledSharedInstance,
 		options?: SharedInstanceInstallOptions,
 	) => Promise<void>
+	installMany: (instances: UninstalledSharedInstance[], event?: MouseEvent) => void
 	prefetchInstall: (instance: UninstalledSharedInstance) => void
 	requestRemove: (instances: UninstalledSharedInstance[], event?: MouseEvent) => void
 }
