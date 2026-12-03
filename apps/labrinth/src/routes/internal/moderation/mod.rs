@@ -10,7 +10,7 @@ use crate::database::models::{
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::ids::{OrganizationId, ProjectId};
 use crate::models::projects::{
-    ProjectReviewOutcome, ProjectVisibility, VersionStatus,
+    ProjectVisibility, ReviewOutcome, VersionStatus,
 };
 use crate::queue::moderation::{ApprovalType, IdentifiedFile, MissingMetadata};
 use crate::queue::session::AuthQueue;
@@ -362,7 +362,7 @@ pub struct ModerationQueueProject {
     pub icon_url: Option<String>,
     pub visibility: ProjectVisibility,
     pub in_review: bool,
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
     pub effective_visibility: ProjectVisibility,
     pub queued: Option<DateTime<Utc>>,
     pub initial_queued: Option<DateTime<Utc>>,
@@ -1245,7 +1245,7 @@ fn row_to_queue_project(
         anyhow!("project {project_id} is missing `review_outcome` in moderation queue row")
     })?;
     let visibility = ProjectVisibility::from_string(&visibility);
-    let review_outcome = ProjectReviewOutcome::from_string(&review_outcome);
+    let review_outcome = ReviewOutcome::from_string(&review_outcome);
     let effective_visibility =
         DBProject::calculate_effective_visibility(visibility, review_outcome);
     let published = published.internal_context_with(|| {
@@ -2000,14 +2000,14 @@ pub async fn delete_all_locks(
     Ok(web::Json(DeleteAllLocksResponse { deleted_count }))
 }
 
-/// Get project id's for a given user with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a given user with them grouped by their `ReviewOutcome`.
 ///
 /// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectReviewOutcome, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/user/{user_id}/all-projects-by-status")]
 pub async fn get_user_project_by_status(
@@ -2016,8 +2016,7 @@ pub async fn get_user_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectReviewOutcome, Vec<ProjectId>>>, ApiError>
-{
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -2040,7 +2039,7 @@ pub async fn get_user_project_by_status(
     Ok(web::Json(counts))
 }
 
-/// Get project id's for a list of user's with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a list of user's with them grouped by their `ReviewOutcome`.
 ///
 /// Users that don't exist are silently omitted from the response; users
 /// that exist but have no projects are included with an empty map.
@@ -2049,7 +2048,7 @@ pub async fn get_user_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<UserId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/users/all-projects-by-status")]
 pub async fn get_users_project_by_status(
@@ -2059,7 +2058,7 @@ pub async fn get_users_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<HashMap<UserId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>>,
+    web::Json<HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -2102,14 +2101,14 @@ pub async fn get_users_project_by_status(
     Ok(web::Json(grouped_projects_by_user))
 }
 
-/// Get project id's for a given organization with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a given organization with them grouped by their `ReviewOutcome`.
 ///
 /// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectReviewOutcome, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/organization/{organization_id}/all-projects-by-status")]
 pub async fn get_organization_project_by_status(
@@ -2118,8 +2117,7 @@ pub async fn get_organization_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectReviewOutcome, Vec<ProjectId>>>, ApiError>
-{
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -2145,7 +2143,7 @@ pub async fn get_organization_project_by_status(
     Ok(web::Json(grouped_projects))
 }
 
-/// Get project id's for a list of organization's with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a list of organization's with them grouped by their `ReviewOutcome`.
 ///
 /// Organizations that don't exist are silently omitted from the
 /// response; organizations that exist but have no projects are included
@@ -2155,7 +2153,7 @@ pub async fn get_organization_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<OrganizationId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/organizations/all-projects-by-status")]
 pub async fn get_organizations_project_by_status(
@@ -2165,9 +2163,7 @@ pub async fn get_organizations_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<
-        HashMap<OrganizationId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>,
-    >,
+    web::Json<HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -2216,12 +2212,12 @@ pub async fn get_organizations_project_by_status(
     Ok(web::Json(grouped_projects_by_org))
 }
 
-/// Groups the given User projects by their `ProjectReviewOutcome`.
+/// Groups the given User projects by their `ReviewOutcome`.
 async fn user_projects_by_status<'a, E>(
     user_id: database::models::DBUserId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2235,12 +2231,12 @@ where
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given Organization projects by their `ProjectReviewOutcome`.
+/// Groups the given Organization projects by their `ReviewOutcome`.
 async fn organization_projects_by_status<'a, E>(
     organization_id: DBOrganizationId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2253,12 +2249,12 @@ where
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given input Projects by their `ProjectReviewOutcome`.
+/// Groups the given input Projects by their `ReviewOutcome`.
 async fn group_projects_by_status<'a, E>(
     project_ids: &[DBProjectId],
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2272,7 +2268,7 @@ where
         .await
         .internal_context("fetching projects from database")?;
 
-    let mut grouped_projects: HashMap<ProjectReviewOutcome, Vec<ProjectId>> =
+    let mut grouped_projects: HashMap<ReviewOutcome, Vec<ProjectId>> =
         HashMap::new();
     for project in &projects {
         grouped_projects

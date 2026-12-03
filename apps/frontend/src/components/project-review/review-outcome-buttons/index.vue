@@ -63,10 +63,6 @@
 				<ScaleIcon aria-hidden="true" />
 				Send to review
 			</template>
-			<template #set-to-draft>
-				<FileTextIcon aria-hidden="true" />
-				Set to draft
-			</template>
 		</TeleportOverflowMenu>
 	</div>
 </template>
@@ -75,7 +71,6 @@
 import {
 	CheckIcon,
 	ChevronRightIcon,
-	FileTextIcon,
 	MoreHorizontalIcon,
 	PlusIcon,
 	ScaleIcon,
@@ -125,8 +120,8 @@ const {
 	submitIssues,
 } = injectReviewSubmission()
 const { generating } = injectReviewMessages()
-type ReviewOutcome = ReviewDecisionAction | 'tech-review-pass' | 'project-reject'
-const advancingAction = ref<ReviewOutcome | 'fail-later'>()
+type OutcomeAction = ReviewDecisionAction | 'tech-review-pass' | 'project-reject'
+const advancingAction = ref<OutcomeAction | 'fail-later'>()
 
 const standardActions = computed(() => [
 	{
@@ -176,7 +171,7 @@ const busyDisabledReason = computed(() => {
 	return undefined
 })
 
-function actionTooltip(outcome: ReviewOutcome) {
+function actionTooltip(outcome: OutcomeAction) {
 	if (actionAvailable(outcome)) return undefined
 	if (busyDisabledReason.value) return busyDisabledReason.value
 	if (submissionDisabledReason.value) return submissionDisabledReason.value
@@ -234,22 +229,14 @@ const overflowActions = computed(() => [
 		action: () => submitDecisionAndContinue('send-to-review', false),
 		disabled: !actionAvailable('send-to-review'),
 	},
-	{
-		id: 'set-to-draft',
-		label: 'Set to draft',
-		tone: 'orange' as const,
-		hoverFilled: true,
-		action: () => submitDecisionAndContinue('set-to-draft', false),
-		disabled: !actionAvailable('set-to-draft'),
-	},
 ])
 
-function alreadyInState(outcome: ReviewOutcome) {
+function alreadyInState(outcome: OutcomeAction) {
 	if (!project.value || outcome === 'tech-review-pass') return false
 	return hasReviewDecisionState(project.value, outcome === 'project-reject' ? 'reject' : outcome)
 }
 
-function actionAvailable(outcome: ReviewOutcome) {
+function actionAvailable(outcome: OutcomeAction) {
 	if (outcome === 'tech-review-pass')
 		return (
 			techReviewMode.value &&
@@ -306,7 +293,7 @@ async function failLater() {
 	}
 }
 
-async function submitDecisionAndContinue(outcome: ReviewOutcome, advance = true) {
+async function submitDecisionAndContinue(outcome: OutcomeAction, advance = true) {
 	if (!actionAvailable(outcome) || advancingAction.value !== undefined) return
 	const id = project.value?.id
 	if (!id) return

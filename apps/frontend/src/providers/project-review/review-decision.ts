@@ -7,15 +7,10 @@ export type FacetUpdate = {
 	data: Labrinth.Threads.v3.EditThreadIssueFacet
 }
 
-export type ReviewDecisionAction =
-	| 'approve'
-	| 'withhold'
-	| 'reject'
-	| 'send-to-review'
-	| 'set-to-draft'
+export type ReviewDecisionAction = 'approve' | 'withhold' | 'reject' | 'send-to-review'
 
 type ReviewState = {
-	reviewOutcome?: Labrinth.Projects.v3.ProjectReviewOutcome
+	reviewOutcome?: Labrinth.Projects.v3.SetReviewOutcome
 	inReview?: boolean
 }
 
@@ -25,7 +20,6 @@ export const reviewDecisionStates: Record<ReviewDecisionAction, ReviewState> = {
 	withhold: { reviewOutcome: 'withheld' },
 	reject: { reviewOutcome: 'rejected' },
 	'send-to-review': { inReview: true },
-	'set-to-draft': { reviewOutcome: 'never_reviewed' },
 }
 
 /** Whether the project is already in the state the given decision would move it into. */

@@ -17,7 +17,7 @@ use crate::models::link_platform::LinkPlatform;
 use crate::models::pats::Scopes;
 use crate::models::projects::{
     License, Link, MonetizationStatus, Project, ProjectDelta,
-    ProjectReviewOutcome, ProjectVisibility, SideTypesMigrationReviewStatus,
+    ProjectVisibility, ReviewOutcome, SideTypesMigrationReviewStatus,
     VersionStatus,
 };
 use crate::models::teams::{OrganizationPermissions, ProjectPermissions};
@@ -1030,7 +1030,7 @@ async fn project_create_inner(
             initial_versions: versions,
             visibility,
             in_review: false,
-            review_outcome: ProjectReviewOutcome::NeverReviewed,
+            review_outcome: ReviewOutcome::NeverReviewed,
             license: license_id.to_string(),
             slug: Some(project_create_data.slug),
             link_urls,
@@ -1158,7 +1158,7 @@ async fn project_create_inner(
             ),
             visibility,
             in_review: false,
-            review_outcome: ProjectReviewOutcome::NeverReviewed,
+            review_outcome: ReviewOutcome::NeverReviewed,
             moderator_message: None,
             license: License {
                 id: project_create_data.license_id.clone(),

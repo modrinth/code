@@ -1,4 +1,4 @@
-use crate::models::projects::ProjectReviewOutcome;
+use crate::models::projects::ReviewOutcome;
 
 use super::{ProjectNag, ProjectNagKind, ProjectNagSeverity};
 
@@ -7,7 +7,7 @@ pub(super) fn validate(
 ) -> Vec<super::ProjectNag> {
     if matches!(
         project.review_outcome,
-        ProjectReviewOutcome::Rejected | ProjectReviewOutcome::Withheld
+        ReviewOutcome::Rejected | ReviewOutcome::Withheld
     ) {
         vec![ProjectNag::new(
             ProjectNagKind::ModeratorFeedback,
