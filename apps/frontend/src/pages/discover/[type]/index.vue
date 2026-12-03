@@ -3,8 +3,6 @@ import type { ServerSetupModalHandle } from '@modrinth/ui'
 import {
 	BrowseInstallHeader,
 	BrowsePageLayout,
-	BrowseSidebar,
-	commonMessages,
 	CreationFlowModal,
 	defineMessages,
 	formatProjectTypeSentence,
@@ -15,6 +13,7 @@ import {
 import { computed, ref } from 'vue'
 
 import AdPlaceholder from '~/components/ui/AdPlaceholder.vue'
+import SiteBrowseSidebar from '~/components/ui/discover/SiteBrowseSidebar.vue'
 import { useDiscoverBrowse } from '~/composables/use-discover-browse'
 import { useServerInstallContentPrefetch } from '~/composables/use-server-install-content'
 
@@ -120,36 +119,19 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 		class="w-fit max-w-full"
 	/>
 
-	<div
-		class="grid min-w-0 gap-3"
-		:class="
-			cosmetics.rightSearchLayout
-				? 'lg:grid-cols-[minmax(0,1fr)_18.75rem]'
-				: 'lg:grid-cols-[18.75rem_minmax(0,1fr)]'
-		"
+	<BrowsePageLayout
+		:stacked="!isServerContext"
+		:sidebar-side="cosmetics.rightSearchLayout ? 'right' : 'left'"
+		:class="{ 'mt-6 sm:mt-0': !target }"
 	>
-		<section
-			class="flex min-w-0 flex-col gap-2"
-			:class="[
-				{ 'mt-6 sm:mt-0': !target },
-				cosmetics.rightSearchLayout ? 'lg:order-1' : 'lg:order-2',
-			]"
-		>
-			<BrowsePageLayout :stacked="!isServerContext" />
-		</section>
-
-		<aside
-			class="min-w-0"
-			:class="cosmetics.rightSearchLayout ? 'lg:order-2' : 'lg:order-1'"
-			:aria-label="formatMessage(commonMessages.filtersLabel)"
-		>
-			<BrowseSidebar>
+		<template #sidebar>
+			<SiteBrowseSidebar v-model:menu-open="filtersMenuOpen">
 				<template #prepend>
 					<AdPlaceholder v-if="!auth.user && !target" />
 				</template>
-			</BrowseSidebar>
-		</aside>
-	</div>
+			</SiteBrowseSidebar>
+		</template>
+	</BrowsePageLayout>
 
 	<CreationFlowModal
 		v-if="serverId && serverInstall.from.value !== 'onboarding'"

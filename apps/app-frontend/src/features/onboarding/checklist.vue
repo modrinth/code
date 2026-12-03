@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { CheckIcon, RadioButtonIcon } from '@modrinth/assets'
 import { Accordion, defineMessages, useVIntl } from '@modrinth/ui'
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { injectOnboardingChecklist } from '@/providers/onboarding-checklist'
 
@@ -12,6 +13,7 @@ const emit = defineEmits<{
 }>()
 
 const { formatMessage } = useVIntl()
+const route = useRoute()
 const {
 	hasCreatedInstance,
 	hasLoggedIntoMinecraft,
@@ -19,7 +21,8 @@ const {
 	isReady,
 	showChecklist,
 } = injectOnboardingChecklist()
-const collapsedCornersVisible = ref(false)
+const onLibrary = computed(() => route.path === '/')
+const collapsedCornersVisible = ref(!onLibrary.value)
 let collapseTimer: ReturnType<typeof setTimeout> | undefined
 
 const messages = defineMessages({
@@ -79,6 +82,8 @@ function handleAccordionClose() {
 	}, 300)
 }
 
+watch(onLibrary, (library) => (library ? handleAccordionOpen() : handleAccordionClose()))
+
 onUnmounted(() => clearTimeout(collapseTimer))
 </script>
 
@@ -88,7 +93,7 @@ onUnmounted(() => clearTimeout(collapseTimer))
 		class="border-0 border-b-[1px] border-solid border-[--brand-gradient-border] px-3 p-4"
 	>
 		<Accordion
-			open-by-default
+			:open-by-default="onLibrary"
 			class="w-full overflow-hidden rounded-2xl text-base"
 			:button-class="accordionButtonClass"
 			content-class="flex flex-col gap-2 rounded-b-2xl border border-t-0 border-solid border-surface-5 bg-button-bg p-3"
