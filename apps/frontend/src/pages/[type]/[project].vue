@@ -1782,8 +1782,13 @@ const showProjectStatusBadge = computed(() => {
 	if (!project.in_review) return !!currentMember.value || project.status !== 'approved'
 
 	const user = auth.value.user
+	if (!user) return false
+
 	return (
-		isStaff(user) || allMembers.value.some((member) => member.accepted && member.user.id === user?.id)
+		isStaff(user) ||
+		[...allMembers.value, ...(organization.value?.members ?? [])].some(
+			(member) => member.accepted && member.user.id === user.id,
+		)
 	)
 })
 
