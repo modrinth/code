@@ -1227,6 +1227,9 @@ export namespace Labrinth {
 				queued?: string
 				status: v2.ProjectStatus
 				requested_status?: v2.ProjectStatus
+				visibility: ProjectVisibility
+				in_review: boolean
+				review_outcome: ProjectReviewOutcome
 				license: {
 					id: string
 					name: string
@@ -1881,6 +1884,10 @@ export namespace Labrinth {
 				hosting_access_privacy: InvitePrivacy
 			}
 
+			export type DismissalPreferences = {
+				discord_role_banner: boolean
+			}
+
 			export type UserPreferences = {
 				appearance: AppearancePreferences
 				behavior: BehaviorPreferences
@@ -1888,6 +1895,7 @@ export namespace Labrinth {
 				layouts: LayoutPreferences
 				sidebars: SidebarPreferences
 				social: SocialPreferences
+				dismissals: DismissalPreferences
 			}
 
 			export type PartialUserPreferences = {
@@ -1897,6 +1905,7 @@ export namespace Labrinth {
 				layouts?: Partial<LayoutPreferences>
 				sidebars?: Partial<SidebarPreferences>
 				social?: Partial<SocialPreferences>
+				dismissals?: Partial<DismissalPreferences>
 			}
 
 			export type Pride26CampaignDonation = {

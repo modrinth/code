@@ -64,6 +64,9 @@ function createProjectV3(status: Labrinth.Projects.v2.ProjectStatus): Labrinth.P
 		published: '2026-01-01T00:00:00.000Z',
 		updated: '2026-01-01T00:00:00.000Z',
 		status,
+		visibility: 'public',
+		in_review: status === 'processing',
+		review_outcome: 'never_reviewed',
 		license: {
 			id: 'MIT',
 			name: 'MIT License',
