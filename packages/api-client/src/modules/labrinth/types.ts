@@ -1227,6 +1227,9 @@ export namespace Labrinth {
 				queued?: string
 				status: v2.ProjectStatus
 				requested_status?: v2.ProjectStatus
+				visibility: ProjectVisibility
+				in_review: boolean
+				review_outcome: ProjectReviewOutcome
 				license: {
 					id: string
 					name: string
@@ -1342,6 +1345,9 @@ export namespace Labrinth {
 				status?: v2.ProjectStatus
 				review_reason?: string
 				requested_status?: v2.ProjectStatus | null
+				visibility?: ProjectVisibility
+				in_review?: boolean
+				review_outcome?: ProjectReviewOutcome
 				moderation_message?: string | null
 				moderation_message_body?: string | null
 				monetization_status?: v2.MonetizationStatus
