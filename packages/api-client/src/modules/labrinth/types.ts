@@ -1225,8 +1225,11 @@ export namespace Labrinth {
 				updated: string
 				approved?: string
 				queued?: string
+				visibility: ProjectVisibility
 				status: v2.ProjectStatus
 				requested_status?: v2.ProjectStatus
+				in_review: boolean
+				review_outcome: ProjectReviewOutcome
 				license: {
 					id: string
 					name: string
