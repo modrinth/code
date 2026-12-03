@@ -4,9 +4,9 @@ import { type ButtonMenuOption, defineMessages, TeleportOverflowMenu, useVIntl }
 import { computed } from 'vue'
 
 import { injectLibraryView } from '../../library-context'
-import { type LibraryGroupBy, libraryGroupOptions } from '../../types'
+import type { LibraryGroupBy } from '../../types'
 
-const { displayState } = injectLibraryView()
+const { displayState, groupOptions: availableGroupOptions } = injectLibraryView()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
@@ -29,7 +29,7 @@ const groupLabels: Record<LibraryGroupBy, (typeof messages)[keyof typeof message
 const activeLabel = computed(() => formatMessage(groupLabels[displayState.value.group]))
 
 const groupOptions = computed<ButtonMenuOption[]>(() =>
-	libraryGroupOptions.map((option) => ({
+	availableGroupOptions.value.map((option) => ({
 		id: option,
 		label: formatMessage(groupLabels[option]),
 		selected: option === displayState.value.group,
