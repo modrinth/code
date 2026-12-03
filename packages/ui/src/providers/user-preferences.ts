@@ -24,8 +24,6 @@ const [injectUserPreferencesContext, provideUserPreferencesContext] =
 
 export const injectUserPreferences = injectUserPreferencesContext
 
-const updatePreferencesMutationKey = ['user', 'preferences', 'v3', 'update'] as const
-
 function mergePreferences(
 	preferences: Labrinth.Users.v3.UserPreferences,
 	changes: Labrinth.Users.v3.PartialUserPreferences,
@@ -65,15 +63,47 @@ export function setupUserPreferencesProvider({
 	const queryClient = useQueryClient()
 	const { formatMessage } = useVIntl()
 	const userId = computed(() => auth.user.value?.id ?? null)
+	const confirmedPreferences = new Map<string, Labrinth.Users.v3.UserPreferences>()
+	const pendingChanges = new Map<
+		number,
+		{ userId: string; changes: Labrinth.Users.v3.PartialUserPreferences }
+	>()
+	let nextPendingChangeId = 0
+
+	function withPendingChanges(
+		targetUserId: string,
+		preferences: Labrinth.Users.v3.UserPreferences,
+	): Labrinth.Users.v3.UserPreferences {
+		let merged = preferences
+		for (const pending of pendingChanges.values()) {
+			if (pending.userId === targetUserId) {
+				merged = mergePreferences(merged, pending.changes)
+			}
+		}
+		return merged
+	}
+
+	function syncCachedPreferences(targetUserId: string) {
+		const confirmed = confirmedPreferences.get(targetUserId)
+		if (!confirmed) return
+
+		queryClient.setQueryData(
+			userPreferencesQueryKey(targetUserId),
+			withPendingChanges(targetUserId, confirmed),
+		)
+	}
 
 	const preferencesQuery = useQuery({
 		queryKey: computed(() => userPreferencesQueryKey(userId.value)),
-		queryFn: () => {
-			if (!userId.value) {
+		queryFn: async () => {
+			const targetUserId = userId.value
+			if (!targetUserId) {
 				throw new Error('A signed-in user is required to fetch preferences')
 			}
 
-			return getPreferences(userId.value)
+			const preferences = await getPreferences(targetUserId)
+			confirmedPreferences.set(targetUserId, preferences)
+			return withPendingChanges(targetUserId, preferences)
 		},
 		enabled: computed(() => Boolean(userId.value)),
 		staleTime: 30_000,
@@ -81,7 +111,6 @@ export function setupUserPreferencesProvider({
 
 	let updateQueue = Promise.resolve()
 	const preferencesMutation = useMutation({
-		mutationKey: updatePreferencesMutationKey,
 		mutationFn: ({
 			userId,
 			preferences,
@@ -100,22 +129,29 @@ export function setupUserPreferencesProvider({
 			const queryKey = userPreferencesQueryKey(userId)
 			await queryClient.cancelQueries({ queryKey })
 
-			const previous = queryClient.getQueryData<Labrinth.Users.v3.UserPreferences>(queryKey)
-			if (previous) {
-				queryClient.setQueryData(queryKey, mergePreferences(previous, preferences))
+			if (!confirmedPreferences.has(userId)) {
+				const cached = queryClient.getQueryData<Labrinth.Users.v3.UserPreferences>(queryKey)
+				if (cached) {
+					confirmedPreferences.set(userId, cached)
+				}
 			}
 
-			return { previous }
-		},
-		onSuccess: (preferences, variables) => {
-			if (queryClient.isMutating({ mutationKey: updatePreferencesMutationKey }) > 1) return
+			const pendingChangeId = nextPendingChangeId++
+			pendingChanges.set(pendingChangeId, { userId, changes: preferences })
+			syncCachedPreferences(userId)
 
-			queryClient.setQueryData(userPreferencesQueryKey(variables.userId), preferences)
+			return { pendingChangeId }
+		},
+		onSuccess: (preferences, variables, context) => {
+			pendingChanges.delete(context.pendingChangeId)
+			confirmedPreferences.set(variables.userId, preferences)
+			syncCachedPreferences(variables.userId)
 		},
 		onError: (_error, variables, context) => {
-			if (context?.previous) {
-				queryClient.setQueryData(userPreferencesQueryKey(variables.userId), context.previous)
+			if (context) {
+				pendingChanges.delete(context.pendingChangeId)
 			}
+			syncCachedPreferences(variables.userId)
 			void queryClient.invalidateQueries({
 				queryKey: userPreferencesQueryKey(variables.userId),
 			})

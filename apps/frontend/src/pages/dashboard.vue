@@ -181,8 +181,15 @@ useSeoMeta({
 
 const route = useNativeRoute()
 
-const hasLinkedDiscordAccount = computed(
-	() => auth.value.user?.auth_providers?.includes('discord') === true,
+const hasDismissedDiscordRoleBanner = computed(
+	() => preferences.value?.dismissals?.discord_role_banner,
+)
+const hasLegacyDiscordRoleBannerDismissal = computed(() =>
+	legacyDismissedDiscordRoleBannerUsers.value.includes(auth.value.user?.id ?? ''),
+)
+const canShowDiscordRoleBanner = computed(
+	() =>
+		hasDismissedDiscordRoleBanner.value === false && !hasLegacyDiscordRoleBannerDismissal.value,
 )
 
 const { data: projects } = useQuery({
@@ -191,13 +198,15 @@ const { data: projects } = useQuery({
 		const userId = auth.value.user?.id
 		if (!userId) return []
 
-		return client.labrinth.users_v2.getProjects(userId)
+		return client.labrinth.users_v3.getProjects(userId)
 	},
-	enabled: computed(() => !!auth.value.user?.id && !hasLinkedDiscordAccount.value),
+	enabled: computed(() => !!auth.value.user?.id && canShowDiscordRoleBanner.value),
 })
 
-const totalProjectDownloads = computed(() =>
-	(projects.value ?? []).reduce((total, project) => total + (project.downloads ?? 0), 0),
+const totalPublicProjectDownloads = computed(() =>
+	(projects.value ?? [])
+		.filter((project) => project.visibility === 'public' && project.review_outcome === 'approved')
+		.reduce((total, project) => total + (project.downloads ?? 0), 0),
 )
 
 const eligibleDiscordRoles = computed(() => {
@@ -207,11 +216,11 @@ const eligibleDiscordRoles = computed(() => {
 		roles.push(formatMessage(messages.discordRolePride))
 	}
 
-	if (totalProjectDownloads.value >= 20_000) {
+	if (totalPublicProjectDownloads.value > 20_000) {
 		roles.push(formatMessage(messages.discordRoleCreator))
 	}
 
-	if (totalProjectDownloads.value >= 1_000_000) {
+	if (totalPublicProjectDownloads.value >= 1_000_000) {
 		roles.push(formatMessage(messages.discordRoleBigCreator))
 	}
 
@@ -227,18 +236,8 @@ const eligibleDiscordRolesLabel = computed(() =>
 	roleListFormatter.format(eligibleDiscordRoles.value),
 )
 
-const hasDismissedDiscordRoleBanner = computed(
-	() => preferences.value?.dismissals?.discord_role_banner,
-)
-const hasLegacyDiscordRoleBannerDismissal = computed(() =>
-	legacyDismissedDiscordRoleBannerUsers.value.includes(auth.value.user?.id ?? ''),
-)
 const showDiscordRoleBanner = computed(
-	() =>
-		hasDismissedDiscordRoleBanner.value === false &&
-		!hasLegacyDiscordRoleBannerDismissal.value &&
-		!hasLinkedDiscordAccount.value &&
-		eligibleDiscordRoles.value.length > 0,
+	() => canShowDiscordRoleBanner.value && eligibleDiscordRoles.value.length > 0,
 )
 
 function dismissDiscordRoleBanner() {
