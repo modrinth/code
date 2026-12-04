@@ -1134,8 +1134,8 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
         )
         .await
         .internal_context("checking scheduled outcome deadline")?;
-    let outcome = desired
-        .filter(|outcome| due && *outcome == ReviewOutcome::Withheld);
+    let outcome =
+        desired.filter(|outcome| due && *outcome == ReviewOutcome::Withheld);
     if due && desired == Some(ReviewOutcome::Approved) {
         changed |= state
             .approve_after_delay(
