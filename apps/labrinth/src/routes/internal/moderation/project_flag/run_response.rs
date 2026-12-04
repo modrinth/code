@@ -49,17 +49,23 @@ pub struct ProjectFlagRunResponse {
 }
 
 impl ProjectFlagRunResponse {
-    /// Builds responses for many runs, reading their execution state from
-    /// Temporal in a single best-effort visibility query.
+    /// Builds responses for many runs, reading the execution state of runs
+    /// which have not completed from Temporal in a single best-effort
+    /// visibility query.
     pub async fn from_runs(
         runs: Vec<DBProjectFlagRun>,
         temporal: &TemporalClient,
         pool: &ReadOnlyPgPool,
     ) -> anyhow::Result<Vec<Self>> {
         let ids = runs.iter().map(|run| run.id).collect::<Vec<_>>();
+        let incomplete = runs
+            .iter()
+            .filter(|run| run.completed_at.is_none())
+            .map(|run| run.id)
+            .collect::<Vec<_>>();
         let (counts, mut states) = tokio::join!(
             DBProjectFlagRunResult::counts(&ids, pool),
-            run::states(temporal, &ids),
+            run::states(temporal, &incomplete),
         );
         let mut counts = counts?;
         Ok(runs
@@ -80,20 +86,35 @@ impl ProjectFlagRunResponse {
         pool: &ReadOnlyPgPool,
     ) -> anyhow::Result<Self> {
         let ids = [run.id];
-        let (counts, state) = tokio::join!(
-            DBProjectFlagRunResult::counts(&ids, pool),
-            run::state_or_unknown(temporal, run.id),
-        );
+        let state = async {
+            if run.completed_at.is_some() {
+                RunState::UNKNOWN
+            } else {
+                run::state_or_unknown(temporal, run.id).await
+            }
+        };
+        let (counts, state) =
+            tokio::join!(DBProjectFlagRunResult::counts(&ids, pool), state,);
         let counts = counts?.remove(&run.id).unwrap_or_default();
         Ok(Self::from_run(run, state, counts))
     }
 
+    /// Completed runs are reported from Postgres, since Temporal drops their
+    /// history after the namespace retention period.
     fn from_run(
         run: DBProjectFlagRun,
         state: RunState,
         counts: ProjectFlagRunCounts,
     ) -> Self {
         let num_queued = (run.total_projects - counts.num_scanned).max(0);
+        let state = match run.completed_at {
+            Some(completed_at) => RunState {
+                status: RunStatus::Completed,
+                closed_at: Some(completed_at),
+                error: None,
+            },
+            None => state,
+        };
         Self {
             id: run.id.into(),
             ruleset_id: Some(run.ruleset_id),
@@ -116,7 +137,7 @@ impl ProjectFlagRunResponse {
             num_skipped: counts.num_skipped,
             started_by: run.started_by,
             started_at: run.started_at,
-            completed_at: state.closed_at.or(run.completed_at),
+            completed_at: state.closed_at,
             error: state.error,
         }
     }

@@ -11,7 +11,9 @@ use crate::database::models::project_flag_item::{
     DBProjectFlagRunResult, ProjectFlagRunResultFilters,
     ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectRuleParams,
 };
-use crate::database::models::{DBProject, DBProjectFlagRule};
+use crate::database::models::{
+    DBProject, DBProjectFlagRule, DBProjectFlagRunId,
+};
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::ids::{ProjectFlagRuleId, ProjectFlagRunId, ProjectId};
 use crate::models::pats::Scopes;
@@ -736,7 +738,6 @@ pub async fn get_deployment(
 pub async fn deploy_run(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
-    temporal: web::Data<TemporalClient>,
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -750,28 +751,25 @@ pub async fn deploy_run(
     )
     .await
     .auth_context("authenticating moderator")?;
-    let id = path.into_inner().into();
-    let state = run::state(&temporal, id)
-        .await
-        .internal_context("describing project flag run for deployment")?
-        .not_found_context("project flag run not found")?;
-    if state.status != run::RunStatus::Completed {
-        return Err(ApiError::Request(anyhow!(
-            "only completed runs can be deployed"
-        )));
-    }
+    let id: DBProjectFlagRunId = path.into_inner().into();
     let mut transaction = pool
         .begin()
         .await
         .internal_context("starting project flag deployment")?;
-    let ruleset_id = sqlx::query_scalar!(
-        r#"SELECT ruleset_id FROM project_flag_runs WHERE id = $1 FOR SHARE"#,
+    let run = sqlx::query!(
+        r#"SELECT ruleset_id, completed_at FROM project_flag_runs WHERE id = $1 FOR SHARE"#,
         id.0,
     )
     .fetch_optional(&mut transaction)
     .await
     .internal_context("fetching project flag run for deployment")?
     .not_found_context("project flag run not found")?;
+    if run.completed_at.is_none() {
+        return Err(ApiError::Request(anyhow!(
+            "only completed runs can be deployed"
+        )));
+    }
+    let ruleset_id = run.ruleset_id;
     let user_id = crate::database::models::DBUserId::from(user.user.id);
     let deployment =
         deploy_ruleset(ruleset_id, user_id, &mut transaction).await?;
