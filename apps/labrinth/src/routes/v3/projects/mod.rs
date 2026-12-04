@@ -678,7 +678,7 @@ pub async fn project_edit_internal(
         )));
     };
 
-    let submit_for_review = new_project.in_review == Some(true)
+    let mut submit_for_review = new_project.in_review == Some(true)
         || new_project.status
             == Some(crate::models::v2::projects::ProjectStatus::Processing);
 
@@ -711,6 +711,15 @@ pub async fn project_edit_internal(
         ReviewOutcome::from_string(&locked_project.review_outcome);
     new_project
         .apply_legacy_state(user.scopes.contains(Scopes::MODERATION_WRITE))?;
+    let moderator = user.scopes.contains(Scopes::MODERATION_WRITE);
+    if !moderator
+        && new_project.in_review == Some(true)
+        && project_item.inner.review_outcome == ReviewOutcome::Approved
+    {
+        return Err(ApiError::Auth(anyhow!(
+            "project is already approved; only moderators may resubmit it for review"
+        )));
+    }
     if new_project.review_reason.is_some()
         && new_project.review_outcome.is_none()
     {
@@ -722,6 +731,12 @@ pub async fn project_edit_internal(
     let original_review_outcome = project_item.inner.review_outcome;
     let originally_searchable = project_item.inner.is_searchable();
     project_item.inner.slug = locked_project.slug;
+
+    if original_in_review {
+        // Submitting for review while already in review is a no-op; other edits
+        // in the request still apply
+        submit_for_review = false;
+    }
 
     let validate_for_review =
         submit_for_review && !user.scopes.contains(Scopes::MODERATION_WRITE);
