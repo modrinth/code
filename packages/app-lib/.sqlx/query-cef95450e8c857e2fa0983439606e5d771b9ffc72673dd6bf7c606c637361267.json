@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        INSERT INTO screenshot_group_memberships (screenshot_id, group_id)\n        SELECT ?, id\n        FROM screenshot_groups\n        WHERE id = ?\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "cef95450e8c857e2fa0983439606e5d771b9ffc72673dd6bf7c606c637361267"
+}

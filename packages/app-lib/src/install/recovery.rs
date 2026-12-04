@@ -21,7 +21,7 @@ use async_walkdir::WalkDir;
 use chrono::Utc;
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
-use sqlx::SqlitePool;
+use sqlx::{Sqlite, Transaction};
 use std::future::Future;
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
@@ -383,51 +383,55 @@ async fn restore_instance_update(
             &snapshot.copied_file_ids,
         )
         .await?;
-    restore_instance_metadata(&rollback.instance, &state.pool).await?;
+    let mut tx = state.pool.begin_with("BEGIN IMMEDIATE").await?;
+    instance_rows::update_instance(&rollback.instance.instance, &mut tx)
+        .await?;
+    content_rows::update_content_set(
+        &rollback.instance.applied_content_set,
+        &mut tx,
+    )
+    .await?;
+    restore_instance_links(&rollback.instance, &mut tx).await?;
+    tx.commit().await?;
 
     Ok(())
 }
 
-async fn restore_instance_metadata(
+pub(crate) async fn restore_instance_links(
     metadata: &InstanceMetadata,
-    pool: &SqlitePool,
+    tx: &mut Transaction<'_, Sqlite>,
 ) -> crate::Result<()> {
     let content_set_id = metadata.applied_content_set.id.as_str();
-    let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
-    instance_rows::update_instance(&metadata.instance, &mut tx).await?;
-    content_rows::update_content_set(&metadata.applied_content_set, &mut tx)
-        .await?;
     instance_rows::upsert_instance_link(
         &metadata.instance.id,
         &metadata.link,
-        &mut tx,
+        tx,
     )
     .await?;
     instance_rows::set_shared_instance_attachment(
         &metadata.instance.id,
         metadata.shared_instance.as_ref(),
-        &mut tx,
+        tx,
     )
     .await?;
     instance_rows::replace_instance_groups(
         &metadata.instance.id,
         &metadata.group_ids,
-        &mut tx,
+        tx,
     )
     .await?;
     instance_rows::upsert_instance_launch_overrides(
         &metadata.launch_overrides,
-        &mut tx,
+        tx,
     )
     .await?;
     content_rows::delete_content_set_remote_ref(
         content_set_id,
         ContentSetRemoteRefType::SharedContentSet,
-        &mut tx,
+        tx,
     )
     .await?;
-    content_rows::delete_content_set_sync_state(content_set_id, &mut tx)
-        .await?;
+    content_rows::delete_content_set_sync_state(content_set_id, tx).await?;
     if let Some(attachment) = &metadata.shared_instance {
         content_rows::upsert_content_set_remote_ref(
             &ContentSetRemoteRef {
@@ -435,7 +439,7 @@ async fn restore_instance_metadata(
                 ref_type: ContentSetRemoteRefType::SharedContentSet,
                 ref_id: attachment.id.clone(),
             },
-            &mut tx,
+            tx,
         )
         .await?;
         content_rows::upsert_content_set_sync_state(
@@ -454,12 +458,10 @@ async fn restore_instance_metadata(
                 checked_at: Some(Utc::now()),
                 status: attachment.status,
             },
-            &mut tx,
+            tx,
         )
         .await?;
     }
-    tx.commit().await?;
-
     Ok(())
 }
 
@@ -849,7 +851,12 @@ pub async fn apply_cleanup(
                     .await?
                     .is_some()
                 {
-                    crate::state::remove_instance(instance_id, state).await?;
+                    crate::state::remove_instance(
+                        instance_id,
+                        crate::state::InstanceRemoval::Permanent,
+                        state,
+                    )
+                    .await?;
                 }
                 if let Err(error) =
                     emit_instance(instance_id, InstancePayloadType::Removed)

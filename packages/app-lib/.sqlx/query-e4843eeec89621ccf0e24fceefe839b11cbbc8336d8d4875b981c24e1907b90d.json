@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n            INSERT INTO attached_world_data\n                (instance_id, world_type, world_id, display_status, project_id, content_kind)\n            VALUES (?, ?, ?, ?, ?, ?)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "e4843eeec89621ccf0e24fceefe839b11cbbc8336d8d4875b981c24e1907b90d"
+}

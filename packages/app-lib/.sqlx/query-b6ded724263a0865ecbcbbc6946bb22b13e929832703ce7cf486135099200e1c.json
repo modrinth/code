@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO pending_instance_file_cleanup (instance_id) VALUES (?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "b6ded724263a0865ecbcbbc6946bb22b13e929832703ce7cf486135099200e1c"
+}

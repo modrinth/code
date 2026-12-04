@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { injectNotificationManager } from '@modrinth/ui'
 import { computed, nextTick, ref } from 'vue'
 
 import IconEditorModal from '@/components/ui/instance_settings/InstanceIconEditorModal.vue'
 import ConfirmDeleteInstanceModal from '@/components/ui/modal/ConfirmDeleteInstanceModal.vue'
-import { toError } from '@/helpers/errors'
 import { remove } from '@/helpers/instance'
 import type { GameInstance } from '@/helpers/types'
 
-const { handleError } = injectNotificationManager()
+import { useInstanceRemovalError } from './use-instance-removal-error'
+
+const handleInstanceRemovalError = useInstanceRemovalError()
 
 const deleteModal = ref<InstanceType<typeof ConfirmDeleteInstanceModal>>()
 const iconEditorModal = ref<InstanceType<typeof IconEditorModal>>()
@@ -21,10 +21,13 @@ function confirmDelete(instance: GameInstance) {
 	deleteModal.value?.show()
 }
 
-async function deleteInstance() {
-	if (!instanceToDelete.value) return
+async function deleteInstance(permanently: boolean) {
+	const instance = instanceToDelete.value
+	if (!instance) return
 
-	await remove(instanceToDelete.value.id).catch((error) => handleError(toError(error)))
+	await remove(instance.id, permanently).catch((error) =>
+		handleInstanceRemovalError(error, instance.name),
+	)
 	instanceToDelete.value = null
 }
 

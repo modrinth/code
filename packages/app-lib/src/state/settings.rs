@@ -72,6 +72,8 @@ pub struct Settings {
     pub warn_on_unknown_modpacks: bool,
     #[serde(default)]
     pub skip_non_essential_warnings: bool,
+    #[serde(default = "default_true")]
+    pub move_deleted_instances_to_trash: bool,
     pub hooks: Hooks,
     #[serde(default)]
     pub sandbox: SandboxSettings,
@@ -139,6 +141,7 @@ impl Settings {
 				friends_online_collapsed,
 				friends_offline_collapsed,
 				friends_pending_collapsed,
+                move_deleted_instances_to_trash,
                 version
             FROM settings
             "
@@ -196,6 +199,9 @@ impl Settings {
             show_play_time: res.show_play_time == 1,
             warn_on_unknown_modpacks: res.warn_on_unknown_modpacks == 1,
             skip_non_essential_warnings: res.skip_non_essential_warnings == 1,
+            move_deleted_instances_to_trash: res
+                .move_deleted_instances_to_trash
+                == 1,
             hooks: Hooks {
                 pre_launch: res.hook_pre_launch,
                 wrapper: res.hook_wrapper,
@@ -372,6 +378,19 @@ impl Settings {
         .execute(exec)
         .await?;
 
+        Ok(())
+    }
+
+    pub(crate) async fn set_move_deleted_instances_to_trash(
+        enabled: bool,
+        pool: &Pool<Sqlite>,
+    ) -> crate::Result<()> {
+        sqlx::query!(
+            "UPDATE settings SET move_deleted_instances_to_trash = ?",
+            enabled
+        )
+        .execute(pool)
+        .await?;
         Ok(())
     }
 
@@ -589,5 +608,31 @@ impl DefaultPage {
             "library" => Self::Library,
             _ => Self::Home,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn instance_trash_preference_defaults_on_and_can_be_changed()
+    -> crate::Result<()> {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await?;
+        sqlx::migrate!().run(&pool).await?;
+
+        let stale_settings = Settings::get(&pool).await?;
+        assert!(stale_settings.move_deleted_instances_to_trash);
+
+        Settings::set_move_deleted_instances_to_trash(false, &pool).await?;
+        stale_settings.update(&pool).await?;
+        assert!(!Settings::get(&pool).await?.move_deleted_instances_to_trash);
+
+        Settings::set_move_deleted_instances_to_trash(true, &pool).await?;
+        assert!(Settings::get(&pool).await?.move_deleted_instances_to_trash);
+        Ok(())
     }
 }

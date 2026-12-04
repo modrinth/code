@@ -1,6 +1,7 @@
+use serde::{Deserialize, Serialize};
 use sqlx::{Sqlite, SqlitePool, Transaction};
 
-#[derive(Clone, Debug, sqlx::FromRow)]
+#[derive(Clone, Debug, Deserialize, Serialize, sqlx::FromRow)]
 pub(crate) struct ScreenshotRow {
     pub id: String,
     pub instance_id: String,
@@ -155,6 +156,26 @@ pub(crate) async fn update_screenshot(
     .execute(&mut **tx)
     .await?;
 
+    Ok(())
+}
+
+pub(crate) async fn restore_group_membership(
+    screenshot_id: &str,
+    group_id: &str,
+    tx: &mut Transaction<'_, Sqlite>,
+) -> crate::Result<()> {
+    sqlx::query!(
+        "
+        INSERT INTO screenshot_group_memberships (screenshot_id, group_id)
+        SELECT ?, id
+        FROM screenshot_groups
+        WHERE id = ?
+        ",
+        screenshot_id,
+        group_id,
+    )
+    .execute(&mut **tx)
+    .await?;
     Ok(())
 }
 

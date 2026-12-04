@@ -6646,9 +6646,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b2b005715dcbeb0089a3c0dab99f2ff1cc3b2525323552703d648585d342a383"
 dependencies = [
  "defmt",
- "jiff-core",
- "jiff-static",
+ "jiff-core 0.1.1",
+ "jiff-static 0.2.38",
  "jiff-tzdb-platform",
+ "log",
+ "portable-atomic",
+ "portable-atomic-util",
+ "serde_core",
+ "windows-link 0.2.1",
+]
+
+[[package]]
+name = "jiff"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "379ed44bd4e16d3926160e2b3a78b79ca0952ef5c037f124f554842ba272ef92"
+dependencies = [
+ "jiff-core 1.1.0",
+ "jiff-static 1.1.0",
  "log",
  "portable-atomic",
  "portable-atomic-util",
@@ -6667,15 +6682,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "jiff-core"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0df46fc314b4f458aee614afcd8676ed6cb3637413aa359d47d2646cbc038b79"
+dependencies = [
+ "log",
+]
+
+[[package]]
 name = "jiff-static"
 version = "0.2.38"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2cc9817253cf7c7ee4684451bd327e88d6f3658014e54a29198625590650695c"
 dependencies = [
- "jiff-core",
+ "jiff-core 0.1.1",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "jiff-static"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "27b729c549d3efb5855b3c80b0ee8ee1850d56330a127382fe2760965741c1f3"
+dependencies = [
+ "jiff-core 1.1.0",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.9",
 ]
 
 [[package]]
@@ -8313,7 +8349,7 @@ dependencies = [
  "futures",
  "hex",
  "indexmap 2.14.2",
- "jiff",
+ "jiff 0.2.38",
  "minecraft-meta-manifest",
  "minecraft-meta-model",
  "reqwest 0.13.5",
@@ -8379,7 +8415,7 @@ dependencies = [
  "derive_more 2.1.1",
  "hex",
  "indexmap 2.14.2",
- "jiff",
+ "jiff 0.2.38",
  "regex",
  "serde",
  "serde_json",
@@ -8396,7 +8432,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "derive_more 2.1.1",
- "jiff",
+ "jiff 0.2.38",
  "minecraft-meta-manifest",
  "regex",
  "serde",
@@ -10354,7 +10390,7 @@ dependencies = [
  "array-init",
  "bytes",
  "fallible-iterator 0.2.0",
- "jiff",
+ "jiff 0.2.38",
  "postgres-protocol",
  "uuid 1.28.0",
 ]
@@ -12685,7 +12721,7 @@ dependencies = [
  "hex",
  "indexmap 1.9.3",
  "indexmap 2.14.2",
- "jiff",
+ "jiff 0.2.38",
  "schemars 0.9.0",
  "schemars 1.2.3",
  "serde_core",
@@ -14554,6 +14590,7 @@ dependencies = [
 name = "theseus"
 version = "1.0.0-local"
 dependencies = [
+ "aes-gcm 0.11.1",
  "anyhow",
  "ariadne",
  "async-compression",
@@ -14582,6 +14619,7 @@ dependencies = [
  "flate2",
  "fs4",
  "futures",
+ "gio",
  "governor",
  "heck 0.5.0",
  "hickory-resolver",
@@ -14637,6 +14675,7 @@ dependencies = [
  "tracing",
  "tracing-error",
  "tracing-subscriber",
+ "trash",
  "ts-rs",
  "url",
  "urlencoding",
@@ -14903,7 +14942,7 @@ dependencies = [
  "index_vec",
  "indexmap 2.14.2",
  "inventory",
- "jiff",
+ "jiff 0.2.38",
  "proptest",
  "rust_decimal",
  "serde",
@@ -14934,7 +14973,7 @@ dependencies = [
  "console",
  "dialoguer",
  "hashbrown 0.17.1",
- "jiff",
+ "jiff 0.2.38",
  "rand 0.10.3",
  "serde",
  "toasty",
@@ -14957,7 +14996,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "heck 0.5.0",
  "indexmap 2.14.2",
- "jiff",
+ "jiff 0.2.38",
  "macaddr",
  "percent-encoding",
  "rust_decimal",
@@ -14994,7 +15033,7 @@ checksum = "dfa5622479dff74a1db2178c8475e014f32ab434ffb06c8cb69142b0abebd876"
 dependencies = [
  "async-trait",
  "bigdecimal",
- "jiff",
+ "jiff 0.2.38",
  "rust_decimal",
  "sqlx-core",
  "sqlx-mysql",
@@ -15016,7 +15055,7 @@ dependencies = [
  "bigdecimal",
  "fallible-iterator 0.2.0",
  "hashbrown 0.17.1",
- "jiff",
+ "jiff 0.2.38",
  "lru 0.18.5",
  "postgres-protocol",
  "postgres-types",
@@ -15073,7 +15112,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29b50cee2799bc54257ba202a9497f07b59df7e446b6df27fbf801cffe4b1b8a"
 dependencies = [
  "bigdecimal",
- "jiff",
+ "jiff 0.2.38",
  "rust_decimal",
  "serde",
  "serde_json",
@@ -15643,6 +15682,25 @@ dependencies = [
  "tracing-core",
  "tracing-log",
  "tracing-serde",
+]
+
+[[package]]
+name = "trash"
+version = "5.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7363f9516b65bd2e855f4e6c3338b1a98efc2773c25349c958908897e1170ded"
+dependencies = [
+ "jiff 1.1.0",
+ "libc",
+ "log",
+ "objc2",
+ "objc2-foundation",
+ "once_cell",
+ "percent-encoding",
+ "scopeguard",
+ "urlencoding",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
 ]
 
 [[package]]

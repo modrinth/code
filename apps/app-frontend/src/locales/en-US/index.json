@@ -221,6 +221,15 @@
   "app.behavior-settings.hidden-instances.title": {
     "message": "Hidden instances"
   },
+  "app.behavior-settings.instance-deletion.title": {
+    "message": "Instance deletion"
+  },
+  "app.behavior-settings.move-deleted-instances-to-trash.description": {
+    "message": "Keep deleted instances recoverable in the system Trash or Recycle Bin on this device. When off, deleting an instance is permanent."
+  },
+  "app.behavior-settings.move-deleted-instances-to-trash.title": {
+    "message": "Move deleted instances to Trash"
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Bring Modrinth App to the foreground when Minecraft exits."
   },
@@ -722,20 +731,29 @@
   "app.instance.confirm-delete.bulk-admonition-body": {
     "message": "All data for these {count} instances will be permanently deleted, including their worlds, configs, and all installed content."
   },
-  "app.instance.confirm-delete.bulk-delete-button": {
-    "message": "Delete {count} instances"
-  },
   "app.instance.confirm-delete.bulk-header": {
     "message": "Delete {count} instances"
   },
-  "app.instance.confirm-delete.delete-button": {
-    "message": "Delete instance"
+  "app.instance.confirm-delete.bulk-trash-body": {
+    "message": "You can restore these instances from your Trash or Recycle Bin."
+  },
+  "app.instance.confirm-delete.delete-permanently-button": {
+    "message": "Delete permanently"
   },
   "app.instance.confirm-delete.header": {
     "message": "Delete instance"
   },
   "app.instance.confirm-delete.instances-label": {
     "message": "{count, plural, one {Instance} other {Instances ({count})}}"
+  },
+  "app.instance.confirm-delete.trash-body": {
+    "message": "You can restore this instance from your Trash or Recycle Bin."
+  },
+  "app.instance.confirm-delete.trash-button": {
+    "message": "Move to Trash"
+  },
+  "app.instance.confirm-delete.trash-header": {
+    "message": "{count, plural, one {Move instance to Trash} other {Move # instances to Trash}}"
   },
   "app.instance.content.managed-content.modpack-header": {
     "message": "Modpack content"
@@ -937,6 +955,18 @@
   },
   "app.instance.tab.worlds": {
     "message": "Worlds"
+  },
+  "app.instance.trash.move-failed.description": {
+    "message": "Check that you can access the instance folder and that its drive supports Trash, then try again."
+  },
+  "app.instance.trash.move-failed.title": {
+    "message": "Couldn’t move {name} to Trash"
+  },
+  "app.instance.trash.restore-failed.description": {
+    "message": "Check that Modrinth can read the restored folder, then reopen the app to retry."
+  },
+  "app.instance.trash.restore-failed.title": {
+    "message": "Couldn’t restore {folder}"
   },
   "app.instance.worlds.add-server": {
     "message": "Add server"

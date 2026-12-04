@@ -161,6 +161,11 @@ impl State {
             return Ok(());
         }
         state.content_store.recover(None).await?;
+        if let Err(error) =
+            instances::recover_pending_instance_removals(state).await
+        {
+            tracing::warn!("Pending instance removals deferred: {error:#}");
+        }
         crate::install::recovery::recover_interrupted_jobs(state).await?;
         content_store::migrate(state).await?;
         state
@@ -201,6 +206,18 @@ impl State {
                     tracing::debug!(
                         "Shared content cache cleanup deferred: {error}"
                     );
+                }
+                if let Err(error) =
+                    instances::recover_pending_instance_removals(state).await
+                {
+                    tracing::warn!(
+                        "Pending instance removals deferred: {error:#}"
+                    );
+                }
+                if let Err(error) =
+                    instances::retry_generated_file_cleanup(state).await
+                {
+                    tracing::warn!("Instance file cleanup deferred: {error:#}");
                 }
             }
         });

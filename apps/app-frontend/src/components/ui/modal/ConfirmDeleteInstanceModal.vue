@@ -1,9 +1,14 @@
 <template>
 	<NewModal ref="modal" :header="modalHeader" fade="danger" max-width="500px">
 		<div class="flex flex-col gap-6">
-			<Admonition type="critical" :header="formatMessage(messages.admonitionHeader)">
+			<Admonition
+				v-if="permanently"
+				type="critical"
+				:header="formatMessage(messages.permanentHeader)"
+			>
 				{{ admonitionBody }}
 			</Admonition>
+			<p v-else class="m-0">{{ admonitionBody }}</p>
 
 			<div v-if="instances.length > 0" class="flex min-w-0 flex-col gap-2">
 				<span class="font-semibold text-contrast">
@@ -92,16 +97,22 @@ import {
 	commonMessages,
 	defineMessages,
 	formatLoader,
+	injectNotificationManager,
 	NewModal,
 	useScrollIndicator,
 	useVIntl,
 } from '@modrinth/ui'
+import { useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref } from 'vue'
 
+import { toError } from '@/helpers/errors'
 import { getInstanceIconUrl } from '@/helpers/instance'
+import { appSettingsQueryOptions } from '@/helpers/settings'
 import type { GameInstance } from '@/helpers/types'
 
 const { formatMessage } = useVIntl()
+const { handleError } = injectNotificationManager()
+const queryClient = useQueryClient()
 
 const messages = defineMessages({
 	header: {
@@ -112,31 +123,44 @@ const messages = defineMessages({
 		id: 'app.instance.confirm-delete.bulk-header',
 		defaultMessage: 'Delete {count} instances',
 	},
-	admonitionHeader: {
+	trashHeader: {
+		id: 'app.instance.confirm-delete.trash-header',
+		defaultMessage:
+			'{count, plural, one {Move instance to Trash} other {Move # instances to Trash}}',
+	},
+	trashBody: {
+		id: 'app.instance.confirm-delete.trash-body',
+		defaultMessage: 'You can restore this instance from your Trash or Recycle Bin.',
+	},
+	bulkTrashBody: {
+		id: 'app.instance.confirm-delete.bulk-trash-body',
+		defaultMessage: 'You can restore these instances from your Trash or Recycle Bin.',
+	},
+	trashButton: {
+		id: 'app.instance.confirm-delete.trash-button',
+		defaultMessage: 'Move to Trash',
+	},
+	permanentHeader: {
 		id: 'app.instance.confirm-delete.admonition-header',
 		defaultMessage: 'This action cannot be undone',
 	},
-	admonitionBody: {
+	permanentBody: {
 		id: 'app.instance.confirm-delete.admonition-body',
 		defaultMessage:
 			'All data for your instance will be permanently deleted, including your worlds, configs, and all installed content.',
 	},
-	bulkAdmonitionBody: {
+	bulkPermanentBody: {
 		id: 'app.instance.confirm-delete.bulk-admonition-body',
 		defaultMessage:
 			'All data for these {count} instances will be permanently deleted, including their worlds, configs, and all installed content.',
 	},
+	deletePermanentlyButton: {
+		id: 'app.instance.confirm-delete.delete-permanently-button',
+		defaultMessage: 'Delete permanently',
+	},
 	instancesLabel: {
 		id: 'app.instance.confirm-delete.instances-label',
 		defaultMessage: '{count, plural, one {Instance} other {Instances ({count})}}',
-	},
-	deleteButton: {
-		id: 'app.instance.confirm-delete.delete-button',
-		defaultMessage: 'Delete instance',
-	},
-	bulkDeleteButton: {
-		id: 'app.instance.confirm-delete.bulk-delete-button',
-		defaultMessage: 'Delete {count} instances',
 	},
 })
 
@@ -147,37 +171,46 @@ const instances = computed(() => props.instances)
 const count = computed(() => instances.value.length || 1)
 
 const emit = defineEmits<{
-	(e: 'delete'): void
+	(e: 'delete', permanently: boolean): void
 }>()
 
+const permanently = ref(false)
 const modal = ref<InstanceType<typeof NewModal>>()
 const instanceListRef = ref<HTMLElement | null>(null)
 const { showTopFade, showBottomFade, checkScrollState, forceCheck } =
 	useScrollIndicator(instanceListRef)
-const modalHeader = computed(() =>
-	count.value === 1
+const modalHeader = computed(() => {
+	if (!permanently.value) return formatMessage(messages.trashHeader, { count: count.value })
+	return count.value === 1
 		? formatMessage(messages.header)
-		: formatMessage(messages.bulkHeader, { count: count.value }),
-)
-const admonitionBody = computed(() =>
-	count.value === 1
-		? formatMessage(messages.admonitionBody)
-		: formatMessage(messages.bulkAdmonitionBody, { count: count.value }),
-)
+		: formatMessage(messages.bulkHeader, { count: count.value })
+})
+const admonitionBody = computed(() => {
+	if (count.value === 1) {
+		return formatMessage(permanently.value ? messages.permanentBody : messages.trashBody)
+	}
+	const message = permanently.value ? messages.bulkPermanentBody : messages.bulkTrashBody
+	return formatMessage(message, { count: count.value })
+})
 const deleteButtonLabel = computed(() =>
-	count.value === 1
-		? formatMessage(messages.deleteButton)
-		: formatMessage(messages.bulkDeleteButton, { count: count.value }),
+	formatMessage(permanently.value ? messages.deletePermanentlyButton : messages.trashButton),
 )
 
-function show() {
-	modal.value?.show()
-	nextTick(() => forceCheck())
+async function show() {
+	try {
+		const settings = await queryClient.fetchQuery(appSettingsQueryOptions())
+		permanently.value = !settings.move_deleted_instances_to_trash
+		modal.value?.show()
+		await nextTick()
+		forceCheck()
+	} catch (error) {
+		handleError(toError(error))
+	}
 }
 
 function confirm() {
 	modal.value?.hide()
-	emit('delete')
+	emit('delete', permanently.value)
 }
 
 defineExpose({

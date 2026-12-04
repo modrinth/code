@@ -4,7 +4,7 @@ mod operations;
 mod storage;
 mod types;
 
-const SERVERS_FILE: &str = "servers.dat";
+pub(super) const SERVERS_FILE: &str = "servers.dat";
 
 pub(crate) use self::codec::server_data;
 pub(crate) use self::modpack::discard_modpack_servers;

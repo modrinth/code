@@ -23,8 +23,8 @@ export function getInstanceIconUrl(iconPath: string | null | undefined): string 
 	return convertFileSrc(iconPath)
 }
 
-export async function remove(instanceId: string): Promise<void> {
-	return await invoke('plugin:instance|instance_remove', { instanceId })
+export async function remove(instanceId: string, permanently = false): Promise<void> {
+	return await invoke('plugin:instance|instance_remove', { instanceId, permanently })
 }
 
 export async function get(instanceId: string): Promise<GameInstance | null> {

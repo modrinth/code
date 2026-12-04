@@ -1,7 +1,8 @@
 use crate::worlds::{DisplayStatus, WorldType};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct AttachedWorldData {
     pub display_status: DisplayStatus,
     pub project_id: Option<String>,
@@ -90,6 +91,33 @@ impl AttachedWorldData {
         .execute(exec)
         .await?;
 
+        Ok(())
+    }
+
+    pub(crate) async fn insert_for_world(
+        &self,
+        instance_id: &str,
+        world_type: WorldType,
+        world_id: &str,
+        exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite>,
+    ) -> crate::Result<()> {
+        let world_type = world_type.as_str();
+        let display_status = self.display_status.as_str();
+        sqlx::query!(
+            "
+            INSERT INTO attached_world_data
+                (instance_id, world_type, world_id, display_status, project_id, content_kind)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ",
+            instance_id,
+            world_type,
+            world_id,
+            display_status,
+            self.project_id,
+            self.content_kind,
+        )
+        .execute(exec)
+        .await?;
         Ok(())
     }
 }

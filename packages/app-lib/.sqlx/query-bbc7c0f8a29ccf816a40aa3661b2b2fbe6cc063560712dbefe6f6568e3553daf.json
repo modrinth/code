@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE settings SET move_deleted_instances_to_trash = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "bbc7c0f8a29ccf816a40aa3661b2b2fbe6cc063560712dbefe6f6568e3553daf"
+}

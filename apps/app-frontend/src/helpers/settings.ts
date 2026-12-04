@@ -77,6 +77,7 @@ export type AppSettings = {
 	show_play_time: boolean
 	warn_on_unknown_modpacks: boolean
 	skip_non_essential_warnings: boolean
+	move_deleted_instances_to_trash: boolean
 	hooks: Hooks
 	sandbox: SandboxSettings
 

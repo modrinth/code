@@ -480,6 +480,15 @@ pub(crate) async fn watch_instance_folder(
     }
 
     let mut debouncer = watcher.watcher.write().await;
+    if watcher
+        .instance_ids
+        .read()
+        .await
+        .get(instance_path)
+        .is_some_and(|id| id == instance_id)
+    {
+        return;
+    }
     for full_path in &to_watch {
         if let Err(e) = debouncer.watch(full_path, RecursiveMode::Recursive) {
             tracing::error!(
@@ -513,20 +522,22 @@ fn watched_subpaths() -> impl Iterator<Item = &'static str> {
     ])
 }
 
+/// Stops watching an instance folder and reports whether it was registered.
 pub(crate) async fn unwatch_instance_folder(
     instance_id: &str,
     instance_path: &str,
     watcher: &FileWatcher,
     dirs: &DirectoryInfo,
-) {
+) -> bool {
+    let mut debouncer = watcher.watcher.write().await;
     let mut instance_ids = watcher.instance_ids.write().await;
     if instance_ids
         .get(instance_path)
-        .is_none_or(|id| id != instance_id)
+        .is_some_and(|id| id != instance_id)
     {
-        return;
+        return false;
     }
-    instance_ids.remove(instance_path);
+    let was_watched = instance_ids.remove(instance_path).is_some();
     drop(instance_ids);
 
     let full_instance_path = dirs.instances_dir().join(instance_path);
@@ -535,7 +546,6 @@ pub(crate) async fn unwatch_instance_folder(
         .collect::<Vec<_>>();
     watched_paths.push(full_instance_path);
 
-    let mut debouncer = watcher.watcher.write().await;
     for path in watched_paths {
         if let Err(error) = debouncer.unwatch(&path)
             && !matches!(
@@ -550,6 +560,17 @@ pub(crate) async fn unwatch_instance_folder(
             );
         }
     }
+
+    // Windows queues unwatch requests. Configure waits for the watcher thread
+    // to process those requests and close the directory handles.
+    #[cfg(windows)]
+    if let Err(error) = debouncer.configure(Config::default()) {
+        tracing::warn!(
+            "Failed to wait for instance watcher handles to close: {error}"
+        );
+    }
+
+    was_watched
 }
 
 fn crash_task(instance_id: String, pool: SqlitePool) {
@@ -580,4 +601,47 @@ fn crash_task(instance_id: String, pool: SqlitePool) {
             }
         };
     });
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn unwatched_instance_folder_can_be_moved() -> crate::Result<()> {
+        let scratch = tempfile::tempdir()?;
+        let dirs = DirectoryInfo {
+            settings_dir: scratch.path().to_owned(),
+            config_dir: scratch.path().to_owned(),
+            app_identifier: "modrinth-test".to_owned(),
+        };
+        let instance_path = "watched-instance";
+        let folder = dirs.instances_dir().join(instance_path);
+        std::fs::create_dir_all(folder.join("saves"))?;
+
+        let watcher = FileWatcher {
+            watcher: RwLock::new(new_debouncer_opt(
+                Duration::from_secs(1),
+                None,
+                |_: DebounceEventResult| {},
+                RecommendedCache::new(),
+                Config::default(),
+            )?),
+            instance_ids: Arc::default(),
+        };
+        watch_instance_folder("instance-id", instance_path, &watcher, &dirs)
+            .await;
+        assert!(
+            unwatch_instance_folder(
+                "instance-id",
+                instance_path,
+                &watcher,
+                &dirs
+            )
+            .await
+        );
+
+        std::fs::rename(folder, dirs.instances_dir().join("moved-instance"))?;
+        Ok(())
+    }
 }

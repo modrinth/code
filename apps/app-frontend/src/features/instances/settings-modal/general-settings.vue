@@ -25,6 +25,7 @@ import { useRouter } from 'vue-router'
 
 import IconEditorModal from '@/components/ui/instance_settings/InstanceIconEditorModal.vue'
 import ConfirmDeleteInstanceModal from '@/components/ui/modal/ConfirmDeleteInstanceModal.vue'
+import { useInstanceRemovalError } from '@/features/instances/instance-actions/use-instance-removal-error'
 import { install_duplicate_instance } from '@/helpers/install'
 import { edit, edit_icon, getInstanceIconUrl, remove } from '@/helpers/instance'
 import type { GameInstance } from '@/helpers/types'
@@ -32,6 +33,7 @@ import type { GameInstance } from '@/helpers/types'
 import { injectInstanceSettings } from './instance-settings-context'
 
 const { handleError } = injectNotificationManager()
+const handleInstanceRemovalError = useInstanceRemovalError()
 const { formatMessage } = useVIntl()
 const router = useRouter()
 const queryClient = useQueryClient()
@@ -171,12 +173,12 @@ watch(
 )
 
 const removing = ref(false)
-async function removeInstance() {
+async function removeInstance(permanently: boolean) {
 	removing.value = true
-	const path = instance.value.id
+	const { id, name } = instance.value
 
 	await router.push({ path: '/' })
-	await remove(path).catch(handleError)
+	await remove(id, permanently).catch((error) => handleInstanceRemovalError(error, name))
 }
 
 const messages = defineMessages({

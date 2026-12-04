@@ -36,7 +36,7 @@ pub use self::export_mrpack::{
     PackExportCandidate, create_mrpack_json, export_mrpack,
     get_pack_export_candidates, get_pack_export_candidates_for_parent,
 };
-pub use self::get::{get, get_many, list};
+pub use self::get::{get, get_many, list, restore_trashed};
 pub use self::groups::{
     FAVORITES_GROUP_ID, InstanceGroup, InstanceGroupMembershipUpdate,
     create_group, delete_group, list_groups, rename_group,
@@ -53,7 +53,9 @@ pub(crate) use self::icon::{
 };
 pub use self::install::{get_optimal_jre_key, get_recommended_java_version};
 pub(crate) use self::lifecycle::create;
-pub use self::lifecycle::{edit, remove, set_synced_option};
+pub use self::lifecycle::{
+    edit, remove, remove_permanently, set_synced_option,
+};
 pub use self::paths::{get_full_path, get_mod_full_path};
 pub use self::projects::{
     InstallProjectWithDependenciesRequest, add_project_from_path,
@@ -149,6 +151,7 @@ pub use self::synced_options::{
 };
 pub(crate) use self::synced_options::{
     monitor_persisted_processes, prepare_instance_update,
+    preserve_generated_instance_files,
     reconcile_changed_file as reconcile_synced_option_file,
     reconcile_instance_after_pack_update, remove_generated_instance_files,
 };

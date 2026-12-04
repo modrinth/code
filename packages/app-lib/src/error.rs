@@ -250,6 +250,9 @@ pub enum ErrorKind {
     #[error("moving app directory")]
     DirectoryMoveFailed,
 
+    #[error("could not move instance folder to Trash")]
+    InstanceTrashFailed,
+
     #[error(
         "not enough space: the destination needs at least {required} bytes plus working space for the app-directory move"
     )]
@@ -376,6 +379,10 @@ pub fn error_code(error: &Error) -> &'static str {
     });
 
     if error_kinds(error)
+        .any(|kind| matches!(kind, ErrorKind::InstanceTrashFailed))
+    {
+        "instance_trash_failed"
+    } else if error_kinds(error)
         .any(|kind| matches!(kind, ErrorKind::DirectoryMoveFailed))
     {
         if error_kinds(error)
@@ -424,3 +431,17 @@ pub fn error_code(error: &Error) -> &'static str {
 }
 
 pub type Result<T> = core::result::Result<T, Error>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn trash_permission_denied_has_a_specific_error_code() {
+        let error = Error::new(std::io::Error::from(
+            std::io::ErrorKind::PermissionDenied,
+        ))
+        .context(ErrorKind::InstanceTrashFailed);
+        assert_eq!(error_code(&error), "instance_trash_failed");
+    }
+}
