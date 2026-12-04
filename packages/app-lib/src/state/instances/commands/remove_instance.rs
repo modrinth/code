@@ -122,8 +122,9 @@ pub(crate) async fn remove_instance(
 
 async fn move_to_trash(path: PathBuf) -> crate::Result<()> {
     tokio::task::spawn_blocking(move || move_to_system_trash(&path))
-        .await?
-        .context("could not move instance folder to Trash")
+        .await
+        .context(ErrorKind::InstanceTrashFailed)?
+        .context(ErrorKind::InstanceTrashFailed)
 }
 
 /// GIO's local Trash uses a rename and reports an error when the volume

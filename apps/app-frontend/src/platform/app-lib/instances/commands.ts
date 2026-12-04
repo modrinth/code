@@ -1,5 +1,9 @@
 import { invoke } from '@tauri-apps/api/core'
 
+export function restoreTrashedInstances(): Promise<string[]> {
+	return invoke('plugin:instance|instance_restore_trashed')
+}
+
 export type LinkedModpackContentCounts = Partial<
 	Record<'mod' | 'datapack' | 'resourcepack' | 'shaderpack', number>
 >

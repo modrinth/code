@@ -36,7 +36,7 @@ pub use self::export_mrpack::{
     PackExportCandidate, create_mrpack_json, export_mrpack,
     get_pack_export_candidates, get_pack_export_candidates_for_parent,
 };
-pub use self::get::{get, get_many, list};
+pub use self::get::{get, get_many, list, restore_trashed};
 pub use self::groups::{
     FAVORITES_GROUP_ID, InstanceGroup, InstanceGroupMembershipUpdate,
     create_group, delete_group, list_groups, rename_group,

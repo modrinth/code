@@ -117,7 +117,7 @@ async fn discard_legacy_record(record: &Path, marker: &Path) {
 
 pub(crate) async fn restore_trashed_instances(
     state: &State,
-) -> crate::Result<()> {
+) -> crate::Result<Vec<String>> {
     let legacy_dir = state.directories.settings_dir.join("trashed-instances");
     let search_legacy =
         tokio::fs::try_exists(&legacy_dir).await.unwrap_or(false);
@@ -127,6 +127,7 @@ pub(crate) async fn restore_trashed_instances(
         search_legacy,
     )
     .await?;
+    let mut failed_folders = Vec::new();
     for (folder, recovery_file) in folders {
         let _guard = state.synced_options.lock().await;
         match restore_record(&folder, recovery_file, &legacy_dir, &state.pool)
@@ -152,6 +153,9 @@ pub(crate) async fn restore_trashed_instances(
             }
             Ok(None) => {}
             Err(error) => {
+                if let Some(name) = folder.file_name() {
+                    failed_folders.push(name.to_string_lossy().into_owned());
+                }
                 tracing::warn!(
                     "Failed to restore instance in {}: {error:#}",
                     folder.display()
@@ -159,7 +163,7 @@ pub(crate) async fn restore_trashed_instances(
             }
         }
     }
-    Ok(())
+    Ok(failed_folders)
 }
 
 async fn find_restored_folders(

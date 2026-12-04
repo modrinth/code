@@ -89,6 +89,7 @@ import { computed, ref } from 'vue'
 
 import { getLibraryInstanceSelectionKey, useLibrary } from '@/components/ui/library/use-library'
 import ConfirmDeleteInstanceModal from '@/components/ui/modal/ConfirmDeleteInstanceModal.vue'
+import { useInstanceRemovalError } from '@/features/instances/instance-actions/use-instance-removal-error'
 import { isUninstalledSharedInstance } from '@/features/library/library-instance'
 import { injectSharedInstanceActions } from '@/features/library/shared-instances/actions-context'
 import {
@@ -101,6 +102,7 @@ import { set_group_memberships as setInstanceGroupMemberships } from '@/helpers/
 
 const { formatMessage } = useVIntl()
 const { handleError } = injectNotificationManager()
+const handleInstanceRemovalError = useInstanceRemovalError()
 const {
 	instances,
 	libraryInstances,
@@ -224,20 +226,21 @@ async function removeSelectedInstancesFromGroups() {
 }
 
 async function deleteSelectedInstances(permanently: boolean) {
-	if (busy.value || selectedInstanceCount.value === 0) return
+	const targets = selectedInstances.value
+	if (busy.value || targets.length === 0) return
 
 	deleting.value = true
-	const instanceIds = [...selectedInstanceIds.value]
 	const results = await Promise.allSettled(
-		instanceIds.map((instanceId) => remove(instanceId, permanently)),
+		targets.map((instance) => remove(instance.id, permanently)),
 	)
 	const deletedInstanceIds = new Set<string>()
 
 	for (const [index, result] of results.entries()) {
+		const instance = targets[index]
 		if (result.status === 'rejected') {
-			handleError(toError(result.reason))
+			handleInstanceRemovalError(result.reason, instance.name)
 		} else {
-			deletedInstanceIds.add(instanceIds[index])
+			deletedInstanceIds.add(instance.id)
 		}
 	}
 

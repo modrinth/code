@@ -218,6 +218,7 @@ fn main() {
                 InlinedPlugin::new()
                     .commands(&[
                         "instance_remove",
+                        "instance_restore_trashed",
                         "instance_get",
                         "instance_get_many",
                         "instance_get_projects",

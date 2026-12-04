@@ -731,17 +731,11 @@
   "app.instance.confirm-delete.bulk-admonition-body": {
     "message": "All data for these {count} instances will be permanently deleted, including their worlds, configs, and all installed content."
   },
-  "app.instance.confirm-delete.bulk-delete-button": {
-    "message": "Delete {count} instances"
-  },
   "app.instance.confirm-delete.bulk-header": {
     "message": "Delete {count} instances"
   },
   "app.instance.confirm-delete.bulk-trash-body": {
-    "message": "Restore these {count} instance folders from the system Trash or Recycle Bin to add them back to Modrinth. If a folder name is taken, restore it under a different name in the same directory."
-  },
-  "app.instance.confirm-delete.delete-button": {
-    "message": "Delete instance"
+    "message": "You can restore these instances from your Trash or Recycle Bin."
   },
   "app.instance.confirm-delete.delete-permanently-button": {
     "message": "Delete permanently"
@@ -753,10 +747,13 @@
     "message": "{count, plural, one {Instance} other {Instances ({count})}}"
   },
   "app.instance.confirm-delete.trash-body": {
-    "message": "Restore the instance folder from the system Trash or Recycle Bin to add it back to Modrinth. If the folder name is taken, restore it under a different name in the same directory."
+    "message": "You can restore this instance from your Trash or Recycle Bin."
+  },
+  "app.instance.confirm-delete.trash-button": {
+    "message": "Move to Trash"
   },
   "app.instance.confirm-delete.trash-header": {
-    "message": "Move to Trash"
+    "message": "{count, plural, one {Move instance to Trash} other {Move # instances to Trash}}"
   },
   "app.instance.content.managed-content.modpack-header": {
     "message": "Modpack content"
@@ -958,6 +955,18 @@
   },
   "app.instance.tab.worlds": {
     "message": "Worlds"
+  },
+  "app.instance.trash.move-failed.description": {
+    "message": "Check that you can access the instance folder and that its drive supports Trash, then try again."
+  },
+  "app.instance.trash.move-failed.title": {
+    "message": "Couldn’t move {name} to Trash"
+  },
+  "app.instance.trash.restore-failed.description": {
+    "message": "Check that Modrinth can read the restored folder, then reopen the app to retry."
+  },
+  "app.instance.trash.restore-failed.title": {
+    "message": "Couldn’t restore {folder}"
   },
   "app.instance.worlds.add-server": {
     "message": "Add server"

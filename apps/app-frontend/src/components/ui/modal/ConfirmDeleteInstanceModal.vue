@@ -1,9 +1,14 @@
 <template>
 	<NewModal ref="modal" :header="modalHeader" fade="danger" max-width="500px">
 		<div class="flex flex-col gap-6">
-			<Admonition type="critical" :header="admonitionHeader">
+			<Admonition
+				v-if="permanently"
+				type="critical"
+				:header="formatMessage(messages.permanentHeader)"
+			>
 				{{ admonitionBody }}
 			</Admonition>
+			<p v-else class="m-0">{{ admonitionBody }}</p>
 
 			<div v-if="instances.length > 0" class="flex min-w-0 flex-col gap-2">
 				<span class="font-semibold text-contrast">
@@ -120,17 +125,20 @@ const messages = defineMessages({
 	},
 	trashHeader: {
 		id: 'app.instance.confirm-delete.trash-header',
-		defaultMessage: 'Move to Trash',
+		defaultMessage:
+			'{count, plural, one {Move instance to Trash} other {Move # instances to Trash}}',
 	},
 	trashBody: {
 		id: 'app.instance.confirm-delete.trash-body',
-		defaultMessage:
-			'Restore the instance folder from the system Trash or Recycle Bin to add it back to Modrinth. If the folder name is taken, restore it under a different name in the same directory.',
+		defaultMessage: 'You can restore this instance from your Trash or Recycle Bin.',
 	},
 	bulkTrashBody: {
 		id: 'app.instance.confirm-delete.bulk-trash-body',
-		defaultMessage:
-			'Restore these {count} instance folders from the system Trash or Recycle Bin to add them back to Modrinth. If a folder name is taken, restore it under a different name in the same directory.',
+		defaultMessage: 'You can restore these instances from your Trash or Recycle Bin.',
+	},
+	trashButton: {
+		id: 'app.instance.confirm-delete.trash-button',
+		defaultMessage: 'Move to Trash',
 	},
 	permanentHeader: {
 		id: 'app.instance.confirm-delete.admonition-header',
@@ -154,14 +162,6 @@ const messages = defineMessages({
 		id: 'app.instance.confirm-delete.instances-label',
 		defaultMessage: '{count, plural, one {Instance} other {Instances ({count})}}',
 	},
-	deleteButton: {
-		id: 'app.instance.confirm-delete.delete-button',
-		defaultMessage: 'Delete instance',
-	},
-	bulkDeleteButton: {
-		id: 'app.instance.confirm-delete.bulk-delete-button',
-		defaultMessage: 'Delete {count} instances',
-	},
 })
 
 const props = withDefaults(defineProps<{ instances?: GameInstance[] }>(), {
@@ -179,14 +179,12 @@ const modal = ref<InstanceType<typeof NewModal>>()
 const instanceListRef = ref<HTMLElement | null>(null)
 const { showTopFade, showBottomFade, checkScrollState, forceCheck } =
 	useScrollIndicator(instanceListRef)
-const modalHeader = computed(() =>
-	count.value === 1
+const modalHeader = computed(() => {
+	if (!permanently.value) return formatMessage(messages.trashHeader, { count: count.value })
+	return count.value === 1
 		? formatMessage(messages.header)
-		: formatMessage(messages.bulkHeader, { count: count.value }),
-)
-const admonitionHeader = computed(() =>
-	formatMessage(permanently.value ? messages.permanentHeader : messages.trashHeader),
-)
+		: formatMessage(messages.bulkHeader, { count: count.value })
+})
 const admonitionBody = computed(() => {
 	if (count.value === 1) {
 		return formatMessage(permanently.value ? messages.permanentBody : messages.trashBody)
@@ -194,12 +192,9 @@ const admonitionBody = computed(() => {
 	const message = permanently.value ? messages.bulkPermanentBody : messages.bulkTrashBody
 	return formatMessage(message, { count: count.value })
 })
-const deleteButtonLabel = computed(() => {
-	if (permanently.value) return formatMessage(messages.deletePermanentlyButton)
-	return count.value === 1
-		? formatMessage(messages.deleteButton)
-		: formatMessage(messages.bulkDeleteButton, { count: count.value })
-})
+const deleteButtonLabel = computed(() =>
+	formatMessage(permanently.value ? messages.deletePermanentlyButton : messages.trashButton),
+)
 
 async function show() {
 	try {

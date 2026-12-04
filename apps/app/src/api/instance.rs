@@ -27,6 +27,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("instance")
         .invoke_handler(tauri::generate_handler![
             instance_remove,
+            instance_restore_trashed,
             instance_get,
             instance_get_many,
             instance_list,
@@ -579,6 +580,11 @@ pub async fn instance_list() -> Result<Vec<Instance>> {
         .into_iter()
         .map(Instance::from)
         .collect())
+}
+
+#[tauri::command]
+pub async fn instance_restore_trashed() -> Result<Vec<String>> {
+    Ok(theseus::instance::restore_trashed().await?)
 }
 
 #[tauri::command]

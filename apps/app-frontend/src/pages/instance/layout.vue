@@ -142,6 +142,7 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
 import { useInstanceConsole } from '@/composables/useInstanceConsole'
+import { useInstanceRemovalError } from '@/features/instances/instance-actions/use-instance-removal-error'
 import { injectInstanceLaunchState } from '@/features/instances/launch-state'
 import { useLinkedServer } from '@/features/instances/linked-server/use-linked-server'
 import { linkedModpackContentCountsQueryOptions } from '@/features/instances/queries'
@@ -189,6 +190,7 @@ import { createSharedInstanceContext, provideSharedInstance } from './shared-ins
 dayjs.extend(relativeTime)
 
 const { addNotification, handleError } = injectNotificationManager()
+const handleInstanceRemovalError = useInstanceRemovalError()
 const { playServerProject } = injectServerInstall()
 const queryClient = useQueryClient()
 const route = useRoute()
@@ -897,7 +899,9 @@ async function deleteSelectedInstance(permanently: boolean) {
 	if (!selectedInstance) return
 
 	await router.push({ path: '/' })
-	await remove(selectedInstance.id, permanently).catch((error) => handleError(toError(error)))
+	await remove(selectedInstance.id, permanently).catch((error) =>
+		handleInstanceRemovalError(error, selectedInstance.name),
+	)
 }
 
 const handleRightClick = (event: MouseEvent) => {
