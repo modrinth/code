@@ -25,6 +25,7 @@ use crate::models::threads::ThreadType;
 use crate::models::v3::user_limits::UserLimits;
 use crate::queue::session::AuthQueue;
 use crate::routes::internal::globals::GLOBALS;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::search::SearchState;
 use crate::util::MinecraftMeta;
 use crate::util::error::Context;
@@ -32,7 +33,6 @@ use crate::util::guards::admin_key_guard;
 use crate::util::img::upload_image_optimized;
 use crate::util::kafka::KafkaClientState;
 use crate::util::routes::read_from_field;
-use crate::util::temporal::TemporalClient;
 use crate::util::validate::validation_errors_to_string;
 use actix_multipart::{Field, Multipart};
 use actix_web::http::StatusCode;
@@ -329,7 +329,7 @@ pub async fn project_create(
     session_queue: Data<AuthQueue>,
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, CreateError> {
     project_create_internal(
         minecraft_meta.clone(),
@@ -341,7 +341,7 @@ pub async fn project_create(
         session_queue,
         kafka_client,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -356,7 +356,7 @@ pub async fn project_create_internal(
     session_queue: Data<AuthQueue>,
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, CreateError> {
     let mut transaction = client.begin().await?;
     let mut uploaded_files = Vec::new();
@@ -412,7 +412,7 @@ pub async fn project_create_internal(
     };
 
     prepared
-        .commit_with_post_commit(transaction, &redis, temporal, async {
+        .commit_with_post_commit(transaction, &redis, mutations, async {
             crate::queue::delphi_scan::publish_new_files(
                 &kafka_client,
                 &delphi_scan_files,
@@ -448,7 +448,7 @@ pub async fn project_create_with_id(
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
     path: web::Path<(ProjectId,)>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, CreateError> {
     let mut transaction = client.begin().await?;
     let mut uploaded_files = Vec::new();
@@ -503,7 +503,7 @@ pub async fn project_create_with_id(
     };
 
     prepared
-        .commit_with_post_commit(transaction, &redis, &temporal, async {
+        .commit_with_post_commit(transaction, &redis, &mutations, async {
             crate::queue::delphi_scan::publish_new_files(
                 &kafka_client,
                 &delphi_scan_files,

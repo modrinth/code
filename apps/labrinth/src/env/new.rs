@@ -36,6 +36,9 @@ pub struct ProjectFlags {
     /// Maximum delay, in seconds, before a scheduled review outcome is applied.
     #[serde_as(as = "DurationSeconds<u64>")]
     pub scheduled_outcome_max_delay: Duration,
+    /// Start a reconciliation when a project in review is mutated. When
+    /// disabled, projects are only reconciled by project flag runs.
+    pub reconcile_on_mutation: bool,
     pub infer_decisions: Option<DecisionsConfig>,
     pub infer_explicit_prompt: String,
     pub infer_ai_generated: Option<AiDetectConfig>,
@@ -53,6 +56,7 @@ impl Default for ProjectFlags {
             scheduled_outcome_enabled: false,
             scheduled_outcome_min_delay: Duration::ZERO,
             scheduled_outcome_max_delay: Duration::ZERO,
+            reconcile_on_mutation: false,
             infer_decisions: None,
             infer_explicit_prompt: default_explicit_prompt(),
             infer_ai_generated: None,

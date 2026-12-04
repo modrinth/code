@@ -1,4 +1,6 @@
+use crate::env::ProjectFlags;
 use crate::util::temporal::TemporalClient;
+use actix_web::web;
 use anyhow::anyhow;
 use xredis::RedisPool;
 
@@ -1208,7 +1210,7 @@ pub(crate) async fn finalize_mutation(
     pool: &PgPool,
     redis: &RedisPool,
     project_editor: Option<&UserWithScopes>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<(), ApiError> {
     finalize_mutations(
         &[project_id],
@@ -1216,7 +1218,7 @@ pub(crate) async fn finalize_mutation(
         pool,
         redis,
         project_editor,
-        temporal,
+        mutations,
     )
     .await
 }
@@ -1227,7 +1229,7 @@ pub(crate) async fn finalize_mutations(
     pool: &PgPool,
     redis: &RedisPool,
     project_editor: Option<&UserWithScopes>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<(), ApiError> {
     let prepared = prepare_mutations(
         project_ids,
@@ -1237,7 +1239,35 @@ pub(crate) async fn finalize_mutations(
         project_editor,
     )
     .await?;
-    prepared.commit(transaction, redis, temporal).await
+    prepared.commit(transaction, redis, mutations).await
+}
+
+/// Dependencies for committing project mutations and dispatching their
+/// project flag reconciliation.
+pub struct ProjectMutations {
+    pub temporal: web::Data<TemporalClient>,
+    pub project_flags: ProjectFlags,
+}
+
+impl ProjectMutations {
+    /// Starts reconciliation for a mutated project if it is in review and
+    /// [`ProjectFlags::reconcile_on_mutation`] is enabled.
+    async fn reconcile(
+        &self,
+        project_id: DBProjectId,
+        in_review: bool,
+    ) -> Result<(), ApiError> {
+        if !self.project_flags.reconcile_on_mutation {
+            return Ok(());
+        }
+        crate::workflow::project_flag::reconcile_project_review_state(
+            &self.temporal,
+            project_id.into(),
+            in_review,
+        )
+        .await
+        .internal_context("dispatching project flag reconciliation")
+    }
 }
 
 pub(crate) struct PreparedMutations {
@@ -1338,11 +1368,11 @@ impl PreparedMutations {
         self,
         transaction: PgTransaction<'_>,
         redis: &RedisPool,
-        temporal: &TemporalClient,
+        mutations: &ProjectMutations,
     ) -> Result<(), ApiError> {
         self.commit_without_reconciliation(transaction, redis)
             .await?;
-        self.dispatch_reconciliation(temporal).await
+        self.dispatch_reconciliation(mutations).await
     }
 
     /// Uploads do not exit review, so they need no approval-run completion lookup.
@@ -1351,27 +1381,23 @@ impl PreparedMutations {
         self,
         transaction: PgTransaction<'_>,
         redis: &RedisPool,
-        temporal: &TemporalClient,
+        mutations: &ProjectMutations,
         post_commit: impl std::future::Future<Output = ()>,
     ) -> Result<(), ApiError> {
         self.commit_without_reconciliation(transaction, redis)
             .await?;
         post_commit.await;
-        self.dispatch_reconciliation(temporal).await
+        self.dispatch_reconciliation(mutations).await
     }
 
     async fn dispatch_reconciliation(
         &self,
-        temporal: &TemporalClient,
+        mutations: &ProjectMutations,
     ) -> Result<(), ApiError> {
         for state in &self.states {
-            crate::workflow::project_flag::reconcile_project_review_state(
-                temporal,
-                state.data.inner.id.into(),
-                state.in_review(),
-            )
-            .await
-            .internal_context("dispatching project flag reconciliation")?;
+            mutations
+                .reconcile(state.data.inner.id, state.in_review())
+                .await?;
         }
 
         Ok(())
@@ -1388,7 +1414,7 @@ pub(crate) async fn finalize_project_edit(
     pool: &PgPool,
     redis: &RedisPool,
     project_editor: Option<&UserWithScopes>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<bool, ApiError> {
     let state =
         sync_project_state(project_id, &mut transaction, pool, redis).await?;
@@ -1464,13 +1490,7 @@ pub(crate) async fn finalize_project_edit(
     }
 
     if state.in_review() || original_in_review {
-        crate::workflow::project_flag::reconcile_project_review_state(
-            temporal,
-            project_id.into(),
-            state.in_review(),
-        )
-        .await
-        .internal_context("dispatching project flag reconciliation")?;
+        mutations.reconcile(project_id, state.in_review()).await?;
     }
 
     Ok(state.project.is_searchable())

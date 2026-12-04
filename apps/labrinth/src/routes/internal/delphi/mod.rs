@@ -1,7 +1,7 @@
 use crate::models::projects::AutoApprovalCause;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::util::MinecraftMeta;
 use crate::util::error::ApiContext as _;
-use crate::util::temporal::TemporalClient;
 use std::{collections::HashMap, fmt::Write, time::Instant};
 use xredis::RedisPool;
 
@@ -169,7 +169,7 @@ pub async fn ingest_report(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     web::Json(report): web::Json<serde_json::Value>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<(), ApiError> {
     // treat this as an internal error, since it's not a bad request from the
     // client's side - it's *our* fault for handling the Delphi schema wrong
@@ -187,7 +187,7 @@ pub async fn ingest_report(
         pool,
         redis,
         report,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -208,7 +208,7 @@ async fn ingest_report_deserialized(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     report: DelphiReport,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<(), ApiError> {
     let clean = report.issues.is_empty();
     if clean {
@@ -347,7 +347,7 @@ async fn ingest_report_deserialized(
             &redis,
         )
         .await?;
-    prepared.commit(transaction, &redis, temporal).await?;
+    prepared.commit(transaction, &redis, mutations).await?;
 
     if !clean {
         report
