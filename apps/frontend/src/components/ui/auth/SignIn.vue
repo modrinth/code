@@ -76,8 +76,6 @@
 					<div class="flex flex-col gap-3">
 						<ButtonLink
 							v-if="focusedOauthProvider"
-							type="colored"
-							color="brand"
 							class="!w-full !justify-center"
 							:disabled="!oauthCodeChallenge"
 							:href="providerAuthUrl(focusedOauthProvider.id)"
@@ -159,12 +157,7 @@
 						>
 							<component :is="provider.icon" />
 							<span>{{ provider.name }}</span>
-							<span
-								v-if="lastSignInOAuthProvider === provider.id"
-								class="oauth-provider-last-sign-in-badge"
-							>
-								{{ formatMessage(messages.lastSignInLabel) }}
-							</span>
+							<LastUsedBadge v-if="lastSignInOAuthProvider === provider.id" />
 						</ButtonLink>
 						<Button
 							class="relative !w-full !justify-center overflow-visible sm:col-span-2"
@@ -178,12 +171,7 @@
 						>
 							<UserKeyIcon />
 							<span class="ml-1">{{ formatMessage(messages.continueWithPasskey) }}</span>
-							<span
-								v-if="lastSignInOAuthProvider === 'passkey'"
-								class="oauth-provider-last-sign-in-badge"
-							>
-								{{ formatMessage(messages.lastSignInLabel) }}
-							</span>
+							<LastUsedBadge v-if="lastSignInOAuthProvider === 'passkey'" />
 						</Button>
 					</section>
 
@@ -269,6 +257,7 @@ import {
 import { computed, nextTick, ref, watch } from 'vue'
 
 import AuthCard from '@/components/ui/auth/AuthCard.vue'
+import LastUsedBadge from '@/components/ui/auth/LastUsedBadge.vue'
 import LauncherOpening from '@/components/ui/auth/LauncherOpening.vue'
 import OpeningAuthProvider from '@/components/ui/auth/OpeningAuthProvider.vue'
 import PasswordSignInForm from '@/components/ui/auth/PasswordSignInForm.vue'
@@ -451,39 +440,9 @@ const messages = defineMessages({
 		id: 'auth.sign-in.continue-with-email',
 		defaultMessage: 'Continue with Email',
 	},
-	lastSignInLabel: {
-		id: 'auth.sign-in.last-sign-in',
-		defaultMessage: 'Last used',
-	},
 	continueWithPasskey: {
 		id: 'auth.sign-in.continue-with-passkey',
 		defaultMessage: 'Continue with passkey',
 	},
 })
 </script>
-
-<style scoped lang="scss">
-.oauth-provider-last-sign-in-badge {
-	position: absolute;
-	top: -0.75rem;
-	right: 0.25rem;
-	z-index: 1;
-	border-radius: 9999px;
-	background-color: var(--surface-3);
-	color: var(--color-green);
-	border: 1px solid var(--color-green);
-	padding: 0.125rem 0.375rem;
-	font-size: 0.75rem;
-	font-weight: 600;
-	line-height: 1;
-	pointer-events: none;
-}
-.oauth-provider-last-sign-in-badge::before {
-	content: '';
-	inset: 0;
-	border-radius: inherit;
-	background-color: var(--color-green-highlight);
-	position: absolute;
-	z-index: 0;
-}
-</style>
