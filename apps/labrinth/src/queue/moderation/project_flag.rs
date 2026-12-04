@@ -44,8 +44,7 @@ use crate::{
     },
     util::{error::Context, rhai::regex as rhai_regex},
     workflow::project_flag::{
-        approve::ApprovalHandle, image_scan::ProjectImageSource,
-        scan_cache::ProjectFlagScanKind,
+        image_scan::ProjectImageSource, scan_cache::ProjectFlagScanKind,
     },
 };
 
@@ -888,13 +887,11 @@ impl ProjectFlagEngine {
         result: &crate::database::models::project_flag_item::DBProjectFlagRunResult,
         ruleset_id: uuid::Uuid,
         file_manifest_hash: blake3::Hash,
-        approval_due: bool,
-        approval_workflow: Option<&ApprovalHandle>,
+        outcome_due: bool,
     ) -> Result<()> {
         crate::routes::v3::projects::mutation::apply_project_flag_reconciliation_after_delay(
             context, result, ruleset_id, file_manifest_hash, pool, &self.redis,
-                        approval_due && self.scanner_config.auto_approve_enabled,
-                        approval_workflow, self.scanner_config.auto_withhold_enabled,
+                        outcome_due,
         ).await.map_err(|error| match error {
             crate::routes::ApiError::Internal(report) => report.context("applying project flag reconciliation"),
             error => anyhow!("applying project flag reconciliation: {error}"),

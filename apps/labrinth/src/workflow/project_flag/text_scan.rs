@@ -197,12 +197,13 @@ pub struct TextScanResult {
 pub(super) async fn scan_project_text<W>(
     ctx: &WorkflowContext<W>,
     input: super::ReconcileRulesInput,
+    maximum_attempts: u32,
 ) -> WorkflowResult<()> {
     let plan = ctx
         .execute_activity(
             ProjectFlagActivities::project_text,
             input,
-            super::image_scan::scan_activity_options(),
+            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
         )
         .await?;
     let Some(plan) = plan else {
@@ -217,7 +218,7 @@ pub(super) async fn scan_project_text<W>(
             content: plan.content,
             questions: plan.questions,
         },
-        super::image_scan::scan_activity_options(),
+        super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
     )
     .await?;
     Ok(())
@@ -306,7 +307,7 @@ pub(super) async fn text_input_is_current(
         super::ReconcileRulesInput {
             project_id: input.project_id,
             ruleset_id: input.ruleset_id,
-            approval_due: false,
+            outcome_due: false,
         },
     )
     .await?;

@@ -69,6 +69,8 @@ pub struct LabrinthConfig {
     pub search_state: web::Data<search::SearchState>,
     pub session_queue: web::Data<AuthQueue>,
     pub project_flag_engine: web::Data<ProjectFlagEngine>,
+    pub project_mutations:
+        web::Data<routes::v3::projects::mutation::ProjectMutations>,
     pub payouts_queue: web::Data<PayoutsQueue>,
     pub active_sockets: web::Data<ActiveSockets>,
     pub rate_limiter: web::Data<AsyncRateLimiter>,
@@ -99,6 +101,7 @@ pub fn app_setup(
     gotenberg_client: GotenbergClient,
     kafka_client: web::Data<util::kafka::KafkaClientState>,
     temporal_client: web::Data<TemporalClient>,
+    config: crate::env::Config,
     enable_background_tasks: bool,
 ) -> LabrinthConfig {
     info!("Starting labrinth on {}", &ENV.BIND_ADDR);
@@ -149,20 +152,6 @@ pub fn app_setup(
     });
 
     if enable_background_tasks {
-        // Changes statuses of scheduled projects/versions
-        let pool_ref = pool.clone();
-        // TODO: Clear cache when these are run
-        scheduler.run(Duration::from_secs(60 * 5), move || {
-            let pool_ref = pool_ref.clone();
-            async move {
-                if let Err(e) =
-                    background_task::release_scheduled(pool_ref).await
-                {
-                    warn!("Syncing scheduled releases failed: {e:#}");
-                }
-            }
-        });
-
         let pool_ref = pool.clone();
         let redis_ref = redis_pool.clone();
         let stripe_client_ref = stripe_client.clone();
@@ -253,9 +242,7 @@ pub fn app_setup(
             ro_pool.clone(),
             redis_pool.clone(),
             file_host.clone().into_inner(),
-            crate::env::Config::load()
-                .expect("failed to load project flag configuration")
-                .project_flags,
+            config.project_flags.clone(),
         )
         .expect("failed to create project flag engine"),
     );
@@ -272,6 +259,12 @@ pub fn app_setup(
         search_state,
         session_queue,
         project_flag_engine,
+        project_mutations: web::Data::new(
+            routes::v3::projects::mutation::ProjectMutations {
+                temporal: temporal_client.clone(),
+                project_flags: config.project_flags,
+            },
+        ),
         payouts_queue: web::Data::new(PayoutsQueue::new()),
         active_sockets,
         rate_limiter: limiter,
@@ -328,6 +321,7 @@ pub fn app_data_config(
     .app_data(labrinth_config.tiltify_client.clone())
     .app_data(labrinth_config.session_queue.clone())
     .app_data(labrinth_config.project_flag_engine.clone())
+    .app_data(labrinth_config.project_mutations.clone())
     .app_data(labrinth_config.payouts_queue.clone())
     .app_data(labrinth_config.email_queue.clone())
     .app_data(web::Data::new(labrinth_config.ip_salt.clone()))

@@ -94,7 +94,7 @@ async fn retained_project_flags_block_snapshot_approval_without_double_counting(
             DBProjectFlagRunResult::upsert_many(vec![DBProjectFlagRunResult {
                 run_id: None, project_id, rules, error: None,
                 proposed_review_outcome: if emitted { None } else { Some(ReviewOutcome::Approved) },
-            }], &env.db.pool).await.unwrap();
+            }], &env.db.pool, || false).await.unwrap();
             let stored = sqlx::query!(
                 "SELECT num_flags, proposed_review_outcome FROM project_flag_run_results WHERE project_id = $1 ORDER BY evaluated_at DESC, id DESC LIMIT 1",
                 project_id.0,

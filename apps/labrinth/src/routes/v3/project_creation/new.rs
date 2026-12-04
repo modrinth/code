@@ -1,4 +1,4 @@
-use crate::util::temporal::TemporalClient;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use actix_http::StatusCode;
 use actix_web::{HttpRequest, HttpResponse, ResponseError, put, web};
 use anyhow::anyhow;
@@ -142,7 +142,7 @@ pub async fn create(
     kafka_client: web::Data<KafkaClientState>,
     search_state: web::Data<SearchState>,
     web::Json(create): web::Json<ProjectCreate>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<web::Json<ProjectId>, CreateError> {
     // check that the user can make a project
     let user = get_user_from_headers(
@@ -404,7 +404,7 @@ pub async fn create(
     )
     .await?;
     prepared
-        .commit_with_post_commit(txn, &redis, &temporal, async {
+        .commit_with_post_commit(txn, &redis, &mutations, async {
             crate::queue::delphi_scan::publish_new_files(
                 &kafka_client,
                 &delphi_scan_files,

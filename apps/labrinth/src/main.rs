@@ -254,6 +254,7 @@ async fn app(config: env::Config) -> std::io::Result<()> {
         gotenberg_client,
         kafka_client,
         temporal_client,
+        config,
         !args.no_background_tasks,
     );
 

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT s.project_id\n        FROM project_scheduled_outcomes s\n        JOIN mods m ON m.id = s.project_id\n        WHERE s.outcome IS NOT NULL\n            AND NOT s.blocked\n            AND s.scheduled_for <= NOW()\n            AND m.in_review\n            AND s.queued IS NOT DISTINCT FROM m.queued\n        ORDER BY s.scheduled_for\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_scheduled_outcomes",
+            "name": "project_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a6d195d559b2aca821682ce15e1bac76cacabf62a5ec11bdd8ca74f52bde0050"
+}
