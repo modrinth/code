@@ -107,14 +107,17 @@ pub(super) fn validate(project: &Project) -> Vec<ProjectNag> {
             ProjectNagSeverity::Required,
         ));
     }
-    let long_headers = markdown.long_header_count();
-    if long_headers > 0 {
+    let long_headers = markdown.long_headers();
+    if !long_headers.is_empty() {
         nags.push(
             ProjectNag::new(
                 ProjectNagKind::LongHeaders,
                 ProjectNagSeverity::Required,
             )
-            .with_details(json!({ "count": long_headers })),
+            .with_details(json!({
+                "count": long_headers.len(),
+                "values": long_headers,
+            })),
         );
     }
     if markdown.ends_with_header() {

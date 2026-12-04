@@ -97,19 +97,20 @@ impl<'a> DescriptionMarkdown<'a> {
         self.replace_code(" ")
     }
 
-    pub(super) fn long_header_count(&self) -> usize {
-        let markdown_headers = self
+    pub(super) fn long_headers(&self) -> Vec<String> {
+        let mut headings: Vec<_> = self
             .headings
             .iter()
-            .filter(|heading| header_is_long(&heading.text))
-            .count();
+            .filter_map(|heading| long_header_text(&heading.text))
+            .collect();
         let without_code = self.replace_code(" ");
-        let html_headers = HTML_HEADER
-            .captures_iter(&without_code)
-            .filter(|captures| header_is_long(&captures[1]))
-            .count();
+        headings.extend(
+            HTML_HEADER
+                .captures_iter(&without_code)
+                .filter_map(|captures| long_header_text(&captures[1])),
+        );
 
-        markdown_headers + html_headers
+        headings
     }
 
     pub(super) fn ends_with_header(&self) -> bool {
@@ -162,7 +163,7 @@ impl<'a> DescriptionMarkdown<'a> {
     }
 }
 
-fn header_is_long(header: &str) -> bool {
+fn long_header_text(header: &str) -> Option<String> {
     let mut rendered = String::new();
     for event in Parser::new(header) {
         match event {
@@ -175,7 +176,8 @@ fn header_is_long(header: &str) -> bool {
         }
     }
 
-    rendered.graphemes(true).count() > 80
+    let text = rendered.trim();
+    (text.graphemes(true).count() > 80).then(|| text.to_owned())
 }
 
 #[cfg(test)]
@@ -212,7 +214,7 @@ image: "![](/missing-alt.png)"
             format!("    {long_comment}"),
         ] {
             let markdown = DescriptionMarkdown::parse(&markdown);
-            assert_eq!(markdown.long_header_count(), 0);
+            assert!(markdown.long_headers().is_empty());
             assert!(!markdown.ends_with_header());
         }
     }
@@ -229,16 +231,44 @@ image: "![](/missing-alt.png)"
 
     #[test]
     fn rendered_headers_are_still_validated() {
-        let long_header = format!("# {}", "heading ".repeat(12));
+        let first = "first heading ".repeat(7);
+        let second = "second heading ".repeat(7);
+        let description = format!(
+            "# &nbsp;**{first}text**\n\n<h2><em>{second}text</em>&nbsp;</h2>"
+        );
 
         assert_eq!(
-            DescriptionMarkdown::parse(&long_header).long_header_count(),
-            1
+            DescriptionMarkdown::parse(&description).long_headers(),
+            [format!("{first}text"), format!("{second}text")]
         );
         assert!(DescriptionMarkdown::parse("Title\n=====").ends_with_header());
         assert!(
             DescriptionMarkdown::parse("## First\n\n## Second")
                 .has_adjacent_same_level_headers()
+        );
+    }
+
+    #[test]
+    fn long_headers_count_trimmed_graphemes() {
+        let at_limit = "e\u{301}".repeat(80);
+        let over_limit = format!("{at_limit}x");
+
+        for description in [
+            format!("# {at_limit}"),
+            format!("# &nbsp;{at_limit}&nbsp;"),
+            format!("<h2>&nbsp;{at_limit}&nbsp;</h2>"),
+        ] {
+            assert!(
+                DescriptionMarkdown::parse(&description)
+                    .long_headers()
+                    .is_empty()
+            );
+        }
+
+        let description = format!("# {over_limit}");
+        assert_eq!(
+            DescriptionMarkdown::parse(&description).long_headers(),
+            [over_limit]
         );
     }
 
@@ -266,7 +296,7 @@ image: "![](/missing-alt.png)"
                 ),
             ] {
                 let markdown = DescriptionMarkdown::parse(&long_header);
-                assert_eq!(markdown.long_header_count(), 1, "{long_header}");
+                assert_eq!(markdown.long_headers().len(), 1, "{long_header}");
                 assert!(markdown.ends_with_header(), "{long_header}");
                 assert!(
                     DescriptionMarkdown::parse(&adjacent_headers)
