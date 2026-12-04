@@ -72,11 +72,12 @@
 					<p class="m-0 text-sm text-red">Could not load modules.</p>
 					<Button size="sm" @click="refetchModules()">Try again</Button>
 				</div>
-				<ModulePreviewPopover
+				<RhaiCodePreviewPopover
 					v-if="modules.length"
 					v-slot="{ triggerAttrs, close }"
 					:placement="modulePreviewPlacement"
 					:tokenize="tokenizeRhai"
+					empty-message="Empty module."
 				>
 					<ul class="m-0 list-none p-0">
 						<ModuleListItem
@@ -103,7 +104,7 @@
 							</template>
 						</ModuleListItem>
 					</ul>
-				</ModulePreviewPopover>
+				</RhaiCodePreviewPopover>
 				<p
 					v-if="!modulesPending && !modulesError && !modules.length"
 					class="m-0 text-sm text-secondary"
@@ -174,7 +175,7 @@ import type { RhaiEditorRuntime } from '../rhai-editor-runtime'
 import SchemaField from './field.vue'
 import { createFieldSearch, recordValue } from './fields'
 import ModuleListItem, { type ModuleListEntry } from './module-list-item.vue'
-import ModulePreviewPopover from './module-preview-popover.vue'
+import RhaiCodePreviewPopover from '../../rhai-code-preview-popover.vue'
 import SampleProjectPicker from './sample-project-picker.vue'
 
 const props = defineProps<{

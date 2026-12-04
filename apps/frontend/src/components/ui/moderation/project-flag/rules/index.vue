@@ -27,7 +27,7 @@
 		</div>
 
 		<slot />
-		<div v-show="active" class="flex min-w-0 flex-col gap-2.5">
+		<div v-if="active" class="flex min-w-0 flex-col gap-2.5">
 			<div
 				v-if="isPending"
 				role="status"
@@ -52,42 +52,113 @@
 					<p class="m-0 text-secondary">Create a rule to get started.</p>
 				</div>
 				<p
-					v-else-if="filteredRules.length === 0"
+					v-else-if="visibleRules.length === 0"
 					role="status"
 					class="universal-card m-0 flex h-[102px] items-center justify-center text-center text-secondary"
 				>
 					No rules match your search.
 				</p>
-				<ProjectFlagRuleCard
-					v-for="rule in filteredRules"
-					:key="rule.id"
-					:id="`rule-${rule.id}`"
-					:rule="rule"
-					:edit-disabled="updating && updateVariables?.id === rule.id"
-					:delete-disabled="ruleToDelete?.id === rule.id"
-					:updating="updating"
-					@request-delete="confirmDelete(rule)"
-					@toggle-enabled="toggleEnabled(rule)"
+				<RhaiCodePreviewPopover
+					v-else
+					v-slot="{ triggerAttrs, close }"
+					placement="right-start"
+					empty-message="Empty rule."
+					:hover-delay="500"
 				>
-					<template #delete-confirmation>
-						<div
-							v-if="ruleToDelete?.id === rule.id"
-							class="mx-4 mb-4 flex cursor-auto flex-col gap-3 rounded-xl border border-solid border-surface-4 p-3"
-							role="group"
-							aria-label="Confirm rule deletion"
-							@click.stop
-						>
-							<p class="m-0 text-contrast">Delete “{{ rule.name }}”?</p>
-							<p class="m-0 text-sm text-secondary">
-								Existing flags will be preserved without a link to this rule after deletion.
-							</p>
-							<div class="flex justify-end gap-2">
-								<Button @click="ruleToDelete = null">Cancel</Button>
-								<Button type="colored" color="red" @click="removeRule(rule)">Delete rule</Button>
+					<Table
+						v-model:sort-column="sortColumn"
+						v-model:sort-direction="sortDirection"
+						:columns="columns"
+						:data="visibleRules"
+						row-key="id"
+						class="[&_table]:h-px"
+						table-min-width="55rem"
+						:row-below-visible="(rule) => ruleToDelete?.id === rule.id"
+					>
+						<template #cell-name="{ row: rule }">
+							<div :id="`rule-${rule.id}`" class="flex h-full items-center gap-2">
+								<NuxtLink
+									v-if="!isEditDisabled(rule)"
+									v-bind="triggerAttrs(rulePreview(rule))"
+									:to="editorLocation(rule)"
+									class="no-click-animation flex min-w-0 items-center self-stretch py-2 font-semibold text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
+									@click="close"
+								>
+									<span class="min-w-0">{{ rule.name }}</span>
+								</NuxtLink>
+								<span
+									v-else
+									v-bind="triggerAttrs(rulePreview(rule))"
+									class="min-w-0 py-2 font-semibold text-primary [overflow-wrap:anywhere]"
+								>
+									{{ rule.name }}
+								</span>
+								<TagItem
+									v-if="!rule.enabled"
+									v-tooltip="disabledLabel(rule)"
+									class="shrink-0"
+									style="--_color: var(--color-red); --_bg-color: var(--color-red-bg)"
+									tabindex="0"
+								>
+									Disabled
+								</TagItem>
 							</div>
-						</div>
-					</template>
-				</ProjectFlagRuleCard>
+						</template>
+						<template #cell-updated_at="{ row: rule }">
+							<RuleTimestamp
+								label="Last edited"
+								:timestamp="rule.updated_at"
+								:user-id="rule.updated_by"
+								inline
+							/>
+						</template>
+						<template #cell-created_at="{ row: rule }">
+							<time :datetime="rule.created_at" class="whitespace-nowrap text-sm">
+								{{ formatCreatedDate(rule.created_at) }}
+							</time>
+						</template>
+						<template #cell-actions="{ row: rule }">
+							<div class="flex items-center justify-end gap-0.5">
+								<CopyCode
+									v-tooltip="`Rule ID: ${rule.id}`"
+									:text="rule.id"
+									title=""
+									:aria-label="`Copy rule ID ${rule.id}`"
+								/>
+								<CopyLinkButton
+									:url="`${origin}/project-flag/flag/${rule.id}`"
+									copy-label="Copy flag link"
+									type="quiet"
+								/>
+								<TeleportOverflowMenu
+									type="quiet"
+									:disabled="ruleToDelete?.id === rule.id || updating"
+									:label="`Options for ${rule.name}`"
+									tooltip="Rule options"
+									:options="ruleOptions(rule)"
+								>
+									<MoreHorizontalIcon aria-hidden="true" />
+								</TeleportOverflowMenu>
+							</div>
+						</template>
+						<template #row-below="{ row: rule }">
+							<div
+								class="mx-4 mb-4 flex flex-col gap-3 rounded-xl border border-solid border-surface-4 p-3"
+								role="group"
+								aria-label="Confirm rule deletion"
+							>
+								<p class="m-0 break-words text-contrast">Delete “{{ rule.name }}”?</p>
+								<p class="m-0 text-sm text-secondary">
+									Existing flags will be preserved without a link to this rule after deletion.
+								</p>
+								<div class="flex justify-end gap-2">
+									<Button @click="ruleToDelete = null">Cancel</Button>
+									<Button type="colored" color="red" @click="removeRule(rule)">Delete rule</Button>
+								</div>
+							</div>
+						</template>
+					</Table>
+				</RhaiCodePreviewPopover>
 			</template>
 		</div>
 	</div>
@@ -97,28 +168,87 @@
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 
 import type { ProjectFlagRule } from '@modrinth/api-client'
-import { LoaderCircleIcon, PlusIcon, SearchIcon } from '@modrinth/assets'
-import { Button, ButtonLink, injectNotificationManager, Input } from '@modrinth/ui'
+import {
+	CheckCircleIcon,
+	EditIcon,
+	LoaderCircleIcon,
+	MoreHorizontalIcon,
+	PlusIcon,
+	SearchIcon,
+	TrashIcon,
+	XCircleIcon,
+} from '@modrinth/assets'
+import {
+	Button,
+	ButtonLink,
+	type ButtonMenuOption,
+	CopyCode,
+	CopyLinkButton,
+	injectNotificationManager,
+	Input,
+	type SortDirection,
+	Table,
+	type TableColumn,
+	TagItem,
+	TeleportOverflowMenu,
+	useFormatDateTime,
+} from '@modrinth/ui'
 import Fuse from 'fuse.js'
 
-import ProjectFlagRuleCard from './rule-card.vue'
+import RhaiCodePreviewPopover from './rhai-code-preview-popover.vue'
+import RuleTimestamp from './rule-timestamp.vue'
 import { useRules, useSaveRule } from './use-rules'
+
+type RuleRow = Pick<ProjectFlagRule, keyof ProjectFlagRule>
+
+const columns: TableColumn<'name' | 'updated_at' | 'created_at' | 'actions'>[] = [
+	{ key: 'name', label: 'Name', enableSorting: true, cellClass: '!py-0 pr-2' },
+	{
+		key: 'updated_at',
+		label: 'Last edited',
+		width: '20rem',
+		enableSorting: true,
+		defaultSortDirection: 'desc',
+	},
+	{
+		key: 'created_at',
+		label: 'Created',
+		width: '9rem',
+		enableSorting: true,
+		defaultSortDirection: 'desc',
+	},
+	{ key: 'actions', label: 'Actions', width: '13rem', align: 'right' },
+]
 
 const props = defineProps<{ active: boolean }>()
 const route = useRoute()
+const { origin } = useRequestURL()
 const { addNotification } = injectNotificationManager()
+const formatCreatedDate = useFormatDateTime({ dateStyle: 'medium', timeZone: 'UTC' })
 const { mutate: saveRule, isPending: updating, variables: updateVariables } = useSaveRule()
 const ruleToDelete = ref<ProjectFlagRule | null>(null)
 const { data, isPending, isError, error, isFetching, refetch, rules, deleteRule } = useRules(
 	() => props.active,
 )
 const search = ref<string>()
+const sortColumn = ref<string | undefined>('name')
+const sortDirection = ref<SortDirection>('asc')
+const nameCollator = new Intl.Collator('en', { sensitivity: 'base' })
 const ruleSearch = computed(
 	() => new Fuse(rules.value, { keys: ['name', 'id'], threshold: 0.3, ignoreLocation: true }),
 )
-const filteredRules = computed(() => {
+const visibleRules = computed<RuleRow[]>(() => {
 	const term = search.value?.trim()
-	return term ? ruleSearch.value.search(term).map(({ item }) => item) : rules.value
+	const matches = term ? ruleSearch.value.search(term).map(({ item }) => item) : rules.value
+	const column = sortColumn.value
+	const direction = sortDirection.value === 'asc' ? 1 : -1
+	return [...matches].sort((a, b) => {
+		const byName = nameCollator.compare(a.name, b.name)
+		if (column === 'created_at' || column === 'updated_at') {
+			return direction * (Date.parse(a[column]) - Date.parse(b[column])) || byName
+		}
+		return direction * byName
+	})
 })
 
 watch(
@@ -128,14 +258,53 @@ watch(
 	},
 )
 
+function rulePreview(rule: ProjectFlagRule) {
+	return { id: rule.id, name: rule.name, script: rule.params.expression }
+}
+
+function editorLocation(rule: ProjectFlagRule) {
+	return { query: { ...route.query, rule: rule.id }, hash: route.hash }
+}
+
+function isEditDisabled(rule: ProjectFlagRule) {
+	return updating.value && updateVariables.value?.id === rule.id
+}
+
+function disabledLabel(rule: ProjectFlagRule) {
+	return rule.deployment_status === 'outdated'
+		? 'Disabled · still live until the next deployment'
+		: 'Disabled · excluded from runs and deployments'
+}
+
+function ruleOptions(rule: ProjectFlagRule): ButtonMenuOption[] {
+	return [
+		{
+			type: 'link',
+			label: 'Edit rule',
+			icon: EditIcon,
+			shown: !isEditDisabled(rule),
+			to: editorLocation(rule),
+		},
+		{
+			label: rule.enabled ? 'Disable rule' : 'Enable rule',
+			icon: rule.enabled ? XCircleIcon : CheckCircleIcon,
+			action: () => toggleEnabled(rule),
+		},
+		{
+			label: 'Delete rule',
+			icon: TrashIcon,
+			tone: 'red',
+			action: () => {
+				ruleToDelete.value = rule
+			},
+		},
+	]
+}
+
 function removeRule(rule: ProjectFlagRule) {
 	if (ruleToDelete.value?.id !== rule.id) return
 	ruleToDelete.value = null
 	deleteRule({ id: rule.id, name: rule.name })
-}
-
-function confirmDelete(rule: ProjectFlagRule) {
-	ruleToDelete.value = rule
 }
 
 function toggleEnabled({ id, name, params, enabled }: ProjectFlagRule) {

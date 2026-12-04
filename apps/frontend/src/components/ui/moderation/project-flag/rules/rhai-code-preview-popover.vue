@@ -5,13 +5,18 @@
 			:id="panelId"
 			ref="panel"
 			role="region"
-			:aria-label="`Preview of ${active.module.name}`"
+			:aria-label="`Preview of ${active.source.name}`"
 			class="card-shadow z-[100010] w-[min(620px,calc(100vw-1rem))] rounded-xl border border-solid border-surface-5 bg-surface-2"
 			:style="[floatingStyles, { visibility: isPositioned ? undefined : 'hidden' }]"
 			@mouseenter="onPanelEnter"
 			@mouseleave="onPanelLeave"
 		>
-			<ModulePreview :key="active.module.name" :module="active.module" :tokenize="tokenize" />
+			<RhaiCodePreview
+				:name="active.source.name"
+				:script="active.source.script"
+				:tokenize="tokenize"
+				:empty-message="emptyMessage"
+			/>
 			<div
 				ref="arrowElement"
 				aria-hidden="true"
@@ -24,19 +29,29 @@
 
 <script setup lang="ts">
 import { arrow, autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue'
-import type { ProjectFlagModule } from '@modrinth/api-client'
 import { computed, onBeforeUnmount, shallowRef, useId, useTemplateRef } from 'vue'
 
-import type { RhaiEditorRuntime } from '../rhai-editor-runtime'
-import ModulePreview from './module-preview.vue'
+import type { tokenizeRhai } from './ace-rhai'
+import RhaiCodePreview from './rhai-code-preview.vue'
 
-const props = defineProps<{
-	tokenize: RhaiEditorRuntime['tokenize']
-	placement: 'right-start' | 'bottom-end'
-}>()
+const props = withDefaults(
+	defineProps<{
+		tokenize?: typeof tokenizeRhai
+		placement: 'right-start' | 'bottom-end'
+		emptyMessage: string
+		hoverDelay?: number
+	}>(),
+	{ hoverDelay: 300 },
+)
+
+interface PreviewSource {
+	id: number | string
+	name: string
+	script: string
+}
 
 interface Trigger {
-	module: ProjectFlagModule
+	source: PreviewSource
 	element: HTMLElement
 }
 
@@ -98,15 +113,16 @@ function onPanelLeave() {
 	timer = setTimeout(updatePreview, hideDelay)
 }
 
-function triggerAttrs(module: ProjectFlagModule) {
+function triggerAttrs(source: PreviewSource) {
+	const expanded = active.value?.source.id === source.id
 	return {
-		'aria-expanded': active.value?.module.name === module.name,
-		'aria-controls': active.value?.module.name === module.name ? panelId : undefined,
+		'aria-expanded': expanded,
+		'aria-controls': expanded ? panelId : undefined,
 		onMouseenter(event: MouseEvent) {
-			hovered = { module, element: event.currentTarget as HTMLElement }
+			hovered = { source, element: event.currentTarget as HTMLElement }
 			clearTimeout(timer)
 			if (active.value) updatePreview()
-			else timer = setTimeout(updatePreview, 300)
+			else timer = setTimeout(updatePreview, props.hoverDelay)
 		},
 		onMouseleave() {
 			hovered = undefined
@@ -116,7 +132,7 @@ function triggerAttrs(module: ProjectFlagModule) {
 		onFocus(event: FocusEvent) {
 			const element = event.currentTarget as HTMLElement
 			if (!element.matches(':focus-visible')) return
-			focused = { module, element }
+			focused = { source, element }
 			updatePreview()
 		},
 		onBlur() {

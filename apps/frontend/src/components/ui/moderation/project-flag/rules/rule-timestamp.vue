@@ -1,10 +1,30 @@
 <template>
-	<Tooltip
-		placement="bottom"
-		:interactive="Boolean(user)"
-		@mouseenter="hasInteracted = true"
-		@focusin="hasInteracted = true"
-	>
+	<span v-if="inline" class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-sm">
+		<span class="inline-flex min-w-0 items-center gap-1.5">
+			<span>By</span>
+			<NuxtLink
+				v-if="user"
+				:to="profilePath"
+				class="inline-flex min-w-0 items-center gap-1.5 text-contrast hover:underline"
+			>
+				<Avatar
+					:src="user.avatar_url"
+					size="1.25rem"
+					class="shrink-0"
+					circle
+					no-shadow
+					aria-hidden="true"
+				/>
+				<span class="[overflow-wrap:anywhere]">{{ user.username }}</span>
+			</NuxtLink>
+			<span v-else-if="isFetching">…</span>
+			<span v-else>Unknown user</span>
+		</span>
+		<time v-tooltip="exactTimestamp" :datetime="timestamp" class="whitespace-nowrap">
+			{{ formatRelativeTime(timestamp) }}
+		</time>
+	</span>
+	<Tooltip v-else placement="bottom" :interactive="Boolean(user)">
 		<time :datetime="timestamp">
 			<NuxtLink
 				v-if="user"
@@ -37,22 +57,32 @@
 </template>
 
 <script setup lang="ts">
-import { Avatar, injectModrinthClient, Tooltip } from '@modrinth/ui'
+import {
+	Avatar,
+	injectModrinthClient,
+	Tooltip,
+	useFormatDateTime,
+	useRelativeTime,
+} from '@modrinth/ui'
 import { BASE62_CHARS } from '@modrinth/utils'
 import { useQuery } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
-
-import { formatDate } from '../run-format'
+import { computed } from 'vue'
 
 const props = defineProps<{
 	label: string
 	timestamp: string
 	userId: number | null
-	lazy?: boolean
+	inline?: boolean
 }>()
 
 const client = injectModrinthClient()
-const hasInteracted = ref(false)
+const formatRelativeTime = useRelativeTime({ numeric: 'always' })
+const formatDate = useFormatDateTime({ dateStyle: 'medium', timeZone: 'UTC' })
+const formatDateTime = useFormatDateTime({
+	dateStyle: 'medium',
+	timeStyle: 'long',
+	timeZone: 'UTC',
+})
 const publicUserId = computed(() => {
 	let id = props.userId
 	if (id == null) return ''
@@ -63,10 +93,10 @@ const publicUserId = computed(() => {
 	} while (id > 0)
 	return encoded
 })
-const { data: user } = useQuery({
+const { data: user, isFetching } = useQuery({
 	queryKey: computed(() => ['user', publicUserId.value] as const),
 	queryFn: ({ queryKey: [, id] }) => client.labrinth.users_v3.get(id),
-	enabled: computed(() => Boolean(publicUserId.value) && (!props.lazy || hasInteracted.value)),
+	enabled: computed(() => Boolean(publicUserId.value)),
 	staleTime: 5 * 60_000,
 })
 
@@ -74,5 +104,5 @@ const profilePath = computed(() =>
 	user.value ? `/user/${encodeURIComponent(user.value.username)}` : undefined,
 )
 const shortDate = computed(() => formatDate(props.timestamp))
-const exactTimestamp = computed(() => formatDate(props.timestamp, true))
+const exactTimestamp = computed(() => formatDateTime(props.timestamp))
 </script>
