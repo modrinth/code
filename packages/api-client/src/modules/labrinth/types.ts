@@ -1050,7 +1050,10 @@ export namespace Labrinth {
 		export namespace v3 {
 			export type ProjectVisibility = 'public' | 'unlisted' | 'private'
 
-			export type ProjectReviewOutcome = 'never_reviewed' | 'approved' | 'rejected' | 'withheld'
+			export type ReviewOutcome = 'never_reviewed' | 'approved' | 'rejected' | 'withheld'
+
+			/** A review outcome that can be assigned; a project can never return to `never_reviewed`. */
+			export type SetReviewOutcome = Exclude<ReviewOutcome, 'never_reviewed'>
 
 			export type ProjectType =
 				| 'mod'
@@ -1090,8 +1093,8 @@ export namespace Labrinth {
 				| { kind: 'change_in_review'; from: boolean; to: boolean }
 				| {
 						kind: 'change_review_outcome'
-						from: ProjectReviewOutcome
-						to: ProjectReviewOutcome
+						from: ReviewOutcome
+						to: ReviewOutcome
 						reason: ReviewOutcomeReason | null
 				  }
 				| {
@@ -1226,8 +1229,10 @@ export namespace Labrinth {
 				approved?: string
 				queued?: string
 				status: v2.ProjectStatus
-				in_review: boolean
 				requested_status?: v2.ProjectStatus
+				visibility: ProjectVisibility
+				in_review: boolean
+				review_outcome: ReviewOutcome
 				license: {
 					id: string
 					name: string
@@ -1341,9 +1346,11 @@ export namespace Labrinth {
 				license_id?: string
 				slug?: string
 				status?: v2.ProjectStatus
-				in_review?: boolean
 				review_reason?: string
 				requested_status?: v2.ProjectStatus | null
+				visibility?: ProjectVisibility
+				in_review?: boolean
+				review_outcome?: SetReviewOutcome
 				moderation_message?: string | null
 				moderation_message_body?: string | null
 				monetization_status?: v2.MonetizationStatus

@@ -1085,12 +1085,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Odeslat ke kontrole s odpovědí"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Nastaven jako návrh"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Nastaven jako návrh s odpovědí"
-  },
   "conversation-thread.action.withhold": {
     "message": "Pozastavit"
   },

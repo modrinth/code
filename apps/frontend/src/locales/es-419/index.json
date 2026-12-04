@@ -1130,12 +1130,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Enviar a revisión con respuesta"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Cambiar a borrador"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Cambiar a borrador con respuesta"
-  },
   "conversation-thread.action.withhold": {
     "message": "Retener"
   },

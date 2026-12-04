@@ -17,7 +17,7 @@ use crate::models::notifications::NotificationBody;
 use crate::models::pats::Scopes;
 use crate::models::projects::{
     ApprovalProvenance, ApprovalReason, AutoApprovalCause, LegacyProjectStatus,
-    Project, ProjectDelta, ProjectReviewOutcome, ProjectVisibility,
+    Project, ProjectDelta, ProjectVisibility, ReviewOutcome,
     ReviewOutcomeReason, Version,
 };
 use crate::models::thread_issues::{
@@ -58,7 +58,7 @@ pub(crate) async fn publish_automatic_review_search_update(
     let state = state.map(|state| {
         (
             ProjectVisibility::from_string(&state.visibility),
-            ProjectReviewOutcome::from_string(&state.review_outcome),
+            ReviewOutcome::from_string(&state.review_outcome),
         )
     });
     publish_review_search_action(
@@ -91,7 +91,7 @@ pub(crate) async fn publish_automatic_review_search_update(
 
 async fn publish_review_search_action<F, Fut>(
     project_id: ProjectId,
-    state: Option<(ProjectVisibility, ProjectReviewOutcome)>,
+    state: Option<(ProjectVisibility, ReviewOutcome)>,
     publish: F,
 ) -> anyhow::Result<()>
 where
@@ -129,10 +129,10 @@ mod automatic_review_search_tests {
             ProjectVisibility::Private,
         ] {
             for outcome in [
-                ProjectReviewOutcome::NeverReviewed,
-                ProjectReviewOutcome::Approved,
-                ProjectReviewOutcome::Rejected,
-                ProjectReviewOutcome::Withheld,
+                ReviewOutcome::NeverReviewed,
+                ReviewOutcome::Approved,
+                ReviewOutcome::Rejected,
+                ReviewOutcome::Withheld,
             ] {
                 let attempts = RefCell::new(Vec::new());
                 for fail in [true, false, false] {
@@ -154,7 +154,7 @@ mod automatic_review_search_tests {
                 assert_eq!(attempts.borrow().len(), 3);
                 for action in attempts.into_inner() {
                     if visibility == ProjectVisibility::Public
-                        && outcome == ProjectReviewOutcome::Approved
+                        && outcome == ReviewOutcome::Approved
                     {
                         assert!(
                             matches!(action, SearchProjectIndexQueueEventData::ChangeWithAllVersions { project_id: id } if id == project_id)
@@ -177,16 +177,16 @@ mod automatic_review_search_tests {
 pub(crate) fn legacy_status(
     visibility: ProjectVisibility,
     in_review: bool,
-    review_outcome: ProjectReviewOutcome,
+    review_outcome: ReviewOutcome,
 ) -> LegacyProjectStatus {
     if in_review {
         return LegacyProjectStatus::Processing;
     }
     match review_outcome {
-        ProjectReviewOutcome::NeverReviewed => LegacyProjectStatus::Draft,
-        ProjectReviewOutcome::Rejected => LegacyProjectStatus::Rejected,
-        ProjectReviewOutcome::Withheld => LegacyProjectStatus::Withheld,
-        ProjectReviewOutcome::Approved => match visibility {
+        ReviewOutcome::NeverReviewed => LegacyProjectStatus::Draft,
+        ReviewOutcome::Rejected => LegacyProjectStatus::Rejected,
+        ReviewOutcome::Withheld => LegacyProjectStatus::Withheld,
+        ReviewOutcome::Approved => match visibility {
             ProjectVisibility::Public => LegacyProjectStatus::Approved,
             ProjectVisibility::Unlisted => LegacyProjectStatus::Unlisted,
             ProjectVisibility::Private => LegacyProjectStatus::Private,
@@ -246,7 +246,7 @@ impl SyncedProjectState {
         self.project.in_review
     }
 
-    pub(crate) fn review_outcome(&self) -> ProjectReviewOutcome {
+    pub(crate) fn review_outcome(&self) -> ReviewOutcome {
         self.project.review_outcome
     }
 
@@ -295,7 +295,7 @@ impl SyncedProjectState {
         let new_status = legacy_status(
             self.project.visibility,
             false,
-            ProjectReviewOutcome::Approved,
+            ReviewOutcome::Approved,
         );
         let provenance = ApprovalProvenance {
             trigger: cause,
@@ -323,7 +323,7 @@ impl SyncedProjectState {
 			    approved = COALESCE(approved, NOW())
 			WHERE id = $2
 			"#,
-            ProjectReviewOutcome::Approved.as_str(),
+            ReviewOutcome::Approved.as_str(),
             self.data.inner.id as DBProjectId,
             reason,
         )
@@ -331,13 +331,13 @@ impl SyncedProjectState {
         .await
         .internal_context("auto-approving project")?;
 
-        if self.project.review_outcome != ProjectReviewOutcome::Approved {
+        if self.project.review_outcome != ReviewOutcome::Approved {
             db_models::DBProject::record_history(
                 self.data.inner.id,
                 None,
                 ProjectDelta::ChangeReviewOutcome {
                     from: self.project.review_outcome,
-                    to: ProjectReviewOutcome::Approved,
+                    to: ReviewOutcome::Approved,
                     reason: Some(ReviewOutcomeReason::Auto {
                         provenance: provenance.clone(),
                     }),
@@ -409,9 +409,9 @@ impl SyncedProjectState {
                 .internal_context("notifying project team of auto-approval")?;
         }
 
-        self.data.inner.review_outcome = ProjectReviewOutcome::Approved;
+        self.data.inner.review_outcome = ReviewOutcome::Approved;
         self.data.inner.in_review = false;
-        self.project.review_outcome = ProjectReviewOutcome::Approved;
+        self.project.review_outcome = ReviewOutcome::Approved;
         self.project.in_review = false;
         Ok(true)
     }
@@ -713,7 +713,7 @@ async fn load_project_state_with_options(
     .into_iter()
     .map(Version::from)
     .collect::<Vec<_>>();
-    let project = Project::from(data.clone());
+    let project = Project::from_db_unredacted(data.clone());
     let available_categories =
         db_models::categories::Category::list(&mut *transaction, redis)
             .await
@@ -1142,12 +1142,11 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
         false,
     );
     let outcome = desired.filter(|outcome| {
-        *outcome != ProjectReviewOutcome::Approved
-            && (*outcome != ProjectReviewOutcome::Withheld
-                || auto_withhold_enabled)
+        *outcome != ReviewOutcome::Approved
+            && (*outcome != ReviewOutcome::Withheld || auto_withhold_enabled)
     });
     if approval_due
-        && desired == Some(ProjectReviewOutcome::Approved)
+        && desired == Some(ReviewOutcome::Approved)
         && match approval_workflow {
             Some(handle) => {
                 crate::workflow::project_flag::approve::approval_permitted(
@@ -1425,7 +1424,7 @@ impl PreparedMutations {
 pub(crate) async fn finalize_project_edit(
     project_id: DBProjectId,
     original_in_review: bool,
-    original_review_outcome: ProjectReviewOutcome,
+    original_review_outcome: ReviewOutcome,
     original_slug: Option<String>,
     submit_for_review: bool,
     mut transaction: PgTransaction<'_>,
@@ -1439,7 +1438,7 @@ pub(crate) async fn finalize_project_edit(
 
     let entered_review = state.project.in_review && !original_in_review;
     let entered_approved_state = state.project.is_approved()
-        && original_review_outcome != ProjectReviewOutcome::Approved;
+        && original_review_outcome != ReviewOutcome::Approved;
 
     let validate_review_state = entered_review || submit_for_review;
 
@@ -1649,10 +1648,10 @@ mod tests {
             let manifest_hash = crate::workflow::project_flag::scan_cache::rules_input_hash(&manifest).unwrap();
 
             for (initial, flag, expected, exits_review) in [
-                (ProjectReviewOutcome::NeverReviewed, None, ProjectReviewOutcome::NeverReviewed, false),
-                (ProjectReviewOutcome::Approved, Some("withheld"), ProjectReviewOutcome::Withheld, true),
-                (ProjectReviewOutcome::Withheld, Some("withheld"), ProjectReviewOutcome::Withheld, false),
-                (ProjectReviewOutcome::NeverReviewed, Some("manual_review"), ProjectReviewOutcome::NeverReviewed, false),
+                (ReviewOutcome::NeverReviewed, None, ReviewOutcome::NeverReviewed, false),
+                (ReviewOutcome::Approved, Some("withheld"), ReviewOutcome::Withheld, true),
+                (ReviewOutcome::Withheld, Some("withheld"), ReviewOutcome::Withheld, false),
+                (ReviewOutcome::NeverReviewed, Some("manual_review"), ReviewOutcome::NeverReviewed, false),
             ] {
                 sqlx::query!(r#"UPDATE mods SET review_outcome = $1, in_review = TRUE WHERE id = $2"#, initial.as_str(), project_id.0)
                     .execute(&*env.db.pool).await.unwrap();
@@ -1705,10 +1704,10 @@ mod tests {
                 let updated = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
                 assert_eq!(updated.inner.review_outcome, expected);
                 assert_eq!(updated.inner.in_review, !exits_review);
-                let project = Project::from(updated);
+                let project = Project::from_db_unredacted(updated);
                 assert_eq!(project.review_outcome, expected);
                 assert_eq!(project.in_review, !exits_review);
-                assert_eq!(serde_json::to_value(crate::models::v2::projects::ProjectStatus::from_project(&project)).unwrap(), json!(if !exits_review { "processing" } else if expected == ProjectReviewOutcome::Approved { "approved" } else { "withheld" }));
+                assert_eq!(serde_json::to_value(crate::models::v2::projects::ProjectStatus::from_project(&project)).unwrap(), json!(if !exits_review { "processing" } else if expected == ReviewOutcome::Approved { "approved" } else { "withheld" }));
                 let history = db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap();
                 let added = &history[history_before..];
                 assert_eq!(added.len(), if exits_review { 2 } else { 0 });
@@ -1731,7 +1730,7 @@ mod tests {
                     assert!(state.approve_after_delay(AutoApprovalCause::ProjectFlags { ruleset_id }, &mut transaction, &env.db.redis_pool).await.unwrap());
                     PreparedMutations { states: vec![state] }.commit_without_reconciliation(transaction, &env.db.redis_pool).await.unwrap();
                     let approved = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
-                    assert_eq!(approved.inner.review_outcome, ProjectReviewOutcome::Approved);
+                    assert_eq!(approved.inner.review_outcome, ReviewOutcome::Approved);
                     assert!(!approved.inner.in_review);
                     assert!(!delayed_auto_approval_eligible(project_id, &env.db.pool, &env.db.redis_pool, false, None, None).await.unwrap());
                 }
@@ -1788,11 +1787,7 @@ mod tests {
             (ProjectVisibility::Public, LegacyProjectStatus::Approved),
         ] {
             assert_eq!(
-                legacy_status(
-                    visibility,
-                    false,
-                    ProjectReviewOutcome::Approved
-                ),
+                legacy_status(visibility, false, ReviewOutcome::Approved),
                 expected
             );
         }
@@ -1801,9 +1796,9 @@ mod tests {
     #[test]
     fn historical_review_status_does_not_replace_the_review_outcome() {
         for outcome in [
-            ProjectReviewOutcome::NeverReviewed,
-            ProjectReviewOutcome::Rejected,
-            ProjectReviewOutcome::Withheld,
+            ReviewOutcome::NeverReviewed,
+            ReviewOutcome::Rejected,
+            ReviewOutcome::Withheld,
         ] {
             assert_eq!(
                 legacy_status(ProjectVisibility::Public, true, outcome),
@@ -1814,7 +1809,7 @@ mod tests {
             legacy_status(
                 ProjectVisibility::Public,
                 false,
-                ProjectReviewOutcome::Withheld
+                ReviewOutcome::Withheld
             ),
             LegacyProjectStatus::Withheld
         );

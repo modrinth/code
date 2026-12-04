@@ -1130,12 +1130,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "返信付きで審査に送信する"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "下書きとして保存"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "返信付きで下書きに戻す"
-  },
   "conversation-thread.action.withhold": {
     "message": "保留にする"
   },

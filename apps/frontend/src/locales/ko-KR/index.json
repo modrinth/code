@@ -1118,12 +1118,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "답글과 함께 검토 요청"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "초안으로 설정"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "답글과 함께 초안으로 설정"
-  },
   "conversation-thread.action.withhold": {
     "message": "보류"
   },
