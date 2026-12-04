@@ -1456,6 +1456,93 @@ async fn test_moderators_can_approve_invalid_project() {
 }
 
 #[actix_rt::test]
+async fn test_review_state_change_permissions() {
+    with_test_environment(
+        None,
+        |test_env: TestEnvironment<ApiV3>| async move {
+            let api = &test_env.api;
+            let project_slug = &test_env.dummy.project_alpha.project_slug;
+
+            reset_project_to_draft(
+                &test_env.db,
+                test_env.dummy.project_alpha.project_id_parsed,
+            )
+            .await
+            .unwrap();
+
+            // Submit for review
+            let response = api
+                .edit_project(project_slug, json!({ "in_review": true }), USER_USER_PAT)
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert!(project.in_review);
+            let queued_before = project.queued;
+
+            // Resubmitting while already in review is a no-op
+            let response = api
+                .edit_project(project_slug, json!({ "in_review": true }), USER_USER_PAT)
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert!(project.in_review);
+            assert_eq!(project.queued, queued_before);
+
+            // Cancelling review is still allowed
+            let response = api
+                .edit_project(project_slug, json!({ "in_review": false }), USER_USER_PAT)
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert!(!project.in_review);
+
+            // Approve the project as a moderator
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "review_outcome": "approved", "in_review": false }),
+                    ADMIN_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+
+            // Non-moderators may not resubmit an approved project for review
+            for edit in [
+                json!({ "in_review": true }),
+                json!({ "status": "processing" }),
+            ] {
+                let response = api
+                    .edit_project(project_slug, edit, USER_USER_PAT)
+                    .await;
+                assert_status!(&response, StatusCode::UNAUTHORIZED);
+            }
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert_eq!(legacy_project_status(&project), LegacyProjectStatus::Approved);
+            assert!(!project.in_review);
+
+            // Moderators may still resubmit and cancel review
+            let response = api
+                .edit_project(project_slug, json!({ "in_review": true }), ADMIN_USER_PAT)
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let response = api
+                .edit_project(project_slug, json!({ "in_review": false }), ADMIN_USER_PAT)
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+        },
+    )
+    .await;
+}
+
+#[actix_rt::test]
 async fn test_edit_invalid_project_in_review_rolls_back() {
     with_test_environment(
         None,
