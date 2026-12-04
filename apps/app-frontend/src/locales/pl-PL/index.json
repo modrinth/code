@@ -1541,9 +1541,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Wymagana jest aktualizacja"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Aktualizacja jest wymagana, by grać w {name}. Zaktualizuj do najnowszej wersji, aby uruchomić grę."
-  },
   "app.nav.add-account": {
     "message": "Dodaj konto"
   },
@@ -3275,9 +3272,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Ponów próbę"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Zapisz ustawienia"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Wyszukaj ustawienia..."
   },
@@ -3295,9 +3289,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Ustawienia gry"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Masz niezapisane zmiany."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Wyłącz synchronizację ustawienia „{setting}” między instancjami"
@@ -4103,15 +4094,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Paczka zasobów"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Zarządzaj domyślnymi ustawieniami"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Przywróć do domyślnych: {setting}"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Przywróć do domyślnych"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Gra"
   },
@@ -4238,9 +4220,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Wybierz kanał aktualizacji"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Twoja instancja używa domyślnych poleceń uruchamiania, chyba że podasz je tutaj."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Polecenia uruchamiania"
   },
@@ -4300,9 +4279,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "Ustawienia instalacji są niedostępne, gdy ta instancja jest zablokowana."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Twoja instancja używa domyślnych ustawień Java i pamięci, chyba że podasz je tutaj."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Zmienne środowiskowe..."
@@ -4388,17 +4364,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Przechowuj serwery trybu wieloosobowego tej instancji oddzielnie od synchronizowanych serwerów."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Zarządzaj synchronizowanymi ustawieniami"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Włącz wyjątek, aby dana opcja miała osobne ustawienie dla tej instancji."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronizacja"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Twoja instancja używa domyślnych ustawień okna, chyba że podasz je tutaj."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Pełny ekran"
@@ -4426,9 +4396,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Wprowadź szerokość..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Używanie domyślnych"
   },
   "instance.shared-instance.error.title": {
     "message": "Coś poszło nie tak"

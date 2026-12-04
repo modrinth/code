@@ -1544,9 +1544,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Güncelleme gerekiyor"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name} içeriğini oynamak için bir güncelleme gerekli. Oynamak için lütfen çalıştırmak için gereken en yeni sürüme güncelleyin."
-  },
   "app.nav.add-account": {
     "message": "Hesap ekle"
   },
@@ -3661,9 +3658,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Bu örneğin çok oyunculu sunucularını, senkronize edilmiş sunuculardan ayrı tutun."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Senkronize edilen ayarları yönet"
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Bu örnek için, eşitlenmiş bir ayarı ayrı tutmak üzere bir geçersiz kılmayı etkinleştirin."

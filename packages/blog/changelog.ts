@@ -11,6 +11,43 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
+		date: `2026-12-02T15:36:54+00:00`,
+		product: 'app',
+		version: '0.24.0',
+		body: `## Added
+- Sandboxing, which launches instances in an isolated environment that limits what mods can access on Windows, macOS, and Linux.
+	- The Sandboxing tab under Instance defaults in the app settings modal turns the sandbox on for all instances.
+	- Sandboxed instances can use the network and read the Downloads folder by default unless you turn these options off.
+	- Read-only access to the Documents folder and access to other folders you choose are available as toggle options.
+	- Turning off the sandbox opens a confirmation modal that lists what a malicious mod could do.
+	- Mods in a sandboxed instance can't read browser data, Discord data, SSH keys, or other launchers' account files.
+	- File pickers, links, opening folders, and dragging files into the game work in sandboxed instances.
+	- Multiplayer sign-in and Realms work in sandboxed instances, including on Minecraft 1.15 and older.
+	- [For more information, read the news article.](https://modrinth.com/news/article/sandboxing/)
+
+## Changed
+- The Java and memory, Window, Launch hooks, and Sandboxing tabs of instance settings show whether the instance uses your app defaults.
+	- Select \`Customize\` to change these settings for that instance only.
+	- Select \`Reset to app defaults\` to go back to the defaults from the Settings modal.
+	- \`App settings\` replaces \`Manage default settings\` and opens the matching tab of the Settings modal.
+- Changes in the Settings modal, instance settings, and the Game settings modal now save as soon as you make them.
+	- Removed the save and discard bar and the prompt about unsaved changes when you switch tabs or close.
+
+## Fixed
+- Fixed modpack updates failing with "Modpack data invalid" when the installed version of the modpack was deleted from Modrinth.
+- Fixed install reports in "Inspect details" naming the wrong modpack version when a version could not be found.
+- Fixed the missing apostrophe in the \`Don't install\` button of the unrecognized files warning.
+
+## Security
+- Fixed issue where drag and dropping jar files into the content tab would bypass external file warning alerts.`,
+	},
+	{
+		date: `2026-12-02T15:36:54+00:00`,
+		product: 'web',
+		body: `## Changed
+- Changes on the Display, Language, Profile, and Social settings pages now save as soon as you make them, without a save bar.`,
+	},
+	{
 		date: `2026-11-30T19:30:53+00:00`,
 		product: 'app',
 		version: '0.23.6',

@@ -1472,9 +1472,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Frissítés szükséges"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Egy frissítés szükséges a(z) {name} példányhoz. Kérjük, frissítsd a játékot a legújabb verzióra az indításhoz."
-  },
   "app.nav.add-account": {
     "message": "Fiók hozzáadása"
   },
@@ -3080,9 +3077,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Újra"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Beállítások mentése"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Beállítások keresése..."
   },
@@ -3100,9 +3094,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Játékbeállítások"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Vannak nem mentett módosításaid."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "{setting} szinkronizálásának megszüntetése a példányok között"
@@ -3815,9 +3806,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Forráscsomag"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Alapértelmezett beállítások kezelése"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Játék"
   },
@@ -3941,9 +3929,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Frissítési csatorna kiválasztása"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "A példányod az alapértelmezett indítási hookokat használja, ameddig nem írod azokat felül itt."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Indítási hookok"
   },
@@ -4003,9 +3988,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "A telepítési beállítások nem érhetők el, amíg ez a példány zárolva van."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "A példányod az alapértelmezett Java és memóriabeállításaidat használja, ameddig nem írod azokat felül itt."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Környezeti változók megadása..."
@@ -4076,17 +4058,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Tartsd külön ennek a példánynak a többjátékos szervereit a szinkronizált szerverektől."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Szinkronizált beállítások kezelése"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Engedélyezz egy felülírást, hogy egy szinkronizált beállítás külön legyen kezelve ennél a példánynál."
   },
   "instance.settings.tabs.syncing": {
     "message": "Szinkronizálás"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "A példányod az alapértelmezett ablak beállításaidat használja ameddig nem írod azokat felül itt."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Teljes képernyő"

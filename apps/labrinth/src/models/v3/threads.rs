@@ -50,6 +50,10 @@ pub enum MessageBody {
         new_status: LegacyProjectStatus,
         old_status: LegacyProjectStatus,
     },
+    ReviewWithdrawn {
+        new_status: LegacyProjectStatus,
+        old_status: LegacyProjectStatus,
+    },
     AutoApproval {
         new_status: LegacyProjectStatus,
         old_status: LegacyProjectStatus,
@@ -83,6 +87,7 @@ impl MessageBody {
             | Self::TechReviewExited
             | Self::TechReviewExitFileDeleted => true,
             Self::StatusChange { .. }
+            | Self::ReviewWithdrawn { .. }
             | Self::AutoApproval { .. }
             | Self::ThreadClosure
             | Self::ThreadReopen => false,

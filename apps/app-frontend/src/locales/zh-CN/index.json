@@ -1553,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "需要更新"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "需要更新才能游玩 {name}。请更新至最新版后启动游戏。"
-  },
   "app.nav.add-account": {
     "message": "添加账户"
   },
@@ -3287,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "重新尝试"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "保存设置"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "搜索设置……"
   },
@@ -3307,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "游戏设置"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "你有未保存的改动。"
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "停止在各实例间同步 {setting}"
@@ -4115,15 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "资源包"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "管理默认设置"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "将 {setting} 恢复为默认值"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "重置为默认设置"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "游戏"
   },
@@ -4250,9 +4232,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "选择更新渠道"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "您的实例使用默认启动hook，除非您在这里覆盖它们。"
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "启动 hook"
   },
@@ -4312,9 +4291,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "当实例被锁定时，安装设置不可用。"
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "您的实例使用默认的Java和内存设置，除非您在这里覆盖它们。"
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "输入环境变量……"
@@ -4400,17 +4376,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "让此实例的多人游戏服务器与同步的服务器保持独立。"
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "管理同步设置"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "启用覆盖设置，使同步的设置在此实例中保持独立。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同步"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "您的实例使用默认的窗口设置，除非您在这里覆盖它们。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "全屏"
@@ -4438,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "输入宽度……"
-  },
-  "instance.settings.using-defaults": {
-    "message": "使用默认值"
   },
   "instance.shared-instance.error.title": {
     "message": "出错了"

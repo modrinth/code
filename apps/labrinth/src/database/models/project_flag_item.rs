@@ -5,7 +5,7 @@ use ariadne::ids::random_base62;
 use chrono::{DateTime, Utc};
 
 use crate::database::{PgPool, ReadOnlyPgPool};
-use crate::models::projects::ProjectReviewOutcome;
+use crate::models::projects::ReviewOutcome;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_with::{DisplayFromStr, serde_as};
@@ -483,7 +483,7 @@ pub struct DBProjectFlagRunResult {
     pub run_id: Option<DBProjectFlagRunId>,
     pub project_id: DBProjectId,
     #[serde(default)]
-    pub proposed_review_outcome: Option<ProjectReviewOutcome>,
+    pub proposed_review_outcome: Option<ReviewOutcome>,
     #[serde(rename = "rule_results")]
     pub rules: BTreeMap<String, ProjectFlagRuleResult>,
     pub error: Option<String>,
@@ -746,18 +746,16 @@ pub(crate) fn effective_project_flag_outcome<'a>(
     in_review: bool,
     flags: impl IntoIterator<Item = &'a PersistedProjectFlag>,
     has_error: bool,
-) -> Option<ProjectReviewOutcome> {
+) -> Option<ReviewOutcome> {
     if !in_review || has_error {
         return None;
     }
-    let mut outcome = Some(ProjectReviewOutcome::Approved);
+    let mut outcome = Some(ReviewOutcome::Approved);
     for flag in flags {
         match flag.flag.flag_outcome {
-            FlagOutcome::Withheld => {
-                outcome = Some(ProjectReviewOutcome::Withheld)
-            }
+            FlagOutcome::Withheld => outcome = Some(ReviewOutcome::Withheld),
             FlagOutcome::ManualReview
-                if outcome != Some(ProjectReviewOutcome::Withheld) =>
+                if outcome != Some(ReviewOutcome::Withheld) =>
             {
                 outcome = None
             }
@@ -824,7 +822,7 @@ pub struct ProjectFlagRunRuleResult {
 pub struct ProjectFlagRunResult {
     pub project: ProjectFlagRunResultProject,
     /// Proposed review outcome at evaluation time; null for manual review, errors, projects not in review, or legacy results.
-    pub proposed_review_outcome: Option<ProjectReviewOutcome>,
+    pub proposed_review_outcome: Option<ReviewOutcome>,
     pub rules: BTreeMap<String, ProjectFlagRunRuleResult>,
     /// Effective violations at evaluation time, including resolved retained evidence.
     pub effective_flags: Vec<PersistedProjectFlag>,
@@ -1146,9 +1144,9 @@ impl DBProjectFlagRunResult {
                             (id, ProjectFlagRunRuleResult { name, result })
                         })
                         .collect(),
-                    proposed_review_outcome: row.proposed_review_outcome.map(
-                        |outcome| ProjectReviewOutcome::from_string(&outcome),
-                    ),
+                    proposed_review_outcome: row
+                        .proposed_review_outcome
+                        .map(|outcome| ReviewOutcome::from_string(&outcome)),
                     effective_flags: row.effective_flags.0,
                     num_flags: row.num_flags,
                     error: row.error,
@@ -1569,7 +1567,7 @@ mod skipped_result_tests {
                 let run_id = create_run(pool).await;
                 let results = projects.into_iter().map(|id| DBProjectFlagRunResult {
                     run_id: Some(run_id), project_id: DBProjectId(id),
-                    proposed_review_outcome: Some(ProjectReviewOutcome::Approved),
+                    proposed_review_outcome: Some(ReviewOutcome::Approved),
                     rules: BTreeMap::new(), error: None,
                 }).collect::<Vec<_>>();
                 let (first, retry) = tokio::join!(

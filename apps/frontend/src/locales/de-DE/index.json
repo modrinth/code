@@ -1130,12 +1130,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Zur Überprüfung mit Antwort senden"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Als Entwurf speichern"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Als Entwurf mit Antwort speichern"
-  },
   "conversation-thread.action.withhold": {
     "message": "Zurückhalten"
   },

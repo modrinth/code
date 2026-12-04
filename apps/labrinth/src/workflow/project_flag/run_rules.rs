@@ -15,7 +15,7 @@ use crate::{
             },
         },
     },
-    models::projects::ProjectReviewOutcome,
+    models::projects::ReviewOutcome,
     queue::moderation::project_flag::{
         FlagContext, ProjectFlagEngine, ProjectRuleCall,
     },
@@ -423,7 +423,7 @@ pub(crate) fn determine_project_review_outcome<'a>(
     in_review: bool,
     rules: impl IntoIterator<Item = &'a ProjectFlagRuleResult>,
     has_error: bool,
-) -> Option<ProjectReviewOutcome> {
+) -> Option<ReviewOutcome> {
     use crate::database::models::project_flag_item::{
         effective_project_flag_outcome, effective_project_flags,
     };
@@ -469,7 +469,7 @@ mod tests {
         let mut result = DBProjectFlagRunResult {
             run_id: None,
             project_id: DBProjectId(1),
-            proposed_review_outcome: Some(ProjectReviewOutcome::Approved),
+            proposed_review_outcome: Some(ReviewOutcome::Approved),
             rules: BTreeMap::new(),
             error: None,
         };
@@ -487,16 +487,10 @@ mod tests {
     fn processing_decisions_and_error_precedence() {
         use FlagOutcome::{ManualReview, Withheld};
         for (outcomes, expected) in [
-            (vec![], Some(ProjectReviewOutcome::Approved)),
+            (vec![], Some(ReviewOutcome::Approved)),
             (vec![ManualReview], None),
-            (
-                vec![Withheld, ManualReview],
-                Some(ProjectReviewOutcome::Withheld),
-            ),
-            (
-                vec![ManualReview, Withheld],
-                Some(ProjectReviewOutcome::Withheld),
-            ),
+            (vec![Withheld, ManualReview], Some(ReviewOutcome::Withheld)),
+            (vec![ManualReview, Withheld], Some(ReviewOutcome::Withheld)),
         ] {
             let rules = [rule(&outcomes, false)];
             assert_eq!(
@@ -523,7 +517,7 @@ mod tests {
         use crate::database::models::project_flag_item::PersistedProjectFlag;
         for (outcome, expected) in [
             (FlagOutcome::ManualReview, None),
-            (FlagOutcome::Withheld, Some(ProjectReviewOutcome::Withheld)),
+            (FlagOutcome::Withheld, Some(ReviewOutcome::Withheld)),
         ] {
             let original = serde_json::json!({
                 "key": "retained", "reason": "original reason",
@@ -581,7 +575,7 @@ mod tests {
         assert_eq!(resolved_original[0].flag.value, retained.value);
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, true),
@@ -599,13 +593,13 @@ mod tests {
         let combined = effective_project_flags([&current], [&retained, &other]);
         assert_eq!(
             effective_project_flag_outcome(true, &combined, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         let expired = effective_project_flags([], [&current]);
         assert!(expired.is_empty());
         assert_eq!(
             effective_project_flag_outcome(true, &expired, false),
-            Some(ProjectReviewOutcome::Approved)
+            Some(ReviewOutcome::Approved)
         );
     }
 

@@ -10,7 +10,7 @@ use crate::database::{PgTransaction, models};
 use crate::models::billing::ChargeStatus;
 use crate::models::pats::Scopes;
 use crate::models::projects::{
-    LegacyProjectStatus, ProjectDelta, ProjectReviewOutcome, ProjectVisibility,
+    LegacyProjectStatus, ProjectDelta, ProjectVisibility, ReviewOutcome,
 };
 use crate::models::threads::MessageBody;
 use crate::models::users::Badges;
@@ -811,7 +811,7 @@ impl DBUser {
                             old_status: crate::routes::v3::projects::mutation::legacy_status(
                                 ProjectVisibility::from_string(&project.visibility),
                                 project.in_review,
-                                ProjectReviewOutcome::from_string(&project.review_outcome),
+                                ReviewOutcome::from_string(&project.review_outcome),
                             ),
                         },
                         thread_id,
@@ -829,7 +829,7 @@ impl DBUser {
                         SET review_outcome = $1, in_review = FALSE
                         WHERE id = $2
                         "#,
-                        ProjectReviewOutcome::Rejected.as_str(),
+                        ReviewOutcome::Rejected.as_str(),
                         project.id,
                     )
                     .execute(&mut *transaction)
@@ -852,16 +852,15 @@ impl DBUser {
                         "failed to record account deletion in-review history",
                     )?;
 
-                    let old_review_outcome = ProjectReviewOutcome::from_string(
-                        &project.review_outcome,
-                    );
-                    if old_review_outcome != ProjectReviewOutcome::Rejected {
+                    let old_review_outcome =
+                        ReviewOutcome::from_string(&project.review_outcome);
+                    if old_review_outcome != ReviewOutcome::Rejected {
                         models::DBProject::record_history(
                             DBProjectId(project.id),
                             None,
                             ProjectDelta::ChangeReviewOutcome {
                                 from: old_review_outcome,
-                                to: ProjectReviewOutcome::Rejected,
+                                to: ReviewOutcome::Rejected,
                                 reason: None,
                             },
                             transaction,

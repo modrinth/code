@@ -1553,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Atualização necessária"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Uma atualização é necessária para jogar {name}. Atualize para a versão mais recente para iniciar o jogo."
-  },
   "app.nav.add-account": {
     "message": "Adicionar conta"
   },
@@ -3287,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Tentar novamente"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Salvar configurações"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Buscar configurações..."
   },
@@ -3307,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Configurações de jogo"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Você tem mudanças não salvas."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Parar sincronização de {setting} através das instâncias"
@@ -4115,15 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Pacote de recursos"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Gerenciar configurações padrão"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Redefinir {setting} para o padrão"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Restaurar para Padrão"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Jogo"
   },
@@ -4250,9 +4232,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Selecionar canal de atualização"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Sua instância usa os ganchos de inicialização padrão, a menos que você os substitua aqui."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Ganchos de inicialização"
   },
@@ -4312,9 +4291,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "As opções de instalação estarão indisponíveis enquanto esta instância estiver privada."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Sua instância usa as configurações padrão do Java e memória, a menos que você as altere aqui."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Insira as variáveis ​​de ambiente..."
@@ -4400,17 +4376,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Mantém os servidores multijogador dessa instância separados dos servidores sincronizados."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Gerenciar configurações sincronizadas"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Ativar uma substituição para manter uma configuração sincronizada separada desta instância."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronização"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Sua instância usa as configurações de janela padrão, a menos que você as altere aqui."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Tela cheia"
@@ -4438,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Insira a largura..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Usando padrões"
   },
   "instance.shared-instance.error.title": {
     "message": "Algo deu errado"

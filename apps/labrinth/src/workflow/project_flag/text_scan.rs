@@ -247,7 +247,7 @@ pub(super) async fn project_text(
     let Some(project) = project else {
         return Ok(None);
     };
-    let project = crate::models::projects::Project::from(project);
+    let project = crate::models::projects::Project::from_db_unredacted(project);
     let id = DBProjectId::from(project_id);
     let version_ids = sqlx::query_scalar!(
         r#"SELECT id FROM versions WHERE mod_id = $1 ORDER BY id"#,

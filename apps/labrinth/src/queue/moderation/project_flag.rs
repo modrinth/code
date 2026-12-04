@@ -681,7 +681,7 @@ impl ProjectFlagEngine {
         .await
         .context("fetching owner projects for flag evaluation")?
         .into_iter()
-        .map(|project| (project.inner.id, Project::from(project)))
+        .map(|project| (project.inner.id, Project::from_db_unredacted(project)))
         .collect::<HashMap<_, _>>();
         let mut user_projects = HashMap::<_, Vec<Project>>::new();
         for row in ownership {
@@ -800,7 +800,7 @@ impl ProjectFlagEngine {
                 FlagContext {
                     ai: FlagAiContext::default(),
                     images: FlagImages::default(),
-                    project: Project::from(project),
+                    project: Project::from_db_unredacted(project),
                     users,
                     team: FlagTeam {
                         id: team_id.into(),

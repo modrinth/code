@@ -1544,9 +1544,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Необхідне оновлення"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Щоб запустити гру, вам необхідно встановити оновлення «{name}»."
-  },
   "app.nav.add-account": {
     "message": "Додати обліковий запис"
   },
@@ -3278,9 +3275,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Повторити"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Зберегти налаштування"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Пошук налаштувань..."
   },
@@ -3298,9 +3292,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Ігрові налаштування"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Ви маєте незбереженні зміни."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Припинити синхронізацію {setting} між примірниками"
@@ -4106,15 +4097,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Пакет ресурсів"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Керувати усталеними налаштуваннями"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Скинути {setting} до усталеного"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Скинути до усталеного"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Гра"
   },
@@ -4241,9 +4223,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Оберіть випуск оновлення"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Ваш примірник використовуватиме усталені параметри запуску, якщо ви їх не перевизначите тут."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Параметри запуску"
   },
@@ -4303,9 +4282,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "Налаштування інсталяції недоступні, поки цей примірник заблокований."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Ваш примірник використовуватиме усталені налаштування Java й памʼяті, якщо ви їх не перевизначите тут."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Уведіть змінні середовища..."
@@ -4391,17 +4367,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Залишити сервери мережевої гри цього примірника окремо."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Керування синхронізованими налаштуваннями"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Увімкніть перевизначення, щоб зберігати синхронізовані налаштування окремо для цього примірника."
   },
   "instance.settings.tabs.syncing": {
     "message": "Синхронізація"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Ваш примірник використовуватиме усталені налаштування вікна, якщо ви їх не перевизначите тут."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Повний екран"
@@ -4429,9 +4399,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Уведіть ширину…"
-  },
-  "instance.settings.using-defaults": {
-    "message": "Використовуються усталені"
   },
   "instance.shared-instance.error.title": {
     "message": "Щось пішло не так"

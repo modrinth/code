@@ -11,6 +11,8 @@ extend-exclude = [
   "apps/app-frontend/src/features/settings/syncing/game-settings-modal/languages.ts",
   # ISO 3166-1 alpha-2 country codes like `BA` and `FO`
   "packages/modrinth-app-analytics-types/src/iso3166_1_alpha_2.rs",
+  # Obfuscated Minecraft class and method mappings
+  "packages/modrinth-sandbox/agent/src/main/resources/com/modrinth/sandboxagent/*.csv",
   # vendored
   "packages/toasty",
 ]
@@ -42,3 +44,13 @@ ND = "ND"
 HalpLibe = "HalpLibe"
 # Constant from the `zip` crate
 ZIP64_BYTES_THR = "ZIP64_BYTES_THR"
+# Windows shell scrap file extension
+shs = "shs"
+# Windows FORMATETC field
+ptd = "ptd"
+# MPRIS signal name
+Seeked = "Seeked"
+# Apple IOKit audio driver
+AppleHDAEngineInput = "AppleHDAEngineInput"
+# rustix write-only open flag
+WRONLY = "WRONLY"

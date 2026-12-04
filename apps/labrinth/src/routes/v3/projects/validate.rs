@@ -104,7 +104,7 @@ pub(crate) async fn ensure_project_is_valid_for_review(
     .into_iter()
     .map(|disclosure| disclosure.disclosure)
     .collect::<Vec<_>>();
-    let project = Project::from(reloaded_project.clone());
+    let project = Project::from_db_unredacted(reloaded_project.clone());
     let nags = validate_project(
         project,
         versions,
@@ -206,7 +206,7 @@ pub async fn validate(
     .into_iter()
     .map(|disclosure| disclosure.disclosure)
     .collect::<Vec<_>>();
-    let project = Project::from(project);
+    let project = Project::from_db_unredacted(project);
     let nags = validate_project(
         project,
         versions,

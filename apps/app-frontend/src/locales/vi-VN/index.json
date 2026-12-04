@@ -1334,9 +1334,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Yêu cầu cập nhật"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Cần cập nhật để chơi {name}. Vui lòng cập nhật lên phiên bản mới nhất để khởi chạy trò chơi."
-  },
   "app.nav.add-account": {
     "message": "Thêm tài khoản"
   },
@@ -2936,9 +2933,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Thử lại"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Lưu cài đặt"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Tìm cài đặt..."
   },
@@ -2956,9 +2950,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Cài đặt trò chơi"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Bạn có thay đổi chưa được lưu."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Ngừng đồng bộ {setting} giữa các bản cài đặt"
@@ -3859,9 +3850,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Giữ danh sách máy chủ nhiều người chơi của bản cài đặt này tách biệt khỏi danh sách đã đồng bộ."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Quản lý cài đặt đồng bộ"
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Bật ghi đè để giữ một cài đặt đã đồng bộ riêng cho bản cài đặt này."
