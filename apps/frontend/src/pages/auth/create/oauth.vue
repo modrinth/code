@@ -37,8 +37,13 @@ import { useQueryClient } from '@tanstack/vue-query'
 
 import CreateAccountView from '@/components/ui/auth/CreateAccount.vue'
 import LauncherOpening from '@/components/ui/auth/LauncherOpening.vue'
-import { rememberSessionCreated, rememberStoredAccount } from '@/composables/accounts.ts'
-import { promotePendingSignInOAuthProvider } from '@/composables/auth.ts'
+import { OAUTH_PROVIDER_QUERY_PARAM } from '@/composables/account-auth-method.ts'
+import {
+	rememberLastSignInAuthMethod,
+	rememberSessionCreated,
+	rememberStoredAccount,
+	takePendingOAuthProvider,
+} from '@/composables/accounts.ts'
 import {
 	createLauncherHandoff,
 	getQueryString,
@@ -56,6 +61,7 @@ const { addNotification } = injectNotificationManager()
 const { formatMessage } = useVIntl()
 
 const route = useNativeRoute()
+const authMethod = takePendingOAuthProvider(getQueryString(route.query[OAUTH_PROVIDER_QUERY_PARAM]))
 const auth = await useAuth()
 
 const messages = defineMessages({
@@ -138,7 +144,19 @@ async function completeOAuthSignUp(accountConsent: boolean) {
 	stopLoading()
 }
 
-async function finishSignIn(sessionToken?: string | null, appSessionToken?: string | null) {
+async function adoptWebsiteSession(sessionToken: string) {
+	const signedIn = await useAuth(sessionToken)
+	await useUser()
+	queryClient.clear()
+	if (signedIn.value.user && signedIn.value.token === sessionToken) {
+		rememberStoredAccount(signedIn.value.user, sessionToken, { authMethod })
+	}
+}
+
+async function finishSignIn(
+	sessionToken: string | null | undefined,
+	appSessionToken: string | null | undefined,
+) {
 	if (route.query.launcher) {
 		if (isProtocolV2) {
 			if (!sessionToken) return
@@ -148,16 +166,10 @@ async function finishSignIn(sessionToken?: string | null, appSessionToken?: stri
 					throw new Error(formatMessage(launcherAuthMessages.handoffFailed))
 				}
 
-				await useAuth(sessionToken)
-				await useUser()
-				queryClient.clear()
-				const signedIn = await useAuth()
-				if (signedIn.value.user && signedIn.value.token) {
-					rememberStoredAccount(signedIn.value.user, signedIn.value.token)
-				}
-				promotePendingSignInOAuthProvider()
+				await adoptWebsiteSession(sessionToken)
 
 				const handoff = await createLauncherHandoff(route, appSessionToken)
+				rememberLastSignInAuthMethod(authMethod)
 				if (handoff.type === 'external') {
 					await navigateTo(handoff.url, {
 						external: true,
@@ -184,15 +196,14 @@ async function finishSignIn(sessionToken?: string | null, appSessionToken?: stri
 
 		try {
 			const handoff = await createLauncherHandoff(route, token)
+			if (sessionToken) rememberLastSignInAuthMethod(authMethod)
 			if (handoff.type === 'external') {
-				promotePendingSignInOAuthProvider()
 				await navigateTo(handoff.url, {
 					external: true,
 				})
 				return
 			}
 
-			promotePendingSignInOAuthProvider()
 			launcherHandoff.value = handoff
 		} catch (err) {
 			console.error(err)
@@ -207,11 +218,9 @@ async function finishSignIn(sessionToken?: string | null, appSessionToken?: stri
 	}
 
 	if (sessionToken) {
-		await useAuth(sessionToken)
-		await useUser()
-		queryClient.clear()
+		await adoptWebsiteSession(sessionToken)
 
-		promotePendingSignInOAuthProvider()
+		rememberLastSignInAuthMethod(authMethod)
 	}
 
 	if (route.query.redirect) {
