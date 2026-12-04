@@ -1472,7 +1472,11 @@ async fn test_review_state_change_permissions() {
 
             // Submit for review
             let response = api
-                .edit_project(project_slug, json!({ "in_review": true }), USER_USER_PAT)
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": true }),
+                    USER_USER_PAT,
+                )
                 .await;
             assert_status!(&response, StatusCode::NO_CONTENT);
             let project = api
@@ -1483,7 +1487,11 @@ async fn test_review_state_change_permissions() {
 
             // Resubmitting while already in review is a no-op
             let response = api
-                .edit_project(project_slug, json!({ "in_review": true }), USER_USER_PAT)
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": true }),
+                    USER_USER_PAT,
+                )
                 .await;
             assert_status!(&response, StatusCode::NO_CONTENT);
             let project = api
@@ -1494,7 +1502,11 @@ async fn test_review_state_change_permissions() {
 
             // Cancelling review is still allowed
             let response = api
-                .edit_project(project_slug, json!({ "in_review": false }), USER_USER_PAT)
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": false }),
+                    USER_USER_PAT,
+                )
                 .await;
             assert_status!(&response, StatusCode::NO_CONTENT);
             let project = api
@@ -1517,24 +1529,34 @@ async fn test_review_state_change_permissions() {
                 json!({ "in_review": true }),
                 json!({ "status": "processing" }),
             ] {
-                let response = api
-                    .edit_project(project_slug, edit, USER_USER_PAT)
-                    .await;
+                let response =
+                    api.edit_project(project_slug, edit, USER_USER_PAT).await;
                 assert_status!(&response, StatusCode::UNAUTHORIZED);
             }
             let project = api
                 .get_project_deserialized(project_slug, USER_USER_PAT)
                 .await;
-            assert_eq!(legacy_project_status(&project), LegacyProjectStatus::Approved);
+            assert_eq!(
+                legacy_project_status(&project),
+                LegacyProjectStatus::Approved
+            );
             assert!(!project.in_review);
 
             // Moderators may still resubmit and cancel review
             let response = api
-                .edit_project(project_slug, json!({ "in_review": true }), ADMIN_USER_PAT)
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": true }),
+                    ADMIN_USER_PAT,
+                )
                 .await;
             assert_status!(&response, StatusCode::NO_CONTENT);
             let response = api
-                .edit_project(project_slug, json!({ "in_review": false }), ADMIN_USER_PAT)
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": false }),
+                    ADMIN_USER_PAT,
+                )
                 .await;
             assert_status!(&response, StatusCode::NO_CONTENT);
         },
