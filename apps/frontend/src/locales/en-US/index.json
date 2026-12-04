@@ -1052,6 +1052,15 @@
   "collection.edit": {
     "message": "Edit collection"
   },
+  "collection.error.description-too-short": {
+    "message": "Description must be at least 3 characters."
+  },
+  "collection.error.invalid-icon-type": {
+    "message": "Invalid file type"
+  },
+  "collection.error.name-too-short": {
+    "message": "Name must be at least 3 characters."
+  },
   "collection.error.not-found": {
     "message": "Collection not found"
   },
@@ -3871,6 +3880,9 @@
   },
   "project.collections.none-found": {
     "message": "No collections found."
+  },
+  "project.collections.view": {
+    "message": "Open {name} in a new tab"
   },
   "project.description.title": {
     "message": "Description"

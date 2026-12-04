@@ -73,6 +73,7 @@ import _BugIcon from './icons/bug.svg?component'
 import _CalendarIcon from './icons/calendar.svg?component'
 import _CalendarArrowDownIcon from './icons/calendar-arrow-down.svg?component'
 import _CalendarClockIcon from './icons/calendar-clock.svg?component'
+import _CalendarPlusIcon from './icons/calendar-plus.svg?component'
 import _CardIcon from './icons/card.svg?component'
 import _ChartIcon from './icons/chart.svg?component'
 import _ChartAreaIcon from './icons/chart-area.svg?component'
@@ -94,6 +95,7 @@ import _CircleDashedIcon from './icons/circle-dashed.svg?component'
 import _CircleDollarSignIcon from './icons/circle-dollar-sign.svg?component'
 import _CircleDotIcon from './icons/circle-dot.svg?component'
 import _CircleSlashIcon from './icons/circle-slash.svg?component'
+import _CircleStarIcon from './icons/circle-star.svg?component'
 import _CircleUserIcon from './icons/circle-user.svg?component'
 import _CircuitBoardIcon from './icons/circuit-board.svg?component'
 import _ClearIcon from './icons/clear.svg?component'
@@ -204,6 +206,7 @@ import _ListEndIcon from './icons/list-end.svg?component'
 import _ListFilterIcon from './icons/list-filter.svg?component'
 import _ListOrderedIcon from './icons/list-ordered.svg?component'
 import _ListPlusIcon from './icons/list-plus.svg?component'
+import _ListTodoIcon from './icons/list-todo.svg?component'
 import _LoaderIcon from './icons/loader.svg?component'
 import _LoaderCircleIcon from './icons/loader-circle.svg?component'
 import _LoaderSpinnerIcon from './icons/loader-spinner.svg?component'
@@ -283,6 +286,7 @@ import _RssIcon from './icons/rss.svg?component'
 import _SaveIcon from './icons/save.svg?component'
 import _ScaleIcon from './icons/scale.svg?component'
 import _ScanEyeIcon from './icons/scan-eye.svg?component'
+import _ScrollTextIcon from './icons/scroll-text.svg?component'
 import _SearchIcon from './icons/search.svg?component'
 import _SendIcon from './icons/send.svg?component'
 import _ServerIcon from './icons/server.svg?component'
@@ -312,6 +316,7 @@ import _SquareIcon from './icons/square.svg?component'
 import _SquareArrowOutUpRightIcon from './icons/square-arrow-out-up-right.svg?component'
 import _SquarePlusIcon from './icons/square-plus.svg?component'
 import _StarIcon from './icons/star.svg?component'
+import _StarOffIcon from './icons/star-off.svg?component'
 import _StickyNotePlusIcon from './icons/sticky-note-plus.svg?component'
 import _StopCircleIcon from './icons/stop-circle.svg?component'
 import _StoreIcon from './icons/store.svg?component'
@@ -573,6 +578,7 @@ export const BugIcon = _BugIcon
 export const CalendarIcon = _CalendarIcon
 export const CalendarArrowDownIcon = _CalendarArrowDownIcon
 export const CalendarClockIcon = _CalendarClockIcon
+export const CalendarPlusIcon = _CalendarPlusIcon
 export const CardIcon = _CardIcon
 export const ChartIcon = _ChartIcon
 export const ChartAreaIcon = _ChartAreaIcon
@@ -594,6 +600,7 @@ export const CircleDashedIcon = _CircleDashedIcon
 export const CircleDollarSignIcon = _CircleDollarSignIcon
 export const CircleDotIcon = _CircleDotIcon
 export const CircleSlashIcon = _CircleSlashIcon
+export const CircleStarIcon = _CircleStarIcon
 export const CircleUserIcon = _CircleUserIcon
 export const CircuitBoardIcon = _CircuitBoardIcon
 export const ClearIcon = _ClearIcon
@@ -704,6 +711,7 @@ export const ListEndIcon = _ListEndIcon
 export const ListFilterIcon = _ListFilterIcon
 export const ListOrderedIcon = _ListOrderedIcon
 export const ListPlusIcon = _ListPlusIcon
+export const ListTodoIcon = _ListTodoIcon
 export const LoaderIcon = _LoaderIcon
 export const LoaderCircleIcon = _LoaderCircleIcon
 export const LoaderSpinnerIcon = _LoaderSpinnerIcon
@@ -783,6 +791,7 @@ export const RssIcon = _RssIcon
 export const SaveIcon = _SaveIcon
 export const ScaleIcon = _ScaleIcon
 export const ScanEyeIcon = _ScanEyeIcon
+export const ScrollTextIcon = _ScrollTextIcon
 export const SearchIcon = _SearchIcon
 export const SendIcon = _SendIcon
 export const ServerIcon = _ServerIcon
@@ -812,6 +821,7 @@ export const SquareIcon = _SquareIcon
 export const SquareArrowOutUpRightIcon = _SquareArrowOutUpRightIcon
 export const SquarePlusIcon = _SquarePlusIcon
 export const StarIcon = _StarIcon
+export const StarOffIcon = _StarOffIcon
 export const StickyNotePlusIcon = _StickyNotePlusIcon
 export const StopCircleIcon = _StopCircleIcon
 export const StoreIcon = _StoreIcon

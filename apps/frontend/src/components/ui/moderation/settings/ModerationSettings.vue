@@ -61,6 +61,16 @@ const groups = [
 		],
 	},
 	{
+		id: 'featured-collections',
+		title: 'Featured collections',
+		settings: [
+			general.ShowProjectFeaturedCollectionsButton,
+			general.FeaturedCollectionsUnfeaturedOpen,
+			general.FeaturedCollectionsPotwOpen,
+			general.FeaturedCollectionsFeaturedOpen,
+		],
+	},
+	{
 		id: 'queue-bar',
 		title: 'Queue Bar',
 		settings: [general.ShowProjectReviewTimer, general.ProjectReviewTimerWarning],

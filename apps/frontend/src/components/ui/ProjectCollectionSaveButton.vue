@@ -24,15 +24,26 @@
 				v-if="filteredCollections.length > 0"
 				class="mt-2 max-h-[40rem] overflow-y-auto rounded-xl border border-solid border-surface-4 bg-surface-2 p-2 text-primary"
 			>
-				<Checkbox
-					v-for="option in filteredCollections"
-					:key="option.id"
-					:model-value="option.projects.includes(projectId)"
-					class="popout-checkbox"
-					@update:model-value="() => collectProject(option, projectId)"
-				>
-					{{ option.name }}
-				</Checkbox>
+				<div v-for="option in filteredCollections" :key="option.id" class="flex items-center">
+					<Checkbox
+						:model-value="option.projects.includes(projectId)"
+						class="popout-checkbox min-w-0 flex-1"
+						@update:model-value="() => collectProject(option, projectId)"
+					>
+						<span class="truncate">{{ option.name }}</span>
+					</Checkbox>
+					<ButtonLink
+						v-tooltip="formatMessage(messages.viewCollection, { name: option.name })"
+						type="quiet"
+						size="sm"
+						target="_blank"
+						:to="`/collection/${option.id}`"
+						class="!w-8 shrink-0 !rounded-full !px-0"
+						:aria-label="formatMessage(messages.viewCollection, { name: option.name })"
+					>
+						<ExternalIcon aria-hidden="true" />
+					</ButtonLink>
+				</div>
 			</div>
 
 			<div v-else class="mt-2 text-sm text-secondary">
@@ -56,12 +67,13 @@
 </template>
 
 <script setup lang="ts">
-import { BookmarkIcon, PlusIcon } from '@modrinth/assets'
+import { BookmarkIcon, ExternalIcon, PlusIcon } from '@modrinth/assets'
 import {
 	Button,
 	ButtonLink,
 	Checkbox,
 	commonMessages,
+	defineMessages,
 	Input,
 	TeleportPopoutMenu,
 	useVIntl,
@@ -90,6 +102,13 @@ const props = defineProps<{
 
 const { formatMessage } = useVIntl()
 const displayCollectionsSearch = ref('')
+
+const messages = defineMessages({
+	viewCollection: {
+		id: 'project.collections.view',
+		defaultMessage: 'Open {name} in a new tab',
+	},
+})
 
 const filteredCollections = computed(() =>
 	props.collections
