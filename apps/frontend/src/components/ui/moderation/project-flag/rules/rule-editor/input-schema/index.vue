@@ -57,6 +57,7 @@
 
 		<div class="relative">
 			<Accordion
+				ref="modulesAccordion"
 				role="region"
 				aria-label="Modules"
 				open-by-default
@@ -72,35 +73,39 @@
 					<Button size="sm" @click="refetchModules()">Try again</Button>
 				</div>
 				<ModulePreviewPopover
-					v-else
+					v-if="modules.length"
 					v-slot="{ triggerAttrs, close }"
 					:placement="modulePreviewPlacement"
 					:tokenize="tokenizeRhai"
 				>
 					<ul class="m-0 list-none p-0">
-						<li v-for="module in modules" :key="module.name" class="flex items-center gap-x-1">
-							<button
-								type="button"
-								class="custom-focus-indicator min-w-0 flex-1 cursor-pointer break-all border-0 bg-transparent px-0 py-0.5 text-left font-mono text-sm text-link hover:underline focus-visible:underline focus-visible:decoration-brand focus-visible:decoration-2 focus-visible:underline-offset-2"
-								@click="openModule(module, close)"
-							>
-								{{ module.name }}
-							</button>
-							<IconButton
-								v-bind="triggerAttrs(module)"
-								type="quiet"
-								interaction="none"
-								size="xs"
-								class="!size-6 shrink-0 !cursor-default"
-								:label="`Preview code for ${module.name}`"
-							>
+						<ModuleListItem
+							v-for="module in modules"
+							:key="module.id"
+							ref="moduleItems"
+							:module="module"
+							:disabled="modulesDisabled"
+							:rename="(name) => renameModule(module.id, name)"
+							@open="openModule(module.id, close)"
+							@delete="deleteModule(module.id, close)"
+						>
+							<template #preview>
+								<IconButton
+									v-bind="triggerAttrs(module)"
+									type="quiet"
+									interaction="none"
+									size="xs"
+									class="!size-6 shrink-0 !cursor-default"
+									:label="`Preview code for ${module.name || 'Untitled module'}`"
+								>
 									<CodeXmlIcon aria-hidden="true" />
-							</IconButton>
-						</li>
+								</IconButton>
+							</template>
+						</ModuleListItem>
 					</ul>
 				</ModulePreviewPopover>
 				<p
-					v-if="!modulesPending && !modulesError && !modules?.length"
+					v-if="!modulesPending && !modulesError && !modules.length"
 					class="m-0 text-sm text-secondary"
 				>
 					No modules saved.
@@ -112,6 +117,7 @@
 				type="quiet"
 				size="xs"
 				label="New module"
+				:disabled="modulesDisabled"
 				@click="emit('newModule')"
 			>
 				<PackagePlusIcon aria-hidden="true" />
@@ -145,12 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import type {
-	ProjectFlagModule,
-	ProjectFlagRule,
-	ProjectFlagRuleParams,
-	ProjectFlagValue,
-} from '@modrinth/api-client'
+import type { ProjectFlagRule, ProjectFlagRuleParams, ProjectFlagValue } from '@modrinth/api-client'
 import {
 	CodeXmlIcon,
 	ExternalIcon,
@@ -161,7 +162,7 @@ import {
 import { Accordion, Button, IconButton, Input, injectModrinthClient } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { useElementBounding, useElementSize } from '@vueuse/core'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import {
 	projectFlagInputSchemaQueryOptions,
@@ -172,6 +173,7 @@ import type { FileScanPattern } from '../file-scan-patterns-editor.vue'
 import type { RhaiEditorRuntime } from '../rhai-editor-runtime'
 import SchemaField from './field.vue'
 import { createFieldSearch, recordValue } from './fields'
+import ModuleListItem, { type ModuleListEntry } from './module-list-item.vue'
 import ModulePreviewPopover from './module-preview-popover.vue'
 import SampleProjectPicker from './sample-project-picker.vue'
 
@@ -180,13 +182,41 @@ const props = defineProps<{
 	savedRule?: ProjectFlagRule
 	questions: ProjectFlagRuleParams['decision_questions']
 	patterns: FileScanPattern[]
+	modules: ModuleListEntry[]
+	modulesDisabled: boolean
+	renameModule: (id: number, name: string) => Promise<boolean>
 }>()
-const emit = defineEmits<{ openModule: [module: ProjectFlagModule]; newModule: [] }>()
+const emit = defineEmits<{
+	openModule: [id: number]
+	newModule: []
+	deleteModule: [id: number]
+}>()
+const modulesAccordion = useTemplateRef<InstanceType<typeof Accordion>>('modulesAccordion')
+const moduleItems = useTemplateRef<InstanceType<typeof ModuleListItem>[]>('moduleItems')
+const editingModule = computed(() => moduleItems.value?.find((item) => item.isEditing))
+const isRenamingModule = computed(() => Boolean(editingModule.value))
 
-function openModule(module: ProjectFlagModule, closePreview: () => void) {
+function openModule(id: number, closePreview: () => void) {
 	closePreview()
-	emit('openModule', module)
+	emit('openModule', id)
 }
+
+function deleteModule(id: number, closePreview: () => void) {
+	closePreview()
+	emit('deleteModule', id)
+}
+
+async function startModuleRename(id: number) {
+	modulesAccordion.value?.open()
+	await nextTick()
+	await moduleItems.value?.find((item) => item.moduleId === id)?.startEditing()
+}
+
+async function finishModuleRename() {
+	return (await editingModule.value?.finishEditing()) ?? true
+}
+
+defineExpose({ startModuleRename, finishModuleRename, isRenamingModule })
 
 const projectId = defineModel<string | undefined>('projectId', { required: true })
 const sidebar = useTemplateRef<HTMLElement>('sidebar')
@@ -205,7 +235,6 @@ const { data, isPending, isError, isFetching, refetch } = useQuery(
 	computed(() => projectFlagInputSchemaQueryOptions(client, projectId.value)),
 )
 const {
-	data: modules,
 	isPending: modulesPending,
 	isError: modulesError,
 	refetch: refetchModules,

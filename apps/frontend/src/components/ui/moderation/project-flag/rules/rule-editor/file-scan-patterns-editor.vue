@@ -2,16 +2,30 @@
 	<section ref="section" class="flex min-w-0 flex-col gap-1" :aria-labelledby="headingId">
 		<div class="flex flex-wrap items-center justify-between gap-2 lg:min-h-[38px]">
 			<h3 :id="headingId" class="m-0 text-sm font-semibold text-primary">Patterns</h3>
-			<Button
-				type="quiet"
-				size="sm"
-				aria-label="Add pattern"
-				:disabled="disabled"
-				@click="addPattern"
-			>
-				<PlusIcon />
-				Add
-			</Button>
+			<div class="ml-auto flex items-center gap-1">
+				<RuleInputsJsonModal
+					v-model="patterns"
+					label="patterns"
+					:disabled="disabled"
+					:example="patternExample"
+					:parse="parsePatterns"
+				>
+					<p class="m-0 text-sm text-secondary">
+						Give each pattern a unique <code>name</code>. The <code>pattern</code> is a regex
+						string. Escape backslashes for JSON.
+					</p>
+				</RuleInputsJsonModal>
+				<Button
+					type="quiet"
+					size="sm"
+					aria-label="Add pattern"
+					:disabled="disabled"
+					@click="addPattern"
+				>
+					<PlusIcon />
+					Add
+				</Button>
+			</div>
 		</div>
 		<Input
 			v-if="showSearch"
@@ -130,6 +144,8 @@ import { ChevronDownIcon, PlusIcon, SearchIcon, TrashIcon } from '@modrinth/asse
 import { Accordion, Button, IconButton, Input, Textarea } from '@modrinth/ui'
 import { nextTick, reactive, useId, useTemplateRef } from 'vue'
 
+import RuleInputsJsonModal from './rule-inputs-json-modal.vue'
+import { parsePatterns } from './rule-inputs'
 import { useDraftRowSearch } from './use-draft-row-search'
 import { useUndoableDraftRemoval } from './use-undoable-draft-removal'
 
@@ -140,6 +156,7 @@ export interface FileScanPattern {
 
 const patterns = defineModel<FileScanPattern[]>({ required: true })
 const props = defineProps<{ disabled?: boolean; errors: FileScanPattern[] }>()
+const patternExample = { name: 'example_domain', pattern: String.raw`(?i)example\.com` }
 const { search, showSearch, visibleRows, focusedEntry, onRowFocusOut } = useDraftRowSearch(
 	patterns,
 	['name'],

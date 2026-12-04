@@ -82,7 +82,13 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRule } from '@modrinth/api-client'
-import { Button, Input, injectModrinthClient, injectNotificationManager, NewModal } from '@modrinth/ui'
+import {
+	Button,
+	Input,
+	injectModrinthClient,
+	injectNotificationManager,
+	NewModal,
+} from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'
 
 import {
@@ -138,7 +144,7 @@ const { addNotification } = injectNotificationManager()
 useHead(() =>
 	editor.value
 		? {
-					title: `${editor.value.rule.name} - Project flag rules`,
+				title: `${editor.value.rule.name} - Project flag rules`,
 			}
 		: {},
 )
@@ -239,7 +245,7 @@ function onSaveKeydown(event: KeyboardEvent) {
 	}
 	event.preventDefault()
 	event.stopPropagation()
-	if (!event.repeat) void ruleEditor.value?.saveRule()
+	if (!event.repeat) void ruleEditor.value?.saveChanges()
 }
 
 function onCreateModalHide() {

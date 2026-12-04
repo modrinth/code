@@ -17,16 +17,40 @@
 				</button>
 				<span :id="helpId" hidden>{{ decisionQuestionsHelp }}</span>
 			</div>
-			<Button
-				type="quiet"
-				size="sm"
-				aria-label="Add question"
-				:disabled="disabled"
-				@click="addQuestion"
-			>
-				<PlusIcon />
-				Add
-			</Button>
+			<div class="ml-auto flex items-center gap-1">
+				<RuleInputsJsonModal
+					v-model="entries"
+					label="questions"
+					:disabled="disabled"
+					:example="questionExample"
+					:parse="parseQuestions"
+				>
+					<p class="m-0 text-sm text-secondary">
+						Give each question a unique <code>key</code>. Add one or more of the following values to
+						<code>include_context</code>.
+					</p>
+					<ul class="m-0 flex list-none flex-col gap-1.5 p-0 text-xs">
+						<li
+							v-for="field in contextFields"
+							:key="field.value"
+							class="flex flex-wrap items-baseline gap-x-2"
+						>
+							<code class="text-green">{{ JSON.stringify(field.value) }}</code>
+							<span class="text-secondary">{{ field.label }}</span>
+						</li>
+					</ul>
+				</RuleInputsJsonModal>
+				<Button
+					type="quiet"
+					size="sm"
+					aria-label="Add question"
+					:disabled="disabled"
+					@click="addQuestion"
+				>
+					<PlusIcon />
+					Add
+				</Button>
+			</div>
 		</div>
 		<Input
 			v-if="showSearch"
@@ -141,19 +165,13 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagContextField, ProjectFlagDecisionQuestion } from '@modrinth/api-client'
+import type { ProjectFlagDecisionQuestion } from '@modrinth/api-client'
 import { ChevronDownIcon, InfoIcon, PlusIcon, SearchIcon, TrashIcon } from '@modrinth/assets'
-import {
-	Accordion,
-	Button,
-	IconButton,
-	Input,
-	MultiSelect,
-	type MultiSelectOption,
-	Textarea,
-} from '@modrinth/ui'
+import { Accordion, Button, IconButton, Input, MultiSelect, Textarea } from '@modrinth/ui'
 import { nextTick, reactive, useId, useTemplateRef } from 'vue'
 
+import RuleInputsJsonModal from './rule-inputs-json-modal.vue'
+import { contextFields, parseQuestions } from './rule-inputs'
 import { useDraftRowSearch } from './use-draft-row-search'
 import { useUndoableDraftRemoval } from './use-undoable-draft-removal'
 
@@ -163,24 +181,11 @@ export interface DecisionQuestionEntry extends ProjectFlagDecisionQuestion {
 
 const decisionQuestionsHelp =
 	'Each question uses only its selected project context. Each uncached question makes an independent AI call, including in the tester.'
-
-const contextFields: MultiSelectOption<ProjectFlagContextField>[] = [
-	{ value: 'title', label: 'Title' },
-	{ value: 'summary', label: 'Summary' },
-	{ value: 'description', label: 'Description' },
-	{ value: 'links', label: 'Links' },
-	{ value: 'slug', label: 'Slug' },
-	{ value: 'license', label: 'License (ID, name, URL)' },
-	{ value: 'categories', label: 'Categories' },
-	{ value: 'additional_categories', label: 'Additional categories' },
-	{ value: 'gallery_titles', label: 'Gallery titles' },
-	{ value: 'gallery_descriptions', label: 'Gallery descriptions' },
-	{ value: 'version_names', label: 'Version names' },
-	{ value: 'version_numbers', label: 'Version numbers' },
-	{ value: 'version_changelogs', label: 'Version changelogs' },
-	{ value: 'filenames', label: 'Version filenames' },
-	{ value: 'server_addresses', label: 'Server address (java/bedrock)' },
-]
+const questionExample = {
+	key: 'mentions_dependencies',
+	question: 'Does the project mention any dependencies?',
+	include_context: ['summary', 'description'],
+}
 
 const entries = defineModel<DecisionQuestionEntry[]>({ required: true })
 const props = defineProps<{ disabled?: boolean; errors: string[] }>()

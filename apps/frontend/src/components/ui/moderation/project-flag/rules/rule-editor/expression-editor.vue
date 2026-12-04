@@ -41,7 +41,7 @@ import type { ProjectFlagModule } from '@modrinth/api-client'
 import { LoaderCircleIcon } from '@modrinth/assets'
 import { Button } from '@modrinth/ui'
 import type { Ace } from 'ace-builds'
-import { computed, onMounted, ref, shallowRef, watchEffect } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
 
 import { loadRhaiEditor, type RhaiEditorRuntime } from './rhai-editor-runtime'
 
@@ -54,6 +54,7 @@ const props = withDefaults(
 		frameless?: boolean
 		height?: string
 		label?: string
+		lineNumberDigits?: number
 		variant?: 'default' | 'source'
 		wordWrap?: boolean
 		modules?: ProjectFlagModule[]
@@ -65,6 +66,7 @@ const localRuntime = shallowRef<RhaiEditorRuntime>()
 const resolvedRuntime = computed(() => props.runtime ?? localRuntime.value)
 const loadFailed = ref(false)
 const editorInput = shallowRef<HTMLTextAreaElement>()
+const renderer = shallowRef<Ace.VirtualRenderer>()
 const rhaiOptions = computed(() => resolvedRuntime.value?.createOptions(() => props.modules ?? []))
 const editorOptions = computed(() => ({
 	...rhaiOptions.value,
@@ -84,14 +86,30 @@ async function loadEditor() {
 
 function onEditorInit(editor: Ace.Editor) {
 	if (props.variant === 'source') {
+		editor.session.gutterRenderer = {
+			getText: (_session: Ace.EditSession, row: number) => row + 1,
+			getWidth: (
+				_session: Ace.EditSession,
+				lastLine: number | string,
+				config: Ace.VirtualRenderer['layerConfig'],
+			) => Math.max(String(lastLine).length, props.lineNumberDigits ?? 1) * config.characterWidth,
+		}
+		renderer.value = editor.renderer
 		editor.renderer.setPadding(16)
 		editor.renderer.setScrollMargin(12, 12)
+		editor.resize(true)
 	}
 	const input = editor.textInput.getElement()
 	input.id = props.id
 	input.setAttribute('aria-label', props.label)
 	editorInput.value = input
 }
+
+watch(
+	() => props.lineNumberDigits,
+	() => renderer.value?.updateFull(),
+	{ flush: 'post' },
+)
 
 watchEffect(() => {
 	const input = editorInput.value

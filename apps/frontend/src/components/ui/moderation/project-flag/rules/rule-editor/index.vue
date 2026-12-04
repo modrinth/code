@@ -67,18 +67,18 @@
 				/>
 			</div>
 			<div class="ml-auto flex shrink-0 flex-wrap items-center gap-2">
-				<Button :disabled="!hasChanges || isSaving" @click="discardRule">Discard</Button>
+				<Button :disabled="!isDirty || isSaving" @click="discardRule">Discard</Button>
 				<span v-tooltip="saveDisabledReason" class="inline-flex rounded-xl">
 					<Button
 						type="colored"
 						color="brand"
 						aria-keyshortcuts="Meta+S Control+S"
-						:loading="isSavingRule"
-						:disabled="isSaving || Boolean(saveDisabledReason)"
+						:loading="isSavingFromTopBar"
+						:disabled="isSavingFromTopBar || Boolean(saveDisabledReason)"
 						:class="{ 'pointer-events-none': saveDisabledReason }"
-						@click="saveRule"
+						@click="saveChanges"
 					>
-						{{ isSavingRule ? 'Saving…' : 'Save changes' }}
+						{{ isSavingFromTopBar ? 'Saving…' : 'Save changes' }}
 					</Button>
 				</span>
 				<IconButton
@@ -99,14 +99,19 @@
 			:style="workspaceStyle"
 		>
 			<ProjectFlagInputSchema
+				ref="inputSchema"
 				v-model:project-id="sampleProjectId"
 				:tokenize-rhai="rhaiEditor.tokenize"
 				:saved-rule="rule"
 				:questions="params.decision_questions"
 				:patterns="patterns"
+				:modules="moduleEditor?.sidebarModules ?? []"
+				:modules-disabled="isSaving"
+				:rename-module="renameModule"
 				class="min-w-0 border-0 border-b border-solid border-surface-4 p-3 md:border-b-0 lg:overflow-y-auto lg:pt-2 xl:px-4 xl:pb-4"
-				@open-module="openModule"
+				@open-module="moduleEditor?.openModule($event)"
 				@new-module="newModule"
+				@delete-module="moduleEditor?.confirmDelete($event)"
 			/>
 			<PanelDivider
 				v-model="savedScopeWidth"
@@ -123,66 +128,87 @@
 				ref="editorPane"
 				class="flex min-h-0 min-w-0 flex-col bg-surface-2"
 				aria-label="Rhai editor"
+				@keydown.capture="onEditorKeydown"
 			>
-				<div class="relative flex min-h-0 flex-1 flex-col" @keydown.capture="onEditorKeydown">
-					<div
-						class="absolute right-2 top-2 z-10 flex items-center gap-2 rounded-lg bg-surface-2 px-2"
-					>
-						<a
-							href="https://rhai.rs/book/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-flex items-center gap-1 text-sm text-link"
-						>
-							Rhai <ExternalIcon class="size-4" aria-hidden="true" />
-						</a>
-						<TeleportPopoutMenu label="Editor settings" type="quiet" size="xs" icon-only>
-							<template #trigger><SettingsIcon /></template>
-							<template #panel>
-								<div class="flex items-center gap-6">
-									<label :for="wordWrapId" class="text-sm font-medium">Word wrap</label>
-									<Toggle :id="wordWrapId" v-model="wordWrap" small />
-								</div>
-							</template>
-						</TeleportPopoutMenu>
-					</div>
-					<RhaiExpressionEditor
-						:modules="modules"
-						:runtime="rhaiEditor"
-						:id="expressionId"
-						v-model="expression"
-						class="h-96 lg:h-auto lg:min-h-24 lg:flex-1"
-						:disabled="isSaving"
-						:error-id="expressionError ? expressionErrorId : undefined"
-						:word-wrap="wordWrap"
-						variant="source"
-						frameless
-					/>
-					<p v-if="expressionError" :id="expressionErrorId" class="m-0 px-3 py-1 text-sm text-red">
-						{{ expressionError }}
-					</p>
-				</div>
-
-				<HeightDivider
-					v-model="testerHeight"
-					class="hidden lg:block"
-					label="Resize test projects height"
-					height-property="--tester-drag-height"
-					side="bottom"
-					:min="160"
-					:reserve="176"
-				/>
-				<ProjectFlagRuleTester
-					ref="tester"
-					class="lg:h-[var(--tester-drag-height,var(--tester-height,22rem))] lg:max-h-[calc(100%_-_192px)] lg:border-t-0"
-					:style="{ '--tester-height': testerHeight === null ? undefined : `${testerHeight}px` }"
-					:params="params"
-					:initial-project-id="initialProjectId"
-					:disabled="isSaving"
-					:has-unsaved-modules="Boolean(moduleEditor?.isDirty)"
-					:can-test="!expressionError && invalidPatternIndex === -1 && invalidQuestionIndex === -1"
-					@set-rule-context="sampleProjectId = $event"
-				/>
+				<SharedModuleEditor
+					ref="moduleEditor"
+					:runtime="rhaiEditor"
+					:rule-id="rule.id"
+					:rule-script="expression"
+					:modules="modules"
+					:word-wrap="wordWrap"
+					:disabled="isSavingRule"
+				>
+					<template #default="{ lineNumberDigits }">
+						<div class="relative flex min-h-0 flex-1 flex-col">
+							<div
+								class="absolute right-2 top-2 z-10 flex items-center gap-2 rounded-lg bg-surface-2 px-2"
+							>
+								<a
+									href="https://rhai.rs/book/"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1 text-sm text-link"
+								>
+									Rhai <ExternalIcon class="size-4" aria-hidden="true" />
+								</a>
+								<TeleportPopoutMenu label="Editor settings" type="quiet" size="xs" icon-only>
+									<template #trigger><SettingsIcon /></template>
+									<template #panel>
+										<div class="flex items-center gap-6">
+											<label :for="wordWrapId" class="text-sm font-medium">Word wrap</label>
+											<Toggle :id="wordWrapId" v-model="wordWrap" small />
+										</div>
+									</template>
+								</TeleportPopoutMenu>
+							</div>
+							<RhaiExpressionEditor
+								:modules="modules"
+								:runtime="rhaiEditor"
+								:id="expressionId"
+								v-model="expression"
+								class="h-96 lg:h-auto lg:min-h-24 lg:flex-1"
+								:disabled="isSaving"
+								:error-id="expressionError ? expressionErrorId : undefined"
+								:line-number-digits="lineNumberDigits"
+								:word-wrap="wordWrap"
+								variant="source"
+								frameless
+							/>
+							<p
+								v-if="expressionError"
+								:id="expressionErrorId"
+								class="m-0 px-3 py-1 text-sm text-red"
+							>
+								{{ expressionError }}
+							</p>
+						</div>
+					</template>
+					<template #test-projects>
+						<HeightDivider
+							v-model="testerHeight"
+							class="hidden lg:block"
+							label="Resize test projects height"
+							height-property="--tester-drag-height"
+							side="bottom"
+							:min="160"
+							:reserve="176"
+						/>
+						<ProjectFlagRuleTester
+							ref="tester"
+							class="lg:h-[var(--tester-drag-height,var(--tester-height,22rem))] lg:max-h-[calc(100%_-_192px)] lg:border-t-0"
+							:style="{
+								'--tester-height': testerHeight === null ? undefined : `${testerHeight}px`,
+							}"
+							:params="params"
+							:initial-project-id="initialProjectId"
+							:disabled="isSaving"
+							:has-unsaved-modules="Boolean(moduleEditor?.isDirty)"
+							:can-test="!expressionError && !inputError"
+							@set-rule-context="sampleProjectId = $event"
+						/>
+					</template>
+				</SharedModuleEditor>
 			</section>
 
 			<PanelDivider
@@ -197,14 +223,35 @@
 			/>
 			<aside
 				aria-label="Rule inputs"
-				class="flex min-w-0 flex-col gap-4 border-0 border-t border-solid border-surface-4 p-3 md:col-span-3 lg:col-span-1 lg:overflow-y-auto lg:border-t-0 lg:pt-2 xl:px-4 xl:pb-4"
+				class="rule-inputs grid h-dvh min-h-0 min-w-0 border-0 border-t border-solid border-surface-4 md:col-span-3 lg:col-span-1 lg:h-auto lg:border-t-0"
+				:style="{
+					'--patterns-share': (patternsShare ?? 50) / 100,
+					'--min-input-share': minInputShare / 100,
+				}"
 			>
-				<FileScanPatternsEditor v-model="patterns" :errors="patternErrors" :disabled="isSaving" />
-				<DecisionQuestionsEditor
-					v-model="decisionQuestions"
-					:errors="decisionQuestionErrors"
-					:disabled="isSaving"
+				<div class="min-h-0 overflow-y-auto">
+					<FileScanPatternsEditor
+						v-model="patterns"
+						:errors="patternErrors"
+						:disabled="isSaving"
+						class="p-3 lg:pt-2 xl:px-4"
+					/>
+				</div>
+				<HeightDivider
+					v-model="patternsShare"
+					label="Resize Patterns and Questions"
+					height-property="--patterns-drag-height"
+					unit="percent"
+					:min="minInputShare"
 				/>
+				<div class="min-h-0 overflow-y-auto">
+					<DecisionQuestionsEditor
+						v-model="decisionQuestions"
+						:errors="decisionQuestionErrors"
+						:disabled="isSaving"
+						class="px-3 pb-3 xl:px-4 xl:pb-4"
+					/>
+				</div>
 			</aside>
 		</div>
 		<ConfirmLeaveModal
@@ -218,26 +265,16 @@
 		<ConfirmModal
 			ref="discardModal"
 			title="Discard changes?"
-			description="Discard unsaved changes to this rule?"
+			description="Discard unsaved changes to this rule and its shared modules?"
 			:markdown="false"
 			proceed-label="Discard"
 			@proceed="applyDiscard"
-		/>
-		<SharedModuleEditorModal
-			ref="moduleEditor"
-			:runtime="rhaiEditor"
-			:modules="modules"
-			:word-wrap="wordWrap"
 		/>
 	</div>
 </template>
 
 <script setup lang="ts">
-import type {
-	ProjectFlagModule,
-	ProjectFlagRule,
-	ProjectFlagRuleParams,
-} from '@modrinth/api-client'
+import type { ProjectFlagRule, ProjectFlagRuleParams } from '@modrinth/api-client'
 import { ArrowLeftIcon, EditIcon, ExternalIcon, SettingsIcon, XIcon } from '@modrinth/assets'
 import {
 	Button,
@@ -269,7 +306,8 @@ import RhaiExpressionEditor from './expression-editor.vue'
 import FileScanPatternsEditor, { type FileScanPattern } from './file-scan-patterns-editor.vue'
 import ProjectFlagInputSchema from './input-schema/index.vue'
 import type { RhaiEditorRuntime } from './rhai-editor-runtime'
-import SharedModuleEditorModal from './shared-module-editor-modal.vue'
+import { getPatternErrors, getQuestionErrors } from './rule-inputs'
+import SharedModuleEditor from './shared-module-editor.vue'
 import ProjectFlagRuleTester from './tester.vue'
 
 const props = defineProps<{
@@ -288,6 +326,12 @@ const wordWrapId = `${id}-word-wrap`
 const wordWrap = useLocalStorage('moderation-project-flag-rule-word-wrap', true)
 const savedInputsWidth = useLocalStorage('moderation-flag-rule-inputs-width', 0)
 const savedScopeWidth = useLocalStorage('moderation-flag-rule-scope-width', 0)
+const minInputShare = 5
+const savedPatternsShare = useLocalStorage('moderation-flag-rule-patterns-share', 50)
+const patternsShare = computed<number | null>({
+	get: () => (Number.isFinite(savedPatternsShare.value) ? savedPatternsShare.value : 50),
+	set: (share) => (savedPatternsShare.value = share ?? 50),
+})
 const workspaceStyle = computed(() => ({
 	'--inputs-width': savedInputsWidth.value ? `${savedInputsWidth.value}px` : undefined,
 	'--scope-width': savedScopeWidth.value ? `${savedScopeWidth.value}px` : undefined,
@@ -313,7 +357,8 @@ const nameInput = useTemplateRef<InstanceType<typeof Input>>('nameInput')
 const nameButton = useTemplateRef<HTMLButtonElement>('nameButton')
 const leaveDialog = useTemplateRef<InstanceType<typeof ConfirmLeaveModal>>('leaveDialog')
 const discardModal = useTemplateRef<InstanceType<typeof ConfirmModal>>('discardModal')
-const moduleEditor = useTemplateRef<InstanceType<typeof SharedModuleEditorModal>>('moduleEditor')
+const moduleEditor = useTemplateRef<InstanceType<typeof SharedModuleEditor>>('moduleEditor')
+const inputSchema = useTemplateRef<InstanceType<typeof ProjectFlagInputSchema>>('inputSchema')
 
 async function editName() {
 	editingName.value = true
@@ -383,39 +428,13 @@ const expressionError = computed(() => {
 	}
 	return ''
 })
-const patternErrors = computed(() => {
-	const names = patterns.value.map((entry) => entry.name.trim())
-	return patterns.value.map((entry, index) => {
-		const name = names[index]
-		return {
-			name: !name
-				? 'Enter a pattern name.'
-				: names.indexOf(name) !== names.lastIndexOf(name)
-					? 'Each pattern must have a unique name.'
-					: '',
-			pattern: !entry.pattern.trim() ? 'Enter a regex pattern.' : '',
-		}
-	})
-})
+const patternErrors = computed(() => getPatternErrors(patterns.value))
 const invalidPatternIndex = computed(() =>
 	patternErrors.value.findIndex((error) => error.name || error.pattern),
 )
-const decisionQuestionErrors = computed(() => {
-	const keys = decisionQuestions.value.map(({ key }) => key.trim())
-	return decisionQuestions.value.map((entry, index) => {
-		const key = keys[index]
-		if (!key) return 'Enter a decision question key.'
-		if (keys.indexOf(key) !== keys.lastIndexOf(key))
-			return 'Each decision question key must be unique.'
-		if (!entry.question.trim()) return 'Enter a question.'
-		if (entry.include_context.length === 0) return 'Select at least one context field.'
-		return ''
-	})
-})
+const decisionQuestionErrors = computed(() => getQuestionErrors(decisionQuestions.value))
 const invalidQuestionIndex = computed(() => decisionQuestionErrors.value.findIndex(Boolean))
-const saveDisabledReason = computed(() => {
-	if (nameError.value) return nameError.value
-	if (expressionError.value) return expressionError.value
+const inputError = computed(() => {
 	const index = invalidPatternIndex.value
 	if (index !== -1) {
 		const error = patternErrors.value[index]
@@ -424,7 +443,17 @@ const saveDisabledReason = computed(() => {
 	if (invalidQuestionIndex.value !== -1) {
 		return `Question ${invalidQuestionIndex.value + 1}: ${decisionQuestionErrors.value[invalidQuestionIndex.value]}`
 	}
-	return hasChanges.value ? undefined : 'Make a change to save this rule.'
+	return ''
+})
+const saveDisabledReason = computed(() => {
+	if (inputSchema.value?.isRenamingModule) return
+	if (hasChanges.value) {
+		const ruleError = nameError.value || expressionError.value || inputError.value
+		if (ruleError) return ruleError
+	}
+	return (
+		moduleEditor.value?.validationError || (isDirty.value ? undefined : 'Make a change to save.')
+	)
 })
 const params = computed<ProjectFlagRuleParams>(() => ({
 	expression: expression.value,
@@ -453,7 +482,7 @@ const hasChanges = computed(() => {
 				!saved ||
 				question !== saved.question ||
 				include_context.length !== saved.include_context.length ||
-				include_context.some((field) => !saved.include_context.includes(field))
+				include_context.toSorted().join() !== saved.include_context.toSorted().join()
 			)
 		}) ||
 		expression.value !== original.params.expression ||
@@ -475,17 +504,17 @@ const {
 useFlagErrorNotification(saveError, 'Could not save the rule')
 
 function discardRule() {
-	if (hasChanges.value && !isSaving.value) discardModal.value?.show()
+	if (isDirty.value && !isSaving.value) discardModal.value?.show()
 }
 
 function applyDiscard() {
 	if (isSaving.value) return
 	resetSave()
 	resetRule()
+	moduleEditor.value?.resetDrafts()
 }
 
 async function saveRule() {
-	if (saveDisabledReason.value || isSaving.value) return
 	try {
 		const saved = await save({
 			id: rule.value.id,
@@ -508,14 +537,23 @@ function onEditorKeydown(event: KeyboardEvent) {
 
 const client = injectModrinthClient()
 const { data: modules } = useQuery(projectFlagModulesQueryOptions(client))
-const isSaving = computed(() => isSavingRule.value || Boolean(moduleEditor.value?.isBusy))
-
-function openModule(module: ProjectFlagModule) {
-	if (!isSaving.value) moduleEditor.value?.show(module)
-}
+const isSavingWorkspace = ref(false)
+const isSavingFromTopBar = computed(
+	() =>
+		isSavingWorkspace.value ||
+		isSavingRule.value ||
+		Boolean(moduleEditor.value?.isBusy && !moduleEditor.value?.isRenaming),
+)
+const isSaving = computed(() => isSavingFromTopBar.value || Boolean(moduleEditor.value?.isRenaming))
 
 function newModule() {
-	if (!isSaving.value) moduleEditor.value?.show()
+	if (isSaving.value) return
+	const id = moduleEditor.value?.addModule()
+	if (id !== undefined) void inputSchema.value?.startModuleRename(id)
+}
+
+async function renameModule(id: number, name: string) {
+	return (await moduleEditor.value?.renameModule(id, name)) ?? false
 }
 
 const isDirty = computed(() => hasChanges.value || Boolean(moduleEditor.value?.isDirty))
@@ -543,10 +581,37 @@ onBeforeRouteUpdate((to, from) => {
 	return allowEditorNavigation()
 })
 
-defineExpose({ saveRule })
+async function saveChanges() {
+	if (isSavingFromTopBar.value) return
+	if ((await inputSchema.value?.finishModuleRename()) === false) return
+	if (saveDisabledReason.value || isSaving.value) return
+
+	isSavingWorkspace.value = true
+	try {
+		const modules = moduleEditor.value
+		if (modules?.isDirty && !(await modules.saveModules())) return
+		if (hasChanges.value) await saveRule()
+	} finally {
+		isSavingWorkspace.value = false
+	}
+}
+
+defineExpose({ saveChanges })
 </script>
 
 <style scoped>
+.rule-inputs {
+	--divider-height: 1rem;
+	--available-input-height: calc(100% - var(--divider-height));
+	grid-template-rows:
+		clamp(
+			calc(var(--available-input-height) * var(--min-input-share)),
+			var(--patterns-drag-height, calc(var(--available-input-height) * var(--patterns-share))),
+			calc(var(--available-input-height) * (1 - var(--min-input-share)))
+		)
+		var(--divider-height) minmax(0, 1fr);
+}
+
 @media (min-width: 768px) {
 	.rule-workspace {
 		--editor-min-width: 360px;
