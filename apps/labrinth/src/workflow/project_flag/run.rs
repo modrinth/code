@@ -1,7 +1,6 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
-    time::Duration,
 };
 
 use anyhow::{Context, Result, anyhow};
@@ -12,7 +11,7 @@ use temporalio_client::{
 use temporalio_common::error::ApplicationFailure;
 use temporalio_macros::{activities, workflow, workflow_methods};
 use temporalio_sdk::{
-    ActivityOptions, WorkflowContext, WorkflowResult,
+    WorkflowContext, WorkflowResult,
     activities::{ActivityContext, ActivityError},
 };
 use temporalio_workflow::ContinueAsNewOptions;
@@ -283,8 +282,9 @@ impl ProjectFlagRunWorkflow {
                 .execute_activity(
                     RunActivities::evaluate_batch,
                     input.clone(),
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(600),
+                    super::activity_options(
+                        super::LONG_ACTIVITY_TIMEOUT,
+                        super::ACTIVITY_ATTEMPTS,
                     ),
                 )
                 .await?;
@@ -292,8 +292,9 @@ impl ProjectFlagRunWorkflow {
                 ctx.execute_activity(
                     RunActivities::finalize,
                     input.id,
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(600),
+                    super::activity_options(
+                        super::LONG_ACTIVITY_TIMEOUT,
+                        super::ACTIVITY_ATTEMPTS,
                     ),
                 )
                 .await?;

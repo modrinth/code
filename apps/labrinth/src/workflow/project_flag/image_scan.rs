@@ -4,7 +4,7 @@ use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use temporalio_common::error::ApplicationFailure;
 use temporalio_sdk::{
-    ActivityOptions, WorkflowContext, WorkflowResult, activities::ActivityError,
+    WorkflowContext, WorkflowResult, activities::ActivityError,
 };
 use url::Url;
 use xredis::RedisPool;
@@ -21,12 +21,13 @@ use crate::models::v3::ids::ProjectId;
 pub(super) async fn scan_project_images<W>(
     ctx: &WorkflowContext<W>,
     project_id: ProjectId,
+    maximum_attempts: u32,
 ) -> WorkflowResult<()> {
     let images = ctx
         .execute_activity(
             ProjectFlagActivities::project_images,
             project_id,
-            scan_activity_options(),
+            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
         )
         .await?;
 
@@ -34,7 +35,7 @@ pub(super) async fn scan_project_images<W>(
         ctx.execute_activity(
             ProjectFlagActivities::scan_image,
             image,
-            scan_activity_options(),
+            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
         )
     }))
     .await;
@@ -43,16 +44,6 @@ pub(super) async fn scan_project_images<W>(
     }
 
     Ok(())
-}
-
-pub(super) fn scan_activity_options() -> ActivityOptions {
-    ActivityOptions::with_start_to_close_timeout(Duration::from_secs(60))
-        .retry_policy(
-            temporalio_common::RetryPolicy::builder()
-                .maximum_attempts(5)
-                .build(),
-        )
-        .build()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -415,17 +406,6 @@ pub(crate) fn image_input_hash(
 #[cfg(test)]
 mod cache_identity_tests {
     use super::*;
-
-    #[test]
-    fn scan_retries_are_bounded() {
-        assert_eq!(
-            scan_activity_options()
-                .retry_policy
-                .unwrap()
-                .maximum_attempts(),
-            5
-        );
-    }
 
     #[test]
     fn explicit_identity_tracks_prompt_and_url() {

@@ -23,7 +23,7 @@ use temporalio_client::{
 };
 use temporalio_macros::{activities, workflow, workflow_methods};
 use temporalio_sdk::{
-    ActivityOptions, WorkflowContext, WorkflowResult,
+    WorkflowContext, WorkflowResult,
     activities::{ActivityContext, ActivityError},
 };
 use xredis::RedisPool;
@@ -413,6 +413,10 @@ async fn delete_stale(pool: &PgPool) -> Result<()> {
     Ok(())
 }
 
+/// Activities of [`ApplyScheduledOutcomeWorkflow`] are never retried, since
+/// [`start_due_outcomes`] starts the workflow again while the outcome is due.
+const OUTCOME_ACTIVITY_ATTEMPTS: u32 = 1;
+
 /// Rescans a project whose scheduled outcome is due, and applies the outcome
 /// the rescan produces.
 #[workflow]
@@ -430,9 +434,10 @@ impl ApplyScheduledOutcomeWorkflow {
             .execute_activity(
                 ProjectFlagActivities::deployed_ruleset,
                 (),
-                ActivityOptions::start_to_close_timeout(Duration::from_secs(
-                    60,
-                )),
+                super::activity_options(
+                    super::ACTIVITY_TIMEOUT,
+                    OUTCOME_ACTIVITY_ATTEMPTS,
+                ),
             )
             .await?;
         let input = ReconcileRulesInput {
@@ -441,8 +446,16 @@ impl ApplyScheduledOutcomeWorkflow {
             outcome_due: true,
         };
         let (images, text) = futures::join!(
-            image_scan::scan_project_images(ctx, project_id),
-            text_scan::scan_project_text(ctx, input.clone()),
+            image_scan::scan_project_images(
+                ctx,
+                project_id,
+                OUTCOME_ACTIVITY_ATTEMPTS,
+            ),
+            text_scan::scan_project_text(
+                ctx,
+                input.clone(),
+                OUTCOME_ACTIVITY_ATTEMPTS,
+            ),
         );
         images?;
         text?;
@@ -450,18 +463,20 @@ impl ApplyScheduledOutcomeWorkflow {
             .execute_activity(
                 ProjectFlagActivities::evaluate_and_apply_rules,
                 input.clone(),
-                ActivityOptions::start_to_close_timeout(Duration::from_secs(
-                    600,
-                )),
+                super::activity_options(
+                    super::LONG_ACTIVITY_TIMEOUT,
+                    OUTCOME_ACTIVITY_ATTEMPTS,
+                ),
             )
             .await?;
         if applied {
             ctx.execute_activity(
                 ScheduledOutcomeActivities::schedule_outcome,
                 input,
-                ActivityOptions::start_to_close_timeout(Duration::from_secs(
-                    60,
-                )),
+                super::activity_options(
+                    super::ACTIVITY_TIMEOUT,
+                    OUTCOME_ACTIVITY_ATTEMPTS,
+                ),
             )
             .await?;
         }

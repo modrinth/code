@@ -34,6 +34,32 @@ use xredis::RedisPool;
 
 pub const PROJECT_FLAG_TASK_QUEUE: &str = "project-flags";
 
+/// Attempts per activity before its workflow fails.
+///
+/// Workflows are not retried after failing, so state is recomputed the next
+/// time the workflow is started.
+pub(crate) const ACTIVITY_ATTEMPTS: u32 = 5;
+
+/// Start-to-close timeout for activities which do a bounded amount of work.
+pub(crate) const ACTIVITY_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// Start-to-close timeout for activities which evaluate rules.
+pub(crate) const LONG_ACTIVITY_TIMEOUT: Duration = Duration::from_secs(600);
+
+/// Activity options which give up after `maximum_attempts` attempts.
+pub(crate) fn activity_options(
+    start_to_close: Duration,
+    maximum_attempts: u32,
+) -> ActivityOptions {
+    ActivityOptions::with_start_to_close_timeout(start_to_close)
+        .retry_policy(
+            temporalio_common::RetryPolicy::builder()
+                .maximum_attempts(maximum_attempts)
+                .build(),
+        )
+        .build()
+}
+
 pub fn project_flag_worker_options(
     config: ProjectFlags,
     pool: PgPool,
@@ -132,9 +158,7 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::project_in_review,
                     project_id,
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(60),
-                    ),
+                    activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
                 )
                 .await?;
             if !in_review {
@@ -144,9 +168,7 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::deployed_ruleset,
                     (),
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(60),
-                    ),
+                    activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
                 )
                 .await?;
             let input = ReconcileRulesInput {
@@ -155,8 +177,16 @@ impl ReconcileProjectFlagsWorkflow {
                 outcome_due: false,
             };
             let (images, text) = futures::join!(
-                image_scan::scan_project_images(ctx, project_id),
-                text_scan::scan_project_text(ctx, input.clone()),
+                image_scan::scan_project_images(
+                    ctx,
+                    project_id,
+                    ACTIVITY_ATTEMPTS,
+                ),
+                text_scan::scan_project_text(
+                    ctx,
+                    input.clone(),
+                    ACTIVITY_ATTEMPTS,
+                ),
             );
             if ctx.state(|state| state.needs_reconcile) {
                 continue;
@@ -168,9 +198,7 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::evaluate_and_apply_rules,
                     input.clone(),
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(600),
-                    ),
+                    activity_options(LONG_ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
                 )
                 .await?;
             if !applied {
@@ -183,9 +211,7 @@ impl ReconcileProjectFlagsWorkflow {
             ctx.execute_activity(
                 approve::ScheduledOutcomeActivities::schedule_outcome,
                 input,
-                ActivityOptions::start_to_close_timeout(Duration::from_secs(
-                    60,
-                )),
+                activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
             )
             .await?;
             if !ctx.state(|state| state.needs_reconcile) {

@@ -96,10 +96,8 @@ pub async fn list_rules(
     .await
     .auth_context("authenticating moderator")?;
 
-    if query.limit == 0 || query.limit > 200 {
-        return Err(ApiError::Request(anyhow!(
-            "`limit` must be between 1 and 200"
-        )));
+    if query.limit == 0 {
+        return Err(ApiError::Request(anyhow!("`limit` must be at least 1")));
     }
     let rules = DBProjectFlagRule::list(
         i64::from(query.limit),
