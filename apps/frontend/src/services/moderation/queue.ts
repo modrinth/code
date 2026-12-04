@@ -2,6 +2,8 @@ import type { AbstractModrinthClient, Labrinth } from '@modrinth/api-client'
 import { injectModrinthClient } from '@modrinth/ui'
 import { computed, proxyRefs, ref } from 'vue'
 
+import type { ModerationQueueSelection } from '../../helpers/moderation-queue'
+
 import {
 	loadQueueState,
 	type PersistedModerationQueueState,
@@ -9,6 +11,7 @@ import {
 } from './queue-storage.ts'
 
 export interface ModerationQueue {
+	selection?: ModerationQueueSelection
 	projectOrder: string[]
 	items: string[]
 	skipped: string[]
@@ -34,11 +37,16 @@ export interface ModerationQueueService {
 	hasSkipped: boolean
 	progress: number
 
-	setQueue(projectIds: string[], skipProcessedIds?: boolean): Promise<void>
+	setQueue(
+		projectIds: string[],
+		skipProcessedIds?: boolean,
+		selection?: ModerationQueueSelection,
+	): Promise<void>
 	completeProject(projectId: string): Promise<boolean>
 	deferProject(projectId: string): Promise<boolean>
 	excludeProject(projectId: string): Promise<boolean>
 	startSkippedReview(): Promise<void>
+	excludeProjects(ids: string[]): Promise<void>
 	getCurrentProjectId(): string | null
 	resetQueue(): Promise<void>
 	visitProject(projectId: string, back?: boolean): Promise<void>
@@ -71,6 +79,28 @@ function createEmptyQueue(): ModerationQueue {
 	}
 }
 
+function savedSelection(
+	selection?: ModerationQueueSelection,
+): ModerationQueueSelection | undefined {
+	if (
+		!selection ||
+		!['in_review', 'scheduled_for_approval'].includes(selection.queue_kind) ||
+		!['oldest_first', 'newest_first'].includes(selection.order) ||
+		!Array.isArray(selection.project_types) ||
+		!selection.project_types.every((type) => typeof type === 'string') ||
+		!Array.isArray(selection.project_flags) ||
+		!selection.project_flags.every((flag) => typeof flag === 'string') ||
+		(selection.submission_kind !== undefined &&
+			!['new', 'resubmission'].includes(selection.submission_kind))
+	)
+		return undefined
+	return {
+		...selection,
+		project_types: [...selection.project_types],
+		project_flags: [...selection.project_flags],
+	}
+}
+
 function sanitizeQueue(raw: PersistedModerationQueueState['currentQueue']): ModerationQueue {
 	const lastUpdated = new Date(raw.lastUpdated)
 	const items = raw.items.filter((id): id is string => typeof id === 'string')
@@ -82,6 +112,7 @@ function sanitizeQueue(raw: PersistedModerationQueueState['currentQueue']): Mode
 		: minimumTotal
 
 	return {
+		selection: savedSelection(raw.selection),
 		projectOrder: [
 			...new Set([
 				...(raw.projectOrder ?? raw.history ?? []),
@@ -110,6 +141,7 @@ function persistedPayload(
 		version: 1,
 		savedAt: new Date().toISOString(),
 		currentQueue: {
+			selection: savedSelection(queue.selection),
 			projectOrder: [...queue.projectOrder],
 			items: [...queue.items],
 			skipped: [...queue.skipped],
@@ -179,9 +211,14 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		return result
 	}
 
-	function setQueueState(items: string[], skipProcessedIds?: boolean = null) {
+	function setQueueState(
+		items: string[],
+		skipProcessedIds?: boolean,
+		selection?: ModerationQueueSelection,
+	) {
 		isQueueMode.value = true
 		currentQueue.value = {
+			selection: savedSelection(selection),
 			projectOrder: [...items],
 			items: [...items],
 			skipped: [],
@@ -194,9 +231,13 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		}
 	}
 
-	async function setQueue(projectIds: string[], skipProcessedIds?: boolean = null): Promise<void> {
+	async function setQueue(
+		projectIds: string[],
+		skipProcessedIds?: boolean,
+		selection?: ModerationQueueSelection,
+	): Promise<void> {
 		await withMutation(() => {
-			setQueueState(projectIds, skipProcessedIds)
+			setQueueState(projectIds, skipProcessedIds, selection)
 		})
 	}
 
@@ -261,13 +302,22 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		})
 	}
 
+	async function excludeProjects(ids: string[]) {
+		if (!ids.length) return
+		const excluded = new Set(ids)
+		await withMutation(() => {
+			currentQueue.value.items = currentQueue.value.items.filter((id) => !excluded.has(id))
+			currentQueue.value.lastUpdated = new Date()
+		})
+	}
+
 	async function startSkippedReview(): Promise<void> {
 		await withMutation(() => {
 			const skipped = new Set(currentQueue.value.skipped)
-			setQueueState(
-				currentQueue.value.projectOrder.filter((id) => skipped.has(id)),
-				currentQueue.value.skipProcessedIds,
-			)
+			currentQueue.value.items = currentQueue.value.projectOrder.filter((id) => skipped.has(id))
+			currentQueue.value.skipped = []
+			currentQueue.value.activeProjectId = null
+			currentQueue.value.lastUpdated = new Date()
 		})
 	}
 
@@ -322,6 +372,7 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		completeProject,
 		deferProject,
 		excludeProject,
+		excludeProjects,
 		startSkippedReview,
 		getCurrentProjectId,
 		resetQueue,
