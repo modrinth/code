@@ -171,12 +171,12 @@ watch(
 )
 
 const removing = ref(false)
-async function removeInstance() {
+async function removeInstance(permanently: boolean) {
 	removing.value = true
 	const path = instance.value.id
 
 	await router.push({ path: '/' })
-	await remove(path).catch(handleError)
+	await remove(path, permanently).catch(handleError)
 }
 
 const messages = defineMessages({

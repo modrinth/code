@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        SELECT EXISTS (\n            SELECT 1 FROM instance_links\n            WHERE shared_instance_id = ?1 AND instance_id <> ?2\n        ) AND NOT EXISTS (\n            SELECT 1 FROM instance_links\n            WHERE shared_instance_id = ?1 AND instance_id = ?2\n        ) AS \"conflict!: bool\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "name": "conflict!: bool",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3f71afeb2f7400099bd6092984c3fe1bdf59cc1785b08feb4888bad532de3d6a"
+}

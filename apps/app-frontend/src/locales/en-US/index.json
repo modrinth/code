@@ -221,6 +221,15 @@
   "app.behavior-settings.hidden-instances.title": {
     "message": "Hidden instances"
   },
+  "app.behavior-settings.instance-deletion.title": {
+    "message": "Instance deletion"
+  },
+  "app.behavior-settings.move-deleted-instances-to-trash.description": {
+    "message": "Keep deleted instances recoverable in the system Trash or Recycle Bin on this device. When off, deleting an instance is permanent."
+  },
+  "app.behavior-settings.move-deleted-instances-to-trash.title": {
+    "message": "Move deleted instances to Trash"
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Bring Modrinth App to the foreground when Minecraft exits."
   },
@@ -728,14 +737,26 @@
   "app.instance.confirm-delete.bulk-header": {
     "message": "Delete {count} instances"
   },
+  "app.instance.confirm-delete.bulk-trash-body": {
+    "message": "Restore these {count} instance folders from the system Trash or Recycle Bin to add them back to Modrinth. If a folder name is taken, restore it under a different name in the same directory."
+  },
   "app.instance.confirm-delete.delete-button": {
     "message": "Delete instance"
+  },
+  "app.instance.confirm-delete.delete-permanently-button": {
+    "message": "Delete permanently"
   },
   "app.instance.confirm-delete.header": {
     "message": "Delete instance"
   },
   "app.instance.confirm-delete.instances-label": {
     "message": "{count, plural, one {Instance} other {Instances ({count})}}"
+  },
+  "app.instance.confirm-delete.trash-body": {
+    "message": "Restore the instance folder from the system Trash or Recycle Bin to add it back to Modrinth. If the folder name is taken, restore it under a different name in the same directory."
+  },
+  "app.instance.confirm-delete.trash-header": {
+    "message": "Move to Trash"
   },
   "app.instance.content.managed-content.modpack-header": {
     "message": "Modpack content"

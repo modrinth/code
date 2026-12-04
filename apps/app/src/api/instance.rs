@@ -541,8 +541,15 @@ fn edit_to_core(edit_instance: EditInstance) -> Result<CoreEditInstance> {
 }
 
 #[tauri::command]
-pub async fn instance_remove(instance_id: &str) -> Result<()> {
-    theseus::instance::remove(instance_id).await?;
+pub async fn instance_remove(
+    instance_id: &str,
+    permanently: Option<bool>,
+) -> Result<()> {
+    if permanently.unwrap_or(false) {
+        theseus::instance::remove_permanently(instance_id).await?;
+    } else {
+        theseus::instance::remove(instance_id).await?;
+    }
     Ok(())
 }
 

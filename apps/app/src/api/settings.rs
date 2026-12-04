@@ -7,6 +7,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             settings_get,
             settings_set,
+            settings_set_move_deleted_instances_to_trash,
             store_usage,
             store_cleanup,
             store_set_cache_limit,
@@ -56,6 +57,14 @@ pub async fn settings_get() -> Result<Settings> {
 #[tauri::command]
 pub async fn settings_set(settings: Settings) -> Result<()> {
     settings::set(settings).await?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn settings_set_move_deleted_instances_to_trash(
+    enabled: bool,
+) -> Result<()> {
+    settings::set_move_deleted_instances_to_trash(enabled).await?;
     Ok(())
 }
 

@@ -17,5 +17,13 @@ pub async fn get_many(
 #[tracing::instrument]
 pub async fn list() -> crate::Result<Vec<InstanceMetadata>> {
     let state = State::get().await?;
+    if let Err(error) =
+        crate::state::instances::recover_pending_instance_removals(&state).await
+    {
+        tracing::warn!("Pending instance removals deferred: {error:#}");
+    }
+    if let Err(error) = crate::state::restore_trashed_instances(&state).await {
+        tracing::warn!("Failed to read instance recovery records: {error:#}");
+    }
     crate::state::list_instances(&state.pool).await
 }

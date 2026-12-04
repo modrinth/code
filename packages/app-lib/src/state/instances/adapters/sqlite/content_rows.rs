@@ -595,16 +595,7 @@ pub(crate) async fn set_instance_file_locked(
             )))?;
 
     if locked {
-        sqlx::query(
-            "
-			INSERT INTO instance_content_locks (file_id)
-			VALUES (?)
-			ON CONFLICT (file_id) DO NOTHING
-			",
-        )
-        .bind(&file.id)
-        .execute(pool)
-        .await?;
+        insert_instance_file_lock(&file.id, pool).await?;
     } else {
         sqlx::query(
             "
@@ -617,6 +608,23 @@ pub(crate) async fn set_instance_file_locked(
         .await?;
     }
 
+    Ok(())
+}
+
+pub(crate) async fn insert_instance_file_lock(
+    file_id: &str,
+    exec: impl Executor<'_, Database = Sqlite>,
+) -> crate::Result<()> {
+    sqlx::query(
+        "
+        INSERT INTO instance_content_locks (file_id)
+        VALUES (?)
+        ON CONFLICT (file_id) DO NOTHING
+        ",
+    )
+    .bind(file_id)
+    .execute(exec)
+    .await?;
     Ok(())
 }
 
@@ -724,7 +732,7 @@ pub(crate) async fn upsert_instance_file(
     row.try_into()
 }
 
-async fn insert_content_entry(
+pub(crate) async fn insert_content_entry(
     entry: &ContentEntry,
     tx: &mut Transaction<'_, Sqlite>,
 ) -> crate::Result<()> {

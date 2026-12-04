@@ -4,7 +4,7 @@ use crate::event::emit::emit_instance;
 use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{
     CreateInstance, EditInstance, IconConfig, InstanceLink, InstanceMetadata,
-    InstanceSyncedOption, ModLoader, State,
+    InstanceRemoval, InstanceSyncedOption, ModLoader, Settings, State,
 };
 
 use std::future::Future;
@@ -75,7 +75,12 @@ async fn create_inner(
     .await;
 
     if result.is_err() {
-        let _ = crate::state::remove_instance(&instance.id, &state).await;
+        let _ = crate::state::remove_instance(
+            &instance.id,
+            InstanceRemoval::Permanent,
+            &state,
+        )
+        .await;
     } else if let Err(error) =
         crate::onboarding_checklist::mark_created_instance().await
     {
@@ -139,7 +144,28 @@ pub async fn set_synced_option(
 
 #[tracing::instrument]
 pub async fn remove(instance_id: &str) -> crate::Result<()> {
+    remove_with_mode(instance_id, InstanceRemoval::Trash).await
+}
+
+#[tracing::instrument]
+pub async fn remove_permanently(instance_id: &str) -> crate::Result<()> {
+    remove_with_mode(instance_id, InstanceRemoval::Permanent).await
+}
+
+async fn remove_with_mode(
+    instance_id: &str,
+    removal: InstanceRemoval,
+) -> crate::Result<()> {
     let state = State::get().await?;
+    if matches!(removal, InstanceRemoval::Permanent)
+        && Settings::get(&state.pool)
+            .await?
+            .move_deleted_instances_to_trash
+    {
+        anyhow::bail!(ErrorKind::InputError(
+            "instance deletion preference changed, reopen the confirmation to try again".to_owned()
+        ));
+    }
     let instance =
         instance_rows::get_instance_display_info(instance_id, &state.pool)
             .await?;
@@ -153,10 +179,14 @@ pub async fn remove(instance_id: &str) -> crate::Result<()> {
         .await?
         .is_some()
     {
-        crate::state::remove_instance(instance_id, &state).await?;
-    }
-    crate::state::hidden_instances::forget_instance(instance_id, &state.pool)
+        crate::state::remove_instance(instance_id, removal, &state).await?;
+    } else {
+        crate::state::hidden_instances::forget_instance(
+            instance_id,
+            &state.pool,
+        )
         .await?;
+    }
 
     if let Some(instance) = instance {
         emit_instance(&instance.id, InstancePayloadType::Removed).await?;

@@ -223,12 +223,14 @@ async function removeSelectedInstancesFromGroups() {
 	}
 }
 
-async function deleteSelectedInstances() {
+async function deleteSelectedInstances(permanently: boolean) {
 	if (busy.value || selectedInstanceCount.value === 0) return
 
 	deleting.value = true
 	const instanceIds = [...selectedInstanceIds.value]
-	const results = await Promise.allSettled(instanceIds.map((instanceId) => remove(instanceId)))
+	const results = await Promise.allSettled(
+		instanceIds.map((instanceId) => remove(instanceId, permanently)),
+	)
 	const deletedInstanceIds = new Set<string>()
 
 	for (const [index, result] of results.entries()) {

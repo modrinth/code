@@ -112,6 +112,17 @@ pub async fn set(settings: Settings) -> crate::Result<()> {
 }
 
 #[tracing::instrument]
+pub async fn set_move_deleted_instances_to_trash(
+    enabled: bool,
+) -> crate::Result<()> {
+    Settings::set_move_deleted_instances_to_trash(
+        enabled,
+        &State::get().await?.pool,
+    )
+    .await
+}
+
+#[tracing::instrument]
 pub async fn cancel_directory_change(
     app_identifier: &str,
 ) -> crate::Result<()> {

@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        SELECT removals.instance_id, instances.path, removals.trash_nonce\n        FROM pending_instance_removals removals\n        INNER JOIN instances ON instances.id = removals.instance_id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "name": "instance_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "pending_instance_removals",
+            "name": "instance_id"
+          }
+        }
+      },
+      {
+        "name": "path",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instances",
+            "name": "path"
+          }
+        }
+      },
+      {
+        "name": "trash_nonce",
+        "ordinal": 2,
+        "type_info": "Blob",
+        "origin": {
+          "Table": {
+            "table": "pending_instance_removals",
+            "name": "trash_nonce"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "459e0484f68ed081ed3c9fc15dc055fffb5d8da06d5de98050c38778b4f099ef"
+}

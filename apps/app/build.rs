@@ -340,6 +340,7 @@ fn main() {
                     .commands(&[
                         "settings_get",
                         "settings_set",
+                        "settings_set_move_deleted_instances_to_trash",
                         "store_usage",
                         "store_cleanup",
                         "store_set_cache_limit",

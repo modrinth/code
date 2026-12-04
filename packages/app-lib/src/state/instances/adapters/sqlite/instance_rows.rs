@@ -1067,7 +1067,7 @@ where
 }
 
 pub(crate) async fn list_instance_groups(
-    pool: &SqlitePool,
+    exec: impl Executor<'_, Database = Sqlite>,
 ) -> crate::Result<Vec<(String, String)>> {
     let groups = sqlx::query_as::<_, (String, String)>(
         "
@@ -1076,7 +1076,7 @@ pub(crate) async fn list_instance_groups(
 		ORDER BY display_order, name, id
 		",
     )
-    .fetch_all(pool)
+    .fetch_all(exec)
     .await?;
 
     Ok(groups)
@@ -1285,6 +1285,15 @@ pub(crate) async fn set_instance_sync_preference(
         bail!(ErrorKind::InputError("unknown instance".to_string()));
     }
 
+    upsert_instance_sync_preference(instance_id, option, enabled, pool).await
+}
+
+pub(crate) async fn upsert_instance_sync_preference(
+    instance_id: &str,
+    option: InstanceSyncedOption,
+    enabled: bool,
+    exec: impl Executor<'_, Database = Sqlite>,
+) -> crate::Result<()> {
     let option_name = option.as_str();
     sqlx::query!(
         "
@@ -1297,7 +1306,7 @@ pub(crate) async fn set_instance_sync_preference(
         option_name,
         enabled,
     )
-    .execute(pool)
+    .execute(exec)
     .await?;
 
     Ok(())
@@ -1449,6 +1458,29 @@ pub(crate) async fn upsert_instance_link(
     Ok(())
 }
 
+pub(crate) async fn shared_instance_link_conflicts(
+    instance_id: &str,
+    shared_instance_id: &str,
+    exec: impl Executor<'_, Database = Sqlite>,
+) -> crate::Result<bool> {
+    let conflict = sqlx::query_scalar!(
+        r#"
+        SELECT EXISTS (
+            SELECT 1 FROM instance_links
+            WHERE shared_instance_id = ?1 AND instance_id <> ?2
+        ) AND NOT EXISTS (
+            SELECT 1 FROM instance_links
+            WHERE shared_instance_id = ?1 AND instance_id = ?2
+        ) AS "conflict!: bool"
+        "#,
+        shared_instance_id,
+        instance_id,
+    )
+    .fetch_one(exec)
+    .await?;
+    Ok(conflict)
+}
+
 pub(crate) async fn set_shared_instance_attachment(
     instance_id: &str,
     attachment: Option<&SharedInstanceAttachment>,
@@ -1595,7 +1627,7 @@ pub(crate) async fn upsert_instance_launch_overrides(
 
 pub(crate) async fn delete_instance_by_id(
     instance_id: &str,
-    pool: &SqlitePool,
+    exec: impl Executor<'_, Database = Sqlite>,
 ) -> crate::Result<()> {
     sqlx::query!(
         "
@@ -1604,7 +1636,7 @@ pub(crate) async fn delete_instance_by_id(
 		",
         instance_id,
     )
-    .execute(pool)
+    .execute(exec)
     .await?;
 
     Ok(())

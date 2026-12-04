@@ -1,5 +1,9 @@
 import { invoke } from '@tauri-apps/api/core'
 
+export function setMoveDeletedInstancesToTrash(enabled: boolean): Promise<void> {
+	return invoke('plugin:settings|settings_set_move_deleted_instances_to_trash', { enabled })
+}
+
 export function getDefaultAppDirectory(): Promise<string> {
 	return invoke('plugin:settings|default_app_directory')
 }

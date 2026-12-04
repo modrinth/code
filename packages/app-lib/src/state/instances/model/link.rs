@@ -43,6 +43,21 @@ pub enum InstanceLink {
     },
 }
 
+impl InstanceLink {
+    pub(crate) fn retained_shared_modpack_link(&self) -> Option<Self> {
+        match self {
+            Self::SharedInstance {
+                modpack_project_id: Some(project_id),
+                modpack_version_id: Some(version_id),
+            } => Some(Self::ModrinthModpack {
+                project_id: project_id.clone(),
+                version_id: version_id.clone(),
+            }),
+            _ => None,
+        }
+    }
+}
+
 #[derive(
     Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize,
 )]

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM pending_instance_removals WHERE instance_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "83327aa369a8a9bd4e8c06b1cf403f9ed28e9a7820e67f8a77cc2f833e781556"
+}

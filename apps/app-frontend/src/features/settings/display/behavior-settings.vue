@@ -19,6 +19,7 @@ import {
 	get,
 	set,
 } from '@/helpers/settings.ts'
+import { setMoveDeletedInstancesToTrash } from '@/platform/app-lib/settings/commands'
 
 const appSettings = useAppSettings()
 const { formatMessage } = useVIntl()
@@ -52,6 +53,19 @@ const messages = defineMessages({
 	confirmationsTitle: {
 		id: 'app.behavior-settings.confirmations.title',
 		defaultMessage: 'Confirmations',
+	},
+	instanceDeletionTitle: {
+		id: 'app.behavior-settings.instance-deletion.title',
+		defaultMessage: 'Instance deletion',
+	},
+	moveDeletedInstancesToTrashTitle: {
+		id: 'app.behavior-settings.move-deleted-instances-to-trash.title',
+		defaultMessage: 'Move deleted instances to Trash',
+	},
+	moveDeletedInstancesToTrashDescription: {
+		id: 'app.behavior-settings.move-deleted-instances-to-trash.description',
+		defaultMessage:
+			'Keep deleted instances recoverable in the system Trash or Recycle Bin on this device. When off, deleting an instance is permanent.',
 	},
 	minimizeLauncherTitle: {
 		id: 'app.appearance-settings.minimize-launcher.title',
@@ -203,6 +217,13 @@ const settingsMutation = useMutation({
 			await queryClient.invalidateQueries({ queryKey: appSettingsKeys.all })
 		}
 	},
+})
+
+const instanceDeletionMutation = useMutation({
+	networkMode: 'always',
+	mutationFn: setMoveDeletedInstancesToTrash,
+	onSuccess: () => queryClient.invalidateQueries({ queryKey: appSettingsKeys.all }),
+	onError: (error) => handleError(error),
 })
 
 function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[K]): void {
@@ -377,6 +398,33 @@ function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[
 					@update:model-value="updateSetting('skip_non_essential_warnings', $event)"
 				/>
 			</div>
+		</div>
+	</section>
+
+	<section class="mt-8 border-0 border-t border-solid border-divider pt-6">
+		<h2 class="m-0 text-xl font-semibold text-contrast">
+			{{ formatMessage(messages.instanceDeletionTitle) }}
+		</h2>
+		<div class="mt-4 flex items-center justify-between gap-4">
+			<div>
+				<h3
+					id="move-deleted-instances-to-trash-label"
+					class="m-0 text-lg font-semibold text-contrast"
+				>
+					{{ formatMessage(messages.moveDeletedInstancesToTrashTitle) }}
+				</h3>
+				<p id="move-deleted-instances-to-trash-description" class="m-0 mt-1">
+					{{ formatMessage(messages.moveDeletedInstancesToTrashDescription) }}
+				</p>
+			</div>
+			<Toggle
+				id="move-deleted-instances-to-trash"
+				:model-value="settings.move_deleted_instances_to_trash"
+				:disabled="instanceDeletionMutation.isPending.value"
+				aria-labelledby="move-deleted-instances-to-trash-label"
+				aria-describedby="move-deleted-instances-to-trash-description"
+				@update:model-value="instanceDeletionMutation.mutate($event)"
+			/>
 		</div>
 	</section>
 

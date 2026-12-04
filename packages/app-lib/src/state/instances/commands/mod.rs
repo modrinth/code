@@ -31,6 +31,10 @@ mod embedded_content_metadata;
 mod remove_instance;
 pub(crate) use self::remove_instance::*;
 
+mod restore_trashed_instance;
+pub(crate) use self::restore_trashed_instance::restore_trashed_instances;
+mod trash_snapshot;
+
 mod refresh_instances;
 pub(crate) use self::refresh_instances::*;
 

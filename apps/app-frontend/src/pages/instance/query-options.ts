@@ -71,6 +71,7 @@ export function instanceListQueryOptions() {
 		networkMode: 'always',
 		queryFn: listInstances,
 		staleTime: 30_000,
+		refetchOnWindowFocus: 'always',
 	})
 }
 

@@ -9,6 +9,7 @@ name = "export_app_events"
 required-features = ["export-ts"]
 
 [dependencies]
+aes-gcm = { workspace = true }
 anyhow = { workspace = true }
 ariadne = { workspace = true }
 async-compression = { workspace = true, features = ["tokio", "zstd"] }
@@ -130,6 +131,12 @@ zip = { workspace = true }
 [build-dependencies]
 dotenvy = { workspace = true }
 dunce = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gio = { workspace = true }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+trash = { workspace = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 cidre = { workspace = true, features = ["blocks", "nw"] }

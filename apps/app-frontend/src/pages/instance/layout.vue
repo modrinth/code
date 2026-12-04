@@ -891,13 +891,13 @@ function requestInstanceDeletion() {
 	deleteConfirmModal.value?.show()
 }
 
-async function deleteSelectedInstance() {
+async function deleteSelectedInstance(permanently: boolean) {
 	const selectedInstance = selectedInstanceToDelete.value
 	selectedInstanceToDelete.value = null
 	if (!selectedInstance) return
 
 	await router.push({ path: '/' })
-	await remove(selectedInstance.id).catch((error) => handleError(toError(error)))
+	await remove(selectedInstance.id, permanently).catch((error) => handleError(toError(error)))
 }
 
 const handleRightClick = (event: MouseEvent) => {

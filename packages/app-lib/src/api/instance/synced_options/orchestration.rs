@@ -6,7 +6,7 @@ use anyhow::bail;
 use quartz_nbt::NbtCompound;
 use serde::{Deserialize, Serialize};
 use std::future::Future;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::super::{synced_packs, synced_servers};
@@ -1185,24 +1185,67 @@ pub fn synced_options_path(state: &State) -> PathBuf {
     state.directories.synced_options_dir()
 }
 
-pub(crate) async fn remove_generated_instance_files(
+fn generated_instance_directories(
+    synced_dir: &Path,
     instance_id: &str,
-    state: &State,
-) -> crate::Result<()> {
+) -> [PathBuf; 3] {
     let instance_id = safe_instance_id(instance_id);
-    for path in [
-        synced_options_path(state)
+    [
+        synced_dir
             .join("hotbars/generated/legacy")
             .join(&instance_id),
-        synced_options_path(state)
+        synced_dir
             .join("hotbars/generated/components")
             .join(&instance_id),
-        synced_options_path(state)
-            .join("servers/generated")
-            .join(&instance_id),
-    ] {
-        if path.exists() {
-            io::remove_dir_all(path).await?;
+        synced_dir.join("servers/generated").join(&instance_id),
+    ]
+}
+
+/// Keeps generated option files readable after the instance folder is trashed.
+pub(crate) async fn preserve_generated_instance_files(
+    instance_id: &str,
+    instance_path: &Path,
+    synced_dir: &Path,
+) -> crate::Result<()> {
+    let directories = generated_instance_directories(synced_dir, instance_id);
+    for file in [HOTBAR_FILE, synced_servers::SERVERS_FILE] {
+        let path = instance_path.join(file);
+        match tokio::fs::symlink_metadata(&path).await {
+            Ok(metadata) if metadata.is_symlink() => (),
+            Ok(_) => continue,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                continue;
+            }
+            Err(error) => return Err(error.into()),
+        }
+
+        let source = tokio::fs::read_link(&path).await?;
+        let source = dunce::simplified(&source);
+        if !directories.iter().any(|directory| {
+            source.parent() == Some(dunce::simplified(directory))
+        }) {
+            continue;
+        }
+
+        let relative = source.strip_prefix(dunce::simplified(synced_dir))?;
+        match io::read_no_follow(synced_dir, relative).await {
+            Ok(contents) => io::write(&path, contents).await?,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => (),
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Ok(())
+}
+
+pub(crate) async fn remove_generated_instance_files(
+    instance_id: &str,
+    synced_dir: &Path,
+) -> crate::Result<()> {
+    for path in generated_instance_directories(synced_dir, instance_id) {
+        if let Err(error) = io::remove_dir_all(path).await
+            && error.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(error.into());
         }
     }
     Ok(())
@@ -1464,5 +1507,41 @@ fn option_from_str(value: &str) -> Option<SyncedOption> {
         "resource_packs" => Some(SyncedOption::ResourcePacks),
         "data_packs" => Some(SyncedOption::DataPacks),
         _ => None,
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::{fs, os::unix::fs::symlink};
+
+    #[tokio::test]
+    async fn preserved_options_survive_generated_file_cleanup()
+    -> crate::Result<()> {
+        let instance = tempfile::tempdir()?;
+        let synced = tempfile::tempdir()?;
+        for (directory, file) in [
+            ("hotbars/generated/legacy/instance", HOTBAR_FILE),
+            ("servers/generated/instance", synced_servers::SERVERS_FILE),
+        ] {
+            let directory = synced.path().join(directory);
+            fs::create_dir_all(&directory)?;
+            let source = directory.join(file);
+            fs::write(&source, file.as_bytes())?;
+            symlink(source, instance.path().join(file))?;
+        }
+
+        preserve_generated_instance_files(
+            "instance",
+            instance.path(),
+            synced.path(),
+        )
+        .await?;
+        synced.close()?;
+
+        for file in [HOTBAR_FILE, synced_servers::SERVERS_FILE] {
+            assert_eq!(fs::read(instance.path().join(file))?, file.as_bytes());
+        }
+        Ok(())
     }
 }

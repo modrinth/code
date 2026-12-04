@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        INSERT INTO pending_instance_removals (instance_id, trash_nonce)\n        VALUES (?, ?)\n        ON CONFLICT (instance_id) DO UPDATE SET trash_nonce = excluded.trash_nonce\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "b35df57b23229f03aa1f8f476a568db044b5b5aaf3a5aabd34933ef5548c8ace"
+}
