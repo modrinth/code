@@ -64,11 +64,25 @@
 	>
 		<div
 			v-if="editor"
-			class="h-dvh overflow-auto overscroll-none lg:[@media_(min-height:36rem)]:overflow-hidden"
+			class="relative h-dvh overflow-auto overscroll-none lg:[@media_(min-height:36rem)]:overflow-hidden"
 		>
+			<Transition
+				enter-active-class="transition-opacity delay-150 duration-150 motion-reduce:transition-none"
+				enter-from-class="opacity-0"
+				enter-to-class="opacity-100"
+			>
+				<div
+					v-if="isSwitchingRule"
+					class="pointer-events-none absolute inset-x-0 top-0 z-30 h-0.5 bg-brand"
+					aria-hidden="true"
+				/>
+			</Transition>
+			<p class="sr-only" role="status">{{ isSwitchingRule ? 'Loading rule…' : '' }}</p>
 			<RuleEditor
 				:key="editor.key"
 				ref="ruleEditor"
+				:inert="isSwitchingRule"
+				:switching="isSwitchingRule"
 				:initial-rule="editor.rule"
 				:initial-project-id="editor.project"
 				:rhai-editor="editor.rhaiEditor"
@@ -114,6 +128,7 @@ const ruleNameId = `${createFormId}-name`
 const ruleNameErrorId = `${ruleNameId}-error`
 const ruleName = ref('')
 const ruleNameError = computed(() => getRuleNameError(ruleName.value.trim()))
+const isSwitchingRule = ref(false)
 const {
 	mutateAsync: create,
 	isPending: isCreatingRule,
@@ -153,7 +168,10 @@ onMounted(() => {
 	watch(
 		[selection, sampleProjectId],
 		async ([current, project], [previous], onCleanup) => {
-			if (editorOpen) {
+			const keepEditorOpen = editorOpen && Boolean(current && current !== 'new')
+			const previousEditor = keepEditorOpen ? editor.value : undefined
+			isSwitchingRule.value = keepEditorOpen
+			if (editorOpen && !keepEditorOpen) {
 				editorOpen = false
 				modal.value?.hide()
 			}
@@ -175,16 +193,28 @@ onMounted(() => {
 				cancelled = true
 			})
 			try {
-				const [rule, rhaiEditor] = await Promise.all([
-					queryClient.fetchQuery(projectFlagRuleQueryOptions(client, current)),
-					loadRhaiEditor(),
-					queryClient.prefetchQuery(projectFlagInputSchemaQueryOptions(client, project)),
-					queryClient.prefetchQuery(projectFlagModulesQueryOptions(client)),
-				])
-				if (cancelled) return
-				editor.value = { key: ++nextEditorKey, rule, project, rhaiEditor }
-				editorOpen = true
-				modal.value?.show()
+				if (previousEditor?.rule.id !== current || previousEditor.project !== project) {
+					const [rule, rhaiEditor] = await Promise.all([
+						queryClient.fetchQuery(projectFlagRuleQueryOptions(client, current)),
+						previousEditor?.rhaiEditor ?? loadRhaiEditor(),
+						!previousEditor || project !== previousEditor.project
+							? queryClient.prefetchQuery(projectFlagInputSchemaQueryOptions(client, project))
+							: undefined,
+						previousEditor
+							? undefined
+							: queryClient.prefetchQuery(projectFlagModulesQueryOptions(client)),
+					])
+					if (cancelled) return
+					editor.value = { key: ++nextEditorKey, rule, project, rhaiEditor }
+				}
+				isSwitchingRule.value = false
+				if (keepEditorOpen) {
+					await nextTick()
+					if (!cancelled) ruleEditor.value?.focusSwitcher()
+				} else {
+					editorOpen = true
+					modal.value?.show()
+				}
 			} catch (error) {
 				if (cancelled) return
 				addNotification({
@@ -192,6 +222,15 @@ onMounted(() => {
 					title: 'Could not open the rule editor',
 					text: error instanceof Error ? error.message : String(error),
 				})
+				const activeRoute = router.currentRoute.value
+				if (activeRoute.query.rule !== current) return
+				if (previousEditor && previousEditor.project === project) {
+					void router.replace({
+						query: { ...activeRoute.query, rule: previousEditor.rule.id },
+						hash: activeRoute.hash,
+					})
+					return
+				}
 				void closeEditor()
 			}
 		},
@@ -245,7 +284,7 @@ function onSaveKeydown(event: KeyboardEvent) {
 	}
 	event.preventDefault()
 	event.stopPropagation()
-	if (!event.repeat) void ruleEditor.value?.saveChanges()
+	if (!event.repeat && !isSwitchingRule.value) void ruleEditor.value?.saveChanges()
 }
 
 function onCreateModalHide() {

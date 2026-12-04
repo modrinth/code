@@ -2,6 +2,13 @@
 	<div class="min-w-0 self-start">
 		<section class="flex min-w-0 flex-col gap-4" aria-label="Project scan results">
 			<template v-if="result">
+				<p v-if="tuningOutcome" class="m-0 text-sm font-medium text-contrast">
+					Proposed outcome ·
+					<span v-if="originalOutcome && originalOutcome !== tuningOutcome">
+						{{ tuningOutcomeLabels[originalOutcome] }} →
+					</span>
+					{{ tuningOutcomeLabels[tuningOutcome] }}
+				</p>
 				<p v-if="totalRules && ruleEntries.length < totalRules" class="m-0 text-sm text-secondary">
 					{{ ruleEntries.length }} of {{ totalRules }} rules checked
 				</p>
@@ -53,23 +60,24 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
-import { Admonition } from '@modrinth/ui'
 import { computed } from 'vue'
 
+import { type TuningOutcome, wouldFlag } from '../tuning/resolve-checks'
+import { tuningOutcomeLabels } from '../tuning/run-preview'
 import FlagCard from './flag-card.vue'
 import RuleCard from './rule-card.vue'
 
-const props = defineProps<{ result?: ProjectFlagRunResult; totalRules?: number }>()
-const outcomes = {
-	approved: { label: 'Auto approve', type: 'success' },
-	manual: { label: 'Manual review', type: 'warning' },
-	withheld: { label: 'Withhold', type: 'warning' },
-	rejected: { label: 'Reject', type: 'critical' },
-	never_reviewed: { label: 'Mark as never reviewed', type: 'neutral' },
-} as const
-const outcome = computed(() => outcomes[props.result?.proposed_review_outcome ?? 'manual'])
+const props = defineProps<{
+	result?: ProjectFlagRunResult
+	totalRules?: number
+	tuningOutcome?: TuningOutcome | null
+	originalOutcome?: TuningOutcome | null
+}>()
 const retainedFlags = computed(
-	() => props.result?.effective_flags.filter((flag) => !flag.active) ?? [],
+	() =>
+		props.result?.effective_flags.filter(
+			(flag) => !flag.active && (props.tuningOutcome !== undefined || wouldFlag(flag)),
+		) ?? [],
 )
 const scanError = computed(() =>
 	props.result?.error?.replace(/^([A-Za-z0-9]+): /gm, (prefix, ruleId: string) => {
@@ -83,7 +91,19 @@ const ruleSections = computed(() =>
 		{
 			label: 'Flagged rules',
 			noFindings: false,
-			rules: ruleEntries.value.filter(([, rule]) => rule.flags.length > 0 || rule.error !== null),
+			rules: ruleEntries.value.filter(
+				([, rule]) => rule.error !== null || rule.flags.some(wouldFlag),
+			),
+		},
+		{
+			label: 'Candidate rules',
+			noFindings: false,
+			rules: ruleEntries.value.filter(
+				([, rule]) =>
+					rule.error === null &&
+					rule.flags.length > 0 &&
+					rule.flags.every((flag) => !wouldFlag(flag)),
+			),
 		},
 		{
 			label: 'Not flagged',

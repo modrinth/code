@@ -27,7 +27,7 @@
 				@change-category="showCategory"
 				@select-project="selectProject"
 			>
-				<template #default="{ approvedCount, flaggedCount }">
+				<template #default="{ approvedCount, flaggedCount, tuningRun }">
 					<header v-if="run" class="universal-card !mb-4 flex min-w-0 flex-col gap-3">
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex flex-wrap items-center gap-2">
@@ -55,7 +55,7 @@
 									type="quiet"
 									label="Run options"
 									tooltip="Run options"
-									:options="runOptions(run)"
+									:options="runOptions(run, tuningRun)"
 									:disabled="busy"
 								>
 									<MoreHorizontalIcon aria-hidden="true" />
@@ -152,7 +152,11 @@ const heading = useTemplateRef<HTMLHeadingElement>('heading')
 watch(heading, (element) => element?.focus(), { flush: 'post' })
 
 const category = computed(() =>
-	route.query.tab === 'flagged' || route.query.tab === 'approvable' || route.query.tab === 'errors'
+	route.query.tab === 'flagged' ||
+	route.query.tab === 'approvable' ||
+	route.query.tab === 'errors' ||
+	route.query.tab === 'no_flags' ||
+	route.query.tab === 'changed'
 		? route.query.tab
 		: 'all',
 )
@@ -160,7 +164,9 @@ const selectedProjectId = computed(() =>
 	typeof route.query.project === 'string' ? route.query.project : undefined,
 )
 
-function showCategory(category: 'all' | 'flagged' | 'approvable' | 'errors') {
+function showCategory(
+	category: 'all' | 'flagged' | 'approvable' | 'errors' | 'no_flags' | 'changed',
+) {
 	return router.replace({
 		query: { ...route.query, tab: category, project: undefined },
 		hash: route.hash,

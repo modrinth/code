@@ -42,9 +42,15 @@
 					:key="index"
 					class="flex min-w-0 flex-col gap-1 text-sm"
 				>
-					<div class="flex min-w-0 items-start gap-1.5 text-purple">
+					<div
+						class="flex min-w-0 flex-wrap items-start gap-1.5"
+						:class="!wouldFlag(flag) ? 'text-secondary' : 'text-purple'"
+					>
 						<TagCategoryFlagIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 						<code class="break-all font-mono">{{ flag.key }}</code>
+						<span v-if="candidateResult(flag) !== undefined" class="text-xs">
+							{{ wouldFlag(flag) ? 'Would flag' : 'Wouldn’t flag' }}
+						</span>
 					</div>
 					<span v-if="flag.reason" class="min-w-0 whitespace-pre-wrap break-words">{{
 						flag.reason
@@ -56,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import { candidateResult, wouldFlag } from './tuning/resolve-checks'
 import type { ProjectFlagRuleResult } from '@modrinth/api-client'
 import { TagCategoryFlagIcon } from '@modrinth/assets'
 import { Tabs, type TabsValue } from '@modrinth/ui'
@@ -71,8 +78,16 @@ const props = defineProps<{
 	codeClass?: string
 }>()
 const activeView = defineModel<TabsValue>('value', { required: true })
+const tuning = computed(() =>
+	props.result?.flags.some((flag) => candidateResult(flag) !== undefined),
+)
 const tabs = computed(() => [
-	{ value: 'issues', label: props.result ? `Flags (${props.result.flags.length})` : 'Flags' },
+	{
+		value: 'issues',
+		label: props.result
+			? `${tuning.value ? 'Candidates' : 'Flags'} (${props.result.flags.length})`
+			: 'Flags',
+	},
 	{ value: 'log', label: props.result ? `Log (${props.result.log.length})` : 'Log' },
 	...(props.error != null
 		? [{ value: 'error', label: isEvaluationTimeout(props.error) ? 'Timed out' : 'Error' }]

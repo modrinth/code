@@ -15,6 +15,7 @@ import {
 	projectBatches,
 	ruleEvaluationBatchSize,
 } from '../test-projects'
+import { wouldFlag } from '../tuning/resolve-checks'
 
 type TestedRule = ProjectFlagRunResult['rules'][string]
 
@@ -154,6 +155,7 @@ function updateProject(
 	state.rules[ruleId] = rule
 	if (rule.error !== null) state.errors.push(`${ruleId}: ${rule.error}`)
 	for (const flag of rule.flags) {
+		if (!wouldFlag(flag)) continue
 		state.effectiveFlags.set(flag.key, {
 			...flag,
 			active: true,

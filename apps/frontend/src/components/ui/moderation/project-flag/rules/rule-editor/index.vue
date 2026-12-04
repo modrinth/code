@@ -15,27 +15,18 @@
 					<ArrowLeftIcon class="size-4" aria-hidden="true" />
 					{{ backLabel }}
 				</button>
-				<h1
-					class="m-0 min-w-0 max-w-full text-base font-bold text-contrast"
-					:class="{ 'grid grid-cols-[minmax(0,1fr)]': editingName }"
-				>
-					<button
-						v-if="!editingName"
-						ref="nameButton"
-						type="button"
-						class="group flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg border-0 bg-transparent px-2 py-1 text-left font-[inherit] text-lg transition-all hover:bg-surface-3 focus-visible:bg-surface-3"
-						:disabled="isSaving"
-						:aria-label="`Edit rule name: ${name}`"
-						@click="editName"
-					>
-						<span class="min-w-0 truncate">{{ name || 'Untitled rule' }}</span>
-						<EditIcon
-							class="size-4 shrink-0 text-secondary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-							aria-hidden="true"
-						/>
-					</button>
+				<RuleSwitcher
+					v-if="!editingName"
+					ref="ruleSwitcher"
+					:name="name || 'Untitled rule'"
+					:rule-id="rule.id"
+					:disabled="isSaving"
+					@edit="editName"
+					@select="switchRule"
+				/>
+				<div v-else class="grid min-w-0 max-w-full grid-cols-[minmax(0,1fr)]">
+					<h1 class="sr-only">{{ name || 'Untitled rule' }}</h1>
 					<Input
-						v-else
 						ref="nameInput"
 						v-model="name"
 						appearance="transparent"
@@ -51,14 +42,18 @@
 						@keydown.enter.prevent="finishEditingName"
 					/>
 					<span
-						v-if="editingName"
 						aria-hidden="true"
 						class="invisible col-start-1 row-start-1 whitespace-pre border border-solid border-transparent px-3 text-lg font-bold"
 						>{{ name || namePlaceholder }}</span
 					>
 					<span v-if="name && nameError" :id="nameErrorId" class="sr-only">{{ nameError }}</span>
-				</h1>
-				<CopyCode :text="rule.id" title="" :aria-label="`Copy rule ID ${rule.id}`" class="shrink-0" />
+				</div>
+				<CopyCode
+					:text="rule.id"
+					title=""
+					:aria-label="`Copy rule ID ${rule.id}`"
+					class="shrink-0"
+				/>
 				<RuleTimestamp
 					label="Edited"
 					:timestamp="rule.updated_at"
@@ -229,14 +224,7 @@
 					'--min-input-share': minInputShare / 100,
 				}"
 			>
-				<div class="min-h-0 overflow-y-auto">
-					<FileScanPatternsEditor
-						v-model="patterns"
-						:errors="patternErrors"
-						:disabled="isSaving"
-						class="p-3 lg:pt-2 xl:px-4"
-					/>
-				</div>
+				<FileScanPatternsEditor v-model="patterns" :errors="patternErrors" :disabled="isSaving" />
 				<HeightDivider
 					v-model="patternsShare"
 					label="Resize Patterns and Questions"
@@ -244,14 +232,11 @@
 					unit="percent"
 					:min="minInputShare"
 				/>
-				<div class="min-h-0 overflow-y-auto">
-					<DecisionQuestionsEditor
-						v-model="decisionQuestions"
-						:errors="decisionQuestionErrors"
-						:disabled="isSaving"
-						class="px-3 pb-3 xl:px-4 xl:pb-4"
-					/>
-				</div>
+				<DecisionQuestionsEditor
+					v-model="decisionQuestions"
+					:errors="decisionQuestionErrors"
+					:disabled="isSaving"
+				/>
 			</aside>
 		</div>
 		<ConfirmLeaveModal
@@ -275,7 +260,7 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRule, ProjectFlagRuleParams } from '@modrinth/api-client'
-import { ArrowLeftIcon, EditIcon, ExternalIcon, SettingsIcon, XIcon } from '@modrinth/assets'
+import { ArrowLeftIcon, ExternalIcon, SettingsIcon, XIcon } from '@modrinth/assets'
 import {
 	Button,
 	ConfirmLeaveModal,
@@ -307,6 +292,7 @@ import FileScanPatternsEditor, { type FileScanPattern } from './file-scan-patter
 import ProjectFlagInputSchema from './input-schema/index.vue'
 import type { RhaiEditorRuntime } from './rhai-editor-runtime'
 import { getPatternErrors, getQuestionErrors } from './rule-inputs'
+import RuleSwitcher from './rule-switcher.vue'
 import SharedModuleEditor from './shared-module-editor.vue'
 import ProjectFlagRuleTester from './tester.vue'
 
@@ -315,8 +301,10 @@ const props = defineProps<{
 	initialProjectId?: string
 	backLabel: string
 	rhaiEditor: RhaiEditorRuntime
+	switching?: boolean
 }>()
 const emit = defineEmits<{ close: []; saved: [rule: ProjectFlagRule] }>()
+const router = useRouter()
 
 const id = useId()
 const nameErrorId = `${id}-name-error`
@@ -354,7 +342,7 @@ const namePlaceholder = 'Enter a rule name'
 const name = ref('')
 const editingName = ref(false)
 const nameInput = useTemplateRef<InstanceType<typeof Input>>('nameInput')
-const nameButton = useTemplateRef<HTMLButtonElement>('nameButton')
+const ruleSwitcher = useTemplateRef<InstanceType<typeof RuleSwitcher>>('ruleSwitcher')
 const leaveDialog = useTemplateRef<InstanceType<typeof ConfirmLeaveModal>>('leaveDialog')
 const discardModal = useTemplateRef<InstanceType<typeof ConfirmModal>>('discardModal')
 const moduleEditor = useTemplateRef<InstanceType<typeof SharedModuleEditor>>('moduleEditor')
@@ -369,8 +357,14 @@ async function editName() {
 async function finishEditingName() {
 	editingName.value = false
 	await nextTick()
-	nameButton.value?.focus()
+	ruleSwitcher.value?.focusEdit()
 }
+
+function switchRule(id: string) {
+	const { path, query, hash } = router.currentRoute.value
+	return router.replace({ path, query: { ...query, rule: id }, hash })
+}
+
 const sampleProjectId = ref(props.initialProjectId)
 const expression = ref('')
 const patterns = ref<FileScanPattern[]>([])
@@ -566,7 +560,7 @@ useEventListener(
 
 function allowEditorNavigation() {
 	if (isSaving.value) return false
-	return !isDirty.value || (leaveDialog.value?.prompt() ?? false)
+	return props.switching || !isDirty.value || (leaveDialog.value?.prompt() ?? false)
 }
 
 onBeforeRouteLeave(allowEditorNavigation)
@@ -596,7 +590,7 @@ async function saveChanges() {
 	}
 }
 
-defineExpose({ saveChanges })
+defineExpose({ saveChanges, focusSwitcher: () => ruleSwitcher.value?.focusTrigger() })
 </script>
 
 <style scoped>

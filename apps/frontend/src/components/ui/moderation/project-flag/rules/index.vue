@@ -64,6 +64,7 @@
 					placement="right-start"
 					empty-message="Empty rule."
 					:hover-delay="500"
+					hover-only
 				>
 					<Table
 						v-model:sort-column="sortColumn"
@@ -81,7 +82,7 @@
 									v-if="!isEditDisabled(rule)"
 									v-bind="triggerAttrs(rulePreview(rule))"
 									:to="editorLocation(rule)"
-									class="no-click-animation flex min-w-0 items-center self-stretch py-2 font-semibold text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
+									class="no-click-animation flex min-w-0 items-center self-stretch py-2 font-semibold text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline focus:!outline-none focus-visible:underline"
 									@click="close"
 								>
 									<span class="min-w-0">{{ rule.name }}</span>
@@ -202,7 +203,12 @@ import { useRules, useSaveRule } from './use-rules'
 type RuleRow = Pick<ProjectFlagRule, keyof ProjectFlagRule>
 
 const columns: TableColumn<'name' | 'updated_at' | 'created_at' | 'actions'>[] = [
-	{ key: 'name', label: 'Name', enableSorting: true, cellClass: '!py-0 pr-2' },
+	{
+		key: 'name',
+		label: 'Name',
+		enableSorting: true,
+		cellClass: '!py-0 pr-2 focus:!outline-none focus-within:!outline-none',
+	},
 	{
 		key: 'updated_at',
 		label: 'Last edited',

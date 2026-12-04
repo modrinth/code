@@ -6,6 +6,7 @@
 				All batch tests
 			</Button>
 			<RunResults
+				v-slot="{ approvedCount, flaggedCount }"
 				:key="selectedRun.id"
 				:run="selectedRun"
 				:local="selectedRun.local"
@@ -21,7 +22,11 @@
 							{{ selectedRun.listName }}
 						</h2>
 						<div class="flex flex-wrap items-center gap-2">
-							<RunCountBadges :run="selectedRun" :approved-count="selectedRun.approvedCount" />
+							<RunCountBadges
+								:run="selectedRun"
+								:approved-count="approvedCount"
+								:flagged-count="flaggedCount"
+							/>
 							<TeleportOverflowMenu
 								type="quiet"
 								label="Batch test options"

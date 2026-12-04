@@ -49,7 +49,9 @@
 						>
 							<Avatar :src="projects.get(id)?.icon_url ?? undefined" size="1.5rem" no-shadow />
 							<span class="min-w-0 flex-1 truncate">{{ projectName(id) }}</span>
-							<span class="shrink-0 text-xs" :class="status(id).color">{{ status(id).label }}</span>
+							<span class="max-w-[55%] shrink-0 text-right text-xs" :class="status(id).color">{{
+								status(id).label
+							}}</span>
 						</button>
 					</li>
 				</ul>
@@ -115,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import { candidateResult, wouldFlag } from '../../tuning/resolve-checks'
 import type { EvalProjectFlagRuleRequest, ProjectFlagRuleParams } from '@modrinth/api-client'
 import { PlayIcon, SquareTextIcon } from '@modrinth/assets'
 import {
@@ -244,11 +247,16 @@ function status(id: string) {
 	if (failure === 'project not found') return { label: 'Not found', color: 'text-orange' }
 	if (failure) return { label: 'Error', color: 'text-red' }
 	if (!result) return { label: 'Not run', color: 'text-secondary' }
-	if (!result.flags.length) return { label: 'Pass', color: 'text-green' }
-	return {
-		label: `${result.flags.length} ${result.flags.length === 1 ? 'flag' : 'flags'}`,
-		color: 'text-red',
+	const count = result.flags.filter(wouldFlag).length
+	const flags = `${count} ${count === 1 ? 'flag' : 'flags'}`
+	if (result.flags.some((flag) => candidateResult(flag) !== undefined)) {
+		const candidates = result.flags.length
+		return {
+			label: `${flags} · ${candidates} ${candidates === 1 ? 'candidate' : 'candidates'}`,
+			color: count ? 'text-red' : 'text-green',
+		}
 	}
+	return count ? { label: flags, color: 'text-red' } : { label: 'Not flagged', color: 'text-green' }
 }
 
 const runDisabledReason = computed(() => {

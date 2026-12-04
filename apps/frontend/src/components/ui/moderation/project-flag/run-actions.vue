@@ -22,6 +22,16 @@
 			<p v-else-if="deployRunError || !deployableRun" role="alert" class="m-0 text-red">
 				The tested revision could not be verified against Temporal history.
 			</p>
+			<p v-else-if="deployResultsPending" class="m-0 text-secondary">
+				Checking the tested results…
+			</p>
+			<p v-else-if="deployResultsError" role="alert" class="m-0 text-red">
+				Could not check the tested results.
+			</p>
+			<p v-else-if="deployTuningRun" role="alert" class="m-0 text-red">
+				This revision was frozen with tuning on. Start a new run with tuning off to deploy the
+				updated thresholds.
+			</p>
 			<div class="flex justify-end gap-2">
 				<Button :disabled="isDeploying" @click="deployModal?.hide()">Cancel</Button>
 				<Button
@@ -90,6 +100,7 @@ import {
 	projectFlagRunDetailOptions,
 	projectFlagRunHistoryKey,
 	projectFlagRunResultsOptions,
+	projectFlagRunTuningOptions,
 } from '~/composables/queries/project-flag-run'
 
 import { useRunDataOptions } from './run-data-option'
@@ -97,7 +108,7 @@ import { useRunDataOptions } from './run-data-option'
 const emit = defineEmits<{ deleted: [id: string] }>()
 defineSlots<{
 	default(props: {
-		runOptions: (run: ProjectFlagRun) => ButtonMenuOption[]
+		runOptions: (run: ProjectFlagRun, tuningRun?: boolean) => ButtonMenuOption[]
 		busy: boolean
 	}): unknown
 }>()
@@ -132,6 +143,16 @@ const deployableRun = computed(
 		deployRun.value.ruleset_id === runToDeploy.value?.ruleset_id,
 )
 const {
+	data: deployTuningRun,
+	isPending: deployResultsPending,
+	error: deployResultsError,
+} = useQuery(
+	computed(() => ({
+		...projectFlagRunTuningOptions(client, runToDeploy.value ?? { id: '', status: 'unknown' }),
+		enabled: deployableRun.value,
+	})),
+)
+const {
 	mutate: deployRules,
 	isPending: isDeploying,
 	isSuccess: deploySuccess,
@@ -150,6 +171,9 @@ const canDeploy = computed(
 	() =>
 		deployableRun.value &&
 		!deployRunError.value &&
+		!deployResultsPending.value &&
+		!deployResultsError.value &&
+		deployTuningRun.value === false &&
 		!deploymentPending.value &&
 		!deploymentError.value &&
 		!isDeploying.value &&
@@ -212,7 +236,7 @@ const { mutate: deleteRun, isPending: isDeleting } = useMutation({
 })
 
 // TODO: Use the dedicated export endpoint when available.
-function runOptions(run: ProjectFlagRun): ButtonMenuOption[] {
+function runOptions(run: ProjectFlagRun, tuningRun = false): ButtonMenuOption[] {
 	const alreadyDeployed = !!run.ruleset_id && deployment.value?.ruleset_id === run.ruleset_id
 	const runJson = async () => {
 		const { results } = await queryClient.fetchQuery(projectFlagRunResultsOptions(client, run))
@@ -240,9 +264,13 @@ function runOptions(run: ProjectFlagRun): ButtonMenuOption[] {
 		runDataOption(`project-flag-run-${run.id}.json`, runJson),
 		{
 			id: 'deploy-run',
-			label: alreadyDeployed ? 'Rules already deployed' : 'Deploy tested rules',
+			label: alreadyDeployed
+				? 'Rules already deployed'
+				: tuningRun
+					? 'Tuning runs cannot be deployed'
+					: 'Deploy tested rules',
 			icon: CheckIcon,
-			disabled: run.status !== 'completed' || !run.ruleset_id || alreadyDeployed,
+			disabled: run.status !== 'completed' || !run.ruleset_id || alreadyDeployed || tuningRun,
 			action: () => {
 				runToDeploy.value = run
 				deployModal.value?.show()

@@ -40,6 +40,7 @@ const props = withDefaults(
 		placement: 'right-start' | 'bottom-end'
 		emptyMessage: string
 		hoverDelay?: number
+		hoverOnly?: boolean
 	}>(),
 	{ hoverDelay: 300 },
 )
@@ -130,12 +131,14 @@ function triggerAttrs(source: PreviewSource) {
 			timer = setTimeout(updatePreview, hideDelay)
 		},
 		onFocus(event: FocusEvent) {
+			if (props.hoverOnly) return
 			const element = event.currentTarget as HTMLElement
 			if (!element.matches(':focus-visible')) return
 			focused = { source, element }
 			updatePreview()
 		},
 		onBlur() {
+			if (props.hoverOnly) return
 			focused = undefined
 			updatePreview()
 		},

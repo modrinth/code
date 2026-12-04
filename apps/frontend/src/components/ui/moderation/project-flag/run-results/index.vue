@@ -1,5 +1,17 @@
 <template>
-	<slot :approved-count="tabCounts.approvable" :flagged-count="tabCounts.flagged" />
+	<slot
+		:approved-count="tabCounts.approvable"
+		:flagged-count="tabCounts.flagged"
+		:tuning-run="tuningRun"
+	/>
+	<TuningPanel
+		v-if="tuningRun"
+		v-model="thresholds"
+		:parameters="tuningParameters.parameters"
+		:untunable-rules="tuningParameters.untunableRules"
+		:counts="tuningCounts"
+		:finished="run.status === 'completed' && !allResults.isFetching.value"
+	/>
 	<section class="flex min-w-0 flex-col gap-3" aria-label="Project results">
 		<Tabs
 			:tabs="resultTabs"
@@ -24,7 +36,7 @@
 			/>
 			<Combobox
 				v-model="sort"
-				:options="sortOptions"
+				:options="availableSortOptions"
 				class="!w-full sm:!w-52"
 				aria-label="Sort projects"
 			/>
@@ -108,6 +120,8 @@
 				:key="selectedRow?.project.id"
 				:result="selectedRow"
 				:total-rules="totalRules"
+				:tuning-outcome="selectedRow && tuningOutcomes.get(selectedRow.project.id)"
+				:original-outcome="selectedRow && originalOutcomes.get(selectedRow.project.id)"
 			/>
 		</div>
 	</section>
@@ -149,9 +163,14 @@ import {
 	projectFlagRunResultsOptions,
 	projectFlagRunResultsPageOptions,
 	projectFlagRunResultsProgressOptions,
+	projectFlagRunTuningOptions,
 } from '~/composables/queries/project-flag-run'
 
 import { compareProjectIds } from '../test-projects'
+import TuningPanel from '../tuning/panel.vue'
+import { type RuleThresholds, type TuningOutcome, wouldFlag } from '../tuning/resolve-checks'
+import { isTuningRun, previewResult } from '../tuning/run-preview'
+import { collectTuningParameters } from '../tuning/tuning-parameters'
 import ProjectDetail from './project-detail.vue'
 import ProjectList from './project-list.vue'
 import { useResultProjects, useResultProjectOwners } from './use-result-projects'
@@ -171,7 +190,11 @@ const filters = [
 	{ label: 'Approvable', category: 'approvable' },
 	{ label: 'Scan errors', category: 'errors' },
 ] as const
-type Category = (typeof filters)[number]['category']
+const tuningFilters = [
+	{ label: 'No flags', category: 'no_flags' },
+	{ label: 'Outcome changed', category: 'changed' },
+] as const
+type Category = (typeof filters)[number]['category'] | (typeof tuningFilters)[number]['category']
 
 const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'id' | 'status'> & Partial<ProjectFlagRun>
@@ -211,11 +234,14 @@ const hasFilters = computed(
 		selectedFlagKeys.value.length > 0 ||
 		projectTypeFilterActive.value,
 )
+const ordinaryCategory = computed(() =>
+	props.category === 'all' || props.category === 'changed' ? undefined : props.category,
+)
 const serverFilters = computed(
 	() =>
 		({
 			sort: sort.value === 'project_id' ? undefined : sort.value,
-			status: props.category === 'all' ? undefined : props.category,
+			status: ordinaryCategory.value,
 			flag_key:
 				selectedFlagKeys.value.length === 1 || matchMode.value.flagKey === 'Match all'
 					? selectedFlagKeys.value[0]
@@ -229,9 +255,73 @@ watch(
 	},
 	{ deep: true, flush: 'sync' },
 )
+const { data: allResultsPage } = useQuery(
+	computed(() => ({
+		...projectFlagRunResultsPageOptions(client, props.run, PAGE_SIZE, 0),
+		enabled: !props.local,
+	})),
+)
+const firstPageIsTuning = computed(() => isTuningRun(allResultsPage.value?.results ?? []))
+const tuningDetection = useQuery(
+	computed(() => ({
+		...projectFlagRunTuningOptions(client, props.run),
+		enabled:
+			!props.local &&
+			typeof props.run.status === 'string' &&
+			!firstPageIsTuning.value &&
+			!!allResultsPage.value &&
+			allResultsPage.value.total > allResultsPage.value.results.length &&
+			allResultsPage.value.total_flagged !== 0,
+	})),
+)
+const tuningRun = computed(() =>
+	props.local
+		? isTuningRun(props.local.results)
+		: firstPageIsTuning.value || tuningDetection.data.value === true,
+)
+const allResults = useQuery(
+	computed(() => ({
+		...projectFlagRunResultsOptions(client, props.run),
+		enabled: !props.local && tuningRun.value,
+	})),
+)
+const rawResults = computed(() => props.local?.results ?? allResults.data.value?.results)
+const thresholds = shallowRef<RuleThresholds>({})
+const tuningParameters = computed(() =>
+	collectTuningParameters(tuningRun.value ? (rawResults.value ?? []) : []),
+)
+const originalPreview = computed(() =>
+	tuningRun.value ? rawResults.value?.map((row) => previewResult(row, {})) : undefined,
+)
+const tuningPreview = computed(() =>
+	Object.keys(thresholds.value).length > 0
+		? rawResults.value?.map((row) => previewResult(row, thresholds.value))
+		: originalPreview.value,
+)
+const tuningOutcomes = computed(
+	() => new Map(tuningPreview.value?.map((row) => [row.project.id, row.outcome])),
+)
+const originalOutcomes = computed(
+	() => new Map(originalPreview.value?.map((row) => [row.project.id, row.outcome])),
+)
+const tuningCounts = computed(() => {
+	const counts: Record<TuningOutcome, number> = { approved: 0, manual_review: 0, withheld: 0 }
+	for (const outcome of tuningOutcomes.value.values()) if (outcome) counts[outcome]++
+	return counts
+})
+const localResults = computed(() => (tuningRun.value ? tuningPreview.value : props.local?.results))
+const clientSideResults = computed(() => !!props.local || tuningRun.value)
+const availableSortOptions = computed(() =>
+	tuningRun.value
+		? sortOptions.filter(
+				({ value }) => value === 'project_id' || value === 'project_name' || value === 'flag_count',
+			)
+		: sortOptions,
+)
+
 const needsAllResults = computed(
 	() =>
-		!!props.local ||
+		clientSideResults.value ||
 		selectedRules.value.length > 0 ||
 		selectedFlagKeys.value.length > 1 ||
 		projectTypeFilterActive.value,
@@ -252,11 +342,11 @@ const projectLocation = useQuery(
 const fullResults = useQuery(
 	computed(() => ({
 		...projectFlagRunResultsOptions(client, props.run, serverFilters.value),
-		enabled: !props.local && needsAllResults.value,
+		enabled: !clientSideResults.value && needsAllResults.value,
 	})),
 )
 const categoryFilters = computed(() => ({
-	status: props.category === 'all' ? undefined : props.category,
+	status: ordinaryCategory.value,
 }))
 watch(
 	() => props.category,
@@ -272,7 +362,7 @@ const filterResults = useQuery(
 	computed(() => ({
 		...projectFlagRunResultsOptions(client, props.run, categoryFilters.value),
 		enabled: () =>
-			!props.local &&
+			!clientSideResults.value &&
 			(loadFilterOptions.value ||
 				(props.category !== 'all' && !!freshAllRunResults(queryClient, props.run))),
 		refetchInterval: false,
@@ -291,12 +381,6 @@ const pagedResults = useQuery(
 		enabled: !needsAllResults.value && !locatingProjectInPages.value,
 	})),
 )
-const { data: allResultsPage } = useQuery(
-	computed(() => ({
-		...projectFlagRunResultsPageOptions(client, props.run, PAGE_SIZE, 0),
-		enabled: !props.local,
-	})),
-)
 function belongsToCategory(row: ProjectFlagRunResult, category: Category) {
 	switch (category) {
 		case 'flagged':
@@ -305,16 +389,26 @@ function belongsToCategory(row: ProjectFlagRunResult, category: Category) {
 			return row.proposed_review_outcome === 'approved'
 		case 'errors':
 			return row.error !== null
+		case 'no_flags':
+			return row.error === null && row.num_flags === 0
+		case 'changed':
+			return tuningOutcomes.value.get(row.project.id) !== originalOutcomes.value.get(row.project.id)
 		case 'all':
 			return true
 	}
 }
 
+watch(tuningRun, (tuning) => {
+	if (tuning && !availableSortOptions.value.some(({ value }) => value === sort.value)) {
+		sort.value = 'project_id'
+	}
+})
+
 const localProjectsById = computed(
 	() => new Map(props.local?.projects.map((project) => [project.id, project])),
 )
 const localCategoryRows = computed(() =>
-	props.local?.results.filter((row) => belongsToCategory(row, props.category)),
+	localResults.value?.filter((row) => belongsToCategory(row, props.category)),
 )
 const localSortedRows = computed(() =>
 	localCategoryRows.value?.slice().sort((a, b) => {
@@ -342,10 +436,16 @@ const localSortedRows = computed(() =>
 		return difference || compareProjectIds(a.project.id, b.project.id)
 	}),
 )
-const data = computed(() => localSortedRows.value ?? fullResults.data.value?.results)
+const data = computed(() =>
+	clientSideResults.value ? localSortedRows.value : fullResults.data.value?.results,
+)
 const resultPage = pagedResults.data
-const filterData = computed(() => localCategoryRows.value ?? filterResults.data.value?.results)
-const activeResults = computed(() => (needsAllResults.value ? fullResults : pagedResults))
+const filterData = computed(() =>
+	clientSideResults.value ? localCategoryRows.value : filterResults.data.value?.results,
+)
+const activeResults = computed(() =>
+	tuningRun.value ? allResults : needsAllResults.value ? fullResults : pagedResults,
+)
 const activeQuery = computed(() =>
 	locatingProjectInPages.value ? projectLocation : activeResults.value,
 )
@@ -369,19 +469,19 @@ function resultRow(result: ProjectFlagRunResult) {
 
 const resultRows = computed(() => (data.value ?? []).map(resultRow))
 function useCategoryCount(
-	category: Exclude<Category, 'all'>,
+	category: 'flagged' | 'approvable' | 'errors',
 	summaryCount: () => number | null | undefined,
 ) {
 	const { data: count } = useQuery(
 		computed(() => ({
 			...projectFlagRunResultsPageOptions(client, props.run, 1, 0, { status: category }),
-			enabled: !props.local && !!allResultsPage.value && summaryCount() == null,
+			enabled: !clientSideResults.value && !!allResultsPage.value && summaryCount() == null,
 			select: (page: ProjectFlagRunResults) => page.total,
 		})),
 	)
 	return computed(() =>
-		props.local
-			? props.local.results.filter((row) => belongsToCategory(row, category)).length
+		clientSideResults.value
+			? localResults.value?.filter((row) => belongsToCategory(row, category)).length
 			: (summaryCount() ?? count.value),
 	)
 }
@@ -396,15 +496,20 @@ const errorCount = useCategoryCount(
 )
 const tabCounts = computed(() => ({
 	all:
-		props.local?.results.length ??
+		localResults.value?.length ??
 		allResultsPage.value?.total ??
 		Math.max(0, (props.run.num_scanned ?? 0) - (props.run.num_skipped ?? 0)),
 	flagged: flaggedCount.value,
 	approvable: approvableCount.value,
 	errors: errorCount.value,
+	no_flags: localResults.value?.filter((row) => belongsToCategory(row, 'no_flags')).length,
+	changed: localResults.value?.filter((row) => belongsToCategory(row, 'changed')).length,
 }))
+const availableFilters = computed(() =>
+	tuningRun.value ? [...filters, ...tuningFilters] : filters,
+)
 const resultTabs = computed(() =>
-	filters.map(({ category, label }) => {
+	availableFilters.value.map(({ category, label }) => {
 		const count = tabCounts.value[category]
 		return {
 			value: category,
@@ -417,7 +522,7 @@ const ruleOptions = computed(() => {
 	for (const row of filterData.value ?? []) {
 		for (const [id, rule] of Object.entries(row.rules)) {
 			const entry = rules.get(id) ?? { name: rule.name ?? `Deleted rule (${id})`, count: 0 }
-			if (rule.flags.length > 0) entry.count++
+			if (rule.flags.some(wouldFlag)) entry.count++
 			rules.set(id, entry)
 		}
 	}
@@ -445,7 +550,12 @@ const projectTypeOptions = computed(() => {
 				const project = localProjectsById.value.get(row.project.id)
 				return project ? [project] : []
 			})
-		: filterProjects.value
+		: tuningRun.value && filterProjects.value
+			? flagFilteredRows.value.flatMap((row) => {
+					const project = filterProjectsById.value.get(row.project.id)
+					return project ? [project] : []
+				})
+			: filterProjects.value
 	const counts = new Map<string, number>()
 	for (const project of projects ?? []) {
 		for (const type of new Set(project.project_types)) {
@@ -506,7 +616,7 @@ const flagFilteredRows = computed(() => {
 	const { rule: ruleMode, flagKey: flagKeyMode } = matchMode.value
 	return resultRows.value.filter(
 		(row) =>
-			matchesSelection(rules, ruleMode, (id) => (row.rules[id]?.flags.length ?? 0) > 0) &&
+			matchesSelection(rules, ruleMode, (id) => row.rules[id]?.flags.some(wouldFlag) ?? false) &&
 			matchesSelection(keys, flagKeyMode, (key) =>
 				row.effective_flags.some((flag) => flag.key === key),
 			),
@@ -519,7 +629,10 @@ const {
 	projectTypeError,
 	refetchProjectTypes,
 } = useResultProjects(
-	() => flagFilteredRows.value.map((row) => row.project.id),
+	() =>
+		(tuningRun.value ? (rawResults.value ?? []) : flagFilteredRows.value).map(
+			(row) => row.project.id,
+		),
 	() => !props.local && projectTypeFilterActive.value,
 )
 const projectDetailsById = computed(() =>
@@ -657,13 +770,13 @@ const selectedRow = computed(
 )
 
 const { projectsById, ownersByProject } = useResultProjectOwners(
-	() => pageRows.value.map((row) => row.project.id),
+	() => (tuningRun.value ? [] : pageRows.value.map((row) => row.project.id)),
 	() => !!props.local || (projectTypeFilterActive.value && filterProjects.value !== undefined),
 	(id) => projectDetailsById.value.get(id),
 )
 
 function showCategory(value: TabsValue) {
-	const nextTab = filters.find((filter) => filter.category === value)
+	const nextTab = availableFilters.value.find((filter) => filter.category === value)
 	if (!nextTab || nextTab.category === props.category) return
 	selectedFilters.value.rule = []
 	selectedFilters.value.flagKey = []
@@ -705,6 +818,7 @@ const emptyMessage = computed(() => {
 		: 'No projects in this group yet. Results refresh automatically.'
 })
 useFlagErrorNotification(error, 'Could not load project results')
+useFlagErrorNotification(tuningDetection.error, 'Could not check whether this is a tuning run')
 useFlagErrorNotification(
 	() => (loadFilterOptions.value && !filterData.value ? filterResults.error.value : null),
 	'Could not load rule and flag filters',

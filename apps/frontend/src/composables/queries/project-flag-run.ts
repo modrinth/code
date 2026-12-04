@@ -7,6 +7,8 @@ import type {
 } from '@modrinth/api-client'
 import { type QueryFunctionContext, queryOptions, skipToken } from '@tanstack/vue-query'
 
+import { isTuningRun } from '~/components/ui/moderation/project-flag/tuning/run-preview'
+
 const PAGE_LIMIT = 200
 const REFRESH_INTERVAL = 10_000
 const COMPLETED_RESULTS_CACHE_TIME = 3 * 60 * 60_000
@@ -91,6 +93,33 @@ export function freshAllRunResults(
 	if (!query || query.isStaleByTime(resultsStaleTime(run))) return
 	const data = query.state.data
 	if (data && data.results.length === data.total) return data
+}
+
+export function projectFlagRunTuningOptions(
+	client: AbstractModrinthClient,
+	run: Pick<ProjectFlagRun, 'id' | 'status'>,
+) {
+	return queryOptions({
+		queryKey: ['moderation', 'project-flag', 'runs', run.id, 'tuning'] as const,
+		queryFn: async ({ client: queryClient, signal }) => {
+			const all = freshAllRunResults(queryClient, run)
+			if (all) return isTuningRun(all.results)
+
+			// The server counts every candidate as a flag, including failed checks.
+			const api = client.labrinth.project_flags_internal
+			for (let offset = 0; ; offset += PAGE_LIMIT) {
+				const page = await api.getRunResults(
+					run.id,
+					{ status: 'flagged', limit: PAGE_LIMIT, offset },
+					signal,
+				)
+				if (isTuningRun(page.results)) return true
+				if (page.results.length < PAGE_LIMIT || offset + PAGE_LIMIT >= page.total) return false
+			}
+		},
+		staleTime: COMPLETED_RESULTS_CACHE_TIME,
+		gcTime: COMPLETED_RESULTS_CACHE_TIME,
+	})
 }
 
 export function projectFlagRunResultsPageOptions(

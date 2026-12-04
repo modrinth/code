@@ -22,12 +22,8 @@ export function getRuleNameError(name: string) {
 	return ''
 }
 
-export function useRules(active: () => boolean) {
-	const client = injectModrinthClient()
-	const api = client.labrinth.project_flags_internal
-	const queryClient = useQueryClient()
-	const notificationManager = injectNotificationManager()
-
+export function useRuleList(active: () => boolean) {
+	const api = injectModrinthClient().labrinth.project_flags_internal
 	const { data, isPending, isError, error, isFetching, refetch } = useQuery({
 		queryKey,
 		queryFn: async ({ signal }) => {
@@ -48,6 +44,15 @@ export function useRules(active: () => boolean) {
 	const rules = computed(() =>
 		(data.value ?? []).filter((rule) => !pendingRuleIds.value.includes(rule.id)),
 	)
+	return { data, isPending, isError, error, isFetching, refetch, rules }
+}
+
+export function useRules(active: () => boolean) {
+	const client = injectModrinthClient()
+	const api = client.labrinth.project_flags_internal
+	const queryClient = useQueryClient()
+	const notificationManager = injectNotificationManager()
+	const ruleList = useRuleList(active)
 
 	const { mutate: deleteRule } = useMutation({
 		mutationKey: deleteRuleKey,
@@ -100,16 +105,7 @@ export function useRules(active: () => boolean) {
 		},
 	})
 
-	return {
-		data,
-		isPending,
-		isError,
-		error,
-		isFetching,
-		refetch,
-		rules,
-		deleteRule,
-	}
+	return { ...ruleList, deleteRule }
 }
 
 export function useSaveRule() {

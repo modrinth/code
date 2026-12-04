@@ -4,7 +4,8 @@
 			ref="tabStrip"
 			role="tablist"
 			aria-label="Rule and module editors"
-			class="flex shrink-0 items-stretch overflow-x-auto border-0 border-b border-solid border-surface-4 bg-surface-3"
+			class="flex shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-0 border-b border-solid border-surface-4 bg-surface-3"
+			@wheel="onTabStripWheel"
 		>
 			<div
 				v-for="tab in tabs"
@@ -14,6 +15,8 @@
 				:class="
 					tab.id === selectedId ? 'bg-surface-2 text-contrast' : 'text-secondary hover:bg-surface-4'
 				"
+				@mousedown.middle="tab.id !== undefined && $event.preventDefault()"
+				@auxclick.middle="tab.id !== undefined && closeTab(tab.id)"
 			>
 				<button
 					:id="tabId(tab.id)"
@@ -488,6 +491,36 @@ function resetDrafts() {
 
 function selectedButton() {
 	return tabStrip.value?.ownerDocument.getElementById(tabId(selectedId.value))
+}
+
+function onTabStripWheel(event: WheelEvent) {
+	const strip = tabStrip.value
+	const { deltaMode, deltaX, deltaY } = event
+	if (
+		!strip ||
+		strip.scrollWidth <= strip.clientWidth ||
+		event.ctrlKey ||
+		event.metaKey ||
+		event.shiftKey ||
+		Math.abs(deltaX) >= Math.abs(deltaY)
+	) {
+		return
+	}
+
+	let delta = deltaY
+	if (deltaMode === WheelEvent.DOM_DELTA_LINE) {
+		const style = strip.ownerDocument.defaultView?.getComputedStyle(strip)
+		delta *=
+			Number.parseFloat(style?.lineHeight ?? '') || Number.parseFloat(style?.fontSize ?? '') || 1
+	} else if (deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+		delta *= strip.clientWidth
+	}
+
+	const maxScroll = strip.scrollWidth - strip.clientWidth
+	const nextScroll = Math.min(maxScroll, Math.max(0, strip.scrollLeft + delta))
+	if (nextScroll === strip.scrollLeft) return
+	strip.scrollLeft = nextScroll
+	event.preventDefault()
 }
 
 watch(
