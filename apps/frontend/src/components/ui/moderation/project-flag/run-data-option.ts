@@ -1,0 +1,77 @@
+import { CopyIcon, DownloadIcon } from '@modrinth/assets'
+import { type ButtonMenuOption, injectNotificationManager } from '@modrinth/ui'
+
+export function useRunDataOptions() {
+	const { addNotification } = injectNotificationManager()
+
+	function runDataOption(
+		filename: string,
+		getJson: () => string | Promise<string>,
+	): ButtonMenuOption {
+		return {
+			id: 'copy-run-json',
+			label: 'Copy run data',
+			icon: CopyIcon,
+			action: copyAction(getJson, 'Run data copied', 'Could not copy run data'),
+			trailingAction: {
+				label: 'Download run data as JSON',
+				icon: DownloadIcon,
+				action: async (event) => {
+					const document = (event.currentTarget as HTMLElement).ownerDocument
+					const view = document.defaultView
+					if (!view) return
+
+					try {
+						const blob = new Blob([await getJson()], { type: 'application/json' })
+						const url = view.URL.createObjectURL(blob)
+						const link = document.createElement('a')
+						link.href = url
+						link.download = filename
+						link.click()
+						view.setTimeout(() => view.URL.revokeObjectURL(url), 1000)
+					} catch {
+						addNotification({ title: 'Could not download run data', type: 'error' })
+					}
+				},
+			},
+		}
+	}
+
+	function runProjectIdsOption(
+		getProjectIds: () => string | Promise<string>,
+		disabled = false,
+	): ButtonMenuOption {
+		return {
+			id: 'copy-run-project-ids',
+			label: 'Copy run project IDs',
+			icon: CopyIcon,
+			disabled,
+			action: copyAction(getProjectIds, 'Run project IDs copied', 'Could not copy run project IDs'),
+		}
+	}
+
+	function copyAction(getText: () => string | Promise<string>, success: string, failure: string) {
+		return async (event: MouseEvent) => {
+			const view = (event.currentTarget as HTMLElement).ownerDocument.defaultView
+			const clipboard = view?.navigator.clipboard
+			try {
+				if (!view || !clipboard) throw new Error('Clipboard unavailable')
+				const value = getText()
+				if (typeof value !== 'string' && view.ClipboardItem && clipboard.write) {
+					const text = value.then((data) => new Blob([data], { type: 'text/plain' }))
+					await Promise.all([
+						text,
+						clipboard.write([new view.ClipboardItem({ 'text/plain': text })]),
+					])
+				} else {
+					await clipboard.writeText(typeof value === 'string' ? value : await value)
+				}
+				addNotification({ title: success, type: 'success' })
+			} catch {
+				addNotification({ title: failure, type: 'error' })
+			}
+		}
+	}
+
+	return { runDataOption, runProjectIdsOption }
+}

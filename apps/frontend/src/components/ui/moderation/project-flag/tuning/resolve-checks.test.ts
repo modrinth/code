@@ -1,0 +1,309 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import type {
+	Check,
+	FlagCondition,
+	LegacyFlagCondition,
+	ProjectFlagRunResult,
+} from '@modrinth/api-client'
+
+import {
+	candidateResult,
+	conditionMatches,
+	flagCondition,
+	flagPasses,
+	projectOutcome,
+	resolveFlagCondition,
+} from './resolve-checks.ts'
+import { updateThresholdSource } from './threshold-source.ts'
+import { collectTuningParameters } from './tuning-parameters.ts'
+
+const score: Check = {
+	param: 'score',
+	op: '>',
+	value: 0.91,
+	threshold: 0.95,
+	passed: false,
+}
+
+function checkPasses(check: Check, settings: Parameters<typeof flagPasses>[1]) {
+	return flagPasses({ checks: [check] }, settings)
+}
+
+test('uses saved thresholds, overrides, and each comparison operator', () => {
+	assert.equal(checkPasses(score, {}), false)
+	assert.equal(checkPasses(score, { score: 0.9 }), true)
+	for (const [op, expected] of [
+		['>', false],
+		['>=', true],
+		['<', false],
+		['<=', true],
+		['==', true],
+		['!=', false],
+	] as const) {
+		assert.equal(checkPasses({ ...score, op }, { score: 0.91 }), expected)
+		assert.equal(checkPasses({ ...score, op, value: null }, { score: 0.91 }), false)
+	}
+	assert.equal(
+		checkPasses({ ...score, op: '==', value: false, threshold: true }, { score: false }),
+		true,
+	)
+	assert.equal(checkPasses({ ...score, op: '<', value: false, threshold: true }, {}), true)
+	assert.equal(checkPasses({ ...score, op: '>=', value: '1', threshold: 1 }, {}), false)
+	assert.equal(checkPasses({ ...score, op: '>', value: '𐀀', threshold: '豈' }, {}), true)
+	assert.equal(checkPasses({ ...score, param: 'constructor' }, {}), false)
+})
+
+test('combines checks with AND and accepts flags with no checks', () => {
+	const age: Check = {
+		param: 'age',
+		op: '<=',
+		value: 4,
+		threshold: 7,
+		passed: true,
+	}
+	assert.equal(flagPasses({}, {}), true)
+	assert.equal(flagPasses({ checks: [] }, {}), true)
+	assert.equal(flagPasses({ checks: [score, age] }, {}), false)
+	assert.equal(flagPasses({ checks: [score, age] }, { score: 0.9 }), true)
+	assert.equal(flagPasses({ checks: [score, age] }, { score: 0.9, age: 3 }), false)
+})
+
+test('calculates approval, manual review, and withheld outcomes from passing flags', () => {
+	const review = { flag_outcome: 'manual_review' } as const
+	const withheld = { flag_outcome: 'withheld', checks: [score] } as const
+	assert.equal(projectOutcome([], {}), 'approved')
+	assert.equal(projectOutcome([withheld], {}), 'approved')
+	assert.equal(projectOutcome([review, withheld], {}), 'manual_review')
+	assert.equal(projectOutcome([review, withheld], { score: 0.9 }), 'withheld')
+})
+
+test('matches candidate output emitted by flags::resolve_flag_candidates with tuning enabled', () => {
+	const candidates: { key: string; checks: Check[]; passed: boolean }[] = [
+		{
+			key: 'high_score',
+			checks: [
+				{ op: '>', param: 'ai_threshold', passed: true, threshold: 0.95, value: 0.97 },
+				{ op: '<=', param: 'max_account_age_days', passed: true, threshold: 7, value: 7 },
+			],
+			passed: true,
+		},
+		{
+			key: 'exact_boundary',
+			checks: [{ op: '>', param: 'ai_threshold', passed: false, threshold: 0.95, value: 0.95 }],
+			passed: false,
+		},
+		{
+			key: 'missing_age',
+			checks: [
+				{ op: '!=', param: 'max_account_age_days', passed: false, threshold: 7, value: null },
+			],
+			passed: false,
+		},
+		{ key: 'always', checks: [], passed: true },
+		{
+			key: 'new_account',
+			checks: [
+				{
+					op: '<=',
+					param: 'new_account.max_age_hours',
+					passed: false,
+					threshold: 12,
+					value: 2161,
+				},
+			],
+			passed: false,
+		},
+	]
+	for (const candidate of candidates) {
+		assert.equal(flagPasses(candidate, {}), candidate.passed, candidate.key)
+		for (const check of candidate.checks) {
+			assert.equal(checkPasses(check, {}), check.passed, check.param)
+		}
+	}
+})
+
+test('patches only selected threshold literals in a rule', () => {
+	const source = `import "FlagBuilder" as flags;
+
+/* Example map
+const thresholds = #{ sample: 1 };
+*/
+
+const thresholds = #{
+	"ai.score": 0.95, // Keep this note
+	other: true,
+};
+
+flags::resolve_flag_candidates([])`
+	assert.equal(updateThresholdSource(source, { 'ai.score': 1 }), source.replace('0.95', '1.0'))
+	assert.throws(() => updateThresholdSource(source, { missing: 0 }), /missing/)
+	assert.throws(() => updateThresholdSource(source, { 'ai.score': false }), /type/)
+})
+
+test('keeps identically named thresholds scoped to their rules', () => {
+	const results: ProjectFlagRunResult[] = [
+		{
+			project: { id: 'project', title: 'Project', slug: null, icon_url: null },
+			rules: Object.fromEntries(
+				(
+					[
+						['a', 'First rule', 0.8],
+						['b', 'Second rule', 0.95],
+					] as const
+				).map(([id, name, threshold]) => [
+					id,
+					{
+						name,
+						flags: [
+							{
+								key: 'score',
+								flag_outcome: 'manual_review' as const,
+								reason: null,
+								retain_when_resolved: false,
+								checks: [{ ...score, threshold }],
+							},
+						],
+						log: [],
+						error: null,
+					},
+				]),
+			),
+			effective_flags: [],
+			num_flags: 0,
+			proposed_review_outcome: null,
+			error: null,
+			evaluated_at: '',
+		},
+	]
+	const { parameters } = collectTuningParameters(results)
+	assert.deepEqual(
+		parameters.map(({ ruleId, name, initial }) => [ruleId, name, initial]),
+		[
+			['a', 'score', 0.8],
+			['b', 'score', 0.95],
+		],
+	)
+})
+
+test('resolves nested conditions after overriding a threshold', () => {
+	const disabled: Check = {
+		param: 'enabled',
+		op: '==',
+		value: true,
+		threshold: false,
+		passed: false,
+	}
+	const falseMatch: Check = {
+		param: 'fallback',
+		op: '==',
+		value: false,
+		threshold: false,
+		passed: true,
+	}
+	const missing: Check = {
+		param: 'missing',
+		op: '!=',
+		value: null,
+		threshold: false,
+		passed: false,
+	}
+	const condition: LegacyFlagCondition = {
+		kind: 'all',
+		passed: false,
+		conditions: [{ kind: 'any', passed: true, conditions: [disabled, falseMatch, missing] }, score],
+	}
+	assert.equal(flagPasses({ flag_when: condition }, {}), false)
+	assert.equal(flagPasses({ flag_when: condition }, { score: 0.9 }), true)
+	assert.equal(flagPasses({ flag_when: condition }, { score: 0.9, fallback: true }), false)
+	assert.equal(
+		flagPasses({ flag_when: condition }, { score: 0.9, fallback: true, enabled: true }),
+		true,
+	)
+	assert.equal(
+		projectOutcome([{ flag_when: condition, flag_outcome: 'withheld' }], { score: 0.9 }),
+		'withheld',
+	)
+	const normalized = flagCondition({ flag_when: condition })
+	assert.ok(normalized && 'all' in normalized)
+	const resolved = resolveFlagCondition(normalized, { score: 0.9, fallback: true })
+	assert.ok('all' in resolved)
+	assert.deepEqual(resolved.all[1], {
+		name: 'score',
+		project_value: 0.91,
+		op: '>',
+		rule_value: 0.9,
+	})
+	assert.equal(conditionMatches(resolved.all[0]), false)
+	assert.equal(conditionMatches(resolved), false)
+	assert.equal(condition.conditions[1].passed, false)
+})
+
+test('collects tunable values only from the current condition when both fields exist', () => {
+	const condition: LegacyFlagCondition = {
+		kind: 'all',
+		passed: false,
+		conditions: [
+			score,
+			{
+				kind: 'any',
+				passed: true,
+				conditions: [{ param: 'enabled', op: '==', value: false, threshold: false, passed: true }],
+			},
+		],
+	}
+	const result: ProjectFlagRunResult = {
+		project: { id: 'project', title: 'Project', slug: null, icon_url: null },
+		rules: {
+			rule: {
+				name: 'Rule',
+				flags: [
+					{
+						key: 'flag',
+						flag_outcome: 'manual_review',
+						reason: null,
+						retain_when_resolved: false,
+						flag_when: condition,
+						checks: [{ ...score, param: 'legacy_only' }],
+					},
+				],
+				log: [],
+				error: null,
+			},
+		},
+		effective_flags: [],
+		num_flags: 0,
+		proposed_review_outcome: null,
+		error: null,
+		evaluated_at: '',
+	}
+	assert.deepEqual(
+		collectTuningParameters([result]).parameters.map(({ name, initial }) => [name, initial]),
+		[
+			['enabled', false],
+			['score', 0.95],
+		],
+	)
+})
+
+test('evaluates current conditions without stored results and preserves explicit candidate outcomes', () => {
+	const condition: FlagCondition = {
+		all: [
+			{ name: 'files', project_value: 0, op: '>', rule_value: 0 },
+			{
+				any: [
+					{ name: 'category', project_value: false, op: '==', rule_value: false },
+					{ name: 'absent', project_value: null, op: '!=', rule_value: true },
+				],
+			},
+		],
+	}
+	assert.equal(flagPasses({ flag_when: condition }, {}), false)
+	assert.equal(flagPasses({ flag_when: condition }, { files: -1 }), true)
+	assert.equal(flagPasses({ flag_when: condition }, { files: -1, category: true }), false)
+	assert.equal(candidateResult({ would_flag: false, passed: true }), false)
+	assert.equal(candidateResult({ passed: true }), true)
+	assert.equal(flagPasses({ would_flag: false }, {}), false)
+	assert.equal(flagPasses({}, {}), true)
+})

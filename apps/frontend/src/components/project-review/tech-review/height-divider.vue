@@ -2,50 +2,96 @@
 import { useElementSize } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
+import { useDividerDrag } from './use-divider-drag'
+
 const height = defineModel<number | null>({ required: true })
+const props = withDefaults(
+	defineProps<{
+		heightProperty: string
+		label?: string
+		side?: 'top' | 'bottom'
+		min?: number
+		reserve?: number
+		unit?: 'px' | 'percent'
+	}>(),
+	{ label: 'Resize traces height', side: 'top', min: 0, unit: 'px' },
+)
 const divider = ref<HTMLElement>()
 const parent = computed(() => divider.value?.parentElement)
-const pane = computed(() => divider.value?.previousElementSibling as HTMLElement | undefined)
+const pane = computed(
+	() =>
+		(props.side === 'bottom'
+			? divider.value?.nextElementSibling
+			: divider.value?.previousElementSibling) as HTMLElement | undefined,
+)
 const { height: parentHeight } = useElementSize(parent)
 const { height: paneHeight } = useElementSize(pane)
-const maximum = computed(() => Math.floor(parentHeight.value / 2))
-const drag = ref<{ pointerId: number; y: number; height: number }>()
+function maxHeight(available: number, handleSize: number) {
+	return Math.max(
+		props.min,
+		Math.floor(
+			props.reserve === undefined ? available / 2 : available - props.reserve - handleSize,
+		),
+	)
+}
+const isPercentage = computed(() => props.unit === 'percent')
+const handleHeight = computed(() => divider.value?.offsetHeight ?? 0)
+const availableHeight = computed(() => parentHeight.value - handleHeight.value)
+const maximum = computed(() =>
+	isPercentage.value ? 100 - props.min : maxHeight(parentHeight.value, handleHeight.value),
+)
+const currentSize = computed(() => {
+	if (!isPercentage.value) return paneHeight.value
+	if (availableHeight.value <= 0) return height.value ?? 50
+	return Math.max(
+		props.min,
+		Math.min(maximum.value, (paneHeight.value / availableHeight.value) * 100),
+	)
+})
+const direction = computed(() => (props.side === 'bottom' ? -1 : 1))
+const drag = useDividerDrag()
+const { dragging } = drag
 
 function update(value: number) {
-	height.value = Math.round(Math.max(0, Math.min(maximum.value, value)))
+	const bounded = Math.max(props.min, Math.min(maximum.value, value))
+	height.value = isPercentage.value ? Math.round(bounded * 100) / 100 : Math.round(bounded)
 }
 
 function start(event: PointerEvent) {
 	if (event.button !== 0 || !event.isPrimary) return
-	event.preventDefault()
 	const element = event.currentTarget as HTMLElement
-	drag.value = { pointerId: event.pointerId, y: event.clientY, height: paneHeight.value }
-	element.setPointerCapture(event.pointerId)
-}
-
-function move(event: PointerEvent) {
-	if (drag.value?.pointerId !== event.pointerId) return
-	update(drag.value.height + event.clientY - drag.value.y)
-}
-
-function stop(event: PointerEvent) {
-	if (drag.value?.pointerId !== event.pointerId) return
-	drag.value = undefined
-	const element = event.currentTarget as HTMLElement
-	if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId)
+	const container = element.parentElement
+	if (!container || !pane.value) return
+	const available = container.clientHeight - element.offsetHeight
+	if (isPercentage.value && available <= 0) return
+	drag.start(event, {
+		axis: 'y',
+		direction: direction.value,
+		size: pane.value.offsetHeight,
+		min: isPercentage.value ? (available * props.min) / 100 : props.min,
+		max: isPercentage.value
+			? (available * maximum.value) / 100
+			: maxHeight(container.clientHeight, element.offsetHeight),
+		container,
+		property: props.heightProperty,
+		commit: (size) => {
+			if (isPercentage.value) update((size / available) * 100)
+			else height.value = size
+		},
+	})
 }
 
 function keydown(event: KeyboardEvent) {
-	const step = event.shiftKey ? 50 : 10
+	const step = (event.shiftKey ? 5 : 1) * (isPercentage.value ? 1 : 10)
 	switch (event.key) {
 		case 'ArrowUp':
-			update(paneHeight.value - step)
+			update(currentSize.value - step * direction.value)
 			break
 		case 'ArrowDown':
-			update(paneHeight.value + step)
+			update(currentSize.value + step * direction.value)
 			break
 		case 'Home':
-			update(0)
+			update(props.min)
 			break
 		case 'End':
 			update(maximum.value)
@@ -63,17 +109,18 @@ function keydown(event: KeyboardEvent) {
 		role="separator"
 		tabindex="0"
 		aria-orientation="horizontal"
-		aria-label="Resize traces height"
-		:aria-valuemin="0"
+		:aria-label="label"
+		:aria-valuemin="min"
 		:aria-valuemax="maximum"
-		:aria-valuenow="Math.round(paneHeight)"
+		:aria-valuenow="Math.round(currentSize)"
+		:aria-valuetext="isPercentage ? `${Math.round(currentSize)}%` : undefined"
 		class="height-divider relative h-4 shrink-0 cursor-row-resize touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
-		:class="{ 'is-dragging': drag }"
+		:class="{ 'is-dragging': dragging }"
 		@pointerdown="start"
-		@pointermove="move"
-		@pointerup="stop"
-		@pointercancel="stop"
-		@lostpointercapture="stop"
+		@pointermove="drag.move"
+		@pointerup="drag.stop"
+		@pointercancel="drag.stop"
+		@lostpointercapture="drag.stop"
 		@keydown="keydown"
 		@dblclick.prevent="height = null"
 	/>

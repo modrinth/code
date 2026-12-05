@@ -165,6 +165,13 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	public async deployRun(id: string): Promise<ProjectFlagDeployment> {
+		return this.client.request<ProjectFlagDeployment>(
+			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/deploy`,
+			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
+		)
+	}
+
 	public async deployStaging(): Promise<ProjectFlagDeployment> {
 		return this.client.request<ProjectFlagDeployment>('/moderation/project-flag/deployment', {
 			api: 'labrinth',
@@ -172,13 +179,6 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			method: 'POST',
 			retry: false,
 		})
-	}
-
-	public async deployRun(id: string): Promise<ProjectFlagDeployment> {
-		return this.client.request<ProjectFlagDeployment>(
-			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/deploy`,
-			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
-		)
 	}
 
 	public async deleteRun(id: string): Promise<void> {
@@ -191,6 +191,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 	public async getRunResults(
 		id: string,
 		params: ListProjectFlagRunResultsParams = {},
+		signal?: AbortSignal,
 	): Promise<ProjectFlagRunResults> {
 		return this.client.request<ProjectFlagRunResults>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/results`,
@@ -199,6 +200,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'QUERY',
 				body: params,
+				signal,
 			},
 		)
 	}
@@ -217,6 +219,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			version: 'internal',
 			method: 'POST',
 			body: data,
+			retry: false,
 		})
 	}
 
@@ -226,10 +229,15 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			version: 'internal',
 			method: 'PUT',
 			body: data,
+			retry: false,
 		})
 	}
 
-	public async evalRule(data: EvalProjectFlagRuleRequest): Promise<ProjectFlagEvaluationResult[]> {
+	public async evalRule(
+		data: EvalProjectFlagRuleRequest,
+		signal?: AbortSignal,
+	): Promise<ProjectFlagEvaluationResult[]> {
+		const timeout = 60_000
 		return this.client.request<ProjectFlagEvaluationResult[]>(
 			'/moderation/project-flag/rule/eval',
 			{
@@ -237,6 +245,9 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'POST',
 				body: data,
+				timeout,
+				signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : undefined,
+				retry: false,
 			},
 		)
 	}
