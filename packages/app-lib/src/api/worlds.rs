@@ -196,6 +196,10 @@ pub async fn get_recent_worlds(
     limit: usize,
     display_statuses: EnumSet<DisplayStatus>,
 ) -> Result<Vec<WorldWithInstance>> {
+    if limit == 0 {
+        return Ok(Vec::new());
+    }
+
     let state = State::get().await?;
     let instances_dir = state.directories.instances_dir();
 
@@ -203,14 +207,7 @@ pub async fn get_recent_worlds(
     instances.sort_by_key(|x| Reverse(x.instance.last_played));
 
     let mut result = Vec::with_capacity(limit);
-
-    let mut least_recent_time = None;
     for instance in instances {
-        if result.len() >= limit
-            && instance.instance.last_played < least_recent_time
-        {
-            break;
-        }
         let instance_id = &instance.instance.id;
         let instance_path = &instance.instance.path;
         let instance_dir = instances_dir.join(instance_path);
@@ -224,32 +221,18 @@ pub async fn get_recent_worlds(
             );
             continue;
         }
-        for world in instance_worlds? {
-            let is_older = least_recent_time.is_none()
-                || world.last_played < least_recent_time;
-            if result.len() >= limit && is_older {
-                continue;
-            }
-            if !display_statuses.contains(world.display_status) {
-                continue;
-            }
-            if is_older {
-                least_recent_time = world.last_played;
-            }
-            result.push(WorldWithInstance {
+        result.extend(instance_worlds?.into_iter().filter_map(|world| {
+            (world.last_played.is_some()
+                && display_statuses.contains(world.display_status))
+            .then(|| WorldWithInstance {
                 instance_id: instance_id.clone(),
                 world,
-            });
-        }
-        if result.len() > limit {
-            result.sort_by_key(|x| Reverse(x.world.last_played));
-            result.truncate(limit);
-        }
+            })
+        }));
+        result.sort_by_key(|x| Reverse(x.world.last_played));
+        result.truncate(limit);
     }
 
-    if result.len() <= limit {
-        result.sort_by_key(|x| Reverse(x.world.last_played));
-    }
     Ok(result)
 }
 

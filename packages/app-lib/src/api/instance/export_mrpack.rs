@@ -31,6 +31,7 @@ const DEFAULT_SELECTED_EXPORT_PATH_PREFIXES: &[&str] = &[
     "mods",
     "datapacks",
     "resourcepacks",
+    "texturepacks",
     "shaderpacks",
     "config",
 ];

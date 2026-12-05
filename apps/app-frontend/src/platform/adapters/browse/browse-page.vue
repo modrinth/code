@@ -178,6 +178,7 @@ const linkedInstanceProjectQuery = useQuery(
 	})),
 )
 const installedProjectIds: Ref<string[] | null> = ref(null)
+let installedProjectIdsRequest = 0
 const instanceHideInstalled = ref(route.query.ai === 'true')
 const newlyInstalled = ref<string[]>([])
 const hiddenInstanceProjectIds = ref<Set<string>>(new Set())
@@ -321,7 +322,15 @@ watchServerContextChanges()
 await initInstanceContext()
 
 async function refreshInstalledProjectIds() {
-	if (!route.query.i) {
+	const request = ++installedProjectIdsRequest
+	const instanceId = route.query.i as string | undefined
+	const from = route.query.from
+	const isCurrent = () =>
+		request === installedProjectIdsRequest &&
+		instanceId === route.query.i &&
+		from === route.query.from
+
+	if (!instanceId) {
 		const instances = await queryClient
 			.fetchQuery({
 				networkMode: 'always' as const,
@@ -330,7 +339,7 @@ async function refreshInstalledProjectIds() {
 				staleTime: 0,
 			})
 			.catch(handleError)
-		if (!instances) return
+		if (!instances || !isCurrent()) return
 
 		const ids = instances
 			.map((gameInstance) => gameInstance.link?.project_id)
@@ -340,17 +349,16 @@ async function refreshInstalledProjectIds() {
 		return
 	}
 
-	if (route.query.from === 'worlds') {
-		const targetInstanceId = route.query.i as string
+	if (from === 'worlds') {
 		const worlds = await queryClient
 			.fetchQuery({
 				networkMode: 'always' as const,
-				queryKey: instanceKeys.installedProjectIds(targetInstanceId, 'worlds'),
-				queryFn: () => get_instance_worlds(targetInstanceId),
+				queryKey: instanceKeys.installedProjectIds(instanceId, 'worlds'),
+				queryFn: () => get_instance_worlds(instanceId),
 				staleTime: 0,
 			})
 			.catch(handleError)
-		if (!worlds) return
+		if (!worlds || !isCurrent()) return
 
 		const serverProjectIds = worlds
 			.filter((w) => w.type === 'server' && 'project_id' in w && w.project_id)
@@ -360,16 +368,15 @@ async function refreshInstalledProjectIds() {
 		return
 	}
 
-	const targetInstanceId = route.query.i as string
 	const ids = await queryClient
 		.fetchQuery({
 			networkMode: 'always' as const,
-			queryKey: instanceKeys.installedProjectIds(targetInstanceId, 'content'),
-			queryFn: () => getInstalledProjectIds(targetInstanceId),
+			queryKey: instanceKeys.installedProjectIds(instanceId, 'content'),
+			queryFn: () => getInstalledProjectIds(instanceId),
 			staleTime: 0,
 		})
 		.catch(handleError)
-	if (!ids) return
+	if (!ids || !isCurrent()) return
 
 	debugLog('installedProjectIds loaded', { count: ids.length })
 	installedProjectIds.value = ids
@@ -716,23 +723,22 @@ watch(
 	{ immediate: true },
 )
 
-watch(
-	() => route.query.i,
-	async (nextInstanceId, previousInstanceId) => {
-		if (!route.path.startsWith('/browse') || nextInstanceId === previousInstanceId) return
-		if (!nextInstanceId) {
-			resetInstanceContext()
-			return
-		}
+watch([() => route.query.i, () => route.query.from], async ([nextInstanceId]) => {
+	if (!route.path.startsWith('/browse')) return
+	if (!nextInstanceId) {
+		resetInstanceContext()
+		return
+	}
 
-		installedProjectIds.value = null
-		hiddenInstanceProjectIdsInitialized.value = false
-		await Promise.all([instanceQuery.suspense().catch(handleError), refreshInstalledProjectIds()])
-		if (instance.value?.link?.project_id) {
-			await linkedInstanceProjectQuery.suspense().catch(handleError)
-		}
-	},
-)
+	installedProjectIds.value = null
+	newlyInstalled.value = []
+	hiddenInstanceProjectIds.value = new Set()
+	hiddenInstanceProjectIdsInitialized.value = false
+	await Promise.all([instanceQuery.suspense().catch(handleError), refreshInstalledProjectIds()])
+	if (instance.value?.link?.project_id) {
+		await linkedInstanceProjectQuery.suspense().catch(handleError)
+	}
+})
 
 const selectableProjectTypes = computed(() => {
 	let dataPacks = false,
@@ -1127,14 +1133,18 @@ function getCardActions(
 			color: 'brand',
 			type: 'outlined',
 			onClick: async () => {
+				const targetInstance = instance.value
+				const targetFrom = route.query.from
+				const isCurrent = () =>
+					targetInstance?.id === instance.value?.id && targetFrom === route.query.from
 				setProjectInstalling(projectResult.project_id, true)
 				try {
-					const selectedInstall = instance.value
+					const selectedInstall = targetInstance
 						? await chooseInstanceInstallVersion(projectResult, currentProjectType)
 						: isModpack
 							? await chooseFilterMatchingInstallVersion(projectResult, currentProjectType)
 							: { versionId: null as string | null }
-					if (selectedInstall === null) {
+					if (selectedInstall === null || !isCurrent()) {
 						setProjectInstalling(projectResult.project_id, false)
 						return
 					}
@@ -1142,11 +1152,11 @@ function getCardActions(
 					await installVersion(
 						projectResult.project_id,
 						selectedInstall.versionId,
-						instance.value ? instance.value.id : null,
+						targetInstance?.id ?? null,
 						'SearchCard',
 						(versionId, installedProjectIds) => {
 							setProjectInstalling(projectResult.project_id, false)
-							if (versionId) {
+							if (versionId && isCurrent()) {
 								onSearchResultsInstalled(installedProjectIds ?? [projectResult.project_id])
 							}
 						},
@@ -1154,9 +1164,9 @@ function getCardActions(
 							router.push(`/instance/${profile}`)
 						},
 						{
-							preferredLoader: instance.value?.loader ?? selectedPreferences.loaders?.[0],
+							preferredLoader: targetInstance?.loader ?? selectedPreferences.loaders?.[0],
 							preferredGameVersion:
-								instance.value?.game_version ?? selectedPreferences.gameVersions?.[0],
+								targetInstance?.game_version ?? selectedPreferences.gameVersions?.[0],
 						},
 					)
 				} catch (err) {

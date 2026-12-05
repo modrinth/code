@@ -97,7 +97,7 @@ import {
 	useVIntl,
 } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 
 import { jreQueryOptions } from '@/features/java/queries'
 import { autoInstallJava } from '@/platform/app-lib/jre/commands'
@@ -193,6 +193,10 @@ const emit = defineEmits<{
 
 const queryClient = useQueryClient()
 
+let selectionRequest = 0
+onBeforeUnmount(() => {
+	selectionRequest++
+})
 const path = computed(() => props.modelValue?.path ?? '')
 const editingPath = ref(false)
 const pathDraft = ref('')
@@ -204,8 +208,10 @@ const { data: jre } = useQuery(
 )
 
 const installJavaMutation = useMutation({
-	mutationFn: autoInstallJava,
-	onSuccess: (installedPath) => selectPath(installedPath),
+	mutationFn: ({ version }: { version: number; request: number }) => autoInstallJava(version),
+	onSuccess: (installedPath, { request }) => {
+		if (request === selectionRequest) return selectPath(installedPath)
+	},
 	onError: handleError,
 })
 const installingJava = computed(() => installJavaMutation.isPending.value)
@@ -251,13 +257,17 @@ function fallbackSelection(selectedPath: string): JavaSelection {
 }
 
 function selectJre(selected: JavaVersion) {
+	selectionRequest++
 	queryClient.setQueryData(jreQueryOptions(selected.path).queryKey, selected)
 	emit('update:modelValue', selected)
 }
 
 async function selectPath(selectedPath: string) {
+	const request = ++selectionRequest
 	const result = await queryClient.fetchQuery({ ...jreQueryOptions(selectedPath), staleTime: 0 })
-	emit('update:modelValue', result ?? fallbackSelection(selectedPath))
+	if (request === selectionRequest) {
+		emit('update:modelValue', result ?? fallbackSelection(selectedPath))
+	}
 }
 
 async function browse() {
@@ -281,8 +291,12 @@ async function commitPath() {
 	editingPath.value = false
 
 	const newPath = pathDraft.value.trim()
-	if (newPath === path.value) return
+	if (newPath === path.value) {
+		selectionRequest++
+		return
+	}
 	if (!newPath) {
+		selectionRequest++
 		emit('update:modelValue', { ...props.modelValue, path: '' })
 		return
 	}
@@ -308,6 +322,6 @@ async function copyPath() {
 
 function installRecommended() {
 	if (!props.version || installingJava.value) return
-	installJavaMutation.mutate(props.version)
+	installJavaMutation.mutate({ version: props.version, request: ++selectionRequest })
 }
 </script>

@@ -3,8 +3,9 @@ use crate::state::JavaVersion;
 use futures::prelude::*;
 use std::env;
 use std::path::PathBuf;
-use std::process::Command;
+use std::time::Duration;
 use std::{collections::HashSet, path::Path};
+use tokio::process::Command;
 use tokio::task::JoinError;
 
 use crate::get_resource_file;
@@ -230,6 +231,9 @@ pub const JAVA_BIN: &str = if cfg!(target_os = "windows") {
 };
 
 const MAX_JAVA_CHECK_STDERR_CHARS: usize = 500;
+const JAVA_CHECK_TIMEOUT: Duration = Duration::from_secs(10);
+#[cfg(target_os = "windows")]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 // For each example filepath in 'paths', perform check_java_at_filepath, checking each one concurrently
 // and returning a JavaVersion for every valid path that points to a java bin
@@ -255,31 +259,43 @@ pub async fn check_java_at_filepath(path: &Path) -> crate::Result<JavaVersion> {
     // If it fails, this path does not exist and None is returned (no Java here)
     let path = io::canonicalize(path)?;
 
-    // Checks for existence of Java at this filepath
-    // Adds JAVA_BIN to the end of the path if it is not already there
-    let java = if path
-        .file_name()
-        .and_then(|x| x.to_str())
-        .is_some_and(|x| x != JAVA_BIN)
-    {
+    let java = if path.is_dir() {
         path.join(JAVA_BIN)
-    } else {
+    } else if path.file_name().and_then(|name| name.to_str()).is_some_and(
+        |name| {
+            if cfg!(target_os = "windows") {
+                name.eq_ignore_ascii_case(JAVA_BIN)
+                    || name.eq_ignore_ascii_case("java.exe")
+            } else {
+                name == JAVA_BIN
+            }
+        },
+    ) {
         path
+    } else {
+        return Err(JREError::NoExecutable(path).into());
     };
 
-    if !java.exists() {
+    if !java.is_file() {
         return Err(JREError::NoExecutable(java).into());
     };
 
     let (_temp, file_path) =
         get_resource_file!(env "JAVA_JARS_DIR" / "theseus.jar")?;
 
-    let output = Command::new(&java)
+    let mut command = Command::new(&java);
+    command
         .arg("-cp")
         .arg(file_path)
         .arg("com.modrinth.theseus.JavaInfo")
         .env_remove("_JAVA_OPTIONS")
-        .output()?;
+        .kill_on_drop(true);
+    #[cfg(target_os = "windows")]
+    command.creation_flags(CREATE_NO_WINDOW);
+
+    let output = tokio::time::timeout(JAVA_CHECK_TIMEOUT, command.output())
+        .await
+        .map_err(|_| JREError::JavaCheckTimedOut(java.clone()))??;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
 
@@ -354,6 +370,9 @@ pub enum JREError {
 
     #[error("No executable found at {0}")]
     NoExecutable(PathBuf),
+
+    #[error("Java version check timed out at {0}")]
+    JavaCheckTimedOut(PathBuf),
 
     #[error("Could not check Java version at path {path} ({status}): {stderr}")]
     FailedJavaCheck {

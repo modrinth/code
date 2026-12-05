@@ -2,6 +2,7 @@
 import { SpinnerIcon } from '@modrinth/assets'
 import { Button, commonMessages, defineMessages, Input, useVIntl } from '@modrinth/ui'
 
+import { formatJavaArgs, parseJavaArgs } from '@/features/java/java-arguments'
 import MemorySlider from '@/features/java/memory-slider.vue'
 import { parseEnvVars, serializeEnvVars } from '@/helpers/settings'
 
@@ -12,14 +13,18 @@ const { formatMessage } = useVIntl()
 const { settings, settingsQuery } = useDefaultInstanceSettings(
 	(value) => ({
 		memory: { ...value.memory },
-		launchArgs: value.extra_launch_args.join(' '),
+		launchArgs: formatJavaArgs(value.extra_launch_args),
 		envVars: serializeEnvVars(value.custom_env_vars),
 	}),
-	(value) => ({
-		memory: { ...value.memory },
-		extra_launch_args: value.launchArgs.trim().split(/\s+/).filter(Boolean),
-		custom_env_vars: parseEnvVars(value.envVars),
-	}),
+	(value) => {
+		const launchArgs = parseJavaArgs(value.launchArgs)
+		if (launchArgs === null) return null
+		return {
+			memory: { ...value.memory },
+			extra_launch_args: launchArgs,
+			custom_env_vars: parseEnvVars(value.envVars),
+		}
+	},
 )
 
 const messages = defineMessages({

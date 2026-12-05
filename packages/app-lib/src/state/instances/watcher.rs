@@ -340,12 +340,8 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                                     let sync_content = first_file_name
                                         .as_ref()
                                         .is_some_and(|name| {
-                                            ProjectType::iterator().any(
-                                                |project_type| {
-                                                    *name
-                                                        == project_type
-                                                            .get_folder()
-                                                },
+                                            ProjectType::content_folders().any(
+                                                |(_, folder)| *name == folder,
                                             )
                                         });
                                     if sync_content {
@@ -505,12 +501,9 @@ pub(crate) async fn watch_instance_folder(
 }
 
 fn watched_subpaths() -> impl Iterator<Item = &'static str> {
-    ProjectType::iterator().map(|x| x.get_folder()).chain([
-        "crash-reports",
-        "saves",
-        "screenshots",
-        CONFIG_DIRECTORY,
-    ])
+    ProjectType::content_folders()
+        .map(|(_, folder)| folder)
+        .chain(["crash-reports", "saves", "screenshots", CONFIG_DIRECTORY])
 }
 
 pub(crate) async fn unwatch_instance_folder(

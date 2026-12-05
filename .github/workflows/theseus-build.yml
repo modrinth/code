@@ -220,6 +220,21 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
 
+      - name: Sign Linux package updates
+        if: contains(matrix.artifact-target-name, 'linux') && startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+        run: |
+          app_version=$(node -p "require('./apps/app-frontend/package.json').version")
+          for package in "$PWD"/target/release/bundle/deb/*.deb "$PWD"/target/release/bundle/rpm/*.rpm; do
+            test -f "$package"
+            if [ ! -s "$package.sig" ]; then
+              pnpm --filter=@modrinth/app run tauri signer sign --app-version "$app_version" "$package"
+            fi
+            test -s "$package.sig"
+          done
+
       - name: Build Windows app
         run: |
           [System.Convert]::FromBase64String("$env:DIGICERT_ONE_SIGNER_CLIENT_CERTIFICATE_BASE64") | Set-Content -Path signer-client-cert.p12 -AsByteStream

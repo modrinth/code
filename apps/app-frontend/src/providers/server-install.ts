@@ -31,7 +31,7 @@ export interface ServerInstallContext {
 	stopInstallingServer: (projectId: string) => void
 	isServerInstalling: (projectId: string) => boolean
 	installServerProject: (serverProjectId: string, options?: { sandbox?: boolean }) => Promise<void>
-	playServerProject: (projectId: string) => Promise<void>
+	playServerProject: (projectId: string, instanceId?: string) => Promise<void>
 	setInstallToPlayModal: (
 		ref: ModalRef<
 			(
@@ -267,7 +267,7 @@ export function createServerInstall(opts: {
 	 * - Adding server to worlds list if not already there
 	 * - Joining server
 	 */
-	async function playServerProject(projectId: string) {
+	async function playServerProject(projectId: string, selectedInstanceId?: string) {
 		const [project, projectV3] = await Promise.all([
 			get_project(projectId, 'bypass'),
 			get_project_v3(projectId, 'bypass'),
@@ -285,7 +285,10 @@ export function createServerInstall(opts: {
 		const modpackVersionId = content?.version_id ?? null
 		const recommendedGameVersion = content?.recommended_game_version
 
-		let instance = await findInstalledInstance(project.id)
+		let instance = selectedInstanceId
+			? await get(selectedInstanceId)
+			: await findInstalledInstance(project.id)
+		if (selectedInstanceId && (!instance || instance.link?.project_id !== project.id)) return
 
 		if (isVanilla && !instance) {
 			if (installingServerProjects.value.includes(projectId)) return

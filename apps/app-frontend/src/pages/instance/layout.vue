@@ -794,7 +794,7 @@ const handlePlayServer = async () => {
 	if (!instance.value?.link?.project_id || instance.value.launch_blocked) return
 	loading.value = true
 	try {
-		await playServerProject(instance.value.link.project_id)
+		await playServerProject(instance.value.link.project_id, instance.value.id)
 	} finally {
 		await refreshPlayState()
 		loading.value = false

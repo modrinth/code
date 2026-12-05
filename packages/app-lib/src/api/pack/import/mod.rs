@@ -64,13 +64,13 @@ pub async fn get_importable_instances(
     base_path: PathBuf,
 ) -> crate::Result<Vec<String>> {
     // Some launchers have a different folder structure for instances
-    let instances_subfolder = match launcher_type {
+    let instances_folder = match launcher_type {
         ImportLauncherType::GDLauncher | ImportLauncherType::ATLauncher => {
-            "instances".to_string()
+            base_path.join("instances")
         }
-        ImportLauncherType::Curseforge => "Instances".to_string(),
+        ImportLauncherType::Curseforge => base_path.join("Instances"),
         ImportLauncherType::MultiMC | ImportLauncherType::PrismLauncher => {
-            mmc_instances_subfolder(launcher_type, &base_path).await
+            mmc_import_paths(launcher_type, &base_path).await.1
         }
         ImportLauncherType::Unknown => {
             let types = [
@@ -93,11 +93,13 @@ pub async fn get_importable_instances(
         }
     };
 
-    let instances_folder = base_path.join(&instances_subfolder);
     let mut instances = Vec::new();
-    let mut dir = io::read_dir(&instances_folder).await.context(ErrorKind::InputError(format!(
-        "invalid {launcher_type} launcher path, could not find '{instances_subfolder}' subfolder"
-    )))?;
+    let mut dir = io::read_dir(&instances_folder).await.context(
+        ErrorKind::InputError(format!(
+            "invalid {launcher_type} launcher path, could not read {}",
+            instances_folder.display()
+        )),
+    )?;
     while let Some(entry) = dir
         .next_entry()
         .await
@@ -117,18 +119,34 @@ pub async fn get_importable_instances(
     Ok(instances)
 }
 
-async fn mmc_instances_subfolder(
+async fn mmc_import_paths(
     launcher_type: ImportLauncherType,
-    base_path: &Path,
-) -> String {
+    selected_path: &Path,
+) -> (PathBuf, PathBuf) {
     let config = if launcher_type == ImportLauncherType::MultiMC {
         "multimc.cfg"
     } else {
         "prismlauncher.cfg"
     };
-    mmc::get_instances_subpath(base_path.join(config))
-        .await
-        .unwrap_or_else(|| "instances".to_string())
+    if let Some(subfolder) =
+        mmc::get_instances_subpath(selected_path.join(config)).await
+    {
+        return (selected_path.to_path_buf(), selected_path.join(subfolder));
+    }
+
+    if let Some(parent) = selected_path.parent() {
+        let subfolder = mmc::get_instances_subpath(parent.join(config))
+            .await
+            .unwrap_or_else(|| "instances".to_string());
+        if let Ok(instances_path) = io::canonicalize(parent.join(subfolder))
+            && io::canonicalize(selected_path)
+                .is_ok_and(|path| path == instances_path)
+        {
+            return (parent.to_path_buf(), selected_path.to_path_buf());
+        }
+    }
+
+    (selected_path.to_path_buf(), selected_path.join("instances"))
 }
 
 pub(crate) fn import_instance_with_reporter(
@@ -161,12 +179,11 @@ async fn import_instance_inner(
     };
     let res = match launcher_type {
         ImportLauncherType::MultiMC | ImportLauncherType::PrismLauncher => {
-            let instance_path = base_path
-                .join(mmc_instances_subfolder(launcher_type, &base_path).await)
-                .join(instance_folder);
+            let (launcher_path, instances_path) =
+                mmc_import_paths(launcher_type, &base_path).await;
             mmc::import_mmc(
-                base_path,     // path to base mmc folder
-                instance_path, // path to the instance's folder
+                launcher_path,
+                instances_path.join(instance_folder),
                 instance_id,
                 reporter.clone(),
                 details.clone(),

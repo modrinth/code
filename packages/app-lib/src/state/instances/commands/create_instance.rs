@@ -30,6 +30,7 @@ pub struct CreateInstance {
 
 pub(crate) async fn create_instance(
     input: CreateInstance,
+    launch_overrides: Option<InstanceLaunchOverrides>,
     state: &State,
 ) -> crate::Result<Instance> {
     trace!("Creating new instance. {}", input.name);
@@ -91,8 +92,13 @@ pub(crate) async fn create_instance(
             created: now,
             modified: now,
         };
-        let launch_overrides =
-            InstanceLaunchOverrides::empty(instance_id.clone());
+        let launch_overrides = match launch_overrides {
+            Some(overrides) => InstanceLaunchOverrides {
+                instance_id: instance_id.clone(),
+                ..overrides
+            },
+            None => InstanceLaunchOverrides::empty(instance_id.clone()),
+        };
 
         let mut tx = state.pool.begin_with("BEGIN IMMEDIATE").await?;
         instance_rows::insert_instance(&instance, &mut tx).await?;

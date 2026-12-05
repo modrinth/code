@@ -116,6 +116,8 @@ fn infer_project_type<R: Read + Seek>(
         }
     } else if has_shaders {
         Ok(ProjectType::ShaderPack)
+    } else if has_entry(archive, "pack.txt") {
+        Ok(ProjectType::ResourcePack)
     } else {
         Err(ErrorKind::InputError(
             "unable to infer project type for input file".to_string(),

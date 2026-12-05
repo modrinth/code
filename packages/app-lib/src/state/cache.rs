@@ -2068,47 +2068,41 @@ impl CachedEntry {
                 values
             }
             CacheValueType::SearchResultsV3 => {
-                let fetch_urls = keys
-                    .iter()
-                    .map(|x| {
-                        (
-                            x.key().to_string(),
-                            format!(
-                                "{}search{}",
-                                env!("MODRINTH_API_URL_V3"),
-                                x.key()
-                            ),
+                futures::future::try_join_all(keys.iter().map(
+                    |key| async move {
+                        let search = key.key().to_string();
+                        let body = url::form_urlencoded::parse(
+                            search.trim_start_matches('?').as_bytes(),
                         )
-                    })
-                    .collect::<Vec<_>>();
-
-                futures::future::try_join_all(fetch_urls.iter().map(
-                    |(_, url)| {
-                        fetch_json(
-                            Method::GET,
-                            url,
+                        .map(|(key, value)| {
+                            (
+                                key.into_owned(),
+                                serde_json::Value::String(value.into_owned()),
+                            )
+                        })
+                        .collect::<serde_json::Map<_, _>>();
+                        let result = fetch_json(
+                            Method::POST,
+                            concat!(env!("MODRINTH_API_URL_V3"), "search"),
                             None,
-                            None,
+                            Some(serde_json::Value::Object(body)),
                             Some("/v3/search"),
                             fetch_semaphore,
                             pool,
                         )
+                        .await?;
+
+                        Ok::<_, crate::Error>((
+                            CacheValue::SearchResultsV3(SearchResultsV3 {
+                                search,
+                                result,
+                            })
+                            .get_entry(),
+                            true,
+                        ))
                     },
                 ))
                 .await?
-                .into_iter()
-                .enumerate()
-                .map(|(index, result)| {
-                    (
-                        CacheValue::SearchResultsV3(SearchResultsV3 {
-                            search: fetch_urls[index].0.to_string(),
-                            result,
-                        })
-                        .get_entry(),
-                        true,
-                    )
-                })
-                .collect()
             }
         })
     }
