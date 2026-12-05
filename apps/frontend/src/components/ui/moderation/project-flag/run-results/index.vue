@@ -4,14 +4,6 @@
 		:flagged-count="tabCounts.flagged"
 		:tuning-run="tuningRun"
 	/>
-	<TuningPanel
-		v-if="tuningRun"
-		v-model="thresholds"
-		:parameters="tuningParameters.parameters"
-		:untunable-rules="tuningParameters.untunableRules"
-		:counts="tuningCounts"
-		:finished="run.status === 'completed' && !allResults.isFetching.value"
-	/>
 	<section class="flex min-w-0 flex-col gap-3" aria-label="Project results">
 		<Tabs
 			:tabs="resultTabs"
@@ -121,7 +113,6 @@
 				:result="selectedRow"
 				:total-rules="totalRules"
 				:tuning-outcome="selectedRow && tuningOutcomes.get(selectedRow.project.id)"
-				:original-outcome="selectedRow && originalOutcomes.get(selectedRow.project.id)"
 			/>
 		</div>
 	</section>
@@ -167,10 +158,8 @@ import {
 } from '~/composables/queries/project-flag-run'
 
 import { compareProjectIds } from '../test-projects'
-import TuningPanel from '../tuning/panel.vue'
-import { type RuleThresholds, type TuningOutcome, wouldFlag } from '../tuning/resolve-checks'
+import { wouldFlag } from '../tuning/resolve-checks'
 import { isTuningRun, previewResult } from '../tuning/run-preview'
-import { collectTuningParameters } from '../tuning/tuning-parameters'
 import ProjectDetail from './project-detail.vue'
 import ProjectList from './project-list.vue'
 import { useResultProjects, useResultProjectOwners } from './use-result-projects'
@@ -190,11 +179,8 @@ const filters = [
 	{ label: 'Approvable', category: 'approvable' },
 	{ label: 'Scan errors', category: 'errors' },
 ] as const
-const tuningFilters = [
-	{ label: 'No flags', category: 'no_flags' },
-	{ label: 'Outcome changed', category: 'changed' },
-] as const
-type Category = (typeof filters)[number]['category'] | (typeof tuningFilters)[number]['category']
+const noFlagsFilter = { label: 'No flags', category: 'no_flags' } as const
+type Category = (typeof filters)[number]['category'] | typeof noFlagsFilter.category
 
 const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'id' | 'status'> & Partial<ProjectFlagRun>
@@ -235,7 +221,7 @@ const hasFilters = computed(
 		projectTypeFilterActive.value,
 )
 const ordinaryCategory = computed(() =>
-	props.category === 'all' || props.category === 'changed' ? undefined : props.category,
+	props.category === 'all' ? undefined : props.category,
 )
 const serverFilters = computed(
 	() =>
@@ -286,29 +272,12 @@ const allResults = useQuery(
 	})),
 )
 const rawResults = computed(() => props.local?.results ?? allResults.data.value?.results)
-const thresholds = shallowRef<RuleThresholds>({})
-const tuningParameters = computed(() =>
-	collectTuningParameters(tuningRun.value ? (rawResults.value ?? []) : []),
-)
-const originalPreview = computed(() =>
-	tuningRun.value ? rawResults.value?.map((row) => previewResult(row, {})) : undefined,
-)
 const tuningPreview = computed(() =>
-	Object.keys(thresholds.value).length > 0
-		? rawResults.value?.map((row) => previewResult(row, thresholds.value))
-		: originalPreview.value,
+	tuningRun.value ? rawResults.value?.map((row) => previewResult(row, {})) : undefined,
 )
 const tuningOutcomes = computed(
 	() => new Map(tuningPreview.value?.map((row) => [row.project.id, row.outcome])),
 )
-const originalOutcomes = computed(
-	() => new Map(originalPreview.value?.map((row) => [row.project.id, row.outcome])),
-)
-const tuningCounts = computed(() => {
-	const counts: Record<TuningOutcome, number> = { approved: 0, manual_review: 0, withheld: 0 }
-	for (const outcome of tuningOutcomes.value.values()) if (outcome) counts[outcome]++
-	return counts
-})
 const localResults = computed(() => (tuningRun.value ? tuningPreview.value : props.local?.results))
 const clientSideResults = computed(() => !!props.local || tuningRun.value)
 const availableSortOptions = computed(() =>
@@ -391,8 +360,6 @@ function belongsToCategory(row: ProjectFlagRunResult, category: Category) {
 			return row.error !== null
 		case 'no_flags':
 			return row.error === null && row.num_flags === 0
-		case 'changed':
-			return tuningOutcomes.value.get(row.project.id) !== originalOutcomes.value.get(row.project.id)
 		case 'all':
 			return true
 	}
@@ -503,11 +470,8 @@ const tabCounts = computed(() => ({
 	approvable: approvableCount.value,
 	errors: errorCount.value,
 	no_flags: localResults.value?.filter((row) => belongsToCategory(row, 'no_flags')).length,
-	changed: localResults.value?.filter((row) => belongsToCategory(row, 'changed')).length,
 }))
-const availableFilters = computed(() =>
-	tuningRun.value ? [...filters, ...tuningFilters] : filters,
-)
+const availableFilters = computed(() => (tuningRun.value ? [...filters, noFlagsFilter] : filters))
 const resultTabs = computed(() =>
 	availableFilters.value.map(({ category, label }) => {
 		const count = tabCounts.value[category]

@@ -3,11 +3,7 @@
 		<section class="flex min-w-0 flex-col gap-4" aria-label="Project scan results">
 			<template v-if="result">
 				<p v-if="tuningOutcome" class="m-0 text-sm font-medium text-contrast">
-					Proposed outcome ·
-					<span v-if="originalOutcome && originalOutcome !== tuningOutcome">
-						{{ tuningOutcomeLabels[originalOutcome] }} →
-					</span>
-					{{ tuningOutcomeLabels[tuningOutcome] }}
+					Proposed outcome · {{ tuningOutcomeLabels[tuningOutcome] }}
 				</p>
 				<p v-if="totalRules && ruleEntries.length < totalRules" class="m-0 text-sm text-secondary">
 					{{ ruleEntries.length }} of {{ totalRules }} rules checked
@@ -71,7 +67,6 @@ const props = defineProps<{
 	result?: ProjectFlagRunResult
 	totalRules?: number
 	tuningOutcome?: TuningOutcome | null
-	originalOutcome?: TuningOutcome | null
 }>()
 const retainedFlags = computed(
 	() =>

@@ -155,8 +155,7 @@ const category = computed(() =>
 	route.query.tab === 'flagged' ||
 	route.query.tab === 'approvable' ||
 	route.query.tab === 'errors' ||
-	route.query.tab === 'no_flags' ||
-	route.query.tab === 'changed'
+	route.query.tab === 'no_flags'
 		? route.query.tab
 		: 'all',
 )
@@ -164,9 +163,7 @@ const selectedProjectId = computed(() =>
 	typeof route.query.project === 'string' ? route.query.project : undefined,
 )
 
-function showCategory(
-	category: 'all' | 'flagged' | 'approvable' | 'errors' | 'no_flags' | 'changed',
-) {
+function showCategory(category: 'all' | 'flagged' | 'approvable' | 'errors' | 'no_flags') {
 	return router.replace({
 		query: { ...route.query, tab: category, project: undefined },
 		hash: route.hash,
