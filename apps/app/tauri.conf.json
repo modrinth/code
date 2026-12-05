@@ -70,7 +70,6 @@
 	},
 	"app": {
 		"withGlobalTauri": false,
-		"macOSPrivateApi": true,
 		"windows": [
 			{
 				"titleBarStyle": "Overlay",
@@ -94,6 +93,9 @@
 					"$APPDATA/caches/icons/*",
 					"$APPCONFIG/caches/icons/*",
 					"$CONFIG/caches/icons/*",
+					"$APPDATA/caches/skin-renders/*",
+					"$APPCONFIG/caches/skin-renders/*",
+					"$CONFIG/caches/skin-renders/*",
 					"$APPDATA/profiles/*/saves/*/icon.png",
 					"$APPCONFIG/profiles/*/saves/*/icon.png",
 					"$CONFIG/profiles/*/saves/*/icon.png"

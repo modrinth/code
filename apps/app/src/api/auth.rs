@@ -1,6 +1,7 @@
 use crate::api::Result;
 use anyhow::Context;
 use chrono::{Duration, Utc};
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use tauri::plugin::TauriPlugin;
 use tauri::{Manager, Runtime, UserAttentionType};
@@ -93,6 +94,7 @@ enum SignInOutcome {
 async fn sign_in<R: Runtime>(
     app: &tauri::AppHandle<R>,
 ) -> theseus::Result<SignInOutcome> {
+    tracing::info!("Starting Microsoft sign-in flow");
     let flow = minecraft_auth::begin_login().await?;
 
     let start = Utc::now();
@@ -101,14 +103,17 @@ async fn sign_in<R: Runtime>(
         window.close()?;
     }
 
+    let auth_url: url::Url = flow
+        .auth_request_uri
+        .parse()
+        .context("error parsing auth redirect URL")?;
+    let current_url = Arc::new(Mutex::new(Some(auth_url.clone())));
+    let navigation_url = Arc::clone(&current_url);
+
     let window = tauri::WebviewWindowBuilder::new(
         app,
         "signin",
-        tauri::WebviewUrl::External(
-            flow.auth_request_uri
-                .parse()
-                .context("error parsing auth redirect URL")?,
-        ),
+        tauri::WebviewUrl::External(auth_url),
     )
     .title("Sign into Modrinth")
     .always_on_top(true)
@@ -116,23 +121,45 @@ async fn sign_in<R: Runtime>(
     .inner_size(1000.0, 700.0)
     .focused(true)
     .center()
+    .on_navigation(move |url| {
+        if let Ok(mut current_url) = navigation_url.lock() {
+            *current_url = Some(url.clone());
+        }
+        true
+    })
+    .on_page_load(|_, payload| {
+        tracing::debug!(
+            host = payload.url().host_str().unwrap_or(""),
+            path = payload.url().path(),
+            event = ?payload.event(),
+            "Microsoft sign-in page load"
+        );
+    })
     .build()?;
 
+    tracing::info!("Microsoft sign-in window opened");
     window.request_user_attention(Some(UserAttentionType::Critical))?;
 
     while (Utc::now() - start) < Duration::minutes(10) {
         if window.title().is_err() {
             // user closed window, cancelling flow
+            tracing::info!("Microsoft sign-in window was closed");
             return Ok(SignInOutcome::Cancelled);
         }
 
-        if window
-            .url()?
-            .as_str()
-            .starts_with("https://login.live.com/oauth20_desktop.srf")
+        let callback_url = current_url
+            .lock()
+            .ok()
+            .and_then(|current_url| current_url.clone());
+
+        if let Some(callback_url) = callback_url
+            && callback_url
+                .as_str()
+                .starts_with("https://login.live.com/oauth20_desktop.srf")
             && let Some((_, code)) =
-                window.url()?.query_pairs().find(|x| x.0 == "code")
+                callback_url.query_pairs().find(|x| x.0 == "code")
         {
+            tracing::info!("Microsoft sign-in callback received");
             window.close()?;
             let previous_users = minecraft_auth::users().await?;
             let credentials =
@@ -155,6 +182,7 @@ async fn sign_in<R: Runtime>(
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }
 
+    tracing::warn!("Microsoft sign-in timed out");
     window.close()?;
     Ok(SignInOutcome::TimedOut)
 }

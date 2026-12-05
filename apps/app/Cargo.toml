@@ -26,6 +26,7 @@ p256 = { workspace = true, features = ["ecdh"] }
 paste = { workspace = true }
 path-util = { workspace = true }
 rand = { workspace = true }
+reqwest = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 serde_with = { workspace = true }
@@ -48,10 +49,11 @@ url = { workspace = true }
 urlencoding = { workspace = true }
 uuid = { workspace = true, features = ["serde", "v4"] }
 zip = { workspace = true }
+tauri-runtime-cef = { workspace = true, features = ["devtools", "unstable"] }
 
 [dependencies.tauri]
 workspace = true
-features = ["devtools", "macos-private-api", "protocol-asset"]
+features = ["protocol-asset"]
 
 [dev-dependencies]
 rustls = { workspace = true, features = ["std"] }
@@ -66,10 +68,6 @@ tauri-plugin-updater = { workspace = true, optional = true }
 core-foundation.workspace = true
 core-graphics.workspace = true
 objc2-app-kit = { workspace = true, features = ["NSWindow"] }
-
-[target."cfg(windows)".dependencies]
-webview2-com.workspace = true
-windows-core.workspace = true
 
 [target."cfg(windows)".dependencies.windows]
 workspace = true

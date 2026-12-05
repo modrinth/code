@@ -1,5 +1,6 @@
 use crate::api::Result;
 use anyhow::{Context, anyhow};
+use reqwest;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
@@ -8,7 +9,6 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tauri::{Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
-use tauri_plugin_http::reqwest;
 use theseus::ErrorKind;
 use tokio::io::AsyncWriteExt;
 use tokio_util::sync::CancellationToken;

@@ -231,7 +231,27 @@ export function useSkinPreviewScene({
 
 		try {
 			isModelLoaded.value = false
-			const { scene: loadedScene, animations } = await new GLTFLoader().loadAsync(src)
+			// The CEF asset handler currently falls back to index.html for .gltf requests.
+			// Parse the bundled model directly so the interactive preview does not depend
+			// on fetching the model (or its placeholder textures) at runtime.
+			const model = JSON.parse(src) as {
+				images?: unknown[]
+				textures?: unknown[]
+				materials?: Array<{
+					pbrMetallicRoughness?: { baseColorTexture?: unknown }
+				}>
+			}
+			delete model.images
+			delete model.textures
+			for (const material of model.materials ?? []) {
+				if (material.pbrMetallicRoughness) {
+					delete material.pbrMetallicRoughness.baseColorTexture
+				}
+			}
+			const { scene: loadedScene, animations } = await new GLTFLoader().parseAsync(
+				JSON.stringify(model),
+				'',
+			)
 			const clonedScene = cloneSceneForRenderer(loadedScene)
 			if (isUnmounted || loadVersion !== modelLoadVersion) {
 				disposeScene(clonedScene)

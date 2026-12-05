@@ -283,9 +283,9 @@ async fn accept_auth_deeplink(command: &str) -> bool {
 
 // Remove when (and if) https://github.com/tauri-apps/tauri/issues/12022 is implemented
 pub(crate) fn tauri_convert_file_src(path: &Path) -> Result<Url> {
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "linux"))]
     const BASE: &str = "http://asset.localhost/";
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "linux")))]
     const BASE: &str = "asset://localhost/";
 
     let path = canonicalize(path)?;

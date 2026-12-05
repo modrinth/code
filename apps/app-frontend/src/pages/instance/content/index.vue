@@ -364,7 +364,6 @@ const pendingManagedContentDisableItems = ref<ContentItem[]>([])
 const unknownFileWarningModal = ref<InstanceType<typeof UnknownFileWarningModal> | null>()
 const unknownFileName = ref('')
 let resolveUnknownFileConfirmation: ((confirmed: boolean) => void) | null = null
-let isInstallingFiles = false
 
 const modpackContentEnabled = computed(
 	() =>
@@ -743,30 +742,15 @@ async function handleUploadFiles() {
 	if (!instance.value || instance.value.content_locked) return
 	const files = await open({ multiple: true })
 	if (!files) return
-	const paths: string[] = []
+	const selectedFiles: Array<{ path: string; filename: string }> = []
 	for (const file of files) {
 		const path = (file as { path?: string }).path ?? file
-		if (typeof path === 'string') paths.push(path)
+		if (typeof path !== 'string') continue
+		selectedFiles.push({
+			path,
+			filename: path.split(/[\\/]/).pop() ?? path,
+		})
 	}
-	await installFilesFromPaths(paths)
-}
-
-async function installFilesFromPaths(paths: string[]) {
-	if (isInstallingFiles) return
-	isInstallingFiles = true
-	try {
-		await addFilesFromPaths(paths)
-	} finally {
-		isInstallingFiles = false
-	}
-}
-
-async function addFilesFromPaths(paths: string[]) {
-	if (!instance.value || paths.length === 0) return
-	const selectedFiles = paths.map((path) => ({
-		path,
-		filename: path.split(/[\\/]/).pop() ?? path,
-	}))
 
 	const fileRecognition = await Promise.all(
 		selectedFiles.map(async ({ path }) => {
@@ -1871,7 +1855,11 @@ onMounted(() => {
 	void listenNativeDragDrop(async (event) => {
 		if (event.type !== 'drop' || !instance.value || isInstanceBusy.value) return
 
-		await installFilesFromPaths(event.paths.filter((file) => !file.endsWith('.mrpack')))
+		for (const file of event.paths) {
+			if (file.endsWith('.mrpack')) continue
+			await add_project_from_path(instance.value.id, file).catch(handleError)
+		}
+		await initProjects()
 	})
 		.then((unlisten) => {
 			if (isUnmounted) {

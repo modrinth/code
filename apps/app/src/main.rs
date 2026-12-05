@@ -122,6 +122,7 @@ async fn set_restart_after_pending_update(
 
 // if Tauri app is called with arguments, then those arguments will be treated as commands
 // ie: deep links or filepaths for .mrpacks
+#[tauri_runtime_cef::cef_entry_point]
 fn main() {
     match modrinth_sandbox::helper::run_default() {
         Ok(true) => return,
@@ -168,7 +169,9 @@ fn main() {
 
     tracing::info!("Initialized tracing subscriber. Loading Modrinth App!");
 
-    let mut builder = tauri::Builder::default();
+    let cef = tauri_runtime_cef::Cef::default();
+
+    let mut builder = tauri::Builder::default().runtime(cef);
 
     #[cfg(target_os = "macos")]
     {
@@ -179,7 +182,7 @@ fn main() {
 
     #[cfg(feature = "updater")]
     {
-        use tauri_plugin_http::reqwest::header::{HeaderValue, USER_AGENT};
+        use reqwest::header::{HeaderValue, USER_AGENT};
         use theseus::launcher_user_agent;
         builder = builder.plugin(
             tauri_plugin_updater::Builder::new()
@@ -489,24 +492,6 @@ fn main() {
         }
         Err(e) => {
             tracing::error!("Error while running tauri application: {:?}", e);
-
-            #[cfg(target_os = "windows")]
-            {
-                // tauri doesn't expose runtime errors, so matching a string representation seems like the only solution
-                if format!("{e:?}").contains(
-                    "Runtime(CreateWebview(WebView2Error(WindowsError",
-                ) {
-                    DialogBuilder::message()
-                        .set_level(MessageLevel::Error)
-                        .set_title("Initialization error")
-                        .set_text("Your Microsoft Edge WebView2 installation is corrupt.\n\nMicrosoft Edge WebView2 is required to run Modrinth App.\n\nLearn how to repair it at https://support.modrinth.com/en/articles/8797765-corrupted-microsoft-edge-webview2-installation")
-                        .alert()
-                        .show()
-                        .unwrap();
-
-                    panic!("webview2 initialization failed")
-                }
-            }
 
             DialogBuilder::message()
                 .set_level(MessageLevel::Error)

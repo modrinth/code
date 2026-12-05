@@ -1,12 +1,12 @@
 use crate::api::Result;
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use std::path::Path;
 use theseus::minecraft_skins::{
     self, Bytes, Cape, MinecraftSkinVariant, Skin, SkinEars, UrlOrBlob,
 };
 use url::Url;
-
-use super::utils::tauri_convert_file_src;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("minecraft-skins")
@@ -163,7 +163,7 @@ pub async fn render_skin_preview(
     let path =
         minecraft_skins::render_skin_preview(&skin, cape_texture.as_ref())
             .await?;
-    Ok(tauri_convert_file_src(&path)?.to_string())
+    png_data_url(&path).await
 }
 
 /// `invoke('plugin:minecraft-skins|render_skin_head', skin)`
@@ -172,7 +172,12 @@ pub async fn render_skin_preview(
 #[tauri::command]
 pub async fn render_skin_head(skin: Skin) -> Result<String> {
     let path = minecraft_skins::render_skin_head(&skin).await?;
-    Ok(tauri_convert_file_src(&path)?.to_string())
+    png_data_url(&path).await
+}
+
+async fn png_data_url(path: &Path) -> Result<String> {
+    let bytes = tokio::fs::read(path).await?;
+    Ok(format!("data:image/png;base64,{}", STANDARD.encode(bytes)))
 }
 
 /// `invoke('plugin:minecraft-skins|get_skin_ears', texture, slim)`

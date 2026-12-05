@@ -45,7 +45,7 @@ fn emit_ads_consent_required(required: bool) {
         .ok();
 }
 
-#[cfg(windows)]
+#[cfg(not(target_os = "linux"))]
 fn ads_user_agent_override_params() -> String {
     serde_json::json!({
         "userAgent": ADS_USER_AGENT,
@@ -75,62 +75,7 @@ fn ads_user_agent_override_params() -> String {
     .to_string()
 }
 
-#[cfg(windows)]
-fn configure_ads_cookie_settings(
-    core_webview2: &webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2,
-) {
-    use webview2_com::Microsoft::Web::WebView2::Win32::{
-        COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_NONE, ICoreWebView2_13,
-        ICoreWebView2Profile3,
-    };
-    use windows_core::Interface;
-
-    match core_webview2
-        .cast::<ICoreWebView2_13>()
-        .and_then(|core_webview2| unsafe { core_webview2.Profile() })
-        .and_then(|profile| profile.cast::<ICoreWebView2Profile3>())
-    {
-        Ok(profile) => {
-            if let Err(error) = unsafe {
-                profile.SetPreferredTrackingPreventionLevel(
-                    COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_NONE,
-                )
-            } {
-                tracing::warn!(
-                    ?error,
-                    "Failed to disable ads WebView2 tracking prevention"
-                );
-            }
-        }
-        Err(error) => {
-            tracing::warn!(
-                ?error,
-                "Failed to access ads WebView2 profile tracking prevention settings"
-            );
-        }
-    }
-}
-
 fn set_webview_visible<R: Runtime>(webview: &tauri::Webview<R>, visible: bool) {
-    #[cfg(not(any(windows, target_os = "macos")))]
-    {
-        _ = visible;
-    }
-
-    webview
-        .with_webview(
-            #[allow(unused_variables)]
-            move |wv| {
-                #[cfg(windows)]
-                {
-                    let controller = wv.controller();
-                    unsafe { controller.SetIsVisible(visible) }.ok();
-                }
-            },
-        )
-        .ok();
-
-    #[cfg(target_os = "macos")]
     if visible {
         webview.show().ok();
     } else {
@@ -473,8 +418,8 @@ fn sync_ads_webview_visibility<R: Runtime>(
 
 #[tauri::command]
 #[cfg(not(target_os = "linux"))]
-pub async fn init_ads_window<R: Runtime>(
-    app: tauri::AppHandle<R>,
+pub async fn init_ads_window(
+    app: tauri::AppHandle,
     dpr: f32,
     override_shown: bool,
 ) -> crate::api::Result<()> {
@@ -512,11 +457,8 @@ pub async fn init_ads_window<R: Runtime>(
             ]
             .join("\n");
 
-            #[cfg(windows)]
             let webview_url =
                 WebviewUrl::External("about:blank".parse().unwrap());
-            #[cfg(not(windows))]
-            let webview_url = WebviewUrl::External(AD_LINK.parse().unwrap());
 
             let webview = window.add_child(
                 tauri::webview::WebviewBuilder::new("ads-window", webview_url)
@@ -543,73 +485,31 @@ pub async fn init_ads_window<R: Runtime>(
 
             sync_ads_webview_visibility(&app, &state, dpr)?;
 
-            webview.with_webview(#[allow(unused_variables)] |webview2| {
-                #[cfg(windows)]
-                {
-                    use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
-                    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_8;
-                    use windows_core::Interface;
-                    use windows_core::HSTRING;
+            use tauri_runtime_cef::{
+                WebviewCefExt, allocate_devtools_message_id,
+            };
 
-                    let core_webview2 =
-                        unsafe { webview2.controller().CoreWebView2() };
+            let user_agent_message_id = allocate_devtools_message_id()?;
+            let user_agent_message = serde_json::json!({
+                "id": user_agent_message_id,
+                "method": "Emulation.setUserAgentOverride",
+                "params": serde_json::from_str::<serde_json::Value>(
+                    &ads_user_agent_override_params(),
+                )?,
+            });
+            webview.send_dev_tools_message(
+                user_agent_message.to_string().as_bytes(),
+            )?;
 
-                    if let Ok(core_webview2) = core_webview2 {
-                        configure_ads_cookie_settings(&core_webview2);
-
-                        let navigate_webview = core_webview2.clone();
-                        let handler =
-                            CallDevToolsProtocolMethodCompletedHandler::create(
-                                Box::new(move |result: windows_core::Result<()>, _| {
-                                    if let Err(error) = result {
-                                        tracing::error!(
-                                            ?error,
-                                            "Failed to override ads user-agent client hints"
-                                        );
-                                    }
-
-                                    unsafe {
-                                        navigate_webview
-                                            .Navigate(&HSTRING::from(AD_LINK))
-                                            .ok();
-                                    }
-
-                                    Ok(())
-                                }) as Box<_>,
-                            );
-
-                        unsafe {
-                            if let Err(error) = core_webview2
-                                .CallDevToolsProtocolMethod(
-                                    &HSTRING::from(
-                                        "Emulation.setUserAgentOverride",
-                                    ),
-                                    &HSTRING::from(
-                                        ads_user_agent_override_params(),
-                                    ),
-                                    &handler,
-                                )
-                            {
-                                tracing::error!(
-                                    ?error,
-                                    "Failed to install ads user-agent client hints override"
-                                );
-
-                                core_webview2.Navigate(&HSTRING::from(AD_LINK)).ok();
-                            }
-                        }
-                    }
-
-                    let webview2_controller = webview2.controller();
-                    let Ok(webview2_8) = unsafe { webview2_controller.CoreWebView2() }
-                        .and_then(|core_webview2| core_webview2.cast::<ICoreWebView2_8>())
-                    else {
-                        return;
-                    };
-
-                    unsafe { webview2_8.SetIsMuted(true) }.ok();
-                }
-            })?;
+            let mute_message_id = allocate_devtools_message_id()?;
+            let mute_message = serde_json::json!({
+                "id": mute_message_id,
+                "method": "Emulation.setAudioMuted",
+                "params": { "enabled": true },
+            });
+            webview
+                .send_dev_tools_message(mute_message.to_string().as_bytes())?;
+            webview.navigate(AD_LINK.parse()?)?;
 
             Some(webview)
         } else {
@@ -619,58 +519,6 @@ pub async fn init_ads_window<R: Runtime>(
         if webview.is_none() {
             return Ok(());
         }
-
-        // tauri::async_runtime::spawn(async move {
-        //     loop {
-        //         webview.with_webview(|wv| {
-        //             #[cfg(windows)]
-        //             {
-        //                 use webview2_com::ExecuteScriptCompletedHandler;
-
-        //                 let core_webview2 = unsafe {
-        //                     webview.controller().CoreWebView2().unwrap()
-        //                 };
-
-        //                 let handler = ExecuteScriptCompletedHandler::create(Box::new(
-        //                     move |hr: windows_core::Result<()>, result: String| {
-        //                         if hr.is_ok() {
-        //                             let hidden: bool = serde_json::from_str(&result).unwrap_or(true);
-        //                             tracing::error!("!! ads wv hidden? {}", hidden);
-        //                         }
-        //                         Ok(())
-        //                     },
-        //                 ) as Box<_>);
-
-        //                 unsafe {
-        //                     let _ = core_webview2.ExecuteScript(
-        //                         windows_core::w!("document.hidden"),
-        //                         &handler,
-        //                     );
-        //                 }
-        //             }
-
-        //             #[cfg(not(windows))]
-        //             {
-        //                 use webkit2gtk::WebViewExt;
-
-        //                 wv.inner().evaluate_javascript(
-        //                     "document.hidden",
-        //                     None,
-        //                     None,
-        //                     None::<&webkit2gtk::gio::Cancellable>,
-        //                     |result| {
-        //                         use javascriptcore::ValueExt;
-
-        //                         let hidden = result.map(|v| v.to_boolean());
-        //                         tracing::error!("!! ads wv hidden? {hidden:?}");
-        //                     },
-        //                 );
-        //             }
-        //         });
-
-        //         tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
-        //     }
-        // });
     }
 
     if state.shown

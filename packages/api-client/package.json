@@ -46,13 +46,13 @@
 	"devDependencies": {
 		"@microsoft/api-extractor": "^7.58.9",
 		"@modrinth/tooling-config": "workspace:*",
-		"@tauri-apps/plugin-http": "^2.0.0",
+		"@tauri-apps/plugin-http": "^3.0.0-alpha.3",
 		"esbuild": "0.27.2",
 		"typescript": "^5.9.3",
 		"unplugin-dts": "^1.0.3"
 	},
 	"peerDependencies": {
-		"@tauri-apps/plugin-http": "^2.0.0"
+		"@tauri-apps/plugin-http": "^3.0.0-alpha.3"
 	},
 	"peerDependenciesMeta": {
 		"@tauri-apps/plugin-http": {

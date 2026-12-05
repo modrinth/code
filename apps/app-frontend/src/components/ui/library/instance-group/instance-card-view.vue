@@ -3,7 +3,6 @@ import { Avatar, truncatedTooltip } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { useImageThumbnail } from '@/composables/use-image-thumbnail'
 import type { LibraryInstance } from '@/features/library/library-instance'
 import { getInstanceIconUrl } from '@/helpers/instance'
 
@@ -19,20 +18,9 @@ const props = withDefaults(
 	},
 )
 
-const localIcon = computed(() => {
-	const path = props.instance.icon_path
-	return path && !/^https?:/.test(path) && !path.toLowerCase().endsWith('.svg') ? path : undefined
-})
 const appSettings = useAppSettings()
 const compactMode = computed(() => appSettings.compactInstanceCards)
-const thumbnail = useImageThumbnail(
-	localIcon,
-	() => (compactMode.value ? 96 : 384),
-	() => ('modified' in props.instance ? String(props.instance.modified) : ''),
-)
-const iconSrc = computed(() =>
-	localIcon.value ? thumbnail.value : getInstanceIconUrl(props.instance.icon_path),
-)
+const iconSrc = computed(() => getInstanceIconUrl(props.instance.icon_path))
 
 const nameRef = ref<HTMLElement | null>(null)
 const versionRef = ref<HTMLElement | null>(null)
@@ -61,8 +49,6 @@ const versionRef = ref<HTMLElement | null>(null)
 				:class="[compactMode ? '!rounded-lg' : '!rounded-2xl', { 'opacity-25': dimmed }]"
 				size="100%"
 				:src="iconSrc"
-				cache-icon
-				loading="lazy"
 				:tint-by="instance.id"
 				alt=""
 				no-shadow

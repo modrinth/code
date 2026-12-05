@@ -145,6 +145,8 @@ export const TheGameAwardsIcon = _TheGameAwardsIcon
 export * from './generated-icons'
 export { default as ClassicPlayerModel } from './models/classic-player.gltf?url'
 export { default as SlimPlayerModel } from './models/slim-player.gltf?url'
+export { default as ClassicPlayerModelData } from './models/classic-player.gltf?raw'
+export { default as SlimPlayerModelData } from './models/slim-player.gltf?raw'
 
 export const DoneIllustration = _DoneIllustration
 export const EmptyIllustration = _EmptyIllustration

@@ -66,7 +66,6 @@
 		"dialog:allow-save",
 		"fs:allow-read-dir",
 		"fs:allow-read-file",
-		"fs:allow-read-text-file",
 		"fs:allow-stat",
 		"fs:allow-exists",
 		{

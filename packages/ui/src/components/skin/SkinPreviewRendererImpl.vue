@@ -60,7 +60,11 @@
 </template>
 
 <script setup lang="ts">
-import { ClassicPlayerModel, SlimPlayerModel, UnfoldHorizontalIcon } from '@modrinth/assets'
+import {
+	ClassicPlayerModelData,
+	SlimPlayerModelData,
+	UnfoldHorizontalIcon,
+} from '@modrinth/assets'
 import {
 	computed,
 	nextTick,
@@ -147,9 +151,8 @@ const hasSubtitle = computed(() => Boolean(slots.subtitle))
 const hasNametagBadge = computed(() => Boolean(slots['nametag-badge']))
 const isSubtitleWrapped = ref(false)
 const selectedModelSrc = computed(() =>
-	props.variant === 'SLIM' ? SlimPlayerModel : ClassicPlayerModel,
+	props.variant === 'SLIM' ? SlimPlayerModelData : ClassicPlayerModelData,
 )
-
 let subtitleResizeObserver: ResizeObserver | undefined
 
 function getSubtitleLayoutRoot(element: HTMLElement) {

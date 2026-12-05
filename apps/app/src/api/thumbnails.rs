@@ -2,6 +2,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::UNIX_EPOCH;
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use sha2::{Digest, Sha256};
 use tauri::{Manager, Runtime};
 use tauri_plugin_fs::FsExt;
@@ -44,7 +46,8 @@ pub async fn get_image_thumbnail<R: Runtime>(
     })
     .await
     .map_err(std::io::Error::other)??;
-    Ok(super::utils::tauri_convert_file_src(&thumbnail)?.to_string())
+    let bytes = tokio::fs::read(&thumbnail).await?;
+    Ok(format!("data:image/png;base64,{}", STANDARD.encode(bytes)))
 }
 
 fn create_thumbnail(

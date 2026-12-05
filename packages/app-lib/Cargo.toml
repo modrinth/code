@@ -98,7 +98,7 @@ sqlx = { workspace = true, features = [
 ] }
 sysinfo = { workspace = true, features = ["disk", "system"] }
 tar = { workspace = true }
-tauri = { workspace = true, features = ["unstable"], optional = true }
+tauri = { workspace = true, optional = true }
 tempfile = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = [

@@ -1,10 +1,10 @@
 use crate::api::Result;
+use reqwest;
+use reqwest::ClientBuilder;
 use std::sync::{Arc, Mutex};
 use tauri::http::HeaderValue;
 use tauri::http::header::ACCEPT;
 use tauri::{Manager, ResourceId, Runtime, Webview};
-use tauri_plugin_http::reqwest;
-use tauri_plugin_http::reqwest::ClientBuilder;
 use tauri_plugin_updater::Error;
 use tauri_plugin_updater::Update;
 use theseus::{
