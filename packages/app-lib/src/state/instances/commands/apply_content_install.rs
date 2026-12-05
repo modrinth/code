@@ -205,6 +205,14 @@ pub(crate) async fn resolve_install_plan(
         cache_behaviour: Some(CacheBehaviour::MustRevalidate),
     };
     let content_type = request.content_type;
+    let pinned_dependency_target = (content_set.loader == ModLoader::Vanilla)
+        .then(|| {
+            target_preferences(
+                content_set.game_version.clone(),
+                content_set.loader,
+                ContentType::Mod,
+            )
+        });
     let request = ResolveContentRequest {
         project_id: request.project_id,
         version_id: request.version_id,
@@ -221,9 +229,13 @@ pub(crate) async fn resolve_install_plan(
         )),
     };
 
-    modrinth_content_management::resolve_content(provider, request)
-        .await
-        .map_err(resolver_error)
+    modrinth_content_management::install::resolve_content_with_pinned_dependency_target(
+        provider,
+        request,
+        pinned_dependency_target.as_ref(),
+    )
+    .await
+    .map_err(resolver_error)
 }
 
 pub(crate) async fn install_resolved_content_plan(
@@ -516,14 +528,13 @@ pub(crate) async fn add_downloaded_project_version_with_enabled(
         ));
     }
     let stored_file = downloaded.file.store_file(&state.content_store).await?;
+    let folder =
+        install_content_folder(instance_id, downloaded.project_type, state)
+            .await?;
     install_stored_file(
         instance_id,
         InstallContent {
-            requested_path: &format!(
-                "{}/{}",
-                downloaded.project_type.get_folder(),
-                downloaded.file_name
-            ),
+            requested_path: &format!("{folder}/{}", downloaded.file_name),
             stored_file: &stored_file,
             project_type: downloaded.project_type,
             source_kind,
@@ -561,14 +572,12 @@ pub(crate) async fn add_project_from_path(
         }
     };
     let stored_file = state.content_store.import_file(path, state).await?;
+    let folder =
+        install_content_folder(instance_id, project_type, state).await?;
     install_stored_file(
         instance_id,
         InstallContent {
-            requested_path: &format!(
-                "{}/{}",
-                project_type.get_folder(),
-                file_name
-            ),
+            requested_path: &format!("{folder}/{file_name}"),
             stored_file: &stored_file,
             project_type,
             source_kind: ContentSourceKind::Local,
@@ -617,14 +626,12 @@ pub(crate) async fn add_project_bytes(
     drop(output);
     let stored_file =
         state.content_store.import_file(&temporary, state).await?;
+    let folder =
+        install_content_folder(instance_id, project_type, state).await?;
     install_stored_file(
         instance_id,
         InstallContent {
-            requested_path: &format!(
-                "{}/{}",
-                project_type.get_folder(),
-                file_name
-            ),
+            requested_path: &format!("{folder}/{file_name}"),
             stored_file: &stored_file,
             project_type,
             source_kind,
@@ -640,6 +647,25 @@ pub(crate) async fn add_project_bytes(
         state,
     )
     .await
+}
+
+async fn install_content_folder(
+    instance_id: &str,
+    project_type: ProjectType,
+    state: &State,
+) -> crate::Result<&'static str> {
+    if project_type != ProjectType::ResourcePack {
+        return Ok(project_type.get_folder());
+    }
+    let content_set =
+        content_rows::get_applied_content_set(instance_id, &state.pool)
+            .await?
+            .ok_or_else(|| {
+                ErrorKind::InputError(format!(
+                    "instance {instance_id} has no applied content set"
+                ))
+            })?;
+    Ok(project_type.get_folder_for_game_version(&content_set.game_version))
 }
 
 pub(crate) async fn content_source_kind_for_project_path(

@@ -576,7 +576,7 @@ async function joinWorld(world: World) {
 	if (world.type === 'server') {
 		const managedProjectId = instance.value.link?.project_id
 		if (managedProjectId && isManagedServerWorld(world)) {
-			await playServerProject(managedProjectId).catch(handleJoinError)
+			await playServerProject(managedProjectId, instance.value.id).catch(handleJoinError)
 			startingInstance.value = false
 			return
 		}

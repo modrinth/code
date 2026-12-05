@@ -24,8 +24,7 @@ pub(crate) fn scan_content_files(
         instance_dir != io::canonicalize(instances_dir)?.join(instance_path);
     let mut files = Vec::new();
 
-    for project_type in ProjectType::iterator() {
-        let folder = project_type.get_folder();
+    for (project_type, folder) in ProjectType::content_folders() {
         let folder_path = instance_dir.join(folder);
         let has_linked_parent = linked_instance
             || std::fs::symlink_metadata(&folder_path)

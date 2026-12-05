@@ -3,6 +3,7 @@ import { defineMessages, injectNotificationManager, Input, useVIntl } from '@mod
 import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 
+import { formatJavaArgs, parseJavaArgs } from '@/features/java/java-arguments'
 import JavaSelector from '@/features/java/java-selector/index.vue'
 import MemorySlider from '@/features/java/memory-slider.vue'
 import { javaVersionsQueryOptions } from '@/features/java/queries'
@@ -36,7 +37,9 @@ const defaultJavaPath = computed(() =>
 		? (javaVersionsQuery.data.value?.[recommendedJavaVersion.value]?.path ?? '')
 		: '',
 )
-const defaultJavaArgs = computed(() => settingsQuery.data.value?.extra_launch_args.join(' ') ?? '')
+const defaultJavaArgs = computed(() =>
+	formatJavaArgs(settingsQuery.data.value?.extra_launch_args ?? []),
+)
 const defaultEnvVars = computed(() => serializeEnvVars(settingsQuery.data.value?.custom_env_vars))
 const defaultMemory = computed(() => settingsQuery.data.value?.memory.maximum ?? 0)
 
@@ -48,14 +51,14 @@ const {
 } = useSettingsSource({
 	read: (current) => ({
 		javaPath: current.java_path ?? null,
-		javaArgs: current.extra_launch_args?.join(' ') ?? null,
+		javaArgs: current.extra_launch_args ? formatJavaArgs(current.extra_launch_args) : null,
 		envVars: current.custom_env_vars ? serializeEnvVars(current.custom_env_vars) : null,
 		memory: current.memory?.maximum ?? null,
 	}),
 	write: (value) => ({
-		java_path: value.javaPath ? value.javaPath.replace('java.exe', 'javaw.exe') : null,
+		java_path: value.javaPath || null,
 		extra_launch_args:
-			value.javaArgs !== null ? value.javaArgs.trim().split(/\s+/).filter(Boolean) : null,
+			value.javaArgs === null ? null : (parseJavaArgs(value.javaArgs) ?? undefined),
 		custom_env_vars: value.envVars !== null ? parseEnvVars(value.envVars) : null,
 		memory: value.memory !== null ? { maximum: value.memory } : null,
 	}),
@@ -69,7 +72,9 @@ const {
 
 const javaArgs = debouncedField(
 	() => javaSettings.value.javaArgs ?? defaultJavaArgs.value,
-	(value) => update({ javaArgs: value }),
+	(value) => {
+		if (parseJavaArgs(value) !== null) update({ javaArgs: value })
+	},
 )
 const envVars = debouncedField(
 	() => javaSettings.value.envVars ?? defaultEnvVars.value,

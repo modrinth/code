@@ -20,7 +20,6 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { fetchCachedServerStatus, getFreshCachedServerStatus } from '@/features/servers/queries'
 import { kill, list as listInstances } from '@/helpers/instance'
 import { get_by_instance_id } from '@/helpers/process'
-import type { GameInstance } from '@/helpers/types'
 import { add_server_to_instance, getServerAddress } from '@/helpers/worlds'
 import { instanceKeys } from '@/pages/instance/query-options'
 
@@ -75,23 +74,27 @@ export function useAppServerBrowse(options: UseAppServerBrowseOptions) {
 	const lastServerHits = shallowRef<Labrinth.Search.v3.ResultSearchProject[]>([])
 	const contextMenuRef = ref<ContextMenuHandle | null>(null)
 	let serverPingsActive = true
+	let runningStateRequest = 0
 
 	async function checkServerRunningStates(hits: Labrinth.Search.v3.ResultSearchProject[]) {
 		debugLog('checkServerRunningStates', { hitCount: hits.length })
+		const request = ++runningStateRequest
 		const packs = await listInstances().catch((error) => {
 			options.handleError(error)
 			return []
 		})
 		const newRunning: Record<string, string> = {}
 		for (const hit of hits) {
-			const inst = packs.find((pack: GameInstance) => pack.link?.project_id === hit.project_id)
-			if (inst) {
-				const processes = await get_by_instance_id(inst.id).catch(() => [])
+			for (const instance of packs) {
+				if (instance.link?.project_id !== hit.project_id) continue
+				const processes = await get_by_instance_id(instance.id).catch(() => [])
 				if (Array.isArray(processes) && processes.length > 0) {
-					newRunning[hit.project_id] = inst.id
+					newRunning[hit.project_id] = instance.id
+					break
 				}
 			}
 		}
+		if (request !== runningStateRequest) return
 		debugLog('runningServerProjects updated', newRunning)
 		runningServerProjects.value = newRunning
 	}
@@ -100,9 +103,8 @@ export function useAppServerBrowse(options: UseAppServerBrowseOptions) {
 		debugLog('handleStopServerProject', projectId)
 		const instanceId = runningServerProjects.value[projectId]
 		if (!instanceId) return
-		await kill(instanceId).catch(() => {})
-		const { [projectId]: _, ...rest } = runningServerProjects.value
-		runningServerProjects.value = rest
+		await kill(instanceId).catch(options.handleError)
+		await checkServerRunningStates(lastServerHits.value)
 	}
 
 	async function handlePlayServerProject(projectId: string) {
@@ -134,7 +136,9 @@ export function useAppServerBrowse(options: UseAppServerBrowseOptions) {
 					project.project_id,
 					project.minecraft_java_server?.content?.kind,
 				)
-				options.newlyInstalled.value.push(project.project_id)
+				if (options.instance.value?.id === instanceId) {
+					options.newlyInstalled.value.push(project.project_id)
+				}
 				await queryClient.invalidateQueries({ queryKey: instanceKeys.worlds(instanceId) })
 			} catch (error) {
 				options.handleError(error)

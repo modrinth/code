@@ -3,8 +3,8 @@ use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
 use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{
-    CreateInstance, EditInstance, IconConfig, InstanceLink, InstanceMetadata,
-    InstanceSyncedOption, ModLoader, State,
+    CreateInstance, EditInstance, IconConfig, InstanceLaunchOverrides,
+    InstanceLink, InstanceMetadata, InstanceSyncedOption, ModLoader, State,
 };
 
 use std::future::Future;
@@ -19,33 +19,7 @@ pub(crate) fn create(
     icon_config: Option<IconConfig>,
     link: InstanceLink,
 ) -> impl Future<Output = crate::Result<InstanceMetadata>> + Send + 'static {
-    Box::pin(create_inner(
-        name,
-        game_version,
-        modloader,
-        loader_version,
-        icon_path,
-        icon_config,
-        link,
-    ))
-}
-
-#[tracing::instrument]
-#[allow(clippy::too_many_arguments)]
-async fn create_inner(
-    name: String,
-    game_version: String,
-    modloader: ModLoader,
-    loader_version: Option<String>,
-    icon_path: Option<String>,
-    icon_config: Option<IconConfig>,
-    link: InstanceLink,
-) -> crate::Result<InstanceMetadata> {
-    let state = State::get().await?;
-    if let Some(icon_config) = &icon_config {
-        super::icon::validate_generated_icon_config(icon_config)?;
-    }
-    let instance = crate::state::create_instance(
+    Box::pin(create_from_input(
         CreateInstance {
             name,
             path: None,
@@ -56,9 +30,20 @@ async fn create_inner(
             icon_config,
             link,
         },
-        &state,
-    )
-    .await?;
+        None,
+    ))
+}
+
+pub(crate) async fn create_from_input(
+    input: CreateInstance,
+    launch_overrides: Option<InstanceLaunchOverrides>,
+) -> crate::Result<InstanceMetadata> {
+    let state = State::get().await?;
+    if let Some(icon_config) = &input.icon_config {
+        super::icon::validate_generated_icon_config(icon_config)?;
+    }
+    let instance =
+        crate::state::create_instance(input, launch_overrides, &state).await?;
 
     let result = async {
         emit_instance(&instance.id, InstancePayloadType::Created).await?;

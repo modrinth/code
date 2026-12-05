@@ -116,7 +116,7 @@ const play = async (event: MouseEvent) => {
 			: undefined
 	try {
 		if (serverProjectId) {
-			await playServerProject(serverProjectId)
+			await playServerProject(serverProjectId, instance.id)
 			const processes = await get_by_instance_id(instance.id)
 			if (processes.length > 0) emit('play')
 		} else {

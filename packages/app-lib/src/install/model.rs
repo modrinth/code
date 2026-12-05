@@ -327,6 +327,7 @@ impl SharedInstanceRemovedFile {
                     | "datapacks"
                     | "shaderpacks"
                     | "resourcepacks"
+                    | "texturepacks"
             ) || !path_util::is_safe_file_name(filename)
                 || ![".jar", ".zip", ".jar.disabled", ".zip.disabled"]
                     .iter()

@@ -42,7 +42,9 @@ import {
 	start_join_singleplayer_world,
 	type WorldWithInstance,
 } from '@/helpers/worlds.ts'
+import { injectServerInstall } from '@/providers/server-install'
 
+const { playServerProject } = injectServerInstall()
 const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
@@ -376,6 +378,11 @@ async function joinWorld(world: WorldWithInstance, instance?: GameInstance) {
 	if (instance?.launch_blocked) return
 	console.log(`Joining world ${getWorldIdentifier(world)}`)
 	if (world.type === 'server') {
+		const projectId = instance?.link?.project_id
+		if (projectId && (world.source === 'linked_server_project' || world.project_id === projectId)) {
+			await playServerProject(projectId, world.instance_id).catch(handleError)
+			return
+		}
 		await start_join_server(world.instance_id, world.address).catch(handleError)
 	} else if (world.type === 'singleplayer') {
 		await start_join_singleplayer_world(world.instance_id, world.path).catch(handleError)

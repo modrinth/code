@@ -16,8 +16,19 @@ const QUILT_FABRIC_API_EXCEPTION_PROJECT_ID: &str = "P7dR8mSH";
 const UNIVERSAL_LOADERS: [&str; 2] = ["minecraft", "datapack"];
 
 pub async fn resolve_content<P: ContentMetadataProvider>(
+    provider: P,
+    request: ResolveContentRequest,
+) -> Result<ResolveContentPlan, Error> {
+    resolve_content_with_pinned_dependency_target(provider, request, None).await
+}
+
+/// Resolves content with an optional compatibility target for pinned dependencies.
+pub async fn resolve_content_with_pinned_dependency_target<
+    P: ContentMetadataProvider,
+>(
     mut provider: P,
     request: ResolveContentRequest,
+    pinned_dependency_target: Option<&ResolutionPreferences>,
 ) -> Result<ResolveContentPlan, Error> {
     let primary_version =
         resolve_primary_version(&mut provider, &request).await?;
@@ -26,7 +37,8 @@ pub async fn resolve_content<P: ContentMetadataProvider>(
         version_id: primary_version.id.clone(),
         dependent_on_version_id: None,
     };
-    let mut resolver = InstallResolver::new(provider, &request);
+    let mut resolver =
+        InstallResolver::new(provider, &request, pinned_dependency_target);
     resolver
         .resolve_dependencies_for_version(primary_version)
         .await?;
@@ -78,6 +90,7 @@ struct InstallResolver<'a, P> {
     content_type: ContentType,
     selected: &'a ResolutionPreferences,
     target: &'a ResolutionPreferences,
+    pinned_dependency_target: Option<&'a ResolutionPreferences>,
     update_channel: Option<VersionType>,
     existing_project_ids: HashSet<String>,
     planned_project_versions: HashMap<String, String>,
@@ -87,7 +100,11 @@ struct InstallResolver<'a, P> {
 }
 
 impl<'a, P: ContentMetadataProvider> InstallResolver<'a, P> {
-    fn new(provider: P, request: &'a ResolveContentRequest) -> Self {
+    fn new(
+        provider: P,
+        request: &'a ResolveContentRequest,
+        pinned_dependency_target: Option<&'a ResolutionPreferences>,
+    ) -> Self {
         let mut planned_project_versions = HashMap::new();
         planned_project_versions.insert(
             request.project_id.clone(),
@@ -99,6 +116,7 @@ impl<'a, P: ContentMetadataProvider> InstallResolver<'a, P> {
             content_type: request.content_type,
             selected: &request.selected,
             target: &request.target,
+            pinned_dependency_target,
             update_channel: request.update_channel,
             existing_project_ids: request
                 .existing_project_ids
@@ -217,6 +235,22 @@ impl<'a, P: ContentMetadataProvider> InstallResolver<'a, P> {
                     ),
                     reason: SkippedReason::MissingVersion,
                 });
+            }
+            if let Some(version) = &version
+                && let Some(target) = self.pinned_dependency_target
+                && !(matches_game_versions(version, target)
+                    && (has_only_universal_loaders(version)
+                        || matches_loaders(version, ContentType::Mod, target)))
+            {
+                self.skipped.push(SkippedContent {
+                    project_id: version.project_id.clone(),
+                    version_id: Some(version.id.clone()),
+                    dependent_on_version_id: Some(
+                        parent_version_id.to_string(),
+                    ),
+                    reason: SkippedReason::NoCompatibleVersion,
+                });
+                return Ok(None);
             }
             return Ok(version);
         }

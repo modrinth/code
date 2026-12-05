@@ -28,7 +28,9 @@ use crate::error_code;
 use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
 use crate::state::instances::adapters::sqlite::content_rows;
-use crate::state::instances::commands::resolve_icon_path;
+use crate::state::instances::commands::{
+    InstalledContentFile, list_project_files, resolve_icon_path,
+};
 use crate::state::{
     CachedEntry, ContentSourceKind, IconConfig, InstanceInstallStage,
     InstanceLink, ModLoader, ProjectType, State,
@@ -845,16 +847,25 @@ async fn prepare_initial_instance(
                     .ok_or(ErrorKind::InputError(
                         "unknown instance".to_string(),
                     ))?;
-                    let created = Box::pin(crate::api::instance::create(
-                        metadata.instance.name,
-                        metadata.applied_content_set.game_version,
-                        metadata.applied_content_set.loader,
-                        metadata.applied_content_set.loader_version,
-                        metadata.instance.icon_path,
-                        None,
-                        metadata.link,
-                    ))
-                    .await?;
+                    let created =
+                        Box::pin(crate::api::instance::create_from_input(
+                            crate::state::CreateInstance {
+                                name: metadata.instance.name,
+                                path: None,
+                                game_version: metadata
+                                    .applied_content_set
+                                    .game_version,
+                                loader: metadata.applied_content_set.loader,
+                                loader_version: metadata
+                                    .applied_content_set
+                                    .loader_version,
+                                icon_path: metadata.instance.icon_path,
+                                icon_config: metadata.icon_config,
+                                link: metadata.link,
+                            },
+                            Some(metadata.launch_overrides),
+                        ))
+                        .await?;
                     set_display(
                         job_state,
                         created.instance.name,
@@ -1734,14 +1745,28 @@ async fn disabled_project_ids(
     instance_id: &str,
     state: &State,
 ) -> crate::Result<HashSet<String>> {
-    Ok(crate::state::instances::commands::list_project_files(
-        instance_id,
-        state,
-    )
-    .await?
-    .into_iter()
-    .filter_map(|file| (!file.enabled).then_some(file.project_id?))
-    .collect())
+    Ok(disabled_project_overrides(
+        list_project_files(instance_id, state).await?,
+        &[],
+    ))
+}
+
+fn disabled_project_overrides(
+    files: Vec<InstalledContentFile>,
+    pack_paths: &[String],
+) -> HashSet<String> {
+    let disabled_by_pack = pack_paths
+        .iter()
+        .filter_map(|path| path.strip_suffix(".disabled"))
+        .collect::<HashSet<_>>();
+    files
+        .into_iter()
+        .filter(|file| {
+            !file.enabled
+                && !disabled_by_pack.contains(file.relative_path.as_str())
+        })
+        .filter_map(|file| file.project_id)
+        .collect()
 }
 
 async fn remove_existing_pack_content(
@@ -1766,16 +1791,17 @@ async fn remove_existing_pack_content(
         _ => return Ok(HashSet::new()),
     }
 
-    let disabled_project_ids =
-        crate::state::instances::commands::list_project_files(
-            instance_id,
-            state,
-        )
-        .await?
-        .into_iter()
-        .filter_map(|file| (!file.enabled).then_some(file.project_id?))
-        .collect::<HashSet<_>>();
-    match linked_pack(job_id, job_state, state, &metadata).await? {
+    let old_pack = linked_pack(job_id, job_state, state, &metadata).await?;
+    let old_paths = match &old_pack {
+        Some(old_pack) => mrpack_instance_paths(&old_pack.file).await?,
+        None => recorded_pack_paths(&metadata, state).await?,
+    };
+    let disabled_project_ids = disabled_project_overrides(
+        list_project_files(instance_id, state).await?,
+        &old_paths,
+    );
+
+    match old_pack {
         Some(old_pack) => {
             crate::api::pack::install_mrpack::remove_all_related_files(
                 instance_id.to_string(),
@@ -1787,7 +1813,7 @@ async fn remove_existing_pack_content(
             remove_pack_content_entries(instance_id, &metadata, state).await?;
             crate::api::pack::install_mrpack::remove_recorded_pack_files(
                 instance_id,
-                recorded_pack_paths(&metadata, state).await?,
+                old_paths,
             )
             .await?;
         }

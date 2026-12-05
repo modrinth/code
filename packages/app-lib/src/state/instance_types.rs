@@ -194,7 +194,7 @@ impl ProjectType {
         {
             "mods" => Some(ProjectType::Mod),
             "datapacks" => Some(ProjectType::DataPack),
-            "resourcepacks" => Some(ProjectType::ResourcePack),
+            "resourcepacks" | "texturepacks" => Some(ProjectType::ResourcePack),
             "shaderpacks" => Some(ProjectType::ShaderPack),
             _ => None,
         }
@@ -228,6 +228,36 @@ impl ProjectType {
             ProjectType::ResourcePack => "resourcepacks",
             ProjectType::ShaderPack => "shaderpacks",
         }
+    }
+
+    pub(crate) fn get_folder_for_game_version(
+        &self,
+        game_version: &str,
+    ) -> &'static str {
+        let alpha_or_beta =
+            game_version
+                .strip_prefix(['a', 'b'])
+                .is_some_and(|version| {
+                    version.starts_with(|first: char| first.is_ascii_digit())
+                });
+        let uses_texture_packs = game_version
+            .strip_prefix("1.")
+            .and_then(|version| version.split(['.', '-', ' ']).next())
+            .and_then(|minor| minor.parse::<u32>().ok())
+            .is_some_and(|minor| minor < 6);
+        if *self == Self::ResourcePack && (uses_texture_packs || alpha_or_beta)
+        {
+            "texturepacks"
+        } else {
+            self.get_folder()
+        }
+    }
+
+    pub(crate) fn content_folders()
+    -> impl Iterator<Item = (ProjectType, &'static str)> {
+        Self::iterator()
+            .map(|project_type| (project_type, project_type.get_folder()))
+            .chain(std::iter::once((Self::ResourcePack, "texturepacks")))
     }
 
     pub fn get_loaders(&self) -> &'static [&'static str] {
