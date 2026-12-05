@@ -109,6 +109,25 @@ fn spawn(
             cache_root.join("net.java.openjdk.java").into_os_string(),
         );
         sandbox_profile.push("))\n");
+
+        sandbox_profile.push("(let ((cache-root (regex-quote ");
+        sandbox_profile.push_path(cache_root.into_os_string());
+        sandbox_profile.push(
+            r#")))
+  (let ((metal-cache (regex (string-append "^" cache-root #"(/[^/]+)?/com\.apple\.(metal|metalfe|gpuarchiver)(/.*)?$"))))
+    (allow file-write-create
+      (require-all
+        (vnode-type DIRECTORY)
+        (regex (string-append "^" cache-root #"/[^/]+$"))))
+    (allow file-write* file-read* metal-cache)
+    (allow file-issue-extension
+      (require-all
+        (require-any
+          (extension-class "com.apple.app-sandbox.read")
+          (extension-class "com.apple.app-sandbox.read-write"))
+        metal-cache))))
+"#,
+        );
     }
 
     for path in &command.ensure_dirs_exist {
