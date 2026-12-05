@@ -15,16 +15,56 @@
 				wrapper-class="min-w-0 grow basis-full sm:max-w-md sm:basis-48"
 				clearable
 			/>
-			<ButtonLink
-				type="colored"
-				color="brand"
-				class="ml-auto max-w-full shrink-0"
-				:to="{ query: { ...$route.query, rule: 'new' }, hash: $route.hash }"
-			>
-				<PlusIcon />
-				Create rule
-			</ButtonLink>
+			<div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+				<p class="m-0 text-sm text-secondary" role="status">
+					<template v-if="deployment">
+						Live deployed at
+						<time :datetime="deployment.deployed_at">
+							{{ formatDate(deployment.deployed_at, true) }}
+						</time>
+					</template>
+					<template v-else-if="deploymentPending">Loading live deployment…</template>
+					<template v-else-if="deploymentError">Live deployment unavailable</template>
+					<template v-else>No rules deployed</template>
+				</p>
+				<Button :disabled="isDeploying" @click="openDeploy">Deploy rules</Button>
+				<ButtonLink
+					type="colored"
+					color="brand"
+					:to="{ query: { ...$route.query, rule: 'new' }, hash: $route.hash }"
+				>
+					<PlusIcon />
+					Create rule
+				</ButtonLink>
+			</div>
 		</div>
+		<NewModal
+			ref="deployModal"
+			header="Deploy current staging rules"
+			:disable-close="isDeploying"
+		>
+			<div class="flex w-[32rem] max-w-full flex-col gap-4">
+				<p class="m-0 text-secondary">
+					Make all saved, enabled staging rules and shared modules live for project reviews? This
+					deploys without running a test scan.
+				</p>
+				<p v-if="deployError" role="alert" class="m-0 text-red">
+					Could not deploy staging rules. {{ deployError.message }}
+				</p>
+				<div class="flex justify-end gap-2">
+					<Button :disabled="isDeploying" @click="deployModal?.hide()">Cancel</Button>
+					<Button
+						type="colored"
+						color="brand"
+						:loading="isDeploying"
+						:disabled="isDeploying"
+						@click="deployStaging()"
+					>
+						Deploy rules
+					</Button>
+				</div>
+			</div>
+		</NewModal>
 
 		<slot />
 		<div v-if="active" class="flex min-w-0 flex-col gap-2.5">
@@ -166,8 +206,6 @@
 </template>
 
 <script setup lang="ts">
-import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
-
 import type { ProjectFlagRule } from '@modrinth/api-client'
 import {
 	CheckCircleIcon,
@@ -185,8 +223,10 @@ import {
 	type ButtonMenuOption,
 	CopyCode,
 	CopyLinkButton,
+	injectModrinthClient,
 	injectNotificationManager,
 	Input,
+	NewModal,
 	type SortDirection,
 	Table,
 	type TableColumn,
@@ -194,8 +234,13 @@ import {
 	TeleportOverflowMenu,
 	useFormatDateTime,
 } from '@modrinth/ui'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import Fuse from 'fuse.js'
 
+import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
+import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
+
+import { formatDate } from '../run-format'
 import RhaiCodePreviewPopover from './rhai-code-preview-popover.vue'
 import RuleTimestamp from './rule-timestamp.vue'
 import { useRules, useSaveRule } from './use-rules'
@@ -230,6 +275,41 @@ const props = defineProps<{ active: boolean }>()
 const route = useRoute()
 const { origin } = useRequestURL()
 const { addNotification } = injectNotificationManager()
+const client = injectModrinthClient()
+const queryClient = useQueryClient()
+const deployModal = useTemplateRef<InstanceType<typeof NewModal>>('deployModal')
+const deploymentOptions = projectFlagDeploymentQueryOptions(client)
+const {
+	data: deployment,
+	isPending: deploymentPending,
+	error: deploymentError,
+} = useQuery({ ...deploymentOptions, enabled: computed(() => props.active) })
+const {
+	mutate: deployStaging,
+	isPending: isDeploying,
+	isSuccess: deploySuccess,
+	error: deployError,
+	reset: resetDeploy,
+} = useMutation({
+	mutationFn: () => client.labrinth.project_flags_internal.deployStaging(),
+	retry: false,
+	onSuccess: async (live) => {
+		await queryClient.cancelQueries({ queryKey: deploymentOptions.queryKey })
+		queryClient.setQueryData(deploymentOptions.queryKey, live)
+		addNotification({ type: 'success', title: 'Staging rules deployed' })
+		void queryClient.invalidateQueries({ queryKey: ['moderation', 'project-flag', 'rules'] })
+		void queryClient.invalidateQueries({ queryKey: ['moderation', 'project-flag', 'rule'] })
+	},
+})
+watch(deploySuccess, (success) => {
+	if (success) deployModal.value?.hide()
+})
+
+function openDeploy() {
+	resetDeploy()
+	deployModal.value?.show()
+}
+
 const formatCreatedDate = useFormatDateTime({ dateStyle: 'medium', timeZone: 'UTC' })
 const { mutate: saveRule, isPending: updating, variables: updateVariables } = useSaveRule()
 const ruleToDelete = ref<ProjectFlagRule | null>(null)

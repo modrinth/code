@@ -172,6 +172,15 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	public async deployStaging(): Promise<ProjectFlagDeployment> {
+		return this.client.request<ProjectFlagDeployment>('/moderation/project-flag/deployment', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'POST',
+			retry: false,
+		})
+	}
+
 	public async deleteRun(id: string): Promise<void> {
 		return this.client.request<void>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}`,

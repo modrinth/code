@@ -29,8 +29,9 @@
 				Could not check the tested results.
 			</p>
 			<p v-else-if="deployTuningRun" role="alert" class="m-0 text-red">
-				This revision was frozen with tuning on. Start a new run with tuning off to deploy the
-				updated thresholds.
+				Tuning is on in this revision. Live reviews will flag every candidate these rules emit,
+				including candidates that fail a threshold. Flags configured to withhold can still trigger
+				automatic withholding when enabled.
 			</p>
 			<div class="flex justify-end gap-2">
 				<Button :disabled="isDeploying" @click="deployModal?.hide()">Cancel</Button>
@@ -41,7 +42,7 @@
 					:disabled="!canDeploy"
 					@click="deployRules(runToDeploy.id)"
 				>
-					Deploy rules
+					{{ deployTuningRun ? 'Deploy with tuning on' : 'Deploy rules' }}
 				</Button>
 			</div>
 		</div>
@@ -173,7 +174,6 @@ const canDeploy = computed(
 		!deployRunError.value &&
 		!deployResultsPending.value &&
 		!deployResultsError.value &&
-		deployTuningRun.value === false &&
 		!deploymentPending.value &&
 		!deploymentError.value &&
 		!isDeploying.value &&
@@ -267,10 +267,10 @@ function runOptions(run: ProjectFlagRun, tuningRun = false): ButtonMenuOption[] 
 			label: alreadyDeployed
 				? 'Rules already deployed'
 				: tuningRun
-					? 'Tuning runs cannot be deployed'
+					? 'Deploy with tuning on'
 					: 'Deploy tested rules',
 			icon: CheckIcon,
-			disabled: run.status !== 'completed' || !run.ruleset_id || alreadyDeployed || tuningRun,
+			disabled: run.status !== 'completed' || !run.ruleset_id || alreadyDeployed,
 			action: () => {
 				runToDeploy.value = run
 				deployModal.value?.show()

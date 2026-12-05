@@ -134,8 +134,8 @@
 	<NewModal ref="modal" header="Review rule value changes" :disable-close="save.isPending.value">
 		<div v-if="prepare.data.value" class="flex w-[36rem] max-w-full flex-col gap-3">
 			<p class="m-0 text-sm text-secondary">
-				Save these values to the rules. Turn tuning off in FlagBuilder before starting a run to
-				deploy.
+				Save these values to the staging rules. To enforce them in live review, turn tuning off in
+				FlagBuilder, then start and deploy a new run.
 			</p>
 			<div v-if="diff.length" class="flex max-h-[50vh] flex-col gap-3 overflow-auto">
 				<section v-for="change in diff" :key="change.id" class="min-w-0">
