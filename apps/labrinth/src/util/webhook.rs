@@ -4,6 +4,7 @@ use crate::routes::ApiError;
 use crate::util::MinecraftMeta;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
+use crate::util::http::HTTP_CLIENT;
 use crate::util::minecraft_meta::MinecraftVersionEntry;
 use crate::{database::PgPool, env::ENV};
 use anyhow::anyhow;
@@ -296,9 +297,7 @@ pub async fn send_slack_project_webhook(
             })
         );
 
-        let client = reqwest::Client::new();
-
-        client
+        HTTP_CLIENT
             .post(webhook_url)
             .json(&serde_json::json!({
                 "blocks": blocks,
@@ -431,9 +430,7 @@ pub async fn send_discord_webhook(
             }),
         };
 
-        let client = reqwest::Client::new();
-
-        client
+        HTTP_CLIENT
             .post(webhook_url)
             .json(&DiscordWebhook {
                 avatar_url: Some(
