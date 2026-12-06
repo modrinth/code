@@ -58,7 +58,7 @@ impl Default for PayoutsQueue {
 
 pub fn create_muralpay_client() -> Result<muralpay::Client> {
     Ok(muralpay::Client::new(
-        HTTP_CLIENT.get_ref().0.clone(),
+        HTTP_CLIENT.clone(),
         &ENV.MURALPAY_API_URL,
         ENV.MURALPAY_API_KEY.as_str(),
         ENV.MURALPAY_TRANSFER_API_KEY.as_str(),
