@@ -108,7 +108,8 @@ pub fn app_setup(
 
     let scheduler = scheduler::Scheduler::new();
 
-    let tiltify_client = web::Data::new(TiltifyClient::new(HTTP_CLIENT.clone()));
+    let tiltify_client =
+        web::Data::new(TiltifyClient::new(HTTP_CLIENT.clone()));
     let search_state = web::Data::new(search::SearchState {
         backend: search_backend.clone().into_inner(),
         queue: search::incremental::IncrementalSearchQueue::new(
