@@ -6,6 +6,7 @@ use crate::models::payouts::{
 use crate::routes::ApiError;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::util::http::HTTP_CLIENT;
 use anyhow::Result;
 use anyhow::anyhow;
 use arc_swap::ArcSwapOption;
@@ -57,6 +58,7 @@ impl Default for PayoutsQueue {
 
 pub fn create_muralpay_client() -> Result<muralpay::Client> {
     Ok(muralpay::Client::new(
+        HTTP_CLIENT.get_ref().0.clone(),
         &ENV.MURALPAY_API_URL,
         ENV.MURALPAY_API_KEY.as_str(),
         ENV.MURALPAY_TRANSFER_API_KEY.as_str(),

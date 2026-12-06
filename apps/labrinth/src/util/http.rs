@@ -5,7 +5,7 @@ use derive_more::Deref;
 pub static HTTP_CLIENT: LazyLock<HttpClient> = LazyLock::new(HttpClient::new);
 
 #[derive(Debug, Clone, Deref)]
-pub struct HttpClient(reqwest::Client);
+pub struct HttpClient(pub reqwest::Client);
 
 impl HttpClient {
     pub fn new() -> Self {
