@@ -283,6 +283,16 @@
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<h2 class="m-0 text-lg font-semibold text-contrast">Project results</h2>
 					<div class="flex flex-wrap items-center gap-2">
+						<Button
+							:disabled="copyingRunJson"
+							title="Full run data, including every project result, as JSON"
+							@click="copyRunJson"
+						>
+							<LoaderCircleIcon v-if="copyingRunJson" class="animate-spin" />
+							<CheckIcon v-else-if="runJsonCopied" />
+							<ClipboardCopyIcon v-else />
+							{{ runJsonCopied ? 'Copied' : 'Copy JSON' }}
+						</Button>
 						<Button :disabled="copyingProjectIds" @click="copyProjectIds">
 							<LoaderCircleIcon v-if="copyingProjectIds" class="animate-spin" />
 							<CheckIcon v-else-if="projectIdsCopied" />
@@ -297,6 +307,9 @@
 						/>
 					</div>
 				</div>
+				<p v-if="copyRunJsonError" role="alert" class="m-0 text-red">
+					Could not copy run JSON: {{ errorMessage(copyRunJsonError) }}
+				</p>
 				<p v-if="copyProjectIdsError" role="alert" class="m-0 text-red">
 					Could not copy project IDs: {{ errorMessage(copyProjectIdsError) }}
 				</p>
@@ -550,6 +563,9 @@ const {
 })
 const selectedSnapshot = ref<Run | null>(null)
 const { copy: copyToClipboard, copied: projectIdsCopied } = useClipboard({ copiedDuring: 2000 })
+const { copy: copyRunJsonToClipboard, copied: runJsonCopied } = useClipboard({ copiedDuring: 2000 })
+const copyingRunJson = ref(false)
+const copyRunJsonError = ref<unknown>(null)
 const copyingProjectIds = ref(false)
 const copyProjectIdsError = ref<unknown>(null)
 const resultsOffset = ref(0)
@@ -766,6 +782,21 @@ function closeDelete() {
 function cancelDeploy() {
 	confirmingDeploy.value = false
 	resetDeploy()
+}
+
+async function copyRunJson() {
+	const run = selectedRun.value
+	if (!run || copyingRunJson.value) return
+	copyingRunJson.value = true
+	copyRunJsonError.value = null
+	try {
+		const runExport = await api.exportRun(run.id)
+		await copyRunJsonToClipboard(JSON.stringify(runExport, null, 2))
+	} catch (error) {
+		copyRunJsonError.value = error
+	} finally {
+		copyingRunJson.value = false
+	}
 }
 
 async function copyProjectIds() {
