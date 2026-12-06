@@ -2,14 +2,15 @@ use actix_web::{HttpRequest, delete, get, post, put, web};
 use anyhow::anyhow;
 use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use validator::Validate;
 use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
 use crate::database::models::project_flag_item::{
     DBProjectFlagRunResult, ProjectFlagRunResultFilters,
-    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectRuleParams,
+    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectFlagRunRuleResult,
+    ProjectRuleParams,
 };
 use crate::database::models::{
     DBProject, DBProjectFlagRule, DBProjectFlagRunId,
@@ -28,7 +29,7 @@ use crate::util::temporal::TemporalClient;
 use crate::util::validate::{validate_name, validation_errors_to_string};
 use crate::workflow::project_flag::run;
 
-use super::run_response::ProjectFlagRunResponse;
+use super::run_response::{ProjectFlagRunExport, ProjectFlagRunResponse};
 use super::schema_example;
 
 /// Get an example project flag rule context.
@@ -368,12 +369,23 @@ pub async fn list_run_results(
         results.total_errors = Some(summary.total_errors);
     }
     for result in &mut results.results {
-        result.error = result.error.take().map(|message| {
+        to_public_rule_ids(&mut result.rules, &mut result.error);
+    }
+    Ok(web::Json(results))
+}
+
+/// Rewrites internal rule IDs in rule errors and result keys to public rule IDs.
+fn to_public_rule_ids(
+    rules: &mut BTreeMap<String, ProjectFlagRunRuleResult>,
+    error: &mut Option<String>,
+) {
+    if let Some(message) = error.take() {
+        *error = Some(
             message
                 .lines()
                 .map(|line| {
                     if let Some((id, rest)) = line.split_once(": ")
-                        && result.rules.contains_key(id)
+                        && rules.contains_key(id)
                         && let Ok(id) = id.parse::<u64>()
                     {
                         return format!("{}: {rest}", ProjectFlagRuleId(id));
@@ -381,20 +393,19 @@ pub async fn list_run_results(
                     line.to_owned()
                 })
                 .collect::<Vec<_>>()
-                .join("\n")
-        });
-        result.rules = std::mem::take(&mut result.rules)
-            .into_iter()
-            .map(|(id, rule)| {
-                let public_id = id
-                    .parse::<u64>()
-                    .map(|id| ProjectFlagRuleId(id).to_string())
-                    .unwrap_or(id);
-                (public_id, rule)
-            })
-            .collect();
+                .join("\n"),
+        );
     }
-    Ok(web::Json(results))
+    *rules = std::mem::take(rules)
+        .into_iter()
+        .map(|(id, rule)| {
+            let public_id = id
+                .parse::<u64>()
+                .map(|id| ProjectFlagRuleId(id).to_string())
+                .unwrap_or(id);
+            (public_id, rule)
+        })
+        .collect();
 }
 
 // utoipa's route macro cannot represent QUERY, so register its operation explicitly.
@@ -553,6 +564,64 @@ pub async fn get_run(
             .await
             .internal_context("aggregating project flag run counts")?;
     Ok(web::Json(Some(response)))
+}
+
+/// Download the complete data of a project flag run as a JSON document.
+#[utoipa::path(
+    context_path = "/moderation/project-flag",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    params(("id" = ProjectFlagRunId, Path)),
+    responses(
+        (status = OK, body = ProjectFlagRunExport),
+        (status = UNAUTHORIZED),
+        (status = FORBIDDEN),
+        (status = NOT_FOUND)
+    )
+)]
+#[get("/rules/run/{id}/json")]
+pub async fn get_run_json(
+    req: HttpRequest,
+    path: web::Path<ProjectFlagRunId>,
+    temporal: web::Data<TemporalClient>,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<web::Json<ProjectFlagRunExport>, ApiError> {
+    get_user_from_headers(
+        &req,
+        &***ro_pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_READ,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+
+    let id = path.into_inner().into();
+    let run = run::describe(&ro_pool, id)
+        .await
+        .internal_context("describing project flag run")?
+        .ok_or_else(|| {
+            ApiError::NotFound(anyhow!("project flag run not found"))
+        })?;
+    let summary = run::completed_summary(&run);
+    let (response, results) = tokio::join!(
+        ProjectFlagRunResponse::from_run_with_state(run, &temporal, &ro_pool),
+        DBProjectFlagRunResult::export(id, &ro_pool),
+    );
+    let response =
+        response.internal_context("aggregating project flag run counts")?;
+    let mut results =
+        results.internal_context("exporting project flag run results")?;
+    for result in &mut results {
+        to_public_rule_ids(&mut result.rules, &mut result.error);
+    }
+    Ok(web::Json(ProjectFlagRunExport {
+        run: response,
+        summary,
+        results,
+    }))
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]

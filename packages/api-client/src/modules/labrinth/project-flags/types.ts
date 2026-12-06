@@ -185,6 +185,33 @@ export interface ProjectFlagRunResults {
 	total_errors: number | null
 }
 
+export interface ProjectFlagRunExportProject {
+	id: string
+	/** Null when the project has been deleted since the run. */
+	title: string | null
+	slug: string | null
+	icon_url: string | null
+}
+
+export interface ProjectFlagRunExportResult extends Omit<ProjectFlagRunResult, 'project'> {
+	project: ProjectFlagRunExportProject
+	/** True when the project was deleted before its result was persisted; the evaluation data is unavailable. */
+	skipped: boolean
+}
+
+export interface ProjectFlagRunExport {
+	run: ProjectFlagRun
+	/** Frozen aggregate summary; null until the run has completed. */
+	summary: {
+		flag_counts: Record<string, number>
+		total_flagged: number
+		total_by_outcome: { approved: number; withheld: number }
+		total_errors: number
+	} | null
+	/** Every persisted project scan result, including skipped results for deleted projects. */
+	results: ProjectFlagRunExportResult[]
+}
+
 export type ProjectFlagRunResultSort =
 	| 'project_name'
 	| 'flag_count'

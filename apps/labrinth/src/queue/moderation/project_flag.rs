@@ -259,11 +259,19 @@ pub struct FlagTeam {
 }
 
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct ProjectWithThread {
+    #[serde(flatten)]
+    pub project: Project,
+    /// Messages on the project's moderation thread.
+    pub thread_messages: Vec<ThreadMessage>,
+}
+
+#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
 pub struct FlagUser {
     #[serde(flatten)]
     pub user: User,
     /// Other directly user-owned projects; excludes the evaluated project.
-    pub projects: Vec<Project>,
+    pub projects: Vec<ProjectWithThread>,
 }
 
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
@@ -282,7 +290,7 @@ pub struct FlagTeamMember {
 }
 
 impl FlagTeamMember {
-    fn new(member: TeamMember, projects: Vec<Project>) -> Self {
+    fn new(member: TeamMember, projects: Vec<ProjectWithThread>) -> Self {
         Self {
             team_id: member.team_id,
             user: FlagUser {
@@ -643,7 +651,7 @@ impl ProjectFlagEngine {
                 .await
                 .context("fetching team users for flag evaluation")?
                 .into_iter()
-                .map(|user| (user.id, User::from(user)))
+                .map(|user| (user.id, User::from_full(user)))
                 .collect::<HashMap<_, _>>();
         let mut owner_ids = members
             .iter()
@@ -681,15 +689,55 @@ impl ProjectFlagEngine {
         .await
         .context("fetching owner projects for flag evaluation")?
         .into_iter()
-        .map(|project| (project.inner.id, Project::from_db_unredacted(project)))
+        .map(|project| {
+            (
+                project.inner.id,
+                (project.thread_id, Project::from_db_unredacted(project)),
+            )
+        })
         .collect::<HashMap<_, _>>();
-        let mut user_projects = HashMap::<_, Vec<Project>>::new();
+        let mut owned_thread_ids = owned_projects
+            .values()
+            .map(|(thread_id, _)| *thread_id)
+            .collect::<Vec<_>>();
+        owned_thread_ids.sort_unstable_by_key(|id| id.0);
+        owned_thread_ids.dedup();
+        let project_thread_messages =
+            DBThread::get_many(&owned_thread_ids, &*self.ro_pool)
+                .await
+                .context("fetching owner project threads for flag evaluation")?
+                .into_iter()
+                .map(|thread| {
+                    (
+                        thread.id,
+                        thread
+                            .messages
+                            .into_iter()
+                            .map(|message| ThreadMessage {
+                                id: message.id.into(),
+                                author_id: message.author_id.map(Into::into),
+                                body: message.body,
+                                created: message.created,
+                                hide_identity: message.hide_identity,
+                            })
+                            .collect::<Vec<_>>(),
+                    )
+                })
+                .collect::<HashMap<_, _>>();
+        let mut user_projects = HashMap::<_, Vec<ProjectWithThread>>::new();
         for row in ownership {
-            if let Some(project) = owned_projects.get(&DBProjectId(row.id)) {
-                user_projects
-                    .entry(row.user_id)
-                    .or_default()
-                    .push(project.clone());
+            if let Some((thread_id, project)) =
+                owned_projects.get(&DBProjectId(row.id))
+            {
+                user_projects.entry(row.user_id).or_default().push(
+                    ProjectWithThread {
+                        project: project.clone(),
+                        thread_messages: project_thread_messages
+                            .get(thread_id)
+                            .cloned()
+                            .unwrap_or_default(),
+                    },
+                );
             }
         }
         let mut teams = HashMap::<_, Vec<TeamMember>>::new();
@@ -724,7 +772,9 @@ impl ProjectFlagEngine {
                                 )
                                 .into_iter()
                                 .flatten()
-                                .filter(|project| project.id != id.into())
+                                .filter(|project| {
+                                    project.project.id != id.into()
+                                })
                                 .cloned()
                                 .collect()
                         } else {

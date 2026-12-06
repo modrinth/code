@@ -831,6 +831,33 @@ pub struct ProjectFlagRunResult {
     pub evaluated_at: DateTime<Utc>,
 }
 
+/// Full data of a project scan result in a run export, including skipped
+/// results for projects deleted before their results were persisted.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ProjectFlagRunExportResult {
+    pub project: ProjectFlagRunExportProject,
+    /// True when the project was deleted before its result was persisted; the
+    /// evaluation data is unavailable.
+    pub skipped: bool,
+    /// Proposed review outcome at evaluation time; null for manual review, errors, projects not in review, or legacy results.
+    pub proposed_review_outcome: Option<ReviewOutcome>,
+    pub rules: BTreeMap<String, ProjectFlagRunRuleResult>,
+    /// Effective violations at evaluation time, including resolved retained evidence.
+    pub effective_flags: Vec<PersistedProjectFlag>,
+    pub num_flags: i64,
+    pub error: Option<String>,
+    pub evaluated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ProjectFlagRunExportProject {
+    pub id: crate::models::ids::ProjectId,
+    /// Null when the project has been deleted since the run.
+    pub title: Option<String>,
+    pub slug: Option<String>,
+    pub icon_url: Option<String>,
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 pub struct ProjectFlagRunResults {
     pub results: Vec<ProjectFlagRunResult>,
@@ -841,7 +868,7 @@ pub struct ProjectFlagRunResults {
     pub total_errors: Option<i64>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct ProjectFlagRunSummary {
     pub flag_counts: BTreeMap<String, i64>,
     pub total_flagged: i64,
@@ -996,6 +1023,78 @@ impl DBProjectFlagRunResult {
                         num_skipped: row.num_skipped,
                     },
                 )
+            })
+            .collect())
+    }
+
+    /// Exports every persisted result of a run, including skipped results
+    /// for projects deleted before their results were persisted.
+    pub async fn export(
+        run_id: DBProjectFlagRunId,
+        pool: &ReadOnlyPgPool,
+    ) -> Result<Vec<ProjectFlagRunExportResult>> {
+        let rows = sqlx::query!(
+            r#"
+            SELECT results.project_id, projects.name AS "title?", projects.slug,
+                projects.icon_url,
+                results.rule_results AS "rules: sqlx::types::Json<RuleResults>",
+                results.num_flags, results.error, results.evaluated_at,
+                results.proposed_review_outcome, results.skipped,
+                results.effective_flags AS "effective_flags: sqlx::types::Json<Vec<PersistedProjectFlag>>"
+            FROM project_flag_run_results AS results
+            LEFT JOIN mods AS projects ON projects.id = results.project_id
+            WHERE results.run_id = $1
+            ORDER BY results.project_id
+            "#,
+            run_id.0,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("exporting project flag run results")?;
+        let mut rule_ids = rows
+            .iter()
+            .flat_map(|row| row.rules.0.keys())
+            .map(|id| id.parse::<i64>())
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .context("parsing project flag result rule IDs")?;
+        rule_ids.sort_unstable();
+        rule_ids.dedup();
+        let names = sqlx::query!(
+            r#"SELECT id, name FROM project_flag_rules WHERE id = ANY($1)"#,
+            &rule_ids,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("fetching project flag rule names")?
+        .into_iter()
+        .map(|row| (row.id.to_string(), row.name))
+        .collect::<BTreeMap<_, _>>();
+        Ok(rows
+            .into_iter()
+            .map(|row| ProjectFlagRunExportResult {
+                project: ProjectFlagRunExportProject {
+                    id: DBProjectId(row.project_id).into(),
+                    title: row.title,
+                    slug: row.slug,
+                    icon_url: row.icon_url,
+                },
+                skipped: row.skipped,
+                rules: row
+                    .rules
+                    .0
+                    .into_iter()
+                    .map(|(id, result)| {
+                        let name = names.get(&id).cloned();
+                        (id, ProjectFlagRunRuleResult { name, result })
+                    })
+                    .collect(),
+                proposed_review_outcome: row
+                    .proposed_review_outcome
+                    .map(|outcome| ReviewOutcome::from_string(&outcome)),
+                effective_flags: row.effective_flags.0,
+                num_flags: row.num_flags,
+                error: row.error,
+                evaluated_at: row.evaluated_at,
             })
             .collect())
     }

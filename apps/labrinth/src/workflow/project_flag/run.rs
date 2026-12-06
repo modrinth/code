@@ -431,23 +431,28 @@ use temporalio_common::protos::temporal::api::{
     },
 };
 
+/// Returns the frozen summary of a completed run.
+pub fn completed_summary(
+    run: &DBProjectFlagRun,
+) -> Option<ProjectFlagRunSummary> {
+    run.completed_at.is_some().then(|| ProjectFlagRunSummary {
+        flag_counts: run.flag_counts.clone(),
+        total_flagged: run.total_flagged,
+        total_by_outcome: ProjectFlagRunOutcomeCounts {
+            approved: run.total_approved,
+            withheld: run.total_withheld,
+        },
+        total_errors: run.total_errors,
+    })
+}
+
 /// Reads the frozen summary stored in Postgres once the run has been finalized.
 pub async fn summary(
     pool: &ReadOnlyPgPool,
     id: DBProjectFlagRunId,
 ) -> Result<Option<ProjectFlagRunSummary>> {
     let run = DBProjectFlagRun::get(id, pool).await?;
-    Ok(run.filter(|run| run.completed_at.is_some()).map(|run| {
-        ProjectFlagRunSummary {
-            flag_counts: run.flag_counts,
-            total_flagged: run.total_flagged,
-            total_by_outcome: ProjectFlagRunOutcomeCounts {
-                approved: run.total_approved,
-                withheld: run.total_withheld,
-            },
-            total_errors: run.total_errors,
-        }
-    }))
+    Ok(run.as_ref().and_then(completed_summary))
 }
 
 pub async fn describe(
