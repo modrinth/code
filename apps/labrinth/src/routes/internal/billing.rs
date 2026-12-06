@@ -25,6 +25,7 @@ use crate::util::MinecraftMeta;
 use crate::util::anrok;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
+use crate::util::http::HTTP_CLIENT;
 use crate::util::stripe::StripeContext as _;
 use ::stripe_webhook::{EventObject, Webhook, WebhookError};
 use actix_web::{HttpRequest, HttpResponse, delete, get, patch, post, web};
@@ -2252,7 +2253,7 @@ pub async fn stripe_webhook(
                         if let Some(ref mut subscription) =
                             metadata.user_subscription_item
                         {
-                            let client = reqwest::Client::new();
+                            let client = HTTP_CLIENT.clone();
 
                             if let Some(
                                     subscription_metadata @ (
