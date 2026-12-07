@@ -1,6 +1,7 @@
 use crate::env::ENV;
 use crate::routes::ApiError;
 use crate::util::error::Context as _;
+use crate::util::http::HTTP_CLIENT;
 use actix_web::HttpRequest;
 use anyhow::anyhow;
 use serde::Deserialize;
@@ -35,8 +36,6 @@ pub async fn check_turnstile(
 
     let ip_addr = ip_addr.request_context("captcha validation failed")?;
 
-    let client = reqwest::Client::new();
-
     #[derive(Deserialize)]
     struct Response {
         success: bool,
@@ -48,7 +47,7 @@ pub async fn check_turnstile(
     form.insert("secret", secret);
     form.insert("remoteip", ip_addr);
 
-    let val: Response = client
+    let val: Response = HTTP_CLIENT
         .post("https://challenges.cloudflare.com/turnstile/v0/siteverify")
         .form(&form)
         .send()
