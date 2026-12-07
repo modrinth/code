@@ -560,6 +560,13 @@ macro_rules! get_resource_file {
     };
 }
 
+/// Whether `file_name` is an AppleDouble file (`._name`), which macOS
+/// creates next to a file to hold its extended attributes on volumes that
+/// can't store them, such as exFAT and FAT drives. These are never content.
+pub fn is_apple_double(file_name: &str) -> bool {
+    file_name.starts_with("._")
+}
+
 pub fn format_bytes(bytes: u64) -> String {
     const UNITS: [&str; 5] = ["B", "KiB", "MiB", "GiB", "TiB"];
     let mut value = bytes as f64;

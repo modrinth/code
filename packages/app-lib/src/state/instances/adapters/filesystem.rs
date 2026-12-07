@@ -93,6 +93,9 @@ fn is_scannable_project_file(
     project_type: ProjectType,
     file_name: &str,
 ) -> bool {
+    if crate::util::io::is_apple_double(file_name) {
+        return false;
+    }
     let Some(extension) = Path::new(file_name.trim_end_matches(".disabled"))
         .extension()
         .and_then(|ext| ext.to_str())
@@ -108,5 +111,20 @@ fn is_scannable_project_file(
             extension.eq_ignore_ascii_case("zip")
                 || extension.eq_ignore_ascii_case("jar")
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn apple_double_files_are_not_content() {
+        assert!(is_scannable_project_file(ProjectType::Mod, "sodium.jar"));
+        assert!(!is_scannable_project_file(ProjectType::Mod, "._sodium.jar"));
+        assert!(!is_scannable_project_file(
+            ProjectType::ResourcePack,
+            "._pack.zip.disabled"
+        ));
     }
 }

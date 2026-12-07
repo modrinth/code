@@ -377,6 +377,7 @@ pub(crate) fn is_exportable_path(path: &str) -> bool {
     }) && !NEVER_EXPORTABLE_PATH_SUFFIXES
         .iter()
         .any(|suffix| path.ends_with(suffix))
+        && !path.split('/').any(crate::util::io::is_apple_double)
 }
 
 #[tracing::instrument]
@@ -721,4 +722,16 @@ pub async fn create_mrpack_json(
         files,
         dependencies,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn apple_double_files_are_not_exportable() {
+        assert!(is_exportable_path("config/sodium.json"));
+        assert!(!is_exportable_path("mods/._sodium.jar"));
+        assert!(!is_exportable_path("config/._folder/options.json"));
+    }
 }

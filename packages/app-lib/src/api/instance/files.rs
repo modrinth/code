@@ -249,8 +249,8 @@ pub async fn list_instance_files(
     while let Some(entry) = entries.next_entry().await? {
         let name = entry.file_name().to_string_lossy().into_owned();
 
-        // exclude macOS .DS_Store files
-        if name == ".DS_Store" {
+        // exclude macOS .DS_Store and AppleDouble files
+        if name == ".DS_Store" || crate::util::io::is_apple_double(&name) {
             continue;
         }
 
