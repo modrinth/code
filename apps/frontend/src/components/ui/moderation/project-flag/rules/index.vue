@@ -65,6 +65,14 @@
 				</div>
 			</div>
 		</NewModal>
+		<ConfirmModal
+			ref="deleteModal"
+			:title="ruleToDelete ? `Delete “${ruleToDelete.name}”?` : 'Delete rule?'"
+			description="Existing flags will be preserved without a link to this rule after deletion."
+			:markdown="false"
+			proceed-label="Delete rule"
+			@proceed="removeRule"
+		/>
 
 		<slot />
 		<div v-if="active" class="flex min-w-0 flex-col gap-2.5">
@@ -114,7 +122,6 @@
 						row-key="id"
 						class="[&_table]:h-px"
 						table-min-width="55rem"
-						:row-below-visible="(rule) => ruleToDelete?.id === rule.id"
 					>
 						<template #cell-name="{ row: rule }">
 							<div :id="`rule-${rule.id}`" class="flex h-full items-center gap-2">
@@ -173,29 +180,13 @@
 								/>
 								<TeleportOverflowMenu
 									type="quiet"
-									:disabled="ruleToDelete?.id === rule.id || updating"
+									:disabled="updating"
 									:label="`Options for ${rule.name}`"
 									tooltip="Rule options"
 									:options="ruleOptions(rule)"
 								>
 									<MoreHorizontalIcon aria-hidden="true" />
 								</TeleportOverflowMenu>
-							</div>
-						</template>
-						<template #row-below="{ row: rule }">
-							<div
-								class="mx-4 mb-4 flex flex-col gap-3 rounded-xl border border-solid border-surface-4 p-3"
-								role="group"
-								aria-label="Confirm rule deletion"
-							>
-								<p class="m-0 break-words text-contrast">Delete “{{ rule.name }}”?</p>
-								<p class="m-0 text-sm text-secondary">
-									Existing flags will be preserved without a link to this rule after deletion.
-								</p>
-								<div class="flex justify-end gap-2">
-									<Button @click="ruleToDelete = null">Cancel</Button>
-									<Button type="colored" color="red" @click="removeRule(rule)">Delete rule</Button>
-								</div>
 							</div>
 						</template>
 					</Table>
@@ -221,6 +212,7 @@ import {
 	Button,
 	ButtonLink,
 	type ButtonMenuOption,
+	ConfirmModal,
 	CopyCode,
 	CopyLinkButton,
 	injectModrinthClient,
@@ -278,6 +270,7 @@ const { addNotification } = injectNotificationManager()
 const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const deployModal = useTemplateRef<InstanceType<typeof NewModal>>('deployModal')
+const deleteModal = useTemplateRef<InstanceType<typeof ConfirmModal>>('deleteModal')
 const deploymentOptions = projectFlagDeploymentQueryOptions(client)
 const {
 	data: deployment,
@@ -337,13 +330,6 @@ const visibleRules = computed<RuleRow[]>(() => {
 	})
 })
 
-watch(
-	() => route.query.rule,
-	(rule) => {
-		if (rule) ruleToDelete.value = null
-	},
-)
-
 function rulePreview(rule: ProjectFlagRule) {
 	return { id: rule.id, name: rule.name, script: rule.params.expression }
 }
@@ -382,13 +368,15 @@ function ruleOptions(rule: ProjectFlagRule): ButtonMenuOption[] {
 			tone: 'red',
 			action: () => {
 				ruleToDelete.value = rule
+				deleteModal.value?.show()
 			},
 		},
 	]
 }
 
-function removeRule(rule: ProjectFlagRule) {
-	if (ruleToDelete.value?.id !== rule.id) return
+function removeRule() {
+	const rule = ruleToDelete.value
+	if (!rule) return
 	ruleToDelete.value = null
 	deleteRule({ id: rule.id, name: rule.name })
 }

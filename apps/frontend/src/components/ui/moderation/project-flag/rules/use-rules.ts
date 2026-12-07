@@ -8,10 +8,7 @@ import {
 	projectFlagRuleQueryOptions,
 } from '~/composables/queries/project-flag'
 
-import { addUndoNotification } from './undo-notification'
-
 const FETCH_PAGE_SIZE = 100
-const UNDO_WINDOW_SECONDS = 10
 const queryKey = ['moderation', 'project-flag', 'rules'] as const
 const deleteRuleKey = [...queryKey, 'delete'] as const
 type RuleToDelete = Pick<ProjectFlagRule, 'id' | 'name'>
@@ -58,41 +55,18 @@ export function useRules(active: () => boolean) {
 		mutationKey: deleteRuleKey,
 		networkMode: 'always',
 		retry: false,
-		mutationFn: async ({ id, name }: RuleToDelete) => {
-			const notificationId = `project-flag-rule-delete:${id}`
-			const shouldDelete = await new Promise<boolean>((resolve) => {
-				const timer = setTimeout(() => {
-					notificationManager.removeNotification(notificationId)
-					resolve(true)
-				}, UNDO_WINDOW_SECONDS * 1000)
-
-				addUndoNotification(notificationManager, {
-					id: notificationId,
-					title: 'Rule removed',
-					text: `“${name}” will be permanently deleted in ${UNDO_WINDOW_SECONDS} seconds.`,
-					autoCloseMs: null,
-					copyable: false,
-					buttons: [
-						{
-							label: 'Undo',
-							action: () => {
-								clearTimeout(timer)
-								resolve(false)
-							},
-						},
-					],
-				})
-			})
-			if (shouldDelete) await api.delete(id)
-			return shouldDelete
-		},
-		onSuccess: async (deleted, { id }) => {
-			if (!deleted) return
+		mutationFn: ({ id }: RuleToDelete) => api.delete(id),
+		onSuccess: async (_, { id, name }) => {
 			await queryClient.cancelQueries({ queryKey })
 			queryClient.removeQueries({ queryKey: projectFlagRuleQueryOptions(client, id).queryKey })
 			queryClient.setQueryData<ProjectFlagRule[]>(queryKey, (rules) =>
 				rules?.filter((rule) => rule.id !== id),
 			)
+			notificationManager.addNotification({
+				type: 'success',
+				title: 'Rule deleted',
+				text: `“${name}” was deleted.`,
+			})
 			void queryClient.invalidateQueries({ queryKey })
 		},
 		onError: (error) => {
