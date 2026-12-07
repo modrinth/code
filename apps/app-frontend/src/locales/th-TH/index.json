@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "ปิด"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "ตรวจสอบรายละเอียด"
+  },
   "app.action-bar.install.open-instance": {
     "message": "เปิด Instance"
   },
@@ -114,7 +117,7 @@
     "message": "แสดงชุดเซิร์ฟเวอร์ที่กำลังทำงานอยู่เพิ่มเติม"
   },
   "app.action-bar.stop-instance": {
-    "message": "หยุดอินสแตนซ์"
+    "message": "หยุดโปรไฟล์เกม"
   },
   "app.action-bar.update": {
     "message": "อัปเดต"
@@ -203,6 +206,21 @@
   "app.behavior-settings.content.title": {
     "message": "หน้าหลัก และ เนื้อหา"
   },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "โปรไฟล์เกมที่คุณซ่อนไว้จากคลังบนอุปกรณ์นี้ โปรไฟล์เกมที่ถูกซ่อนไว้จะไม่เชื่อมต่อกับบัญชี Modrinth ของคุณ"
+  },
+  "app.behavior-settings.hidden-instances.empty": {
+    "message": "คุณยังไม่ได้ซ่อนโปรไฟล์เกมใดๆ"
+  },
+  "app.behavior-settings.hidden-instances.more-options": {
+    "message": "ตัวเลือกเพิ่มเติม"
+  },
+  "app.behavior-settings.hidden-instances.not-installed": {
+    "message": "ยังไม่ทำการติดตั้ง"
+  },
+  "app.behavior-settings.hidden-instances.title": {
+    "message": "โปรไฟล์เกมที่ถูกซ่อนไว้"
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "นำแอป Modrinth มาไว้เบื้องหน้าเมื่อ Minecraft ปิดตัวลง"
   },
@@ -228,7 +246,7 @@
     "message": "เพิ่มลงในอินสแตนซ์"
   },
   "app.browse.add-to-instance": {
-    "message": "เพิ่มลงในโปรแกรม"
+    "message": "เพิ่มลงในโปรไฟล์เกม"
   },
   "app.browse.add-to-instance-name": {
     "message": "เพิ่มลงใน {instanceName}"
@@ -265,6 +283,9 @@
   },
   "app.browse.project-type.mods": {
     "message": "Mods"
+  },
+  "app.browse.project-type.plugins": {
+    "message": "ปลั๊กอิน"
   },
   "app.browse.project-type.resource-packs": {
     "message": "Resource Packs"
@@ -344,6 +365,9 @@
   "app.download-manager.eta": {
     "message": "เวลาที่คาดว่าจะเหลือสำหรับการดาวน์โหลด"
   },
+  "app.download-manager.hide-tasks": {
+    "message": "ซ่อนการทำงาน"
+  },
   "app.download-manager.imported-instance": {
     "message": "รายการที่นำเข้า"
   },
@@ -358,6 +382,9 @@
   },
   "app.download-manager.new-instance": {
     "message": "รายการใหม่"
+  },
+  "app.download-manager.no-tasks": {
+    "message": "ไม่มีการทำงานขณะนี้"
   },
   "app.download-manager.pause": {
     "message": "หยุดการติดตั้งชั่วคราว"
@@ -377,11 +404,20 @@
   "app.download-manager.shared-instance-update": {
     "message": "การอัปเดตรายการที่ใช้ร่วมกัน"
   },
+  "app.download-manager.show-tasks": {
+    "message": "แสดงการทำงาน"
+  },
   "app.download-manager.tasks": {
     "message": "งาน"
   },
   "app.download-manager.title": {
     "message": "ตัวจัดการการดาวน์โหลด"
+  },
+  "app.error.copied-debug-info": {
+    "message": "คัดลอกแล้ว"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "ตรวจสอบข้อมูล Debug"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "เปิดโฟลเดอร์สำรอง"
@@ -473,6 +509,93 @@
   "app.file-download.waiting": {
     "message": "กำลังรอเซิร์ฟเวอร์…"
   },
+  "app.home.jump-back-in.actions.label": {
+    "message": "การดำเนินการกับโปรไฟล์เกม"
+  },
+  "app.home.jump-back-in.instance-locked": {
+    "message": "โปรไฟล์เกมนี้ถูกล็อค"
+  },
+  "app.home.jump-back-in.instance-open": {
+    "message": "โปรไฟล์เกมนี้ถูกเปิดอยู่แล้ว"
+  },
+  "app.home.jump-back-in.more-options": {
+    "message": "ตัวเลือกเพิ่มเติม"
+  },
+  "app.home.jump-back-in.never-played": {
+    "message": "ไม่เคยเข้าเล่น"
+  },
+  "app.home.jump-back-in.new-instance": {
+    "message": "โปรไฟล์เกมใหม่"
+  },
+  "app.home.jump-back-in.resize": {
+    "message": "ลากเพิ่มปรับไซส์"
+  },
+  "app.home.jump-back-in.title": {
+    "message": "เชื่อมต่อโดยตรง"
+  },
+  "app.home.jump-back-in.view-instance": {
+    "message": "ดูโปรไฟล์เกม"
+  },
+  "app.hosting.update-required.description": {
+    "message": "คุณจำเป็นต้องอัปเดตเพื่อใช้งาน Modrinth Hosting ผ่านแอป Modrinth"
+  },
+  "app.hosting.update-required.download": {
+    "message": "ดาวน์ดหลดเพื่ออัปเดต"
+  },
+  "app.hosting.update-required.rinthbot-alt": {
+    "message": "บอท Modrinth กำลังตื่นเต้น"
+  },
+  "app.hosting.update-required.title": {
+    "message": "จำเป็นต้องอัปเดตแอป Modrinth"
+  },
+  "app.install.phase.downloading_content": {
+    "message": "กำลังดาวน์โหลดข้อมูล"
+  },
+  "app.install.phase.downloading_minecraft": {
+    "message": "กำลังดาวน์โหลด Minecraft"
+  },
+  "app.install.phase.downloading_pack_file": {
+    "message": "กำลังดาวน์โหลดไฟล์ขนาดใหญ่"
+  },
+  "app.install.phase.extracting_overrides": {
+    "message": "กำลังแตกไฟล์"
+  },
+  "app.install.phase.finalizing": {
+    "message": "กำลังประมวลผล"
+  },
+  "app.install.phase.preparing_instance": {
+    "message": "ถูกเพิ่มลงในคิวการติดตั้่งแล้ว"
+  },
+  "app.install.phase.preparing_java.extracting": {
+    "message": "กำลังแตกไฟล์ Java {version}"
+  },
+  "app.install.phase.preparing_java.fetching-metadata": {
+    "message": "กำลังดึงข้อมูล Java {version}"
+  },
+  "app.install.phase.preparing_java.resolving": {
+    "message": "กำลังเตรียม Java {version}"
+  },
+  "app.install.phase.preparing_java.validating": {
+    "message": "กำลังตรวจสอบ Java {version}"
+  },
+  "app.install.phase.reading_pack_manifest": {
+    "message": "กำลังอ่านข้อมูล"
+  },
+  "app.install.phase.resolving_loader": {
+    "message": "กำลังตรวจสอบตัวรัน"
+  },
+  "app.install.phase.resolving_minecraft": {
+    "message": "กำลังตรวจสอบ Minecraft"
+  },
+  "app.install.phase.resolving_pack": {
+    "message": "กำลังตรวจสอบข้อมูล"
+  },
+  "app.install.phase.rolling_back": {
+    "message": "กำลังกู้คืนกลับสู่สภาพเดิม"
+  },
+  "app.install.phase.running_loader_processors": {
+    "message": "กำลังรันตัวประมวลผลของตัวรัน"
+  },
   "app.instance.action.add-content": {
     "message": "เพิ่มทรัพยากร"
   },
@@ -509,8 +632,20 @@
   "app.instance.add-server.compatibility-warning": {
     "message": "เซิร์ฟเวอร์นี้อาจไม่เข้ากันกับทุกชุดเซิร์ฟเวอร์"
   },
+  "app.instance.add-server.search-placeholder": {
+    "message": "ค้นหาโปรไฟล์เกม"
+  },
+  "app.instance.add-server.title": {
+    "message": "เพิ่มเซิร์ฟเวอร์ไปยังโปรไฟล์เกม"
+  },
+  "app.instance.admonitions.shared-instance.added-label": {
+    "message": "เพิ่มแล้ว"
+  },
+  "app.instance.admonitions.shared-instance.changes-body": {
+    "message": "โปรไฟล์เกมบนเครื่องของคุณเป็นเวอร์ชันใหม่กว่าของผู้ใช้ที่คุณแชร์ด้วย"
+  },
   "app.instance.confirm-delete.admonition-body": {
-    "message": "ข้อมูลทั้งหมดที่ถูกเก็บไว้ในโปรแกรมจะถูกลบออกอย่างถาวร รวมถึงโลก การตั้งค่า และเนื้อหาอื่นที่ติดตั้งไว้ทั้งหมด"
+    "message": "ข้อมูลทั้งหมดที่ถูกเก็บไว้ในโปรไฟล์เกมจะถูกลบออกอย่างถาวร รวมถึงโลก การตั้งค่า และเนื้อหาอื่นที่ติดตั้งไว้ทั้งหมด"
   },
   "app.instance.confirm-delete.admonition-header": {
     "message": "การดำเนินการนี้ไม่สามารถย้อนคืนได้"
@@ -525,10 +660,10 @@
     "message": "ลบชุดเซิร์ฟเวอร์ {count} ชุด"
   },
   "app.instance.confirm-delete.delete-button": {
-    "message": "ลบโปรแกรม"
+    "message": "ลบโปรไฟล์เกม"
   },
   "app.instance.confirm-delete.header": {
-    "message": "ลบโปรแกรม"
+    "message": "ลบโปรไฟล์เกม"
   },
   "app.instance.confirm-delete.instances-label": {
     "message": "{count, plural, one {โลกม็อดแพ็ค} other {ชุดเซิร์ฟเวอร์รวมทั้งหมด({count})}}"
@@ -543,7 +678,7 @@
     "message": "แพ็กม็อดดังกล่าวถูกติดตั้งไปแล้ว"
   },
   "app.instance.modpack-already-installed.instance": {
-    "message": "โปรแกรม"
+    "message": "โปรไฟล์เกม"
   },
   "app.instance.mods.content-type-project": {
     "message": "โปรเจกต์"
@@ -645,7 +780,7 @@
     "message": "ใช้แบบฟอร์มนี้เพื่อรายงานชุดเซิร์ฟเวอร์ที่อาจละเมิด <rules-link>กฎ</rules-link> หรือ <terms-link>ข้อกำหนดการใช้งาน</terms-link> ของเรา"
   },
   "app.modal.install-to-play.shared-instance": {
-    "message": "โปรแกรมที่มีร่วมกัน"
+    "message": "โปรไฟล์เกมที่มีร่วมกัน"
   },
   "app.modal.install-to-play.view-contents": {
     "message": "ดูเนื้อหา"
@@ -1068,13 +1203,13 @@
     "message": "ทั่วไป"
   },
   "instance.settings.tabs.general.delete": {
-    "message": "ลบโปรแกรม"
+    "message": "ลบโปรไฟล์เกม"
   },
   "instance.settings.tabs.general.delete.button": {
-    "message": "ลบโปรแกรม"
+    "message": "ลบโปรไฟล์เกม"
   },
   "instance.settings.tabs.general.delete.description": {
-    "message": "การกระทำดังกล่าวจะลบโปรแกรมออกจากอุปกรณ์ของคุณอย่างถาวร รวมถึงโลก การตั้งค่า และเนื้อหาทั้งหมดที่ติดตั้งไว้ โปรดระมัดระวัง เนื่องจากเมื่อถูกลบแล้วจะไม่สามารถกู้คืนได้อีก"
+    "message": "การกระทำดังกล่าวจะลบโปรไฟล์เกมออกจากอุปกรณ์ของคุณอย่างถาวร รวมถึงโลก การตั้งค่า และเนื้อหาทั้งหมดที่ติดตั้งไว้ โปรดระมัดระวัง เนื่องจากเมื่อถูกลบแล้วจะไม่สามารถกู้คืนได้อีก"
   },
   "instance.settings.tabs.general.deleting.button": {
     "message": "กำลังลบ..."
@@ -1086,10 +1221,10 @@
     "message": "ไม่สามารถทำซ้ำได้ขณะติดตั้ง"
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "สร้างสำเนาโปรแกรม"
+    "message": "สร้างสำเนาโปรไฟล์เกม"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
-    "message": "สร้างสำเนาของโปรแกรมนี้ รวมถึงโลก การตั้งค่า ม็อด และอื่น ๆ"
+    "message": "สร้างสำเนาของโปรไฟล์เกมนี้ รวมถึงโลก การตั้งค่า ม็อด และอื่น ๆ"
   },
   "instance.settings.tabs.general.edit-icon": {
     "message": "แก้ไขสัญลักษณ์"
@@ -1119,7 +1254,7 @@
     "message": "Pre-launch"
   },
   "instance.settings.tabs.hooks.pre-launch.description": {
-    "message": "จะรันก่อนที่โปรแกรมจะทำงาน"
+    "message": "จะรันก่อนที่โปรไฟล์เกมจะทำงาน"
   },
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "ป้อนคำสั่ง..."
@@ -1188,7 +1323,7 @@
     "message": "ไม่ต้องแสดงในหน้าแรก"
   },
   "instance.worlds.game_already_open": {
-    "message": "โปรแกรมถูกเปิดอยู่แล้ว"
+    "message": "โปรไฟล์เกมถูกเปิดอยู่แล้ว"
   },
   "instance.worlds.hardcore": {
     "message": "โหมดฮาร์ดคอร์"
@@ -1209,13 +1344,13 @@
     "message": "คุณสามารถเข้าสู่โลกผู้เล่นคนเดียวได้โดยตรงบน Minecraft 1.20 ขึ้นไปเท่านั้น"
   },
   "instance.worlds.play_instance": {
-    "message": "เริ่มรันโปรแกรม"
+    "message": "เริ่มเข้าเล่นโปรไฟล์เกม"
   },
   "instance.worlds.synced_server": {
     "message": "ซิงค์ข้ามทุกชุดเซิร์ฟเวอร์"
   },
   "instance.worlds.view_instance": {
-    "message": "ดูโปรแกรม"
+    "message": "ดูโปรไฟล์เกม"
   },
   "instance.worlds.world_in_use": {
     "message": "โลกนี้กำลังถูกใช้งานอยู่"
@@ -1239,18 +1374,18 @@
     "message": "ลงชื่อเข้าใช้ Minecraft"
   },
   "search.filter.locked.instance": {
-    "message": "โปรแกรมเป็นผู้กำหนด"
+    "message": "ให้โปรไฟล์เกมกำหนดเอง"
   },
   "search.filter.locked.instance-game-version.title": {
-    "message": "เวอร์ชันเกมถูกกำหนดไว้โดยโปรแกรมแล้ว"
+    "message": "เวอร์ชันเกมถูกกำหนดไว้โดยโปรไฟล์เกมแล้ว"
   },
   "search.filter.locked.instance-loader.title": {
-    "message": "ตัวรันถูกกำหนดไว้โดยโปรแกรมแล้ว"
+    "message": "ตัวรันถูกกำหนดไว้โดยโปรไฟล์เกมแล้ว"
   },
   "search.filter.locked.instance.sync": {
-    "message": "เชื่อมต่อกับโปรแกรม"
+    "message": "เชื่อมต่อกับโปรไฟล์เกม"
   },
   "search.filter.locked.server-environment.title": {
-    "message": "มีเพียงม็อดสำหรับฝั่งเครื่องของผู้เล่นเท่านั้นที่สามารถเพิ่มลงในโปรแกรมเซิร์ฟเวอร์ดังกล่าวได้"
+    "message": "สามารถลงได้แค่ม็อดฝั่งผู้เล่นในโปรไฟล์เกมนี้"
   }
 }

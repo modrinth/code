@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Ajouter des liens externes"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Ajoutez un court résumé qui fournit une introduction attrayante à votre projet."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Ajouter un résumé"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Les titres de même niveau ne doivent pas être adjacents."
   },

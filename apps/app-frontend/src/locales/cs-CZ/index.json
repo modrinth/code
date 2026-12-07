@@ -3125,6 +3125,9 @@
   "app.settings.resource-management.store.unique.label": {
     "message": "Speciální"
   },
+  "app.settings.sandbox.folders.add": {
+    "message": "Přidat"
+  },
   "app.settings.sidebar.label.system": {
     "message": "Systém"
   },
@@ -3166,9 +3169,6 @@
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "Upravit nastavení hry"
-  },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Načetli jsme nejnovější nastavení. Zkontrolujte změny, poté znovu uložte."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Tato nastavení se změnila jinde"
@@ -3622,6 +3622,9 @@
   },
   "instance.server-modal.resource-pack": {
     "message": "Balíček textur"
+  },
+  "instance.settings.sidebar.label.game": {
+    "message": "Hra"
   },
   "instance.settings.tabs.general": {
     "message": "Obecné"

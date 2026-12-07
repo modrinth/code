@@ -6653,9 +6653,6 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Tümünü görmezden gel"
   },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "İndirme"
-  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Bu uyarıyı tekrar gösterme"
   },

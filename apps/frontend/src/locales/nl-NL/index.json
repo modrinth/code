@@ -827,9 +827,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Ga verder met toegangscode"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "De laatste keer dat er werd ingelogd, gebeurde dat met {method, select, password {een wachtwoord} passkey {een toegangscode} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Opnieuw authenticeren"
   },
@@ -838,9 +835,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Inloggen met {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} moet opnieuw worden geauthenticeerd."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Herstel email verzenden"

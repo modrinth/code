@@ -6917,9 +6917,6 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Avvisa alla"
   },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Installera inte"
-  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Visa inte den här varningen igen"
   },

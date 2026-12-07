@@ -6713,9 +6713,6 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Tắt hết"
   },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Không cài đặt"
-  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Không hiển thị lại cảnh báo này"
   },

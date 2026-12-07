@@ -837,7 +837,7 @@
     "message": "Continuar com chave de acesso"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Conectou-se a última vez com {method, select, password {uma senha} passkey {uma chave de acesso} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "Você fez login pela última vez com {method, select, password {uma senha} passkey {uma chave de acesso} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "Reautenticar"
@@ -849,7 +849,7 @@
     "message": "Iniciar sessão com o {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} precisa ser autenticado novamente."
+    "message": "Faça login como {name} para continuar"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Enviar e-mail de recuperação"
@@ -3725,6 +3725,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Seu projeto foi {status, select, rejected {rejeitado} withheld {retido} other {{status}}} pela equipe do Mondrith. Na maioria dos casos, você pode reenviar para revisão após responder às observações que a equipe lhe deu."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Sua submissão foi retirada."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Você precisa completar as etapas necessárias nas tarefas de publicação!"
   },
@@ -4139,6 +4142,15 @@
   "project.moderation.title": {
     "message": "Moderação"
   },
+  "project.moderation.withdraw.button": {
+    "message": "Retirar da revisão"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Se o seu projeto não estiver pronto ou se você não quiser mais que ele seja revisado, poderá retirá-lo da fila de revisão. Ao enviar o projeto novamente, você não manterá sua posição atual na fila de moderação."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Retirar este projeto da revisão?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "Importar este .mrpack talvez não esteja funcionando."
   },
@@ -4405,6 +4417,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Enviar versões antes de adicionar avisos de conteúdo"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "Editando projeto"
   },
   "project.settings.editing-project": {
     "message": "Editando projeto {projectType}"
@@ -6271,6 +6286,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "reabriu o tópico."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "retirou o projeto da revisão."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Notícias recentes do Modrinth"

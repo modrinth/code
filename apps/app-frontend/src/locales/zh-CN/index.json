@@ -9,7 +9,7 @@
     "message": "下载"
   },
   "app.action-bar.hide-downloads": {
-    "message": "隐藏当前下载项目列表"
+    "message": "隐藏下载列表"
   },
   "app.action-bar.hide-more-running-instances": {
     "message": "隐藏更多运行中的实例"
@@ -225,7 +225,7 @@
     "message": "当 Minecraft 退出时，将Modrinth App调至前台。"
   },
   "app.behavior-settings.refocus-on-game-close.title": {
-    "message": "当《我的世界》关闭时，重新聚焦于Modrinth App"
+    "message": "当关闭 Minecraft 时，聚焦于 Modrinth App"
   },
   "app.behavior-settings.startup-and-navigation.title": {
     "message": "启动与导航"
@@ -1493,6 +1493,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "未发布到 Modrinth 的文件未经过审核。"
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "在沙盒中安装"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "共享实例"
   },
@@ -1552,6 +1555,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "需要更新"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "需要更新至最新版本才能运行<name> {name}</name>。请更新后启动游戏。"
   },
   "app.nav.add-account": {
     "message": "添加账户"
@@ -3155,6 +3161,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "未使用"
   },
+  "app.settings.sandbox.description": {
+    "message": "在沙盒中启动实例来限制访问哪些模组可被访问。"
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "禁用沙盒"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "如果在线的其他用户或模组请求您禁用沙盒，他们可能会试图访问您的个人数据。 若您要禁用沙盒，请确认您已经了解下面的风险。"
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "您确定要禁用沙盒吗？"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "若您对此有任何疑问，在继续操作前请<support>联系我们</support>或阅读我们的<article>帮助文章</article>。"
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "其他人可以访问您的帐户、冒充您的身份，或锁定让您无法访问帐户。"
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "接管您的 Minecraft 帐户"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "您的文档、照片和其他文件可能被其他人盗取或删除。"
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "读取、修改或删除您的文件"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "您的 Discord、浏览器密码和银行凭据可能被盗。"
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "修改您的密码和登录信息"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "某些恶意模组可以："
+  },
+  "app.settings.sandbox.documents": {
+    "message": "只读“文档”文件夹"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "允许模组读取“文档”文件夹中的文件。"
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "只读“下载”文件夹"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "允许模组读取“下载”文件夹中的文件。"
+  },
+  "app.settings.sandbox.folders": {
+    "message": "访问其他文件夹"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "添加"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "浏览文件夹"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "允许模组读取或修改您选择的文件，您只能添加您可以访问的文件夹。"
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "目标路径……"
+  },
+  "app.settings.sandbox.info": {
+    "message": "沙盒隔离了 Minecraft，限制模组只能访问你的系统文件、.minecraft 文件夹，以及下方由我们或你明确允许访问的内容。\n如果沙盒阻止了某些模组所需的文件访问权限，这些模组可能无法正常运行。\n<link>了解更多</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "在沙盒中启动实例来限制访问哪些模组可被访问。"
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "沙盒实例"
+  },
+  "app.settings.sandbox.network": {
+    "message": "访问网络"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "允许连接到互联网、多人游戏服务器和在线服务。"
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "沙盒设置"
+  },
+  "app.settings.sandbox.title": {
+    "message": "沙盒中的实例"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "在此系统上无法使用沙盒功能，因此需要沙盒的实例将无法启动：{reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "实例默认值"
   },
@@ -3246,7 +3339,7 @@
     "message": "编辑游戏设置"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "我们加载了最新设置。请检查您的更改，然后再次保存。"
+    "message": "我们加载了最新的设置，请检查您的更改，然后重试。"
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "这些设置已在别处修改"
@@ -3403,6 +3496,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "资源"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "沙盒"
   },
   "app.settings.tabs.syncing": {
     "message": "同步"
@@ -4112,6 +4208,21 @@
   "instance.settings.sidebar.label.instance": {
     "message": "实例"
   },
+  "instance.settings.source.app-settings": {
+    "message": "应用设置"
+  },
+  "instance.settings.source.customize": {
+    "message": "自定义"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "重置为默认设置"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "使用应用设定的默认值。"
+  },
+  "instance.settings.source.using-custom": {
+    "message": "为此实例使用自定义窗口设置"
+  },
   "instance.settings.synced-options.data-override": {
     "message": "关闭此覆盖以编辑同步数据。"
   },
@@ -4253,6 +4364,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "输入启动前命令……"
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "打开 Hooks 设置"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "在此实例工作目录中的钩柄遵循以下这些变量："
   },
@@ -4322,8 +4436,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "此实例的 Minecraft 版本推荐使用 Java {version}。"
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Java 和内存设置"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "沙盒"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "沙盒设置"
+  },
   "instance.settings.tabs.sharing": {
     "message": "共享"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "应用设置"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "不同步命令记录"
@@ -4351,6 +4477,9 @@
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "游戏设置同步功能已在应用设置中关闭。"
+  },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "已经同步的设置"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "在进行任何变更前，被替换的版本将被自动备份。"
@@ -4399,6 +4528,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "游戏窗口"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "窗口设置"
   },
   "instance.settings.tabs.window.width": {
     "message": "宽度"

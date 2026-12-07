@@ -821,9 +821,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Továbblépés azonosítókulccsal"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "Legutóbb {method, select, password {jelszóval} passkey {hozzáférési kulccsal} github {GitHub-fiókkal} discord {Discord-fiókkal} google {Google-fiókkal} microsoft {Microsoft-fiókkal} gitlab {GitLab-fiókkal} steam {Steam-fiókkal} paypal {PayPal-fiókkal} other {a következővel: {method}}} jelentkeztél be."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Újrahitelesítés"
   },
@@ -832,9 +829,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Bejelentkezés ezzel: {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} újbóli hitelesítést igényel."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Visszaállítási e-mail küldése"
