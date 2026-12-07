@@ -365,6 +365,55 @@ fn sync_write(
     std::io::Result::Ok(())
 }
 
+/// Moves `temporary` to `destination`, failing if `destination` already
+/// exists.
+///
+/// `TempPath::persist_noclobber` needs an exclusive rename or a hard link.
+/// exFAT and FAT volumes on macOS support neither, and both fail there with
+/// `ENOTSUP` (os error 45). On those volumes, this copies `temporary` into a
+/// newly created `destination` instead, which still never replaces an
+/// existing file.
+///
+/// This is a blocking call.
+pub fn persist_noclobber(
+    temporary: tempfile::TempPath,
+    destination: &Path,
+) -> std::io::Result<()> {
+    let temporary = match temporary.persist_noclobber(destination) {
+        Ok(()) => return Ok(()),
+        Err(error) if is_unsupported(&error.error) => error.path,
+        Err(error) => return Err(error.error),
+    };
+    let mut output = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(destination)?;
+    let copied = std::fs::File::open(&temporary)
+        .and_then(|mut input| std::io::copy(&mut input, &mut output))
+        .and_then(|_| output.sync_all());
+    if copied.is_err() {
+        drop(output);
+        let _ = std::fs::remove_file(destination);
+    }
+    copied
+}
+
+/// `ENOTSUP` has no `ErrorKind` of its own on macOS, so it is matched by code.
+fn is_unsupported(error: &std::io::Error) -> bool {
+    #[cfg(unix)]
+    {
+        use rustix::io::Errno;
+        if matches!(
+            error.raw_os_error(),
+            Some(code) if code == Errno::NOTSUP.raw_os_error()
+                || code == Errno::OPNOTSUPP.raw_os_error()
+        ) {
+            return true;
+        }
+    }
+    error.kind() == std::io::ErrorKind::Unsupported
+}
+
 pub fn is_same_disk(old_dir: &Path, new_dir: &Path) -> Result<bool> {
     #[cfg(unix)]
     {
@@ -576,5 +625,54 @@ pub fn format_bytes(bytes: u64) -> String {
         format!("{bytes} B")
     } else {
         format!("{value:.1} {unit}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temporary_with(directory: &Path, contents: &[u8]) -> tempfile::TempPath {
+        let mut file = NamedTempFile::new_in(directory).unwrap();
+        file.write_all(contents).unwrap();
+        file.into_temp_path()
+    }
+
+    #[test]
+    fn persist_noclobber_moves_into_place() {
+        let directory = tempfile::tempdir().unwrap();
+        let destination = directory.path().join("mod.jar");
+        persist_noclobber(
+            temporary_with(directory.path(), b"new"),
+            &destination,
+        )
+        .unwrap();
+        assert_eq!(std::fs::read(&destination).unwrap(), b"new");
+    }
+
+    #[test]
+    fn persist_noclobber_keeps_existing_file() {
+        let directory = tempfile::tempdir().unwrap();
+        let destination = directory.path().join("mod.jar");
+        std::fs::write(&destination, b"old").unwrap();
+        let error = persist_noclobber(
+            temporary_with(directory.path(), b"new"),
+            &destination,
+        )
+        .unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read(&destination).unwrap(), b"old");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn enotsup_is_unsupported() {
+        let error = std::io::Error::from_raw_os_error(
+            rustix::io::Errno::NOTSUP.raw_os_error(),
+        );
+        assert!(is_unsupported(&error));
+        assert!(!is_unsupported(&std::io::Error::from(
+            std::io::ErrorKind::AlreadyExists
+        )));
     }
 }

@@ -671,9 +671,10 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
             )
             .into());
         }
-        temporary
-            .persist_noclobber(output_path)
-            .map_err(|error| error.error)?;
+        crate::util::io::persist_noclobber(
+            temporary.into_temp_path(),
+            &output_path,
+        )?;
         Ok(size)
     })
     .await?

@@ -300,9 +300,7 @@ pub(in crate::state::content_store) async fn publish_staged_file(
     } else {
         let destination_copy = destination.to_path_buf();
         tokio::task::spawn_blocking(move || {
-            temporary
-                .persist_noclobber(destination_copy)
-                .map_err(|error| error.error)
+            crate::util::io::persist_noclobber(temporary, &destination_copy)
         })
         .await??;
     }

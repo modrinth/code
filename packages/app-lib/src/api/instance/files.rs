@@ -375,11 +375,10 @@ pub async fn write_instance_file(
     resolve(&state, instance_id, path, true).await?;
     tokio::task::spawn_blocking(move || {
         if create_only {
-            temporary.persist_noclobber(destination)
+            crate::util::io::persist_noclobber(temporary, &destination)
         } else {
-            temporary.persist(destination)
+            temporary.persist(destination).map_err(|error| error.error)
         }
-        .map_err(|error| error.error)
     })
     .await??;
     Ok(())
