@@ -821,6 +821,7 @@ async function copyProjectIds() {
 	const run = selectedRun.value
 	if (!run || copyingProjectIds.value) return
 	const runId = run.id
+	const inTechReview = resultsInTechReview.value
 	copyingProjectIds.value = true
 	copyProjectIdsError.value = null
 	try {
@@ -828,7 +829,11 @@ async function copyProjectIds() {
 		const pageSize = 200
 		let offset = 0
 		while (true) {
-			const page = await api.getRunResults(runId, { limit: pageSize, offset })
+			const page = await api.getRunResults(runId, {
+				limit: pageSize,
+				offset,
+				in_tech_review: inTechReview,
+			})
 			ids.push(...page.results.map((result) => result.project.id))
 			offset += page.results.length
 			if (page.results.length === 0 || offset >= page.total) break

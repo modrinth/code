@@ -1151,9 +1151,7 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
             )
             .await?;
     }
-    if let Some(outcome) =
-        outcome.filter(|outcome| *outcome != state.review_outcome())
-    {
+    if let Some(outcome) = outcome {
         sqlx::query!(
             r#"UPDATE mods SET review_outcome = $1, in_review = FALSE WHERE id = $2"#,
             outcome.as_str(),
@@ -1162,27 +1160,33 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
         .execute(&mut transaction)
         .await
         .internal_context("updating reconciled project review outcome")?;
-        db_models::DBProject::record_history(
-            project_id,
-            None,
-            ProjectDelta::ChangeReviewOutcome {
-                from: state.review_outcome(),
-                to: outcome,
-                reason: Some(ReviewOutcomeReason::Auto {
-                    provenance: ApprovalProvenance {
-                        trigger: AutoApprovalCause::ProjectFlags { ruleset_id },
-                        resolved_issue_ids: state
-                            .thread_issues
-                            .iter()
-                            .map(|issue| issue.id.into())
-                            .collect(),
-                    },
-                }),
-            },
-            &mut transaction,
-        )
-        .await
-        .internal_context("recording project flag review outcome history")?;
+        if outcome != state.review_outcome() {
+            db_models::DBProject::record_history(
+                project_id,
+                None,
+                ProjectDelta::ChangeReviewOutcome {
+                    from: state.review_outcome(),
+                    to: outcome,
+                    reason: Some(ReviewOutcomeReason::Auto {
+                        provenance: ApprovalProvenance {
+                            trigger: AutoApprovalCause::ProjectFlags {
+                                ruleset_id,
+                            },
+                            resolved_issue_ids: state
+                                .thread_issues
+                                .iter()
+                                .map(|issue| issue.id.into())
+                                .collect(),
+                        },
+                    }),
+                },
+                &mut transaction,
+            )
+            .await
+            .internal_context(
+                "recording project flag review outcome history",
+            )?;
+        }
         db_models::DBProject::record_history(
             project_id,
             None,
