@@ -5738,9 +5738,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Преимущества"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Ежегодная оплата сэкономит {amount} в год!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Подписка отменена."
   },
@@ -5875,15 +5872,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Подписки"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Переход на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Перейти на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Ежемесячная оплата обойдётся на {amount} в год дороже"
   },
   "settings.billing.update-method": {
     "message": "Обновить способ"

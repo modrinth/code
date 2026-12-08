@@ -5210,9 +5210,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Ayrıcalıklar"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Yıllık faturalandırmaya geçerek yılda {amount} tasarruf edin!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Aboneliğinizi iptal ettiniz."
   },
@@ -5350,15 +5347,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonelikler"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "{interval, select, monthly {monthly} yearly {yearly} other {{interval}}} faturalandırmaya geçiliyor"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "{interval, select, monthly {monthly} yearly {yearly} other {{interval}}} faturalandırmaya geç"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Aylık faturalandırma size yıllık ek olarak {amount} maliyet çıkaracaktır"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date} tarihinde {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} faturalandırmaya geçer"

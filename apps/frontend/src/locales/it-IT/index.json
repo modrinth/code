@@ -5762,9 +5762,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Benefici"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Risparmia {amount}/anno passando al piano annuale!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Hai annullato l'abbonamento."
   },
@@ -5902,15 +5899,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abbonamenti"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Cambio {interval, select, monthly {al mensile} yearly {all'annuale} other {al {interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Passa {interval, select, monthly {al mensile} yearly {all'annuale} other {al {interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Il piano mensile costerà {amount} in più all'anno"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Passerà al piano {interval, select, monthly {mensile} yearly {annuale} other {{interval}}} il {date}"

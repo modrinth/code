@@ -5756,9 +5756,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Korzyści"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Zaoszczędź {amount}/rok poprzez plan roczny!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Anulowałeś/aś swoją subskrypcję."
   },
@@ -5896,15 +5893,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Subskrypcje"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Zmienianie na {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Zmień na {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Miesięcznie będzie cię to kosztować dodatkowe {amount} na rok"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Zmieni się na rozliczanie {interval, select, monthly {miesięczne} yearly {roczne} other {{interval}}} dnia {date}"

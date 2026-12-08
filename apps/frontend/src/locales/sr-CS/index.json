@@ -1811,9 +1811,6 @@
   "settings.billing.midas.benefits.badge": {
     "message": "Modrinth+ oznaka na tvom profilu"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Uštedi {amount} godišnje prelaskom na godišnju naplatu!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Otkazali smo tvoju pretplatu."
   },

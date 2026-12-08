@@ -4871,9 +4871,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Förmåner"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spara {amount}/år genom att byta till årlig betalning!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du har avbrutit din prenumeration."
   },
@@ -4993,15 +4990,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Prenumerationer"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Byter till {interval, select, monthly {månadsvis} yearly {årlig} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Byt till {interval, select, monthly {månadsvis} yearly {årlig} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Månatlig betalning kommer kosta dig ytterligare {amount} per år"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Byter till {interval, select, monthly {månadsvis} yearly {årlig} other {{interval}}} fakturering på {date}"

@@ -5762,9 +5762,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "特典"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "年間プランなら {amount}/年 お得！"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "サブスクリプションをキャンセルしました。"
   },
@@ -5902,15 +5899,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "サブスクリプション"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替え中"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替える"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "月払いの場合年間で {amount} 高くなります"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date}に{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替わります"

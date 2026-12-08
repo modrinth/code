@@ -5378,12 +5378,6 @@
   "settings.billing.subscription.title": {
     "message": "Abonnementen"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Schakelt over naar {interval, select, monthly {maandelijks} yearly {jaarlijks} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Overschakelen naar {interval, select, monthly {maandelijks} yearly {jaarlijks} other {{interval}}}"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "Schakelt over naar {interval, select, monthly {maandelijkse} yearly {jaarlijkse} other {{interval}}} facturering op {date}"
   },

@@ -5756,9 +5756,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Beneficios"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "¡Ahorra {amount} al año cambiando a la facturación anual!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Has cancelado tu suscripción."
   },
@@ -5896,15 +5893,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Suscripciones"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Cambiando a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Cambiar a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "La facturación mensual te supondrá un coste adicional de {amount} al año"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Los cambios de la facturación a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}} se harán en {date}"

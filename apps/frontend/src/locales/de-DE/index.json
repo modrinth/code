@@ -5765,9 +5765,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Vorteile"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spare {amount}/Jahr, indem du auf jährliche Abrechnung umsteigst!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du hast dein Abonnement gekündigt."
   },
@@ -5905,15 +5902,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnements"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Wird auf {interval, select, monthly {monatlich} yearly {jährlich} other {{interval}}} gewechselt"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Wechseln auf {interval, select, monthly {monatlich} yearly {jährlich} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Monatliche Abrechnung kostet dich zusätzlich {amount} pro Jahr"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Wechselt am {date} auf {interval, select, monthly {monatliche} yearly {jährliche} other {{interval}}} Abrechnung"

@@ -3854,9 +3854,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Faedah"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Jimat {amount}/tahun dengan bertukar kepada pengebilan tahunan!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Anda telah membatalkan langganan anda."
   },
@@ -3991,15 +3988,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Langganan"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Sedang menukar kepada {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Tukar kepada {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Bil bulanan akan dikenakan bayaran tambahan sebanyak {amount} setahun"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Akan bertukar kepada pengebilan {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} pada {date}"

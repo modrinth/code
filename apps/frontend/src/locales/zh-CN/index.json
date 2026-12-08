@@ -5765,9 +5765,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "福利"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "切换为年费支付，每年可节省{amount}！"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "你已取消订阅。"
   },
@@ -5905,15 +5902,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "订阅"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "即将切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "切换至{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "每月账单将为你每年额外增加 {amount}"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "将于{date}切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}计费周期"

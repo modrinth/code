@@ -5363,9 +5363,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Előnyök"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spórolj {amount}/évet éves számlázásra váltva!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Lemondtad az előfizetésedet."
   },
@@ -5503,15 +5500,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Előfizetések"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Átváltás {interval, select, monthly {havontaira} yearly {éventeire} other {{interval}}}..."
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Átváltás {interval, select, monthly {havontaira} yearly {éventeire} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "A havi számlázás évente további {amount} költséggel jár"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date} napon átáll {interval, select, monthly {havi} yearly {éves} other {{interval}}} számlázásra."

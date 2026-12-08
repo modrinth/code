@@ -3734,9 +3734,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Benefícios"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Poupa {amount}/ano ao trocar para a cobrança anual!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Tu cancelaste a tua subscrição."
   },

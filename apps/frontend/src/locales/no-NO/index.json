@@ -3566,9 +3566,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Fordeler"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spar {amount}/year ved å bytte til årlig fakturering!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du har kansellert abonnementet ditt."
   },
@@ -3700,9 +3697,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnement"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Månedlig fakturering kommer til å koste deg yttligere {amount} hvert year"
   },
   "settings.billing.update-method": {
     "message": "Oppdater metode"

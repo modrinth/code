@@ -5756,9 +5756,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Переваги"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Перейдіть на річну оплату та заощаджуйте {amount}/рік!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Ви скасували передплату."
   },
@@ -5896,15 +5893,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Передплати"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Переходимо на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Перейти на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Щомісячна оплата обійдеться вам у додаткові {amount} на рік"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Змінено на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}} оплату {date}"

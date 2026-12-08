@@ -3059,9 +3059,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Fordele"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spar {amount}/år ved at skifte til årlig betaling!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du har opsagt dit abonnement."
   },
@@ -3145,9 +3142,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnementer"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Månedlig betaling vil koste dig {amount} yderligere om året"
   },
   "settings.billing.update-method": {
     "message": "Opdater betalingsmetode"

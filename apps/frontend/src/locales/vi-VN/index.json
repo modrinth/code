@@ -5357,9 +5357,6 @@
   "settings.billing.midas.benefits.title": {
     "message": "Lợi ích"
   },
-  "settings.billing.midas.save-per-year": {
-    "message": "Tiết kiệm {amount}/năm khi chọn thanh toán theo năm!"
-  },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Bạn đã hủy gói đăng ký của mình."
   },
@@ -5497,15 +5494,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Gói đăng ký"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Đang đổi sang {interval, select, monthly {hàng tháng} yearly {hàng năm} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Đổi sang hàng {interval, select, monthly {tháng} yearly {năm} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Thanh toán hàng tháng sẽ tốn thêm {amount} mỗi năm"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Sẽ đổi sang hàng {interval, select, monthly {tháng}  yearly {năm} other {{interval}}} vào {date}"
