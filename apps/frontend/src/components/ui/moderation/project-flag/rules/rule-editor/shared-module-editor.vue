@@ -77,9 +77,9 @@
 				<RhaiExpressionEditor
 					:id="scriptId"
 					:key="selected.id"
+					v-model="selected.draft.script"
 					:modules="draftModules"
 					:runtime="runtime"
-					v-model="selected.draft.script"
 					class="min-h-0 flex-1"
 					:disabled="isDisabled"
 					:line-number-digits="lineNumberDigits"
@@ -154,7 +154,7 @@
 
 <script setup lang="ts">
 import type { ProjectFlagModule } from '@modrinth/api-client'
-import { TrashIcon, XIcon } from '@modrinth/assets'
+import { XIcon } from '@modrinth/assets'
 import {
 	Button,
 	IconButton,

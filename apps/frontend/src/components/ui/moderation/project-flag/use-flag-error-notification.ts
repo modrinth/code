@@ -1,5 +1,5 @@
 import { injectNotificationManager } from '@modrinth/ui'
-import { type WatchSource, watch } from 'vue'
+import { watch, type WatchSource } from 'vue'
 
 export function useFlagErrorNotification(
 	error: WatchSource<Error | string | null | undefined>,

@@ -186,8 +186,8 @@ import {
 	type ComboboxOption,
 	CopyCode,
 	IconButton,
-	Input,
 	injectModrinthClient,
+	Input,
 	NewModal,
 	Textarea,
 } from '@modrinth/ui'

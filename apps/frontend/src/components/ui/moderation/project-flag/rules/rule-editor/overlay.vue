@@ -98,9 +98,9 @@
 import type { ProjectFlagRule } from '@modrinth/api-client'
 import {
 	Button,
-	Input,
 	injectModrinthClient,
 	injectNotificationManager,
+	Input,
 	NewModal,
 } from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'

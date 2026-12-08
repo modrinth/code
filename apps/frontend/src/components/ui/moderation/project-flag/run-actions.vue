@@ -81,8 +81,6 @@
 </template>
 
 <script setup lang="ts">
-import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
-
 import type { ProjectFlagRun } from '@modrinth/api-client'
 import { CheckIcon, CopyIcon, LoaderCircleIcon, TrashIcon } from '@modrinth/assets'
 import {
@@ -94,6 +92,7 @@ import {
 } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
+import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
 import {
 	projectFlagHiddenRunIdsKey,

@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import '@modrinth/assets/styles/ace.css'
+
 import { computed, onMounted, shallowRef } from 'vue'
 
 import type { tokenizeRhai } from './ace-rhai'

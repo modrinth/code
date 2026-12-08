@@ -62,13 +62,13 @@
 </template>
 
 <script setup lang="ts">
-import { candidateResult, wouldFlag } from './tuning/resolve-checks'
 import type { ProjectFlagRuleResult } from '@modrinth/api-client'
 import { TagCategoryFlagIcon } from '@modrinth/assets'
 import { Tabs, type TabsValue } from '@modrinth/ui'
 import { computed } from 'vue'
 
 import { isEvaluationTimeout } from './test-projects'
+import { candidateResult, wouldFlag } from './tuning/resolve-checks'
 
 const props = defineProps<{
 	result?: ProjectFlagRuleResult

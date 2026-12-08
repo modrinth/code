@@ -162,7 +162,7 @@ defineExpose({
 					:style="
 						splitView && $slots.conversation
 							? {
-								height: `var(--traces-drag-height, ${tracesHeight === null ? 'calc(50% - 0.5rem)' : `${tracesHeight}px`})`,
+									height: `var(--traces-drag-height, ${tracesHeight === null ? 'calc(50% - 0.5rem)' : `${tracesHeight}px`})`,
 									maxHeight: 'calc(50% - 0.5rem)',
 									flexShrink: 0,
 								}

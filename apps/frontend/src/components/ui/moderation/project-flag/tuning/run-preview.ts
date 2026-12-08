@@ -31,9 +31,11 @@ export function previewResult(row: ProjectFlagRunResult, thresholds: RuleThresho
 	const recorded = new Map(row.effective_flags.map((flag) => [flag.key, flag]))
 	const candidateKeys = new Set<string>()
 	const emitted = new Map<string, ProjectFlag>()
-	const rules = Object.entries(row.rules).map(([id, rule]) => {
+	let rules = row.rules
+	for (const [id, rule] of Object.entries(row.rules)) {
 		const overrides = thresholds[id]
-		const flags = rule.flags.map((flag) => {
+		let flags: typeof rule.flags | undefined
+		for (const [index, flag] of rule.flags.entries()) {
 			candidateKeys.add(flag.key)
 			let preview = flag
 			const condition = overrides && flagCondition(flag)
@@ -42,6 +44,8 @@ export function previewResult(row: ProjectFlagRunResult, thresholds: RuleThresho
 				preview = { ...flag, flag_when, would_flag: conditionMatches(flag_when) }
 				delete preview.checks
 				delete preview.passed
+				flags ??= rule.flags.slice()
+				flags[index] = preview
 			}
 			if (wouldFlag(preview)) {
 				emitted.set(flag.key, {
@@ -50,10 +54,12 @@ export function previewResult(row: ProjectFlagRunResult, thresholds: RuleThresho
 						preview.retain_when_resolved || emitted.get(flag.key)?.retain_when_resolved || false,
 				})
 			}
-			return preview
-		})
-		return [id, { ...rule, flags }] as const
-	})
+		}
+		if (flags) {
+			if (rules === row.rules) rules = { ...rules }
+			rules[id] = { ...rule, flags }
+		}
+	}
 
 	const effective = new Map<string, PersistedProjectFlag>()
 	for (const flag of recorded.values()) {
@@ -80,7 +86,7 @@ export function previewResult(row: ProjectFlagRunResult, thresholds: RuleThresho
 
 	return {
 		...row,
-		rules: Object.fromEntries(rules),
+		rules,
 		effective_flags,
 		num_flags: effective_flags.length,
 		proposed_review_outcome: outcome === 'manual_review' ? null : outcome,

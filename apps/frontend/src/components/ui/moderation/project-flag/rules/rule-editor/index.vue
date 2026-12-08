@@ -158,10 +158,10 @@
 								</TeleportPopoutMenu>
 							</div>
 							<RhaiExpressionEditor
-								:modules="modules"
-								:runtime="rhaiEditor"
 								:id="expressionId"
 								v-model="expression"
+								:modules="modules"
+								:runtime="rhaiEditor"
 								class="h-96 lg:h-auto lg:min-h-24 lg:flex-1"
 								:disabled="isSaving"
 								:error-id="expressionError ? expressionErrorId : undefined"
@@ -267,8 +267,8 @@ import {
 	ConfirmModal,
 	CopyCode,
 	IconButton,
-	Input,
 	injectModrinthClient,
+	Input,
 	TeleportPopoutMenu,
 	Toggle,
 } from '@modrinth/ui'

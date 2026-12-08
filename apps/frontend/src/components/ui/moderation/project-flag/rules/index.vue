@@ -38,11 +38,7 @@
 				</ButtonLink>
 			</div>
 		</div>
-		<NewModal
-			ref="deployModal"
-			header="Deploy current staging rules"
-			:disable-close="isDeploying"
-		>
+		<NewModal ref="deployModal" header="Deploy current staging rules" :disable-close="isDeploying">
 			<div class="flex w-[32rem] max-w-full flex-col gap-4">
 				<p class="m-0 text-secondary">
 					Make all saved, enabled staging rules and shared modules live for project reviews? This

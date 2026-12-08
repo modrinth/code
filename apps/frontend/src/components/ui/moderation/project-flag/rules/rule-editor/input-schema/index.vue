@@ -160,7 +160,7 @@ import {
 	LoaderCircleIcon,
 	PackagePlusIcon,
 } from '@modrinth/assets'
-import { Accordion, Button, IconButton, Input, injectModrinthClient } from '@modrinth/ui'
+import { Accordion, Button, IconButton, injectModrinthClient, Input } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { useElementBounding, useElementSize } from '@vueuse/core'
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
@@ -170,12 +170,12 @@ import {
 	projectFlagModulesQueryOptions,
 } from '~/composables/queries/project-flag'
 
+import RhaiCodePreviewPopover from '../../rhai-code-preview-popover.vue'
 import type { FileScanPattern } from '../file-scan-patterns-editor.vue'
 import type { RhaiEditorRuntime } from '../rhai-editor-runtime'
 import SchemaField from './field.vue'
 import { createFieldSearch, recordValue } from './fields'
 import ModuleListItem, { type ModuleListEntry } from './module-list-item.vue'
-import RhaiCodePreviewPopover from '../../rhai-code-preview-popover.vue'
 import SampleProjectPicker from './sample-project-picker.vue'
 
 const props = defineProps<{

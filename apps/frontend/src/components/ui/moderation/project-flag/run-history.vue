@@ -183,8 +183,6 @@
 </template>
 
 <script setup lang="ts">
-import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
-
 import {
 	CalendarIcon,
 	LoaderCircleIcon,
@@ -213,6 +211,7 @@ import { useNow } from '@vueuse/core'
 import Fuse from 'fuse.js'
 
 import { getAnalyticsTimeRange } from '~/components/analytics-dashboard/query-builder/timeframe'
+import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 import {
 	projectFlagRunActivityKey,
 	projectFlagRunActivityOptions,

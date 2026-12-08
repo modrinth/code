@@ -280,14 +280,7 @@
  * 3. In src/services/moderation/db.ts, remove the temporary run-history registration and
  *    delete its store in an IndexedDB upgrade. Keep the separate shared project-list database.
  */
-import {
-	ChevronLeftIcon,
-	LoaderCircleIcon,
-	MoreHorizontalIcon,
-	PlayIcon,
-	TrashIcon,
-	XIcon,
-} from '@modrinth/assets'
+import { ChevronLeftIcon, MoreHorizontalIcon, PlayIcon, TrashIcon, XIcon } from '@modrinth/assets'
 import {
 	Avatar,
 	Button,
@@ -304,17 +297,6 @@ import {
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import ProjectIdsInput from '../../ProjectIdsInput.vue'
-
-import {
-	cancelFlagBatchTest,
-	createFlagBatchTest,
-	estimateFlagBatchTimeLeft,
-	type FlagBatchRequest,
-	type FlagBatchTest,
-	type LiveFlagBatchTest,
-	runFlagBatchTest,
-} from './evaluation'
-import { deleteBatchTest, loadBatchTestHistory, saveBatchTest } from './history'
 import { useRules } from '../rules/use-rules'
 import RunCountBadges from '../run-count-badges.vue'
 import { useRunDataOptions } from '../run-data-option'
@@ -325,6 +307,16 @@ import ScanBadge from '../scan-badge.vue'
 import TestProjectListPicker from '../test-project-list-picker.vue'
 import { formatRequestError, isProjectId, normalizeProjectId } from '../test-projects'
 import { useTestProjectIds } from '../use-test-project-ids'
+import {
+	cancelFlagBatchTest,
+	createFlagBatchTest,
+	estimateFlagBatchTimeLeft,
+	type FlagBatchRequest,
+	type FlagBatchTest,
+	type LiveFlagBatchTest,
+	runFlagBatchTest,
+} from './evaluation'
+import { deleteBatchTest, loadBatchTestHistory, saveBatchTest } from './history'
 
 type Category = InstanceType<typeof RunResults>['$props']['category']
 

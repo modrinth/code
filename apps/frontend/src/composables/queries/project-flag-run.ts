@@ -11,6 +11,7 @@ import { isTuningRun } from '~/components/ui/moderation/project-flag/tuning/run-
 
 const PAGE_LIMIT = 200
 const REFRESH_INTERVAL = 10_000
+const BULK_RESULTS_REFRESH_INTERVAL = 30_000
 const COMPLETED_RESULTS_CACHE_TIME = 3 * 60 * 60_000
 
 export const projectFlagRunHistoryKey = ['moderation', 'project-flag', 'runs', 'history'] as const
@@ -83,6 +84,16 @@ function resultsStaleTime(run: Pick<ProjectFlagRun, 'status'>) {
 	return typeof run.status === 'string' ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL
 }
 
+function bulkResultsRefreshInterval(total = 0) {
+	return total > PAGE_LIMIT ? BULK_RESULTS_REFRESH_INTERVAL : REFRESH_INTERVAL
+}
+
+function bulkResultsStaleTime(run: Pick<ProjectFlagRun, 'status'>, total?: number) {
+	return typeof run.status === 'string'
+		? COMPLETED_RESULTS_CACHE_TIME
+		: bulkResultsRefreshInterval(total)
+}
+
 export function freshAllRunResults(
 	queryClient: QueryFunctionContext['client'],
 	run: Pick<ProjectFlagRun, 'id' | 'status'>,
@@ -90,7 +101,7 @@ export function freshAllRunResults(
 	const query = queryClient
 		.getQueryCache()
 		.find<ProjectFlagRunResults>({ queryKey: runResultsKey(run, {}) })
-	if (!query || query.isStaleByTime(resultsStaleTime(run))) return
+	if (!query || query.isStaleByTime(bulkResultsStaleTime(run, query.state.data?.total))) return
 	const data = query.state.data
 	if (data && data.results.length === data.total) return data
 }
@@ -231,6 +242,7 @@ export function projectFlagRunResultsOptions(
 	const done = typeof run.status === 'string'
 	return queryOptions({
 		queryKey: runResultsKey(run, filters),
+		shallow: true,
 		queryFn: async ({ client: queryClient, signal }) => {
 			const { queryKey } = projectFlagRunResultsProgressOptions(run, filters)
 			const setProgress = (percent: number) => queryClient.setQueryData(queryKey, percent)
@@ -274,8 +286,8 @@ export function projectFlagRunResultsOptions(
 			setProgress(100)
 			return { ...firstPage, results: [...results.values()] }
 		},
-		staleTime: resultsStaleTime(run),
+		staleTime: (query) => bulkResultsStaleTime(run, query.state.data?.total),
 		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,
-		refetchInterval: done ? false : REFRESH_INTERVAL,
+		refetchInterval: (query) => (done ? false : bulkResultsRefreshInterval(query.state.data?.total)),
 	})
 }

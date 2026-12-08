@@ -9,9 +9,7 @@
 		/>
 		<p v-if="isPending" class="m-0 text-sm text-secondary">Loading flags...</p>
 		<p v-else-if="isError" class="m-0 text-sm text-red">Failed to load project flags.</p>
-		<p v-else-if="!flags.length" class="m-0 text-sm text-secondary">
-			No flags on this project.
-		</p>
+		<p v-else-if="!flags.length" class="m-0 text-sm text-secondary">No flags on this project.</p>
 	</div>
 </template>
 

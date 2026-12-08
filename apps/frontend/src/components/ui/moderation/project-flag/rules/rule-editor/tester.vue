@@ -117,7 +117,6 @@
 </template>
 
 <script setup lang="ts">
-import { candidateResult, wouldFlag } from '../../tuning/resolve-checks'
 import type { EvalProjectFlagRuleRequest, ProjectFlagRuleParams } from '@modrinth/api-client'
 import { PlayIcon, SquareTextIcon } from '@modrinth/assets'
 import {
@@ -143,6 +142,7 @@ import {
 	isEvaluationTimeout,
 	testProjectDetailsOptions,
 } from '../../test-projects'
+import { candidateResult, wouldFlag } from '../../tuning/resolve-checks'
 import { useTestProjectIds } from '../../use-test-project-ids'
 
 const setRuleContextLabel = 'Set rule context with this project'

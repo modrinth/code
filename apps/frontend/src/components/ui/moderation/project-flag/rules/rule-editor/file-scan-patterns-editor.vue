@@ -154,8 +154,8 @@ import { ChevronDownIcon, PlusIcon, SearchIcon, TrashIcon } from '@modrinth/asse
 import { Accordion, Button, IconButton, Input, Textarea } from '@modrinth/ui'
 import { nextTick, reactive, useId, useTemplateRef } from 'vue'
 
-import RuleInputsJsonModal from './rule-inputs-json-modal.vue'
 import { parsePatterns } from './rule-inputs'
+import RuleInputsJsonModal from './rule-inputs-json-modal.vue'
 import { useDraftRowSearch } from './use-draft-row-search'
 import { useUndoableDraftRemoval } from './use-undoable-draft-removal'
 

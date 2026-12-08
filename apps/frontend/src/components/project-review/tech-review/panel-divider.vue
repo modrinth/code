@@ -26,9 +26,9 @@ const container = computed(() => (props.responsive ? handle.value?.parentElement
 const { width: containerWidth } = useElementSize(container)
 
 function adjacentPane(element: HTMLElement) {
-	return (props.side === 'left' ? element.previousElementSibling : element.nextElementSibling) as
-		| HTMLElement
-		| null
+	return (
+		props.side === 'left' ? element.previousElementSibling : element.nextElementSibling
+	) as HTMLElement | null
 }
 
 function layoutParent(element: HTMLElement) {
@@ -43,7 +43,8 @@ function layoutParent(element: HTMLElement) {
 function maximum(element: HTMLElement, parent = layoutParent(element)) {
 	const limit = props.max ?? Infinity
 	const available = parent ? parent.clientWidth - element.offsetWidth : limit
-	const reserve = typeof props.reserve === 'number' ? props.reserve : parent && props.reserve(parent)
+	const reserve =
+		typeof props.reserve === 'number' ? props.reserve : parent && props.reserve(parent)
 	return Math.max(props.min, Math.min(limit, available - (reserve ?? 0)))
 }
 

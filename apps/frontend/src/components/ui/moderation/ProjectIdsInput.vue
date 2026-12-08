@@ -98,7 +98,11 @@ function normalizeId(value: unknown): string {
 	const text = value.trim()
 	const url = URL.parse(text)
 	if (!url) return text
-	return (url.searchParams.get('project') ?? url.pathname.split('/').filter(Boolean).pop() ?? '').trim()
+	return (
+		url.searchParams.get('project') ??
+		url.pathname.split('/').filter(Boolean).pop() ??
+		''
+	).trim()
 }
 
 function onInput() {
@@ -144,19 +148,19 @@ defineExpose({ focus: () => textareaRef.value?.focus(), validate })
 					<label :for="inputId" class="text-left font-semibold text-contrast">Input IDs</label>
 					<span class="text-sm text-secondary">Enter IDs or upload a file containing IDs.</span>
 				</div>
-			<ButtonFrame
-				:as="FileInput"
-				size="sm"
-				accept="text/csv,text/plain,.csv,.tsv,.json"
-				prompt="Upload File"
-				:disabled="disabled"
-				:aria-disabled="disabled || undefined"
-				should-always-reset
-				clear-on-change
-				class="shrink-0 !gap-1"
-				@change="onFileChange"
-			>
-				<UploadIcon aria-hidden="true" />
+				<ButtonFrame
+					:as="FileInput"
+					size="sm"
+					accept="text/csv,text/plain,.csv,.tsv,.json"
+					prompt="Upload File"
+					:disabled="disabled"
+					:aria-disabled="disabled || undefined"
+					should-always-reset
+					clear-on-change
+					class="shrink-0 !gap-1"
+					@change="onFileChange"
+				>
+					<UploadIcon aria-hidden="true" />
 				</ButtonFrame>
 			</div>
 

@@ -20,6 +20,7 @@
 		</template>
 		<div v-if="hasOpened || openByDefault || filteredEntries">
 			<div class="ml-1.5 border-0 border-l border-solid border-surface-4 pl-3">
+				<!-- eslint-disable-next-line vue/no-undef-components -- recursive self-reference -->
 				<Field
 					v-for="([key, child], index) in entries"
 					:key="key"
@@ -61,11 +62,12 @@ const props = defineProps<{
 const hasOpened = ref(false)
 const isArray = computed(() => Array.isArray(props.value))
 const filteredEntries = computed(() => props.matchingBranches?.get(props.value))
-const entries = computed(() =>
-	filteredEntries.value ??
-	(props.value !== null && typeof props.value === 'object'
-		? Object.entries(props.value)
-		: undefined),
+const entries = computed(
+	() =>
+		filteredEntries.value ??
+		(props.value !== null && typeof props.value === 'object'
+			? Object.entries(props.value)
+			: undefined),
 )
 const opening = computed(() => (isArray.value ? '[' : '{'))
 const closing = computed(() => (isArray.value ? ']' : '}'))

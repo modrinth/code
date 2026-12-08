@@ -178,8 +178,8 @@ import { ChevronDownIcon, InfoIcon, PlusIcon, SearchIcon, TrashIcon } from '@mod
 import { Accordion, Button, IconButton, Input, MultiSelect, Textarea } from '@modrinth/ui'
 import { nextTick, reactive, useId, useTemplateRef } from 'vue'
 
-import RuleInputsJsonModal from './rule-inputs-json-modal.vue'
 import { contextFields, parseQuestions } from './rule-inputs'
+import RuleInputsJsonModal from './rule-inputs-json-modal.vue'
 import { useDraftRowSearch } from './use-draft-row-search'
 import { useUndoableDraftRemoval } from './use-undoable-draft-removal'
 

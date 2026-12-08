@@ -16,8 +16,9 @@ import {
 	projectOutcome,
 	resolveFlagCondition,
 } from './resolve-checks.ts'
+import { parseThresholdJson, thresholdJsonKeys } from './threshold-json.ts'
 import { updateThresholdSource } from './threshold-source.ts'
-import { collectTuningParameters } from './tuning-parameters.ts'
+import { collectTuningParameters, countMatching, type Parameter } from './tuning-parameters.ts'
 
 const score: Check = {
 	param: 'score',
@@ -26,6 +27,39 @@ const score: Check = {
 	threshold: 0.95,
 	passed: false,
 }
+
+test('imports flat threshold maps with rule-qualified keys for duplicate names', () => {
+	const enabled: Parameter = {
+		ruleId: 'a',
+		ruleName: 'First rule',
+		name: 'enabled',
+		type: 'boolean',
+		initial: true,
+		ops: ['=='],
+		bins: [0, 1],
+	}
+	const otherEnabled = { ...enabled, ruleId: 'b', ruleName: 'Second rule' }
+	const mode: Parameter = {
+		ruleId: 'a',
+		ruleName: 'First rule',
+		name: 'mode',
+		type: 'string',
+		initial: 'strict',
+		ops: ['=='],
+		values: [],
+	}
+	const keys = thresholdJsonKeys([enabled, otherEnabled, mode])
+	assert.deepEqual([...keys.keys()], ['/a/enabled', '/b/enabled', 'mode'])
+	assert.deepEqual(parseThresholdJson('{"/a/enabled": false, "mode": "relaxed"}', keys), [
+		[enabled, false],
+		[mode, 'relaxed'],
+	])
+	assert.throws(() => parseThresholdJson('{"enabled": false}', keys), /Unknown threshold/)
+	assert.throws(() => parseThresholdJson('{"/a/enabled": "false"}', keys), /must be a boolean/)
+	assert.throws(() => parseThresholdJson('{"mode": {}}', keys), /must be a string/)
+	assert.throws(() => parseThresholdJson('[]', keys), /must be a JSON object/)
+	assert.throws(() => parseThresholdJson('{', keys), /Enter valid JSON/)
+})
 
 function checkPasses(check: Check, settings: Parameters<typeof flagPasses>[1]) {
 	return flagPasses({ checks: [check] }, settings)
@@ -306,4 +340,66 @@ test('evaluates current conditions without stored results and preserves explicit
 	assert.equal(candidateResult({ passed: true }), true)
 	assert.equal(flagPasses({ would_flag: false }, {}), false)
 	assert.equal(flagPasses({}, {}), true)
+})
+
+test('counts recorded values that match a threshold for each operator', () => {
+	const values = [0.1, 0.5, 0.5, 0.8, 0.9]
+	const expected = { '>': 2, '>=': 4, '<': 1, '<=': 3, '==': 2, '!=': 3 } as const
+	for (const [op, count] of Object.entries(expected)) {
+		assert.equal(countMatching(values, op as keyof typeof expected, 0.5), count, op)
+		assert.equal(
+			countMatching(values, op as keyof typeof expected, 0.5),
+			values.filter((value) =>
+				conditionMatches({
+					name: 'x',
+					op: op as keyof typeof expected,
+					project_value: value,
+					rule_value: 0.5,
+				}),
+			).length,
+			op,
+		)
+		assert.equal(
+			countMatching(values, op as keyof typeof expected, 0.5, 1, 4),
+			countMatching(values.slice(1, 4), op as keyof typeof expected, 0.5),
+			op,
+		)
+	}
+	assert.equal(countMatching([], '>', 1), 0)
+})
+
+test('partitions histogram observations at exact bin boundaries', () => {
+	const rows: ProjectFlagRunResult[] = [0, 1, 1, 1.25, 48].map((value, index) => ({
+		project: { id: String(index), title: 'Project', slug: null, icon_url: null },
+		rules: {
+			rule: {
+				name: 'Rule',
+				flags: [
+					{
+						key: 'score',
+						flag_outcome: 'manual_review',
+						reason: null,
+						retain_when_resolved: false,
+						checks: [{ ...score, value, threshold: 1 }],
+					},
+				],
+				log: [],
+				error: null,
+			},
+		},
+		effective_flags: [],
+		num_flags: 0,
+		proposed_review_outcome: null,
+		error: null,
+		evaluated_at: '',
+	}))
+	const [parameter] = collectTuningParameters(rows).parameters
+	assert.ok(parameter.type === 'number')
+	const { bins, observed, step } = parameter
+	assert.deepEqual(bins[0], { min: 0, max: 1, start: 0, end: 1 })
+	assert.deepEqual(bins[1], { min: 1, max: 2, start: 1, end: 4 })
+	assert.equal(countMatching(observed, '>', 1, bins[1].start, bins[1].end), 1)
+	assert.equal(countMatching(observed, '==', 1, bins[1].start, bins[1].end), 2)
+	assert.equal(bins.at(-1)?.end, observed.length)
+	assert.ok(step <= (parameter.max - parameter.min) / 2000)
 })

@@ -4,6 +4,12 @@
 			<template v-if="result">
 				<p v-if="tuningOutcome" class="m-0 text-sm font-medium text-contrast">
 					Proposed outcome · {{ tuningOutcomeLabels[tuningOutcome] }}
+					<span
+						v-if="originalOutcome && originalOutcome !== tuningOutcome"
+						class="font-normal text-secondary"
+					>
+						(was {{ tuningOutcomeLabels[originalOutcome] }} with run thresholds)
+					</span>
 				</p>
 				<p v-if="totalRules && ruleEntries.length < totalRules" class="m-0 text-sm text-secondary">
 					{{ ruleEntries.length }} of {{ totalRules }} rules checked
@@ -67,6 +73,7 @@ const props = defineProps<{
 	result?: ProjectFlagRunResult
 	totalRules?: number
 	tuningOutcome?: TuningOutcome | null
+	originalOutcome?: TuningOutcome | null
 }>()
 const retainedFlags = computed(
 	() =>

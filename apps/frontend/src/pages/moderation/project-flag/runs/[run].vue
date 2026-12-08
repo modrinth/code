@@ -99,8 +99,6 @@
 </template>
 
 <script setup lang="ts">
-import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
-
 import { ChevronLeftIcon, LoaderCircleIcon, MoreHorizontalIcon } from '@modrinth/assets'
 import { Avatar, Button, injectModrinthClient, TagItem, TeleportOverflowMenu } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
@@ -111,6 +109,7 @@ import ProjectFlagRunCountBadges from '~/components/ui/moderation/project-flag/r
 import { formatDate } from '~/components/ui/moderation/project-flag/run-format'
 import ProjectFlagRunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'
 import ProjectFlagScanBadge from '~/components/ui/moderation/project-flag/scan-badge.vue'
+import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
 import {
 	projectFlagRunActivityOptions,
@@ -155,7 +154,8 @@ const category = computed(() =>
 	route.query.tab === 'flagged' ||
 	route.query.tab === 'approvable' ||
 	route.query.tab === 'errors' ||
-	route.query.tab === 'no_flags'
+	route.query.tab === 'no_flags' ||
+	route.query.tab === 'changed'
 		? route.query.tab
 		: 'all',
 )
@@ -163,7 +163,9 @@ const selectedProjectId = computed(() =>
 	typeof route.query.project === 'string' ? route.query.project : undefined,
 )
 
-function showCategory(category: 'all' | 'flagged' | 'approvable' | 'errors' | 'no_flags') {
+function showCategory(
+	category: 'all' | 'flagged' | 'approvable' | 'errors' | 'no_flags' | 'changed',
+) {
 	return router.replace({
 		query: { ...route.query, tab: category, project: undefined },
 		hash: route.hash,
