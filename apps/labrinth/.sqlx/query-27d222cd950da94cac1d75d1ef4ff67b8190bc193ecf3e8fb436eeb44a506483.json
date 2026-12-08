@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT restriction FROM payout_restrictions WHERE user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "restriction",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payout_restrictions",
+            "name": "restriction"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "27d222cd950da94cac1d75d1ef4ff67b8190bc193ecf3e8fb436eeb44a506483"
+}
