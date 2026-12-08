@@ -2507,7 +2507,7 @@ export namespace Labrinth {
 			export type OutcomeSchedule = {
 				project_id: string
 				blocked: boolean
-				outcome: 'approved' | 'withheld' | null
+				outcome: 'approved' | 'withheld' | 'rejected' | null
 				deadline: string | null
 				phase: 'blocked' | 'unscheduled' | 'waiting' | 'due'
 			}

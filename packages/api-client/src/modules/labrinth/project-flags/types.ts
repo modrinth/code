@@ -88,7 +88,16 @@ export interface ProjectFlagEvaluationResult extends ProjectFlagEvaluation {
 	ai_scan_error: string | null
 }
 
-export type FlagOutcome = 'withheld' | 'manual_review'
+/**
+ * How a flag affects a project's automatic review outcome, from highest to lowest precedence.
+ * A project receives the outcome of its highest-precedence flag.
+ */
+export type FlagOutcome =
+	| 'manual_review_always'
+	| 'reject'
+	| 'manual_review_high'
+	| 'withhold'
+	| 'manual_review_low'
 
 export interface ProjectFlag {
 	key: string
@@ -184,7 +193,7 @@ export interface ProjectFlagRunResults {
 	 */
 	flag_counts: Record<string, number> | null
 	total_flagged: number | null
-	total_by_outcome: { approved: number; withheld: number } | null
+	total_by_outcome: { approved: number; withheld: number; rejected: number } | null
 	total_errors: number | null
 }
 
@@ -208,7 +217,7 @@ export interface ProjectFlagRunExport {
 	summary: {
 		flag_counts: Record<string, number>
 		total_flagged: number
-		total_by_outcome: { approved: number; withheld: number }
+		total_by_outcome: { approved: number; withheld: number; rejected: number }
 		total_errors: number
 	} | null
 	/** Every persisted project scan result, including skipped results for deleted projects. */

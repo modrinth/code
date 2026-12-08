@@ -495,17 +495,19 @@ pub(crate) async fn update_scheduled_outcome(
     .await
     .internal_context("loading scheduled outcome project flags")?
     .unwrap_or_default();
-    let withheld = db_models::project_flag_item::effective_project_flag_outcome(
-        state.in_review(),
-        &flags,
-        false,
-    ) == Some(ReviewOutcome::Withheld);
-    let outcome = if withheld {
-        Some(ScheduledOutcome::Withheld)
-    } else if state.in_review() && state.can_auto_approve() {
-        Some(ScheduledOutcome::Approved)
-    } else {
-        None
+    let flag_outcome =
+        db_models::project_flag_item::effective_project_flag_outcome(
+            state.in_review(),
+            &flags,
+            false,
+        );
+    let outcome = match flag_outcome {
+        Some(ReviewOutcome::Withheld) => Some(ScheduledOutcome::Withheld),
+        Some(ReviewOutcome::Rejected) => Some(ScheduledOutcome::Rejected),
+        _ if state.in_review() && state.can_auto_approve() => {
+            Some(ScheduledOutcome::Approved)
+        }
+        _ => None,
     };
     if approve_without_ruleset
         && outcome == Some(ScheduledOutcome::Approved)
@@ -1134,8 +1136,12 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
         )
         .await
         .internal_context("checking scheduled outcome deadline")?;
-    let outcome =
-        desired.filter(|outcome| due && *outcome == ReviewOutcome::Withheld);
+    let outcome = desired.filter(|outcome| {
+        due && matches!(
+            outcome,
+            ReviewOutcome::Withheld | ReviewOutcome::Rejected
+        )
+    });
     if due && desired == Some(ReviewOutcome::Approved) {
         changed |= state
             .approve_after_delay(

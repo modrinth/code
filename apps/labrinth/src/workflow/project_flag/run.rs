@@ -445,6 +445,7 @@ pub fn completed_summary(
         total_by_outcome: ProjectFlagRunOutcomeCounts {
             approved: run.total_approved,
             withheld: run.total_withheld,
+            rejected: run.total_rejected,
         },
         total_errors: run.total_errors,
     })

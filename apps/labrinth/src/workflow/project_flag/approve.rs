@@ -54,6 +54,7 @@ use crate::{
 pub enum ScheduledOutcome {
     Approved,
     Withheld,
+    Rejected,
 }
 
 impl ScheduledOutcome {
@@ -61,6 +62,7 @@ impl ScheduledOutcome {
         match self {
             Self::Approved => "approved",
             Self::Withheld => "withheld",
+            Self::Rejected => "rejected",
         }
     }
 
@@ -68,6 +70,7 @@ impl ScheduledOutcome {
         match value {
             "approved" => Some(Self::Approved),
             "withheld" => Some(Self::Withheld),
+            "rejected" => Some(Self::Rejected),
             _ => None,
         }
     }
@@ -557,14 +560,17 @@ mod tests {
 
     #[test]
     fn outcome_round_trips_through_database_text() {
-        for outcome in [ScheduledOutcome::Approved, ScheduledOutcome::Withheld]
-        {
+        for outcome in [
+            ScheduledOutcome::Approved,
+            ScheduledOutcome::Withheld,
+            ScheduledOutcome::Rejected,
+        ] {
             assert_eq!(
                 ScheduledOutcome::from_db(outcome.as_str()),
                 Some(outcome)
             );
         }
-        assert_eq!(ScheduledOutcome::from_db("rejected"), None);
+        assert_eq!(ScheduledOutcome::from_db("never_reviewed"), None);
     }
 
     #[test]

@@ -430,6 +430,10 @@ impl DBProjectFlagRule {
     }
 }
 
+/// How a flag affects a project's automatic review outcome.
+///
+/// Variants are declared from highest to lowest precedence: a project
+/// receives the outcome of its highest-precedence flag.
 #[derive(
     Debug,
     Clone,
@@ -437,15 +441,39 @@ impl DBProjectFlagRule {
     Default,
     PartialEq,
     Eq,
+    PartialOrd,
+    Ord,
     Serialize,
     Deserialize,
     utoipa::ToSchema,
 )]
 #[serde(rename_all = "snake_case")]
 pub enum FlagOutcome {
-    Withheld,
+    /// Requires manual review, even if another flag would reject the project.
+    ManualReviewAlways,
+    Reject,
+    /// Requires manual review, unless another flag would reject the project.
+    ManualReviewHigh,
+    #[serde(alias = "withheld")]
+    Withhold,
+    /// Requires manual review instead of approval, unless another flag would
+    /// withhold or reject the project.
     #[default]
-    ManualReview,
+    #[serde(alias = "manual_review")]
+    ManualReviewLow,
+}
+
+impl FlagOutcome {
+    /// The automatic review outcome, or `None` if a moderator must decide.
+    fn review_outcome(self) -> Option<ReviewOutcome> {
+        match self {
+            Self::Reject => Some(ReviewOutcome::Rejected),
+            Self::Withhold => Some(ReviewOutcome::Withheld),
+            Self::ManualReviewAlways
+            | Self::ManualReviewHigh
+            | Self::ManualReviewLow => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -507,6 +535,7 @@ pub struct DBProjectFlagRun {
     pub total_flagged: i64,
     pub total_approved: i64,
     pub total_withheld: i64,
+    pub total_rejected: i64,
     pub total_errors: i64,
 }
 
@@ -593,7 +622,7 @@ impl DBProjectFlagRun {
                 runs.started_at, runs.completed_at,
                 runs.flag_counts AS "flag_counts: sqlx::types::Json<BTreeMap<String, i64>>",
                 runs.total_flagged, runs.total_approved, runs.total_withheld,
-                runs.total_errors
+                runs.total_rejected, runs.total_errors
             FROM project_flag_runs AS runs
             LEFT JOIN users ON users.id = runs.started_by
             WHERE runs.id = ANY($1)
@@ -622,6 +651,7 @@ impl DBProjectFlagRun {
                 total_flagged: row.total_flagged,
                 total_approved: row.total_approved,
                 total_withheld: row.total_withheld,
+                total_rejected: row.total_rejected,
                 total_errors: row.total_errors,
             })
             .collect())
@@ -639,7 +669,7 @@ impl DBProjectFlagRun {
                 runs.started_at, runs.completed_at,
                 runs.flag_counts AS "flag_counts: sqlx::types::Json<BTreeMap<String, i64>>",
                 runs.total_flagged, runs.total_approved, runs.total_withheld,
-                runs.total_errors
+                runs.total_rejected, runs.total_errors
             FROM project_flag_runs AS runs
             LEFT JOIN users ON users.id = runs.started_by
             ORDER BY runs.started_at DESC, runs.id DESC
@@ -669,6 +699,7 @@ impl DBProjectFlagRun {
                 total_flagged: row.total_flagged,
                 total_approved: row.total_approved,
                 total_withheld: row.total_withheld,
+                total_rejected: row.total_rejected,
                 total_errors: row.total_errors,
             })
             .collect())
@@ -686,7 +717,7 @@ impl DBProjectFlagRun {
             UPDATE project_flag_runs
             SET completed_at = CURRENT_TIMESTAMP,
                 flag_counts = $2, total_flagged = $3, total_approved = $4,
-                total_withheld = $5, total_errors = $6
+                total_withheld = $5, total_rejected = $6, total_errors = $7
             WHERE id = $1 AND completed_at IS NULL
             "#,
             id.0,
@@ -694,6 +725,7 @@ impl DBProjectFlagRun {
             summary.total_flagged,
             summary.total_by_outcome.approved,
             summary.total_by_outcome.withheld,
+            summary.total_by_outcome.rejected,
             summary.total_errors,
         )
         .execute(&mut *transaction)
@@ -752,19 +784,11 @@ pub(crate) fn effective_project_flag_outcome<'a>(
     if !in_review || has_error {
         return None;
     }
-    let mut outcome = Some(ReviewOutcome::Approved);
-    for flag in flags {
-        match flag.flag.flag_outcome {
-            FlagOutcome::Withheld => outcome = Some(ReviewOutcome::Withheld),
-            FlagOutcome::ManualReview
-                if outcome != Some(ReviewOutcome::Withheld) =>
-            {
-                outcome = None
-            }
-            FlagOutcome::ManualReview => {}
-        }
-    }
-    outcome
+    flags
+        .into_iter()
+        .map(|flag| flag.flag.flag_outcome)
+        .min()
+        .map_or(Some(ReviewOutcome::Approved), FlagOutcome::review_outcome)
 }
 
 impl DBProjectFlag {
@@ -882,6 +906,7 @@ pub struct ProjectFlagRunSummary {
 pub struct ProjectFlagRunOutcomeCounts {
     pub approved: i64,
     pub withheld: i64,
+    pub rejected: i64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -973,6 +998,7 @@ impl DBProjectFlagRunResult {
                 COUNT(*) FILTER (WHERE jsonb_array_length(effective_flags) > 0) AS "total_flagged!",
                 COUNT(*) FILTER (WHERE proposed_review_outcome = 'approved') AS "approved!",
                 COUNT(*) FILTER (WHERE proposed_review_outcome = 'withheld') AS "withheld!",
+                COUNT(*) FILTER (WHERE proposed_review_outcome = 'rejected') AS "rejected!",
                 COUNT(*) FILTER (WHERE error IS NOT NULL) AS "total_errors!"
             FROM results
             "#,
@@ -987,6 +1013,7 @@ impl DBProjectFlagRunResult {
             total_by_outcome: ProjectFlagRunOutcomeCounts {
                 approved: summary.approved,
                 withheld: summary.withheld,
+                rejected: summary.rejected,
             },
             total_errors: summary.total_errors,
         })
