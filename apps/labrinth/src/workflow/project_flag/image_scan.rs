@@ -289,7 +289,7 @@ pub(super) async fn scan_image(
     let explicit = async {
         if let Some(version) = explicit_version.filter(|_| needs_explicit) {
             let probability = scanner
-                .scan_image_explicit(input.project_id, &bytes, content_type)
+                .scan_image_explicit(input.project_id, &bytes)
                 .await?
                 .context("explicit image scanner is disabled")?;
             return persist_image_scan(

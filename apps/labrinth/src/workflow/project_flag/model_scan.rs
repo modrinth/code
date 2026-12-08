@@ -1,7 +1,8 @@
-use std::{collections::BTreeMap, sync::Arc, time::Duration};
+use std::{collections::BTreeMap, io::Cursor, sync::Arc, time::Duration};
 
 use anyhow::{Context, Result, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
+use image::{DynamicImage, ImageFormat};
 use reqwest::{
     Client,
     header::{ACCEPT, CONTENT_TYPE},
@@ -23,6 +24,28 @@ use crate::models::v3::ids::ProjectId;
 #[derive(Debug, thiserror::Error)]
 #[error("{0}")]
 struct InvalidScanInput(&'static str);
+
+/// Image formats the decisions model accepts.
+const DECISIONS_IMAGE_FORMATS: [ImageFormat; 3] =
+    [ImageFormat::Png, ImageFormat::Jpeg, ImageFormat::WebP];
+
+/// Returns the image unchanged if the decisions model accepts its format.
+/// Otherwise decodes it, keeping only the first frame of animated images,
+/// and re-encodes it as PNG.
+fn decisions_image(image: Vec<u8>) -> Result<(Vec<u8>, &'static str)> {
+    let format = image::guess_format(&image)
+        .map_err(|_| InvalidScanInput("invalid image format"))?;
+    if DECISIONS_IMAGE_FORMATS.contains(&format) {
+        return Ok((image, format.to_mime_type()));
+    }
+    let decoded = image::load_from_memory_with_format(&image, format)
+        .map_err(|_| InvalidScanInput("image could not be decoded"))?;
+    let mut png = Vec::new();
+    DynamicImage::ImageRgba8(decoded.to_rgba8())
+        .write_to(&mut Cursor::new(&mut png), ImageFormat::Png)
+        .context("encoding image as PNG for the decisions model")?;
+    Ok((png, ImageFormat::Png.to_mime_type()))
+}
 
 pub(super) fn is_permanent_scan_error(error: &anyhow::Error) -> bool {
     error.is::<InvalidScanInput>()
@@ -214,7 +237,6 @@ impl ModelScanner {
         &self,
         project_id: ProjectId,
         image: &[u8],
-        content_type: &str,
     ) -> Result<Option<f64>> {
         let Some(config) = &self.config.infer_decisions else {
             return Ok(None);
@@ -223,10 +245,11 @@ impl ModelScanner {
             !image.is_empty(),
             InvalidScanInput("image must not be empty")
         );
-        ensure!(
-            matches!(content_type, "image/png" | "image/jpeg" | "image/webp"),
-            InvalidScanInput("decisions image must be PNG, JPEG, or WebP")
-        );
+        let image = image.to_vec();
+        let (image, content_type) =
+            tokio::task::spawn_blocking(move || decisions_image(image))
+                .await
+                .context("joining decisions image conversion")??;
 
         let state = json!([{
             "type": "image_url",
@@ -378,6 +401,59 @@ fn validate_probability(probability: f64) -> Result<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use image::{Frame, Rgba, RgbaImage, codecs::gif::GifEncoder};
+
+    fn solid(color: [u8; 4]) -> RgbaImage {
+        RgbaImage::from_pixel(4, 4, Rgba(color))
+    }
+
+    fn encode(image: RgbaImage, format: ImageFormat) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        DynamicImage::ImageRgba8(image)
+            .write_to(&mut Cursor::new(&mut bytes), format)
+            .unwrap();
+        bytes
+    }
+
+    #[test]
+    fn decisions_image_keeps_first_gif_frame_as_png() {
+        let mut gif = Vec::new();
+        GifEncoder::new(&mut gif)
+            .encode_frames([
+                Frame::new(solid([255, 0, 0, 255])),
+                Frame::new(solid([0, 0, 255, 255])),
+            ])
+            .unwrap();
+        let (png, content_type) = decisions_image(gif).unwrap();
+        assert_eq!(content_type, "image/png");
+        let decoded =
+            image::load_from_memory_with_format(&png, ImageFormat::Png)
+                .unwrap()
+                .to_rgba8();
+        assert_eq!(decoded.get_pixel(0, 0), &Rgba([255, 0, 0, 255]));
+    }
+
+    #[test]
+    fn decisions_image_passes_through_supported_formats() {
+        let png = encode(solid([0, 255, 0, 255]), ImageFormat::Png);
+        let (converted, content_type) = decisions_image(png.clone()).unwrap();
+        assert_eq!(content_type, "image/png");
+        assert_eq!(converted, png);
+    }
+
+    #[test]
+    fn decisions_image_converts_other_formats_to_png() {
+        let bmp = encode(solid([0, 255, 0, 255]), ImageFormat::Bmp);
+        let (png, content_type) = decisions_image(bmp).unwrap();
+        assert_eq!(content_type, "image/png");
+        assert_eq!(image::guess_format(&png).unwrap(), ImageFormat::Png);
+    }
+
+    #[test]
+    fn decisions_image_rejects_undecodable_input_permanently() {
+        let error = decisions_image(b"not an image".to_vec()).unwrap_err();
+        assert!(is_permanent_scan_error(&error));
+    }
 
     #[test]
     fn permanent_errors_survive_context_without_hiding_transient_errors() {
