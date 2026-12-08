@@ -13,7 +13,10 @@ use async_trait::async_trait;
 use derive_more::Debug;
 use futures::{StreamExt, TryStreamExt, stream::FuturesUnordered};
 use libc::SIGKILL;
-use tokio::{fs, sync::oneshot};
+use tokio::{
+    fs,
+    sync::{Mutex, oneshot},
+};
 use tracing::{error, warn};
 use zbus::Fd;
 
@@ -35,6 +38,11 @@ use crate::{
 
 mod dbus;
 
+/// The lowest Flatpak portal interface version that supports every sandbox
+/// flag the program uses. Flatpak 1.16 provides version 7 and rejects
+/// some of our flags, resulting in the instance failing to launch. The lowest version to work correctly is version 8.
+const MIN_PORTAL_VERSION: u32 = 8;
+
 #[derive(Debug)]
 pub struct Flatpak;
 
@@ -47,16 +55,33 @@ impl Backend for Flatpak {
     }
 }
 
-async fn init() -> Result<FlatpakEnv> {
-    let session_bus = zbus::Connection::session()
+/// A session bus connection, and a proxy for the Flatpak portal on top of it.
+struct Portal {
+    bus: zbus::Connection,
+    proxy: dbus::FlatpakPortalProxy<'static>,
+}
+
+async fn connect_portal() -> Result<Portal> {
+    let bus = zbus::Connection::session()
         .await
         .context("connecting to session bus")?;
-    let flatpak_portal = dbus::FlatpakPortalProxy::new(&session_bus)
+    let proxy = dbus::FlatpakPortalProxy::new(&bus)
         .await
         .context("connecting to Flatpak portal")?;
+    Ok(Portal { bus, proxy })
+}
+
+async fn init() -> Result<FlatpakEnv> {
+    let portal = connect_portal().await?;
+    let portal_version = portal
+        .proxy
+        .version()
+        .await
+        .context("reading Flatpak portal version")?;
     let dev_null = unix::open_dev_null().context("opening /dev/null")?;
     Ok(FlatpakEnv {
-        flatpak_portal,
+        portal: Mutex::new(portal),
+        portal_version,
         dev_null,
     })
 }
@@ -64,8 +89,40 @@ async fn init() -> Result<FlatpakEnv> {
 #[derive(Debug)]
 #[debug("FlatpakEnv")]
 pub struct FlatpakEnv {
-    flatpak_portal: dbus::FlatpakPortalProxy<'static>,
+    /// Replaced if the bus closes it (e.g. dbus-daemon drops the connection for too many
+    /// fds), otherwise every later spawn fails until the app is restarted.
+    portal: Mutex<Portal>,
+    portal_version: u32,
     dev_null: libc::c_int,
+}
+
+impl FlatpakEnv {
+    /// Returns a portal proxy on a live connection, reconnecting first if the
+    /// current connection has been closed.
+    async fn portal(&self) -> Result<dbus::FlatpakPortalProxy<'static>> {
+        let mut portal = self.portal.lock().await;
+        if portal.bus.is_closed() {
+            warn!("session bus connection was closed, reconnecting");
+            *portal = connect_portal()
+                .await
+                .context("reconnecting to session bus")?;
+        }
+        Ok(portal.proxy.clone())
+    }
+
+    /// Replaces the connection if `err` means the connection itself failed.
+    async fn reset_if_connection_error(&self, err: &zbus::Error) {
+        if !matches!(err, zbus::Error::InputOutput(_)) {
+            return;
+        }
+        warn!("session bus I/O error, reconnecting: {err:#}");
+        let mut portal = self.portal.lock().await;
+        match connect_portal().await {
+            Ok(new) => *portal = new,
+            // `portal()` retries if the old connection is closed
+            Err(err) => warn!("failed to reconnect to session bus: {err:#}"),
+        }
+    }
 }
 
 #[async_trait]
@@ -74,6 +131,11 @@ impl SandboxEnv for FlatpakEnv {
         &self,
         command: SandboxCommand,
     ) -> Result<crate::SandboxChild> {
+        anyhow::ensure!(
+            self.portal_version >= MIN_PORTAL_VERSION,
+            "Your Flatpak portal is too old to start the game in a sandbox (version {}, minimum required: {MIN_PORTAL_VERSION}). Updating Flatpak also updates its portal, so please update Flatpak, or turn off sandboxing for this instance.",
+            self.portal_version,
+        );
         super::ensure_valid_command(&command).await?;
         spawn(self, command).await
     }
@@ -284,18 +346,41 @@ async fn spawn(
         ..Default::default()
     };
 
-    // make the spawn_exited stream first...
-    let mut spawn_exited = env
-        .flatpak_portal
-        .receive_spawn_exited()
-        .await
-        .context("creating SpawnExited stream")?;
+    let flatpak_portal = env.portal().await?;
 
-    let flatpak_pid = env
-        .flatpak_portal
+    // make the spawn_exited stream first...
+    let mut spawn_exited = match flatpak_portal.receive_spawn_exited().await {
+        Ok(stream) => stream,
+        Err(err) => {
+            env.reset_if_connection_error(&err).await;
+            return Err(err).context("creating SpawnExited stream");
+        }
+    };
+
+    let flatpak_pid = match flatpak_portal
         .spawn(&cwd_path, &argv, &fds, &envs, flags, &options)
         .await
-        .context("spawning child process through Flatpak portal")?;
+    {
+        Ok(pid) => pid,
+        Err(err) => {
+            env.reset_if_connection_error(&err).await;
+            // dbus-daemon resets the connection when a message carries more
+            // file descriptors than its limit allows.
+            let connection_reset = matches!(
+                &err,
+                zbus::Error::InputOutput(io)
+                    if io.kind() == ErrorKind::ConnectionReset
+            );
+            let err = anyhow::Error::from(err)
+                .context("spawning child process through Flatpak portal");
+            if connection_reset {
+                return Err(err.context(
+                    "The connection to the Flatpak portal was reset, most likely because too many files and folders are shared with the sandbox (D-Bus allows 16 file handles per launch by default). Either stop sharing some folders in this instance's sandbox settings, or raise `max_message_unix_fds` in /etc/dbus-1/session-local.conf and then log out and back in.",
+                ));
+            }
+            return Err(err);
+        }
+    };
 
     // ...because otherwise we can have a race condition here.
     // if we spawn the process, and it exits very quickly, then flatpak
@@ -355,7 +440,7 @@ async fn spawn(
         }),
         imp: SandboxChild::Flatpak(FlatpakChild {
             flatpak_pid,
-            flatpak_portal: env.flatpak_portal.clone(),
+            flatpak_portal,
             rx_exited: Some(rx_exited),
             exit_status: None,
             _dbus_proxy: dbus_proxy,
