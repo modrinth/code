@@ -4,47 +4,67 @@
 			<Breadcrumbs
 				:current-title="formatMessage(messages.title)"
 				:link-stack="[
-					{ href: '/settings/billing', label: formatMessage(commonSettingsMessages.billing) },
+					{
+						href: '/settings/billing',
+						label: formatMessage(commonSettingsMessages.billing),
+					},
 				]"
 			/>
 			<h2>{{ formatMessage(messages.title) }}</h2>
 			<p>{{ formatMessage(messages.description) }}</p>
-			<div
-				v-for="charge in charges"
-				:key="charge.id"
-				class="universal-card recessed flex items-center justify-between gap-4"
-			>
-				<div class="flex flex-col gap-1">
-					<div class="flex items-center gap-1">
-						<span class="font-bold text-primary">
-							<template v-if="charge.product?.metadata?.type === 'midas'">
-								{{ formatMessage(messages.productMidas) }}
-							</template>
-							<template v-else-if="charge.product?.metadata?.type === 'pyro'">
-								{{ formatMessage(messages.productPyro) }}
-							</template>
-							<template v-else> {{ formatMessage(messages.productMedalTrial) }} </template>
-							<template v-if="charge.subscription_interval">
-								{{ charge.subscription_interval }}
-							</template>
-						</span>
-						⋅
-						<span>{{ formatPrice(charge.amount, charge.currency_code) }}</span>
-					</div>
-					<div class="flex items-center gap-1">
-						<Badge :color="charge.status === 'succeeded' ? 'green' : 'red'" :type="charge.status" />
-						⋅
-						{{ formatDate(charge.due) }}
+			<p v-if="isPending" role="status">
+				{{ formatMessage(messages.loading) }}
+			</p>
+			<div v-else-if="isError" role="alert">
+				<p>{{ formatMessage(messages.loadError) }}</p>
+				<Button :disabled="isFetching" @click="refetch()">
+					{{ formatMessage(messages.retry) }}
+				</Button>
+			</div>
+			<template v-else>
+				<div
+					v-for="charge in charges"
+					:key="charge.id"
+					class="universal-card recessed flex items-center justify-between gap-4"
+				>
+					<div class="flex flex-col gap-1">
+						<div class="flex items-center gap-1">
+							<span class="font-bold text-primary">
+								<template v-if="charge.product?.metadata?.type === 'midas'">
+									{{ formatMessage(messages.productMidas) }}
+								</template>
+								<template v-else-if="charge.product?.metadata?.type === 'pyro'">
+									{{ formatMessage(messages.productPyro) }}
+								</template>
+								<template v-else>
+									{{ formatMessage(messages.productMedalTrial) }}
+								</template>
+								<template v-if="charge.subscription_interval">
+									{{ charge.subscription_interval }}
+								</template>
+							</span>
+							⋅
+							<span>{{ formatPrice(charge.amount, charge.currency_code) }}</span>
+						</div>
+						<div class="flex items-center gap-1">
+							<Badge
+								:color="charge.status === 'succeeded' ? 'green' : 'red'"
+								:type="charge.status"
+							/>
+							⋅
+							{{ formatDate(charge.due) }}
+						</div>
 					</div>
 				</div>
-			</div>
+			</template>
 		</section>
 	</div>
 </template>
-<script setup>
+<script setup lang="ts">
 import {
 	Badge,
 	Breadcrumbs,
+	Button,
 	commonSettingsMessages,
 	defineMessages,
 	injectModrinthClient,
@@ -79,6 +99,18 @@ const messages = defineMessages({
 		id: 'settings.billing.charges.description',
 		defaultMessage: 'All of your past charges to your Modrinth account will be listed here:',
 	},
+	loading: {
+		id: 'settings.billing.charges.loading',
+		defaultMessage: 'Loading past charges...',
+	},
+	loadError: {
+		id: 'settings.billing.charges.load-error',
+		defaultMessage: 'Could not load your past charges.',
+	},
+	retry: {
+		id: 'settings.billing.charges.retry',
+		defaultMessage: 'Try again',
+	},
 	productMidas: {
 		id: 'settings.billing.charges.product.midas',
 		defaultMessage: 'Modrinth Plus',
@@ -93,22 +125,23 @@ const messages = defineMessages({
 	},
 })
 
-const { data: charges } = useQuery({
-	queryKey: ['billing', 'payments'],
-	queryFn: async () => {
-		const charges = await client.labrinth.billing_internal.getPayments()
-		return charges
+const {
+	data: charges,
+	isPending,
+	isError,
+	isFetching,
+	refetch,
+} = useQuery({
+	queryKey: ['billing', 'payments'] as const,
+	queryFn: () => client.labrinth.billing_internal.getPayments(),
+	select: (charges) =>
+		charges
 			.filter((charge) => charge.status !== 'open' && charge.status !== 'cancelled')
-			.map((charge) => {
-				const product = products.find((product) =>
+			.map((charge) => ({
+				...charge,
+				product: products.find((product) =>
 					product.prices.some((price) => price.id === charge.price_id),
-				)
-
-				charge.product = product
-
-				return charge
-			})
-	},
-	placeholderData: [],
+				),
+			})),
 })
 </script>
