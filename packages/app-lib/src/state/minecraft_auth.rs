@@ -396,6 +396,29 @@ const ONLINE_PROFILE_LIVE_STATE_MAX_AGE: std::time::Duration =
 const ONLINE_PROFILE_AUTH_ERROR_BACKOFF: std::time::Duration =
     std::time::Duration::from_secs(60);
 
+/// How long before expiry credentials are refreshed. This gives e.g. Minecraft
+/// and other operations that depend on a fresh token 5 minutes to complete, and
+/// deals with some classes of clock skew.
+const CREDENTIALS_REFRESH_MARGIN: Duration = Duration::minutes(5);
+
+/// Tokens obtained by the latest successful refresh of an account.
+struct RefreshedTokens {
+    access_token: String,
+    refresh_token: String,
+    expires: DateTime<Utc>,
+}
+
+/// The latest refreshed tokens of each account, keyed by player UUID.
+///
+/// Its lock is held for the whole refresh, so concurrent refreshes run one at
+/// a time, and callers that waited reuse the tokens the first one obtained
+/// instead of logging in again. Without this, several startup tasks each run
+/// the whole login flow at once and Mojang answers them with 429 Too Many
+/// Requests.
+static REFRESHED_TOKENS: Mutex<
+    HashMap<Uuid, RefreshedTokens, BuildHasherDefault<DefaultHasher>>,
+> = Mutex::const_new(HashMap::with_hasher(BuildHasherDefault::new()));
+
 #[derive(Debug, Clone, Copy)]
 enum OnlineProfileCacheIntent {
     NormalRead,
@@ -418,17 +441,35 @@ impl OnlineProfileCacheIntent {
 }
 
 impl Credentials {
+    fn needs_refresh(&self) -> bool {
+        self.expires <= Utc::now() + CREDENTIALS_REFRESH_MARGIN
+    }
+
     /// Refreshes the authentication tokens for this user if they are expired, or
     /// very close to expiration.
+    ///
+    /// Only one refresh runs at a time. If another caller refreshed this account
+    /// while this one waited, its tokens are reused without logging in again.
     async fn refresh(
         &mut self,
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<()> {
-        // Use a margin of 5 minutes to give e.g. Minecraft and potentially
-        // other operations that depend on a fresh token 5 minutes to complete
-        // from now, and deal with some classes of clock skew
-        if self.expires > Utc::now() + Duration::minutes(5) {
+        if !self.needs_refresh() {
             return Ok(());
+        }
+
+        let mut refreshed_tokens = REFRESHED_TOKENS.lock().await;
+
+        if let Some(tokens) = refreshed_tokens.get(&self.offline_profile.id)
+            && tokens.expires > self.expires
+        {
+            self.access_token.clone_from(&tokens.access_token);
+            self.refresh_token.clone_from(&tokens.refresh_token);
+            self.expires = tokens.expires;
+
+            if !self.needs_refresh() {
+                return Ok(());
+            }
         }
 
         let oauth_token = oauth_refresh(&self.refresh_token).await?;
@@ -464,6 +505,15 @@ impl Credentials {
             + Duration::seconds(oauth_token.value.expires_in as i64);
 
         self.upsert(exec).await?;
+
+        refreshed_tokens.insert(
+            self.offline_profile.id,
+            RefreshedTokens {
+                access_token: self.access_token.clone(),
+                refresh_token: self.refresh_token.clone(),
+                expires: self.expires,
+            },
+        );
 
         Ok(())
     }
@@ -620,7 +670,7 @@ impl Credentials {
     pub async fn get_default_credential(
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<Option<Credentials>> {
-        let credentials = Self::get_active(exec).await?;
+        let credentials = Self::get_active_without_refresh(exec).await?;
 
         if let Some(mut creds) = credentials {
             let res = creds.refresh(exec).await;
@@ -667,6 +717,20 @@ impl Credentials {
     pub async fn get_active(
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<Option<Self>> {
+        let mut credentials = Self::get_active_without_refresh(exec).await?;
+
+        if let Some(credentials) = &mut credentials {
+            credentials.refresh(exec).await.ok();
+        }
+
+        Ok(credentials)
+    }
+
+    /// Fetches the currently selected credentials from the database as stored,
+    /// even if they are expired.
+    async fn get_active_without_refresh(
+        exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+    ) -> crate::Result<Option<Self>> {
         let res = sqlx::query!(
             "
             SELECT
@@ -678,27 +742,20 @@ impl Credentials {
         .fetch_optional(exec)
         .await?;
 
-        Ok(match res {
-            Some(x) => {
-                let mut credentials = Self {
-                    offline_profile: MinecraftProfile {
-                        id: Uuid::parse_str(&x.uuid).unwrap_or_default(),
-                        name: x.username,
-                        ..MinecraftProfile::default()
-                    },
-                    access_token: x.access_token,
-                    refresh_token: x.refresh_token,
-                    expires: Utc
-                        .timestamp_opt(x.expires, 0)
-                        .single()
-                        .unwrap_or_else(Utc::now),
-                    active: x.active == 1,
-                };
-                credentials.refresh(exec).await.ok();
-                Some(credentials)
-            }
-            None => None,
-        })
+        Ok(res.map(|x| Self {
+            offline_profile: MinecraftProfile {
+                id: Uuid::parse_str(&x.uuid).unwrap_or_default(),
+                name: x.username,
+                ..MinecraftProfile::default()
+            },
+            access_token: x.access_token,
+            refresh_token: x.refresh_token,
+            expires: Utc
+                .timestamp_opt(x.expires, 0)
+                .single()
+                .unwrap_or_else(Utc::now),
+            active: x.active == 1,
+        }))
     }
 
     pub async fn get_all(
@@ -1786,4 +1843,42 @@ fn generate_oauth_challenge() -> String {
 
     let bytes: Vec<u8> = (0..64).map(|_| rng.random::<u8>()).collect();
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn refresh_reuses_tokens_from_concurrent_refresh() {
+        let exec = sqlx::SqlitePool::connect_lazy("sqlite::memory:").unwrap();
+        let uuid = Uuid::from_u128(0x8485);
+        let fresh_expiry = Utc::now() + Duration::hours(1);
+
+        REFRESHED_TOKENS.lock().await.insert(
+            uuid,
+            RefreshedTokens {
+                access_token: "fresh access".to_string(),
+                refresh_token: "fresh refresh".to_string(),
+                expires: fresh_expiry,
+            },
+        );
+
+        let mut credentials = Credentials {
+            offline_profile: MinecraftProfile {
+                id: uuid,
+                ..MinecraftProfile::default()
+            },
+            access_token: "stale access".to_string(),
+            refresh_token: "stale refresh".to_string(),
+            expires: Utc::now() - Duration::hours(1),
+            active: true,
+        };
+
+        credentials.refresh(&exec).await.unwrap();
+
+        assert_eq!(credentials.access_token, "fresh access");
+        assert_eq!(credentials.refresh_token, "fresh refresh");
+        assert_eq!(credentials.expires, fresh_expiry);
+    }
 }
