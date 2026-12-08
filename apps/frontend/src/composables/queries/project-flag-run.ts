@@ -9,6 +9,8 @@ import { type QueryFunctionContext, queryOptions, skipToken } from '@tanstack/vu
 
 import { isTuningRun } from '~/components/ui/moderation/project-flag/tuning/run-preview'
 
+import { getCachedRunResults, setCachedRunResults } from './project-flag-run-results-cache'
+
 const PAGE_LIMIT = 200
 const REFRESH_INTERVAL = 10_000
 const BULK_RESULTS_REFRESH_INTERVAL = 30_000
@@ -113,7 +115,9 @@ export function projectFlagRunTuningOptions(
 	return queryOptions({
 		queryKey: ['moderation', 'project-flag', 'runs', run.id, 'tuning'] as const,
 		queryFn: async ({ client: queryClient, signal }) => {
-			const all = freshAllRunResults(queryClient, run)
+			const all =
+				freshAllRunResults(queryClient, run) ??
+				(typeof run.status === 'string' ? await getCachedRunResults(run.id) : null)
 			if (all) return isTuningRun(all.results)
 
 			// The server counts every candidate as a flag, including failed checks.
@@ -266,6 +270,15 @@ export function projectFlagRunResultsOptions(
 					return { ...all, results, total: results.length }
 				}
 			}
+			const persist = done && Object.values(filters).every((value) => value === undefined)
+			if (persist) {
+				const cached = await getCachedRunResults(run.id)
+				signal.throwIfAborted()
+				if (cached) {
+					setProgress(100)
+					return cached
+				}
+			}
 			setProgress(0)
 			const api = client.labrinth.project_flags_internal
 			const firstPage = await api.getRunResults(run.id, { ...filters, limit: PAGE_LIMIT }, signal)
@@ -284,10 +297,13 @@ export function projectFlagRunResultsOptions(
 			}
 			signal.throwIfAborted()
 			setProgress(100)
-			return { ...firstPage, results: [...results.values()] }
+			const all = { ...firstPage, results: [...results.values()] }
+			if (persist) void setCachedRunResults(run.id, all)
+			return all
 		},
 		staleTime: (query) => bulkResultsStaleTime(run, query.state.data?.total),
 		gcTime: done ? COMPLETED_RESULTS_CACHE_TIME : undefined,
-		refetchInterval: (query) => (done ? false : bulkResultsRefreshInterval(query.state.data?.total)),
+		refetchInterval: (query) =>
+			done ? false : bulkResultsRefreshInterval(query.state.data?.total),
 	})
 }

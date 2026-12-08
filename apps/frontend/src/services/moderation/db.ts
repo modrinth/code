@@ -1,6 +1,7 @@
 const DB_NAME = 'modrinth-moderation'
-const DB_VERSION = 4
+const DB_VERSION = 5
 export const TEMPORARY_FLAG_TEST_RUN_STORE = 'flag-test-runs'
+export const FLAG_RUN_RESULTS_STORE = 'flag-run-results'
 
 function hasIndexedDb(): boolean {
 	return typeof window !== 'undefined' && typeof indexedDB !== 'undefined'
@@ -24,6 +25,9 @@ function openDatabase(): Promise<IDBDatabase> {
 			// When Batch tests is removed, drop this registration and delete the store and its saved runs in the next database upgrade.
 			if (!db.objectStoreNames.contains(TEMPORARY_FLAG_TEST_RUN_STORE)) {
 				db.createObjectStore(TEMPORARY_FLAG_TEST_RUN_STORE)
+			}
+			if (!db.objectStoreNames.contains(FLAG_RUN_RESULTS_STORE)) {
+				db.createObjectStore(FLAG_RUN_RESULTS_STORE)
 			}
 		}
 

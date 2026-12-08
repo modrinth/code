@@ -164,7 +164,9 @@ export function useRunTuning(
 	const outcomeCounts = computed(() => ({
 		original: originalOutcomeCounts.value,
 		tuned:
-			preview.value === originalPreview.value ? originalOutcomeCounts.value : countOutcomes(preview.value),
+			preview.value === originalPreview.value
+				? originalOutcomeCounts.value
+				: countOutcomes(preview.value),
 	}))
 	const originalFlagCounts = computed(() => countFlags(originalPreview.value))
 	const flagCounts = computed(() => {

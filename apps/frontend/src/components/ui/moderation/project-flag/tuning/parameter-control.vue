@@ -1,21 +1,18 @@
 <template>
-	<div class="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-3 p-3">
-		<div class="flex flex-wrap items-start justify-between gap-2">
+	<div class="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-3 p-3 text-sm">
+		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			<div class="min-w-0">
-				<label :for="inputId" class="block break-all font-mono text-sm font-semibold text-contrast">
-					{{ parameter.name }}
+				<label v-tooltip="parameter.name" :for="inputId" class="block font-medium text-contrast">
+					{{ label }}
 				</label>
-				<span class="block text-xs text-secondary">
-					Flags when value {{ parameter.ops.join(' / ') }} threshold
-				</span>
 			</div>
-			<div class="flex items-center gap-1">
+			<div class="flex items-center gap-2">
 				<span
 					v-if="changed"
-					v-tooltip="`Run value: ${parameter.initial}`"
-					class="text-xs tabular-nums text-secondary line-through"
+					v-tooltip="'Value used by the run'"
+					class="tabular-nums text-secondary line-through"
 				>
-					{{ parameter.initial }}
+					{{ formatValue(parameter.initial) }}
 				</span>
 				<Input
 					v-if="parameter.type === 'number'"
@@ -31,6 +28,21 @@
 					@change="commitTypedNumber"
 					@keydown.enter="commitTypedNumber"
 				/>
+				<Toggle
+					v-else-if="parameter.type === 'boolean'"
+					:id="inputId"
+					:model-value="Boolean(value)"
+					small
+					@update:model-value="emit('commit', Boolean($event))"
+				/>
+				<Combobox
+					v-else
+					:model-value="String(value)"
+					:options="stringOptions"
+					searchable
+					class="w-56"
+					@update:model-value="emit('commit', $event)"
+				/>
 				<IconButton
 					v-if="changed"
 					v-tooltip="'Reset to run value'"
@@ -39,71 +51,55 @@
 					:label="`Reset ${parameter.name}`"
 					@click="emit('commit', parameter.initial)"
 				>
-					<UndoIcon aria-hidden="true" />
+					<RotateCounterClockwiseIcon aria-hidden="true" />
 				</IconButton>
 			</div>
 		</div>
 
-		<template v-if="parameter.type === 'number'">
-			<ClientOnly v-if="parameter.observed.length">
+		<div v-if="numeric" class="flex min-w-0 flex-col gap-1">
+			<ClientOnly v-if="numeric.observed.length">
 				<DistributionChart
-					:parameter="parameter"
-					:threshold="draftNumber ?? parameter.initial"
+					:parameter="numeric"
+					:threshold="draftNumber ?? numeric.initial"
 					:op="singleOp"
 				/>
 			</ClientOnly>
 			<input
 				:value="draftNumber"
-				:min="parameter.min"
-				:max="parameter.max"
-				:step="parameter.step"
-				:disabled="parameter.min === parameter.max"
+				:min="numeric.min"
+				:max="numeric.max"
+				:step="numeric.step"
+				:disabled="numeric.min === numeric.max"
 				:aria-label="`${parameter.name} threshold slider`"
 				type="range"
-				class="w-full accent-[var(--color-brand)]"
+				class="threshold-slider m-0 h-5 min-h-0 w-full cursor-ew-resize border-0 bg-transparent p-0 shadow-none outline-none focus:shadow-none focus:outline-none focus-visible:outline-none"
 				@input="draftNumber = ($event.target as HTMLInputElement).valueAsNumber"
 				@change="commit(($event.target as HTMLInputElement).valueAsNumber)"
 			/>
-			<div class="flex justify-between gap-2 text-xs tabular-nums text-secondary">
-				<span>{{ formatThreshold(parameter.min) }}</span>
-				<span v-if="liveMatches !== undefined" class="font-medium text-primary">
-					{{ liveMatches.toLocaleString('en-US') }} of
-					{{ parameter.observed.length.toLocaleString('en-US') }} values match
+			<div class="flex items-center justify-between gap-2 tabular-nums text-secondary">
+				<span>{{ formatThreshold(numeric.min) }}</span>
+				<span
+					v-if="liveMatches !== undefined"
+					class="inline-flex flex-wrap items-center justify-center gap-1.5"
+					aria-live="polite"
+				>
+					<span class="font-medium text-purple">{{ liveMatches.toLocaleString('en-US') }}</span>
+					of {{ numeric.observed.length.toLocaleString('en-US') }} projects match
+					<DeltaBadge v-if="matchDelta" :delta="matchDelta" />
 				</span>
-				<span v-else>{{ parameter.observed.length.toLocaleString('en-US') }} values</span>
-				<span>{{ formatThreshold(parameter.max) }}</span>
+				<span v-else>{{ numeric.observed.length.toLocaleString('en-US') }} projects</span>
+				<span>{{ formatThreshold(numeric.max) }}</span>
 			</div>
-		</template>
-
-		<div v-else-if="parameter.type === 'boolean'" class="flex flex-wrap items-center gap-3 text-sm">
-			<Toggle
-				:id="inputId"
-				:model-value="Boolean(value)"
-				small
-				@update:model-value="emit('commit', Boolean($event))"
-			/>
-			<span class="font-mono">{{ value }}</span>
-			<span class="tabular-nums text-secondary">
-				Observed · false {{ parameter.bins[0].toLocaleString('en-US') }} · true
-				{{ parameter.bins[1].toLocaleString('en-US') }}
-			</span>
 		</div>
-
-		<Combobox
-			v-else
-			:model-value="String(value)"
-			:options="stringOptions"
-			searchable
-			@update:model-value="emit('commit', $event)"
-		/>
 	</div>
 </template>
 
 <script setup lang="ts">
 import type { FlagComparison } from '@modrinth/api-client'
-import { UndoIcon } from '@modrinth/assets'
+import { RotateCounterClockwiseIcon } from '@modrinth/assets'
 import { Combobox, IconButton, Input, Toggle } from '@modrinth/ui'
 
+import DeltaBadge from './delta-badge.vue'
 import DistributionChart from './distribution-chart.client.vue'
 import { countMatching, formatThreshold, type Parameter } from './tuning-parameters'
 
@@ -130,11 +126,24 @@ const numeric = computed(() => (props.parameter.type === 'number' ? props.parame
 const singleOp = computed(() =>
 	props.parameter.ops.length === 1 ? props.parameter.ops[0] : undefined,
 )
-const liveMatches = computed(() =>
-	numeric.value && singleOp.value && draftNumber.value !== undefined
-		? countMatching(numeric.value.observed, singleOp.value, draftNumber.value)
-		: undefined,
-)
+
+/** The last segment of the threshold name, e.g. `min_confidence` → `Min confidence`. */
+const label = computed(() => {
+	const words = (props.parameter.name.split('.').at(-1) ?? props.parameter.name).replace(/_/g, ' ')
+	return words.charAt(0).toUpperCase() + words.slice(1)
+})
+
+function matches(threshold: number | undefined) {
+	return numeric.value && singleOp.value && threshold !== undefined
+		? countMatching(numeric.value.observed, singleOp.value, threshold)
+		: undefined
+}
+const liveMatches = computed(() => matches(draftNumber.value))
+const matchDelta = computed(() => {
+	const initial = matches(numeric.value?.initial)
+	return liveMatches.value === undefined || initial === undefined ? 0 : liveMatches.value - initial
+})
+
 const stringOptions = computed(() => {
 	if (props.parameter.type !== 'string') return []
 	const counts = new Map(props.parameter.values)
@@ -146,6 +155,10 @@ const stringOptions = computed(() => {
 		label: `${value} (${count.toLocaleString('en-US')})`,
 	}))
 })
+
+function formatValue(value: FlagComparison['rule_value']) {
+	return typeof value === 'number' ? formatThreshold(value) : String(value)
+}
 
 function commit(value: number) {
 	if (!Number.isFinite(value)) return
@@ -161,3 +174,43 @@ function commitTypedNumber() {
 	if (draftNumber.value !== props.value) emit('commit', draftNumber.value)
 }
 </script>
+
+<style scoped>
+.threshold-slider::-webkit-slider-runnable-track {
+	height: 0.375rem;
+	border-radius: 9999px;
+	background: var(--surface-5);
+}
+
+.threshold-slider::-moz-range-track {
+	height: 0.375rem;
+	border-radius: 9999px;
+	background: var(--surface-5);
+}
+
+.threshold-slider::-webkit-slider-thumb {
+	appearance: none;
+	margin-top: -0.3125rem;
+	width: 1rem;
+	height: 1rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--color-purple);
+}
+
+.threshold-slider::-moz-range-thumb {
+	width: 1rem;
+	height: 1rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--color-purple);
+}
+
+.threshold-slider:disabled::-webkit-slider-thumb {
+	background: var(--surface-5);
+}
+
+.threshold-slider:disabled::-moz-range-thumb {
+	background: var(--surface-5);
+}
+</style>

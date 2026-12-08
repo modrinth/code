@@ -1,17 +1,18 @@
 <template>
 	<div class="flex min-w-0 flex-col gap-1">
-		<div class="flex flex-wrap items-center justify-between gap-x-3 text-xs text-secondary">
-			<span>Recorded values per range</span>
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-secondary">
+			<span>Projects per value range</span>
 			<span v-if="op" class="inline-flex items-center gap-1.5">
-				<span aria-hidden="true" class="size-2 rounded-sm bg-brand" />
-				Matches comparison
+				<span aria-hidden="true" class="size-2.5 rounded-sm bg-purple" />
+				Would be flagged
 			</span>
 			<span v-if="threshold !== parameter.initial" class="inline-flex items-center gap-1.5">
-				<span aria-hidden="true" class="w-4 border-0 border-t border-dashed border-secondary" />
-				Run threshold · {{ formatThreshold(parameter.initial) }}
+				<span aria-hidden="true" class="w-4 border-0 border-t-2 border-dashed border-secondary" />
+				Run value {{ formatThreshold(parameter.initial) }}
 			</span>
+			<span class="ml-auto tabular-nums">Tallest bar {{ peak.toLocaleString('en-US') }}</span>
 		</div>
-		<div class="relative h-40 min-w-0">
+		<div class="relative mx-2 h-28 min-w-0">
 			<canvas
 				ref="canvas"
 				role="img"
@@ -55,6 +56,8 @@ const bars = computed(() =>
 	})),
 )
 
+const peak = computed(() => Math.max(0, ...bars.value.map(({ count }) => count)))
+
 let chart: Chart<'bar'> | undefined
 let colors: ReturnType<typeof readColors>
 let frame: number | undefined
@@ -63,7 +66,7 @@ function readColors(element: HTMLCanvasElement) {
 	const style = element.ownerDocument.defaultView!.getComputedStyle(element)
 	return {
 		bar: style.getPropertyValue('--surface-5').trim(),
-		brand: style.getPropertyValue('--color-brand').trim(),
+		flagged: style.getPropertyValue('--color-purple').trim(),
 		text: style.getPropertyValue('--color-secondary').trim(),
 		contrast: style.getPropertyValue('--color-contrast').trim(),
 		grid: style.getPropertyValue('--color-divider').trim(),
@@ -105,12 +108,7 @@ function options(): ChartOptions<'bar'> {
 		interaction: { mode: 'index', intersect: false, axis: 'x' },
 		scales: {
 			x: { display: false, stacked: true, offset: true },
-			y: {
-				stacked: true,
-				beginAtZero: true,
-				ticks: { color: colors.text, precision: 0, maxTicksLimit: 4 },
-				grid: { color: colors.grid },
-			},
+			y: { display: false, stacked: true, beginAtZero: true },
 		},
 		plugins: {
 			legend: { display: false },
@@ -135,9 +133,9 @@ function options(): ChartOptions<'bar'> {
 					label({ dataIndex }) {
 						const { count, matching } = bars.value[dataIndex]
 						const share = percentage.format(count / props.parameter.observed.length)
-						const label = `${count.toLocaleString('en-US')} recorded (${share} of all values)`
+						const label = `${count.toLocaleString('en-US')} projects (${share} of all)`
 						if (!props.op) return label
-						return [label, `${matching.toLocaleString('en-US')} match the comparison`]
+						return [label, `${matching.toLocaleString('en-US')} would be flagged`]
 					},
 				},
 			},
@@ -176,7 +174,7 @@ onMounted(() => {
 			labels: [],
 			datasets: [
 				{ data: [], backgroundColor: colors.bar, borderRadius: 2, categoryPercentage: 1 },
-				{ data: [], backgroundColor: colors.brand, borderRadius: 2, categoryPercentage: 1 },
+				{ data: [], backgroundColor: colors.flagged, borderRadius: 2, categoryPercentage: 1 },
 			],
 		},
 		options: options(),
@@ -202,7 +200,7 @@ watch(
 		if (!canvas.value || !chart) return
 		colors = readColors(canvas.value)
 		chart.data.datasets[0]!.backgroundColor = colors.bar
-		chart.data.datasets[1]!.backgroundColor = colors.brand
+		chart.data.datasets[1]!.backgroundColor = colors.flagged
 		chart.options = options()
 		chart.update('none')
 	},

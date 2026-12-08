@@ -8,6 +8,16 @@
 			All runs
 		</NuxtLink>
 
+		<Admonition
+			v-if="run?.error"
+			type="critical"
+			:header="run.status === 'failed' ? 'Flag rule run failed' : 'Flag rule run error'"
+			role="alert"
+			class="mb-4"
+		>
+			<p class="m-0 whitespace-pre-wrap break-words">{{ run.error }}</p>
+		</Admonition>
+
 		<p v-if="runPending" role="status" class="universal-card flex items-center gap-2">
 			<LoaderCircleIcon class="size-4 animate-spin" /> Loading project flag run…
 		</p>
@@ -39,7 +49,19 @@
 								<ProjectFlagScanBadge :run="run" :num-workers="activity?.num_workers" />
 							</div>
 							<div class="flex flex-wrap items-center gap-2">
+								<TagItem
+									v-if="tuningRun"
+									v-tooltip="
+										'Every candidate project is recorded as flagged so thresholds can be tuned. Use the Tuning panel below to preview real outcomes.'
+									"
+									tabindex="0"
+									style="--_bg-color: var(--color-blue-bg); --_color: var(--color-blue)"
+								>
+									<Settings2Icon aria-hidden="true" />
+									Tuning run
+								</TagItem>
 								<ProjectFlagRunCountBadges
+									v-else
 									:run="run"
 									:approved-count="approvedCount"
 									:flagged-count="flaggedCount"
@@ -99,8 +121,20 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronLeftIcon, LoaderCircleIcon, MoreHorizontalIcon } from '@modrinth/assets'
-import { Avatar, Button, injectModrinthClient, TagItem, TeleportOverflowMenu } from '@modrinth/ui'
+import {
+	ChevronLeftIcon,
+	LoaderCircleIcon,
+	MoreHorizontalIcon,
+	Settings2Icon,
+} from '@modrinth/assets'
+import {
+	Admonition,
+	Avatar,
+	Button,
+	injectModrinthClient,
+	TagItem,
+	TeleportOverflowMenu,
+} from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 
 import ProjectFlagRuleEditor from '~/components/ui/moderation/project-flag/rules/rule-editor/overlay.vue'
@@ -178,5 +212,4 @@ function selectProject(projectId: string) {
 useFlagErrorNotification(runError, 'Could not load the run')
 useFlagErrorNotification(activityError, 'Could not load scan activity')
 useFlagErrorNotification(starterError, 'Could not load run starter')
-useFlagErrorNotification(() => run.value?.error, 'Flag rule run failed')
 </script>

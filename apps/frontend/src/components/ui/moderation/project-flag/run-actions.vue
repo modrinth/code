@@ -102,6 +102,7 @@ import {
 	projectFlagRunResultsOptions,
 	projectFlagRunTuningOptions,
 } from '~/composables/queries/project-flag-run'
+import { deleteCachedRunResults } from '~/composables/queries/project-flag-run-results-cache'
 
 import { useRunDataOptions } from './run-data-option'
 
@@ -212,6 +213,7 @@ const { mutate: deleteRun, isPending: isDeleting } = useMutation({
 		await nextTick()
 		deleteModal.value?.hide()
 		queryClient.removeQueries({ queryKey: ['moderation', 'project-flag', 'runs', id] })
+		void deleteCachedRunResults(id)
 		emit('deleted', id)
 		await Promise.all([
 			queryClient.invalidateQueries({ queryKey: projectFlagRunHistoryKey }),
