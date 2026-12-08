@@ -6,7 +6,7 @@ export function useRunDataOptions() {
 
 	function runDataOption(
 		filename: string,
-		getJson: () => string | Promise<string>,
+		getJson: () => string | Promise<string | Blob>,
 	): ButtonMenuOption {
 		return {
 			id: 'copy-run-json',
@@ -22,14 +22,17 @@ export function useRunDataOptions() {
 					if (!view) return
 
 					try {
-						const blob = new Blob([await getJson()], { type: 'application/json' })
+						const json = await getJson()
+						const blob =
+							typeof json === 'string' ? new Blob([json], { type: 'application/json' }) : json
 						const url = view.URL.createObjectURL(blob)
 						const link = document.createElement('a')
 						link.href = url
 						link.download = filename
 						link.click()
 						view.setTimeout(() => view.URL.revokeObjectURL(url), 1000)
-					} catch {
+					} catch (error) {
+						console.error('Could not download run data', error)
 						addNotification({ title: 'Could not download run data', type: 'error' })
 					}
 				},
@@ -50,7 +53,11 @@ export function useRunDataOptions() {
 		}
 	}
 
-	function copyAction(getText: () => string | Promise<string>, success: string, failure: string) {
+	function copyAction(
+		getText: () => string | Promise<string | Blob>,
+		success: string,
+		failure: string,
+	) {
 		return async (event: MouseEvent) => {
 			const view = (event.currentTarget as HTMLElement).ownerDocument.defaultView
 			const clipboard = view?.navigator.clipboard
@@ -58,13 +65,18 @@ export function useRunDataOptions() {
 				if (!view || !clipboard) throw new Error('Clipboard unavailable')
 				const value = getText()
 				if (typeof value !== 'string' && view.ClipboardItem && clipboard.write) {
-					const text = value.then((data) => new Blob([data], { type: 'text/plain' }))
+				const text = value.then((data) =>
+					typeof data === 'string'
+						? new Blob([data], { type: 'text/plain' })
+						: data.slice(0, data.size, 'text/plain'),
+				)
 					await Promise.all([
 						text,
 						clipboard.write([new view.ClipboardItem({ 'text/plain': text })]),
 					])
 				} else {
-					await clipboard.writeText(typeof value === 'string' ? value : await value)
+				const text = await value
+				await clipboard.writeText(typeof text === 'string' ? text : await text.text())
 				}
 				addNotification({ title: success, type: 'success' })
 			} catch {

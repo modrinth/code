@@ -241,7 +241,22 @@ function runOptions(run: ProjectFlagRun, tuningRun = false): ButtonMenuOption[] 
 	const alreadyDeployed = !!run.ruleset_id && deployment.value?.ruleset_id === run.ruleset_id
 	const runJson = async () => {
 		const { results } = await queryClient.fetchQuery(projectFlagRunResultsOptions(client, run))
-		return JSON.stringify({ ...run, results }, null, 2)
+		const chunks: Blob[] = []
+		let chunk = [JSON.stringify({ ...run }).slice(0, -1), ',"results":[']
+		let chunkLength = 0
+		for (const [index, result] of results.entries()) {
+			const json = JSON.stringify(result)
+			chunk.push(index === 0 ? '\n' : ',\n', json)
+			chunkLength += json.length + 2
+			if (chunkLength >= 1024 * 1024) {
+				chunks.push(new Blob(chunk))
+				chunk = []
+				chunkLength = 0
+			}
+		}
+		chunk.push('\n]}')
+		chunks.push(new Blob(chunk))
+		return new Blob(chunks, { type: 'application/json' })
 	}
 	return [
 		{
