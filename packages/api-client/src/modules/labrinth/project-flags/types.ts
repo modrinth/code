@@ -28,6 +28,7 @@ export type ProjectFlagContextField =
 	| 'version_changelogs'
 	| 'filenames'
 	| 'server_addresses'
+	| 'disclosures'
 
 export interface ProjectFlagDecisionQuestion {
 	question: string
@@ -83,6 +84,8 @@ export interface ProjectFlagEvaluation {
 export interface ProjectFlagEvaluationResult extends ProjectFlagEvaluation {
 	project_id: string
 	error: string | null
+	/** Why AI answers may be missing, if the AI scan failed or did not finish in time. */
+	ai_scan_error: string | null
 }
 
 export type FlagOutcome = 'withheld' | 'manual_review'

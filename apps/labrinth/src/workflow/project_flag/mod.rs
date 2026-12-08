@@ -1,3 +1,4 @@
+pub mod ai_scan;
 pub(crate) mod approve;
 pub(crate) mod image_scan;
 mod model_scan;
@@ -84,6 +85,8 @@ pub fn project_flag_worker_options(
         })
         .register_workflow::<ReconcileProjectFlagsWorkflow>()
         .context("registering project flag reconciliation workflow")?
+        .register_workflow::<ai_scan::ProjectFlagAiScanWorkflow>()
+        .context("registering project flag AI scan workflow")?
         .register_workflow::<approve::ApplyScheduledOutcomeWorkflow>()
         .context("registering scheduled outcome workflow")?
         .register_activities(approve::ScheduledOutcomeActivities {
@@ -376,11 +379,10 @@ impl ProjectFlagActivities {
         _ctx: ActivityContext,
         input: ImageScanInput,
     ) -> Result<ImageScanResult, ActivityError> {
-        if !project_in_review(&self.pool, input.project_id).await?
-            || !image_scan::project_images(&self.pool, input.project_id)
-                .await?
-                .iter()
-                .any(|image| image.url == input.url)
+        if !image_scan::project_images(&self.pool, input.project_id)
+            .await?
+            .iter()
+            .any(|image| image.url == input.url)
         {
             return Ok(ImageScanResult::default());
         }
@@ -395,9 +397,7 @@ impl ProjectFlagActivities {
         _ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<Option<ProjectTextScan>, ActivityError> {
-        if !project_in_review(&self.pool, input.project_id()).await?
-            || self.scanner.decision_model_version()?.is_none()
-        {
+        if self.scanner.decision_model_version()?.is_none() {
             return Ok(None);
         }
         Ok(text_scan::project_text(&self.pool, &self.redis, input).await?)
@@ -409,12 +409,7 @@ impl ProjectFlagActivities {
         _ctx: ActivityContext,
         input: TextScanInput,
     ) -> Result<Option<Vec<TextScanResult>>, ActivityError> {
-        if !project_in_review(&self.pool, input.project_id).await?
-            || !text_scan::text_input_is_current(
-                &self.pool,
-                &self.redis,
-                &input,
-            )
+        if !text_scan::text_input_is_current(&self.pool, &self.redis, &input)
             .await?
         {
             return Ok(None);
@@ -424,15 +419,41 @@ impl ProjectFlagActivities {
             .map_err(image_scan_activity_error)
     }
 
+    /// Answers decision questions about the project's current text, caching
+    /// each answer.
+    #[activity]
+    pub async fn scan_questions(
+        self: Arc<Self>,
+        _ctx: ActivityContext,
+        input: ai_scan::AiScanInput,
+    ) -> Result<(), ActivityError> {
+        let Some(content) = text_scan::load_project_text(
+            &self.pool,
+            &self.redis,
+            input.project_id,
+        )
+        .await?
+        else {
+            return Ok(());
+        };
+        text_scan::scan_questions(
+            &self.scanner,
+            &self.pool,
+            input.project_id,
+            &content,
+            &input.questions,
+        )
+        .await
+        .map_err(image_scan_activity_error)?;
+        Ok(())
+    }
+
     #[activity]
     pub async fn project_images(
         self: Arc<Self>,
         _ctx: ActivityContext,
         project_id: ProjectId,
     ) -> Result<Vec<ImageScanInput>, ActivityError> {
-        if !project_in_review(&self.pool, project_id).await? {
-            return Ok(Vec::new());
-        }
         Ok(image_scan::project_images(&self.pool, project_id).await?)
     }
 }

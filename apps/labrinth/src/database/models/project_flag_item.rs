@@ -63,6 +63,8 @@ pub enum ContextField {
     VersionChangelogs,
     Filenames,
     ServerAddresses,
+    /// The project's active disclosures, including their notes.
+    Disclosures,
 }
 
 #[derive(

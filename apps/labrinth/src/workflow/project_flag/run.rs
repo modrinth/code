@@ -1,6 +1,7 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
+    time::Duration,
 };
 
 use anyhow::{Context, Result, anyhow};
@@ -36,6 +37,12 @@ use crate::{
 const BATCH_SIZE: i32 = 64;
 
 const BATCHES_PER_EXECUTION: usize = 100;
+
+/// Start-to-close timeout for evaluating one batch of a run.
+const BATCH_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+
+/// Batches are not retried, so a failed batch fails the run.
+const BATCH_ATTEMPTS: u32 = 1;
 
 /// Execution status of a run, as reported by Temporal.
 #[derive(
@@ -282,10 +289,7 @@ impl ProjectFlagRunWorkflow {
                 .execute_activity(
                     RunActivities::evaluate_batch,
                     input.clone(),
-                    super::activity_options(
-                        super::LONG_ACTIVITY_TIMEOUT,
-                        super::ACTIVITY_ATTEMPTS,
-                    ),
+                    super::activity_options(BATCH_TIMEOUT, BATCH_ATTEMPTS),
                 )
                 .await?;
             if !scanned_any {

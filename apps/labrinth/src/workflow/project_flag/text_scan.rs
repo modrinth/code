@@ -11,10 +11,13 @@ use super::scan_cache::{
 };
 use crate::database::PgPool;
 use crate::database::models::{
-    DBProject, DBProjectId,
+    DBProject, DBProjectDisclosure, DBProjectId,
     project_flag_item::{
         ContextField, DecisionQuestion, project_flag_ruleset_snapshot,
     },
+};
+use crate::models::v3::disclosures::{
+    ProjectDisclosure, ProjectDisclosureType,
 };
 use crate::models::v3::ids::ProjectId;
 
@@ -31,9 +34,14 @@ impl ProjectText {
     pub(crate) fn from_project(
         project: &crate::models::projects::Project,
         versions: &[crate::models::projects::Version],
+        disclosures: &[ProjectDisclosure],
     ) -> Result<Self> {
         let mut versions = versions.iter().collect::<Vec<_>>();
         versions.sort_by_key(|version| version.id.0);
+        let mut disclosures = disclosures.iter().collect::<Vec<_>>();
+        disclosures.sort_by_key(|disclosure| {
+            <&'static str>::from(ProjectDisclosureType::from(*disclosure))
+        });
         let mut addresses = BTreeMap::new();
         if let Some(server) = &project.components.minecraft_java_server {
             addresses.insert("java", &server.address);
@@ -109,6 +117,7 @@ impl ProjectText {
                 ),
             ),
             ("server_addresses".into(), serde_json::json!(addresses)),
+            ("disclosures".into(), serde_json::json!(disclosures)),
         ]);
         Ok(Self {
             text_fields,
@@ -154,6 +163,7 @@ impl ProjectText {
                         ContextField::VersionChangelogs => "version_changelogs",
                         ContextField::Filenames => "filenames",
                         ContextField::ServerAddresses => "server_addresses",
+                        ContextField::Disclosures => "disclosures",
                         _ => unreachable!(),
                     };
                     (
@@ -233,6 +243,43 @@ pub(super) async fn project_text(
         return Ok(None);
     };
     let project_id = input.project_id();
+    let Some(content) = load_project_text(pool, redis, project_id).await?
+    else {
+        return Ok(None);
+    };
+    let Some(snapshot) = project_flag_ruleset_snapshot(pool, ruleset_id)
+        .await
+        .map_err(|error| anyhow::Error::from_boxed(error.into()))
+        .context("loading deployed project flag decision questions")?
+    else {
+        return Ok(None);
+    };
+    for rule in &snapshot.rules {
+        rule.params.validate_decision_questions()?;
+    }
+    let questions = snapshot
+        .rules
+        .into_iter()
+        .flat_map(|rule| rule.params.decision_questions.into_values())
+        .map(|question| question.canonicalized())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    Ok(Some(ProjectTextScan {
+        project_id,
+        ruleset_id: Some(ruleset_id),
+        content,
+        questions,
+    }))
+}
+
+/// Loads a project's decision text from the primary database, bypassing
+/// Redis. Returns `None` if the project no longer exists.
+pub(super) async fn load_project_text(
+    pool: &PgPool,
+    redis: &xredis::RedisPool,
+    project_id: ProjectId,
+) -> Result<Option<ProjectText>> {
     let project = DBProject::get_many_uncached(
         &[crate::models::ids::ProjectId::from(DBProjectId::from(
             project_id,
@@ -269,31 +316,18 @@ pub(super) async fn project_text(
     .into_iter()
     .map(crate::models::projects::Version::from)
     .collect::<Vec<_>>();
-    let content = ProjectText::from_project(&project, &versions)?;
-    let Some(snapshot) = project_flag_ruleset_snapshot(pool, ruleset_id)
-        .await
-        .map_err(|error| anyhow::Error::from_boxed(error.into()))
-        .context("loading deployed project flag decision questions")?
-    else {
-        return Ok(None);
-    };
-    for rule in &snapshot.rules {
-        rule.params.validate_decision_questions()?;
-    }
-    let questions = snapshot
-        .rules
-        .into_iter()
-        .flat_map(|rule| rule.params.decision_questions.into_values())
-        .map(|question| question.canonicalized())
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
-    Ok(Some(ProjectTextScan {
-        project_id,
-        ruleset_id: Some(ruleset_id),
-        content,
-        questions,
-    }))
+    let disclosures =
+        DBProjectDisclosure::get_many_for_project(id, false, pool)
+            .await
+            .context("loading disclosures for project decision context")?
+            .into_iter()
+            .map(|disclosure| disclosure.disclosure)
+            .collect::<Vec<_>>();
+    Ok(Some(ProjectText::from_project(
+        &project,
+        &versions,
+        &disclosures,
+    )?))
 }
 
 pub(super) async fn text_input_is_current(
@@ -335,20 +369,40 @@ pub(super) async fn scan_text(
     if input.ruleset_id.is_none() {
         return Ok(None);
     }
+    scan_questions(
+        scanner,
+        pool,
+        input.project_id,
+        &input.content,
+        &input.questions,
+    )
+    .await
+}
+
+/// Answers each decision question from the scan cache, running and caching
+/// inference for any question without a cached answer.
+///
+/// Returns `None` when the decisions model is disabled.
+pub(super) async fn scan_questions(
+    scanner: &ModelScanner,
+    pool: &PgPool,
+    project_id: ProjectId,
+    content: &ProjectText,
+    questions: &[DecisionQuestion],
+) -> Result<Option<Vec<TextScanResult>>> {
     let Some(version) = scanner.decision_model_version()? else {
         return Ok(None);
     };
     let mut results = Vec::new();
     let mut missing = Vec::new();
-    let mut questions = input
-        .questions
+    let mut questions = questions
         .iter()
         .map(DecisionQuestion::canonicalized)
         .collect::<Vec<_>>();
     questions.sort();
     questions.dedup();
     for question in questions {
-        let hash = text_input_hash(&input.content, &question)?;
+        let hash = text_input_hash(content, &question)?;
         if let Some(result) =
             load_scan(pool, ProjectFlagScanKind::Text, hash.as_bytes(), version)
                 .await?
@@ -364,8 +418,8 @@ pub(super) async fn scan_text(
     for (question, hash) in missing {
         let Some(probability) = scanner
             .scan_text_content(
-                input.project_id,
-                input.content.select(&question),
+                project_id,
+                content.select(&question),
                 &question.question,
             )
             .await?
@@ -533,6 +587,7 @@ mod tests {
             (ContextField::VersionChangelogs, "version_changelogs"),
             (ContextField::Filenames, "filenames"),
             (ContextField::ServerAddresses, "server_addresses"),
+            (ContextField::Disclosures, "disclosures"),
         ];
         let mut text = content();
         for (_, key) in fields {

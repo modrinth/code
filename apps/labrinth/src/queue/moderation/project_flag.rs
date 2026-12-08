@@ -881,8 +881,15 @@ impl ProjectFlagEngine {
             scan_cache::load_scan,
             text_scan::{ProjectText, decode_result, text_input_hash},
         };
-        let content =
-            ProjectText::from_project(&context.project, &context.versions)?;
+        let content = ProjectText::from_project(
+            &context.project,
+            &context.versions,
+            &context
+                .disclosures
+                .iter()
+                .map(|disclosure| disclosure.disclosure.clone())
+                .collect::<Vec<_>>(),
+        )?;
         let version = self
             .scanner_config
             .infer_decisions
