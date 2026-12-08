@@ -9,7 +9,7 @@ function getFileName(path: string) {
 }
 
 async function readDraggedFile(path: string) {
-	const data = await invoke<number[]>('plugin:files|file_read_dragged_file', { path })
+	const data = await invoke<ArrayBuffer>('plugin:files|file_read_dragged_file', { path })
 	return new Uint8Array(data)
 }
 

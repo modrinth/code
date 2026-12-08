@@ -72,13 +72,15 @@ pub struct ExtractDryRunResult {
 }
 
 #[tauri::command]
-pub async fn file_read_dragged_file(path: String) -> Result<Vec<u8>> {
+pub async fn file_read_dragged_file(
+    path: String,
+) -> Result<tauri::ipc::Response> {
     let metadata = tokio::fs::metadata(&path).await?;
     if !metadata.is_file() {
         return Err(anyhow!("dropped path is not a file").into());
     }
 
-    Ok(tokio::fs::read(path).await?)
+    Ok(tauri::ipc::Response::new(tokio::fs::read(path).await?))
 }
 
 #[derive(Serialize)]
@@ -313,21 +315,38 @@ pub async fn file_list(
 }
 
 #[tauri::command]
-pub async fn file_read(instance_id: &str, path: &str) -> Result<Vec<u8>> {
-    Ok(theseus::instance::read_instance_file(instance_id, path).await?)
-}
-
-#[tauri::command]
-pub async fn file_write(
+pub async fn file_read(
     instance_id: &str,
     path: &str,
-    bytes: Vec<u8>,
-    create_only: bool,
-) -> Result<()> {
+) -> Result<tauri::ipc::Response> {
+    Ok(tauri::ipc::Response::new(
+        theseus::instance::read_instance_file(instance_id, path).await?,
+    ))
+}
+
+/// Takes the file's bytes as the raw request body, so they aren't encoded as
+/// a JSON array of numbers. The other arguments are sent as headers, with
+/// `path` percent-encoded.
+#[tauri::command]
+pub async fn file_write(request: tauri::ipc::Request<'_>) -> Result<()> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(anyhow!("file contents must be sent as raw bytes").into());
+    };
+    let header = |name: &str| {
+        request
+            .headers()
+            .get(name)
+            .and_then(|value| value.to_str().ok())
+            .ok_or_else(|| anyhow!("missing {name} header"))
+    };
+    let instance_id = header("x-instance-id")?;
+    let path = urlencoding::decode(header("x-path")?)
+        .context("invalid x-path header")?;
+    let create_only = header("x-create-only")? == "true";
     Ok(theseus::instance::write_instance_file(
         instance_id,
-        path,
-        &bytes,
+        &path,
+        bytes,
         create_only,
     )
     .await?)

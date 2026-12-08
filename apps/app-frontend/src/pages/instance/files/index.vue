@@ -76,11 +76,12 @@ function isReadOnly(path: string): boolean {
 }
 
 async function writeBytes(path: string, bytes: Uint8Array, createOnly = false) {
-	await invoke('plugin:files|file_write', {
-		instanceId: instanceId.value,
-		path,
-		bytes: Array.from(bytes),
-		createOnly,
+	await invoke('plugin:files|file_write', bytes, {
+		headers: {
+			'x-instance-id': instanceId.value,
+			'x-path': encodeURIComponent(path),
+			'x-create-only': String(createOnly),
+		},
 	})
 }
 
@@ -201,19 +202,19 @@ async function handleDeleteItem(path: string, recursive: boolean) {
 }
 
 async function handleReadFile(path: string): Promise<string> {
-	const bytes = await invoke<number[]>('plugin:files|file_read', {
+	const bytes = await invoke<ArrayBuffer>('plugin:files|file_read', {
 		instanceId: instanceId.value,
 		path,
 	})
-	return new TextDecoder().decode(new Uint8Array(bytes))
+	return new TextDecoder().decode(bytes)
 }
 
 async function handleReadFileAsBlob(path: string): Promise<Blob> {
-	const bytes = await invoke<number[]>('plugin:files|file_read', {
+	const bytes = await invoke<ArrayBuffer>('plugin:files|file_read', {
 		instanceId: instanceId.value,
 		path,
 	})
-	return new Blob([new Uint8Array(bytes)])
+	return new Blob([bytes])
 }
 
 async function handleWriteFile(path: string, content: string) {
