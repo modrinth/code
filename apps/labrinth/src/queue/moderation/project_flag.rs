@@ -7,6 +7,7 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
+use futures::{StreamExt, TryStreamExt, stream};
 use regex::Regex;
 use rhai::packages::Package;
 use rhai_chrono::ChronoPackage;
@@ -40,14 +41,21 @@ use crate::{
         projects::{Project, Version},
         teams::TeamMember,
         threads::ThreadMessage,
-        users::User,
+        users::{User, UserRestriction},
         v3::disclosures::ProjectDisclosureData,
     },
+    routes::internal::moderation::tech_review::{
+        FlaggedProject, user_flagged_projects,
+    },
+    util::http::HTTP_CLIENT,
     util::{error::Context, rhai::regex as rhai_regex},
     workflow::project_flag::{
         image_scan::ProjectImageSource, scan_cache::ProjectFlagScanKind,
     },
 };
+
+/// Maximum users whose moderation history is fetched concurrently.
+const USER_MODERATION_CONCURRENCY: usize = 8;
 
 #[derive(Clone, Copy)]
 enum ContextSource {
@@ -276,6 +284,54 @@ pub struct FlagUser {
     pub user: User,
     /// Other directly user-owned projects; excludes the evaluated project.
     pub projects: Vec<ProjectWithThread>,
+    /// Ban status from the shared instances service, or null if the service
+    /// is not configured.
+    pub shared_instances_blacklist: Option<SharedInstancesBlacklist>,
+    /// Projects the user is a member of which are in review or rejected and
+    /// whose most recent technical review verdict was `unsafe`, i.e. which
+    /// were found to contain malware.
+    pub tech_review_flagged_projects: Vec<FlaggedProject>,
+}
+
+/// A user's ban status in the shared instances service.
+#[derive(Clone, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+pub struct SharedInstancesBlacklist {
+    pub blacklisted: bool,
+    /// Null for users banned before this was recorded.
+    pub blacklisted_at: Option<chrono::DateTime<chrono::Utc>>,
+    /// Moderator who banned the user. Null for users banned before this was
+    /// recorded.
+    pub blacklisted_by: Option<ariadne::ids::UserId>,
+}
+
+/// Moderation history attached to each user in the rule context.
+#[derive(Clone, Default)]
+struct UserModeration {
+    shared_instances_blacklist: Option<SharedInstancesBlacklist>,
+    tech_review_flagged_projects: Vec<FlaggedProject>,
+}
+
+/// Returns `None` when the shared instances service is not configured.
+async fn shared_instances_blacklist(
+    user_id: ariadne::ids::UserId,
+) -> Result<Option<SharedInstancesBlacklist>> {
+    if ENV.SHARED_INSTANCES_URL.is_empty() {
+        return Ok(None);
+    }
+    let status = HTTP_CLIENT
+        .get(format!(
+            "{}/v1/blacklist/{user_id}",
+            ENV.SHARED_INSTANCES_URL
+        ))
+        .bearer_auth(&ENV.SHARED_INSTANCES_KEY)
+        .send()
+        .await
+        .and_then(reqwest::Response::error_for_status)
+        .context("fetching shared instances blacklist status")?
+        .json::<SharedInstancesBlacklist>()
+        .await
+        .context("decoding shared instances blacklist status")?;
+    Ok(Some(status))
 }
 
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
@@ -294,12 +350,20 @@ pub struct FlagTeamMember {
 }
 
 impl FlagTeamMember {
-    fn new(member: TeamMember, projects: Vec<ProjectWithThread>) -> Self {
+    fn new(
+        member: TeamMember,
+        projects: Vec<ProjectWithThread>,
+        moderation: UserModeration,
+    ) -> Self {
         Self {
             team_id: member.team_id,
             user: FlagUser {
                 user: member.user,
                 projects,
+                shared_instances_blacklist: moderation
+                    .shared_instances_blacklist,
+                tech_review_flagged_projects: moderation
+                    .tech_review_flagged_projects,
             },
             role: member.role,
             is_owner: member.is_owner,
@@ -682,8 +746,43 @@ impl ProjectFlagEngine {
                 .await
                 .context("fetching team users for flag evaluation")?
                 .into_iter()
-                .map(|user| (user.id, User::from_full(user)))
+                .map(|user| {
+                    let id = user.id;
+                    let restriction = user.restriction.clone();
+                    let mut user = User::from_full(user);
+                    user.restriction = restriction.map(|restriction| {
+                        UserRestriction::from_db(restriction, true)
+                    });
+                    (id, user)
+                })
                 .collect::<HashMap<_, _>>();
+        let user_moderation = stream::iter(user_ids.iter().copied())
+            .map(|user_id| async move {
+                let (shared_instances_blacklist, tech_review_flagged_projects) =
+                    tokio::try_join!(
+                        shared_instances_blacklist(user_id.into()),
+                        async {
+                            user_flagged_projects(
+                                user_id,
+                                &*self.ro_pool,
+                                &self.redis,
+                            )
+                            .await
+                            .map_err(|error| anyhow!("{error}"))
+                        },
+                    )?;
+                anyhow::Ok((
+                    user_id,
+                    UserModeration {
+                        shared_instances_blacklist,
+                        tech_review_flagged_projects,
+                    },
+                ))
+            })
+            .buffer_unordered(USER_MODERATION_CONCURRENCY)
+            .try_collect::<HashMap<_, _>>()
+            .await
+            .context("fetching user moderation history for flag evaluation")?;
         let mut owner_ids = members
             .iter()
             .filter(|member| member.is_owner && member.accepted)
@@ -793,6 +892,12 @@ impl ProjectFlagEngine {
                     .flatten()
                     .cloned()
                     .map(|member| {
+                        let moderation = user_moderation
+                            .get(&crate::database::models::DBUserId::from(
+                                member.user.id,
+                            ))
+                            .cloned()
+                            .unwrap_or_default();
                         let projects = if member.is_owner && member.accepted {
                             user_projects
                                 .get(
@@ -811,7 +916,7 @@ impl ProjectFlagEngine {
                         } else {
                             Vec::new()
                         };
-                        FlagTeamMember::new(member, projects)
+                        FlagTeamMember::new(member, projects, moderation)
                     })
                     .collect::<Vec<_>>()
             };

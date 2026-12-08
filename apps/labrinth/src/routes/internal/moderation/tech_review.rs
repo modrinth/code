@@ -1947,8 +1947,8 @@ pub async fn get_organizations_flagged_projects(
 
 /// Finds a single user's in-review or rejected projects whose most recent
 /// `tech_review` thread message was an `unsafe` verdict. Shared by the
-/// single- and multi-user flagged-projects endpoints.
-async fn user_flagged_projects<'a, E>(
+/// single- and multi-user flagged-projects endpoints and project flag rules.
+pub(crate) async fn user_flagged_projects<'a, E>(
     user_id: DBUserId,
     pool: E,
     redis: &RedisPool,
