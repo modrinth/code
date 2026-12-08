@@ -1118,12 +1118,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Versturen naar beoordelingen met antwoord"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Wijzig naar concept"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Wijzig naar concept met antwoord"
-  },
   "conversation-thread.action.withhold": {
     "message": "Terughouden"
   },

@@ -413,14 +413,12 @@ async fn invalid_review_submission_returns_validation_error() {
             let api = &test_env.api;
             let project_slug = &test_env.dummy.project_alpha.project_slug;
 
-            let response = api
-                .edit_project(
-                    project_slug,
-                    json!({ "status": "draft" }),
-                    ADMIN_USER_PAT,
-                )
-                .await;
-            assert_status!(&response, StatusCode::NO_CONTENT);
+            crate::common::db::reset_project_to_draft(
+                &test_env.db,
+                test_env.dummy.project_alpha.project_id_parsed,
+            )
+            .await
+            .unwrap();
 
             let response = api
                 .edit_project(

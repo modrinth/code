@@ -125,7 +125,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		})
 	}
 
-	/** Null means Temporal history was deleted or has expired; DB results may still exist. */
+	/** Null when the run does not exist. */
 	public async getRun(id: string): Promise<ProjectFlagRun | null> {
 		return this.client.request<ProjectFlagRun | null>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}`,

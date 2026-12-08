@@ -1127,12 +1127,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Надіслати на розгляд з відповіддю"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Зробити чернеткою"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Зробити чернеткою з відповіддю"
-  },
   "conversation-thread.action.withhold": {
     "message": "Утримуватися"
   },

@@ -2,6 +2,7 @@ use crate::auth::validate::get_user_record_from_bearer_token;
 use crate::auth::{AuthenticationError, get_user_from_headers};
 use crate::database::PgPool;
 use crate::database::models::DBUserId;
+use crate::database::models::payout_restriction_item::DBPayoutRestriction;
 use crate::database::models::{generate_payout_id, users_compliance};
 use crate::env::ENV;
 use crate::models::ids::PayoutId;
@@ -51,7 +52,7 @@ pub struct RequestForm {
     form_type: users_compliance::FormType,
 }
 
-/// Submit a compliance form.  
+/// Submit a compliance form.
 #[utoipa::path(
 	context_path = "/payout",
 	tag = "payouts",
@@ -493,7 +494,7 @@ pub struct WithdrawalFees {
     pub exchange_rate: Option<Decimal>,
 }
 
-/// Calculate payout fees.  
+/// Calculate payout fees.
 #[utoipa::path(
 	context_path = "/payout",
 	tag = "payouts",
@@ -533,7 +534,7 @@ pub async fn calculate_fees(
     }))
 }
 
-/// Create a payout.  
+/// Create a payout.
 #[utoipa::path(
 	context_path = "/payout",
 	tag = "payouts", responses((status = NO_CONTENT))
@@ -580,6 +581,16 @@ pub async fn create_payout(
     .fetch_optional(&mut transaction)
     .await
     .internal_context("failed to fetch user balance")?;
+
+    if DBPayoutRestriction::get(DBUserId(user.id.0), &mut transaction)
+        .await
+        .internal_context("fetching payout restriction")?
+        .is_some()
+    {
+        return Err(ApiError::Request(anyhow!(
+            "account is restricted from withdrawing payouts"
+        )));
+    }
 
     crate::auth::validate::require_privileged_token(
         &req,
@@ -769,7 +780,7 @@ pub enum PayoutSource {
     Affilites,
 }
 
-/// Get transaction history.  
+/// Get transaction history.
 /// the user withdrew their payouts.
 #[utoipa::path(
 	context_path = "/payout",
@@ -860,7 +871,7 @@ pub async fn transaction_history(
     Ok(web::Json(txn_items))
 }
 
-/// Cancel a payout.  
+/// Cancel a payout.
 #[utoipa::path(
 	context_path = "/payout",
 	tag = "payouts", responses((status = NO_CONTENT))
@@ -991,7 +1002,7 @@ pub enum FormCompletionStatus {
     Complete,
 }
 
-/// List payment methods.  
+/// List payment methods.
 #[utoipa::path(
 	context_path = "/payout",
 	tag = "payouts",
@@ -1041,7 +1052,7 @@ pub struct BalanceResponse {
     form_completion_status: Option<FormCompletionStatus>,
 }
 
-/// Get account balance.  
+/// Get account balance.
 #[utoipa::path(
 	context_path = "/payout",
 	tag = "payouts",
@@ -1276,7 +1287,7 @@ pub struct RevenueData {
     pub creator_revenue: Decimal,
 }
 
-/// Get platform revenue.  
+/// Get platform revenue.
 #[utoipa::path(
 	context_path = "/payout",
 	tag = "payouts",

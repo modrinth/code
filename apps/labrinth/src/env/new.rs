@@ -27,14 +27,18 @@ impl Config {
 #[serde(default)]
 pub struct ProjectFlags {
     pub archive_scan: ArchiveScan,
-    /// Allow automatic approval after the configured delay and final checks.
-    pub auto_approve_enabled: bool,
-    /// Allow project flag rules to automatically withhold projects.
-    pub auto_withhold_enabled: bool,
+    /// Apply scheduled review outcomes (automatic approvals and withholds) once
+    /// their deadline passes. Outcomes are still scheduled while disabled.
+    pub scheduled_outcome_enabled: bool,
+    /// Minimum delay, in seconds, before a scheduled review outcome is applied.
     #[serde_as(as = "DurationSeconds<u64>")]
-    pub auto_approve_min_delay: Duration,
+    pub scheduled_outcome_min_delay: Duration,
+    /// Maximum delay, in seconds, before a scheduled review outcome is applied.
     #[serde_as(as = "DurationSeconds<u64>")]
-    pub auto_approve_max_delay: Duration,
+    pub scheduled_outcome_max_delay: Duration,
+    /// Start a reconciliation when a project in review is mutated. When
+    /// disabled, projects are only reconciled by project flag runs.
+    pub reconcile_on_mutation: bool,
     pub infer_decisions: Option<DecisionsConfig>,
     pub infer_explicit_prompt: String,
     pub infer_ai_generated: Option<AiDetectConfig>,
@@ -49,10 +53,10 @@ impl Default for ProjectFlags {
     fn default() -> Self {
         Self {
             archive_scan: ArchiveScan::default(),
-            auto_approve_enabled: false,
-            auto_withhold_enabled: false,
-            auto_approve_min_delay: Duration::ZERO,
-            auto_approve_max_delay: Duration::ZERO,
+            scheduled_outcome_enabled: false,
+            scheduled_outcome_min_delay: Duration::ZERO,
+            scheduled_outcome_max_delay: Duration::ZERO,
+            reconcile_on_mutation: false,
             infer_decisions: None,
             infer_explicit_prompt: default_explicit_prompt(),
             infer_ai_generated: None,

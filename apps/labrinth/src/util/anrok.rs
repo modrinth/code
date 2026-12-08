@@ -9,6 +9,7 @@ use tracing::trace;
 
 use crate::env::ENV;
 use crate::routes::ApiError;
+use crate::util::http::HTTP_CLIENT;
 
 pub fn transaction_id_stripe_pi(pi: &stripe_shared::PaymentIntentId) -> String {
     format!("stripe:charge:{pi}")
@@ -159,10 +160,7 @@ pub struct Client {
 impl Client {
     pub fn from_env() -> Result<Self, ApiError> {
         Ok(Self {
-            client: reqwest::Client::builder()
-                .user_agent("Modrinth")
-                .build()
-                .expect("AnrokClient to build"),
+            client: HTTP_CLIENT.clone(),
             api_key: ENV.ANROK_API_KEY.clone(),
             api_url: ENV.ANROK_API_URL.trim_start_matches('/').to_owned(),
         })

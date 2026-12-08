@@ -117,7 +117,7 @@ async fn app(config: env::Config) -> std::io::Result<()> {
         if !args.no_migrations {
             labrinth::background_task::run_migrations()
                 .await
-                .expect("An error occurred while running migrations.");
+                .expect("failed to run migrations");
         }
     }
 
@@ -254,6 +254,7 @@ async fn app(config: env::Config) -> std::io::Result<()> {
         gotenberg_client,
         kafka_client,
         temporal_client,
+        config,
         !args.no_background_tasks,
     );
 

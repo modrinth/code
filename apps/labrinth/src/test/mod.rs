@@ -86,6 +86,7 @@ pub async fn setup(db: &database::TemporaryDatabase) -> LabrinthConfig {
         gotenberg_client,
         kafka_client,
         temporal_client,
+        crate::env::Config::load().expect("failed to load configuration"),
         false,
     )
 }

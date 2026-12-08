@@ -12,8 +12,8 @@ use crate::util::error::Context;
 use crate::{
     auth::{
         UserWithScopes, checks::is_visible_organization,
-        filter_visible_collections, filter_visible_projects,
-        get_user_from_headers,
+        filter_review_visible_project_ids, filter_visible_collections,
+        filter_visible_projects, get_user_from_headers,
     },
     database::models::{DBModerationNote, DBOrganization, DBProjectId, DBUser},
     file_hosting::{FileHost, FileHostPublicity},
@@ -1491,16 +1491,30 @@ pub async fn user_follows(
         let project_ids = DBUser::get_follows(id, &**pool)
             .await
             .internal_context("fetching users from database")?;
-        let projects: Vec<_> = crate::database::DBProject::get_many_ids(
+        let project_data = crate::database::DBProject::get_many_ids(
             &project_ids,
             &**pool,
             &redis,
         )
         .await
-        .internal_context("fetching followed projects")?
-        .into_iter()
-        .map(Project::from)
-        .collect();
+        .internal_context("fetching followed projects")?;
+
+        let review_visible_project_ids = filter_review_visible_project_ids(
+            project_data.iter().map(|project| &project.inner).collect(),
+            &Some(user),
+            &pool,
+        )
+        .await
+        .api_context("filtering review-visible project ids")?;
+
+        let projects: Vec<_> = project_data
+            .into_iter()
+            .map(|project| {
+                let can_view_review =
+                    review_visible_project_ids.contains(&project.inner.id);
+                Project::from_db_for_viewer(project, can_view_review)
+            })
+            .collect();
 
         Ok(HttpResponse::Ok().json(projects))
     } else {

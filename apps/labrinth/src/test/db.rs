@@ -2,7 +2,12 @@ use crate::database::Executor;
 use anyhow::{Context, Result};
 use sqlx::AssertSqlSafe;
 
-use crate::database::{PgPool, models::DBUserId};
+use crate::database::{
+    PgPool,
+    models::{DBProjectId, DBUserId, project_item::DBProject},
+};
+use crate::models::ids::ProjectId;
+use crate::test::database::TemporaryDatabase;
 
 /// Static personal access token for use in [`AppendPat`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +54,41 @@ pub async fn mark_email_verified(db: &PgPool, user_id: DBUserId) -> Result<()> {
     .context("failed to mark user email as verified")?;
 
     anyhow::ensure!(result.rows_affected() == 1, "user does not exist");
+
+    Ok(())
+}
+
+/// Returns a project to a never-reviewed draft that is not in review.
+///
+/// No API route can assign [`ReviewOutcome::NeverReviewed`], so tests
+/// which need a draft project set it directly.
+///
+/// [`ReviewOutcome::NeverReviewed`]: crate::models::projects::ReviewOutcome::NeverReviewed
+///
+/// # Errors
+///
+/// Errors if the project does not exist or could not be updated.
+pub async fn reset_project_to_draft(
+    db: &TemporaryDatabase,
+    project_id: ProjectId,
+) -> Result<()> {
+    let project_id = DBProjectId::from(project_id);
+    let slug = sqlx::query_scalar!(
+        r#"
+        UPDATE mods
+        SET review_outcome = 'never_reviewed', in_review = FALSE
+        WHERE id = $1
+        RETURNING slug
+        "#,
+        project_id as DBProjectId,
+    )
+    .fetch_one(&*db.pool)
+    .await
+    .context("failed to reset project to draft")?;
+
+    DBProject::clear_cache(project_id, slug, None, &db.redis_pool)
+        .await
+        .context("failed to clear project cache")?;
 
     Ok(())
 }
