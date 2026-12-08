@@ -21,12 +21,58 @@
 			:on-add-payment-method="addPaymentMethod"
 			@resubscribe="handlePyroResubscribeConfirm"
 		/>
-		<section class="flex flex-col" aria-labelledby="subscriptions-heading">
+		<section
+			class="flex flex-col"
+			aria-labelledby="subscriptions-heading"
+			:aria-busy="isLoadingSubscriptions"
+		>
 			<h2 id="subscriptions-heading" class="m-0 text-2xl font-semibold">
 				{{ formatMessage(messages.subscriptionTitle) }}
 			</h2>
 			<p class="mb-4 mt-2 leading-tight">{{ formatMessage(messages.subscriptionDescription) }}</p>
-			<div class="flex flex-col gap-3">
+			<div v-if="isLoadingSubscriptions" role="status" class="flex flex-col gap-3">
+				<span class="sr-only">{{ formatMessage(commonMessages.loadingLabel) }}</span>
+				<div
+					v-for="i in 2"
+					:key="`subscription-skeleton-${i}`"
+					aria-hidden="true"
+					class="flex flex-wrap justify-between gap-4 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+				>
+					<div class="flex flex-col gap-3">
+						<div
+							class="h-8 w-40 animate-pulse rounded-lg bg-surface-4 motion-reduce:animate-none"
+						/>
+
+						<div
+							class="h-5 w-32 animate-pulse rounded-lg bg-surface-4 motion-reduce:animate-none"
+						/>
+						<div
+							v-for="j in 3"
+							:key="`subscription-skeleton-${i}-detail-${j}`"
+							class="flex items-center gap-2"
+						>
+							<div
+								class="size-5 animate-pulse rounded-full bg-surface-4 motion-reduce:animate-none"
+							/>
+							<div
+								class="h-4 w-44 animate-pulse rounded-lg bg-surface-4 motion-reduce:animate-none"
+							/>
+						</div>
+					</div>
+					<div class="flex flex-col gap-3 sm:items-end">
+						<div
+							class="h-7 w-32 animate-pulse rounded-lg bg-surface-4 motion-reduce:animate-none"
+						/>
+						<div
+							class="h-4 w-40 animate-pulse rounded-lg bg-surface-4 motion-reduce:animate-none"
+						/>
+						<div
+							class="mt-auto h-9 w-28 animate-pulse rounded-xl bg-surface-4 motion-reduce:animate-none"
+						/>
+					</div>
+				</div>
+			</div>
+			<div v-else class="flex flex-col gap-3">
 				<div class="rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4">
 					<ConfirmModal
 						ref="modalCancel"
@@ -270,6 +316,7 @@
 										v-if="subscription.serverInfo"
 										class="[&>.server-listing-notice]:bg-surface-2 [&>[data-pyro-server-listing]]:bg-surface-2"
 										v-bind="subscription.serverInfo"
+										:is-provisioning="subscription.isProvisioning"
 										:pending-change="getPendingChange(subscription) ?? undefined"
 										:cancellation-date="getCancellationDate(subscription)"
 										:on-download-world="
@@ -516,7 +563,11 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col" aria-labelledby="payment-methods-heading">
+		<section
+			class="flex flex-col"
+			aria-labelledby="payment-methods-heading"
+			:aria-busy="isLoadingPaymentMethods"
+		>
 			<ConfirmModal
 				ref="modalConfirm"
 				:title="formatMessage(deleteModalMessages.title)"
@@ -566,8 +617,32 @@
 					</Button>
 				</div>
 			</div>
+			<div v-if="isLoadingPaymentMethods" role="status" class="flex flex-col gap-3">
+				<span class="sr-only">{{ formatMessage(commonMessages.loadingLabel) }}</span>
+				<div
+					v-for="i in 2"
+					:key="`payment-method-skeleton-${i}`"
+					aria-hidden="true"
+					class="flex items-center gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+				>
+					<div
+						class="size-12 shrink-0 animate-pulse rounded-xl bg-surface-4 motion-reduce:animate-none"
+					/>
+					<div class="flex min-w-0 flex-1 flex-col gap-2">
+						<div
+							class="h-4 w-40 max-w-full animate-pulse rounded-lg bg-surface-4 motion-reduce:animate-none"
+						/>
+						<div
+							class="h-3 w-28 max-w-full animate-pulse rounded-lg bg-surface-4 motion-reduce:animate-none"
+						/>
+					</div>
+					<div
+						class="size-9 shrink-0 animate-pulse rounded-full bg-surface-4 motion-reduce:animate-none"
+					/>
+				</div>
+			</div>
 			<div
-				v-if="!paymentMethods || paymentMethods.length === 0"
+				v-else-if="paymentMethods.length === 0"
 				class="rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4 text-secondary"
 			>
 				{{ formatMessage(messages.paymentMethodNone) }}
@@ -623,9 +698,8 @@
 						</div>
 					</div>
 					<TeleportOverflowMenu
-						type="quiet"
+						type="outlined"
 						:label="formatMessage(commonMessages.moreOptionsButton)"
-						class="btn-dropdown-animation !w-10 shrink-0"
 						:options="
 							[
 								{
@@ -1076,6 +1150,14 @@ const regionsQuery = useQuery({
 	queryFn: () => client.archon.servers_v1.getRegions(),
 })
 const regions = regionsQuery.data
+const isLoadingSubscriptions = computed(() =>
+	[subscriptionsQuery, chargesQuery, productsQuery, serversQuery].some(
+		(query) => query.isPending.value,
+	),
+)
+const isLoadingPaymentMethods = computed(
+	() => paymentMethodsQuery.isPending.value || customerQuery.isPending.value,
+)
 const queries = [
 	paymentMethodsQuery,
 	chargesQuery,
@@ -1131,14 +1213,10 @@ const pyroSubscriptions = computed(() => {
 						subscription.status === 'unprovisioned' &&
 						charge?.status !== 'open' &&
 						charge?.status !== 'processing'),
-				serverInfo: server
-					? {
-							...server,
-							isProvisioning:
-								subscription.status === 'unprovisioned' &&
-								(charge?.status === 'processing' || charge?.status === 'open'),
-						}
-					: null,
+				isProvisioning:
+					subscription.status === 'unprovisioned' &&
+					(charge?.status === 'processing' || charge?.status === 'open'),
+				serverInfo: server ?? null,
 			}
 		})
 		.filter((subscription) => {
@@ -1327,7 +1405,7 @@ const showPyroUpgradeModal = (subscription: PyroSubscription) => {
 const CHARGE_POLL_INTERVAL_MS = 20_000
 
 const hasProvisioningSubscription = computed(() =>
-	pyroSubscriptions.value?.some((s) => s.serverInfo?.isProvisioning),
+	pyroSubscriptions.value.some((s) => s.isProvisioning),
 )
 
 const { pause: pauseChargePoll, resume: resumeChargePoll } = useIntervalFn(
