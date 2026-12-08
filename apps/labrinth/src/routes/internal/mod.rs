@@ -174,6 +174,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 		admin::user_lock::unlock_user,
 		admin::user_payout_restriction::get_payout_restriction,
 		admin::user_payout_restriction::set_payout_restriction,
+		admin::user_payout_restriction::delete_payout_restriction,
 		admin::user_sessions::revoke_user_sessions,
 		campaign::tiltify_webhook,
 		campaign::pride_26,

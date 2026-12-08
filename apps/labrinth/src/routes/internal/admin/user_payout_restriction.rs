@@ -1,4 +1,4 @@
-use actix_web::{HttpRequest, get, post, web};
+use actix_web::{HttpRequest, delete, get, post, web};
 use anyhow::anyhow;
 use serde::Deserialize;
 use xredis::RedisPool;
@@ -15,7 +15,8 @@ use crate::util::error::Context as _;
 
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(get_payout_restriction)
-        .service(set_payout_restriction);
+        .service(set_payout_restriction)
+        .service(delete_payout_restriction);
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -108,6 +109,36 @@ pub async fn set_payout_restriction(
     DBPayoutRestriction::upsert(target.id, body.restriction, &**pool)
         .await
         .internal_context("setting payout restriction")?;
+
+    Ok(())
+}
+
+/// Removes a user's payout restriction.
+#[utoipa::path(
+	context_path = "/admin/user",
+	tag = "moderation",
+	responses((status = NO_CONTENT), (status = NOT_FOUND))
+)]
+#[delete("/{id}/payout-restriction")]
+pub async fn delete_payout_restriction(
+    req: HttpRequest,
+    path: web::Path<(String,)>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<(), ApiError> {
+    authenticate_admin(&req, &pool, &redis, &session_queue).await?;
+
+    let target = get_target(&path.into_inner().0, &pool, &redis).await?;
+
+    if !DBPayoutRestriction::delete(target.id, &**pool)
+        .await
+        .internal_context("removing payout restriction")?
+    {
+        return Err(ApiError::NotFound(anyhow!(
+            "user has no payout restriction"
+        )));
+    }
 
     Ok(())
 }

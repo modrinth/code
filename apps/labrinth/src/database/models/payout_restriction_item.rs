@@ -33,6 +33,22 @@ impl DBPayoutRestriction {
         .transpose()
     }
 
+    /// Returns `false` if the user had no payout restriction.
+    pub async fn delete<'a, E>(user_id: DBUserId, exec: E) -> Result<bool>
+    where
+        E: crate::database::Executor<'a, Database = sqlx::Postgres>,
+    {
+        let result = sqlx::query!(
+            "DELETE FROM payout_restrictions WHERE user_id = $1",
+            user_id as DBUserId,
+        )
+        .execute(exec)
+        .await
+        .context("deleting payout restriction")?;
+
+        Ok(result.rows_affected() > 0)
+    }
+
     pub async fn upsert<'a, E>(
         user_id: DBUserId,
         restriction: PayoutRestriction,
