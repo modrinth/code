@@ -300,6 +300,12 @@
 							{{ projectIdsCopied ? 'Copied' : 'Copy Project IDs' }}
 						</Button>
 						<Combobox
+							v-model="resultsTechReview"
+							class="!w-full sm:!w-[14rem]"
+							:options="techReviewFilterOptions"
+							placeholder="Tech review"
+						/>
+						<Combobox
 							v-model="resultsSort"
 							class="!w-full sm:!w-[16rem]"
 							:options="resultSortOptions"
@@ -578,6 +584,16 @@ const resultSortOptions: ComboboxOption<ProjectFlagRunResultSort>[] = [
 	{ value: 'created', label: 'Date created (newest)' },
 	{ value: 'updated', label: 'Last updated (newest)' },
 ]
+type TechReviewFilter = 'any' | 'in_tech_review' | 'not_in_tech_review'
+const resultsTechReview = ref<TechReviewFilter>('any')
+const techReviewFilterOptions: ComboboxOption<TechReviewFilter>[] = [
+	{ value: 'any', label: 'All projects' },
+	{ value: 'in_tech_review', label: 'In tech review' },
+	{ value: 'not_in_tech_review', label: 'Not in tech review' },
+]
+const resultsInTechReview = computed(() =>
+	resultsTechReview.value === 'any' ? undefined : resultsTechReview.value === 'in_tech_review',
+)
 const runModal = useTemplateRef<InstanceType<typeof NewModal>>('runModal')
 const deleteModal = useTemplateRef<InstanceType<typeof NewModal>>('deleteModal')
 const runToDelete = ref<Run | null>(null)
@@ -672,6 +688,7 @@ const {
 			limit: PAGE_SIZE,
 			offset: resultsOffset.value,
 			sort: resultsSort.value,
+			in_tech_review: resultsInTechReview.value,
 		},
 	]),
 	queryFn: () => {
@@ -680,6 +697,7 @@ const {
 			limit: PAGE_SIZE,
 			offset: resultsOffset.value,
 			sort: resultsSort.value,
+			in_tech_review: resultsInTechReview.value,
 		})
 	},
 	enabled: computed(() => selectedRun.value !== null),
@@ -729,7 +747,7 @@ const resultRows = computed(
 const hasNextResults = computed(
 	() => resultsOffset.value + PAGE_SIZE < (resultsData.value?.total ?? 0),
 )
-watch(resultsSort, () => {
+watch([resultsSort, resultsTechReview], () => {
 	resultsOffset.value = 0
 })
 const columns = [

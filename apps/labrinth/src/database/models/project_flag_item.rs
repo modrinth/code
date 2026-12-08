@@ -900,6 +900,9 @@ pub struct ProjectFlagRunResultFilters {
     pub rule_id: Option<crate::models::ids::ProjectFlagRuleId>,
     pub flag_key: Option<String>,
     pub project_type: Option<String>,
+    /// `true` keeps only projects in the technical review queue, `false`
+    /// keeps only projects outside it.
+    pub in_tech_review: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -1141,12 +1144,17 @@ impl DBProjectFlagRunResult {
                     INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
                     INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                     WHERE v.mod_id = projects.id AND pt.name = $5
-                ))"#,
+                ))
+                AND ($6::bool IS NULL OR EXISTS (
+                    SELECT 1 FROM delphi_tech_review_queue queued
+                    WHERE queued.project_id = results.project_id
+                ) = $6)"#,
             run_id.0,
             rule_id,
             status,
             filters.flag_key,
             filters.project_type,
+            filters.in_tech_review,
         )
         .fetch_one(&**pool)
         .await
@@ -1180,13 +1188,17 @@ impl DBProjectFlagRunResult {
                     INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                     WHERE v.mod_id = projects.id AND pt.name = $7
                 ))
+                AND ($8::bool IS NULL OR EXISTS (
+                    SELECT 1 FROM delphi_tech_review_queue queued
+                    WHERE queued.project_id = results.project_id
+                ) = $8)
             ORDER BY
-                CASE WHEN $8::text = 'project_name' THEN lower(projects.name) END ASC,
-                CASE WHEN $8::text = 'project_name' THEN projects.name END ASC,
-                CASE WHEN $8::text = 'flag_count' THEN results.num_flags END DESC,
-                CASE WHEN $8::text = 'submitted' THEN projects.queued END DESC NULLS LAST,
-                CASE WHEN $8::text = 'created' THEN projects.published END DESC,
-                CASE WHEN $8::text = 'updated' THEN projects.updated END DESC,
+                CASE WHEN $9::text = 'project_name' THEN lower(projects.name) END ASC,
+                CASE WHEN $9::text = 'project_name' THEN projects.name END ASC,
+                CASE WHEN $9::text = 'flag_count' THEN results.num_flags END DESC,
+                CASE WHEN $9::text = 'submitted' THEN projects.queued END DESC NULLS LAST,
+                CASE WHEN $9::text = 'created' THEN projects.published END DESC,
+                CASE WHEN $9::text = 'updated' THEN projects.updated END DESC,
                 results.project_id
             LIMIT $2 OFFSET $3
             "#,
@@ -1197,6 +1209,7 @@ impl DBProjectFlagRunResult {
             status,
             filters.flag_key,
             filters.project_type,
+            filters.in_tech_review,
             sort.as_str(),
         )
         .fetch_all(&**pool)
@@ -1536,7 +1549,7 @@ mod skipped_result_tests {
             ] {
                 let filters = ProjectFlagRunResultFilters {
                     rule_id: rule.then_some(crate::models::ids::ProjectFlagRuleId(123)),
-                    status, flag_key: key.map(str::to_owned), project_type: None,
+                    status, flag_key: key.map(str::to_owned), project_type: None, in_tech_review: None,
                 };
                 for offset in [0, 1, 100] {
                     let page = DBProjectFlagRunResult::list(run_id, 1, offset, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
@@ -1559,6 +1572,16 @@ mod skipped_result_tests {
                 let filters = ProjectFlagRunResultFilters { project_type: Some(name.clone()), ..Default::default() };
                 let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
                 assert_eq!(page.total as usize, types.iter().filter(|row| &row.name == name).count());
+            }
+            sqlx::query!(r#"DELETE FROM delphi_tech_review_queue WHERE project_id = ANY($1)"#, &projects)
+                .execute(pool).await.unwrap();
+            sqlx::query!(r#"INSERT INTO delphi_tech_review_queue (project_id) VALUES ($1)"#, projects[0])
+                .execute(pool).await.unwrap();
+            for (in_tech_review, expected) in [(None, 4), (Some(true), 1), (Some(false), 3)] {
+                let filters = ProjectFlagRunResultFilters { in_tech_review, ..Default::default() };
+                let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
+                assert_eq!(page.total, expected);
+                assert_eq!(page.results.len() as i64, expected);
             }
         }).await;
     }
