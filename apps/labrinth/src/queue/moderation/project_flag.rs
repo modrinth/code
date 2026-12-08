@@ -16,7 +16,8 @@ use xredis::RedisPool;
 pub use super::project_flag_attribution::FlagAttributionGroup;
 use super::project_flag_attribution::load_attributions;
 use super::project_flag_files::{
-    ProjectScanFile, load_project_files, scan_project_files,
+    ProjectScanFile, load_project_files, match_copyright_archives,
+    scan_project_files,
 };
 
 use crate::{
@@ -183,6 +184,9 @@ pub struct FlagContext {
     pub users: Vec<FlagUser>,
     pub organization: Option<FlagOrganization>,
     pub scanned_files: Vec<ScannedFile>,
+    /// Copyright archives containing files identical to project files,
+    /// including files nested inside archives.
+    pub copyright_matches: Vec<CopyrightArchiveMatch>,
     pub versions: Vec<Version>,
     pub disclosures: Vec<ProjectDisclosureData>,
     pub attributions: Vec<FlagAttributionGroup>,
@@ -337,6 +341,33 @@ pub struct ScannedFile {
     )]
     pub sha256: String,
     pub found_patterns: Vec<PatternName>,
+}
+
+/// A copyright archive with files matching project files by SHA-512 digest.
+#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct CopyrightArchiveMatch {
+    #[serde(flatten)]
+    pub archive:
+        crate::database::models::copyright_archive_item::CopyrightArchive,
+    pub files: Vec<CopyrightFileMatch>,
+}
+
+#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct CopyrightFileMatch {
+    #[schema(example = "AABBCCDD")]
+    pub version_id: VersionId,
+    #[schema(example = "EEFFGGHH")]
+    pub file_id: FileId,
+    /// Path of the matching project file, formatted like `scanned_files`.
+    #[schema(
+        example = "AABBCCDD/example.jar!/assets/minecraft/textures/block/stone.png"
+    )]
+    pub file_path: String,
+    /// Path of the matching file within the copyright archive.
+    #[schema(example = "assets/minecraft/textures/block/stone.png")]
+    pub archive_path: String,
+    /// Hex-encoded SHA-512 digest.
+    pub sha512: String,
 }
 
 #[derive(Clone, Debug)]
@@ -858,6 +889,7 @@ impl ProjectFlagEngine {
                     },
                     organization,
                     scanned_files: Vec::new(),
+                    copyright_matches: Vec::new(),
                     versions: versions.remove(&id).unwrap_or_default(),
                     disclosures: disclosures.remove(&id).unwrap_or_default(),
                     attributions: attributions.remove(&id).unwrap_or_default(),
@@ -1114,7 +1146,7 @@ impl ProjectFlagEngine {
         files: &[ProjectScanFile],
         patterns: &BTreeMap<PatternName, Regex>,
     ) -> Result<FlagContext> {
-        context.scanned_files = scan_project_files(
+        let scan = scan_project_files(
             files,
             patterns,
             self.file_host.as_ref(),
@@ -1122,6 +1154,9 @@ impl ProjectFlagEngine {
             &self.scanner_config.archive_scan,
         )
         .await?;
+        context.copyright_matches =
+            match_copyright_archives(&scan.hashed_files, &self.ro_pool).await?;
+        context.scanned_files = scan.scanned_files;
         Ok(context)
     }
 
@@ -1164,7 +1199,12 @@ impl ProjectFlagEngine {
                 })?;
             let mut scope = rhai::Scope::new();
             for (name, value) in context {
-                if scan_error.is_some() && name == "scanned_files" {
+                if scan_error.is_some()
+                    && matches!(
+                        name.as_str(),
+                        "scanned_files" | "copyright_matches"
+                    )
+                {
                     continue;
                 }
                 scope.push_dynamic(name.to_string(), value);
