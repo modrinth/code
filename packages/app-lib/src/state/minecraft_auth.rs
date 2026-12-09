@@ -250,6 +250,17 @@ impl MinecraftAuthenticationError {
                 .is_ok_and(|response| response.error == "invalid_grant")
         )
     }
+
+    fn is_transient(&self) -> bool {
+        match self {
+            Self::Request { .. } => true,
+            Self::DeserializeResponse { status_code, .. } => {
+                *status_code == StatusCode::TOO_MANY_REQUESTS
+                    || status_code.is_server_error()
+            }
+            _ => false,
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -417,6 +428,34 @@ impl OnlineProfileCacheIntent {
     }
 }
 
+struct RefreshedTokens {
+    access_token: String,
+    refresh_token: String,
+    expires: DateTime<Utc>,
+}
+
+#[derive(Default)]
+struct RefreshState {
+    tokens: Option<RefreshedTokens>,
+    transient_failure_at: Option<Instant>,
+}
+
+static REFRESH_STATES: Mutex<
+    HashMap<Uuid, Arc<Mutex<RefreshState>>, BuildHasherDefault<DefaultHasher>>,
+> = Mutex::const_new(HashMap::with_hasher(BuildHasherDefault::new()));
+
+const REFRESH_TRANSIENT_FAILURE_BACKOFF: std::time::Duration =
+    std::time::Duration::from_secs(30);
+
+/// Whether a token expiring at `expires` should be refreshed now.
+///
+/// Uses a margin of 5 minutes to give e.g. Minecraft and potentially other
+/// operations that depend on a fresh token 5 minutes to complete from now,
+/// and deal with some classes of clock skew.
+fn needs_refresh(expires: DateTime<Utc>) -> bool {
+    expires <= Utc::now() + Duration::minutes(5)
+}
+
 impl Credentials {
     /// Refreshes the authentication tokens for this user if they are expired, or
     /// very close to expiration.
@@ -424,13 +463,60 @@ impl Credentials {
         &mut self,
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<()> {
-        // Use a margin of 5 minutes to give e.g. Minecraft and potentially
-        // other operations that depend on a fresh token 5 minutes to complete
-        // from now, and deal with some classes of clock skew
-        if self.expires > Utc::now() + Duration::minutes(5) {
+        if !needs_refresh(self.expires) {
             return Ok(());
         }
 
+        let state = Arc::clone(
+            REFRESH_STATES
+                .lock()
+                .await
+                .entry(self.offline_profile.id)
+                .or_default(),
+        );
+        let mut state = state.lock().await;
+
+        if let Some(tokens) = &state.tokens
+            && !needs_refresh(tokens.expires)
+        {
+            self.access_token.clone_from(&tokens.access_token);
+            self.refresh_token.clone_from(&tokens.refresh_token);
+            self.expires = tokens.expires;
+            return Ok(());
+        }
+
+        if state.transient_failure_at.is_some_and(|failed_at| {
+            failed_at.elapsed() < REFRESH_TRANSIENT_FAILURE_BACKOFF
+        }) {
+            return Ok(());
+        }
+
+        match self.refresh_tokens(exec).await {
+            Ok(()) => {
+                state.tokens = Some(RefreshedTokens {
+                    access_token: self.access_token.clone(),
+                    refresh_token: self.refresh_token.clone(),
+                    expires: self.expires,
+                });
+                state.transient_failure_at = None;
+                Ok(())
+            }
+            Err(err) => {
+                if err
+                    .downcast_ref::<MinecraftAuthenticationError>()
+                    .is_some_and(MinecraftAuthenticationError::is_transient)
+                {
+                    state.transient_failure_at = Some(Instant::now());
+                }
+                Err(err)
+            }
+        }
+    }
+
+    async fn refresh_tokens(
+        &mut self,
+        exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+    ) -> crate::Result<()> {
         let oauth_token = oauth_refresh(&self.refresh_token).await?;
         let (pair, current_date) =
             DeviceTokenPair::refresh_and_get_device_token(
@@ -615,7 +701,8 @@ impl Credentials {
     }
 
     /// Like [`get_active`](Self::get_active), but enforces credentials to be
-    /// successfully refreshed unless the network is unreachable or times out.
+    /// successfully refreshed unless the failure is transient, such as the
+    /// network being unreachable or Mojang rate limiting the refresh.
     #[tracing::instrument]
     pub async fn get_default_credential(
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
@@ -631,11 +718,8 @@ impl Credentials {
                     let auth_error =
                         err.downcast_ref::<MinecraftAuthenticationError>();
 
-                    if let Some(MinecraftAuthenticationError::Request {
-                        source,
-                        ..
-                    }) = auth_error
-                        && (source.is_connect() || source.is_timeout())
+                    if auth_error
+                        .is_some_and(MinecraftAuthenticationError::is_transient)
                     {
                         return Ok(Some(creds));
                     }
@@ -662,8 +746,8 @@ impl Credentials {
         }
     }
 
-    /// Fetches the currently selected credentials from the database, attempting
-    /// to refresh them if they are expired.
+    /// Fetches the currently selected credentials from the database without
+    /// refreshing them.
     pub async fn get_active(
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<Option<Self>> {
@@ -680,7 +764,7 @@ impl Credentials {
 
         Ok(match res {
             Some(x) => {
-                let mut credentials = Self {
+                let credentials = Self {
                     offline_profile: MinecraftProfile {
                         id: Uuid::parse_str(&x.uuid).unwrap_or_default(),
                         name: x.username,
@@ -694,7 +778,6 @@ impl Credentials {
                         .unwrap_or_else(Utc::now),
                     active: x.active == 1,
                 };
-                credentials.refresh(exec).await.ok();
                 Some(credentials)
             }
             None => None,
