@@ -415,7 +415,10 @@ export namespace Labrinth {
 				dates: Record<string, number>
 				requested_form_type: string | null
 				form_completion_status: string | null
+				payout_restriction?: PayoutRestriction | null
 			}
+
+			export type PayoutRestriction = 'soft' | 'hard'
 
 			export type PayoutStatus =
 				| 'success'

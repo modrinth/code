@@ -6,7 +6,9 @@ use xredis::RedisPool;
 use crate::auth::get_user_from_headers;
 use crate::database::PgPool;
 use crate::database::models::DBUser;
+use crate::database::models::notification_item::NotificationBuilder;
 use crate::database::models::payout_restriction_item::DBPayoutRestriction;
+use crate::models::notifications::NotificationBody;
 use crate::models::pats::Scopes;
 use crate::models::payouts::PayoutRestriction;
 use crate::queue::session::AuthQueue;
@@ -106,9 +108,31 @@ pub async fn set_payout_restriction(
 
     let target = get_target(&path.into_inner().0, &pool, &redis).await?;
 
-    DBPayoutRestriction::upsert(target.id, body.restriction, &**pool)
+    let mut txn = pool
+        .begin()
+        .await
+        .internal_context("starting database transaction")?;
+
+    let previous = DBPayoutRestriction::get(target.id, &mut txn)
+        .await
+        .internal_context("fetching payout restriction")?;
+
+    DBPayoutRestriction::upsert(target.id, body.restriction, &mut txn)
         .await
         .internal_context("setting payout restriction")?;
+
+    if previous.is_none() {
+        NotificationBuilder {
+            body: NotificationBody::PayoutRestricted,
+        }
+        .insert(target.id, &mut txn, &redis)
+        .await
+        .internal_context("inserting payout restriction notification")?;
+    }
+
+    txn.commit()
+        .await
+        .internal_context("committing database transaction")?;
 
     Ok(())
 }

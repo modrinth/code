@@ -725,7 +725,8 @@ async fn collect_template_variables(
         NotificationBody::TwoFactorEnabled
         | NotificationBody::TwoFactorRemoved
         | NotificationBody::PasswordChanged
-        | NotificationBody::PasswordRemoved => Ok(EmailTemplate::Static(map)),
+        | NotificationBody::PasswordRemoved
+        | NotificationBody::PayoutRestricted => Ok(EmailTemplate::Static(map)),
 
         NotificationBody::DiscordRoleCreatorClub => {
             map.insert(
