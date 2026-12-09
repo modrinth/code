@@ -1007,9 +1007,6 @@
   "app.library.filter.game-version": {
     "message": "גרסת משחק"
   },
-  "app.library.filter.install-state.installed": {
-    "message": "מותקן"
-  },
   "app.library.filter.instance-type": {
     "message": "סוג העתק"
   },
