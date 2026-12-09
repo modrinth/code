@@ -5699,9 +5699,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Это приложение никак не связано с Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Здесь перечислены все списания по аккаунту Modrinth:"
-  },
   "settings.billing.charges.title": {
     "message": "История списаний"
   },

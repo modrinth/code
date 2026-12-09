@@ -5744,9 +5744,6 @@
   "settings.billing.charges.back-to-billing": {
     "message": "Back to billing settings"
   },
-  "settings.billing.charges.description": {
-    "message": "View your past and upcoming charges to your Modrinth account."
-  },
   "settings.billing.charges.load-error": {
     "message": "Could not load your charges."
   },

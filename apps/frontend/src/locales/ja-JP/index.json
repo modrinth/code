@@ -5723,9 +5723,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "このアプリは、その名前に反して、Modrinthとは一切関係ありません。"
   },
-  "settings.billing.charges.description": {
-    "message": "Modrinthアカウントでの過去の支払い履歴は、こちらに表示されます："
-  },
   "settings.billing.charges.title": {
     "message": "過去の請求"
   },

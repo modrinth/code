@@ -5723,9 +5723,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Questa app non è affiliata con Modrinth, nonostante il suo nome."
   },
-  "settings.billing.charges.description": {
-    "message": "Tutti gli addebiti passati del tuo account Modrinth saranno mostrati qui:"
-  },
   "settings.billing.charges.title": {
     "message": "Addebiti precedenti"
   },

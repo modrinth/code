@@ -5210,9 +5210,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Deze app heeft, ondanks de naam, op geen enkele manier verband met Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Al je eerdere afschrijvingen van je Modrinth-account worden hier weergegeven:"
-  },
   "settings.billing.charges.title": {
     "message": "Eerdere aanklachten"
   },

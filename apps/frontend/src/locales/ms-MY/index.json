@@ -3815,9 +3815,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Adakah anda pasti mahu membatalkan aplikasi ini?"
   },
-  "settings.billing.charges.description": {
-    "message": "Semua caj anda ke akaun Modrinth anda yang lepas akan disenaraikan di sini:"
-  },
   "settings.billing.charges.title": {
     "message": "Caj sebelum ini"
   },

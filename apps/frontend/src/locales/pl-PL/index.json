@@ -5717,9 +5717,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ta aplikacja nie jest powiązana w żaden sposób z Modrinth, mimo jej nazwy."
   },
-  "settings.billing.charges.description": {
-    "message": "Wszystkie pobrane opłaty z twojego konta Modrinth są wyświetlane poniżej:"
-  },
   "settings.billing.charges.title": {
     "message": "Pobrane opłaty"
   },

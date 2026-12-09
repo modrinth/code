@@ -5726,9 +5726,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "儘管名稱如此，這個應用程式與 Modrinth 沒有任何關聯。"
   },
-  "settings.billing.charges.description": {
-    "message": "你對 Modrinth 帳號的所有過往支付紀錄皆會列於這裡："
-  },
   "settings.billing.charges.title": {
     "message": "過往支付紀錄"
   },

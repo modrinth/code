@@ -5726,9 +5726,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Diese App steht in keiner Verbindung zu Modrinth, trotz ihres Namens."
   },
-  "settings.billing.charges.description": {
-    "message": "Hier werden alle bisherigen Belastungen deines Modrinth-Kontos aufgeführt:"
-  },
   "settings.billing.charges.title": {
     "message": "Vergangene Abbuchungen"
   },

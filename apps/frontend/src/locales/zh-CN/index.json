@@ -5726,9 +5726,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "尽管名字如此，这个应用与Modrinth没有任何关联。"
   },
-  "settings.billing.charges.description": {
-    "message": "您过去所有支付给Modrinth账户的款项都将列在这里："
-  },
   "settings.billing.charges.title": {
     "message": "过去费用"
   },

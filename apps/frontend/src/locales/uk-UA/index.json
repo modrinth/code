@@ -5717,9 +5717,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Цей застосунок, попри свою назву, жодним чином не повʼязаний із Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Тут буде наведено перелік усіх попередніх оплат на вашому обліковому записі Modrinth:"
-  },
   "settings.billing.charges.title": {
     "message": "Останні списання"
   },

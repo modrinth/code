@@ -5171,9 +5171,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Bu uygulama, ismine rağmen hiçbir şekilde Modrinth ile bağlı değildir."
   },
-  "settings.billing.charges.description": {
-    "message": "Modrinth hesabınıza geçmişte yapılan tüm ödemeleriniz burada listelenir:"
-  },
   "settings.billing.charges.title": {
     "message": "Past charges"
   },

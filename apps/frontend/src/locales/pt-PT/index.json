@@ -3698,9 +3698,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Tens a certeza de que queres revogar esta aplicação?"
   },
-  "settings.billing.charges.description": {
-    "message": "Todas as cobranças passadas na tua conta Modrinth são listadas aqui:"
-  },
   "settings.billing.charges.title": {
     "message": "Pagamentos anteriores"
   },

@@ -48,7 +48,6 @@
 				/>
 			</div>
 		</div>
-		<p v-if="!viewedUserId" class="m-0 leading-tight">{{ formatMessage(messages.description) }}</p>
 		<div v-if="isPending" role="status" class="flex flex-col gap-3 md:gap-4">
 			<span class="sr-only">{{ formatMessage(messages.loading) }}</span>
 			<div
@@ -160,10 +159,6 @@ const messages = defineMessages({
 	title: {
 		id: 'settings.billing.charges.title',
 		defaultMessage: 'Charges',
-	},
-	description: {
-		id: 'settings.billing.charges.description',
-		defaultMessage: 'View your past and upcoming charges to your Modrinth account.',
 	},
 	loading: {
 		id: 'settings.billing.charges.loading',

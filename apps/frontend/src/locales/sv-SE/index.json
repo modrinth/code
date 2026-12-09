@@ -4832,9 +4832,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Den här appen är inte anknuten till Modrinth på något vis, trots dess namn."
   },
-  "settings.billing.charges.description": {
-    "message": "Alla dina tidigare Modrinth fakturor listas här:"
-  },
   "settings.billing.charges.title": {
     "message": "Tidigare fakturor"
   },

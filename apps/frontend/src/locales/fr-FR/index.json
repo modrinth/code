@@ -5609,9 +5609,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Cette application n'est pas affiliée avec Modrinth de quelque manière que ce soit, malgré le nom."
   },
-  "settings.billing.charges.description": {
-    "message": "Toutes vos transactions passées sur votre compte Modrinth seront affichées ici :"
-  },
   "settings.billing.charges.title": {
     "message": "Charges passées"
   },

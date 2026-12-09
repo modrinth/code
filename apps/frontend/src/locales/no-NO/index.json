@@ -3530,9 +3530,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Er du sikker på at du har lyst å slette denne applikasjonen?"
   },
-  "settings.billing.charges.description": {
-    "message": "Alle de siste betalingene til Modrinth-kontoen din kommer til å bli lista opp her:"
-  },
   "settings.billing.expires": {
     "message": "Går ut {date}"
   },

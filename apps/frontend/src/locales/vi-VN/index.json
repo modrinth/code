@@ -5318,9 +5318,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ứng dụng này không liên kết với Modrinth dưới bất kỳ hình thức nào, bất kể tên gọi của nó."
   },
-  "settings.billing.charges.description": {
-    "message": "Tất cả các khoản thanh toán trước đây cho tài khoản Modrinth của bạn sẽ được liệt kê tại đây:"
-  },
   "settings.billing.charges.title": {
     "message": "Khoản phí trước đây"
   },

@@ -5696,9 +5696,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "이 앱은 이름과 달리 Modrinth와 아무런 관련이 없습니다."
   },
-  "settings.billing.charges.description": {
-    "message": "Modrinth 계정의 과거 결제 내역을 여기서 확인할 수 있습니다:"
-  },
   "settings.billing.charges.title": {
     "message": "과거 결제 내역"
   },

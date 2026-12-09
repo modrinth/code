@@ -5723,9 +5723,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Esta app no está afiliada con Modrinth de ninguna forma, a pesar de su nombre."
   },
-  "settings.billing.charges.description": {
-    "message": "Todos los cargos realizados a tu cuenta de Modrinth se mostrarán aquí:"
-  },
   "settings.billing.charges.title": {
     "message": "Cargos anteriores"
   },
