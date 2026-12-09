@@ -849,7 +849,7 @@
     "message": "使用 {provider} 登入"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} 需要重新驗證。"
+    "message": "以 {name} 登入以繼續"
   },
   "auth.reset-password.method-choice.action": {
     "message": "傳送密碼重設電子郵件"
@@ -3066,7 +3066,7 @@
     "message": "匯出主題"
   },
   "moderation.appearance.export-help": {
-    "message": "將你的外觀以JSON複製或將其下載，以便稍後分享或匯入。"
+    "message": "將你的外觀以 JSON 複製或將其下載，以便稍後分享或匯入。"
   },
   "moderation.appearance.file": {
     "message": "選擇 JSON 檔案"
@@ -3180,7 +3180,7 @@
     "message": "匯出按鍵綁定"
   },
   "moderation.keybinds.transfer.export-help": {
-    "message": "將你的外觀以JSON複製或將其下載，以便稍後分享或匯入。"
+    "message": "將你的自訂按鍵綁定以 JSON 複製或將其下載，以便稍後分享或匯入。"
   },
   "moderation.keybinds.transfer.file": {
     "message": "選擇 JSON 檔案"
@@ -3725,6 +3725,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "你的專案已被 Modrinth 工作人員{status, select, rejected {拒絕} withheld {擱置} other {{status}}}。在大部分情況下，你可以在處理完工作人員的留言訊息後，重新提交審核。"
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "你的提交已撤回。"
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "你必須完成發布檢查清單中的必要步驟！"
   },
@@ -4139,6 +4142,15 @@
   "project.moderation.title": {
     "message": "審查"
   },
+  "project.moderation.withdraw.button": {
+    "message": "撤回審查請求"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "如果你的專案尚未準備就緒，或你不再希望提交審查，你可以將其從審查佇列中撤回。再次提交專案時，專案會重新排入佇列，不會保留你目前的順位。"
+  },
+  "project.moderation.withdraw.title": {
+    "message": "要撤回專案審查請求嗎？"
+  },
   "project.modpack-archive-warning.description": {
     "message": "匯入這個 .mrpack 檔案時可能會出錯。"
   },
@@ -4405,6 +4417,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "請先上傳版本再新增揭露資訊"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "正在編輯專案"
   },
   "project.settings.editing-project": {
     "message": "正在編輯{projectType}專案"
@@ -6271,6 +6286,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "已重新開啟討論串。"
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "已撤回專案審查請求。"
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinth 的最新消息"

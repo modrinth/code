@@ -1493,6 +1493,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "追加するファイルはModrinthの認証を受けていません。"
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "サンドボックス化してインストール"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "共有インスタンス"
   },
@@ -1552,6 +1555,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "更新が必要です"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "<name>{name}</name>をプレイするには、アップデートが必要です。ゲームを起動するには、最新バージョンにアップデートしてください。"
   },
   "app.nav.add-account": {
     "message": "アカウントを追加"
@@ -3155,6 +3161,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "未使用"
   },
+  "app.settings.sandbox.description": {
+    "message": "Modがアクセスできる範囲を制限するため、サンドボックス内でインスタンスを起動します。"
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "サンドボックスを無効にする"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "オンライン上の誰かやモデレーターからサンドボックスの無効化を求められた場合、その人物はあなたの個人データへのアクセスを試みている可能性があります。無効化する前に、以下のリスクを十分に理解していることを確認してください。"
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "サンドボックスを無効にしますか？"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "ご不明な点がございましたら、 <support>サポート</support> までお問い合わせいただくか、 <article>ヘルプ 記事</article> をお読みください。"
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "アカウントへの不正アクセスやなりすまし、アカウントのロックアウトにつながるおそれがあります。"
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Minecraft アカウントを引き継ぐ"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "あなたの書類や写真、その他のファイルが盗まれたり消去されたりするおそれがあります。"
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "ファイルを読み取る、変更する、または削除する"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Discordやブラウザのパスワード、銀行の認証情報などが盗まれるおそれがあります。"
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "パスワードとログイン情報を盗む"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "悪意あるModによって次の被害が起きる可能性があります："
+  },
+  "app.settings.sandbox.documents": {
+    "message": "ドキュメントフォルダーへの読み取り専用アクセス"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Modが「ドキュメント」フォルダー内のファイルを読み取れるようにします。"
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "ダウンロードフォルダーへの読み取り専用アクセス"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Modが「ダウンロード」フォルダー内のファイルを読み取れるようにします。"
+  },
+  "app.settings.sandbox.folders": {
+    "message": "その他のフォルダーへのアクセス"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "追加"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "フォルダを参照"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "選択したフォルダー内のファイルをModが読み取りまたは変更できるようにします。アクセスを許可しても問題ないフォルダーのみを追加してください。"
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "フォルダーへのパス…"
+  },
+  "app.settings.sandbox.info": {
+    "message": "サンドボックスはMinecraftを隔離し、Modがアクセスできる範囲をシステムファイル、.minecraft、およびアプリ側またはあなたが下で許可した項目に制限します。必要なアクセスがサンドボックスでブロックされると、一部のModが動作しない場合があります。 <link>詳細はこちら</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Modがアクセスできる範囲を制限するため、このインスタンスをサンドボックス内で起動します。"
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "インスタンスをサンドボックス化"
+  },
+  "app.settings.sandbox.network": {
+    "message": "ネットワークへのアクセス"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "インターネット、マルチプレイサーバー、オンラインサービスへの接続を許可します。"
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "サンドボックス設定"
+  },
+  "app.settings.sandbox.title": {
+    "message": "サンドボックスインスタンス"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "このシステムではサンドボックスを利用できないため、サンドボックスを必要とするインスタンスは起動できません：{reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "インスタンスのデフォルト"
   },
@@ -3246,7 +3339,7 @@
     "message": "ゲーム設定を編集"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "最新の設定を読み込んでいます。変更を確認し、もう一度保存してください。"
+    "message": "最新の設​​定を読み込みました。変更内容を確認してもう一度お試しください。"
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "これらの設定は他の場所で変更されました"
@@ -3403,6 +3496,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "リソース"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "サンドボックス化"
   },
   "app.settings.tabs.syncing": {
     "message": "同期中"
@@ -4112,6 +4208,21 @@
   "instance.settings.sidebar.label.instance": {
     "message": "インスタンス"
   },
+  "instance.settings.source.app-settings": {
+    "message": "アプリ設定"
+  },
+  "instance.settings.source.customize": {
+    "message": "インスタンスをカスタマイズ"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "アプリのデフォルトにリセット"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "アプリ設定のデフォルトを使用しています。"
+  },
+  "instance.settings.source.using-custom": {
+    "message": "このインスタンスのカスタム設定を使用中"
+  },
   "instance.settings.synced-options.data-override": {
     "message": "同期データを編集するには、このオーバーライドをオフにします。"
   },
@@ -4253,6 +4364,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "起動前のコマンドを入力…"
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "起動フック設定"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "フックはインスタンスの現在のディレクトリで実行され、以下の環境変数が利用可能です："
   },
@@ -4322,8 +4436,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "このインスタンスのMinecraftバージョンにはJava {version} をお勧めします。"
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Javaとメモリ設定"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "サンドボックス"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "サンドボックスの設定"
+  },
   "instance.settings.tabs.sharing": {
     "message": "共有設定"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "アプリ設定"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "コマンド履歴の同期を解除"
@@ -4352,6 +4478,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "アプリの設定でゲーム設定の同期が無効になっています。"
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "同期設定"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "変更される前に置き換えられるバージョンはバックアップされます。"
   },
@@ -4377,7 +4506,7 @@
     "message": "このインスタンスのマルチプレイサーバーは同期されたサーバーとは別で保持されます。"
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "このインスタンスに対して同期設定を個別に保持するための上書きを有効にします。"
+    "message": "このインスタンスの同期を停止するには、上書きを有効にしてください。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同期中"
@@ -4399,6 +4528,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "ウィンドウ"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "ウィンドウの設定"
   },
   "instance.settings.tabs.window.width": {
     "message": "幅"

@@ -815,6 +815,9 @@
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Přihlásit se pomocí {provider}"
   },
+  "auth.reauthenticate.title": {
+    "message": "Pro pokračování se přihlaste s {name}"
+  },
   "auth.reset-password.method-choice.action": {
     "message": "Poslat e-mail pro obnovení"
   },
@@ -1102,6 +1105,9 @@
   },
   "conversation-thread.error.sending-message": {
     "message": "Chyba při odeslání zprávy"
+  },
+  "conversation-thread.image.open-externally": {
+    "message": "Otevřít externě"
   },
   "conversation-thread.reply-editor.placeholder.reply": {
     "message": "Odpovědět vláknu..."
@@ -1396,6 +1402,9 @@
   },
   "dashboard.collections.empty.no-match": {
     "message": "Žádné kolekce neodpovídají tvému vyhledávání"
+  },
+  "dashboard.collections.empty.no-match-hint": {
+    "message": "Zkuste upravit vaše filtry nebo vyhledávání."
   },
   "dashboard.collections.label.projects-count": {
     "message": "{count} {countPlural, plural, one {project} other {projects}}"

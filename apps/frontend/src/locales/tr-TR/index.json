@@ -812,6 +812,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Kullanıcı adı giriniz"
   },
+  "auth.oauth.opening.description": {
+    "message": "Oturum açmayı {provider} üzerinden tamamla"
+  },
+  "auth.oauth.opening.title": {
+    "message": "{provider} açılıyor..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Doğrulama uygulamanıza gelen 6 haneli kodu yazın ya da bir kurtarma kodunuzu yazın."
   },
@@ -834,7 +840,7 @@
     "message": "{provider} ile giriş yap"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} kimliğinin yeniden doğrulanması gerekiyor."
+    "message": "Devam etmek için {name} olarak oturum aç"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Kurtarma e-postası gönder"
@@ -883,6 +889,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Mevcut bir hesabı kullan"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Oturum açma bağlantısı geçersiz veya süresi dolmuş. Tekrar deneyin."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Email ile devam et"
@@ -3059,6 +3068,15 @@
   "moderation.keybinds.transfer.copied": {
     "message": "Kopyalandı!"
   },
+  "moderation.keybinds.transfer.copy": {
+    "message": "JSON'u kopyala"
+  },
+  "moderation.keybinds.transfer.download": {
+    "message": "JSON'u indir"
+  },
+  "moderation.keybinds.transfer.file": {
+    "message": "JSON dosyasını seç"
+  },
   "moderation.moderate": {
     "message": "Yönet"
   },
@@ -3079,6 +3097,12 @@
   },
   "moderation.project-review.unlistedCount": {
     "message": "{count} liste dışı"
+  },
+  "moderation.settings.highlight-preview.missing-information": {
+    "message": "Eksik bilgi"
+  },
+  "moderation.settings.highlights-section": {
+    "message": "Öne Çıkanlar"
   },
   "moderation.settings.off": {
     "message": "Kapalı"
@@ -3148,6 +3172,9 @@
   },
   "muralpay.account-type.savings": {
     "message": "Vadeli hesap"
+  },
+  "muralpay.blocked-region.crimea": {
+    "message": "Kırım"
   },
   "muralpay.country.at": {
     "message": "Avusturya"
@@ -3956,6 +3983,9 @@
   "project.settings.disclosures.advertising.title": {
     "message": "Reklam içerir"
   },
+  "project.settings.disclosures.ai-functionality.title": {
+    "message": "Üretken yapay zeka işlevi içerir"
+  },
   "project.settings.disclosures.ai.note-placeholder": {
     "message": "örn. AI tarafından oluşturulmuş Çince ve Arapça çeviriler."
   },
@@ -3997,6 +4027,9 @@
   },
   "project.settings.disclosures.derivative.note-label": {
     "message": "Projenizin orijinal çalışmaya nasıl dayandığını açıklayın"
+  },
+  "project.settings.disclosures.derivative.open-link": {
+    "message": "Bağlantıya git"
   },
   "project.settings.disclosures.derivative.title": {
     "message": "Türetilmiş içerik"
@@ -4142,8 +4175,107 @@
   "project.settings.license.custom": {
     "message": "Özel"
   },
+  "project.settings.license.name": {
+    "message": "Lisans adı"
+  },
+  "project.settings.license.name-placeholder": {
+    "message": "Lisans adı"
+  },
   "project.settings.license.optional-label": {
     "message": "isteğe bağlı"
+  },
+  "project.settings.license.select": {
+    "message": "Lisans"
+  },
+  "project.settings.license.select-placeholder": {
+    "message": "Lisans ara..."
+  },
+  "project.settings.license.title": {
+    "message": "Lisans"
+  },
+  "project.settings.license.updated": {
+    "message": "Lisans güncellendi"
+  },
+  "project.settings.license.updated-text": {
+    "message": "Lisansınız güncellendi."
+  },
+  "project.settings.license.url": {
+    "message": "Lisans URL'si"
+  },
+  "project.settings.license.url-placeholder": {
+    "message": "Lisans URL'si"
+  },
+  "project.settings.links.add-link": {
+    "message": "Bağlantı ekle"
+  },
+  "project.settings.links.discord": {
+    "message": "Discord daveti"
+  },
+  "project.settings.links.discord-description": {
+    "message": "Discord sunucunuzun davet bağlantısı."
+  },
+  "project.settings.links.donation-link": {
+    "message": "Bağlantı"
+  },
+  "project.settings.links.donation-platform": {
+    "message": "Platform"
+  },
+  "project.settings.links.donation-url": {
+    "message": "URL"
+  },
+  "project.settings.links.donation-username": {
+    "message": "Kullanıcı adı"
+  },
+  "project.settings.links.donation-username-placeholder": {
+    "message": "{platform} kullanıcı adınızı giriniz"
+  },
+  "project.settings.links.donations": {
+    "message": "Bağış Bağlantıları"
+  },
+  "project.settings.links.issues": {
+    "message": "Hata izleme"
+  },
+  "project.settings.links.issues-description": {
+    "message": "Kullanıcıların projenizle ilgili hataları, sorunları ve endişelerini bildirebilecekleri bir alan."
+  },
+  "project.settings.links.link-type": {
+    "message": "Bağlantı türü"
+  },
+  "project.settings.links.remove-donation-link": {
+    "message": "Bağış bağlantısını kaldır"
+  },
+  "project.settings.links.server-discord": {
+    "message": "Discord"
+  },
+  "project.settings.links.server-updated": {
+    "message": "Sunucu bağlantılarınız güncellendi."
+  },
+  "project.settings.links.server-wiki-description": {
+    "message": "Sunucu ile ilgili bilgi, dokümantasyon ve yardım içeren bir sayfa."
+  },
+  "project.settings.links.site": {
+    "message": "Website"
+  },
+  "project.settings.links.title": {
+    "message": "Bağlantılar"
+  },
+  "project.settings.links.updated": {
+    "message": "Bağlantılarınız güncellendi."
+  },
+  "project.settings.links.updated-title": {
+    "message": "Bağlantılar güncellendi"
+  },
+  "project.settings.links.url-placeholder": {
+    "message": "Geçerli bir URL girin"
+  },
+  "project.settings.links.visit-link": {
+    "message": "{url} ziyaret et"
+  },
+  "project.settings.links.wiki": {
+    "message": "Wiki sayfası"
+  },
+  "project.settings.links.wiki-description": {
+    "message": "Projeyle ilgili bilgiler, belgeler ve yardım içeren bir sayfa."
   },
   "project.settings.monetization.description": {
     "message": "Modrinth’teki projeler otomatik olarak <rewards-program-link>Ödül Programı</rewards-program-link>’na kaydedilir. Bu projeden gelir elde etmek istemiyorsanız (veya yasal nedenlerle edemiyorsanız), buradan kapatabilirsiniz."

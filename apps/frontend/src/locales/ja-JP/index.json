@@ -849,7 +849,7 @@
     "message": "{provider} でサインイン"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} は再認証する必要があります。"
+    "message": "{name} としてログインして、続行"
   },
   "auth.reset-password.method-choice.action": {
     "message": "再設定用メールを送信"
@@ -4402,6 +4402,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "開示情報を追加する前にバージョンをアップロードしてください"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "プロジェクトを編集中"
   },
   "project.settings.editing-project": {
     "message": "{projectType}のプロジェクトを編集中"

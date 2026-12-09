@@ -846,7 +846,7 @@
     "message": "Zaloguj się przez {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} musi zostać ponownie uwierzytelniony."
+    "message": "Zaloguj się jako {name}, by kontynuować"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Wyślij e-mail do odzyskania konta"
@@ -3716,6 +3716,9 @@
   "project-moderation-nags.resubmit-for-review": {
     "message": "Wyślij ponownie do przeglądu"
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Twój projekt został wycofany z przeglądu."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Należy wykonać wszystkie czynności wymienione w liście kontrolnej dotyczącej publikacji!"
   },
@@ -4130,6 +4133,15 @@
   "project.moderation.title": {
     "message": "Moderacja"
   },
+  "project.moderation.withdraw.button": {
+    "message": "Wycofaj z przeglądu"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Jeśli Twój projekt nie jest gotowy lub nie chcesz, aby przeszedł do przeglądu, możesz go wycofać z kolejki. Kiedy ponownie zgłosisz swój projekt, stracisz obecną pozycję w kolejce moderacji."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Wycofać ten projekt z przeglądu?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "Importowanie tego .mrpack może być uszkodzone."
   },
@@ -4396,6 +4408,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Prześlij wersje przed dodaniem ujawnień"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "Edytowanie projektu"
   },
   "project.settings.editing-project": {
     "message": "Edytowanie projektu: {projectType}"
@@ -6083,6 +6098,9 @@
   "thread-issues.change-facet-first": {
     "message": "Proszę wprowadzić żądane zmiany przed oznaczeniem ich jako adresowane."
   },
+  "thread-issues.facet.acknowledge-checkbox": {
+    "message": "Zatwierdź tę prośbę"
+  },
   "thread-issues.facet.acknowledge-reply": {
     "message": "Wyjaśnij swoje zmiany w odpowiedzi"
   },
@@ -6247,6 +6265,9 @@
   },
   "thread.message.thread-reopened": {
     "message": ": ponownie otwarto wątek."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": ": wycofano projekt z przeglądu."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Najnowsze aktualności z Modrinth"

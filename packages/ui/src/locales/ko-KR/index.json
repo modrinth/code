@@ -8297,9 +8297,6 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "모두 닫기"
   },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "설치하지 않음"
-  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "이 경고를 다시 표시하지 않음"
   },

@@ -827,9 +827,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "패스키로 계속하기"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "마지막으로 {method, select, password {비밀번호} passkey {패스키} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }을(를) 사용하여 로그인했습니다."
-  },
   "auth.reauthenticate.page-title": {
     "message": "재인증"
   },
@@ -838,9 +835,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "{provider}(으)로 로그인"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name}은(는) 재인증이 필요합니다."
   },
   "auth.reset-password.method-choice.action": {
     "message": "복구 이메일 전송"

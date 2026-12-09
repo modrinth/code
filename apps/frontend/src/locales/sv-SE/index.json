@@ -797,9 +797,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Fortsätt med passkey"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "Det loggades senast in med {method, select, password {ett lösenord} passkey {en passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Logga in igen"
   },
@@ -808,9 +805,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Logga in med {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} måste logga in igen."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Skicka återställningsmejl"
