@@ -1854,7 +1854,7 @@
     "message": "You've used up your <b>{withdrawLimit}</b> withdrawal limit. You must complete a tax form to withdraw more."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "You're eligible for {roles}. Link your Discord account through Modrinth and we'll sync them automatically."
+    "message": "You're eligible for the {roles} {count, plural, one {role} other {roles}} on Discord. Link your Discord account through Modrinth and we'll sync {count, plural, one {it} other {them}} automatically."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Link Discord"
