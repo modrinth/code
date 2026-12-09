@@ -234,8 +234,9 @@ export function useRunTuning(
 		if (!current || current.value === thresholdValue(current.parameter)) return
 		const { ruleId, name, initial } = current.parameter
 		const overrides = { ...thresholds.value }
-		const values = { ...overrides[ruleId], [name]: current.value }
-		if (current.value === initial) delete values[name]
+		const { [name]: _previous, ...otherValues } = overrides[ruleId] ?? {}
+		const values =
+			current.value === initial ? otherValues : { ...otherValues, [name]: current.value }
 		overrides[ruleId] = Object.keys(values).length ? values : undefined
 		const outcomes = { ...committedOutcomeCounts.value }
 		const flags = new Map(committedFlagCounts.value)

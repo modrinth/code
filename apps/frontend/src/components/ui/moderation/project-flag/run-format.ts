@@ -1,4 +1,4 @@
-import type { ProjectFlagRun } from '@modrinth/api-client'
+import type { ProjectFlagRun, ProjectFlagRunResult } from '@modrinth/api-client'
 
 export function formatRunStatus(status: ProjectFlagRun['status']) {
 	if (typeof status === 'object') return `Running (${status.running.num_queued} queued)`
@@ -42,4 +42,10 @@ export function formatDuration(startedAt: string, completedAt: string, exact = f
 	return [hours ? `${hours} hr` : '', minutes ? `${minutes} min` : '', `${seconds} sec`]
 		.filter(Boolean)
 		.join(' ')
+}
+
+/** Rules that errored, or 1 when only the project scan itself failed. */
+export function resultErrorCount(result: Pick<ProjectFlagRunResult, 'rules' | 'error'>) {
+	const ruleErrorCount = Object.values(result.rules).filter((rule) => rule.error !== null).length
+	return ruleErrorCount || Number(result.error !== null)
 }

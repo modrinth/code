@@ -47,48 +47,58 @@
 				<li
 					v-for="issue in issues"
 					:key="issue.id"
-					class="overflow-hidden rounded-xl border border-solid border-surface-5 bg-surface-2"
+					class="w-full overflow-clip rounded-xl border border-solid border-surface-5 bg-surface-2"
 				>
-					<div class="flex flex-wrap items-center gap-3 px-3 py-2.5">
-						<button
-							type="button"
-							class="flex min-w-0 grow items-center gap-2 text-left"
-							:aria-expanded="expanded.has(issue.id)"
-							@click="toggle(issue.id)"
-						>
+					<button
+						type="button"
+						class="flex !w-full items-start justify-between gap-3 px-3 py-2.5 text-left"
+						:aria-expanded="expanded.has(issue.id)"
+						@click="toggle(issue.id)"
+					>
+						<span class="flex min-h-6 min-w-0 grow items-center gap-2">
 							<ChevronRightIcon
 								class="size-4 shrink-0 transition-transform"
 								:class="{ 'rotate-90': expanded.has(issue.id) }"
 								aria-hidden="true"
 							/>
-							<span class="flex min-w-0 grow items-baseline gap-2">
-								<span class="truncate font-medium text-contrast">{{ issue.title }}</span>
-								<code class="truncate text-xs text-secondary">{{ issue.id }}</code>
-							</span>
-							<span class="ml-auto flex shrink-0 flex-wrap items-center gap-2 text-secondary">
-								{{ plural(issue.projects.length, 'project') }}
+							<span class="truncate font-medium text-contrast">{{ issue.title }}</span>
+							<code class="truncate text-xs text-secondary">{{ issue.id }}</code>
+						</span>
+						<span
+							class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 text-secondary"
+						>
+							{{ plural(issue.projects.length, 'project') }}
+							<OutcomeBadge
+								v-for="entry in issue.reviews"
+								:key="entry.outcome"
+								:outcome="entry.outcome"
+							>
+								<span class="tabular-nums">{{ entry.count.toLocaleString('en-US') }}</span>
+								<span class="mx-0.5 h-3.5 w-px bg-surface-5" aria-hidden="true" />
 								<span
-									v-for="entry in issue.reviews"
-									:key="entry.review"
-									:class="outcomeStyles[reviewStyle[entry.review]].badge"
-									class="rounded-full px-2 tabular-nums"
+									v-if="entry.evaluated"
+									class="inline-flex items-center gap-0.5"
+									:class="accuracyColor(entry.correct / entry.evaluated)"
+									:title="`Rules got ${entry.correct.toLocaleString('en-US')} of ${entry.evaluated.toLocaleString('en-US')} predictions right`"
 								>
-									<span class="capitalize">{{ entry.review }}</span>
-									· {{ entry.count.toLocaleString('en-US') }}
+									<CheckIcon class="size-3.5" aria-hidden="true" />
+									<span class="tabular-nums">{{ formatPercent(entry.correct / entry.evaluated) }}</span>
+									<span class="sr-only">predicted correctly</span>
 								</span>
-								<span v-if="issue.misses" class="text-red">
-									{{ issue.misses.toLocaleString('en-US') }} disagree
-								</span>
-							</span>
-						</button>
-					</div>
+								<span v-else class="text-secondary">No predictions</span>
+							</OutcomeBadge>
+						</span>
+					</button>
 					<table v-if="expanded.has(issue.id)" class="w-full border-collapse text-left">
-						<thead class="text-secondary">
+						<thead
+							class="text-secondary [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-surface-2 [&_th]:shadow-[inset_0_-1px_0_var(--surface-5)]"
+						>
 							<tr>
 								<th scope="col" class="px-3 py-2 font-medium">Project</th>
 								<th scope="col" class="px-3 py-2 font-medium">Review outcome</th>
 								<th scope="col" class="px-3 py-2 font-medium">Rules outcome</th>
 								<th scope="col" class="px-3 py-2 font-medium">Prediction matches actual</th>
+								<th scope="col" class="px-3 py-2 font-medium">All review issues</th>
 								<th scope="col" class="px-3 py-2 font-medium">Flags</th>
 								<th scope="col" class="px-3 py-2"><span class="sr-only">Open</span></th>
 							</tr>
@@ -97,25 +107,23 @@
 							<tr
 								v-for="project in issue.projects"
 								:key="project.id"
-								class="border-0 border-t border-solid border-surface-5"
+								class="border-0 border-t border-solid border-surface-5 [&>td]:align-top"
 							>
-								<td class="px-3 py-2 text-contrast">{{ project.title }}</td>
 								<td class="px-3 py-2">
-									<span
-										:class="outcomeStyles[reviewStyle[project.review]].badge"
-										class="rounded-full px-2 capitalize"
+									<a
+										:href="`/project/${encodeURIComponent(project.id)}`"
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-contrast no-underline hover:underline"
 									>
-										{{ project.review }}
-									</span>
+										{{ project.title }}
+									</a>
 								</td>
 								<td class="px-3 py-2">
-									<span
-										v-if="project.outcome"
-										:class="outcomeStyles[project.outcome].badge"
-										class="rounded-full px-2"
-									>
-										{{ tuningOutcomeLabels[project.outcome] }}
-									</span>
+									<OutcomeBadge :outcome="project.review" />
+								</td>
+								<td class="px-3 py-2">
+									<OutcomeBadge v-if="project.outcome" :outcome="project.outcome" />
 									<span v-else class="text-secondary">Errored</span>
 								</td>
 								<td class="px-3 py-2">
@@ -129,7 +137,18 @@
 									</span>
 									<span v-else class="text-secondary">—</span>
 								</td>
-								<td class="px-3 py-2 text-secondary">{{ project.flags || '—' }}</td>
+								<td class="px-3 py-2 text-secondary">
+									<ul v-if="project.issues.length" class="m-0 list-disc pl-4">
+										<li v-for="title in project.issues" :key="title">{{ title }}</li>
+									</ul>
+									<template v-else>—</template>
+								</td>
+								<td class="px-3 py-2 text-secondary">
+									<ul v-if="project.flags.length" class="m-0 list-disc pl-4">
+										<li v-for="flag in project.flags" :key="flag">{{ flag }}</li>
+									</ul>
+									<template v-else>—</template>
+								</td>
 								<td class="px-3 py-2 text-right">
 									<ButtonLink
 										:href="`/moderation/project-review?project=${encodeURIComponent(project.id)}`"
@@ -158,9 +177,11 @@ import { ButtonLink, Input } from '@modrinth/ui'
 
 import { issueTitles } from './issue-titles'
 import type { ReviewLabel } from './local-run'
-import { outcomeStyles } from './tuning/outcome-styles'
+import OutcomeBadge from './outcome-badge.vue'
+import { isCorrect } from './review-correctness'
 import type { TuningOutcome } from './tuning/resolve-checks'
-import { tuningOutcomeLabels } from './tuning/run-preview'
+
+type Review = ReviewLabel['review_outcome']
 
 const props = defineProps<{
 	labels: ReadonlyMap<string, ReviewLabel>
@@ -171,13 +192,6 @@ const props = defineProps<{
 }>()
 
 const open = ref(false)
-/** Badge style for each recorded review, borrowed from the matching rule outcome. */
-const reviewStyle = {
-	approved: 'approved',
-	rejected: 'reject',
-	withheld: 'withhold',
-} as const satisfies Record<ReviewLabel['review_outcome'], TuningOutcome>
-
 const search = ref('')
 const expanded = ref(new Set<string>())
 
@@ -189,6 +203,33 @@ function toggle(id: string) {
 
 function plural(count: number, noun: string) {
 	return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`
+}
+
+function formatPercent(ratio: number) {
+	return `${Math.round(ratio * 100)}%`
+}
+
+function accuracyColor(ratio: number) {
+	if (ratio < 0.5) return 'text-red'
+	if (ratio < 0.75) return 'text-orange'
+	return 'text-green'
+}
+
+/** Project and prediction counts per review outcome, most common first. */
+function reviewTally(
+	projects: readonly { review: Review; outcome: TuningOutcome | null; agrees: boolean }[],
+) {
+	const counts = new Map<Review, { count: number; evaluated: number; correct: number }>()
+	for (const { review, outcome, agrees } of projects) {
+		const entry = counts.get(review) ?? { count: 0, evaluated: 0, correct: 0 }
+		entry.count += 1
+		if (outcome !== null) entry.evaluated += 1
+		if (agrees) entry.correct += 1
+		counts.set(review, entry)
+	}
+	return [...counts]
+		.map(([outcome, entry]) => ({ outcome, ...entry }))
+		.sort((a, b) => b.count - a.count)
 }
 
 const resultsById = computed(
@@ -207,7 +248,8 @@ const allIssues = computed(() => {
 	return [...byIssue].map(([issue, ids]) => {
 		const projects = ids.map((id) => {
 			const row = resultsById.value.get(id)
-			const review = props.labels.get(id)!.review_outcome
+			const label = props.labels.get(id)!
+			const review = label.review_outcome
 			const outcome = props.outcomes.get(id) ?? null
 			const flags = [...new Set(row?.effective_flags.map((flag) => flag.name ?? flag.key))]
 			return {
@@ -215,18 +257,16 @@ const allIssues = computed(() => {
 				title: row?.project.title ?? id,
 				review,
 				outcome,
-				agrees: outcome !== null && (review === 'approved') === (outcome === 'approved'),
-				flags: flags.join(', '),
+				agrees: isCorrect(review, outcome),
+				issues: (label.issue_ids ?? []).map((other) => issueTitles.get(other) ?? other),
+				flags,
 			}
 		})
-		const reviews = new Map<ReviewLabel['review_outcome'], number>()
-		for (const { review } of projects) reviews.set(review, (reviews.get(review) ?? 0) + 1)
 		return {
 			id: issue,
 			title: issueTitles.get(issue) ?? issue,
 			projects: projects.sort((a, b) => Number(a.agrees) - Number(b.agrees)),
-			misses: projects.filter((project) => project.outcome && !project.agrees).length,
-			reviews: [...reviews].map(([review, count]) => ({ review, count })),
+			reviews: reviewTally(projects),
 		}
 	})
 })

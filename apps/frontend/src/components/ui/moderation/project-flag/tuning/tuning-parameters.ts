@@ -2,7 +2,6 @@ import type {
 	DraftFlagOutcome,
 	FlagComparison,
 	FlagCondition,
-	ProjectFlag,
 	ProjectFlagRunResult,
 } from '@modrinth/api-client'
 

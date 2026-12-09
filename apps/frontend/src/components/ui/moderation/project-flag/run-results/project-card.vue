@@ -181,7 +181,7 @@ import { useQuery } from '@tanstack/vue-query'
 
 import { creatorProjectStatsQueryOptions } from '~/composables/creator-project-stats'
 
-import { formatDate } from '../run-format'
+import { formatDate, resultErrorCount } from '../run-format'
 import { useFlagErrorNotification } from '../use-flag-error-notification'
 
 const props = defineProps<{
@@ -193,12 +193,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ select: [] }>()
 const projectTitle = useTemplateRef<HTMLElement>('projectTitle')
-const errorCount = computed(() => {
-	const ruleErrorCount = Object.values(props.result.rules).filter(
-		(rule) => rule.error !== null,
-	).length
-	return ruleErrorCount || Number(props.result.error !== null)
-})
+const errorCount = computed(() => resultErrorCount(props.result))
 const primaryProjectType = computed(() =>
 	props.project ? getPrimaryProjectType(props.project) : undefined,
 )

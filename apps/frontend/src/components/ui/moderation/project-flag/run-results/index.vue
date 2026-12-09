@@ -25,8 +25,8 @@
 				:icon="SearchIcon"
 				type="search"
 				input-class="[&::-webkit-search-cancel-button]:hidden"
-				aria-label="Search projects on this page"
-				placeholder="Search this page…"
+				:aria-label="local ? 'Search run results' : 'Search projects on this page'"
+				:placeholder="local ? 'Search run results…' : 'Search this page…'"
 				wrapper-class="min-w-0 w-full max-w-sm"
 				clearable
 			/>
@@ -78,7 +78,9 @@
 			</Button>
 		</div>
 
-		<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+		<div
+			class="grid max-h-[70vh] min-w-0 gap-4 overflow-y-auto lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-visible"
+		>
 			<ProjectList
 				:rows="projectRows"
 				:selected-id="selectedRow?.project.id"
@@ -86,7 +88,7 @@
 				:offset="pageOffset"
 				:page-size="PAGE_SIZE"
 				:category-total="categoryTotal"
-				:searching="Boolean(searchTerm)"
+				:searching="Boolean(pageSearchTerm)"
 				@select="selectProject"
 				@change-page="changePage"
 			>
@@ -112,18 +114,33 @@
 				</div>
 			</ProjectList>
 
-			<div class="flex min-w-0 flex-col gap-2">
-				<slot name="review" :project-id="selectedRow?.project.id" />
-				<ProjectDetail
-					:key="selectedRow?.project.id"
-					:read-only="imported"
-					:result="selectedRow"
-					:tuning-outcome="selectedRow && tuningOutcomes.get(selectedRow.project.id)"
-					:original-outcome="
-						selectedRow && tuning.originalOutcomes.value.get(selectedRow.project.id)
-					"
-				/>
-			</div>
+			<section
+				:key="selectedRow?.project.id"
+				class="min-w-0 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
+				aria-label="Selected project details"
+				tabindex="0"
+			>
+				<div class="flex min-w-0 flex-col gap-2">
+					<SelectedProjectHeader
+						v-if="selectedRow"
+						:result="selectedRow"
+						:position="selectedPosition"
+						:can-go-previous="canGoPrevious"
+						:can-go-next="canGoNext"
+						@previous="stepProject(-1)"
+						@next="stepProject(1)"
+					/>
+					<slot name="review" :project-id="selectedRow?.project.id" />
+					<ProjectDetail
+						:read-only="imported"
+						:result="selectedRow"
+						:tuning-outcome="selectedRow && tuningOutcomes.get(selectedRow.project.id)"
+						:original-outcome="
+							selectedRow && tuning.originalOutcomes.value.get(selectedRow.project.id)
+						"
+					/>
+				</div>
+			</section>
 		</div>
 	</section>
 </template>
@@ -154,7 +171,7 @@ import {
 } from '@modrinth/ui'
 import { formatProjectType } from '@modrinth/utils'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useMounted } from '@vueuse/core'
+import { useEventListener, useMounted } from '@vueuse/core'
 import Fuse from 'fuse.js'
 
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
@@ -174,9 +191,16 @@ import { isTuningRun } from '../tuning/run-preview'
 import { useRunTuning } from '../tuning/use-run-tuning'
 import ProjectDetail from './project-detail.vue'
 import ProjectList from './project-list.vue'
+import SelectedProjectHeader from './selected-project-header.vue'
 import { useResultProjectOwners, useResultProjects } from './use-result-projects'
 
 const PAGE_SIZE = 25
+const projectSearchOptions = {
+	keys: ['project.title', 'project.slug', 'project.id'],
+	threshold: 0.3,
+	ignoreLocation: true,
+	shouldSort: false,
+}
 const sortOptions: ComboboxOption<ProjectFlagRunResultSort>[] = [
 	{ value: 'project_id', label: 'Default order' },
 	{ value: 'project_name', label: 'Project name (A–Z)' },
@@ -216,6 +240,8 @@ const { addNotification } = injectNotificationManager()
 
 const search = ref('')
 const searchTerm = computed(() => search.value.trim())
+const localSearchTerm = computed(() => (props.local ? searchTerm.value : ''))
+const pageSearchTerm = computed(() => (props.local ? '' : searchTerm.value))
 const loadFilterOptions = ref(false)
 const pageOffset = ref(0)
 const sort = ref<ProjectFlagRunResultSort>('project_id')
@@ -253,7 +279,7 @@ const serverFilters = computed(
 		}) satisfies ListProjectFlagRunResultsParams,
 )
 watch(
-	[() => props.category, sort, selectedFilters, matchMode],
+	[() => props.category, sort, selectedFilters, matchMode, localSearchTerm],
 	() => {
 		pageOffset.value = 0
 	},
@@ -667,8 +693,14 @@ const categoryRows = computed(() => {
 			?.project_types.some((type) => selectedProjectTypes.value.includes(type)),
 	)
 })
+const categorySearch = computed(() => new Fuse(categoryRows.value, projectSearchOptions))
+const matchingCategoryRows = computed(() =>
+	localSearchTerm.value
+		? categorySearch.value.search(localSearchTerm.value).map(({ item }) => item)
+		: categoryRows.value,
+)
 const categoryTotal = computed(() =>
-	needsAllResults.value ? categoryRows.value.length : (resultPage.value?.total ?? 0),
+	needsAllResults.value ? matchingCategoryRows.value.length : (resultPage.value?.total ?? 0),
 )
 const copyingProjectIds = ref(false)
 const resultsReady = computed(
@@ -681,8 +713,9 @@ const resultsReady = computed(
 const resultCountLabel = computed(() => {
 	if (!resultsReady.value) return ''
 	if (searchTerm.value) {
-		const count = rows.value.length
-		return `${count.toLocaleString('en-US')} ${count === 1 ? 'match' : 'matches'} on this page`
+		const count = localSearchTerm.value ? categoryTotal.value : rows.value.length
+		const scope = pageSearchTerm.value ? ' on this page' : ''
+		return `${count.toLocaleString('en-US')} ${count === 1 ? 'match' : 'matches'}${scope}`
 	}
 	const count = categoryTotal.value
 	const noun = count === 1 ? 'project' : 'projects'
@@ -707,7 +740,7 @@ async function copyProjectIds(event: MouseEvent) {
 		let count: number
 		if (searchTerm.value || needsAllResults.value || rows.value.length === categoryTotal.value) {
 			const ids = (
-				needsAllResults.value && !searchTerm.value ? categoryRows.value : rows.value
+				needsAllResults.value && !pageSearchTerm.value ? matchingCategoryRows.value : rows.value
 			).map((row) => row.project.id)
 			await clipboard.writeText(ids.join(', '))
 			count = ids.length
@@ -742,7 +775,14 @@ watch(
 	{ immediate: true },
 )
 watch(
-	[categoryRows, data, loadingProjectTypes, projectTypeError, needsAllResults, projectToLocate],
+	[
+		matchingCategoryRows,
+		data,
+		loadingProjectTypes,
+		projectTypeError,
+		needsAllResults,
+		projectToLocate,
+	],
 	([rows, results, loadingTypes, typeError, local, projectId]) => {
 		if (!local || !projectId || !results || loadingTypes || typeError) return
 		const index = rows.findIndex((row) => row.project.id === projectId)
@@ -759,22 +799,14 @@ watch(categoryTotal, (total) => {
 const pageRows = computed(() => {
 	if (locatingProjectInPages.value) return []
 	if (needsAllResults.value) {
-		return categoryRows.value.slice(pageOffset.value, pageOffset.value + PAGE_SIZE)
+		return matchingCategoryRows.value.slice(pageOffset.value, pageOffset.value + PAGE_SIZE)
 	}
 	return resultPage.value?.results ?? []
 })
-const pageSearch = computed(
-	() =>
-		new Fuse(pageRows.value, {
-			keys: ['project.title', 'project.slug', 'project.id'],
-			threshold: 0.3,
-			ignoreLocation: true,
-			shouldSort: false,
-		}),
-)
+const pageSearch = computed(() => new Fuse(pageRows.value, projectSearchOptions))
 const rows = computed(() =>
-	searchTerm.value
-		? pageSearch.value.search(searchTerm.value).map(({ item }) => item)
+	pageSearchTerm.value
+		? pageSearch.value.search(pageSearchTerm.value).map(({ item }) => item)
 		: pageRows.value,
 )
 watch(
@@ -809,8 +841,65 @@ function selectProject(projectId: string) {
 }
 
 function changePage(page: number) {
+	pendingPageSelection.value = undefined
 	pageOffset.value = (page - 1) * PAGE_SIZE
 }
+
+const selectedIndex = computed(() =>
+	selectedRow.value ? rows.value.indexOf(selectedRow.value) : -1,
+)
+const hasPreviousPage = computed(() => !pageSearchTerm.value && pageOffset.value > 0)
+const hasNextPage = computed(
+	() => !pageSearchTerm.value && pageOffset.value + PAGE_SIZE < categoryTotal.value,
+)
+const canGoPrevious = computed(
+	() => selectedIndex.value > 0 || (selectedIndex.value === 0 && hasPreviousPage.value),
+)
+const canGoNext = computed(
+	() =>
+		selectedIndex.value >= 0 && (selectedIndex.value < rows.value.length - 1 || hasNextPage.value),
+)
+const selectedPosition = computed(() =>
+	pageSearchTerm.value || selectedIndex.value < 0
+		? undefined
+		: { index: pageOffset.value + selectedIndex.value + 1, total: categoryTotal.value },
+)
+/** Which end of the next page to select once it loads, after stepping past the current page. */
+const pendingPageSelection = ref<'first' | 'last'>()
+
+function stepProject(step: 1 | -1) {
+	if (step === 1 ? !canGoNext.value : !canGoPrevious.value) return
+	const target = rows.value[selectedIndex.value + step]
+	if (target) {
+		selectProject(target.project.id)
+		return
+	}
+	pendingPageSelection.value = step === 1 ? 'first' : 'last'
+	pageOffset.value += step * PAGE_SIZE
+}
+
+watch(pageRows, (pageRows) => {
+	const edge = pendingPageSelection.value
+	if (!edge || pageRows.length === 0) return
+	pendingPageSelection.value = undefined
+	selectProject(pageRows[edge === 'first' ? 0 : pageRows.length - 1].project.id)
+})
+
+useEventListener('keydown', (event) => {
+	if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+		return
+	const step = event.key === 'j' ? 1 : event.key === 'k' ? -1 : undefined
+	if (!step) return
+	const target = event.target
+	if (
+		target instanceof HTMLElement &&
+		(target.isContentEditable ||
+			target.closest('input, textarea, select, [role="textbox"], [role="dialog"]'))
+	)
+		return
+	event.preventDefault()
+	stepProject(step)
+})
 
 const projectRows = computed(() =>
 	rows.value.map((row) => ({
@@ -828,7 +917,8 @@ const emptyMessage = computed(() => {
 		(projectTypeFilterActive.value && projectTypeError.value)
 	)
 		return
-	if (searchTerm.value) return 'No projects on this page match your search.'
+	if (localSearchTerm.value) return 'No projects match your search.'
+	if (pageSearchTerm.value) return 'No projects on this page match your search.'
 	if (hasFilters.value) return 'No projects match your filters.'
 	if (props.category === 'all') return 'No project results yet.'
 	return typeof props.run.status === 'string'

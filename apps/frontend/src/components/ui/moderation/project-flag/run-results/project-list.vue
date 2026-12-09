@@ -1,13 +1,19 @@
 <template>
-	<div
-		class="flex min-w-0 flex-col gap-3 self-start lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
-	>
+	<div class="flex min-w-0 flex-col gap-3 lg:min-h-0">
 		<slot />
-		<div v-if="rows.length" ref="cards" class="min-h-0 lg:overflow-y-auto">
+		<div
+			v-if="rows.length"
+			ref="cards"
+			class="min-h-0 lg:overflow-y-auto lg:overscroll-contain"
+			role="region"
+			aria-label="Project list"
+			tabindex="0"
+		>
 			<div class="flex flex-col gap-2 p-1">
 				<ProjectCard
 					v-for="row in rows"
 					:key="row.project.id"
+					:data-project-id="row.project.id"
 					:result="row"
 					:project="row.details"
 					:owner="row.owner"
@@ -44,7 +50,7 @@
 <script setup lang="ts">
 import type { Labrinth, ProjectFlagRunResult } from '@modrinth/api-client'
 import { Pagination } from '@modrinth/ui'
-import { useTemplateRef, watch } from 'vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
 
 import ProjectCard from './project-card.vue'
 
@@ -68,4 +74,15 @@ const cards = useTemplateRef<HTMLElement>('cards')
 watch([() => props.offset, () => props.rows[0]?.project.id], () => {
 	if (cards.value) cards.value.scrollTop = 0
 })
+watch(
+	() => props.selectedId,
+	async (id) => {
+		await nextTick()
+		if (!id || !cards.value) return
+		cards.value
+			.querySelector(`[data-project-id="${CSS.escape(id)}"]`)
+			?.scrollIntoView({ block: 'nearest' })
+	},
+	{ flush: 'post' },
+)
 </script>

@@ -78,7 +78,7 @@
 		</div>
 
 		<ul class="m-0 flex flex-wrap gap-4 p-0 text-secondary" aria-label="Legend">
-			<li v-for="outcome in outcomes" :key="outcome.value" class="flex items-center gap-1.5">
+			<li v-for="outcome in outcomeOptions" :key="outcome.value" class="flex items-center gap-1.5">
 				<span
 					class="size-3 rounded-sm"
 					:style="{ backgroundColor: outcome.color }"
@@ -94,6 +94,7 @@
 import { CheckIcon, XIcon } from '@modrinth/assets'
 
 import type { ReviewLabel } from './local-run'
+import { correctOutcomes } from './review-correctness'
 import { outcomeStyles } from './tuning/outcome-styles'
 import { type TuningOutcome as Outcome, tuningOutcomes } from './tuning/resolve-checks'
 import { tuningOutcomeLabels } from './tuning/run-preview'
@@ -108,29 +109,21 @@ const props = defineProps<{
 
 const emit = defineEmits<{ showProjects: [ids: string[], label: string] }>()
 
-const outcomes = tuningOutcomes.map((value) => ({
+const outcomeOptions = tuningOutcomes.map((value) => ({
 	value,
 	label: tuningOutcomeLabels[value],
 	color: outcomeStyles[value].fill,
 }))
 
-const manualReview: Outcome[] = ['manual_review_always', 'manual_review_high', 'manual_review_low']
-
-/** Outcomes that agree with each recorded review. A rejected project should be rejected or reach a moderator, not be withheld. */
-const reviews: { review: Review; label: string; correct: Outcome[]; goal: string }[] = [
+const reviews: { review: Review; label: string; correct: readonly Outcome[]; goal: string }[] = [
 	{
 		review: 'rejected',
 		label: 'Rejected',
-		correct: ['reject', ...manualReview],
+		correct: correctOutcomes.rejected,
 		goal: 'rejected or sent to manual review',
 	},
-	{
-		review: 'withheld',
-		label: 'Withheld',
-		correct: ['withhold', ...manualReview],
-		goal: 'held',
-	},
-	{ review: 'approved', label: 'Approved', correct: ['approved'], goal: 'approved' },
+	{ review: 'withheld', label: 'Withheld', correct: correctOutcomes.withheld, goal: 'held' },
+	{ review: 'approved', label: 'Approved', correct: correctOutcomes.approved, goal: 'approved' },
 ]
 
 function plural(count: number, noun: string) {
@@ -162,7 +155,7 @@ const rows = computed(() =>
 		}
 		const total = tuningOutcomes.reduce((sum, outcome) => sum + counts[outcome], 0)
 		const value = percent(total - misses.length, total)
-		const wrong = outcomes.filter(
+		const wrong = outcomeOptions.filter(
 			(outcome) => !correct.includes(outcome.value) && counts[outcome.value],
 		)
 		const wrongText = wrong.map((outcome) => outcome.label.toLowerCase()).join(' or ')
@@ -181,10 +174,10 @@ const rows = computed(() =>
 				misses,
 				missLabel: `${plural(misses.length, 'project')} would be ${wrongText}${wrongCounts.length > 1 ? ` (${wrongCounts.join(', ')})` : ''}`,
 				focusLabel: `${label} projects that would be ${wrongText}`,
-				summary: `${label}: ${value}% ${goal}, ${outcomes
+				summary: `${label}: ${value}% ${goal}, ${outcomeOptions
 					.map((outcome) => `${counts[outcome.value]} ${outcome.label.toLowerCase()}`)
 					.join(', ')}`,
-				segments: outcomes.map((outcome) => ({
+				segments: outcomeOptions.map((outcome) => ({
 					outcome: outcome.value,
 					label: outcome.label,
 					color: outcome.color,

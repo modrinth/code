@@ -49,7 +49,10 @@
 			</template>
 			<template #review="{ projectId: selected }">
 				<div v-if="selected && loaded.labels.has(selected)" class="universal-card text-sm">
-					<strong>Recorded review · {{ loaded.labels.get(selected)?.review_outcome }}</strong>
+					<div class="flex flex-wrap items-center gap-2">
+						<strong>Recorded review</strong>
+						<OutcomeBadge :outcome="loaded.labels.get(selected)!.review_outcome" />
+					</div>
 					<div>Issues · {{ issueText(selected) }}</div>
 				</div>
 			</template>
@@ -61,6 +64,7 @@
 import { ChevronLeftIcon } from '@modrinth/assets'
 
 import { openedLocalRun } from '~/components/ui/moderation/project-flag/local-run'
+import OutcomeBadge from '~/components/ui/moderation/project-flag/outcome-badge.vue'
 import RecordedIssues from '~/components/ui/moderation/project-flag/recorded-issues.vue'
 import ReviewAccuracy from '~/components/ui/moderation/project-flag/review-accuracy.vue'
 import RunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'

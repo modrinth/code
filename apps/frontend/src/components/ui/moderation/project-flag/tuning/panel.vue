@@ -93,14 +93,7 @@
 						</span>
 					</span>
 					<span class="flex shrink-0 items-center gap-2">
-						<span
-							v-for="outcome in rule.outcomes"
-							:key="outcome"
-							class="inline-flex items-center gap-1 rounded-full px-2 text-sm font-medium"
-							:class="outcomeStyles[outcome].badge"
-						>
-							<component :is="outcomeStyles[outcome].icon" class="size-3.5" aria-hidden="true" />
-							{{ tuningOutcomeLabels[outcome] }}
+						<OutcomeBadge v-for="outcome in rule.outcomes" :key="outcome" :outcome="outcome">
 							<template v-if="rule.outcomes.length === 1">
 								<span aria-hidden="true">·</span>
 								<span
@@ -114,7 +107,7 @@
 									{{ ruleCounts(rule).tuned.toLocaleString('en-US') }}
 								</span>
 							</template>
-						</span>
+						</OutcomeBadge>
 						<FlagCountChange v-if="rule.outcomes.length !== 1" :counts="ruleCounts(rule)" />
 					</span>
 				</summary>
@@ -224,9 +217,11 @@ import {
 	TagItem,
 	Textarea,
 } from '@modrinth/ui'
+
+import OutcomeBadge from '../outcome-badge.vue'
 import FlagCountChange from './flag-count-change.vue'
-import ParameterControl from './parameter-control.vue'
 import { outcomeStyles } from './outcome-styles'
+import ParameterControl from './parameter-control.vue'
 import { tuningOutcomes } from './resolve-checks'
 import { tuningOutcomeLabels } from './run-preview'
 import { parseThresholdJson, thresholdJsonKeys } from './threshold-json'
