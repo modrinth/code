@@ -5738,18 +5738,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Esta app no está afiliada con Modrinth de ninguna forma, a pesar de su nombre."
   },
-  "settings.billing.charges.description": {
-    "message": "Todos los cargos realizados a tu cuenta de Modrinth se mostrarán aquí:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Prueba del Medal Server"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Cargos anteriores"
   },
@@ -5776,9 +5764,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Beneficios"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "¡Ahorra {amount}/año al cambiar a facturación anual!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Has cancelado tu suscripción."
@@ -5824,9 +5809,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Añadir método de pago"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Ver cargos anteriores"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Establecer como principal"
@@ -5917,15 +5899,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Suscripciones"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Cambiando a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Cambiar a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "La facturación mensual te costará {amount} adicionales por año"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Los cambios de la facturación a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}} se harán en {date}"

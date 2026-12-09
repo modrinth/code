@@ -5738,18 +5738,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Cette application n'est pas affiliée avec Modrinth de quelque manière que ce soit, malgré le nom."
   },
-  "settings.billing.charges.description": {
-    "message": "Toutes vos transactions passées sur votre compte Modrinth seront affichées ici :"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Essai du serveur Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Hébergement Modrinth"
-  },
   "settings.billing.charges.title": {
     "message": "Charges passées"
   },
@@ -5776,9 +5764,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Avantages"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Économisez {amount}/an en passant à la facturation annuelle !"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Vous avez annulé votre abonnement."
@@ -5824,9 +5809,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Ajouter un mode de paiement"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Voir les charges précédentes"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Définir comme primaire"
@@ -5917,15 +5899,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnements"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Passage à {interval, select, monthly {mensuel} yearly {annuel} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Passer à {interval, select, monthly {mensuel} yearly {annuel} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "La facturation mensuelle vous coûtera un supplément de {amount} par an"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Passe à la facturation {interval, select, monthly {mensuelle} yearly {annuelle} other {{interval}}} le {date}"

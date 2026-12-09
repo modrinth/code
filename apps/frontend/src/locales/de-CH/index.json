@@ -5741,18 +5741,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Diese App steht in keiner Verbindung zu Modrinth, trotz ihres Namens."
   },
-  "settings.billing.charges.description": {
-    "message": "Hier werden alle bisherigen Belastungen deines Modrinth-Kontos aufgeführt:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server-Testversion"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Vergangene Abbuchungen"
   },
@@ -5779,9 +5767,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Vorteile"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spare {amount}/Jahr, indem du auf jährliche Abrechnung umsteigst!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du hast dein Abonnement gekündigt."
@@ -5827,9 +5812,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Zahlungsmethode hinzufügen"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vorherige Änderungen ansehen"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Als primär festlegen"
@@ -5920,15 +5902,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnements"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Wechsel zu {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Zu {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} wechseln"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Monatliche Abrechnung kostet dich zusätzliche {amount} pro Jahr"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Wechselt am {date} zur {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} Abrechnung"

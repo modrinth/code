@@ -6041,6 +6041,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Behöriga appar"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal provserver"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Prenumerationer"
   },

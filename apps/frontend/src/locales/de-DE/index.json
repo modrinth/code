@@ -5741,18 +5741,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Diese App steht in keiner Verbindung zu Modrinth, trotz ihres Namens."
   },
-  "settings.billing.charges.description": {
-    "message": "Hier werden alle bisherigen Abbuchungen deines Modrinth-Kontos aufgelistet:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server-Testversion"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Vergangene Abbuchungen"
   },
@@ -5779,9 +5767,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Vorteile"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spare {amount}/Jahr, indem du auf jährliche Abrechnung umsteigst!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du hast dein Abonnement gekündigt."
@@ -5827,9 +5812,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Zahlungsmethode hinzufügen"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Bisherige Abbuchungen ansehen"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Als primär festlegen"
@@ -5920,15 +5902,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnements"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Wird auf {interval, select, monthly {monatlich} yearly {jährlich} other {{interval}}} gewechselt"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Wechseln auf {interval, select, monthly {monatlich} yearly {jährlich} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Monatliche Abrechnung kostet dich zusätzlich {amount} pro Jahr"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Wechselt am {date} auf {interval, select, monthly {monatliche} yearly {jährliche} other {{interval}}} Abrechnung"

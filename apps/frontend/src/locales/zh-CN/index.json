@@ -5741,18 +5741,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "尽管名字如此，这个应用与Modrinth没有任何关联。"
   },
-  "settings.billing.charges.description": {
-    "message": "您过去所有支付给Modrinth账户的款项都将列在这里："
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal 服务器试用"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hostings"
-  },
   "settings.billing.charges.title": {
     "message": "过去费用"
   },
@@ -5779,9 +5767,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "福利"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "切换为年费支付，每年可节省{amount}！"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "你已取消订阅。"
@@ -5827,9 +5812,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "添加支付方式"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "查看更改历史记录"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "设为主要支付方式"
@@ -5920,15 +5902,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "订阅"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "即将切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "切换至{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "每月账单将为你每年额外增加 {amount}"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "将于{date}切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}计费周期"

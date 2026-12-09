@@ -5732,18 +5732,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ta aplikacja nie jest powiązana w żaden sposób z Modrinth, mimo jej nazwy."
   },
-  "settings.billing.charges.description": {
-    "message": "Wszystkie pobrane opłaty z twojego konta Modrinth są wyświetlane poniżej:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Okres próbny Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Pobrane opłaty"
   },
@@ -5770,9 +5758,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Korzyści"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Zaoszczędź {amount}/rok poprzez plan roczny!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Anulowałeś/aś swoją subskrypcję."
@@ -5818,9 +5803,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Dodaj metodę płatności"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Pokaż pobrane opłaty"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Ustaw jako główną"
@@ -5911,15 +5893,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Subskrypcje"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Zmienianie na {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Zmień na {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Miesięcznie będzie cię to kosztować dodatkowe {amount} na rok"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Zmieni się na rozliczanie {interval, select, monthly {miesięczne} yearly {roczne} other {{interval}}} dnia {date}"

@@ -5738,18 +5738,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Questa app non è affiliata con Modrinth, nonostante il suo nome."
   },
-  "settings.billing.charges.description": {
-    "message": "Tutti gli addebiti passati del tuo account Modrinth saranno mostrati qui:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Prova del server Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Addebiti precedenti"
   },
@@ -5776,9 +5764,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Benefici"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Risparmia {amount}/anno passando al piano annuale!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Hai annullato l'abbonamento."
@@ -5824,9 +5809,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Aggiungi un metodo di pagamento"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vedi addebiti precedenti"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Rendi principale"
@@ -5917,15 +5899,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abbonamenti"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Cambio {interval, select, monthly {al mensile} yearly {all'annuale} other {al {interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Passa {interval, select, monthly {al mensile} yearly {all'annuale} other {al {interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Il piano mensile costerà {amount} in più all'anno"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Passerà al piano {interval, select, monthly {mensile} yearly {annuale} other {{interval}}} il {date}"

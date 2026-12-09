@@ -3131,12 +3131,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Opravdu si přejete odvolat tuto aplikaci?"
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.payment_method.primary": {
     "message": "Hlavní"
   },

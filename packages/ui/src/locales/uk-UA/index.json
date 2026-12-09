@@ -7343,6 +7343,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Авторизовані застосунки"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Пробний сервер Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Оплата й передплати"
   },

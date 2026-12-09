@@ -5741,18 +5741,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Este aplicativo não é afiliado ao Modrinth em nenhum modo, apesar do nome."
   },
-  "settings.billing.charges.description": {
-    "message": "Todas as suas cobranças anteriores na sua conta Modrinth serão listadas aqui:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Teste do servidor Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Cobranças anteriores"
   },
@@ -5779,9 +5767,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Benefícios"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Economize {amount}/ano mudando para a fatura anual!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Você cancelou sua assinatura."
@@ -5827,9 +5812,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Adicionar método de pagamento"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Ver cobranças anteriores"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Tornar primário"
@@ -5920,15 +5902,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Assinaturas"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Mudando para {interval, select, monthly {mensal} yearly {anual} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Mudar para {interval, select, monthly {mensal} yearly {anual} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "A cobrança mensal terá um custo adicional de {amount} por ano"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Muda para {interval, select, monthly {mensal} yearly {anual} other {{interval}}} cobrando em {date}"

@@ -1,6 +1,5 @@
 import { type Archon, GenericModrinthClient, type Labrinth } from '@modrinth/api-client'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import type Stripe from 'stripe'
 import { onMounted, ref } from 'vue'
 
 import { Button } from '../../components/base/buttons'
@@ -19,7 +18,12 @@ const smallPlan: Labrinth.Billing.Internal.Product = {
 			currency_code: 'USD',
 			prices: {
 				type: 'recurring',
-				intervals: { 'five-days': 200, monthly: 1200, quarterly: 3000, yearly: 12000 },
+				intervals: {
+					'five-days': 200,
+					monthly: 1200,
+					quarterly: 3000,
+					yearly: 12000,
+				},
 			},
 		},
 	],
@@ -50,7 +54,7 @@ const paymentMethods = [
 		card: { brand: 'mastercard', last4: '5555' },
 		billing_details: { address: { country: 'GB' } },
 	},
-] as unknown as Stripe.PaymentMethod[]
+] as unknown as Labrinth.Billing.Internal.PaymentMethod[]
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -59,7 +63,9 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
  * so the modal can be previewed without a labrinth that supports `?dry=true` resubscribes.
  */
 function createMockClient({ due, fail = false }: { due: Date; fail?: boolean }) {
-	const client = new GenericModrinthClient({ userAgent: 'modrinth-storybook/1.0.0' })
+	const client = new GenericModrinthClient({
+		userAgent: 'modrinth-storybook/1.0.0',
+	})
 	const billing = client.labrinth.billing_internal
 	let defaultPaymentMethod = paymentMethods[0]
 
@@ -156,12 +162,18 @@ type Story = StoryObj<typeof meta>
 
 /** Cancelled but still within the paid period: charged on the next due date. */
 export const RenewsOnDate: Story = {
-	render: renderStory({ due: new Date(Date.now() + 12 * DAY_MS), wasSuspended: false }),
+	render: renderStory({
+		due: new Date(Date.now() + 12 * DAY_MS),
+		wasSuspended: false,
+	}),
 }
 
 /** Past the due date and suspended: charged immediately on resubscribe. */
 export const ChargedToday: Story = {
-	render: renderStory({ due: new Date(Date.now() - 3 * DAY_MS), wasSuspended: true }),
+	render: renderStory({
+		due: new Date(Date.now() - 3 * DAY_MS),
+		wasSuspended: true,
+	}),
 }
 
 /** The tax quote couldn't be calculated, e.g. no default payment method or billing address. */

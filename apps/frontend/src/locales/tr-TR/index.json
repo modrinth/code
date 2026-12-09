@@ -5303,18 +5303,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Bu uygulama, ismine rağmen hiçbir şekilde Modrinth ile bağlı değildir."
   },
-  "settings.billing.charges.description": {
-    "message": "Modrinth hesabınıza geçmişte yapılan tüm ödemeleriniz burada listelenir:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Sunucu Denemesi"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Barındırma"
-  },
   "settings.billing.charges.title": {
     "message": "Past charges"
   },
@@ -5341,9 +5329,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Ayrıcalıklar"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Yıllık faturalandırmaya geçerek yılda {amount} tasarruf edin!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Aboneliğinizi iptal ettiniz."
@@ -5389,9 +5374,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Ödeme yöntemi ekle"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Geçmiş ücretleri göster"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Birincil yap"
@@ -5482,15 +5464,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonelikler"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "{interval, select, monthly {monthly} yearly {yearly} other {{interval}}} faturalandırmaya geçiliyor"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "{interval, select, monthly {monthly} yearly {yearly} other {{interval}}} faturalandırmaya geç"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Aylık faturalandırma size yıllık ek olarak {amount} maliyet çıkaracaktır"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date} tarihinde {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} faturalandırmaya geçer"

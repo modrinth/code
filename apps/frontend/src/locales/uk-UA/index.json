@@ -5732,18 +5732,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Цей застосунок, попри свою назву, жодним чином не повʼязаний із Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Тут буде наведено перелік усіх попередніх оплат на вашому обліковому записі Modrinth:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Пробний сервер Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Останні списання"
   },
@@ -5770,9 +5758,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Переваги"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Перейдіть на річну оплату та заощаджуйте {amount}/рік!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Ви скасували передплату."
@@ -5818,9 +5803,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Додати спосіб оплати"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Переглянути останні списання"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Зробити основним"
@@ -5911,15 +5893,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Передплати"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Переходимо на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Перейти на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Щомісячна оплата обійдеться вам у додаткові {amount} на рік"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Змінено на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}} оплату {date}"

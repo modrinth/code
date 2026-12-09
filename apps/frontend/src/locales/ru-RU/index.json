@@ -5714,18 +5714,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Это приложение никак не связано с Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Здесь перечислены все списания по аккаунту Modrinth:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Пробный сервер от Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "История списаний"
   },
@@ -5752,9 +5740,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Преимущества"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Ежегодная оплата сэкономит {amount} в год!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Подписка отменена."
@@ -5800,9 +5785,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Добавить способ оплаты"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "История списаний"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Сделать основным"
@@ -5890,15 +5872,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Подписки"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Переход на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Перейти на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Ежемесячная оплата обойдётся на {amount} в год дороже"
   },
   "settings.billing.update-method": {
     "message": "Обновить способ"

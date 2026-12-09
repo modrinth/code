@@ -7394,6 +7394,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "已授权的应用"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal 服务器试用"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hostings"
+  },
   "settings.billing.title": {
     "defaultMessage": "财务及订阅"
   },
