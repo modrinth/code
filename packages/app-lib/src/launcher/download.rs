@@ -265,6 +265,10 @@ pub(super) fn missing_runtime_file(
         }
     }
 
+    if !assets_index_is_current(st, version) {
+        return Ok(Some(assets_index_path(st, version)));
+    }
+
     Ok(None)
 }
 
@@ -292,17 +296,31 @@ fn missing_client_bytes(
     })
 }
 
+fn assets_index_path(
+    st: &State,
+    version: &GameVersionInfo,
+) -> std::path::PathBuf {
+    st.directories
+        .assets_index_dir()
+        .join(format!("{}.json", &version.asset_index.id))
+}
+
+fn assets_index_matches(bytes: &[u8], version: &GameVersionInfo) -> bool {
+    sha1_smol::Sha1::from(bytes).hexdigest()
+        == version.asset_index.sha1.to_string()
+}
+
+fn assets_index_is_current(st: &State, version: &GameVersionInfo) -> bool {
+    std::fs::read(assets_index_path(st, version))
+        .is_ok_and(|bytes| assets_index_matches(&bytes, version))
+}
+
 fn missing_assets_index_bytes(
     st: &State,
     version: &GameVersionInfo,
     force: bool,
 ) -> u64 {
-    let path = st
-        .directories
-        .assets_index_dir()
-        .join(format!("{}.json", &version.asset_index.id));
-
-    if should_download(path.exists(), force) {
+    if should_download(assets_index_is_current(st, version), force) {
         version.asset_index.size as u64
     } else {
         0
@@ -697,26 +715,25 @@ pub async fn download_assets_index(
     progress: Option<MinecraftDownloadProgress>,
 ) -> crate::Result<AssetsIndex> {
     tracing::debug!("Loading assets index");
-    let path = st
-        .directories
-        .assets_index_dir()
-        .join(format!("{}.json", &version.asset_index.id));
+    let path = assets_index_path(st, version);
 
-    let res = if path.exists() && !force {
+    let cached = if force {
+        None
+    } else {
         io::read(&path)
-            .err_into::<crate::Error>()
             .await
-            .and_then(|ref it| {
-                serde_json::from_slice(it).context(format!(
-                    "parsing assets index from {}",
-                    path.display()
-                ))
-            })
+            .ok()
+            .filter(|bytes| assets_index_matches(bytes, version))
+    };
+
+    let res = if let Some(bytes) = cached {
+        serde_json::from_slice(&bytes)
+            .context(format!("parsing assets index from {}", path.display()))
     } else {
         let index = fetch_minecraft_file(
             st,
             version.asset_index.url.as_str(),
-            None,
+            Some(&version.asset_index.sha1.to_string()),
             Some(version.asset_index.size as u64),
             progress,
             InstallErrorContext::new("download Minecraft assets index")
@@ -726,14 +743,15 @@ pub async fn download_assets_index(
                 .build(),
         )
         .await?;
-        let index: AssetsIndex = read_json(index.path(), &st.io_semaphore)
+        let parsed: AssetsIndex = read_json(index.path(), &st.io_semaphore)
             .await
             .context("parsing downloaded assets index")?;
-        write(&path, &serde_json::to_vec(&index)?, &st.io_semaphore)
+        index
+            .copy_to(&path, &st.io_semaphore)
             .await
             .context(format!("writing assets index to {}", path.display()))?;
         tracing::info!("Fetched assets index");
-        Ok(index)
+        Ok(parsed)
     }?;
 
     if let Some(loading_bar) = loading_bar {
