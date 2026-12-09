@@ -7349,6 +7349,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "승인된 앱"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal 서버 체험"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "결제 및 구독"
   },

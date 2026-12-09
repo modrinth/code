@@ -7301,6 +7301,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Связанные приложения"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Пробный сервер от Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Платежи и подписки"
   },

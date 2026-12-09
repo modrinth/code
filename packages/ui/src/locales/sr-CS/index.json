@@ -5363,6 +5363,12 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autorizirane aplikacije"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Probna verzija Medal servera"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
   "settings.billing.title": {
     "defaultMessage": "Naplate i pretplate"
   },

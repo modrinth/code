@@ -6503,6 +6503,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Applications autorisées"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Essai du serveur Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Hébergement Modrinth"
+  },
   "settings.billing.title": {
     "defaultMessage": "Facturation et abonnements"
   },

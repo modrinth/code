@@ -7391,6 +7391,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autorisierte Apps"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal Server-Testversion"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Abrechnung und Abonnements"
   },

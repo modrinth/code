@@ -5774,6 +5774,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Ứng dụng được ủy quyền"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Máy chủ dùng thử Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Thanh toán và gói đăng ký"
   },

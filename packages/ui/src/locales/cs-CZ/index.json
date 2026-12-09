@@ -4835,6 +4835,12 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autorizované aplikace"
   },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Fakturace a předplatné"
   },

@@ -46,9 +46,19 @@
 					</template>
 				</div>
 			</div>
-			<span class="shrink-0 text-base font-semibold text-contrast md:text-lg">{{
-				formatPrice(charge.amount, charge.currency_code)
-			}}</span>
+			<div class="flex shrink-0 flex-col items-end gap-0">
+				<span class="text-base font-semibold text-contrast md:text-lg">{{
+					charge.amount === 0
+						? formatMessage(messages.noCharge)
+						: formatPrice(charge.amount, charge.currency_code)
+				}}</span>
+				<span
+					v-if="charge.amount > 0 && charge.type !== 'refund'"
+					class="text-xs text-secondary md:text-sm"
+				>
+					{{ formatMessage(messages.plusTax) }}
+				</span>
+			</div>
 		</div>
 	</div>
 </template>
@@ -73,6 +83,14 @@ const formatPrice = useFormatPrice()
 const formatDate = useFormatDateTime({ dateStyle: 'medium' })
 
 const messages = defineMessages({
+	noCharge: {
+		id: 'settings.billing.charges.no-charge',
+		defaultMessage: 'Free',
+	},
+	plusTax: {
+		id: 'settings.billing.charges.plus-tax',
+		defaultMessage: '+ tax',
+	},
 	productMidas: {
 		id: 'settings.billing.charges.product.midas',
 		defaultMessage: 'Modrinth Plus',

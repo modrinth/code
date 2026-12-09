@@ -7397,6 +7397,12 @@
   "settings.billing.charges.interval": {
     "defaultMessage": "{interval, select, fiveDays {5-day trial} monthly {Monthly} quarterly {Quarterly} yearly {Yearly} other {{interval}}}"
   },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Free"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ tax"
+  },
   "settings.billing.charges.product.medal-trial": {
     "defaultMessage": "Modrinth Hosting - Medal Trial"
   },
