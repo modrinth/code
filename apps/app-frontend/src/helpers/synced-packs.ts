@@ -2,8 +2,9 @@ import type { ContentItem } from '@modrinth/ui'
 import { queryOptions } from '@tanstack/vue-query'
 import { invoke } from '@tauri-apps/api/core'
 
+import type { DesyncServerMode } from '@/platform/app-lib/worlds/types'
+
 import { adaptContentItems, isSyncedOptionAvailable } from './instance'
-import type { DesyncServerMode } from './worlds'
 
 export type SyncedPackType = 'resourcepack' | 'datapack'
 export type SyncedPackAction = 'enable' | 'disable'
