@@ -5,7 +5,8 @@
 		:preloaded-payment-data="preloadedPaymentMethods"
 		@refresh-data="refreshData"
 	/>
-	<div class="mb-20 flex flex-col gap-6 lg:pl-4 lg:pt-1.5">
+	<RevenueRestrictedState v-if="isPayoutRestricted" class="mb-20" />
+	<div v-else class="mb-20 flex flex-col gap-6 lg:pl-4 lg:pt-1.5">
 		<div class="flex flex-col gap-4 md:gap-5">
 			<div class="flex flex-col gap-1">
 				<span class="text-xl font-semibold text-contrast md:text-2xl">{{
@@ -277,6 +278,7 @@ import dayjs from 'dayjs'
 import { useUserCountry } from '@/composables/country.ts'
 import { ensurePrivileged } from '@/composables/reauth.ts'
 import CreatorWithdrawModal from '~/components/ui/dashboard/CreatorWithdrawModal.vue'
+import RevenueRestrictedState from '~/components/ui/dashboard/RevenueRestrictedState.vue'
 import RevenueTransaction from '~/components/ui/dashboard/RevenueTransaction.vue'
 
 const { formatMessage } = useVIntl()
@@ -381,6 +383,11 @@ const { data: payouts, refetch: refreshPayouts } = useQuery({
 	queryKey: ['payout', 'history'],
 	queryFn: () => client.labrinth.payout_v3.getHistory(),
 })
+
+const flags = useFeatureFlags()
+const isPayoutRestricted = computed(
+	() => flags.value.testPayoutRestriction || !!userBalance.value?.payout_restriction,
+)
 
 const userCountry = useUserCountry()
 const { data: preloadedPaymentMethods } = useQuery({

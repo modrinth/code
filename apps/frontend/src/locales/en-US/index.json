@@ -2048,6 +2048,15 @@
   "dashboard.revenue.processing.tooltip": {
     "message": "Revenue stays in processing until the end of the month, then becomes available 60 days later."
   },
+  "dashboard.revenue.restricted.contact-support": {
+    "message": "Contact support"
+  },
+  "dashboard.revenue.restricted.description": {
+    "message": "Your account is not eligible to take part in the Rewards Program. If you think this is a mistake, please contact support."
+  },
+  "dashboard.revenue.restricted.heading": {
+    "message": "Rewards Program unavailable"
+  },
   "dashboard.revenue.stats.received": {
     "message": "Received"
   },

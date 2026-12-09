@@ -64,6 +64,7 @@ pub enum NotificationType {
     ProjectTransferred,
     PayoutAvailable,
     DiscordRoleCreatorClub,
+    PayoutRestricted,
     Custom,
     Unknown,
 }
@@ -110,6 +111,7 @@ impl NotificationType {
             NotificationType::DiscordRoleCreatorClub => {
                 "discord_role_creator_club"
             }
+            NotificationType::PayoutRestricted => "payout_restricted",
             NotificationType::Unknown => "unknown",
         }
     }
@@ -153,6 +155,7 @@ impl NotificationType {
             "discord_role_creator_club" => {
                 NotificationType::DiscordRoleCreatorClub
             }
+            "payout_restricted" => NotificationType::PayoutRestricted,
             "custom" => NotificationType::Custom,
             "unknown" => NotificationType::Unknown,
             _ => NotificationType::Unknown,
@@ -292,6 +295,7 @@ pub enum NotificationBody {
         amount: u64,
     },
     DiscordRoleCreatorClub,
+    PayoutRestricted,
     Custom {
         key: String,
         title: String,
@@ -388,6 +392,9 @@ impl NotificationBody {
             }
             NotificationBody::DiscordRoleCreatorClub => {
                 NotificationType::DiscordRoleCreatorClub
+            }
+            NotificationBody::PayoutRestricted => {
+                NotificationType::PayoutRestricted
             }
             NotificationBody::Custom { .. } => NotificationType::Custom,
             NotificationBody::Unknown => NotificationType::Unknown,
@@ -703,6 +710,12 @@ impl From<DBNotification> for Notification {
                     "Join the Creator Club".to_string(),
                     "Link your Discord account to claim your creator community role.".to_string(),
                     "/discord/link".to_string(),
+                    vec![],
+                ),
+                NotificationBody::PayoutRestricted => (
+                    "Rewards Program unavailable".to_string(),
+                    "Your account is not eligible to take part in the Rewards Program.".to_string(),
+                    "/dashboard/revenue".to_string(),
                     vec![],
                 ),
 				NotificationBody::ModerationMessageReceived { .. } => (
