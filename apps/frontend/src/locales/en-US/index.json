@@ -5741,29 +5741,41 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "This app is not affiliated with Modrinth in any way, despite its name."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Back to billing settings"
+  },
   "settings.billing.charges.description": {
-    "message": "All of your past charges to your Modrinth account will be listed here:"
+    "message": "View your past and upcoming charges to your Modrinth account."
   },
   "settings.billing.charges.load-error": {
-    "message": "Could not load your past charges."
+    "message": "Could not load your charges."
   },
   "settings.billing.charges.loading": {
-    "message": "Loading past charges..."
+    "message": "Loading charges..."
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server Trial"
+  "settings.billing.charges.none": {
+    "message": "No charges"
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
+  "settings.billing.charges.none.description": {
+    "message": "Your charges for the selected year will appear here."
   },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
+  "settings.billing.charges.period.last-month": {
+    "message": "Last month"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "This month"
   },
   "settings.billing.charges.retry": {
     "message": "Try again"
   },
   "settings.billing.charges.title": {
-    "message": "Past charges"
+    "message": "Charges"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "View all charges"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "All years"
   },
   "settings.billing.expires": {
     "message": "Expires {date}"
@@ -5836,9 +5848,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Add payment method"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "View past charges"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Make primary"
@@ -5938,6 +5947,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Switches to {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} billing on {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "You have no upcoming charges."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Upcoming charges"
   },
   "settings.billing.update-method": {
     "message": "Update method"

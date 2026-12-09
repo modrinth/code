@@ -2858,9 +2858,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "Magdagdag ng paraan ng pagbabayad"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "Tingnan ang mga nagdaang pagbabago"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "Gawing pangunahin"
   },

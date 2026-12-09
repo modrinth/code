@@ -5213,15 +5213,6 @@
   "settings.billing.charges.description": {
     "message": "Al je eerdere afschrijvingen van je Modrinth-account worden hier weergegeven:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Proefversie van Medal Server"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Eerdere aanklachten"
   },
@@ -5290,9 +5281,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Voeg betalings-methode toe"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Zie vorige betalingen"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Maak primair"

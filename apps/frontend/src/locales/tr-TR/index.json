@@ -5174,15 +5174,6 @@
   "settings.billing.charges.description": {
     "message": "Modrinth hesabınıza geçmişte yapılan tüm ödemeleriniz burada listelenir:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Sunucu Denemesi"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Barındırma"
-  },
   "settings.billing.charges.title": {
     "message": "Past charges"
   },
@@ -5254,9 +5245,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Ödeme yöntemi ekle"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Geçmiş ücretleri göster"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Birincil yap"

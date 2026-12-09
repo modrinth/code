@@ -5726,15 +5726,6 @@
   "settings.billing.charges.description": {
     "message": "Tutti gli addebiti passati del tuo account Modrinth saranno mostrati qui:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Prova del server Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Addebiti precedenti"
   },
@@ -5806,9 +5797,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Aggiungi un metodo di pagamento"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vedi addebiti precedenti"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Rendi principale"

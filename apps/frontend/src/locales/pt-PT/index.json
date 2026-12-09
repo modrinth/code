@@ -3701,15 +3701,6 @@
   "settings.billing.charges.description": {
     "message": "Todas as cobranças passadas na tua conta Modrinth são listadas aqui:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Teste de Servidor por Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Pagamentos anteriores"
   },
@@ -3778,9 +3769,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Adicionar método de pagamento"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Ver cobranças anteriores"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Tornar primário"

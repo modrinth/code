@@ -5612,15 +5612,6 @@
   "settings.billing.charges.description": {
     "message": "Toutes vos transactions passées sur votre compte Modrinth seront affichées ici :"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Essai du serveur Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Hébergement Modrinth"
-  },
   "settings.billing.charges.title": {
     "message": "Charges passées"
   },
@@ -5692,9 +5683,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Ajouter un mode de paiement"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Voir les charges précédentes"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Définir comme primaire"

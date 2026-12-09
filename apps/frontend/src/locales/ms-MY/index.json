@@ -3818,15 +3818,6 @@
   "settings.billing.charges.description": {
     "message": "Semua caj anda ke akaun Modrinth anda yang lepas akan disenaraikan di sini:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Percubaan Pelayan Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Caj sebelum ini"
   },
@@ -3898,9 +3889,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Tambah kaedah pembayaran"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Lihat caj sebelum ini"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Jadikan utama"

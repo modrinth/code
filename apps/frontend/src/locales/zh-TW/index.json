@@ -5729,15 +5729,6 @@
   "settings.billing.charges.description": {
     "message": "你對 Modrinth 帳號的所有過往支付紀錄皆會列於這裡："
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal 伺服器試用方案"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "過往支付紀錄"
   },
@@ -5809,9 +5800,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "新增付款方式"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "查看支付紀錄"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "設為主要付款方式"

@@ -5321,15 +5321,6 @@
   "settings.billing.charges.description": {
     "message": "Tất cả các khoản thanh toán trước đây cho tài khoản Modrinth của bạn sẽ được liệt kê tại đây:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Máy chủ dùng thử Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Khoản phí trước đây"
   },
@@ -5401,9 +5392,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Thêm phương thức thanh toán"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Xem các khoản thanh toán trước đây"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Đặt làm phương thức chính"

@@ -5720,15 +5720,6 @@
   "settings.billing.charges.description": {
     "message": "Wszystkie pobrane opłaty z twojego konta Modrinth są wyświetlane poniżej:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Okres próbny Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Pobrane opłaty"
   },
@@ -5800,9 +5791,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Dodaj metodę płatności"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Pokaż pobrane opłaty"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Ustaw jako główną"

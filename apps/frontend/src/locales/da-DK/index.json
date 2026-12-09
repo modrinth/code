@@ -3026,12 +3026,6 @@
   "settings.authorizations.about-this-app": {
     "message": "Omkring denne app"
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Tidligere opkrævninger"
   },
@@ -3082,9 +3076,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Tilføj betalingsmetode"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Se tidligere opkrævninger"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Gør primær"

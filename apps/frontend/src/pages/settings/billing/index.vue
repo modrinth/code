@@ -608,14 +608,9 @@
 				<h2 id="payment-methods-heading" class="m-0 text-2xl font-semibold">
 					{{ formatMessage(messages.paymentMethodTitle) }}
 				</h2>
-				<div class="flex flex-wrap gap-2">
-					<ButtonLink to="/settings/billing/charges">
-						<HistoryIcon /> {{ formatMessage(messages.paymentMethodHistory) }}
-					</ButtonLink>
-					<Button @click="addPaymentMethod">
-						<PlusIcon /> {{ formatMessage(messages.paymentMethodAdd) }}
-					</Button>
-				</div>
+				<Button @click="addPaymentMethod">
+					<PlusIcon /> {{ formatMessage(messages.paymentMethodAdd) }}
+				</Button>
 			</div>
 			<div v-if="isLoadingPaymentMethods" role="status" class="flex flex-col gap-3">
 				<span class="sr-only">{{ formatMessage(commonMessages.loadingLabel) }}</span>
@@ -736,6 +731,56 @@
 				</div>
 			</div>
 		</section>
+		<section
+			class="flex flex-col"
+			aria-labelledby="upcoming-charges-heading"
+			:aria-busy="isLoadingUpcomingCharges"
+		>
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+				<h2 id="upcoming-charges-heading" class="m-0 text-2xl font-semibold">
+					{{ formatMessage(messages.upcomingChargesTitle) }}
+				</h2>
+				<NuxtLink
+					class="mt-0 font-semibold text-contrast underline underline-offset-2 sm:my-auto"
+					to="/settings/billing/charges"
+				>
+					{{ formatMessage(messages.viewAllCharges) }}
+				</NuxtLink>
+			</div>
+			<div v-if="isLoadingUpcomingCharges" role="status" class="flex flex-col gap-3 md:gap-4">
+				<span class="sr-only">{{ formatMessage(commonMessages.loadingLabel) }}</span>
+				<div
+					v-for="i in 2"
+					:key="`upcoming-charge-skeleton-${i}`"
+					aria-hidden="true"
+					class="flex items-center gap-3"
+				>
+					<div
+						class="size-10 shrink-0 animate-pulse rounded-full bg-surface-3 motion-reduce:animate-none md:size-12"
+					/>
+					<div class="flex min-w-0 flex-1 flex-col gap-2">
+						<div
+							class="h-5 w-40 max-w-full animate-pulse rounded-lg bg-surface-3 motion-reduce:animate-none"
+						/>
+						<div
+							class="h-3 w-28 max-w-full animate-pulse rounded-lg bg-surface-3 motion-reduce:animate-none"
+						/>
+					</div>
+					<div
+						class="h-5 w-20 shrink-0 animate-pulse rounded-lg bg-surface-3 motion-reduce:animate-none"
+					/>
+				</div>
+			</div>
+			<div v-else-if="hasUpcomingChargesError" class="text-secondary">
+				{{ formatMessage(messages.loadError) }}
+			</div>
+			<div v-else-if="upcomingCharges.length" class="flex flex-col gap-3 md:gap-4">
+				<BillingChargeRow v-for="charge in upcomingCharges" :key="charge.id" :charge="charge" />
+			</div>
+			<div v-else class="text-secondary">
+				{{ formatMessage(messages.upcomingChargesNone) }}
+			</div>
+		</section>
 	</div>
 </template>
 
@@ -745,7 +790,6 @@ import {
 	ArrowBigUpDashIcon,
 	CheckCircleIcon,
 	EditIcon,
-	HistoryIcon,
 	ModrinthPlusIcon,
 	MoreVerticalIcon,
 	PlusIcon,
@@ -757,8 +801,8 @@ import {
 } from '@modrinth/assets'
 import {
 	AddPaymentMethodModal,
+	BillingChargeRow,
 	Button,
-	ButtonLink,
 	commonMessages,
 	ConfirmModal,
 	CopyCode,
@@ -896,9 +940,17 @@ const messages = defineMessages({
 		id: 'settings.billing.payment_method.none',
 		defaultMessage: 'You have not added any payment methods.',
 	},
-	paymentMethodHistory: {
-		id: 'settings.billing.payment_method.action.history',
-		defaultMessage: 'View past charges',
+	upcomingChargesTitle: {
+		id: 'settings.billing.upcoming-charges.title',
+		defaultMessage: 'Upcoming charges',
+	},
+	upcomingChargesNone: {
+		id: 'settings.billing.upcoming-charges.none',
+		defaultMessage: 'You have no upcoming charges.',
+	},
+	viewAllCharges: {
+		id: 'settings.billing.charges.view-all',
+		defaultMessage: 'View all charges',
 	},
 	paymentMethodAdd: {
 		id: 'settings.billing.payment_method.action.add',
@@ -1133,6 +1185,31 @@ const productsQuery = useQuery({
 	queryFn: () => client.labrinth.billing_internal.getProducts(),
 })
 const productsData = productsQuery.data
+const upcomingChargesQueries = [chargesQuery, subscriptionsQuery, productsQuery]
+const isLoadingUpcomingCharges = computed(() =>
+	upcomingChargesQueries.some((query) => query.isPending.value),
+)
+const hasUpcomingChargesError = computed(() =>
+	upcomingChargesQueries.some((query) => query.isError.value),
+)
+const upcomingCharges = computed(() => {
+	const subscriptionsById = new Map(
+		subscriptions.value?.map((subscription) => [subscription.id, subscription]),
+	)
+	return (charges.value ?? [])
+		.filter((charge) => charge.status === 'open')
+		.map((charge) => {
+			const product = productsData.value?.find((product) =>
+				product.prices.some((price) => price.id === charge.price_id),
+			)
+			const subscription = charge.subscription_id
+				? subscriptionsById.get(charge.subscription_id)
+				: undefined
+			const productType = product?.metadata.type ?? subscription?.metadata?.type
+			return { ...charge, productType }
+		})
+		.sort((a, b) => new Date(a.due).getTime() - new Date(b.due).getTime())
+})
 const serversQuery = useQuery({
 	queryKey: ['servers'],
 	queryFn: () => client.archon.servers_v0.list(),

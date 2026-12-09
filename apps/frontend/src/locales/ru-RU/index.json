@@ -5702,15 +5702,6 @@
   "settings.billing.charges.description": {
     "message": "Здесь перечислены все списания по аккаунту Modrinth:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Пробный сервер от Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "История списаний"
   },
@@ -5782,9 +5773,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Добавить способ оплаты"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "История списаний"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Сделать основным"

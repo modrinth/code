@@ -3533,15 +3533,6 @@
   "settings.billing.charges.description": {
     "message": "Alle de siste betalingene til Modrinth-kontoen din kommer til å bli lista opp her:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal-Server-Prøveperiode"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.expires": {
     "message": "Går ut {date}"
   },
@@ -3610,9 +3601,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Legg til betalingsmetode"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vis forrige endringer"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Gjør den primær"

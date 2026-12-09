@@ -5720,15 +5720,6 @@
   "settings.billing.charges.description": {
     "message": "Aquí aparecerán todos los cargos anteriores de tu cuenta de Modrinth:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Versión de prueba de Medal Server"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Cargos anteriores"
   },
@@ -5800,9 +5791,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Añadir método de pago"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Ver cargos anteriores"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Establecer como principal"

@@ -5726,15 +5726,6 @@
   "settings.billing.charges.description": {
     "message": "Modrinthアカウントでの過去の支払い履歴は、こちらに表示されます："
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server トライアル"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "過去の請求"
   },
@@ -5806,9 +5797,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "支払い方法を追加する"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "過去の請求額を確認する"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "メインに設定"

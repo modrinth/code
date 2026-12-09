@@ -5729,15 +5729,6 @@
   "settings.billing.charges.description": {
     "message": "Hier werden alle bisherigen Belastungen deines Modrinth-Kontos aufgeführt:"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server-Testversion"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Vergangene Abbuchungen"
   },
@@ -5809,9 +5800,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Zahlungsmethode hinzufügen"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vorherige Änderungen ansehen"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Als primär festlegen"
