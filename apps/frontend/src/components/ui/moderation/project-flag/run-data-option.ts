@@ -9,33 +9,33 @@ export function useRunDataOptions() {
 		getJson: () => string | Promise<string | Blob>,
 	): ButtonMenuOption {
 		return {
-			id: 'copy-run-json',
-			label: 'Copy run data',
-			icon: CopyIcon,
-			action: copyAction(getJson, 'Run data copied', 'Could not copy run data'),
-			trailingAction: {
-				label: 'Download run data as JSON',
-				icon: DownloadIcon,
-				action: async (event) => {
-					const document = (event.currentTarget as HTMLElement).ownerDocument
-					const view = document.defaultView
-					if (!view) return
+			id: 'download-run-json',
+			label: 'Download run data',
+			icon: DownloadIcon,
+			action: async (event) => {
+				const document = (event.currentTarget as HTMLElement).ownerDocument
+				const view = document.defaultView
+				if (!view) return
 
-					try {
-						const json = await getJson()
-						const blob =
-							typeof json === 'string' ? new Blob([json], { type: 'application/json' }) : json
-						const url = view.URL.createObjectURL(blob)
-						const link = document.createElement('a')
-						link.href = url
-						link.download = filename
-						link.click()
-						view.setTimeout(() => view.URL.revokeObjectURL(url), 1000)
-					} catch (error) {
-						console.error('Could not download run data', error)
-						addNotification({ title: 'Could not download run data', type: 'error' })
-					}
-				},
+				try {
+					const json = await getJson()
+					const blob =
+						typeof json === 'string' ? new Blob([json], { type: 'application/json' }) : json
+					const url = view.URL.createObjectURL(blob)
+					const link = document.createElement('a')
+					link.href = url
+					link.download = filename
+					link.click()
+					view.setTimeout(() => view.URL.revokeObjectURL(url), 1000)
+				} catch (error) {
+					console.error('Could not download run data', error)
+					addNotification({ title: 'Could not download run data', type: 'error' })
+				}
+			},
+			trailingAction: {
+				label: 'Copy run data',
+				icon: CopyIcon,
+				action: copyAction(getJson, 'Run data copied', 'Could not copy run data'),
 			},
 		}
 	}
