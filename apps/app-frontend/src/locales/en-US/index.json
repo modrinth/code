@@ -1355,6 +1355,9 @@
   "app.library.instance.open-with-name": {
     "message": "Open {name}"
   },
+  "app.library.instance.pending-install": {
+    "message": "Pending install"
+  },
   "app.library.instance.play": {
     "message": "Play"
   },
@@ -1402,6 +1405,9 @@
   },
   "app.library.selection.deleting": {
     "message": "Deleting selected instances"
+  },
+  "app.library.selection.install": {
+    "message": "Install"
   },
   "app.library.selection.new-group": {
     "message": "New group"
@@ -1487,6 +1493,9 @@
   "app.modal.install-to-play.header": {
     "message": "Install to play"
   },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "Install & review next"
+  },
   "app.modal.install-to-play.install-anyway": {
     "message": "Install anyway"
   },
@@ -1507,6 +1516,9 @@
   },
   "app.modal.install-to-play.owner-install-note": {
     "message": "This downloads the latest version you pushed. Changes on other installations that you haven't pushed won't be included."
+  },
+  "app.modal.install-to-play.queue-header": {
+    "message": "Install to play ({current} of {total})"
   },
   "app.modal.install-to-play.report-description": {
     "message": "Use this form to report instances that may violate our <rules-link>Rules</rules-link> or <terms-link>Terms of Use</terms-link>."
@@ -1546,6 +1558,9 @@
   },
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "This shared instance contains files that aren’t published on Modrinth. We strongly recommend only installing files from sources you trust."
+  },
+  "app.modal.install-to-play.skip-button": {
+    "message": "Skip"
   },
   "app.modal.install-to-play.unavailable-description": {
     "message": "The modpack version this server uses can't be downloaded right now. It may be unpublished or under review. Try again later, or contact the server owner."
