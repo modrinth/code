@@ -235,10 +235,7 @@ function setAdvancedCollapsed(section: BrowseFilterSection, collapsed: boolean) 
 					:type="section.type"
 				/>
 
-				<div
-					v-else-if="filterSectionKind(section.type) === 'rows'"
-					class="flex flex-col gap-0.5"
-				>
+				<div v-else-if="filterSectionKind(section.type) === 'rows'" class="flex flex-col gap-0.5">
 					<FilterRow
 						v-for="option in section.type.options"
 						:key="option.id"
@@ -315,9 +312,7 @@ function setAdvancedCollapsed(section: BrowseFilterSection, collapsed: boolean) 
 			content-class="mt-2 mb-3"
 			inner-panel-class="ml-2 mr-3"
 			selected-project-class="bg-surface-4 border border-solid border-surface-5"
-			:open-by-default="
-				section.type.id === 'advanced' ? !filters.advancedCollapsed.value : true
-			"
+			:open-by-default="section.type.id === 'advanced' ? !filters.advancedCollapsed.value : true"
 			@on-open="setAdvancedCollapsed(section, false)"
 			@on-close="setAdvancedCollapsed(section, true)"
 		>
