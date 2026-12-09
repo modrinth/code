@@ -48,10 +48,14 @@
 						:key="`${result.project.id}:${ruleId}`"
 						:rule="rule"
 						:no-findings="section.noFindings"
-						:edit-to="{
-							query: { ...$route.query, rule: ruleId, ruleProject: result.project.id },
-							hash: $route.hash,
-						}"
+						:edit-to="
+							readOnly
+								? undefined
+								: {
+										query: { ...$route.query, rule: ruleId, ruleProject: result.project.id },
+										hash: $route.hash,
+									}
+						"
 					/>
 				</section>
 			</template>
@@ -70,6 +74,7 @@ import FlagCard from './flag-card.vue'
 import RuleCard from './rule-card.vue'
 
 const props = defineProps<{
+	readOnly?: boolean
 	result?: ProjectFlagRunResult
 	totalRules?: number
 	tuningOutcome?: TuningOutcome | null

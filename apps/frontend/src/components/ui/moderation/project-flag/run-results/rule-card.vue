@@ -26,7 +26,7 @@
 				{{ isEvaluationTimeout(rule.error) ? 'Timed out' : 'Error' }}
 			</TagItem>
 			<ButtonLink
-				v-if="rule.name !== null"
+				v-if="editTo && rule.name !== null"
 				v-tooltip="'Edit rule'"
 				class="relative z-10 shrink-0"
 				type="quiet"
@@ -73,7 +73,7 @@ import { isEvaluationTimeout } from '../test-projects'
 const props = defineProps<{
 	rule: ProjectFlagRunResult['rules'][string]
 	noFindings: boolean
-	editTo: RouteLocationRaw
+	editTo?: RouteLocationRaw
 }>()
 const detailsId = useId()
 const expanded = ref(!props.noFindings)

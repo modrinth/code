@@ -1,8 +1,8 @@
 import type { FlagComparison, ProjectFlagRunResult } from '@modrinth/api-client'
 import { useLocalStorage } from '@vueuse/core'
-import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import { computed, type MaybeRefOrGetter, shallowRef, toValue } from 'vue'
 
-import { type RuleThresholds, type TuningOutcome, wouldFlag } from './resolve-checks'
+import { projectOutcome, type RuleThresholds, type TuningOutcome, wouldFlag } from './resolve-checks'
 import { previewResult } from './run-preview'
 import type { ThresholdEntry } from './threshold-json'
 import { collectTuningParameters, type Parameter } from './tuning-parameters'
@@ -50,16 +50,30 @@ export function useRunTuning(
 	rows: MaybeRefOrGetter<ProjectFlagRunResult[] | undefined>,
 	tunable: MaybeRefOrGetter<boolean>,
 	enabled: MaybeRefOrGetter<boolean>,
+	persist = true,
 ) {
-	const stored = useLocalStorage<RuleThresholds>(
-		`moderation-project-flag-tuning:${toValue(runId)}`,
-		{},
-		{ shallow: true, initOnMounted: true },
-	)
+	const stored = persist
+		? useLocalStorage<RuleThresholds>(
+				`moderation-project-flag-tuning:${toValue(runId)}`,
+				{},
+				{ shallow: true, initOnMounted: true },
+			)
+		: shallowRef<RuleThresholds>({})
 
 	const tuning = computed(() =>
 		collectTuningParameters(toValue(tunable) ? (toValue(rows) ?? []) : []),
 	)
+	const draft = shallowRef<{ parameter: Parameter; value: number }>()
+	const draftRuleId = computed(() => draft.value?.parameter.ruleId)
+
+	function setDraftThreshold(parameter: Parameter, value: number | undefined) {
+		if (value !== undefined) {
+			if (Number.isFinite(value)) draft.value = { parameter, value }
+		} else if (draft.value?.parameter === parameter) {
+			draft.value = undefined
+		}
+	}
+
 	const parametersByRule = computed(() => {
 		const byRule = new Map<string, Map<string, Parameter>>()
 		for (const parameter of tuning.value.parameters) {
@@ -104,6 +118,7 @@ export function useRunTuning(
 	}
 
 	function setThreshold(parameter: Parameter, value: FlagComparison['rule_value']) {
+		setDraftThreshold(parameter, undefined)
 		if (value === thresholdValue(parameter)) return
 		applyThresholds([[parameter, value]])
 	}
@@ -161,15 +176,13 @@ export function useRunTuning(
 		() => new Map(originalPreview.value?.map((row) => [row.project.id, row.outcome])),
 	)
 	const originalOutcomeCounts = computed(() => countOutcomes(originalPreview.value))
-	const outcomeCounts = computed(() => ({
-		original: originalOutcomeCounts.value,
-		tuned:
-			preview.value === originalPreview.value
-				? originalOutcomeCounts.value
-				: countOutcomes(preview.value),
-	}))
+	const committedOutcomeCounts = computed(() =>
+		preview.value === originalPreview.value
+			? originalOutcomeCounts.value
+			: countOutcomes(preview.value),
+	)
 	const originalFlagCounts = computed(() => countFlags(originalPreview.value))
-	const flagCounts = computed(() => {
+	const committedFlagCounts = computed(() => {
 		const original = originalFlagCounts.value
 		const tuned = preview.value === originalPreview.value ? original : countFlags(preview.value)
 		const counts = new Map<string, FlagCounts>()
@@ -179,19 +192,88 @@ export function useRunTuning(
 		return counts
 	})
 
+	// During a drag, only replay candidates that share a key with the edited rule.
+	// The project list and stored thresholds update when the slider commits.
+	const draftRows = computed(() => {
+		const ruleId = draftRuleId.value
+		const committed = preview.value
+		if (!ruleId || !committed) return []
+		return (toValue(rows) ?? []).flatMap((row, index) => {
+			const changedFlags = row.rules[ruleId]?.flags
+			if (!changedFlags?.length) return []
+			const keys = new Set(changedFlags.map((flag) => flag.key))
+			const rules = Object.fromEntries(
+				Object.entries(row.rules).flatMap(([id, rule]) => {
+					const flags = rule.flags.filter((flag) => keys.has(flag.key))
+					return flags.length ? [[id, { ...rule, flags }]] : []
+				}),
+			)
+			return [
+				{
+					row: {
+						...row,
+						rules,
+						effective_flags: row.effective_flags.filter((flag) => keys.has(flag.key)),
+					},
+					previous: committed[index].outcome,
+					unaffected: projectOutcome(
+						committed[index].effective_flags.filter((flag) => !keys.has(flag.key)),
+						{},
+					),
+				},
+			]
+		})
+	})
+	const liveCounts = computed(() => {
+		const current = draft.value
+		if (!current || current.value === thresholdValue(current.parameter)) return
+		const { ruleId, name, initial } = current.parameter
+		const overrides = { ...thresholds.value }
+		const values = { ...overrides[ruleId], [name]: current.value }
+		if (current.value === initial) delete values[name]
+		overrides[ruleId] = Object.keys(values).length ? values : undefined
+		const outcomes = { ...committedOutcomeCounts.value }
+		const flags = new Map(committedFlagCounts.value)
+		const counts = countFlags(
+			draftRows.value.map(({ row, previous, unaffected }) => {
+				const result = previewResult(row, overrides)
+				if (previous && result.outcome) {
+					const next =
+						unaffected === 'withheld' || result.outcome === 'withheld'
+							? 'withheld'
+							: unaffected === 'manual_review' || result.outcome === 'manual_review'
+								? 'manual_review'
+								: 'approved'
+					outcomes[previous]--
+					outcomes[next]++
+				}
+				return { ...result, rules: { [ruleId]: result.rules[ruleId] } }
+			}),
+		)
+		for (const flag of tuning.value.rules.find((rule) => rule.id === ruleId)?.flags ?? []) {
+			const key = flagCountKey(ruleId, flag.key)
+			flags.set(key, { original: flags.get(key)?.original ?? 0, tuned: counts.get(key) ?? 0 })
+		}
+		return { flags, outcomes }
+	})
+
 	return {
 		rules: computed(() => tuning.value.rules),
 		thresholds,
 		changedCount,
 		thresholdValue,
 		setThreshold,
+		setDraftThreshold,
 		applyThresholds,
 		resetThresholds,
 		preview,
 		outcomes,
 		originalOutcomes,
-		outcomeCounts,
-		flagCounts,
+		outcomeCounts: computed(() => ({
+			original: originalOutcomeCounts.value,
+			tuned: liveCounts.value?.outcomes ?? committedOutcomeCounts.value,
+		})),
+		flagCounts: computed(() => liveCounts.value?.flags ?? committedFlagCounts.value),
 	}
 }
 

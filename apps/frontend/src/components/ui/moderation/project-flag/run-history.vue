@@ -27,6 +27,19 @@
 						<CalendarIcon class="size-4" aria-hidden="true" />
 					</template>
 				</TimeFramePicker>
+				<ButtonFrame
+					:as="FileInput"
+					accept=".json,application/json"
+					prompt="Open run JSON"
+					:disabled="openingLocalRun"
+					:aria-disabled="openingLocalRun || undefined"
+					should-always-reset
+					clear-on-change
+					@change="openRunFile"
+				>
+					<LoaderCircleIcon v-if="openingLocalRun" class="animate-spin" aria-hidden="true" />
+					<UploadIcon v-else aria-hidden="true" />
+				</ButtonFrame>
 				<Button
 					type="colored"
 					color="brand"
@@ -189,11 +202,13 @@ import {
 	MoreHorizontalIcon,
 	PlayIcon,
 	SearchIcon,
+	UploadIcon,
 } from '@modrinth/assets'
 import {
 	Admonition,
 	Avatar,
 	Button,
+	FileInput,
 	injectModrinthClient,
 	injectNotificationManager,
 	Input,
@@ -206,11 +221,13 @@ import {
 	type TimeFramePickerSelection,
 	useRelativeTime,
 } from '@modrinth/ui'
+import ButtonFrame from '@modrinth/ui/src/components/base/buttons/ButtonFrame.vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useNow } from '@vueuse/core'
 import Fuse from 'fuse.js'
 
 import { getAnalyticsTimeRange } from '~/components/analytics-dashboard/query-builder/timeframe'
+import { openLocalRun } from '~/components/ui/moderation/project-flag/local-run'
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 import {
 	projectFlagRunActivityKey,
@@ -229,6 +246,24 @@ import ProjectFlagScanBadge from './scan-badge.vue'
 const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal
 const { addNotification } = injectNotificationManager()
+const openingLocalRun = ref(false)
+
+async function openRunFile([file]: File[]) {
+	if (!file) return
+	openingLocalRun.value = true
+	try {
+		await openLocalRun(file)
+		await navigateTo('/moderation/project-flag/runs/local')
+	} catch (error) {
+		addNotification({
+			type: 'error',
+			title: 'Could not open the run file',
+			text: error instanceof Error ? error.message : String(error),
+		})
+	} finally {
+		openingLocalRun.value = false
+	}
+}
 const formatRelativeTime = useRelativeTime({ numeric: 'always' })
 const PAGE_SIZE = 25
 const offset = ref(0)

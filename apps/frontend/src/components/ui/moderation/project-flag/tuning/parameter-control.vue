@@ -73,7 +73,8 @@
 				:aria-label="`${parameter.name} threshold slider`"
 				type="range"
 				class="threshold-slider m-0 h-5 min-h-0 w-full cursor-ew-resize border-0 bg-transparent p-0 shadow-none outline-none focus:shadow-none focus:outline-none focus-visible:outline-none"
-				@input="draftNumber = ($event.target as HTMLInputElement).valueAsNumber"
+				@input="previewSlider"
+				@pointercancel="cancelSlider"
 				@change="commit(($event.target as HTMLInputElement).valueAsNumber)"
 			/>
 			<div class="flex items-center justify-between gap-2 tabular-nums text-secondary">
@@ -107,12 +108,15 @@ const props = defineProps<{
 	parameter: Parameter
 	value: FlagComparison['rule_value']
 }>()
-const emit = defineEmits<{ commit: [value: FlagComparison['rule_value']] }>()
+const emit = defineEmits<{
+	commit: [value: FlagComparison['rule_value']]
+	preview: [value: number | undefined]
+}>()
 
 const inputId = useId()
 const changed = computed(() => props.value !== props.parameter.initial)
 
-/** The value shown while dragging or typing; the preview only updates on commit. */
+/** The value shown while dragging or typing. */
 const draftNumber = ref<number | undefined>()
 watch(
 	() => props.value,
@@ -160,7 +164,35 @@ function formatValue(value: FlagComparison['rule_value']) {
 	return typeof value === 'number' ? formatThreshold(value) : String(value)
 }
 
+let cancelFrame: (() => void) | undefined
+let sliding = false
+
+function previewSlider(event: Event) {
+	const input = event.target as HTMLInputElement
+	draftNumber.value = input.valueAsNumber
+	sliding = true
+	if (cancelFrame) return
+	const view = input.ownerDocument.defaultView
+	if (!view) return
+	const frame = view.requestAnimationFrame(() => {
+		cancelFrame = undefined
+		emit('preview', draftNumber.value)
+	})
+	cancelFrame = () => view.cancelAnimationFrame(frame)
+}
+
+function cancelSlider() {
+	cancelFrame?.()
+	cancelFrame = undefined
+	if (sliding) emit('preview', undefined)
+	sliding = false
+	draftNumber.value = typeof props.value === 'number' ? props.value : undefined
+}
+
+onBeforeUnmount(cancelSlider)
+
 function commit(value: number) {
+	cancelSlider()
 	if (!Number.isFinite(value)) return
 	draftNumber.value = value
 	emit('commit', value)

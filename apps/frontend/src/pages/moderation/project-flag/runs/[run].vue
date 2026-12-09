@@ -37,7 +37,7 @@
 				@change-category="showCategory"
 				@select-project="selectProject"
 			>
-				<template #default="{ approvedCount, flaggedCount, tuningRun }">
+				<template #default="{ approvedCount, flaggedCount, withheldCount, tuningRun }">
 					<header v-if="run" class="universal-card !mb-4 flex min-w-0 flex-col gap-3">
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex flex-wrap items-center gap-2">
@@ -65,6 +65,7 @@
 									:run="run"
 									:approved-count="approvedCount"
 									:flagged-count="flaggedCount"
+									:withheld-count="withheldCount"
 								/>
 								<TagItem
 									v-if="run.ruleset_id && deployment?.ruleset_id === run.ruleset_id"

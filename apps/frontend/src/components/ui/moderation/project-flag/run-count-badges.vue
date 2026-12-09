@@ -1,8 +1,8 @@
 <template>
-	<TagItem v-if="run.num_errors > 0" v-tooltip="errors.tooltip" style="--_color: var(--color-red)">
-		<XCircleIcon aria-hidden="true" />
-		<span aria-hidden="true">{{ errors.label }}</span>
-		<span class="sr-only">{{ errors.accessibleLabel }}</span>
+	<ScanErrorBadge :count="run.num_errors" :scanned="run.num_scanned" />
+	<TagItem v-if="withheld" v-tooltip="withheld.tooltip" style="--_color: var(--color-orange)">
+		<EyeOffIcon aria-hidden="true" />
+		<span>{{ withheld.label }}</span>
 	</TagItem>
 	<TagItem v-tooltip="flagged.tooltip" style="--_color: var(--color-purple)">
 		<TagCategoryFlagIcon aria-hidden="true" />
@@ -18,32 +18,37 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRun } from '@modrinth/api-client'
-import { BadgeCheckIcon, TagCategoryFlagIcon, XCircleIcon } from '@modrinth/assets'
+import { BadgeCheckIcon, EyeOffIcon, TagCategoryFlagIcon } from '@modrinth/assets'
 import { TagItem } from '@modrinth/ui'
+
+import ScanErrorBadge from './scan-error-badge.vue'
 
 const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'num_scanned' | 'num_errors' | 'num_flagged' | 'num_no_flags'>
 	approvedCount?: number
 	flaggedCount?: number
+	withheldCount?: number
 }>()
 
 const percentFormatter = new Intl.NumberFormat('en-US', { style: 'percent' })
 
-function formatBadge(count: number, singular: string, plural: string) {
+function formatBadge(count: number, singular: string, plural: string, label = '') {
 	const formattedCount = count.toLocaleString('en-US')
 	const scanned = props.run.num_scanned
 	const percentage = percentFormatter.format(scanned === 0 ? 0 : count / scanned)
 	const tooltip = `${formattedCount} ${count === 1 ? singular : plural}`
 	return {
-		label: `${formattedCount} (${percentage})`,
+		label: `${formattedCount}${label} (${percentage})`,
 		tooltip,
 		accessibleLabel: `${tooltip} (${percentage})`,
 	}
 }
 
-const errors = computed(() =>
-	formatBadge(props.run.num_errors, 'project with scan errors', 'projects with scan errors'),
-)
+const withheld = computed(() => {
+	const count = props.withheldCount
+	if (count === undefined) return
+	return formatBadge(count, 'project would be withheld', 'projects would be withheld', ' withheld')
+})
 const flagged = computed(() =>
 	formatBadge(props.flaggedCount ?? props.run.num_flagged, 'flagged project', 'flagged projects'),
 )

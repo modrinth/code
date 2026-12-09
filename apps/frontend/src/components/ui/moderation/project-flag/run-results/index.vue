@@ -1,10 +1,18 @@
 <template>
 	<slot
 		:approved-count="tabCounts.approvable"
+		:withheld-count="withheldCount"
 		:flagged-count="tabCounts.flagged"
 		:tuning-run="tuningRun"
+		:preview-outcomes="tuning.outcomes.value"
+		:original-outcomes="tuning.originalOutcomes.value"
 	/>
-	<TuningPanel v-if="tuningRun && !local && rawResults" :tuning="tuning" />
+	<TuningPanel
+		v-if="canTune && rawResults"
+		:tuning="tuning"
+		:scan-errors="rawResults.filter((row) => belongsToCategory(row, 'errors')).length"
+		:scanned="rawResults.length"
+	/>
 	<section class="flex min-w-0 flex-col gap-3" aria-label="Project results">
 		<Tabs
 			:tabs="resultTabs"
@@ -109,13 +117,19 @@
 				</div>
 			</ProjectList>
 
-			<ProjectDetail
-				:key="selectedRow?.project.id"
-				:result="selectedRow"
-				:total-rules="totalRules"
-				:tuning-outcome="selectedRow && tuningOutcomes.get(selectedRow.project.id)"
-				:original-outcome="selectedRow && tuning.originalOutcomes.value.get(selectedRow.project.id)"
-			/>
+			<div class="flex min-w-0 flex-col gap-2">
+				<slot name="review" :project-id="selectedRow?.project.id" />
+				<ProjectDetail
+					:key="selectedRow?.project.id"
+					:read-only="imported"
+					:result="selectedRow"
+					:total-rules="totalRules"
+					:tuning-outcome="selectedRow && tuningOutcomes.get(selectedRow.project.id)"
+					:original-outcome="
+						selectedRow && tuning.originalOutcomes.value.get(selectedRow.project.id)
+					"
+				/>
+			</div>
 		</div>
 	</section>
 </template>
@@ -194,6 +208,9 @@ const props = defineProps<{
 	category: Category
 	projectId?: string
 	totalRules?: number
+	imported?: boolean
+	/** Limits the results to these projects. */
+	projectIds?: ReadonlySet<string>
 	local?: {
 		results: ProjectFlagRunResult[]
 		projects: Labrinth.Projects.v3.Project[]
@@ -223,6 +240,7 @@ const selectedProjectTypes = computed(() => selectedFilters.value.projectType ??
 const projectTypeFilterActive = computed(() => selectedProjectTypes.value.length > 0)
 const hasFilters = computed(
 	() =>
+		!!props.projectIds ||
 		selectedRules.value.length > 0 ||
 		selectedFlagKeys.value.length > 0 ||
 		projectTypeFilterActive.value,
@@ -278,15 +296,17 @@ const tuningRun = computed(() =>
 const allResults = useQuery(
 	computed(() => ({
 		...projectFlagRunResultsOptions(client, props.run),
-		enabled: !props.local && tuningRun.value,
+		enabled: !props.local,
 	})),
 )
 const rawResults = computed(() => props.local?.results ?? allResults.data.value?.results)
+const canTune = computed(() => tuningRun.value && (!props.local || props.imported))
 const tuning = useRunTuning(
 	() => props.run.id,
 	rawResults,
-	() => tuningRun.value && !props.local,
+	canTune,
 	() => tuningRun.value,
+	!props.imported,
 )
 const mounted = useMounted()
 const tuningPreview = tuning.preview
@@ -304,6 +324,7 @@ const availableSortOptions = computed(() =>
 const needsAllResults = computed(
 	() =>
 		clientSideResults.value ||
+		!!props.projectIds ||
 		selectedRules.value.length > 0 ||
 		selectedFlagKeys.value.length > 1 ||
 		projectTypeFilterActive.value,
@@ -464,6 +485,13 @@ function useCategoryCount(
 			: (summaryCount() ?? count.value),
 	)
 }
+const withheldCount = computed(() => {
+	const fetched = allResults.data.value
+	const rows =
+		localResults.value ??
+		(fetched && fetched.results.length === fetched.total ? fetched.results : undefined)
+	return rows?.filter((row) => row.proposed_review_outcome === 'withheld').length
+})
 const flaggedCount = useCategoryCount('flagged', () => allResultsPage.value?.total_flagged)
 const approvableCount = useCategoryCount(
 	'approvable',
@@ -642,8 +670,12 @@ const projectDetailsById = computed(() =>
 	props.local ? localProjectsById.value : filterProjectsById.value,
 )
 const categoryRows = computed(() => {
-	if (!projectTypeFilterActive.value) return flagFilteredRows.value
-	return flagFilteredRows.value.filter((row) =>
+	const ids = props.projectIds
+	const rows = ids
+		? flagFilteredRows.value.filter((row) => ids.has(row.project.id))
+		: flagFilteredRows.value
+	if (!projectTypeFilterActive.value) return rows
+	return rows.filter((row) =>
 		projectDetailsById.value
 			.get(row.project.id)
 			?.project_types.some((type) => selectedProjectTypes.value.includes(type)),

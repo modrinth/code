@@ -6,7 +6,7 @@
 				All batch tests
 			</Button>
 			<RunResults
-				v-slot="{ approvedCount, flaggedCount }"
+				v-slot="{ approvedCount, flaggedCount, withheldCount }"
 				:key="selectedRun.id"
 				:run="selectedRun"
 				:local="selectedRun.local"
@@ -26,6 +26,7 @@
 								:run="selectedRun"
 								:approved-count="approvedCount"
 								:flagged-count="flaggedCount"
+								:withheld-count="withheldCount"
 							/>
 							<TeleportOverflowMenu
 								type="quiet"
@@ -141,7 +142,14 @@
 							/>
 						</template>
 						<template #counts>
-							<RunCountBadges :run="run" :approved-count="run.approvedCount" />
+							<RunCountBadges
+								:run="run"
+								:approved-count="run.approvedCount"
+								:withheld-count="
+									run.local.results.filter((row) => row.proposed_review_outcome === 'withheld')
+										.length
+								"
+							/>
 						</template>
 						<template #actions>
 							<TeleportOverflowMenu

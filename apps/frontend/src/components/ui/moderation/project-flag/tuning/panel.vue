@@ -21,6 +21,9 @@
 			class="sticky top-2 z-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-solid border-surface-5 bg-surface-2 px-4 py-3 shadow-lg"
 		>
 			<ul class="m-0 flex flex-1 flex-wrap items-center gap-2 p-0" aria-label="Preview outcomes">
+				<li class="list-none">
+					<ScanErrorBadge :count="scanErrors" :scanned="scanned" />
+				</li>
 				<li v-for="stat in stats" :key="stat.outcome" class="list-none">
 					<TagItem v-tooltip="stat.tooltip" :style="`--_color: ${stat.color}`">
 						<component :is="stat.icon" aria-hidden="true" />
@@ -104,13 +107,17 @@
 								<span class="text-contrast">{{ flag.name }}</span>
 								<code class="font-normal text-secondary">{{ flag.key }}</code>
 							</h3>
-							<FlagCountChange :counts="flagCounts(rule.id, flag.key)" />
+							<FlagCountChange
+								v-if="rule.flags.length > 1"
+								:counts="flagCounts(rule.id, flag.key)"
+							/>
 						</div>
 						<ParameterControl
 							v-for="parameter in flagParameters(rule, flag)"
 							:key="parameter.name"
 							:parameter="parameter"
 							:value="tuning.thresholdValue(parameter)"
+							@preview="tuning.setDraftThreshold(parameter, $event)"
 							@commit="tuning.setThreshold(parameter, $event)"
 						/>
 						<p v-if="!flag.parameters.length" class="m-0 text-sm text-secondary">
@@ -186,7 +193,7 @@ import {
 	SearchIcon,
 	TagCategoryFlagIcon,
 	UploadIcon,
-	XCircleIcon,
+	EyeOffIcon,
 } from '@modrinth/assets'
 import {
 	Button,
@@ -204,11 +211,12 @@ import type { Component } from 'vue'
 import FlagCountChange from './flag-count-change.vue'
 import ParameterControl from './parameter-control.vue'
 import type { TuningOutcome } from './resolve-checks'
+import ScanErrorBadge from '../scan-error-badge.vue'
 import { parseThresholdJson, thresholdJsonKeys } from './threshold-json'
 import type { Parameter, TuningFlag, TuningRule } from './tuning-parameters'
 import { flagCountKey, type FlagCounts, type RunTuning } from './use-run-tuning'
 
-const props = defineProps<{ tuning: RunTuning }>()
+const props = defineProps<{ tuning: RunTuning; scanErrors: number; scanned: number }>()
 const { addNotification } = injectNotificationManager()
 const importModal = useTemplateRef<InstanceType<typeof NewModal>>('importModal')
 const importBody = useTemplateRef<HTMLDivElement>('importBody')
@@ -363,7 +371,7 @@ function ruleCounts(rule: TuningRule): FlagCounts {
 }
 
 const outcomeStyles: Record<TuningOutcome, { icon: Component; color: string; noun: string }> = {
-	withheld: { icon: XCircleIcon, color: 'var(--color-red)', noun: 'withheld' },
+	withheld: { icon: EyeOffIcon, color: 'var(--color-orange)', noun: 'withheld' },
 	manual_review: {
 		icon: TagCategoryFlagIcon,
 		color: 'var(--color-purple)',
@@ -387,7 +395,7 @@ const stats = computed(() => {
 			: ''
 		return {
 			outcome,
-			label: `${formatted} (${percentage})`,
+			label: `${formatted} ${outcome.replace('_', ' ')} (${percentage})`,
 			tooltip: `${formatted} ${count === 1 ? 'project' : 'projects'} ${outcomeStyles[outcome].noun} (${percentage})${change}`,
 			...outcomeStyles[outcome],
 		}
