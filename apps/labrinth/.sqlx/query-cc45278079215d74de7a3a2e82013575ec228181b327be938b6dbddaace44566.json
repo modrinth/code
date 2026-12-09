@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "DELETE FROM mods WHERE id = $1",
+  "query": "DELETE FROM project_flag_runs WHERE id = $1",
   "describe": {
     "columns": [],
     "parameters": {
@@ -10,5 +10,5 @@
     },
     "nullable": []
   },
-  "hash": "27e0c2d52e44accad3e933865b9bf8d987c6612c4a1aa201c204d4144c9712ae"
+  "hash": "cc45278079215d74de7a3a2e82013575ec228181b327be938b6dbddaace44566"
 }

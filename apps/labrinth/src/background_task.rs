@@ -20,6 +20,8 @@ use xredis::RedisPool;
 #[clap(rename_all = "kebab_case")]
 pub enum BackgroundTask {
     IndexSearch,
+    /// Releases scheduled versions, and applies scheduled review outcomes
+    /// whose deadline has passed if `scheduled_outcome_enabled` is set.
     ReleaseScheduled,
     IndexBilling,
     IndexSubscriptions,
@@ -65,7 +67,17 @@ impl BackgroundTask {
             IndexSearch => {
                 index_search(ro_pool, redis_pool, search_backend).await
             }
-            ReleaseScheduled => release_scheduled(pool).await,
+            ReleaseScheduled => {
+                let released = release_scheduled(pool.clone()).await;
+                let outcomes = if config.project_flags.scheduled_outcome_enabled
+                {
+                    start_due_outcomes(&pool).await
+                } else {
+                    info!("Scheduled review outcomes are disabled");
+                    Ok(())
+                };
+                released.and(outcomes)
+            }
             IndexBilling => {
                 index_billing(stripe_client, anrok_client, pool, redis_pool)
                     .await;
@@ -181,6 +193,17 @@ pub async fn release_scheduled(pool: PgPool) -> anyhow::Result<()> {
     .context("failed syncing scheduled releases for versions")?;
 
     info!("Finished releasing scheduled versions");
+    Ok(())
+}
+
+/// Starts applying scheduled review outcomes whose deadline has passed, and
+/// deletes schedules of reviews that ended.
+async fn start_due_outcomes(pool: &PgPool) -> anyhow::Result<()> {
+    info!("Starting due scheduled review outcomes");
+    let temporal = crate::util::temporal::TemporalClient::from_env().await?;
+    crate::workflow::project_flag::approve::start_due_outcomes(&temporal, pool)
+        .await?;
+    info!("Finished starting due scheduled review outcomes");
     Ok(())
 }
 

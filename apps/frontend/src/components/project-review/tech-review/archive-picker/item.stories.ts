@@ -29,7 +29,7 @@ const project: Labrinth.Projects.v3.Project = {
 	status: 'processing',
 	visibility: 'public',
 	in_review: true,
-	review_outcome: 'never_reviewed',
+	review_outcome: 'approved',
 	license: { id: 'MIT', name: 'MIT License' },
 	downloads: 0,
 	followers: 0,

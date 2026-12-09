@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO project_scheduled_outcomes\n            (project_id, queued, outcome, blocked, scheduled_for)\n        VALUES ($1, $2, $3, $4, $5)\n        ON CONFLICT (project_id) DO UPDATE\n        SET queued = EXCLUDED.queued,\n            outcome = EXCLUDED.outcome,\n            blocked = EXCLUDED.blocked,\n            scheduled_for = EXCLUDED.scheduled_for\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Text",
+        "Bool",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "187dcd8ed9e2166c3a64da4b0c7a1c48273ab033c657b173e4b733cc6da9781f"
+}

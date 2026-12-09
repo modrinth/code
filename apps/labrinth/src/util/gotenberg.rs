@@ -4,6 +4,7 @@ use crate::routes::ApiError;
 use crate::routes::internal::gotenberg::{GotenbergDocument, GotenbergError};
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::util::http::HTTP_CLIENT;
 use actix_web::http::header::HeaderName;
 use chrono::{DateTime, Datelike, Utc};
 use serde::{Deserialize, Serialize};
@@ -77,13 +78,8 @@ pub struct GotenbergClient {
 impl GotenbergClient {
     /// Initialize the client from environment variables.
     pub fn from_env(redis: RedisPool) -> anyhow::Result<Self> {
-        let client = reqwest::Client::builder()
-            .user_agent("Modrinth")
-            .build()
-            .context("failed to build reqwest client")?;
-
         Ok(Self {
-            client,
+            client: HTTP_CLIENT.clone(),
             gotenberg_url: ENV.GOTENBERG_URL.trim_end_matches('/').to_owned(),
             site_url: ENV.SITE_URL.trim_end_matches('/').to_owned(),
             callback_base: ENV

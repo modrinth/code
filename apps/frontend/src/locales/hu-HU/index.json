@@ -1112,12 +1112,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Küldés áttekintésre válasszal"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Beállítás vázlatként"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Piszkozatba állítás válasszal"
-  },
   "conversation-thread.action.withhold": {
     "message": "Visszatartás"
   },

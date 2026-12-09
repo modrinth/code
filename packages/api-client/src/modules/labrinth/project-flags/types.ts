@@ -165,7 +165,7 @@ export interface ProjectFlagRunResult {
 	effective_flags: PersistedProjectFlag[]
 	/** Distinct emitted and retained flag violations, including results with errors. */
 	num_flags: number
-	proposed_review_outcome: Labrinth.Projects.v3.ProjectReviewOutcome | null
+	proposed_review_outcome: Labrinth.Projects.v3.ReviewOutcome | null
 	error: string | null
 	evaluated_at: string
 }

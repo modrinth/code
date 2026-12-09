@@ -174,14 +174,16 @@ impl AsyncRateLimiter {
     }
 }
 
-/// Resolves the request's session or PAT to a user with a rate limit override.
+/// Resolves the request's session or PAT to its user and that user's rate
+/// limit override, if any.
 ///
 /// Tokens are only looked up in Redis, so unknown or cold tokens fall through
-/// to the IP limiter without touching Postgres. The handler warms the cache for
-/// valid tokens. OAuth tokens are skipped because their lookup is not cached.
+/// to the IP limiter without touching Postgres. [`warm_token_cache`] loads
+/// them once the IP limiter allows the request. OAuth tokens are skipped
+/// because their lookup is not cached.
 async fn get_user_rate_limit(
     req: &ServiceRequest,
-) -> anyhow::Result<Option<(DBUserId, u32)>> {
+) -> anyhow::Result<Option<(DBUserId, Option<u32>)>> {
     let Ok(token) = extract_authorization_header(req.request()) else {
         return Ok(None);
     };
@@ -210,7 +212,36 @@ async fn get_user_rate_limit(
 
     let requests_per_minute =
         get_user_requests_per_minute(user_id, pool, redis).await?;
-    Ok(requests_per_minute.map(|rpm| (user_id, rpm)))
+    Ok(Some((user_id, requests_per_minute)))
+}
+
+/// Loads the request's session or PAT from Postgres into Redis, so later
+/// requests resolve to their user even on routes that never authenticate.
+///
+/// Only called after the IP limiter allowed the request, which bounds the
+/// Postgres lookups an unknown token can cause.
+async fn warm_token_cache(req: &ServiceRequest) -> anyhow::Result<()> {
+    let Ok(token) = extract_authorization_header(req.request()) else {
+        return Ok(());
+    };
+
+    let pool: &PgPool = req
+        .app_data::<web::Data<ReadOnlyPgPool>>()
+        .expect("Read-only Postgres pool not configured properly");
+    let redis = req
+        .app_data::<web::Data<RedisPool>>()
+        .expect("Redis pool not configured properly");
+
+    match token.split_once('_') {
+        Some(("mrp", _)) => {
+            DBPersonalAccessToken::get(token, pool, redis).await?;
+        }
+        Some(("mra", _)) => {
+            DBSession::get(token, pool, redis).await?;
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 pub async fn rate_limit_middleware(
@@ -251,20 +282,19 @@ pub async fn rate_limit_middleware(
         conn_info.peer_addr()
     };
 
-    let user_rate_limit =
-        get_user_rate_limit(&req).await.unwrap_or_else(|err| {
-            if should_log_redis_warning() {
-                warn!("Failed to resolve user rate limit, using IP: {err:#}");
-            }
-            None
-        });
+    let token_user = get_user_rate_limit(&req).await.unwrap_or_else(|err| {
+        if should_log_redis_warning() {
+            warn!("Failed to resolve user rate limit, using IP: {err:#}");
+        }
+        None
+    });
 
-    let rate_limit_target = match user_rate_limit {
-        Some((user_id, requests_per_minute)) => Some((
+    let rate_limit_target = match token_user {
+        Some((user_id, Some(requests_per_minute))) => Some((
             format!("user:{}", user_id.0),
             GCRAParameters::new(requests_per_minute, requests_per_minute),
         )),
-        None => ip.map(|ip| (ip.to_string(), rate_limiter.default_params)),
+        _ => ip.map(|ip| (ip.to_string(), rate_limiter.default_params)),
     };
 
     if let Some((key, params)) = rate_limit_target {
@@ -280,6 +310,13 @@ pub async fn rate_limit_middleware(
         }
 
         if decision.allowed {
+            if token_user.is_none()
+                && let Err(err) = warm_token_cache(&req).await
+                && should_log_redis_warning()
+            {
+                warn!("Failed to warm token cache for rate limit: {err:#}");
+            }
+
             let mut service_response = next.call(req).await?;
 
             // Add rate limit headers

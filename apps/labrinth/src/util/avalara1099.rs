@@ -3,6 +3,7 @@ use crate::env::ENV;
 use crate::routes::ApiError;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
+use crate::util::http::HTTP_CLIENT;
 use anyhow::anyhow;
 use ariadne::ids::base62_impl::to_base62;
 use chrono::Datelike;
@@ -159,12 +160,9 @@ fn team_request(
 
     let url = url.trim_end_matches('/');
 
-    let client = reqwest::Client::new();
-
     Ok((
-        client
+        HTTP_CLIENT
             .request(method, format!("{url}/v1/{team}{route}"))
-            .header(reqwest::header::USER_AGENT, "Modrinth")
             .bearer_auth(key),
         company.to_string(),
     ))

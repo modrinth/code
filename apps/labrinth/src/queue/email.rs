@@ -12,13 +12,13 @@ use crate::models::v3::notifications::{
 use crate::routes::ApiError;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
+use crate::util::http::HTTP_CLIENT;
 use chrono::Utc;
 use futures::stream::{FuturesUnordered, StreamExt};
 use lettre::message::Mailbox;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::transport::smtp::client::{Tls, TlsParameters};
 use lettre::{AsyncSmtpTransport, AsyncTransport, Tokio1Executor};
-use reqwest::Client;
 use std::sync::Arc;
 use thiserror::Error;
 use tokio::sync::Mutex as TokioMutex;
@@ -119,7 +119,6 @@ pub enum MailError {
 #[derive(Clone)]
 pub struct EmailQueue {
     pg: PgPool,
-    client: reqwest::Client,
     redis: RedisPool,
     mailer: Arc<TokioMutex<Mailer>>,
     identity: templates::MailingIdentity,
@@ -127,20 +126,12 @@ pub struct EmailQueue {
 
 impl EmailQueue {
     /// Initializes the email queue from environment variables, and tests the SMTP connection.
-    ///
-    /// # Panic
-    ///
-    /// Panics if a TLS backend cannot be initialized by [`reqwest::ClientBuilder`].
     pub fn init(pg: PgPool, redis: RedisPool) -> Result<Self, MailError> {
         Ok(Self {
             pg,
             redis,
             mailer: Arc::new(TokioMutex::new(Mailer::Uninitialized)),
             identity: templates::MailingIdentity::from_env(),
-            client: Client::builder()
-                .user_agent("Modrinth")
-                .build()
-                .expect("Failed to build HTTP client"),
         })
     }
 
@@ -380,7 +371,7 @@ impl EmailQueue {
         let message = templates::build_email(
             txn,
             &self.redis,
-            &self.client,
+            &HTTP_CLIENT,
             user_id,
             &notification,
             &template,

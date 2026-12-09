@@ -234,6 +234,44 @@ impl PayoutStatus {
     }
 }
 
+#[derive(
+    Serialize,
+    Deserialize,
+    Copy,
+    Clone,
+    Eq,
+    PartialEq,
+    Debug,
+    derive_more::Display,
+    utoipa::ToSchema,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum PayoutRestriction {
+    /// User cannot withdraw any payouts, but can still earn it on their projects.
+    #[display("soft")]
+    Soft,
+    /// User cannot withdraw payouts, nor earn payouts on projects.
+    #[display("hard")]
+    Hard,
+}
+
+impl PayoutRestriction {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            PayoutRestriction::Soft => "soft",
+            PayoutRestriction::Hard => "hard",
+        }
+    }
+
+    pub fn from_string(string: &str) -> Option<PayoutRestriction> {
+        match string {
+            "soft" => Some(PayoutRestriction::Soft),
+            "hard" => Some(PayoutRestriction::Hard),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, utoipa::ToSchema)]
 pub struct PayoutMethod {
     pub id: String,

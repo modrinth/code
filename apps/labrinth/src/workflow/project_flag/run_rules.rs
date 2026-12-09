@@ -2,21 +2,20 @@ use std::{collections::BTreeMap, sync::Arc};
 
 use anyhow::{Context, Result, anyhow};
 
-use super::approve::ApprovalHandle;
 use super::run::RunSnapshot;
 use super::scan_cache::ProjectFlagScanKind;
 use crate::{
     database::{
         PgPool,
         models::{
-            DBProjectFlagRuleId, DBProjectId, ProjectFlagRunId,
+            DBProjectFlagRuleId, DBProjectFlagRunId, DBProjectId,
             project_flag_item::{
                 DBProjectFlagRunResult, PatternName, ProjectFlagRuleResult,
                 project_flag_ruleset_snapshot,
             },
         },
     },
-    models::projects::ProjectReviewOutcome,
+    models::projects::ReviewOutcome,
     queue::moderation::project_flag::{
         FlagContext, ProjectFlagEngine, ProjectRuleCall,
     },
@@ -31,8 +30,7 @@ pub(super) async fn reconcile_rules(
     pool: &PgPool,
     project_id: DBProjectId,
     ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    approval_workflow: Option<ApprovalHandle>,
+    outcome_due: bool,
 ) -> Result<()> {
     if !super::project_in_review(pool, project_id.into()).await? {
         return Ok(());
@@ -50,9 +48,7 @@ pub(super) async fn reconcile_rules(
         vec![project_id],
         snapshot,
         Some(ruleset_id),
-        approval_due,
-        None,
-        approval_workflow.as_ref(),
+        outcome_due,
     )
     .await
 }
@@ -66,40 +62,40 @@ struct PreparedRule {
 pub(super) async fn scan_batch(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    run_id: DBProjectFlagRunId,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
-    temporal: &temporalio_client::Client,
     ctx: &temporalio_sdk::activities::ActivityContext,
 ) -> Result<()> {
     scan_batch_inner(
         engine,
         pool,
-        run_id,
+        Some((run_id, ctx)),
         project_ids,
         snapshot,
         None,
         false,
-        Some((temporal, ctx)),
-        None,
     )
     .await
 }
 
+/// Evaluates rules for a batch of projects and persists the results.
+///
+/// `run` is set when scanning as part of a run, in which case results are only
+/// persisted if the activity has not been cancelled.
 async fn scan_batch_inner(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    run: Option<(
+        DBProjectFlagRunId,
+        &temporalio_sdk::activities::ActivityContext,
+    )>,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
     deployed_ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    guard: Option<(
-        &temporalio_client::Client,
-        &temporalio_sdk::activities::ActivityContext,
-    )>,
-    approval_workflow: Option<&ApprovalHandle>,
+    outcome_due: bool,
 ) -> Result<()> {
+    let run_id = run.map(|(id, _)| id);
     let snapshot_hash = if run_id.is_none() {
         Some(super::scan_cache::rules_input_hash(&snapshot)?)
     } else {
@@ -304,8 +300,7 @@ async fn scan_batch_inner(
                                 &result,
                                 ruleset_id,
                                 manifest_hash,
-                                approval_due,
-                                approval_workflow,
+                                outcome_due,
                             )
                             .await?;
                     }
@@ -334,7 +329,10 @@ async fn scan_batch_inner(
             }),
     );
     let result_count = results.len();
-    DBProjectFlagRunResult::upsert_many_guarded(results, pool, guard).await?;
+    DBProjectFlagRunResult::upsert_many(results, pool, || {
+        run.is_some_and(|(_, ctx)| ctx.is_cancelled())
+    })
+    .await?;
     tracing::info!(
         ?run_id,
         result_count,
@@ -362,7 +360,7 @@ fn evaluate_rules(
     rules: &[PreparedRule],
     mut context: FlagContext,
     scan_error: Option<String>,
-    run_id: Option<ProjectFlagRunId>,
+    run_id: Option<DBProjectFlagRunId>,
     project_id: DBProjectId,
 ) -> DBProjectFlagRunResult {
     let original_patterns = context
@@ -425,7 +423,7 @@ pub(crate) fn determine_project_review_outcome<'a>(
     in_review: bool,
     rules: impl IntoIterator<Item = &'a ProjectFlagRuleResult>,
     has_error: bool,
-) -> Option<ProjectReviewOutcome> {
+) -> Option<ReviewOutcome> {
     use crate::database::models::project_flag_item::{
         effective_project_flag_outcome, effective_project_flags,
     };
@@ -471,7 +469,7 @@ mod tests {
         let mut result = DBProjectFlagRunResult {
             run_id: None,
             project_id: DBProjectId(1),
-            proposed_review_outcome: Some(ProjectReviewOutcome::Approved),
+            proposed_review_outcome: Some(ReviewOutcome::Approved),
             rules: BTreeMap::new(),
             error: None,
         };
@@ -489,16 +487,10 @@ mod tests {
     fn processing_decisions_and_error_precedence() {
         use FlagOutcome::{ManualReview, Withheld};
         for (outcomes, expected) in [
-            (vec![], Some(ProjectReviewOutcome::Approved)),
+            (vec![], Some(ReviewOutcome::Approved)),
             (vec![ManualReview], None),
-            (
-                vec![Withheld, ManualReview],
-                Some(ProjectReviewOutcome::Withheld),
-            ),
-            (
-                vec![ManualReview, Withheld],
-                Some(ProjectReviewOutcome::Withheld),
-            ),
+            (vec![Withheld, ManualReview], Some(ReviewOutcome::Withheld)),
+            (vec![ManualReview, Withheld], Some(ReviewOutcome::Withheld)),
         ] {
             let rules = [rule(&outcomes, false)];
             assert_eq!(
@@ -525,7 +517,7 @@ mod tests {
         use crate::database::models::project_flag_item::PersistedProjectFlag;
         for (outcome, expected) in [
             (FlagOutcome::ManualReview, None),
-            (FlagOutcome::Withheld, Some(ProjectReviewOutcome::Withheld)),
+            (FlagOutcome::Withheld, Some(ReviewOutcome::Withheld)),
         ] {
             let original = serde_json::json!({
                 "key": "retained", "reason": "original reason",
@@ -583,7 +575,7 @@ mod tests {
         assert_eq!(resolved_original[0].flag.value, retained.value);
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, true),
@@ -601,13 +593,13 @@ mod tests {
         let combined = effective_project_flags([&current], [&retained, &other]);
         assert_eq!(
             effective_project_flag_outcome(true, &combined, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         let expired = effective_project_flags([], [&current]);
         assert!(expired.is_empty());
         assert_eq!(
             effective_project_flag_outcome(true, &expired, false),
-            Some(ProjectReviewOutcome::Approved)
+            Some(ReviewOutcome::Approved)
         );
     }
 

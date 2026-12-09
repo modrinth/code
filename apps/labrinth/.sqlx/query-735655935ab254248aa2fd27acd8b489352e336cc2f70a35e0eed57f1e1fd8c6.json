@@ -6,7 +6,7 @@
       {
         "ordinal": 0,
         "name": "run_id!",
-        "type_info": "Uuid",
+        "type_info": "Int8",
         "origin": {
           "Table": {
             "table": "project_flag_run_results",
@@ -53,7 +53,7 @@
     ],
     "parameters": {
       "Left": [
-        "UuidArray"
+        "Int8Array"
       ]
     },
     "nullable": [

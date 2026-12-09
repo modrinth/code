@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use crate::env::{DecisionsConfig, ENV, ProjectFlags};
 use crate::file_hosting::{FileHost, FileHostPublicity};
 use crate::routes::internal::globals::GLOBALS;
+use crate::util::http::AI_HTTP_CLIENT;
 use xredis::RedisPool;
 
 use super::image_scan::{
@@ -65,10 +66,7 @@ impl ModelScanner {
         file_host: Arc<dyn FileHost>,
     ) -> Self {
         Self {
-            http: Client::builder()
-                .redirect(reqwest::redirect::Policy::none())
-                .build()
-                .expect("failed to create model scanner HTTP client"),
+            http: AI_HTTP_CLIENT.clone(),
             config,
             redis,
             file_host,

@@ -4,9 +4,9 @@ use crate::models::ids::{
     CollectionId, CopyrightArchiveId, FileId, ImageId, NotificationId,
     OAuthAccessTokenId, OAuthClientAuthorizationId, OAuthClientId,
     OAuthRedirectUriId, OrganizationId, PasskeyId, PatId, PayoutId, ProductId,
-    ProductPriceId, ProjectFlagRuleId, ProjectId, ReportId, SessionId, TeamId,
-    TeamMemberId, ThreadId, ThreadIssueFacetId, ThreadIssueId, ThreadMessageId,
-    UserSubscriptionId, VersionId,
+    ProductPriceId, ProjectFlagRuleId, ProjectFlagRunId, ProjectId, ReportId,
+    SessionId, TeamId, TeamMemberId, ThreadId, ThreadIssueFacetId,
+    ThreadIssueId, ThreadMessageId, UserSubscriptionId, VersionId,
 };
 use anyhow::{Context, Result, anyhow};
 use ariadne::ids::base62_impl::to_base62;
@@ -313,4 +313,7 @@ generate_ids!(
     ProjectFlagId,
     "SELECT EXISTS(SELECT 1 FROM project_flags WHERE id=$1)"
 );
-id_type!(ProjectFlagRunId as uuid::Uuid);
+db_id_interface!(
+    ProjectFlagRunId,
+    generator: generate_project_flag_run_id @ "project_flag_runs",
+);

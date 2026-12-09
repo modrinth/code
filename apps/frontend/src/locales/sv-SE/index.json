@@ -1082,12 +1082,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Skicka in för granskning med svar"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Sätt till utkast"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Sätt till utkast med svar"
-  },
   "conversation-thread.action.withhold": {
     "message": "Tillhandahåll"
   },

@@ -809,12 +809,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Hantar untuk semakan dengan balasan"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Tetapkan kepada draf"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Tetapkan kepada draf dengan balasan"
-  },
   "conversation-thread.action.withhold": {
     "message": "Tahan"
   },
