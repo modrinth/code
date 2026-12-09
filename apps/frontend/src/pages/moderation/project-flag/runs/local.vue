@@ -21,12 +21,11 @@
 			@change-category="showCategory"
 			@select-project="projectId = $event"
 		>
-			<template #default="{ tuningRun, previewOutcomes, originalOutcomes }">
+			<template #default="{ tuningRun, previewOutcomes }">
 				<ReviewAccuracy
 					v-if="tuningRun && loaded.labels.size"
 					:labels="loaded.labels"
 					:outcomes="previewOutcomes"
-					:original-outcomes="originalOutcomes"
 					@show-projects="showProjects"
 				/>
 				<div

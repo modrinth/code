@@ -1,4 +1,9 @@
-import type { FlagComparison, FlagCondition, ProjectFlagRunResult } from '@modrinth/api-client'
+import type {
+	FlagComparison,
+	FlagCondition,
+	ProjectFlag,
+	ProjectFlagRunResult,
+} from '@modrinth/api-client'
 
 import { flagCondition } from './resolve-checks.ts'
 
@@ -28,7 +33,14 @@ export type Parameter = NumericParameter | BooleanParameter | StringParameter
 
 /** A flag key emitted by a rule, and the thresholds its condition compares against. */
 export type TuningFlag = { key: string; name: string; parameters: string[] }
-export type TuningRule = { id: string; name: string; flags: TuningFlag[]; parameters: Parameter[] }
+export type TuningRule = {
+	id: string
+	name: string
+	flags: TuningFlag[]
+	parameters: Parameter[]
+	/** Outcomes the rule's flags apply, most severe first. */
+	outcomes: ProjectFlag['flag_outcome'][]
+}
 
 const BIN_COUNT = 48
 const thresholdFormat = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 15 })
@@ -56,16 +68,23 @@ export function collectTuningParameters(rows: ProjectFlagRunResult[]) {
 		name: string
 		thresholds: Map<string, Observation>
 		flags: Map<string, { name: string; parameters: Set<string> }>
+		outcomes: Set<ProjectFlag['flag_outcome']>
 	}
 	const rules = new Map<string, RuleEntry>()
 	for (const row of rows) {
 		for (const [id, rule] of Object.entries(row.rules)) {
 			let entry = rules.get(id)
 			if (!entry) {
-				entry = { name: rule.name ?? id, thresholds: new Map(), flags: new Map() }
+				entry = {
+					name: rule.name ?? id,
+					thresholds: new Map(),
+					flags: new Map(),
+					outcomes: new Set(),
+				}
 				rules.set(id, entry)
 			}
 			for (const flag of rule.flags) {
+				entry.outcomes.add(flag.flag_outcome)
 				let flagEntry = entry.flags.get(flag.key)
 				if (!flagEntry) {
 					flagEntry = { name: flag.name ?? flag.key, parameters: new Set() }
@@ -103,7 +122,10 @@ export function collectTuningParameters(rows: ProjectFlagRunResult[]) {
 				parameters: [...parameters].sort((a, b) => a.localeCompare(b, 'en')),
 			}))
 			.sort((a, b) => a.name.localeCompare(b.name, 'en'))
-		tuningRules.push({ id: ruleId, name: rule.name, flags, parameters })
+		const outcomes = [...rule.outcomes].sort(
+			(a, b) => Number(b === 'withheld') - Number(a === 'withheld'),
+		)
+		tuningRules.push({ id: ruleId, name: rule.name, flags, parameters, outcomes })
 	}
 	tuningRules.sort((a, b) => a.name.localeCompare(b.name, 'en'))
 

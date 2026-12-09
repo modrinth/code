@@ -95,7 +95,22 @@
 							Edited
 						</span>
 					</span>
-					<FlagCountChange :counts="ruleCounts(rule)" />
+					<span class="flex shrink-0 items-center gap-2">
+						<span
+							v-for="outcome in rule.outcomes"
+							:key="outcome"
+							class="inline-flex items-center gap-1 rounded-full px-2 text-sm font-medium"
+							:class="
+								outcome === 'withheld'
+									? 'bg-highlight-orange text-orange'
+									: 'bg-highlight-purple text-purple'
+							"
+						>
+							<component :is="outcomeStyles[outcome].icon" class="size-3.5" aria-hidden="true" />
+							{{ tuningOutcomeLabels[outcome] }}
+						</span>
+						<FlagCountChange :counts="ruleCounts(rule)" />
+					</span>
 				</summary>
 				<div
 					v-if="expanded.has(rule.id)"
@@ -189,11 +204,11 @@ import {
 	BadgeCheckIcon,
 	ChevronRightIcon,
 	CopyIcon,
+	EyeOffIcon,
 	RotateCounterClockwiseIcon,
 	SearchIcon,
 	TagCategoryFlagIcon,
 	UploadIcon,
-	EyeOffIcon,
 } from '@modrinth/assets'
 import {
 	Button,
@@ -208,10 +223,11 @@ import {
 } from '@modrinth/ui'
 import type { Component } from 'vue'
 
+import ScanErrorBadge from '../scan-error-badge.vue'
 import FlagCountChange from './flag-count-change.vue'
 import ParameterControl from './parameter-control.vue'
 import type { TuningOutcome } from './resolve-checks'
-import ScanErrorBadge from '../scan-error-badge.vue'
+import { tuningOutcomeLabels } from './run-preview'
 import { parseThresholdJson, thresholdJsonKeys } from './threshold-json'
 import type { Parameter, TuningFlag, TuningRule } from './tuning-parameters'
 import { flagCountKey, type FlagCounts, type RunTuning } from './use-run-tuning'

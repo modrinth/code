@@ -17,38 +17,54 @@
 			</button>
 		</div>
 
-		<div v-for="group in groups" :key="group.title" class="flex flex-col gap-3">
-			<h4 class="m-0 font-semibold text-primary">{{ group.title }}</h4>
+		<div class="flex flex-col gap-3">
 			<div
-				v-for="row in group.rows"
+				v-for="row in rows"
 				:key="row.review"
 				class="grid grid-cols-[5rem_minmax(0,1fr)_14rem] items-center gap-3"
 			>
 				<span class="font-medium text-contrast">{{ row.label }}</span>
-				<div
-					class="flex h-2.5 overflow-hidden rounded-full bg-surface-4"
-					role="img"
-					:aria-label="row.summary"
-				>
+				<div class="flex min-w-0 flex-col gap-1.5">
 					<div
-						v-for="segment in row.segments"
-						:key="segment.outcome"
-						:class="[segment.color, segment.matches ? '' : 'opacity-30']"
-						:style="{ width: `${segment.share}%` }"
-						:title="`${segment.label}: ${segment.count.toLocaleString('en-US')}`"
-					/>
+						class="flex h-2.5 overflow-hidden rounded-full bg-surface-4"
+						role="img"
+						:aria-label="row.summary"
+					>
+						<div
+							v-for="segment in row.segments"
+							:key="segment.outcome"
+							:class="segment.color"
+							:style="{ width: `${segment.share}%` }"
+							:title="`${segment.label}: ${segment.count.toLocaleString('en-US')}`"
+						/>
+					</div>
+					<div class="flex text-xs tabular-nums text-secondary">
+						<div
+							v-for="segment in row.segments"
+							:key="segment.outcome"
+							class="flex min-w-0 justify-center"
+							:style="{ width: `${segment.share}%` }"
+						>
+							<span v-if="segment.count" class="flex items-center gap-1 whitespace-nowrap">
+								<CheckIcon
+									v-if="segment.matches"
+									class="size-3.5 shrink-0 text-green"
+									aria-label="Agrees with review"
+								/>
+								<XIcon
+									v-else
+									class="size-3.5 shrink-0 text-red"
+									aria-label="Disagrees with review"
+								/>
+								{{ segment.count.toLocaleString('en-US') }} ({{ Math.round(segment.share) }}%)
+							</span>
+						</div>
+					</div>
 				</div>
 				<div class="flex flex-col">
 					<span class="flex items-center gap-1.5">
 						<span class="font-semibold tabular-nums text-contrast">{{ row.percent }}%</span>
 						{{ row.goal }}
-						<span
-							v-if="row.delta"
-							class="rounded-full px-1.5 text-xs font-medium tabular-nums"
-							:class="row.delta > 0 ? 'bg-highlight-green text-green' : 'bg-highlight-red text-red'"
-						>
-							{{ row.delta > 0 ? '+' : '' }}{{ row.delta }} pts
-						</span>
 					</span>
 					<button
 						v-if="row.misses.length"
@@ -67,12 +83,13 @@
 				<span class="size-3 rounded-sm" :class="outcome.color" aria-hidden="true" />
 				{{ outcome.label }}
 			</li>
-			<li class="list-none">Faded parts disagree with the recorded review.</li>
 		</ul>
 	</section>
 </template>
 
 <script setup lang="ts">
+import { CheckIcon, XIcon } from '@modrinth/assets'
+
 import type { ReviewLabel } from './local-run'
 import type { TuningOutcome as Outcome } from './tuning/resolve-checks'
 
@@ -82,22 +99,31 @@ const props = defineProps<{
 	labels: ReadonlyMap<string, ReviewLabel>
 	/** Preview outcome per project at the current thresholds; null when evaluation errored. */
 	outcomes: ReadonlyMap<string, Outcome | null>
-	/** Preview outcome per project at the run's recorded thresholds. */
-	originalOutcomes: ReadonlyMap<string, Outcome | null>
 }>()
 
 const emit = defineEmits<{ showProjects: [ids: string[], label: string] }>()
 
 const outcomes = [
 	{ value: 'approved', label: 'Approved', color: 'bg-green' },
-	{ value: 'manual_review', label: 'Manual review', color: 'bg-orange' },
-	{ value: 'withheld', label: 'Withheld', color: 'bg-red' },
+	{ value: 'manual_review', label: 'Manual review', color: 'bg-purple' },
+	{ value: 'withheld', label: 'Withheld', color: 'bg-orange' },
 ] as const
 
-const reviews: { review: Review; label: string; wantsHold: boolean }[] = [
-	{ review: 'rejected', label: 'Rejected', wantsHold: true },
-	{ review: 'withheld', label: 'Withheld', wantsHold: true },
-	{ review: 'approved', label: 'Approved', wantsHold: false },
+/** Outcomes that agree with each recorded review. A rejected project should reach a moderator, not be withheld. */
+const reviews: { review: Review; label: string; correct: Outcome[]; goal: string }[] = [
+	{
+		review: 'rejected',
+		label: 'Rejected',
+		correct: ['manual_review'],
+		goal: 'sent to manual review',
+	},
+	{
+		review: 'withheld',
+		label: 'Withheld',
+		correct: ['manual_review', 'withheld'],
+		goal: 'held',
+	},
+	{ review: 'approved', label: 'Approved', correct: ['approved'], goal: 'approved' },
 ]
 
 function plural(count: number, noun: string) {
@@ -108,53 +134,41 @@ function percent(part: number, total: number) {
 	return total ? Math.round((part / total) * 100) : 0
 }
 
-function matches(outcome: Outcome, wantsHold: boolean) {
-	return wantsHold ? outcome !== 'approved' : outcome === 'approved'
-}
-
 const errored = computed(() =>
 	[...props.labels.keys()].filter((id) => (props.outcomes.get(id) ?? null) === null),
 )
 
 const rows = computed(() =>
-	reviews.flatMap(({ review, label, wantsHold }) => {
+	reviews.flatMap(({ review, label, correct, goal }) => {
 		const ids = [...props.labels].filter(([, value]) => value.review_outcome === review)
 		if (!ids.length) return []
 		const counts = { approved: 0, manual_review: 0, withheld: 0 }
 		const misses: string[] = []
-		let matched = 0
-		let originalTotal = 0
-		let originalMatched = 0
 		for (const [id] of ids) {
 			const outcome = props.outcomes.get(id) ?? null
-			if (outcome) {
-				counts[outcome]++
-				if (matches(outcome, wantsHold)) matched++
-				else misses.push(id)
-			}
-			const original = props.originalOutcomes.get(id) ?? null
-			if (original) {
-				originalTotal++
-				if (matches(original, wantsHold)) originalMatched++
-			}
+			if (!outcome) continue
+			counts[outcome]++
+			if (!correct.includes(outcome)) misses.push(id)
 		}
 		const total = counts.approved + counts.manual_review + counts.withheld
-		const value = percent(matched, total)
-		const goal = wantsHold ? 'held' : 'approved'
-		const missLabel = wantsHold
-			? `${plural(misses.length, 'project')} would be approved`
-			: `${plural(misses.length, 'project')} would be held (${counts.manual_review.toLocaleString('en-US')} manual review, ${counts.withheld.toLocaleString('en-US')} withheld)`
+		const value = percent(total - misses.length, total)
+		const wrong = outcomes.filter((outcome) => !correct.includes(outcome.value))
+		const wrongText = wrong.map((outcome) => outcome.label.toLowerCase()).join(' or ')
+		const wrongCounts = wrong
+			.filter((outcome) => counts[outcome.value])
+			.map(
+				(outcome) =>
+					`${counts[outcome.value].toLocaleString('en-US')} ${outcome.label.toLowerCase()}`,
+			)
 		return [
 			{
 				review,
 				label,
-				wantsHold,
 				goal,
 				percent: value,
-				delta: value - percent(originalMatched, originalTotal),
 				misses,
-				missLabel,
-				focusLabel: `${label} projects that would be ${wantsHold ? 'approved' : 'held'}`,
+				missLabel: `${plural(misses.length, 'project')} would be ${wrongText}${wrongCounts.length > 1 ? ` (${wrongCounts.join(', ')})` : ''}`,
+				focusLabel: `${label} projects that would be ${wrongText}`,
 				summary: `${label}: ${value}% ${goal}, ${outcomes
 					.map((outcome) => `${counts[outcome.value]} ${outcome.label.toLowerCase()}`)
 					.join(', ')}`,
@@ -164,17 +178,10 @@ const rows = computed(() =>
 					color: outcome.color,
 					count: counts[outcome.value],
 					share: total ? (counts[outcome.value] / total) * 100 : 0,
-					matches: matches(outcome.value, wantsHold),
+					matches: correct.includes(outcome.value),
 				})),
 			},
 		]
 	}),
-)
-
-const groups = computed(() =>
-	[
-		{ title: 'Catches bad projects', rows: rows.value.filter((row) => row.wantsHold) },
-		{ title: 'Leaves good projects alone', rows: rows.value.filter((row) => !row.wantsHold) },
-	].filter((group) => group.rows.length),
 )
 </script>
