@@ -512,7 +512,6 @@ pub(super) async fn collect_publish_snapshot(
 
 pub(super) async fn shared_versions_by_id(
     version_ids: &[String],
-    allow_missing: bool,
     state: &State,
 ) -> crate::Result<HashMap<String, crate::state::Version>> {
     let version_id_refs =
@@ -524,20 +523,6 @@ pub(super) async fn shared_versions_by_id(
         &state.api_semaphore,
     )
     .await?;
-
-    let fetched_ids = versions
-        .iter()
-        .map(|version| version.id.as_str())
-        .collect::<HashSet<_>>();
-    if !allow_missing
-        && let Some(missing) = version_ids
-            .iter()
-            .find(|id| !fetched_ids.contains(id.as_str()))
-    {
-        bail!(crate::ErrorKind::InputError(format!(
-            "shared content version {missing} was not found"
-        )));
-    }
     Ok(versions
         .into_iter()
         .map(|version| (version.id.clone(), version))
