@@ -746,18 +746,6 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "חיפוש {count, number} {contentType}..."
   },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "שם (Z-A)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "שם (Z-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "החדש קודם"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "הישן קודם"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "עדכון הכול"
   },
