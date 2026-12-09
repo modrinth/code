@@ -81,28 +81,34 @@ const updateLabel = computed(() => {
 	return formatMessage(messages.update)
 })
 let readyPillAnimationFrame: number | null = null
-watch([showUpdatePill, finishedDownloading], async ([show, ready], [wasShown, wasReady]) => {
-	if (readyPillAnimationFrame !== null) {
-		cancelAnimationFrame(readyPillAnimationFrame)
-		readyPillAnimationFrame = null
-	}
+// Runs immediately too, so the pill still fades in if the update finished downloading before this
+// component was mounted. Otherwise it would stay invisible (but clickable).
+watch(
+	[showUpdatePill, finishedDownloading],
+	async ([show, ready], [wasShown, wasReady] = []) => {
+		if (readyPillAnimationFrame !== null) {
+			cancelAnimationFrame(readyPillAnimationFrame)
+			readyPillAnimationFrame = null
+		}
 
-	if (!show || !ready) {
+		if (!show || !ready) {
+			animateReadyPill.value = false
+			return
+		}
+
+		if (wasShown && wasReady) {
+			return
+		}
+
 		animateReadyPill.value = false
-		return
-	}
-
-	if (wasShown && wasReady) {
-		return
-	}
-
-	animateReadyPill.value = false
-	await nextTick()
-	readyPillAnimationFrame = requestAnimationFrame(() => {
-		animateReadyPill.value = true
-		readyPillAnimationFrame = null
-	})
-})
+		await nextTick()
+		readyPillAnimationFrame = requestAnimationFrame(() => {
+			animateReadyPill.value = true
+			readyPillAnimationFrame = null
+		})
+	},
+	{ immediate: true },
+)
 async function handleUpdateClick() {
 	if (isUpdateDownloading.value) {
 		return
