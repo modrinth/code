@@ -39,6 +39,15 @@
 			id="recorded-issues-content"
 			class="flex max-h-[70vh] flex-col gap-4 overflow-y-auto px-[var(--spacing-card-bg)] pb-[var(--spacing-card-bg)]"
 		>
+			<p class="m-0 text-secondary">
+				For the projects with each issue, the top bar shows what moderators did and the bottom bar
+				what the rules would do. <span class="font-medium text-red">Let through</span> counts the
+				projects the rules would treat more leniently than moderators did: rejected or withheld
+				projects they would approve, and rejected projects they would only withhold. Issues with the
+				highest share let through come first; those with fewer than 10 rejected or withheld projects
+				go last. Projects that errored are left out.
+			</p>
+
 			<p v-if="!issues.length" class="m-0 text-secondary">
 				{{ search ? 'No recorded issues match your search.' : 'No recorded issues in this run.' }}
 			</p>
@@ -49,61 +58,77 @@
 					:key="issue.id"
 					class="w-full overflow-clip rounded-xl border border-solid border-surface-5 bg-surface-2"
 				>
-					<button
-						type="button"
-						class="flex !w-full items-start justify-between gap-3 px-3 py-2.5 text-left"
-						:aria-expanded="expanded.has(issue.id)"
-						@click="toggle(issue.id)"
-					>
-						<span class="flex min-h-6 min-w-0 grow items-center gap-2">
-							<ChevronRightIcon
-								class="size-4 shrink-0 transition-transform"
-								:class="{ 'rotate-90': expanded.has(issue.id) }"
-								aria-hidden="true"
-							/>
-							<span class="truncate font-medium text-contrast">{{ issue.title }}</span>
-							<code class="truncate text-xs text-secondary">{{ issue.id }}</code>
-						</span>
-						<span
-							class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 text-secondary"
-						>
-							{{ plural(issue.projects.length, 'project') }}
-							<OutcomeBadge
-								v-for="entry in issue.reviews"
-								:key="entry.outcome"
-								:outcome="entry.outcome"
-							>
-								<span class="tabular-nums">{{ entry.count.toLocaleString('en-US') }}</span>
-								<span class="mx-0.5 h-3.5 w-px bg-surface-5" aria-hidden="true" />
-								<span
-									v-if="entry.evaluated"
-									class="inline-flex items-center gap-0.5"
-									:class="accuracyColor(entry.correct / entry.evaluated)"
-									:title="`Rules got ${entry.correct.toLocaleString('en-US')} of ${entry.evaluated.toLocaleString('en-US')} predictions right`"
-								>
-									<CheckIcon class="size-3.5" aria-hidden="true" />
-									<span class="tabular-nums">{{ formatPercent(entry.correct / entry.evaluated) }}</span>
-									<span class="sr-only">predicted correctly</span>
-								</span>
-								<span v-else class="text-secondary">No predictions</span>
-							</OutcomeBadge>
-						</span>
-					</button>
-					<table v-if="expanded.has(issue.id)" class="w-full border-collapse text-left">
-						<thead
-							class="text-secondary [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-surface-2 [&_th]:shadow-[inset_0_-1px_0_var(--surface-5)]"
-						>
+					<table class="w-full border-collapse text-left">
+						<thead class="sticky top-0 z-10 bg-surface-2">
 							<tr>
+								<td colspan="6" class="p-0">
+									<button
+										type="button"
+										class="flex !w-full items-center justify-between gap-4 px-3 py-2.5 text-left"
+										:aria-expanded="expanded.has(issue.id)"
+										@click="toggle(issue.id, $event)"
+									>
+										<span class="flex min-h-6 min-w-0 grow items-center gap-2">
+											<ChevronRightIcon
+												class="size-4 shrink-0 transition-transform"
+												:class="{ 'rotate-90': expanded.has(issue.id) }"
+												aria-hidden="true"
+											/>
+											<span class="truncate font-medium text-contrast">{{ issue.title }}</span>
+											<code class="truncate text-xs text-secondary">{{ issue.id }}</code>
+										</span>
+										<span class="flex shrink-0 items-center gap-4 text-secondary">
+											<span class="w-24 text-right tabular-nums">
+												{{ plural(issue.projects.length, 'project') }}
+											</span>
+											<span class="hidden w-64 flex-col gap-1 sm:flex">
+												<span
+													v-for="bar in issue.bars"
+													:key="bar.label"
+													class="flex items-center gap-2"
+												>
+													<span class="w-12 text-xs">{{ bar.label }}</span>
+													<span
+														class="flex h-2.5 grow overflow-hidden rounded-full bg-surface-4"
+														role="img"
+														:aria-label="bar.summary"
+													>
+														<span
+															v-for="segment in bar.segments"
+															:key="segment.outcome"
+															v-tooltip="segment.tooltip"
+															:style="{ width: `${segment.share}%`, backgroundColor: segment.color }"
+														/>
+													</span>
+												</span>
+											</span>
+											<span
+												v-tooltip="issue.letThroughTooltip"
+												class="w-40 text-right tabular-nums"
+												:class="issue.letThrough ? 'text-red' : 'text-secondary'"
+											>
+												{{ issue.letThrough.toLocaleString('en-US') }} let through
+												<template v-if="issue.restricted">
+													({{ Math.round(letThroughRate(issue) * 100) }}%)
+												</template>
+											</span>
+										</span>
+									</button>
+								</td>
+							</tr>
+							<tr
+								v-if="expanded.has(issue.id)"
+								class="text-secondary [&_th]:shadow-[inset_0_-1px_0_var(--surface-5)]"
+							>
 								<th scope="col" class="px-3 py-2 font-medium">Project</th>
 								<th scope="col" class="px-3 py-2 font-medium">Review outcome</th>
 								<th scope="col" class="px-3 py-2 font-medium">Rules outcome</th>
-								<th scope="col" class="px-3 py-2 font-medium">Prediction matches actual</th>
 								<th scope="col" class="px-3 py-2 font-medium">All review issues</th>
 								<th scope="col" class="px-3 py-2 font-medium">Flags</th>
 								<th scope="col" class="px-3 py-2"><span class="sr-only">Open</span></th>
 							</tr>
 						</thead>
-						<tbody>
+						<tbody v-if="expanded.has(issue.id)">
 							<tr
 								v-for="project in issue.projects"
 								:key="project.id"
@@ -123,19 +148,14 @@
 									<OutcomeBadge :outcome="project.review" />
 								</td>
 								<td class="px-3 py-2">
-									<OutcomeBadge v-if="project.outcome" :outcome="project.outcome" />
-									<span v-else class="text-secondary">Errored</span>
-								</td>
-								<td class="px-3 py-2">
-									<span
-										v-if="project.outcome"
-										class="inline-flex items-center gap-1"
-										:class="project.agrees ? 'text-green' : 'text-red'"
-									>
-										<CheckIcon v-if="project.agrees" class="size-4" aria-label="Match" />
-										<XIcon v-else class="size-4" aria-label="Mismatch" />
+									<span class="flex flex-col items-start gap-1">
+										<OutcomeBadge v-if="project.outcome" :outcome="project.outcome" />
+										<span v-else class="text-secondary">Errored</span>
+										<span v-if="project.letThrough" class="font-medium text-red">Let through</span>
+										<span v-if="project.wronglyWithheld" class="font-medium text-orange">
+											Incorrectly withheld
+										</span>
 									</span>
-									<span v-else class="text-secondary">—</span>
 								</td>
 								<td class="px-3 py-2 text-secondary">
 									<ul v-if="project.issues.length" class="m-0 list-disc pl-4">
@@ -172,14 +192,14 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
-import { CheckIcon, ChevronRightIcon, ScaleIcon, SearchIcon, XIcon } from '@modrinth/assets'
+import { ChevronRightIcon, ScaleIcon, SearchIcon } from '@modrinth/assets'
 import { ButtonLink, Input } from '@modrinth/ui'
 
 import { issueTitles } from './issue-titles'
 import type { ReviewLabel } from './local-run'
 import OutcomeBadge from './outcome-badge.vue'
-import { isCorrect } from './review-correctness'
-import type { TuningOutcome } from './tuning/resolve-checks'
+import { outcomeStyles } from './tuning/outcome-styles'
+import { type TuningOutcome, tuningOutcomes } from './tuning/resolve-checks'
 
 type Review = ReviewLabel['review_outcome']
 
@@ -195,41 +215,61 @@ const open = ref(false)
 const search = ref('')
 const expanded = ref(new Set<string>())
 
-function toggle(id: string) {
+async function toggle(id: string, event: MouseEvent) {
+	const button = event.currentTarget as HTMLButtonElement
 	const next = new Set(expanded.value)
-	if (!next.delete(id)) next.add(id)
+	const collapsing = next.delete(id)
+	if (!collapsing) next.add(id)
 	expanded.value = next
+
+	if (collapsing) {
+		await nextTick()
+		button.scrollIntoView({ block: 'nearest' })
+	}
 }
 
 function plural(count: number, noun: string) {
 	return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`
 }
 
-function formatPercent(ratio: number) {
-	return `${Math.round(ratio * 100)}%`
+/** Whether the rules would deal with the project more leniently than moderators did: approving a rejected or withheld project, or only withholding a rejected one. */
+function isLetThrough(review: Review, outcome: TuningOutcome | null) {
+	if (review === 'rejected') return outcome === 'approved' || outcome === 'withhold'
+	if (review === 'withheld') return outcome === 'approved'
+	return false
 }
 
-function accuracyColor(ratio: number) {
-	if (ratio < 0.5) return 'text-red'
-	if (ratio < 0.75) return 'text-orange'
-	return 'text-green'
+/** The rules outcome that matches each review, so both bars share colours and order. */
+const reviewAsOutcome: Record<Review, TuningOutcome> = {
+	rejected: 'reject',
+	withheld: 'withhold',
+	approved: 'approved',
 }
 
-/** Project and prediction counts per review outcome, most common first. */
-function reviewTally(
-	projects: readonly { review: Review; outcome: TuningOutcome | null; agrees: boolean }[],
+/** One bar segment per outcome, in precedence order, with a tooltip built from its count. */
+function outcomeBar(
+	label: string,
+	outcomes: readonly TuningOutcome[],
+	describe: (count: number, outcome: TuningOutcome) => string,
 ) {
-	const counts = new Map<Review, { count: number; evaluated: number; correct: number }>()
-	for (const { review, outcome, agrees } of projects) {
-		const entry = counts.get(review) ?? { count: 0, evaluated: 0, correct: 0 }
-		entry.count += 1
-		if (outcome !== null) entry.evaluated += 1
-		if (agrees) entry.correct += 1
-		counts.set(review, entry)
-	}
-	return [...counts]
-		.map(([outcome, entry]) => ({ outcome, ...entry }))
-		.sort((a, b) => b.count - a.count)
+	const counts = new Map<TuningOutcome, number>()
+	for (const outcome of outcomes) counts.set(outcome, (counts.get(outcome) ?? 0) + 1)
+	const segments = tuningOutcomes
+		.filter((outcome) => counts.has(outcome))
+		.map((outcome) => {
+			const count = counts.get(outcome)!
+			return {
+				outcome,
+				count,
+				share: (count / outcomes.length) * 100,
+				color: outcomeStyles[outcome].fill,
+				tooltip: describe(count, outcome),
+			}
+		})
+	const summary = segments.length
+		? `${label}: ${segments.map(({ count, outcome }) => describe(count, outcome)).join(', ')}`
+		: `${label}: no projects with a prediction`
+	return { label, segments, summary }
 }
 
 const resultsById = computed(
@@ -251,25 +291,63 @@ const allIssues = computed(() => {
 			const label = props.labels.get(id)!
 			const review = label.review_outcome
 			const outcome = props.outcomes.get(id) ?? null
-			const flags = [...new Set(row?.effective_flags.map((flag) => flag.name ?? flag.key))]
 			return {
 				id,
 				title: row?.project.title ?? id,
 				review,
 				outcome,
-				agrees: isCorrect(review, outcome),
+				letThrough: isLetThrough(review, outcome),
+				wronglyWithheld: review === 'approved' && outcome === 'withhold',
 				issues: (label.issue_ids ?? []).map((other) => issueTitles.get(other) ?? other),
-				flags,
+				flags: [...new Set(row?.effective_flags.map((flag) => flag.name ?? flag.key))],
 			}
 		})
+		const predicted = projects.filter((project) => project.outcome !== null)
+		const letThrough = projects.filter((project) => project.letThrough).length
+		const restricted = predicted.filter((project) => project.review !== 'approved').length
 		return {
 			id: issue,
 			title: issueTitles.get(issue) ?? issue,
-			projects: projects.sort((a, b) => Number(a.agrees) - Number(b.agrees)),
-			reviews: reviewTally(projects),
+			projects: projects.sort((a, b) => Number(b.letThrough) - Number(a.letThrough)),
+			bars: [
+				outcomeBar(
+					'Review',
+					predicted.map((project) => reviewAsOutcome[project.review]),
+					(count, outcome) =>
+						`${plural(count, 'project')} ${outcomeStyles[outcome].noun} by moderators`,
+				),
+				outcomeBar(
+					'Rules',
+					predicted.map((project) => project.outcome!),
+					(count, outcome) =>
+						`${plural(count, 'project')} would be ${outcomeStyles[outcome].noun} by the rules`,
+				),
+			],
+			letThrough,
+			restricted,
+			letThroughTooltip: restricted
+				? `${letThrough.toLocaleString('en-US')} of the ${plural(restricted, 'project')} moderators rejected or withheld for this issue`
+				: 'No rejected or withheld projects with a prediction',
 		}
 	})
 })
+
+/** Fewer rejected or withheld projects than this are too few for an issue's let-through rate to rank it. */
+const MIN_RATE_SAMPLE = 10
+
+function letThroughRate(issue: { letThrough: number; restricted: number }) {
+	return issue.restricted ? issue.letThrough / issue.restricted : 0
+}
+
+/** Ranks issues by let-through rate, since it holds up better than the count when the sample over-represents some issues. Issues with too few projects to judge go last. */
+function compareIssues(a: (typeof allIssues.value)[number], b: (typeof allIssues.value)[number]) {
+	return (
+		Number(b.restricted >= MIN_RATE_SAMPLE) - Number(a.restricted >= MIN_RATE_SAMPLE) ||
+		letThroughRate(b) - letThroughRate(a) ||
+		b.letThrough - a.letThrough ||
+		a.id.localeCompare(b.id, 'en')
+	)
+}
 
 const issues = computed(() => {
 	const term = search.value.trim().toLowerCase()
@@ -278,6 +356,6 @@ const issues = computed(() => {
 			(issue) =>
 				!term || issue.id.toLowerCase().includes(term) || issue.title.toLowerCase().includes(term),
 		)
-		.sort((a, b) => b.projects.length - a.projects.length || a.id.localeCompare(b.id, 'en'))
+		.sort(compareIssues)
 })
 </script>
