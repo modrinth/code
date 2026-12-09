@@ -347,9 +347,7 @@
 										</div>
 									</div>
 
-									<div
-										class="flex flex-col justify-between gap-4 sm:flex-row"
-									>
+									<div class="flex flex-col justify-between gap-4 sm:flex-row">
 										<div class="flex flex-col gap-2">
 											<h3 class="m-0 mb-1 text-xl font-semibold leading-none">
 												{{
