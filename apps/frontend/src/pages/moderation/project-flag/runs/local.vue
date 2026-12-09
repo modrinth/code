@@ -21,12 +21,18 @@
 			@change-category="showCategory"
 			@select-project="projectId = $event"
 		>
-			<template #default="{ tuningRun, previewOutcomes }">
+			<template #default="{ tuningRun, previewOutcomes, previewResults }">
 				<ReviewAccuracy
 					v-if="tuningRun && loaded.labels.size"
 					:labels="loaded.labels"
 					:outcomes="previewOutcomes"
 					@show-projects="showProjects"
+				/>
+				<RecordedIssues
+					v-if="loaded.labels.size"
+					:labels="loaded.labels"
+					:outcomes="previewOutcomes"
+					:results="previewResults ?? loaded.local.results"
 				/>
 				<div
 					v-if="focus"
@@ -55,6 +61,7 @@
 import { ChevronLeftIcon } from '@modrinth/assets'
 
 import { openedLocalRun } from '~/components/ui/moderation/project-flag/local-run'
+import RecordedIssues from '~/components/ui/moderation/project-flag/recorded-issues.vue'
 import ReviewAccuracy from '~/components/ui/moderation/project-flag/review-accuracy.vue'
 import RunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'
 

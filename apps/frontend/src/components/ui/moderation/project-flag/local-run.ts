@@ -1,6 +1,10 @@
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
 import { shallowRef } from 'vue'
 
+import { tuningOutcomes } from './tuning/resolve-checks'
+
+const draftOutcomeNames = new Set<string>(tuningOutcomes)
+
 export interface ReviewLabel {
 	review_outcome: 'approved' | 'rejected' | 'withheld'
 	issue_ids: string[] | null
@@ -39,6 +43,9 @@ function flag(value: unknown) {
 		record(value) &&
 		typeof value.key === 'string' &&
 		(value.flag_outcome === 'manual_review' || value.flag_outcome === 'withheld') &&
+		(value.draft_flag_outcome == null ||
+			(value.draft_flag_outcome !== 'approved' &&
+				draftOutcomeNames.has(String(value.draft_flag_outcome)))) &&
 		(value.flag_when == null || condition(value.flag_when)) &&
 		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition))) &&
 		(value.details == null || (Array.isArray(value.details) && value.details.every(record)))

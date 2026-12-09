@@ -65,18 +65,18 @@ export function useRunDataOptions() {
 				if (!view || !clipboard) throw new Error('Clipboard unavailable')
 				const value = getText()
 				if (typeof value !== 'string' && view.ClipboardItem && clipboard.write) {
-				const text = value.then((data) =>
-					typeof data === 'string'
-						? new Blob([data], { type: 'text/plain' })
-						: data.slice(0, data.size, 'text/plain'),
-				)
+					const text = value.then((data) =>
+						typeof data === 'string'
+							? new Blob([data], { type: 'text/plain' })
+							: data.slice(0, data.size, 'text/plain'),
+					)
 					await Promise.all([
 						text,
 						clipboard.write([new view.ClipboardItem({ 'text/plain': text })]),
 					])
 				} else {
-				const text = await value
-				await clipboard.writeText(typeof text === 'string' ? text : await text.text())
+					const text = await value
+					await clipboard.writeText(typeof text === 'string' ? text : await text.text())
 				}
 				addNotification({ title: success, type: 'success' })
 			} catch {

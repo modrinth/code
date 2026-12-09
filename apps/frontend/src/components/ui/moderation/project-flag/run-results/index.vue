@@ -5,6 +5,7 @@
 		:flagged-count="tabCounts.flagged"
 		:tuning-run="tuningRun"
 		:preview-outcomes="tuning.outcomes.value"
+		:preview-results="tuning.preview.value"
 	/>
 	<TuningPanel
 		v-if="canTune && rawResults"

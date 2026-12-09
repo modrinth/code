@@ -2,7 +2,14 @@ import type { FlagComparison, ProjectFlagRunResult } from '@modrinth/api-client'
 import { useLocalStorage } from '@vueuse/core'
 import { computed, type MaybeRefOrGetter, shallowRef, toValue } from 'vue'
 
-import { projectOutcome, type RuleThresholds, type TuningOutcome, wouldFlag } from './resolve-checks'
+import {
+	projectOutcome,
+	type RuleThresholds,
+	strongerOutcome,
+	type TuningOutcome,
+	tuningOutcomes,
+	wouldFlag,
+} from './resolve-checks'
 import { previewResult } from './run-preview'
 import type { ThresholdEntry } from './threshold-json'
 import { collectTuningParameters, type Parameter } from './tuning-parameters'
@@ -15,7 +22,7 @@ export function flagCountKey(ruleId: string, flagKey: string) {
 }
 
 function countOutcomes(rows: { outcome: TuningOutcome | null }[] | undefined): OutcomeCounts {
-	const counts: OutcomeCounts = { approved: 0, manual_review: 0, withheld: 0 }
+	const counts = Object.fromEntries(tuningOutcomes.map((outcome) => [outcome, 0])) as OutcomeCounts
 	for (const { outcome } of rows ?? []) if (outcome) counts[outcome]++
 	return counts
 }
@@ -238,12 +245,7 @@ export function useRunTuning(
 			draftRows.value.map(({ row, previous, unaffected }) => {
 				const result = previewResult(row, overrides)
 				if (previous && result.outcome) {
-					const next =
-						unaffected === 'withheld' || result.outcome === 'withheld'
-							? 'withheld'
-							: unaffected === 'manual_review' || result.outcome === 'manual_review'
-								? 'manual_review'
-								: 'approved'
+					const next = strongerOutcome(unaffected, result.outcome)
 					outcomes[previous]--
 					outcomes[next]++
 				}

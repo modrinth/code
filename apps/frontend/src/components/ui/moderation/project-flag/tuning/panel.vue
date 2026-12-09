@@ -100,16 +100,25 @@
 							v-for="outcome in rule.outcomes"
 							:key="outcome"
 							class="inline-flex items-center gap-1 rounded-full px-2 text-sm font-medium"
-							:class="
-								outcome === 'withheld'
-									? 'bg-highlight-orange text-orange'
-									: 'bg-highlight-purple text-purple'
-							"
+							:class="outcomeStyles[outcome].badge"
 						>
 							<component :is="outcomeStyles[outcome].icon" class="size-3.5" aria-hidden="true" />
 							{{ tuningOutcomeLabels[outcome] }}
+							<template v-if="rule.outcomes.length === 1">
+								<span aria-hidden="true">·</span>
+								<span
+									class="tabular-nums"
+									:title="
+										ruleCounts(rule).tuned === ruleCounts(rule).original
+											? undefined
+											: `Was ${ruleCounts(rule).original.toLocaleString('en-US')}`
+									"
+								>
+									{{ ruleCounts(rule).tuned.toLocaleString('en-US') }}
+								</span>
+							</template>
 						</span>
-						<FlagCountChange :counts="ruleCounts(rule)" />
+						<FlagCountChange v-if="rule.outcomes.length !== 1" :counts="ruleCounts(rule)" />
 					</span>
 				</summary>
 				<div
@@ -201,13 +210,10 @@
 
 <script setup lang="ts">
 import {
-	BadgeCheckIcon,
 	ChevronRightIcon,
 	CopyIcon,
-	EyeOffIcon,
 	RotateCounterClockwiseIcon,
 	SearchIcon,
-	TagCategoryFlagIcon,
 	UploadIcon,
 } from '@modrinth/assets'
 import {
@@ -221,12 +227,11 @@ import {
 	TagItem,
 	Textarea,
 } from '@modrinth/ui'
-import type { Component } from 'vue'
-
 import ScanErrorBadge from '../scan-error-badge.vue'
 import FlagCountChange from './flag-count-change.vue'
 import ParameterControl from './parameter-control.vue'
-import type { TuningOutcome } from './resolve-checks'
+import { outcomeStyles } from './outcome-styles'
+import { tuningOutcomes } from './resolve-checks'
 import { tuningOutcomeLabels } from './run-preview'
 import { parseThresholdJson, thresholdJsonKeys } from './threshold-json'
 import type { Parameter, TuningFlag, TuningRule } from './tuning-parameters'
@@ -386,22 +391,12 @@ function ruleCounts(rule: TuningRule): FlagCounts {
 	)
 }
 
-const outcomeStyles: Record<TuningOutcome, { icon: Component; color: string; noun: string }> = {
-	withheld: { icon: EyeOffIcon, color: 'var(--color-orange)', noun: 'withheld' },
-	manual_review: {
-		icon: TagCategoryFlagIcon,
-		color: 'var(--color-purple)',
-		noun: 'sent to manual review',
-	},
-	approved: { icon: BadgeCheckIcon, color: 'var(--color-green)', noun: 'approved' },
-}
-
 const percentFormatter = new Intl.NumberFormat('en-US', { style: 'percent' })
 
 const stats = computed(() => {
 	const { original, tuned: counts } = props.tuning.outcomeCounts.value
 	const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
-	return (Object.keys(outcomeStyles) as TuningOutcome[]).map((outcome) => {
+	return tuningOutcomes.flatMap((outcome) => {
 		const count = counts[outcome]
 		const formatted = count.toLocaleString('en-US')
 		const percentage = percentFormatter.format(total === 0 ? 0 : count / total)
@@ -409,12 +404,15 @@ const stats = computed(() => {
 		const change = delta
 			? `, ${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString('en-US')} compared to the run`
 			: ''
-		return {
-			outcome,
-			label: `${formatted} ${outcome.replace('_', ' ')} (${percentage})`,
-			tooltip: `${formatted} ${count === 1 ? 'project' : 'projects'} ${outcomeStyles[outcome].noun} (${percentage})${change}`,
-			...outcomeStyles[outcome],
-		}
+		if (!count && !original[outcome] && outcome !== 'approved') return []
+		return [
+			{
+				outcome,
+				label: `${formatted} ${tuningOutcomeLabels[outcome].toLowerCase()} (${percentage})`,
+				tooltip: `${formatted} ${count === 1 ? 'project' : 'projects'} ${outcomeStyles[outcome].noun} (${percentage})${change}`,
+				...outcomeStyles[outcome],
+			},
+		]
 	})
 })
 </script>

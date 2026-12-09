@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import type {
 	Check,
+	DraftFlagOutcome,
 	FlagCondition,
 	LegacyFlagCondition,
 	ProjectFlagRunResult,
@@ -104,13 +105,28 @@ test('combines checks with AND and accepts flags with no checks', () => {
 	assert.equal(flagPasses({ checks: [score, age] }, { score: 0.9, age: 3 }), false)
 })
 
+test('ranks draft outcomes by precedence', () => {
+	const flag = (draft_flag_outcome: DraftFlagOutcome) =>
+		({ flag_outcome: 'manual_review', draft_flag_outcome }) as const
+	assert.equal(projectOutcome([flag('manual_review_low'), flag('withhold')], {}), 'withhold')
+	assert.equal(
+		projectOutcome([flag('withhold'), flag('manual_review_high')], {}),
+		'manual_review_high',
+	)
+	assert.equal(projectOutcome([flag('manual_review_high'), flag('reject')], {}), 'reject')
+	assert.equal(
+		projectOutcome([flag('reject'), flag('manual_review_always')], {}),
+		'manual_review_always',
+	)
+})
+
 test('calculates approval, manual review, and withheld outcomes from passing flags', () => {
 	const review = { flag_outcome: 'manual_review' } as const
 	const withheld = { flag_outcome: 'withheld', checks: [score] } as const
 	assert.equal(projectOutcome([], {}), 'approved')
 	assert.equal(projectOutcome([withheld], {}), 'approved')
-	assert.equal(projectOutcome([review, withheld], {}), 'manual_review')
-	assert.equal(projectOutcome([review, withheld], { score: 0.9 }), 'withheld')
+	assert.equal(projectOutcome([review, withheld], {}), 'manual_review_low')
+	assert.equal(projectOutcome([review, withheld], { score: 0.9 }), 'withhold')
 })
 
 test('matches candidate output emitted by flags::resolve_flag_candidates with tuning enabled', () => {
@@ -257,7 +273,7 @@ test('resolves nested conditions after overriding a threshold', () => {
 	)
 	assert.equal(
 		projectOutcome([{ flag_when: condition, flag_outcome: 'withheld' }], { score: 0.9 }),
-		'withheld',
+		'withhold',
 	)
 	const normalized = flagCondition({ flag_when: condition })
 	assert.ok(normalized && 'all' in normalized)

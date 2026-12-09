@@ -1,11 +1,12 @@
 import type {
+	DraftFlagOutcome,
 	FlagComparison,
 	FlagCondition,
 	ProjectFlag,
 	ProjectFlagRunResult,
 } from '@modrinth/api-client'
 
-import { flagCondition } from './resolve-checks.ts'
+import { draftOutcome, flagCondition, tuningOutcomes } from './resolve-checks.ts'
 
 type Op = FlagComparison['op']
 type BaseParameter = { name: string; ruleId: string; ruleName: string; ops: Op[] }
@@ -39,7 +40,7 @@ export type TuningRule = {
 	flags: TuningFlag[]
 	parameters: Parameter[]
 	/** Outcomes the rule's flags apply, most severe first. */
-	outcomes: ProjectFlag['flag_outcome'][]
+	outcomes: DraftFlagOutcome[]
 }
 
 const BIN_COUNT = 48
@@ -68,7 +69,7 @@ export function collectTuningParameters(rows: ProjectFlagRunResult[]) {
 		name: string
 		thresholds: Map<string, Observation>
 		flags: Map<string, { name: string; parameters: Set<string> }>
-		outcomes: Set<ProjectFlag['flag_outcome']>
+		outcomes: Set<DraftFlagOutcome>
 	}
 	const rules = new Map<string, RuleEntry>()
 	for (const row of rows) {
@@ -84,7 +85,7 @@ export function collectTuningParameters(rows: ProjectFlagRunResult[]) {
 				rules.set(id, entry)
 			}
 			for (const flag of rule.flags) {
-				entry.outcomes.add(flag.flag_outcome)
+				entry.outcomes.add(draftOutcome(flag))
 				let flagEntry = entry.flags.get(flag.key)
 				if (!flagEntry) {
 					flagEntry = { name: flag.name ?? flag.key, parameters: new Set() }
@@ -123,7 +124,7 @@ export function collectTuningParameters(rows: ProjectFlagRunResult[]) {
 			}))
 			.sort((a, b) => a.name.localeCompare(b.name, 'en'))
 		const outcomes = [...rule.outcomes].sort(
-			(a, b) => Number(b === 'withheld') - Number(a === 'withheld'),
+			(a, b) => tuningOutcomes.indexOf(a) - tuningOutcomes.indexOf(b),
 		)
 		tuningRules.push({ id: ruleId, name: rule.name, flags, parameters, outcomes })
 	}

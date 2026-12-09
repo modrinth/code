@@ -1,4 +1,5 @@
 import type {
+	DraftFlagOutcome,
 	FlagComparison,
 	FlagCondition,
 	LegacyFlagCondition,
@@ -7,7 +8,36 @@ import type {
 
 export type Thresholds = Readonly<Record<string, FlagComparison['rule_value']>>
 export type RuleThresholds = Readonly<Partial<Record<string, Thresholds>>>
-export type TuningOutcome = 'approved' | 'manual_review' | 'withheld'
+export type TuningOutcome = DraftFlagOutcome | 'approved'
+
+/** Project outcomes from most to least precedent. */
+export const tuningOutcomes: readonly TuningOutcome[] = [
+	'manual_review_always',
+	'reject',
+	'manual_review_high',
+	'withhold',
+	'manual_review_low',
+	'approved',
+]
+
+/** The outcome a flag drafts, falling back to its backend outcome for flags without a draft. */
+export function draftOutcome(
+	flag: Pick<ProjectFlag, 'flag_outcome' | 'draft_flag_outcome'>,
+): DraftFlagOutcome {
+	return (
+		flag.draft_flag_outcome ?? (flag.flag_outcome === 'withheld' ? 'withhold' : 'manual_review_low')
+	)
+}
+
+/** The more precedent of two outcomes. */
+export function strongerOutcome(a: TuningOutcome, b: TuningOutcome): TuningOutcome {
+	return tuningOutcomes.indexOf(a) <= tuningOutcomes.indexOf(b) ? a : b
+}
+
+/** Outcomes that hold a project back from approval. */
+export function isHeld(outcome: TuningOutcome) {
+	return outcome !== 'approved'
+}
 
 type CandidateResult = Pick<ProjectFlag, 'would_flag' | 'passed'>
 type CandidateCondition = Pick<ProjectFlag, 'flag_when' | 'checks'>
@@ -107,14 +137,14 @@ export function flagPasses(
 }
 
 export function projectOutcome(
-	flags: (CandidateCondition & CandidateResult & Pick<ProjectFlag, 'flag_outcome'>)[],
+	flags: (CandidateCondition &
+		CandidateResult &
+		Pick<ProjectFlag, 'flag_outcome' | 'draft_flag_outcome'>)[],
 	thresholds: Thresholds,
 ): TuningOutcome {
 	let outcome: TuningOutcome = 'approved'
 	for (const flag of flags) {
-		if (!flagPasses(flag, thresholds)) continue
-		if (flag.flag_outcome === 'withheld') return 'withheld'
-		outcome = 'manual_review'
+		if (flagPasses(flag, thresholds)) outcome = strongerOutcome(outcome, draftOutcome(flag))
 	}
 	return outcome
 }

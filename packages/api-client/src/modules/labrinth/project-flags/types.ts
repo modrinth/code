@@ -87,6 +87,14 @@ export interface ProjectFlagEvaluationResult extends ProjectFlagEvaluation {
 
 export type FlagOutcome = 'withheld' | 'manual_review'
 
+/** Review outcomes rules can draft before the backend supports them. */
+export type DraftFlagOutcome =
+	| 'manual_review_always'
+	| 'reject'
+	| 'manual_review_high'
+	| 'withhold'
+	| 'manual_review_low'
+
 /** A comparison recorded by an older tuning run. */
 export type Check = {
 	param: string
@@ -120,6 +128,8 @@ type SuggestedIssue = { issue_id: string; issue_toggle_ids?: string[] }
 export interface ProjectFlag {
 	key: string
 	flag_outcome: FlagOutcome
+	/** The outcome the rule intends, kept alongside the closest outcome the backend supports. */
+	draft_flag_outcome?: DraftFlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
 	name?: string

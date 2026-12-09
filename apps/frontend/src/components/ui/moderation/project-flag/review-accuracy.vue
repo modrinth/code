@@ -33,8 +33,7 @@
 						<div
 							v-for="segment in row.segments"
 							:key="segment.outcome"
-							:class="segment.color"
-							:style="{ width: `${segment.share}%` }"
+							:style="{ width: `${segment.share}%`, backgroundColor: segment.color }"
 							:title="`${segment.label}: ${segment.count.toLocaleString('en-US')}`"
 						/>
 					</div>
@@ -80,7 +79,11 @@
 
 		<ul class="m-0 flex flex-wrap gap-4 p-0 text-secondary" aria-label="Legend">
 			<li v-for="outcome in outcomes" :key="outcome.value" class="flex items-center gap-1.5">
-				<span class="size-3 rounded-sm" :class="outcome.color" aria-hidden="true" />
+				<span
+					class="size-3 rounded-sm"
+					:style="{ backgroundColor: outcome.color }"
+					aria-hidden="true"
+				/>
 				{{ outcome.label }}
 			</li>
 		</ul>
@@ -91,7 +94,9 @@
 import { CheckIcon, XIcon } from '@modrinth/assets'
 
 import type { ReviewLabel } from './local-run'
-import type { TuningOutcome as Outcome } from './tuning/resolve-checks'
+import { outcomeStyles } from './tuning/outcome-styles'
+import { type TuningOutcome as Outcome, tuningOutcomes } from './tuning/resolve-checks'
+import { tuningOutcomeLabels } from './tuning/run-preview'
 
 type Review = ReviewLabel['review_outcome']
 
@@ -103,24 +108,26 @@ const props = defineProps<{
 
 const emit = defineEmits<{ showProjects: [ids: string[], label: string] }>()
 
-const outcomes = [
-	{ value: 'approved', label: 'Approved', color: 'bg-green' },
-	{ value: 'manual_review', label: 'Manual review', color: 'bg-purple' },
-	{ value: 'withheld', label: 'Withheld', color: 'bg-orange' },
-] as const
+const outcomes = tuningOutcomes.map((value) => ({
+	value,
+	label: tuningOutcomeLabels[value],
+	color: outcomeStyles[value].fill,
+}))
 
-/** Outcomes that agree with each recorded review. A rejected project should reach a moderator, not be withheld. */
+const manualReview: Outcome[] = ['manual_review_always', 'manual_review_high', 'manual_review_low']
+
+/** Outcomes that agree with each recorded review. A rejected project should be rejected or reach a moderator, not be withheld. */
 const reviews: { review: Review; label: string; correct: Outcome[]; goal: string }[] = [
 	{
 		review: 'rejected',
 		label: 'Rejected',
-		correct: ['manual_review'],
-		goal: 'sent to manual review',
+		correct: ['reject', ...manualReview],
+		goal: 'rejected or sent to manual review',
 	},
 	{
 		review: 'withheld',
 		label: 'Withheld',
-		correct: ['manual_review', 'withheld'],
+		correct: ['withhold', ...manualReview],
 		goal: 'held',
 	},
 	{ review: 'approved', label: 'Approved', correct: ['approved'], goal: 'approved' },
@@ -142,7 +149,10 @@ const rows = computed(() =>
 	reviews.flatMap(({ review, label, correct, goal }) => {
 		const ids = [...props.labels].filter(([, value]) => value.review_outcome === review)
 		if (!ids.length) return []
-		const counts = { approved: 0, manual_review: 0, withheld: 0 }
+		const counts = Object.fromEntries(tuningOutcomes.map((outcome) => [outcome, 0])) as Record<
+			Outcome,
+			number
+		>
 		const misses: string[] = []
 		for (const [id] of ids) {
 			const outcome = props.outcomes.get(id) ?? null
@@ -150,9 +160,11 @@ const rows = computed(() =>
 			counts[outcome]++
 			if (!correct.includes(outcome)) misses.push(id)
 		}
-		const total = counts.approved + counts.manual_review + counts.withheld
+		const total = tuningOutcomes.reduce((sum, outcome) => sum + counts[outcome], 0)
 		const value = percent(total - misses.length, total)
-		const wrong = outcomes.filter((outcome) => !correct.includes(outcome.value))
+		const wrong = outcomes.filter(
+			(outcome) => !correct.includes(outcome.value) && counts[outcome.value],
+		)
 		const wrongText = wrong.map((outcome) => outcome.label.toLowerCase()).join(' or ')
 		const wrongCounts = wrong
 			.filter((outcome) => counts[outcome.value])
