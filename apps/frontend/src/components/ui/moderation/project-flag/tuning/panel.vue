@@ -21,9 +21,6 @@
 			class="sticky top-2 z-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-solid border-surface-5 bg-surface-2 px-4 py-3 shadow-lg"
 		>
 			<ul class="m-0 flex flex-1 flex-wrap items-center gap-2 p-0" aria-label="Preview outcomes">
-				<li class="list-none">
-					<ScanErrorBadge :count="scanErrors" :scanned="scanned" />
-				</li>
 				<li v-for="stat in stats" :key="stat.outcome" class="list-none">
 					<TagItem v-tooltip="stat.tooltip" :style="`--_color: ${stat.color}`">
 						<component :is="stat.icon" aria-hidden="true" />
@@ -227,7 +224,6 @@ import {
 	TagItem,
 	Textarea,
 } from '@modrinth/ui'
-import ScanErrorBadge from '../scan-error-badge.vue'
 import FlagCountChange from './flag-count-change.vue'
 import ParameterControl from './parameter-control.vue'
 import { outcomeStyles } from './outcome-styles'
@@ -237,7 +233,7 @@ import { parseThresholdJson, thresholdJsonKeys } from './threshold-json'
 import type { Parameter, TuningFlag, TuningRule } from './tuning-parameters'
 import { flagCountKey, type FlagCounts, type RunTuning } from './use-run-tuning'
 
-const props = defineProps<{ tuning: RunTuning; scanErrors: number; scanned: number }>()
+const props = defineProps<{ tuning: RunTuning }>()
 const { addNotification } = injectNotificationManager()
 const importModal = useTemplateRef<InstanceType<typeof NewModal>>('importModal')
 const importBody = useTemplateRef<HTMLDivElement>('importBody')

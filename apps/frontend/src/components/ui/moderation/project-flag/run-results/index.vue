@@ -7,12 +7,7 @@
 		:preview-outcomes="tuning.outcomes.value"
 		:preview-results="tuning.preview.value"
 	/>
-	<TuningPanel
-		v-if="canTune && rawResults"
-		:tuning="tuning"
-		:scan-errors="rawResults.filter((row) => belongsToCategory(row, 'errors')).length"
-		:scanned="rawResults.length"
-	/>
+	<TuningPanel v-if="tuningRun && rawResults" :tuning="tuning" />
 	<section class="flex min-w-0 flex-col gap-3" aria-label="Project results">
 		<Tabs
 			:tabs="resultTabs"
@@ -123,7 +118,6 @@
 					:key="selectedRow?.project.id"
 					:read-only="imported"
 					:result="selectedRow"
-					:total-rules="totalRules"
 					:tuning-outcome="selectedRow && tuningOutcomes.get(selectedRow.project.id)"
 					:original-outcome="
 						selectedRow && tuning.originalOutcomes.value.get(selectedRow.project.id)
@@ -207,7 +201,6 @@ const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'id' | 'status'> & Partial<ProjectFlagRun>
 	category: Category
 	projectId?: string
-	totalRules?: number
 	imported?: boolean
 	/** Limits the results to these projects. */
 	projectIds?: ReadonlySet<string>
@@ -300,14 +293,7 @@ const allResults = useQuery(
 	})),
 )
 const rawResults = computed(() => props.local?.results ?? allResults.data.value?.results)
-const canTune = computed(() => tuningRun.value && (!props.local || props.imported))
-const tuning = useRunTuning(
-	() => props.run.id,
-	rawResults,
-	canTune,
-	() => tuningRun.value,
-	!props.imported,
-)
+const tuning = useRunTuning(() => props.run.id, rawResults, tuningRun, !props.imported)
 const mounted = useMounted()
 const tuningPreview = tuning.preview
 const tuningOutcomes = tuning.outcomes
@@ -844,11 +830,7 @@ const emptyMessage = computed(() => {
 		return
 	if (searchTerm.value) return 'No projects on this page match your search.'
 	if (hasFilters.value) return 'No projects match your filters.'
-	if (props.category === 'all') {
-		return props.local && typeof props.run.status === 'object'
-			? 'Waiting for the first project results…'
-			: 'No project results yet.'
-	}
+	if (props.category === 'all') return 'No project results yet.'
 	return typeof props.run.status === 'string'
 		? 'No projects in this group.'
 		: 'No projects in this group yet. Results refresh automatically.'

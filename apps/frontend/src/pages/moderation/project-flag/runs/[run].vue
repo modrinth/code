@@ -49,23 +49,26 @@
 								<ProjectFlagScanBadge :run="run" :num-workers="activity?.num_workers" />
 							</div>
 							<div class="flex flex-wrap items-center gap-2">
-								<TagItem
-									v-if="tuningRun"
-									v-tooltip="
-										'Every candidate project is recorded as flagged so thresholds can be tuned. Use the Tuning panel below to preview real outcomes.'
-									"
-									tabindex="0"
-									style="--_bg-color: var(--color-blue-bg); --_color: var(--color-blue)"
-								>
-									<Settings2Icon aria-hidden="true" />
-									Tuning run
-								</TagItem>
+								<template v-if="tuningRun">
+									<ScanErrorBadge :count="run.num_errors" />
+									<TagItem
+										v-tooltip="
+											'Every candidate project is recorded as flagged so thresholds can be tuned. Use the Tuning panel below to preview real outcomes.'
+										"
+										tabindex="0"
+										style="--_bg-color: var(--color-blue-bg); --_color: var(--color-blue)"
+									>
+										<Settings2Icon aria-hidden="true" />
+										Tuning run
+									</TagItem>
+								</template>
 								<ProjectFlagRunCountBadges
 									v-else
 									:run="run"
 									:approved-count="approvedCount"
 									:flagged-count="flaggedCount"
 									:withheld-count="withheldCount"
+									hide-scan-error-percentage
 								/>
 								<TagItem
 									v-if="run.ruleset_id && deployment?.ruleset_id === run.ruleset_id"
@@ -144,6 +147,7 @@ import ProjectFlagRunCountBadges from '~/components/ui/moderation/project-flag/r
 import { formatDate } from '~/components/ui/moderation/project-flag/run-format'
 import ProjectFlagRunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'
 import ProjectFlagScanBadge from '~/components/ui/moderation/project-flag/scan-badge.vue'
+import ScanErrorBadge from '~/components/ui/moderation/project-flag/scan-error-badge.vue'
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
 import {

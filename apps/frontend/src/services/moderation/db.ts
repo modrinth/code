@@ -1,6 +1,5 @@
 const DB_NAME = 'modrinth-moderation'
-const DB_VERSION = 5
-export const TEMPORARY_FLAG_TEST_RUN_STORE = 'flag-test-runs'
+const DB_VERSION = 6
 export const FLAG_RUN_RESULTS_STORE = 'flag-run-results'
 
 function hasIndexedDb(): boolean {
@@ -22,9 +21,8 @@ function openDatabase(): Promise<IDBDatabase> {
 			if (!db.objectStoreNames.contains('queue')) {
 				db.createObjectStore('queue')
 			}
-			// When Batch tests is removed, drop this registration and delete the store and its saved runs in the next database upgrade.
-			if (!db.objectStoreNames.contains(TEMPORARY_FLAG_TEST_RUN_STORE)) {
-				db.createObjectStore(TEMPORARY_FLAG_TEST_RUN_STORE)
+			if (db.objectStoreNames.contains('flag-test-runs')) {
+				db.deleteObjectStore('flag-test-runs')
 			}
 			if (!db.objectStoreNames.contains(FLAG_RUN_RESULTS_STORE)) {
 				db.createObjectStore(FLAG_RUN_RESULTS_STORE)
@@ -51,17 +49,6 @@ export async function dbGet<T>(store: string, key: IDBValidKey): Promise<T | nul
 		const tx = db.transaction(store, 'readonly')
 		const result = await requestToPromise<T | undefined>(tx.objectStore(store).get(key))
 		return result ?? null
-	} finally {
-		db.close()
-	}
-}
-
-export async function dbGetAll<T>(store: string, range: IDBKeyRange): Promise<T[]> {
-	if (!hasIndexedDb()) throw new Error('IndexedDB unavailable')
-	const db = await openDatabase()
-	try {
-		const tx = db.transaction(store, 'readonly')
-		return await requestToPromise<T[]>(tx.objectStore(store).getAll(range))
 	} finally {
 		db.close()
 	}

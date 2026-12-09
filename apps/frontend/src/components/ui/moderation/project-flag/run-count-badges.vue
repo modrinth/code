@@ -1,5 +1,8 @@
 <template>
-	<ScanErrorBadge :count="run.num_errors" :scanned="run.num_scanned" />
+	<ScanErrorBadge
+		:count="run.num_errors"
+		:scanned="hideScanErrorPercentage ? undefined : run.num_scanned"
+	/>
 	<TagItem v-if="withheld" v-tooltip="withheld.tooltip" style="--_color: var(--color-orange)">
 		<EyeOffIcon aria-hidden="true" />
 		<span>{{ withheld.label }}</span>
@@ -25,6 +28,7 @@ import ScanErrorBadge from './scan-error-badge.vue'
 
 const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'num_scanned' | 'num_errors' | 'num_flagged' | 'num_no_flags'>
+	hideScanErrorPercentage?: boolean
 	approvedCount?: number
 	flaggedCount?: number
 	withheldCount?: number

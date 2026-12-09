@@ -233,11 +233,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		})
 	}
 
-	public async evalRule(
-		data: EvalProjectFlagRuleRequest,
-		signal?: AbortSignal,
-	): Promise<ProjectFlagEvaluationResult[]> {
-		const timeout = 60_000
+	public async evalRule(data: EvalProjectFlagRuleRequest): Promise<ProjectFlagEvaluationResult[]> {
 		return this.client.request<ProjectFlagEvaluationResult[]>(
 			'/moderation/project-flag/rule/eval',
 			{
@@ -245,8 +241,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'POST',
 				body: data,
-				timeout,
-				signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : undefined,
+				timeout: 60_000,
 				retry: false,
 			},
 		)

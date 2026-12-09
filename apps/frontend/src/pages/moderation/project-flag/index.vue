@@ -42,14 +42,13 @@
 				/>
 			</template>
 			<ProjectFlagRunHistory v-if="activeTab === 'runs'" />
-			<ProjectFlagBatchTests v-else-if="activeTab === 'batch-tests'" />
 		</ProjectFlagRules>
-		<ProjectFlagRuleEditor :back-label="activeTab === 'batch-tests' ? 'Batch tests' : undefined" />
+		<ProjectFlagRuleEditor />
 	</div>
 </template>
 
 <script setup lang="ts">
-import { HistoryIcon, PlayIcon, TagCategoryScrollTextIcon } from '@modrinth/assets'
+import { HistoryIcon, TagCategoryScrollTextIcon } from '@modrinth/assets'
 import { Tabs, type TabsValue } from '@modrinth/ui'
 
 import ProjectFlagRules from '~/components/ui/moderation/project-flag/rules/index.vue'
@@ -60,13 +59,9 @@ useHead({ title: 'Project flag rules - Modrinth' })
 
 const route = useRoute()
 const router = useRouter()
-const ProjectFlagBatchTests = defineAsyncComponent(
-	() => import('~/components/ui/moderation/project-flag/batch-tests/index.vue'),
-)
 const tabs = [
 	{ label: 'Flag rules', value: 'rules', icon: TagCategoryScrollTextIcon },
 	{ label: 'Flag rule runs', value: 'runs', icon: HistoryIcon },
-	{ label: 'Batch tests', value: 'batch-tests', icon: PlayIcon },
 ]
 const activeTab = computed(
 	() => tabs.find(({ value }) => value === route.query.tab)?.value ?? 'rules',

@@ -11,9 +11,9 @@ import { queryOptions } from '@tanstack/vue-query'
 const projectIdPattern = /^[A-Za-z0-9]{1,11}$/
 const base62Digits = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 const projectDetailsBatchSize = 100
-export const ruleEvaluationBatchSize = 20
+const ruleEvaluationBatchSize = 20
 
-export function* projectBatches<T>(items: T[], batchSize: number) {
+function* projectBatches<T>(items: T[], batchSize: number) {
 	for (let offset = 0; offset < items.length; offset += batchSize) {
 		yield items.slice(offset, offset + batchSize)
 	}
@@ -64,18 +64,16 @@ export function isEvaluationTimeout(message: string | null | undefined) {
 export async function evaluateTestProjects(
 	client: AbstractModrinthClient,
 	request: EvalProjectFlagRuleRequest,
-	signal?: AbortSignal,
 ) {
 	const results: ProjectFlagEvaluationResult[] = []
 	const requestErrors = new Map<string, string>()
 
 	async function evaluateBatch(ids: string[], retryIds?: string[]) {
-		if (signal?.aborted) return
 		try {
-			const evaluated = await client.labrinth.project_flags_internal.evalRule(
-				{ ...request, project_ids: ids },
-				signal,
-			)
+			const evaluated = await client.labrinth.project_flags_internal.evalRule({
+				...request,
+				project_ids: ids,
+			})
 			for (const result of evaluated) {
 				if (retryIds && isEvaluationTimeout(result.error)) {
 					retryIds.push(result.project_id)
@@ -84,7 +82,6 @@ export async function evaluateTestProjects(
 				}
 			}
 		} catch (failure) {
-			if (signal?.aborted) return
 			const message = formatRequestError(failure)
 			const status = failure instanceof ModrinthApiError ? failure.statusCode : undefined
 			const timedOut =
@@ -101,7 +98,6 @@ export async function evaluateTestProjects(
 	}
 
 	for (const batch of projectBatches(request.project_ids, ruleEvaluationBatchSize)) {
-		if (signal?.aborted) break
 		const retryIds: string[] = []
 		await evaluateBatch(batch, retryIds)
 		for (const retryBatch of projectBatches(retryIds, Math.ceil(batch.length / 2))) {

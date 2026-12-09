@@ -49,13 +49,11 @@ function countFlags(rows: ProjectFlagRunResult[] | undefined) {
  * Threshold overrides for a tuning run, saved in this browser per run, and the run results
  * re-evaluated against them. Previews only recompute when a threshold is committed.
  *
- * @param tunable Whether thresholds can be overridden; when false the preview uses the run values.
  * @param enabled Whether the rows are tuning candidates that need a preview at all.
  */
 export function useRunTuning(
 	runId: MaybeRefOrGetter<string>,
 	rows: MaybeRefOrGetter<ProjectFlagRunResult[] | undefined>,
-	tunable: MaybeRefOrGetter<boolean>,
 	enabled: MaybeRefOrGetter<boolean>,
 	persist = true,
 ) {
@@ -68,7 +66,7 @@ export function useRunTuning(
 		: shallowRef<RuleThresholds>({})
 
 	const tuning = computed(() =>
-		collectTuningParameters(toValue(tunable) ? (toValue(rows) ?? []) : []),
+		collectTuningParameters(toValue(enabled) ? (toValue(rows) ?? []) : []),
 	)
 	const draft = shallowRef<{ parameter: Parameter; value: number }>()
 	const draftRuleId = computed(() => draft.value?.parameter.ruleId)

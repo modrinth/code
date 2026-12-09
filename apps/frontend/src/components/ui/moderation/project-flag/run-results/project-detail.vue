@@ -11,9 +11,6 @@
 						(was {{ tuningOutcomeLabels[originalOutcome] }} with run thresholds)
 					</span>
 				</p>
-				<p v-if="totalRules && ruleEntries.length < totalRules" class="m-0 text-sm text-secondary">
-					{{ ruleEntries.length }} of {{ totalRules }} rules checked
-				</p>
 				<section v-if="retainedFlags.length" class="flex flex-col gap-2">
 					<h3 class="m-0 text-base font-medium text-primary">
 						Resolved · Retained ({{ retainedFlags.length }})
@@ -76,7 +73,6 @@ import RuleCard from './rule-card.vue'
 const props = defineProps<{
 	readOnly?: boolean
 	result?: ProjectFlagRunResult
-	totalRules?: number
 	tuningOutcome?: TuningOutcome | null
 	originalOutcome?: TuningOutcome | null
 }>()
