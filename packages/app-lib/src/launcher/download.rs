@@ -265,8 +265,9 @@ pub(super) fn missing_runtime_file(
         }
     }
 
-    if !assets_index_is_current(st, version) {
-        return Ok(Some(assets_index_path(st, version)));
+    let index_path = assets_index_path(st, version);
+    if !index_path.try_exists()? {
+        return Ok(Some(index_path));
     }
 
     Ok(None)
@@ -310,17 +311,21 @@ fn assets_index_matches(bytes: &[u8], version: &GameVersionInfo) -> bool {
         == version.asset_index.sha1.to_string()
 }
 
-fn assets_index_is_current(st: &State, version: &GameVersionInfo) -> bool {
-    std::fs::read(assets_index_path(st, version))
+pub(super) async fn assets_index_is_current(
+    st: &State,
+    version: &GameVersionInfo,
+) -> bool {
+    io::read(assets_index_path(st, version))
+        .await
         .is_ok_and(|bytes| assets_index_matches(&bytes, version))
 }
 
-fn missing_assets_index_bytes(
+async fn missing_assets_index_bytes(
     st: &State,
     version: &GameVersionInfo,
     force: bool,
 ) -> u64 {
-    if should_download(assets_index_is_current(st, version), force) {
+    if should_download(assets_index_is_current(st, version).await, force) {
         version.asset_index.size as u64
     } else {
         0
@@ -426,7 +431,7 @@ fn missing_library_bytes(
     Ok(total)
 }
 
-fn missing_initial_minecraft_bytes(
+async fn missing_initial_minecraft_bytes(
     st: &State,
     version: &GameVersionInfo,
     java_arch: &str,
@@ -434,7 +439,7 @@ fn missing_initial_minecraft_bytes(
     minecraft_updated: bool,
 ) -> crate::Result<u64> {
     Ok(missing_client_bytes(st, version, force)?
-        + missing_assets_index_bytes(st, version, force)
+        + missing_assets_index_bytes(st, version, force).await
         + missing_log_config_bytes(st, version, force)
         + missing_library_bytes(
             st,
@@ -491,7 +496,8 @@ async fn download_minecraft_inner(
                     java_arch,
                     force,
                     minecraft_updated,
-                )?,
+                )
+                .await?,
             )
             .await?,
         )
