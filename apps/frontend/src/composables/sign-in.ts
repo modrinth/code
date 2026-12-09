@@ -12,7 +12,6 @@ import type { LocationQuery } from 'vue-router'
 
 import {
 	inferLauncherAuthMethod,
-	OAUTH_PROVIDER_QUERY_PARAM,
 	type StoredAccountAuthMethod,
 } from '@/composables/account-auth-method.ts'
 import {
@@ -20,9 +19,7 @@ import {
 	rememberLastSignInAuthMethod,
 	rememberSessionCreated,
 	rememberStoredAccount,
-	setPendingAuthMethod,
 	type StoredAccount,
-	takePendingOAuthProvider,
 	useLastSignInAuthMethod,
 	useStoredAccounts,
 } from '@/composables/accounts.ts'
@@ -44,6 +41,12 @@ import {
 	isLoginCode,
 	readOauthCodeVerifier,
 } from '@/composables/oauth-pkce.ts'
+import {
+	bindPendingOAuthSignIn,
+	clearPendingOAuthSignIn,
+	completePendingOAuthSignIn,
+	OAUTH_ATTEMPT_QUERY_PARAM,
+} from '@/composables/oauth-sign-in.ts'
 import { getPasskeyCredential } from '@/helpers/passkey.ts'
 
 type LauncherCallback = Extract<LauncherHandoff, { type: 'callback' }>
@@ -267,7 +270,7 @@ export function provideSignIn() {
 	}
 
 	function cancelReauth() {
-		setPendingAuthMethod(null)
+		clearPendingOAuthSignIn()
 		reauthAccount.value = null
 		email.value = ''
 		password.value = ''
@@ -284,13 +287,15 @@ export function provideSignIn() {
 	const { data: globals } = useGlobals()
 
 	const oauthFlow = getQueryString(route.query.flow) ?? ''
-	const oauthMethod = oauthFlow
-		? takePendingOAuthProvider(getQueryString(route.query[OAUTH_PROVIDER_QUERY_PARAM]))
-		: null
+	const twoFactorAttemptId =
+		getQueryString(route.query.error) === '2fa_required'
+			? bindPendingOAuthSignIn(route.query, '2fa', oauthFlow)
+			: null
+	onUnmounted(() => clearPendingOAuthSignIn(twoFactorAttemptId))
 	const flow = ref(oauthFlow)
 
 	async function beginPasswordSignIn() {
-		setPendingAuthMethod(null)
+		clearPendingOAuthSignIn()
 		startLoading()
 		try {
 			const res = await client.labrinth.auth_v2.login({
@@ -329,13 +334,17 @@ export function provideSignIn() {
 		twoFactorError.value = false
 		startLoading()
 		try {
-			const authMethod = flow.value === oauthFlow ? oauthMethod : 'password'
+			const loginFlow = flow.value
 			const res = await client.labrinth.auth_v2.login2FA({
-				flow: flow.value,
+				flow: loginFlow,
 				code,
 				app_session: shouldRequestAppSession(),
 			})
 
+			const authMethod =
+				loginFlow === oauthFlow
+					? completePendingOAuthSignIn(twoFactorAttemptId, '2fa', loginFlow)
+					: 'password'
 			rememberSessionCreated(res.session, res.created)
 			await finishSignIn(res.session, res.app_session, authMethod)
 		} catch {
@@ -348,7 +357,7 @@ export function provideSignIn() {
 	}
 
 	async function beginPasskeySignin() {
-		setPendingAuthMethod(null)
+		clearPendingOAuthSignIn()
 		startLoading()
 		try {
 			const start = await client.labrinth.auth_v2.authenticatePasskeyStart()
@@ -504,22 +513,26 @@ export function provideSignIn() {
 			return
 		}
 
-		const code = getQueryString(route.query.code) ?? ''
-		const error = getQueryString(route.query.error)
+		const query = route.query
+		const code = getQueryString(query.code) ?? ''
+		const error = getQueryString(query.error)
+		const callbackAttemptId = getQueryString(query[OAUTH_ATTEMPT_QUERY_PARAM])
 		const signInCodeRequired = error === 'sign_in_code_required'
 		if (!code && !signInCodeRequired) {
-			if (error && error !== '2fa_required') setPendingAuthMethod(null)
+			if (error && error !== '2fa_required') {
+				clearPendingOAuthSignIn(callbackAttemptId)
+			} else if (!error && !oauthFlow && query.state === undefined) {
+				clearPendingOAuthSignIn()
+			}
 			return
 		}
 		if (!claimLoginCode(code || 'sign_in_code_required')) {
 			return
 		}
 
-		const authMethod = takePendingOAuthProvider(
-			getQueryString(route.query[OAUTH_PROVIDER_QUERY_PARAM]),
-		)
 		hideLauncherSessionCode()
 		if (!isLoginCode(code)) {
+			clearPendingOAuthSignIn(callbackAttemptId)
 			notifySignInCodeFailed()
 			return
 		}
@@ -527,18 +540,22 @@ export function provideSignIn() {
 		const verifier = readOauthCodeVerifier()
 		clearOauthCodeVerifier()
 		if (!verifier) {
+			clearPendingOAuthSignIn(callbackAttemptId)
 			notifySignInCodeFailed()
 			return
 		}
 
+		const attemptId = bindPendingOAuthSignIn(query, 'code', code)
 		try {
 			const session = await client.labrinth.auth_v2.exchangeLoginCode({
 				code,
 				verifier,
 			})
+			const authMethod = completePendingOAuthSignIn(attemptId, 'code', code)
 			rememberSessionCreated(session.session, session.created)
 			await finishSignIn(session.session, session.app_session, authMethod)
 		} catch (error) {
+			clearPendingOAuthSignIn(attemptId)
 			console.error(error)
 			notifySignInCodeFailed()
 		}

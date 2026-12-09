@@ -113,9 +113,16 @@
 						<component :is="provider.icon" />
 						<span>{{ provider.name }}</span>
 					</ButtonLink>
-					<Button class="w-full !justify-center sm:col-span-2" @click="beginPasskeySignIn">
+					<Button
+						class="w-full !justify-center sm:col-span-2"
+						:class="{
+							'overflow-visible !border !border-[var(--color-green)]': lastUsedMethod === 'passkey',
+						}"
+						@click="beginPasskeySignIn"
+					>
 						<UserKeyIcon />
 						{{ formatMessage(messages.continueWithPasskey) }}
+						<LastUsedBadge v-if="lastUsedMethod === 'passkey'" />
 					</Button>
 				</section>
 
@@ -210,20 +217,19 @@ import {
 	injectModrinthClient,
 	injectNotificationManager,
 	Input,
+	LastUsedBadge,
 	useGlobals,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'
 
 import AuthCard from '@/components/ui/auth/AuthCard.vue'
-import LastUsedBadge from '@/components/ui/auth/LastUsedBadge.vue'
 import OpeningAuthProvider from '@/components/ui/auth/OpeningAuthProvider.vue'
 import Turnstile from '@/components/ui/auth/Turnstile.vue'
 import TwoFactorAuthCodeInput from '@/components/ui/auth/TwoFactorAuthCodeInput.vue'
 import {
 	availableAuthMethod,
 	confirmedAuthMethod,
-	linkedOAuthMethods,
 	type StoredAccountAuthMethod,
 } from '@/composables/account-auth-method.ts'
 import {
@@ -231,7 +237,6 @@ import {
 	rememberLastSignInAuthMethod,
 	rememberSessionCreated,
 	rememberStoredAccount,
-	setPendingAuthMethod,
 	useStoredAccounts,
 } from '@/composables/accounts.ts'
 import { getAuthUrl } from '@/composables/auth.ts'
@@ -246,6 +251,7 @@ import {
 import { useProviderOpening } from '@/composables/external-auth.ts'
 import { useOAuthCodeChallenge } from '@/composables/oauth-pkce.ts'
 import { type OAuthProviderId, oauthProviders } from '@/composables/oauth-providers.ts'
+import { clearPendingOAuthSignIn } from '@/composables/oauth-sign-in.ts'
 import { getPasskeyCredential } from '@/helpers/passkey.ts'
 
 const client = injectModrinthClient()
@@ -340,20 +346,22 @@ const redirectTarget = computed(
 )
 const loginIdentifier = computed(() => account.value?.username || '')
 const canUsePassword = computed(() => activeUser.value?.has_password !== false)
+const linkedProviders = computed(() => activeUser.value?.auth_providers)
 const preferredAuthMethod = computed(() =>
-	availableAuthMethod(account.value?.authMethod, activeUser.value),
+	linkedProviders.value == null
+		? undefined
+		: availableAuthMethod(account.value?.authMethod, activeUser.value),
 )
 const lastUsedMethod = computed(() => confirmedAuthMethod(account.value, activeUser.value))
 const availableOAuthProviders = computed(() => {
-	const linked = linkedOAuthMethods(activeUser.value)
-	return oauthProviders.filter(({ id }) => linked.includes(id))
+	const linked = linkedProviders.value
+	return linked == null ? oauthProviders : oauthProviders.filter(({ id }) => linked.includes(id))
 })
-const oauthProvider = computed(() => {
-	const providers = activeUser.value ? availableOAuthProviders.value : oauthProviders
-	return providers.find((provider) => provider.id === preferredAuthMethod.value)
-})
+const oauthProvider = computed(() =>
+	availableOAuthProviders.value.find((provider) => provider.id === preferredAuthMethod.value),
+)
 const showAlternativeSignIn = computed(
-	() => preferredAuthMethod.value === 'password' || activeUser.value?.auth_providers == null,
+	() => preferredAuthMethod.value === 'password' || linkedProviders.value == null,
 )
 
 const signInAnotherWayRoute = computed(() => ({
@@ -396,21 +404,16 @@ const { openingProviderName, beginProviderHandoff, cancelProviderOpening } = use
 
 const oauthCodeChallenge = useOAuthCodeChallenge()
 
-function providerAuthUrl(provider: string) {
+function providerAuthUrl(provider: string, attemptId?: string) {
 	const challenge = oauthCodeChallenge.value
 	if (!challenge) {
 		return undefined
 	}
-	return getAuthUrl(provider, redirectTarget.value, false, challenge)
+	return getAuthUrl(provider, redirectTarget.value, false, challenge, attemptId)
 }
 
 function onOAuthProviderClick(provider: OAuthProviderId, event: MouseEvent) {
-	const url = providerAuthUrl(provider)
-	if (!url) {
-		event.preventDefault()
-		return
-	}
-	beginProviderHandoff(provider, event, url, {
+	beginProviderHandoff(provider, event, (attemptId) => providerAuthUrl(provider, attemptId), {
 		skip: Boolean(route.query.launcher),
 	})
 }
@@ -446,7 +449,7 @@ function notifyError(error: unknown) {
 }
 
 async function beginPasswordSignIn() {
-	setPendingAuthMethod(null)
+	clearPendingOAuthSignIn()
 	startLoading()
 	try {
 		const res = await client.labrinth.auth_v2.login({
@@ -493,7 +496,7 @@ async function begin2FASignIn(code: string) {
 }
 
 async function beginPasskeySignIn() {
-	setPendingAuthMethod(null)
+	clearPendingOAuthSignIn()
 	startLoading()
 	try {
 		const start = await client.labrinth.auth_v2.authenticatePasskeyStart()

@@ -17,9 +17,6 @@ type AccountAuthMethod = { authMethod?: StoredAccountAuthMethod; authMethodConfi
 type AuthCapabilities = Pick<Labrinth.Users.v2.User, 'has_password' | 'auth_providers'>
 type OAuthSignInMethod = Exclude<StoredAccountAuthMethod, 'password' | 'passkey' | 'paypal'>
 
-export const OAUTH_PROVIDER_QUERY_PARAM = 'oauth_provider'
-export const PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY = 'auth-pending-sign-in-oauth-provider'
-
 export const isStoredAccountAuthMethod = (value: unknown): value is StoredAccountAuthMethod =>
 	typeof value === 'string' && (STORED_ACCOUNT_AUTH_METHODS as readonly string[]).includes(value)
 
@@ -75,15 +72,6 @@ export function inferLauncherAuthMethod(
 	if (linked.length === 1) return linked[0]
 	if (!linked.length && user.has_password === true) return 'password'
 	return stored ?? last
-}
-
-export function consumeOAuthProviderHint(
-	storage: Pick<Storage, 'getItem' | 'removeItem'>,
-	returned: string | null,
-) {
-	const pending = storage.getItem(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY)
-	storage.removeItem(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY)
-	return isOAuthSignInMethod(pending) && pending === returned ? pending : null
 }
 
 export function resolveStoredAuthMethod(

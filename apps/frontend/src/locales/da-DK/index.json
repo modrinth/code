@@ -623,9 +623,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Glemt adgangskode"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Sidst brugt"
-  },
   "auth.sign-in.launcher.complete.return-button": {
     "message": "Åbn Modrinth-appen"
   },

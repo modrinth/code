@@ -14,6 +14,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Kunde inte ladda in serverinställningar"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Användes senast"
+  },
   "badge.alpha": {
     "defaultMessage": "Alfa"
   },

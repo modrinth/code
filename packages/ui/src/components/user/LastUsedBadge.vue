@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineMessage, useVIntl } from '@modrinth/ui'
+import { defineMessage, useVIntl } from '#ui/composables/i18n.ts'
 
 const { formatMessage } = useVIntl()
 const lastSignInLabel = defineMessage({

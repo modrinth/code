@@ -1,7 +1,6 @@
 import type { Labrinth } from '@modrinth/api-client'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
-import { OAUTH_PROVIDER_QUERY_PARAM } from '@/composables/account-auth-method.ts'
 import { rememberSessionCreated, rememberStoredAccount } from '@/composables/accounts.ts'
 import { useAuthCookie } from '@/composables/auth-cookie.ts'
 import { useAuthRoute } from '@/composables/auth-modal.ts'
@@ -10,6 +9,10 @@ import {
 	LAUNCHER_APP_SESSION_QUERY_PARAM,
 	LAUNCHER_AUTH_QUERY_PARAMS,
 } from '@/composables/launcher-auth.ts'
+import {
+	OAUTH_ATTEMPT_QUERY_PARAM,
+	OAUTH_PROVIDER_QUERY_PARAM,
+} from '@/composables/oauth-sign-in.ts'
 import { runPrivileged } from '@/composables/reauth.ts'
 
 type AuthState = {
@@ -192,6 +195,7 @@ export const getAuthUrl = (
 	redirect?: string,
 	includeAppSession = false,
 	codeChallenge?: string | null,
+	oauthAttemptId?: string,
 ) => {
 	const config = useRuntimeConfig()
 	const route = useAuthRoute()
@@ -219,7 +223,8 @@ export const getAuthUrl = (
 	if (addingAccount) {
 		callbackUrl.searchParams.set(ADD_ACCOUNT_QUERY_PARAM, 'true')
 	}
-	if (codeChallenge) {
+	if (codeChallenge && oauthAttemptId) {
+		callbackUrl.searchParams.set(OAUTH_ATTEMPT_QUERY_PARAM, oauthAttemptId)
 		callbackUrl.searchParams.set(OAUTH_PROVIDER_QUERY_PARAM, provider)
 	}
 

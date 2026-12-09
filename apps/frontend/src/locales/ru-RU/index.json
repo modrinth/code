@@ -908,9 +908,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Забыли пароль"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Последнее"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Обработка входа в Modrinth App"
   },

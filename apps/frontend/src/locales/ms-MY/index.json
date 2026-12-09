@@ -668,9 +668,6 @@
   "auth.sign-in.create-account": {
     "message": "Daftar"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Kali terakhir digunakan"
-  },
   "auth.sign-in.title": {
     "message": "Daftar Masuk"
   },

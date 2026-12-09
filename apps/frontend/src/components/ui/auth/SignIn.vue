@@ -252,12 +252,12 @@ import {
 	commonMessages,
 	defineMessages,
 	Input,
+	LastUsedBadge,
 	useVIntl,
 } from '@modrinth/ui'
 import { computed, nextTick, ref, watch } from 'vue'
 
 import AuthCard from '@/components/ui/auth/AuthCard.vue'
-import LastUsedBadge from '@/components/ui/auth/LastUsedBadge.vue'
 import LauncherOpening from '@/components/ui/auth/LauncherOpening.vue'
 import OpeningAuthProvider from '@/components/ui/auth/OpeningAuthProvider.vue'
 import PasswordSignInForm from '@/components/ui/auth/PasswordSignInForm.vue'
@@ -354,30 +354,30 @@ function openSignUp() {
 
 const oauthCodeChallenge = useOAuthCodeChallenge()
 
-function providerAuthUrl(provider: string, includeAppSession = false) {
+function providerAuthUrl(provider: string, includeAppSession = false, attemptId?: string) {
 	const challenge = oauthCodeChallenge.value
 	if (!challenge) {
 		return undefined
 	}
-	return getAuthUrl(provider, redirectTarget, includeAppSession, challenge)
+	return getAuthUrl(provider, redirectTarget, includeAppSession, challenge, attemptId)
 }
 
 const onOAuthProviderClick = (provider: OAuthProviderId, event: MouseEvent) => {
-	const url = providerAuthUrl(provider, requestsAppSession.value)
-	if (!url) {
-		event.preventDefault()
-		return
-	}
-	beginProviderHandoff(provider, event, url, {
-		skip: Boolean(routeQuery.value.launcher || requestsAppSession.value),
-		prepare() {
-			const account = reauthAccount.value
-			if (!account || !import.meta.client) {
-				return
-			}
-			window.sessionStorage.setItem(LAUNCHER_REAUTH_ACCOUNT_STORAGE_KEY, account.id)
+	beginProviderHandoff(
+		provider,
+		event,
+		(attemptId) => providerAuthUrl(provider, requestsAppSession.value, attemptId),
+		{
+			skip: Boolean(routeQuery.value.launcher || requestsAppSession.value),
+			prepare() {
+				const account = reauthAccount.value
+				if (!account || !import.meta.client) {
+					return
+				}
+				window.sessionStorage.setItem(LAUNCHER_REAUTH_ACCOUNT_STORAGE_KEY, account.id)
+			},
 		},
-	})
+	)
 }
 
 const { formatMessage } = useVIntl()

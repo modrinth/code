@@ -39,11 +39,7 @@ import {
 import CreateAccountView from '@/components/ui/auth/CreateAccount.vue'
 import LauncherOpening from '@/components/ui/auth/LauncherOpening.vue'
 import SignUpView from '@/components/ui/auth/SignUp.vue'
-import {
-	rememberLastSignInAuthMethod,
-	rememberSessionCreated,
-	setPendingAuthMethod,
-} from '@/composables/accounts.ts'
+import { rememberLastSignInAuthMethod, rememberSessionCreated } from '@/composables/accounts.ts'
 import { authQueryString, getAuthErrorMessage } from '@/composables/auth-form.ts'
 import { finishAuth, useAuthPageTitle, useAuthRoute } from '@/composables/auth-modal.ts'
 import {
@@ -53,6 +49,7 @@ import {
 	launcherAuthMessages,
 	type LauncherHandoff,
 } from '@/composables/launcher-auth.ts'
+import { clearPendingOAuthSignIn } from '@/composables/oauth-sign-in.ts'
 
 interface ApiErrorShape {
 	data?: {
@@ -118,7 +115,7 @@ const MAX_USERNAME_SUFFIX_RETRIES = 10
 const MAX_RANDOM_USERNAME_ATTEMPTS = 10
 
 async function continueWithEmail() {
-	setPendingAuthMethod(null)
+	clearPendingOAuthSignIn()
 	startLoading()
 	try {
 		const generatedUsername = await findAvailableGeneratedUsername()

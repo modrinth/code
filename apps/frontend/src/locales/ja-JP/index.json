@@ -914,9 +914,6 @@
   "auth.sign-in.forgot-password": {
     "message": "パスワードを忘れた場合"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "前回に使用"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Modrinth アプリのサインインコールバック"
   },

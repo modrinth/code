@@ -896,9 +896,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Şifremi unuttum"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Son kullanılan hesap"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Modrinth Uygulaması oturum açma geri çağırma"
   },

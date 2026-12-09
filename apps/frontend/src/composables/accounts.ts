@@ -3,9 +3,7 @@ import { useStorage } from '@vueuse/core'
 import { nextTick } from 'vue'
 
 import {
-	consumeOAuthProviderHint,
 	isStoredAccountAuthMethod,
-	PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY,
 	resolveStoredAuthMethod,
 	type StoredAccountAuthMethod,
 } from '@/composables/account-auth-method.ts'
@@ -139,16 +137,6 @@ const parseStoredAuthMethod = (raw: string): StoredAccountAuthMethod | undefined
 	}
 }
 
-export function takePendingOAuthProvider(returnedProvider: string | null) {
-	if (!import.meta.client) return null
-
-	try {
-		return consumeOAuthProviderHint(window.sessionStorage, returnedProvider)
-	} catch {
-		return null
-	}
-}
-
 export function useLastSignInAuthMethod() {
 	return useStorage<StoredAccountAuthMethod | null>(
 		LAST_COMPLETED_SIGN_IN_METHOD_STORAGE_KEY,
@@ -166,22 +154,6 @@ export function useLastSignInAuthMethod() {
 			},
 		},
 	)
-}
-
-export function setPendingAuthMethod(method: StoredAccountAuthMethod | null) {
-	if (!import.meta.client) {
-		return
-	}
-
-	try {
-		if (!method) {
-			window.sessionStorage.removeItem(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY)
-			return
-		}
-		window.sessionStorage.setItem(PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY, method)
-	} catch {
-		return
-	}
 }
 
 export function rememberLastSignInAuthMethod(method: StoredAccountAuthMethod | null) {

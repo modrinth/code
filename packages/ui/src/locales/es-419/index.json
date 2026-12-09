@@ -29,6 +29,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Error al cargar la configuración del servidor"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Último inicio de sesión"
+  },
   "badge.alpha": {
     "defaultMessage": "Alfa"
   },

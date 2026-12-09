@@ -11,6 +11,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Nem sikerült betölteni a szerverbeállításokat"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Utoljára használva"
+  },
   "badge.alpha": {
     "defaultMessage": "Alfa"
   },

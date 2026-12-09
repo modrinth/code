@@ -902,9 +902,6 @@
   "auth.sign-in.forgot-password": {
     "message": "비밀번호를 잊으셨나요?"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "마지막으로 사용됨"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Modrinth App 로그인 콜백"
   },

@@ -896,9 +896,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Elfelejtettem a jelszavam"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Utoljára használva"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Modrinth App bejelentkezési visszahívás"
   },

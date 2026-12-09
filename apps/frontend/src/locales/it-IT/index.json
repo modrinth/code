@@ -914,9 +914,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Password dimenticata"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Recente"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Accesso su Modrinth App"
   },

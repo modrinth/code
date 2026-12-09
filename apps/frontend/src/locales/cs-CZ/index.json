@@ -875,9 +875,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Zapomenuté heslo"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Naposledy použitý"
-  },
   "auth.sign-in.launcher.complete.go-to-website": {
     "message": "Přejeďte na Modrinth.com"
   },
