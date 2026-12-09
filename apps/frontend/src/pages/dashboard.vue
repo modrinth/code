@@ -188,8 +188,7 @@ const hasLegacyDiscordRoleBannerDismissal = computed(() =>
 	legacyDismissedDiscordRoleBannerUsers.value.includes(auth.value.user?.id ?? ''),
 )
 const canShowDiscordRoleBanner = computed(
-	() =>
-		hasDismissedDiscordRoleBanner.value === false && !hasLegacyDiscordRoleBannerDismissal.value,
+	() => hasDismissedDiscordRoleBanner.value === false && !hasLegacyDiscordRoleBannerDismissal.value,
 )
 
 const { data: projects } = useQuery({
