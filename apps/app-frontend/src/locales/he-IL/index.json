@@ -2357,9 +2357,6 @@
   "friends.sign-in-to-add-friends": {
     "message": "אפשר <link>להתחבר לחשבון Modrinth</link> כדי להוסיף חברים ולראות במה הם משחקים!"
   },
-  "installation-settings.advanced.title": {
-    "message": "הגדרות מתקדמות"
-  },
   "installation-settings.relink-shared-instance.modal.mismatch-body": {
     "message": "מופע זה משתמש ב-{localLoader} {localGameVersion}, אך המופע המשותף משתמש ב-{loader} {gameVersion}. הפרסום הבא שלך ישנה את המופע המשותף כך שיתאים למופע זה."
   },
