@@ -1601,26 +1601,14 @@
   "app.screenshots.more-actions": {
     "message": "פעולות נוספות"
   },
-  "app.screenshots.search": {
-    "message": "חיפוש"
-  },
   "app.screenshots.selection.export-zip": {
     "message": "ייצוא ZIP"
   },
   "app.screenshots.selection.global-export-filename": {
     "message": "צילומי_מסך.zip"
   },
-  "app.screenshots.sort-by": {
-    "message": "מיין לפי"
-  },
   "app.screenshots.sort.name": {
     "message": "שם"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "החדש ביותר"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "ישן ביותר"
   },
   "app.server-sharing-update.notification.dismiss": {
     "message": "התעלם"
