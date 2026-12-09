@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "מחק {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "השבת {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "ייתכן שתוכן זה אינו תואם"
   },
