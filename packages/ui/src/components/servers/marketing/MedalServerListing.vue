@@ -187,7 +187,6 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { Button } from '#ui/components/base/buttons'
-
 import { commonMessages } from '#ui/utils/common-messages'
 
 import { defineMessages, useVIntl } from '../../../composables/i18n'
@@ -198,7 +197,6 @@ import IntlFormatted from '../../base/IntlFormatted.vue'
 import type { ServerListingOwner } from '../access/types'
 import ServerInfoLabels from '../labels/ServerInfoLabels.vue'
 import MedalBackgroundImage from './MedalBackgroundImage.vue'
-
 
 dayjs.extend(dayjsDuration)
 
@@ -364,7 +362,6 @@ onUnmounted(() => {
 	border: 1px solid var(--medal-promotion-bg-orange);
 	background: inherit; // allows overlay + pattern to take over
 	overflow: hidden;
-
 }
 
 .text-medal-orange {

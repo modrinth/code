@@ -277,7 +277,6 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { Button, ButtonLink } from '#ui/components/base/buttons'
-
 import { commonMessages } from '#ui/utils/common-messages'
 
 import {
@@ -296,7 +295,6 @@ import ServersSpecs from '../billing/ServersSpecs.vue'
 import type { ServerListingOwner } from './access/types'
 import ServerIcon from './icons/ServerIcon.vue'
 import ServerInfoLabels from './labels/ServerInfoLabels.vue'
-
 
 const formatDate = useFormatDateTime({ dateStyle: 'long' })
 const { formatMessage } = useVIntl()
@@ -571,9 +569,7 @@ async function copyToClipboard(text: string) {
 	@apply relative flex w-full rounded-b-2xl border-[1px] border-solid p-4 flex-col gap-4 border-surface-4 bg-bg-raised text-primary transition-[filter] duration-150;
 }
 
-
-.hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover))
-	> div {
+.hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover)) > div {
 	filter: brightness(var(--hover-brightness));
 }
 
