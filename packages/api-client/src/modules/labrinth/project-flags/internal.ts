@@ -97,6 +97,15 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	/** Lists the keys of every flag across all projects, sorted. */
+	public async listFlagKeys(): Promise<string[]> {
+		return this.client.request<string[]>('/moderation/project-flag/flag-keys', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'GET',
+		})
+	}
+
 	public async getProjectContext(projectId: string): Promise<ProjectFlagRuleSchemaResponse> {
 		return this.client.request<ProjectFlagRuleSchemaResponse>(
 			`/moderation/project-flag/project/${encodeURIComponent(projectId)}/context`,

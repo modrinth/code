@@ -832,6 +832,20 @@ impl DBProjectFlag {
                 .collect(),
         ))
     }
+
+    /// Lists the distinct keys of every flag, sorted.
+    pub async fn list_keys(pool: &ReadOnlyPgPool) -> Result<Vec<String>> {
+        sqlx::query_scalar!(
+            r#"
+            SELECT DISTINCT what->>'key' AS "key!"
+            FROM project_flags
+            ORDER BY 1
+            "#,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("listing project flag keys")
+    }
 }
 
 #[derive(Debug, Serialize, ToSchema)]

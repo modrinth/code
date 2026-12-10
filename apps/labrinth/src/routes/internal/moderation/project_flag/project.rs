@@ -55,6 +55,36 @@ pub async fn get_project_flags(
     Ok(web::Json(flags))
 }
 
+/// List the keys of every flag across all projects, for filtering by flag key.
+#[utoipa::path(
+    context_path = "/moderation/project-flag",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    responses((status = OK, body = [String]))
+)]
+#[get("/flag-keys")]
+pub async fn list_flag_keys(
+    req: HttpRequest,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<web::Json<Vec<String>>, ApiError> {
+    get_user_from_headers(
+        &req,
+        &***ro_pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_READ,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+
+    let keys = DBProjectFlag::list_keys(&ro_pool)
+        .await
+        .internal_context("listing project flag keys")?;
+    Ok(web::Json(keys))
+}
+
 /// Fetch rule inputs without running file scans or inference.
 #[utoipa::path(
     context_path = "/moderation/project-flag",

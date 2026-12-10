@@ -11,3 +11,6 @@ CREATE INDEX project_flag_scans_project_id_idx
     ON project_flag_scans (project_id);
 
 ALTER TABLE threads_issues ALTER COLUMN created_by DROP NOT NULL;
+
+CREATE INDEX project_flags_key
+    ON project_flags ((what->>'key'));
