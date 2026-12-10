@@ -41,21 +41,30 @@
 			</template>
 			<template #cell-project="{ row }">
 				<span class="flex min-w-0 max-w-60 items-center gap-2">
-					<ChevronRightIcon
-						class="size-4 shrink-0 transition-transform"
-						:class="{ 'rotate-90': expanded.has(row.id) }"
-						aria-hidden="true"
-					/>
-					<Avatar :src="row.result.project.icon_url" size="1.75rem" no-shadow class="rounded-md" />
 					<button
 						type="button"
-						class="min-w-0 break-words text-left font-medium text-contrast"
+						class="flex shrink-0 items-center"
+						:aria-label="`${expanded.has(row.id) ? 'Hide' : 'Show'} details for ${row.result.project.title}`"
 						:aria-expanded="expanded.has(row.id)"
 						data-no-row-click
 						@click="toggle(row.id)"
 					>
-						{{ row.result.project.title }}
+						<ChevronRightIcon
+							class="size-4 transition-transform"
+							:class="{ 'rotate-90': expanded.has(row.id) }"
+							aria-hidden="true"
+						/>
 					</button>
+					<Avatar :src="row.result.project.icon_url" size="1.75rem" no-shadow class="rounded-md" />
+					<a
+						:href="`/moderation/project-review?project=${encodeURIComponent(row.id)}`"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="min-w-0 break-words font-medium text-contrast hover:underline"
+						data-no-row-click
+					>
+						{{ row.result.project.title }}
+					</a>
 				</span>
 			</template>
 			<template #cell-review="{ row }">
