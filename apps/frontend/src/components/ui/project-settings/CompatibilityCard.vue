@@ -56,7 +56,7 @@
 
 			<div
 				v-if="content"
-				class="flex justify-between gap-4 rounded-2xl border border-solid border-surface-5 p-4"
+				class="card-surface flex justify-between gap-4 border-surface-5 bg-transparent p-4 shadow-none"
 			>
 				<!-- kind = vanilla -->
 				<div
@@ -92,7 +92,9 @@
 				>
 					<div class="flex w-full flex-col gap-2">
 						<div class="font-medium text-secondary">Required modpack</div>
-						<div class="w-fullitems-center flex gap-3 rounded-2xl bg-surface-1 p-3">
+						<div
+							class="card-surface w-fullitems-center flex gap-3 border-0 bg-surface-1 p-3 shadow-none"
+						>
 							<Avatar
 								v-if="!usingCustomMrpack"
 								:src="modpackProject.icon_url"

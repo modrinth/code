@@ -1,9 +1,6 @@
 <template>
 	<JavaDetectionModal ref="detectJavaModal" @submit="selectJre" />
-	<div
-		:id="id"
-		class="flex flex-col gap-3 rounded-2xl border border-solid border-surface-5 bg-surface-3 p-4"
-	>
+	<div :id="id" class="card-surface flex flex-col gap-3 border-surface-5 p-4 shadow-none">
 		<Input
 			v-if="editingPath"
 			ref="pathInput"

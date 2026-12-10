@@ -9,7 +9,7 @@
 		max-width="470px"
 	>
 		<div class="flex flex-col gap-4">
-			<Admonition type="warning">
+			<Admonition class="shadow-none" type="warning">
 				{{
 					formatMessage(
 						modalState.shouldCancel ? messages.cancelWarningBody : messages.warningBody,

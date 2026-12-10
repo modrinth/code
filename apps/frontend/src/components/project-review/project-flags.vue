@@ -13,7 +13,10 @@ const { data: flags, isError } = useQuery({
 </script>
 
 <template>
-	<section v-if="flags?.length || isError" class="flex flex-col gap-2 rounded-xl bg-surface-3 p-3">
+	<section
+		v-if="flags?.length || isError"
+		class="card-surface flex flex-col gap-2 rounded-xl border-0 p-3 shadow-none"
+	>
 		<h3 class="m-0 text-sm font-semibold">Project flag violations ({{ flags?.length ?? 0 }})</h3>
 		<p v-if="isError" class="m-0 text-sm text-red">Could not load project flag violations.</p>
 		<article v-for="flag in flags" :key="flag.key" class="flex flex-col gap-1 text-sm">

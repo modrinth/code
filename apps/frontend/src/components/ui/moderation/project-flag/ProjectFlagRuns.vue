@@ -313,7 +313,7 @@
 					<details
 						v-for="row in resultRows"
 						:key="`${selectedRun.id}:${row.projectId}`"
-						class="group rounded-xl border border-solid border-surface-5 bg-surface-2"
+						class="card-surface group rounded-xl border-surface-5 bg-surface-2 shadow-none"
 					>
 						<summary
 							class="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden"
@@ -364,7 +364,7 @@
 							<article
 								v-for="entry in row.flags"
 								:key="entry.flag.key"
-								class="flex min-w-0 flex-col gap-2 rounded-lg bg-surface-3 p-3"
+								class="card-surface flex min-w-0 flex-col gap-2 rounded-lg border-0 p-3 shadow-none"
 							>
 								<div class="flex flex-wrap items-center justify-between gap-2">
 									<h3 class="m-0 break-all text-base font-semibold text-contrast">
@@ -394,7 +394,7 @@
 									<section
 										v-for="{ rule, ruleId } in row.diagnostics"
 										:key="ruleId"
-										class="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-3 p-4"
+										class="card-surface flex min-w-0 flex-col gap-3 rounded-lg border-0 p-4 shadow-none"
 									>
 										<h3 class="m-0 break-all text-base font-semibold text-contrast">
 											{{ rule.name ?? 'Deleted rule' }}

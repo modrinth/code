@@ -629,12 +629,13 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 			ref="groupAccordion"
 			:open-by-default="hideHeader || !isSectionCollapsed(instanceGroup.id)"
 			:force-open="isSearching"
+			overflow-visible
 			class="w-full"
 			@on-open="setSectionCollapsed(instanceGroup.id, false)"
 			@on-close="setSectionCollapsed(instanceGroup.id, true)"
 		>
 			<div
-				class="mt-2.5 overflow-hidden transition-[height] duration-200 ease-out motion-reduce:transition-none"
+				class="-mx-2 -mb-2 mt-0.5 box-content overflow-hidden p-2 transition-[height] duration-200 ease-out motion-reduce:transition-none"
 				:style="{
 					height: instanceGridHeight === undefined ? undefined : `${instanceGridHeight}px`,
 				}"

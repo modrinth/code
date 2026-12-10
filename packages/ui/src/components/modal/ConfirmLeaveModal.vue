@@ -1,7 +1,7 @@
 <template>
 	<NewModal ref="modal" :header="localizeIfPossible(title)" fade="warning" max-width="500px">
 		<div class="flex flex-col gap-6">
-			<Admonition :type="admonitionType" :header="localizeIfPossible(header)">
+			<Admonition class="shadow-none" :type="admonitionType" :header="localizeIfPossible(header)">
 				{{ localizeIfPossible(body) }}
 			</Admonition>
 		</div>

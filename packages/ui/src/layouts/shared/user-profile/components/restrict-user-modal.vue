@@ -9,7 +9,11 @@
 		actions-divider
 	>
 		<div class="flex flex-col gap-4">
-			<Admonition type="warning" :header="formatMessage(messages.admonitionTitle)">
+			<Admonition
+				class="shadow-none"
+				type="warning"
+				:header="formatMessage(messages.admonitionTitle)"
+			>
 				{{ formatMessage(messages.admonitionBody, { username: user.username }) }}
 			</Admonition>
 

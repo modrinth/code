@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="cardElement"
-		class="relative overflow-hidden rounded-2xl border border-solid border-surface-4 transition-[transform,opacity] duration-[400ms] ease-in"
+		class="card-surface relative overflow-hidden bg-transparent transition-[transform,opacity] duration-[400ms] ease-in"
 		:class="{ 'pointer-events-none translate-x-[120%] opacity-0': isSwipingAway }"
 	>
 		<div class="border-0 border-b border-solid border-surface-4 bg-bg-raised p-4">

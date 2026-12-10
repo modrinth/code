@@ -76,7 +76,7 @@
 						<div
 							role="dialog"
 							:aria-label="formatMessage(analyticsChartMessages.monetizedAnalyticsDetails)"
-							class="font-base w-[292px] rounded-xl border border-solid border-surface-5 bg-surface-3 p-3 text-sm leading-snug shadow-2xl"
+							class="font-base w-[292px] rounded-xl border border-solid border-surface-4 bg-surface-3 p-3 text-sm leading-snug shadow-2xl"
 						>
 							{{ formatMessage(analyticsChartMessages.monetizedAnalyticsDetailsDescription) }}
 						</div>

@@ -1143,7 +1143,7 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 			svg,
 			img,
 			span {
-				color: var(--color-heading);
+				color: var(--color-base);
 			}
 		}
 

@@ -390,12 +390,10 @@ const authorLink = computed(() =>
 		<section id="compatibility">
 			<h3 class="mt-0 mb-2 text-lg font-semibold">{{ formatMessage(messages.compatibility) }}</h3>
 			<div
-				class="grid gap-3 md:gap-4 bg-surface-3 border border-solid border-surface-4 p-4 rounded-2xl md:p-0 md:border-0 md:bg-transparent"
+				class="card-surface md:!shadow-none grid gap-3 md:gap-4 p-4 md:p-0 md:border-0 md:bg-transparent"
 				:class="version.environment ? 'md:grid-cols-3' : 'md:grid-cols-2'"
 			>
-				<div
-					class="md:bg-surface-3 md:border md:border-solid md:border-surface-4 md:p-4 md:rounded-2xl"
-				>
+				<div class="md:card-surface md:p-4">
 					{{ formatMessage(projectCompatibilityMessages.minecraftJava) }}
 					<div class="flex gap-1 flex-wrap mt-2">
 						<TagItem
@@ -405,9 +403,7 @@ const authorLink = computed(() =>
 						>
 					</div>
 				</div>
-				<div
-					class="md:bg-surface-3 md:border md:border-solid md:border-surface-4 md:p-4 md:rounded-2xl"
-				>
+				<div class="md:card-surface md:p-4">
 					{{
 						formatMessage(projectCompatibilityMessages.platformsPlural, {
 							count: platforms?.length ?? 0,
@@ -428,10 +424,7 @@ const authorLink = computed(() =>
 						</template>
 					</div>
 				</div>
-				<div
-					v-if="version.environment"
-					class="md:bg-surface-3 md:border md:border-solid md:border-surface-4 md:p-4 md:rounded-2xl"
-				>
+				<div v-if="version.environment" class="md:card-surface md:p-4">
 					{{ formatMessage(projectCompatibilityMessages.environments) }}
 					<div class="flex gap-1 flex-wrap mt-2">
 						<EnvironmentTags :environment="version.environment" />
@@ -448,7 +441,7 @@ const authorLink = computed(() =>
 					:context="depContext"
 					:dependency-link="dependencyLinkCreator(depContext)"
 					target="_blank"
-					class="bg-surface-3 border border-solid border-surface-4 p-4 rounded-2xl"
+					class="card-surface p-4"
 				>
 					<slot name="dependencyActions" :dependency="depContext" />
 				</VersionDependencyItem>
@@ -456,7 +449,7 @@ const authorLink = computed(() =>
 		</section>
 		<section id="changes">
 			<h3 class="mt-0 mb-2 text-lg font-semibold">{{ formatMessage(messages.changes) }}</h3>
-			<div class="p-4 bg-surface-3 rounded-2xl border-solid border border-surface-4">
+			<div class="card-surface p-4">
 				<div
 					v-if="version.changelog"
 					class="markdown-body"
@@ -474,7 +467,7 @@ const authorLink = computed(() =>
 					:context="depContext"
 					:dependency-link="dependencyLinkCreator(depContext)"
 					target="_blank"
-					class="bg-surface-3 border border-solid border-surface-4 p-4 rounded-2xl"
+					class="card-surface p-4"
 				>
 					<slot name="dependencyActions" :dependency="depContext" />
 				</VersionDependencyItem>
@@ -491,7 +484,7 @@ const authorLink = computed(() =>
 					:context="depContext"
 					:dependency-link="dependencyLinkCreator(depContext)"
 					target="_blank"
-					class="bg-surface-3 border border-solid border-surface-4 p-4 rounded-2xl"
+					class="card-surface p-4"
 				/>
 			</div>
 		</section>

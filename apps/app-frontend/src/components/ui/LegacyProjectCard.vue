@@ -58,7 +58,7 @@ const toTransparent = computed(() => {
 
 <template>
 	<div
-		class="card-shadow bg-bg-raised rounded-xl overflow-clip cursor-pointer hover:brightness-90 transition-all"
+		class="card-surface border-0 bg-bg-raised rounded-xl overflow-clip cursor-pointer hover:brightness-90 transition-all"
 		@click="router.push(`/project/${project.slug}`)"
 	>
 		<div

@@ -1,7 +1,12 @@
 <template>
 	<NewModal ref="modal" :header="formatMessage(messages.title)">
 		<div class="min-w-md flex max-w-md flex-col gap-3">
-			<RestrictedActionAlert v-model="isRestricted" scope="ORGANIZATION_CREATE" @navigate="hide" />
+			<RestrictedActionAlert
+				v-model="isRestricted"
+				class="shadow-none"
+				scope="ORGANIZATION_CREATE"
+				@navigate="hide"
+			/>
 			<CreateLimitAlert v-model="hasHitLimit" type="org" />
 			<div class="flex flex-col gap-2">
 				<label for="name">
@@ -27,17 +32,18 @@
 						<span class="text-brand-red">*</span>
 					</span>
 				</label>
-				<div class="text-input-wrapper">
-					<div class="text-input-wrapper__before">https://modrinth.com/organization/</div>
-					<Input
-						id="slug"
-						v-model="slug"
-						:maxlength="64"
-						autocomplete="off"
-						:disabled="hasHitLimit"
-						@update:model-value="setManualSlug"
-					/>
-				</div>
+				<Input
+					id="slug"
+					v-model="slug"
+					:maxlength="64"
+					class="w-full"
+					type="text"
+					autocomplete="off"
+					:disabled="hasHitLimit"
+					@update:model-value="setManualSlug"
+				>
+					<template #prefix>https://modrinth.com/organization/</template>
+				</Input>
 			</div>
 			<div class="flex flex-col gap-2">
 				<label for="additional-information" class="flex flex-col gap-1">

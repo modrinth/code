@@ -1,7 +1,11 @@
 <template>
 	<NewModal ref="modal" :header="modalHeader" fade="danger" max-width="500px">
 		<div class="flex flex-col gap-6">
-			<Admonition type="critical" :header="formatMessage(messages.admonitionHeader)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.admonitionHeader)"
+			>
 				{{ admonitionBody }}
 			</Admonition>
 
@@ -31,7 +35,7 @@
 						<div
 							v-for="instance in instances"
 							:key="instance.id"
-							class="flex min-w-0 items-center gap-2.5 rounded-[20px] border border-solid border-transparent bg-surface-2 p-3"
+							class="card-surface flex min-w-0 items-center gap-2.5 rounded-[20px] border-transparent bg-surface-2 p-3 shadow-none"
 						>
 							<Avatar
 								:src="getInstanceIconUrl(instance.icon_path)"

@@ -19,7 +19,7 @@
 					</Button>
 				</div>
 
-				<div class="flex items-center gap-3 rounded-2xl bg-surface-2 p-3">
+				<div class="card-surface flex items-center gap-3 border-0 bg-surface-2 p-3 shadow-none">
 					<Avatar
 						:src="requiredContentProject.icon_url"
 						:alt="requiredContentProject.title"
@@ -48,6 +48,7 @@
 
 			<Admonition
 				v-if="hasExternalFiles"
+				class="shadow-none"
 				type="warning"
 				:header="formatMessage(messages.unknownFilesWarning)"
 			>
@@ -66,7 +67,7 @@
 						row-key="id"
 						virtualized
 						:virtual-row-height="48"
-						class="shadow-sm"
+						class="shadow-none"
 					>
 						<template #cell-name="{ value }">
 							<span class="block truncate" :title="String(value)">{{ value }}</span>
@@ -146,7 +147,11 @@
 			</div>
 		</div>
 		<div v-else class="flex w-full flex-col gap-6">
-			<Admonition type="critical" :header="formatMessage(messages.unavailableHeader)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.unavailableHeader)"
+			>
 				{{ formatMessage(messages.unavailableDescription) }}
 			</Admonition>
 

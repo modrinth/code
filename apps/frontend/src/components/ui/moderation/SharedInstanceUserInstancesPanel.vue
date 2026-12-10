@@ -8,7 +8,8 @@
 
 		<div
 			v-if="isPending"
-			class="flex min-h-48 items-center justify-center gap-2 rounded-2xl border border-solid border-surface-4 bg-surface-3 text-secondary"
+			class="card-surface flex min-h-48 items-center justify-center gap-2 text-secondary"
+			:class="{ 'shadow-none': noShadow }"
 		>
 			<LoaderCircleIcon class="size-6 animate-spin" />
 			Loading shared instances…
@@ -16,6 +17,7 @@
 
 		<Admonition
 			v-else-if="error"
+			:class="{ 'shadow-none': noShadow }"
 			type="critical"
 			header="Failed to load shared instances"
 			:body="getRequestErrorMessage(error, 'The shared instances service could not be reached.')"
@@ -32,6 +34,7 @@
 		<template v-else>
 			<Admonition
 				v-if="sharedInstances?.unavailableCount"
+				:class="{ 'shadow-none': noShadow }"
 				type="warning"
 				header="Some shared instances are unavailable"
 				:body="`${sharedInstances.unavailableCount} ${sharedInstances.unavailableCount === 1 ? 'instance could' : 'instances could'} not be loaded.`"
@@ -59,7 +62,8 @@
 
 			<div
 				v-if="!rows.length"
-				class="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-6 text-center"
+				class="card-surface flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center"
+				:class="{ 'shadow-none': noShadow }"
 			>
 				<BoxesIcon class="size-10 text-secondary" />
 				<h2 class="m-0 text-lg font-semibold text-contrast">
@@ -71,7 +75,14 @@
 				</p>
 			</div>
 
-			<Table v-else :columns="columns" :data="visibleRows" row-key="id" table-min-width="65rem">
+			<Table
+				v-else
+				:class="{ 'shadow-none': noShadow }"
+				:columns="columns"
+				:data="visibleRows"
+				row-key="id"
+				table-min-width="65rem"
+			>
 				<template #cell-instance="{ row }">
 					<div class="flex min-w-0 items-center gap-3 py-2.5">
 						<Avatar
@@ -208,10 +219,16 @@ type ColumnKey = 'instance' | 'role' | 'version' | 'members' | 'lastPlayed' | 's
 type InstanceRow = UserSharedInstance & { openReports: { id: string; version?: number }[] }
 type FilterId = 'reported' | 'quarantined' | 'member'
 
-const props = defineProps<{
-	userId: string
-	excludeInstanceId?: string
-}>()
+const props = withDefaults(
+	defineProps<{
+		userId: string
+		excludeInstanceId?: string
+		noShadow?: boolean
+	}>(),
+	{
+		noShadow: false,
+	},
+)
 
 const emit = defineEmits<{
 	inspect: [instanceId: string, reportedVersions: number[]]

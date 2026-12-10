@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="flex w-full flex-col bg-surface-2 overflow-hidden rounded-[20px] border border-solid border-surface-4"
+		class="card-surface flex w-full flex-col bg-surface-2 overflow-hidden rounded-[20px]"
 		:class="minLogHeight ? 'min-h-min' : 'h-full min-h-0'"
 	>
 		<div

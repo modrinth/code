@@ -41,6 +41,7 @@
 
 			<Admonition
 				v-if="activeOperation"
+				class="shadow-none"
 				type="info"
 				waiting
 				:header="`${operationLabels[activeOperation.operation_type]} is ${statusLabels[activeOperation.status]}`"
@@ -72,7 +73,10 @@
 				</div>
 			</div>
 
-			<div v-if="checkOutput" class="flex flex-col gap-2.5 rounded-2xl bg-surface-2 p-4">
+			<div
+				v-if="checkOutput"
+				class="card-surface flex flex-col gap-2.5 border-0 bg-surface-2 p-4 shadow-none"
+			>
 				<span class="font-semibold text-contrast">Check results</span>
 				<div class="flex flex-wrap gap-6">
 					<div class="flex flex-col">
@@ -134,7 +138,7 @@
 				<div
 					v-for="operation in latestRun.operations"
 					:key="operation.id"
-					class="flex flex-col gap-1.5 rounded-2xl bg-surface-2 p-4"
+					class="card-surface flex flex-col gap-1.5 border-0 bg-surface-2 p-4 shadow-none"
 				>
 					<div class="flex flex-wrap items-center gap-2">
 						<component :is="operationIcons[operation.operation_type]" class="size-5" />

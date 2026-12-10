@@ -59,7 +59,7 @@
 							<article
 								v-for="(flag, index) in result?.flags"
 								:key="index"
-								class="flex min-w-0 flex-col gap-2 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
+								class="card-surface flex min-w-0 flex-col gap-2 rounded-xl border-surface-5 bg-surface-2 p-4 shadow-none"
 							>
 								<div
 									class="max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-sm"

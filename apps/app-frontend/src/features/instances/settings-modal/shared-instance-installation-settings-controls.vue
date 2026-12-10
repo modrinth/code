@@ -21,9 +21,12 @@
 		:on-hide="() => backupCreator?.cancelBackup()"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="warning" :header="formatMessage(messages.unlinkModalAdmonitionHeader)">{{
-				formatMessage(messages.unlinkModalBody)
-			}}</Admonition>
+			<Admonition
+				class="shadow-none"
+				type="warning"
+				:header="formatMessage(messages.unlinkModalAdmonitionHeader)"
+				>{{ formatMessage(messages.unlinkModalBody) }}</Admonition
+			>
 			<InlineBackupCreator
 				ref="backupCreator"
 				backup-name="Before unlinking shared instance"

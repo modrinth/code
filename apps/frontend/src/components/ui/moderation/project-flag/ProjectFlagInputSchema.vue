@@ -16,7 +16,7 @@
 		<div
 			v-if="isOpen"
 			:id="schemaId"
-			class="mt-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-3"
+			class="card-surface mt-3 rounded-xl border-surface-5 bg-surface-2 p-3 shadow-none"
 		>
 			<div v-if="isPending" role="status" class="flex items-center gap-2 text-secondary">
 				<LoaderCircleIcon class="size-4 animate-spin" />
@@ -62,7 +62,7 @@
 			</p>
 			<div
 				v-if="submittedProjectId"
-				class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-3"
+				class="card-surface rounded-xl border-surface-5 bg-surface-2 p-3 shadow-none"
 				:aria-busy="isContextFetching"
 			>
 				<p class="mb-3 mt-0 text-sm font-semibold text-contrast">
@@ -97,7 +97,7 @@
 				Imported packages
 			</summary>
 			<ul
-				class="mb-0 mt-3 flex list-none flex-col gap-2 rounded-xl border border-solid border-surface-5 bg-surface-2 p-3 text-sm"
+				class="card-surface mb-0 mt-3 flex list-none flex-col gap-2 rounded-xl border-surface-5 bg-surface-2 p-3 text-sm shadow-none"
 			>
 				<li v-for="pkg in packages" :key="pkg.name">
 					<a :href="pkg.docs" target="_blank" rel="noopener noreferrer" class="text-link">{{

@@ -3,6 +3,7 @@
 		<div class="min-w-md flex max-w-md flex-col gap-3">
 			<RestrictedActionAlert
 				v-model="isRestricted"
+				class="shadow-none"
 				scope="COLLECTION_CREATE"
 				@navigate="modal.hide()"
 			/>

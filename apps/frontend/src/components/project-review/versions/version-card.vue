@@ -1,7 +1,7 @@
 <template>
 	<article
 		ref="card"
-		class="version-card flex min-w-0 flex-col gap-3 overflow-clip rounded-2xl border border-solid bg-surface-2 p-2.5 pb-0.5 @container/review-version"
+		class="card-surface version-card flex min-w-0 flex-col gap-3 overflow-clip bg-surface-2 p-2.5 pb-0.5 shadow-none @container/review-version"
 		:class="withheld ? 'border-orange' : 'border-transparent'"
 	>
 		<div class="flex min-w-0 flex-1 flex-wrap items-start gap-2 gap-x-4">

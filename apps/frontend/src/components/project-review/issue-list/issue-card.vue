@@ -1,7 +1,7 @@
 <template>
 	<article
 		ref="card"
-		class="flex min-w-0 flex-col gap-2 rounded-xl border border-solid border-surface-3 bg-surface-2 p-2.5 text-sm"
+		class="card-surface flex min-w-0 flex-col gap-2 rounded-xl border-surface-3 bg-surface-2 p-2.5 text-sm shadow-none"
 	>
 		<div class="flex min-w-0 flex-col gap-2">
 			<div class="flex items-center gap-2">

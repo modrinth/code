@@ -58,13 +58,14 @@
 			</div>
 			<Admonition
 				v-else-if="serverPackStatus.kind === 'available'"
+				class="shadow-none"
 				type="success"
 				:body="formatMessage(messages.serverPackAvailable, { filename: serverPackStatus.filename })"
 			/>
-			<Admonition v-else-if="serverPackStatus.kind === 'ftb'" type="info">
+			<Admonition v-else-if="serverPackStatus.kind === 'ftb'" class="shadow-none" type="info">
 				{{ formatMessage(messages.ftbInstaller) }}
 			</Admonition>
-			<Admonition v-else-if="closestFile" type="warning">
+			<Admonition v-else-if="closestFile" class="shadow-none" type="warning">
 				<IntlFormatted
 					:message-id="messages.serverPackClosest"
 					:values="{ version: closestFile.display_name }"
@@ -81,7 +82,11 @@
 				</IntlFormatted>
 			</Admonition>
 			<template v-else>
-				<Admonition type="warning" :body="formatMessage(messages.serverPackNone)" />
+				<Admonition
+					class="shadow-none"
+					type="warning"
+					:body="formatMessage(messages.serverPackNone)"
+				/>
 				<div class="flex flex-col gap-2">
 					<span class="font-semibold text-contrast">
 						<IntlFormatted :message-id="messages.serverPackLabel">
