@@ -238,6 +238,10 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		})
 	}
 
+	/**
+	 * Evaluates a rule against projects. The server waits up to 45 seconds for
+	 * AI scans before evaluating, so this uses a longer timeout than the default.
+	 */
 	public async evalRule(data: EvalProjectFlagRuleRequest): Promise<ProjectFlagEvaluationResult[]> {
 		return this.client.request<ProjectFlagEvaluationResult[]>(
 			'/moderation/project-flag/rule/eval',
@@ -246,6 +250,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'POST',
 				body: data,
+				timeout: 120_000,
 			},
 		)
 	}

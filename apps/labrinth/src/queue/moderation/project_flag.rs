@@ -1012,6 +1012,7 @@ impl ProjectFlagEngine {
     pub(crate) async fn load_decisions(
         &self,
         context: &FlagContext,
+        project_id: DBProjectId,
         questions: &HashMap<String, DecisionQuestion>,
     ) -> Result<BTreeMap<String, Option<f64>>> {
         use crate::workflow::project_flag::{
@@ -1042,6 +1043,7 @@ impl ProjectFlagEngine {
                 load_scan(
                     &self.ro_pool,
                     ProjectFlagScanKind::Text,
+                    project_id,
                     hash.as_bytes(),
                     version,
                 )
@@ -1183,6 +1185,7 @@ impl ProjectFlagEngine {
                     *target = load_scan(
                         &self.ro_pool,
                         kind,
+                        id,
                         hash.as_bytes(),
                         version,
                     )
@@ -1198,6 +1201,7 @@ impl ProjectFlagEngine {
             if let Some(metadata) = load_scan(
                 &self.ro_pool,
                 ProjectFlagScanKind::ImageMetadata,
+                id,
                 metadata_hash.as_bytes(),
                 IMAGE_METADATA_VERSION,
             )
@@ -1231,8 +1235,12 @@ impl ProjectFlagEngine {
             context.ai.decisions_by_rule.insert(
                 crate::models::ids::ProjectFlagRuleId::from(rule.id)
                     .to_string(),
-                self.load_decisions(context, &rule.params.decision_questions)
-                    .await?,
+                self.load_decisions(
+                    context,
+                    id,
+                    &rule.params.decision_questions,
+                )
+                .await?,
             );
         }
         Ok(())
@@ -1330,8 +1338,19 @@ impl ProjectFlagEngine {
                     let value =
                         rhai::serde::from_dynamic::<serde_json::Value>(&value)
                             .context("converting project flag to json")?;
-                    serde_json::from_value::<ProjectFlag>(value)
-                        .context("decoding project flag")
+                    let flag = serde_json::from_value::<ProjectFlag>(value)
+                        .context("decoding project flag")?;
+                    if flag
+                        .apply_issues
+                        .iter()
+                        .any(|issue| issue.facets.is_empty())
+                    {
+                        return Err(anyhow!(
+                            "flag `{}` has an issue in `apply_issues` without facets",
+                            flag.key
+                        ));
+                    }
+                    Ok(flag)
                 })
                 .collect::<Result<Vec<_>>>()
         })();
@@ -1352,7 +1371,11 @@ impl ProjectFlagEngine {
                     .remove(&project_id)
                     .ok_or_else(|| anyhow!("project not found"))?;
                 context.ai.decisions = self
-                    .load_decisions(&context, &call.decision_questions)
+                    .load_decisions(
+                        &context,
+                        project_id,
+                        &call.decision_questions,
+                    )
                     .await?;
                 let files = self
                     .load_files(&[project_id])

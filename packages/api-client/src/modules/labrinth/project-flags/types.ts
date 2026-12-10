@@ -104,7 +104,9 @@ export interface ProjectFlag {
 	flag_outcome: FlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
-	[field: string]: ProjectFlagValue
+	/** Thread issues applied when this flag withholds or rejects the project. */
+	apply_issues?: Labrinth.Threads.v3.NewThreadIssue[]
+	[field: string]: ProjectFlagValue | Labrinth.Threads.v3.NewThreadIssue[] | undefined
 }
 
 export interface PersistedProjectFlag extends ProjectFlag {

@@ -1186,6 +1186,28 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
             .internal_context(
                 "recording project flag review outcome history",
             )?;
+            let issues = effective
+                .iter()
+                .filter(|flag| {
+                    matches!(
+                        flag.flag.flag_outcome,
+                        db_models::project_flag_item::FlagOutcome::Withhold
+                            | db_models::project_flag_item::FlagOutcome::Reject
+                    )
+                })
+                .flat_map(|flag| flag.flag.apply_issues.iter().cloned())
+                .map(db_models::thread_issue_item::ThreadIssueBuilder::from)
+                .collect::<Vec<_>>();
+            if !issues.is_empty() {
+                DBThreadIssue::insert_many(
+                    state.data.thread_id,
+                    None,
+                    issues,
+                    &mut transaction,
+                )
+                .await
+                .internal_context("applying project flag thread issues")?;
+            }
         }
         db_models::DBProject::record_history(
             project_id,
@@ -1626,7 +1648,7 @@ mod tests {
                 let mut transaction = env.db.pool.begin().await.unwrap();
                 let mut state = load_project_state_with_options(project_id, false, false, &mut transaction, &env.db.pool, &env.db.redis_pool).await.unwrap();
                 if state.thread_issues.is_empty() {
-                    DBThreadIssue::insert_many(state.data.thread_id, db_models::DBUserId(crate::test::database::MOD_USER_ID_PARSED), vec![ThreadIssueBuilder {
+                    DBThreadIssue::insert_many(state.data.thread_id, Some(db_models::DBUserId(crate::test::database::MOD_USER_ID_PARSED)), vec![ThreadIssueBuilder {
                         facets: vec![ThreadIssueTarget::RemoveIcon], why: json!({}),
                     }], &mut transaction).await.unwrap();
                 }
@@ -1653,10 +1675,17 @@ mod tests {
                     moderation_thread: FlagModerationThread { id: state.data.thread_id.into(), messages: vec![] },
                 };
                 let history_before = db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap().len();
+                let applied_issues = || async {
+                    let mut transaction = env.db.pool.begin().await.unwrap();
+                    DBThreadIssue::get_many_for_threads(&[context.moderation_thread.id.into()], &mut transaction).await.unwrap()
+                        .into_iter().filter(|issue| issue.created_by.is_none() && issue.why == json!({ "title": "flag issue" })).count()
+                };
+                let applied_issues_before = applied_issues().await;
                 let mut rules = BTreeMap::new();
                 if let Some(outcome) = flag {
                     let flag: ProjectFlag = serde_json::from_value(json!({
                         "key": "retained-review", "flag_outcome": outcome, "retain_when_resolved": true,
+                        "apply_issues": [{ "facets": [{ "what": { "type": "mark_addressed" } }], "why": { "title": "flag issue" } }],
                     })).unwrap();
                     rules.insert("test".into(), ProjectFlagRuleResult { flags: vec![flag], log: vec![], error: None });
                 }
@@ -1686,6 +1715,8 @@ mod tests {
                 let outcome_changed = exits_review && initial != expected;
                 assert_eq!(added.len(), usize::from(exits_review) + usize::from(outcome_changed));
                 assert_eq!(outcome_changed, added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeReviewOutcome { from, to, .. } if from == initial && to == expected)));
+                let applies_issues = outcome_changed && matches!(flag, Some("withheld" | "reject"));
+                assert_eq!(applied_issues().await - applied_issues_before, usize::from(applies_issues));
                 if exits_review {
                     assert!(added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeInReview { from: true, to: false })));
                 }

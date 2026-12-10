@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT result\n        FROM project_flag_scans\n        WHERE scan_kind = $1 AND input_hash = $2 AND model_version = $3\n        ",
+  "query": "\n        SELECT result\n        FROM project_flag_scans\n        WHERE scan_kind = $1\n            AND project_id = $2\n            AND input_hash = $3\n            AND model_version = $4\n        ",
   "describe": {
     "columns": [
       {
@@ -18,6 +18,7 @@
     "parameters": {
       "Left": [
         "Text",
+        "Int8",
         "Bytea",
         "Int8"
       ]
@@ -26,5 +27,5 @@
       false
     ]
   },
-  "hash": "278cfbf17b036a9cf8245cd8ab47b3d94ca2e74161b86298b573c5f0e8b049b3"
+  "hash": "f82df11d446c30dbeaa9ef969b23224d17713c5dd75b0e189e95ed3b43ebe9ec"
 }

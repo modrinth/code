@@ -6,6 +6,7 @@ use chrono::{DateTime, Utc};
 
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::projects::ReviewOutcome;
+use crate::models::thread_issues::NewThreadIssue;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_with::{DisplayFromStr, serde_as};
@@ -486,6 +487,10 @@ pub struct ProjectFlag {
     #[serde(default)]
     /// Keeps this violation blocking automatic approval after it stops being emitted.
     pub retain_when_resolved: bool,
+    /// Thread issues applied to the project when this flag's outcome changes
+    /// the project's review outcome to withheld or rejected.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub apply_issues: Vec<NewThreadIssue>,
     #[serde(flatten)]
     pub value: serde_json::Value,
 }

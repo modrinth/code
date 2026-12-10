@@ -396,7 +396,11 @@
 								</div>
 								<div
 									class="max-h-80 overflow-auto whitespace-pre-wrap break-words font-mono text-sm"
-									v-text="json(entry.flag)"
+									v-text="json(flagEvidence(entry.flag))"
+								/>
+								<ProjectFlagAppliedIssues
+									v-if="entry.flag.apply_issues?.length"
+									:issues="entry.flag.apply_issues"
 								/>
 							</article>
 							<p v-if="row.error !== null" class="m-0 whitespace-pre-wrap break-words text-red">
@@ -498,6 +502,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useClipboard } from '@vueuse/core'
 
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
+
+import ProjectFlagAppliedIssues, { flagEvidence } from './ProjectFlagAppliedIssues.vue'
 
 const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal

@@ -393,6 +393,7 @@ pub(super) async fn scan_questions(
     let Some(version) = scanner.decision_model_version()? else {
         return Ok(None);
     };
+    let project_db_id = DBProjectId::from(project_id);
     let mut results = Vec::new();
     let mut missing = Vec::new();
     let mut questions = questions
@@ -403,9 +404,14 @@ pub(super) async fn scan_questions(
     questions.dedup();
     for question in questions {
         let hash = text_input_hash(content, &question)?;
-        if let Some(result) =
-            load_scan(pool, ProjectFlagScanKind::Text, hash.as_bytes(), version)
-                .await?
+        if let Some(result) = load_scan(
+            pool,
+            ProjectFlagScanKind::Text,
+            project_db_id,
+            hash.as_bytes(),
+            version,
+        )
+        .await?
         {
             results.push(decode_result(result)?);
         } else {
@@ -431,6 +437,7 @@ pub(super) async fn scan_questions(
         let result = persist_scan(
             pool,
             ProjectFlagScanKind::Text,
+            project_db_id,
             hash.as_bytes(),
             version,
             &result,

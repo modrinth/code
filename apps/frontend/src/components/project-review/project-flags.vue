@@ -2,6 +2,10 @@
 import { injectModrinthClient } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 
+import ProjectFlagAppliedIssues, {
+	flagEvidence,
+} from '~/components/ui/moderation/project-flag/ProjectFlagAppliedIssues.vue'
+
 const props = defineProps<{ projectId: string }>()
 const api = injectModrinthClient().labrinth.project_flags_internal
 const { data: flags, isError } = useQuery({
@@ -28,8 +32,11 @@ const { data: flags, isError } = useQuery({
 			<p v-if="flag.reason" class="m-0 whitespace-pre-wrap">{{ flag.reason }}</p>
 			<details>
 				<summary class="cursor-pointer">Flag evidence</summary>
-				<pre class="m-0 overflow-auto whitespace-pre-wrap">{{ JSON.stringify(flag, null, 2) }}</pre>
+				<pre class="m-0 overflow-auto whitespace-pre-wrap">{{
+					JSON.stringify(flagEvidence(flag), null, 2)
+				}}</pre>
 			</details>
+			<ProjectFlagAppliedIssues v-if="flag.apply_issues?.length" :issues="flag.apply_issues" />
 		</article>
 	</section>
 </template>

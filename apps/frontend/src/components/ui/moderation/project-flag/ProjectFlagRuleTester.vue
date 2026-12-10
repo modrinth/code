@@ -66,7 +66,11 @@
 							>
 								<div
 									class="max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-sm"
-									v-text="JSON.stringify(flag, null, 2)"
+									v-text="JSON.stringify(flagEvidence(flag), null, 2)"
+								/>
+								<ProjectFlagAppliedIssues
+									v-if="flag.apply_issues?.length"
+									:issues="flag.apply_issues"
 								/>
 							</article>
 						</section>
@@ -95,6 +99,7 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import DecisionQuestionsEditor, { type DecisionQuestionEntry } from './DecisionQuestionsEditor.vue'
 import FileScanPatternsEditor, { type FileScanPattern } from './FileScanPatternsEditor.vue'
+import ProjectFlagAppliedIssues, { flagEvidence } from './ProjectFlagAppliedIssues.vue'
 
 const props = defineProps<{
 	expression: string
