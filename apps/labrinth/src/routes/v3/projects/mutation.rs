@@ -1559,6 +1559,12 @@ mod tests {
             let pool = &env.db.pool;
             let project_id =
                 DBProjectId::from(env.dummy.project_alpha.project_id_parsed);
+            crate::test::db::reset_project_to_draft(
+                &env.db,
+                env.dummy.project_alpha.project_id_parsed,
+            )
+            .await
+            .unwrap();
             let delay = std::time::Duration::from_secs(3600);
             let config = crate::env::ProjectFlags {
                 scheduled_outcome_min_delay: delay,
