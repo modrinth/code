@@ -6845,11 +6845,11 @@
   "servers.manage.new-server-button": {
     "defaultMessage": "New server"
   },
-  "servers.manage.no-owned-servers": {
-    "defaultMessage": "You don't own any servers yet."
-  },
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "No servers you own match your search."
+  },
+  "servers.manage.no-servers-found": {
+    "defaultMessage": "No servers found."
   },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "No shared servers match your search."
@@ -6884,14 +6884,11 @@
   "servers.manage.search-placeholder": {
     "defaultMessage": "Search {count} {count, plural, one {server} other {servers}}..."
   },
-  "servers.manage.server-tabs-label": {
-    "defaultMessage": "Server ownership"
-  },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-tab": {
-    "defaultMessage": "Shared"
+  "servers.manage.shared-servers-title": {
+    "defaultMessage": "Shared servers"
   },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Go to admin billing"
@@ -6914,8 +6911,8 @@
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Server unlocked"
   },
-  "servers.manage.yours-tab": {
-    "defaultMessage": "Yours"
+  "servers.manage.your-servers-title": {
+    "defaultMessage": "Your servers"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {day} other {days}} <hours-count>{hours}</hours-count> {hours, plural, one {hour} other {hours}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minute} other {minutes}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {second} other {seconds}} remaining..."
