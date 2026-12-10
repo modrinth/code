@@ -263,7 +263,6 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 							{{ toggle.label }}
 							<Toggle
 								v-model="toggle.model.value"
-								small
 								class="shrink-0"
 								@update:model-value="filters.notifyChange()"
 							/>
