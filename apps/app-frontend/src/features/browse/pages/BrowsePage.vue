@@ -4,6 +4,7 @@ import type { ServerSetupModalHandle } from '@modrinth/ui'
 import {
 	BrowseInstallHeader,
 	BrowsePageLayout,
+	BrowseSidebar,
 	ContextMenu,
 	CreationFlowModal,
 	defineMessages,
@@ -16,7 +17,6 @@ import InstanceHeaderBadges from '@/features/instances/InstanceHeaderBadges.vue'
 import InstanceMetadataItems from '@/features/instances/InstanceMetadataItems.vue'
 import { get_loader_versions as getLoaderManifest } from '@/helpers/metadata'
 
-import AppBrowseSidebar from '../app-browse-sidebar/index.vue'
 import StickyBrowseHeader from '../StickyBrowseHeader.vue'
 import { useAppBrowseManager, useBrowseTags } from '../use-app-browse-manager'
 import { useAppBrowseTargets } from '../use-app-browse-targets'
@@ -64,7 +64,7 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 		</StickyBrowseHeader>
 		<BrowsePageLayout dense sidebar-to="#sidebar-teleport-target">
 			<template v-if="active" #sidebar>
-				<AppBrowseSidebar :locked-by="target?.name" />
+				<BrowseSidebar :locked-by="target?.name" show-title />
 			</template>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" :label="formatMessage(messages.projectActionsLabel)">

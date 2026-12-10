@@ -125,7 +125,7 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 		:class="{ 'mt-6 sm:mt-0': !target }"
 	>
 		<template #sidebar>
-			<SiteBrowseSidebar v-model:menu-open="filtersMenuOpen">
+			<SiteBrowseSidebar v-model:menu-open="filtersMenuOpen" :locked-by="target?.name">
 				<template #prepend>
 					<AdPlaceholder v-if="!auth.user && !target" />
 				</template>
