@@ -2,9 +2,8 @@
 import { injectModrinthClient } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 
-import ProjectFlagAppliedIssues, {
-	flagEvidence,
-} from '~/components/ui/moderation/project-flag/ProjectFlagAppliedIssues.vue'
+import { flagEvidence } from '~/components/ui/moderation/project-flag/flag-evidence'
+import ProjectFlagAppliedIssues from '~/components/ui/moderation/project-flag/ProjectFlagAppliedIssues.vue'
 
 const props = defineProps<{ projectId: string }>()
 const api = injectModrinthClient().labrinth.project_flags_internal

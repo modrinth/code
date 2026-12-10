@@ -503,7 +503,8 @@ import { useClipboard } from '@vueuse/core'
 
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
 
-import ProjectFlagAppliedIssues, { flagEvidence } from './ProjectFlagAppliedIssues.vue'
+import { flagEvidence } from './flag-evidence'
+import ProjectFlagAppliedIssues from './ProjectFlagAppliedIssues.vue'
 
 const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal

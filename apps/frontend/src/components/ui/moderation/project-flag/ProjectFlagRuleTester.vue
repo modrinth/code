@@ -99,7 +99,8 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import DecisionQuestionsEditor, { type DecisionQuestionEntry } from './DecisionQuestionsEditor.vue'
 import FileScanPatternsEditor, { type FileScanPattern } from './FileScanPatternsEditor.vue'
-import ProjectFlagAppliedIssues, { flagEvidence } from './ProjectFlagAppliedIssues.vue'
+import { flagEvidence } from './flag-evidence'
+import ProjectFlagAppliedIssues from './ProjectFlagAppliedIssues.vue'
 
 const props = defineProps<{
 	expression: string
