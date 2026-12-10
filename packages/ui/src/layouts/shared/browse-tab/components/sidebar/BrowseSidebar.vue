@@ -14,13 +14,13 @@ import type { FilterOption, FilterType, FilterValue } from '#ui/utils/search'
 
 import { type BrowseFilterSection, injectBrowseFilters } from '../../providers/browse-filters'
 import AdvancedFiltersPersistenceNote from '../AdvancedFiltersPersistenceNote.vue'
-import FilterChip from './FilterChip.vue'
 import {
 	filterPriority,
 	filterSectionKind,
 	isCategoryFilterType,
 	isLoaderFilterType,
 } from './filter-kinds'
+import FilterChip from './FilterChip.vue'
 import FilterSection from './FilterSection.vue'
 import LockedValue from './LockedValue.vue'
 import NestedFilterChips from './NestedFilterChips.vue'
@@ -78,17 +78,14 @@ const visibleSections = computed(() =>
 	[...sections.value]
 		.filter(
 			(section) =>
-				section.locked ||
-				section.type.options.length > 0 ||
-				!!section.type.allows_custom_options,
+				section.locked || section.type.options.length > 0 || !!section.type.allows_custom_options,
 		)
 		.sort((a, b) => filterPriority(b.type) - filterPriority(a.type)),
 )
 
 const compatibilitySections = computed(() =>
 	visibleSections.value.filter(
-		(section) =>
-			filterPriority(section.type) > 0 && filterSectionKind(section.type) !== 'nested',
+		(section) => filterPriority(section.type) > 0 && filterSectionKind(section.type) !== 'nested',
 	),
 )
 const contentSections = computed(() =>
@@ -326,7 +323,9 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 						@transitionend="revealOpenedSection(section, $event)"
 					>
 						<template #title>
-							<h3 class="m-0 flex min-w-0 items-center gap-1.5 text-base font-semibold text-contrast">
+							<h3
+								class="m-0 flex min-w-0 items-center gap-1.5 text-base font-semibold text-contrast"
+							>
 								<span class="truncate">{{ section.type.formatted_name }}</span>
 								<span
 									v-if="section.selectedCount > 0"
@@ -376,7 +375,10 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 							v-if="section.overridden && lockedBy && differsFromProvided(section)"
 							class="m-0 mb-2 flex gap-2 text-sm text-secondary opacity-80"
 						>
-							<TriangleAlertIcon class="mt-0.5 size-4 shrink-0 text-brand-orange" aria-hidden="true" />
+							<TriangleAlertIcon
+								class="mt-0.5 size-4 shrink-0 text-brand-orange"
+								aria-hidden="true"
+							/>
 							<span>{{ formatMessage(messages.mayNotRun, { name: lockedBy }) }}</span>
 						</p>
 
@@ -434,7 +436,9 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 									aria-expanded="false"
 									@click="toggleExpanded(section.type)"
 								>
-									{{ formatMessage(messages.showMore, { count: extraOptions(section.type).length }) }}
+									{{
+										formatMessage(messages.showMore, { count: extraOptions(section.type).length })
+									}}
 								</button>
 							</div>
 							<Collapsible
