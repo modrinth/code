@@ -37,14 +37,9 @@
 							:title="`${segment.label}: ${segment.count.toLocaleString('en-US')}`"
 						/>
 					</div>
-					<div class="flex text-xs tabular-nums text-secondary">
-						<div
-							v-for="segment in row.segments"
-							:key="segment.outcome"
-							class="flex min-w-0 justify-center"
-							:style="{ width: `${segment.share}%` }"
-						>
-							<span v-if="segment.count" class="flex items-center gap-1 whitespace-nowrap">
+					<SegmentLabels :segments="row.segments" class="text-xs tabular-nums text-secondary">
+						<template #default="{ segment }">
+							<span v-tooltip="segment.label" class="flex items-center gap-1">
 								<CheckIcon
 									v-if="segment.matches"
 									class="size-3.5 shrink-0 text-green"
@@ -57,8 +52,8 @@
 								/>
 								{{ segment.count.toLocaleString('en-US') }} ({{ Math.round(segment.share) }}%)
 							</span>
-						</div>
-					</div>
+						</template>
+					</SegmentLabels>
 				</div>
 				<div class="flex flex-col">
 					<span class="flex items-center gap-1.5">
@@ -95,6 +90,7 @@ import { CheckIcon, XIcon } from '@modrinth/assets'
 
 import type { ReviewLabel } from './local-run'
 import { correctOutcomes } from './review-correctness'
+import SegmentLabels from './segment-labels.vue'
 import { outcomeStyles } from './tuning/outcome-styles'
 import { type TuningOutcome as Outcome, tuningOutcomes } from './tuning/resolve-checks'
 import { tuningOutcomeLabels } from './tuning/run-preview'
@@ -177,7 +173,15 @@ const rows = computed(() =>
 				summary: `${label}: ${value}% ${goal}, ${outcomeOptions
 					.map((outcome) => `${counts[outcome.value]} ${outcome.label.toLowerCase()}`)
 					.join(', ')}`,
-				segments: outcomeOptions.map((outcome) => ({
+				segments: outcomeOptions.map((outcome, index) => ({
+					key: outcome.value,
+					start: total
+						? (outcomeOptions
+								.slice(0, index)
+								.reduce((sum, previous) => sum + counts[previous.value], 0) /
+								total) *
+							100
+						: 0,
 					outcome: outcome.value,
 					label: outcome.label,
 					color: outcome.color,
