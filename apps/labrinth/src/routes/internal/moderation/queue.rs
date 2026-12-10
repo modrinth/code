@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use actix_web::{HttpRequest, query, web};
 use chrono::{DateTime, Utc};
 use xredis::RedisPool;
@@ -9,13 +7,9 @@ use super::{
     listed_version_statuses, row_to_queue_project,
 };
 use crate::{
-    auth::get_user_from_headers,
-    database::ReadOnlyPgPool,
-    models::pats::Scopes,
-    queue::session::AuthQueue,
-    routes::ApiError,
-    util::error::Context,
-    workflow::project_flag::approve::{self, ApprovalQueueEntry},
+    auth::get_user_from_headers, database::ReadOnlyPgPool,
+    models::pats::Scopes, queue::session::AuthQueue, routes::ApiError,
+    util::error::Context, workflow::project_flag::approve::ScheduledOutcome,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -83,7 +77,10 @@ impl Default for QueryQueue {
 pub struct QueueProject {
     #[serde(flatten)]
     pub project: ModerationQueueProject,
+    /// When the scheduled outcome is due, if the review has one.
     pub scheduled_for: Option<DateTime<Utc>>,
+    /// Outcome the review is scheduled to receive automatically.
+    pub scheduled_outcome: Option<ScheduledOutcome>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -93,7 +90,8 @@ pub struct QueueResponse {
 }
 
 /// Query moderation cards. Empty filter lists select all; entries within each list are ORed.
-/// Scheduled membership and deadlines use eventually consistent active Temporal approval metadata.
+/// Scheduled outcomes and deadlines come from the current review's outcome schedule; the
+/// scheduled-for-approval queue only lists reviews scheduled to be approved.
 #[query("/queue")]
 async fn query_queue(
     req: HttpRequest,
@@ -101,7 +99,6 @@ async fn query_queue(
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<crate::util::temporal::TemporalClient>,
 ) -> Result<web::Json<QueueResponse>, ApiError> {
     get_user_from_headers(
         &req,
@@ -114,17 +111,6 @@ async fn query_queue(
     .auth_context("authenticating moderator")?;
     let query = query.into_inner();
     let scheduled = matches!(query.queue_kind, QueueKind::ScheduledForApproval);
-    let schedules = if scheduled {
-        scheduled_membership(
-            approve::queue(&temporal.client)
-                .await
-                .internal_context("listing scheduled approval workflows")?,
-        )
-    } else {
-        BTreeMap::new()
-    };
-    let (project_ids, deadlines): (Vec<_>, Vec<_>) =
-        schedules.into_iter().unzip();
     let types: Vec<String> =
         query.project_types.into_iter().map(|t| t.0).collect();
     let submission = query.submission_kind.map(|kind| match kind {
@@ -136,10 +122,13 @@ async fn query_queue(
     let rows = sqlx::query!(
         r#"
         WITH schedules AS (
-            SELECT id, scheduled_for
-            FROM UNNEST($9::bigint[], $10::timestamptz[]) AS s(id, scheduled_for)
+            SELECT s.project_id AS id, s.scheduled_for, s.outcome AS scheduled_outcome
+            FROM project_scheduled_outcomes s
+            JOIN mods m ON m.id = s.project_id
+            WHERE s.outcome IS NOT NULL AND NOT s.blocked AND s.scheduled_for IS NOT NULL
+                AND s.queued IS NOT DISTINCT FROM m.queued
         ), candidates AS (
-            SELECT m.*, s.scheduled_for,
+            SELECT m.*, s.scheduled_for, s.scheduled_outcome,
                 CASE WHEN jsonb_typeof(m.components -> 'minecraft_server') = 'object'
                     THEN array_append(array_remove(COALESCE(t.types, ARRAY[]::text[]), 'modpack'), 'minecraft_java_server')
                     ELSE COALESCE(t.types, ARRAY[]::text[]) END AS project_types
@@ -153,7 +142,7 @@ async fn query_queue(
                 JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                 WHERE v.mod_id = m.id AND v.status = ANY($2)
             ) t ON true
-            WHERE m.in_review AND (NOT $1::boolean OR s.id IS NOT NULL)
+            WHERE m.in_review AND (NOT $1::boolean OR s.scheduled_outcome = 'approved')
                 AND ($3::text IS NULL
                     OR ($3 = 'new' AND m.queued = m.initial_queued)
                     OR ($3 = 'resubmission' AND m.queued > m.initial_queued))
@@ -208,7 +197,8 @@ async fn query_queue(
                 cards.owner_icon_url AS "owner_icon_url?",
                 cards.project_types AS "project_types?: Vec<String>",
                 cards.external_dependencies_count AS "external_dependencies_count?",
-            cards.scheduled_for AS "scheduled_for?"
+            cards.scheduled_for AS "scheduled_for?",
+            cards.scheduled_outcome AS "scheduled_outcome?"
         FROM total LEFT JOIN cards ON true
         ORDER BY CASE WHEN $6 THEN cards.sort_time END DESC NULLS LAST,
             CASE WHEN NOT $6 THEN cards.sort_time END ASC NULLS LAST, cards.id ASC
@@ -216,7 +206,6 @@ async fn query_queue(
         scheduled, &statuses, submission,
         &query.project_flags, &types, newest,
         i64::from(query.limit.min(MAX_PROJECTS_PER_PAGE)), i64::from(query.offset),
-        &project_ids, &deadlines,
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
     let total = rows.first().map_or(0, |row| row.total_count);
     let mut projects = Vec::new();
@@ -246,98 +235,18 @@ async fn query_queue(
             projects.push(QueueProject {
                 project,
                 scheduled_for: row.scheduled_for,
+                scheduled_outcome: row
+                    .scheduled_outcome
+                    .as_deref()
+                    .and_then(ScheduledOutcome::from_db),
             });
         }
     }
     Ok(web::Json(QueueResponse { total, projects }))
 }
 
-fn scheduled_membership(
-    entries: Vec<ApprovalQueueEntry>,
-) -> BTreeMap<i64, DateTime<Utc>> {
-    let mut schedules = BTreeMap::new();
-    for entry in entries {
-        let Some(state) = entry.state else { continue };
-        let Some(project_id) = state.project_id else {
-            tracing::warn!(
-                workflow_id = entry.workflow_id,
-                "approval metadata is missing project id"
-            );
-            continue;
-        };
-        if state.finished || state.auto_approve_blocked || !state.eligible {
-            continue;
-        }
-        let Some(deadline) = state.deadline else {
-            continue;
-        };
-        schedules
-            .entry(project_id.0 as i64)
-            .and_modify(|existing: &mut DateTime<Utc>| {
-                *existing = (*existing).min(deadline)
-            })
-            .or_insert(deadline);
-    }
-    schedules
-}
-
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::{
-        models::v3::ids::ProjectId,
-        workflow::project_flag::approve::ApprovalStatus,
-    };
-
-    fn entry(id: u64, deadline: i64) -> ApprovalQueueEntry {
-        ApprovalQueueEntry {
-            workflow_id: "opaque-sdk-workflow-id".into(),
-            state: Some(ApprovalStatus {
-                project_id: Some(ProjectId(id)),
-                auto_approve_blocked: false,
-                eligible: true,
-                finished: false,
-                deadline: Some(DateTime::from_timestamp(deadline, 0).unwrap()),
-                phase: "waiting".into(),
-            }),
-        }
-    }
-
-    #[test]
-    fn membership_uses_explicit_metadata_and_deduplicates_deterministically() {
-        let mut rechecking = entry(2, 1);
-        rechecking.state.as_mut().unwrap().phase = "scanning".into();
-        let entries = vec![entry(1, 20), rechecking, entry(1, 10)];
-        let schedules = scheduled_membership(entries);
-        assert_eq!(schedules.keys().copied().collect::<Vec<_>>(), vec![1, 2]);
-        assert_eq!(schedules[&1].timestamp(), 10);
-        assert_eq!(schedules[&2].timestamp(), 1);
-        assert_eq!(
-            scheduled_membership(vec![entry(1, 10), entry(1, 20)])[&1]
-                .timestamp(),
-            10
-        );
-    }
-
-    #[test]
-    fn membership_excludes_blocked_ineligible_finished_and_missing_metadata() {
-        let mut entries = Vec::new();
-        for id in 1..=6 {
-            let mut item = entry(id, 10);
-            let state = item.state.as_mut().unwrap();
-            match id {
-                1 => state.auto_approve_blocked = true,
-                2 => state.eligible = false,
-                3 => state.finished = true,
-                4 => state.deadline = None,
-                5 => state.project_id = None,
-                _ => item.state = None,
-            }
-            entries.push(item);
-        }
-        assert!(scheduled_membership(entries).is_empty());
-    }
-
     #[actix_rt::test]
     async fn sql_filters_counts_and_sorts_before_pagination() {
         use crate::test::{
@@ -383,17 +292,5 @@ mod tests {
                 }
             }
         }).await;
-    }
-
-    #[test]
-    fn approval_metadata_round_trips_typed_project_id() {
-        let state = entry(123, 10).state.unwrap();
-        let json = serde_json::to_value(&state).unwrap();
-        assert_eq!(
-            json["project_id"],
-            serde_json::to_value(ProjectId(123)).unwrap()
-        );
-        let decoded: ApprovalStatus = serde_json::from_value(json).unwrap();
-        assert_eq!(decoded.project_id, Some(ProjectId(123)));
     }
 }

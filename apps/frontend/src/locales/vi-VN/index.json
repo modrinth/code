@@ -821,9 +821,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Tiếp tục bằng khóa truy cập"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "Phương thức được dùng trong lần đăng nhập gần nhất là {method, select, password {mật khẩu} passkey {khóa truy cập} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Xác thực lại"
   },
@@ -832,9 +829,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Đăng nhập bằng {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} cần được xác thực lại."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Gửi email khôi phục"
@@ -1102,12 +1096,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Gửi để xem xét với phản hồi"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Chuyển sang bản nháp"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Chuyển sang bản nháp kèm phản hồi"
   },
   "conversation-thread.action.withhold": {
     "message": "Thu hồi"
@@ -5324,18 +5312,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ứng dụng này không liên kết với Modrinth dưới bất kỳ hình thức nào, bất kể tên gọi của nó."
   },
-  "settings.billing.charges.description": {
-    "message": "Tất cả các khoản thanh toán trước đây cho tài khoản Modrinth của bạn sẽ được liệt kê tại đây:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Máy chủ dùng thử Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Khoản phí trước đây"
   },
@@ -5362,9 +5338,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Lợi ích"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Tiết kiệm {amount}/năm khi chọn thanh toán theo năm!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Bạn đã hủy gói đăng ký của mình."
@@ -5410,9 +5383,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Thêm phương thức thanh toán"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Xem các khoản thanh toán trước đây"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Đặt làm phương thức chính"
@@ -5503,15 +5473,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Gói đăng ký"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Đang đổi sang {interval, select, monthly {hàng tháng} yearly {hàng năm} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Đổi sang hàng {interval, select, monthly {tháng} yearly {năm} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Thanh toán hàng tháng sẽ tốn thêm {amount} mỗi năm"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Sẽ đổi sang hàng {interval, select, monthly {tháng}  yearly {năm} other {{interval}}} vào {date}"

@@ -1,5 +1,5 @@
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::util::error::ApiContext as _;
-use crate::util::temporal::TemporalClient;
 use std::{collections::HashMap, fmt};
 use xredis::RedisPool;
 
@@ -34,8 +34,8 @@ use crate::{
         ids::{FileId, ProjectId, ThreadId, ThreadMessageId, VersionId},
         pats::Scopes,
         projects::{
-            LegacyProjectStatus, Project, ProjectDelta, ProjectReviewOutcome,
-            ProjectVisibility,
+            LegacyProjectStatus, Project, ProjectDelta, ProjectVisibility,
+            ReviewOutcome,
         },
         threads::{MessageBody, Thread},
     },
@@ -102,7 +102,7 @@ pub struct SearchProjectsFilter {
     #[serde(default)]
     pub replied_to: Option<RepliedTo>,
     #[serde(default)]
-    pub review_outcome: Vec<ProjectReviewOutcome>,
+    pub review_outcome: Vec<ReviewOutcome>,
     #[serde(default)]
     pub issue_type: Vec<String>,
 }
@@ -458,7 +458,7 @@ pub struct ProjectModerationInfo {
     /// Creator-selected visibility.
     pub visibility: ProjectVisibility,
     pub in_review: bool,
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
     pub effective_visibility: ProjectVisibility,
     /// The aggregated project typos of the versions of this project
     #[serde(default)]
@@ -933,7 +933,10 @@ pub async fn search_projects(
         .internal_context("failed to fetch projects")?
         .into_iter()
         .map(|project| {
-            (ProjectId::from(project.inner.id), Project::from(project))
+            (
+                ProjectId::from(project.inner.id),
+                Project::from_db_unredacted(project),
+            )
         })
         .collect::<HashMap<_, _>>();
     let db_threads = DBThread::get_many(&thread_ids, &**pool)
@@ -1135,7 +1138,7 @@ pub async fn submit_report(
     search_state: web::Data<SearchState>,
     web::Json(submit_report): web::Json<SubmitReport>,
     path: web::Path<(ProjectId,)>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<(), ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -1285,7 +1288,7 @@ pub async fn submit_report(
             FROM updated
             INNER JOIN old ON old.id = updated.id
             "#,
-            ProjectReviewOutcome::Rejected.as_str(),
+            ReviewOutcome::Rejected.as_str(),
             project_id as _,
         )
         .fetch_one(&mut txn)
@@ -1307,14 +1310,14 @@ pub async fn submit_report(
         }
 
         let old_review_outcome =
-            ProjectReviewOutcome::from_string(&record.old_review_outcome);
-        if old_review_outcome != ProjectReviewOutcome::Rejected {
+            ReviewOutcome::from_string(&record.old_review_outcome);
+        if old_review_outcome != ReviewOutcome::Rejected {
             DBProject::record_history(
                 project_id,
                 Some(user.user.id.into()),
                 ProjectDelta::ChangeReviewOutcome {
                     from: old_review_outcome,
-                    to: ProjectReviewOutcome::Rejected,
+                    to: ReviewOutcome::Rejected,
                     reason: None,
                 },
                 &mut txn,
@@ -1331,9 +1334,7 @@ pub async fn submit_report(
                     crate::routes::v3::projects::mutation::legacy_status(
                         ProjectVisibility::from_string(&record.old_visibility),
                         record.old_in_review,
-                        ProjectReviewOutcome::from_string(
-                            &record.old_review_outcome,
-                        ),
+                        ReviewOutcome::from_string(&record.old_review_outcome),
                     ),
             },
             thread_id: record.thread_id,
@@ -1383,7 +1384,7 @@ pub async fn submit_report(
     }
 
     if let Some(prepared) = prepared {
-        prepared.commit(txn, &redis, &temporal).await?;
+        prepared.commit(txn, &redis, &mutations).await?;
         if verdict == DelphiVerdict::Unsafe {
             search_state
                 .queue
@@ -1438,7 +1439,7 @@ pub async fn update_issue_details(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     update_reqs: web::Json<Vec<UpdateIssue>>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<(), ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -1583,7 +1584,7 @@ pub async fn update_issue_details(
             &redis,
         )
         .await?;
-    prepared.commit(txn, &redis, &temporal).await?;
+    prepared.commit(txn, &redis, &mutations).await?;
 
     Ok(())
 }
@@ -1605,7 +1606,7 @@ pub async fn update_global_issue_details(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     update_reqs: web::Json<Vec<UpdateGlobalIssue>>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<(), ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -1728,7 +1729,7 @@ pub async fn update_global_issue_details(
             &redis,
         )
         .await?;
-    prepared.commit(txn, &redis, &temporal).await?;
+    prepared.commit(txn, &redis, &mutations).await?;
 
     Ok(())
 }
@@ -1741,7 +1742,7 @@ pub struct FlaggedProject {
     pub thread_id: ThreadId,
     pub visibility: ProjectVisibility,
     pub in_review: bool,
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
     pub effective_visibility: ProjectVisibility,
     /// The `tech_review` message that carried the `unsafe` verdict.
     pub message_id: ThreadMessageId,
@@ -2010,8 +2011,7 @@ where
         .into_iter()
         .filter(|project| {
             project.inner.in_review
-                || project.inner.review_outcome
-                    == ProjectReviewOutcome::Rejected
+                || project.inner.review_outcome == ReviewOutcome::Rejected
         })
         .collect::<Vec<_>>();
 

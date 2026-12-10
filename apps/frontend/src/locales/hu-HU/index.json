@@ -821,9 +821,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Továbblépés azonosítókulccsal"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "Legutóbb {method, select, password {jelszóval} passkey {hozzáférési kulccsal} github {GitHub-fiókkal} discord {Discord-fiókkal} google {Google-fiókkal} microsoft {Microsoft-fiókkal} gitlab {GitLab-fiókkal} steam {Steam-fiókkal} paypal {PayPal-fiókkal} other {a következővel: {method}}} jelentkeztél be."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Újrahitelesítés"
   },
@@ -832,9 +829,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Bejelentkezés ezzel: {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} újbóli hitelesítést igényel."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Visszaállítási e-mail küldése"
@@ -1111,12 +1105,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Küldés áttekintésre válasszal"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Beállítás vázlatként"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Piszkozatba állítás válasszal"
   },
   "conversation-thread.action.withhold": {
     "message": "Visszatartás"
@@ -5330,18 +5318,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ez az alkalmazás semmilyen kapcsolatban nem áll a Modrinthtal, a neve ellenére."
   },
-  "settings.billing.charges.description": {
-    "message": "A Modrinth-számládra korábban leadott összes fiókod itt lesz felsorolva:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server próbaverzió"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Korábbi költségek"
   },
@@ -5368,9 +5344,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Előnyök"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spórolj {amount}/évet éves számlázásra váltva!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Lemondtad az előfizetésedet."
@@ -5416,9 +5389,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Fizetési lehetőség hozzáadása"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Korábbi költségeid megtekintése"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Elsődlegesé rakás"
@@ -5509,15 +5479,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Előfizetések"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Átváltás {interval, select, monthly {havontaira} yearly {éventeire} other {{interval}}}..."
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Átváltás {interval, select, monthly {havontaira} yearly {éventeire} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "A havi számlázás évente további {amount} költséggel jár"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date} napon átáll {interval, select, monthly {havi} yearly {éves} other {{interval}}} számlázásra."

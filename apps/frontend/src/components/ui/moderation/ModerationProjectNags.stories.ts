@@ -51,7 +51,7 @@ function createProject(status: Labrinth.Projects.v2.ProjectStatus): Labrinth.Pro
 	}
 }
 
-function createProjectV3(status: 'draft' | 'rejected' | 'withheld'): Labrinth.Projects.v3.Project {
+function createProjectV3(status: Labrinth.Projects.v2.ProjectStatus): Labrinth.Projects.v3.Project {
 	return {
 		id: 'storybook-publishing-checklist',
 		slug: 'storybook-publishing-checklist',
@@ -63,10 +63,17 @@ function createProjectV3(status: 'draft' | 'rejected' | 'withheld'): Labrinth.Pr
 		description: '',
 		published: '2026-01-01T00:00:00.000Z',
 		updated: '2026-01-01T00:00:00.000Z',
-		visibility: 'public',
 		status,
-		in_review: false,
-		review_outcome: status === 'draft' ? 'never_reviewed' : status,
+		visibility: status === 'private' ? 'private' : status === 'unlisted' ? 'unlisted' : 'public',
+		in_review: status === 'processing',
+		review_outcome:
+			status === 'rejected'
+				? 'rejected'
+				: status === 'withheld'
+					? 'withheld'
+					: status === 'draft'
+						? 'never_reviewed'
+						: 'approved',
 		license: {
 			id: 'MIT',
 			name: 'MIT License',

@@ -1,12 +1,12 @@
 use crate::models::projects::AutoApprovalCause;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::util::MinecraftMeta;
 use crate::util::error::ApiContext as _;
-use crate::util::temporal::TemporalClient;
 use std::{collections::HashMap, fmt::Write, time::Instant};
 use xredis::RedisPool;
 
 use crate::env::ENV;
-use crate::{database::PgPool, util::http::HttpClient};
+use crate::{database::PgPool, util::http::HTTP_CLIENT};
 use actix_web::{HttpRequest, HttpResponse, get, post, web};
 use anyhow::anyhow;
 use chrono::{DateTime, Utc};
@@ -169,7 +169,7 @@ pub async fn ingest_report(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     web::Json(report): web::Json<serde_json::Value>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<(), ApiError> {
     // treat this as an internal error, since it's not a bad request from the
     // client's side - it's *our* fault for handling the Delphi schema wrong
@@ -187,7 +187,7 @@ pub async fn ingest_report(
         pool,
         redis,
         report,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -208,7 +208,7 @@ async fn ingest_report_deserialized(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     report: DelphiReport,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<(), ApiError> {
     let clean = report.issues.is_empty();
     if clean {
@@ -347,7 +347,7 @@ async fn ingest_report_deserialized(
             &redis,
         )
         .await?;
-    prepared.commit(transaction, &redis, temporal).await?;
+    prepared.commit(transaction, &redis, mutations).await?;
 
     if !clean {
         report
@@ -494,7 +494,6 @@ pub async fn issue_type_schema(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    http: web::Data<HttpClient>,
 ) -> Result<HttpResponse, ApiError> {
     get_user_from_headers(
         &req,
@@ -521,7 +520,8 @@ pub async fn issue_type_schema(
         cache_entry => Ok(HttpResponse::Ok().json(
             &cache_entry
                 .insert((
-                    http.get(format!("{}/schema", ENV.DELPHI_URL))
+                    HTTP_CLIENT
+                        .get(format!("{}/schema", ENV.DELPHI_URL))
                         .send()
                         .await
                         .and_then(|res| res.error_for_status())

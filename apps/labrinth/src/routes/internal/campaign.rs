@@ -25,7 +25,7 @@ use crate::{
     models::payouts::TremendousForexResponse,
     queue::payouts::PayoutsQueue,
     routes::ApiError,
-    util::{error::Context, http::HttpClient, tiltify::TiltifyClient},
+    util::{error::Context, http::HTTP_CLIENT, tiltify::TiltifyClient},
 };
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
@@ -321,7 +321,6 @@ fn verify_tiltify_webhook_signature(
 )]
 #[get("/pride-26")]
 pub async fn pride_26(
-    http: web::Data<HttpClient>,
     redis: web::Data<RedisPool>,
     tiltify: web::Data<TiltifyClient>,
 ) -> Result<web::Json<CampaignInfo>, ApiError> {
@@ -353,7 +352,7 @@ pub async fn pride_26(
         let url = format!(
             "https://v5api.tiltify.com/api/public/team_campaigns/{campaign_id}",
         );
-        let response = http
+        let response = HTTP_CLIENT
             .get(url)
             .bearer_auth(&access_token)
             .send()
@@ -382,9 +381,13 @@ pub async fn pride_26(
         let campaign_info = CampaignInfo {
             total_donations_usd: response.data.total_amount_raised.value,
             target_usd: response.data.goal.value,
-            num_donators: num_donators(&http, &access_token, campaign_id)
-                .await
-                .api_context("executing `num_donators`")?,
+            num_donators: num_donators(
+                &HTTP_CLIENT,
+                &access_token,
+                campaign_id,
+            )
+            .await
+            .api_context("executing `num_donators`")?,
             cached_at: Utc::now(),
         };
 
@@ -417,7 +420,7 @@ pub async fn pride_26(
 }
 
 async fn num_donators(
-    http: &HttpClient,
+    http: &reqwest::Client,
     access_token: &str,
     campaign_id: &str,
 ) -> Result<usize, ApiError> {

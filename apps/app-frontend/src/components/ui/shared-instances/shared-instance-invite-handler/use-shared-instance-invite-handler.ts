@@ -17,6 +17,7 @@ import {
 import { get_user } from '@/helpers/cache'
 import { toError } from '@/helpers/errors'
 import {
+	getSharedInstanceUnavailableReason,
 	install_accept_pending_shared_instance_invite,
 	install_accept_shared_instance_invite,
 	install_get_shared_instance_invite_preview,
@@ -91,6 +92,11 @@ export function useSharedInstanceInviteHandler(
 			popupNotificationIds.delete(popupId)
 			notificationPopupIds.delete(notification.id)
 		}
+	}
+
+	async function dismissDeletedInvite(error: unknown, notification: AppNotification) {
+		if (getSharedInstanceUnavailableReason(error) !== 'deleted') return
+		await markNotificationRead(notification).catch((error) => handleError(toError(error)))
 	}
 
 	async function resolveInvite(invite: SharedInstanceInvite) {
@@ -200,19 +206,26 @@ export function useSharedInstanceInviteHandler(
 				invite.sharedInstanceId,
 				preview,
 				async ({ sandbox }) => {
-					await install_accept_pending_shared_instance_invite(invite.sharedInstanceId)
-					const job = await install_shared_instance(
-						invite.sharedInstanceId,
-						invite.sharedInstanceName,
-						invite.invitedById,
-						null,
-						null,
-						invite.instanceIconUrl,
-						invite.instanceIconConfig,
-					)
-					if (sandbox) await enableInstallJobSandbox(job)
-					await markNotificationRead(notification).catch((error) => handleError(toError(error)))
-					await queryClient.invalidateQueries({ queryKey: ['instances'] })
+					try {
+						await install_accept_pending_shared_instance_invite(invite.sharedInstanceId)
+						const job = await install_shared_instance(
+							invite.sharedInstanceId,
+							invite.sharedInstanceName,
+							invite.invitedById,
+							null,
+							null,
+							invite.instanceIconUrl,
+							invite.instanceIconConfig,
+						)
+						if (sandbox) await enableInstallJobSandbox(job)
+						await markNotificationRead(notification).catch((error) => handleError(toError(error)))
+						await queryClient.invalidateQueries({ queryKey: ['instances'] })
+					} catch (error) {
+						if (generation === notificationGeneration) {
+							await dismissDeletedInvite(error, notification)
+						}
+						throw error
+					}
 				},
 				invite.invitedByUsername
 					? {
@@ -224,6 +237,8 @@ export function useSharedInstanceInviteHandler(
 				() => markNotificationRead(notification),
 			)
 		} catch (error) {
+			if (generation !== notificationGeneration) return
+			await dismissDeletedInvite(error, notification)
 			notifySharedInstanceError(error)
 		}
 	}

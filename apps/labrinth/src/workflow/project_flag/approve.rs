@@ -1,13 +1,29 @@
+//! Scheduled review outcomes: delayed automatic approvals and withholds.
+//!
+//! The schedule lives in `project_scheduled_outcomes`, one row per project
+//! review. A row belongs to the review identified by `mods.queued`; rows from
+//! earlier reviews are ignored and eventually garbage collected, so leaving or
+//! re-entering review needs no extra bookkeeping.
+//!
+//! Reconciliation records which outcome a review is heading for; it never
+//! applies one. [`start_due_outcomes`] runs periodically as part of the
+//! `release-scheduled` background task. It starts an
+//! [`ApplyScheduledOutcomeWorkflow`] for each row whose deadline has passed,
+//! which rescans the project and applies the outcome the rescan produces.
+//! Workflow IDs are per project, so a row whose workflow is still running is
+//! not started twice, and a row which is still due after its workflow finished
+//! is retried on the next run.
+
 use std::{sync::Arc, time::Duration};
 
 use anyhow::{Context, Result};
+use chrono::{DateTime, Utc};
 use temporalio_client::{
-    WorkflowExecutionDescription, WorkflowIdConflictPolicy,
-    WorkflowIdReusePolicy, WorkflowStartOptions,
+    WorkflowIdConflictPolicy, WorkflowIdReusePolicy, WorkflowStartOptions,
 };
 use temporalio_macros::{activities, workflow, workflow_methods};
 use temporalio_sdk::{
-    ActivityOptions, SyncWorkflowContext, WorkflowContext, WorkflowResult,
+    WorkflowContext, WorkflowResult,
     activities::{ActivityContext, ActivityError},
 };
 use xredis::RedisPool;
@@ -16,587 +32,483 @@ use super::{
     PROJECT_FLAG_TASK_QUEUE, ProjectFlagActivities, ReconcileRulesInput,
     image_scan, text_scan,
 };
-use crate::{database::PgPool, env::ProjectFlags, models::v3::ids::ProjectId};
+use crate::{
+    database::{PgPool, PgTransaction, ReadOnlyPgPool, models::DBProjectId},
+    env::ProjectFlags,
+    models::v3::ids::ProjectId,
+    util::temporal::TemporalClient,
+};
 
-pub(super) async fn update_approval(
-    temporal: &temporalio_client::Client,
-    project_id: ProjectId,
-    eligible: bool,
-) -> Result<()> {
-    temporal
-        .signal_with_start_workflow(
-            ApproveProjectWorkflow::run,
-            project_id,
-            ApproveProjectWorkflow::eligibility_changed,
-            eligible,
-            WorkflowStartOptions::new(
-                PROJECT_FLAG_TASK_QUEUE,
-                format!("approve-project:{project_id}"),
-            )
-            .id_conflict_policy(WorkflowIdConflictPolicy::UseExisting)
-            .id_reuse_policy(WorkflowIdReusePolicy::AllowDuplicate)
-            .build(),
-        )
-        .await
-        .context("updating delayed project approval workflow")?;
-    Ok(())
+/// Review outcome a project is scheduled to receive automatically.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum ScheduledOutcome {
+    Approved,
+    Withheld,
+}
+
+impl ScheduledOutcome {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Approved => "approved",
+            Self::Withheld => "withheld",
+        }
+    }
+
+    pub(crate) fn from_db(value: &str) -> Option<Self> {
+        match value {
+            "approved" => Some(Self::Approved),
+            "withheld" => Some(Self::Withheld),
+            _ => None,
+        }
+    }
 }
 
 #[derive(
-    Debug, Clone, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
+    Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, utoipa::ToSchema,
 )]
-pub struct ApprovalStatus {
-    /// Explicit project identity shared by workflow queries and visibility memos.
-    /// Absent before workflow initialization or in older visibility metadata.
-    pub project_id: Option<ProjectId>,
-    pub auto_approve_blocked: bool,
-    pub eligible: bool,
-    pub finished: bool,
-    pub deadline: Option<chrono::DateTime<chrono::Utc>>,
-    pub phase: String,
+#[serde(rename_all = "snake_case")]
+pub enum SchedulePhase {
+    /// A moderator cancelled scheduled outcomes for this review.
+    Blocked,
+    /// The project is not heading for any automatic outcome.
+    Unscheduled,
+    /// Waiting for the deadline.
+    Waiting,
+    /// The deadline passed; the outcome is applied by the next
+    /// `release-scheduled` run.
+    Due,
 }
 
-impl ApprovalStatus {
-    fn permits_approval(&self) -> bool {
-        !self.finished && !self.auto_approve_blocked && self.eligible
+/// Scheduled outcome state of a project's current review.
+#[derive(Debug, Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct OutcomeSchedule {
+    pub project_id: ProjectId,
+    pub blocked: bool,
+    pub outcome: Option<ScheduledOutcome>,
+    pub deadline: Option<DateTime<Utc>>,
+    pub phase: SchedulePhase,
+}
+
+impl OutcomeSchedule {
+    fn new(
+        project_id: i64,
+        outcome: Option<&str>,
+        blocked: bool,
+        scheduled_for: Option<DateTime<Utc>>,
+    ) -> Self {
+        let outcome = outcome.and_then(ScheduledOutcome::from_db);
+        let phase = if blocked {
+            SchedulePhase::Blocked
+        } else if outcome.is_none() {
+            SchedulePhase::Unscheduled
+        } else if scheduled_for.is_some_and(|deadline| deadline <= Utc::now()) {
+            SchedulePhase::Due
+        } else {
+            SchedulePhase::Waiting
+        };
+        Self {
+            project_id: DBProjectId(project_id).into(),
+            blocked,
+            outcome,
+            deadline: scheduled_for,
+            phase,
+        }
     }
 }
 
-fn publish_state(
-    ctx: &WorkflowContext<ApproveProjectWorkflow>,
-) -> WorkflowResult<()> {
-    let status = ctx.state(ApproveProjectWorkflow::snapshot);
-    ctx.upsert_memo([(
-        "auto_approval",
-        Some(temporalio_sdk::MemoValue::new(status)),
-    )])?;
+/// Reads the scheduled outcome of a project's current review.
+pub async fn status(
+    project_id: DBProjectId,
+    pool: &ReadOnlyPgPool,
+) -> Result<Option<OutcomeSchedule>> {
+    let row = sqlx::query!(
+        r#"
+        SELECT s.project_id, s.outcome, s.blocked, s.scheduled_for
+        FROM project_scheduled_outcomes s
+        JOIN mods m ON m.id = s.project_id
+        WHERE s.project_id = $1
+            AND m.in_review
+            AND s.queued IS NOT DISTINCT FROM m.queued
+        "#,
+        project_id.0,
+    )
+    .fetch_optional(&**pool)
+    .await
+    .context("fetching project scheduled outcome")?;
+    Ok(row.map(|row| {
+        OutcomeSchedule::new(
+            row.project_id,
+            row.outcome.as_deref(),
+            row.blocked,
+            row.scheduled_for,
+        )
+    }))
+}
+
+/// Lists the scheduled outcome of every project in review which has one.
+pub async fn list(pool: &ReadOnlyPgPool) -> Result<Vec<OutcomeSchedule>> {
+    let rows = sqlx::query!(
+        r#"
+        SELECT s.project_id, s.outcome, s.blocked, s.scheduled_for
+        FROM project_scheduled_outcomes s
+        JOIN mods m ON m.id = s.project_id
+        WHERE m.in_review AND s.queued IS NOT DISTINCT FROM m.queued
+        ORDER BY s.scheduled_for NULLS LAST, s.project_id
+        "#,
+    )
+    .fetch_all(&**pool)
+    .await
+    .context("listing project scheduled outcomes")?;
+    Ok(rows
+        .into_iter()
+        .map(|row| {
+            OutcomeSchedule::new(
+                row.project_id,
+                row.outcome.as_deref(),
+                row.blocked,
+                row.scheduled_for,
+            )
+        })
+        .collect())
+}
+
+/// The current review's schedule row, locked for update.
+struct CurrentSchedule {
+    queued: Option<DateTime<Utc>>,
+    outcome: Option<ScheduledOutcome>,
+    blocked: bool,
+    scheduled_for: Option<DateTime<Utc>>,
+}
+
+/// Locks the project's schedule row, treating rows from earlier reviews as
+/// absent.
+///
+/// The caller must hold the project's `mods` row lock.
+async fn lock_current(
+    project_id: DBProjectId,
+    transaction: &mut PgTransaction<'_>,
+) -> Result<CurrentSchedule> {
+    let queued = sqlx::query_scalar!(
+        r#"SELECT queued FROM mods WHERE id = $1"#,
+        project_id.0,
+    )
+    .fetch_one(&mut *transaction)
+    .await
+    .context("fetching project review start")?;
+    let row = sqlx::query!(
+        r#"
+        SELECT queued, outcome, blocked, scheduled_for
+        FROM project_scheduled_outcomes
+        WHERE project_id = $1
+        FOR UPDATE
+        "#,
+        project_id.0,
+    )
+    .fetch_optional(&mut *transaction)
+    .await
+    .context("locking project scheduled outcome")?
+    .filter(|row| row.queued == queued);
+    Ok(match row {
+        Some(row) => CurrentSchedule {
+            queued,
+            outcome: row.outcome.as_deref().and_then(ScheduledOutcome::from_db),
+            blocked: row.blocked,
+            scheduled_for: row.scheduled_for,
+        },
+        None => CurrentSchedule {
+            queued,
+            outcome: None,
+            blocked: false,
+            scheduled_for: None,
+        },
+    })
+}
+
+async fn save(
+    project_id: DBProjectId,
+    schedule: &CurrentSchedule,
+    transaction: &mut PgTransaction<'_>,
+) -> Result<()> {
+    sqlx::query!(
+        r#"
+        INSERT INTO project_scheduled_outcomes
+            (project_id, queued, outcome, blocked, scheduled_for)
+        VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT (project_id) DO UPDATE
+        SET queued = EXCLUDED.queued,
+            outcome = EXCLUDED.outcome,
+            blocked = EXCLUDED.blocked,
+            scheduled_for = EXCLUDED.scheduled_for
+        "#,
+        project_id.0,
+        schedule.queued,
+        schedule.outcome.map(ScheduledOutcome::as_str),
+        schedule.blocked,
+        schedule.scheduled_for,
+    )
+    .execute(&mut *transaction)
+    .await
+    .context("saving project scheduled outcome")?;
     Ok(())
 }
 
-#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
-pub struct ApprovalQueueEntry {
-    pub workflow_id: String,
-    pub state: Option<ApprovalStatus>,
-}
-
-pub async fn queue(
-    temporal: &temporalio_client::Client,
-) -> Result<Vec<ApprovalQueueEntry>> {
-    use futures::TryStreamExt;
-    let mut executions = temporal.list_workflows(
-        "WorkflowType = 'ApproveProjectWorkflow' AND ExecutionStatus = 'Running'",
-        temporalio_client::WorkflowListOptions::default(),
-    );
-    let mut entries = Vec::new();
-    while let Some(execution) = executions.try_next().await? {
-        entries.push(ApprovalQueueEntry {
-            workflow_id: execution.id().to_owned(),
-            state: execution.memo().get("auto_approval")?,
-        });
-    }
-    Ok(entries)
-}
-
-pub type ApprovalHandle = temporalio_client::WorkflowHandle<
-    temporalio_client::Client,
-    ApproveProjectWorkflow,
->;
-
-async fn running_description(
-    temporal: &temporalio_client::Client,
-    project_id: ProjectId,
-) -> Result<Option<WorkflowExecutionDescription>> {
-    let handle = temporal.get_workflow_handle::<ApproveProjectWorkflow>(
-        format!("approve-project:{project_id}"),
-    );
-    let description = match handle
-        .describe(temporalio_client::WorkflowDescribeOptions::default())
-        .await
-    {
-        Ok(description) => description,
-        Err(temporalio_client::errors::WorkflowInteractionError::NotFound(
-            _,
-        )) => return Ok(None),
-        Err(error) => return Err(error.into()),
-    };
-    if description.status()
-        != temporalio_client::WorkflowExecutionStatus::Running
-    {
+/// Records which outcome the project in review is currently heading for.
+///
+/// The first time a review heads for an outcome, a deadline is sampled from
+/// the configured delay range; it is kept if the outcome changes or the
+/// project temporarily heads for none. Returns the deadline if the outcome
+/// changed to a new one, so the caller can record it in project history.
+///
+/// The caller must hold the project's `mods` row lock, and the project must be
+/// in review.
+pub(crate) async fn record_outcome(
+    project_id: DBProjectId,
+    outcome: Option<ScheduledOutcome>,
+    config: &ProjectFlags,
+    transaction: &mut PgTransaction<'_>,
+) -> Result<Option<DateTime<Utc>>> {
+    let mut schedule = lock_current(project_id, transaction).await?;
+    if schedule.blocked || schedule.outcome == outcome {
         return Ok(None);
     }
-    Ok(Some(description))
-}
-
-pub async fn current_execution(
-    temporal: &temporalio_client::Client,
-    project_id: ProjectId,
-) -> Result<Option<ApprovalHandle>> {
-    let Some(description) = running_description(temporal, project_id).await?
-    else {
-        return Ok(None);
+    schedule.outcome = outcome;
+    let deadline = match outcome {
+        Some(_) => {
+            let deadline = match schedule.scheduled_for {
+                Some(deadline) => deadline,
+                None => Utc::now() + sample_outcome_delay(config)?,
+            };
+            schedule.scheduled_for = Some(deadline);
+            Some(deadline)
+        }
+        None => None,
     };
-    let handle = temporal.get_workflow_handle::<ApproveProjectWorkflow>(
-        format!("approve-project:{project_id}"),
-    );
-    let mut info = handle.info().clone();
-    info.run_id = Some(description.run_id().to_owned());
-    Ok(Some(temporalio_client::WorkflowHandle::new(
-        temporal.clone(),
-        info,
-    )))
+    save(project_id, &schedule, transaction).await?;
+    Ok(deadline)
 }
 
-/// Terminates only the captured run without requiring a workflow worker.
-pub async fn terminate_execution(handle: Option<ApprovalHandle>) -> Result<()> {
-    if let Some(handle) = handle {
-        match handle
-            .terminate(
-                temporalio_client::WorkflowTerminateOptions::builder()
-                    .reason("project review ended or restarted")
-                    .build(),
+/// Blocks scheduled outcomes for the rest of the project's current review.
+///
+/// Returns `false` if they were already blocked. The caller must hold the
+/// project's `mods` row lock, and the project must be in review.
+pub(crate) async fn block(
+    project_id: DBProjectId,
+    transaction: &mut PgTransaction<'_>,
+) -> Result<(bool, OutcomeSchedule)> {
+    let mut schedule = lock_current(project_id, transaction).await?;
+    let newly_blocked = !schedule.blocked;
+    schedule.blocked = true;
+    schedule.outcome = None;
+    schedule.scheduled_for = None;
+    save(project_id, &schedule, transaction).await?;
+    Ok((
+        newly_blocked,
+        OutcomeSchedule::new(project_id.0, None, true, None),
+    ))
+}
+
+/// Whether the project's current review is due for its scheduled outcome.
+///
+/// The outcome applied is the one the due rescan produces, which may differ
+/// from the one recorded before the rescan. The caller must hold the
+/// project's `mods` row lock.
+pub(crate) async fn outcome_due(
+    project_id: DBProjectId,
+    transaction: &mut PgTransaction<'_>,
+) -> Result<bool> {
+    sqlx::query_scalar!(
+        r#"
+        SELECT EXISTS(
+            SELECT 1
+            FROM project_scheduled_outcomes s
+            JOIN mods m ON m.id = s.project_id
+            WHERE s.project_id = $1
+                AND m.in_review
+                AND s.queued IS NOT DISTINCT FROM m.queued
+                AND s.outcome IS NOT NULL
+                AND NOT s.blocked
+                AND s.scheduled_for <= NOW()
+        ) AS "due!"
+        "#,
+        project_id.0,
+    )
+    .fetch_one(&mut *transaction)
+    .await
+    .context("checking project scheduled outcome deadline")
+}
+
+/// Starts a workflow for each project whose scheduled outcome is due.
+///
+/// Safe to run concurrently and repeatedly: workflow IDs are per project, so
+/// starting a project whose workflow is still running does nothing.
+pub async fn start_due_outcomes(
+    temporal: &TemporalClient,
+    pool: &PgPool,
+) -> Result<()> {
+    delete_stale(pool).await?;
+    let due = sqlx::query_scalar!(
+        r#"
+        SELECT s.project_id
+        FROM project_scheduled_outcomes s
+        JOIN mods m ON m.id = s.project_id
+        WHERE s.outcome IS NOT NULL
+            AND NOT s.blocked
+            AND s.scheduled_for <= NOW()
+            AND m.in_review
+            AND s.queued IS NOT DISTINCT FROM m.queued
+        ORDER BY s.scheduled_for
+        "#,
+    )
+    .fetch_all(pool)
+    .await
+    .context("fetching due project scheduled outcomes")?;
+    for project_id in due {
+        let project_id = ProjectId::from(DBProjectId(project_id));
+        let started = temporal
+            .client
+            .start_workflow(
+                ApplyScheduledOutcomeWorkflow::run,
+                project_id,
+                WorkflowStartOptions::new(
+                    PROJECT_FLAG_TASK_QUEUE,
+                    format!("apply-scheduled-outcome:{project_id}"),
+                )
+                .id_conflict_policy(WorkflowIdConflictPolicy::UseExisting)
+                .id_reuse_policy(WorkflowIdReusePolicy::AllowDuplicate)
+                .build(),
             )
-            .await
-        {
-            Ok(()) => {}
-            Err(
-                temporalio_client::errors::WorkflowInteractionError::NotFound(
-                    _,
-                ),
-            ) => {}
-            Err(error) => return Err(error.into()),
+            .await;
+        if let Err(error) = started {
+            tracing::warn!(
+                "failed to start scheduled outcome for project {project_id}: {error:#}"
+            );
         }
     }
     Ok(())
 }
 
-/// Reads the eventually consistent `auto_approval` memo instead of querying
-/// the workflow. Queries are buffered per execution by the Temporal server
-/// (`history.MaxBufferedQueryCount`, default 1), so a read endpoint can fail
-/// with `ResourceExhausted` during concurrent reads or while the worker is not
-/// processing tasks fast enough.
-pub async fn status(
-    temporal: &temporalio_client::Client,
-    project_id: ProjectId,
-) -> Result<Option<ApprovalStatus>> {
-    let Some(description) = running_description(temporal, project_id).await?
-    else {
-        return Ok(None);
-    };
-    Ok(description.memo().get("auto_approval")?)
+/// Deletes schedule rows of projects which left review or started a new one.
+async fn delete_stale(pool: &PgPool) -> Result<()> {
+    sqlx::query!(
+        r#"
+        DELETE FROM project_scheduled_outcomes s
+        USING mods m
+        WHERE m.id = s.project_id
+            AND (NOT m.in_review OR s.queued IS DISTINCT FROM m.queued)
+        "#,
+    )
+    .execute(pool)
+    .await
+    .context("deleting stale project scheduled outcomes")?;
+    Ok(())
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct ApprovalSchedule {
-    pub project_id: ProjectId,
-    pub scheduled_for: chrono::DateTime<chrono::Utc>,
-}
+/// Activities of [`ApplyScheduledOutcomeWorkflow`] are never retried, since
+/// [`start_due_outcomes`] starts the workflow again while the outcome is due.
+const OUTCOME_ACTIVITY_ATTEMPTS: u32 = 1;
 
-pub fn activity_execution(
-    temporal: &temporalio_client::Client,
-    ctx: &ActivityContext,
-) -> Result<ApprovalHandle> {
-    let activity = ctx.info();
-    let workflow_id = activity
-        .workflow_id
-        .as_ref()
-        .context("approval activity has no workflow ID")?;
-    let run_id = activity
-        .workflow_run_id
-        .as_ref()
-        .filter(|run_id| !run_id.is_empty())
-        .context("approval activity has no workflow run ID")?;
-    let handle = temporal
-        .get_workflow_handle::<ApproveProjectWorkflow>(workflow_id.clone());
-    let mut info = handle.info().clone();
-    info.run_id = Some(run_id.clone());
-    Ok(ApprovalHandle::new(temporal.clone(), info))
-}
-
-/// Checked under the project lock shared with review transitions and cancellation.
-pub async fn approval_permitted(handle: &ApprovalHandle) -> Result<bool> {
-    let description = match handle
-        .describe(temporalio_client::WorkflowDescribeOptions::default())
-        .await
-    {
-        Ok(description) => description,
-        Err(temporalio_client::errors::WorkflowInteractionError::NotFound(
-            _,
-        )) => return Ok(false),
-        Err(error) => return Err(error.into()),
-    };
-    if description.status()
-        != temporalio_client::WorkflowExecutionStatus::Running
-    {
-        return Ok(false);
-    }
-    let state = match handle
-        .query(
-            ApproveProjectWorkflow::status,
-            (),
-            temporalio_client::WorkflowQueryOptions::builder()
-                .reject_condition(
-                    temporalio_client::QueryRejectCondition::NotOpen,
-                )
-                .build(),
-        )
-        .await
-    {
-        Ok(state) => state,
-        Err(
-            temporalio_client::errors::WorkflowQueryError::NotFound(_)
-            | temporalio_client::errors::WorkflowQueryError::Rejected { .. },
-        ) => return Ok(false),
-        Err(error) => return Err(error.into()),
-    };
-    Ok(state.permits_approval())
-}
-
+/// Rescans a project whose scheduled outcome is due, and applies the outcome
+/// the rescan produces.
 #[workflow]
-#[derive(Default, Clone)]
-pub struct ApproveProjectWorkflow {
-    project_id: Option<ProjectId>,
-    eligible: bool,
-    auto_approve_blocked: bool,
-    finished: bool,
-    deadline: Option<chrono::DateTime<chrono::Utc>>,
-    phase: String,
-}
+#[derive(Default)]
+pub struct ApplyScheduledOutcomeWorkflow;
 
 #[workflow_methods]
-impl ApproveProjectWorkflow {
+impl ApplyScheduledOutcomeWorkflow {
     #[run]
     pub async fn run(
         ctx: &mut WorkflowContext<Self>,
         project_id: ProjectId,
     ) -> WorkflowResult<()> {
-        ctx.state_mut(|state| state.project_id = Some(project_id));
-        loop {
-            let cancelled = ctx.state(|state| state.auto_approve_blocked);
-            tokio::select! {
-                biased;
-                result = ctx.wait_condition(|state| state.finished) => { result?; return Ok(()); }
-                result = ctx.wait_condition(|state| state.auto_approve_blocked), if !cancelled => { result?; }
-                result = Self::approval_loop(ctx, project_id) => return result,
-            }
-        }
-    }
-
-    async fn approval_loop(
-        ctx: &WorkflowContext<Self>,
-        project_id: ProjectId,
-    ) -> WorkflowResult<()> {
-        loop {
-            if !ctx.state(|state| state.eligible && !state.auto_approve_blocked)
-            {
-                ctx.state_mut(|state| {
-                    state.phase = if state.auto_approve_blocked {
-                        "blocked"
-                    } else {
-                        "ineligible"
-                    }
-                    .into();
-                });
-                publish_state(ctx)?;
-                tokio::select! {
-                    _ = ctx.timer(Duration::from_secs(300)) => {}
-                    result = ctx.wait_condition(|state| state.eligible && !state.auto_approve_blocked) => {
-                        result?;
-                        continue;
-                    }
-                }
-                if !ctx
-                    .execute_activity(
-                        ProjectFlagActivities::project_in_review,
-                        project_id,
-                        ActivityOptions::start_to_close_timeout(
-                            Duration::from_secs(60),
-                        ),
-                    )
-                    .await?
-                {
-                    return Ok(());
-                }
-                continue;
-            }
-            if ctx.state(|state| state.deadline.is_none()) {
-                let delay = ctx
-                    .execute_activity(
-                        ApprovalActivities::auto_approval_delay,
-                        (),
-                        ActivityOptions::start_to_close_timeout(
-                            Duration::from_secs(60),
-                        ),
-                    )
-                    .await?;
-                ctx.state_mut(|state| {
-                    if !state.auto_approve_blocked {
-                        state.deadline = Some(
-                            (ctx.workflow_time()
-                                .expect("workflow time is available")
-                                + delay)
-                                .into(),
-                        );
-                    }
-                });
-            }
-            if ctx.state(|state| state.auto_approve_blocked || !state.eligible)
-            {
-                continue;
-            }
-            let deadline = ctx.state(|state| {
-                state.deadline.expect("eligible review has a deadline")
-            });
-            ctx.state_mut(|state| state.phase = "waiting".into());
-            publish_state(ctx)?;
-            let recorded = ctx
-                .execute_activity(
-                    ApprovalActivities::record_approval_schedule,
-                    ApprovalSchedule {
-                        project_id,
-                        scheduled_for: deadline,
-                    },
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(60),
-                    ),
-                )
-                .await?;
-            if !recorded {
-                ctx.state_mut(|state| state.eligible = false);
-                continue;
-            }
-            let remaining = (deadline
-                - chrono::DateTime::<chrono::Utc>::from(
-                    ctx.workflow_time().expect("workflow time is available"),
-                ))
-            .to_std()
-            .unwrap_or_default();
-            tokio::select! {
-                _ = ctx.timer(remaining) => {}
-                result = ctx.wait_condition(|state| state.auto_approve_blocked || !state.eligible) => {
-                    result?;
-                    continue;
-                }
-            }
-            let ruleset_id = ctx
-                .execute_activity(
-                    ProjectFlagActivities::deployed_ruleset,
-                    (),
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(60),
-                    ),
-                )
-                .await?;
-            ctx.state_mut(|state| state.phase = "scanning".into());
-            publish_state(ctx)?;
-            let input = ReconcileRulesInput {
-                project_id,
-                ruleset_id,
-                approval_due: true,
-            };
-            let (images, text) = futures::join!(
-                image_scan::scan_project_images(ctx, project_id),
-                text_scan::scan_project_text(ctx, input.clone()),
-            );
-            images?;
-            text?;
-            let applied = ctx
-                .execute_activity(
-                    ProjectFlagActivities::evaluate_and_apply_rules,
-                    input.clone(),
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(600),
-                    ),
-                )
-                .await?;
-            if !applied {
-                continue;
-            }
-            ctx.execute_activity(
-                ApprovalActivities::auto_approval_eligible,
-                input,
-                ActivityOptions::start_to_close_timeout(Duration::from_secs(
-                    60,
-                )),
+        let ruleset_id = ctx
+            .execute_activity(
+                ProjectFlagActivities::deployed_ruleset,
+                (),
+                super::activity_options(
+                    super::ACTIVITY_TIMEOUT,
+                    OUTCOME_ACTIVITY_ATTEMPTS,
+                ),
             )
             .await?;
-            if !ctx
-                .execute_activity(
-                    ProjectFlagActivities::project_in_review,
-                    project_id,
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(60),
-                    ),
-                )
-                .await?
-            {
-                return Ok(());
-            }
-            ctx.state_mut(|state| state.eligible = false);
+        let input = ReconcileRulesInput {
+            project_id,
+            ruleset_id,
+            outcome_due: true,
+        };
+        let (images, text) = futures::join!(
+            image_scan::scan_project_images(
+                ctx,
+                project_id,
+                OUTCOME_ACTIVITY_ATTEMPTS,
+            ),
+            text_scan::scan_project_text(
+                ctx,
+                input.clone(),
+                OUTCOME_ACTIVITY_ATTEMPTS,
+            ),
+        );
+        images?;
+        text?;
+        let applied = ctx
+            .execute_activity(
+                ProjectFlagActivities::evaluate_and_apply_rules,
+                input.clone(),
+                super::activity_options(
+                    super::LONG_ACTIVITY_TIMEOUT,
+                    OUTCOME_ACTIVITY_ATTEMPTS,
+                ),
+            )
+            .await?;
+        if applied {
+            ctx.execute_activity(
+                ScheduledOutcomeActivities::schedule_outcome,
+                input,
+                super::activity_options(
+                    super::ACTIVITY_TIMEOUT,
+                    OUTCOME_ACTIVITY_ATTEMPTS,
+                ),
+            )
+            .await?;
         }
-    }
-
-    #[query]
-    pub fn status(
-        &self,
-        _ctx: &temporalio_sdk::WorkflowContextView,
-    ) -> ApprovalStatus {
-        self.snapshot()
-    }
-
-    /// Superseded by `cancel_and_status`, kept so histories containing this signal still replay.
-    #[signal]
-    pub fn cancel(&mut self, ctx: &mut SyncWorkflowContext<Self>, _input: ()) {
-        self.cancel_and_publish(ctx);
-    }
-
-    #[update]
-    pub fn cancel_and_status(
-        &mut self,
-        ctx: &mut SyncWorkflowContext<Self>,
-        _input: (),
-    ) -> ApprovalStatus {
-        self.cancel_and_publish(ctx);
-        self.snapshot()
-    }
-
-    #[signal]
-    pub fn finish(&mut self, _ctx: &mut SyncWorkflowContext<Self>) {
-        self.finish_review();
-    }
-
-    #[signal]
-    pub fn eligibility_changed(
-        &mut self,
-        _ctx: &mut SyncWorkflowContext<Self>,
-        eligible: bool,
-    ) {
-        self.change_eligibility(eligible);
+        Ok(())
     }
 }
 
-impl ApproveProjectWorkflow {
-    fn cancel_and_publish(&mut self, ctx: &mut SyncWorkflowContext<Self>) {
-        self.cancel_approval();
-        ctx.upsert_memo([(
-            "auto_approval",
-            Some(temporalio_sdk::MemoValue::new(self.snapshot())),
-        )])
-        .expect("approval state is serializable");
-    }
-
-    fn finish_review(&mut self) {
-        self.finished = true;
-        self.deadline = None;
-        self.phase = "completed".into();
-    }
-
-    fn cancel_approval(&mut self) {
-        if self.finished {
-            return;
-        }
-        self.auto_approve_blocked = true;
-        self.eligible = false;
-        self.deadline = None;
-        self.phase = "blocked".into();
-    }
-
-    fn change_eligibility(&mut self, eligible: bool) {
-        if !self.auto_approve_blocked && !self.finished {
-            self.eligible = eligible;
-        }
-    }
-
-    fn snapshot(&self) -> ApprovalStatus {
-        ApprovalStatus {
-            project_id: self.project_id,
-            auto_approve_blocked: self.auto_approve_blocked,
-            eligible: self.eligible,
-            finished: self.finished,
-            deadline: self.deadline,
-            phase: self.phase.clone(),
-        }
-    }
-}
-
-pub struct ApprovalActivities {
+pub struct ScheduledOutcomeActivities {
     pub config: ProjectFlags,
     pub pool: PgPool,
     pub redis: RedisPool,
-    pub temporal: temporalio_client::Client,
     pub kafka: actix_web::web::Data<crate::util::kafka::KafkaClientState>,
 }
 
 #[activities]
-impl ApprovalActivities {
+impl ScheduledOutcomeActivities {
+    /// Records which outcome the project is heading for after its rules were
+    /// applied. When due and no ruleset is deployed, approves the project
+    /// instead if it passes automatic approval checks (deployed rules apply
+    /// outcomes themselves).
     #[activity]
-    pub async fn record_approval_schedule(
-        self: Arc<Self>,
-        ctx: ActivityContext,
-        input: ApprovalSchedule,
-    ) -> Result<bool, ActivityError> {
-        if !self.config.auto_approve_enabled {
-            return Ok(false);
-        }
-        let execution = activity_execution(&self.temporal, &ctx)?;
-        crate::routes::v3::projects::mutation::delayed_auto_approval_eligible(
-            input.project_id.into(),
-            &self.pool,
-            &self.redis,
-            false,
-            Some(&execution),
-            Some(&input),
-        )
-        .await
-        .map_err(ActivityError::from)
-    }
-
-    #[activity]
-    pub async fn auto_approval_delay(
-        self: Arc<Self>,
-        _ctx: ActivityContext,
-        _input: (),
-    ) -> Result<Duration, ActivityError> {
-        Ok(sample_auto_approval_delay(&self.config)?)
-    }
-
-    #[activity]
-    pub async fn schedule_approval(
+    pub async fn schedule_outcome(
         self: Arc<Self>,
         _ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<(), ActivityError> {
-        let eligible = self.eligible(&input, None).await?;
-        update_approval(&self.temporal, input.project_id, eligible).await?;
-        Ok(())
-    }
-
-    #[activity]
-    pub async fn auto_approval_eligible(
-        self: Arc<Self>,
-        ctx: ActivityContext,
-        input: ReconcileRulesInput,
-    ) -> Result<bool, ActivityError> {
-        let execution = activity_execution(&self.temporal, &ctx)?;
-        self.eligible(&input, Some(&execution)).await
-    }
-}
-
-impl ApprovalActivities {
-    async fn eligible(
-        &self,
-        input: &ReconcileRulesInput,
-        execution: Option<&ApprovalHandle>,
-    ) -> Result<bool, ActivityError> {
-        if !self.config.auto_approve_enabled {
-            return Ok(false);
-        }
-        let eligible = crate::routes::v3::projects::mutation::delayed_auto_approval_eligible(
+        crate::routes::v3::projects::mutation::update_scheduled_outcome(
             input.project_id.into(),
             &self.pool,
             &self.redis,
-            input.approval_due && input.ruleset_id.is_none(),
-            if input.approval_due { execution } else { None },
-            None,
+            &self.config,
+            input.outcome_due && input.ruleset_id.is_none(),
         )
         .await
         .map_err(ActivityError::from)?;
@@ -608,89 +520,73 @@ impl ApprovalActivities {
         )
         .await
         .map_err(ActivityError::from)?;
-        Ok(eligible)
+        Ok(())
     }
 }
 
-fn sample_auto_approval_delay(config: &ProjectFlags) -> Result<Duration> {
+fn sample_outcome_delay(config: &ProjectFlags) -> Result<Duration> {
     use rand::RngExt;
-    let min = config.auto_approve_min_delay.as_secs();
-    let max = config.auto_approve_max_delay.as_secs();
+    let min = config.scheduled_outcome_min_delay.as_secs();
+    let max = config.scheduled_outcome_max_delay.as_secs();
     anyhow::ensure!(
         min <= max,
-        "automatic approval minimum delay exceeds maximum delay"
+        "scheduled outcome minimum delay exceeds maximum delay"
     );
     Ok(Duration::from_secs(rand::rng().random_range(min..=max)))
 }
 
 #[cfg(test)]
-mod approval_delay_tests {
+mod tests {
     use super::*;
 
     #[test]
-    fn cancellation_holds_current_review_even_before_eligibility() {
-        let mut state = ApproveProjectWorkflow::default();
-        state.cancel_approval();
-        for eligible in [true, false, true] {
-            state.change_eligibility(eligible);
+    fn phase_prefers_blocked_then_unscheduled_then_deadline() {
+        let past = Some(Utc::now() - chrono::Duration::minutes(1));
+        let future = Some(Utc::now() + chrono::Duration::hours(1));
+        let phase = |outcome, blocked, deadline| {
+            OutcomeSchedule::new(1, outcome, blocked, deadline).phase
+        };
+        assert_eq!(phase(Some("approved"), true, past), SchedulePhase::Blocked);
+        assert_eq!(phase(None, false, past), SchedulePhase::Unscheduled);
+        assert_eq!(phase(Some("withheld"), false, past), SchedulePhase::Due);
+        assert_eq!(
+            phase(Some("approved"), false, future),
+            SchedulePhase::Waiting
+        );
+    }
+
+    #[test]
+    fn outcome_round_trips_through_database_text() {
+        for outcome in [ScheduledOutcome::Approved, ScheduledOutcome::Withheld]
+        {
+            assert_eq!(
+                ScheduledOutcome::from_db(outcome.as_str()),
+                Some(outcome)
+            );
         }
-        assert!(state.auto_approve_blocked);
-        assert!(!state.finished);
-        assert!(!state.snapshot().permits_approval());
-        assert!(state.deadline.is_none());
-    }
-
-    #[test]
-    fn temporary_ineligibility_preserves_original_deadline() {
-        let mut state = ApproveProjectWorkflow::default();
-        state.change_eligibility(true);
-        state.deadline = Some(chrono::Utc::now());
-        let deadline = state.deadline;
-        state.change_eligibility(false);
-        assert!(!state.finished);
-        assert!(!state.snapshot().permits_approval());
-        assert_eq!(state.deadline, deadline);
-        state.change_eligibility(true);
-        assert!(state.snapshot().permits_approval());
-        assert_eq!(state.deadline, deadline);
-    }
-
-    #[test]
-    fn cancellation_stops_existing_timer_and_completion_ends_veto() {
-        let mut state = ApproveProjectWorkflow::default();
-        state.change_eligibility(true);
-        state.deadline = Some(chrono::Utc::now());
-        state.cancel_approval();
-        assert!(state.deadline.is_none());
-        assert!(!state.finished);
-        state.finish_review();
-        state.change_eligibility(true);
-        assert!(!state.snapshot().permits_approval());
-        let next_review = ApproveProjectWorkflow::default();
-        assert!(!next_review.auto_approve_blocked);
-        assert!(!next_review.finished);
+        assert_eq!(ScheduledOutcome::from_db("rejected"), None);
     }
 
     #[test]
     fn invalid_delay_range_is_rejected() {
         let config = ProjectFlags {
-            auto_approve_min_delay: Duration::from_secs(2),
-            auto_approve_max_delay: Duration::from_secs(1),
+            scheduled_outcome_min_delay: Duration::from_secs(2),
+            scheduled_outcome_max_delay: Duration::from_secs(1),
             ..ProjectFlags::default()
         };
-        assert!(sample_auto_approval_delay(&config).is_err());
+        assert!(sample_outcome_delay(&config).is_err());
     }
 
     #[test]
     fn sampled_delay_respects_inclusive_bounds() {
         for (min, max) in [(0, 0), (7, 7), (0, 1), (7, 19)] {
             let config = ProjectFlags {
-                auto_approve_min_delay: Duration::from_secs(min),
-                auto_approve_max_delay: Duration::from_secs(max),
+                scheduled_outcome_min_delay: Duration::from_secs(min),
+                scheduled_outcome_max_delay: Duration::from_secs(max),
                 ..ProjectFlags::default()
             };
             for _ in 0..256 {
-                let delay = sample_auto_approval_delay(&config).unwrap();
+                let delay = sample_outcome_delay(&config).unwrap();
                 assert!(delay >= Duration::from_secs(min));
                 assert!(delay <= Duration::from_secs(max));
             }

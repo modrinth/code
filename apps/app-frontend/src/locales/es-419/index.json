@@ -1493,6 +1493,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Los archivos que no se publican en Modrinth no se revisan."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Sandbox e instalar"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Instancia compartida"
   },
@@ -1552,6 +1555,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Es necesario actualizar"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "Se requiere una actualización para jugar a <name>{name}</name>. Por favor, actualiza a la última versión para iniciar el juego."
   },
   "app.nav.add-account": {
     "message": "Añadir una cuenta"
@@ -3155,6 +3161,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Huérfano"
   },
+  "app.settings.sandbox.description": {
+    "message": "Inicia las instancias en un entorno aislado para restringir a qué pueden acceder los mods."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Desactivar sandbox"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Si alguien en línea o un mod te pide que desactives el entorno aislado, es posible que esté intentando acceder a tus datos personales. Antes de desactivarlo, confirma que comprendes los siguientes riesgos."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "¿Desactivar el entorno aislado?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Si tienes alguna pregunta, <support>contacta con soporte</support> o lee nuestro <article>artículo de ayuda</article> antes de continuar."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Alguien podría obtener acceso a tu cuenta, hacerse pasar por ti o bloquearte el acceso."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Toma tu cuenta de Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Tus documentos, fotos y otros archivos podrían ser robados o eliminados."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Leer, modificar o eliminar tus archivos"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Tus contraseñas de Discord, del navegador y credenciales bancarias podrían ser robadas."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Robar tus contraseñas e inicios de sesión"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Un mod malicioso podría:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Acceso de solo lectura a la carpeta de documentos"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Permite que los mods lean archivos en tu carpeta Documentos."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Acceso de solo lectura a la carpeta de descargas"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Permite que los mods lean archivos en tu carpeta Descargas."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Acceder a otras carpetas"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Añadir"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Buscar una carpeta"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Permite que los mods lean o modifiquen los archivos que elijas. Añade únicamente carpetas a las que te sientas cómodo dándoles acceso."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Ruta a la carpeta..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "El entorno aislado aísla Minecraft, limitando los mods a tus archivos del sistema, .minecraft y cualquier cosa que permitamos nosotros o que permitas a continuación. Es posible que algunos mods no funcionen si el entorno aislado bloquea el acceso que necesitan. <link>Más información</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Inicia esta instancia en un entorno aislado para restringir a qué pueden acceder los mods."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Instancia de Sandbox"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Acceder a la red"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Permite conexiones a internet, servidores multijugador y servicios en línea."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Ajustes de Sandbox"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Instancias Sandbox"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "El Sandboxing no está disponible en este sistema, por lo que las instancias que necesitan el sandbox no se lanzarán: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Instancia predeterminada"
   },
@@ -3246,7 +3339,7 @@
     "message": "Editar ajustes del juego"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Hemos cargado la última configuración. Compruebe sus cambios y guárdelos de nuevo."
+    "message": "Hemos cargado los últimos ajustes. Comprueba tu cambio e inténtalo de nuevo."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Estos ajustes han cambiado en otro lugar"
@@ -3403,6 +3496,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "Recursos"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "Aislamiento"
   },
   "app.settings.tabs.syncing": {
     "message": "Sincronización"
@@ -4112,6 +4208,21 @@
   "instance.settings.sidebar.label.instance": {
     "message": "Instancia"
   },
+  "instance.settings.source.app-settings": {
+    "message": "Ajustes de la app"
+  },
+  "instance.settings.source.customize": {
+    "message": "Personalizar"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Restablecer a los valores predeterminados de la aplicación"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Usando el valor predeterminado de la configuración de tu aplicación."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Utilizando ajustes personalizados para esta instancia"
+  },
   "instance.settings.synced-options.data-override": {
     "message": "Desactivar este sobreescrito para editar los datos sincronizados."
   },
@@ -4253,6 +4364,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Introduce el comando pre-inicio..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Ajustes de anzuelo"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Todas estas se ejecutan en el directorio de trabajo de la instancia, con las siguientes variables:"
   },
@@ -4322,8 +4436,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "Se recomienda Java {version} para la versión de Minecraft de esta instancia."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Ajustes de Java y memoria"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Aislamiento (sandboxing)"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Ajustes de Sandboxing"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Compartir"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "Ajustes de la app"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Desincronizar historial de comandos"
@@ -4352,6 +4478,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": ""
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Ajustes sincronizados"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "La versión que se está reemplazando será respaldada antes de que nada cambie."
   },
@@ -4377,7 +4506,7 @@
     "message": "No sincronizar los servidores multijugador de esta instancia."
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Anula la sincronización para mantener la configuración propia de esta instancia."
+    "message": "Activar una anulación para detener la sincronización de esta instancia."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronización"
@@ -4399,6 +4528,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "Ventana"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Ajustes de ventana"
   },
   "instance.settings.tabs.window.width": {
     "message": "Ancho"

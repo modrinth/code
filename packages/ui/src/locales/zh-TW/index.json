@@ -617,6 +617,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "未在 Modrinth 上發布的檔案未經過審查。"
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "在沙盒中安裝"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "你伺服器上的部分內容無法進行分析，且可能會受到這項變更的影響。"
   },
@@ -936,7 +939,7 @@
     "defaultMessage": "正在檢查伺服器模組包..."
   },
   "creation-flow.curseforge.description": {
-    "defaultMessage": "Modrinth未支援此模組包。"
+    "defaultMessage": "使用 Modrinth 上未提供的模組包。"
   },
   "creation-flow.curseforge.file-label": {
     "defaultMessage": "CurseForge 模組包檔案"
@@ -6557,6 +6560,9 @@
   "servers.play-migration.mrpack.file-label": {
     "defaultMessage": ".mrpack 檔案"
   },
+  "servers.play.card.address.copy": {
+    "defaultMessage": "複製伺服器位址"
+  },
   "servers.play.card.app.invite-button": {
     "defaultMessage": "邀請玩家"
   },
@@ -6937,6 +6943,15 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "已授權的應用程式"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal 伺服器試用方案"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
   },
   "settings.billing.title": {
     "defaultMessage": "帳單及訂閱方案"
@@ -7886,6 +7901,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "忽略全部"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "沙盒會將 Minecraft 隔離，限制模組只能存取系統檔案、.minecraft 資料夾，以及我們或你在下方允許的任何其他檔案。如果沙盒阻止了某些模組所需的存取權限，這些模組可能會無法正常運作。"
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "了解更多"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "使用沙盒限制模組存取權限"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "不要安裝"
   },
@@ -7915,6 +7939,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "未在 Modrinth 上發布的檔案未經過審查。"
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "在沙盒中安裝"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "無法辨識的檔案"

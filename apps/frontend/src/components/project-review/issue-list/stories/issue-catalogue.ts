@@ -70,10 +70,10 @@ const project: Labrinth.Projects.v3.Project = {
 	description: '',
 	published: '2026-01-01T00:00:00.000Z',
 	updated: '2026-01-01T00:00:00.000Z',
-	visibility: 'public',
 	status: 'processing',
+	visibility: 'public',
 	in_review: true,
-	review_outcome: 'never_reviewed',
+	review_outcome: 'approved',
 	license: { id: 'MIT', name: 'MIT License' },
 	downloads: 0,
 	followers: 0,
@@ -100,7 +100,7 @@ const project: Labrinth.Projects.v3.Project = {
 
 const legacyProject: Labrinth.Projects.v2.Project = {
 	id: project.id,
-	slug: project.slug,
+	slug: project.slug ?? '',
 	project_type: 'modpack',
 	actualProjectType: 'modpack',
 	team: project.team_id,

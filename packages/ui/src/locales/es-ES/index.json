@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Los archivos que no están publicados en Modrinth no son revisados."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Aislar e instalar"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "No se ha podido analizar parte del contenido de su servidor, por lo que podría verse afectado por este cambio."
   },
@@ -7388,6 +7391,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Aplicaciones autorizadas"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Versión de prueba de Medal Server"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Facturación y suscripciones"
   },
@@ -8336,6 +8348,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Descartar todas"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "El entorno aislado aísla Minecraft, limitando los mods a tus archivos del sistema, .minecraft y cualquier cosa que permitamos nosotros o que permitas a continuación. Es posible que algunos mods no funcionen si el entorno aislado bloquea el acceso que necesitan."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Más información"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Limitar el acceso de los mods con un entorno aislado"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "No instalar"
   },
@@ -8365,6 +8386,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Los archivos que no están publicados en Modrinth no son revisados."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Aislar e instalar"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Archivos sin reconocer"

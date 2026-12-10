@@ -1493,6 +1493,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Arquivos não publicados no Modrinth não são revisados."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Ambiente isolado e instalar"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Instância compartilhada"
   },
@@ -1552,6 +1555,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Atualização necessária"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "É necessária uma atualização para jogar <name>{name}</name>. Atualize para a versão mais recente para iniciar o jogo."
   },
   "app.nav.add-account": {
     "message": "Adicionar conta"
@@ -3155,6 +3161,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Órfão"
   },
+  "app.settings.sandbox.description": {
+    "message": "Inicie instâncias em um ambiente isolado para restringir quais mods podem acessar."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Desativar ambiente isolado"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Se alguém online ou um moderador pedir para você desativar o modo ambiente isolado, essa pessoa pode estar tentando obter acesso aos seus dados pessoais. Antes de desativá-lo, certifique-se de que compreende os riscos descritos abaixo."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Desativar ambiente isolado?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Em caso de dúvidas, <support>entre em contato com o suporte</support> ou leia o nosso <article>artigo de ajuda</article> antes de continuar."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Alguém poderia obter acesso à sua conta, se passar por você ou bloquear seu acesso."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Assuma o controle da sua conta do Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Seus documentos, fotos e outros arquivos podem ser roubados ou apagados."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Ler, alterar ou excluir seus arquivos"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Suas senhas do Discord, do navegador e seus dados bancários podem ser roubados."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Roubar suas senhas e credenciais"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Um mod malicioso pode:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Um mod malicioso pode:"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Permite que mods leiam arquivos na sua pasta Documentos."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Acesso somente leitura à pasta de downloads"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Permite que os mods leiam arquivos na sua pasta de Downloads."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Acessar outras pastas"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Adicionar"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Buscar por uma pasta"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Permite que os mods leiam ou modifiquem os arquivos que você escolher. Adicione apenas as pastas às quais você se sente confortável em conceder acesso."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Caminho para a pasta..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "O ambiente isolado (sandbox) controla o Minecraft, limitando os mods aos arquivos do sistema, à pasta .minecraft e a qualquer outro arquivo permitido por nós ou por você nas configurações abaixo. Alguns mods podem não funcionar se o ambiente isolado bloquear o acesso necessário a eles. <link>Saiba mais</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Inicie esta instância em um ambiente isolado para restringir o que os mods podem acessar."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Instância de ambiente isolado"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Acessar a rede"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Permite conexões à internet, servidores multijogador e serviços online."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Configurações do ambiente isolado"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Instâncias de ambiente isolado"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "O ambiente isolado não está disponível neste sistema, portanto, as instâncias que precisam do ambiente isolado não serão iniciadas: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Padrões da instância"
   },
@@ -3246,7 +3339,7 @@
     "message": "Editar configurações de jogo"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Carregamos as últimas configurações. Verifique suas mudanças, então salve novamente."
+    "message": "Carregamos as configurações mais recentes. Verifique as alterações e tente novamente."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Essas configurações foram alteradas em outro lugar"
@@ -3403,6 +3496,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "Recursos"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "Ambiente isolado"
   },
   "app.settings.tabs.syncing": {
     "message": "Sincronização"
@@ -4112,6 +4208,21 @@
   "instance.settings.sidebar.label.instance": {
     "message": "Instância"
   },
+  "instance.settings.source.app-settings": {
+    "message": "Configurações do aplicativo"
+  },
+  "instance.settings.source.customize": {
+    "message": "Personalizar"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Redefinir para os padrões do aplicativo"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Utilizando as configurações padrão do seu aplicativo."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Usando configurações personalizadas para esta instância"
+  },
   "instance.settings.synced-options.data-override": {
     "message": "Desligar sobreposição para editar dados sincronizados"
   },
@@ -4253,6 +4364,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Insira o comando ao iniciar..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Configurações dos ganchos de inicialização"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Ganchos são executados no diretório de trabalho da instância, com as seguintes variáveis:"
   },
@@ -4322,8 +4436,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "O Java {version} é recomendado para a versão do Minecraft desta instância."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Configurações do Java e memória"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Ambiente isolado"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Configurações do ambiente isolado"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Compartilhamento"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "Configurações do aplicativo"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Dessincronizar histórico de comando"
@@ -4352,6 +4478,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "A sincronização das configurações do jogo está desativada nas configurações do aplicativo."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Configurações sincronizadas"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "A versão que está sendo substituída será salva em uma cópia de segurança antes de qualquer alteração."
   },
@@ -4377,7 +4506,7 @@
     "message": "Mantém os servidores multijogador dessa instância separados dos servidores sincronizados."
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Ativar uma substituição para manter uma configuração sincronizada separada desta instância."
+    "message": "Habilite uma opção para parar a sincronização para esta instância."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronização"
@@ -4399,6 +4528,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "Janela"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Configurações da janela"
   },
   "instance.settings.tabs.window.width": {
     "message": "Largura"

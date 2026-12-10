@@ -458,20 +458,41 @@
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Deze inhoud is mogelijk niet compatibel"
   },
+  "content.confirm-environment.disable-player-body": {
+    "defaultMessage": "{project} is vereist op spelers clients. Het uitschakelen kan voorkomen dat spelers deze inhoud correct gebruiken."
+  },
   "content.confirm-environment.disable-player-title": {
     "defaultMessage": "Uitzetten voor spelers?"
+  },
+  "content.confirm-environment.disable-server-body": {
+    "defaultMessage": "{project} is vereist op de server. Uitschakelen kan voorkomen dat uw server correct werkt."
   },
   "content.confirm-environment.disable-server-title": {
     "defaultMessage": "Uitschakelen voor je server?"
   },
+  "content.confirm-environment.distant-horizons-server-body": {
+    "defaultMessage": "Distant Horizons kan het CPU-gebruik op uw server aanzienlijk verhogen en lag veroorzaken. Het is aanbevolen om het alleen ingeschakeld te houden op de spelerzijde."
+  },
   "content.confirm-environment.performance-admonition-title": {
     "defaultMessage": "Prestatie-waarschuwing"
+  },
+  "content.confirm-environment.player-body": {
+    "defaultMessage": "{project} is niet bedoeld om te draaien op de clients van spelers. Inschakelen kan fouten veroorzaken of voorkomen dat hun spel start."
   },
   "content.confirm-environment.player-title": {
     "defaultMessage": "Inschakelen voor spelers?"
   },
   "content.confirm-environment.required-admonition-title": {
     "defaultMessage": "Deze inhoud is vereist hier"
+  },
+  "content.confirm-environment.server-body": {
+    "defaultMessage": "{project} is niet bedoeld om te draaien op een server. Inschakelen kan fouten veroorzaken of voorkomen dat uw server opstart."
+  },
+  "content.confirm-environment.server-title": {
+    "defaultMessage": "Inschakelen voor uw server?"
+  },
+  "content.confirm-environment.singleplayer-body": {
+    "defaultMessage": "{project} is bedoeld voor singleplayer. Inschakelen op je server kan fouten veroorzaken of voorkomen dat uw server opstart."
   },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {Terugzetten} other {Bijwerken}} kan compatibiliteitsproblemen veroorzaken. Mods of content die je bovenop het modpack hebt toegevoegd, blijven behouden, maar zijn mogelijk niet compatibel met de nieuwe versie."
@@ -542,6 +563,9 @@
   "content.diff-modal.added-count": {
     "defaultMessage": "{count} toegevoegd"
   },
+  "content.diff-modal.config-file-count": {
+    "defaultMessage": "{count, plural, one {# configuratiebestand} other {# configuratiebestanden}}"
+  },
   "content.diff-modal.config-files-updated": {
     "defaultMessage": "Configuratiebestanden"
   },
@@ -577,6 +601,9 @@
   },
   "content.diff-modal.install-anyway": {
     "defaultMessage": "Toch installeren"
+  },
+  "content.diff-modal.instance-folder": {
+    "defaultMessage": "Instantie map"
   },
   "content.diff-modal.loader-updated": {
     "defaultMessage": "Loader"
@@ -617,11 +644,29 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} bijgewerkt"
   },
+  "content.enabled-for.description": {
+    "defaultMessage": "Kies waar deze inhoud is ingeschakeld. Gebruik de Acties schakelaar om deze volledig in te schakelen of uit te schakelen."
+  },
+  "content.enabled-for.label": {
+    "defaultMessage": "Ingeschakeld voor"
+  },
+  "content.enabled-for.not-supported-here": {
+    "defaultMessage": "Deze inhoud is niet ontworpen om hier te worden ingeschakeld."
+  },
   "content.enabled-for.player": {
     "defaultMessage": "Speler"
   },
   "content.enabled-for.player-only-filter": {
     "defaultMessage": "Alleen Speler"
+  },
+  "content.enabled-for.player-tooltip": {
+    "defaultMessage": "Deze inhoud opnemen in de gedeelde instantie of .mrpack die spelers downloaden."
+  },
+  "content.enabled-for.please-wait": {
+    "defaultMessage": "Een ogenblik geduld"
+  },
+  "content.enabled-for.required-here": {
+    "defaultMessage": "Deze inhoud moet hier worden ingeschakeld om correct te werken."
   },
   "content.enabled-for.server": {
     "defaultMessage": "Server"
@@ -631,6 +676,9 @@
   },
   "content.enabled-for.server-only-filter": {
     "defaultMessage": "Alleen server"
+  },
+  "content.enabled-for.server-tooltip": {
+    "defaultMessage": "Installeer deze inhoud op uw server."
   },
   "content.filter.disabled": {
     "defaultMessage": "Uitgeschakeld"
@@ -742,6 +790,18 @@
   },
   "content.metadata-filter.warning.client-only": {
     "defaultMessage": "Inhoud exclusief voor klanten"
+  },
+  "content.metadata-filter.warning.client-only-dependency-on-server": {
+    "defaultMessage": "Client-only mod op server"
+  },
+  "content.metadata-filter.warning.compatibility-unknown": {
+    "defaultMessage": "Compatibiliteit onbekend"
+  },
+  "content.metadata-filter.warning.requires-client-only-dependency": {
+    "defaultMessage": "Heeft client-only mod nodig"
+  },
+  "content.metadata-filter.warning.server-only": {
+    "defaultMessage": "Uitsluitend server-inhoud"
   },
   "content.metadata-filter.warnings": {
     "defaultMessage": "Waarschuwingen"
@@ -893,8 +953,14 @@
   "creation-flow.button.setup-server": {
     "defaultMessage": "Stel server in"
   },
+  "creation-flow.curseforge.change-button": {
+    "defaultMessage": "Wijzig"
+  },
   "creation-flow.curseforge.checking-server-pack": {
     "defaultMessage": "Controleren op een serverpakket..."
+  },
+  "creation-flow.curseforge.description": {
+    "defaultMessage": "Gebruik een modpack dat niet beschikbaar is op Modrinth."
   },
   "creation-flow.curseforge.minecraft-version": {
     "defaultMessage": "Minecraft {version}"
@@ -5882,6 +5948,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Geautoriseerde applicaties"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Proefversie van Medal Server"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Facturen en abonnementen"
   },
@@ -6820,9 +6895,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Alles sluiten"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Niet installeren"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Deze waarschuwing niet meer weergeven"

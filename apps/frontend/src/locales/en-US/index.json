@@ -1130,12 +1130,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Send to review with reply"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Set to draft"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Set to draft with reply"
-  },
   "conversation-thread.action.withhold": {
     "message": "Withhold"
   },
@@ -1860,7 +1854,7 @@
     "message": "You've used up your <b>{withdrawLimit}</b> withdrawal limit. You must complete a tax form to withdraw more."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "You're eligible for {roles}. Link your Discord account through Modrinth and we'll sync them automatically."
+    "message": "You're eligible for the {roles} {count, plural, one {role} other {roles}} on Discord. Link your Discord account through Modrinth and we'll sync {count, plural, one {it} other {them}} automatically."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Link Discord"
@@ -3731,6 +3725,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Your project has been {status, select, rejected {rejected} withheld {withheld} other {{status}}} by Modrinth's staff. In most cases, you can resubmit for review after addressing the staff's message."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Your submission has been withdrawn."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "You must complete the required steps in the publishing checklist!"
   },
@@ -4144,6 +4141,15 @@
   },
   "project.moderation.title": {
     "message": "Moderation"
+  },
+  "project.moderation.withdraw.button": {
+    "message": "Withdraw from review"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "If your project is not ready, or you no longer want it to be reviewed, you can withdraw it from the review queue. When you submit your project again, you will not retain your current position in the moderation queue."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Withdraw this project from review?"
   },
   "project.modpack-archive-warning.description": {
     "message": "Importing this .mrpack might be broken."
@@ -5735,20 +5741,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "This app is not affiliated with Modrinth in any way, despite its name."
   },
-  "settings.billing.charges.description": {
-    "message": "All of your past charges to your Modrinth account will be listed here:"
+  "settings.billing.charges.back-to-billing": {
+    "message": "Back to billing settings"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server Trial"
+  "settings.billing.charges.load-error": {
+    "message": "Could not load your charges."
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
+  "settings.billing.charges.loading": {
+    "message": "Loading charges..."
   },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
+  "settings.billing.charges.none": {
+    "message": "No charges"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Your charges for the selected year will appear here."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Last month"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "This month"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Try again"
   },
   "settings.billing.charges.title": {
-    "message": "Past charges"
+    "message": "Charges"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "View all charges"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "All years"
   },
   "settings.billing.expires": {
     "message": "Expires {date}"
@@ -5762,6 +5786,9 @@
   "settings.billing.interval.year": {
     "message": "year"
   },
+  "settings.billing.load-error": {
+    "message": "Some billing information could not be loaded."
+  },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Ad-free browsing on modrinth.com and Modrinth App"
   },
@@ -5773,9 +5800,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Benefits"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Save {amount}/year by switching to yearly billing!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "You've cancelled your subscription."
@@ -5822,9 +5846,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "Add payment method"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "View past charges"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "Make primary"
   },
@@ -5851,6 +5872,9 @@
   },
   "settings.billing.pyro.cpu": {
     "message": "{shared} Shared CPUs (Bursts up to {bursts} CPUs)"
+  },
+  "settings.billing.pyro.inactive": {
+    "message": "Inactive"
   },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "A linked server couldn't be found for this subscription. There are a few possible explanations for this. If you just purchased your server, this is normal. It could take up to an hour for your server to be provisioned. Otherwise, if you purchased this server a while ago, it has likely since been suspended. If this is not what you were expecting, please contact Modrinth Support with the following information:"
@@ -5903,6 +5927,9 @@
   "settings.billing.resubscribe": {
     "message": "Resubscribe"
   },
+  "settings.billing.retry": {
+    "message": "Try again"
+  },
   "settings.billing.since": {
     "message": "Since {date}"
   },
@@ -5915,17 +5942,14 @@
   "settings.billing.subscription.title": {
     "message": "Subscriptions"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Switching to {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Switch to {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Monthly billing will cost you an additional {amount} per year"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "Switches to {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} billing on {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "You have no upcoming charges."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Upcoming charges"
   },
   "settings.billing.update-method": {
     "message": "Update method"
@@ -6280,6 +6304,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "reopened the thread."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "withdrew the project from review."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Latest news from Modrinth"

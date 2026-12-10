@@ -46,3 +46,4 @@ base62_id!(AnalyticsEventId);
 base62_id!(PasskeyId);
 
 base62_id!(ProjectFlagRuleId);
+base62_id!(ProjectFlagRunId);

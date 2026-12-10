@@ -797,9 +797,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Fortsätt med passkey"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "Det loggades senast in med {method, select, password {ett lösenord} passkey {en passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Logga in igen"
   },
@@ -808,9 +805,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Logga in med {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} måste logga in igen."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Skicka återställningsmejl"
@@ -1081,12 +1075,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Skicka in för granskning med svar"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Sätt till utkast"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Sätt till utkast med svar"
   },
   "conversation-thread.action.withhold": {
     "message": "Tillhandahåll"
@@ -4838,18 +4826,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Den här appen är inte anknuten till Modrinth på något vis, trots dess namn."
   },
-  "settings.billing.charges.description": {
-    "message": "Alla dina tidigare Modrinth fakturor listas här:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal provserver"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Tidigare fakturor"
   },
@@ -4876,9 +4852,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Förmåner"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spara {amount}/år genom att byta till årlig betalning!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du har avbrutit din prenumeration."
@@ -4924,9 +4897,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Lägg till betalningsmetod"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Visa tidigare betalningar"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Gör primär"
@@ -4999,15 +4969,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Prenumerationer"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Byter till {interval, select, monthly {månadsvis} yearly {årlig} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Byt till {interval, select, monthly {månadsvis} yearly {årlig} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Månatlig betalning kommer kosta dig ytterligare {amount} per år"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Byter till {interval, select, monthly {månadsvis} yearly {årlig} other {{interval}}} fakturering på {date}"

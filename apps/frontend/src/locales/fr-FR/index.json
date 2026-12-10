@@ -836,6 +836,9 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Continuer avec la clé d'accès"
   },
+  "auth.reauthenticate.last-signed-in-with": {
+    "message": "Vous vous êtes connecté la dernière fois avec {method, select, password {un mot de passe} passkey {une clé d'accès} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+  },
   "auth.reauthenticate.page-title": {
     "message": "S'authentifier de nouveau"
   },
@@ -846,7 +849,7 @@
     "message": "Se connecter avec {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} doit être réauthentifié."
+    "message": "Connectez-vous en tant que {name} pour continuer"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Envoyez un e-mail de récupération"
@@ -1126,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Envoyer"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Ajouter aux brouillons"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Ajouter aux brouillons avec réponse"
   },
   "conversation-thread.action.withhold": {
     "message": "Retenir"
@@ -3284,6 +3281,9 @@
   "moderation.settings.highlights-section": {
     "message": "Points forts"
   },
+  "moderation.settings.issue-toggle-preview": {
+    "message": "Afficher/masquer l'aperçu"
+  },
   "moderation.settings.issue-toggles-section": {
     "message": "Permuter les anomalies"
   },
@@ -3298,6 +3298,9 @@
   },
   "moderation.settings.reset": {
     "message": "Remettre aux paramètres par défaut"
+  },
+  "moderation.settings.review-panel-appearance": {
+    "message": "Vérifier l'apparence du panneau"
   },
   "moderation.settings.search": {
     "message": "Paramètres de recherche…"
@@ -3367,6 +3370,18 @@
   },
   "muralpay.account-type.savings": {
     "message": "Économies"
+  },
+  "muralpay.blocked-region.crimea": {
+    "message": "Crimée"
+  },
+  "muralpay.blocked-region.donetsk": {
+    "message": "Donetsk"
+  },
+  "muralpay.blocked-region.luhansk": {
+    "message": "Luhansk"
+  },
+  "muralpay.blocked-region.sevastopol": {
+    "message": "Sébastopol"
   },
   "muralpay.country.at": {
     "message": "Autriche"
@@ -3710,6 +3725,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Votre projet à été {status, select, rejected {rejeté} withheld {retenue} other {{status}}} par un employé de Modrinth. La plupart des cas vous pouvez renvoyer votre projet pour l'examination après avoir compris et appliqué la consigne du message de l'employé."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Votre requête a été retirée"
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Vous devez compléter les étapes obligatoires dans la liste de contrôle de publication !"
   },
@@ -3857,6 +3875,12 @@
   "project.description.title": {
     "message": "Description"
   },
+  "project.disclosures.load-error": {
+    "message": "Impossible de charger les divulgations."
+  },
+  "project.disclosures.loading": {
+    "message": "Chargement des divulgations…"
+  },
   "project.disclosures.lock-status.cannot-disable": {
     "message": "Impossible de désactiver cette option"
   },
@@ -3874,6 +3898,9 @@
   },
   "project.disclosures.retry": {
     "message": "Réessayer"
+  },
+  "project.disclosures.save-error": {
+    "message": "Les modifications apportées aux informations de divulgations n'ont pas pu être enregistré. Vos modifications ont été enregistrées. Veuillez réessayer de sauvegarder."
   },
   "project.download.base-game-version-incompatible-tooltip": {
     "message": "Cette version du jeu est incompatible avec le projet de base."
@@ -4094,6 +4121,9 @@
   "project.moderation.error.unauthorized": {
     "message": "Non autorisé"
   },
+  "project.moderation.project-changed": {
+    "message": "Le projet sélectionné à été changé. Passez-le en revue à nouveau."
+  },
   "project.moderation.thread.approved-warning": {
     "message": "Ce fil n’est pas surveillé activement, mais peut être examiné pour obtenir des informations sur votre projet si nécessaire."
   },
@@ -4111,6 +4141,15 @@
   },
   "project.moderation.title": {
     "message": "Modération"
+  },
+  "project.moderation.withdraw.button": {
+    "message": "Annuler la vérification"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Si votre projet n'est pas prêt, ou que vous ne voulez plus que ce dernier soit vérifié, vous pouvez le retirer de la queue. Lorsque vous soumettrez de nouveau le projet à une vérification, sa place dans la queue sera réinitialisé."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Annuler la vérification ?"
   },
   "project.modpack-archive-warning.description": {
     "message": "L'importation de ce .mrpack pourrait ne pas fonctionner."
@@ -4148,6 +4187,9 @@
   "project.notification.updated.title": {
     "message": "Projet mis à jour"
   },
+  "project.review.approved": {
+    "message": "Votre projet à été approuvé{status, select, unlisted { as unlisted} private { as private} other{}}."
+  },
   "project.settings.back-to-all-projects": {
     "message": "Retour à tous les projets"
   },
@@ -4178,6 +4220,9 @@
   "project.settings.delete-project.title": {
     "message": "Supprimer le projet"
   },
+  "project.settings.description.intro": {
+    "message": "Vous pouvez entrer une description plus détaillée de votre projet ici. La description doit décrire avec transparence les fonctionnalités et objectifs de votre projet. Vous pouvez aller lire la clause 2.1 des <rules>Règles de publication</rules> pour voir l'ensemble des prérequis."
+  },
   "project.settings.description.title": {
     "message": "Description"
   },
@@ -4206,7 +4251,7 @@
     "message": "Ex. : Les PNJ utilisent l'IA générative pour les options de dialogue."
   },
   "project.settings.disclosures.ai-functionality.title": {
-    "message": "Fonctionnalités d’IA générative"
+    "message": "Fonctionnalités d'IAG"
   },
   "project.settings.disclosures.ai.description": {
     "message": "Doit être activé si ce projet contient des ressources ou du texte générés par IA, ou s'il comporte une quantité substantielle de code généré par IA."
@@ -4261,6 +4306,9 @@
   },
   "project.settings.disclosures.derivative.note-placeholder": {
     "message": "Il s'agit d'un fork qui ajoute quelques nouveaux biomes et le porte vers des versions plus récentes de Minecraft."
+  },
+  "project.settings.disclosures.derivative.open-link": {
+    "message": "Lien de visite"
   },
   "project.settings.disclosures.derivative.title": {
     "message": "Contient du contenu dérivé"
@@ -4344,7 +4392,7 @@
     "message": "Par exemple : Ajoute un fichier nommé wake_up.txt sur le bureau"
   },
   "project.settings.disclosures.system-interactions.title": {
-    "message": "Interactions avec des systèmes externes"
+    "message": "Interactions système externe"
   },
   "project.settings.disclosures.telemetry.consent-description": {
     "message": "Quel est le modèle de consentement de votre télémétrie ?"
@@ -4366,6 +4414,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Téléversez des versions avant d'ajouter des déclarations"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "Modification du projet"
   },
   "project.settings.editing-project": {
     "message": "Modification d'un {projectType}"
@@ -4424,8 +4475,23 @@
   "project.settings.license.custom": {
     "message": "Personnalisé"
   },
+  "project.settings.license.custom-name-invalid": {
+    "message": "Les licences personnalisées ne peuvent contenir que des lettres, des chiffres, des points et des tirets."
+  },
+  "project.settings.license.custom-name-required": {
+    "message": "Entrez le nom de votre licence personnalisée."
+  },
+  "project.settings.license.custom-url-description": {
+    "message": ""
+  },
+  "project.settings.license.intro": {
+    "message": "Il est important de choisir une licence appropriée pour votre {type}. Vous pouvez choisir une licence dans notre liste ou en choisir une personnalisée. Vous devez également inclure un lien vers la licence choisie ; dans le cas contraire, le texte de la licence sera affiché. Visitez notre <guide>guide des licences</guide> pour plus d'informations."
+  },
   "project.settings.license.later": {
     "message": "Éditions futures"
+  },
+  "project.settings.license.later-description": {
+    "message": "La licence choisie à une clause permettant d'utiliser la licence dans des versions plus récentes de celle-ci. Si vous cochez cette case, cette clause s'appliquera à votre projet."
   },
   "project.settings.license.missing-url": {
     "message": "Entrer une URL vers le texte complet de votre licence personnalisée."
@@ -4443,7 +4509,7 @@
     "message": "facultatif"
   },
   "project.settings.license.optional-url": {
-    "message": "URL de la licence (optionnel)"
+    "message": "URL de la licence (facultatif)"
   },
   "project.settings.license.select": {
     "message": "Licence"
@@ -4462,6 +4528,9 @@
   },
   "project.settings.license.url": {
     "message": "URL de la licence"
+  },
+  "project.settings.license.url-description": {
+    "message": "Le lien vers le texte complet de la licence. Si vous n'en donnez pas, le texte de la licence donné sera affiché."
   },
   "project.settings.license.url-placeholder": {
     "message": "URL de la licence"
@@ -4493,6 +4562,15 @@
   "project.settings.links.donations": {
     "message": "Liens de donation"
   },
+  "project.settings.links.donations-description": {
+    "message": "Ajoutez un lien pour permettre aux autres utilisateurs de vous faire des dons."
+  },
+  "project.settings.links.issues": {
+    "message": "Support"
+  },
+  "project.settings.links.issues-description": {
+    "message": "Un endroit pour signaler des bugs, problèmes et autres inquiétudes à propos de votre projet."
+  },
   "project.settings.links.link-type": {
     "message": "Type de lien"
   },
@@ -4516,6 +4594,9 @@
   },
   "project.settings.links.source": {
     "message": "Code source"
+  },
+  "project.settings.links.source-description": {
+    "message": "Une page/repository avec le code source de votre projet."
   },
   "project.settings.links.store": {
     "message": "Boutique"
@@ -4561,6 +4642,9 @@
   },
   "project.settings.permissions.attention-needed.title": {
     "message": "Contenu externe inconnu"
+  },
+  "project.settings.permissions.awaiting-review-count": {
+    "message": "{count, plural, =0 {Aucun projet en vérification} other {# En cours de vérification}}"
   },
   "project.settings.permissions.bad-proof.description": {
     "message": "L'équipe de modération de Modrinth a rejeté les informations d'autorisation que vous avez fournies pour certains contenus externes. Veuillez examiner les éléments rejetés ci-dessous et fournir une preuve acceptable lub supprimer le contenu."
@@ -4645,6 +4729,9 @@
   },
   "project.settings.permissions.sort.status": {
     "message": "Statut"
+  },
+  "project.settings.permissions.user-action-count": {
+    "message": "{count} ont besoin d'une action de votre part"
   },
   "project.settings.server.bedrock-address-label": {
     "message": "Adresse Bedrock"
@@ -4853,17 +4940,29 @@
   "report.not-for.dmca.description": {
     "message": "Consultez notre <policy-link>Politique de droits d’auteur</policy-link>."
   },
+  "report.note.ai-images.1b": {
+    "message": "Étant en train de refaire nos outils de modération pour mieux supporter les signalements, nous n'acceptons pas encore ces derniers pour les images générées par IA."
+  },
+  "report.note.check-back-later.b": {
+    "message": "Nous espérons commencer à les accepter dans un futur proche ! Merci pour votre patience et aider Modrinth à devenir meilleur et plus sûr !"
+  },
   "report.note.copyright.1": {
     "message": "Veuillez noter que vous ne soumettez pas une demande de retrait DMCA, mais plutôt un signalement de contenu re-téléchargé."
   },
   "report.note.copyright.2": {
     "message": "Si vous souhaitiez déposer une demande de retrait DMCA (qui est une action légale), veuillez consulter notre <copyright-policy-link>Politique de droits d’auteur</copyright-policy-link>."
   },
+  "report.note.fully-ai-generated.1b": {
+    "message": "Étant en train de refaire nos outils de modération pour mieux supporter les signalements, nous n'acceptons pas encore ces derniers pour les projets entièrement générées par IA."
+  },
   "report.note.malicious.1": {
     "message": "Les signalements de contenu malveillant ou trompeur doivent inclure des preuves substantielles du comportement, comme des exemples de code."
   },
   "report.note.malicious.2": {
     "message": "Les résumés de Microsoft Defender, VirusTotal ou la détection de logiciels malveillants par IA ne constituent pas des preuves suffisantes et ne seront pas acceptés."
+  },
+  "report.note.missing-disclosure.1b": {
+    "message": "Étant en train de refaire nos outils de modération pour mieux supporter les signalements, nous n'acceptons pas encore ces derniers pour l'absence de clauses obligatoires."
   },
   "report.please-report": {
     "message": "Veuillez signaler :"
@@ -5129,6 +5228,9 @@
   "scopes.userRead.label": {
     "message": "Lire les données de l'utilisateur"
   },
+  "scopes.userReadEmail.description": {
+    "message": "Regardez votre adresse mail"
+  },
   "scopes.userReadEmail.label": {
     "message": "Lire l'adresse e-mail de l'utilisateur"
   },
@@ -5228,11 +5330,17 @@
   "servers.sharing-update.notification.dismiss": {
     "message": "Ignorer"
   },
+  "servers.sharing-update.notification.purchase-description": {
+    "message": "Louez un serveur et invitez des amis à jouer grâce à une instance gérée par le serveur."
+  },
   "servers.sharing-update.notification.title": {
     "message": "Partager des serveurs avec des amis"
   },
   "servers.sharing-update.notification.view-update": {
     "message": "Voir la mise à jour"
+  },
+  "servers.sharing-update.web-description": {
+    "message": "Vous pouvez maintenant directement partager vos serveurs avec vos amis. Lorsqu'ils acceptent dans l'application Modrinth, nous créerons une instance pour eux qui est gérée par votre serveur."
   },
   "settings.account.button.complete-setup": {
     "message": "Terminer la configuration"
@@ -5456,6 +5564,9 @@
   "settings.account.security.two-factor.title": {
     "message": "Authentification à deux facteurs"
   },
+  "settings.account.standing.good": {
+    "message": "Votre compte se porte à merveille."
+  },
   "settings.account.standing.reason-label": {
     "message": "Raison :"
   },
@@ -5464,6 +5575,9 @@
   },
   "settings.account.standing.restricted.header": {
     "message": "Votre compte a été restreint"
+  },
+  "settings.account.standing.title": {
+    "message": "Statut du compte"
   },
   "settings.account.two-factor.backup.intro": {
     "message": "Téléchargez et enregistrez ces codes de secours dans un endroit sûr. Vous pourrez les utiliser à la place d’un code 2FA si vous perdez l’accès à votre appareil ! Vous devez protéger ces codes comme votre mot de passe."
@@ -5537,6 +5651,12 @@
   "settings.applications.description.intro": {
     "message": "Les applications permettent d'authentifier les utilisateurs de Modrinth auprès de vos produits. Pour plus d'informations, consultez la <docs-link>documentation de l'API Modrinth</docs-link>."
   },
+  "settings.applications.empty-state.description": {
+    "message": "Les applications que vous créez apparaitront ici."
+  },
+  "settings.applications.empty-state.heading": {
+    "message": "Aucune d'application"
+  },
   "settings.applications.field.description": {
     "message": "Description"
   },
@@ -5572,6 +5692,9 @@
   },
   "settings.applications.modal.header": {
     "message": "Information de l'application"
+  },
+  "settings.applications.no-scopes": {
+    "message": "Aucun scope"
   },
   "settings.applications.notification.icon-updated.description": {
     "message": "L'icône de votre application a été mis à jour."
@@ -5615,18 +5738,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Cette application n'est pas affiliée avec Modrinth de quelque manière que ce soit, malgré le nom."
   },
-  "settings.billing.charges.description": {
-    "message": "Toutes vos transactions passées sur votre compte Modrinth seront affichées ici :"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Essai du serveur Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Hébergement Modrinth"
-  },
   "settings.billing.charges.title": {
     "message": "Charges passées"
   },
@@ -5653,9 +5764,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Avantages"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Économisez {amount}/an en passant à la facturation annuelle !"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Vous avez annulé votre abonnement."
@@ -5701,9 +5809,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Ajouter un mode de paiement"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Voir les charges précédentes"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Définir comme primaire"
@@ -5795,15 +5900,6 @@
   "settings.billing.subscription.title": {
     "message": "Abonnements"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Passage à {interval, select, monthly {mensuel} yearly {annuel} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Passer à {interval, select, monthly {mensuel} yearly {annuel} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "La facturation mensuelle vous coûtera un supplément de {amount} par an"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "Passe à la facturation {interval, select, monthly {mensuelle} yearly {annuelle} other {{interval}}} le {date}"
   },
@@ -5834,6 +5930,12 @@
   "settings.pats.description": {
     "message": "Les PAT peuvent être utilisés pour accéder à l'API de Modrinth. Ils peuvent être créés et révoqués à tout moment. Pour plus d'informations, voir <doc-link>La documentation API de Modrinth</doc-link>."
   },
+  "settings.pats.empty-state.description": {
+    "message": "Les jetons que vous créez apparaîtront ici."
+  },
+  "settings.pats.empty-state.heading": {
+    "message": "Aucun jeton d'accès personnel"
+  },
   "settings.pats.modal.create.action": {
     "message": "Créer un PAT"
   },
@@ -5855,6 +5957,12 @@
   "settings.pats.modal.revoke.action": {
     "message": "Révoquer ce jeton"
   },
+  "settings.pats.modal.revoke.description": {
+    "message": "Ce jeton sera immédiatement invalidé et tout ce que vous avez mis en place en l'utilisant cessera de fonctionner. Cette action ne peut pas être annulée."
+  },
+  "settings.pats.modal.revoke.title": {
+    "message": "Voulez-vous vraiment révoquer ce jeton ?"
+  },
   "settings.pats.token.access-token": {
     "message": "Jeton d'accès"
   },
@@ -5863,6 +5971,9 @@
   },
   "settings.pats.token.action.revoke": {
     "message": "Révoquer le jeton"
+  },
+  "settings.pats.token.disclaimer": {
+    "message": "Enregistrez ce jeton maintenant. Vous ne pourrez le voir qu'une seule fois. Lorsque vous quitterez cette page, vous ne pourrez plus la voir."
   },
   "settings.pats.token.expired-ago": {
     "message": "Expiré {ago}"
@@ -5876,8 +5987,14 @@
   "settings.pats.token.never-used": {
     "message": "Jamais utilisé"
   },
+  "settings.pats.token.no-permissions": {
+    "message": "Aucune autorisation"
+  },
   "settings.sessions.action.revoke-session": {
     "message": "Révoquer la session"
+  },
+  "settings.sessions.created-ago": {
+    "message": "Connecté {ago}"
   },
   "settings.sessions.current-session": {
     "message": "Session actuelle"
@@ -6071,6 +6188,9 @@
   "thread.message.moderator": {
     "message": "Modérateur"
   },
+  "thread.message.modrinth-team": {
+    "message": "Équipe Modrinth"
+  },
   "thread.message.more-options": {
     "message": "Plus d'options"
   },
@@ -6086,20 +6206,59 @@
   "thread.message.project-owner": {
     "message": "Propriétaire du projet"
   },
+  "thread.message.reporter": {
+    "message": "Rapporteur"
+  },
+  "thread.message.reverted-to-draft": {
+    "message": "a retourné ce projet à un <status>.</status>"
+  },
+  "thread.message.review": {
+    "message": "a examiné le projet et défini son statut à <status>status</status>."
+  },
+  "thread.message.review-with-issues": {
+    "message": "a révisé le projet et mis son statut à <status>status</status> avec {count, plural, one {# problème} other {# problèmes}}"
+  },
   "thread.message.sent-image": {
     "message": "a envoyé une image."
   },
   "thread.message.sent-message": {
     "message": "a envoyé un message."
   },
+  "thread.message.status-changed": {
+    "message": "a changé le statut du projet de <old-status>status</old-status> à <status>.</status>"
+  },
+  "thread.message.submitted-for-review": {
+    "message": "a soumis le projet pour vérification."
+  },
   "thread.message.system": {
     "message": "Modrinth"
+  },
+  "thread.message.tech-review-completed": {
+    "message": "a terminé l'examen technique et marqué le projet comme <status>.</status>"
+  },
+  "thread.message.tech-review-entered": {
+    "message": "Le projet est entré dans la file d'attente de revue technique."
+  },
+  "thread.message.tech-review-exit-file-deleted": {
+    "message": "Le projet a quitté la file d'attente des revues techniques car tous les fichiers en attente de révision ont été supprimés par l'utilisateur."
+  },
+  "thread.message.tech-review-exited": {
+    "message": "Le projet a quitté la file d'attente des revues techniques car toutes les traces en attente ont été résolues."
+  },
+  "thread.message.tech-review-failed": {
+    "message": "a terminé l'examen technique et marqué le projet comme ayant échoué avec {safe} sûr et {unsafe, plural, one {# problème dangereux} other {# problèmes dangereux}} vérifié."
+  },
+  "thread.message.tech-review-passed": {
+    "message": "a terminé la vérification technique et validé le projet, avec {safe, plural, one {# problème sûr} other {# problèmes sûrs}} vérifié."
   },
   "thread.message.thread-closed": {
     "message": "a fermé le fil de discussion."
   },
   "thread.message.thread-reopened": {
     "message": "a réouvert le fil de discussion."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "a retiré le projet de la vérification."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Dernières nouveautés de Modrinth"

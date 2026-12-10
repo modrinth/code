@@ -4076,6 +4076,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Aplikasi yang disahkan"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Percubaan Pelayan Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Pengebilan dan langganan"
   },

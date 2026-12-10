@@ -13,7 +13,19 @@ export interface ThreadIssueHistoryEntry {
 interface TimelineMessage {
 	id?: string | null
 	created: string
+	hide_identity?: boolean
 	body?: { type: string; old_status?: string; new_status?: string }
+}
+
+export function isReviewWithdrawal(message: TimelineMessage): boolean {
+	const body = message.body
+	return (
+		body?.type === 'review_withdrawn' ||
+		(body?.type === 'status_change' &&
+			body.old_status === 'processing' &&
+			body.new_status === 'draft' &&
+			message.hide_identity === false)
+	)
 }
 
 /** Counts each issue against its closest review within ten minutes, preferring earlier reviews on ties. */
@@ -26,7 +38,8 @@ export function countThreadReviewIssues<T extends TimelineMessage>(
 			(message) =>
 				message.body?.type === 'status_change' &&
 				message.body.old_status === 'processing' &&
-				message.body.new_status !== 'processing',
+				message.body.new_status !== 'processing' &&
+				!isReviewWithdrawal(message),
 		)
 		.map((message) => ({ message, time: Date.parse(message.created) }))
 		.sort((a, b) => a.time - b.time || (a.message.id ?? '').localeCompare(b.message.id ?? ''))

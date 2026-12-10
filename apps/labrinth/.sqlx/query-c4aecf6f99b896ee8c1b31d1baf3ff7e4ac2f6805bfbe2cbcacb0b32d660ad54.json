@@ -116,7 +116,7 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid",
+        "Int8",
         "Int8",
         "Int8",
         "Text",

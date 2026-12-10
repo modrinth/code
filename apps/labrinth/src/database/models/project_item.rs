@@ -7,8 +7,8 @@ use crate::models::exp::minecraft::{Environment, MrpackLoader};
 use crate::models::ids::ProjectId;
 use crate::models::link_platform::LinkPlatform;
 use crate::models::projects::{
-    MonetizationStatus, ProjectDelta, ProjectHistoryEntry,
-    ProjectReviewOutcome, ProjectVisibility, SideTypesMigrationReviewStatus,
+    MonetizationStatus, ProjectDelta, ProjectHistoryEntry, ProjectVisibility,
+    ReviewOutcome, SideTypesMigrationReviewStatus,
 };
 use anyhow::{Context, Result};
 use ariadne::ids::base62_impl::parse_base62;
@@ -219,7 +219,7 @@ pub struct ProjectBuilder {
     pub initial_versions: Vec<super::version_item::VersionBuilder>,
     pub visibility: ProjectVisibility,
     pub in_review: bool,
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
     pub license: String,
     pub slug: Option<String>,
     pub link_urls: Vec<LinkUrl>,
@@ -346,7 +346,7 @@ pub struct DBProject {
     pub queued: Option<DateTime<Utc>>,
     pub visibility: ProjectVisibility,
     pub in_review: bool,
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
     pub downloads: i32,
     pub follows: i32,
     pub icon_url: Option<String>,
@@ -419,7 +419,7 @@ impl DBProject {
 
     pub fn calculate_effective_visibility(
         visibility: ProjectVisibility,
-        review_outcome: ProjectReviewOutcome,
+        review_outcome: ReviewOutcome,
     ) -> ProjectVisibility {
         visibility.min(review_outcome.max_visibility())
     }
@@ -440,7 +440,7 @@ impl DBProject {
     }
 
     pub fn is_approved(&self) -> bool {
-        self.review_outcome == ProjectReviewOutcome::Approved
+        self.review_outcome == ReviewOutcome::Approved
     }
 
     pub async fn insert(
@@ -1003,7 +1003,7 @@ impl DBProject {
                                 license_url: m.license_url.clone(),
                                 visibility: ProjectVisibility::from_string(&m.visibility),
                                 in_review: m.in_review,
-                                review_outcome: ProjectReviewOutcome::from_string(&m.review_outcome),
+                                review_outcome: ReviewOutcome::from_string(&m.review_outcome),
                                 license: m.license.clone(),
                                 slug: m.slug.clone(),
                                 description: m.description.clone(),
