@@ -117,13 +117,52 @@
     "defaultMessage": "This link's filters differ from your saved advanced exclusions"
   },
   "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Advanced exclusions are saved across sessions. Opening a shared link with filters will override them."
+    "defaultMessage": "Saved between browse sessions"
   },
   "browse.change-display-mode": {
     "defaultMessage": "Change display mode"
   },
   "browse.filter-results": {
     "defaultMessage": "Filter results..."
+  },
+  "browse.filters.exclude": {
+    "defaultMessage": "Exclude {option}"
+  },
+  "browse.filters.hide-options": {
+    "defaultMessage": "Hide {option} options"
+  },
+  "browse.filters.less": {
+    "defaultMessage": "Less"
+  },
+  "browse.filters.locked-by": {
+    "defaultMessage": "Locked to match {name}"
+  },
+  "browse.filters.may-not-run": {
+    "defaultMessage": "Results may not run in {name}"
+  },
+  "browse.filters.more": {
+    "defaultMessage": "More"
+  },
+  "browse.filters.no-results": {
+    "defaultMessage": "No results found"
+  },
+  "browse.filters.remove": {
+    "defaultMessage": "Remove {option}"
+  },
+  "browse.filters.search-placeholder": {
+    "defaultMessage": "Search..."
+  },
+  "browse.filters.show-fewer": {
+    "defaultMessage": "Less"
+  },
+  "browse.filters.show-more": {
+    "defaultMessage": "{count} more"
+  },
+  "browse.filters.show-options": {
+    "defaultMessage": "Show {option} options"
+  },
+  "browse.filters.unlock": {
+    "defaultMessage": "Unlock"
   },
   "browse.install.back-to-server": {
     "defaultMessage": "Back to server"
@@ -3282,7 +3321,7 @@
     "defaultMessage": "Game version"
   },
   "label.hide-installed-content": {
-    "defaultMessage": "Hide content already installed"
+    "defaultMessage": "Hide already installed"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Hide selected content"

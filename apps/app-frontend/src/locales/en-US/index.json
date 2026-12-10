@@ -266,27 +266,6 @@
   "app.browse.discover-servers": {
     "message": "Discover servers"
   },
-  "app.browse.filters.any-version": {
-    "message": "Any"
-  },
-  "app.browse.filters.exclude": {
-    "message": "Exclude {option}"
-  },
-  "app.browse.filters.locked-by": {
-    "message": "This filter is set by {name}"
-  },
-  "app.browse.filters.search-placeholder": {
-    "message": "Search..."
-  },
-  "app.browse.filters.show-fewer": {
-    "message": "Show fewer"
-  },
-  "app.browse.filters.show-more": {
-    "message": "+{count} more"
-  },
-  "app.browse.filters.unlock": {
-    "message": "Unlock"
-  },
   "app.browse.hide-added-servers": {
     "message": "Hide servers already added"
   },

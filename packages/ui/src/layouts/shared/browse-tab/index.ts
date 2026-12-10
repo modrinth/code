@@ -1,6 +1,7 @@
 export { default as AdvancedFiltersPersistenceNote } from './components/AdvancedFiltersPersistenceNote.vue'
 export { default as BrowseInstallHeader } from './components/BrowseInstallHeader.vue'
 export { default as SelectedProjectsFloatingBar } from './components/SelectedProjectsFloatingBar.vue'
+export { default as BrowseSidebar } from './components/sidebar/BrowseSidebar.vue'
 export * from './composables'
 export * from './install'
 export { default as BrowsePageLayout } from './layout.vue'

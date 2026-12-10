@@ -102,6 +102,21 @@ export const SearchableButtonVariant: Story = {
 	},
 }
 
+export const SearchableSmall: Story = {
+	args: {
+		options: [
+			{ value: '1', label: '1.21.11' },
+			{ value: '2', label: '1.21.10' },
+			{ value: '3', label: '1.20.1' },
+		],
+		searchable: true,
+		searchSize: 'small',
+		showSearchIcon: true,
+		showChevron: false,
+		searchPlaceholder: 'Search versions...',
+	},
+}
+
 export const SearchableEmpty: Story = {
 	args: {
 		options: [],

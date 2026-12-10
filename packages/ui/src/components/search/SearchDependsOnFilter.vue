@@ -9,7 +9,7 @@
 			:show-chevron="false"
 			:sync-with-selection="false"
 			clearable
-			search-input-variant="button"
+			search-size="small"
 			show-search-icon
 			@update:model-value="addIncludedProject"
 		/>
@@ -74,7 +74,7 @@
 			:force-direction="dropdownDirection"
 			:show-chevron="false"
 			clearable
-			search-input-variant="button"
+			search-size="small"
 			select-search-text-on-focus
 			show-search-icon
 			@update:model-value="setSelectedProjectId"

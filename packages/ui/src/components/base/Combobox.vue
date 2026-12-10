@@ -6,7 +6,7 @@
 			<div
 				v-if="searchSelectionOverlayVisible"
 				class="pointer-events-none absolute inset-y-0 left-0 right-0 z-[2] flex min-w-0 items-center gap-2 font-medium text-primary"
-				:class="[showSearchIcon ? 'pl-10' : 'pl-3', showChevron ? 'pr-10' : 'pr-3']"
+				:class="searchOverlayPaddingClass"
 				aria-hidden="true"
 			>
 				<span class="min-w-0 truncate">{{ searchQuery }}</span>
@@ -28,6 +28,7 @@
 				:inputmode="searchInputmode"
 				:input-attrs="{ 'aria-labelledby': ariaLabelledby, ...searchInputAttrs }"
 				:appearance="searchInputVariant"
+				:size="searchSize"
 				wrapper-class="w-full"
 				:input-class="resolvedSearchInputClass"
 				class="relative z-[1]"
@@ -239,6 +240,7 @@ import type {
 	ButtonType,
 } from './buttons/types'
 import Input from './inputs/Input.vue'
+import type { InputSize } from './inputs/types'
 
 export interface ComboboxOption<T> {
 	value: T
@@ -340,6 +342,7 @@ const props = withDefaults(
 		searchSpellcheck?: boolean
 		searchInputAttrs?: Record<string, string | number | boolean | undefined>
 		searchInputVariant?: ComboboxSearchInputVariant
+		searchSize?: InputSize
 		ariaLabelledby?: string
 	}>(),
 	{
@@ -359,6 +362,7 @@ const props = withDefaults(
 		showSearchIcon: false,
 		searchType: 'text',
 		searchInputVariant: 'surface',
+		searchSize: 'standard',
 		triggerType: 'base',
 		triggerSize: 'md',
 		triggerInteraction: 'surface',
@@ -451,6 +455,14 @@ const searchSelectionOverlayVisible = computed(() => {
 	if (!slots['search-selection-affix']) return false
 	if (isOpen.value || userHasTyped.value) return false
 	return true
+})
+
+const searchOverlayPaddingClass = computed(() => {
+	const small = props.searchSize === 'small'
+	return [
+		props.showSearchIcon ? (small ? 'pl-[38px]' : 'pl-10') : 'pl-3',
+		props.showChevron ? (small ? 'pr-[38px]' : 'pr-10') : 'pr-3',
+	]
 })
 
 const resolvedSearchInputClass = computed(() => {

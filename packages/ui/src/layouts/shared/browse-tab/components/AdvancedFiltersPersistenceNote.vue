@@ -8,8 +8,7 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	persistenceNote: {
 		id: 'browse.advanced-filters.persistence-note',
-		defaultMessage:
-			'Advanced exclusions are saved across sessions. Opening a shared link with filters will override them.',
+		defaultMessage: 'Saved between browse sessions',
 	},
 })
 </script>
