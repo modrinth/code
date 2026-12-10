@@ -626,6 +626,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Pliki nieopublikowane na Modrinth nie są sprawdzane."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Środowisko zamknięte i instalacja"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Zawartość na Twoim serwerze nie mogła zostać przeanalizowana i może być objęta tą zmianą."
   },
@@ -4439,6 +4442,9 @@
   "project.game-awards.body": {
     "defaultMessage": "{projectName} jest jednym z pięciu nominatów. Teraz potrzebuje twojego głosu!"
   },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Best User Creation"
+  },
   "project.game-awards.days-left": {
     "defaultMessage": "{days, plural, one {Został # dzień} few {Zostały # dni} other {Zostało # dni}}"
   },
@@ -5160,7 +5166,7 @@
     "defaultMessage": "Pokaż wszystkie wersje"
   },
   "search.filter_type.included_content": {
-    "defaultMessage": "Zawarta treść"
+    "defaultMessage": "Zawartość"
   },
   "search.filter_type.license": {
     "defaultMessage": "Licencja"
@@ -7361,6 +7367,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autoryzowane aplikacje"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Okres próbny Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Fakturowanie i subskrypcje"
   },
@@ -8309,6 +8324,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Odrzuć wszystkie"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "Sandbox izoluje Minecraft, ograniczając dostęp modyfikacji do plików systemowych, folderu .minecraft oraz lokalizacji dozwolonych przez nas lub przez ciebie poniżej. Niektóre modyfikacje mogą nie działać, jeśli sandbox blokuje wymagany przez nie dostęp."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Dowiedz się więcej"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Ogranicz dostęp modyfikacji środowiskiem zamkniętym"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Nie instaluj"
   },
@@ -8338,6 +8362,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Pliki nieopublikowane w Modrinth nie są sprawdzane."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Środowisko zamknięte i instalacja"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Nieznane plki"

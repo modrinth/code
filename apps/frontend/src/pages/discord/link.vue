@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { injectModrinthClient } from '@modrinth/ui'
+import { injectModrinthClient, injectUserPreferences } from '@modrinth/ui'
 
 import { getAuthUrl } from '~/composables/auth.js'
 
@@ -11,11 +11,15 @@ definePageMeta({
 const route = useRoute()
 const auth = await useAuth()
 const client = injectModrinthClient()
+const { updatePreferences } = injectUserPreferences()
 const error = ref<unknown>(null)
 const isLinkedCallback = computed(() => route.query.callback === 'linked')
 
 onMounted(async () => {
-	if (isLinkedCallback.value) return
+	if (isLinkedCallback.value) {
+		void updatePreferences({ dismissals: { discord_role_banner: true } }).catch(() => undefined)
+		return
+	}
 
 	try {
 		if (!auth.value.user?.auth_providers?.includes('discord')) {

@@ -7349,6 +7349,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "승인된 앱"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal 서버 체험"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "결제 및 구독"
   },
@@ -8296,9 +8305,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "모두 닫기"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "설치하지 않음"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "이 경고를 다시 표시하지 않음"

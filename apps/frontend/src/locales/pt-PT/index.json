@@ -3698,18 +3698,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Tens a certeza de que queres revogar esta aplicação?"
   },
-  "settings.billing.charges.description": {
-    "message": "Todas as cobranças passadas na tua conta Modrinth são listadas aqui:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Teste de Servidor por Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Pagamentos anteriores"
   },
@@ -3733,9 +3721,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Benefícios"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Poupa {amount}/ano ao trocar para a cobrança anual!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Tu cancelaste a tua subscrição."
@@ -3781,9 +3766,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Adicionar método de pagamento"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Ver cobranças anteriores"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Tornar primário"
