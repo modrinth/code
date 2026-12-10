@@ -443,8 +443,9 @@ impl SyncedProjectState {
 }
 
 /// Records which automatic review outcome a project in review is heading for:
-/// withheld if its rules withhold it, approved if it passes automatic approval
-/// checks, and none otherwise.
+/// rejected or withheld if its rules reject or withhold it, approved if it
+/// passes automatic approval checks, and none otherwise. A project in technical
+/// review heads for none, and its deadline restarts once it leaves.
 ///
 /// With `approve_without_ruleset`, a project whose scheduled outcome is due and
 /// which passes the checks is approved immediately when no project flag ruleset
@@ -479,6 +480,18 @@ pub(crate) async fn update_scheduled_outcome(
         r#"SELECT EXISTS(SELECT 1 FROM delphi_tech_review_queue WHERE project_id = $1) AS "exists!""#,
         project_id.0,
     ).fetch_one(&mut transaction).await.internal_context("checking scheduled outcome technical review")?;
+    if technical_review {
+        approve::clear_for_technical_review(&[project_id], &mut transaction)
+            .await
+            .internal_context(
+                "clearing scheduled outcome in technical review",
+            )?;
+        transaction
+            .commit()
+            .await
+            .internal_context("committing scheduled outcome")?;
+        return Ok(());
+    }
     let mut state = load_project_state_with_options(
         project_id,
         technical_review,
@@ -1534,6 +1547,126 @@ mod tests {
     use crate::models::ids::ThreadIssueId;
     use ariadne::ids::UserId;
     use serde_json::json;
+
+    #[actix_rt::test]
+    async fn technical_review_blocks_and_restarts_scheduled_outcomes() {
+        use crate::test::{
+            api_v3::ApiV3,
+            environment::{TestEnvironment, with_test_environment},
+        };
+        use crate::workflow::project_flag::approve;
+        with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
+            let pool = &env.db.pool;
+            let project_id =
+                DBProjectId::from(env.dummy.project_alpha.project_id_parsed);
+            let delay = std::time::Duration::from_secs(3600);
+            let config = crate::env::ProjectFlags {
+                scheduled_outcome_min_delay: delay,
+                scheduled_outcome_max_delay: delay,
+                ..Default::default()
+            };
+            sqlx::query!(
+                r#"UPDATE mods SET in_review = TRUE, queued = NOW() WHERE id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            sqlx::query!(
+                r#"INSERT INTO project_flags (id, run_id, project_id, what, active)
+                VALUES ($1, NULL, $2, $3, TRUE)"#,
+                i64::MAX - 7,
+                project_id.0,
+                json!({"key": "tech-review-withhold", "flag_outcome": "withhold"}),
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            sqlx::query!(
+                r#"INSERT INTO project_scheduled_outcomes (project_id, queued, outcome, blocked, scheduled_for)
+                SELECT id, queued, 'withheld', FALSE, NOW() - INTERVAL '1 minute' FROM mods WHERE id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            let mut transaction = pool.begin().await.unwrap();
+            delphi::tech_review_queue::add_projects(&[project_id], &mut transaction)
+                .await
+                .unwrap();
+            transaction.commit().await.unwrap();
+            let schedule = || async {
+                sqlx::query!(
+                    r#"SELECT outcome, scheduled_for FROM project_scheduled_outcomes WHERE project_id = $1"#,
+                    project_id.0,
+                )
+                .fetch_one(pool)
+                .await
+                .unwrap()
+            };
+            let due = || async {
+                let mut transaction = pool.begin().await.unwrap();
+                approve::outcome_due(project_id, &mut transaction).await.unwrap()
+            };
+
+            let cleared = schedule().await;
+            assert_eq!(cleared.outcome, None, "entering technical review clears the outcome");
+            assert_eq!(cleared.scheduled_for, None);
+            sqlx::query!(
+                r#"UPDATE project_scheduled_outcomes SET outcome = 'withheld', scheduled_for = NOW() - INTERVAL '1 minute' WHERE project_id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            assert!(!due().await, "outcomes in technical review are never due");
+            update_scheduled_outcome(project_id, pool, &env.db.redis_pool, &config, true)
+                .await
+                .unwrap();
+            let cleared = schedule().await;
+            assert_eq!(cleared.outcome, None);
+            assert_eq!(cleared.scheduled_for, None);
+            assert_eq!(
+                sqlx::query_scalar!(
+                    r#"SELECT review_outcome FROM mods WHERE id = $1"#,
+                    project_id.0,
+                )
+                .fetch_one(pool)
+                .await
+                .unwrap(),
+                ReviewOutcome::NeverReviewed.as_str(),
+            );
+
+            sqlx::query!(
+                r#"DELETE FROM delphi_tech_review_queue WHERE project_id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            let before = chrono::Utc::now();
+            update_scheduled_outcome(project_id, pool, &env.db.redis_pool, &config, false)
+                .await
+                .unwrap();
+            let restarted = schedule().await;
+            assert_eq!(restarted.outcome.as_deref(), Some("withheld"));
+            assert!(
+                restarted.scheduled_for.unwrap()
+                    >= before + chrono::Duration::from_std(delay).unwrap(),
+                "leaving technical review samples a fresh delay"
+            );
+            assert!(!due().await);
+            sqlx::query!(
+                r#"UPDATE project_scheduled_outcomes SET scheduled_for = NOW() - INTERVAL '1 minute' WHERE project_id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            assert!(due().await);
+        })
+        .await;
+    }
 
     #[actix_rt::test]
     async fn approval_schedule_history_records_each_event() {

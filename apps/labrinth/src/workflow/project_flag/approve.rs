@@ -6,7 +6,9 @@
 //! re-entering review needs no extra bookkeeping.
 //!
 //! Reconciliation records which outcome a review is heading for; it never
-//! applies one. [`start_due_outcomes`] runs periodically as part of the
+//! applies one. Projects in technical review never head for or receive an
+//! outcome, and their deadline restarts once they leave technical review.
+//! [`start_due_outcomes`] runs periodically as part of the
 //! `release-scheduled` background task. It starts an
 //! [`ApplyScheduledOutcomeWorkflow`] for each row whose deadline has passed,
 //! which rescans the project and applies the outcome the rescan produces.
@@ -300,6 +302,29 @@ pub(crate) async fn record_outcome(
     Ok(deadline)
 }
 
+/// Clears the scheduled outcomes and deadlines of projects in technical
+/// review, so a fresh deadline is sampled once they leave technical review.
+///
+/// The caller must hold the projects' `mods` row locks.
+pub(crate) async fn clear_for_technical_review(
+    project_ids: &[DBProjectId],
+    transaction: &mut PgTransaction<'_>,
+) -> Result<()> {
+    sqlx::query!(
+        r#"
+        UPDATE project_scheduled_outcomes
+        SET outcome = NULL, scheduled_for = NULL
+        WHERE project_id = ANY($1)
+            AND (outcome IS NOT NULL OR scheduled_for IS NOT NULL)
+        "#,
+        &project_ids.iter().map(|id| id.0).collect::<Vec<_>>(),
+    )
+    .execute(&mut *transaction)
+    .await
+    .context("clearing scheduled outcomes in technical review")?;
+    Ok(())
+}
+
 /// Blocks scheduled outcomes for the rest of the project's current review.
 ///
 /// Returns `false` if they were already blocked. The caller must hold the
@@ -341,6 +366,10 @@ pub(crate) async fn outcome_due(
                 AND s.outcome IS NOT NULL
                 AND NOT s.blocked
                 AND s.scheduled_for <= NOW()
+                AND NOT EXISTS(
+                    SELECT 1 FROM delphi_tech_review_queue q
+                    WHERE q.project_id = s.project_id
+                )
         ) AS "due!"
         "#,
         project_id.0,
@@ -369,6 +398,10 @@ pub async fn start_due_outcomes(
             AND s.scheduled_for <= NOW()
             AND m.in_review
             AND s.queued IS NOT DISTINCT FROM m.queued
+            AND NOT EXISTS(
+                SELECT 1 FROM delphi_tech_review_queue q
+                WHERE q.project_id = s.project_id
+            )
         ORDER BY s.scheduled_for
         "#,
     )
