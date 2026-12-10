@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "\n            SELECT\n                max_concurrent_writes, max_concurrent_downloads,\n                theme, locale, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,\n                discord_rpc, developer_mode, telemetry, personalized_ads,\n                json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,\n                mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,\n                hook_pre_launch, hook_wrapper, hook_post_exit, json(sandbox) sandbox,\n                custom_dir, prev_custom_dir, migrated, json(feature_flags) feature_flags, toggle_sidebar,\n                skipped_update, pending_update_toast_for_version, auto_download_updates,\n\t\t\t\tsync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,\n\t\t\t\tshow_files_tab_in_instances, show_worlds_tab_in_instances,\n\t\t\t\tshow_screenshots_tab_in_instances, show_skin_selector_in_sidebar,\n\t\t\t\trefocus_on_game_close, compact_instance_cards, show_play_time, warn_on_unknown_modpacks, skip_non_essential_warnings,\n\t\t\t\tshow_jump_in,\n\t\t\t\talways_show_copy_details,\n\t\t\t\thide_installed_modpacks,\n\t\t\t\tadvanced_filters_collapsed,\n\t\t\t\tdismissed_photosensitivity_filter_warning,\n\t\t\t\tfriends_active_collapsed,\n\t\t\t\tfriends_online_collapsed,\n\t\t\t\tfriends_offline_collapsed,\n\t\t\t\tfriends_pending_collapsed,\n                version\n            FROM settings\n            ",
+  "query": "\n            SELECT\n                max_concurrent_writes, max_concurrent_downloads,\n                theme, locale, app_zoom, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,\n                discord_rpc, developer_mode, telemetry, personalized_ads,\n                json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,\n                mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,\n                hook_pre_launch, hook_wrapper, hook_post_exit, json(sandbox) sandbox,\n                custom_dir, prev_custom_dir, migrated, json(feature_flags) feature_flags, toggle_sidebar,\n                skipped_update, pending_update_toast_for_version, auto_download_updates,\n\t\t\t\tsync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,\n\t\t\t\tshow_files_tab_in_instances, show_worlds_tab_in_instances,\n\t\t\t\tshow_screenshots_tab_in_instances, show_skin_selector_in_sidebar,\n\t\t\t\trefocus_on_game_close, compact_instance_cards, show_play_time, warn_on_unknown_modpacks, skip_non_essential_warnings,\n\t\t\t\tshow_jump_in,\n\t\t\t\talways_show_copy_details,\n\t\t\t\thide_installed_modpacks,\n\t\t\t\tadvanced_filters_collapsed,\n\t\t\t\tdismissed_photosensitivity_filter_warning,\n\t\t\t\tfriends_active_collapsed,\n\t\t\t\tfriends_online_collapsed,\n\t\t\t\tfriends_offline_collapsed,\n\t\t\t\tfriends_pending_collapsed,\n                version\n            FROM settings\n            ",
   "describe": {
     "columns": [
       {
@@ -48,8 +48,19 @@
         }
       },
       {
-        "name": "default_page",
+        "name": "app_zoom",
         "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "settings",
+            "name": "app_zoom"
+          }
+        }
+      },
+      {
+        "name": "default_page",
+        "ordinal": 5,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -60,7 +71,7 @@
       },
       {
         "name": "collapsed_navigation",
-        "ordinal": 5,
+        "ordinal": 6,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -71,7 +82,7 @@
       },
       {
         "name": "hide_nametag_skins_page",
-        "ordinal": 6,
+        "ordinal": 7,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -82,7 +93,7 @@
       },
       {
         "name": "advanced_rendering",
-        "ordinal": 7,
+        "ordinal": 8,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -93,7 +104,7 @@
       },
       {
         "name": "native_decorations",
-        "ordinal": 8,
+        "ordinal": 9,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -104,7 +115,7 @@
       },
       {
         "name": "discord_rpc",
-        "ordinal": 9,
+        "ordinal": 10,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -115,7 +126,7 @@
       },
       {
         "name": "developer_mode",
-        "ordinal": 10,
+        "ordinal": 11,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -126,7 +137,7 @@
       },
       {
         "name": "telemetry",
-        "ordinal": 11,
+        "ordinal": 12,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -137,7 +148,7 @@
       },
       {
         "name": "personalized_ads",
-        "ordinal": 12,
+        "ordinal": 13,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -148,19 +159,19 @@
       },
       {
         "name": "extra_launch_args",
-        "ordinal": 13,
-        "type_info": "Text",
-        "origin": "Expression"
-      },
-      {
-        "name": "custom_env_vars",
         "ordinal": 14,
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "name": "mc_memory_max",
+        "name": "custom_env_vars",
         "ordinal": 15,
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "name": "mc_memory_max",
+        "ordinal": 16,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -171,7 +182,7 @@
       },
       {
         "name": "mc_force_fullscreen",
-        "ordinal": 16,
+        "ordinal": 17,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -182,7 +193,7 @@
       },
       {
         "name": "mc_game_resolution_x",
-        "ordinal": 17,
+        "ordinal": 18,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -193,7 +204,7 @@
       },
       {
         "name": "mc_game_resolution_y",
-        "ordinal": 18,
+        "ordinal": 19,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -204,7 +215,7 @@
       },
       {
         "name": "hide_on_process_start",
-        "ordinal": 19,
+        "ordinal": 20,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -215,7 +226,7 @@
       },
       {
         "name": "hook_pre_launch",
-        "ordinal": 20,
+        "ordinal": 21,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -226,7 +237,7 @@
       },
       {
         "name": "hook_wrapper",
-        "ordinal": 21,
+        "ordinal": 22,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -237,7 +248,7 @@
       },
       {
         "name": "hook_post_exit",
-        "ordinal": 22,
+        "ordinal": 23,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -248,13 +259,13 @@
       },
       {
         "name": "sandbox",
-        "ordinal": 23,
+        "ordinal": 24,
         "type_info": "Text",
         "origin": "Expression"
       },
       {
         "name": "custom_dir",
-        "ordinal": 24,
+        "ordinal": 25,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -265,7 +276,7 @@
       },
       {
         "name": "prev_custom_dir",
-        "ordinal": 25,
+        "ordinal": 26,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -276,7 +287,7 @@
       },
       {
         "name": "migrated",
-        "ordinal": 26,
+        "ordinal": 27,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -287,13 +298,13 @@
       },
       {
         "name": "feature_flags",
-        "ordinal": 27,
+        "ordinal": 28,
         "type_info": "Text",
         "origin": "Expression"
       },
       {
         "name": "toggle_sidebar",
-        "ordinal": 28,
+        "ordinal": 29,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -304,7 +315,7 @@
       },
       {
         "name": "skipped_update",
-        "ordinal": 29,
+        "ordinal": 30,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -315,7 +326,7 @@
       },
       {
         "name": "pending_update_toast_for_version",
-        "ordinal": 30,
+        "ordinal": 31,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -326,7 +337,7 @@
       },
       {
         "name": "auto_download_updates",
-        "ordinal": 31,
+        "ordinal": 32,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -337,7 +348,7 @@
       },
       {
         "name": "sync_theme_across_devices",
-        "ordinal": 32,
+        "ordinal": 33,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -348,7 +359,7 @@
       },
       {
         "name": "sync_behavior_across_devices",
-        "ordinal": 33,
+        "ordinal": 34,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -359,7 +370,7 @@
       },
       {
         "name": "sync_features_across_devices",
-        "ordinal": 34,
+        "ordinal": 35,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -370,7 +381,7 @@
       },
       {
         "name": "show_files_tab_in_instances",
-        "ordinal": 35,
+        "ordinal": 36,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -381,7 +392,7 @@
       },
       {
         "name": "show_worlds_tab_in_instances",
-        "ordinal": 36,
+        "ordinal": 37,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -392,7 +403,7 @@
       },
       {
         "name": "show_screenshots_tab_in_instances",
-        "ordinal": 37,
+        "ordinal": 38,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -403,7 +414,7 @@
       },
       {
         "name": "show_skin_selector_in_sidebar",
-        "ordinal": 38,
+        "ordinal": 39,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -414,7 +425,7 @@
       },
       {
         "name": "refocus_on_game_close",
-        "ordinal": 39,
+        "ordinal": 40,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -425,7 +436,7 @@
       },
       {
         "name": "compact_instance_cards",
-        "ordinal": 40,
+        "ordinal": 41,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -436,7 +447,7 @@
       },
       {
         "name": "show_play_time",
-        "ordinal": 41,
+        "ordinal": 42,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -447,7 +458,7 @@
       },
       {
         "name": "warn_on_unknown_modpacks",
-        "ordinal": 42,
+        "ordinal": 43,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -458,7 +469,7 @@
       },
       {
         "name": "skip_non_essential_warnings",
-        "ordinal": 43,
+        "ordinal": 44,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -469,7 +480,7 @@
       },
       {
         "name": "show_jump_in",
-        "ordinal": 44,
+        "ordinal": 45,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -480,7 +491,7 @@
       },
       {
         "name": "always_show_copy_details",
-        "ordinal": 45,
+        "ordinal": 46,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -491,7 +502,7 @@
       },
       {
         "name": "hide_installed_modpacks",
-        "ordinal": 46,
+        "ordinal": 47,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -502,7 +513,7 @@
       },
       {
         "name": "advanced_filters_collapsed",
-        "ordinal": 47,
+        "ordinal": 48,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -513,7 +524,7 @@
       },
       {
         "name": "dismissed_photosensitivity_filter_warning",
-        "ordinal": 48,
+        "ordinal": 49,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -524,7 +535,7 @@
       },
       {
         "name": "friends_active_collapsed",
-        "ordinal": 49,
+        "ordinal": 50,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -535,7 +546,7 @@
       },
       {
         "name": "friends_online_collapsed",
-        "ordinal": 50,
+        "ordinal": 51,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -546,7 +557,7 @@
       },
       {
         "name": "friends_offline_collapsed",
-        "ordinal": 51,
+        "ordinal": 52,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -557,7 +568,7 @@
       },
       {
         "name": "friends_pending_collapsed",
-        "ordinal": 52,
+        "ordinal": 53,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -568,7 +579,7 @@
       },
       {
         "name": "version",
-        "ordinal": 53,
+        "ordinal": 54,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -582,6 +593,7 @@
       "Right": 0
     },
     "nullable": [
+      false,
       false,
       false,
       false,
@@ -638,5 +650,5 @@
       false
     ]
   },
-  "hash": "be6898466740f9675fd569c2bff09f507d79c0445878d3016d69b29ed457869b"
+  "hash": "744c0f091b72b2bfe1e43df0da764a27766062c4cc8c595407c2d02603055987"
 }

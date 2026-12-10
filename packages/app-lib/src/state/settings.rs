@@ -14,6 +14,8 @@ pub struct Settings {
 
     pub theme: Theme,
     pub locale: String,
+    #[serde(default = "default_app_zoom")]
+    pub app_zoom: i32,
     pub default_page: DefaultPage,
     pub collapsed_navigation: bool,
     pub hide_nametag_skins_page: bool,
@@ -90,6 +92,10 @@ pub struct Settings {
     pub version: usize,
 }
 
+fn default_app_zoom() -> i32 {
+    100
+}
+
 fn default_true() -> bool {
     true
 }
@@ -119,7 +125,7 @@ impl Settings {
             "
             SELECT
                 max_concurrent_writes, max_concurrent_downloads,
-                theme, locale, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,
+                theme, locale, app_zoom, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,
                 discord_rpc, developer_mode, telemetry, personalized_ads,
                 json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,
                 mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,
@@ -151,6 +157,7 @@ impl Settings {
             max_concurrent_writes: res.max_concurrent_writes as usize,
             theme: Theme::from_string(&res.theme),
             locale: res.locale,
+            app_zoom: res.app_zoom.clamp(50, 200) as i32,
             default_page: DefaultPage::from_string(&res.default_page),
             collapsed_navigation: res.collapsed_navigation == 1,
             hide_nametag_skins_page: res.hide_nametag_skins_page == 1,
@@ -245,6 +252,7 @@ impl Settings {
         let feature_flags = serde_json::to_string(&self.feature_flags)?;
         let sandbox = serde_json::to_string(&self.sandbox)?;
         let version = self.version as i64;
+        let app_zoom = self.app_zoom.clamp(50, 200);
 
         sqlx::query!(
             "
@@ -312,7 +320,8 @@ impl Settings {
 				friends_online_collapsed = $51,
 				friends_offline_collapsed = $52,
 				friends_pending_collapsed = $53,
-				sandbox = jsonb($54)
+				sandbox = jsonb($54),
+                app_zoom = $55
             ",
             max_concurrent_writes,
             max_concurrent_downloads,
@@ -368,6 +377,7 @@ impl Settings {
             self.friends_offline_collapsed,
             self.friends_pending_collapsed,
             sandbox,
+            app_zoom,
         )
         .execute(exec)
         .await?;
@@ -589,5 +599,24 @@ impl DefaultPage {
             "library" => Self::Library,
             _ => Self::Home,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Settings;
+
+    #[tokio::test]
+    async fn missing_app_zoom_defaults_to_100() {
+        let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+        sqlx::migrate!().run(&pool).await.unwrap();
+        let settings = Settings::get(&pool).await.unwrap();
+        assert_eq!(settings.app_zoom, 100);
+
+        let mut legacy_settings = serde_json::to_value(settings).unwrap();
+        legacy_settings.as_object_mut().unwrap().remove("app_zoom");
+        let restored: Settings =
+            serde_json::from_value(legacy_settings).unwrap();
+        assert_eq!(restored.app_zoom, 100);
     }
 }
