@@ -1490,6 +1490,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Les fichiers qui ne sont pas publiés sur Modrinth ne sont pas examinés."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Isoler et installer"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Instance partagée"
   },
@@ -1549,6 +1552,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Mise à jour requise"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "Une mise à jour est requise pour jouer à <name>{name}</name>. Veuillez mettre à jour vers la dernière version pour lancer le jeu."
   },
   "app.nav.add-account": {
     "message": "Ajouter un compte"
@@ -2430,7 +2436,7 @@
     "message": "Plein écran exclusif"
   },
   "app.settings.game-options.setting.extra-telemetry.label": {
-    "message": "Télémétrie optionnelle"
+    "message": "Télémétrie facultative"
   },
   "app.settings.game-options.setting.focused-chat-height.label": {
     "message": "Hauteur de chat ciblé"
@@ -2500,6 +2506,9 @@
   },
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Créatures hostiles"
+  },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Brouillard amélioré"
   },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Transparence améliorée"
@@ -2675,6 +2684,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Actions rapides"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Répéter la recette ou l'échange"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Aller à droite"
   },
@@ -2797,6 +2809,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Joueurs"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Affichage DXGI"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "MàJ des chunks"
@@ -2950,6 +2965,24 @@
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
+  },
+  "app.settings.privacy.telemetry.description": {
+    "message": "Modrinth collecte des données d'analyse et d'utilisation, telles que les fonctionnalités utilisées, afin de nous aider à améliorer l'application. Ces données ne sont pas associées à votre nom, à votre adresse e-mail ni à votre compte Modrinth. En désactivant cette option, vous refusez ce traitement et vos données ne seront plus collectées."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Activer la télémétrie"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "L'identifiant d'installation est un identifiant généré aléatoirement pour cette copie de l'application Modrinth. Il n'est lié ni à votre nom, ni à votre adresse e-mail, ni à votre compte."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "ID d'installation"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Réinitialiser l'ID d'installation"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "Réinitialisation de l'ID d'installation"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Télémétrie"
@@ -3125,6 +3158,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Orphelin"
   },
+  "app.settings.sandbox.description": {
+    "message": "Lances des instances dans un bac à sable pour restreindre à quoi peuvent accéder les mods."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Désactiver le bac à sable"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Si une personne en ligne ou un mod vous demande de désactiver le bac à sable, il cherche peut-être à accéder à vos données personnelles. Avant de le désactiver, confirmez que vous comprenez les risques ci-dessous."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Désactiver le bac à sable ?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Si vous avez d'autres questions, <support>contactez l'assistance</support> ou lisez notre <article>article d'aide</article> avant de continuer."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Quelqu'un pourrait accéder à votre compte, usurper votre identité ou vous le voler."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Prendre le contrôle de votre compte Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Vos documents, photos, et autres fichiers pourraient être volés ou supprimés."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Lire, changer ou supprimer vos fichiers"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Votre compte Discord, vos mots de passe enregistrés et vos identifiants bancaires pourraient être volés."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Voler vos mots de passe et identifiants"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Un mod malveillant pourrait :"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Accès en lecture seule au dossier Documents"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Autorise les mods à lire les fichiers dans votre dossier Documents."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Accès en lecture seule au dossier Téléchargements"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Autorise les mods à lire les fichiers dans votre dossier Téléchargements."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Accéder à d'autres dossiers"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Ajouter"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Sélectionner un dossier"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Autorise les mods à lire ou à modifier les fichiers que vous choisissez. N'ajoutez que les dossiers auxquels vous acceptez de leur donner accès."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Chemin vers le dossier..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "Le bac à sable isole Minecraft en limitant les mods à vos fichiers système, à .minecraft et à tout ce que nous autorisons ou que vous autorisez ci-dessous. Certains mods peuvent ne pas fonctionner si le bac à sable bloque un accès dont ils ont besoin. <link>En savoir plus</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Lancer cette instance dans un bac à sable pour restreindre ce à quoi les mods peuvent accéder."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Isoler l'instance"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Accéder au réseau"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Autorise les connexions à internet, aux serveurs multijoueurs et aux services en ligne."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Paramètres du bac à sable"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Isoler les instances"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "L'isolement n'est pas disponible sur ce système ; les instances nécessitant le bac à sable ne se lanceront donc pas : {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Valeurs par défaut de l'instance"
   },
@@ -3216,7 +3336,7 @@
     "message": "Modifier les paramètres de jeu"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Nous chargeons les derniers paramètres. Vérifiez vos changements, puis sauvegardez de nouveau."
+    "message": "Nous avons chargé les derniers paramètres. Vérifiez vos modifications et réessayez."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Ces paramètres ont été modifiés ailleurs"
@@ -3373,6 +3493,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "Ressources"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "Isolement"
   },
   "app.settings.tabs.syncing": {
     "message": "Synchronisation"
@@ -4082,6 +4205,21 @@
   "instance.settings.sidebar.label.instance": {
     "message": "Instance"
   },
+  "instance.settings.source.app-settings": {
+    "message": "Paramètres de l'app"
+  },
+  "instance.settings.source.customize": {
+    "message": "Personnaliser"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Réinitialiser aux paramètres par défaut"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Utilisation des valeurs par défaut de l'application."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Utilisation des paramètres personnalisés pour cette instance"
+  },
   "instance.settings.synced-options.data-override": {
     "message": "Désactivez cette option pour modifier les données synchronisées."
   },
@@ -4223,6 +4361,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Entrez la commande de pré-lancement..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Paramètres des commandes de lancement"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Les hooks s’exécutent dans le répertoire de travail de l’instance et disposent des variables suivantes :"
   },
@@ -4292,8 +4433,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "Java {version} est recommandé pour la version de Minecraft de cette instance."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Paramètres Java et mémoire"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Isolement"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Paramètres de l'isolement"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Partage"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "Paramètres de l'application"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Désynchroniser l'historique des commandes"
@@ -4321,6 +4474,9 @@
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "La synchronisation des paramètres du jeu est désactivée dans les paramètres de l'application."
+  },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Paramètres synchronisés"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Une sauvegarde de la version qui sera remplacée sera créée avant toute modification."
@@ -4369,6 +4525,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "Fenêtre"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Paramètres de la fenêtre"
   },
   "instance.settings.tabs.window.width": {
     "message": "Largeur"

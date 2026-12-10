@@ -2894,9 +2894,6 @@
   "app.settings.synced-options.game-settings.button": {
     "message": "Chỉnh sửa cài đặt trò chơi"
   },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Chúng tôi đã tải cài đặt mới nhất. Hãy kiểm tra thay đổi của bạn rồi lưu lại."
-  },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Các cài đặt này đã được thay đổi ở nơi khác"
   },
@@ -3850,9 +3847,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Giữ danh sách máy chủ nhiều người chơi của bản cài đặt này tách biệt khỏi danh sách đã đồng bộ."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Bật ghi đè để giữ một cài đặt đã đồng bộ riêng cho bản cài đặt này."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Toàn màn hình"

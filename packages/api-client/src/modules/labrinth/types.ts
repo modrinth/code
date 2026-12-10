@@ -69,6 +69,174 @@ export namespace Labrinth {
 
 	export namespace Billing {
 		export namespace Internal {
+			/** Raw Stripe objects serialized by async-stripe-shared in the billing backend. */
+			export type StripeObject = Record<string, unknown>
+
+			export type BillingAddress = {
+				city: string | null
+				country: string | null
+				line1: string | null
+				line2: string | null
+				postal_code: string | null
+				state: string | null
+			}
+
+			export type Customer = {
+				object: 'customer'
+				id: string
+				address: BillingAddress | null
+				balance: number | null
+				business_name: string | null
+				cash_balance: StripeObject | null
+				created: number
+				currency: string | null
+				customer_account: string | null
+				default_source: string | StripeObject | null
+				delinquent: boolean | null
+				description: string | null
+				discount: StripeObject | null
+				email: string | null
+				individual_name: string | null
+				invoice_credit_balance: Record<string, number> | null
+				invoice_prefix: string | null
+				invoice_settings: {
+					custom_fields: { name: string; value: string }[] | null
+					default_payment_method: string | PaymentMethod | null
+					footer: string | null
+					rendering_options: StripeObject | null
+				} | null
+				livemode: boolean
+				metadata: Record<string, string> | null
+				name: string | null
+				next_invoice_sequence: number | null
+				phone: string | null
+				preferred_locales: string[] | null
+				shipping: {
+					address: BillingAddress | null
+					carrier: string | null
+					name: string | null
+					phone: string | null
+					tracking_number: string | null
+				} | null
+				sources: StripeObject | null
+				subscriptions: StripeObject | null
+				tax: StripeObject | null
+				tax_exempt: 'none' | 'exempt' | 'reverse' | null
+				tax_ids: StripeObject | null
+				test_clock: string | StripeObject | null
+			}
+
+			export type PaymentMethodCard = {
+				brand: string
+				checks: {
+					address_line1_check: string | null
+					address_postal_code_check: string | null
+					cvc_check: string | null
+				} | null
+				country: string | null
+				description: string | null
+				display_brand: string | null
+				exp_month: number
+				exp_year: number
+				fingerprint: string | null
+				funding: string
+				generated_from: StripeObject | null
+				iin: string | null
+				issuer: string | null
+				last4: string
+				networks: { available: string[]; preferred: string | null } | null
+				regulated_status: 'regulated' | 'unregulated' | null
+				three_d_secure_usage: { supported: boolean } | null
+				wallet: (StripeObject & { type: string; dynamic_last4: string | null }) | null
+			}
+
+			/** Method-specific Stripe payloads not interpreted by the billing client. */
+			export type PaymentMethodDetails = {
+				acss_debit: StripeObject | null
+				affirm: StripeObject | null
+				afterpay_clearpay: StripeObject | null
+				alipay: StripeObject | null
+				alma: StripeObject | null
+				amazon_pay: StripeObject | null
+				au_becs_debit: StripeObject | null
+				bacs_debit: StripeObject | null
+				bancontact: StripeObject | null
+				billie: StripeObject | null
+				bizum: StripeObject | null
+				blik: StripeObject | null
+				boleto: StripeObject | null
+				card: PaymentMethodCard | null
+				card_present: StripeObject | null
+				cashapp: StripeObject | null
+				crypto: StripeObject | null
+				custom: StripeObject | null
+				customer_balance: StripeObject | null
+				eps: StripeObject | null
+				fpx: StripeObject | null
+				giropay: StripeObject | null
+				grabpay: StripeObject | null
+				ideal: StripeObject | null
+				interac_present: StripeObject | null
+				kakao_pay: StripeObject | null
+				klarna: StripeObject | null
+				konbini: StripeObject | null
+				kr_card: StripeObject | null
+				link: { email: string | null; persistent_token: string | null } | null
+				mb_way: StripeObject | null
+				mobilepay: StripeObject | null
+				multibanco: StripeObject | null
+				naver_pay: StripeObject | null
+				nz_bank_account: StripeObject | null
+				oxxo: StripeObject | null
+				p24: StripeObject | null
+				pay_by_bank: StripeObject | null
+				payco: StripeObject | null
+				paynow: StripeObject | null
+				paypal: {
+					country: string | null
+					payer_email: string | null
+					payer_id: string | null
+				} | null
+				paypay: StripeObject | null
+				payto: StripeObject | null
+				pix: StripeObject | null
+				promptpay: StripeObject | null
+				revolut_pay: StripeObject | null
+				samsung_pay: StripeObject | null
+				satispay: StripeObject | null
+				scalapay: StripeObject | null
+				sepa_debit: StripeObject | null
+				sequra: StripeObject | null
+				sofort: StripeObject | null
+				sunbit: StripeObject | null
+				swish: StripeObject | null
+				twint: StripeObject | null
+				upi: StripeObject | null
+				us_bank_account: StripeObject | null
+				wechat_pay: StripeObject | null
+				zip: StripeObject | null
+			}
+
+			export type PaymentMethod = PaymentMethodDetails & {
+				object: 'payment_method'
+				id: string
+				type: keyof PaymentMethodDetails
+				allow_redisplay: 'always' | 'limited' | 'unspecified' | null
+				billing_details: {
+					address: BillingAddress | null
+					email: string | null
+					name: string | null
+					phone: string | null
+					tax_id: string | null
+				}
+				created: number
+				customer: string | Customer | null
+				customer_account: string | null
+				livemode: boolean
+				metadata: Record<string, string> | null
+				radar_options: StripeObject | null
+			}
+
 			export type PriceDuration = 'five-days' | 'monthly' | 'quarterly' | 'yearly'
 
 			export type SubscriptionStatus = 'provisioned' | 'unprovisioned'
@@ -80,12 +248,12 @@ export namespace Labrinth {
 				interval: PriceDuration
 				status: SubscriptionStatus
 				created: string
-				metadata?: SubscriptionMetadata
-				next_charge_tax_amount?: number | null
+				metadata: SubscriptionMetadata | null
+				next_charge_tax_amount: number | null
 			}
 
 			export type SubscriptionMetadata =
-				| { type: 'pyro'; id: string; region?: string }
+				| { type: 'pyro'; id: string; region: string | null }
 				| { type: 'medal'; id: string }
 
 			export type ChargeStatus =
@@ -137,7 +305,10 @@ export namespace Labrinth {
 
 			export type Price =
 				| { type: 'one-time'; price: number }
-				| { type: 'recurring'; intervals: Record<PriceDuration, number> }
+				| {
+						type: 'recurring'
+						intervals: Partial<Record<PriceDuration, number>>
+				  }
 
 			export type ProductPrice = {
 				id: string
@@ -175,7 +346,7 @@ export namespace Labrinth {
 				currency_code: string
 				interval: PriceDuration | null
 				due: string
-				payment_method: unknown
+				payment_method: PaymentMethod
 			}
 
 			export type AddPaymentMethodFlowResponse = {
@@ -218,8 +389,18 @@ export namespace Labrinth {
 			}
 
 			export type CreditRequest =
-				| { subscription_ids: string[]; days: number; send_email: boolean; message: string }
-				| { nodes: string[]; days: number; send_email: boolean; message: string }
+				| {
+						subscription_ids: string[]
+						days: number
+						send_email: boolean
+						message: string
+				  }
+				| {
+						nodes: string[]
+						days: number
+						send_email: boolean
+						message: string
+				  }
 				| { region: string; days: number; send_email: boolean; message: string }
 		}
 	}
@@ -1089,7 +1270,11 @@ export namespace Labrinth {
 				| { kind: 'created' }
 				| { kind: 'deleted' }
 				| { kind: 'auto_approval_cancelled' }
-				| { kind: 'change_visibility'; from: ProjectVisibility; to: ProjectVisibility }
+				| {
+						kind: 'change_visibility'
+						from: ProjectVisibility
+						to: ProjectVisibility
+				  }
 				| { kind: 'change_in_review'; from: boolean; to: boolean }
 				| {
 						kind: 'change_review_outcome'
@@ -1890,6 +2075,10 @@ export namespace Labrinth {
 				hosting_access_privacy: InvitePrivacy
 			}
 
+			export type DismissalPreferences = {
+				discord_role_banner: boolean
+			}
+
 			export type UserPreferences = {
 				appearance: AppearancePreferences
 				behavior: BehaviorPreferences
@@ -1897,6 +2086,7 @@ export namespace Labrinth {
 				layouts: LayoutPreferences
 				sidebars: SidebarPreferences
 				social: SocialPreferences
+				dismissals: DismissalPreferences
 			}
 
 			export type PartialUserPreferences = {
@@ -1906,6 +2096,7 @@ export namespace Labrinth {
 				layouts?: Partial<LayoutPreferences>
 				sidebars?: Partial<SidebarPreferences>
 				social?: Partial<SocialPreferences>
+				dismissals?: Partial<DismissalPreferences>
 			}
 
 			export type Pride26CampaignDonation = {
@@ -2214,7 +2405,10 @@ export namespace Labrinth {
 				| { type: 'modify_slug'; value: TextTarget }
 				| { type: 'modify_summary'; value: TextTarget }
 				| { type: 'modify_description'; value: TextTarget }
-				| { type: 'modify_license'; value: { license: TextTarget; url: TextTarget } }
+				| {
+						type: 'modify_license'
+						value: { license: TextTarget; url: TextTarget }
+				  }
 				| { type: 'modify_icon'; value: { original_url: string | null } }
 				| { type: 'remove_icon' }
 				| { type: 'remove_tags'; value: { tags: string[] } }
@@ -2239,8 +2433,14 @@ export namespace Labrinth {
 							original_images?: { id: number; url: string; name?: string }[]
 						}
 				  }
-				| { type: 'add_project_disclosures'; value: { disclosure_types: string[] } }
-				| { type: 'remove_project_disclosures'; value: { disclosure_types: string[] } }
+				| {
+						type: 'add_project_disclosures'
+						value: { disclosure_types: string[] }
+				  }
+				| {
+						type: 'remove_project_disclosures'
+						value: { disclosure_types: string[] }
+				  }
 				| ModifyDisclosureTarget
 				| {
 						type: 'modify_project_disclosure_note'
@@ -2476,7 +2676,11 @@ export namespace Labrinth {
 		export namespace Internal {
 			export interface Metadata {
 				name: string
-				modrinth_metadata?: { project_id: string; version_id: string; project_type: string } | null
+				modrinth_metadata?: {
+					project_id: string
+					version_id: string
+					project_type: string
+				} | null
 				minecraft_metadata?: { version: string } | null
 				license: string
 				license_terms?: {
@@ -2527,8 +2731,15 @@ export namespace Labrinth {
 					| 'unresolved_thread_issues'
 				)[]
 				required_nags: Projects.v3.ProjectNag[]
-				project_flags: { key: string; active: boolean; retain_when_resolved: boolean }[]
-				unresolved_thread_issues: { id: string; status: Threads.v3.ThreadIssueVerdict }[]
+				project_flags: {
+					key: string
+					active: boolean
+					retain_when_resolved: boolean
+				}[]
+				unresolved_thread_issues: {
+					id: string
+					status: Threads.v3.ThreadIssueVerdict
+				}[]
 			}
 			export type Ownership =
 				| {
@@ -2777,7 +2988,7 @@ export namespace Labrinth {
 
 			homePageProjects?: Projects.v2.Project[]
 			homePageSearch?: Search.v2.SearchResults
-			homePageNotifs?: Search.v2.SearchResults
+			homePageNotifs?: Versions.v2.Version[]
 			prideProjectIds?: string[]
 			products?: Billing.Internal.Product[]
 

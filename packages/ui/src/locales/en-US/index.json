@@ -7430,6 +7430,48 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Authorized apps"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5-day trial} monthly {Monthly} quarterly {Quarterly} yearly {Yearly} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Free"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ tax"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Modrinth Hosting - Medal Trial"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth purchase"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Cancelled"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Failed"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Free trial"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Paid"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Processing"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Refund"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Upcoming"
+  },
   "settings.billing.title": {
     "defaultMessage": "Billing and subscriptions"
   },

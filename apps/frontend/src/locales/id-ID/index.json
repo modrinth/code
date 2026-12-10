@@ -3032,9 +3032,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "Tambah metode pembayaran"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "Lihat riwayat biaya"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "Jadikan utama"
   },

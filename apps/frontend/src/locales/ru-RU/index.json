@@ -831,7 +831,7 @@
     "message": "Использовать ключ доступа"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Способ последнего входа: {method, select, password {пароль} passkey {ключ доступа} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "Способ последнего входа — {method, select, password {пароль} passkey {ключ доступа} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "Повторный вход"
@@ -843,7 +843,7 @@
     "message": "Войти через {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} нуждается в повторном входе."
+    "message": "Войдите как {name}, чтобы продолжить"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Отправить письмо"
@@ -3623,6 +3623,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Проект {status, select, rejected {отклонён} withheld {на удержании} other {{status}}} командой Modrinth. Обычно после решения указанных модератором проблем можно снова запросить проверку."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Отправленный проект был отозван."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Выполните обязательные действия в контрольном списке"
   },
@@ -3971,6 +3974,15 @@
   "project.moderation.title": {
     "message": "Модерация"
   },
+  "project.moderation.withdraw.button": {
+    "message": "Отозвать рассмотрение"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Если ваш проект не готов, или вы не хотите его рассмотрения, вы можете отозвать проект из очереди. При повторной отправке место в очереди не сохранится."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Отозвать рассмотрение этого проекта?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "Импорт этого .mrpack может быть повреждён."
   },
@@ -4065,16 +4077,16 @@
     "message": "Есть функциональность на ИИ"
   },
   "project.settings.disclosures.ai.description": {
-    "message": "Должен быть включен если этот проект содержит какие-либо ИИ текстуры или текст, а также если он содержит большое количество ИИ кода."
+    "message": "Включите в случае содержания ресурсов или текста от ИИ, или если значительную часть кода написана ИИ."
   },
   "project.settings.disclosures.ai.description.2": {
-    "message": "Важно быть честным, если использование ИИ сыграл важную роль в производстве или публикации этого проекта. Простой способ подумать об этом, если вы считаете ИИ соавтором проекта, вы должны раскрыть его здесь."
+    "message": "Будьте честны касательно роли ИИ в создании или публикации проекта. Если вы считаете ИИ соавтором, укажите это здесь."
   },
   "project.settings.disclosures.ai.note-placeholder": {
     "message": "Например: The Chinese and Arabic translations are AI-generated."
   },
   "project.settings.disclosures.ai.still-unsure": {
-    "message": "Всё ещё сомневаетесь? Ознакомьтесь с нашим руководством по <faq-link>раскрытию информации об использовании ИИ</faq-link> и разделом 6 <rules>Правил содержания Modrinth</rules> для получения дополнительной информации."
+    "message": "Всё ещё не уверены? Ознакомьтесь с руководством по <faq-link>маркировке и использовании ИИ</faq-link> и разделом 6 <rules>правил контента Modrinth</rules>, чтобы узнать подробнее."
   },
   "project.settings.disclosures.ai.title": {
     "message": "Есть ИИ‑контент"
@@ -4225,6 +4237,9 @@
   },
   "project.settings.disclosures.telemetry.title": {
     "message": "Есть телеметрия"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "Настройка проекта"
   },
   "project.settings.editing-project": {
     "message": "Редактирование проекта {projectType}"
@@ -5426,18 +5441,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Это приложение никак не связано с Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Здесь перечислены все списания по аккаунту Modrinth:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Пробный сервер от Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "История списаний"
   },
@@ -5464,9 +5467,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Преимущества"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Ежегодная оплата сэкономит {amount} в год!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Подписка отменена."
@@ -5512,9 +5512,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Добавить способ оплаты"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "История списаний"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Сделать основным"
@@ -5602,15 +5599,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Подписки"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Переход на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Перейти на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Ежемесячная оплата обойдётся на {amount} в год дороже"
   },
   "settings.billing.update-method": {
     "message": "Обновить способ"
@@ -5889,7 +5877,7 @@
     "message": "Удалить"
   },
   "thread.message.deleted-message": {
-    "message": "опубликовано сообщение, которое было удалено."
+    "message": "отправляет удалённое сообщение."
   },
   "thread.message.legacy-project-message": {
     "message": "Этот проект был опубликован на Modrinth до появления веток модерации, поэтому история модерации может быть неполной."
@@ -5962,6 +5950,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "возобновляет ветку."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "отзывает рассмотрение проекта."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Последние новости от Modrinth"
