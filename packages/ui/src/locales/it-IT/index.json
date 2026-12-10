@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "I file non provenienti da Modrinth non sono revisionati."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Incapsula e installa"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Non è stato possibile analizzare alcuni contenuti sul tuo server, pertanto potrebbero essere toccati da questa modifica."
   },
@@ -4452,7 +4455,7 @@
     "defaultMessage": "{projectName} è uno dei cinque candidati. Ha bisogno del tuo voto!"
   },
   "project.game-awards.category.best-user-creation": {
-    "defaultMessage": "Miglior creazione"
+    "defaultMessage": "Miglior creazione utente"
   },
   "project.game-awards.days-left": {
     "defaultMessage": "{days, plural, one {# giorno rimanente} other {# giorni rimanenti}}"
@@ -7391,6 +7394,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "App autorizzate"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Prova del server Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Fatturazione e abbonamenti"
   },
@@ -8339,6 +8351,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Ignora tutto"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "La capsula isola Minecraft, limitandolo ai file di sistema, .minecraft e quello che consentiamo o consenti sotto. Alcune mod potrebbero non funzionare bloccando gli accessi necessari."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Scopri di più"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Limita i permessi delle mod con una capsula"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Non installare"
   },
@@ -8368,6 +8389,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "I file non provenienti da Modrinth non sono revisionati."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Incapsula e installa"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "File non riconosciuti"

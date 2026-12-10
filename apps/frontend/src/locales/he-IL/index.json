@@ -113,6 +113,18 @@
   "analytics.chart.render-limit.header": {
     "message": "להציג את כל {count} הקווים בגרף?"
   },
+  "analytics.chart.table-selection.all": {
+    "message": "מציג את כל ה־{itemType, select, project {{count, plural, one {הפרויקט} other {הפרויקטים}}} country {{count, plural, one {המדינה} other {המדינות}}} monetization {{count, plural, one {ערך המונטיזציה} other {ערכי המונטיזציה}}} downloadSource {{count, plural, one {מקור ההורדה} other {מקורות ההורדה}}} downloadReason {{count, plural, one {סיבת ההורדה} other {סיבות ההורדה}}} member {{count, plural, one {החבר} other {החברים}}} projectVersion {{count, plural, one {גרסת הפרויקט} other {גרסאות הפרויקט}}} loader {{count, plural, one {הטוען} other {הטוענים}}} gameVersion {{count, plural, one {גרסת המשחק} other {גרסאות המשחק}}} other {{count, plural, one {הפריט} other {הפריטים}}}} מהטבלה"
+  },
+  "analytics.chart.table-selection.count": {
+    "message": "מציג {count} {itemType, select, project {{count, plural, one {פרויקט} other {פרויקטים}}} country {{count, plural, one {מדינה} other {מדינות}}} monetization {{count, plural, one {ערך מונטיזציה} other {ערכי מונטיזציה}}} downloadSource {{count, plural, one {מקור הורדה} other {מקורות הורדה}}} downloadReason {{count, plural, one {סיבת הורדה} other {סיבות הורדה}}} member {{count, plural, one {חבר} other {חברים}}} projectVersion {{count, plural, one {גרסת פרויקט} other {גרסאות פרויקט}}} loader {{count, plural, one {טוען} other {טוענים}}} gameVersion {{count, plural, one {גרסת משחק} other {גרסאות משחק}}} other {{count, plural, one {פריט} other {פריטים}}}} מהטבלה"
+  },
+  "analytics.chart.table-selection.limited": {
+    "message": "מציג את {limit} {itemType, select, project {{limit, plural, one {project} other {projects}}} country {{limit, plural, one {country} other {countries}}} monetization {{limit, plural, one {monetization value} other {monetization values}}} downloadSource {{limit, plural, one {download source} other {download sources}}} downloadReason {{limit, plural, one {download reason} other {download reasons}}} member {{limit, plural, one {member} other {members}}} projectVersion {{limit, plural, one {project version} other {project versions}}} loader {{limit, plural, one {loader} other {loaders}}} gameVersion {{limit, plural, one {game version} other {game versions}}} other {{limit, plural, one {item} other {items}}}} מהטבלה"
+  },
+  "analytics.chart.table-selection.top": {
+    "message": "מציג את ה-{count} המובילים {itemType, select, project {{count, plural, one {project} other {projects}}} country {{count, plural, one {country} other {countries}}} monetization {{count, plural, one {monetization value} other {monetization values}}} downloadSource {{count, plural, one {download source} other {download sources}}} downloadReason {{count, plural, one {download reason} other {download reasons}}} member {{count, plural, one {member} other {members}}} projectVersion {{count, plural, one {project version} other {project versions}}} loader {{count, plural, one {loader} other {loaders}}} gameVersion {{count, plural, one {game version} other {game versions}}} other {{count, plural, one {item} other {items}}}} מהטבלה"
+  },
   "analytics.chart.tooltip.no-data": {
     "message": "אין נתונים"
   },
@@ -136,6 +148,18 @@
   },
   "analytics.chart.view.line": {
     "message": "קו"
+  },
+  "analytics.download-reason.modpack": {
+    "message": "חבילת מודים"
+  },
+  "analytics.download-reason.update": {
+    "message": "עדכן"
+  },
+  "analytics.filter.game-version-type.all": {
+    "message": "הכל"
+  },
+  "analytics.filter.game-version-type.release": {
+    "message": "שחרר"
   },
   "analytics.group-by.1h": {
     "message": "1שע"
@@ -254,6 +278,9 @@
   "analytics.stat.downloads": {
     "message": "הורדות"
   },
+  "analytics.stat.monetization-banner.body": {
+    "message": "רק צפיות והורדות שבוצעו דרך Modrinth זכאיות למונטיזציה וחייבות לעבור סינון למניעת הונאות. הורדות של אפליקציית Modrinth דורשות גם כניסה למערכת. מכיוון שלכל הפרויקטים יש יחס דומה של הורדות שמונעות רווח, ההכנסות שלך לא ישתנו באופן משמעותי אם כל ההורדות ייספרו."
+  },
   "analytics.stat.monetization-banner.learn-more": {
     "message": "מידע נוסף"
   },
@@ -271,6 +298,9 @@
   },
   "analytics.stat.revenue": {
     "message": "הכנסה"
+  },
+  "analytics.stat.revenue-value": {
+    "message": "${value}"
   },
   "analytics.stat.unavailable": {
     "message": "לא זמין"
@@ -536,6 +566,9 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "המשך עם Passkey"
   },
+  "auth.reauthenticate.last-signed-in-with": {
+    "message": "התחברת לאחרונה באמצעות {method, select, password {סיסמה} passkey {מפתח גישה} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+  },
   "auth.reauthenticate.page-title": {
     "message": "התחבר מחדש"
   },
@@ -544,9 +577,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "התחבר עם {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} צריך חיבור מחדש."
   },
   "auth.reset-password.method-choice.action": {
     "message": "שלח דואר שחזור לאימייל"
@@ -595,6 +625,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "השתמש במשתמש קיים"
+  },
+  "auth.sign-in.create-account": {
+    "message": "הירשם"
   },
   "auth.sign-in.title": {
     "message": "הכנס"
@@ -662,6 +695,9 @@
   "collection.error.not-found": {
     "message": "אוסף לא נמצא"
   },
+  "collection.icon-label": {
+    "message": "סמל"
+  },
   "collection.label.created-at": {
     "message": "נוצר {ago}"
   },
@@ -686,8 +722,68 @@
   "collection.title": {
     "message": "{name} - אוסף"
   },
+  "conversation-thread.action.approve": {
+    "message": "אישור"
+  },
+  "conversation-thread.action.reject": {
+    "message": "דחה"
+  },
+  "conversation-thread.action.reply": {
+    "message": "תשובה"
+  },
+  "conversation-thread.action.send": {
+    "message": "שליחה"
+  },
+  "conversation-thread.action.withhold": {
+    "message": "ניכוי"
+  },
+  "conversation-thread.reply-modal.description": {
+    "message": "הפרויקט שלך כבר אושר. לפיכך, צוות הניהול אינו עוקב באופן פעיל אחר השרשור הזה. עם זאת, הם עדיין עשויים לראות את ההודעה שלך אם יש בעיה בפרויקט שלך."
+  },
+  "conversation-thread.reply-modal.help-center-note": {
+    "message": "אם אתם צריכים ליצור קשר עם צוות הניהול, אנא השתמשו ב<help-center-link>מרכז העזרה של Modrinth</help-center-link> ולחצו על הבועה הכחולה בפינה הימנית התחתונה כדי ליצור קשר עם התמיכה."
+  },
+  "conversation-thread.resubmit-modal.description.auto-approval": {
+    "message": "אתה שולח מחדש את <project-title>{projectTitle}</project-title>. אם כל בעיות הניהול ייפתרו, ייתכן שהפרויקט יאושר אוטומטית. אחרת, הוא יישלח למנהלים לבדיקה."
+  },
   "create-project-version.create-modal.stage.add-files.admonition": {
     "message": "קבצים נלווים נועדו למשאבי תמיכה כמו קוד מקור, ולא עבור גרסאות חלופיות או וריאציות."
+  },
+  "create-project-version.create-modal.stage.add-files.details-tab": {
+    "message": "פרטים"
+  },
+  "create-project-version.create-modal.stage.add-files.files-tab": {
+    "message": "קבצים"
+  },
+  "create-project-version.create-modal.stage.add-files.metadata-tab": {
+    "message": "מטא נתונים"
+  },
+  "create-project-version.create-modal.stage.details.details-tab": {
+    "message": "פרטים"
+  },
+  "create-project-version.create-modal.stage.details.files-tab": {
+    "message": "קבצים"
+  },
+  "create-project-version.create-modal.stage.details.metadata-tab": {
+    "message": "מטא נתונים"
+  },
+  "create-project-version.create-modal.stage.metadata.details-tab": {
+    "message": "פרטים"
+  },
+  "create-project-version.create-modal.stage.metadata.edit-button": {
+    "message": "ערוך"
+  },
+  "create-project-version.create-modal.stage.metadata.files-tab": {
+    "message": "קבצים"
+  },
+  "create-project-version.create-modal.stage.metadata.loaders": {
+    "message": "טוענים"
+  },
+  "create-project-version.create-modal.stage.metadata.metadata-tab": {
+    "message": "מטא נתונים"
+  },
+  "create-project-version.create-modal.stage.metadata.versions": {
+    "message": "גרסאות"
   },
   "create.collection.collection-info": {
     "message": "האוסף החדש שלך יווצר עכשיו כאוסף ציבורי עם {count, plural, =0 {no projects} one {# project} other {# projects}}."
@@ -917,6 +1013,12 @@
   "dashboard.creator-withdraw-modal.fee-breakdown-usd-equivalent": {
     "message": "שווי בדולר"
   },
+  "dashboard.creator-withdraw-modal.kyc.blocked-region-body": {
+    "message": "עקב מגבלות תאימות, איננו יכולים לשלוח כסף ל-{region}."
+  },
+  "dashboard.creator-withdraw-modal.kyc.blocked-region-header": {
+    "message": "משיכות אינן נתמכות באזור זה"
+  },
   "dashboard.creator-withdraw-modal.kyc.business-entity": {
     "message": "גוף עסקי"
   },
@@ -1106,6 +1208,39 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "ניצלת את מכסת המשיכה שלך בסך <b>{withdrawLimit}</b>. עליך למלא טופס מס כדי למשוך סכום נוסף."
   },
+  "dashboard.discord-roles.role.creator": {
+    "message": "יוצר"
+  },
+  "dashboard.notifications.link.see-all": {
+    "message": "ראה הכל"
+  },
+  "dashboard.overview.notifications.history.label": {
+    "message": "היסטוריה"
+  },
+  "dashboard.projects.head-title": {
+    "message": "פרויקטים"
+  },
+  "dashboard.projects.links.description": {
+    "message": "כל קישור שתציין למטה יוחלף בכל אחד מהפרויקטים שנבחרו. קישורים שתשאיר ריק לא יועברו. ניתן לנקות קישור מכל הפרויקטים שנבחרו באמצעות כפתור פח האשפה."
+  },
+  "dashboard.projects.links.wiki-page.label": {
+    "message": "דף ויקי"
+  },
+  "dashboard.projects.table.id": {
+    "message": "ID"
+  },
+  "dashboard.projects.table.name": {
+    "message": "שם"
+  },
+  "dashboard.projects.table.status": {
+    "message": "מצב"
+  },
+  "dashboard.projects.table.type": {
+    "message": "סוג"
+  },
+  "dashboard.reports.title": {
+    "message": "דיווחים"
+  },
   "dashboard.revenue.available-now": {
     "message": "זמין כעת"
   },
@@ -1165,6 +1300,18 @@
   },
   "dashboard.revenue.withdraw.header": {
     "message": "למשוך"
+  },
+  "dashboard.sidebar.label.creators": {
+    "message": "יוצרים"
+  },
+  "dashboard.sidebar.label.overview": {
+    "message": "סקירה"
+  },
+  "dashboard.sidebar.label.projects": {
+    "message": "פרויקטים"
+  },
+  "dashboard.sidebar.label.revenue": {
+    "message": "הכנסה"
   },
   "dashboard.withdraw.completion.account": {
     "message": "חשבון"
@@ -1264,6 +1411,9 @@
   },
   "discover.install.back-to-server": {
     "message": "חזרה לשרת"
+  },
+  "discover.seo.description": {
+    "message": "חפש ועיין באלפי Minecraft {projectType} ב-Modrinth עם תוצאות חיפוש מיידיות ומדויקות. המסננים שלנו עוזרים לך למצוא במהירות את Minecraft {projectType} הטוב ביותר."
   },
   "error.collection.404.list_item.1": {
     "message": "ייתכן שהקלדת כתובת URL שגויה של האוסף."
@@ -1736,8 +1886,14 @@
   "layout.banner.build-fail.description": {
     "message": "פריסה זו של ממשק ה-Frontend של Modrinth נכשלה ביצירת נתונים מהAPI. ייתכן שהדבר נובע מהשבתה או משגיאה בהגדרות. יש לבצע בנייה מחדש כאשר ה-API יהיה זמין. קודי שגיאה: {errors}; כתובת ה-API הנוכחית היא: {url}"
   },
+  "layout.banner.build-fail.ignore": {
+    "message": "התעלם"
+  },
   "layout.banner.build-fail.title": {
     "message": "שגיאה ביצירת נתונים מהAPI במהלך הבנייה."
+  },
+  "layout.banner.preview.description": {
+    "message": "אם התכוונת לגשת לאתר הרשמי של Modrinth, בקר בכתובת {url}. פריסת תצוגה מקדימה זו משמשת את צוות Modrinth למטרות בדיקה. היא נבנתה באמצעות {ref}."
   },
   "layout.banner.preview.title": {
     "message": "זוהי פריסת תצוגה מקדימה של אתר Modrinth."
@@ -1789,6 +1945,9 @@
   },
   "layout.footer.about.status": {
     "message": "מצב"
+  },
+  "layout.footer.based-on-label": {
+    "message": "מבוסס על"
   },
   "layout.footer.legal": {
     "message": "מידע משפטי"
@@ -1850,8 +2009,20 @@
   "layout.footer.social.mastodon": {
     "message": "מסטודון"
   },
+  "layout.footer.social.reddit": {
+    "message": "רדיט"
+  },
   "layout.footer.social.x": {
     "message": "X"
+  },
+  "layout.footer.social.youtube": {
+    "message": "יוטיוב"
+  },
+  "layout.footer.unknown-commit": {
+    "message": "לא ידוע"
+  },
+  "layout.meta.description": {
+    "message": "הורד מצבי Minecraft, תוספים, ערקי נתונים, צללים, משאבים ומודדים במודרינץ '. גלה ופרסם פרויקטים ב- Modrinth עם ממשק מודרני, קל לשימוש וממשק API."
   },
   "layout.nav.active-reports": {
     "message": "דוחות פעילים"
@@ -1895,14 +2066,50 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "שדרגו ל-Modrinth+"
   },
+  "moderation.appearance.copied": {
+    "message": "מועתק!"
+  },
+  "moderation.keybinds.conflict-summary": {
+    "message": "{count, plural, one {לפעולה אחת יש מקשי קיצור חופפים.} other {ל־# פעולות יש מקשי קיצור חופפים.}} קיצורי הדרך האלה עלולים להתנגש כאשר הם זמינים בו־זמנית. שנה את שיוך המקשים, או לחץ על Escape במהלך ההקלטה כדי להסיר אותו."
+  },
+  "moderation.keybinds.title": {
+    "message": "שילוב מקשים"
+  },
+  "moderation.keybinds.transfer.copied": {
+    "message": "מועתק!"
+  },
   "moderation.page.projects": {
     "message": "פרויקטים"
   },
   "moderation.page.reports": {
     "message": "דיווחים"
   },
+  "moderation.settings.off": {
+    "message": "כבוי"
+  },
+  "moderation.settings.on": {
+    "message": "פעיל"
+  },
+  "modpack-scan-modal.failed": {
+    "message": "נכשל"
+  },
+  "muralpay.account-type.checking": {
+    "message": "בודק"
+  },
   "muralpay.account-type.savings": {
     "message": "שומר"
+  },
+  "muralpay.blocked-region.crimea": {
+    "message": "קרים"
+  },
+  "muralpay.blocked-region.donetsk": {
+    "message": "דונייצק"
+  },
+  "muralpay.blocked-region.luhansk": {
+    "message": "לוהנסק"
+  },
+  "muralpay.blocked-region.sevastopol": {
+    "message": "סבסטופול"
   },
   "muralpay.country.at": {
     "message": "אוסטריה"
@@ -1961,6 +2168,12 @@
   "muralpay.document-type.passport": {
     "message": "דרכון"
   },
+  "muralpay.document-type.ruc": {
+    "message": "RUC"
+  },
+  "muralpay.document-type.tax-id": {
+    "message": "מזהה מס"
+  },
   "muralpay.field.clabe": {
     "message": "CLABE"
   },
@@ -1972,6 +2185,9 @@
   },
   "muralpay.field.cuit-cuil": {
     "message": "CUIT/CUIL"
+  },
+  "muralpay.field.iban": {
+    "message": "IBAN"
   },
   "muralpay.field.phone-number": {
     "message": "מספר טלפון"
@@ -2053,6 +2269,24 @@
   },
   "muralpay.warning.wallet-address": {
     "message": "בדוק היטב את כתובת הארנק שלך. לא ניתן לשחזר כספים שנשלחו לכתובת שגויה."
+  },
+  "organization.button.manage": {
+    "message": "נהל"
+  },
+  "organization.label.members": {
+    "message": "חברים"
+  },
+  "organization.label.projects": {
+    "message": "פרויקטים"
+  },
+  "organization.project-transfer.id-column": {
+    "message": "ID"
+  },
+  "organization.project-transfer.name-column": {
+    "message": "שם"
+  },
+  "organization.project-transfer.type-column": {
+    "message": "סוג"
   },
   "project-member-header.error-decline": {
     "message": "הפעולה לדחיית ההזמנה לצוות נכשלה"
@@ -2195,6 +2429,15 @@
   "project.description.title": {
     "message": "תיאור"
   },
+  "project.disclosures.lock-status.unlocked": {
+    "message": "פתוח"
+  },
+  "project.disclosures.retry": {
+    "message": "נסה שוב"
+  },
+  "project.download.download": {
+    "message": "הורד"
+  },
   "project.download.game-version-unsupported-tooltip": {
     "message": "{title} אינו תומך ב-{gameVersion} עבור {platform}"
   },
@@ -2246,6 +2489,18 @@
   "project.gallery.title": {
     "message": "גלריה"
   },
+  "project.moderation.admonition.draft.submit-for-review": {
+    "message": "לאחר שתשלים את כל השלבים הנדרשים ותוודא שהפרויקט שלך עומד ב<rules-link>כללי התוכן</rules-link> של Modrinth, תוכל להגיש את הפרויקט שלך לבדיקה."
+  },
+  "project.moderation.admonition.under-review.body.2": {
+    "message": "הפרויקט שלך ייסרק ולאחר מכן ייבדק על ידי מנהלים אנושיים כדי לוודא שהוא עומד ב<rules-link>כללי התוכן</rules-link> וב<terms-link>תנאי השימוש</terms-link> של Modrinth."
+  },
+  "project.moderation.admonition.withheld.body": {
+    "message": "הפרויקט שלך לא יופיע באופן פומבי וניתן יהיה לגשת אליו רק באמצעות קישור ישיר.{requestedStatus, select, unlisted { בהתבסס על <visibility-settings-link>הגדרות הנראות</visibility-settings-link> שבחרת, סביר להניח שאין צורך בפעולה.} other { אנא טפל בכל חששות הניהול, כולל כל בעיה המפורטת בהודעות שלהלן לפני הגשת פרויקט זה מחדש.}}"
+  },
+  "project.moderation.thread.help-center-note.2": {
+    "message": "אם אתם זקוקים לעזרה או שיש לכם שאלות נוספות, אנא בקרו ב<help-center-link>מרכז העזרה של Modrinth</help-center-link> ולחצו על הבועה הכחולה כדי ליצור קשר עם התמיכה."
+  },
   "project.moderation.title": {
     "message": "פיקוח ובקרה"
   },
@@ -2260,6 +2515,24 @@
   },
   "project.notification.updated.message": {
     "message": "סמל הפרויקט שלך עודכן."
+  },
+  "project.settings.delete-project.confirmation.description": {
+    "message": "אם תמשיך, כל המידע של הפרויקט הזה וכל הגרסאות שלו יימחקו באופן מיידי ממסד הנתונים שלנו. שום דבר מזה לא ניתן לשחזור מאוחר יותר אם תשנה את דעתך. שקול פשוט להגדיר את הפרויקט שלך כפרטי עבור אפשרות פחות קבועה."
+  },
+  "project.settings.description.intro": {
+    "message": "ניתן להקליד כאן תיאור מורחב של הפרויקט. התיאור חייב לתאר בצורה ברורה וכנה את מטרת הפרויקט ותפקידו. ראה סעיף 2.1 של <rules>כללי התוכן</rules> לקבלת הדרישות המלאות."
+  },
+  "project.settings.disclosures.advertising.description.2": {
+    "message": "אין זה חל על קידום דיסקרטי של תוכן רלוונטי ללא ערך כספי ישיר (כגון קישור לפרופיל של Modrinth בתפריט התצורה שלך), ואין זה חל על פרסומות בדף הפרויקט כגון באנרים ממומנים בתיאור."
+  },
+  "project.settings.disclosures.ai.description.2": {
+    "message": "חשוב להיות כנים אם לבינה מלאכותית גנרית היה תפקיד משמעותי בהפקה או בפרסום של תוכן זה. דרך קלה לחשוב על כך היא שאם הייתם מחשיבים את הבינה המלאכותית כמחבר שותף של הפרויקט, עליכם לחשוף זאת כאן."
+  },
+  "project.settings.disclosures.ai.still-unsure": {
+    "message": "עדיין לא בטוחים? עיינו במדריך שלנו ל-<faq-link>גילוי ושימוש בבינה מלאכותית</faq-link> ובסעיף 6 של <rules>כללי התוכן של Modrinth</rules> למידע נוסף."
+  },
+  "project.settings.disclosures.telemetry.data-description": {
+    "message": "ניתן להוסיף מדיניות פרטיות, או רשימה של סוגי הנתונים שנאספים. זכרו לציין אם הנתונים אנונימיים או מכילים מידע המאפשר זיהוי אישי (PII)."
   },
   "project.settings.general.name.description": {
     "message": "הימנע מקידומות, סיומות, סוגריים או תיאורים נוספים — רק שמו האמיתי של הפרויקט."
@@ -2297,6 +2570,72 @@
   "project.settings.general.url.title": {
     "message": "URL"
   },
+  "project.settings.license.custom": {
+    "message": "מותאם אישית"
+  },
+  "project.settings.license.intro": {
+    "message": "חשוב לבחור רישיון מתאים עבור ה-{type} שלך. באפשרותך לבחור רישיון מהרשימה שלנו או לספק רישיון מותאם אישית. באפשרותך גם לספק כתובת URL מותאמת אישית לרישיון שבחרת; אחרת, טקסט הרישיון יוצג. עיין ב-<guide>מדריך הרישוי</guide> שלנו למידע נוסף."
+  },
+  "project.settings.license.optional-label": {
+    "message": "לא חובה"
+  },
+  "project.settings.license.select": {
+    "message": "רישיון"
+  },
+  "project.settings.license.title": {
+    "message": "רישיון"
+  },
+  "project.settings.links.add-link": {
+    "message": "הוספת קישור"
+  },
+  "project.settings.links.donation-link": {
+    "message": "קישור"
+  },
+  "project.settings.links.donation-platform": {
+    "message": "פלטפורמה"
+  },
+  "project.settings.links.donation-url": {
+    "message": "URL"
+  },
+  "project.settings.links.donation-username": {
+    "message": "שם משתמש"
+  },
+  "project.settings.links.server-discord": {
+    "message": "דיסקורד"
+  },
+  "project.settings.links.site": {
+    "message": "אתר אינטרנט"
+  },
+  "project.settings.links.store": {
+    "message": "חנות"
+  },
+  "project.settings.links.title": {
+    "message": "קישורים"
+  },
+  "project.settings.monetization.description": {
+    "message": "פרויקטים ב-Modrinth נרשמים אוטומטית ל-<rewards-program-link>תוכנית התגמולים</rewards-program-link>. אם אינך רוצה (או לא יכול מסיבות משפטיות) להרוויח הכנסות מפרויקט זה, תוכל לכבות אותה כאן."
+  },
+  "project.settings.permissions.bad-proof.description": {
+    "message": "צוות הניהול של Modrinth דחה את פרטי ההרשאה שסיפקת עבור תוכן חיצוני מסוים. אנא עיין בפריטים שנדחו להלן וספק הוכחה מקובלת או הסר את התוכן."
+  },
+  "project.settings.permissions.fail.description": {
+    "message": "ייתכן שאין לך הרשאה להפיץ מחדש חלק מהתוכן החיצוני בפרויקט שלך. על מנת לפרסם ב-Modrinth, אנא הסר תוכן זה או ספק הוכחה שיש לך הרשאה להשתמש בו."
+  },
+  "project.settings.permissions.info-banner.description": {
+    "message": "אם אתם כוללים תוכן שאינו מאוחסן ב-Modrinth, עליכם ליידע אותנו מהיכן הוא הגיע ולאמת שיש לכם הרשאה להפיץ את הקבצים. עיינו ב-<link>ההכרזה שלנו על מערכת חדשה זו</link> למידע נוסף!"
+  },
+  "project.settings.permissions.sort.rejected": {
+    "message": "נדחה"
+  },
+  "project.settings.permissions.sort.status": {
+    "message": "מצב"
+  },
+  "project.settings.server.optional-label": {
+    "message": "לא חובה"
+  },
+  "project.settings.server.ping-failed-message": {
+    "message": "לא הצלחנו לבצע פינג לשרת זה. ייתכן שהוא חסום על ידי המארח שלך, לכן נסה לרענן את השרת מספר פעמים. אם הוא עדיין לא מגיב, אנא <support-link>צור קשר עם התמיכה</support-link>."
+  },
   "project.settings.server.region-label": {
     "message": "אזור"
   },
@@ -2305,6 +2644,21 @@
   },
   "project.settings.server.select-region-placeholder": {
     "message": "בחירת אזור"
+  },
+  "project.settings.server.srv-records-hint": {
+    "message": "אם יש לך <srv-tooltip>[רשומות SRV]</srv-tooltip>, אינך צריך להוסיף פורט. אחרת, אם יש לך פורט שאינו 25565, תוכל לכלול אותו כ-:12345"
+  },
+  "project.settings.tags.title": {
+    "message": "תגים"
+  },
+  "project.versions.copy-id-option": {
+    "message": "העתק מזהה"
+  },
+  "project.versions.delete-button": {
+    "message": "מחק"
+  },
+  "project.versions.share-option": {
+    "message": "שיתוף"
   },
   "project.versions.title": {
     "message": "גרסאות"
@@ -2401,6 +2755,9 @@
   },
   "scopes.category.sessions": {
     "message": "חיבורים פעילים"
+  },
+  "scopes.category.threads": {
+    "message": "תהליכונים"
   },
   "scopes.category.versions": {
     "message": "גרסאות"
@@ -2552,8 +2909,62 @@
   "servers.plan.small.description": {
     "message": "מושלם ל‑1–5 חברים עם מספר מועט של מודים קלים."
   },
+  "servers.sharing-update.notification.dismiss": {
+    "message": "התעלם"
+  },
   "settings.account.data-export.description": {
     "message": "תבקש עותק של כל הדאטה האישי שהעלית ל-Modrinth. זה יכול לקחת כמה דקות."
+  },
+  "settings.account.delete.confirm.description": {
+    "message": "פעולה זו **תמחק באופן מיידי את כל נתוני המשתמש והמעקבים שלך**. פעולה זו לא תמחק את הפרויקטים שלך. מחיקת החשבון שלך אינה ניתנת לביטול.<br><br>אם אתה זקוק לעזרה עם החשבון שלך, קבל תמיכה ב-[Modrinth Discord](https://discord.modrinth.com)."
+  },
+  "settings.account.providers.action.add": {
+    "message": "הוספה"
+  },
+  "settings.account.providers.table.actions": {
+    "message": "פעולות"
+  },
+  "settings.account.providers.table.provider": {
+    "message": "ספק"
+  },
+  "settings.account.security.email.title": {
+    "message": "אימייל"
+  },
+  "settings.account.security.passkey.add-modal.name.label": {
+    "message": "שם"
+  },
+  "settings.account.security.password.title": {
+    "message": "סיסמה"
+  },
+  "settings.account.security.two-factor.modal.remove.header": {
+    "message": "ביטול 2FA"
+  },
+  "settings.account.standing.reason-label": {
+    "message": "סיבה:"
+  },
+  "settings.account.two-factor.backup.intro": {
+    "message": "הורד ושמור את קודי הגיבוי הללו במקום בטוח. תוכל להשתמש בהם במקום קוד 2FA אם אי פעם תאבד גישה למכשיר שלך! עליך להגן על קודים אלה כמו על הסיסמה שלך."
+  },
+  "settings.account.two-factor.setup.scan": {
+    "message": "סרקו את קוד ה-QR באמצעות <authy-link>Authy</authy-link>‏, <microsoft-authenticator-link>Microsoft Authenticator</microsoft-authenticator-link> או כל אפליקציית אימות דו-שלבי אחרת כדי להתחיל."
+  },
+  "settings.applications.about": {
+    "message": "אודות"
+  },
+  "settings.applications.button.add-more": {
+    "message": "הוסף עוד"
+  },
+  "settings.applications.button.create": {
+    "message": "יצירת אפליקציה"
+  },
+  "settings.applications.button.delete": {
+    "message": "מחק"
+  },
+  "settings.applications.description.intro": {
+    "message": "ניתן להשתמש באפליקציות כדי לאמת את משתמשי Modrinth עם המוצרים שלך. למידע נוסף, עיין בתיעוד <docs-link>API של Modrinth</docs-link>."
+  },
+  "settings.applications.field.icon": {
+    "message": "סמל"
   },
   "settings.applications.field.name": {
     "message": "שם"
@@ -2561,22 +2972,130 @@
   "settings.applications.field.redirect-uri.placeholder": {
     "message": "https://example.com/auth/callback"
   },
+  "settings.applications.field.scopes": {
+    "message": "סמכויות"
+  },
   "settings.applications.field.url": {
     "message": "URL"
   },
   "settings.applications.field.url.placeholder": {
     "message": "https://example.com"
   },
+  "settings.authorizations.description": {
+    "message": "כאשר אתה מאשר אפליקציה עם חשבון Modrinth שלך, אתה מעניק לה גישה לחשבונך. תוכל לנהל ולבדוק את הגישה לחשבונך כאן בכל עת."
+  },
+  "settings.authorizations.revoke.action": {
+    "message": "ביטול"
+  },
+  "settings.billing.interval.month": {
+    "message": "חודש"
+  },
+  "settings.billing.interval.year": {
+    "message": "שנה"
+  },
+  "settings.billing.midas.benefits.title": {
+    "message": "הטבות"
+  },
+  "settings.billing.next": {
+    "message": "הבא:"
+  },
+  "settings.billing.payment_method.primary": {
+    "message": "עיקרי"
+  },
+  "settings.billing.pyro.linked-server.not-found": {
+    "message": "לא נמצא שרת מקושר עבור מנוי זה. ישנן מספר הסברים אפשריים לכך. אם רכשת את השרת שלך זה עתה, זה נורמלי. ייתכן שיחלפו עד שעה עד שהשרת שלך יוקם. אחרת, אם רכשת שרת זה לפני זמן מה, סביר להניח שהוא הושעה מאז. אם זה לא מה שציפית, אנא צור קשר עם התמיכה של Modrinth עם המידע הבא:"
+  },
   "settings.billing.pyro_subscription.title": {
     "message": "מנויים לשרתי Modrinth"
   },
+  "settings.billing.upgrade": {
+    "message": "עדכן"
+  },
   "settings.display.banner.developer-mode.description": {
     "message": "<strong> מצב מפתח </strong> פעיל. זה יאפשר לך להציג את המזהים הפנימיים של דברים שונים ברחבי המודרינץ 'שעשויים להועיל אם אתה מפתח המשתמש בממשק ה- API של Modrinth. לחץ על הלוגו של Modrinth בתחתית העמוד 5 פעמים כדי לעבור את מצב המפתח."
+  },
+  "settings.pats.description": {
+    "message": "ניתן להשתמש ב-PATs כדי לגשת ל-API של Modrinth. ניתן ליצור ולבטל אותם בכל עת. למידע נוסף, עיין בתיעוד <doc-link>API של Modrinth</doc-link>."
+  },
+  "settings.pats.modal.create.action": {
+    "message": "צור PAT"
   },
   "settings.pats.modal.create.expires.label": {
     "message": "פג תוקף"
   },
   "settings.pats.modal.create.name.label": {
     "message": "שם"
+  },
+  "settings.pats.token.action.edit": {
+    "message": "ערוך אסימון"
+  },
+  "settings.pats.token.never-used": {
+    "message": "מעולם לא נעשה שימוש"
+  },
+  "settings.sessions.description.1": {
+    "message": "אלו כל המכשירים המחוברים כעת עם חשבון Modrinth שלך. ניתן להתנתק מכל אחד מהם בנפרד על ידי ביטול ההפעלה שלו. אם אינך מזהה מכשיר, התנתק מאותו מכשיר ושנה את סיסמת חשבון Modrinth שלך באופן מיידי."
+  },
+  "settings.sessions.unknown-os": {
+    "message": "מערכת הפעלה לא מוכרת"
+  },
+  "settings.sidebar.label.account": {
+    "message": "חשבון"
+  },
+  "settings.sidebar.label.developer": {
+    "message": "מפתח"
+  },
+  "settings.sidebar.label.display": {
+    "message": "תצוגה"
+  },
+  "thread-issues.hide-issue": {
+    "message": "הסתר את הבעיה"
+  },
+  "thread-issues.resolved": {
+    "message": "נפתרה"
+  },
+  "thread-issues.show-issue": {
+    "message": "הצג בעיה"
+  },
+  "thread-issues.target.edit-name": {
+    "message": "עריכת שם"
+  },
+  "thread-issues.target.edit-url": {
+    "message": "ערוך כתובת אינטרנט"
+  },
+  "thread.message.delete": {
+    "message": "מחק"
+  },
+  "thread.message.moderator": {
+    "message": "מפקח"
+  },
+  "thread.message.open-image": {
+    "message": "פתיחת תמונה"
+  },
+  "thread.message.preview": {
+    "message": "תצוגה מקדימה"
+  },
+  "thread.message.reporter": {
+    "message": "מדווח"
+  },
+  "thread.message.system": {
+    "message": "Modrinth"
+  },
+  "ui.newsletter-button.subscribe": {
+    "message": "הירשם כמנוי"
+  },
+  "version.edit.button": {
+    "message": "ערוך"
+  },
+  "version.edit.files": {
+    "message": "עריכת קבצים"
+  },
+  "version.section.content.dev-info.maven-description": {
+    "message": "פרויקטים ב-Modrinth זמינים אוטומטית דרך מאגר Maven לשימוש עם כלי בניית JVM כגון <gradle-link>Gradle</gradle-link>. למידע נוסף על ה-API של Modrinth Maven, <article-link>לחצו כאן</article-link>."
+  },
+  "version.section.content.dev-info.maven-note": {
+    "message": "הערה: כאשר הוא זמין, עליך להשתמש במאגר maven של היוצר, מכיוון שהוא יכיל מידע תלויות טרנזיטיבי שאין ל-API של Modrinth Maven. ייתכן שתמצא תלויות כפולות אם תשתמש בשילוב של מאגרים של Modrinth ומאגרים שאינם של Modrinth Maven עבור התלויות שלך, מכיוון שמזהה הקבוצה יהיה שונה כאשר הוא מוגש דרך API של Modrinth Maven."
+  },
+  "version.supplementary-resources.copy-hash-sha1": {
+    "message": "העתק SHA-1"
   }
 }

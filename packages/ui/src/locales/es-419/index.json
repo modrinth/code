@@ -626,6 +626,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Los archivos que no están publicados en Modrinth no son revisados."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Sandbox e instalar"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Cierto contenido de tu servidor no se pudo analizar y podría ser afectado por este cambio."
   },
@@ -7341,7 +7344,7 @@
     "defaultMessage": "Comparte servidores con amigos"
   },
   "servers.sharing-update.unmute": {
-    "defaultMessage": "Activar sonido del vídeo"
+    "defaultMessage": "Dessilenciar video"
   },
   "servers.sharing-update.watch": {
     "defaultMessage": "Ver"
@@ -7350,7 +7353,7 @@
     "defaultMessage": "No se pudo suspender el servidor"
   },
   "servers.suspend.modal.header": {
-    "defaultMessage": "Suspender a {name}"
+    "defaultMessage": "Suspender {name}"
   },
   "servers.suspend.modal.reason-label": {
     "defaultMessage": "Motivo"
@@ -7387,6 +7390,15 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "Aplicaciones autorizadas"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Prueba del Medal Server"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
   },
   "settings.billing.title": {
     "defaultMessage": "Facturación y suscripciones"
@@ -8336,6 +8348,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Descartar todo"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "El sandbox aísla Minecraft, limitando los mods a sus archivos de sistema, . inecraft, y cualquier cosa que permitamos o que permitas a continuación. Algunos mods pueden no funcionar si el sandbox bloquea el acceso que necesitan."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Saber más"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Limitar el acceso de los mods con un entorno aislado"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "No instalar"
   },
@@ -8365,6 +8386,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Los archivos que no están publicados en Modrinth no son revisados."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Sandbox e instalar"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Archivos no reconocidos"

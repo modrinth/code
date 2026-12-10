@@ -128,8 +128,11 @@ pub fn get_jvm_arguments(
             java_arch,
             quick_play_type,
         )?;
-        parsed_arguments
-            .retain(|argument| !is_launcher_managed_jvm_argument(argument));
+        parsed_arguments.retain(|argument| {
+            !is_launcher_managed_jvm_argument(argument)
+                && (java_major_version >= MIN_JAVA_FOR_BASE64_INTRINSICS_FLAG
+                    || argument != DISABLE_BASE64_INTRINSICS)
+        });
     }
 
     parsed_arguments.push(format!("-Xmx{}M", memory.maximum));

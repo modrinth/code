@@ -129,7 +129,7 @@
     "defaultMessage": "現在オフラインです。インターネットに接続してModrinthを閲覧しましょう！"
   },
   "browse.search.placeholder": {
-    "defaultMessage": "{projectType}を検索…"
+    "defaultMessage": "{projectType}を検索中…"
   },
   "browse.selected-projects-floating-bar.aria-label": {
     "defaultMessage": "選択中のプロジェクト"
@@ -628,6 +628,9 @@
   },
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "追加するファイルはModrinthの認証を受けていません。"
+  },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "サンドボックスで実行してインストールする"
   },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "サーバー上のコンテンツの一部は分析できず、この変更の影響を受ける可能性があります。"
@@ -7391,6 +7394,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "連携済アプリケーション"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal Server トライアル"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "請求とサブスクリプション"
   },
@@ -8339,8 +8351,8 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "すべて却下"
   },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "インストールしないでください"
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "サンドボックスは Minecraft を隔離し、Mod の適用範囲を あなたの システムファイル、.minecraft フォルダ、および以下で当社または あなた が許可したものに限定します。サンドボックスが Mod に必要なアクセスをブロックした場合、一部の Mod は動作しない可能性があります。"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "この警告を今後表示しない"

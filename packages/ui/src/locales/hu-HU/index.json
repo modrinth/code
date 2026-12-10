@@ -6329,6 +6329,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Azonosított alkamzások"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal Server próbaverzió"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Számlázás és előfizetések"
   },
@@ -7267,9 +7276,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Összes elvetése"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Ne telepítsd"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Ne mutasd ezt a figyelmeztetést mégegyszer"

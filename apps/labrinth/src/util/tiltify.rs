@@ -5,14 +5,11 @@ use serde::Deserialize;
 use serde_json::json;
 use tokio::sync::Mutex;
 
-use crate::{
-    env::ENV,
-    util::{error::Context, http::HttpClient},
-};
+use crate::{env::ENV, util::error::Context};
 
 #[derive(Debug)]
 pub struct TiltifyClient {
-    http: HttpClient,
+    http: reqwest::Client,
     state: Mutex<TiltifyState>,
 }
 
@@ -49,7 +46,7 @@ const TILTIFY_INITIAL_RATE_LIMIT_BACKOFF: Duration = Duration::from_secs(60);
 const TILTIFY_MAX_RATE_LIMIT_BACKOFF: Duration = Duration::from_secs(15 * 60);
 
 impl TiltifyClient {
-    pub fn new(http: HttpClient) -> Self {
+    pub fn new(http: reqwest::Client) -> Self {
         Self {
             http,
             state: Mutex::new(TiltifyState {

@@ -11,6 +11,32 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
+		date: `2026-12-09T20:07:11+00:00`,
+		product: 'app',
+		version: '0.24.1',
+		body: `## Fixed
+- Fixed Fabric game launches with Java 8.
+- Fixed issue where if you had played on 26.4 snapshots, installing or updating an instance 26.4 would have broken in-game assets.
+- Fixed "missing field \`access_token\` at line 3 column 1" issue that sometimes happens when the app opens.
+- Fixed issue with shared instances where sometimes a project version being unavailable blocked installs.`,
+	},
+	{
+		date: `2026-12-09T20:07:11+00:00`,
+		product: 'web',
+		body: `## Changed
+- Changed landing page search prompt from "leave" to "create"
+- Changed landing page "notifications" to use actual versions from featured projects instead of made-up versions for random projects.
+- Updated the design of the user billing settings page.
+
+## Removed
+- Removed option to change Modrinth+ billing interval since it did not work.
+
+## Fixed
+- Fixed styling of project cards on home page to match the landing page style.
+- Fixed some error edge cases with user billing.
+- Fixed the alignment of 2FA UI.`,
+	},
+	{
 		date: `2026-12-02T15:36:54+00:00`,
 		product: 'app',
 		version: '0.24.0',

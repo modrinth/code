@@ -25,6 +25,7 @@ use crate::util::captcha::check_turnstile;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
 use crate::util::ext::get_image_ext;
+use crate::util::http::HTTP_CLIENT;
 use crate::util::img::upload_image_optimized;
 use crate::util::neverbounce::{check_email, email_check_error_generic};
 use crate::util::stripe::StripeContext as _;
@@ -210,7 +211,9 @@ impl TempUser {
         let (avatar_url, raw_avatar_url) = if let Some(avatar_url) =
             self.avatar_url
         {
-            let res = reqwest::get(&avatar_url)
+            let res = HTTP_CLIENT
+                .get(&avatar_url)
+                .send()
                 .await
                 .internal_context("fetching OAuth user avatar")?;
             let headers = res.headers().clone();
@@ -448,7 +451,7 @@ impl AuthProvider {
                     "https://github.com/login/oauth/access_token?client_id={client_id}&client_secret={client_secret}&code={code}&redirect_uri={redirect_uri}"
                 );
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post(&url)
                     .header(reqwest::header::ACCEPT, "application/json")
                     .send()
@@ -472,7 +475,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://discord.com/api/v10/oauth2/token")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -497,7 +500,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://login.live.com/oauth20_token.srf")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -522,7 +525,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://gitlab.com/oauth/token")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -547,7 +550,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://oauth2.googleapis.com/token")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -589,7 +592,7 @@ impl AuthProvider {
                     }
                 }
 
-                let res = reqwest::Client::new()
+                let res = HTTP_CLIENT
                     .post("https://steamcommunity.com/openid/login")
                     .header("Accept-language", "en")
                     .form(&form)
@@ -625,7 +628,7 @@ impl AuthProvider {
                 map.insert("code", code.as_str());
                 map.insert("grant_type", "authorization_code");
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post(format!("{api_url}oauth2/token"))
                     .header(reqwest::header::ACCEPT, "application/json")
                     .header(
@@ -655,9 +658,8 @@ impl AuthProvider {
     ) -> Result<TempUser, AuthenticationError> {
         let res = match self {
             AuthProvider::GitHub => {
-                let response = reqwest::Client::new()
+                let response = HTTP_CLIENT
                     .get("https://api.github.com/user")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("token {token}"))
                     .send()
                     .await?;
@@ -704,9 +706,8 @@ impl AuthProvider {
                     pub email: Option<String>,
                 }
 
-                let discord_user: DiscordUser = reqwest::Client::new()
+                let discord_user: DiscordUser = HTTP_CLIENT
                     .get("https://discord.com/api/v10/users/@me")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -736,9 +737,8 @@ impl AuthProvider {
                     pub user_principal_name: String,
                 }
 
-                let microsoft_user: MicrosoftUser = reqwest::Client::new()
+                let microsoft_user: MicrosoftUser = HTTP_CLIENT
                     .get("https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?.json().await?;
@@ -768,9 +768,8 @@ impl AuthProvider {
                     pub bio: Option<String>,
                 }
 
-                let gitlab_user: GitLabUser = reqwest::Client::new()
+                let gitlab_user: GitLabUser = HTTP_CLIENT
                     .get("https://gitlab.com/api/v4/user")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -794,9 +793,8 @@ impl AuthProvider {
                     pub picture: Option<String>,
                 }
 
-                let google_user: GoogleUser = reqwest::Client::new()
+                let google_user: GoogleUser = HTTP_CLIENT
                     .get("https://www.googleapis.com/userinfo/v2/me")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -837,11 +835,13 @@ impl AuthProvider {
                     avatar: Option<String>,
                 }
 
-                let response: String = reqwest::get(
-                    &format!(
-                        "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={api_key}&steamids={token}"
+                let response: String = HTTP_CLIENT
+                    .get(
+                        format!(
+                            "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={api_key}&steamids={token}"
+                        )
                     )
-                )
+                    .send()
                     .await?
                     .text()
                     .await?;
@@ -885,11 +885,10 @@ impl AuthProvider {
 
                 let api_url = &ENV.PAYPAL_API_URL;
 
-                let paypal_user: PayPalUser = reqwest::Client::new()
+                let paypal_user: PayPalUser = HTTP_CLIENT
                     .get(format!(
                         "{api_url}identity/openidconnect/userinfo?schema=openid"
                     ))
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -2212,8 +2211,7 @@ pub async fn check_sendy_subscription(
     form.insert("email", email);
     form.insert("list_id", id.as_str());
 
-    let client = reqwest::Client::new();
-    let response = client
+    let response = HTTP_CLIENT
         .post(format!("{url}/api/subscribers/subscription-status.php"))
         .form(&form)
         .send()

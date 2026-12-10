@@ -113,6 +113,9 @@
   "nags.invalid-project-summary.title": {
     "defaultMessage": "Özeti değiştirin"
   },
+  "nags.link-validation.download.title": {
+    "defaultMessage": "İndirme bağlantılarını kaldır"
+  },
   "nags.long-headers.description": {
     "defaultMessage": "Açıklamandaki {count, plural, one {# başlık} other {# başlık}} fazla {count, plural, one {uzun} other {uzun}}. Başlıklar kısa olmalı ve tam cümleler değil, bölüm başlıkları olmalı."
   },

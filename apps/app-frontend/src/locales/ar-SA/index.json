@@ -2906,9 +2906,6 @@
   "app.settings.synced-options.game-settings.button": {
     "message": "تعديل إعدادات اللعبة"
   },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "قمنا بتحميل أحدث الإعدادات. تحقق من التغييرات الخاصة بك، ثم حفظ مرة أخرى."
-  },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "تم تغيير هذه الإعدادات في مكان آخر"
   },
@@ -3916,9 +3913,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "احتفظ بخوادم اللعب الجماعي لهذه النسخة منفصلة عن الخوادم المتزامنة."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "تمكين تجاوز للحفاظ على إعدادات متزامنة منفصلة لهذه النسخة."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "ملء الشاشة"

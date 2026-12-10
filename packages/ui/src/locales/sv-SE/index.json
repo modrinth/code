@@ -6041,6 +6041,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Behöriga appar"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal provserver"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Prenumerationer"
   },
@@ -6916,9 +6925,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Avvisa alla"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Installera inte"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Visa inte den här varningen igen"

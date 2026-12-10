@@ -239,6 +239,8 @@ pub async fn discord_role_email_campaign(
             FROM team_members tm
             INNER JOIN mods m ON m.team_id = tm.team_id
             WHERE tm.accepted = TRUE
+              AND m.visibility = 'public'
+              AND m.review_outcome = 'approved'
             GROUP BY tm.user_id
           )
         SELECT u.id AS "id!"
