@@ -1613,7 +1613,10 @@ mod tests {
             for (initial, flag, expected, exits_review) in [
                 (ReviewOutcome::NeverReviewed, None, ReviewOutcome::Approved, true),
                 (ReviewOutcome::Approved, Some("withheld"), ReviewOutcome::Withheld, true),
-                (ReviewOutcome::Withheld, Some("withheld"), ReviewOutcome::Withheld, false),
+                (ReviewOutcome::Withheld, Some("withheld"), ReviewOutcome::Withheld, true),
+                (ReviewOutcome::Approved, Some("reject"), ReviewOutcome::Rejected, true),
+                (ReviewOutcome::Rejected, Some("reject"), ReviewOutcome::Rejected, true),
+                (ReviewOutcome::NeverReviewed, Some("manual_review_always"), ReviewOutcome::NeverReviewed, false),
                 (ReviewOutcome::NeverReviewed, Some("manual_review"), ReviewOutcome::NeverReviewed, false),
             ] {
                 sqlx::query!(r#"UPDATE mods SET review_outcome = $1, in_review = TRUE WHERE id = $2"#, initial.as_str(), project_id.0)
@@ -1677,12 +1680,13 @@ mod tests {
                 let project = Project::from_db_unredacted(updated);
                 assert_eq!(project.review_outcome, expected);
                 assert_eq!(project.in_review, !exits_review);
-                assert_eq!(serde_json::to_value(crate::models::v2::projects::ProjectStatus::from_project(&project)).unwrap(), json!(if !exits_review { "processing" } else if expected == ReviewOutcome::Approved { "approved" } else { "withheld" }));
+                assert_eq!(serde_json::to_value(crate::models::v2::projects::ProjectStatus::from_project(&project)).unwrap(), json!(if !exits_review { "processing" } else { match expected { ReviewOutcome::Approved => "approved", ReviewOutcome::Rejected => "rejected", _ => "withheld" } }));
                 let history = db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap();
                 let added = &history[history_before..];
-                assert_eq!(added.len(), if exits_review { 2 } else { 0 });
+                let outcome_changed = exits_review && initial != expected;
+                assert_eq!(added.len(), usize::from(exits_review) + usize::from(outcome_changed));
+                assert_eq!(outcome_changed, added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeReviewOutcome { from, to, .. } if from == initial && to == expected)));
                 if exits_review {
-                    assert!(added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeReviewOutcome { from, to, .. } if from == initial && to == expected)));
                     assert!(added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeInReview { from: true, to: false })));
                 }
                 if flag == Some("manual_review") {

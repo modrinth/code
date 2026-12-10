@@ -778,7 +778,7 @@ mod tests {
     fn final_activity_summary_round_trips_with_zero_counts() {
         let value = serde_json::json!({
             "flag_counts": {}, "total_flagged": 0,
-            "total_by_outcome": {"approved": 0, "withheld": 0},
+            "total_by_outcome": {"approved": 0, "withheld": 0, "rejected": 0},
             "total_errors": 0,
         });
         let summary: Option<ProjectFlagRunSummary> =
@@ -797,6 +797,8 @@ mod tests {
         });
         let mut legacy = value.clone();
         legacy["total_projects"] = serde_json::json!(4);
+        let mut value = value;
+        value["total_by_outcome"]["rejected"] = serde_json::json!(0);
         let summary: ProjectFlagRunSummary =
             serde_json::from_value(legacy).unwrap();
         assert_eq!(serde_json::to_value(summary).unwrap(), value);

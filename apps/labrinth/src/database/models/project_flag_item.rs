@@ -906,6 +906,7 @@ pub struct ProjectFlagRunSummary {
 pub struct ProjectFlagRunOutcomeCounts {
     pub approved: i64,
     pub withheld: i64,
+    #[serde(default)]
     pub rejected: i64,
 }
 
