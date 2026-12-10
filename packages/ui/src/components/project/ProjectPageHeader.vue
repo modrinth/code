@@ -14,8 +14,8 @@
 			/>
 		</template>
 
-		<template v-if="showStatusBadge" #badges>
-			<ProjectStatusBadge :status="projectV3.status" />
+		<template v-if="statusBadge" #badges>
+			<ProjectStatusBadge :status="statusBadge" />
 		</template>
 
 		<template #metadata>
@@ -95,11 +95,10 @@ withDefaults(
 	defineProps<{
 		project: HeaderProject
 		projectV3?: HeaderProjectV3 | null
-		showStatusBadge?: boolean
+		statusBadge?: Labrinth.Projects.v2.ProjectStatus
 	}>(),
 	{
 		projectV3: null,
-		showStatusBadge: false,
 	},
 )
 
