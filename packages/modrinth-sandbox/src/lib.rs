@@ -177,7 +177,8 @@ pub struct SandboxCommand {
     /// Whether the program to run is a Java virtual machine.
     ///
     /// If set, performs some extra platform-specific setup to get the JVM to
-    /// work.
+    /// work. On Windows, `java.io.tmpdir` is a per-launch directory inside
+    /// the AppContainer's `TempState`, removed when the child is reaped.
     pub is_jvm: bool,
     /// Whether the spawned child should terminate when the parent process
     /// terminates.
