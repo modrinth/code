@@ -1,4 +1,5 @@
 use std::{
+    cell::OnceCell,
     collections::HashSet,
     ffi::{OsStr, OsString},
     fs::OpenOptions,
@@ -17,7 +18,7 @@ use windows::{
         Foundation::{
             ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, ERROR_FILE_NOT_FOUND,
             ERROR_INSUFFICIENT_BUFFER, ERROR_PATH_NOT_FOUND, ERROR_SUCCESS,
-            GetLastError, HANDLE, LocalFree,
+            GetLastError, HANDLE, LocalFree, WIN32_ERROR,
         },
         NetworkManagement::WindowsFirewall::{
             NetworkIsolationGetAppContainerConfig,
@@ -26,29 +27,37 @@ use windows::{
         Security::{
             ACCESS_ALLOWED_ACE, ACCESS_DENIED_ACE, ACE_HEADER, ACL,
             Authorization::{
-                ConvertSidToStringSidW, ConvertStringSidToSidW,
-                EXPLICIT_ACCESS_W, GRANT_ACCESS, GetNamedSecurityInfoW,
-                GetSecurityInfo, NO_MULTIPLE_TRUSTEE, REVOKE_ACCESS,
-                SE_FILE_OBJECT, SE_OBJECT_TYPE, SE_REGISTRY_KEY,
+                AUTHZ_ACCESS_REPLY, AUTHZ_ACCESS_REQUEST,
+                AUTHZ_CLIENT_CONTEXT_HANDLE, AUTHZ_GENERATE_RESULTS,
+                AUTHZ_RESOURCE_MANAGER_HANDLE, AUTHZ_RM_FLAG_NO_AUDIT,
+                AuthzAccessCheck, AuthzInitializeContextFromToken,
+                AuthzInitializeResourceManager,
+                AuthzSetAppContainerInformation, ConvertSidToStringSidW,
+                ConvertStringSidToSidW, EXPLICIT_ACCESS_W, GRANT_ACCESS,
+                GetNamedSecurityInfoW, GetSecurityInfo, NO_MULTIPLE_TRUSTEE,
+                REVOKE_ACCESS, SE_FILE_OBJECT, SE_OBJECT_TYPE, SE_REGISTRY_KEY,
                 SE_WINDOW_OBJECT, SET_ACCESS, SetEntriesInAclW,
                 SetNamedSecurityInfoW, SetSecurityInfo, TRUSTEE_IS_GROUP,
                 TRUSTEE_IS_SID, TRUSTEE_W,
             },
             CONTAINER_INHERIT_ACE, CreateWellKnownSid,
             DACL_SECURITY_INFORMATION, DeriveCapabilitySidsFromName, EqualSid,
-            FreeSid, GetAce, GetSecurityDescriptorControl, INHERITED_ACE,
+            FreeSid, GROUP_SECURITY_INFORMATION, GetAce,
+            GetSecurityDescriptorControl, INHERITED_ACE,
             InitializeSecurityDescriptor,
             Isolation::{
                 CreateAppContainerProfile,
                 DeriveAppContainerSidFromAppContainerName,
                 GetAppContainerFolderPath,
             },
-            NO_INHERITANCE, OBJECT_INHERIT_ACE, PSECURITY_DESCRIPTOR, PSID,
+            LABEL_SECURITY_INFORMATION, NO_INHERITANCE, OBJECT_INHERIT_ACE,
+            OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID,
             SE_DACL_AUTO_INHERIT_REQ, SE_DACL_AUTO_INHERITED,
             SE_DACL_PROTECTED, SECURITY_CAPABILITIES,
             SECURITY_DESCRIPTOR_CONTROL, SID_AND_ATTRIBUTES, SetFileSecurityW,
             SetSecurityDescriptorControl, SetSecurityDescriptorDacl,
-            WELL_KNOWN_SID_TYPE, WinCapabilityInternetClientServerSid,
+            TOKEN_QUERY, WELL_KNOWN_SID_TYPE,
+            WinCapabilityInternetClientServerSid,
             WinCapabilityInternetClientSid,
             WinCapabilityPrivateNetworkClientServerSid,
         },
@@ -66,11 +75,14 @@ use windows::{
                 ACCESS_ALLOWED_ACE_TYPE, ACCESS_DENIED_ACE_TYPE,
                 SE_GROUP_ENABLED, SECURITY_DESCRIPTOR_REVISION,
             },
-            Threading::PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES,
+            Threading::{
+                GetCurrentProcess, OpenProcessToken,
+                PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES,
+            },
         },
         UI::WindowsAndMessaging::WINSTA_WRITEATTRIBUTES,
     },
-    core::{HRESULT, PCWSTR, PWSTR},
+    core::{HRESULT, Owned, PCWSTR, PWSTR},
 };
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
@@ -397,6 +409,7 @@ fn spawn(
         }
     }
 
+    let traversal_context = OnceCell::new();
     for grant in prepared.desired_effective() {
         let path = PathBuf::from(&grant.path);
         if let Err(err) = apply_grant(&app_container_sid, grant) {
@@ -420,14 +433,45 @@ fn spawn(
                     );
                     continue;
                 }
+                let explicit_aces = find_explicit_aces(
+                    &app_container_sid,
+                    &path,
+                    SE_FILE_OBJECT,
+                );
                 // Otherwise the user would be prompted for every launch
-                if is_already_granted(&app_container_sid, &path, permission)
-                    .unwrap_or(false)
-                {
+                if explicit_aces.as_ref().is_ok_and(|aces| {
+                    explicit_aces_match_grant(aces, &path, permission)
+                }) {
                     continue;
                 }
                 match permission {
-                    PermissionType::Traverse => parents_to_elevate.push(path),
+                    PermissionType::Traverse => {
+                        // Don't keep a stronger explicit ACE when downgrading
+                        if explicit_aces.is_ok_and(|aces| aces.is_empty()) {
+                            let context = traversal_context.get_or_init(|| {
+                                TraversalAccessCheck::new(app_container_sid, &capabilities)
+                                    .inspect_err(|err| {
+                                        tracing::debug!(
+                                            "unable to check AppContainer traversal: {err:#}"
+                                        );
+                                    })
+                                    .ok()
+                            });
+                            if context.as_ref().is_some_and(|context| {
+                                context.can_traverse(&path)
+                                    .inspect_err(|err| {
+                                        tracing::debug!(
+                                            ?path,
+                                            "unable to evaluate traversal access: {err:#}"
+                                        );
+                                    })
+                                    .unwrap_or(false)
+                            }) {
+                                continue;
+                            }
+                        }
+                        parents_to_elevate.push(path);
+                    }
                     PermissionType::Read => read_paths_to_elevate.push(path),
                     PermissionType::Write => write_paths_to_elevate.push(path),
                 }
@@ -1029,6 +1073,120 @@ fn can_access_ourselves(path: &Path, permission: PermissionType) -> bool {
     !result.is_err_and(|err| err.kind() == ErrorKind::PermissionDenied)
 }
 
+struct TraversalAccessCheck {
+    context: Owned<AUTHZ_CLIENT_CONTEXT_HANDLE>,
+    // The client context must be dropped before its resource manager
+    _resource_manager: Owned<AUTHZ_RESOURCE_MANAGER_HANDLE>,
+}
+
+impl TraversalAccessCheck {
+    fn new(
+        app_container_sid: PSID,
+        capabilities: &[SID_AND_ATTRIBUTES],
+    ) -> Result<Self> {
+        let mut token = HANDLE::default();
+        let mut resource_manager = AUTHZ_RESOURCE_MANAGER_HANDLE::default();
+        let mut context = AUTHZ_CLIENT_CONTEXT_HANDLE::default();
+        unsafe {
+            OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw mut token)
+                .context("opening launcher token")?;
+            let token = Owned::new(token);
+            AuthzInitializeResourceManager(
+                AUTHZ_RM_FLAG_NO_AUDIT.0,
+                None,
+                None,
+                None,
+                PCWSTR::null(),
+                &raw mut resource_manager,
+            )
+            .context("initializing Authz resource manager")?;
+            let resource_manager = Owned::new(resource_manager);
+            AuthzInitializeContextFromToken(
+                0,
+                *token,
+                *resource_manager,
+                None,
+                Default::default(),
+                None,
+                &raw mut context,
+            )
+            .context("initializing Authz context from launcher token")?;
+            let context = Owned::new(context);
+            AuthzSetAppContainerInformation(
+                *context,
+                app_container_sid,
+                (!capabilities.is_empty()).then_some(capabilities),
+            )
+            .context("setting AppContainer information on Authz context")?;
+            Ok(Self {
+                context,
+                _resource_manager: resource_manager,
+            })
+        }
+    }
+
+    fn can_traverse(&self, path: &Path) -> Result<bool> {
+        let encoded_path = path
+            .as_os_str()
+            .encode_wide()
+            .chain([0])
+            .collect::<Vec<_>>();
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        unsafe {
+            GetNamedSecurityInfoW(
+                PCWSTR(encoded_path.as_ptr()),
+                SE_FILE_OBJECT,
+                OWNER_SECURITY_INFORMATION
+                    | GROUP_SECURITY_INFORMATION
+                    | DACL_SECURITY_INFORMATION
+                    | LABEL_SECURITY_INFORMATION,
+                None,
+                None,
+                None,
+                None,
+                &raw mut descriptor,
+            )
+            .ok()
+            .context("reading directory security descriptor")?;
+        }
+        scopeguard::defer! {
+            unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(descriptor.0))) };
+        }
+
+        let request = AUTHZ_ACCESS_REQUEST {
+            DesiredAccess: access_rights(PermissionType::Traverse),
+            ..Default::default()
+        };
+        let mut granted = 0;
+        let mut audit = AUTHZ_GENERATE_RESULTS::default();
+        let mut error = 0;
+        let mut reply = AUTHZ_ACCESS_REPLY {
+            ResultListLength: 1,
+            GrantedAccessMask: &raw mut granted,
+            SaclEvaluationResults: &raw mut audit,
+            Error: &raw mut error,
+        };
+        unsafe {
+            AuthzAccessCheck(
+                Default::default(),
+                *self.context,
+                &raw const request,
+                None,
+                descriptor,
+                None,
+                &raw mut reply,
+                None,
+            )
+            .context("checking AppContainer traversal with Authz")?;
+        }
+        if error == ERROR_ACCESS_DENIED.0 {
+            return Ok(false);
+        }
+        WIN32_ERROR(error).ok()?;
+        Ok(granted & request.DesiredAccess == request.DesiredAccess)
+    }
+}
+
 struct ExplicitAce {
     ace_type: u32,
     flags: u32,
@@ -1103,13 +1261,11 @@ fn find_explicit_aces(
 }
 
 /// Checks for an entry that exactly matches what [`set_acl`] would add.
-fn is_already_granted(
-    app_container: &PSID,
+fn explicit_aces_match_grant(
+    aces: &[ExplicitAce],
     path: &Path,
     permission: PermissionType,
-) -> Result<bool> {
-    let aces = find_explicit_aces(app_container, path, SE_FILE_OBJECT)?;
-
+) -> bool {
     // Windows removes the inheritance flags from files
     let expected_flags =
         if permission == PermissionType::Traverse || !path.is_dir() {
@@ -1119,12 +1275,12 @@ fn is_already_granted(
         };
     let expected_mask = access_rights(permission);
 
-    Ok(!aces.is_empty()
+    !aces.is_empty()
         && aces.iter().all(|ace| {
             ace.ace_type == ACCESS_ALLOWED_ACE_TYPE
                 && ace.flags == expected_flags
                 && ace.mask == expected_mask
-        }))
+        })
 }
 
 fn set_acl(
@@ -1154,8 +1310,8 @@ fn set_acl(
     if err != ERROR_SUCCESS {
         return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
             err.0,
-        ))
-        .into());
+        )))
+        .context("reading the existing ACL");
     }
 
     scopeguard::defer! {
@@ -1179,18 +1335,16 @@ fn set_acl(
     let mut new_acl = std::ptr::null_mut();
     let err =
         unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
-    if new_acl.is_null() {
-        return Err(Error::new(ErrorKind::Other, "new acl was null").into());
-    }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl as *mut _))) };
     }
     if err != ERROR_SUCCESS {
         return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
             err.0,
-        ))
-        .into());
+        )))
+        .context("building the updated ACL");
     }
+    ensure!(!new_acl.is_null(), "SetEntriesInAclW returned a null ACL");
 
     if ea.grfInheritance == NO_INHERITANCE {
         // Only compare ACLs if inheritance is disabled.
@@ -1287,8 +1441,8 @@ fn set_acl(
     if err != ERROR_SUCCESS {
         return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
             err.0,
-        ))
-        .into());
+        )))
+        .context("writing the updated ACL");
     }
 
     Ok(())
@@ -1569,10 +1723,11 @@ pub fn run_helper(
         .collect::<Vec<_>>();
 
     let psid = unsafe {
-        DeriveAppContainerSidFromAppContainerName(PCWSTR(
-            encoded_name.as_ptr(),
-        ))?
-    };
+        DeriveAppContainerSidFromAppContainerName(PCWSTR(encoded_name.as_ptr()))
+    }
+    .with_context(|| {
+        format!("deriving SID for AppContainer {app_container_name:?}")
+    })?;
     scopeguard::defer! {
         unsafe { FreeSid(psid) };
     }
@@ -1584,7 +1739,8 @@ pub fn run_helper(
     let need_set_network_isolation_elevated =
         need_set_network_isolation_elevated == OsStr::new("true");
     if need_set_network_isolation_elevated {
-        try_set_network_isolation(&psid)?;
+        try_set_network_isolation(&psid)
+            .context("configuring AppContainer network isolation")?;
     }
 
     for path in std::env::split_paths(remove_paths.as_os_str()) {
@@ -1624,7 +1780,9 @@ fn apply_acl_paths(
         if path.as_os_str().is_empty() {
             continue;
         }
-        set_acl(app_container, &path, permission)?;
+        set_acl(app_container, &path, permission).with_context(|| {
+            format!("granting {permission:?} access to {}", path.display())
+        })?;
     }
     Ok(())
 }
