@@ -14,3 +14,9 @@ ALTER TABLE threads_issues ALTER COLUMN created_by DROP NOT NULL;
 
 CREATE INDEX project_flags_key
     ON project_flags ((what->>'key'));
+
+ALTER TABLE project_flag_modules
+    ADD COLUMN created_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ADD COLUMN updated_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;

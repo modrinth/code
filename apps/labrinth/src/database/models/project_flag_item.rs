@@ -127,6 +127,10 @@ impl ProjectRuleParams {
 pub struct DBProjectFlagModule {
     pub name: String,
     pub script: String,
+    pub created_by: Option<DBUserId>,
+    pub created_at: DateTime<Utc>,
+    pub updated_by: Option<DBUserId>,
+    pub updated_at: DateTime<Utc>,
 }
 
 impl DBProjectFlagModule {
@@ -136,7 +140,12 @@ impl DBProjectFlagModule {
         pool: &ReadOnlyPgPool,
     ) -> Result<Vec<Self>> {
         let rows = sqlx::query!(
-            r#"SELECT name, script FROM project_flag_modules ORDER BY name LIMIT $1 OFFSET $2"#,
+            r#"
+            SELECT name, script, created_by, created_at, updated_by, updated_at
+            FROM project_flag_modules
+            ORDER BY name
+            LIMIT $1 OFFSET $2
+            "#,
             limit,
             offset,
         )
@@ -148,6 +157,10 @@ impl DBProjectFlagModule {
             .map(|row| Self {
                 name: row.name,
                 script: row.script,
+                created_by: row.created_by.map(DBUserId),
+                created_at: row.created_at,
+                updated_by: row.updated_by.map(DBUserId),
+                updated_at: row.updated_at,
             })
             .collect())
     }
@@ -157,7 +170,11 @@ impl DBProjectFlagModule {
         pool: &ReadOnlyPgPool,
     ) -> Result<Option<Self>> {
         let row = sqlx::query!(
-            r#"SELECT name, script FROM project_flag_modules WHERE name = $1"#,
+            r#"
+            SELECT name, script, created_by, created_at, updated_by, updated_at
+            FROM project_flag_modules
+            WHERE name = $1
+            "#,
             name,
         )
         .fetch_optional(&**pool)
@@ -166,18 +183,31 @@ impl DBProjectFlagModule {
         Ok(row.map(|row| Self {
             name: row.name,
             script: row.script,
+            created_by: row.created_by.map(DBUserId),
+            created_at: row.created_at,
+            updated_by: row.updated_by.map(DBUserId),
+            updated_at: row.updated_at,
         }))
     }
 
     pub async fn create(
         name: &str,
         script: &str,
+        user_id: DBUserId,
         pool: &PgPool,
     ) -> Result<Self> {
+        let now = Utc::now();
         let row = sqlx::query!(
-            r#"INSERT INTO project_flag_modules (name, script) VALUES ($1, $2) RETURNING name, script"#,
+            r#"
+            INSERT INTO project_flag_modules
+                (name, script, created_by, created_at, updated_by, updated_at)
+            VALUES ($1, $2, $3, $4, $3, $4)
+            RETURNING name, script, created_by, created_at, updated_by, updated_at
+            "#,
             name,
             script,
+            user_id.0,
+            now,
         )
         .fetch_one(pool)
         .await
@@ -185,6 +215,10 @@ impl DBProjectFlagModule {
         Ok(Self {
             name: row.name,
             script: row.script,
+            created_by: row.created_by.map(DBUserId),
+            created_at: row.created_at,
+            updated_by: row.updated_by.map(DBUserId),
+            updated_at: row.updated_at,
         })
     }
 
@@ -192,13 +226,22 @@ impl DBProjectFlagModule {
         current_name: &str,
         name: &str,
         script: &str,
+        user_id: DBUserId,
         pool: &PgPool,
     ) -> Result<Option<Self>> {
+        let now = Utc::now();
         let row = sqlx::query!(
-            r#"UPDATE project_flag_modules SET name = $2, script = $3 WHERE name = $1 RETURNING name, script"#,
+            r#"
+            UPDATE project_flag_modules
+            SET name = $2, script = $3, updated_by = $4, updated_at = $5
+            WHERE name = $1
+            RETURNING name, script, created_by, created_at, updated_by, updated_at
+            "#,
             current_name,
             name,
             script,
+            user_id.0,
+            now,
         )
         .fetch_optional(pool)
         .await
@@ -206,6 +249,10 @@ impl DBProjectFlagModule {
         Ok(row.map(|row| Self {
             name: row.name,
             script: row.script,
+            created_by: row.created_by.map(DBUserId),
+            created_at: row.created_at,
+            updated_by: row.updated_by.map(DBUserId),
+            updated_at: row.updated_at,
         }))
     }
 

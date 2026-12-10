@@ -3,6 +3,10 @@ import type { Labrinth } from '../types'
 export interface ProjectFlagModule {
 	name: string
 	script: string
+	created_by: number | null
+	created_at: string
+	updated_by: number | null
+	updated_at: string
 }
 
 export type ListProjectFlagModulesParams = {
