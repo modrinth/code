@@ -363,7 +363,7 @@ useAppEvent('process', () => {
 }
 
 .jump-back-in-item {
-	height: 5rem;
+	height: 5.125rem;
 }
 
 .jump-back-in-item-enter-active,
@@ -392,7 +392,7 @@ useAppEvent('process', () => {
 	.jump-back-in-item-leave-to {
 		opacity: 1;
 		transform: none;
-		height: 5rem;
+		height: 5.125rem;
 	}
 }
 </style>

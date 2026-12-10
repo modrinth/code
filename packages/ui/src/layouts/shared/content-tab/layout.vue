@@ -201,6 +201,14 @@ const tableSections = computed<ContentTableSection[]>(() => {
 
 const deleteGroupModal = ref<InstanceType<typeof ConfirmDeleteGroupModal>>()
 
+function requestDeleteGroup(groupId: string, name: string, event?: MouseEvent) {
+	if (typeItems.value.some((item) => grouping.groupIdOf(item) === groupId)) {
+		deleteGroupModal.value?.show(groupId, name, event)
+	} else {
+		grouping.deleteGroup(groupId)
+	}
+}
+
 function sectionGroup(sectionId: string) {
 	return grouping.typeGroups.value.find((group) => group.id === sectionId)
 }
@@ -505,7 +513,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 								@toggle="toggle"
 								@move-up="grouping.moveGroup(section.id, -1)"
 								@move-down="grouping.moveGroup(section.id, 1)"
-								@delete="(event) => deleteGroupModal?.show(section.id, section.label ?? '', event)"
+								@delete="(event) => requestDeleteGroup(section.id, section.label ?? '', event)"
 								@editing-started="grouping.completePendingRename(section.id)"
 							/>
 						</template>
