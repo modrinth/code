@@ -1,12 +1,20 @@
 import { type AbstractModrinthClient, ModrinthApiError } from '@modrinth/api-client'
+import type { QueryClient } from '@tanstack/vue-query'
 
 import { normalizeProjectUrl } from '../../helpers/project-url.ts'
+import { fetchLinkMetadata } from './network.ts'
 
 const DISCORD_API = 'https://discord.com/api'
 const DISCORD_INVITE_DOMAINS = ['discord.com', 'discordapp.com']
 const DISCORD_SHORT_INVITE_DOMAIN = 'discord.gg'
+const DISCORD_UNKNOWN_INVITE = 10006
 
-export function discordInviteCode(value: string): string | undefined {
+interface DiscordInvite {
+	guild?: unknown
+	expires_at?: string | null
+}
+
+function discordInviteCode(value: string): string | undefined {
 	try {
 		const url = new URL(normalizeProjectUrl(value))
 		if (url.protocol !== 'https:' || url.username || url.password) return
@@ -25,30 +33,38 @@ export function discordInviteCode(value: string): string | undefined {
 	}
 }
 
-export async function checkDiscordInvite(
+export async function isDiscordInviteInvalid(
+	queryClient: QueryClient,
 	client: AbstractModrinthClient,
-	code: string,
-	signal: AbortSignal,
+	url: string,
 ): Promise<boolean> {
+	const code = discordInviteCode(url)
+	if (!code) return false
+
 	try {
-		const invite = await client.request<Record<string, unknown>>(
-			`/invites/${encodeURIComponent(code)}`,
-			{
+		const invite = await fetchLinkMetadata(queryClient, ['discord', 'invite', code], (signal) =>
+			client.request<DiscordInvite>(`/invites/${encodeURIComponent(code)}`, {
 				api: DISCORD_API,
 				version: 10,
 				skipAuth: true,
 				headers: { 'Content-Type': '', Accept: 'application/json' },
 				retry: false,
-				timeout: 5000,
 				signal,
-			},
+			}),
 		)
+		if (!invite || typeof invite !== 'object' || Array.isArray(invite)) return false
 		return (
 			!invite.guild ||
-			(typeof invite.expires_at === 'string' && Date.parse(invite.expires_at) < Date.now())
+			(typeof invite.expires_at === 'string' && Date.parse(invite.expires_at) <= Date.now())
 		)
 	} catch (error) {
-		if (error instanceof ModrinthApiError && error.statusCode === 404) return true
-		throw error
+		if (!(error instanceof ModrinthApiError) || error.statusCode !== 404) return false
+		const response = error.responseData
+		return (
+			typeof response === 'object' &&
+			response !== null &&
+			'code' in response &&
+			response.code === DISCORD_UNKNOWN_INVITE
+		)
 	}
 }

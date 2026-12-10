@@ -1,6 +1,17 @@
 import { type AbstractModrinthClient, ModrinthApiError } from '@modrinth/api-client'
+import type { QueryClient } from '@tanstack/vue-query'
 
-export function githubRepositoryPath(value: string, allowIssueTracker = false): string | null {
+import { fetchLinkMetadata } from './network.ts'
+
+interface GithubRepository {
+	private?: boolean
+	disabled?: boolean
+	archived?: boolean
+	has_issues?: boolean
+	html_url?: string
+}
+
+function parseGithubLink(value: string) {
 	try {
 		const url = new URL(value)
 		if (
@@ -12,8 +23,8 @@ export function githubRepositoryPath(value: string, allowIssueTracker = false): 
 		)
 			return null
 		const parts = url.pathname.split('/').filter(Boolean)
-		if (parts.length !== 2 && !(allowIssueTracker && parts.length === 3 && parts[2] === 'issues'))
-			return null
+		const issueTracker = parts[2] === 'issues'
+		if (parts.length !== 2 && !issueTracker) return null
 		const [owner, name] = parts
 		if (
 			[
@@ -34,63 +45,55 @@ export function githubRepositoryPath(value: string, allowIssueTracker = false): 
 			].includes(owner.toLowerCase())
 		)
 			return null
-		const repository = name.replace(/\.git$/, '')
+		const repository = name.replace(/\.git$/i, '')
 		if (!/^[a-z\d-]+$/i.test(owner) || !/^[a-z\d_.-]+$/i.test(repository)) return null
-		return `/${owner}/${repository}`
+		return { path: `/${owner}/${repository}`.toLowerCase(), issueTracker, hostname: url.hostname }
 	} catch {
 		return null
 	}
 }
 
-/** Verifies repositories and issue trackers through GitHub's public API, resolving renames. */
-export async function probeGithubRepository(
+export async function isGithubLinkUnavailable(
+	queryClient: QueryClient,
 	client: AbstractModrinthClient,
 	url: string,
-	path: string,
-	signal: AbortSignal,
-): Promise<{ url: string; accessible: boolean | null }> {
-	const unavailable = { url, accessible: false }
+	isIssueTrackerField: boolean,
+): Promise<boolean> {
+	const link = parseGithubLink(url)
+	if (!link) return false
+
 	try {
-		const originalUrl = new URL(url)
-		const issueTracker = originalUrl.pathname.split('/').filter(Boolean)[2] === 'issues'
-		const repository = await client.request<Record<string, unknown> | null>(path, {
-			api: 'https://api.github.com',
-			version: 'repos',
-			skipAuth: true,
-			headers: { 'Content-Type': '', Accept: 'application/vnd.github+json' },
-			retry: false,
-			timeout: 5000,
-			signal,
-		})
-		if (
-			repository?.private !== false ||
-			repository.disabled !== false ||
-			typeof repository.html_url !== 'string' ||
-			!githubRepositoryPath(repository.html_url) ||
-			new URL(repository.html_url).hostname !== 'github.com'
+		const repository = await fetchLinkMetadata(
+			queryClient,
+			['github', 'repository', link.path],
+			(signal) =>
+				client.request<GithubRepository>(link.path, {
+					api: 'https://api.github.com',
+					version: 'repos',
+					skipAuth: true,
+					headers: { 'Content-Type': '', Accept: 'application/vnd.github+json' },
+					retry: false,
+					signal,
+				}),
 		)
-			return unavailable
-		if (issueTracker) {
-			if (repository.has_issues === false) return unavailable
-			if (repository.has_issues !== true) return { url, accessible: null }
-			const destination = new URL(repository.html_url)
-			destination.pathname = `${destination.pathname.replace(/\/$/, '')}/issues`
-			destination.search = originalUrl.search
-			destination.hash = originalUrl.hash
-			return { url: destination.href, accessible: true }
-		}
-		return { url: repository.html_url, accessible: true }
+		const repositoryLink =
+			typeof repository?.html_url === 'string' ? parseGithubLink(repository.html_url) : null
+		if (
+			!repository ||
+			repository.private === true ||
+			repository.disabled === true ||
+			repositoryLink?.hostname !== 'github.com' ||
+			repositoryLink.issueTracker
+		)
+			return true
+		return (
+			isIssueTrackerField &&
+			link.issueTracker &&
+			(repository.archived === true || repository.has_issues === false)
+		)
 	} catch (error) {
-		signal.throwIfAborted()
-		return {
-			url,
-			accessible:
-				error instanceof ModrinthApiError &&
-				error.statusCode !== undefined &&
-				error.statusCode >= 400 &&
-				error.statusCode < 500
-					? false
-					: null,
-		}
+		return (
+			error instanceof ModrinthApiError && (error.statusCode === 404 || error.statusCode === 410)
+		)
 	}
 }

@@ -106,6 +106,11 @@ const messages = defineMessages({
 		defaultMessage:
 			'Your {linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} link could not be verified. Check that it is online and accessible.',
 	},
+	unverifiableIssueTracker: {
+		id: 'nags.link-validation.unverifiable-issue-tracker',
+		defaultMessage:
+			'Your issue tracker link could not be verified. Check that it is accessible and users are able to create issues.',
+	},
 	download: {
 		id: 'nags.link-validation.download',
 		defaultMessage:
@@ -166,6 +171,8 @@ export const linkNags = {
 		},
 		description: ({ nag }) => {
 			const reason = nag.details.reason
+			if (reason === 'unverifiable' && nag.details.field === 'issues')
+				return messages.unverifiableIssueTracker
 			if (nag.details.field === 'license') {
 				if (reason === 'malformed') return licenseLinkMessages.malformed
 				if (reason === 'not_in_allowlist') return licenseLinkMessages.notInAllowlist
