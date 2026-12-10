@@ -18,3 +18,22 @@ export const correctOutcomes: Record<ReviewLabel['review_outcome'], readonly Tun
 export function isCorrect(review: ReviewLabel['review_outcome'], outcome: TuningOutcome | null) {
 	return outcome !== null && correctOutcomes[review].includes(outcome)
 }
+
+/** Whether the rules would deal with the project more leniently than moderators did: approving a rejected or withheld project, or only withholding a rejected one. */
+export function isLetThrough(review: ReviewLabel['review_outcome'], outcome: TuningOutcome | null) {
+	if (review === 'rejected') return outcome === 'approved' || outcome === 'withhold'
+	if (review === 'withheld') return outcome === 'approved'
+	return false
+}
+
+export type ReviewMatch = 'matches' | 'let_through' | 'too_strict'
+
+/** How the rules outcome compares with the recorded review; null when evaluation errored. */
+export function reviewMatch(
+	review: ReviewLabel['review_outcome'],
+	outcome: TuningOutcome | null,
+): ReviewMatch | null {
+	if (outcome === null) return null
+	if (isCorrect(review, outcome)) return 'matches'
+	return isLetThrough(review, outcome) ? 'let_through' : 'too_strict'
+}

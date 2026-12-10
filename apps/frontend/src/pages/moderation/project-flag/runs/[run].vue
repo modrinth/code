@@ -32,9 +32,9 @@
 			<ProjectFlagRunResults
 				:key="resultRun.id"
 				:run="resultRun"
-				:category="category"
+				:tab="tab"
 				:project-id="selectedProjectId"
-				@change-category="showCategory"
+				@change-tab="showTab"
 				@select-project="selectProject"
 			>
 				<template #default="{ approvedCount, flaggedCount, withheldCount, tuningRun }">
@@ -53,7 +53,7 @@
 									<ScanErrorBadge :count="run.num_errors" />
 									<TagItem
 										v-tooltip="
-											'Every candidate project is recorded as flagged so thresholds can be tuned. Use the Tuning panel below to preview real outcomes.'
+											'Every candidate project is recorded as flagged so thresholds can be tuned. Adjust thresholds from the Rules tab to preview real outcomes.'
 										"
 										tabindex="0"
 										style="--_bg-color: var(--color-blue-bg); --_color: var(--color-blue)"
@@ -145,6 +145,7 @@ import ProjectFlagRuleEditor from '~/components/ui/moderation/project-flag/rules
 import ProjectFlagRunActions from '~/components/ui/moderation/project-flag/run-actions.vue'
 import ProjectFlagRunCountBadges from '~/components/ui/moderation/project-flag/run-count-badges.vue'
 import { formatDate } from '~/components/ui/moderation/project-flag/run-format'
+import type { RunResultsTab } from '~/components/ui/moderation/project-flag/run-results/context'
 import ProjectFlagRunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'
 import ProjectFlagScanBadge from '~/components/ui/moderation/project-flag/scan-badge.vue'
 import ScanErrorBadge from '~/components/ui/moderation/project-flag/scan-error-badge.vue'
@@ -160,6 +161,7 @@ useHead({ title: 'Project flag run - Modrinth' })
 const route = useRoute()
 const router = useRouter()
 const runId = computed(() => String(route.params.run))
+const resultTabs: RunResultsTab[] = ['projects', 'rules', 'flags', 'issues', 'errors']
 const runsList = { path: '/moderation/project-flag', query: { tab: 'runs' } }
 const client = injectModrinthClient()
 const {
@@ -189,29 +191,23 @@ function returnToRuns(deletedRunId: string) {
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 watch(heading, (element) => element?.focus(), { flush: 'post' })
 
-const category = computed(() =>
-	route.query.tab === 'flagged' ||
-	route.query.tab === 'approvable' ||
-	route.query.tab === 'errors' ||
-	route.query.tab === 'no_flags' ||
-	route.query.tab === 'changed'
-		? route.query.tab
-		: 'all',
+const tab = computed(() =>
+	typeof route.query.tab === 'string' && resultTabs.includes(route.query.tab as RunResultsTab)
+		? (route.query.tab as RunResultsTab)
+		: 'projects',
 )
 const selectedProjectId = computed(() =>
 	typeof route.query.project === 'string' ? route.query.project : undefined,
 )
 
-function showCategory(
-	category: 'all' | 'flagged' | 'approvable' | 'errors' | 'no_flags' | 'changed',
-) {
+function showTab(tab: RunResultsTab) {
 	return router.replace({
-		query: { ...route.query, tab: category, project: undefined },
+		query: { ...route.query, tab, project: undefined },
 		hash: route.hash,
 	})
 }
 
-function selectProject(projectId: string) {
+function selectProject(projectId: string | undefined) {
 	return router.replace({ query: { ...route.query, project: projectId }, hash: route.hash })
 }
 useFlagErrorNotification(runError, 'Could not load the run')

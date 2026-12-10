@@ -53,6 +53,7 @@
 				v-model:value="activeView"
 				:result="rule"
 				:error="rule.error"
+				:original-thresholds="originalThresholds"
 				panel-class="pt-3"
 				code-class="max-h-[32rem] overflow-auto"
 			/>
@@ -61,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagRunResult } from '@modrinth/api-client'
+import type { FlagComparison, ProjectFlagRunResult } from '@modrinth/api-client'
 import { DropdownIcon, EditIcon, TagCategoryScrollTextIcon } from '@modrinth/assets'
 import { Accordion, ButtonLink, type TabsValue, TagItem } from '@modrinth/ui'
 import { ref, useId, watch } from 'vue'
@@ -74,6 +75,8 @@ const props = defineProps<{
 	rule: ProjectFlagRunResult['rules'][string]
 	noFindings: boolean
 	editTo?: RouteLocationRaw
+	/** Threshold values the run used, by name. */
+	originalThresholds?: Readonly<Record<string, FlagComparison['rule_value']>>
 }>()
 const detailsId = useId()
 const expanded = ref(!props.noFindings)

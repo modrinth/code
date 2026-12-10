@@ -49,7 +49,7 @@ export function formatThreshold(value: number) {
 	return thresholdFormat.format(value)
 }
 
-function* comparisons(condition: FlagCondition): Generator<FlagComparison> {
+export function* comparisons(condition: FlagCondition): Generator<FlagComparison> {
 	if ('op' in condition) {
 		yield condition
 	} else {

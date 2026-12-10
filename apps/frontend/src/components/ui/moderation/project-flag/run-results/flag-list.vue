@@ -1,0 +1,181 @@
+<template>
+	<div class="flex min-w-0 flex-col gap-3">
+		<div class="flex flex-wrap items-center gap-2">
+			<Input
+				v-model="search"
+				:icon="SearchIcon"
+				type="search"
+				aria-label="Search flags"
+				placeholder="Search flags or rules…"
+				wrapper-class="min-w-0 w-full max-w-sm"
+				clearable
+			/>
+			<Combobox v-model="sort" :options="sortOptions" class="!w-56" aria-label="Sort flags" />
+			<span role="status" class="text-sm font-medium text-secondary">
+				{{ plural(visibleFlags.length, 'flag') }}
+			</span>
+		</div>
+
+		<p v-if="!visibleFlags.length" class="m-0 text-sm text-secondary">
+			{{ flags.length ? 'No flags match your search.' : 'No projects were flagged.' }}
+		</p>
+		<ul v-else class="m-0 flex flex-col gap-2 p-0">
+			<ExpandableCard
+				v-for="flag in visibleFlags"
+				:key="flag.id"
+				:open="expanded.has(flag.id)"
+				@toggle="toggle(flag.id)"
+			>
+				<template #title>
+					<span class="flex min-w-0 flex-col">
+						<span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+							<span class="break-words font-medium text-contrast">{{ flag.name }}</span>
+							<code v-if="flag.name !== flag.id" class="break-all text-xs text-secondary">
+								{{ flag.id }}
+							</code>
+						</span>
+						<span v-if="flag.ruleNames.length" class="text-sm text-secondary">
+							Raised by {{ flag.ruleNames.join(', ') }}
+						</span>
+					</span>
+					<OutcomeBadge
+						v-for="outcome in flag.outcomes"
+						:key="outcome"
+						class="whitespace-nowrap"
+						:outcome="outcome"
+					/>
+				</template>
+				<template #stats>
+					<CardStats :stats="flag.stats" noun="flag" />
+				</template>
+				<ProjectTable :rows="flag.projects" empty-message="No projects have this flag." />
+			</ExpandableCard>
+		</ul>
+	</div>
+</template>
+
+<script setup lang="ts">
+import type { ProjectFlagRunResult } from '@modrinth/api-client'
+import { SearchIcon } from '@modrinth/assets'
+import { Combobox, type ComboboxOption, Input } from '@modrinth/ui'
+
+import OutcomeBadge from '../outcome-badge.vue'
+import { draftOutcome, type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
+import CardStats from './card-stats.vue'
+import {
+	type CardStats as Stats,
+	compareCards,
+	countFlagged,
+	emptyStats,
+	injectRunResults,
+	plural,
+} from './context'
+import ExpandableCard from './expandable-card.vue'
+import ProjectTable from './project-table.vue'
+
+const props = defineProps<{
+	rows: readonly ProjectFlagRunResult[]
+	/** The same results at the run's own thresholds, to show how tuning changed each count. */
+	originalRows: readonly ProjectFlagRunResult[]
+}>()
+
+const { labels } = injectRunResults()
+
+const search = ref('')
+type SortKey = 'flagged' | 'precision' | 'unique' | 'name'
+const sort = ref<SortKey>(labels.value.size ? 'precision' : 'flagged')
+const expanded = ref(new Set<string>())
+
+function toggle(id: string) {
+	const next = new Set(expanded.value)
+	if (!next.delete(id)) next.add(id)
+	expanded.value = next
+}
+
+type FlagRow = {
+	id: string
+	name: string
+	ruleNames: string[]
+	outcomes: TuningOutcome[]
+	projects: ProjectFlagRunResult[]
+	stats: Stats
+	searchText: string
+}
+
+const flags = computed<FlagRow[]>(() => {
+	const byKey = new Map<
+		string,
+		Pick<FlagRow, 'id' | 'name' | 'projects' | 'stats'> & {
+			rules: Set<string>
+			outcomeSet: Set<TuningOutcome>
+		}
+	>()
+	for (const row of props.rows) {
+		const review = labels.value.get(row.project.id)?.review_outcome
+		const keys = new Set(row.effective_flags.map((flag) => flag.key))
+		for (const flag of row.effective_flags) {
+			let entry = byKey.get(flag.key)
+			if (!entry) {
+				entry = {
+					id: flag.key,
+					name: flag.name ?? flag.key,
+					rules: new Set(),
+					outcomeSet: new Set(),
+					projects: [],
+					stats: emptyStats(),
+				}
+				byKey.set(flag.key, entry)
+			}
+			if (entry.projects.at(-1) === row) continue
+			entry.outcomeSet.add(draftOutcome(flag))
+			entry.projects.push(row)
+			countFlagged(entry.stats, review, keys.size === 1)
+		}
+		const candidates = new Set<string>()
+		for (const rule of Object.values(row.rules)) {
+			for (const flag of rule.flags) {
+				byKey.get(flag.key)?.rules.add(rule.name ?? 'Deleted rule')
+				candidates.add(flag.key)
+			}
+		}
+		for (const key of candidates) {
+			const entry = byKey.get(key)
+			if (entry) entry.stats.candidates++
+		}
+	}
+	for (const row of props.originalRows) {
+		for (const key of new Set(row.effective_flags.map((flag) => flag.key))) {
+			const entry = byKey.get(key)
+			if (entry) entry.stats.original++
+		}
+	}
+	return [...byKey.values()].map(({ rules, outcomeSet, ...entry }) => {
+		const ruleNames = [...rules].sort((a, b) => a.localeCompare(b, 'en'))
+		return {
+			...entry,
+			ruleNames,
+			outcomes: tuningOutcomes.filter((outcome) => outcomeSet.has(outcome)),
+			searchText: [entry.id, entry.name, ...ruleNames].join('\n').toLowerCase(),
+		}
+	})
+})
+
+const sortOptions = computed<ComboboxOption<SortKey>[]>(() => [
+	...(labels.value.size ? [{ value: 'precision' as const, label: 'Lowest precision' }] : []),
+	{ value: 'flagged', label: 'Most flagged' },
+	{ value: 'unique', label: 'Most unique impact' },
+	{ value: 'name', label: 'Name (A–Z)' },
+])
+
+const visibleFlags = computed(() => {
+	const term = search.value.trim().toLowerCase()
+	return flags.value
+		.filter((flag) => !term || flag.searchText.includes(term))
+		.sort(
+			(a, b) =>
+				compareCards(sort.value, a, b) ||
+				(sort.value === 'name' ? a.name.localeCompare(b.name, 'en') : 0) ||
+				a.id.localeCompare(b.id, 'en'),
+		)
+})
+</script>

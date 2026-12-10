@@ -45,6 +45,7 @@
 						:key="`${result.project.id}:${ruleId}`"
 						:rule="rule"
 						:no-findings="section.noFindings"
+						:original-thresholds="originalThresholds.get(ruleId)"
 						:edit-to="
 							readOnly
 								? undefined
@@ -67,6 +68,7 @@ import { computed } from 'vue'
 
 import { type TuningOutcome, wouldFlag } from '../tuning/resolve-checks'
 import { tuningOutcomeLabels } from '../tuning/run-preview'
+import { injectRunResults } from './context'
 import FlagCard from './flag-card.vue'
 import RuleCard from './rule-card.vue'
 
@@ -76,6 +78,17 @@ const props = defineProps<{
 	tuningOutcome?: TuningOutcome | null
 	originalOutcome?: TuningOutcome | null
 }>()
+const { tuning } = injectRunResults()
+/** Threshold values the run used, by rule and name. */
+const originalThresholds = computed(
+	() =>
+		new Map(
+			tuning.rules.value.map((rule) => [
+				rule.id,
+				Object.fromEntries(rule.parameters.map((parameter) => [parameter.name, parameter.initial])),
+			]),
+		),
+)
 const retainedFlags = computed(
 	() =>
 		props.result?.effective_flags.filter(

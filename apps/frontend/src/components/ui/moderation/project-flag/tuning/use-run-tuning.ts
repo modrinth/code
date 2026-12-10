@@ -268,6 +268,8 @@ export function useRunTuning(
 		applyThresholds,
 		resetThresholds,
 		preview,
+		/** Results at the run's own thresholds. */
+		originalPreview,
 		outcomes,
 		originalOutcomes,
 		outcomeCounts: computed(() => ({
