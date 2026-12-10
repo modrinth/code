@@ -12,7 +12,11 @@ import {
 import { watch } from 'vue'
 
 import DisclosureToggleCard from '../DisclosureToggleCard.vue'
-import type { DisclosureCardMetaProps, DisclosureLockStatus, PaidFeaturesDisclosure } from '../types'
+import type {
+	DisclosureCardMetaProps,
+	DisclosureLockStatus,
+	PaidFeaturesDisclosure,
+} from '../types'
 
 const model = defineModel<PaidFeaturesDisclosure>({ required: true })
 

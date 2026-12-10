@@ -1,11 +1,13 @@
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::util::MinecraftMeta;
 use crate::util::error::ApiContext as _;
-use crate::util::temporal::TemporalClient;
 use std::any::type_name;
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-use crate::auth::checks::{filter_visible_versions, is_visible_project};
+use crate::auth::checks::{
+    filter_visible_versions, is_review_visible_project, is_visible_project,
+};
 use crate::auth::{filter_visible_projects, get_user_from_headers};
 use crate::database::models::notification_item::NotificationBuilder;
 use crate::database::models::project_item::{
@@ -27,8 +29,8 @@ use crate::models::notifications::NotificationBody;
 use crate::models::pats::Scopes;
 use crate::models::projects::{
     ApprovalReason, LegacyProjectStatus, MonetizationStatus, Project,
-    ProjectDelta, ProjectHistoryEntry, ProjectReviewOutcome, ProjectVisibility,
-    ReviewOutcomeReason, SideTypesMigrationReviewStatus,
+    ProjectDelta, ProjectHistoryEntry, ProjectVisibility, ReviewOutcome,
+    ReviewOutcomeReason, SetReviewOutcome, SideTypesMigrationReviewStatus,
 };
 use crate::models::teams::{DEFAULT_ROLE, ProjectPermissions};
 use crate::models::threads::MessageBody;
@@ -220,7 +222,7 @@ pub async fn random_projects_get(
             .await
             .internal_context("fetching projects by ID")?
             .into_iter()
-            .map(Project::from)
+            .map(|project| Project::from_db_for_viewer(project, false))
             .collect::<Vec<_>>();
 
     Ok(HttpResponse::Ok().json(projects_data))
@@ -412,7 +414,16 @@ pub async fn project_get_internal(
             .await
             .internal_context("failed to check project visibility")?
     {
-        return Ok(web::Json(Project::from(data)));
+        let can_view_review =
+            is_review_visible_project(&data.inner, &user_option, &ro_pool)
+                .await
+                .internal_context(
+                    "failed to check project review visibility",
+                )?;
+        return Ok(web::Json(Project::from_db_for_viewer(
+            data,
+            can_view_review,
+        )));
     }
     Err(ApiError::NotFound(anyhow!("resource not found")))
 }
@@ -463,7 +474,7 @@ pub struct EditProject {
         Option<Option<crate::models::v2::projects::ProjectStatus>>,
     pub visibility: Option<ProjectVisibility>,
     pub in_review: Option<bool>,
-    pub review_outcome: Option<ProjectReviewOutcome>,
+    pub review_outcome: Option<SetReviewOutcome>,
     #[validate(length(max = 65536))]
     pub review_reason: Option<String>,
     #[serde(
@@ -531,31 +542,23 @@ impl EditProject {
                 self.visibility = Some(visibility);
                 if moderator {
                     self.in_review = Some(false);
-                    self.review_outcome = Some(ProjectReviewOutcome::Approved);
+                    self.review_outcome = Some(SetReviewOutcome::Approved);
                 }
             } else {
                 match status {
                     ProjectStatus::Processing => {
                         self.in_review = Some(true);
-                        if moderator {
-                            self.review_outcome =
-                                Some(ProjectReviewOutcome::NeverReviewed);
-                        }
                     }
                     ProjectStatus::Draft => {
                         self.in_review = Some(false);
-                        if moderator {
-                            self.review_outcome =
-                                Some(ProjectReviewOutcome::NeverReviewed);
-                        }
                     }
                     ProjectStatus::Rejected | ProjectStatus::Withheld => {
                         self.in_review = Some(false);
                         self.review_outcome =
                             Some(if status == ProjectStatus::Rejected {
-                                ProjectReviewOutcome::Rejected
+                                SetReviewOutcome::Rejected
                             } else {
-                                ProjectReviewOutcome::Withheld
+                                SetReviewOutcome::Withheld
                             });
                     }
                     _ => {
@@ -586,7 +589,7 @@ pub async fn project_edit(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     if let Some(response) = crate::routes::redirect_ref(
         &req,
@@ -611,7 +614,7 @@ pub async fn project_edit(
         session_queue,
         search_state,
         false,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -626,7 +629,7 @@ pub async fn project_edit_internal(
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
     sync_archival_disclosure: bool,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -675,7 +678,7 @@ pub async fn project_edit_internal(
         )));
     };
 
-    let submit_for_review = new_project.in_review == Some(true)
+    let mut submit_for_review = new_project.in_review == Some(true)
         || new_project.status
             == Some(crate::models::v2::projects::ProjectStatus::Processing);
 
@@ -705,9 +708,18 @@ pub async fn project_edit_internal(
         ProjectVisibility::from_string(&locked_project.visibility);
     project_item.inner.in_review = locked_project.in_review;
     project_item.inner.review_outcome =
-        ProjectReviewOutcome::from_string(&locked_project.review_outcome);
+        ReviewOutcome::from_string(&locked_project.review_outcome);
     new_project
         .apply_legacy_state(user.scopes.contains(Scopes::MODERATION_WRITE))?;
+    let moderator = user.scopes.contains(Scopes::MODERATION_WRITE);
+    if !moderator
+        && new_project.in_review == Some(true)
+        && project_item.inner.review_outcome == ReviewOutcome::Approved
+    {
+        return Err(ApiError::Auth(anyhow!(
+            "project is already approved; only moderators may resubmit it for review"
+        )));
+    }
     if new_project.review_reason.is_some()
         && new_project.review_outcome.is_none()
     {
@@ -719,6 +731,12 @@ pub async fn project_edit_internal(
     let original_review_outcome = project_item.inner.review_outcome;
     let originally_searchable = project_item.inner.is_searchable();
     project_item.inner.slug = locked_project.slug;
+
+    if original_in_review {
+        // Submitting for review while already in review is a no-op; other edits
+        // in the request still apply
+        submit_for_review = false;
+    }
 
     let validate_for_review =
         submit_for_review && !user.scopes.contains(Scopes::MODERATION_WRITE);
@@ -829,13 +847,13 @@ pub async fn project_edit_internal(
         }
         project_item.inner.visibility = visibility;
     }
-    if let Some(outcome) = new_project.review_outcome {
+    if let Some(outcome) = new_project.review_outcome.map(ReviewOutcome::from) {
         let new_status = mutation::legacy_status(
             project_item.inner.visibility,
             false,
             outcome,
         );
-        if outcome == ProjectReviewOutcome::Approved
+        if outcome == ReviewOutcome::Approved
             && !project_item.inner.is_approved()
         {
             let reason =
@@ -914,9 +932,9 @@ pub async fn project_edit_internal(
         project_item.inner.review_outcome = outcome;
         project_item.inner.in_review = false;
     }
-    if new_project.in_review == Some(false)
-        && new_project.review_outcome.is_none()
-    {
+    let cancel_review = new_project.in_review == Some(false)
+        && new_project.review_outcome.is_none();
+    if cancel_review {
         sqlx::query!(
             "UPDATE mods SET in_review = FALSE WHERE id = $1",
             id as db_ids::DBProjectId
@@ -993,7 +1011,7 @@ pub async fn project_edit_internal(
 
             NotificationBuilder {
                 body: if new_project.review_outcome
-                    == Some(ProjectReviewOutcome::Approved)
+                    == Some(SetReviewOutcome::Approved)
                 {
                     NotificationBody::ProjectStatusApproved {
                         project_id: project_item.inner.id.into(),
@@ -1015,9 +1033,16 @@ pub async fn project_edit_internal(
 
         ThreadMessageBuilder {
             author_id: Some(user.user.id.into()),
-            body: MessageBody::StatusChange {
-                new_status,
-                old_status,
+            body: if cancel_review && original_in_review {
+                MessageBody::ReviewWithdrawn {
+                    new_status,
+                    old_status,
+                }
+            } else {
+                MessageBody::StatusChange {
+                    new_status,
+                    old_status,
+                }
             },
             thread_id: project_item.thread_id,
             hide_identity: user.scopes.contains(Scopes::MODERATION_WRITE),
@@ -1605,7 +1630,7 @@ pub async fn project_edit_internal(
         &pool,
         &redis,
         Some(&user),
-        temporal,
+        mutations,
     )
     .await?;
 
@@ -1720,8 +1745,8 @@ async fn submit_project_for_review(
     .await
     .internal_context("querying database for `project_edit_internal`")?;
 
-    if state.review_outcome() == ProjectReviewOutcome::Approved
-        && project.inner.review_outcome != ProjectReviewOutcome::Approved
+    if state.review_outcome() == ReviewOutcome::Approved
+        && project.inner.review_outcome != ReviewOutcome::Approved
     {
         return Ok(true);
     }
@@ -2177,7 +2202,7 @@ pub async fn projects_edit_route(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     let project_refs = serde_json::from_str::<Vec<String>>(&ids.ids)
         .request_context("deserializing project references")?;
@@ -2203,7 +2228,7 @@ pub async fn projects_edit_route(
         redis,
         session_queue,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -2216,7 +2241,7 @@ pub async fn projects_edit(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -2350,7 +2375,7 @@ pub async fn projects_edit(
         }
 
         if let Some(links) = &bulk_edit_project.link_urls {
-            let mut candidate = Project::from(project.clone());
+            let mut candidate = Project::from_db_unredacted(project.clone());
             validate::apply_link_changes(&mut candidate, links);
             let nags = crate::validate::project::validate_link_fields(
                 &candidate,
@@ -2474,7 +2499,7 @@ pub async fn projects_edit(
         &pool,
         &redis,
         Some(&user),
-        temporal,
+        mutations,
     )
     .await?;
 
@@ -2596,7 +2621,7 @@ pub async fn project_icon_edit(
     payload: web::Payload,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     if let Some(response) = crate::routes::redirect_ref(
         &req,
@@ -2621,7 +2646,7 @@ pub async fn project_icon_edit(
         payload,
         session_queue,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -2636,7 +2661,7 @@ pub async fn project_icon_edit_internal(
     mut payload: web::Payload,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -2739,7 +2764,7 @@ pub async fn project_icon_edit_internal(
         &pool,
         &redis,
         Some(&user),
-        temporal,
+        mutations,
     )
     .await?;
 
@@ -2782,7 +2807,7 @@ pub async fn delete_project_icon(
     file_host: web::Data<dyn FileHost>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     if let Some(response) = crate::routes::redirect_ref(
         &req,
@@ -2805,7 +2830,7 @@ pub async fn delete_project_icon(
         file_host,
         session_queue,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -2818,7 +2843,7 @@ pub async fn delete_project_icon_internal(
     file_host: web::Data<dyn FileHost>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -2891,7 +2916,7 @@ pub async fn delete_project_icon_internal(
         &pool,
         &redis,
         Some(&user),
-        temporal,
+        mutations,
     )
     .await?;
 
@@ -2949,7 +2974,7 @@ pub async fn add_gallery_item(
     payload: web::Payload,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     if let Some(response) = crate::routes::redirect_ref(
         &req,
@@ -2975,7 +3000,7 @@ pub async fn add_gallery_item(
         payload,
         session_queue,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -2991,7 +3016,7 @@ pub async fn add_gallery_item_internal(
     mut payload: web::Payload,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     item.validate()
         .map_err(|err| anyhow!(err))
@@ -3160,7 +3185,7 @@ pub async fn add_gallery_item_internal(
         &pool,
         &redis,
         Some(&user),
-        temporal,
+        mutations,
     )
     .await?;
     search_state
@@ -3213,7 +3238,7 @@ pub async fn edit_gallery_item(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     edit_gallery_item_internal(
         req,
@@ -3222,7 +3247,7 @@ pub async fn edit_gallery_item(
         redis,
         session_queue,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -3234,7 +3259,7 @@ pub async fn edit_gallery_item_internal(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -3399,7 +3424,7 @@ pub async fn edit_gallery_item_internal(
         &pool,
         &redis,
         Some(&user),
-        temporal,
+        mutations,
     )
     .await?;
     search_state
@@ -3432,7 +3457,7 @@ pub async fn delete_gallery_item(
     file_host: web::Data<dyn FileHost>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     delete_gallery_item_internal(
         req,
@@ -3442,7 +3467,7 @@ pub async fn delete_gallery_item(
         file_host,
         session_queue,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -3455,7 +3480,7 @@ pub async fn delete_gallery_item_internal(
     file_host: web::Data<dyn FileHost>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -3548,7 +3573,7 @@ pub async fn delete_gallery_item_internal(
         &pool,
         &redis,
         Some(&user),
-        temporal,
+        mutations,
     )
     .await?;
 
@@ -3582,7 +3607,7 @@ pub async fn project_delete(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     if let Some(response) = crate::routes::redirect_ref(
         &req,
@@ -3604,7 +3629,7 @@ pub async fn project_delete(
         redis,
         session_queue,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await?;
     Ok(HttpResponse::NoContent().finish())
@@ -3617,7 +3642,7 @@ pub async fn project_delete_internal(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     search_state: web::Data<SearchState>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<(), ApiError> {
     let user = get_user_from_headers(
         &req,
@@ -3691,11 +3716,11 @@ pub async fn project_delete_internal(
     .await
     .internal_context("locking project for deletion")?;
     let original_review_outcome =
-        ProjectReviewOutcome::from_string(&locked_project.review_outcome);
+        ReviewOutcome::from_string(&locked_project.review_outcome);
     let original_in_review = locked_project.in_review;
     let original_slug = locked_project.slug;
 
-    if original_review_outcome == ProjectReviewOutcome::Approved {
+    if original_review_outcome == ReviewOutcome::Approved {
         crate::auth::validate::require_privileged_token(
             &req,
             &mut transaction,
@@ -3716,7 +3741,7 @@ pub async fn project_delete_internal(
     // rejected & withheld projects are transferred to ghost so moderation data is preserved
     if matches!(
         original_review_outcome,
-        ProjectReviewOutcome::Rejected | ProjectReviewOutcome::Withheld
+        ReviewOutcome::Rejected | ReviewOutcome::Withheld
     ) {
         let deleted_user: db_ids::DBUserId = DELETED_USER.into();
 
@@ -3865,7 +3890,7 @@ pub async fn project_delete_internal(
             &pool,
             &redis,
             Some(&user),
-            temporal,
+            mutations,
         )
         .await?;
 
@@ -4313,15 +4338,12 @@ mod legacy_state_tests {
     }
 
     #[test]
-    fn moderator_processing_resets_outcome_without_changing_visibility() {
+    fn moderator_processing_preserves_outcome_and_visibility() {
         let mut request = edit(serde_json::json!({"status": "processing"}));
         request.apply_legacy_state(true).unwrap();
         assert_eq!(request.in_review, Some(true));
         assert_eq!(request.visibility, None);
-        assert_eq!(
-            request.review_outcome,
-            Some(ProjectReviewOutcome::NeverReviewed)
-        );
+        assert_eq!(request.review_outcome, None);
     }
 
     #[test]
@@ -4334,14 +4356,19 @@ mod legacy_state_tests {
     }
 
     #[test]
-    fn moderator_draft_resets_outcome() {
+    fn moderator_draft_only_leaves_review() {
         let mut request = edit(serde_json::json!({"status": "draft"}));
         request.apply_legacy_state(true).unwrap();
         assert_eq!(request.in_review, Some(false));
-        assert_eq!(
-            request.review_outcome,
-            Some(ProjectReviewOutcome::NeverReviewed)
+        assert_eq!(request.review_outcome, None);
+    }
+
+    #[test]
+    fn never_reviewed_cannot_be_assigned() {
+        let request = serde_json::from_value::<EditProject>(
+            serde_json::json!({"review_outcome": "never_reviewed"}),
         );
+        assert!(request.is_err());
     }
 
     #[test]
@@ -4349,10 +4376,7 @@ mod legacy_state_tests {
         let mut request = edit(serde_json::json!({"status": "private"}));
         request.apply_legacy_state(true).unwrap();
         assert_eq!(request.visibility, Some(ProjectVisibility::Private));
-        assert_eq!(
-            request.review_outcome,
-            Some(ProjectReviewOutcome::Approved)
-        );
+        assert_eq!(request.review_outcome, Some(SetReviewOutcome::Approved));
         assert_eq!(request.in_review, Some(false));
     }
 

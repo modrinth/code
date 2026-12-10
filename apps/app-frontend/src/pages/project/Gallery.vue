@@ -4,12 +4,7 @@
 		class="grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4"
 		@preview="expandImage"
 	/>
-	<ImageViewerEditor
-		ref="galleryViewer"
-		:items="galleryViewerItems"
-		editor="disabled"
-		@navigate="trackGalleryNavigation"
-	>
+	<ImageViewerEditor ref="galleryViewer" :items="galleryViewerItems" editor="disabled">
 		<template #actions="{ item }">
 			<Button
 				type="quiet"
@@ -28,8 +23,6 @@ import { ExternalIcon } from '@modrinth/assets'
 import { Button, GalleryGrid, ImageViewerEditor } from '@modrinth/ui'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { computed, ref } from 'vue'
-
-import { trackEvent } from '@/helpers/analytics'
 
 const MC_SERVER_BANNER_NAME = '__mc_server_banner__'
 
@@ -57,16 +50,5 @@ const galleryViewerItems = computed(() =>
 
 function expandImage(index) {
 	galleryViewer.value?.show(index)
-	trackEvent('GalleryImageExpand', {
-		project_id: props.project.id,
-		url: filteredGallery.value[index].url,
-	})
-}
-
-function trackGalleryNavigation(item, _index, direction) {
-	trackEvent(direction === 'next' ? 'GalleryImageNext' : 'GalleryImagePrevious', {
-		project_id: props.project.id,
-		url: item.id,
-	})
 }
 </script>

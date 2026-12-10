@@ -4,6 +4,7 @@ use crate::state::{
     ProjectType, State,
 };
 use dashmap::DashMap;
+use std::collections::HashMap;
 
 #[tracing::instrument]
 pub async fn sync_content_files(
@@ -101,6 +102,14 @@ pub async fn get_linked_modpack_content(
         &state,
     )
     .await
+}
+
+#[tracing::instrument]
+pub async fn get_linked_modpack_content_counts(
+    instance_id: &str,
+) -> crate::Result<HashMap<ProjectType, u32>> {
+    let state = State::get().await?;
+    crate::state::count_linked_modpack_content(instance_id, &state).await
 }
 
 #[tracing::instrument]

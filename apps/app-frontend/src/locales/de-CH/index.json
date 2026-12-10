@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Ignorieren"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Details anzeigen"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Instanz öffnen"
   },
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Download-Manager"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Kopiert"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Debuginformationen anzeigen"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Sicherungsordner öffnen"
@@ -804,7 +813,7 @@
     "message": "{name} teilen"
   },
   "app.instance.share.invite-modal.user-limit-reached": {
-    "message": "Diese Instanz hat das Nutzerlimit von {limit} erreicht."
+    "message": "Diese Instanz hat das Benutzerlimit von {limit} erreicht."
   },
   "app.instance.share.limit-reached.description": {
     "message": "Du hast bereits das Maximum von {limit} Instanzen geteilt."
@@ -891,7 +900,7 @@
     "message": "das verknüpfte Konto"
   },
   "app.instance.shared-instance-wrong-account.owner-admonition-body-v2": {
-    "message": "um diese geteilte Instanz zu verwalten. Du wirst keine Updates an Nutzer senden können."
+    "message": "um diese geteilte Instanz zu verwalten. Du wirst keine Updates an Benutzer senden können."
   },
   "app.instance.shared-instance-wrong-account.sign-in-as-label": {
     "message": "Anmelden als"
@@ -1543,9 +1552,6 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Aktualisierung erforderlich"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Zum Spielen von {name} ist eine Aktualisierung erforderlich. Bitte aktualisiere auf die neueste Version, um das Spiel zu starten."
   },
   "app.nav.add-account": {
     "message": "Konto hinzufügen"
@@ -2498,6 +2504,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Feindliche Kreaturen"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Verbesserter Nebel"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Verbesserte Transparenz"
   },
@@ -2672,6 +2681,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Schnellaktionen"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Rezept/Handel wiederholen"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Rechts"
   },
@@ -2794,6 +2806,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Spieler"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "DXGI bevorzugen"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Chunk-Aktualisierungen priorisieren"
@@ -2949,16 +2964,31 @@
     "message": "Discord Rich Presence"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth sammelt anonymisierte Analyse- und Nutzungsdaten, um unsere Nutzererfahrung zu verbessern und deine Erfahrung anzupassen. Wenn du diese Option deaktivierst, entscheidest du dich dagegen und deine Daten werden nicht mehr gesammelt."
+    "message": "Modrinth erfasst Analyse- und Nutzungsdaten, etwa welche Funktionen verwendet werden, um die App zu verbessern. Diese Daten werden nicht mit deinem Namen, deiner E-Mail-Adresse oder deinem Modrinth-Konto verknüpft. Wenn du diese Option deaktivierst, widersprichst du der Erfassung und deine Daten werden nicht mehr erfasst."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Telemetrie aktivieren"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "Die Installations-ID ist eine zufällig erzeugte Kennung für diese Installation der Modrinth App. Diese ist nicht mit deinem Namen, deiner E-Mail-Adresse oder deinem Konto verknüpft."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "Installations-ID"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Installations-ID zurücksetzen"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "Installations-ID zurückgesetzt"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetrie"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Zeigt die Aktion \"Details kopieren\" an, während eine Installation in der Warteschlange steht oder ausgeführt wird. Bei fehlgeschlagenen oder abgebrochenen Installationen ist sie immer verfügbar."
+    "message": "Die Aktion „Details einsehen“ anzeigen, während eine Installation in der Warteschlange steht oder ausgeführt wird. Bei fehlgeschlagenen oder unterbrochenen Installationen ist sie jederzeit verfügbar."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Immer Kopierdetails anzeigen"
+    "message": "Immer Details einsehen anzeigen"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "Die App könnte langsamer laden, bis der Cache neu aufgebaut wurde."
@@ -2970,13 +3000,13 @@
     "message": "App-Cache"
   },
   "app.settings.resource-management.app-database-backups.description": {
-    "message": "Backups von wichtigen App-Daten werden hier gespeichert, falls du sie später wiederherstellen musst."
+    "message": "Sicherungen wichtiger App-Daten werden hier gespeichert, falls du sie später wiederherstellen musst."
   },
   "app.settings.resource-management.app-database-backups.open-folder": {
-    "message": "Backups Ordner öffnen"
+    "message": "Sicherungsordner öffnen"
   },
   "app.settings.resource-management.app-database-backups.title": {
-    "message": "App-Daten Backups"
+    "message": "Sicherungen der App-Datenbank"
   },
   "app.settings.resource-management.app-directory.cancel-move": {
     "message": "Verschieben abbrechen"
@@ -3254,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Erneut versuchen"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Einstellungen speichern"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Einstellungen durchsuchen..."
   },
@@ -3274,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Spieleinstellungen"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Du hast ungespeicherte Änderungen."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Synchronisierung von {setting} zwischen Instanzen beenden"
@@ -4082,15 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Ressourcenpaket"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Standardeinstellungen verwalten"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "{setting} auf Standard zurücksetzen"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Auf Standard zurücksetzen"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Spiel"
   },
@@ -4217,9 +4232,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Update-Kanal auswählen"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Deine Instanz verwendet die vorgegebenen Start-Hooks, solange du diese hier nicht überschreibst."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Start-Hooks"
   },
@@ -4279,9 +4291,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "Installationseinstellungen sind nicht verfügbar, solange diese Instanz gesperrt ist."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Deine Instanz verwendet die vorgegebenen Einstellungen für Java und den Arbeitsspeicher, solange du diese hier nicht überschreibst."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Umgebungsvariablen eingeben..."
@@ -4367,17 +4376,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Halte die Mehrspieler-Server dieser Instanz von den synchronisierten Servern getrennt."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Sync-Einstellungen verwalten"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Aktiviere eine Überschreibung, um eine synchronisierte Einstellung für diese Instanz separat beizubehalten."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronisierung"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Deine Instanz verwendet die vorgegebenen Fenstereinstellungen, solange du diese hier nicht überschreibst."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Vollbild"
@@ -4405,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Breite eingeben..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Standardwerte werden verwendet"
   },
   "instance.shared-instance.error.title": {
     "message": "Etwas ist schiefgelaufen"

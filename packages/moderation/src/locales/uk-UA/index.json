@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Додайте зовнішні посилання"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Додайте короткий зміст для привабливого вступу до вашого проєкту."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Додайте короткий зміст"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Заголовки одного рівня не повинні розташовуватися поруч один з одним."
   },

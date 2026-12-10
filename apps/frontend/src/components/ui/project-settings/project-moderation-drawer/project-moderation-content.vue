@@ -39,7 +39,7 @@
 	</template>
 </template>
 <script setup lang="ts">
-import type { Labrinth } from '@modrinth/api-client'
+import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
 import { CheckIcon, EyeOffIcon, ScaleIcon, SpinnerIcon, XIcon } from '@modrinth/assets'
 import {
 	type ButtonMenuAction,
@@ -278,7 +278,7 @@ async function setStatus(status: Labrinth.Projects.v2.ProjectStatus, reviewReaso
 	} catch (error) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: getErrorDescription(error),
+			text: getApiErrorMessage(error),
 			type: 'error',
 		})
 		return false
@@ -286,14 +286,5 @@ async function setStatus(status: Labrinth.Projects.v2.ProjectStatus, reviewReaso
 		await queryClient.invalidateQueries({ queryKey: ['thread', threadId] })
 		stopLoading()
 	}
-}
-
-function getErrorDescription(error: unknown): string {
-	if (typeof error === 'object' && error !== null && 'data' in error) {
-		const data = (error as { data?: { description?: string } }).data
-		if (data?.description) return data.description
-	}
-
-	return error instanceof Error ? error.message : String(error)
 }
 </script>

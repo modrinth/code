@@ -284,7 +284,7 @@
 					:description="
 						formatMessage(
 							isSelf
-									? messages.profileNoProjectsAuthDescription
+								? messages.profileNoProjectsAuthDescription
 								: messages.profileNoPublicProjectsDescription,
 						)
 					"

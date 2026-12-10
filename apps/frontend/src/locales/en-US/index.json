@@ -837,7 +837,7 @@
     "message": "Continue with passkey"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "It was last signed into with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "You last signed in with {method, select, password {a password} passkey {a passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "Reauthenticate"
@@ -849,7 +849,7 @@
     "message": "Sign in with {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} needs to be reauthenticated."
+    "message": "Sign in as {name} to continue"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Send recovery email"
@@ -3827,6 +3827,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Your project has been {status, select, rejected {rejected} withheld {withheld} other {{status}}} by Modrinth's staff. In most cases, you can resubmit for review after addressing the staff's message."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Your submission has been withdrawn."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "You must complete the required steps in the publishing checklist!"
   },
@@ -4234,6 +4237,15 @@
   },
   "project.moderation.title": {
     "message": "Moderation"
+  },
+  "project.moderation.withdraw.button": {
+    "message": "Withdraw from review"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "If your project is not ready, or you no longer want it to be reviewed, you can withdraw it from the review queue. When you submit your project again, you will not retain your current position in the moderation queue."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Withdraw this project from review?"
   },
   "project.modpack-archive-warning.description": {
     "message": "Importing this .mrpack might be broken."
@@ -7303,6 +7315,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "reopened the thread."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "withdrew the project from review."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Latest news from Modrinth"

@@ -7,7 +7,7 @@ use crate::models::ids::{ProjectId, TeamId, ThreadId, VersionId};
 use crate::models::link_platform::LinkPlatform;
 use crate::models::projects::{
     Dependency, License, Link, Loader, ModeratorMessage, MonetizationStatus,
-    Project, ProjectReviewOutcome, ProjectVisibility, Version, VersionFile,
+    Project, ProjectVisibility, ReviewOutcome, Version, VersionFile,
     VersionStatus, VersionType,
 };
 use crate::routes::v2_reroute::{self, capitalize_first};
@@ -48,16 +48,16 @@ impl ProjectStatus {
     pub fn from_state(
         visibility: ProjectVisibility,
         in_review: bool,
-        outcome: ProjectReviewOutcome,
+        outcome: ReviewOutcome,
     ) -> Self {
         if in_review {
             return Self::Processing;
         }
         match outcome {
-            ProjectReviewOutcome::NeverReviewed => Self::Draft,
-            ProjectReviewOutcome::Rejected => Self::Rejected,
-            ProjectReviewOutcome::Withheld => Self::Withheld,
-            ProjectReviewOutcome::Approved => Self::from_visibility(visibility),
+            ReviewOutcome::NeverReviewed => Self::Draft,
+            ReviewOutcome::Rejected => Self::Rejected,
+            ReviewOutcome::Withheld => Self::Withheld,
+            ReviewOutcome::Approved => Self::from_visibility(visibility),
         }
     }
 

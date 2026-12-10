@@ -12,7 +12,7 @@
 						:exclude-project-ids="[currentProjectId]"
 						:placeholder="formatMessage(messages.selectModpack)"
 						:search-placeholder="formatMessage(messages.searchModpacks)"
-					:search-input-id="projectInputId"
+						:search-input-id="projectInputId"
 						:loading-message="formatMessage(commonMessages.loadingLabel)"
 						:no-results-message="formatMessage(messages.noResults)"
 						include-user-unlisted-projects
@@ -30,7 +30,7 @@
 						:placeholder="formatMessage(messages.selectVersion)"
 						:options="versionOptions"
 						:searchable="true"
-					:search-input-id="versionInputId"
+						:search-input-id="versionInputId"
 						:search-placeholder="formatMessage(messages.searchVersions)"
 						:no-options-message="
 							formatMessage(versionsLoading ? commonMessages.loadingLabel : messages.noResults)
@@ -76,6 +76,7 @@
 </template>
 
 <script setup lang="ts">
+import { getApiErrorMessage } from '@modrinth/api-client'
 import { getLoaderIcon } from '@modrinth/assets'
 import {
 	Combobox,
@@ -146,10 +147,9 @@ watch(
 				name: v.name,
 			}))
 		} catch (error: unknown) {
-			const err = error as { data?: { description?: string } }
 			addNotification({
 				title: formatMessage(messages.failedToLoadVersions),
-				text: err.data?.description || String(error),
+				text: getApiErrorMessage(error),
 				type: 'error',
 			})
 		} finally {

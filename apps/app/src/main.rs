@@ -123,6 +123,15 @@ async fn set_restart_after_pending_update(
 // if Tauri app is called with arguments, then those arguments will be treated as commands
 // ie: deep links or filepaths for .mrpacks
 fn main() {
+    match modrinth_sandbox::helper::run_default() {
+        Ok(true) => return,
+        Ok(false) => {}
+        Err(error) => {
+            eprintln!("Error running sandbox helper: {error:?}");
+            std::process::exit(1);
+        }
+    }
+
     theseus::install_crypto_provider();
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -368,6 +377,18 @@ fn main() {
                 {
                     tracing::warn!(
                         "Failed to flush pending Minecraft skin change before exit: {error}"
+                    );
+                }
+
+                if matches!(&event, tauri::RunEvent::ExitRequested { .. })
+                    && !tauri::async_runtime::block_on(
+                        theseus::analytics::drain_events(
+                            std::time::Duration::from_secs(2),
+                        ),
+                    )
+                {
+                    tracing::warn!(
+                        "Failed to send queued analytics events before exit"
                     );
                 }
 

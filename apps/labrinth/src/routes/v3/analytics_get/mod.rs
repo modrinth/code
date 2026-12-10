@@ -30,7 +30,10 @@ use serde::{Deserialize, Serialize};
 use crate::{
     auth::{
         AuthenticationError,
-        checks::{filter_visible_project_ids, filter_visible_version_ids},
+        checks::{
+            filter_review_visible_project_ids, filter_visible_project_ids,
+            filter_visible_version_ids,
+        },
         get_user_from_headers,
     },
     database::{
@@ -516,12 +519,25 @@ async fn fetch_response_projects(
 
     filter_response_project_ids(time_slices, &visible_project_ids);
 
+    let review_visible_project_ids = filter_review_visible_project_ids(
+        projects.iter().map(|project| &project.inner).collect(),
+        &Some(user.clone()),
+        pool,
+    )
+    .await
+    .api_context("filtering review-visible project ids")?;
+
     Ok(projects
         .into_iter()
         .filter(|project| visible_project_ids.contains(&project.inner.id))
         .map(|project| {
             let project_id = project.inner.id.into();
-            (project_id, Project::from(project))
+            let can_view_review =
+                review_visible_project_ids.contains(&project.inner.id);
+            (
+                project_id,
+                Project::from_db_for_viewer(project, can_view_review),
+            )
         })
         .collect())
 }
@@ -610,7 +626,7 @@ async fn fetch_project_status_change_events(
         INNER JOIN threads t ON t.id = tm.thread_id
         WHERE
             t.mod_id = ANY($1)
-            AND tm.body->>'type' = 'status_change'
+            AND tm.body->>'type' IN ('status_change', 'auto_approval')
             AND tm.created >= $2
             AND tm.created < $3
         "#,
@@ -627,10 +643,15 @@ async fn fetch_project_status_change_events(
     Ok(rows
         .into_iter()
         .filter_map(|row| {
-            let MessageBody::StatusChange {
+            let (MessageBody::StatusChange {
                 old_status,
                 new_status,
-            } = row.body.0
+            }
+            | MessageBody::AutoApproval {
+                old_status,
+                new_status,
+                ..
+            }) = row.body.0
             else {
                 return None;
             };

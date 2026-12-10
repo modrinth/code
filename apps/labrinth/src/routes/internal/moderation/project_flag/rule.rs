@@ -8,11 +8,14 @@ use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
 use crate::database::models::project_flag_item::{
-    DBProjectFlagRunResult, ProjectFlagRunResults, ProjectRuleParams,
+    DBProjectFlagRunResult, ProjectFlagRunResultFilters,
+    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectRuleParams,
 };
-use crate::database::models::{DBProject, DBProjectFlagRule, ProjectFlagRunId};
+use crate::database::models::{
+    DBProject, DBProjectFlagRule, DBProjectFlagRunId,
+};
 use crate::database::{PgPool, ReadOnlyPgPool};
-use crate::models::ids::{ProjectFlagRuleId, ProjectId};
+use crate::models::ids::{ProjectFlagRuleId, ProjectFlagRunId, ProjectId};
 use crate::models::pats::Scopes;
 
 use crate::queue::moderation::project_flag::{
@@ -95,10 +98,8 @@ pub async fn list_rules(
     .await
     .auth_context("authenticating moderator")?;
 
-    if query.limit == 0 || query.limit > 200 {
-        return Err(ApiError::Request(anyhow!(
-            "`limit` must be between 1 and 200"
-        )));
+    if query.limit == 0 {
+        return Err(ApiError::Request(anyhow!("`limit` must be at least 1")));
     }
     let rules = DBProjectFlagRule::list(
         i64::from(query.limit),
@@ -157,6 +158,11 @@ pub struct CreateRule {
     pub name: String,
     #[validate(nested)]
     pub params: ProjectRuleParams,
+    /// Whether the rule is included in the next frozen ruleset, i.e. the next
+    /// run or deployment. Defaults to `true` on creation; when omitted on
+    /// update, the current value is kept.
+    #[serde(default)]
+    pub enabled: Option<bool>,
 }
 
 #[utoipa::path(
@@ -192,6 +198,7 @@ pub async fn create_rule(
     let rule = DBProjectFlagRule::create(
         &body.name,
         &body.params,
+        body.enabled.unwrap_or(true),
         user.user.id.into(),
         &pool,
     )
@@ -237,6 +244,7 @@ pub async fn update_rule(
         path.into_inner().into(),
         &body.name,
         &body.params,
+        body.enabled,
         user.user.id.into(),
         &pool,
     )
@@ -280,15 +288,18 @@ pub async fn delete_rule(
     Ok(())
 }
 
-#[derive(Deserialize, utoipa::IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Deserialize, utoipa::ToSchema)]
 pub struct ListRunResults {
     #[serde(default = "default_results_limit")]
-    #[param(default = 25, minimum = 1)]
+    #[schema(default = 25, minimum = 1, maximum = 200)]
     pub limit: u32,
     #[serde(default)]
-    #[param(default = 0)]
+    #[schema(default = 0)]
     pub offset: u32,
+    #[serde(default)]
+    pub sort: ProjectFlagRunResultSort,
+    #[serde(flatten)]
+    pub filters: ProjectFlagRunResultFilters,
 }
 
 fn default_results_limit() -> u32 {
@@ -297,10 +308,13 @@ fn default_results_limit() -> u32 {
 
 /// List completed project evaluations for a project flag run.
 #[utoipa::path(
+    get,
+    path = "/rules/run/{id}/results",
     context_path = "/moderation/project-flag",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    params(("id" = ProjectFlagRunId, Path), ListRunResults),
+    params(("id" = ProjectFlagRunId, Path)),
+    request_body = ListRunResults,
     responses(
         (status = OK, body = ProjectFlagRunResults),
         (status = BAD_REQUEST),
@@ -309,11 +323,11 @@ fn default_results_limit() -> u32 {
         (status = NOT_FOUND)
     )
 )]
-#[get("/rules/run/{id}/results")]
+#[actix_web::query("/rules/run/{id}/results")]
 pub async fn list_run_results(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
-    query: web::Query<ListRunResults>,
+    body: web::Json<ListRunResults>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -328,19 +342,31 @@ pub async fn list_run_results(
     .await
     .auth_context("authenticating moderator")?;
 
-    if query.limit == 0 || query.limit > 200 {
+    if body.limit == 0 || body.limit > 200 {
         return Err(ApiError::Request(anyhow!(
             "`limit` must be between 1 and 200"
         )));
     }
+    let id = path.into_inner().into();
+    let summary = run::summary(&ro_pool, id)
+        .await
+        .internal_context("fetching project flag run summary")?;
     let mut results = DBProjectFlagRunResult::list(
-        path.into_inner(),
-        i64::from(query.limit),
-        i64::from(query.offset),
+        id,
+        i64::from(body.limit),
+        i64::from(body.offset),
+        &body.filters,
+        &body.sort,
         &ro_pool,
     )
     .await
     .internal_context("listing project flag run results")?;
+    if let Some(summary) = summary {
+        results.flag_counts = Some(summary.flag_counts);
+        results.total_flagged = Some(summary.total_flagged);
+        results.total_by_outcome = Some(summary.total_by_outcome);
+        results.total_errors = Some(summary.total_errors);
+    }
     for result in &mut results.results {
         result.error = result.error.take().map(|message| {
             message
@@ -369,6 +395,36 @@ pub async fn list_run_results(
             .collect();
     }
     Ok(web::Json(results))
+}
+
+// utoipa's route macro cannot represent QUERY, so register its operation explicitly.
+impl utoipa_actix_web::OpenApiFactory for list_run_results {
+    fn paths(&self) -> utoipa::openapi::path::Paths {
+        use utoipa::Path;
+
+        let mut operation = __path_list_run_results::operation();
+        operation.tags = Some(vec!["moderation".to_owned()]);
+        utoipa::openapi::path::PathsBuilder::new()
+            .path(
+                __path_list_run_results::path(),
+                utoipa::openapi::path::PathItemBuilder::new()
+                    .query(Some(operation))
+                    .build(),
+            )
+            .build()
+    }
+
+    fn schemas(
+        &self,
+        schemas: &mut Vec<(
+            String,
+            utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
+        )>,
+    ) {
+        <__path_list_run_results as utoipa::__dev::SchemaReferences>::schemas(
+            schemas,
+        );
+    }
 }
 
 #[derive(serde::Serialize, utoipa::ToSchema)]
@@ -451,22 +507,18 @@ pub async fn list_runs(
             "`limit` must be between 1 and 200"
         )));
     }
-    let runs = run::list(
-        &temporal,
-        usize::from(query.limit),
-        query.offset as usize,
-        false,
-    )
-    .await
-    .internal_context("listing project flag runs")?;
+    let runs =
+        run::list(&ro_pool, usize::from(query.limit), query.offset as usize)
+            .await
+            .internal_context("listing project flag runs")?;
     Ok(web::Json(
-        ProjectFlagRunResponse::from_runs(runs, &ro_pool)
+        ProjectFlagRunResponse::from_runs(runs, &temporal, &ro_pool)
             .await
             .internal_context("aggregating project flag run counts")?,
     ))
 }
 
-/// Returns null when execution history is unavailable (deleted or past Temporal retention).
+/// Returns null when the run does not exist.
 #[utoipa::path(
     context_path = "/moderation/project-flag", tag = "moderation",
     security(("bearer_auth" = [])), params(("id" = ProjectFlagRunId, Path)),
@@ -490,28 +542,39 @@ pub async fn get_run(
     )
     .await
     .auth_context("authenticating moderator")?;
-    let Some(run) = run::describe(&temporal.client, path.into_inner())
+    let Some(run) = run::describe(&ro_pool, path.into_inner().into())
         .await
         .internal_context("describing project flag run")?
     else {
         return Ok(web::Json(None));
     };
-    let response = ProjectFlagRunResponse::from_runs(vec![run], &ro_pool)
-        .await
-        .internal_context("aggregating project flag run counts")?
-        .pop();
-    Ok(web::Json(response))
+    let response =
+        ProjectFlagRunResponse::from_run_with_state(run, &temporal, &ro_pool)
+            .await
+            .internal_context("aggregating project flag run counts")?;
+    Ok(web::Json(Some(response)))
+}
+
+#[derive(Deserialize, utoipa::ToSchema)]
+pub struct StartRun {
+    /// Project IDs to scan. If empty or omitted, every project in the review
+    /// queue is scanned.
+    #[serde(default)]
+    #[schema(default = json!([]))]
+    pub project_ids: Vec<ProjectId>,
 }
 
 #[utoipa::path(
     context_path = "/moderation/project-flag",
     tag = "moderation",
     security(("bearer_auth" = [])),
+    request_body = StartRun,
     responses((status = OK, body = ProjectFlagRunResponse))
 )]
 #[post("/rules/run")]
 pub async fn start_run(
     req: HttpRequest,
+    body: web::Json<StartRun>,
     temporal: web::Data<TemporalClient>,
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
@@ -527,14 +590,20 @@ pub async fn start_run(
     .await
     .auth_context("authenticating moderator")?;
 
-    let project_ids =
+    let project_ids = if body.project_ids.is_empty() {
         sqlx::query_scalar!(r#"SELECT id FROM mods WHERE in_review"#)
             .fetch_all(&**pool)
             .await
             .internal_context("fetching queued project IDs")?
             .into_iter()
             .map(crate::database::models::DBProjectId)
-            .collect();
+            .collect()
+    } else {
+        body.project_ids
+            .iter()
+            .map(|id| crate::database::models::DBProjectId::from(*id))
+            .collect()
+    };
     let mut transaction = pool
         .begin()
         .await
@@ -545,31 +614,39 @@ pub async fn start_run(
     )
     .await
     .internal_context("freezing project flag run ruleset")?;
+    let id = crate::database::models::ids::generate_project_flag_run_id(
+        &mut transaction,
+    )
+    .await
+    .internal_context("generating project flag run ID")?;
     transaction
         .commit()
         .await
         .internal_context("committing project flag run ruleset")?;
-    let id = ProjectFlagRunId(uuid::Uuid::now_v7());
-    let input = run::RunInput::new(
+    run::start(
+        &temporal,
+        &pool,
         id,
-        project_ids,
-        run::ProjectFlagRunUser {
-            id: user.user.id,
-            username: user.user.username.clone(),
-        },
         ruleset_id,
-    );
-    run::start(&temporal, input).await.internal_context(format!(
-        "starting project flag run {}; check Temporal workflow `{}` before retrying an ambiguous start", id.0, run::workflow_id(id)
+        project_ids,
+        user.user.id.into(),
+    )
+    .await
+    .internal_context(format!(
+        "starting project flag run {}; check Temporal workflow `{}` before retrying an ambiguous start",
+        ProjectFlagRunId::from(id),
+        run::workflow_id(id)
     ))?;
-    let run = run::describe(&temporal.client, id)
+    let ro_pool = ReadOnlyPgPool::from((**pool).clone());
+    let run = run::describe(&ro_pool, id)
         .await
         .internal_context("describing started project flag run")?
         .not_found_context("started project flag run not found")?;
-    let mut responses = ProjectFlagRunResponse::from_runs(vec![run], &pool)
-        .await
-        .internal_context("aggregating project flag run counts")?;
-    Ok(web::Json(responses.remove(0)))
+    let response =
+        ProjectFlagRunResponse::from_run_with_state(run, &temporal, &ro_pool)
+            .await
+            .internal_context("aggregating project flag run counts")?;
+    Ok(web::Json(response))
 }
 
 /// Delete a run, its results, and its inactive flags, preserving active flags.
@@ -598,10 +675,13 @@ pub async fn delete_run(
     )
     .await
     .auth_context("authenticating moderator")?;
-    let id = path.into_inner();
-    run::delete(&temporal, &pool, id)
+    let id = path.into_inner().into();
+    let deleted = run::delete(&temporal, &pool, id)
         .await
         .internal_context("deleting project flag run")?;
+    if !deleted {
+        return Err(ApiError::NotFound(anyhow!("project flag run not found")));
+    }
     Ok(())
 }
 
@@ -658,7 +738,6 @@ pub async fn get_deployment(
 pub async fn deploy_run(
     req: HttpRequest,
     path: web::Path<ProjectFlagRunId>,
-    temporal: web::Data<TemporalClient>,
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -672,24 +751,25 @@ pub async fn deploy_run(
     )
     .await
     .auth_context("authenticating moderator")?;
+    let id: DBProjectFlagRunId = path.into_inner().into();
     let mut transaction = pool
         .begin()
         .await
         .internal_context("starting project flag deployment")?;
-    let run = run::describe(&temporal.client, path.into_inner())
-        .await
-        .internal_context("describing project flag run for deployment")?
-        .not_found_context(
-            "project flag run not found or temporal history expired",
-        )?;
-    if run.status != run::RunStatus::Completed {
+    let run = sqlx::query!(
+        r#"SELECT ruleset_id, completed_at FROM project_flag_runs WHERE id = $1 FOR SHARE"#,
+        id.0,
+    )
+    .fetch_optional(&mut transaction)
+    .await
+    .internal_context("fetching project flag run for deployment")?
+    .not_found_context("project flag run not found")?;
+    if run.completed_at.is_none() {
         return Err(ApiError::Request(anyhow!(
             "only completed runs can be deployed"
         )));
     }
-    let ruleset_id = run
-        .ruleset_id
-        .request_context("run has no frozen ruleset")?;
+    let ruleset_id = run.ruleset_id;
     let user_id = crate::database::models::DBUserId::from(user.user.id);
     let deployment =
         deploy_ruleset(ruleset_id, user_id, &mut transaction).await?;
@@ -796,7 +876,7 @@ pub async fn eval_rule(
                             flags: Vec::new(),
                             log: Vec::new(),
                         },
-                        error: Some(error.to_string()),
+                        error: Some(format!("{error:#}")),
                     },
                 }
             }
@@ -813,6 +893,63 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn run_results_json_defaults_and_flattened_filters() {
+        let defaults: ListRunResults =
+            serde_json::from_value(json!({})).unwrap();
+        assert_eq!(defaults.limit, 25);
+        assert_eq!(defaults.offset, 0);
+        assert!(matches!(defaults.sort, ProjectFlagRunResultSort::ProjectId));
+        assert!(defaults.filters.status.is_none());
+        assert!(defaults.filters.rule_id.is_none());
+        assert!(defaults.filters.flag_key.is_none());
+        assert!(defaults.filters.project_type.is_none());
+
+        let rule_id = ProjectFlagRuleId(123);
+        let body: ListRunResults = serde_json::from_value(json!({
+            "limit": 200,
+            "offset": 50,
+            "status": "flagged",
+            "rule_id": rule_id,
+            "flag_key": "test_flag",
+            "project_type": "mod",
+            "sort": "flag_count"
+        }))
+        .unwrap();
+        assert_eq!(body.limit, 200);
+        assert_eq!(body.offset, 50);
+        assert!(matches!(body.sort, ProjectFlagRunResultSort::FlagCount));
+        assert!(body.filters.status.is_some());
+        assert_eq!(body.filters.rule_id, Some(rule_id));
+        assert_eq!(body.filters.flag_key.as_deref(), Some("test_flag"));
+        assert_eq!(body.filters.project_type.as_deref(), Some("mod"));
+        for body in [
+            json!({"limit": -1}),
+            json!({"offset": -1}),
+            json!({"status": "invalid"}),
+            json!({"sort": "invalid"}),
+        ] {
+            assert!(serde_json::from_value::<ListRunResults>(body).is_err());
+        }
+    }
+
+    #[test]
+    fn run_results_openapi_uses_query_with_json_body() {
+        use utoipa_actix_web::OpenApiFactory;
+
+        let paths = serde_json::to_value(list_run_results.paths()).unwrap();
+        let path = &paths["/moderation/project-flag/rules/run/{id}/results"];
+        assert!(path.get("get").is_none());
+        let operation = &path["query"];
+        assert!(
+            operation["requestBody"]["content"]["application/json"].is_object()
+        );
+        let parameters = operation["parameters"].as_array().unwrap();
+        assert_eq!(parameters.len(), 1);
+        assert_eq!(parameters[0]["in"], "path");
+        assert_eq!(parameters[0]["name"], "id");
+    }
+
+    #[test]
     fn deployment_status_compares_definitions_not_audit_or_other_rules() {
         let rule = DBProjectFlagRule {
             id: crate::database::models::DBProjectFlagRuleId(1),
@@ -825,6 +962,7 @@ mod tests {
                 serde_json::json!({"expression": "[]"}),
             )
             .unwrap(),
+            enabled: true,
         };
         let deployed = HashMap::from([(
             rule.id.0,
@@ -853,6 +991,16 @@ mod tests {
         assert_eq!(
             rule_deployment_status(&current, &deployed),
             RuleDeploymentStatus::Outdated
+        );
+        current = rule.clone();
+        current.enabled = false;
+        assert_eq!(
+            rule_deployment_status(&current, &deployed),
+            RuleDeploymentStatus::Outdated
+        );
+        assert_eq!(
+            rule_deployment_status(&current, &HashMap::new()),
+            RuleDeploymentStatus::NotDeployed
         );
         current = rule.clone();
         current.id = crate::database::models::DBProjectFlagRuleId(2);
@@ -919,6 +1067,7 @@ pub struct ProjectFlagRuleResponse {
     pub updated_by: Option<crate::database::models::DBUserId>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
     pub params: ProjectRuleParams,
+    pub enabled: bool,
     pub deployment_status: RuleDeploymentStatus,
 }
 
@@ -937,6 +1086,7 @@ impl ProjectFlagRuleResponse {
             updated_by: rule.updated_by,
             updated_at: rule.updated_at,
             params: rule.params,
+            enabled: rule.enabled,
         }
     }
 }
@@ -1037,7 +1187,8 @@ fn rule_deployment_status(
     match deployed.get(&rule.id.0) {
         None => RuleDeploymentStatus::NotDeployed,
         Some(previous)
-            if *previous == run::RunSnapshot::rule_definition(rule) =>
+            if rule.enabled
+                && *previous == run::RunSnapshot::rule_definition(rule) =>
         {
             RuleDeploymentStatus::Current
         }

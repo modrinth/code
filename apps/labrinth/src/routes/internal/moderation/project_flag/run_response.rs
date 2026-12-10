@@ -1,11 +1,14 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::database::models::ProjectFlagRunId;
+use crate::database::ReadOnlyPgPool;
 use crate::database::models::project_flag_item::{
-    DBProjectFlagRunResult, ProjectFlagRunCounts, ProjectFlagRunUser,
+    DBProjectFlagRun, DBProjectFlagRunResult, ProjectFlagRunCounts,
+    ProjectFlagRunUser,
 };
-use crate::workflow::project_flag::run::{RunStatus, TemporalRun};
+use crate::models::ids::ProjectFlagRunId;
+use crate::util::temporal::TemporalClient;
+use crate::workflow::project_flag::run::{self, RunState, RunStatus};
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "snake_case")]
@@ -46,32 +49,76 @@ pub struct ProjectFlagRunResponse {
 }
 
 impl ProjectFlagRunResponse {
+    /// Builds responses for many runs, reading the execution state of runs
+    /// which have not completed from Temporal in a single best-effort
+    /// visibility query.
     pub async fn from_runs(
-        runs: Vec<TemporalRun>,
-        pool: &crate::database::PgPool,
+        runs: Vec<DBProjectFlagRun>,
+        temporal: &TemporalClient,
+        pool: &ReadOnlyPgPool,
     ) -> anyhow::Result<Vec<Self>> {
         let ids = runs.iter().map(|run| run.id).collect::<Vec<_>>();
-        let mut counts = DBProjectFlagRunResult::counts(&ids, pool).await?;
+        let incomplete = runs
+            .iter()
+            .filter(|run| run.completed_at.is_none())
+            .map(|run| run.id)
+            .collect::<Vec<_>>();
+        let (counts, mut states) = tokio::join!(
+            DBProjectFlagRunResult::counts(&ids, pool),
+            run::states(temporal, &incomplete),
+        );
+        let mut counts = counts?;
         Ok(runs
             .into_iter()
             .map(|run| {
                 let counts = counts.remove(&run.id).unwrap_or_default();
-                let num_queued =
-                    (run.total_projects - counts.num_scanned).max(0);
-                Self::from_run(run, num_queued, counts)
+                let state = states.remove(&run.id).unwrap_or(RunState::UNKNOWN);
+                Self::from_run(run, state, counts)
             })
             .collect())
     }
 
+    /// Builds the response for a single run, including the reason it closed
+    /// unsuccessfully if Temporal reports one.
+    pub async fn from_run_with_state(
+        run: DBProjectFlagRun,
+        temporal: &TemporalClient,
+        pool: &ReadOnlyPgPool,
+    ) -> anyhow::Result<Self> {
+        let ids = [run.id];
+        let state = async {
+            if run.completed_at.is_some() {
+                RunState::UNKNOWN
+            } else {
+                run::state_or_unknown(temporal, run.id).await
+            }
+        };
+        let (counts, state) =
+            tokio::join!(DBProjectFlagRunResult::counts(&ids, pool), state,);
+        let counts = counts?.remove(&run.id).unwrap_or_default();
+        Ok(Self::from_run(run, state, counts))
+    }
+
+    /// Completed runs are reported from Postgres, since Temporal drops their
+    /// history after the namespace retention period.
     fn from_run(
-        run: TemporalRun,
-        num_queued: i64,
+        run: DBProjectFlagRun,
+        state: RunState,
         counts: ProjectFlagRunCounts,
     ) -> Self {
+        let num_queued = (run.total_projects - counts.num_scanned).max(0);
+        let state = match run.completed_at {
+            Some(completed_at) => RunState {
+                status: RunStatus::Completed,
+                closed_at: Some(completed_at),
+                error: None,
+            },
+            None => state,
+        };
         Self {
-            id: run.id,
-            ruleset_id: run.ruleset_id,
-            status: match run.status {
+            id: run.id.into(),
+            ruleset_id: Some(run.ruleset_id),
+            status: match state.status {
                 RunStatus::Completed => RunResponseStatus::Completed,
                 RunStatus::Running => RunResponseStatus::Running { num_queued },
                 RunStatus::Failed => RunResponseStatus::Failed,
@@ -90,8 +137,8 @@ impl ProjectFlagRunResponse {
             num_skipped: counts.num_skipped,
             started_by: run.started_by,
             started_at: run.started_at,
-            completed_at: run.completed_at,
-            error: run.error,
+            completed_at: state.closed_at,
+            error: state.error,
         }
     }
 }

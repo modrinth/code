@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Labrinth } from '@modrinth/api-client'
+import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
 import {
 	CheckIcon,
 	ChevronRightIcon,
@@ -26,6 +26,8 @@ import {
 import { readIssueLocations } from '@modrinth/moderation/src/data/issues/component-builders/locations'
 import {
 	Button,
+	commonMessages,
+	ConfirmModal,
 	defineMessages,
 	getActiveDisclosures,
 	IconButton,
@@ -37,7 +39,8 @@ import {
 	TagItem,
 	useVIntl,
 } from '@modrinth/ui'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { TeamMemberPermission } from '@modrinth/utils'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
@@ -60,6 +63,7 @@ const {
 	projectV2: project,
 	projectV3,
 	allMembers,
+	currentMember,
 	refreshProjectValidation,
 	projectValidation,
 	thread,
@@ -83,6 +87,23 @@ const showChecklist = computed(
 )
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
+	withdraw: {
+		id: 'project.moderation.withdraw.button',
+		defaultMessage: 'Withdraw from review',
+	},
+	withdrawTitle: {
+		id: 'project.moderation.withdraw.title',
+		defaultMessage: 'Withdraw this project from review?',
+	},
+	withdrawDescription: {
+		id: 'project.moderation.withdraw.description',
+		defaultMessage:
+			'If your project is not ready, or you no longer want it to be reviewed, you can withdraw it from the review queue. When you submit your project again, you will not retain your current position in the moderation queue.',
+	},
+	submissionWithdrawn: {
+		id: 'project-moderation-nags.submission-withdrawn',
+		defaultMessage: 'Your submission has been withdrawn.',
+	},
 	drawerLabel: {
 		id: 'project.settings.review.drawer-label',
 		defaultMessage: 'Review and publishing',
@@ -174,6 +195,40 @@ const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const { addNotification } = injectNotificationManager()
 const addressingIssueId = ref<string>()
+const withdrawModal = ref<InstanceType<typeof ConfirmModal>>()
+const canWithdraw = computed(
+	() =>
+		projectV3.value.in_review &&
+		!!((currentMember.value?.permissions ?? 0) & TeamMemberPermission.EDIT_DETAILS),
+)
+const { mutate: withdraw, isPending: isWithdrawing } = useMutation({
+	mutationFn: ({ projectId }: { projectId: string; threadId: string }) =>
+		client.labrinth.projects_v3.edit(projectId, { in_review: false }),
+	onSuccess: () =>
+		addNotification({
+			title: formatMessage(commonMessages.successLabel),
+			text: formatMessage(messages.submissionWithdrawn),
+			type: 'success',
+		}),
+	onError: (err) =>
+		addNotification({
+			title: formatMessage(commonMessages.errorNotificationTitle),
+			text: getApiErrorMessage(err),
+			type: 'error',
+		}),
+	onSettled: (_, __, { projectId, threadId }) =>
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: ['project', 'v2', projectId] }),
+			queryClient.invalidateQueries({ queryKey: ['project', 'v3', projectId] }),
+			queryClient.invalidateQueries({ queryKey: ['project', projectId] }),
+			queryClient.invalidateQueries({ queryKey: ['thread', threadId] }),
+		]),
+})
+function withdrawSubmission() {
+	if (canWithdraw.value && !isWithdrawing.value) {
+		withdraw({ projectId: projectV3.value.id, threadId: projectV3.value.thread_id })
+	}
+}
 function issueHighlightField(issue: Labrinth.Threads.v3.ThreadIssue) {
 	return (
 		readIssueLocations(issue.why?.locations)[0]?.field ??
@@ -445,6 +500,17 @@ useEventListener('keydown', (event) => {
 </script>
 
 <template>
+	<ConfirmModal
+		v-if="canWithdraw"
+		:key="projectV3.id"
+		ref="withdrawModal"
+		:title="formatMessage(messages.withdrawTitle)"
+		:description="formatMessage(messages.withdrawDescription)"
+		:proceed-label="formatMessage(messages.withdraw)"
+		:proceed-icon="XCircleIcon"
+		:markdown="false"
+		@proceed="withdrawSubmission"
+	/>
 	<div ref="anchor" class="empty:hidden">
 		<ProjectPublishingBanner
 			v-if="!bannerDismissed"
@@ -739,6 +805,14 @@ useEventListener('keydown', (event) => {
 								}}</Button
 							>
 						</div>
+					</div>
+					<div
+						v-else-if="view === 'moderation' && canWithdraw"
+						class="border-0 border-t border-solid border-divider p-4"
+					>
+						<Button class="w-full" :disabled="isWithdrawing" @click="withdrawModal?.show()">
+							<XCircleIcon aria-hidden="true" />{{ formatMessage(messages.withdraw) }}
+						</Button>
 					</div>
 				</aside>
 			</Transition>

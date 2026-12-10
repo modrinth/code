@@ -1,4 +1,7 @@
 {
+  "nags.add-description.description": {
+    "defaultMessage": "Kuvaus joka esittelee sinun projektisi sisällöm ja takoituksen."
+  },
   "nags.add-description.title": {
     "defaultMessage": "Lisää kuvaus"
   },
@@ -19,6 +22,9 @@
   },
   "nags.add-links.title": {
     "defaultMessage": "Lisää ulkoisia linkkejä"
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Lisää yhteenveto"
   },
   "nags.all-tags-selected.title": {
     "defaultMessage": "Valitse sopivat tagit"

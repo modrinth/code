@@ -13,6 +13,7 @@ use xredis::RedisPool;
 
 pub mod user_credentials;
 pub mod user_lock;
+pub mod user_payout_restriction;
 pub mod user_sessions;
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
@@ -24,6 +25,7 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
                 web::scope("/user")
                     .configure(user_credentials::config)
                     .configure(user_lock::config)
+                    .configure(user_payout_restriction::config)
                     .configure(user_sessions::config),
             ),
     );
@@ -39,7 +41,7 @@ pub struct DownloadMeta {
     pub dependent_on: Option<VersionId>,
 }
 
-/// Reindex all projects.  
+/// Reindex all projects.
 #[utoipa::path(
 	context_path = "/admin",
 	tag = "v2 admin",
@@ -64,7 +66,7 @@ pub async fn force_reindex(
     Ok(HttpResponse::NoContent().finish())
 }
 
-/// Reindex a project.  
+/// Reindex a project.
 #[utoipa::path(
 	context_path = "/admin",
 	tag = "v2 admin",

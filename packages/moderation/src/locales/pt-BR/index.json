@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Adicione links externos"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Adicione um breve resumo que ofereça uma introdução atraente ao seu projeto."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Adicionar um resumo"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Cabeçalhos do mesmo nível não devem ser colocados lado a lado."
   },

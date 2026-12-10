@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Ignora"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Ispeziona info"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Apri istanza"
   },
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Gestore di download"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Copiati"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Ispeziona info di debug"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Apri la cartella dei backup"
@@ -1544,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Aggiornamento richiesto"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name} richiede degli aggiornamenti. Installa l'ultima versione per poter giocare."
-  },
   "app.nav.add-account": {
     "message": "Aggiungi account"
   },
@@ -2498,6 +2504,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Creature ostili"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Nebbia migliorata"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Trasparenza migliorata"
   },
@@ -2672,6 +2681,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Azioni rapide"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Ripeti ricetta o scambio"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Cammina verso destra"
   },
@@ -2794,6 +2806,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Giocatori"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Presentazione DirectX"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Compila chunk"
@@ -2949,16 +2964,31 @@
     "message": "Rich Presence su Discord"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth raccoglie dati anonimizzati di analisi e utilizzo per migliorare l'esperienza utente e personalizzarla. Disabilitando questa opzione neghi il consenso e i tuoi dati non saranno più raccolti."
+    "message": "Modrinth raccoglie dati analitici e di utilizzo per aiutarci a migliorare l'app, come quali funzioni vengono usate. Questi dati non sono collegati al tuo nome, email o account Modrinth. Disabilitando questa opzione, i tuoi dati non saranno più raccolti."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Abilita telemetria"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "L'ID installazione è un identificatore generato casualmente per questa copia di Modrinth App. Non è collegato al tuo nome, email o account."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "ID installazione"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Reimposta ID installazione"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "ID installazione reimpostato"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetria"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Mostra il pulsante Copia info mentre un'installazione è in coda o in esecuzione. Verrà sempre mostrato in caso di errore o di interruzione."
+    "message": "Mostra il pulsante Ispeziona info mentre un'installazione è in coda o in esecuzione. Verrà sempre mostrato in caso di errore o di interruzione."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Mostra sempre Copia info"
+    "message": "Mostra sempre Ispeziona info"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "L'app potrebbe caricarsi più lentamente finché la cache non sarà ripristinata."
@@ -2979,7 +3009,7 @@
     "message": "Backup del database dell'app"
   },
   "app.settings.resource-management.app-directory.cancel-move": {
-    "message": "Annulla spostamento"
+    "message": "Annulla"
   },
   "app.settings.resource-management.app-directory.change": {
     "message": "Cambia cartella"
@@ -2994,7 +3024,7 @@
     "message": "Non potrai usare l'app durante il processo. Potrebbe richiedere alcuni minuti."
   },
   "app.settings.resource-management.app-directory.modal.admonition-header": {
-    "message": "Tutti i file saranno spostati"
+    "message": "Tutti i file verranno spostati"
   },
   "app.settings.resource-management.app-directory.modal.choose": {
     "message": "Scegli una cartella"
@@ -3254,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Riprova"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Salva"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Cerca impostazioni..."
   },
@@ -3274,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Impostazioni di gioco"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Hai modifiche non salvate."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Non sincronizzare {setting} tra le istanze"
@@ -4079,15 +4103,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Pacchetto di risorse"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Modifica le impostazioni"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Ripristina {setting} al predefinito"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Ripristina predefinito"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Gioco"
   },
@@ -4214,9 +4229,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Seleziona il canale di aggiornamento"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "L'istanza userà gli hook di avvio predefiniti a meno che non li sovrascrivi qui."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Hook di avvio"
   },
@@ -4276,9 +4288,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "Le impostazioni non sono disponibili mentre l'istanza è bloccata."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "L'istanza userà le impostazioni di Java e memoria predefinite a meno che non le sovrascrivi qui."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Inserisci variabili d'ambiente..."
@@ -4364,17 +4373,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Tieni i server multigiocatore di questa istanza separate dalle altre."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Gestisci impostazioni sincronizzate"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Sovrascrivi le impostazioni di sincronizzazione di questa istanza."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronizzazione"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "L'istanza userà le impostazioni di finestra predefinite a meno che non le sovrascrivi qui."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Schermo intero"
@@ -4402,9 +4405,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Inserisci larghezza..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Uso dei valori predefiniti"
   },
   "instance.shared-instance.error.title": {
     "message": "Qualcosa è andato storto"

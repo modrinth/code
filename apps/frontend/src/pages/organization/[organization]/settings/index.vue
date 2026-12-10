@@ -195,11 +195,7 @@ function confirmDelete() {
 			<div
 				class="flex flex-col gap-6 rounded-2xl border border-solid border-surface-5 bg-surface-3 p-4 sm:p-6"
 			>
-				<Field
-					:label="formatMessage(messages.name)"
-					:input-id="nameId"
-					class="max-w-[600px]"
-				>
+				<Field :label="formatMessage(messages.name)" :input-id="nameId" class="max-w-[600px]">
 					<template #right>
 						<span class="text-xs text-secondary">
 							{{
@@ -219,11 +215,7 @@ function confirmDelete() {
 					/>
 				</Field>
 
-				<Field
-					:label="formatMessage(messages.summary)"
-					:input-id="summaryId"
-					class="max-w-[600px]"
-				>
+				<Field :label="formatMessage(messages.summary)" :input-id="summaryId" class="max-w-[600px]">
 					<template #right>
 						<span class="text-xs text-secondary">
 							{{
@@ -279,11 +271,7 @@ function confirmDelete() {
 					</template>
 				</Field>
 
-				<Field
-					:label="formatMessage(messages.url)"
-					:input-id="slugId"
-					class="max-w-[600px]"
-				>
+				<Field :label="formatMessage(messages.url)" :input-id="slugId" class="max-w-[600px]">
 					<Input
 						:id="slugId"
 						v-model="current.slug"

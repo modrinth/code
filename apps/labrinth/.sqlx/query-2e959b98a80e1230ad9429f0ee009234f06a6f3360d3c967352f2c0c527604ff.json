@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT s.project_id, s.outcome, s.blocked, s.scheduled_for\n        FROM project_scheduled_outcomes s\n        JOIN mods m ON m.id = s.project_id\n        WHERE s.project_id = $1\n            AND m.in_review\n            AND s.queued IS NOT DISTINCT FROM m.queued\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_scheduled_outcomes",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "outcome",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project_scheduled_outcomes",
+            "name": "outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "blocked",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "project_scheduled_outcomes",
+            "name": "blocked"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "scheduled_for",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project_scheduled_outcomes",
+            "name": "scheduled_for"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "2e959b98a80e1230ad9429f0ee009234f06a6f3360d3c967352f2c0c527604ff"
+}

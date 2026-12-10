@@ -1,4 +1,4 @@
-import type { Labrinth, UploadProgress } from '@modrinth/api-client'
+import { getApiErrorMessage, type Labrinth, type UploadProgress } from '@modrinth/api-client'
 import { ArrowLeftRightIcon, LeftArrowIcon, SaveIcon, SpinnerIcon, XIcon } from '@modrinth/assets'
 import {
 	commonMessages,
@@ -277,10 +277,9 @@ export function createServerCompatibilityContext(
 			isUploading.value = false
 			isSubmitting.value = false
 
-			const error = err as { data?: { description?: string } }
 			addNotification({
 				title: formatMessage(messages.saveFailed),
-				text: error.data?.description || String(err),
+				text: getApiErrorMessage(err),
 				type: 'error',
 			})
 		}

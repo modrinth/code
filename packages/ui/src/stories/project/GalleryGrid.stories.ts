@@ -3,7 +3,8 @@ import { expect, fn, userEvent } from 'storybook/test'
 
 import GalleryGrid from '../../components/project/gallery/GalleryGrid.vue'
 
-const imageUrl = new URL('../../../../blog/public/proud-of-you-2026/stage.webp', import.meta.url).href
+const imageUrl = new URL('../../../../blog/public/proud-of-you-2026/stage.webp', import.meta.url)
+	.href
 const images = [
 	{
 		url: imageUrl,

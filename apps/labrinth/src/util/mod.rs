@@ -20,6 +20,7 @@ pub mod neverbounce;
 pub mod non_empty_vec;
 pub mod ratelimit;
 pub mod refreshed_data;
+pub mod rhai;
 pub mod routes;
 pub mod sentry;
 pub mod stripe;

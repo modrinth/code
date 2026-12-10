@@ -61,8 +61,8 @@ pub enum ProjectDelta {
         to: bool,
     },
     ChangeReviewOutcome {
-        from: ProjectReviewOutcome,
-        to: ProjectReviewOutcome,
+        from: ReviewOutcome,
+        to: ReviewOutcome,
         reason: Option<ReviewOutcomeReason>,
     },
 }
@@ -129,7 +129,7 @@ pub struct Project {
     /// Whether the project is currently queued for review.
     pub in_review: bool,
     /// The latest moderation outcome, which caps public visibility.
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
 
     /// DEPRECATED: moved to threads system
     /// The rejection data of the project
@@ -231,8 +231,11 @@ fn minecraft_games(java: bool, bedrock: bool) -> Vec<String> {
     games
 }
 
-impl From<ProjectQueryResult> for Project {
-    fn from(data: ProjectQueryResult) -> Self {
+impl Project {
+    /// Raw conversion from the database model. Callers must go through
+    /// [`Project::from_db_for_viewer`] or [`Project::from_db_unredacted`] so
+    /// that review-state visibility is an explicit decision.
+    fn from_db(data: ProjectQueryResult) -> Self {
         let mut fields: HashMap<String, Vec<serde_json::Value>> =
             HashMap::new();
         let mrpack = data.inner.loaders.iter().any(|loader| loader == "mrpack");
@@ -369,6 +372,28 @@ impl From<ProjectQueryResult> for Project {
 }
 
 impl Project {
+    /// Builds a project response for a specific viewer. Review state
+    /// (`in_review`) is hidden from viewers who are neither moderators nor
+    /// members of the project's team or organization.
+    pub fn from_db_for_viewer(
+        data: ProjectQueryResult,
+        can_view_review: bool,
+    ) -> Self {
+        let mut project = Project::from_db(data);
+        if !can_view_review {
+            project.in_review = false;
+        }
+        project
+    }
+
+    /// Builds a complete project with unredacted review state for internal
+    /// server-side use (rule evaluation, validation, moderation internals).
+    /// Never serialize the result to a viewer who is not a moderator or a
+    /// member of the project's team or organization.
+    pub fn from_db_unredacted(data: ProjectQueryResult) -> Self {
+        Project::from_db(data)
+    }
+
     pub fn effective_visibility(&self) -> ProjectVisibility {
         crate::database::models::DBProject::calculate_effective_visibility(
             self.visibility,
@@ -385,7 +410,7 @@ impl Project {
     }
 
     pub fn is_approved(&self) -> bool {
-        self.review_outcome == ProjectReviewOutcome::Approved
+        self.review_outcome == ReviewOutcome::Approved
     }
 
     // Matches the from QueryProject, but with a ResultSearchProject
@@ -418,7 +443,7 @@ impl Project {
     //
     //     let visibility = ProjectVisibility::from_string(&m.visibility);
     //     let in_review = m.in_review;
-    //     let review_outcome = ProjectReviewOutcome::from_string(&m.review_outcome);
+    //     let review_outcome = ReviewOutcome::from_string(&m.review_outcome);
     //
     //     let license_url = m.license_url;
     //     let icon_url = m.icon_url;
@@ -602,8 +627,7 @@ impl From<LinkUrl> for Link {
 mod project_state_tests {
     use super::{
         ApprovalProvenance, AutoApprovalCause, LegacyProjectStatus,
-        ProjectDelta, ProjectReviewOutcome, ProjectVisibility,
-        ReviewOutcomeReason,
+        ProjectDelta, ProjectVisibility, ReviewOutcome, ReviewOutcomeReason,
     };
 
     #[test]
@@ -651,15 +675,15 @@ mod project_state_tests {
                 to: ProjectVisibility::Private,
             },
             ProjectDelta::ChangeReviewOutcome {
-                from: ProjectReviewOutcome::NeverReviewed,
-                to: ProjectReviewOutcome::Approved,
+                from: ReviewOutcome::NeverReviewed,
+                to: ReviewOutcome::Approved,
                 reason: Some(ReviewOutcomeReason::Auto {
                     provenance: provenance.clone(),
                 }),
             },
             ProjectDelta::ChangeReviewOutcome {
-                from: ProjectReviewOutcome::Approved,
-                to: ProjectReviewOutcome::Withheld,
+                from: ReviewOutcome::Approved,
+                to: ReviewOutcome::Withheld,
                 reason: Some(ReviewOutcomeReason::ByUser {
                     reason: Some("Please fix the project description".into()),
                 }),
@@ -671,8 +695,8 @@ mod project_state_tests {
             assert_eq!(serde_json::to_value(decoded).unwrap(), value);
         }
         let delta = serde_json::to_value(ProjectDelta::ChangeReviewOutcome {
-            from: ProjectReviewOutcome::NeverReviewed,
-            to: ProjectReviewOutcome::Approved,
+            from: ReviewOutcome::NeverReviewed,
+            to: ReviewOutcome::Approved,
             reason: Some(ReviewOutcomeReason::Auto {
                 provenance: provenance.clone(),
             }),
@@ -724,24 +748,19 @@ mod project_state_tests {
 
     #[test]
     fn review_outcome_round_trips_and_effective_visibility_matrix() {
-        use ProjectReviewOutcome::{
-            Approved, NeverReviewed, Rejected, Withheld,
-        };
         use ProjectVisibility::{Private, Public, Unlisted};
+        use ReviewOutcome::{Approved, NeverReviewed, Rejected, Withheld};
         for (outcome, expected) in [
             (NeverReviewed, [Private, Private, Private]),
             (Approved, [Private, Unlisted, Public]),
             (Rejected, [Private, Private, Private]),
             (Withheld, [Private, Unlisted, Unlisted]),
         ] {
-            assert_eq!(
-                ProjectReviewOutcome::from_string(outcome.as_str()),
-                outcome
-            );
+            assert_eq!(ReviewOutcome::from_string(outcome.as_str()), outcome);
             let json = serde_json::to_string(&outcome).unwrap();
             assert_eq!(json, format!("\"{}\"", outcome.as_str()));
             assert_eq!(
-                serde_json::from_str::<ProjectReviewOutcome>(&json).unwrap(),
+                serde_json::from_str::<ReviewOutcome>(&json).unwrap(),
                 outcome
             );
             for (visibility, effective) in
@@ -756,7 +775,7 @@ mod project_state_tests {
                 );
             }
         }
-        assert_eq!(ProjectReviewOutcome::from_string("unknown"), NeverReviewed);
+        assert_eq!(ReviewOutcome::from_string("unknown"), NeverReviewed);
     }
 
     #[test]
@@ -835,14 +854,14 @@ impl std::fmt::Display for ProjectVisibility {
     utoipa::ToSchema,
 )]
 #[serde(rename_all = "snake_case")]
-pub enum ProjectReviewOutcome {
+pub enum ReviewOutcome {
     NeverReviewed,
     Approved,
     Rejected,
     Withheld,
 }
 
-impl ProjectReviewOutcome {
+impl ReviewOutcome {
     pub fn from_string(value: &str) -> Self {
         match value {
             "approved" => Self::Approved,
@@ -870,9 +889,34 @@ impl ProjectReviewOutcome {
     }
 }
 
-impl std::fmt::Display for ProjectReviewOutcome {
+impl std::fmt::Display for ReviewOutcome {
     fn fmt(&self, fmt: &mut std::fmt::Formatter) -> std::fmt::Result {
         fmt.write_str(self.as_str())
+    }
+}
+
+/// A review outcome that can be assigned to a project.
+///
+/// Unlike [`ReviewOutcome`], this excludes
+/// [`ReviewOutcome::NeverReviewed`], since a project can never be
+/// returned to a never-reviewed state once reviewed.
+#[derive(
+    Serialize, Deserialize, Copy, Clone, Eq, PartialEq, Debug, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum SetReviewOutcome {
+    Approved,
+    Rejected,
+    Withheld,
+}
+
+impl From<SetReviewOutcome> for ReviewOutcome {
+    fn from(outcome: SetReviewOutcome) -> Self {
+        match outcome {
+            SetReviewOutcome::Approved => Self::Approved,
+            SetReviewOutcome::Rejected => Self::Rejected,
+            SetReviewOutcome::Withheld => Self::Withheld,
+        }
     }
 }
 

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO project_scheduled_outcomes (project_id, queued, outcome, scheduled_for)\n                    SELECT id, queued, 'approved', NOW() - INTERVAL '1 minute' FROM mods WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "45d93c75eef4d846f009d115b5ec50f5fd45432e39bd1856587a1e5503b1976e"
+}

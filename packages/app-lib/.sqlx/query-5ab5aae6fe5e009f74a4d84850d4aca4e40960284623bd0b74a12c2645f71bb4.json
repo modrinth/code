@@ -1,0 +1,69 @@
+{
+  "db_name": "SQLite",
+  "query": "\n                SELECT id, data_type, json(data) as \"data?: serde_json::Value\", alias, expires\n                FROM cache\n                WHERE rowid IN (\n                    SELECT rowid FROM cache\n                    WHERE data_type = $1 AND id IN (SELECT value FROM json_each($2))\n                    UNION\n                    SELECT rowid FROM cache\n                    WHERE data_type = $1 AND alias IN (SELECT value FROM json_each($3))\n                )\n                ",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cache",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "data_type",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cache",
+            "name": "data_type"
+          }
+        }
+      },
+      {
+        "name": "data?: serde_json::Value",
+        "ordinal": 2,
+        "type_info": "Null",
+        "origin": "Expression"
+      },
+      {
+        "name": "alias",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cache",
+            "name": "alias"
+          }
+        }
+      },
+      {
+        "name": "expires",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "cache",
+            "name": "expires"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      true,
+      false
+    ]
+  },
+  "hash": "5ab5aae6fe5e009f74a4d84850d4aca4e40960284623bd0b74a12c2645f71bb4"
+}

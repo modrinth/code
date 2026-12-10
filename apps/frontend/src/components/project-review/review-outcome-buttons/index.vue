@@ -9,18 +9,18 @@
 		</span>
 		<Tooltip
 			v-for="action in actions"
-			:key="action.status"
+			:key="action.id"
 			:delay="750"
-			:disabled="!actionTooltip(action.status) && techReviewMode && action.status !== 'rejected'"
+			:disabled="!actionTooltip(action.id) && techReviewMode && action.id !== 'reject'"
 			class="flex grow"
 			:class="{ 'basis-0': techReviewMode }"
 		>
 			<template #popper>
-				<span v-if="actionTooltip(action.status)">
-					{{ actionTooltip(action.status) }}
+				<span v-if="actionTooltip(action.id)">
+					{{ actionTooltip(action.id) }}
 				</span>
 				<div
-					v-else-if="'keybind' in action && (!techReviewMode || action.status === 'rejected')"
+					v-else-if="'keybind' in action && (!techReviewMode || action.id === 'reject')"
 					class="flex items-center gap-2"
 				>
 					<KbdChip :keybind="action.keybind" tooltip-content />
@@ -30,43 +30,32 @@
 				class="grow"
 				:type="action.type"
 				:color="action.color"
-				:disabled="!actionAvailable(action.status)"
-				@click="submitDecisionAndContinue(action.status)"
+				:disabled="!actionAvailable(action.id)"
+				@click="submitDecisionAndContinue(action.id)"
 			>
 				<SpinnerIcon
-					v-if="loadingAction === action.status || advancingAction === action.status"
+					v-if="loadingAction === action.id || advancingAction === action.id"
 					class="animate-spin"
 					aria-hidden="true"
 				/>
-				<ShieldCheckIcon v-else-if="action.status === 'tech-review-pass'" aria-hidden="true" />
-				<ShieldAlertIcon
-					v-else-if="techReviewMode && action.status === 'rejected'"
-					aria-hidden="true"
-				/>
+				<ShieldCheckIcon v-else-if="action.id === 'tech-review-pass'" aria-hidden="true" />
+				<ShieldAlertIcon v-else-if="techReviewMode && action.id === 'reject'" aria-hidden="true" />
 				{{ action.label }}
 			</Button>
 		</Tooltip>
 		<Tooltip
 			v-if="techReviewMode"
-			:text="actionTooltip('rejected')"
-			:disabled="!actionTooltip('rejected')"
+			:text="actionTooltip('reject')"
+			:disabled="!actionTooltip('reject')"
 			class="flex grow basis-0"
 		>
-			<Button class="grow" :disabled="!actionAvailable('rejected')" @click="failLater">
+			<Button class="grow" :disabled="!actionAvailable('reject')" @click="failLater">
 				<span>Fail later</span>
 				<ChevronRightIcon class="-mr-2" aria-hidden="true" />
 			</Button>
 		</Tooltip>
 		<TeleportOverflowMenu label="More options" :options="overflowActions" :circular="false">
 			<MoreHorizontalIcon aria-hidden="true" />
-			<template #send-to-review>
-				<ScaleIcon aria-hidden="true" />
-				Send to review
-			</template>
-			<template #set-to-draft>
-				<FileTextIcon aria-hidden="true" />
-				Set to draft
-			</template>
 		</TeleportOverflowMenu>
 	</div>
 </template>
@@ -75,13 +64,13 @@
 import {
 	CheckIcon,
 	ChevronRightIcon,
-	FileTextIcon,
 	MoreHorizontalIcon,
 	PlusIcon,
 	ScaleIcon,
 	ShieldAlertIcon,
 	ShieldCheckIcon,
 	SpinnerIcon,
+	XCircleIcon,
 	XIcon,
 } from '@modrinth/assets'
 import { moderationSettings } from '@modrinth/moderation'
@@ -90,6 +79,10 @@ import { computed, ref } from 'vue'
 
 import { useModerationSettings } from '~/composables/moderation'
 import { injectProjectReviewPageContext } from '~/providers/project-review'
+import {
+	hasReviewDecisionState,
+	type ReviewDecisionAction,
+} from '~/providers/project-review/review-decision'
 import { injectReviewMessages } from '~/providers/project-review/review-messages'
 import { injectReviewSubmission } from '~/providers/project-review/review-submission'
 
@@ -121,28 +114,26 @@ const {
 	submitIssues,
 } = injectReviewSubmission()
 const { generating } = injectReviewMessages()
-type ReviewOutcome = Parameters<typeof submitDecision>[0] | 'tech-review-pass' | 'project-reject'
-const advancingAction = ref<ReviewOutcome | 'fail-later'>()
+type OutcomeAction = ReviewDecisionAction | 'tech-review-pass' | 'project-reject'
+const advancingAction = ref<OutcomeAction | 'fail-later'>()
 
 const standardActions = computed(() => [
 	{
-		status: ['approved', 'unlisted', 'private'].includes(project.value?.requested_status ?? '')
-			? project.value!.requested_status!
-			: ('approved' as const),
+		id: 'approve' as const,
 		label: 'Approve',
 		keybind: 'approve-project',
 		type: 'colored' as const,
 		color: 'green' as const,
 	},
 	{
-		status: 'withheld' as const,
+		id: 'withhold' as const,
 		label: 'Withhold',
 		keybind: 'withhold-project',
 		type: 'outlined' as const,
 		color: 'orange' as const,
 	},
 	{
-		status: 'rejected' as const,
+		id: 'reject' as const,
 		label: 'Reject',
 		keybind: 'reject-project',
 		type: 'outlined' as const,
@@ -153,7 +144,7 @@ const actions = computed(() =>
 	techReviewMode.value
 		? [
 				{
-					status: 'tech-review-pass' as const,
+					id: 'tech-review-pass' as const,
 					label: 'Pass',
 					type: 'colored' as const,
 					color: 'green' as const,
@@ -174,15 +165,14 @@ const busyDisabledReason = computed(() => {
 	return undefined
 })
 
-function actionTooltip(status: ReviewOutcome) {
-	if (actionAvailable(status)) return undefined
+function actionTooltip(outcome: OutcomeAction) {
+	if (actionAvailable(outcome)) return undefined
 	if (busyDisabledReason.value) return busyDisabledReason.value
 	if (submissionDisabledReason.value) return submissionDisabledReason.value
-	if (status === 'tech-review-pass') return techReviewPassDisabledReason.value
-	if (status === 'rejected' && techReviewMode.value) return techReviewRejectDisabledReason.value
-	if (project.value?.status === (status === 'project-reject' ? 'rejected' : status))
-		return 'This project already has this status.'
-	if (['approved', 'unlisted', 'private'].includes(status)) return approvalDisabledReason.value
+	if (outcome === 'tech-review-pass') return techReviewPassDisabledReason.value
+	if (outcome === 'reject' && techReviewMode.value) return techReviewRejectDisabledReason.value
+	if (alreadyInState(outcome)) return 'This project already has this outcome.'
+	if (outcome === 'approve') return approvalDisabledReason.value
 	return undefined
 }
 
@@ -195,9 +185,9 @@ const overflowActions = computed(() => [
 					tone: 'green' as const,
 					icon: CheckIcon,
 					hoverFilled: true,
-					action: () => submitDecisionAndContinue(standardActions.value[0].status),
-					disabled: !actionAvailable(standardActions.value[0].status),
-					tooltip: actionTooltip(standardActions.value[0].status),
+					action: () => submitDecisionAndContinue('approve'),
+					disabled: !actionAvailable('approve'),
+					tooltip: actionTooltip('approve'),
 				},
 				{
 					id: 'reject',
@@ -225,26 +215,35 @@ const overflowActions = computed(() => [
 			generating.value ||
 			advancingAction.value !== undefined,
 	},
-	{
-		id: 'send-to-review',
-		label: 'Send to review',
-		tone: 'orange' as const,
-		hoverFilled: true,
-		action: () => submitDecisionAndContinue('processing', false),
-		disabled: !actionAvailable('processing'),
-	},
-	{
-		id: 'set-to-draft',
-		label: 'Set to draft',
-		tone: 'orange' as const,
-		hoverFilled: true,
-		action: () => submitDecisionAndContinue('draft', false),
-		disabled: !actionAvailable('draft'),
-	},
+	project.value?.in_review
+		? {
+				id: 'withdraw-from-review',
+				label: 'Withdraw from review',
+				tone: 'orange' as const,
+				icon: XCircleIcon,
+				hoverFilled: true,
+				action: () => submitDecisionAndContinue('withdraw-from-review', false),
+				disabled: !actionAvailable('withdraw-from-review'),
+				tooltip: actionTooltip('withdraw-from-review'),
+			}
+		: {
+				id: 'send-to-review',
+				label: 'Send to review',
+				tone: 'orange' as const,
+				icon: ScaleIcon,
+				hoverFilled: true,
+				action: () => submitDecisionAndContinue('send-to-review', false),
+				disabled: !actionAvailable('send-to-review'),
+			},
 ])
 
-function actionAvailable(status: ReviewOutcome) {
-	if (status === 'tech-review-pass')
+function alreadyInState(outcome: OutcomeAction) {
+	if (!project.value || outcome === 'tech-review-pass') return false
+	return hasReviewDecisionState(project.value, outcome === 'project-reject' ? 'reject' : outcome)
+}
+
+function actionAvailable(outcome: OutcomeAction) {
+	if (outcome === 'tech-review-pass')
 		return (
 			techReviewMode.value &&
 			!heldBy.value &&
@@ -252,46 +251,40 @@ function actionAvailable(status: ReviewOutcome) {
 			!generating.value &&
 			advancingAction.value === undefined
 		)
-	if (status === 'project-reject')
+	if (outcome === 'project-reject')
 		return (
 			techReviewMode.value &&
 			!heldBy.value &&
 			canSubmit.value &&
 			!generating.value &&
 			advancingAction.value === undefined &&
-			project.value?.status !== 'rejected'
+			!alreadyInState('project-reject')
 		)
-	if (status === 'withheld' && techReviewMode.value) return false
+	if (outcome === 'withhold' && techReviewMode.value) return false
 	if (heldBy.value) return false
-	if (status === 'processing')
-		return (
-			project.value?.status !== 'processing' &&
-			!pending.value &&
-			advancingAction.value === undefined
-		)
+	if (outcome === 'send-to-review')
+		return !alreadyInState(outcome) && !pending.value && advancingAction.value === undefined
 	return (
 		canSubmit.value &&
 		!generating.value &&
 		advancingAction.value === undefined &&
-		(project.value?.status !== status || (status === 'rejected' && techReviewMode.value)) &&
-		(status !== 'rejected' || !techReviewMode.value || canRejectTechReview.value) &&
-		(!['approved', 'unlisted', 'private'].includes(status) || canApprove.value)
+		(!alreadyInState(outcome) || (outcome === 'reject' && techReviewMode.value)) &&
+		(outcome !== 'reject' || !techReviewMode.value || canRejectTechReview.value) &&
+		(outcome !== 'approve' || canApprove.value)
 	)
 }
-for (const [index, action] of (['approve', 'withhold', 'reject'] as const).entries()) {
+for (const action of ['approve', 'withhold', 'reject'] as const) {
 	useReviewShortcut(
 		action,
 		() => {
-			void submitDecisionAndContinue(standardActions.value[index].status)
+			void submitDecisionAndContinue(action)
 		},
-		() =>
-			actionAvailable(standardActions.value[index].status) &&
-			(action !== 'approve' || !techReviewMode.value),
+		() => actionAvailable(action) && (action !== 'approve' || !techReviewMode.value),
 	)
 }
 
 async function failLater() {
-	if (!actionAvailable('rejected')) return
+	if (!actionAvailable('reject')) return
 	const id = project.value?.id
 	if (!id) return
 	advancingAction.value = 'fail-later'
@@ -302,17 +295,17 @@ async function failLater() {
 	}
 }
 
-async function submitDecisionAndContinue(status: ReviewOutcome, advance = true) {
-	if (!actionAvailable(status) || advancingAction.value !== undefined) return
+async function submitDecisionAndContinue(outcome: OutcomeAction, advance = true) {
+	if (!actionAvailable(outcome) || advancingAction.value !== undefined) return
 	const id = project.value?.id
 	if (!id) return
-	advancingAction.value = status
+	advancingAction.value = outcome
 	try {
-		const submitted = await (status === 'tech-review-pass'
+		const submitted = await (outcome === 'tech-review-pass'
 			? submitTechReviewPass()
-			: status === 'project-reject'
+			: outcome === 'project-reject'
 				? submitProjectReject()
-				: submitDecision(status))
+				: submitDecision(outcome))
 		if (submitted) {
 			if (advance && settings.value.get(moderationSettings.General.AutoGoNextOnReviewOutcome)) {
 				await navigation.completeAndNext(id)

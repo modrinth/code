@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "忽略"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "檢視詳細資訊"
+  },
   "app.action-bar.install.open-instance": {
     "message": "開啟實例"
   },
@@ -410,6 +413,12 @@
   "app.download-manager.title": {
     "message": "下載管理器"
   },
+  "app.error.copied-debug-info": {
+    "message": "已複製"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "檢視除錯資訊"
+  },
   "app.error.state-init.open-backups-folder": {
     "message": "開啟備份資料夾"
   },
@@ -644,6 +653,9 @@
   "app.instance.admonitions.shared-instance.changes-header": {
     "message": "變更尚未共用"
   },
+  "app.instance.admonitions.shared-instance.owner-update-body": {
+    "message": "你已從另一個安裝的 Modrinth App 推送更新至此共用執行實例。請下載最新變更以繼續在此處管理。"
+  },
   "app.instance.admonitions.shared-instance.owner-update-button": {
     "message": "下載更新"
   },
@@ -658,6 +670,12 @@
   },
   "app.instance.admonitions.shared-instance.removed-label": {
     "message": "已移除"
+  },
+  "app.instance.admonitions.shared-instance.restored-body": {
+    "message": "此執行實例已還原至上次推送的版本。另一處裝置中尚未推送的內容 (如設定變更或檔案) 未包含在內。"
+  },
+  "app.instance.admonitions.shared-instance.restored-header": {
+    "message": "僅下載了推送的內容"
   },
   "app.instance.admonitions.shared-instance.review-admonition-header": {
     "message": "推送更新"
@@ -744,7 +762,7 @@
     "message": "鎖定版本"
   },
   "app.instance.mods.locked-content": {
-    "message": "已鎖定實例中的內容無法變更。"
+    "message": "無法變更已鎖定實例的內容。"
   },
   "app.instance.mods.project-was-added": {
     "message": "已新增「{name}」"
@@ -766,6 +784,9 @@
   },
   "app.instance.navigation.back-to-instance": {
     "message": "回到實例"
+  },
+  "app.instance.server.offline.description": {
+    "message": "此伺服器目前離線。你仍可以啟動 Minecraft，但可能無法連接。"
   },
   "app.instance.server.offline.launch-anyway": {
     "message": "仍要啟動"
@@ -793,6 +814,9 @@
   },
   "app.instance.share.invite-modal.user-limit-reached": {
     "message": "這個實例已達到 {limit} 位使用者的上限。"
+  },
+  "app.instance.share.limit-reached.description": {
+    "message": "你已達到 {limit} 個的共用實例上限。"
   },
   "app.instance.share.limit-reached.heading": {
     "message": "已達到共用實例上限"
@@ -1340,6 +1364,9 @@
   "app.library.selection.remove-from-group": {
     "message": "從群組中移除"
   },
+  "app.library.selection.removing-shared-instances": {
+    "message": "正在移除所選的共用實例"
+  },
   "app.library.selection.selected-count": {
     "message": "已選取 {count} 個項目"
   },
@@ -1423,6 +1450,9 @@
   },
   "app.modal.install-to-play.mod-count": {
     "message": "{count, plural, other {# 個模組}}"
+  },
+  "app.modal.install-to-play.owner-install-note": {
+    "message": "這會下載你已推送的最新版本。若你在其他安裝環境中有變更但尚未推送，這些變更將不會包含在內。"
   },
   "app.modal.install-to-play.report-description": {
     "message": "用這個表單檢舉可能違反我們的《<rules-link>內容規範</rules-link>》或《<terms-link>使用條款</terms-link>》的實例。"
@@ -1510,9 +1540,6 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "需要更新"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "需要更新才能遊玩「{name}」。請更新至最新版本以啟動遊戲。"
   },
   "app.nav.add-account": {
     "message": "新增帳號"
@@ -1795,6 +1822,9 @@
   },
   "app.server-sharing-update.notification.dismiss": {
     "message": "忽略"
+  },
+  "app.server-sharing-update.notification.purchase-description": {
+    "message": "租用一台伺服器，並邀請朋友一起遊玩由此伺服器託管的遊戲整合包。"
   },
   "app.server-sharing-update.notification.view-update": {
     "message": "查看更新"
@@ -2912,17 +2942,14 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord 豐富狀態"
   },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth 會收集匿名化的分析與使用資料，以提升使用者體驗並提供客製化服務。若停用此選項，即表示你選擇退出，你的資料將不再被收集。"
-  },
   "app.settings.privacy.telemetry.title": {
     "message": "遙測"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "當安裝已排入佇列或正在執行時，顯示「複製詳細資訊」按鈕。這項設定僅適用於前述安裝情形，安裝失敗或中斷時一律顯示該按鈕。"
+    "message": "當安裝已排入佇列或正在執行時，顯示「檢視詳細資訊」按鈕。這項設定僅適用於前述安裝情形，安裝失敗或中斷時一律顯示該按鈕。"
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "一律顯示「複製詳細資訊」"
+    "message": "一律顯示「檢視詳細資訊」"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "在快取完成重建前，應用程式的載入速度可能會比較慢。"
@@ -2954,6 +2981,9 @@
   "app.settings.resource-management.app-directory.description": {
     "message": "Modrinth App 儲存實例及其他檔案的位置。"
   },
+  "app.settings.resource-management.app-directory.modal.admonition-body": {
+    "message": "在我們遷移你的資料期間，你將無法使用 Modrinth App。這可能需要一段時間。"
+  },
   "app.settings.resource-management.app-directory.modal.admonition-header": {
     "message": "你的所有檔案將被移動"
   },
@@ -2961,10 +2991,16 @@
     "message": "選擇資料夾"
   },
   "app.settings.resource-management.app-directory.modal.current": {
-    "message": "目前"
+    "message": "目前資料夾"
+  },
+  "app.settings.resource-management.app-directory.modal.drive-root": {
+    "message": "建議選擇某個資料夾，而不是直接選在硬碟的最上層 (根目錄)，這樣你的檔案才不會跟硬碟裡的其他東西混在一起。"
   },
   "app.settings.resource-management.app-directory.modal.header": {
     "message": "變更應用程式資料夾"
+  },
+  "app.settings.resource-management.app-directory.modal.instances-running": {
+    "message": "請在變更應用程式資料夾之前關閉所有執行中的實例。"
   },
   "app.settings.resource-management.app-directory.modal.more-options": {
     "message": "更多移動選項"
@@ -2979,7 +3015,7 @@
     "message": "新的資料夾不能位於目前的應用程式資料夾內，也不能包含該資料夾。"
   },
   "app.settings.resource-management.app-directory.modal.new": {
-    "message": "新的"
+    "message": "新的資料夾"
   },
   "app.settings.resource-management.app-directory.modal.picker-title": {
     "message": "選擇新的應用程式資料夾"
@@ -2994,7 +3030,7 @@
     "message": "開啟資料夾"
   },
   "app.settings.resource-management.app-directory.open-in-explorer": {
-    "message": "在檔案總管中顯示"
+    "message": "在檔案總管中開啟"
   },
   "app.settings.resource-management.app-directory.open-in-finder": {
     "message": "在 Finder 中開啟"
@@ -3007,6 +3043,9 @@
   },
   "app.settings.resource-management.app-directory.path-copy-failed-title": {
     "message": "無法複製路徑"
+  },
+  "app.settings.resource-management.app-directory.pending": {
+    "message": "下次開啟 Modrinth App 時，你的應用程式資料夾將移至 {path}。"
   },
   "app.settings.resource-management.app-directory.title": {
     "message": "應用程式資料夾"
@@ -3206,9 +3245,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "重試"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "儲存設定"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "搜尋設定..."
   },
@@ -3226,9 +3262,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "遊戲設定"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "你有未儲存的變更。"
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "停止跨實例同步「{setting}」"
@@ -3839,8 +3872,23 @@
   "friends.sign-in-to-add-friends": {
     "message": "<link>登入 Modrinth 帳號</link>即可新增好友並查看他們正在玩什麼！"
   },
+  "hosting.play.account-changed": {
+    "message": "你的 Modrinth 帳號已變更。請再次點擊「啟動伺服器 (Play server)」以繼續。"
+  },
+  "hosting.play.no-address": {
+    "message": "此伺服器未有連線位址。"
+  },
+  "hosting.play.not-ready": {
+    "message": "此執行個體無法啟動。請在你的遊戲庫中檢查其安裝狀態。"
+  },
+  "hosting.play.update-description": {
+    "message": "加入前，請先將此執行個體更新至伺服器的最新共用內容。"
+  },
   "hosting.play.update-to-play": {
     "message": "更新以遊玩"
+  },
+  "hosting.play.world-changed": {
+    "message": "此伺服器目前處於不活躍的活動狀態，或是尚未分享。請開啟你的伺服器面板並再次點擊 「啟動伺服器 (Play server)」。"
   },
   "installation-settings.advanced.title": {
     "message": "進階"
@@ -3848,8 +3896,29 @@
   "installation-settings.relink-shared-instance.button": {
     "message": "重新連結共用實例"
   },
+  "installation-settings.relink-shared-instance.description": {
+    "message": "使用邀請連結或 ID，將此實例重新連結至先前解除關聯的共用實例"
+  },
+  "installation-settings.relink-shared-instance.modal.already-linked": {
+    "message": "您的執行實例「{name}」已連結至此共用實例。"
+  },
+  "installation-settings.relink-shared-instance.modal.blocked-header": {
+    "message": "這個實例無法重新連結"
+  },
+  "installation-settings.relink-shared-instance.modal.confirm-body": {
+    "message": "此實例將再次成為共用實例的來源。當你發布更新時，成員將會收到你的變更。"
+  },
+  "installation-settings.relink-shared-instance.modal.description": {
+    "message": "將這個實例重新連結到你擁有的共用實例。"
+  },
+  "installation-settings.relink-shared-instance.modal.find-button": {
+    "message": "尋找共用實例"
+  },
   "installation-settings.relink-shared-instance.modal.header": {
     "message": "重新連結共用實例"
+  },
+  "installation-settings.relink-shared-instance.modal.input-label": {
+    "message": "邀請連結或共用實例 ID"
   },
   "installation-settings.relink-shared-instance.modal.input-placeholder": {
     "message": "https://modrinth.com/share/..."
@@ -3860,8 +3929,14 @@
   "installation-settings.relink-shared-instance.modal.mismatch-header": {
     "message": "遊戲或載入器版本不同"
   },
+  "installation-settings.relink-shared-instance.modal.not-owner": {
+    "message": "只有擁有者可以重新連結共用實例。若要以成員身分取得更新，請從遊戲庫中重新安裝該實例。"
+  },
   "installation-settings.relink-shared-instance.modal.relink-button": {
     "message": "重新連結"
+  },
+  "installation-settings.relink-shared-instance.modal.server-managed": {
+    "message": "這個共用實例由伺服器管理，因此無法重新連結。"
   },
   "installation-settings.relink-shared-instance.modal.version-summary": {
     "message": "{loader} {gameVersion} · 版本 {version}"
@@ -3992,15 +4067,6 @@
   "instance.server-modal.resource-pack": {
     "message": "資源包"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "管理預設設定"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "將「{setting}」重設為預設值"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "重設為預設值"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "遊戲"
   },
@@ -4070,6 +4136,9 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "安裝時無法複製。"
   },
+  "instance.settings.tabs.general.duplicate-button.tooltip.locked": {
+    "message": "無法複製已鎖定的實例。"
+  },
   "instance.settings.tabs.general.duplicate-instance": {
     "message": "複製實例"
   },
@@ -4123,9 +4192,6 @@
   },
   "instance.settings.tabs.general.update-channel.select": {
     "message": "選擇更新通道"
-  },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "你的實例會使用預設的啟動掛勾，除非你在這裡覆寫這些設定。"
   },
   "instance.settings.tabs.hooks.label": {
     "message": "啟動掛勾"
@@ -4186,9 +4252,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "實例被鎖定時無法使用安裝設定選項。"
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "你的實例會使用預設的 Java 和記憶體設定，除非你在這裡覆寫這些設定。"
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "輸入環境變數..."
@@ -4274,17 +4337,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "不要在這個實例同步多人遊戲伺服器。"
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "管理同步設定"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "在這個實例單獨設定下列選項。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同步"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "你的實例會使用預設的視窗設定，除非你在這裡覆寫這些設定。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "全螢幕"
@@ -4313,14 +4370,14 @@
   "instance.settings.tabs.window.width.enter": {
     "message": "輸入寬度..."
   },
-  "instance.settings.using-defaults": {
-    "message": "使用預設值"
-  },
   "instance.shared-instance.error.title": {
     "message": "出了點狀況"
   },
   "instance.shared-instance.file-not-allowed.title": {
     "message": "不允許的檔案類型"
+  },
+  "instance.shared-instance.limit-reached.text": {
+    "message": "你無法再共用更多實例了。"
   },
   "instance.shared-instance.limit-reached.title": {
     "message": "已達到共用實例上限"
@@ -4346,6 +4403,12 @@
   "instance.shared-instance.unavailable.access-revoked-text": {
     "message": "你對共用實例的存取權已被撤銷。這個實例仍可正常使用，但已不再與共用實例連結，且不再接收更新。"
   },
+  "instance.shared-instance.unavailable.locked-owner-text": {
+    "message": "此共用實例已被內容審核團隊鎖定。你已無法再推送更新或重新分享此實例。"
+  },
+  "instance.shared-instance.unavailable.locked-owner-title": {
+    "message": "實例不再能共用"
+  },
   "instance.shared-instance.unavailable.locked-text": {
     "message": "這個共用實例已被內容管理團隊鎖定，不會再接收來自主要實例的更新，且無法遊玩。"
   },
@@ -4354,6 +4417,9 @@
   },
   "instance.shared-instance.unavailable.manager-fallback": {
     "message": "實例管理者"
+  },
+  "instance.shared-instance.unavailable.not-found-text": {
+    "message": "我們找不到這個共用實例。你已安裝的內容仍保留在這部裝置上。"
   },
   "instance.shared-instance.unavailable.not-found-title": {
     "message": "共用實例無法使用"

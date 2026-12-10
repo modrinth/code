@@ -16,6 +16,7 @@ import type {
 	ProjectFlagRunActivity,
 	ProjectFlagRunResults,
 	SaveProjectFlagModuleRequest,
+	StartProjectFlagRunRequest,
 } from './types'
 
 export class LabrinthProjectFlagsInternalModule extends AbstractModule {
@@ -124,7 +125,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		})
 	}
 
-	/** Null means Temporal history was deleted or has expired; DB results may still exist. */
+	/** Null when the run does not exist. */
 	public async getRun(id: string): Promise<ProjectFlagRun | null> {
 		return this.client.request<ProjectFlagRun | null>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}`,
@@ -143,11 +144,12 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
-	public async startRun(): Promise<ProjectFlagRun> {
+	public async startRun(data: StartProjectFlagRunRequest = {}): Promise<ProjectFlagRun> {
 		return this.client.request<ProjectFlagRun>('/moderation/project-flag/rules/run', {
 			api: 'labrinth',
 			version: 'internal',
 			method: 'POST',
+			body: data,
 			retry: false,
 		})
 	}
@@ -195,8 +197,8 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			{
 				api: 'labrinth',
 				version: 'internal',
-				method: 'GET',
-				params,
+				method: 'QUERY',
+				body: params,
 			},
 		)
 	}

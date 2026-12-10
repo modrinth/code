@@ -4200,7 +4200,7 @@
     "message": "Angabe zu kostenpflichtigen Funktionen muss mindestens eine kostenpflichtige Funktion auflisten."
   },
   "project.settings.disclosures.save-blocked.photosensitivity-note": {
-    "message": "Angabe zur Fotosensibilitätswarnung muss eine Beschreibung enthalten."
+    "message": "Angabe zur Lichtempfindlichkeit muss eine Beschreibung enthalten."
   },
   "project.settings.disclosures.save-blocked.system-interactions-note": {
     "message": "Angabe zu externen Systeminteraktionen muss eine Beschreibung enthalten."
@@ -4230,7 +4230,7 @@
     "message": "Welche Daten werden erfasst?"
   },
   "project.settings.disclosures.telemetry.data-placeholder": {
-    "message": "z. B. Anonyme Startanalysen zur Erfassung der verwendeten Minecraft-Version und des verwendeten Mod-Loaders."
+    "message": "z. B. Anonyme Startanalysen zur Erfassung der verwendeten Minecraft-Version und des verwendeten Modloaders."
   },
   "project.settings.disclosures.telemetry.description": {
     "message": "Du musst dies aktivieren, falls dein Projekt Nutzungsdaten an dich selbst oder an einen Dritten zurücksendet."
@@ -4935,7 +4935,7 @@
     "message": "Lesezugriff Benutzerdaten"
   },
   "scopes.userReadEmail.description": {
-    "message": "Deine E-Mail lesen"
+    "message": "Deine E-Mail-Adresse einsehen"
   },
   "scopes.userReadEmail.label": {
     "message": "Lesezugriff Benutzer-E-Mail"
@@ -6096,7 +6096,7 @@
     "message": "Als Mod verpacken"
   },
   "version.package-as-mod.description": {
-    "message": "Dadurch wird eine neue Version mit Unterstützung für die ausgewählten Mod-Loader erstellt. Du wirst zur neuen Version weitergeleitet und kannst diese nach deinen Wünschen bearbeiten."
+    "message": "Dadurch wird eine neue Version mit Unterstützung für die ausgewählten Modloader erstellt. Du wirst zur neuen Version weitergeleitet und kannst diese nach deinen Wünschen bearbeiten."
   },
   "version.package-as-mod.header": {
     "message": "Datenpaket als Mod packen"

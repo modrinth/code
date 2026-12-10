@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Aggiungi dei collegamenti esterni"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Aggiungi una breve sintesi che fornisce un'introduzione interessante al progetto."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Aggiungi una sintesi"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Le intestazioni dello stesso livello non dovrebbero essere affiancate."
   },

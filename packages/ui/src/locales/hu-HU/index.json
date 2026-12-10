@@ -3858,7 +3858,7 @@
     "defaultMessage": "Áruház oldal megtekintése"
   },
   "project.about.links.title": {
-    "defaultMessage": "Linkek"
+    "defaultMessage": "Hivatkozások"
   },
   "project.about.links.wiki": {
     "defaultMessage": "Wiki megtekintése"
@@ -4425,7 +4425,7 @@
     "defaultMessage": "Licenc"
   },
   "project.settings.links.title": {
-    "defaultMessage": "Linkek"
+    "defaultMessage": "Hivatkozások"
   },
   "project.settings.members.title": {
     "defaultMessage": "Tagok"

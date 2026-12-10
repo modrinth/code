@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Dispensar"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Inspecionar detalhes"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Abrir instância"
   },
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Gerenciador de Downloads"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Copiado"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Inspecionar informações de depuração"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Abrir pasta das cópias de segurança"
@@ -1544,9 +1553,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Atualização necessária"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Uma atualização é necessária para jogar {name}. Atualize para a versão mais recente para iniciar o jogo."
-  },
   "app.nav.add-account": {
     "message": "Adicionar conta"
   },
@@ -2498,6 +2504,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Criaturas hostis"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Neblina melhorada"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Transparência melhorada"
   },
@@ -2672,6 +2681,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Ações rápidas"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Repetir receita/troca"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Andar para a direita"
   },
@@ -2794,6 +2806,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Jogadores"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Preferir DXGI Present"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Priorizar atualizações de chunk"
@@ -2949,7 +2964,22 @@
     "message": "Presença Rica do Discord"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "O Modrinth coleta analíticas anonimizadas e uso de dados para aprimorar nossa experiência de usuário e personalizar sua experiência. Ao desativar esta opção, você negará e seus dados não serão mais coletados."
+    "message": "O Modrinth coleta dados analíticos e de uso, como quais recursos são utilizados, para nos ajudar a aprimorar o aplicativo. Esses dados não estão vinculados ao seu nome, e-mail ou conta Modrinth. Ao desativar essa opção, você opta por não participar e seus dados não serão mais coletados."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Ativar telemetria"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "O ID de instalação é um identificador gerado aleatoriamente para esta cópia do Modrinth app. Ele não está vinculado ao seu nome, e-mail ou conta."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "ID de Instalação"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Redefinir ID de instalação"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "ID de Instalação redefinido"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetria"
@@ -2958,7 +2988,7 @@
     "message": "Exibe a ação de copiar detalhes caso uma instalação esteja na fila ou em execução. Essa opção está sempre disponível para instalações interrompidas ou falhas."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Sempre exibir copiar detalhes"
+    "message": "Sempre mostre os detalhes da inspeção"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "O aplicativo talvez carregue mais lentamente até o cache ser refeito."
@@ -3254,9 +3284,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Tentar novamente"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Salvar configurações"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Buscar configurações..."
   },
@@ -3274,9 +3301,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Configurações de jogo"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Você tem mudanças não salvas."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Parar sincronização de {setting} através das instâncias"
@@ -4082,15 +4106,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Pacote de recursos"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Gerenciar configurações padrão"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Redefinir {setting} para o padrão"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Restaurar para Padrão"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Jogo"
   },
@@ -4217,9 +4232,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Selecionar canal de atualização"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Sua instância usa os ganchos de inicialização padrão, a menos que você os substitua aqui."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Ganchos de inicialização"
   },
@@ -4279,9 +4291,6 @@
   },
   "instance.settings.tabs.installation.locked": {
     "message": "As opções de instalação estarão indisponíveis enquanto esta instância estiver privada."
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Sua instância usa as configurações padrão do Java e memória, a menos que você as altere aqui."
   },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Insira as variáveis ​​de ambiente..."
@@ -4367,17 +4376,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Mantém os servidores multijogador dessa instância separados dos servidores sincronizados."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Gerenciar configurações sincronizadas"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Ativar uma substituição para manter uma configuração sincronizada separada desta instância."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronização"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Sua instância usa as configurações de janela padrão, a menos que você as altere aqui."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Tela cheia"
@@ -4405,9 +4408,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Insira a largura..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Usando padrões"
   },
   "instance.shared-instance.error.title": {
     "message": "Algo deu errado"

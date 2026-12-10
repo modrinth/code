@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT ruleset_id, project_ids[$2 + 1 : $2 + $3] AS \"project_ids!\"\n            FROM project_flag_runs\n            WHERE id = $1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ruleset_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project_flag_runs",
+            "name": "ruleset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_ids!",
+        "type_info": "Int8Array",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "36fa24cc7f92bcee8b41babdfd9c322bc9316f69c6c3b434eda7b82b8c56220e"
+}

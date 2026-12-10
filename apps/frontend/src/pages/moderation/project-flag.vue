@@ -68,7 +68,7 @@
 					type="colored"
 					color="brand"
 					:disabled="!runsView || runsView.isStarting"
-					@click="runsView?.startRun()"
+					@click="runsView?.openStartRun()"
 				>
 					<LoaderCircleIcon v-if="runsView?.isStarting" class="animate-spin" />
 					<PlusIcon v-else />
@@ -188,24 +188,44 @@
 			>
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div class="min-w-0">
-						<h2 class="m-0 break-words text-lg font-bold text-contrast">{{ rule.name }}</h2>
+						<h2 class="m-0 break-words text-lg font-bold text-contrast">
+							{{ rule.name }}
+							<span v-if="!rule.enabled" class="text-sm font-normal text-secondary"
+								>(disabled)</span
+							>
+						</h2>
 						<p
 							class="m-0 text-sm text-secondary"
-							title="Compares rule ID, name, and parameters, excluding audit metadata. Shared modules are excluded."
+							title="Compares rule ID, name, parameters, and whether the rule is enabled, excluding audit metadata. Shared modules are excluded."
 						>
 							{{
-								rule.deployment_status === 'current'
-									? 'Deployed · current definition'
-									: rule.deployment_status === 'outdated'
-										? 'Outdated · definition differs from live'
-										: 'Not deployed'
+								!rule.enabled
+									? rule.deployment_status === 'outdated'
+										? 'Disabled · still live until the next deployment'
+										: 'Disabled · excluded from runs and deployments'
+									: rule.deployment_status === 'current'
+										? 'Deployed · current definition'
+										: rule.deployment_status === 'outdated'
+											? 'Outdated · definition differs from live'
+											: 'Not deployed'
 							}}
 						</p>
 						<p class="m-0 mt-1 text-sm text-secondary">
 							Created {{ formatDate(rule.created_at) }} · Updated {{ formatDate(rule.updated_at) }}
 						</p>
 					</div>
-					<div class="flex gap-2">
+					<div class="flex items-center gap-2">
+						<LoaderCircleIcon
+							v-if="isToggling && toggleVariables?.id === rule.id"
+							class="animate-spin"
+						/>
+						<span class="text-sm text-secondary">{{ rule.enabled ? 'Enabled' : 'Disabled' }}</span>
+						<Toggle
+							:model-value="rule.enabled"
+							:disabled="isBusy || isEditing"
+							:aria-label="rule.enabled ? 'Disable rule' : 'Enable rule'"
+							@update:model-value="toggleEnabled(rule)"
+						/>
 						<Button :disabled="isBusy || isEditing" @click="openEdit(rule)">
 							<EditIcon />
 							Edit
@@ -221,6 +241,14 @@
 						</Button>
 					</div>
 				</div>
+				<p
+					v-if="toggleError && toggleVariables?.id === rule.id"
+					role="alert"
+					class="m-0 text-sm text-red"
+				>
+					Could not {{ rule.enabled ? 'disable' : 'enable' }} the rule:
+					{{ errorMessage(toggleError) }}
+				</p>
 				<pre
 					class="m-0 max-h-64 overflow-auto rounded-lg bg-bg-raised p-3 text-sm"
 				><code>{{ rule.params.expression }}</code></pre>
@@ -286,7 +314,7 @@ import {
 	TagCategoryFlagIcon,
 	TrashIcon,
 } from '@modrinth/assets'
-import { Button, injectModrinthClient, Input, NavTabs, NewModal } from '@modrinth/ui'
+import { Button, injectModrinthClient, Input, NavTabs, NewModal, Toggle } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import type { DecisionQuestionEntry } from '~/components/ui/moderation/project-flag/DecisionQuestionsEditor.vue'
@@ -442,7 +470,23 @@ const {
 		await queryClient.invalidateQueries({ queryKey: ['moderation', 'project-flag'] })
 	},
 })
-const isBusy = computed(() => isSaving.value || isDeleting.value)
+const {
+	mutate: setEnabled,
+	isPending: isToggling,
+	error: toggleError,
+	variables: toggleVariables,
+} = useMutation({
+	mutationFn: ({ id, name, params, enabled }: Pick<Rule, 'id' | 'name' | 'params' | 'enabled'>) =>
+		api.update(id, { name, params, enabled }),
+	onSuccess: async () => {
+		await queryClient.invalidateQueries({ queryKey: ['moderation', 'project-flag'] })
+	},
+})
+const isBusy = computed(() => isSaving.value || isDeleting.value || isToggling.value)
+
+function toggleEnabled(rule: Rule) {
+	setEnabled({ id: rule.id, name: rule.name, params: rule.params, enabled: !rule.enabled })
+}
 
 function openCreate() {
 	resetSave()

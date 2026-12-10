@@ -278,6 +278,7 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import { GlobeIcon, ImageIcon, LinkIcon, LockIcon, TrashIcon, UploadIcon } from '@modrinth/assets'
 import {
 	Avatar,
@@ -817,7 +818,7 @@ const uploadBanner = async () => {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(messages.bannerUpdateFailed),
-			text: err.data?.description ?? String(err),
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -838,7 +839,7 @@ const deleteBanner = async () => {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(messages.bannerRemoveFailed),
-			text: err.data?.description ?? String(err),
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}

@@ -37,9 +37,7 @@ const emit = defineEmits<{
 const enabled = defineModel<boolean>({ required: true })
 
 const resolvedLockStatus = computed(() => props.lockStatus ?? 'unlocked')
-const showGuidance = computed(
-	() => !props.hideDescription && !!props.guidanceTitle,
-)
+const showGuidance = computed(() => !props.hideDescription && !!props.guidanceTitle)
 
 const messages = defineMessages({
 	cannotDisableWarning: {

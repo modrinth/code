@@ -26,14 +26,19 @@ impl Config {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default)]
 pub struct ProjectFlags {
-    /// Allow automatic approval after the configured delay and final checks.
-    pub auto_approve_enabled: bool,
-    /// Allow project flag rules to automatically withhold projects.
-    pub auto_withhold_enabled: bool,
+    pub archive_scan: ArchiveScan,
+    /// Apply scheduled review outcomes (automatic approvals and withholds) once
+    /// their deadline passes. Outcomes are still scheduled while disabled.
+    pub scheduled_outcome_enabled: bool,
+    /// Minimum delay, in seconds, before a scheduled review outcome is applied.
     #[serde_as(as = "DurationSeconds<u64>")]
-    pub auto_approve_min_delay: Duration,
+    pub scheduled_outcome_min_delay: Duration,
+    /// Maximum delay, in seconds, before a scheduled review outcome is applied.
     #[serde_as(as = "DurationSeconds<u64>")]
-    pub auto_approve_max_delay: Duration,
+    pub scheduled_outcome_max_delay: Duration,
+    /// Start a reconciliation when a project in review is mutated. When
+    /// disabled, projects are only reconciled by project flag runs.
+    pub reconcile_on_mutation: bool,
     pub infer_decisions: Option<DecisionsConfig>,
     pub infer_explicit_prompt: String,
     pub infer_ai_generated: Option<AiDetectConfig>,
@@ -47,15 +52,46 @@ pub struct ProjectFlags {
 impl Default for ProjectFlags {
     fn default() -> Self {
         Self {
-            auto_approve_enabled: false,
-            auto_withhold_enabled: false,
-            auto_approve_min_delay: Duration::ZERO,
-            auto_approve_max_delay: Duration::ZERO,
+            archive_scan: ArchiveScan::default(),
+            scheduled_outcome_enabled: false,
+            scheduled_outcome_min_delay: Duration::ZERO,
+            scheduled_outcome_max_delay: Duration::ZERO,
+            reconcile_on_mutation: false,
             infer_decisions: None,
             infer_explicit_prompt: default_explicit_prompt(),
             infer_ai_generated: None,
             inference_requests_limit: NonZero::new(20).unwrap(),
             inference_requests_window: Duration::from_secs(3600),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default)]
+pub struct ArchiveScan {
+    /// Maximum concurrent artifact downloads and scans per engine, shared by its clones.
+    pub download_concurrency: NonZero<usize>,
+    /// Maximum buffered artifact size in bytes.
+    pub max_artifact_bytes: u64,
+    /// Maximum scanned text file size in bytes.
+    pub max_text_bytes: u64,
+    /// Maximum cumulative downloaded and decompressed bytes per project scan.
+    pub max_total_bytes: u64,
+    /// Maximum archive entries per project scan, including directories.
+    pub max_entries: usize,
+    /// Maximum archive nesting layers, including the uploaded archive.
+    pub max_depth: usize,
+}
+
+impl Default for ArchiveScan {
+    fn default() -> Self {
+        Self {
+            download_concurrency: NonZero::new(8).unwrap(),
+            max_artifact_bytes: 512 * 1024 * 1024,
+            max_text_bytes: 8 * 1024 * 1024,
+            max_total_bytes: 2 * 1024 * 1024 * 1024,
+            max_entries: 1_000_000,
+            max_depth: 4,
         }
     }
 }
