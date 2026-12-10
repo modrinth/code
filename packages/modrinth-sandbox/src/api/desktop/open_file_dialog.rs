@@ -1,6 +1,10 @@
 use std::path::PathBuf;
 
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(
+    target_os = "linux",
+    target_os = "solaris",
+    target_os = "windows"
+))]
 use anyhow::Context;
 use anyhow::anyhow;
 
@@ -43,10 +47,15 @@ pub async fn open_file_dialog(
     {
         open_file_dialog_windows(args).await
     }
+    #[cfg(target_os = "solaris")]
+    {
+        open_file_dialog_solaris(args).await
+    }
     #[cfg(not(any(
         target_os = "macos",
         target_os = "linux",
-        target_os = "windows"
+        target_os = "windows",
+        target_os = "solaris"
     )))]
     {
         drop(args);
@@ -245,9 +254,16 @@ fn set_panel_filters(
 pub async fn open_file_dialog_linux(
     args: OpenFileDialogArgs,
 ) -> anyhow::Result<Vec<PathBuf>> {
+    open_file_dialog_portal(&args).await
+}
+
+#[cfg(any(target_os = "linux", target_os = "solaris"))]
+async fn open_file_dialog_portal(
+    args: &OpenFileDialogArgs,
+) -> anyhow::Result<Vec<PathBuf>> {
     use ashpd::desktop::{ResponseError, file_chooser::SelectedFiles};
 
-    let filters = linux_file_filters(&args.filters);
+    let filters = portal_file_filters(&args.filters);
     let (folder, file_name) = match &args.default_location {
         Some(default_location) => split_default_location(default_location),
         None => (None, None),
@@ -312,8 +328,8 @@ pub async fn open_file_dialog_linux(
     Ok(paths)
 }
 
-#[cfg(target_os = "linux")]
-fn linux_file_filters(
+#[cfg(any(target_os = "linux", target_os = "solaris"))]
+fn portal_file_filters(
     filters: &[OpenFileDialogFilter],
 ) -> Vec<ashpd::desktop::file_chooser::FileFilter> {
     use ashpd::desktop::file_chooser::FileFilter;
@@ -353,7 +369,7 @@ fn linux_file_filters(
 }
 
 /// Portal globs are case-sensitive, so `png` becomes `*.[pP][nN][gG]`.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "solaris"))]
 fn case_insensitive_extension_glob(extension: &str) -> String {
     let mut glob = String::from("*.");
     for c in extension.chars() {
@@ -373,6 +389,137 @@ fn case_insensitive_extension_glob(extension: &str) -> String {
         }
     }
     glob
+}
+
+#[cfg(target_os = "solaris")]
+pub async fn open_file_dialog_solaris(
+    args: OpenFileDialogArgs,
+) -> anyhow::Result<Vec<PathBuf>> {
+    tracing::info!(
+        save = args.save,
+        multiple = args.multiple,
+        directory = args.directory,
+        "opening Solaris file dialog"
+    );
+    match open_file_dialog_portal(&args).await {
+        Ok(paths) => return Ok(paths),
+        Err(error) => tracing::warn!(
+            %error,
+            "Solaris file chooser portal failed; falling back to Zenity"
+        ),
+    }
+    tokio::task::spawn_blocking(move || show_solaris_file_dialog(args))
+        .await
+        .map_err(|error| {
+            anyhow::anyhow!("Solaris file dialog worker failed: {error}")
+        })?
+}
+
+#[cfg(target_os = "solaris")]
+fn show_solaris_file_dialog(
+    args: OpenFileDialogArgs,
+) -> anyhow::Result<Vec<PathBuf>> {
+    let started_at = std::time::Instant::now();
+    tracing::info!("starting Solaris Zenity file dialog process");
+    let output = std::process::Command::new("/usr/bin/zenity")
+        .args(solaris_file_dialog_arguments(&args))
+        .output()
+        .map_err(|error| {
+            anyhow::anyhow!("failed to start Zenity file dialog: {error}")
+        })?;
+    tracing::info!(
+        status = ?output.status,
+        elapsed_ms = started_at.elapsed().as_millis(),
+        "Solaris Zenity file dialog process returned"
+    );
+
+    if output.status.code() == Some(1) {
+        return Ok(Vec::new());
+    }
+    if !output.status.success() {
+        return Err(anyhow::anyhow!(
+            "Zenity file dialog exited with status {:?}: {}",
+            output.status.code(),
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+
+    Ok(parse_solaris_file_dialog_paths(
+        &output.stdout,
+        args.multiple && !args.save,
+    ))
+}
+
+#[cfg(target_os = "solaris")]
+fn solaris_file_dialog_arguments(
+    args: &OpenFileDialogArgs,
+) -> Vec<std::ffi::OsString> {
+    let mut arguments = vec!["--file-selection".into(), "--modal".into()];
+    if let Some(title) = &args.title {
+        arguments.push(format!("--title={title}").into());
+    }
+    if let Some(accept_label) = &args.accept_label {
+        arguments.push(format!("--ok-label={accept_label}").into());
+    }
+    if let Some(default_location) = &args.default_location {
+        arguments
+            .push(format!("--filename={}", default_location.display()).into());
+    }
+    if args.save {
+        arguments.push("--save".into());
+        arguments.push("--confirm-overwrite".into());
+    } else if args.multiple {
+        arguments.push("--multiple".into());
+        arguments.push("--separator=\u{1f}".into());
+    }
+    if args.directory {
+        arguments.push("--directory".into());
+    }
+
+    for filter in &args.filters {
+        let extension = filter.extension.trim().trim_start_matches('.');
+        if extension.is_empty() {
+            continue;
+        }
+        arguments.push(
+            format!(
+                "--file-filter={} | *.{}",
+                filter.user_friendly_name, extension
+            )
+            .into(),
+        );
+    }
+    if !args.filters.is_empty() {
+        arguments.push("--file-filter=All files | *".into());
+    }
+
+    arguments
+}
+
+#[cfg(target_os = "solaris")]
+fn parse_solaris_file_dialog_paths(
+    output: &[u8],
+    multiple: bool,
+) -> Vec<PathBuf> {
+    use std::os::unix::ffi::OsStringExt;
+
+    let output = output.strip_suffix(b"\n").unwrap_or(output);
+    if output.is_empty() {
+        return Vec::new();
+    }
+
+    let separator = b'\x1f';
+    if multiple {
+        output
+            .split(|byte| *byte == separator)
+            .filter(|path| !path.is_empty())
+            .map(|path| {
+                PathBuf::from(std::ffi::OsString::from_vec(path.to_vec()))
+            })
+            .collect()
+    } else {
+        vec![PathBuf::from(std::ffi::OsString::from_vec(output.to_vec()))]
+    }
 }
 
 #[cfg(target_os = "windows")]
@@ -623,5 +770,6 @@ fn windows_file_filters(
 #[cfg(target_os = "windows")]
 fn to_wide(value: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
     use std::os::windows::ffi::OsStrExt;
+
     value.as_ref().encode_wide().chain([0]).collect()
 }

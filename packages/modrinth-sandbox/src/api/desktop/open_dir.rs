@@ -60,6 +60,38 @@ pub async fn open_dir(path: PathBuf) {
             tracing::error!("SandboxAPI failed to send OpenDirectory: {err}");
         }
     }
+    #[cfg(target_os = "solaris")]
+    open_dir_solaris(path);
+}
+
+#[cfg(target_os = "solaris")]
+fn open_dir_solaris(path: PathBuf) {
+    let Some(uri) = solaris_directory_url(&path) else {
+        tracing::error!(
+            path = %path.display(),
+            "SandboxAPI refusing to open an invalid directory"
+        );
+        return;
+    };
+
+    if let Err(err) = std::process::Command::new("/usr/bin/nautilus")
+        .arg("--new-window")
+        .arg(uri.as_str())
+        .spawn()
+    {
+        tracing::error!(
+            "SandboxAPI failed to open directory in Nautilus: {err}"
+        );
+    }
+}
+
+#[cfg(target_os = "solaris")]
+fn solaris_directory_url(path: &std::path::Path) -> Option<url::Url> {
+    let path = path.canonicalize().ok()?;
+    if !path.is_dir() {
+        return None;
+    }
+    url::Url::from_file_path(path).ok()
 }
 
 #[cfg(target_os = "macos")]

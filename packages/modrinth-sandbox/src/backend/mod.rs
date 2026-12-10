@@ -5,10 +5,14 @@ use std::{
     ffi::OsString,
     fmt::Debug,
     path::Path,
-    sync::OnceLock,
 };
 
-use anyhow::{Context, Result};
+#[cfg(not(target_os = "solaris"))]
+use std::sync::OnceLock;
+
+#[cfg(not(target_os = "solaris"))]
+use anyhow::Context;
+use anyhow::Result;
 use async_trait::async_trait;
 use enum_dispatch::enum_dispatch;
 
@@ -20,12 +24,16 @@ use crate::{
     util::{SandboxArg, resolve_path},
 };
 
+#[cfg(any(target_os = "linux", target_os = "solaris"))]
+mod dbus_proxy;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 pub mod noop;
 pub(super) mod pathset;
+#[cfg(target_os = "solaris")]
+mod solaris;
 #[cfg(unix)]
 mod unix;
 #[cfg(windows)]
@@ -72,6 +80,11 @@ pub async fn create_env(
     #[cfg(target_os = "macos")]
     {
         return macos::Macos::init(make_helper).await;
+    }
+
+    #[cfg(target_os = "solaris")]
+    {
+        return solaris::Solaris::init(make_helper).await;
     }
 
     #[cfg(windows)]
@@ -172,6 +185,7 @@ impl SandboxCommand {
     }
 }
 
+#[cfg(not(target_os = "solaris"))]
 #[derive(Debug)]
 pub struct Pipes {
     pub stdin: Option<std::io::PipeWriter>,
@@ -198,6 +212,8 @@ pub enum SandboxChild {
     Bubblewrap(linux::bubblewrap::BubblewrapChild),
     #[cfg(target_os = "macos")]
     Macos(macos::MacosChild),
+    #[cfg(target_os = "solaris")]
+    Solaris(solaris::SolarisChild),
     #[cfg(target_os = "windows")]
     AppContainer(windows::AppContainerChild),
 }
@@ -258,6 +274,8 @@ pub enum SandboxHandle {
     Bubblewrap(linux::bubblewrap::BubblewrapSandboxHandle),
     #[cfg(target_os = "macos")]
     Macos(macos::MacosSandboxHandle),
+    #[cfg(target_os = "solaris")]
+    Solaris(solaris::SolarisSandboxHandle),
     #[cfg(target_os = "windows")]
     AppContainer(windows::WindowsSandboxHandle),
 }
@@ -277,6 +295,7 @@ pub fn run_helper(args: impl IntoIterator<Item = OsString>) -> Result<bool> {
 /// We use our own thread for spawning commands instead of tokio::spawn_blocking since
 /// tokio::spawn_blocking threads can die after inactivity which can trigger PR_SET_PDEATHSIG.
 /// On Windows the thread has COM initialized, so it is also used for shell calls like ShellExecuteExW.
+#[cfg(not(target_os = "solaris"))]
 pub async fn run_on_spawn_thread<T: Send + 'static>(
     run: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T> {

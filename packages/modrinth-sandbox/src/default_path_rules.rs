@@ -18,6 +18,7 @@ const HARD_BLOCKED_IN_HOME: &[&str] = &[
     ".bashrc",
     ".cargo/config.toml", // Can contain registry tokens, and commands that Cargo runs
     ".cargo/credentials.toml",
+    ".codex", // AI agent configuration and state
     ".config/BraveSoftware",
     ".config/chromium",
     ".config/discord",
@@ -40,6 +41,7 @@ const HARD_BLOCKED_IN_HOME: &[&str] = &[
     ".gnupg",     // GPG private keys
     ".gradle/gradle.properties", // Can contain repository passwords and signing keys
     ".gradle/init.d",            // Scripts which run for every Gradle build
+    ".junie",                    // AI agent configuration and state
     ".kube",                     // Kubernetes credentials
     ".local/share/PrismLauncher/accounts.json",
     ".local/share/TelegramDesktop",
@@ -57,6 +59,7 @@ const HARD_BLOCKED_IN_HOME: &[&str] = &[
     ".var/app/com.google.Chrome",
     ".var/app/org.mozilla.firefox",
     ".var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/accounts.json",
+    ".vibesolaris", // AI agent configuration and state
     ".zprofile",
     ".zsh_history",
     ".zshenv",
@@ -280,7 +283,7 @@ pub fn hard_path_rules() -> Vec<PathRule> {
         rules.push(PathRule::HardBlockWrite(library.join("LaunchAgents")));
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "solaris"))]
     {
         // Contains the memory and environment of other processes
         rules.push(PathRule::HardBlock("/proc".into()));

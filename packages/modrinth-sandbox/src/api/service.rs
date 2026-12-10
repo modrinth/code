@@ -43,7 +43,7 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
 /// macOS's sandbox handles file dialogs without any intervention.
 const ALLOW_OPEN_FILE_DIALOG: bool = cfg!(not(target_os = "macos"));
 
-/// This is only necessary on Linux X11.
+/// This is only necessary on Linux and Solaris X11.
 /// On Windows, the drag_intercept.rs code intercepts the drop, grants access, and forwards it.
 /// On macOS, the OS grants access before sending the drop
 /// On Wayland, the game receives a FD which it can use with the xdg document portal to

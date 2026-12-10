@@ -27,7 +27,7 @@ pub async fn launch_file_safe(path: PathBuf, sandbox_handle: SandboxHandle) {
     // Therefore, for security reasons, we need to copy the file to a safe place before we check the mime type
     // of the file. This is to prevent a TOCTOU exploit where the program could replace the file
     // with a malicious executable after we check the mime.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "solaris"))]
     let path = {
         let mut new_path =
             std::env::temp_dir().join(uuid::Uuid::now_v7().to_string());

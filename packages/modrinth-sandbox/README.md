@@ -50,6 +50,7 @@ We use OS-specific primitives to perform sandboxing, that is:
 - Linux
 	- In Flatpak: the [`org.freedesktop.portal.Flatpak`] portal
 	- Outside of Flatpak: [Bubblewrap]
+- Solaris (`ppriv`)
 
 Each platform has its own specific capabilities, but we abstract over that using the `SandboxCommand`, which is a platform-independent way to configure:
 - What command you want to run in a sandbox

@@ -30,7 +30,9 @@ pub unsafe extern "C" fn modrinth_sandbox_create_env(
     // valid, writable pointer storage when non-null.
     unsafe {
         try_return(out_env, || {
+            // Sandbox async services require Tokio's I/O and timer drivers.
             let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
                 .build()
                 .context("creating tokio runtime")?;
             let env = rt.block_on(SandboxEnv::new())?;

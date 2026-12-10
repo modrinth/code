@@ -1,5 +1,6 @@
 #[cfg(target_os = "linux")]
 use std::os::fd::RawFd;
+#[cfg(not(target_os = "solaris"))]
 use std::{
     collections::BTreeMap,
     ffi::CString,
@@ -11,16 +12,21 @@ use std::{
     path::PathBuf,
 };
 
+#[cfg(not(target_os = "solaris"))]
 use anyhow::{Context, Result};
+#[cfg(not(target_os = "solaris"))]
 use async_trait::async_trait;
+#[cfg(not(target_os = "solaris"))]
 use futures::FutureExt;
 
+#[cfg(not(target_os = "solaris"))]
 use crate::{
     SandboxExitStatus, SandboxStdio,
     backend::{Pipes, SandboxChildOp},
     util::{RawStringVec, SandboxArg},
 };
 
+#[cfg(not(target_os = "solaris"))]
 pub fn spawn(
     program: SandboxArg,
     arguments: Vec<SandboxArg>,
@@ -594,6 +600,7 @@ mod macos_posix_spawn {
     }
 }
 
+#[cfg(not(target_os = "solaris"))]
 #[derive(Debug)]
 pub struct UnixChild {
     pid: libc::pid_t,
@@ -601,6 +608,7 @@ pub struct UnixChild {
     wait_task: Option<tokio::task::JoinHandle<Result<libc::c_int>>>,
 }
 
+#[cfg(not(target_os = "solaris"))]
 #[async_trait]
 impl SandboxChildOp for UnixChild {
     fn id(&self) -> Option<u32> {
@@ -733,15 +741,18 @@ impl std::fmt::Debug for UnixSandboxExitStatus {
     }
 }
 
+#[cfg(not(target_os = "solaris"))]
 pub fn open_dev_null() -> anyhow::Result<libc::c_int> {
     Ok(unsafe { cvt(libc::open(c"/dev/null".as_ptr(), libc::O_RDWR))? })
 }
 
+#[cfg(not(target_os = "solaris"))]
 #[doc(hidden)]
 pub trait IsMinusOne {
     fn is_minus_one(&self) -> bool;
 }
 
+#[cfg(not(target_os = "solaris"))]
 macro_rules! impl_is_minus_one {
     ($($t:ident)*) => ($(impl IsMinusOne for $t {
         fn is_minus_one(&self) -> bool {
@@ -750,8 +761,10 @@ macro_rules! impl_is_minus_one {
     })*)
 }
 
+#[cfg(not(target_os = "solaris"))]
 impl_is_minus_one! { i8 i16 i32 i64 isize }
 
+#[cfg(not(target_os = "solaris"))]
 /// Converts native return values to Result using the *-1 means error is in `errno`*  convention.
 /// Non-error values are `Ok`-wrapped.
 pub fn cvt<T: IsMinusOne>(t: T) -> std::io::Result<T> {
@@ -762,6 +775,7 @@ pub fn cvt<T: IsMinusOne>(t: T) -> std::io::Result<T> {
     }
 }
 
+#[cfg(not(target_os = "solaris"))]
 /// `-1` → look at `errno` → retry on `EINTR`. Otherwise `Ok()`-wrap the closure return value.
 pub fn cvt_r<T, F>(mut f: F) -> std::io::Result<T>
 where

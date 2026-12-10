@@ -217,7 +217,7 @@ const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] = &[
     "LC_TIME",
 ];
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "solaris"))]
 const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] = &[
     "PATH",
     "LANG",
@@ -266,6 +266,21 @@ const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] = &[
     "GLFW_IM_MODULE",
     "XMODIFIERS",
     "SDL_IM_MODULE",
+    "AUDIODEV",
+    "LD_LIBRARY_PATH",
+    "MESA_LIBRARY_PATH",
+    "VULKAN_LIBRARY_PATH",
+    "MESA_GL_VERSION_OVERRIDE",
+    #[cfg(target_os = "solaris")]
+    "DAX_EMULATE",
+    #[cfg(target_os = "solaris")]
+    "DAX_DEBUG_OPTIONS",
+    #[cfg(target_os = "solaris")]
+    "DAX_LOG_OPTIONS",
+    #[cfg(target_os = "solaris")]
+    "LD_LIBRARY_PATH_64",
+    #[cfg(target_os = "solaris")]
+    "SOLARIS_LIBRARY_PATH",
 ];
 
 /// Environment variables which are set to a folder in
@@ -273,13 +288,13 @@ const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] = &[
 const PERSISTENT_ENVIRONMENT: &[(&str, &str)] = &[
     #[cfg(unix)]
     ("HOME", "home"),
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "solaris"))]
     ("XDG_DATA_HOME", "data"),
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "solaris"))]
     ("XDG_CONFIG_HOME", "config"),
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "solaris"))]
     ("XDG_CACHE_HOME", "cache"),
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "solaris"))]
     ("XDG_STATE_HOME", "state"),
 ];
 
