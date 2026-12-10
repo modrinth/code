@@ -79,9 +79,7 @@ const pinnedOptions = computed(() =>
 	),
 )
 const hasMore = computed(() => primaryOptions.value.length > pinnedOptions.value.length)
-const visibleOptions = computed(() =>
-	expanded.value ? primaryOptions.value : pinnedOptions.value,
-)
+const visibleOptions = computed(() => (expanded.value ? primaryOptions.value : pinnedOptions.value))
 
 const heightStyle = computed(() => {
 	if (open.value) {

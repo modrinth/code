@@ -143,9 +143,12 @@ function hoverClass(active: boolean) {
 						"
 						:aria-expanded="expandedId === option.id"
 						:aria-label="
-							formatMessage(expandedId === option.id ? messages.hideOptions : messages.showOptions, {
-								option: optionLabel(option),
-							})
+							formatMessage(
+								expandedId === option.id ? messages.hideOptions : messages.showOptions,
+								{
+									option: optionLabel(option),
+								},
+							)
 						"
 						@click="expandedId = expandedId === option.id ? null : option.id"
 					>

@@ -25,9 +25,7 @@ export function isLoaderFilterType(type: FilterType) {
 }
 
 function isEnvironmentFilterType(type: FilterType) {
-	return (
-		type.options.length > 0 && type.options.every((option) => option.method === 'environment')
-	)
+	return type.options.length > 0 && type.options.every((option) => option.method === 'environment')
 }
 
 export function filterPriority(type: FilterType) {
