@@ -13,9 +13,9 @@ import {
 
 export const tuningOutcomeLabels: Record<TuningOutcome, string> = {
 	manual_review_always: 'Manual review (always)',
-	reject: 'Reject',
+	reject: 'Rejected',
 	manual_review_high: 'Manual review (high)',
-	withhold: 'Withhold',
+	withhold: 'Withheld',
 	manual_review_low: 'Manual review (low)',
 	approved: 'Approved',
 }
