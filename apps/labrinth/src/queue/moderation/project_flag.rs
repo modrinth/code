@@ -1,6 +1,6 @@
 use std::{
     cell::{Cell, RefCell},
-    collections::{BTreeMap, HashMap, HashSet},
+    collections::{BTreeMap, HashMap},
     num::NonZero,
     sync::Arc,
     time::Duration,
@@ -26,7 +26,7 @@ use crate::{
         ReadOnlyPgPool,
         models::{
             DBOrganization, DBProject, DBProjectDisclosure, DBProjectId,
-            DBTeamMember, DBThread, DBUser, DBVersion, DBVersionId,
+            DBTeamMember, DBThread, DBUser, DBUserId, DBVersion, DBVersionId,
             project_flag_item::{
                 DBProjectFlagModule, DBProjectFlagRule, DecisionQuestion,
                 PatternName, ProjectFlag, ProjectRuleParams,
@@ -41,7 +41,7 @@ use crate::{
         projects::{Project, Version},
         teams::TeamMember,
         threads::ThreadMessage,
-        users::{User, UserRestriction},
+        users::{DELETED_USER, User, UserRestriction},
         v3::disclosures::ProjectDisclosureData,
     },
     routes::internal::moderation::tech_review::{
@@ -189,7 +189,9 @@ pub struct FlagContext {
     pub images: FlagImages,
     pub project: Project,
     pub team: FlagTeam,
-    pub users: Vec<FlagUser>,
+    /// Project and organization team members by user ID, excluding the
+    /// deleted user.
+    pub users: HashMap<ariadne::ids::UserId, FlagUser>,
     pub organization: Option<FlagOrganization>,
     pub scanned_files: Vec<ScannedFile>,
     /// Copyright archives containing files identical to project files,
@@ -337,7 +339,8 @@ async fn shared_instances_blacklist(
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
 pub struct FlagTeamMember {
     pub team_id: TeamId,
-    pub user: FlagUser,
+    /// Key into the context's `users`, which omits the deleted user.
+    pub user_id: ariadne::ids::UserId,
     pub role: String,
     pub is_owner: bool,
     pub permissions: Option<crate::models::teams::ProjectPermissions>,
@@ -349,22 +352,11 @@ pub struct FlagTeamMember {
     pub ordering: i64,
 }
 
-impl FlagTeamMember {
-    fn new(
-        member: TeamMember,
-        projects: Vec<ProjectWithThread>,
-        moderation: UserModeration,
-    ) -> Self {
+impl From<TeamMember> for FlagTeamMember {
+    fn from(member: TeamMember) -> Self {
         Self {
             team_id: member.team_id,
-            user: FlagUser {
-                user: member.user,
-                projects,
-                shared_instances_blacklist: moderation
-                    .shared_instances_blacklist,
-                tech_review_flagged_projects: moderation
-                    .tech_review_flagged_projects,
-            },
+            user_id: member.user.id,
             role: member.role,
             is_owner: member.is_owner,
             permissions: member.permissions,
@@ -756,7 +748,11 @@ impl ProjectFlagEngine {
                     (id, user)
                 })
                 .collect::<HashMap<_, _>>();
-        let user_moderation = stream::iter(user_ids.iter().copied())
+        let ghost = DBUserId::from(DELETED_USER);
+        let user_moderation =
+            stream::iter(
+                user_ids.iter().copied().filter(|&user_id| user_id != ghost),
+            )
             .map(|user_id| async move {
                 let (shared_instances_blacklist, tech_review_flagged_projects) =
                     tokio::try_join!(
@@ -785,7 +781,9 @@ impl ProjectFlagEngine {
             .context("fetching user moderation history for flag evaluation")?;
         let mut owner_ids = members
             .iter()
-            .filter(|member| member.is_owner && member.accepted)
+            .filter(|member| {
+                member.is_owner && member.accepted && member.user_id != ghost
+            })
             .map(|member| member.user_id.0)
             .collect::<Vec<_>>();
         owner_ids.sort_unstable();
@@ -870,7 +868,7 @@ impl ProjectFlagEngine {
                 );
             }
         }
-        let mut teams = HashMap::<_, Vec<TeamMember>>::new();
+        let mut teams = HashMap::<_, Vec<FlagTeamMember>>::new();
         for member in members {
             let user = users
                 .get(&member.user_id)
@@ -879,47 +877,14 @@ impl ProjectFlagEngine {
             teams
                 .entry(member.team_id)
                 .or_default()
-                .push(TeamMember::from_model(member, user, true));
+                .push(TeamMember::from_model(member, user, true).into());
         }
         let mut contexts = HashMap::new();
         for project in projects {
             let id = project.inner.id;
             let team_id = project.inner.team_id;
-            let flag_members = |team_id| {
-                teams
-                    .get(&team_id)
-                    .into_iter()
-                    .flatten()
-                    .cloned()
-                    .map(|member| {
-                        let moderation = user_moderation
-                            .get(&crate::database::models::DBUserId::from(
-                                member.user.id,
-                            ))
-                            .cloned()
-                            .unwrap_or_default();
-                        let projects = if member.is_owner && member.accepted {
-                            user_projects
-                                .get(
-                                    &crate::database::models::DBUserId::from(
-                                        member.user.id,
-                                    )
-                                    .0,
-                                )
-                                .into_iter()
-                                .flatten()
-                                .filter(|project| {
-                                    project.project.id != id.into()
-                                })
-                                .cloned()
-                                .collect()
-                        } else {
-                            Vec::new()
-                        };
-                        FlagTeamMember::new(member, projects, moderation)
-                    })
-                    .collect::<Vec<_>>()
-            };
+            let flag_members =
+                |team_id| teams.get(&team_id).cloned().unwrap_or_default();
             let members = flag_members(team_id);
             let organization = project
                 .inner
@@ -964,22 +929,42 @@ impl ProjectFlagEngine {
                     })
                     .collect(),
             };
-            let mut users = members
+            let mut context_users = HashMap::new();
+            for member in members
                 .iter()
-                .map(|member| member.user.clone())
-                .collect::<Vec<_>>();
-            let mut seen_users = users
-                .iter()
-                .map(|user| user.user.id)
-                .collect::<HashSet<_>>();
-            if let Some(organization) = &organization {
-                users.extend(
-                    organization
-                        .members
-                        .iter()
-                        .filter(|member| seen_users.insert(member.user.user.id))
-                        .map(|member| member.user.clone()),
-                );
+                .chain(organization.iter().flat_map(|org| org.members.iter()))
+            {
+                let user_id = DBUserId::from(member.user_id);
+                if user_id == ghost {
+                    continue;
+                }
+                let user =
+                    context_users.entry(member.user_id).or_insert_with(|| {
+                        let moderation = user_moderation
+                            .get(&user_id)
+                            .cloned()
+                            .unwrap_or_default();
+                        FlagUser {
+                            user: users[&user_id].clone(),
+                            projects: Vec::new(),
+                            shared_instances_blacklist: moderation
+                                .shared_instances_blacklist,
+                            tech_review_flagged_projects: moderation
+                                .tech_review_flagged_projects,
+                        }
+                    });
+                if member.is_owner
+                    && member.accepted
+                    && user.projects.is_empty()
+                {
+                    user.projects = user_projects
+                        .get(&user_id.0)
+                        .into_iter()
+                        .flatten()
+                        .filter(|project| project.project.id != id.into())
+                        .cloned()
+                        .collect();
+                }
             }
             contexts.insert(
                 id,
@@ -987,7 +972,7 @@ impl ProjectFlagEngine {
                     ai: FlagAiContext::default(),
                     images: FlagImages::default(),
                     project: Project::from_db_unredacted(project),
-                    users,
+                    users: context_users,
                     team: FlagTeam {
                         id: team_id.into(),
                         members,
