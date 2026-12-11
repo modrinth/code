@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {
-	ChevronRightIcon,
 	Clock4Icon,
+	ListTodoIcon,
 	MessageSquareWarningIcon,
+	MessagesSquareIcon,
 	SendIcon,
 	SpinnerIcon,
 	XIcon,
@@ -19,6 +20,7 @@ import { computed } from 'vue'
 
 import {
 	projectPublishingColors,
+	projectPublishingDetailsView,
 	type ProjectPublishingState,
 	projectPublishingTones,
 } from '~/providers/project-publishing'
@@ -196,11 +198,14 @@ const copy = computed(() => {
 })
 const tone = computed(() => projectPublishingTones[props.state])
 const buttonColor = computed(() => projectPublishingColors[tone.value])
+const detailsView = computed(() => projectPublishingDetailsView(props.state, props.remaining))
 const action = computed(() =>
 	formatMessage(
-		props.state === 'todo'
+		detailsView.value === 'moderation'
 			? defineMessage({ id: 'project.publishing.checklist', defaultMessage: 'View checklist' })
-			: defineMessage({ id: 'project.publishing.details', defaultMessage: 'View details' }),
+			: props.state === 'withheld'
+				? defineMessage({ id: 'project.publishing.feedback', defaultMessage: 'View feedback' })
+				: defineMessage({ id: 'project.publishing.thread', defaultMessage: 'View thread' }),
 	),
 )
 const checklistProgress = computed(() => {
@@ -323,7 +328,9 @@ const checklistProgressLabel = defineMessage({
 				:aria-expanded="expanded"
 				@click="$emit('open')"
 			>
-				{{ action }} <ChevronRightIcon />
+				<ListTodoIcon v-if="detailsView === 'moderation'" aria-hidden="true" />
+				<MessagesSquareIcon v-else aria-hidden="true" />
+				{{ action }}
 			</Button>
 			<IconButton
 				v-if="state === 'approved' || state === 'withheld'"

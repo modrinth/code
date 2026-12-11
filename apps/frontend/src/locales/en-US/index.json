@@ -4310,11 +4310,11 @@
   "project.publishing.checklist.progress": {
     "message": "Review checklist progress"
   },
-  "project.publishing.details": {
-    "message": "View details"
-  },
   "project.publishing.dismiss-banner": {
     "message": "Dismiss publishing banner"
+  },
+  "project.publishing.feedback": {
+    "message": "View feedback"
   },
   "project.publishing.private.body": {
     "message": "Your project is private and can only be accessed by you and people you invite. You can change this in your visibility settings."
@@ -4339,6 +4339,9 @@
   },
   "project.publishing.review.summary": {
     "message": "Moderators are reviewing your project. Most reviews take under a week. If anything else needs changing, we’ll message you in the thread."
+  },
+  "project.publishing.thread": {
+    "message": "View thread"
   },
   "project.publishing.todo.body": {
     "message": "Complete these items to submit your project for review."

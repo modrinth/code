@@ -30,6 +30,22 @@ export function isProjectChecklistVisible(state: ProjectPublishingState, remaini
 	return state !== 'checking' && state !== 'unavailable' && (state !== 'approved' || remaining > 0)
 }
 
+/** Which drawer view the publishing banner's details button opens for a given state. */
+export function projectPublishingDetailsView(
+	state: ProjectPublishingState,
+	remaining: number,
+): 'moderation' | 'thread' {
+	switch (state) {
+		case 'review':
+		case 'withheld':
+		case 'approved':
+		case 'unlisted':
+		case 'private':
+			return 'thread'
+	}
+	return isProjectChecklistVisible(state, remaining) ? 'moderation' : 'thread'
+}
+
 export const projectPublishingColors = {
 	info: 'blue',
 	success: 'green',

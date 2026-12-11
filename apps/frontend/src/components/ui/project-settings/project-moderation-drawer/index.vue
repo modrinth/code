@@ -50,7 +50,11 @@ import { threadIssueField } from '~/components/ui/project-issue-card/issue-targe
 import { injectProjectSettingsNavigation } from '~/composables/project-settings-navigation'
 import { projectQueryOptions } from '~/composables/queries/project'
 import { isThreadIssueFacetReadyToAddress } from '~/helpers/thread-issues'
-import { injectProjectPublishing, isProjectChecklistVisible } from '~/providers/project-publishing'
+import {
+	injectProjectPublishing,
+	isProjectChecklistVisible,
+	projectPublishingDetailsView,
+} from '~/providers/project-publishing'
 
 import ChecklistAccordion from './checklist-accordion.vue'
 import { moderationDrawerWidth } from './layout'
@@ -462,17 +466,7 @@ function show(target: DrawerView) {
 defineExpose({ show })
 
 function openPublishingDetails() {
-	switch (publishingState.value) {
-		case 'review':
-		case 'withheld':
-		case 'approved':
-		case 'unlisted':
-		case 'private':
-			show('thread')
-			break
-		default:
-			show('moderation')
-	}
+	show(projectPublishingDetailsView(publishingState.value, remaining.value))
 }
 
 function close() {
