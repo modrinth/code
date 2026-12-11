@@ -11,6 +11,26 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
+		date: `2026-12-11T20:07:43+00:00`,
+		product: 'app',
+		version: '0.24.2',
+		body: `## Changed
+- Improved consistency of instance context menus, add more options before opening an instance's page.
+- Improved the experience of duplicating instances. You can now set a new name + icon for the duplicate to help tell them apart.
+
+## Fixed
+- Improved accessing context menus with keyboard navigation. Shift+Enter will now open the context menu of the focused element. Leaving focus (ESC or Tab) will return focus to the original element.
+- Fixed many consistency issues with light mode, adding consistent shadows to cards and buttons to make them stand out more.
+- Fixed deleted shared instance notifications never going away. The notifications will now be deleted when attempting to review the content.`,
+	},
+	{
+		date: `2026-12-11T20:07:42+00:00`,
+		product: 'web',
+		body: `## Fixed
+- Fixed many consistency issues with light mode, adding consistent shadows to cards and buttons to make them stand out more.
+- Fixed "Under review" badge on unlisted project showing for non-project members and moderators.`,
+	},
+	{
 		date: `2026-12-09T20:07:11+00:00`,
 		product: 'app',
 		version: '0.24.1',
