@@ -249,6 +249,7 @@ async fn scan_batch_inner(
                     super::scan_cache::load_scan(
                         pool,
                         ProjectFlagScanKind::Rules,
+                        project_id,
                         hash.as_bytes(),
                         super::scan_cache::RULES_CACHE_VERSION,
                     )
@@ -284,6 +285,7 @@ async fn scan_batch_inner(
                         super::scan_cache::persist_scan(
                             pool,
                             ProjectFlagScanKind::Rules,
+                            project_id,
                             hash.as_bytes(),
                             super::scan_cache::RULES_CACHE_VERSION,
                             &serde_json::to_value(&result)
@@ -456,6 +458,7 @@ mod tests {
                     reason: None,
                     flag_outcome: *outcome,
                     retain_when_resolved: false,
+                    apply_issues: Vec::new(),
                     value: serde_json::json!({}),
                 })
                 .collect(),
@@ -485,12 +488,33 @@ mod tests {
 
     #[test]
     fn processing_decisions_and_error_precedence() {
-        use FlagOutcome::{ManualReview, Withheld};
+        use FlagOutcome::{
+            ManualReviewAlways, ManualReviewHigh, ManualReviewLow, Reject,
+            Withhold,
+        };
         for (outcomes, expected) in [
             (vec![], Some(ReviewOutcome::Approved)),
-            (vec![ManualReview], None),
-            (vec![Withheld, ManualReview], Some(ReviewOutcome::Withheld)),
-            (vec![ManualReview, Withheld], Some(ReviewOutcome::Withheld)),
+            (vec![ManualReviewLow], None),
+            (vec![ManualReviewHigh], None),
+            (vec![ManualReviewAlways], None),
+            (vec![Withhold], Some(ReviewOutcome::Withheld)),
+            (vec![Reject], Some(ReviewOutcome::Rejected)),
+            (
+                vec![Withhold, ManualReviewLow],
+                Some(ReviewOutcome::Withheld),
+            ),
+            (
+                vec![ManualReviewLow, Withhold],
+                Some(ReviewOutcome::Withheld),
+            ),
+            (vec![Withhold, ManualReviewHigh], None),
+            (
+                vec![Reject, ManualReviewHigh],
+                Some(ReviewOutcome::Rejected),
+            ),
+            (vec![Reject, Withhold], Some(ReviewOutcome::Rejected)),
+            (vec![Reject, ManualReviewAlways], None),
+            (vec![ManualReviewLow, Reject], Some(ReviewOutcome::Rejected)),
         ] {
             let rules = [rule(&outcomes, false)];
             assert_eq!(
@@ -506,18 +530,41 @@ mod tests {
                 None
             );
         }
-        let rules = [rule(&[Withheld], false), rule(&[], true)];
+        let rules = [rule(&[Withhold], false), rule(&[], true)];
         assert_eq!(determine_project_review_outcome(true, &rules, false), None);
-        let rules = [rule(&[], true), rule(&[Withheld], false)];
+        let rules = [rule(&[], true), rule(&[Reject], false)];
         assert_eq!(determine_project_review_outcome(true, &rules, false), None);
+        let rules =
+            [rule(&[Reject], false), rule(&[ManualReviewAlways], false)];
+        assert_eq!(determine_project_review_outcome(true, &rules, false), None);
+    }
+
+    #[test]
+    fn legacy_flag_outcome_names_deserialize() {
+        for (name, expected) in [
+            ("withheld", FlagOutcome::Withhold),
+            ("manual_review", FlagOutcome::ManualReviewLow),
+            ("manual_review_always", FlagOutcome::ManualReviewAlways),
+            ("reject", FlagOutcome::Reject),
+        ] {
+            assert_eq!(
+                serde_json::from_value::<FlagOutcome>(serde_json::json!(name))
+                    .unwrap(),
+                expected
+            );
+        }
+        let flag: ProjectFlag =
+            serde_json::from_value(serde_json::json!({"key": "k"})).unwrap();
+        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReviewLow);
     }
 
     #[test]
     fn resolved_retained_flags_preserve_evidence_and_block_approval() {
         use crate::database::models::project_flag_item::PersistedProjectFlag;
         for (outcome, expected) in [
-            (FlagOutcome::ManualReview, None),
-            (FlagOutcome::Withheld, Some(ReviewOutcome::Withheld)),
+            (FlagOutcome::ManualReviewLow, None),
+            (FlagOutcome::Withhold, Some(ReviewOutcome::Withheld)),
+            (FlagOutcome::Reject, Some(ReviewOutcome::Rejected)),
         ] {
             let original = serde_json::json!({
                 "key": "retained", "reason": "original reason",
@@ -553,7 +600,7 @@ mod tests {
         .unwrap();
         let mut current = retained.clone();
         current.reason = Some("current".into());
-        current.flag_outcome = FlagOutcome::ManualReview;
+        current.flag_outcome = FlagOutcome::ManualReviewLow;
         current.retain_when_resolved = false;
         current.value =
             serde_json::json!({"evidence": {"file": "current.jar"}});
@@ -608,11 +655,45 @@ mod tests {
         let flag: ProjectFlag =
             serde_json::from_value(serde_json::json!({"key": "test"})).unwrap();
         assert_eq!(flag.reason, None);
-        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReview);
+        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReviewLow);
         let flag: ProjectFlag = serde_json::from_value(serde_json::json!({"key": "test", "reason": "explanation", "extra": true})).unwrap();
         assert_eq!(flag.reason.as_deref(), Some("explanation"));
         assert_eq!(flag.value, serde_json::json!({"extra": true}));
         let result: DBProjectFlagRunResult = serde_json::from_value(serde_json::json!({"run_id": null, "project_id": 1, "rule_results": {}, "error": null})).unwrap();
         assert_eq!(result.proposed_review_outcome, None);
+    }
+
+    #[test]
+    fn apply_issues_are_typed_and_omitted_when_empty() {
+        let flag: ProjectFlag =
+            serde_json::from_value(serde_json::json!({"key": "test"})).unwrap();
+        assert!(flag.apply_issues.is_empty());
+        assert!(
+            serde_json::to_value(&flag)
+                .unwrap()
+                .get("apply_issues")
+                .is_none()
+        );
+        let issues = serde_json::json!([{
+            "facets": [{"what": {"type": "modify_title", "value": {"original": "Old", "suggestion": null}}}],
+            "why": {"title": "Rename"},
+        }]);
+        let flag: ProjectFlag = serde_json::from_value(
+            serde_json::json!({"key": "test", "apply_issues": issues}),
+        )
+        .unwrap();
+        assert_eq!(flag.apply_issues.len(), 1);
+        assert_eq!(flag.value, serde_json::json!({}));
+        assert_eq!(
+            serde_json::to_value(&flag).unwrap()["apply_issues"],
+            issues
+        );
+        assert!(
+            serde_json::from_value::<ProjectFlag>(serde_json::json!({
+                "key": "test",
+                "apply_issues": [{"facets": [{"what": {"type": "not_a_target"}}], "why": {}}],
+            }))
+            .is_err()
+        );
     }
 }

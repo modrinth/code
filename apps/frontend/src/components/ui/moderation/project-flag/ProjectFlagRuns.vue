@@ -283,12 +283,28 @@
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<h2 class="m-0 text-lg font-semibold text-contrast">Project results</h2>
 					<div class="flex flex-wrap items-center gap-2">
+						<Button
+							:disabled="copyingRunJson"
+							title="Full run data, including every project result, as JSON"
+							@click="copyRunJson"
+						>
+							<LoaderCircleIcon v-if="copyingRunJson" class="animate-spin" />
+							<CheckIcon v-else-if="runJsonCopied" />
+							<ClipboardCopyIcon v-else />
+							{{ runJsonCopied ? 'Copied' : 'Copy JSON' }}
+						</Button>
 						<Button :disabled="copyingProjectIds" @click="copyProjectIds">
 							<LoaderCircleIcon v-if="copyingProjectIds" class="animate-spin" />
 							<CheckIcon v-else-if="projectIdsCopied" />
 							<ClipboardCopyIcon v-else />
 							{{ projectIdsCopied ? 'Copied' : 'Copy Project IDs' }}
 						</Button>
+						<Combobox
+							v-model="resultsTechReview"
+							class="!w-full sm:!w-[14rem]"
+							:options="techReviewFilterOptions"
+							placeholder="Tech review"
+						/>
 						<Combobox
 							v-model="resultsSort"
 							class="!w-full sm:!w-[16rem]"
@@ -297,6 +313,9 @@
 						/>
 					</div>
 				</div>
+				<p v-if="copyRunJsonError" role="alert" class="m-0 text-red">
+					Could not copy run JSON: {{ errorMessage(copyRunJsonError) }}
+				</p>
 				<p v-if="copyProjectIdsError" role="alert" class="m-0 text-red">
 					Could not copy project IDs: {{ errorMessage(copyProjectIdsError) }}
 				</p>
@@ -377,7 +396,11 @@
 								</div>
 								<div
 									class="max-h-80 overflow-auto whitespace-pre-wrap break-words font-mono text-sm"
-									v-text="json(entry.flag)"
+									v-text="json(flagEvidence(entry.flag))"
+								/>
+								<ProjectFlagAppliedIssues
+									v-if="entry.flag.apply_issues?.length"
+									:issues="entry.flag.apply_issues"
 								/>
 							</article>
 							<p v-if="row.error !== null" class="m-0 whitespace-pre-wrap break-words text-red">
@@ -480,6 +503,9 @@ import { useClipboard } from '@vueuse/core'
 
 import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
 
+import { flagEvidence } from './flag-evidence'
+import ProjectFlagAppliedIssues from './ProjectFlagAppliedIssues.vue'
+
 const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal
 const deploymentOptions = projectFlagDeploymentQueryOptions(client)
@@ -550,6 +576,9 @@ const {
 })
 const selectedSnapshot = ref<Run | null>(null)
 const { copy: copyToClipboard, copied: projectIdsCopied } = useClipboard({ copiedDuring: 2000 })
+const { copy: copyRunJsonToClipboard, copied: runJsonCopied } = useClipboard({ copiedDuring: 2000 })
+const copyingRunJson = ref(false)
+const copyRunJsonError = ref<unknown>(null)
 const copyingProjectIds = ref(false)
 const copyProjectIdsError = ref<unknown>(null)
 const resultsOffset = ref(0)
@@ -562,6 +591,16 @@ const resultSortOptions: ComboboxOption<ProjectFlagRunResultSort>[] = [
 	{ value: 'created', label: 'Date created (newest)' },
 	{ value: 'updated', label: 'Last updated (newest)' },
 ]
+type TechReviewFilter = 'any' | 'in_tech_review' | 'not_in_tech_review'
+const resultsTechReview = ref<TechReviewFilter>('any')
+const techReviewFilterOptions: ComboboxOption<TechReviewFilter>[] = [
+	{ value: 'any', label: 'All projects' },
+	{ value: 'in_tech_review', label: 'In tech review' },
+	{ value: 'not_in_tech_review', label: 'Not in tech review' },
+]
+const resultsInTechReview = computed(() =>
+	resultsTechReview.value === 'any' ? undefined : resultsTechReview.value === 'in_tech_review',
+)
 const runModal = useTemplateRef<InstanceType<typeof NewModal>>('runModal')
 const deleteModal = useTemplateRef<InstanceType<typeof NewModal>>('deleteModal')
 const runToDelete = ref<Run | null>(null)
@@ -656,6 +695,7 @@ const {
 			limit: PAGE_SIZE,
 			offset: resultsOffset.value,
 			sort: resultsSort.value,
+			in_tech_review: resultsInTechReview.value,
 		},
 	]),
 	queryFn: () => {
@@ -664,6 +704,7 @@ const {
 			limit: PAGE_SIZE,
 			offset: resultsOffset.value,
 			sort: resultsSort.value,
+			in_tech_review: resultsInTechReview.value,
 		})
 	},
 	enabled: computed(() => selectedRun.value !== null),
@@ -713,7 +754,7 @@ const resultRows = computed(
 const hasNextResults = computed(
 	() => resultsOffset.value + PAGE_SIZE < (resultsData.value?.total ?? 0),
 )
-watch(resultsSort, () => {
+watch([resultsSort, resultsTechReview], () => {
 	resultsOffset.value = 0
 })
 const columns = [
@@ -768,10 +809,26 @@ function cancelDeploy() {
 	resetDeploy()
 }
 
+async function copyRunJson() {
+	const run = selectedRun.value
+	if (!run || copyingRunJson.value) return
+	copyingRunJson.value = true
+	copyRunJsonError.value = null
+	try {
+		const runExport = await api.exportRun(run.id)
+		await copyRunJsonToClipboard(JSON.stringify(runExport, null, 2))
+	} catch (error) {
+		copyRunJsonError.value = error
+	} finally {
+		copyingRunJson.value = false
+	}
+}
+
 async function copyProjectIds() {
 	const run = selectedRun.value
 	if (!run || copyingProjectIds.value) return
 	const runId = run.id
+	const inTechReview = resultsInTechReview.value
 	copyingProjectIds.value = true
 	copyProjectIdsError.value = null
 	try {
@@ -779,7 +836,11 @@ async function copyProjectIds() {
 		const pageSize = 200
 		let offset = 0
 		while (true) {
-			const page = await api.getRunResults(runId, { limit: pageSize, offset })
+			const page = await api.getRunResults(runId, {
+				limit: pageSize,
+				offset,
+				in_tech_review: inTechReview,
+			})
 			ids.push(...page.results.map((result) => result.project.id))
 			offset += page.results.length
 			if (page.results.length === 0 || offset >= page.total) break

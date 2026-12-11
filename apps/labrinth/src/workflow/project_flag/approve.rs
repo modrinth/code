@@ -6,7 +6,9 @@
 //! re-entering review needs no extra bookkeeping.
 //!
 //! Reconciliation records which outcome a review is heading for; it never
-//! applies one. [`start_due_outcomes`] runs periodically as part of the
+//! applies one. Projects in technical review never head for or receive an
+//! outcome, and their deadline restarts once they leave technical review.
+//! [`start_due_outcomes`] runs periodically as part of the
 //! `release-scheduled` background task. It starts an
 //! [`ApplyScheduledOutcomeWorkflow`] for each row whose deadline has passed,
 //! which rescans the project and applies the outcome the rescan produces.
@@ -54,6 +56,7 @@ use crate::{
 pub enum ScheduledOutcome {
     Approved,
     Withheld,
+    Rejected,
 }
 
 impl ScheduledOutcome {
@@ -61,6 +64,7 @@ impl ScheduledOutcome {
         match self {
             Self::Approved => "approved",
             Self::Withheld => "withheld",
+            Self::Rejected => "rejected",
         }
     }
 
@@ -68,6 +72,7 @@ impl ScheduledOutcome {
         match value {
             "approved" => Some(Self::Approved),
             "withheld" => Some(Self::Withheld),
+            "rejected" => Some(Self::Rejected),
             _ => None,
         }
     }
@@ -297,6 +302,29 @@ pub(crate) async fn record_outcome(
     Ok(deadline)
 }
 
+/// Clears the scheduled outcomes and deadlines of projects in technical
+/// review, so a fresh deadline is sampled once they leave technical review.
+///
+/// The caller must hold the projects' `mods` row locks.
+pub(crate) async fn clear_for_technical_review(
+    project_ids: &[DBProjectId],
+    transaction: &mut PgTransaction<'_>,
+) -> Result<()> {
+    sqlx::query!(
+        r#"
+        UPDATE project_scheduled_outcomes
+        SET outcome = NULL, scheduled_for = NULL
+        WHERE project_id = ANY($1)
+            AND (outcome IS NOT NULL OR scheduled_for IS NOT NULL)
+        "#,
+        &project_ids.iter().map(|id| id.0).collect::<Vec<_>>(),
+    )
+    .execute(&mut *transaction)
+    .await
+    .context("clearing scheduled outcomes in technical review")?;
+    Ok(())
+}
+
 /// Blocks scheduled outcomes for the rest of the project's current review.
 ///
 /// Returns `false` if they were already blocked. The caller must hold the
@@ -338,6 +366,10 @@ pub(crate) async fn outcome_due(
                 AND s.outcome IS NOT NULL
                 AND NOT s.blocked
                 AND s.scheduled_for <= NOW()
+                AND NOT EXISTS(
+                    SELECT 1 FROM delphi_tech_review_queue q
+                    WHERE q.project_id = s.project_id
+                )
         ) AS "due!"
         "#,
         project_id.0,
@@ -366,6 +398,10 @@ pub async fn start_due_outcomes(
             AND s.scheduled_for <= NOW()
             AND m.in_review
             AND s.queued IS NOT DISTINCT FROM m.queued
+            AND NOT EXISTS(
+                SELECT 1 FROM delphi_tech_review_queue q
+                WHERE q.project_id = s.project_id
+            )
         ORDER BY s.scheduled_for
         "#,
     )
@@ -557,14 +593,17 @@ mod tests {
 
     #[test]
     fn outcome_round_trips_through_database_text() {
-        for outcome in [ScheduledOutcome::Approved, ScheduledOutcome::Withheld]
-        {
+        for outcome in [
+            ScheduledOutcome::Approved,
+            ScheduledOutcome::Withheld,
+            ScheduledOutcome::Rejected,
+        ] {
             assert_eq!(
                 ScheduledOutcome::from_db(outcome.as_str()),
                 Some(outcome)
             );
         }
-        assert_eq!(ScheduledOutcome::from_db("rejected"), None);
+        assert_eq!(ScheduledOutcome::from_db("never_reviewed"), None);
     }
 
     #[test]

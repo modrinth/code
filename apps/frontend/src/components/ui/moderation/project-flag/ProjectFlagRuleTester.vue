@@ -30,7 +30,7 @@
 			</p>
 			<div v-if="isPending" role="status" class="flex items-center gap-2 text-secondary">
 				<LoaderCircleIcon class="size-5 animate-spin" />
-				Testing rule…
+				Running AI scans and testing rule… This can take up to a minute.
 			</div>
 			<div v-else-if="isError" role="alert" class="flex flex-col items-start gap-2">
 				<p class="m-0 text-sm text-red">Could not test the rule: {{ error?.message }}</p>
@@ -44,6 +44,9 @@
 					:aria-label="`Results for project ${result.project_id}`"
 				>
 					<h3 class="m-0 text-base font-semibold text-contrast">Project {{ result.project_id }}</h3>
+					<p v-if="result.ai_scan_error !== null" role="status" class="m-0 text-sm text-orange">
+						AI answers may be missing: {{ result.ai_scan_error }}
+					</p>
 					<p v-if="result.error !== null" role="alert" class="m-0 text-sm text-red">
 						Could not test this project: {{ result.error }}
 					</p>
@@ -63,7 +66,11 @@
 							>
 								<div
 									class="max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-sm"
-									v-text="JSON.stringify(flag, null, 2)"
+									v-text="JSON.stringify(flagEvidence(flag), null, 2)"
+								/>
+								<ProjectFlagAppliedIssues
+									v-if="flag.apply_issues?.length"
+									:issues="flag.apply_issues"
 								/>
 							</article>
 						</section>
@@ -92,6 +99,8 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import DecisionQuestionsEditor, { type DecisionQuestionEntry } from './DecisionQuestionsEditor.vue'
 import FileScanPatternsEditor, { type FileScanPattern } from './FileScanPatternsEditor.vue'
+import { flagEvidence } from './flag-evidence'
+import ProjectFlagAppliedIssues from './ProjectFlagAppliedIssues.vue'
 
 const props = defineProps<{
 	expression: string

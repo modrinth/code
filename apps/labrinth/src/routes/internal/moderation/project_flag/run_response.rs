@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use crate::database::ReadOnlyPgPool;
 use crate::database::models::project_flag_item::{
     DBProjectFlagRun, DBProjectFlagRunResult, ProjectFlagRunCounts,
-    ProjectFlagRunUser,
+    ProjectFlagRunExportResult, ProjectFlagRunSummary, ProjectFlagRunUser,
 };
 use crate::models::ids::ProjectFlagRunId;
 use crate::util::temporal::TemporalClient;
@@ -46,6 +46,17 @@ pub struct ProjectFlagRunResponse {
     pub started_at: DateTime<Utc>,
     pub completed_at: Option<DateTime<Utc>>,
     pub error: Option<String>,
+}
+
+/// Complete persisted data of a project flag run.
+#[derive(Debug, Serialize, utoipa::ToSchema)]
+pub struct ProjectFlagRunExport {
+    pub run: ProjectFlagRunResponse,
+    /// Frozen aggregate summary; null until the run has completed.
+    pub summary: Option<ProjectFlagRunSummary>,
+    /// Every persisted project scan result, including skipped results for
+    /// projects deleted before their results were persisted.
+    pub results: Vec<ProjectFlagRunExportResult>,
 }
 
 impl ProjectFlagRunResponse {

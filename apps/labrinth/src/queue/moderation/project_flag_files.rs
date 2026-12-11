@@ -4,22 +4,46 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result, anyhow, ensure};
 use regex::Regex;
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha256, Sha512};
 
 use zip::ZipArchive;
 
 use crate::database::ReadOnlyPgPool;
-use crate::database::models::ids::{DBFileId, DBProjectId, DBVersionId};
+use crate::database::models::copyright_archive_item::{
+    CopyrightArchive, CopyrightArchiveMeta,
+};
+use crate::database::models::ids::{
+    DBCopyrightArchiveId, DBFileId, DBProjectId, DBVersionId,
+};
 use crate::env::{ArchiveScan, ENV};
 use crate::file_hosting::{FileHost, FileHostPublicity};
 
 use crate::database::models::project_flag_item::PatternName;
 
-use super::project_flag::ScannedFile;
+use super::project_flag::{
+    CopyrightArchiveMatch, CopyrightFileMatch, ScannedFile,
+};
 
 const PREFIX_BYTES: usize = 4096;
 
 type ScannedLeaf = (String, String, Vec<PatternName>);
+
+type HashedLeaf = (String, [u8; 64]);
+
+/// A file visited while scanning a project's artifacts, including the
+/// artifacts themselves and every archive entry at any depth.
+pub(crate) struct HashedFile {
+    pub version_id: DBVersionId,
+    pub file_id: DBFileId,
+    pub file_path: String,
+    pub sha512: [u8; 64],
+}
+
+pub(crate) struct ProjectFileScan {
+    /// Text files, with the patterns found in each.
+    pub scanned_files: Vec<ScannedFile>,
+    pub hashed_files: Vec<HashedFile>,
+}
 
 #[derive(Default)]
 struct Budget {
@@ -90,8 +114,9 @@ pub(super) async fn scan_project_files(
     file_host: &dyn FileHost,
     downloads: &Arc<tokio::sync::Semaphore>,
     config: &ArchiveScan,
-) -> Result<Vec<ScannedFile>> {
+) -> Result<ProjectFileScan> {
     let mut scanned_files = Vec::new();
+    let mut hashed_files = Vec::new();
     let mut budget = Budget::default();
     let patterns = Arc::new(patterns.clone());
     for file in files {
@@ -150,10 +175,11 @@ pub(super) async fn scan_project_files(
         let path = format!("{}/{}", file.version_id.0, file.filename);
         let patterns = Arc::clone(&patterns);
         let config = config.clone();
-        let (artifact_leaves, next_budget) =
+        let (artifact_leaves, artifact_hashes, next_budget) =
             tokio::task::spawn_blocking(move || {
                 let _permit = permit;
                 let mut leaves = Vec::new();
+                let mut hashes = Vec::new();
                 scan_contents(
                     &data,
                     &path,
@@ -161,13 +187,22 @@ pub(super) async fn scan_project_files(
                     &patterns,
                     &mut budget,
                     &mut leaves,
+                    &mut hashes,
                     &config,
                 )?;
-                anyhow::Ok((leaves, budget))
+                anyhow::Ok((leaves, hashes, budget))
             })
             .await
             .context("joining project file content scan")??;
         budget = next_budget;
+        hashed_files.extend(artifact_hashes.into_iter().map(
+            |(file_path, sha512)| HashedFile {
+                version_id: file.version_id,
+                file_id: file.file_id,
+                file_path,
+                sha512,
+            },
+        ));
         scanned_files.extend(artifact_leaves.into_iter().map(
             |(file_path, sha256, found_patterns)| ScannedFile {
                 version_id: file.version_id.into(),
@@ -178,7 +213,101 @@ pub(super) async fn scan_project_files(
             },
         ));
     }
-    Ok(scanned_files)
+    Ok(ProjectFileScan {
+        scanned_files,
+        hashed_files,
+    })
+}
+
+/// Finds copyright archives containing files with the same SHA-512 digest as
+/// any scanned project file, grouped by archive in ID order.
+pub(super) async fn match_copyright_archives(
+    files: &[HashedFile],
+    ro_pool: &ReadOnlyPgPool,
+) -> Result<Vec<CopyrightArchiveMatch>> {
+    let mut hashes = files
+        .iter()
+        .map(|file| file.sha512.to_vec())
+        .collect::<Vec<_>>();
+    hashes.sort_unstable();
+    hashes.dedup();
+    if hashes.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut entries = HashMap::<Vec<u8>, Vec<(i64, String)>>::new();
+    for row in sqlx::query!(
+        r#"
+        SELECT archive_id, path, sha512
+        FROM copyright_archive_files
+        WHERE sha512 = ANY($1)
+        "#,
+        &hashes,
+    )
+    .fetch_all(&**ro_pool)
+    .await
+    .context("fetching copyright archive files matching project files")?
+    {
+        entries
+            .entry(row.sha512)
+            .or_default()
+            .push((row.archive_id, row.path));
+    }
+    if entries.is_empty() {
+        return Ok(Vec::new());
+    }
+    for archive_entries in entries.values_mut() {
+        archive_entries.sort_unstable();
+    }
+    let mut archive_ids = entries
+        .values()
+        .flatten()
+        .map(|(archive_id, _)| *archive_id)
+        .collect::<Vec<_>>();
+    archive_ids.sort_unstable();
+    archive_ids.dedup();
+    let mut matches = sqlx::query!(
+        r#"
+        SELECT id AS "id: DBCopyrightArchiveId",
+               meta AS "meta: sqlx::types::Json<CopyrightArchiveMeta>"
+        FROM copyright_archives
+        WHERE id = ANY($1)
+        "#,
+        &archive_ids,
+    )
+    .fetch_all(&**ro_pool)
+    .await
+    .context("fetching copyright archives matching project files")?
+    .into_iter()
+    .map(|row| {
+        (
+            row.id.0,
+            CopyrightArchiveMatch {
+                archive: CopyrightArchive {
+                    id: row.id.into(),
+                    meta: row.meta.0,
+                },
+                files: Vec::new(),
+            },
+        )
+    })
+    .collect::<BTreeMap<_, _>>();
+    for file in files {
+        let Some(archive_entries) = entries.get(&file.sha512[..]) else {
+            continue;
+        };
+        for (archive_id, archive_path) in archive_entries {
+            if let Some(archive_match) = matches.get_mut(archive_id) {
+                archive_match.files.push(CopyrightFileMatch {
+                    version_id: file.version_id.into(),
+                    file_id: file.file_id.into(),
+                    file_path: file.file_path.clone(),
+                    archive_path: archive_path.clone(),
+                    sha512: hex::encode(file.sha512),
+                });
+            }
+        }
+    }
+    Ok(matches.into_values().collect())
 }
 
 fn is_archive(data: &[u8], path: &str) -> bool {
@@ -214,8 +343,10 @@ fn scan_contents(
     patterns: &BTreeMap<PatternName, Regex>,
     budget: &mut Budget,
     leaves: &mut Vec<ScannedLeaf>,
+    hashes: &mut Vec<HashedLeaf>,
     config: &ArchiveScan,
 ) -> Result<()> {
+    hashes.push((path.to_owned(), Sha512::digest(data).into()));
     if is_archive(data, path) {
         (depth < config.max_depth)
             .then_some(())
@@ -259,6 +390,19 @@ fn scan_contents(
             }
             let archive_entry = is_archive(&contents, &entry_path);
             if !archive_entry && !is_text_prefix(&contents) {
+                let mut hasher = Sha512::new();
+                hasher.update(&contents);
+                loop {
+                    let count = entry
+                        .read(&mut prefix)
+                        .context("reading archive entry contents")?;
+                    if count == 0 {
+                        break;
+                    }
+                    budget.consume(count as u64, config)?;
+                    hasher.update(&prefix[..count]);
+                }
+                hashes.push((entry_path, hasher.finalize().into()));
                 continue;
             }
             let limit = if archive_entry {
@@ -299,6 +443,7 @@ fn scan_contents(
                 patterns,
                 budget,
                 leaves,
+                hashes,
                 config,
             )?;
         }
