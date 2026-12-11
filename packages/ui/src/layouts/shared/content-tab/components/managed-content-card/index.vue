@@ -92,7 +92,7 @@ const title = computed(() =>
 					/>
 				</AutoLink>
 				<div class="flex min-w-0 flex-1 flex-col gap-1.5">
-					<h2 class="m-0 text-xl font-semibold text-contrast">{{ title }}</h2>
+					<h2 class="m-0 text-2xl font-semibold leading-8 text-contrast">{{ title }}</h2>
 					<ManagedContentCardSummary :summary="data.summary" :installing="data.installing" />
 				</div>
 			</div>

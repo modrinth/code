@@ -96,7 +96,7 @@ const { isStuck } = useStickyObserver(
 
 const rows = computed(() => props.sections.flatMap((section) => section.items))
 const grouped = computed(() => props.sections.some((section) => !!section.label))
-const canDrag = computed(() => grouped.value && props.draggable)
+const canDrag = computed(() => grouped.value && props.draggable && props.sections.length > 1)
 const dragHandleFrom = ref<boolean>()
 
 watch(canDrag, (_, previous) => {
@@ -290,7 +290,10 @@ function rowBackground(row: ContentCardTableItem, index: number, sectionId?: str
 function rowClass(row: ContentCardTableItem, index: number, isLast: boolean, sectionId?: string) {
 	return [
 		rowBackground(row, index, sectionId),
-		'border-0 border-t border-solid border-surface-4 transition-[background-color,opacity,filter] duration-150 hover:brightness-[1.15]',
+		'border-0 border-t border-solid border-surface-4 transition-[background-color,opacity,filter] duration-150',
+		sectionId && canDrag.value && !props.dragDisabled && !row.disabled
+			? 'hover:brightness-[1.15]'
+			: '',
 		props.highlightedItemId && row.id === props.highlightedItemId
 			? 'outline outline-2 -outline-offset-2 outline-brand'
 			: '',

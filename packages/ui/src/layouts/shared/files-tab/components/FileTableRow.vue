@@ -21,10 +21,10 @@
 			<div class="pointer-events-none flex min-w-0 items-center gap-3">
 				<component
 					:is="iconComponent"
-					class="size-5 shrink-0 group-hover:text-contrast group-focus:text-contrast"
+					class="size-5 shrink-0 group-hover:text-contrast group-focus-visible:text-contrast"
 				/>
 				<span
-					class="pointer-events-none truncate group-hover:text-contrast group-focus:text-contrast"
+					class="pointer-events-none truncate group-hover:text-contrast group-focus-visible:text-contrast"
 				>
 					{{ name }}
 				</span>

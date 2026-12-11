@@ -56,11 +56,20 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		]
 	})
 
+	const isAvailableType = (candidate: string): candidate is ContentType =>
+		types.value.includes(candidate as ContentType)
 	const defaultType = types.value[0] ?? 'mod'
-	const activeType = ref<ContentType>(defaultType)
-	syncRefToRouteQuery(activeType, 'type', defaultType, (candidate): candidate is ContentType =>
-		types.value.includes(candidate as ContentType),
+	const storedType = persisted<string>(
+		options.persistKey ? `content-active-type:${options.persistKey}` : undefined,
+		'',
 	)
+	const activeType = ref<ContentType>(
+		isAvailableType(storedType.value) ? storedType.value : defaultType,
+	)
+	syncRefToRouteQuery(activeType, 'type', defaultType, isAvailableType)
+	watch(activeType, (next) => {
+		storedType.value = next
+	})
 	watch(types, (next) => {
 		if (next.length > 0 && !next.includes(activeType.value)) activeType.value = next[0]
 	})
