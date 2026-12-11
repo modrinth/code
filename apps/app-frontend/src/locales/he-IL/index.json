@@ -758,12 +758,6 @@
   "app.instance.mods.projects-were-added": {
     "message": "{count} פרויקטים נוספו"
   },
-  "app.instance.mods.share-text": {
-    "message": "בדוק את הפרויקטים שאני משתמש בהם בחבילת המודים שלי!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "משתף את התוכן של חבילת המודים"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "הועלה בהצלחה"
   },
@@ -2362,9 +2356,6 @@
   },
   "friends.sign-in-to-add-friends": {
     "message": "אפשר <link>להתחבר לחשבון Modrinth</link> כדי להוסיף חברים ולראות במה הם משחקים!"
-  },
-  "installation-settings.advanced.title": {
-    "message": "הגדרות מתקדמות"
   },
   "installation-settings.relink-shared-instance.modal.mismatch-body": {
     "message": "מופע זה משתמש ב-{localLoader} {localGameVersion}, אך המופע המשותף משתמש ב-{loader} {gameVersion}. הפרסום הבא שלך ישנה את המופע המשותף כך שיתאים למופע זה."

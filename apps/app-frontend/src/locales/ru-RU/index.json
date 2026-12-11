@@ -767,12 +767,6 @@
   "app.instance.mods.project-was-added": {
     "message": "«{name}» добавлен"
   },
-  "app.instance.mods.share-text": {
-    "message": "Что в моей сборке:"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Контент сборки"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Успешно загружено"
   },
@@ -4009,9 +4003,6 @@
   },
   "hosting.play.world-changed": {
     "message": "Этот мир больше не активен или не совместный. Откройте панель сервера и запустите его."
-  },
-  "installation-settings.advanced.title": {
-    "message": "Расширенные"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "Повторно связать совместную сборку"

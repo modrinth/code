@@ -770,12 +770,6 @@
   "app.instance.mods.projects-were-added": {
     "message": "{count}件のプロジェクトが追加されました"
   },
-  "app.instance.mods.share-text": {
-    "message": "私のModパックで使われているプロジェクトをチェック！"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Modパックのコンテンツを共有"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "アップロードに成功しました"
   },
@@ -4024,9 +4018,6 @@
   },
   "hosting.play.world-changed": {
     "message": "このワールドはアクティブでないか、共有されていません。サーバーパネルを開き、もう一度「サーバーを開始」をしてください。"
-  },
-  "installation-settings.advanced.title": {
-    "message": "高度"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "共有インスタンスを再リンク"
