@@ -482,9 +482,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "Yan menüde Kıyafet seçiciyi göster"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Profilde \"Dünyalar\" sekmesini göster"
-  },
   "app.features-settings.sidebar.title": {
     "message": "Yan Menü"
   },
@@ -925,9 +922,6 @@
   },
   "app.instance.tab.share": {
     "message": "Paylaş"
-  },
-  "app.instance.tab.worlds": {
-    "message": "Dünyalar"
   },
   "app.instance.worlds.add-server": {
     "message": "Sunucu Ekle"
@@ -3389,9 +3383,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "Bir seçenek seçin"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "Uyumsuz sürüm {version}"
   },
@@ -3634,9 +3625,6 @@
   },
   "instance.settings.tabs.behavior.screenshots.required": {
     "message": "Genel Ekran Görüntüleri sayfası kapalıyken Ekran Görüntüleri sekmesi gizlenemez."
-  },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "Dünyalar sekmesini göster"
   },
   "instance.settings.tabs.general": {
     "message": "Genel"
@@ -3901,12 +3889,6 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "Bu sunucuyu diğer senkronize edilmiş kurulumlarda tutmak mı istiyorsunuz, yoksa onları kaldırmak mı?"
-  },
-  "instance.worlds.desync-server.keep": {
-    "message": "Sakla"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "Kaldır"
   },
   "instance.worlds.desync-server.title": {
     "message": "Sunucunun senkronizasyonu kaldır"
