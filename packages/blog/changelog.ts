@@ -15,6 +15,7 @@ const VERSIONS: VersionEntry[] = [
 		product: 'app',
 		version: '0.24.2',
 		body: `## Changed
+- Allowed tabbed modals to be larger to fill more of your screen when space allows.
 - Improved consistency of instance context menus, add more options before opening an instance's page.
 - Improved the experience of duplicating instances. You can now set a new name + icon for the duplicate to help tell them apart.
 
