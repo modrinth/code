@@ -14,8 +14,13 @@ defineProps<{
 		:aria-labelledby="$slots.default ? titleId : undefined"
 		:aria-label="$slots.default && !titleId ? title : undefined"
 	>
-		<div :class="{ 'mb-3': $slots.default }">
-			<div :class="{ 'flex flex-wrap items-center justify-between gap-3': $slots.actions }">
+		<div
+			:class="{
+				'mb-3': $slots.default,
+				'flex flex-wrap items-end justify-between gap-3': $slots.actions,
+			}"
+		>
+			<div class="min-w-0">
 				<component
 					:is="heading ?? 'h2'"
 					:id="titleId"
@@ -27,11 +32,11 @@ defineProps<{
 				>
 					{{ title }}
 				</component>
-				<slot name="actions" />
+				<p v-if="subtitle || $slots.subtitle" class="mb-0 mt-2 leading-tight text-secondary">
+					<slot name="subtitle">{{ subtitle }}</slot>
+				</p>
 			</div>
-			<p v-if="subtitle || $slots.subtitle" class="mb-0 mt-2 leading-tight text-secondary">
-				<slot name="subtitle">{{ subtitle }}</slot>
-			</p>
+			<slot name="actions" />
 		</div>
 		<slot />
 	</component>
