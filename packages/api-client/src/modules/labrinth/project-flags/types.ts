@@ -3,6 +3,10 @@ import type { Labrinth } from '../types'
 export interface ProjectFlagModule {
 	name: string
 	script: string
+	created_by: number | null
+	created_at: string
+	updated_by: number | null
+	updated_at: string
 }
 
 export type ListProjectFlagModulesParams = {
@@ -28,6 +32,7 @@ export type ProjectFlagContextField =
 	| 'version_changelogs'
 	| 'filenames'
 	| 'server_addresses'
+	| 'disclosures'
 
 export interface ProjectFlagDecisionQuestion {
 	question: string
@@ -83,16 +88,29 @@ export interface ProjectFlagEvaluation {
 export interface ProjectFlagEvaluationResult extends ProjectFlagEvaluation {
 	project_id: string
 	error: string | null
+	/** Why AI answers may be missing, if the AI scan failed or did not finish in time. */
+	ai_scan_error: string | null
 }
 
-export type FlagOutcome = 'withheld' | 'manual_review'
+/**
+ * How a flag affects a project's automatic review outcome, from highest to lowest precedence.
+ * A project receives the outcome of its highest-precedence flag.
+ */
+export type FlagOutcome =
+	| 'manual_review_always'
+	| 'reject'
+	| 'manual_review_high'
+	| 'withhold'
+	| 'manual_review_low'
 
 export interface ProjectFlag {
 	key: string
 	flag_outcome: FlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
-	[field: string]: ProjectFlagValue
+	/** Thread issues applied when this flag withholds or rejects the project. */
+	apply_issues?: Labrinth.Threads.v3.NewThreadIssue[]
+	[field: string]: ProjectFlagValue | Labrinth.Threads.v3.NewThreadIssue[] | undefined
 }
 
 export interface PersistedProjectFlag extends ProjectFlag {
@@ -181,8 +199,35 @@ export interface ProjectFlagRunResults {
 	 */
 	flag_counts: Record<string, number> | null
 	total_flagged: number | null
-	total_by_outcome: { approved: number; withheld: number } | null
+	total_by_outcome: { approved: number; withheld: number; rejected: number } | null
 	total_errors: number | null
+}
+
+export interface ProjectFlagRunExportProject {
+	id: string
+	/** Null when the project has been deleted since the run. */
+	title: string | null
+	slug: string | null
+	icon_url: string | null
+}
+
+export interface ProjectFlagRunExportResult extends Omit<ProjectFlagRunResult, 'project'> {
+	project: ProjectFlagRunExportProject
+	/** True when the project was deleted before its result was persisted; the evaluation data is unavailable. */
+	skipped: boolean
+}
+
+export interface ProjectFlagRunExport {
+	run: ProjectFlagRun
+	/** Frozen aggregate summary; null until the run has completed. */
+	summary: {
+		flag_counts: Record<string, number>
+		total_flagged: number
+		total_by_outcome: { approved: number; withheld: number; rejected: number }
+		total_errors: number
+	} | null
+	/** Every persisted project scan result, including skipped results for deleted projects. */
+	results: ProjectFlagRunExportResult[]
 }
 
 export type ProjectFlagRunResultSort =
@@ -210,6 +255,8 @@ export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesPar
 	flag_key?: string
 	/** Current canonical project type, derived from version loaders. */
 	project_type?: string
+	/** `true` keeps only projects in technical review, `false` only projects outside it. */
+	in_tech_review?: boolean
 }
 
 export type ProjectFlagValue =

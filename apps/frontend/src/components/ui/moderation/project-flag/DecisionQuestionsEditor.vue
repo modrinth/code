@@ -93,6 +93,7 @@ const contextFields: { value: ProjectFlagContextField; label: string }[] = [
 	{ value: 'version_changelogs', label: 'Version changelogs' },
 	{ value: 'filenames', label: 'Version filenames' },
 	{ value: 'server_addresses', label: 'Server listing addresses (Java/Bedrock)' },
+	{ value: 'disclosures', label: 'Disclosures (including notes)' },
 ]
 
 function addQuestion() {
