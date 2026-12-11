@@ -1,11 +1,11 @@
 use super::events::{InstallProgressReporter, emit_install_job};
 use super::model::{
     InstallCleanup, InstallErrorContext, InstallErrorView, InstallInstanceIcon,
-    InstallJobDisplay, InstallJobEventKind, InstallJobSnapshot, InstallJobState,
-    InstallJobStatus, InstallJobSupportDetails, InstallPhaseDetails,
-    InstallPhaseId, InstallPostInstallEdit, InstallProgress,
-    InstallProgressSecondary, InstallRequest, InstallRollbackState,
-    InstallTarget, SharedInstanceInstallData,
+    InstallJobDisplay, InstallJobEventKind, InstallJobSnapshot,
+    InstallJobState, InstallJobStatus, InstallJobSupportDetails,
+    InstallPhaseDetails, InstallPhaseId, InstallPostInstallEdit,
+    InstallProgress, InstallProgressSecondary, InstallRequest,
+    InstallRollbackState, InstallTarget, SharedInstanceInstallData,
 };
 use super::shared_instance::{
     apply_shared_instance_content, apply_shared_instance_update,
@@ -1437,8 +1437,7 @@ async fn run_request(
             .await
         }
         InstallRequest::DuplicateInstance {
-            source_instance_id,
-            ..
+            source_instance_id, ..
         } => {
             diagnostics::install_step(
                 job_id,

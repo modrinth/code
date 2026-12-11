@@ -251,10 +251,12 @@ pub async fn install_duplicate_instance(
     Ok(theseus::install::duplicate_instance(
         request.source_instance_id,
         request.name,
-        request.icon.map(|icon| theseus::install::InstallInstanceIcon {
-            path: icon.path,
-            config: icon.config,
-        }),
+        request
+            .icon
+            .map(|icon| theseus::install::InstallInstanceIcon {
+                path: icon.path,
+                config: icon.config,
+            }),
     )
     .await?)
 }
