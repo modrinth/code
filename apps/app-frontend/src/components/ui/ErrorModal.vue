@@ -338,22 +338,26 @@ async function inspectDebugInfo(text) {
 									class="m-0 p-0 rounded-none bg-transparent text-sm font-mono break-words overflow-auto"
 								>
 									{{ debugInfo }}
-									<button class="btn" @click="openDbBackupsFolder">
+								</div>
+								<div class="flex items-center gap-2">
+									<Button
+										type="outlined"
+										size="xs"
+										class="w-fit"
+										:disabled="copied || copying"
+										@click="inspectDebugInfo(debugInfo)"
+									>
+										<CheckIcon v-if="copied" />
+										<TextSearchIcon v-else />
+										{{
+											formatMessage(copied ? messages.copiedDebugInfo : messages.inspectDebugInfo)
+										}}
+									</Button>
+									<Button type="outlined" size="xs" class="w-fit" @click="openDbBackupsFolder">
 										<FolderOpenIcon aria-hidden="true" />
 										{{ formatMessage(messages.openBackupsFolder) }}
-									</button>
+									</Button>
 								</div>
-								<Button
-									type="outlined"
-									size="xs"
-									class="w-fit"
-									:disabled="copied || copying"
-									@click="inspectDebugInfo(debugInfo)"
-								>
-									<CheckIcon v-if="copied" />
-									<TextSearchIcon v-else />
-									{{ formatMessage(copied ? messages.copiedDebugInfo : messages.inspectDebugInfo) }}
-								</Button>
 							</div>
 						</Collapsible>
 					</div>

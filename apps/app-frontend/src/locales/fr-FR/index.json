@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Lancement rapide"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Voir l'instance"
-  },
   "app.hosting.update-required.description": {
     "message": "Vous avez besoin de mettre à jour pour utiliser Modrinth Hosting via Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Exécution des processeurs du loader"
   },
-  "app.instance.action.add-content": {
-    "message": "Ajouter du contenu"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Copier le chemin"
-  },
   "app.instance.action.edit": {
     "message": "Modifier"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Ouvrir le dossier"
   },
   "app.instance.action.play": {
     "message": "Jouer"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Actions de la bibliothèque"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nouvelle instance"
-  },
   "app.library.filter.add": {
     "message": "Ajouter un filtre"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "Masqué de la bibliothèque"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Ajouter du contenu"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Ajouter aux favoris"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Dépublier et quitter"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Voir l'instance"
   },
   "app.library.instance.actions.label": {
     "message": "Actions de l'instance"
@@ -1667,14 +1646,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Faire glisser pour redimensionner"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Cette instance a été verrouillée"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Instances récentes"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Voir l'instance"
   },
   "app.restarting": {
     "message": "Redémarrage..."
@@ -4114,9 +4087,6 @@
   },
   "instance.action.more-actions": {
     "message": "Plus d'actions"
-  },
-  "instance.action.open-folder": {
-    "message": "Ouvrir le dossier"
   },
   "instance.action.repair": {
     "message": "Réparer"

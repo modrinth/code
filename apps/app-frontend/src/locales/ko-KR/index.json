@@ -524,9 +524,6 @@
   "app.home.jump-back-in.title": {
     "message": "빠른 플레이"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "인스턴스 보기"
-  },
   "app.hosting.update-required.description": {
     "message": "업데이트해야 Modrinth App을 통해 Modrinth Hosting을 사용할 수 있습니다"
   },
@@ -593,17 +590,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "로더 진행기 실행 중"
   },
-  "app.instance.action.add-content": {
-    "message": "콘텐츠 추가"
-  },
-  "app.instance.action.copy-path": {
-    "message": "경로 복사"
-  },
   "app.instance.action.edit": {
     "message": "편집"
-  },
-  "app.instance.action.open-folder": {
-    "message": "폴더 열기"
   },
   "app.instance.action.play": {
     "message": "플레이"
@@ -1064,9 +1052,6 @@
   "app.library.actions.label": {
     "message": "라이브러리 동작"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "새 인스턴스"
-  },
   "app.library.filter.add": {
     "message": "필터 추가"
   },
@@ -1238,9 +1223,6 @@
   "app.library.instance-hidden.title": {
     "message": "라이브러리에서 숨겨짐"
   },
-  "app.library.instance.action.add-content": {
-    "message": "콘텐츠 추가"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "즐겨찾기에 추가"
   },
@@ -1282,9 +1264,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "게시 취소 후 나가기"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "인스턴스 보기"
   },
   "app.library.instance.actions.label": {
     "message": "인스턴스 동작"
@@ -1655,14 +1634,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "드래그하여 크기 조절"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "이 인스턴스는 잠겨있습니다"
-  },
   "app.quick-instance-switcher.title": {
     "message": "최근 인스턴스"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "인스턴스 보기"
   },
   "app.restarting": {
     "message": "재시작 중..."
@@ -3976,9 +3949,6 @@
   },
   "instance.action.more-actions": {
     "message": "더보기"
-  },
-  "instance.action.open-folder": {
-    "message": "폴더 열기"
   },
   "instance.action.repair": {
     "message": "복구하기"

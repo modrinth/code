@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Folytasd itt"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Példány megtekintése"
-  },
   "app.hosting.update-required.description": {
     "message": "Frissítened kell, hogy használhasd a Modrinth Hostingot a Modrinth Appon keresztül"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Betöltőfolyamatok futtatása"
   },
-  "app.instance.action.add-content": {
-    "message": "Tartalom hozzáadása"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Elérési út másolása"
-  },
   "app.instance.action.edit": {
     "message": "Szerkesztés"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Mappa megnyitása"
   },
   "app.instance.action.play": {
     "message": "Játék"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Könyvtárműveletek"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Új példány"
-  },
   "app.library.filter.add": {
     "message": "Szűrő hozzáadása"
   },
@@ -1244,9 +1229,6 @@
   "app.library.instance-hidden.title": {
     "message": "Elrejtve a könyvtárból"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Tartalom hozzáadása"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Hozzáadás a kedvencekhez"
   },
@@ -1288,9 +1270,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Közzététel visszavonása és kilépés"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Játékprofil megtekintése"
   },
   "app.library.instance.actions.label": {
     "message": "Példány-műveletek"
@@ -1622,14 +1601,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Átméretezés húzással"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Ez a példány zárolva van"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Korábbi példányok"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Játékprofil megnyitása"
   },
   "app.restarting": {
     "message": "Újraindítás..."
@@ -3829,9 +3802,6 @@
   },
   "instance.action.more-actions": {
     "message": "További műveletek"
-  },
-  "instance.action.open-folder": {
-    "message": "Mappa megnyitása"
   },
   "instance.action.repair": {
     "message": "Javítás"

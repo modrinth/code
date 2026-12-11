@@ -497,9 +497,6 @@
   "app.home.jump-back-in.title": {
     "message": "ابدأ اللعب"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "عرض النسخة"
-  },
   "app.hosting.update-required.description": {
     "message": "يجب عليك التحديث لاستخدام Modrinth Hosting بواسطة تطبيق Modrinth"
   },
@@ -566,17 +563,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "تشغيل معالجات التحميل"
   },
-  "app.instance.action.add-content": {
-    "message": "إضافة محتوى"
-  },
-  "app.instance.action.copy-path": {
-    "message": "نسخ مسار"
-  },
   "app.instance.action.edit": {
     "message": "تعديل"
-  },
-  "app.instance.action.open-folder": {
-    "message": "فتح المجلد"
   },
   "app.instance.action.play": {
     "message": "تشغيل"
@@ -965,9 +953,6 @@
   "app.library.actions.label": {
     "message": "إجراءات المكتبة"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "نسخة جديدة"
-  },
   "app.library.filter.add": {
     "message": "أضف فلتر"
   },
@@ -1106,9 +1091,6 @@
   "app.library.group.unknown": {
     "message": "مجموعة مجهولة"
   },
-  "app.library.instance.action.add-content": {
-    "message": "إضافة محتوى"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "إضافة إلى المفضلة"
   },
@@ -1135,9 +1117,6 @@
   },
   "app.library.instance.action.stop": {
     "message": "إيقاف"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "عرض النسخة"
   },
   "app.library.instance.actions.label": {
     "message": "إجراءات النسخة"
@@ -1451,14 +1430,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "اسحب لتغيير حجم"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "تم قفل هذه النسخة"
-  },
   "app.quick-instance-switcher.title": {
     "message": "النسخ الحديثة"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "عرض النسخة"
   },
   "app.restarting": {
     "message": "إعادة التشغيل..."
@@ -3586,9 +3559,6 @@
   },
   "instance.action.more-actions": {
     "message": "مزيد من الخيارات"
-  },
-  "instance.action.open-folder": {
-    "message": "فتح المجلد"
   },
   "instance.action.repair": {
     "message": "إصلاح"

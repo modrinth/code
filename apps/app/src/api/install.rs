@@ -228,11 +228,37 @@ pub async fn install_import_instance(
     .await?)
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallDuplicateInstanceIcon {
+    pub path: Option<String>,
+    pub config: Option<theseus::data::IconConfig>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallDuplicateInstanceRequest {
+    pub source_instance_id: String,
+    pub name: Option<String>,
+    #[serde(default)]
+    pub icon: Option<InstallDuplicateInstanceIcon>,
+}
+
 #[tauri::command]
 pub async fn install_duplicate_instance(
-    source_instance_id: String,
+    request: InstallDuplicateInstanceRequest,
 ) -> Result<InstallJobSnapshot> {
-    Ok(theseus::install::duplicate_instance(source_instance_id).await?)
+    Ok(theseus::install::duplicate_instance(
+        request.source_instance_id,
+        request.name,
+        request
+            .icon
+            .map(|icon| theseus::install::InstallInstanceIcon {
+                path: icon.path,
+                config: icon.config,
+            }),
+    )
+    .await?)
 }
 
 #[tauri::command]

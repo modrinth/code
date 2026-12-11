@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "繼續遊玩"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "查看實例"
-  },
   "app.hosting.update-required.description": {
     "message": "你需要更新才能透過 Modrinth App 使用 Modrinth Hosting"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "正在執行載入器處理程式"
   },
-  "app.instance.action.add-content": {
-    "message": "新增內容"
-  },
-  "app.instance.action.copy-path": {
-    "message": "複製路徑"
-  },
   "app.instance.action.edit": {
     "message": "編輯"
-  },
-  "app.instance.action.open-folder": {
-    "message": "開啟資料夾"
   },
   "app.instance.action.play": {
     "message": "遊玩"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "遊戲庫動作"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "新增實例"
-  },
   "app.library.filter.add": {
     "message": "新增篩選條件"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "已從遊戲庫中隱藏"
   },
-  "app.library.instance.action.add-content": {
-    "message": "新增內容"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "加入我的最愛"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "取消發布並離開"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "查看實例"
   },
   "app.library.instance.actions.label": {
     "message": "實例動作"
@@ -1658,14 +1637,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "拖曳調整大小"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "這個實例已被鎖定"
-  },
   "app.quick-instance-switcher.title": {
     "message": "最近遊玩實例"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "查看實例"
   },
   "app.restarting": {
     "message": "正在重新啟動..."
@@ -4105,9 +4078,6 @@
   },
   "instance.action.more-actions": {
     "message": "更多動作"
-  },
-  "instance.action.open-folder": {
-    "message": "開啟資料夾"
   },
   "instance.action.repair": {
     "message": "修復"

@@ -488,9 +488,6 @@
   "app.home.jump-back-in.title": {
     "message": "Chơi tiếp"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Xem bản cài đặt"
-  },
   "app.hosting.update-required.description": {
     "message": "Bạn cần cập nhật để sử dụng Modrinth Hosting qua Ứng dụng Modrinth"
   },
@@ -557,17 +554,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Đang chạy trình xử lý của bộ nạp"
   },
-  "app.instance.action.add-content": {
-    "message": "Thêm nội dung"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Sao chép đường dẫn"
-  },
   "app.instance.action.edit": {
     "message": "Chỉnh sửa"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Mở thư mục"
   },
   "app.instance.action.play": {
     "message": "Chơi"
@@ -962,9 +950,6 @@
   "app.library.actions.label": {
     "message": "Thao tác thư viện"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Bản cài đặt mới"
-  },
   "app.library.filter.add": {
     "message": "Thêm bộ lọc"
   },
@@ -1103,9 +1088,6 @@
   "app.library.group.unknown": {
     "message": "Nhóm không xác định"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Thêm nội dung"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Thêm vào mục yêu thích"
   },
@@ -1132,9 +1114,6 @@
   },
   "app.library.instance.action.stop": {
     "message": "Dừng"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Xem bản cài đặt"
   },
   "app.library.instance.actions.label": {
     "message": "Thao tác với bản cài đặt"
@@ -1445,14 +1424,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Kéo để thay đổi kích thước"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Bản cài đặt này đã bị khóa"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Bản cài đặt gần đây"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Xem bản cài đặt"
   },
   "app.restarting": {
     "message": "Đang khởi động lại..."
@@ -3523,9 +3496,6 @@
   },
   "instance.action.more-actions": {
     "message": "Thao tác khác"
-  },
-  "instance.action.open-folder": {
-    "message": "Mở thư mục"
   },
   "instance.action.repair": {
     "message": "Sửa lỗi"

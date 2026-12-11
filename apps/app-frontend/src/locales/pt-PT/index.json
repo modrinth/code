@@ -476,9 +476,6 @@
   "app.home.jump-back-in.title": {
     "message": "Entra"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Ver instância"
-  },
   "app.hosting.update-required.description": {
     "message": "Precisas de atualizar para usar Modrinth Hosting a partir da aplicação Modrinth"
   },
@@ -542,17 +539,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Executar processadores de carregamento"
   },
-  "app.instance.action.add-content": {
-    "message": "Adicionar conteúdo"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Copiar caminho"
-  },
   "app.instance.action.edit": {
     "message": "Editar"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Abrir pasta"
   },
   "app.instance.action.play": {
     "message": "Jogar"
@@ -862,9 +850,6 @@
   },
   "app.library.actions.label": {
     "message": "Ações da biblioteca"
-  },
-  "app.library.context-menu.create-instance": {
-    "message": "Nova instância"
   },
   "app.library.filter.add": {
     "message": "Adicionar filtro"

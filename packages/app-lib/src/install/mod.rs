@@ -15,11 +15,11 @@ pub mod store;
 pub use events::InstallProgressReporter;
 pub use model::{
     ContentUpdateSelection, InstallErrorContext, InstallErrorView,
-    InstallJavaStep, InstallJobEventKind, InstallJobKind, InstallJobSnapshot,
-    InstallJobStatus, InstallJobSupportDetails, InstallModpackPreview,
-    InstallPhaseDetails, InstallPhaseId, InstallPostInstallEdit,
-    InstallProgress, InstallProgressSecondary, InstallRequest,
-    SharedInstanceExternalFileData, SharedInstanceInstallData,
+    InstallInstanceIcon, InstallJavaStep, InstallJobEventKind, InstallJobKind,
+    InstallJobSnapshot, InstallJobStatus, InstallJobSupportDetails,
+    InstallModpackPreview, InstallPhaseDetails, InstallPhaseId,
+    InstallPostInstallEdit, InstallProgress, InstallProgressSecondary,
+    InstallRequest, SharedInstanceExternalFileData, SharedInstanceInstallData,
     SharedInstanceInstallModpack, SharedInstanceRemovedFile,
 };
 pub use runner::{

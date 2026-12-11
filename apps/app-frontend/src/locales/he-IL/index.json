@@ -524,9 +524,6 @@
   "app.home.jump-back-in.title": {
     "message": "קפוץ פנימה"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "הצג התקנה"
-  },
   "app.hosting.update-required.description": {
     "message": "עליך לעדכן בכדי להשתמש ב- Modrinth Hosting דרך אפליקציית ה Modrinth"
   },
@@ -593,17 +590,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "מריץ מעבדי טעינה"
   },
-  "app.instance.action.add-content": {
-    "message": "להוסיף תוכן"
-  },
-  "app.instance.action.copy-path": {
-    "message": "להעתיק שביל"
-  },
   "app.instance.action.edit": {
     "message": "לערוך"
-  },
-  "app.instance.action.open-folder": {
-    "message": "לפתוח תיקייה"
   },
   "app.instance.action.play": {
     "message": "להתחיל"
@@ -1022,9 +1010,6 @@
   "app.library.actions.label": {
     "message": "פעולות ספרייה"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "העתק חדש"
-  },
   "app.library.filter.add": {
     "message": "הוספת מסנן"
   },
@@ -1190,9 +1175,6 @@
   "app.library.instance-hidden.title": {
     "message": "מוסתר מהספרייה"
   },
-  "app.library.instance.action.add-content": {
-    "message": "הוסף תוכן"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "הוסף למועדפים"
   },
@@ -1234,9 +1216,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "בטל פרסום ועזוב"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "ראה התקן"
   },
   "app.library.instance.actions.label": {
     "message": "פעולות התקן"
@@ -1570,12 +1549,6 @@
   },
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "גרור כדי לשנות גודל"
-  },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "התקן זה ננעל"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "ראה התקן"
   },
   "app.restarting": {
     "message": "מפעיל מחדש..."

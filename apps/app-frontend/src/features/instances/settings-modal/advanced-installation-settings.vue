@@ -24,13 +24,13 @@ import { LinkIcon } from '@modrinth/assets'
 import { Accordion, Button, defineMessages, injectAuth, useVIntl } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
-import { injectSharedInstance } from '@/pages/instance/shared-instance-context'
+import { useSharedInstanceEligibility } from '@/features/library/shared-instances/use-shared-instance-eligibility'
 
 import { injectInstanceSettings } from './instance-settings-context.ts'
 import RelinkSharedInstanceModal from './relink-shared-instance/relink-shared-instance-modal.vue'
 
 const { instance, offline } = injectInstanceSettings()
-const { currentUserCanUseSharedInstances } = injectSharedInstance()
+const { currentUserCanUseSharedInstances } = useSharedInstanceEligibility()
 const auth = injectAuth()
 const { formatMessage } = useVIntl()
 const relinkModal = ref<InstanceType<typeof RelinkSharedInstanceModal>>()

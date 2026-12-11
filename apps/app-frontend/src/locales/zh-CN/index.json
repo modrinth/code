@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "快速开始"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "查看实例"
-  },
   "app.hosting.update-required.description": {
     "message": "你需要更新才能通过 Modrinth App 使用 Modrinth Hosting"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "正在运行加载器处理程序"
   },
-  "app.instance.action.add-content": {
-    "message": "添加内容"
-  },
-  "app.instance.action.copy-path": {
-    "message": "复制路径"
-  },
   "app.instance.action.edit": {
     "message": "编辑"
-  },
-  "app.instance.action.open-folder": {
-    "message": "打开文件夹"
   },
   "app.instance.action.play": {
     "message": "游玩"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "实例库操作"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "新建实例"
-  },
   "app.library.filter.add": {
     "message": "添加筛选"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "从库中隐藏"
   },
-  "app.library.instance.action.add-content": {
-    "message": "添加内容"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "添加到收藏夹"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "取消发布并离开"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "查看实例"
   },
   "app.library.instance.actions.label": {
     "message": "实例操作"
@@ -1670,14 +1649,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "拖拽以调整大小"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "此实例已被锁定"
-  },
   "app.quick-instance-switcher.title": {
     "message": "最近的实例"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "查看实例"
   },
   "app.restarting": {
     "message": "正在重启……"
@@ -4117,9 +4090,6 @@
   },
   "instance.action.more-actions": {
     "message": "更多操作"
-  },
-  "instance.action.open-folder": {
-    "message": "打开文件夹"
   },
   "instance.action.repair": {
     "message": "修复"

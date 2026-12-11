@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Jump in"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "View instance"
-  },
   "app.hosting.update-required.description": {
     "message": "You need to update to use Modrinth Hosting through the Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Running loader processors"
   },
-  "app.instance.action.add-content": {
-    "message": "Add content"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Copy path"
-  },
   "app.instance.action.edit": {
     "message": "Edit"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Open folder"
   },
   "app.instance.action.play": {
     "message": "Play"
@@ -742,6 +730,24 @@
   },
   "app.instance.content.managed-content.shared-header": {
     "message": "Shared content"
+  },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplicate"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplicate"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Customize"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Randomize"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Upload"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Name"
   },
   "app.instance.modpack-already-installed.body": {
     "message": "This modpack is already installed in the <bold>{instanceName}</bold> instance. Are you sure you want to duplicate it?"
@@ -1073,9 +1079,6 @@
   "app.library.actions.label": {
     "message": "Library actions"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "New instance"
-  },
   "app.library.filter.add": {
     "message": "Add filter"
   },
@@ -1247,9 +1250,6 @@
   "app.library.instance-hidden.title": {
     "message": "Hidden from library"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Add content"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Add to favorites"
   },
@@ -1260,7 +1260,7 @@
     "message": "Delete"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Duplicate instance"
+    "message": "Duplicate"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Hide from library"
@@ -1280,6 +1280,9 @@
   "app.library.instance.action.remove-from-group": {
     "message": "Remove from group"
   },
+  "app.library.instance.action.settings": {
+    "message": "Settings"
+  },
   "app.library.instance.action.show-in-library": {
     "message": "Show in library"
   },
@@ -1291,9 +1294,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Unpublish and leave"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "View instance"
   },
   "app.library.instance.actions.label": {
     "message": "Instance actions"
@@ -1670,14 +1670,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Drag to resize"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "This instance has been locked"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Recent instances"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "View instance"
   },
   "app.restarting": {
     "message": "Restarting..."
@@ -4118,9 +4112,6 @@
   "instance.action.more-actions": {
     "message": "More actions"
   },
-  "instance.action.open-folder": {
-    "message": "Open folder"
-  },
   "instance.action.repair": {
     "message": "Repair"
   },
@@ -4290,7 +4281,7 @@
     "message": "Locked instances cannot be duplicated."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplicate instance"
+    "message": "Duplicate"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Creates a copy of this instance, including worlds, configs, mods, etc."

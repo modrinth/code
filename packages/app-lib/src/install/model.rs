@@ -171,6 +171,14 @@ pub enum InstallJobEventKind {
     },
 }
 
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub struct InstallInstanceIcon {
+    #[serde(default)]
+    pub path: Option<String>,
+    #[serde(default)]
+    pub config: Option<IconConfig>,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum InstallRequest {
@@ -199,6 +207,11 @@ pub enum InstallRequest {
     },
     DuplicateInstance {
         source_instance_id: String,
+        #[serde(default)]
+        name: Option<String>,
+        /// When set, use this icon instead of copying the source instance icon.
+        #[serde(default)]
+        icon: Option<InstallInstanceIcon>,
     },
     InstallExistingInstance {
         instance_id: String,

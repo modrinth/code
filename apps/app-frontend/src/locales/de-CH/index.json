@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Loslegen"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Instanz anzeigen"
-  },
   "app.hosting.update-required.description": {
     "message": "Du musst aktualisieren, um Modrinth Hosting durch die Modrinth App zu verwenden"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Loader-Prozesse werden ausgeführt"
   },
-  "app.instance.action.add-content": {
-    "message": "Inhalte hinzufügen"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Pfad kopieren"
-  },
   "app.instance.action.edit": {
     "message": "Bearbeiten"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Ordner öffnen"
   },
   "app.instance.action.play": {
     "message": "Spielen"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Bibliotheksaktionen"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Neue Instanz"
-  },
   "app.library.filter.add": {
     "message": "Filter hinzufügen"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "Aus Bibliothek ausgeblendet"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Inhalte hinzufügen"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Zu Favoriten hinzufügen"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Veröffentlichung aufheben und verlassen"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Instanz anzeigen"
   },
   "app.library.instance.actions.label": {
     "message": "Instanzaktionen"
@@ -1670,14 +1649,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Ziehen zur Größenänderung"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Diese Instanz wurde gesperrt"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Letzte Instanzen"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Instanz anzeigen"
   },
   "app.restarting": {
     "message": "Wird neu gestartet..."
@@ -4117,9 +4090,6 @@
   },
   "instance.action.more-actions": {
     "message": "Weitere Aktionen"
-  },
-  "instance.action.open-folder": {
-    "message": "Ordner öffnen"
   },
   "instance.action.repair": {
     "message": "Reparieren"
