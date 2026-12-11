@@ -2796,6 +2796,25 @@ export namespace Labrinth {
 				projects: QueueProject[]
 			}
 
+			export type QueueKind = 'in_review' | 'scheduled_for_approval'
+			export type QueueSubmissionKind = 'new' | 'resubmission'
+			export type QueueOrder = 'oldest_first' | 'newest_first'
+
+			export type QueueRequest = {
+				queue_kind?: QueueKind
+				project_types?: string[]
+				submission_kind?: QueueSubmissionKind
+				project_flags?: string[]
+				order?: QueueOrder
+				limit?: number
+				offset?: number
+			}
+
+			export type QueueResponse = {
+				total: number
+				projects: (QueueProject & { scheduled_for: string | null })[]
+			}
+
 			export type ProjectIdsResponse = {
 				ids: string[]
 			}
