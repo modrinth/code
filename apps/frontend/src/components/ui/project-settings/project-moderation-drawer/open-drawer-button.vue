@@ -47,18 +47,13 @@ defineExpose({ element, focusTrigger })
 </script>
 
 <template>
-	<div
-		ref="element"
-		class="drawer-launcher flex flex-col rounded-l-2xl border border-r-0 border-solid p-1 shadow-lg"
-		:style="{ '--launcher-color': launcherColor ? `var(--color-${launcherColor})` : undefined }"
-	>
+	<div ref="element" class="flex flex-col items-stretch gap-2">
 		<IconButton
 			v-if="showChecklist"
 			ref="checklistTrigger"
-			class="group/checklist-trigger"
-			type="quiet"
+			class="drawer-tab"
+			:type="launcherColor ? 'colored' : 'base'"
 			:color="launcherColor"
-			:interaction="launcherColor ? 'filled' : 'surface'"
 			size="xl"
 			:circular="false"
 			:label="formatMessage(messages.openChecklist, { count: remaining })"
@@ -67,24 +62,15 @@ defineExpose({ element, focusTrigger })
 			@click="emit('open', 'moderation')"
 		>
 			<ListTodoIcon aria-hidden="true" />
-			<span
-				v-if="remaining > 0"
-				aria-hidden="true"
-				class="pointer-events-none absolute -right-0 -top-0 flex aspect-square h-4 min-w-4 items-center justify-center rounded-full text-[10px] leading-none group-hover/checklist-trigger:brightness-[115%]"
-				:class="
-					launcherColor
-						? 'bg-[--launcher-color] text-[var(--color-accent-contrast)]'
-						: 'bg-surface-4 text-contrast'
-				"
-			>
+			<span v-if="remaining > 0" aria-hidden="true" class="text-base font-bold leading-none">
 				{{ remaining }}
 			</span>
 		</IconButton>
 		<IconButton
 			ref="threadTrigger"
-			type="quiet"
+			class="drawer-tab"
+			:type="launcherColor ? 'colored' : 'base'"
 			:color="launcherColor"
-			:interaction="launcherColor ? 'filled' : 'surface'"
 			size="xl"
 			:circular="false"
 			:label="formatMessage(messages.openThread)"
@@ -98,13 +84,7 @@ defineExpose({ element, focusTrigger })
 </template>
 
 <style scoped>
-.drawer-launcher {
-	--hover-brightness: 1;
-	background-color: color-mix(
-		in srgb,
-		var(--launcher-color, var(--surface-2)) 14%,
-		var(--surface-2)
-	);
-	border-color: color-mix(in srgb, var(--launcher-color, var(--surface-4)) 35%, var(--surface-4));
+.drawer-tab {
+	@apply h-14 w-auto min-w-14 gap-1.5 rounded-l-xl rounded-r-none !px-3 shadow-lg;
 }
 </style>
