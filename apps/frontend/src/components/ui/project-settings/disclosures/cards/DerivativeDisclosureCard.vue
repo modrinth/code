@@ -54,7 +54,7 @@ const messages = defineMessages({
 	description: {
 		id: 'project.settings.disclosures.derivative.description',
 		defaultMessage:
-			'You must enable this if your project is derivative of another project, such as being a fork or containing a substantial amount of someone else’s work.',
+			'Must be enabled if this project is derivative of another project, such as being a fork or containing a substantial amount of someone else’s work.',
 	},
 	nameLabel: {
 		id: 'project.settings.disclosures.derivative.name-label',

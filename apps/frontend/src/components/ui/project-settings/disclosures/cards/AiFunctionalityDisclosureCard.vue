@@ -24,7 +24,7 @@ const messages = defineMessages({
 	description: {
 		id: 'project.settings.disclosures.ai-functionality.description',
 		defaultMessage:
-			'Must be enabled if the project has functionality that makes use of generative AI, such as an in-game chatbot or dynamically generated textures.',
+			'Must be enabled if this project has functionality that makes use of generative AI, such as an in-game chatbot or dynamically generated textures.',
 	},
 	notePlaceholder: {
 		id: 'project.settings.disclosures.ai-functionality.note-placeholder',

@@ -24,7 +24,7 @@ const messages = defineMessages({
 	description: {
 		id: 'project.settings.disclosures.photosensitivity.description',
 		defaultMessage:
-			'Enable this if your project contains anything that you think may be dangerous to certain people who are sensitive to flashing lights or patterns.',
+			'Must be enabled if this project contains anything that may be dangerous to certain people who are sensitive to flashing lights or patterns.',
 	},
 	notePlaceholder: {
 		id: 'project.settings.disclosures.photosensitivity.note-placeholder',

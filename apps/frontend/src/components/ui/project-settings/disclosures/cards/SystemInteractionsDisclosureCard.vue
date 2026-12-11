@@ -28,7 +28,7 @@ const messages = defineMessages({
 	description: {
 		id: 'project.settings.disclosures.system-interactions.description',
 		defaultMessage:
-			"You must enable this if your project reads or edits things on the user's system outside of the game.",
+			"Must be enabled if this project reads or edits things on the user's system outside of the game.",
 	},
 	noteLabel: {
 		id: 'project.settings.disclosures.system-interactions.note-label',

@@ -41,7 +41,7 @@ const messages = defineMessages({
 	description: {
 		id: 'project.settings.disclosures.telemetry.description',
 		defaultMessage:
-			'You must enable this if your project sends usage data back to yourself or a third party.',
+			'Must be enabled if this project sends usage data back to yourself or a third party.',
 	},
 	consentDescription: {
 		id: 'project.settings.disclosures.telemetry.consent-description',
