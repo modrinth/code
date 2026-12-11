@@ -5870,9 +5870,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Nincs a keresésnek megfelelő, átlalad birtokolt szerver."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Nem található szerver."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Egy megosztott szerver sem egyezik a kereséssel."
   },
@@ -5909,9 +5906,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Megosztott szerverek"
-  },
   "servers.manage.unlock-server": {
     "defaultMessage": "Szerver feloldása"
   },
@@ -5926,9 +5920,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Szerver zárolása feloldva"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Szervereid"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> nap <hours-count>{hours}</hours-count> óra <minutes-count>{minutes}</minutes-count> perc és <seconds-count>{seconds}</seconds-count> másodperc van hátra..."

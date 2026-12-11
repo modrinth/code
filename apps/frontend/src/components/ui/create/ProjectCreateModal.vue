@@ -94,12 +94,11 @@
 						{{ formatMessage(commonMessages.visibilityLabel) }}
 					</span>
 				</label>
-				<Chips
+				<SegmentedControl
 					id="visibility"
 					v-model="visibility"
 					:items="visibilities"
 					:format-label="(x) => x.display"
-					:capitalize="false"
 					:disabled="hasHitLimit"
 				/>
 				<span>{{ formatMessage(messages.visibilityDescription) }}</span>
@@ -144,7 +143,6 @@ import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
 import { OrganizationIcon, PlusIcon, XIcon } from '@modrinth/assets'
 import { Button } from '@modrinth/ui'
 import {
-	Chips,
 	Combobox,
 	type ComboboxOption,
 	commonMessages,
@@ -153,6 +151,7 @@ import {
 	injectNotificationManager,
 	Input,
 	NewModal,
+	SegmentedControl,
 	Textarea,
 	useDebugLogger,
 	useVIntl,

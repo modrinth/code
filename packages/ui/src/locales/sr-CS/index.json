@@ -4997,9 +4997,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Nijedan server u tvojem vlasništvu ne odgovara tvojoj pretrazi."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Nema pronađenih servera."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Nijedan deljeni server ne odgovara tvojoj pretrazi."
   },
@@ -5035,12 +5032,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth hostiranje"
-  },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Podeleni serveri"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Tvoji serveri"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {dan} other {dana}} <hours-count>{hours}</hours-count> {hours, plural, one {sat} few {sata} other {sati}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minuta} few {minute} other {minuta}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {sekunda} few {sekunda} other {sekundi}} preostaje..."

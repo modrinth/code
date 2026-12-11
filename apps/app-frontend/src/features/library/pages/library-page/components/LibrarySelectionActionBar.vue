@@ -49,22 +49,32 @@
 					<span class="bar-label">{{ formatMessage(commonMessages.deleteLabel) }}</span>
 				</Button>
 			</template>
-			<Button
-				v-else
-				v-tooltip="removingSharedInstances ? formatMessage(messages.removing) : undefined"
-				type="quiet"
-				color="orange"
-				interaction="filled"
-				:disabled="busy"
-				:loading="removingSharedInstances"
-				@click="requestRemoveSharedInstances(selectedUninstalledInstances, $event)"
-			>
-				<LogOutIcon v-if="removalMode === 'leave'" aria-hidden="true" />
-				<UnlinkIcon v-else aria-hidden="true" />
-				<span class="bar-label">{{
-					formatMessage(sharedInstanceRemovalButtonMessages[removalMode])
-				}}</span>
-			</Button>
+			<template v-else>
+				<Button
+					type="quiet"
+					:disabled="busy"
+					@click="installSharedInstances(selectedUninstalledInstances, $event)"
+				>
+					<DownloadIcon aria-hidden="true" />
+					<span class="bar-label">{{ formatMessage(messages.install) }}</span>
+				</Button>
+				<div class="mx-1 h-6 w-px bg-surface-5" />
+				<Button
+					v-tooltip="removingSharedInstances ? formatMessage(messages.removing) : undefined"
+					type="quiet"
+					color="orange"
+					interaction="filled"
+					:disabled="busy"
+					:loading="removingSharedInstances"
+					@click="requestRemoveSharedInstances(selectedUninstalledInstances, $event)"
+				>
+					<LogOutIcon v-if="removalMode === 'leave'" aria-hidden="true" />
+					<UnlinkIcon v-else aria-hidden="true" />
+					<span class="bar-label">{{
+						formatMessage(sharedInstanceRemovalButtonMessages[removalMode])
+					}}</span>
+				</Button>
+			</template>
 		</div>
 	</FloatingActionBar>
 	<ConfirmDeleteInstanceModal
@@ -75,7 +85,14 @@
 </template>
 
 <script setup lang="ts">
-import { LogOutIcon, MinusIcon, SquarePlusIcon, TrashIcon, UnlinkIcon } from '@modrinth/assets'
+import {
+	DownloadIcon,
+	LogOutIcon,
+	MinusIcon,
+	SquarePlusIcon,
+	TrashIcon,
+	UnlinkIcon,
+} from '@modrinth/assets'
 import {
 	Button,
 	commonMessages,
@@ -113,8 +130,11 @@ const {
 	setSelectedLibraryInstances,
 } = injectLibrarySelection()
 const { creatingGroup, createDefaultGroup, setMemberships } = injectLibraryGroups()
-const { removing: removingSharedInstances, requestRemove: requestRemoveSharedInstances } =
-	injectSharedInstanceActions()
+const {
+	removing: removingSharedInstances,
+	requestRemove: requestRemoveSharedInstances,
+	installMany: installSharedInstances,
+} = injectSharedInstanceActions()
 
 const confirmDeleteModal = ref<InstanceType<typeof ConfirmDeleteInstanceModal>>()
 const removingFromGroup = ref(false)
@@ -190,6 +210,10 @@ const messages = defineMessages({
 	removeFromGroup: {
 		id: 'app.library.selection.remove-from-group',
 		defaultMessage: 'Remove from group',
+	},
+	install: {
+		id: 'app.library.selection.install',
+		defaultMessage: 'Install',
 	},
 	removing: {
 		id: 'app.library.selection.removing-shared-instances',

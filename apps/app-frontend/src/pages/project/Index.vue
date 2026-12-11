@@ -55,6 +55,9 @@
 		<div class="flex flex-col gap-4 p-6">
 			<StickyBrowseHeader v-if="projectInstallTarget">
 				<BrowseInstallHeader :target="projectInstallTarget">
+					<template v-if="!serverInstallContent.target.value && instance" #badges>
+						<InstanceHeaderBadges :instance="instance" />
+					</template>
 					<template v-if="!serverInstallContent.target.value && instance" #metadata>
 						<InstanceMetadataItems
 							:instance="instance"
@@ -312,6 +315,7 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { useServerInstallContent } from '@/features/browse/server-install-content'
 import StickyBrowseHeader from '@/features/browse/StickyBrowseHeader.vue'
+import InstanceHeaderBadges from '@/features/instances/InstanceHeaderBadges.vue'
 import InstanceMetadataItems from '@/features/instances/InstanceMetadataItems.vue'
 import { getServerAddress } from '@/features/servers/address'
 import { fetchCachedServerStatus, getFreshCachedServerStatus } from '@/features/servers/queries'

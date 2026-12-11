@@ -3764,9 +3764,6 @@
   "servers.manage.new-server-button": {
     "defaultMessage": "Pelayan baharu"
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Tiada pelayan dijumpai."
-  },
   "servers.manage.purchase-unavailable.text": {
     "defaultMessage": "Maklumat pembayaran masih sedang dimuatkan. Laman pembayaran akan dibuka sebaik sahaja ia bersedia."
   },
@@ -3799,9 +3796,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Pelayan anda"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "Tinggal <days-count>{days}</days-count> {days, plural, other {hari}} <hours-count>{hours}</hours-count> {hours, plural, other {jam}} <minutes-count>{minutes}</minutes-count> {minutes, plural, other {minit}} <seconds-count>{seconds}</seconds-count> {seconds, plural, other {saat}}..."

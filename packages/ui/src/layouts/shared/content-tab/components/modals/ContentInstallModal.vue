@@ -1,5 +1,13 @@
 <template>
-	<NewModal ref="modal" no-padding scrollable max-width="560px" width="560px" :on-hide="handleHide">
+	<NewModal
+		ref="modal"
+		no-padding
+		scrollable
+		:actions-divider="tab === 'existing'"
+		max-width="560px"
+		width="560px"
+		:on-hide="handleHide"
+	>
 		<template #title>
 			<span class="text-2xl font-semibold text-contrast">
 				{{ formatMessage(messages.header) }}
@@ -49,13 +57,7 @@
 			<span class="font-semibold text-contrast">
 				{{ formatMessage(messages.instanceType) }}
 			</span>
-			<Chips
-				v-model="tab"
-				:items="tabs"
-				:format-label="formatTabLabel"
-				:never-empty="true"
-				:capitalize="false"
-			/>
+			<SegmentedControl v-model="tab" :items="tabs" :format-label="formatTabLabel" />
 		</div>
 
 		<div class="h-px bg-divider" />
@@ -204,11 +206,12 @@
 				<span class="font-semibold text-contrast">
 					{{ formatMessage(messages.loaderLabel) }}
 				</span>
-				<Chips
+				<SegmentedControl
 					v-model="selectedLoader"
-					:items="compatibleLoaders"
+					:items="loaders"
+					:disabled-items="unsupportedLoaders"
+					:disabled-tooltip="formatMessage(messages.unsupportedLoaderTooltip)"
 					:format-label="formatLoaderLabel"
-					:never-empty="true"
 				/>
 			</div>
 
@@ -243,7 +246,7 @@
 		</div>
 
 		<template #actions>
-			<div v-if="tab === 'existing'" class="flex items-center justify-between pt-5 pb-1 px-4">
+			<div v-if="tab === 'existing'" class="flex items-center justify-between px-4 py-1">
 				<div class="flex items-center gap-1.5">
 					<BoxIcon class="size-5" />
 					<span>
@@ -295,10 +298,10 @@ import { computed, ref, watch } from 'vue'
 import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
-import Chips from '#ui/components/base/Chips.vue'
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
 import LoadingIndicator from '#ui/components/base/LoadingIndicator.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { injectFilePicker } from '#ui/providers'
@@ -373,6 +376,10 @@ const messages = defineMessages({
 		id: 'instances.content-install.loader-label',
 		defaultMessage: 'Loader',
 	},
+	unsupportedLoaderTooltip: {
+		id: 'instances.content-install.unsupported-loader-tooltip',
+		defaultMessage: 'This project does not support this loader.',
+	},
 	gameVersionPlaceholder: {
 		id: 'instances.content-install.game-version-placeholder',
 		defaultMessage: 'Select game version',
@@ -412,6 +419,7 @@ export interface ContentInstallProjectInfo {
 
 const props = defineProps<{
 	instances: ContentInstallInstance[]
+	loaders: string[]
 	compatibleLoaders: string[]
 	gameVersions: string[]
 	releaseGameVersions?: Set<string>
@@ -472,6 +480,10 @@ const filteredInstances = computed(() => {
 })
 
 const compatibleCount = computed(() => props.instances.filter((i) => i.compatible).length)
+
+const unsupportedLoaders = computed(() =>
+	props.loaders.filter((loader) => !props.compatibleLoaders.includes(loader)),
+)
 
 const instanceName = ref('')
 const selectedLoader = ref<string | null>(null)

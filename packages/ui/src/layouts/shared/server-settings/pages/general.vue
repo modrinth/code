@@ -85,11 +85,10 @@
 					<span class="text-lg font-semibold text-contrast">
 						{{ formatMessage(messages.updateChannel) }}
 					</span>
-					<Chips
+					<SegmentedControl
 						v-model="updateChannel"
 						:items="updateChannelOptions"
 						:format-label="formatUpdateChannelLabel"
-						:capitalize="false"
 						:disabled-items="canSetup ? [] : updateChannelOptions"
 						:disabled-tooltip="permissionDeniedMessage"
 						:aria-label="formatMessage(messages.selectUpdateChannelAriaLabel)"
@@ -187,7 +186,7 @@ import { refDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import { CopyCode, Input, Toggle } from '#ui/components'
-import Chips from '#ui/components/base/Chips.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import EditServerIcon from '#ui/components/servers/edit-server-icon/EditServerIcon.vue'
 import SaveBanner from '#ui/components/servers/SaveBanner.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'

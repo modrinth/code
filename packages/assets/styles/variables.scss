@@ -122,9 +122,16 @@
 	--color-blue-bg: rgba(31, 104, 192, 0.1);
 	--color-purple-bg: rgba(142, 50, 243, 0.1);
 
+	--color-red-stroke: var(--color-red-800);
+	--color-orange-stroke: var(--color-orange-700);
+	--color-green-stroke: var(--color-green-800);
+	--color-blue-stroke: var(--color-blue-800);
+	--color-purple-stroke: var(--color-purple-800);
+
 	--color-brand: var(--color-green);
 	--color-brand-highlight: var(--color-green-highlight);
 	--color-brand-shadow: rgba(0, 175, 92, 0.7);
+	--color-brand-stroke: var(--color-green-stroke);
 
 	--shadow-inset-lg: inset 0px -2px 2px hsla(221, 39%, 91%, 0.1);
 	--shadow-inset: inset 0px -2px 2px hsla(221, 39%, 91%, 0.05);
@@ -355,9 +362,16 @@ html {
 	--color-blue-bg: rgba(79, 156, 255, 0.2);
 	--color-purple-bg: rgba(199, 138, 255, 0.2);
 
+	--color-red-stroke: #8b3145;
+	--color-orange-stroke: #8b5e32;
+	--color-green-stroke: #0e6d35;
+	--color-blue-stroke: #335a8e;
+	--color-purple-stroke: #6e518d;
+
 	--color-brand: var(--color-green);
 	--color-brand-highlight: rgba(27, 217, 106, 0.25);
 	--color-brand-shadow: rgba(27, 217, 106, 0.7);
+	--color-brand-stroke: var(--color-green-stroke);
 
 	--shadow-inset-lg: inset 0px -2px 2px hsla(221, 39%, 11%, 0.1);
 	--shadow-inset: inset 0px -2px 2px hsla(221, 39%, 11%, 0.05);
@@ -474,6 +488,13 @@ html {
 	--color-blue-highlight: rgba(9, 159, 239, 0.25);
 	--color-purple-highlight: rgba(139, 129, 230, 0.25);
 	--color-gray-highlight: rgba(113, 128, 150, 0.25);
+
+	--color-red-stroke: color-mix(in srgb, var(--color-red) 50%, black);
+	--color-orange-stroke: color-mix(in srgb, var(--color-orange) 50%, black);
+	--color-green-stroke: color-mix(in srgb, var(--color-green) 50%, black);
+	--color-blue-stroke: color-mix(in srgb, var(--color-blue) 50%, black);
+	--color-purple-stroke: color-mix(in srgb, var(--color-purple) 50%, black);
+	--color-brand-stroke: color-mix(in srgb, var(--color-brand) 50%, black);
 
 	--brand-gradient-strong-bg: #3a3b38;
 }

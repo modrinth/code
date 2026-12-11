@@ -7,12 +7,7 @@
 		<h1 class="mb-4 mt-0 text-3xl font-semibold">Moderation</h1>
 		<NavTabs :links="moderationLinks" class="mb-4 hidden sm:flex" />
 		<div class="mb-4 sm:hidden">
-			<Chips
-				v-model="selectedChip"
-				:items="mobileNavOptions"
-				:never-empty="true"
-				@change="navigateToPage"
-			/>
+			<SegmentedControl v-model="selectedChip" :items="mobileNavOptions" />
 		</div>
 		<NuxtPage />
 	</div>
@@ -20,7 +15,7 @@
 
 <script setup lang="ts">
 import { FolderIcon, GlobeIcon, HashIcon, ReportIcon, SettingsIcon } from '@modrinth/assets'
-import { Chips, defineMessages, NavTabs, useVIntl } from '@modrinth/ui'
+import { defineMessages, NavTabs, SegmentedControl, useVIntl } from '@modrinth/ui'
 
 definePageMeta({
 	middleware: ['auth', 'staff'],

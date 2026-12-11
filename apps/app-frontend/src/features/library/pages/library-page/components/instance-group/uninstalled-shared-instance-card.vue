@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DownloadIcon } from '@modrinth/assets'
+import { DownloadIcon, SpinnerIcon } from '@modrinth/assets'
 import { Button, IconButton, useVIntl } from '@modrinth/ui'
 import { computed } from 'vue'
 
@@ -32,7 +32,7 @@ const { getSharedInstanceOwner } = injectLibraryView()
 const { selectedLibraryInstances, isLibraryInstanceSelectionActive, canSelectLibraryInstance } =
 	injectLibrarySelection()
 const { openSharedInstanceContextMenu } = injectLibraryActions()
-const { install, prefetchInstall } = injectSharedInstanceActions()
+const { install, prefetchInstall, pendingInstallIds } = injectSharedInstanceActions()
 
 const selected = computed(() =>
 	selectedLibraryInstances.value.has(
@@ -46,6 +46,9 @@ const selected = computed(() =>
 const selectable = computed(() => selected.value || canSelectLibraryInstance(props.instance.id))
 const owner = computed(() => getSharedInstanceOwner(props.instance))
 const isOwner = computed(() => props.instance.role === 'owner')
+const pendingInstall = computed(() =>
+	pendingInstallIds.value.has(props.instance.shared_instance_id),
+)
 
 const toggleSelection = (event?: MouseEvent) => {
 	emit('toggle-selection', event?.shiftKey ?? false)
@@ -54,7 +57,7 @@ const toggleSelection = (event?: MouseEvent) => {
 const activateCard = (event: MouseEvent) => {
 	if (isLibraryInstanceSelectionActive.value || event.shiftKey) {
 		if (selectable.value) toggleSelection(event)
-	} else {
+	} else if (!pendingInstall.value) {
 		install(props.instance, { event })
 	}
 }
@@ -66,7 +69,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 		event.preventDefault()
 		if (isLibraryInstanceSelectionActive.value) {
 			toggleSelection()
-		} else {
+		} else if (!pendingInstall.value) {
 			install(props.instance)
 		}
 	} else if (event.key === ' ' && isLibraryInstanceSelectionActive.value) {
@@ -98,7 +101,9 @@ const handleKeydown = (event: KeyboardEvent) => {
 							name: instance.name,
 						},
 					)
-				: formatMessage(libraryInstanceMessages.installWithName, { name: instance.name })
+				: pendingInstall
+					? formatMessage(libraryInstanceMessages.pendingInstall)
+					: formatMessage(libraryInstanceMessages.installWithName, { name: instance.name })
 		"
 		:aria-pressed="isLibraryInstanceSelectionActive ? selected : undefined"
 		@click="activateCard"
@@ -117,8 +122,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 				:compact="compact"
 			/>
 			<div
-				v-if="!compact && !isLibraryInstanceSelectionActive"
-				class="absolute bottom-2 right-2 z-[2] flex origin-bottom-right scale-90 items-center gap-1.5 opacity-0 transition-[opacity,transform] group-hover/card:scale-100 group-hover/card:opacity-100 group-focus-visible/card:scale-100 group-focus-visible/card:opacity-100 group-has-[:focus-visible]/card:scale-100 group-has-[:focus-visible]/card:opacity-100"
+				v-if="!compact && !isLibraryInstanceSelectionActive && !pendingInstall"
+				class="absolute bottom-2 right-2 z-[2] flex items-center gap-1.5 opacity-0 transition-opacity group-hover/card:opacity-100 group-focus-visible/card:opacity-100 group-has-[:focus-visible]/card:opacity-100"
 			>
 				<Button
 					type="colored"
@@ -131,15 +136,29 @@ const handleKeydown = (event: KeyboardEvent) => {
 				</Button>
 			</div>
 		</template>
+		<template #loading="{ compact }">
+			<div
+				v-if="pendingInstall"
+				class="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center"
+			>
+				<div class="absolute inset-0 bg-surface-1 opacity-30" />
+				<SpinnerIcon
+					v-tooltip="formatMessage(libraryInstanceMessages.pendingInstall)"
+					class="relative animate-spin text-contrast"
+					:class="compact ? 'size-5' : 'size-[30%]'"
+					tabindex="-1"
+				/>
+			</div>
+		</template>
 		<template #leading="{ compact }">
 			<IconButton
-				v-if="compact && !isLibraryInstanceSelectionActive"
+				v-if="compact && !isLibraryInstanceSelectionActive && !pendingInstall"
 				v-tooltip="formatMessage(libraryInstanceMessages.install)"
 				:label="formatMessage(libraryInstanceMessages.install)"
 				type="colored"
 				color="brand"
 				size="md"
-				class="origin-bottom scale-75 opacity-0 transition-opacity group-hover/card:scale-100 group-hover/card:opacity-100 group-focus-visible/card:scale-100 group-focus-visible/card:opacity-100 group-has-[:focus-visible]/card:scale-100 group-has-[:focus-visible]/card:opacity-100"
+				class="opacity-0 transition-opacity group-hover/card:opacity-100 group-focus-visible/card:opacity-100 group-has-[:focus-visible]/card:opacity-100"
 				@click.stop="(event: MouseEvent) => install(instance, { event })"
 			>
 				<DownloadIcon aria-hidden="true" />

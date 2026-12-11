@@ -6521,9 +6521,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Жоден сервер, якими ви володієте, не відповідає вашому пошуку."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Серверів не знайдено."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Жодний спільний сервер не відповідає вашому пошуку."
   },
@@ -6560,9 +6557,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Спільні сервери"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Перейти до панелі платежів"
   },
@@ -6583,9 +6577,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Сервер розблоковано"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Ваші сервери"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "Залишилося <days-count>{days}</days-count> {days, plural, one {день} few {дні} other {днів}} <hours-count>{hours}</hours-count> {hours, plural, one {година} few {години} other {годин}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {хвилина} few {хвилини} other {хвилин}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {секунда} few {секунди} other {секунд}}…"

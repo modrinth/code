@@ -44,7 +44,7 @@ export function useLibraryGroups(view: ReturnType<typeof useLibraryView>) {
 		if (creatingGroup.value) return null
 		const result = await createGroup(getDefaultGroupName(), instanceIds)
 		if (!result) return null
-		view.displayState.value.group = 'Group'
+		if (view.activeTab.value === 'installed') view.displayState.value.group = 'Group'
 		groupIdPendingNameEdit.value = result.group.id
 		return result
 	}

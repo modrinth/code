@@ -675,39 +675,23 @@ function openContextMenu(event: MouseEvent) {
 
 .world-item-highlighted {
 	position: relative;
-	animation: fade-highlight 4s ease-out;
-	filter: brightness(1);
 
 	&::before {
-		@apply rounded-xl inset-0 absolute;
-
-		animation: fade-opacity 4s ease-out;
-
 		content: '';
-		box-shadow: 0 0 8px 2px var(--color-brand);
-		border: 1.5px solid var(--color-brand);
+		position: absolute;
+		inset: -1px;
+		border: 2px solid var(--color-brand);
+		border-radius: inherit;
+		pointer-events: none;
 		opacity: 0;
+		animation: world-item-highlight 4s ease-out;
 	}
 }
 
-@keyframes fade-highlight {
-	0% {
-		filter: brightness(1.25);
-	}
+@keyframes world-item-highlight {
+	0%,
 	75% {
-		filter: brightness(1.25);
-	}
-	100% {
-		filter: brightness(1);
-	}
-}
-
-@keyframes fade-opacity {
-	0% {
-		opacity: 0.5;
-	}
-	75% {
-		opacity: 0.5;
+		opacity: 1;
 	}
 	100% {
 		opacity: 0;
