@@ -830,18 +830,6 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "{count, number}件の{contentType}を検索…"
   },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "名前（A~Z）"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "名前（Z~A）"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "新しい順"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "古い順"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "すべて更新"
   },
@@ -5012,17 +5000,11 @@
   "search.filter.dependency_type.required_or_optional": {
     "defaultMessage": "必須またはオプション"
   },
-  "search.filter.dependent_project": {
-    "defaultMessage": "{project} に依存"
-  },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "依存関係フィルターをクリアする"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "プロジェクトを検索…"
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "除く:{projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "除外"
@@ -5038,9 +5020,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "コンテンツを検索…"
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "含まれるもの:{projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "フィルターロック済み"

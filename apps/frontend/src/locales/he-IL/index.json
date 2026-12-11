@@ -1409,9 +1409,6 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "יש להשלים את מילוי טופס המס"
   },
-  "discover.install.back-to-server": {
-    "message": "חזרה לשרת"
-  },
   "discover.seo.description": {
     "message": "חפש ועיין באלפי Minecraft {projectType} ב-Modrinth עם תוצאות חיפוש מיידיות ומדויקות. המסננים שלנו עוזרים לך למצוא במהירות את Minecraft {projectType} הטוב ביותר."
   },
