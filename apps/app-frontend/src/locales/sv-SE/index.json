@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Inspektera detaljer"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Öppna instans"
-  },
   "app.action-bar.install.retry": {
     "message": "Försök igen"
   },
@@ -733,9 +730,6 @@
   },
   "app.instance.modpack-already-installed.instance": {
     "message": "Instans"
-  },
-  "app.instance.mods.content-type-project": {
-    "message": "projekt"
   },
   "app.instance.mods.freeze-content": {
     "message": "Frys version"
@@ -3391,9 +3385,6 @@
   },
   "app.welcome-screen.quick-create-hint": {
     "message": "Tryck på <shortcut>N</shortcut> för att snabbt skapa en instans"
-  },
-  "app.welcome-screen.skip": {
-    "message": "Hoppa över"
   },
   "app.welcome-screen.title": {
     "message": "Välkommen till Modrinth"

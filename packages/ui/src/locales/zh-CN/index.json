@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "删除 {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "禁用 {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "该内容可能不兼容"
   },
@@ -4889,9 +4886,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "版本频道"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "已选择 {count, number} 项"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "切换 {filter} 筛选器"
   },
@@ -5446,12 +5440,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "角色信息更新失败"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "全部"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "角色：{role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "编辑者"

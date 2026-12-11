@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "ตรวจสอบรายละเอียด"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "เปิด Instance"
-  },
   "app.action-bar.install.retry": {
     "message": "ลองอีกครั้ง"
   },
@@ -673,9 +670,6 @@
   },
   "app.instance.modpack-already-installed.instance": {
     "message": "โปรไฟล์เกม"
-  },
-  "app.instance.mods.content-type-project": {
-    "message": "โปรเจกต์"
   },
   "app.instance.mods.locked-content": {
     "message": "ไม่สามารถเปลี่ยนแปลงเนื้อหาในชุดเซิร์ฟเวอร์ที่ถูกล็อกได้"

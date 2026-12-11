@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "מחק {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "השבת {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "ייתכן שתוכן זה אינו תואם"
   },
@@ -3301,9 +3298,6 @@
   },
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "ההזמנה נשלחה"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "הכל"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "עורך"

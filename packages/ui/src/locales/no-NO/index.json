@@ -1985,12 +1985,6 @@
   "servers.access-page.notification.member-removed.title": {
     "defaultMessage": "Tilgang fjerna"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alle"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rolle: {role}"
-  },
   "servers.audit-log.actor.support": {
     "defaultMessage": "Støtte"
   },
