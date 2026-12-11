@@ -204,7 +204,7 @@
 		</template>
 		<EmptyState
 			v-else-if="!usersApps?.length"
-			type="empty"
+			:icon="AppWindowIcon"
 			:heading="formatMessage(messages.emptyStateHeading)"
 			:description="formatMessage(messages.emptyStateDescription)"
 		/>
@@ -312,6 +312,7 @@
 <script setup>
 import { getApiErrorMessage } from '@modrinth/api-client'
 import {
+	AppWindowIcon,
 	CheckIcon,
 	EditIcon,
 	PlusIcon,

@@ -647,18 +647,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "התקן תוכן זה בשרת שלך."
   },
-  "content.filter.disabled": {
-    "defaultMessage": "מושבת"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "מופעל"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "עדכונים"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "אזהרות"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "יוצר גיבוי..."
   },
@@ -734,9 +722,6 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "תוכן נוסף"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "עיון בתוכן"
-  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "אין תוכן מותקן"
   },
@@ -754,9 +739,6 @@
   },
   "content.page-layout.filter.add": {
     "defaultMessage": "מיין"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "טוען תוכן..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "לא נמצא תוכן."
@@ -793,9 +775,6 @@
   },
   "content.page-layout.sort.date-added-oldest": {
     "defaultMessage": "הישן קודם"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "מיין לפי {mode}"
   },
   "content.page-layout.update-all": {
     "defaultMessage": "עדכון הכול"
