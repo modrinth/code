@@ -510,7 +510,10 @@ impl ProjectFlagEngine {
         scanner_config: crate::env::ProjectFlags,
     ) -> Result<Self> {
         Ok(Self {
-            rhai: Arc::new(Self::script_engine(HashMap::new())),
+            rhai: Arc::new(Self::script_engine(
+                HashMap::new(),
+                &scanner_config,
+            )),
             ro_pool,
             redis,
             file_host,
@@ -532,12 +535,15 @@ impl ProjectFlagEngine {
 
     pub fn with_modules(&self, scripts: HashMap<String, String>) -> Self {
         Self {
-            rhai: Arc::new(Self::script_engine(scripts)),
+            rhai: Arc::new(Self::script_engine(scripts, &self.scanner_config)),
             ..self.clone()
         }
     }
 
-    fn script_engine(scripts: HashMap<String, String>) -> rhai::Engine {
+    fn script_engine(
+        scripts: HashMap<String, String>,
+        config: &crate::env::ProjectFlags,
+    ) -> rhai::Engine {
         let mut rhai = rhai::Engine::new();
         ChronoPackage::new().register_into_engine(&mut rhai);
         UrlPackage::new().register_into_engine(&mut rhai);
@@ -548,7 +554,7 @@ impl ProjectFlagEngine {
         rhai.disable_symbol("eval"); // eval considered evil
         rhai.set_max_operations(1_000_000);
         rhai.set_max_call_levels(64);
-        rhai.set_max_string_size(16 * 1024 * 1024);
+        rhai.set_max_string_size(config.script_max_string_bytes);
         rhai.set_max_array_size(10_000);
         rhai.set_max_map_size(10_000);
         rhai.on_print(|message| {
