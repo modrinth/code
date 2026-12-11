@@ -74,6 +74,22 @@ pub struct ThreadIssueFacet {
     pub verdict: ThreadIssueVerdict,
 }
 
+#[derive(
+    Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema,
+)]
+pub struct NewThreadIssueFacet {
+    pub what: ThreadIssueTarget,
+}
+
+/// A thread issue to create, either by a moderator or by a project flag rule.
+#[derive(
+    Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema,
+)]
+pub struct NewThreadIssue {
+    pub facets: Vec<NewThreadIssueFacet>,
+    pub why: serde_json::Value,
+}
+
 /// What part of a project must change for a [`ThreadIssueFacet`] to be resolved?
 #[derive(
     Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema,
@@ -806,10 +822,10 @@ impl ThreadIssue {
     ) -> Self {
         Self {
             id: data.id.into(),
-            created_by: user
-                .scopes
-                .contains(Scopes::MODERATION_READ)
-                .then(|| data.created_by.into()),
+            created_by: data
+                .created_by
+                .filter(|_| user.scopes.contains(Scopes::MODERATION_READ))
+                .map(Into::into),
             why: data.why,
             facets: data.facets,
             verdict: data.verdict,
