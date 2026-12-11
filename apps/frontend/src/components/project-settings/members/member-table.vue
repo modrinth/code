@@ -7,7 +7,6 @@ import {
 	IconButton,
 	Table,
 	type TableColumn,
-	TagItem,
 	useVIntl,
 } from '@modrinth/ui'
 import { computed } from 'vue'
@@ -23,7 +22,6 @@ import type { MemberDraft } from './types'
 
 const props = defineProps<{
 	members: MemberDraft[]
-	userId?: string
 	permissions?: number | null
 	isServerProject?: boolean
 	showRevenue?: boolean
@@ -77,7 +75,6 @@ const messages = defineMessages({
 		id: 'project.settings.members.organization-owner',
 		defaultMessage: 'Organization owner',
 	},
-	you: { id: 'project.settings.members.you', defaultMessage: 'You' },
 	fullAccess: {
 		id: 'project.settings.members.full-access',
 		defaultMessage: 'Full access',
@@ -181,9 +178,6 @@ function accessLabel(member: MemberDraft) {
 					"
 					class="size-4 shrink-0 text-orange"
 				/>
-				<TagItem v-if="member.user.id === userId">
-					{{ formatMessage(messages.you) }}
-				</TagItem>
 				<Badge v-if="!member.accepted" type="pending" />
 			</div>
 		</template>

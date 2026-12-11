@@ -624,7 +624,6 @@ function leave() {
 			</template>
 			<MemberTable
 				:members="members"
-				:user-id="currentUserId"
 				:organization-roster="{ accessLabel, canRemove }"
 				:busy="busy"
 				@edit="(member, event) => memberEditor?.show(member, event)"

@@ -611,7 +611,6 @@ const canLeaveProject = computed(() =>
 				</template>
 				<MemberTable
 					:members="members"
-					:user-id="currentUserId"
 					:permissions="permissions"
 					:is-server-project="isServerProject"
 					:show-revenue="showRevenue"
