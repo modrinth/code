@@ -5588,17 +5588,17 @@
   "project.settings.review.pin-panel": {
     "message": "Pin panel open"
   },
+  "project.settings.review.recommended": {
+    "message": "Recommended"
+  },
   "project.settings.review.requested-by-moderator": {
     "message": "Requested by moderator"
   },
-  "project.settings.review.suggestions": {
-    "message": "Suggestions"
+  "project.settings.review.required": {
+    "message": "Required"
   },
   "project.settings.review.thread": {
     "message": "Thread"
-  },
-  "project.settings.review.todo": {
-    "message": "TODO"
   },
   "project.settings.review.unpin-panel": {
     "message": "Unpin panel"

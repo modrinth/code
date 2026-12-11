@@ -148,17 +148,17 @@ const messages = defineMessages({
 		id: 'project.settings.review.thread',
 		defaultMessage: 'Thread',
 	},
-	todo: {
-		id: 'project.settings.review.todo',
-		defaultMessage: 'TODO',
+	required: {
+		id: 'project.settings.review.required',
+		defaultMessage: 'Required',
 	},
 	warnings: {
 		id: 'project.settings.review.warnings',
 		defaultMessage: 'Warnings',
 	},
-	suggestions: {
-		id: 'project.settings.review.suggestions',
-		defaultMessage: 'Suggestions',
+	recommended: {
+		id: 'project.settings.review.recommended',
+		defaultMessage: 'Recommended',
 	},
 	completeRequired: {
 		id: 'project.settings.review.complete-required',
@@ -324,6 +324,7 @@ const nags = computed(() =>
 		const category = getProjectNagCategory(nag.kind)
 		return {
 			...toProjectNag(nag, project.value.project_type),
+			kind: normalizeProjectNagKind(nag.kind),
 			severity: nag.severity,
 			category,
 			isRequiredValidation: nag.severity === 'required' && category === 'validation',
@@ -353,13 +354,13 @@ const completedItems = computed(() => {
 	const hasVersions = data.versions.length > 0
 	const candidates = [
 		['select-license', !isServer && !!data.license.id, messages.chooseLicense],
-		['add-description', !!data.description.trim(), messages.writeDescription],
 		['upload-version', !isServer && hasVersions],
+		['add-description', !!data.description.trim(), messages.writeDescription],
 		['add-icon', !!data.icon_url],
 		['feature-gallery-image', !isServer && data.gallery.some((image) => image.featured)],
+		['select-tags', hasVersions && data.categories.length > 0],
 		[isServer ? 'add-links-server' : 'add-links', Object.keys(data.link_urls).length > 0],
 		['select-language', !!data.minecraft_server?.languages?.length],
-		['select-tags', hasVersions && data.categories.length > 0],
 		['check-disclosures', getActiveDisclosures(disclosures.value?.disclosures).length > 0],
 	] as const
 
@@ -385,15 +386,36 @@ const views = computed(() =>
 		{ value: 'thread', label: formatMessage(messages.thread), icon: MessagesSquareIcon },
 	].filter((tab) => showChecklist.value || tab.value === 'thread'),
 )
+const checklistOrder: string[] = [
+	'add-summary',
+	'select-license',
+	'upload-version',
+	'add-description',
+	'add-icon',
+	'feature-gallery-image',
+	'select-tags',
+	'add-links',
+	'add-links-server',
+	'check-disclosures',
+]
+function checklistRank(nag: (typeof nags.value)[number]) {
+	const index = nag.kind ? checklistOrder.indexOf(nag.kind) : -1
+	return index === -1 ? checklistOrder.length : index
+}
+function inChecklistOrder(items: typeof nags.value) {
+	return items.toSorted((a, b) => checklistRank(a) - checklistRank(b))
+}
 const groups = computed(() => [
 	{
-		id: 'todo',
-		title: formatMessage(messages.todo),
+		id: 'required',
+		title: formatMessage(messages.required),
 		color: 'text-secondary',
 		icon: CircleIcon,
 		items: [
 			...nags.value.filter((nag) => nag.severity === 'required' && nag.category === 'validation'),
-			...nags.value.filter((nag) => nag.severity === 'required' && nag.category === 'setup-step'),
+			...inChecklistOrder(
+				nags.value.filter((nag) => nag.severity === 'required' && nag.category === 'setup-step'),
+			),
 		],
 	},
 	{
@@ -404,11 +426,11 @@ const groups = computed(() => [
 		items: nags.value.filter((nag) => nag.severity === 'warning'),
 	},
 	{
-		id: 'suggestions',
-		title: formatMessage(messages.suggestions),
+		id: 'recommended',
+		title: formatMessage(messages.recommended),
 		color: 'text-purple',
 		icon: CircleIcon,
-		items: nags.value.filter((nag) => nag.severity === 'suggestion'),
+		items: inChecklistOrder(nags.value.filter((nag) => nag.severity === 'suggestion')),
 	},
 ])
 function onItemClick(event: MouseEvent, path: string | undefined, field?: string) {
@@ -588,7 +610,7 @@ useEventListener('keydown', (event) => {
 						<div class="min-w-0 p-3 px-2.5 [overflow-wrap:anywhere]">
 							<ChecklistAccordion
 								v-for="group in groups.filter(
-									(group) => group.items.length || (group.id === 'todo' && issueItems.length),
+									(group) => group.items.length || (group.id === 'required' && issueItems.length),
 								)"
 								:key="group.id"
 								open-by-default
@@ -604,14 +626,14 @@ useEventListener('keydown', (event) => {
 										as="span"
 										class="relative bottom-px !bg-surface-4 !px-1.5 !py-px !text-xs"
 									>
-										{{ group.items.length + (group.id === 'todo' ? issueItems.length : 0) }}
+										{{ group.items.length + (group.id === 'required' ? issueItems.length : 0) }}
 									</TagItem>
 									<DropdownIcon
 										class="ml-auto size-5 transition-[transform,filter] duration-300 group-hover/checklist-heading:brightness-125 motion-reduce:transition-none"
 										:class="{ 'rotate-180': expanded }"
 									/>
 								</template>
-								<template v-if="group.id === 'todo'">
+								<template v-if="group.id === 'required'">
 									<div
 										v-for="issue in issueItems"
 										:key="issue.id"
