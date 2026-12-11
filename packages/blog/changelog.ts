@@ -11,20 +11,139 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
-		date: `2026-11-19T01:42:50+00:00`,
-		product: 'web',
-		body: `## Changed
-- Moved re-authentication prompt to before you perform actions so your state is not lost when you go to save.`,
+		date: `2026-12-09T20:07:11+00:00`,
+		product: 'app',
+		version: '0.24.1',
+		body: `## Fixed
+- Fixed Fabric game launches with Java 8.
+- Fixed issue where if you had played on 26.4 snapshots, installing or updating an instance 26.4 would have broken in-game assets.
+- Fixed "missing field \`access_token\` at line 3 column 1" issue that sometimes happens when the app opens.
+- Fixed issue with shared instances where sometimes a project version being unavailable blocked installs.`,
 	},
 	{
-		date: `2026-11-18T20:04:02+00:00`,
+		date: `2026-12-09T20:07:11+00:00`,
+		product: 'web',
+		body: `## Changed
+- Changed landing page search prompt from "leave" to "create"
+- Changed landing page "notifications" to use actual versions from featured projects instead of made-up versions for random projects.
+- Updated the design of the user billing settings page.
+
+## Removed
+- Removed option to change Modrinth+ billing interval since it did not work.
+
+## Fixed
+- Fixed styling of project cards on home page to match the landing page style.
+- Fixed some error edge cases with user billing.
+- Fixed the alignment of 2FA UI.`,
+	},
+	{
+		date: `2026-12-02T15:36:54+00:00`,
+		product: 'app',
+		version: '0.24.0',
+		body: `## Added
+- Sandboxing, which launches instances in an isolated environment that limits what mods can access on Windows, macOS, and Linux.
+	- The Sandboxing tab under Instance defaults in the app settings modal turns the sandbox on for all instances.
+	- Sandboxed instances can use the network and read the Downloads folder by default unless you turn these options off.
+	- Read-only access to the Documents folder and access to other folders you choose are available as toggle options.
+	- Turning off the sandbox opens a confirmation modal that lists what a malicious mod could do.
+	- Mods in a sandboxed instance can't read browser data, Discord data, SSH keys, or other launchers' account files.
+	- File pickers, links, opening folders, and dragging files into the game work in sandboxed instances.
+	- Multiplayer sign-in and Realms work in sandboxed instances, including on Minecraft 1.15 and older.
+	- [For more information, read the news article.](https://modrinth.com/news/article/sandboxing/)
+
+## Changed
+- The Java and memory, Window, Launch hooks, and Sandboxing tabs of instance settings show whether the instance uses your app defaults.
+	- Select \`Customize\` to change these settings for that instance only.
+	- Select \`Reset to app defaults\` to go back to the defaults from the Settings modal.
+	- \`App settings\` replaces \`Manage default settings\` and opens the matching tab of the Settings modal.
+- Changes in the Settings modal, instance settings, and the Game settings modal now save as soon as you make them.
+	- Removed the save and discard bar and the prompt about unsaved changes when you switch tabs or close.
+
+## Fixed
+- Fixed modpack updates failing with "Modpack data invalid" when the installed version of the modpack was deleted from Modrinth.
+- Fixed install reports in "Inspect details" naming the wrong modpack version when a version could not be found.
+- Fixed the missing apostrophe in the \`Don't install\` button of the unrecognized files warning.
+
+## Security
+- Fixed issue where drag and dropping jar files into the content tab would bypass external file warning alerts.`,
+	},
+	{
+		date: `2026-12-02T15:36:54+00:00`,
+		product: 'web',
+		body: `## Changed
+- Changes on the Display, Language, Profile, and Social settings pages now save as soon as you make them, without a save bar.`,
+	},
+	{
+		date: `2026-11-30T19:30:53+00:00`,
+		product: 'app',
+		version: '0.23.6',
+		body: `## Added
+- Added support for Minecraft 26.4 to Sync game settings.
+- Added the Improved fog and Prefer DXGI present video options to Game settings for Minecraft 26.4.
+- Added the Repeat recipe/trade keybinding to Game settings for Minecraft 26.4.
+- Added extra debug information when "Check java" action fails in java installation settings page.
+
+## Changed
+- Date formatting now shows smaller units to help show time more accurately, and no longer rounds up.
+- Changed tooltip animation max distance to be half of what it was, so tooltips don't zoom across the screen anymore.
+- Updated the Social interactions keybinding in Game settings to sync with the Other players keybinding in Minecraft 26.4.
+- Updated app analytics to use new system instead of Posthog.
+
+## Fixed
+- Fixed .mrpack exports not using the specified name.
+- Dramatically improved performance of instance content loading and checking for updates.
+- Fixed SVG files being pickable when selecting an instance icon despite not working.
+- Fixed .mrpack exports failing if the instance has invalid characters in its name.
+- Fixed instance import not working when using the app via Flatpak.
+- Fixed cache issue relating to minecraft account information.`,
+	},
+	{
+		date: `2026-11-30T19:30:53+00:00`,
+		product: 'web',
+		body: `## Changed
+- Improved API error handling on frontend to show more human-readable errors when possible.
+- Date formatting now shows smaller units to help show time more accurately, and no longer rounds up.
+- Changed the Reauthentication modal text to sound less technical.
+- Changed tooltip animation max distance to be half of what it was, so tooltips don't zoom across the screen anymore.
+
+## Fixed
+- Fixed the Two-factor authentication modal's title not displaying properly.
+- Improved Legacy Fabric and Orinthe loader detection.
+- Fixed some spacing issues on project pages above the sidebar on mobile.`,
+	},
+	{
+		date: `2026-11-24T20:34:37+00:00`,
 		product: 'app',
 		version: '0.23.5',
-		body: `## Added
+		body: `## Security
+- Modrinth App will now swap out Minecraft libraries on instance launch that don't match what is recorded by the metadata service.
+
+## Added
 - Added a section on the sidebar of Create Aeronautic's page for the Game Awards nomination.
 
 ## Changed
 - When searching for filter options, a "No results" message will now show when there are no filters available for the query.`,
+	},
+	{
+		date: `2026-11-24T20:34:37+00:00`,
+		product: 'hosting',
+		body: `## Added
+- Added feature to automatically restart servers when crashing after starting.
+
+## Changed
+- The "Memory" card now uses the more accurate Java heap memory number instead of container memory.`,
+	},
+	{
+		date: `2026-11-24T20:34:37+00:00`,
+		product: 'web',
+		body: `## Changed
+- Fixed loading spinner when re-focusing an org or collection page.`,
+	},
+	{
+		date: `2026-11-19T01:42:50+00:00`,
+		product: 'web',
+		body: `## Changed
+- Moved re-authentication prompt to before you perform actions so your state is not lost when you go to save.`,
 	},
 	{
 		date: `2026-11-18T20:04:02+00:00`,
@@ -3385,7 +3504,7 @@ const VERSIONS: VersionEntry[] = [
 		product: 'app',
 		version: '0.10.16',
 		body: `## Security fixes
-- Fixed a security vulnerability with .mrpack import zip parsing.
+- Fixed a security vulnerability with .mrpack import zip parsing. Thanks to [Thinkseal](https://github.com/Thinkseal) for reporting this.
 
 ## Improvements
 - Fixed stacking multiple instance wrapper commands.

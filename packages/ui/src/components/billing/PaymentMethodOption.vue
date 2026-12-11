@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import type { Labrinth } from '@modrinth/api-client'
 import { RadioButtonCheckedIcon, RadioButtonIcon, SpinnerIcon } from '@modrinth/assets'
-import type Stripe from 'stripe'
 
 import FormattedPaymentMethod from './FormattedPaymentMethod.vue'
 
@@ -10,7 +10,7 @@ const emit = defineEmits<{
 
 withDefaults(
 	defineProps<{
-		item: Stripe.PaymentMethod | undefined
+		item: Labrinth.Billing.Internal.PaymentMethod | undefined
 		selected: boolean
 		loading?: boolean
 	}>(),

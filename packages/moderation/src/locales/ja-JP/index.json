@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "外部リンクを追加する"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "あなたのプロジェクトに魅力的な紹介を提供する短い概要を追加する。"
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "要約を追加する"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "同じレベルのヘッダーは、隣り合わせに配置してはいけません。"
   },
@@ -47,6 +53,9 @@
   "nags.all-languages.title": {
     "defaultMessage": "正確な言語を選択してください"
   },
+  "nags.all-tags-selected.description": {
+    "defaultMessage": "利用可能な {totalAvailableTags, plural, other {#} } 個のタグを選択しました。タグは関連するプロジェクトを見つけるのに役立ちます。関連するタグのみを選択してください。"
+  },
   "nags.all-tags-selected.title": {
     "defaultMessage": "適切なタグを選択する"
   },
@@ -54,7 +63,7 @@
     "defaultMessage": "{type} に適用されるコンテンツの開示事項を入力して、ユーザーが重要な情報を認識していることを確認してください。"
   },
   "nags.check-disclosures.title": {
-    "defaultMessage": "レビューの公開"
+    "defaultMessage": "開示事項を確認する"
   },
   "nags.description-ends-with-header.description": {
     "defaultMessage": "プロジェクトの説明文は、見出しだけで、その後に本文が何も書かれていないような構成にしてはなりません。"
@@ -99,10 +108,10 @@
     "defaultMessage": "「Fancy text」や「Zalgo」などの特殊な文字は、ギャラリー画像のタイトルや説明では使用できません。"
   },
   "nags.gallery-text-profanity.description": {
-    "defaultMessage": "ギャラリー画像のタイトルや説明に、過度に下品な表現を含めることはできません。検出された表現:「{value}」"
+    "defaultMessage": "ギャラリー画像のタイトルや説明に、過度に下品な表現を含めることはできません。検出された表現:「{value}」。"
   },
   "nags.gallery-text-slur.description": {
-    "defaultMessage": "ギャラリー画像のタイトルや説明に、侮辱的または差別的な表現を含めることはできません。検出された表現:「{value}」"
+    "defaultMessage": "ギャラリー画像のタイトルや説明に、侮辱的または差別的な表現を含めることはできません。検出された表現:「{value}」。"
   },
   "nags.gallery.title": {
     "defaultMessage": "ギャラリーのページを閲覧する"
@@ -149,6 +158,63 @@
   "nags.link-validation.download.title": {
     "defaultMessage": "ダウンロードリンクを削除してください"
   },
+  "nags.link-validation.duplicate": {
+    "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクは既に{otherLinkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {別}}の箇所で使われています。同じリンクを複数の箇所に載せないでください。"
+  },
+  "nags.link-validation.duplicate.title": {
+    "defaultMessage": "重複したリンクを削除してください"
+  },
+  "nags.link-validation.external-blocklist-match": {
+    "defaultMessage": "あなたの{linkField}のリンクは使用できません。リンクを削除するか、{linkField}のリンクに適したものに置き換えてください。"
+  },
+  "nags.link-validation.external-blocklist-match.title": {
+    "defaultMessage": "誤ったリンクを置き換える"
+  },
+  "nags.link-validation.global-blocklist-match": {
+    "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクは許可されていないドメインを使用しています。リンクを削除するか置き換えてください。"
+  },
+  "nags.link-validation.global-blocklist-match.title": {
+    "defaultMessage": "許可されていないリンクを削除する"
+  },
+  "nags.link-validation.ip-address": {
+    "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクはIPアドレスを使用しています。URLにはドメイン名を使ってください。"
+  },
+  "nags.link-validation.ip-address.title": {
+    "defaultMessage": "IPアドレスのリンクを削除する"
+  },
+  "nags.link-validation.malformed": {
+    "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクは無効です。完全なHTTPSのURLを入力してください。"
+  },
+  "nags.link-validation.malformed.title": {
+    "defaultMessage": "無効なリンクを修正する"
+  },
+  "nags.link-validation.not-in-allowlist": {
+    "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクは適さない可能性があります。本来の用途に適しているか確認してください。"
+  },
+  "nags.link-validation.not-in-allowlist.title": {
+    "defaultMessage": "リンクが正しいか確認する"
+  },
+  "nags.link-validation.source-repository": {
+    "defaultMessage": "あなたのソースコードのリンクはサポートされているホストプラットフォーム上のリポジトリ、あるいはセルフホスティングのGitea/Forgejoサービスである必要があります。"
+  },
+  "nags.link-validation.source-repository.title": {
+    "defaultMessage": "ソースコードのリポジトリにリンクする"
+  },
+  "nags.link-validation.title": {
+    "defaultMessage": "該当のリンクを見直す"
+  },
+  "nags.link-validation.unverifiable": {
+    "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクは確認できませんでした。このリンクが利用可能か確認してください。"
+  },
+  "nags.link-validation.unverifiable.title": {
+    "defaultMessage": "リンクが利用可能か確認する"
+  },
+  "nags.link-validation.wrong-field": {
+    "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクは{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクとして正しくありません。削除するか正しいリンクに置き換えてください。"
+  },
+  "nags.link-validation.wrong-field.title": {
+    "defaultMessage": "間違ったリンクを修正する"
+  },
   "nags.long-headers.description": {
     "defaultMessage": "説明文にある{count, plural, other {#個のヘッダー}}{count, plural, other{}}はあまりに長すぎます。ヘッダーは簡潔で、セクションの見出しとして機能すべきであり、完全な文として使用すべきではありません。"
   },
@@ -176,8 +242,89 @@
   "nags.moderator-feedback.title": {
     "defaultMessage": "フィードバックの確認"
   },
+  "nags.modpack-version-not-public.description": {
+    "defaultMessage": "選択されたModパックのバージョンは公開されていません。すべてのプレイヤーが利用可能なバージョンを選択してください。"
+  },
+  "nags.modpack-version-not-public.title": {
+    "defaultMessage": "公開されているModパックのバージョンを選択する"
+  },
+  "nags.multiple-resolution-tags.description": {
+    "defaultMessage": "リソースパックの解像度を{count, plural, other {# 個}}選択しています（{tags}）。通常は、メインの解像度に一致するものだけを選択してください。"
+  },
   "nags.multiple-resolution-tags.title": {
     "defaultMessage": "正しい解像度を選択"
+  },
+  "nags.project-description-content.title": {
+    "defaultMessage": "説明文を確認する"
+  },
+  "nags.project-description-non-english.description": {
+    "defaultMessage": "プロジェクトの説明文には、英語または英語訳を含める必要があります。"
+  },
+  "nags.project-description-non-english.title": {
+    "defaultMessage": "説明文を翻訳"
+  },
+  "nags.project-description-non-standard-text.description": {
+    "defaultMessage": "プロジェクトの説明文では、「Fancy text」や「Zalgo」などの特殊な装飾文字を過度に使用することは禁止されています。"
+  },
+  "nags.project-description-profanity.description": {
+    "defaultMessage": "プロジェクトの説明文には、過度に不適切な言葉を含めることはできません。検出された表現：「{value}」。"
+  },
+  "nags.project-description-slur.description": {
+    "defaultMessage": "プロジェクトの説明文には、攻撃的・侮辱的な表現を含めることはできません。検出された表現：「{value}」。"
+  },
+  "nags.project-description-spam.description": {
+    "defaultMessage": "プロジェクトの説明文を不必要に長くする目的で、文字、単語、フレーズを繰り返し使用することは禁止されています。"
+  },
+  "nags.project-description-spam.title": {
+    "defaultMessage": "説明文の不要な繰り返しを削除"
+  },
+  "nags.project-name-non-standard-text.description": {
+    "defaultMessage": "プロジェクト名には、「Fancy text」や「Zalgo」などの特殊な装飾文字を使用することはできません。"
+  },
+  "nags.project-name-profanity.description": {
+    "defaultMessage": "プロジェクトの説明文には、過度に不適切な言葉を含めることはできません。検出された表現：「{value}」。"
+  },
+  "nags.project-name-slur.description": {
+    "defaultMessage": "プロジェクトの説明文には、攻撃的・侮辱的な表現を含めることはできません。検出された表現：「{value}」。"
+  },
+  "nags.project-name-version.title": {
+    "defaultMessage": "プロジェクト名を変更してください"
+  },
+  "nags.project-summary-content.title": {
+    "defaultMessage": "概要を確認してください"
+  },
+  "nags.project-summary-links.description": {
+    "defaultMessage": "概要には、リンク、URL、IPアドレスを記載しないでください。検出された内容：「{value}」"
+  },
+  "nags.project-summary-links.title": {
+    "defaultMessage": "概要の不要な繰り返しを削除"
+  },
+  "nags.project-summary-non-english.description": {
+    "defaultMessage": "プロジェクトの説明文には、英語または英語訳を含める必要があります。"
+  },
+  "nags.project-summary-non-english.title": {
+    "defaultMessage": "概要は英語にしてください"
+  },
+  "nags.project-summary-non-standard-text.description": {
+    "defaultMessage": "プロジェクト名には、「Fancy text」や「Zalgo」などの特殊な装飾文字を使用することはできません。"
+  },
+  "nags.project-summary-profanity.description": {
+    "defaultMessage": "プロジェクトの説明文には、過度に不適切な言葉を含めることはできません。検出された表現：「{value}」。"
+  },
+  "nags.project-summary-slur.description": {
+    "defaultMessage": "プロジェクトの説明文には、攻撃的・侮辱的な表現を含めることはできません。検出された表現：「{value}」。"
+  },
+  "nags.project-summary-spam.description": {
+    "defaultMessage": "プロジェクトの説明文を不必要に長くする目的で、文字、単語、フレーズを繰り返し使用することは禁止されています。"
+  },
+  "nags.project-summary-spam.title": {
+    "defaultMessage": "概要の不要な繰り返しを削除してください"
+  },
+  "nags.review-permissions.description": {
+    "defaultMessage": "Modパックに外部コンテンツを配布する許可があることを証明する資料を提出済みか確認してください。"
+  },
+  "nags.review-permissions.title": {
+    "defaultMessage": "コンテンツのアクセス許可を確認"
   },
   "nags.select-compatibility.description": {
     "defaultMessage": "サーバーがサポートするバージョンのModパックを選択するか、または独自のModパックをアップロードしてください。"
@@ -190,6 +337,12 @@
   },
   "nags.select-country.title": {
     "defaultMessage": "地域を選択"
+  },
+  "nags.select-environment.description": {
+    "defaultMessage": "プロジェクトを実行できる環境を指定してください。"
+  },
+  "nags.select-environment.title": {
+    "defaultMessage": "環境を選択してください"
   },
   "nags.select-language.description": {
     "defaultMessage": "サーバーが対応している言語をリストアップしてください。"
@@ -221,6 +374,9 @@
   "nags.settings.links.title": {
     "defaultMessage": "リンクの設定を表示"
   },
+  "nags.settings.permissions.title": {
+    "defaultMessage": "アクセス許可の設定を開く"
+  },
   "nags.settings.tags.title": {
     "defaultMessage": "タグの設定を表示"
   },
@@ -229,6 +385,12 @@
   },
   "nags.settings.versions.title": {
     "defaultMessage": "バージョン設定を開く"
+  },
+  "nags.summary-special-formatting.description": {
+    "defaultMessage": "概要にはプレーンテキストしか表示できないため、MarkdownやHTMLを含めないでください。"
+  },
+  "nags.summary-special-formatting.title": {
+    "defaultMessage": "概要の書式を修正してください"
   },
   "nags.summary-too-short.title": {
     "defaultMessage": "要約を展開"
@@ -239,8 +401,14 @@
   "nags.too-many-languages.title": {
     "defaultMessage": "適切な言語を選択する"
   },
+  "nags.too-many-tags-server.description": {
+    "defaultMessage": "タグを{tagCount, plural, other {# 個}}選択しています。プロジェクトが関連性の高い検索結果に表示されるように、{maxTagCount}個以下に減らしてください。"
+  },
   "nags.too-many-tags-server.title": {
     "defaultMessage": "適切なタグを選択する"
+  },
+  "nags.too-many-tags.description": {
+    "defaultMessage": "タグを{tagCount, plural, other {# 個}}選択しています。プロジェクトが関連する検索結果に表示されるよう、{maxTagCount}個以下に減らしてください。"
   },
   "nags.too-many-tags.title": {
     "defaultMessage": "正確なタグを選択"
@@ -249,22 +417,112 @@
     "defaultMessage": "{type}の内容を展示するには、少なくとも１枚の画像が必要です。"
   },
   "nags.upload-gallery-image.description-resourcepack": {
-    "defaultMessage": "オーディオパックやローカライズパックを除き、リソースパックの内容を紹介するために少なくとも1枚のギャラリー画像が必要です。これらに該当するパックの場合は、適切なタグを選択してください。"
+    "defaultMessage": "オーディオパックやローカライズパックを除き、リソースパックの内容を紹介するために少なくとも一枚のギャラリー画像が必要です。これらに該当するパックの場合は、適切なタグを選択してください。"
   },
   "nags.upload-gallery-image.description-shader": {
-    "defaultMessage": "シェーダーの様々なシチュエーションや環境での仕上がりを紹介するため、少なくとも3枚のギャラリー画像が必要です。"
+    "defaultMessage": "シェーダーの様々なシチュエーションや環境での仕上がりを紹介するため、少なくとも三枚のギャラリー画像が必要です。"
   },
   "nags.upload-gallery-image.title": {
     "defaultMessage": "ギャラリー画像をアップロード"
   },
   "nags.upload-version.description": {
-    "defaultMessage": "プロジェクトを審査に提出するためには、少なくとも1つのバージョンが必要です。"
+    "defaultMessage": "プロジェクトを審査に提出するためには、少なくとも一つのバージョンが必要です。"
   },
   "nags.upload-version.title": {
     "defaultMessage": "バージョンをアップロード"
   },
   "nags.visit-links-settings.title": {
     "defaultMessage": "リンク設定を表示"
+  },
+  "project-review.issue-location.disclosures": {
+    "defaultMessage": "開示情報を編集"
+  },
+  "project-review.issue-location.gallery": {
+    "defaultMessage": "ギャラリー画像を編集"
+  },
+  "project-review.issue-location.permissions": {
+    "defaultMessage": "権限を確認"
+  },
+  "project-review.issue-location.versions": {
+    "defaultMessage": "バージョンを管理"
+  },
+  "project-review.issue-target.acknowledge": {
+    "defaultMessage": "確認"
+  },
+  "project-review.issue-target.add-gallery-images": {
+    "defaultMessage": "ギャラリー画像を追加"
+  },
+  "project-review.issue-target.add-project-disclosures": {
+    "defaultMessage": "開示情報を追加"
+  },
+  "project-review.issue-target.mark-addressed": {
+    "defaultMessage": "対応済みにする"
+  },
+  "project-review.issue-target.modify-description": {
+    "defaultMessage": "説明文を変更"
+  },
+  "project-review.issue-target.modify-gallery-image": {
+    "defaultMessage": "ギャラリー画像を変更"
+  },
+  "project-review.issue-target.modify-icon": {
+    "defaultMessage": "アイコンを変更"
+  },
+  "project-review.issue-target.modify-license": {
+    "defaultMessage": "ライセンスを変更"
+  },
+  "project-review.issue-target.modify-links": {
+    "defaultMessage": "リンクを変更"
+  },
+  "project-review.issue-target.modify-project-disclosure": {
+    "defaultMessage": "開示情報を変更"
+  },
+  "project-review.issue-target.modify-project-disclosure-note": {
+    "defaultMessage": "開示情報のメモを変更"
+  },
+  "project-review.issue-target.modify-server-address": {
+    "defaultMessage": "サーバーアドレスを変更"
+  },
+  "project-review.issue-target.modify-server-languages": {
+    "defaultMessage": "サーバーの対応言語を変更"
+  },
+  "project-review.issue-target.modify-slug": {
+    "defaultMessage": "URLスラッグを変更"
+  },
+  "project-review.issue-target.modify-summary": {
+    "defaultMessage": "概要を変更する"
+  },
+  "project-review.issue-target.modify-team-member-role": {
+    "defaultMessage": "チームメンバーの役割を変更"
+  },
+  "project-review.issue-target.modify-title": {
+    "defaultMessage": "タイトルを変更"
+  },
+  "project-review.issue-target.remove-gallery-images": {
+    "defaultMessage": "ギャラリー画像を削除"
+  },
+  "project-review.issue-target.remove-icon": {
+    "defaultMessage": "アイコンを削除"
+  },
+  "project-review.issue-target.remove-project-disclosures": {
+    "defaultMessage": "開示情報を削除する"
+  },
+  "project-review.issue-target.remove-tags": {
+    "defaultMessage": "タグを削除する"
+  },
+  "project-review.issue-target.version": {
+    "defaultMessage": "バージョンを変更する"
+  },
+  "project.text-validation.description-matches-summary": {
+    "defaultMessage": "プロジェクトの説明文には、概要の繰り返しではなく、独自の情報を記載してください。"
+  },
+  "project.text-validation.summary-matches-title": {
+    "defaultMessage": "プロジェクトの概要には、プロジェクト名の繰り返しではなく、独自の情報を記載してください。"
+  },
+  "project.text-validation.summary-too-short": {
+    "defaultMessage": "概要が短すぎます。プロジェクトについて説明する文をもう少し追加してください。"
+  },
+  "project.text-validation.title-version-number": {
+    "defaultMessage": "プロジェクト名にバージョン番号を含めないでください。"
   }
 }
 

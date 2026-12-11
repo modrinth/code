@@ -17,7 +17,7 @@ use crate::models::link_platform::LinkPlatform;
 use crate::models::pats::Scopes;
 use crate::models::projects::{
     License, Link, MonetizationStatus, Project, ProjectDelta,
-    ProjectReviewOutcome, ProjectVisibility, SideTypesMigrationReviewStatus,
+    ProjectVisibility, ReviewOutcome, SideTypesMigrationReviewStatus,
     VersionStatus,
 };
 use crate::models::teams::{OrganizationPermissions, ProjectPermissions};
@@ -25,6 +25,7 @@ use crate::models::threads::ThreadType;
 use crate::models::v3::user_limits::UserLimits;
 use crate::queue::session::AuthQueue;
 use crate::routes::internal::globals::GLOBALS;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::search::SearchState;
 use crate::util::MinecraftMeta;
 use crate::util::error::Context;
@@ -229,7 +230,7 @@ pub struct ProjectCreateData {
     #[serde(alias = "mod_slug")]
     /// The slug of a project, used for vanity URLs
     pub slug: String,
-    #[validate(length(min = 3, max = 255))]
+    #[validate(length(max = 255))]
     #[serde(alias = "mod_description")]
     /// A short description of the project.
     pub summary: String,
@@ -328,6 +329,7 @@ pub async fn project_create(
     session_queue: Data<AuthQueue>,
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, CreateError> {
     project_create_internal(
         minecraft_meta.clone(),
@@ -339,6 +341,7 @@ pub async fn project_create(
         session_queue,
         kafka_client,
         search_state,
+        &mutations,
     )
     .await
 }
@@ -353,6 +356,7 @@ pub async fn project_create_internal(
     session_queue: Data<AuthQueue>,
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, CreateError> {
     let mut transaction = client.begin().await?;
     let mut uploaded_files = Vec::new();
@@ -407,13 +411,16 @@ pub async fn project_create_internal(
         }
     };
 
-    prepared.commit(transaction, &redis).await?;
-    crate::queue::delphi_scan::publish_new_files(
-        &kafka_client,
-        &delphi_scan_files,
-    )
-    .await;
-    search_state.queue.push_project_change(project_id).await;
+    prepared
+        .commit_with_post_commit(transaction, &redis, mutations, async {
+            crate::queue::delphi_scan::publish_new_files(
+                &kafka_client,
+                &delphi_scan_files,
+            )
+            .await;
+            search_state.queue.push_project_change(project_id).await;
+        })
+        .await?;
     Ok(response)
 }
 
@@ -441,6 +448,7 @@ pub async fn project_create_with_id(
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
     path: web::Path<(ProjectId,)>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, CreateError> {
     let mut transaction = client.begin().await?;
     let mut uploaded_files = Vec::new();
@@ -494,13 +502,16 @@ pub async fn project_create_with_id(
         }
     };
 
-    prepared.commit(transaction, &redis).await?;
-    crate::queue::delphi_scan::publish_new_files(
-        &kafka_client,
-        &delphi_scan_files,
-    )
-    .await;
-    search_state.queue.push_project_change(project_id).await;
+    prepared
+        .commit_with_post_commit(transaction, &redis, &mutations, async {
+            crate::queue::delphi_scan::publish_new_files(
+                &kafka_client,
+                &delphi_scan_files,
+            )
+            .await;
+            search_state.queue.push_project_change(project_id).await;
+        })
+        .await?;
     Ok(response)
 }
 
@@ -1019,7 +1030,7 @@ async fn project_create_inner(
             initial_versions: versions,
             visibility,
             in_review: false,
-            review_outcome: ProjectReviewOutcome::NeverReviewed,
+            review_outcome: ReviewOutcome::NeverReviewed,
             license: license_id.to_string(),
             slug: Some(project_create_data.slug),
             link_urls,
@@ -1147,7 +1158,7 @@ async fn project_create_inner(
             ),
             visibility,
             in_review: false,
-            review_outcome: ProjectReviewOutcome::NeverReviewed,
+            review_outcome: ReviewOutcome::NeverReviewed,
             moderator_message: None,
             license: License {
                 id: project_create_data.license_id.clone(),

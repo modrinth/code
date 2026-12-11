@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Avvisa"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Inspektera detaljer"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Öppna instans"
   },
@@ -406,6 +409,9 @@
   },
   "app.download-manager.title": {
     "message": "Hämtningshanterare"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Kopierad"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Öppna mappen för säkerhetskopior"
@@ -1319,6 +1325,12 @@
   "app.library.instance.stop": {
     "message": "Stoppa"
   },
+  "app.library.leave-shared-instance.modal.admonition-header": {
+    "message": "{count, plural, one {Lämnar delad instans} other {Lämnar # delade instanser}}"
+  },
+  "app.library.leave-shared-instance.modal.header": {
+    "message": "{count, plural, one {Lämna delad instans} other {Lämna # delade instanser}}"
+  },
   "app.library.search.no-results.title": {
     "message": "Inga instanser matchar din sökning."
   },
@@ -1489,9 +1501,6 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Uppdatering krävs"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "En uppdatering krävs för att spela {name}. Vänligen uppdatera till den senaste versionen för att köra spelet."
   },
   "app.nav.add-account": {
     "message": "Lägg till konto"
@@ -2507,17 +2516,26 @@
   "app.settings.game-options.setting.key-debug-network-charts.label": {
     "message": "Nätverksdiagram"
   },
+  "app.settings.game-options.setting.key-debug-options.label": {
+    "message": "Felsökningsalternativ"
+  },
   "app.settings.game-options.setting.key-debug-overlay.label": {
     "message": "Visa/dölj överlägg"
   },
   "app.settings.game-options.setting.key-debug-profiling-chart.label": {
     "message": "Profileringsdiagram"
   },
+  "app.settings.game-options.setting.key-debug-profiling.label": {
+    "message": "Starta profilering"
+  },
   "app.settings.game-options.setting.key-debug-reload-chunks.label": {
     "message": "Ladda om datablock"
   },
   "app.settings.game-options.setting.key-debug-reload-resource-packs.label": {
     "message": "Ladda om resurspaket"
+  },
+  "app.settings.game-options.setting.key-debug-spectate.label": {
+    "message": "Övervaka enhet"
   },
   "app.settings.game-options.setting.key-debug-switch-game-mode.label": {
     "message": "Byt spelläge"
@@ -2669,6 +2687,9 @@
   "app.settings.game-options.setting.music-frequency.label": {
     "message": "Musikfrekvens"
   },
+  "app.settings.game-options.setting.music-toast.description": {
+    "message": "Välj om musiktitlar ska visas i pausmenyn och som pop-upp-meddelanden."
+  },
   "app.settings.game-options.setting.music-toast.label": {
     "message": "Musik notifikation"
   },
@@ -2687,8 +2708,14 @@
   "app.settings.game-options.setting.neutral-volume.label": {
     "message": "Fredliga varelser"
   },
+  "app.settings.game-options.setting.notification-time.description": {
+    "message": "Hur länge popp-upp-aviseringar visas."
+  },
   "app.settings.game-options.setting.notification-time.label": {
     "message": "Visningstid för notiser"
+  },
+  "app.settings.game-options.setting.panorama-speed.label": {
+    "message": "Panoramahastighet"
   },
   "app.settings.game-options.setting.particles.label": {
     "message": "Partiklar"
@@ -2699,11 +2726,47 @@
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Prioritera datablocksuppdateringar"
   },
+  "app.settings.game-options.setting.quit-shortcuts.label": {
+    "message": "Avsluta-genvägar"
+  },
+  "app.settings.game-options.setting.raw-mouse-input.label": {
+    "message": "Rå musingång"
+  },
   "app.settings.game-options.setting.render-distance.label": {
     "message": "Renderingsavstånd"
   },
+  "app.settings.game-options.setting.right-pants-leg.label": {
+    "message": "Höger byxben"
+  },
+  "app.settings.game-options.setting.right-sleeve.label": {
+    "message": "Höger ärm"
+  },
+  "app.settings.game-options.setting.rotate-with-minecart.label": {
+    "message": "Rotera med gruvvagn"
+  },
+  "app.settings.game-options.setting.save-chat-drafts.label": {
+    "message": "Spara utkast till chatt"
+  },
+  "app.settings.game-options.setting.screen-effects.label": {
+    "message": "Skärmeffekter"
+  },
+  "app.settings.game-options.setting.secure-chat-only.label": {
+    "message": "Visa bara säker chatt"
+  },
   "app.settings.game-options.setting.sensitivity.label": {
     "message": "Muskänslighet"
+  },
+  "app.settings.game-options.setting.server-textures.label": {
+    "message": "Server-texturer"
+  },
+  "app.settings.game-options.setting.share-presence.label": {
+    "message": "Dela närvaro"
+  },
+  "app.settings.game-options.setting.simulation-distance.label": {
+    "message": "Simuleringsavstånd"
+  },
+  "app.settings.game-options.setting.snooper.label": {
+    "message": "Snokare"
   },
   "app.settings.game-options.setting.vignette.label": {
     "message": "Vinjett"
@@ -2735,14 +2798,8 @@
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Visa Modrinth App som din nuvarande aktivitet på Discord. Detta påverkar inte Rich Presence som lagts till i instanser av moddar. Kräver en app omstart."
   },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth samlar in anonymiserad statistik och användningsdata för att förbättra vår användarupplevelse och anpassa din upplevelse. Genom att inaktivera det här alternativet avanmäler du dig och din data kommer inte längre samlas in."
-  },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetri"
-  },
-  "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Visa alltid kopieringsdetaljer"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "Appen kan laddas in långsammare tills cachen är återuppbyggd."
@@ -2762,11 +2819,26 @@
   "app.settings.resource-management.app-database-backups.title": {
     "message": "Säkerhetskopior av appdatabas"
   },
+  "app.settings.resource-management.app-directory.modal.new": {
+    "message": "Ny"
+  },
+  "app.settings.resource-management.app-directory.modal.picker-title": {
+    "message": "Välj en ny appmapp"
+  },
+  "app.settings.resource-management.app-directory.more-change-options": {
+    "message": "Fler katalogalternativ"
+  },
+  "app.settings.resource-management.app-directory.move-now": {
+    "message": "Flytta och starta om nu"
+  },
   "app.settings.resource-management.app-directory.open-folder": {
     "message": "Öppna mapp"
   },
   "app.settings.resource-management.app-directory.open-in-explorer": {
     "message": "Öppna i filhanteraren"
+  },
+  "app.settings.resource-management.app-directory.open-in-finder": {
+    "message": "Öppna i sökaren"
   },
   "app.settings.resource-management.app-directory.path-copied-title": {
     "message": "Sökväg kopierad"
@@ -2867,9 +2939,6 @@
   "app.settings.synced-options.game-settings.button": {
     "message": "Ändar spelinställningar"
   },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Vi läste in de senaste inställningarna. Granska dina ändringar och spara sedan igen."
-  },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Inställningar tillagda av moddar kommer att synas här efter att Modrinth hittar dem i någon av dina instanser."
   },
@@ -2897,9 +2966,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Försök igen"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Spara inställningar"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Söker inställningar..."
   },
@@ -2914,9 +2980,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Spelinställningar"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Du har osparade ändringar."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Sluta synkronisera {setting} mellan instanser"
@@ -3578,15 +3641,6 @@
   "instance.server-modal.resource-pack": {
     "message": "Resurs pack"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Hantera standardinställningar"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Återställ {setting} till standard"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Återställ till standard"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Spel"
   },
@@ -3787,9 +3841,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Synkronisering av flerspelarservrar är avstängt i appinställningarna."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Hantera synkroniserade inställningar"
   },
   "instance.settings.tabs.syncing": {
     "message": "Synkronisering"

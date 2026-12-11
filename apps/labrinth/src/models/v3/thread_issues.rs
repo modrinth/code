@@ -824,8 +824,8 @@ mod tests {
     use crate::models::exp;
     use crate::models::ids::{ProjectId, TeamId, ThreadId};
     use crate::models::projects::{
-        GalleryItem, License, Link, MonetizationStatus, ProjectReviewOutcome,
-        ProjectVisibility, SideTypesMigrationReviewStatus,
+        GalleryItem, License, Link, MonetizationStatus, ProjectVisibility,
+        ReviewOutcome, SideTypesMigrationReviewStatus,
     };
 
     #[test]
@@ -860,7 +860,7 @@ mod tests {
             ),
             visibility: ProjectVisibility::Public,
             in_review: false,
-            review_outcome: ProjectReviewOutcome::NeverReviewed,
+            review_outcome: ReviewOutcome::NeverReviewed,
             moderator_message: None,
             license: License {
                 id: "MIT".to_string(),

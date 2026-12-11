@@ -10,6 +10,7 @@ use crate::models::v2::projects::LegacySideType;
 use crate::models::v2::projects::LegacyVersion;
 use crate::queue::session::AuthQueue;
 use crate::routes::v3::project_creation::CreateError;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::routes::v3::version_creation;
 use crate::routes::{v2_reroute, v3};
 use crate::search::SearchState;
@@ -129,6 +130,7 @@ pub async fn version_create(
     session_queue: Data<AuthQueue>,
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, CreateError> {
     let payload = v2_reroute::alter_actix_multipart(
         payload,
@@ -264,6 +266,7 @@ pub async fn version_create(
         session_queue,
         kafka_client,
         search_state,
+        &mutations,
     )
     .await?;
 
@@ -344,6 +347,7 @@ pub async fn upload_file_to_version(
     session_queue: web::Data<AuthQueue>,
     kafka_client: web::Data<KafkaClientState>,
     search_state: Data<SearchState>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, CreateError> {
     // Returns NoContent, so no need to convert to V2
     let response = v3::version_creation::upload_file_to_version(
@@ -357,6 +361,7 @@ pub async fn upload_file_to_version(
         session_queue,
         kafka_client,
         search_state,
+        &mutations,
     )
     .await?;
     Ok(response)

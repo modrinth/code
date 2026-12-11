@@ -99,7 +99,56 @@ pub async fn filter_visible_projects(
     .await
     .api_context("filtering visible project ids")?;
     projects.retain(|x| filtered_project_ids.contains(&x.inner.id));
-    Ok(projects.into_iter().map(|x| x.into()).collect())
+
+    let review_visible_project_ids = filter_review_visible_project_ids(
+        projects.iter().map(|x| &x.inner).collect_vec(),
+        user_option,
+        pool,
+    )
+    .await
+    .api_context("filtering review-visible project ids")?;
+
+    Ok(projects
+        .into_iter()
+        .map(|x| {
+            let can_view_review =
+                review_visible_project_ids.contains(&x.inner.id);
+            crate::models::projects::Project::from_db_for_viewer(
+                x,
+                can_view_review,
+            )
+        })
+        .collect())
+}
+
+/// Filters projects for which the user can see moderation review state, such
+/// as `in_review`. This is the case when one of the following is true:
+/// - the user is a moderator
+/// - the user is enlisted on the project's team or organization
+pub async fn filter_review_visible_project_ids(
+    projects: Vec<&DBProject>,
+    user_option: &Option<UserWithScopes>,
+    pool: &PgPool,
+) -> Result<Vec<crate::database::models::DBProjectId>, ApiError> {
+    if user_option
+        .as_ref()
+        .is_some_and(|user| user.scopes.contains(Scopes::MODERATION_READ))
+    {
+        return Ok(projects.iter().map(|project| project.id).collect());
+    }
+
+    filter_enlisted_projects_ids(projects, user_option, pool).await
+}
+
+/// Returns whether the user can see moderation review state for a project.
+pub async fn is_review_visible_project(
+    project_data: &DBProject,
+    user_option: &Option<UserWithScopes>,
+    pool: &PgPool,
+) -> Result<bool, ApiError> {
+    filter_review_visible_project_ids(vec![project_data], user_option, pool)
+        .await
+        .map(|ids| !ids.is_empty())
 }
 
 // Filters projects for which we can see, meaning one of the following is true:

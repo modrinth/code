@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Ignora"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Ispeziona info"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Apri istanza"
   },
@@ -409,6 +412,12 @@
   },
   "app.download-manager.title": {
     "message": "Gestore di download"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Copiati"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Ispeziona info di debug"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Apri la cartella dei backup"
@@ -1484,6 +1493,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "I file non provenienti da Modrinth non sono revisionati."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Incapsula e installa"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Istanza condivisa"
   },
@@ -1545,7 +1557,7 @@
     "message": "Aggiornamento richiesto"
   },
   "app.modal.update-to-play.update-required-description": {
-    "message": "{name} richiede degli aggiornamenti. Installa l'ultima versione per poter giocare."
+    "message": "<name>{name}</name> richiede degli aggiornamenti. Installa l'ultima versione per poter giocare."
   },
   "app.nav.add-account": {
     "message": "Aggiungi account"
@@ -2498,6 +2510,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Creature ostili"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Nebbia migliorata"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Trasparenza migliorata"
   },
@@ -2672,6 +2687,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Azioni rapide"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Ripeti ricetta o scambio"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Cammina verso destra"
   },
@@ -2794,6 +2812,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Giocatori"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Presentazione DirectX"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Compila chunk"
@@ -2949,16 +2970,31 @@
     "message": "Rich Presence su Discord"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth raccoglie dati anonimizzati di analisi e utilizzo per migliorare l'esperienza utente e personalizzarla. Disabilitando questa opzione neghi il consenso e i tuoi dati non saranno più raccolti."
+    "message": "Modrinth raccoglie dati analitici e di utilizzo per aiutarci a migliorare l'app, come quali funzioni vengono usate. Questi dati non sono collegati al tuo nome, email o account Modrinth. Disabilitando questa opzione, i tuoi dati non saranno più raccolti."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Abilita telemetria"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "L'ID installazione è un identificatore generato casualmente per questa copia di Modrinth App. Non è collegato al tuo nome, email o account."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "ID installazione"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Reimposta ID installazione"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "ID installazione reimpostato"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetria"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Mostra il pulsante Copia info mentre un'installazione è in coda o in esecuzione. Verrà sempre mostrato in caso di errore o di interruzione."
+    "message": "Mostra il pulsante Ispeziona info mentre un'installazione è in coda o in esecuzione. Verrà sempre mostrato in caso di errore o di interruzione."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Mostra sempre Copia info"
+    "message": "Mostra sempre Ispeziona info"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "L'app potrebbe caricarsi più lentamente finché la cache non sarà ripristinata."
@@ -2979,7 +3015,7 @@
     "message": "Backup del database dell'app"
   },
   "app.settings.resource-management.app-directory.cancel-move": {
-    "message": "Annulla spostamento"
+    "message": "Annulla"
   },
   "app.settings.resource-management.app-directory.change": {
     "message": "Cambia cartella"
@@ -2994,7 +3030,7 @@
     "message": "Non potrai usare l'app durante il processo. Potrebbe richiedere alcuni minuti."
   },
   "app.settings.resource-management.app-directory.modal.admonition-header": {
-    "message": "Tutti i file saranno spostati"
+    "message": "Tutti i file verranno spostati"
   },
   "app.settings.resource-management.app-directory.modal.choose": {
     "message": "Scegli una cartella"
@@ -3125,6 +3161,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Inutilizzati"
   },
+  "app.settings.sandbox.description": {
+    "message": "Avvia le istanze in una capsula e limita i permessi delle mod."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Disabilita capsula"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Se qualcuno in rete o una mod ti chiede di disabilitare la capsula, potrebbero star tentando di accedere ai tuoi dati personali. Prima di disabilitarla, conferma di capire i rischi qui sotto."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Disabilitare la capsula?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Se hai domande, <support>contatta l'assistenza</support> o leggi il nostro <article>articolo a riguardo</article> prima di continuare."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Qualcuno potrebbe accedere al tuo account, impersonarti o impedirti l'accesso."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Prendere possesso del tuo account Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "I tuoi documenti, foto e altri file potrebbero venire rubati o cancellati."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Vedere, modificare o eliminare i tuoi file"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Le credenziali salvate nel browser, dei social o quelle bancarie potrebbero venire rubate."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Rubare le tue credenziali"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Una mod dannosa potrebbe:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Accesso di sola lettura alla cartella Documenti"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Consenti alle mod di leggere i file contenuti in Documenti."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Accesso di sola lettura alla cartella Download"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Consenti alle mod di leggere i file contenuti in Download."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Accesso alle altre cartelle"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Aggiungi"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Seleziona una cartella"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Consenti alle mod di leggere e modificare i file che scegli. Aggiungi solo le cartelle che ti senti di condividere."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Percorso della cartella..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "La capsula isola Minecraft, limitandolo ai file di sistema, .minecraft e quello che consentiamo o consenti sotto. Alcune mod potrebbero non funzionare bloccando gli accessi necessari. <link>Scopri di più</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Avvia l'istanza in una capsula e limita i permessi delle mod."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Incapsula istanza"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Accesso alla rete"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Consenti l'accesso a Internet, ai server multigiocatore e ai servizi in rete."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Impostazioni capsule"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Incapsula istanze"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "Le capsule non sono disponibili su questo sistema. Le istanze che le necessitano non si avvieranno: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Predefiniti istanza"
   },
@@ -3216,7 +3339,7 @@
     "message": "Modifica le impostazioni di gioco"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Abbiamo caricato le ultime impostazioni. Controlla le modifiche, poi salvale di nuovo."
+    "message": "Abbiamo caricato le ultime impostazioni. Controlla le modifiche e riprova."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Le impostazioni sono cambiate altrove"
@@ -3254,9 +3377,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Riprova"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Salva"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Cerca impostazioni..."
   },
@@ -3274,9 +3394,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Impostazioni di gioco"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Hai modifiche non salvate."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Non sincronizzare {setting} tra le istanze"
@@ -3379,6 +3496,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "Risorse"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "Capsule"
   },
   "app.settings.tabs.syncing": {
     "message": "Sincronizzazione"
@@ -4079,20 +4199,26 @@
   "instance.server-modal.resource-pack": {
     "message": "Pacchetto di risorse"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Modifica le impostazioni"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Ripristina {setting} al predefinito"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Ripristina predefinito"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Gioco"
   },
   "instance.settings.sidebar.label.instance": {
     "message": "Istanza"
+  },
+  "instance.settings.source.app-settings": {
+    "message": "Impostazioni"
+  },
+  "instance.settings.source.customize": {
+    "message": "Personalizza"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Ripristina predefiniti"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "I valori sono presi dalle impostazioni dell'app."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "I valori sono personalizzati per l'istanza."
   },
   "instance.settings.synced-options.data-override": {
     "message": "Disattiva la sovrascrittura per modificare i dati sincronizzati."
@@ -4214,9 +4340,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Seleziona il canale di aggiornamento"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "L'istanza userà gli hook di avvio predefiniti a meno che non li sovrascrivi qui."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Hook di avvio"
   },
@@ -4237,6 +4360,9 @@
   },
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Inserisci comando pre-avvio..."
+  },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Impostazioni hook di avvio"
   },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Gli hook si eseguono nella cartella principale dell'istanza, con le seguenti variabili:"
@@ -4277,9 +4403,6 @@
   "instance.settings.tabs.installation.locked": {
     "message": "Le impostazioni non sono disponibili mentre l'istanza è bloccata."
   },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "L'istanza userà le impostazioni di Java e memoria predefinite a meno che non le sovrascrivi qui."
-  },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Inserisci variabili d'ambiente..."
   },
@@ -4310,8 +4433,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "È consigliato usare Java {version} per la versione di Minecraft dell'istanza."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Impostazioni Java e memoria"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Capsula"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Impostazioni capsula"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Condivisione"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "Impostazioni"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Desincronizza la cronologia comandi"
@@ -4340,6 +4475,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "La sincronizzazione delle impostazioni di gioco è disabilitata nell'app."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Impostazioni sincronizzate"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Verrà effettuato un backup delle barre precedenti prima della modifica."
   },
@@ -4364,17 +4502,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Tieni i server multigiocatore di questa istanza separate dalle altre."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Gestisci impostazioni sincronizzate"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Sovrascrivi le impostazioni di sincronizzazione di questa istanza."
+    "message": "Interrompi la sincronizzazione delle impostazioni di questa istanza."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronizzazione"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "L'istanza userà le impostazioni di finestra predefinite a meno che non le sovrascrivi qui."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Schermo intero"
@@ -4394,6 +4526,9 @@
   "instance.settings.tabs.window.label": {
     "message": "Finestra"
   },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Impostazioni finestra"
+  },
   "instance.settings.tabs.window.width": {
     "message": "Larghezza"
   },
@@ -4402,9 +4537,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Inserisci larghezza..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Uso dei valori predefiniti"
   },
   "instance.shared-instance.error.title": {
     "message": "Qualcosa è andato storto"

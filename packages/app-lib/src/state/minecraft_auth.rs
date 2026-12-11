@@ -7,6 +7,9 @@ use chrono::{DateTime, Duration, TimeZone, Utc};
 use dashmap::DashMap;
 use futures::TryStreamExt;
 use heck::ToTitleCase;
+use modrinth_app_analytics_sdk::types::enums::{
+    MinecraftAuthErrorCode, MinecraftAuthStep as AnalyticsAuthStep,
+};
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey};
 use p256::elliptic_curve::Generate;
@@ -92,28 +95,104 @@ struct XboxErrorResponse {
     xerr: u64,
 }
 
+impl From<MinecraftAuthStep> for AnalyticsAuthStep {
+    fn from(step: MinecraftAuthStep) -> Self {
+        match step {
+            MinecraftAuthStep::GetDeviceToken => Self::GetDeviceToken,
+            MinecraftAuthStep::SisuAuthenticate => Self::SisuAuthenticate,
+            MinecraftAuthStep::GetOAuthToken => Self::GetOAuthToken,
+            MinecraftAuthStep::RefreshOAuthToken => Self::RefreshOAuthToken,
+            MinecraftAuthStep::SisuAuthorize => Self::SisuAuthorize,
+            MinecraftAuthStep::XstsAuthorize => Self::XstsAuthorize,
+            MinecraftAuthStep::MinecraftToken => Self::MinecraftToken,
+            MinecraftAuthStep::MinecraftEntitlements => {
+                Self::MinecraftEntitlements
+            }
+            MinecraftAuthStep::MinecraftProfile => Self::MinecraftProfile,
+        }
+    }
+}
+
 impl MinecraftAuthenticationError {
     pub(crate) fn code(&self) -> &'static str {
+        match self.error_code() {
+            MinecraftAuthErrorCode::TokenExpired => {
+                "minecraft_auth_token_expired"
+            }
+            MinecraftAuthErrorCode::ClockOutOfSync => {
+                "minecraft_auth_clock_out_of_sync"
+            }
+            MinecraftAuthErrorCode::RateLimited => {
+                "minecraft_auth_rate_limited"
+            }
+            MinecraftAuthErrorCode::ServiceUnavailable => {
+                "minecraft_auth_service_unavailable"
+            }
+            MinecraftAuthErrorCode::ConnectionRefused => {
+                "minecraft_auth_connection_refused"
+            }
+            MinecraftAuthErrorCode::Network => "minecraft_auth_network",
+            MinecraftAuthErrorCode::AgeVerification => {
+                "minecraft_auth_age_verification"
+            }
+            MinecraftAuthErrorCode::Banned => "minecraft_auth_banned",
+            MinecraftAuthErrorCode::Restricted => "minecraft_auth_restricted",
+            MinecraftAuthErrorCode::NoXboxProfile => {
+                "minecraft_auth_no_xbox_profile"
+            }
+            MinecraftAuthErrorCode::TermsNotAccepted => {
+                "minecraft_auth_terms_not_accepted"
+            }
+            MinecraftAuthErrorCode::RegionUnavailable => {
+                "minecraft_auth_region_unavailable"
+            }
+            MinecraftAuthErrorCode::AdultVerification => {
+                "minecraft_auth_adult_verification"
+            }
+            MinecraftAuthErrorCode::Underage => "minecraft_auth_underage",
+            MinecraftAuthErrorCode::XstsRejected(_) => {
+                "minecraft_auth_xsts_rejected"
+            }
+            MinecraftAuthErrorCode::OtherKnown(_)
+            | MinecraftAuthErrorCode::OtherUnknown => "minecraft_auth_error",
+        }
+    }
+
+    pub(crate) fn related_authentication_flow_step(
+        &self,
+    ) -> Option<MinecraftAuthStep> {
+        match self {
+            Self::SerializeBody { step, .. }
+            | Self::DeserializeResponse { step, .. }
+            | Self::Request { step, .. } => Some(*step),
+            Self::ReadingPublicKey
+            | Self::PEMSerialize(_)
+            | Self::NoSessionId
+            | Self::NoUserHash => None,
+        }
+    }
+
+    pub(crate) fn error_code(&self) -> MinecraftAuthErrorCode {
         match self {
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::RefreshOAuthToken,
                 ..
-            } => "minecraft_auth_token_expired",
+            } => MinecraftAuthErrorCode::TokenExpired,
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::SisuAuthenticate,
                 ..
-            } => "minecraft_auth_clock_out_of_sync",
+            } => MinecraftAuthErrorCode::ClockOutOfSync,
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::MinecraftToken,
                 status_code: StatusCode::TOO_MANY_REQUESTS,
                 ..
-            } => "minecraft_auth_rate_limited",
+            } => MinecraftAuthErrorCode::RateLimited,
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::MinecraftToken,
                 status_code,
                 ..
             } if status_code.is_server_error() => {
-                "minecraft_auth_service_unavailable"
+                MinecraftAuthErrorCode::ServiceUnavailable
             }
             Self::Request { source, .. } if source.is_request() => {
                 let connection_refused = iter::successors(
@@ -127,32 +206,35 @@ impl MinecraftAuthenticationError {
                 });
 
                 if connection_refused {
-                    "minecraft_auth_connection_refused"
+                    MinecraftAuthErrorCode::ConnectionRefused
                 } else {
-                    "minecraft_auth_network"
+                    MinecraftAuthErrorCode::Network
                 }
             }
             Self::DeserializeResponse { step, raw, .. } => {
                 match serde_json::from_str::<XboxErrorResponse>(raw)
                     .map(|response| response.xerr)
                 {
-                    Ok(2148916222) => "minecraft_auth_age_verification",
-                    Ok(2148916227) => "minecraft_auth_banned",
-                    Ok(2148916229) => "minecraft_auth_restricted",
-                    Ok(2148916233) => "minecraft_auth_no_xbox_profile",
-                    Ok(2148916234) => "minecraft_auth_terms_not_accepted",
-                    Ok(2148916235) => "minecraft_auth_region_unavailable",
+                    Ok(2148916222) => MinecraftAuthErrorCode::AgeVerification,
+                    Ok(2148916227) => MinecraftAuthErrorCode::Banned,
+                    Ok(2148916229) => MinecraftAuthErrorCode::Restricted,
+                    Ok(2148916233) => MinecraftAuthErrorCode::NoXboxProfile,
+                    Ok(2148916234) => MinecraftAuthErrorCode::TermsNotAccepted,
+                    Ok(2148916235) => MinecraftAuthErrorCode::RegionUnavailable,
                     Ok(2148916236 | 2148916237) => {
-                        "minecraft_auth_adult_verification"
+                        MinecraftAuthErrorCode::AdultVerification
                     }
-                    Ok(2148916238) => "minecraft_auth_underage",
-                    _ if matches!(step, MinecraftAuthStep::XstsAuthorize) => {
-                        "minecraft_auth_xsts_rejected"
+                    Ok(2148916238) => MinecraftAuthErrorCode::Underage,
+                    result
+                        if matches!(step, MinecraftAuthStep::XstsAuthorize) =>
+                    {
+                        MinecraftAuthErrorCode::XstsRejected(result.ok())
                     }
-                    _ => "minecraft_auth_error",
+                    Ok(num) => MinecraftAuthErrorCode::OtherKnown(num),
+                    _ => MinecraftAuthErrorCode::OtherUnknown,
                 }
             }
-            _ => "minecraft_auth_error",
+            _ => MinecraftAuthErrorCode::OtherUnknown,
         }
     }
 
@@ -167,6 +249,17 @@ impl MinecraftAuthenticationError {
             } if serde_json::from_str::<OAuthErrorResponse>(raw)
                 .is_ok_and(|response| response.error == "invalid_grant")
         )
+    }
+
+    fn is_transient(&self) -> bool {
+        match self {
+            Self::Request { .. } => true,
+            Self::DeserializeResponse { status_code, .. } => {
+                *status_code == StatusCode::TOO_MANY_REQUESTS
+                    || status_code.is_server_error()
+            }
+            _ => false,
+        }
     }
 }
 
@@ -335,6 +428,34 @@ impl OnlineProfileCacheIntent {
     }
 }
 
+struct RefreshedTokens {
+    access_token: String,
+    refresh_token: String,
+    expires: DateTime<Utc>,
+}
+
+#[derive(Default)]
+struct RefreshState {
+    tokens: Option<RefreshedTokens>,
+    transient_failure_at: Option<Instant>,
+}
+
+static REFRESH_STATES: Mutex<
+    HashMap<Uuid, Arc<Mutex<RefreshState>>, BuildHasherDefault<DefaultHasher>>,
+> = Mutex::const_new(HashMap::with_hasher(BuildHasherDefault::new()));
+
+const REFRESH_TRANSIENT_FAILURE_BACKOFF: std::time::Duration =
+    std::time::Duration::from_secs(30);
+
+/// Whether a token expiring at `expires` should be refreshed now.
+///
+/// Uses a margin of 5 minutes to give e.g. Minecraft and potentially other
+/// operations that depend on a fresh token 5 minutes to complete from now,
+/// and deal with some classes of clock skew.
+fn needs_refresh(expires: DateTime<Utc>) -> bool {
+    expires <= Utc::now() + Duration::minutes(5)
+}
+
 impl Credentials {
     /// Refreshes the authentication tokens for this user if they are expired, or
     /// very close to expiration.
@@ -342,13 +463,60 @@ impl Credentials {
         &mut self,
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<()> {
-        // Use a margin of 5 minutes to give e.g. Minecraft and potentially
-        // other operations that depend on a fresh token 5 minutes to complete
-        // from now, and deal with some classes of clock skew
-        if self.expires > Utc::now() + Duration::minutes(5) {
+        if !needs_refresh(self.expires) {
             return Ok(());
         }
 
+        let state = Arc::clone(
+            REFRESH_STATES
+                .lock()
+                .await
+                .entry(self.offline_profile.id)
+                .or_default(),
+        );
+        let mut state = state.lock().await;
+
+        if let Some(tokens) = &state.tokens
+            && !needs_refresh(tokens.expires)
+        {
+            self.access_token.clone_from(&tokens.access_token);
+            self.refresh_token.clone_from(&tokens.refresh_token);
+            self.expires = tokens.expires;
+            return Ok(());
+        }
+
+        if state.transient_failure_at.is_some_and(|failed_at| {
+            failed_at.elapsed() < REFRESH_TRANSIENT_FAILURE_BACKOFF
+        }) {
+            return Ok(());
+        }
+
+        match self.refresh_tokens(exec).await {
+            Ok(()) => {
+                state.tokens = Some(RefreshedTokens {
+                    access_token: self.access_token.clone(),
+                    refresh_token: self.refresh_token.clone(),
+                    expires: self.expires,
+                });
+                state.transient_failure_at = None;
+                Ok(())
+            }
+            Err(err) => {
+                if err
+                    .downcast_ref::<MinecraftAuthenticationError>()
+                    .is_some_and(MinecraftAuthenticationError::is_transient)
+                {
+                    state.transient_failure_at = Some(Instant::now());
+                }
+                Err(err)
+            }
+        }
+    }
+
+    async fn refresh_tokens(
+        &mut self,
+        exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
+    ) -> crate::Result<()> {
         let oauth_token = oauth_refresh(&self.refresh_token).await?;
         let (pair, current_date) =
             DeviceTokenPair::refresh_and_get_device_token(
@@ -533,7 +701,8 @@ impl Credentials {
     }
 
     /// Like [`get_active`](Self::get_active), but enforces credentials to be
-    /// successfully refreshed unless the network is unreachable or times out.
+    /// successfully refreshed unless the failure is transient, such as the
+    /// network being unreachable or Mojang rate limiting the refresh.
     #[tracing::instrument]
     pub async fn get_default_credential(
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
@@ -549,11 +718,8 @@ impl Credentials {
                     let auth_error =
                         err.downcast_ref::<MinecraftAuthenticationError>();
 
-                    if let Some(MinecraftAuthenticationError::Request {
-                        source,
-                        ..
-                    }) = auth_error
-                        && (source.is_connect() || source.is_timeout())
+                    if auth_error
+                        .is_some_and(MinecraftAuthenticationError::is_transient)
                     {
                         return Ok(Some(creds));
                     }
@@ -580,8 +746,8 @@ impl Credentials {
         }
     }
 
-    /// Fetches the currently selected credentials from the database, attempting
-    /// to refresh them if they are expired.
+    /// Fetches the currently selected credentials from the database without
+    /// refreshing them.
     pub async fn get_active(
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<Option<Self>> {
@@ -598,7 +764,7 @@ impl Credentials {
 
         Ok(match res {
             Some(x) => {
-                let mut credentials = Self {
+                let credentials = Self {
                     offline_profile: MinecraftProfile {
                         id: Uuid::parse_str(&x.uuid).unwrap_or_default(),
                         name: x.username,
@@ -612,7 +778,6 @@ impl Credentials {
                         .unwrap_or_else(Utc::now),
                     active: x.active == 1,
                 };
-                credentials.refresh(exec).await.ok();
                 Some(credentials)
             }
             None => None,

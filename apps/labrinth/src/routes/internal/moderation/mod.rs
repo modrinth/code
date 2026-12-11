@@ -10,7 +10,7 @@ use crate::database::models::{
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::ids::{OrganizationId, ProjectId};
 use crate::models::projects::{
-    ProjectReviewOutcome, ProjectVisibility, VersionStatus,
+    ProjectVisibility, ReviewOutcome, VersionStatus,
 };
 use crate::queue::moderation::{ApprovalType, IdentifiedFile, MissingMetadata};
 use crate::queue::session::AuthQueue;
@@ -32,6 +32,7 @@ pub mod copyright_archives;
 pub mod external_license;
 mod ownership;
 pub mod project_flag;
+mod queue;
 pub mod tech_review;
 pub mod user_restrictions;
 
@@ -39,6 +40,10 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
     cfg.configure(user_restrictions::config)
         .configure(copyright_archives::config)
         .service(get_projects)
+        .configure(queue::config)
+        .service(get_project_auto_approve)
+        .service(cancel_project_auto_approve)
+        .service(get_auto_approve_queue)
         .service(get_project_ids)
         .service(get_project_meta)
         .service(set_project_meta)
@@ -61,6 +66,172 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
         .service(
             web::scope("/external-license").configure(external_license::config),
         );
+}
+
+/// Explain current automatic approval checks without scanning or changing project state.
+#[utoipa::path(
+    context_path = "/moderation",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    params(("id" = ProjectId, Path)),
+    responses((status = OK, body = crate::routes::v3::projects::mutation::AutoApprovalDiagnostics), (status = NOT_FOUND))
+)]
+#[get("/project-auto-approve/{id}")]
+pub async fn get_project_auto_approve(
+    req: HttpRequest,
+    path: web::Path<String>,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<
+    web::Json<crate::routes::v3::projects::mutation::AutoApprovalDiagnostics>,
+    ApiError,
+> {
+    get_user_from_headers(
+        &req,
+        &***ro_pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_READ,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    let project_id = serde_json::from_value::<ProjectId>(
+        serde_json::Value::String(path.into_inner()),
+    )
+    .ok()
+    .not_found_context("project not found")?;
+    let mut diagnostics =
+        crate::routes::v3::projects::mutation::auto_approval_diagnostics(
+            project_id.into(),
+            &ro_pool,
+            &redis,
+        )
+        .await?;
+    diagnostics.schedule = crate::workflow::project_flag::approve::status(
+        project_id.into(),
+        &ro_pool,
+    )
+    .await
+    .internal_context("reading approval schedule")?;
+    diagnostics.can_auto_approve &= !diagnostics
+        .schedule
+        .as_ref()
+        .is_some_and(|state| state.blocked);
+    Ok(web::Json(diagnostics))
+}
+
+/// Cancel scheduled review outcomes (automatic approval or withhold) for the
+/// rest of the current review.
+#[utoipa::path(
+    context_path = "/moderation",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    params(("id" = ProjectId, Path)),
+    responses((status = OK, body = crate::workflow::project_flag::approve::OutcomeSchedule), (status = CONFLICT), (status = NOT_FOUND))
+)]
+#[post("/project-auto-approve/{id}/cancel")]
+pub async fn cancel_project_auto_approve(
+    req: HttpRequest,
+    path: web::Path<ProjectId>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<
+    web::Json<crate::workflow::project_flag::approve::OutcomeSchedule>,
+    ApiError,
+> {
+    cancel_auto_approval(req, path.into_inner(), &pool, &redis, &session_queue)
+        .await
+        .map(web::Json)
+}
+
+async fn cancel_auto_approval(
+    req: HttpRequest,
+    project_id: ProjectId,
+    pool: &PgPool,
+    redis: &RedisPool,
+    session_queue: &AuthQueue,
+) -> Result<crate::workflow::project_flag::approve::OutcomeSchedule, ApiError> {
+    let actor = get_user_from_headers(
+        &req,
+        pool,
+        redis,
+        session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_WRITE,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    let mut transaction = pool
+        .begin()
+        .await
+        .internal_context("starting approval cancellation operation")?;
+    let id = DBProjectId::from(project_id);
+    let in_review = sqlx::query_scalar!(
+        r#"SELECT in_review FROM mods WHERE id = $1 FOR UPDATE"#,
+        id.0
+    )
+    .fetch_optional(&mut transaction)
+    .await
+    .internal_context("locking project approval")?
+    .not_found_context("project not found")?;
+    if !in_review {
+        return Err(ApiError::Conflict(anyhow!(
+            "project is no longer in review"
+        )));
+    }
+    let (newly_blocked, state) =
+        crate::workflow::project_flag::approve::block(id, &mut transaction)
+            .await
+            .internal_context("blocking project scheduled outcomes")?;
+    if newly_blocked {
+        DBProject::record_history(
+            id,
+            Some(actor.user.id.into()),
+            crate::models::v3::projects::ProjectDelta::AutoApprovalCancelled,
+            &mut transaction,
+        )
+        .await
+        .internal_context("recording approval cancellation")?;
+    }
+    transaction
+        .commit()
+        .await
+        .internal_context("committing approval cancellation history")?;
+    Ok(state)
+}
+
+/// List the scheduled review outcome of every project in review which has one.
+#[utoipa::path(
+    context_path = "/moderation",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    responses((status = OK, body = Vec<crate::workflow::project_flag::approve::OutcomeSchedule>))
+)]
+#[get("/project-auto-approve")]
+pub async fn get_auto_approve_queue(
+    req: HttpRequest,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<
+    web::Json<Vec<crate::workflow::project_flag::approve::OutcomeSchedule>>,
+    ApiError,
+> {
+    get_user_from_headers(
+        &req,
+        &***ro_pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_READ,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    Ok(web::Json(
+        crate::workflow::project_flag::approve::list(&ro_pool)
+            .await
+            .internal_context("listing approval schedules")?,
+    ))
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -140,7 +311,7 @@ pub struct ModerationQueueProject {
     pub icon_url: Option<String>,
     pub visibility: ProjectVisibility,
     pub in_review: bool,
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
     pub effective_visibility: ProjectVisibility,
     pub queued: Option<DateTime<Utc>>,
     pub initial_queued: Option<DateTime<Utc>>,
@@ -1023,7 +1194,7 @@ fn row_to_queue_project(
         anyhow!("project {project_id} is missing `review_outcome` in moderation queue row")
     })?;
     let visibility = ProjectVisibility::from_string(&visibility);
-    let review_outcome = ProjectReviewOutcome::from_string(&review_outcome);
+    let review_outcome = ReviewOutcome::from_string(&review_outcome);
     let effective_visibility =
         DBProject::calculate_effective_visibility(visibility, review_outcome);
     let published = published.internal_context_with(|| {
@@ -1778,14 +1949,14 @@ pub async fn delete_all_locks(
     Ok(web::Json(DeleteAllLocksResponse { deleted_count }))
 }
 
-/// Get project id's for a given user with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a given user with them grouped by their `ReviewOutcome`.
 ///
 /// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectReviewOutcome, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/user/{user_id}/all-projects-by-status")]
 pub async fn get_user_project_by_status(
@@ -1794,8 +1965,7 @@ pub async fn get_user_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectReviewOutcome, Vec<ProjectId>>>, ApiError>
-{
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -1818,7 +1988,7 @@ pub async fn get_user_project_by_status(
     Ok(web::Json(counts))
 }
 
-/// Get project id's for a list of user's with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a list of user's with them grouped by their `ReviewOutcome`.
 ///
 /// Users that don't exist are silently omitted from the response; users
 /// that exist but have no projects are included with an empty map.
@@ -1827,7 +1997,7 @@ pub async fn get_user_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<UserId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/users/all-projects-by-status")]
 pub async fn get_users_project_by_status(
@@ -1837,7 +2007,7 @@ pub async fn get_users_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<HashMap<UserId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>>,
+    web::Json<HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -1880,14 +2050,14 @@ pub async fn get_users_project_by_status(
     Ok(web::Json(grouped_projects_by_user))
 }
 
-/// Get project id's for a given organization with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a given organization with them grouped by their `ReviewOutcome`.
 ///
 /// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectReviewOutcome, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/organization/{organization_id}/all-projects-by-status")]
 pub async fn get_organization_project_by_status(
@@ -1896,8 +2066,7 @@ pub async fn get_organization_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectReviewOutcome, Vec<ProjectId>>>, ApiError>
-{
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -1923,7 +2092,7 @@ pub async fn get_organization_project_by_status(
     Ok(web::Json(grouped_projects))
 }
 
-/// Get project id's for a list of organization's with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a list of organization's with them grouped by their `ReviewOutcome`.
 ///
 /// Organizations that don't exist are silently omitted from the
 /// response; organizations that exist but have no projects are included
@@ -1933,7 +2102,7 @@ pub async fn get_organization_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<OrganizationId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/organizations/all-projects-by-status")]
 pub async fn get_organizations_project_by_status(
@@ -1943,9 +2112,7 @@ pub async fn get_organizations_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<
-        HashMap<OrganizationId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>,
-    >,
+    web::Json<HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -1994,12 +2161,12 @@ pub async fn get_organizations_project_by_status(
     Ok(web::Json(grouped_projects_by_org))
 }
 
-/// Groups the given User projects by their `ProjectReviewOutcome`.
+/// Groups the given User projects by their `ReviewOutcome`.
 async fn user_projects_by_status<'a, E>(
     user_id: database::models::DBUserId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2013,12 +2180,12 @@ where
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given Organization projects by their `ProjectReviewOutcome`.
+/// Groups the given Organization projects by their `ReviewOutcome`.
 async fn organization_projects_by_status<'a, E>(
     organization_id: DBOrganizationId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2031,12 +2198,12 @@ where
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given input Projects by their `ProjectReviewOutcome`.
+/// Groups the given input Projects by their `ReviewOutcome`.
 async fn group_projects_by_status<'a, E>(
     project_ids: &[DBProjectId],
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2050,7 +2217,7 @@ where
         .await
         .internal_context("fetching projects from database")?;
 
-    let mut grouped_projects: HashMap<ProjectReviewOutcome, Vec<ProjectId>> =
+    let mut grouped_projects: HashMap<ReviewOutcome, Vec<ProjectId>> =
         HashMap::new();
     for project in &projects {
         grouped_projects

@@ -17,14 +17,19 @@ import { sendThreadReply, type ThreadReply } from '~/helpers/thread-issues'
 import { isStaff } from '~/helpers/users.js'
 
 import { injectProjectReviewPageContext } from './index'
-import { applyReviewDecision, type ReviewDecision, ReviewIssuesError } from './review-decision'
+import {
+	applyReviewDecision,
+	type ReviewDecision,
+	type ReviewDecisionAction,
+	reviewDecisionStates,
+	ReviewIssuesError,
+} from './review-decision'
 import { ReviewLockError } from './review-lock'
 import type { createReviewMessages } from './review-messages'
 import type { createReviewPanels } from './review-panels'
 import type { createReviewPreviousIssues } from './review-previous-issues'
 import type { createReviewSession } from './review-session'
 
-type ProjectStatus = Labrinth.Projects.v2.ProjectStatus
 type ReviewEditorMode = 'reply' | 'note'
 type NewThreadIssues = Labrinth.Threads.v3.NewThreadIssues
 
@@ -175,6 +180,7 @@ export function createReviewSubmission(
 	const submission = useMutation({
 		mutationFn: async ({
 			id,
+			action,
 			decision,
 			reply,
 			clearIssues,
@@ -182,6 +188,7 @@ export function createReviewSubmission(
 		}: {
 			id: string
 			threadId: string
+			action?: ReviewDecisionAction
 			decision?: ReviewDecision
 			reply?: ThreadReply
 			clearIssues?: boolean
@@ -255,7 +262,7 @@ export function createReviewSubmission(
 					lock.assertEligible(id)
 				}
 				await applyReviewDecision(decision, client, assertReview, clearMessage)
-				session.clearProject(id)
+				if (action !== 'withdraw-from-review') session.clearProject(id)
 			} else if (reply) {
 				const issueIds = clearIssues ? panels.activeIssues.value.map(({ id }) => id) : []
 				const appliedIssues = clearIssues ? [...previousIssues.appliedIssues.value] : []
@@ -334,7 +341,7 @@ export function createReviewSubmission(
 			? submission.variables.value?.passTechReview
 				? 'tech-review-pass'
 				: submission.variables.value?.decision
-					? (submission.variables.value.decision.status ?? 'issues')
+					? (submission.variables.value.action ?? 'issues')
 					: submission.variables.value?.reply?.privateMessage
 						? 'note'
 						: submission.variables.value?.clearIssues
@@ -432,11 +439,33 @@ export function createReviewSubmission(
 	})
 	const canAddIssues = computed(() => !addIssuesDisabledReason.value)
 
-	async function submitReview(status?: ProjectStatus, techReview = techReviewMode.value) {
+	async function submitReview(action?: ReviewDecisionAction, techReview = techReviewMode.value) {
 		const current = project.value
 		const thread = threadQuery.data.value
 		if (!canSubmit.value || !current || !thread || messages.generating.value) return
-		if (!status && !canAddIssues.value) return
+		if (!action && !canAddIssues.value) return
+		if (action === 'withdraw-from-review') {
+			if (!current.in_review) return
+			return submission
+				.mutateAsync({
+					id: current.id,
+					threadId: current.thread_id,
+					action,
+					decision: {
+						...reviewDecisionStates[action],
+						projectId: current.id,
+						threadId: current.thread_id,
+						body: '',
+						images: [],
+						privateMessage: false,
+						facetUpdates: [],
+					},
+				})
+				.then(
+					() => true,
+					() => false,
+				)
+		}
 		let mutationStarted = false
 		try {
 			if (disclosures.hasChanges.value || disclosures.saving.value)
@@ -450,16 +479,15 @@ export function createReviewSubmission(
 				throw new Error('Please select tags to remove for inaccurate tags issue.')
 			if (panels.validationErrors.value.length)
 				throw new Error('Complete the required review fields before submitting a review decision.')
-			if (status && ['approved', 'unlisted', 'private'].includes(status) && !canApprove.value)
-				throw new Error(approvalDisabledReason.value)
-			const techReviewVerdict = status === 'rejected' && techReview ? 'unsafe' : undefined
+			if (action === 'approve' && !canApprove.value) throw new Error(approvalDisabledReason.value)
+			const techReviewVerdict = action === 'reject' && techReview ? 'unsafe' : undefined
 			if (techReviewVerdict && techReviewRejectDisabledReason.value)
 				throw new Error(techReviewRejectDisabledReason.value)
 			const messageMode = sendIssuesAsThreadMessage.value
 			const message = messageMode ? issuesMessage.value : undefined
 			if (message && new TextEncoder().encode(message).length > 65536)
 				throw new Error('The issues thread message must be no larger than 65,536 bytes.')
-			const facetUpdates = status
+			const facetUpdates = action
 				? previousIssues.facetUpdates.value
 				: previousIssues.replacementFacetUpdates.value
 			const applicableFacetIds = new Set(
@@ -472,13 +500,13 @@ export function createReviewSubmission(
 			const decision: ReviewDecision = {
 				projectId: current.id,
 				threadId: current.thread_id,
-				status,
+				...(action ? reviewDecisionStates[action] : {}),
 				techReviewVerdict,
-				body: status ? draft.value : '',
-				images: status ? [...uploadedImages.value] : [],
+				body: action ? draft.value : '',
+				images: action ? [...uploadedImages.value] : [],
 				privateMessage: false,
 				facetUpdates: messageMode
-					? status
+					? action
 						? facetUpdates.filter(
 								({ id, data }) => !data.moderator_verified || !applicableFacetIds.has(id),
 							)
@@ -492,6 +520,7 @@ export function createReviewSubmission(
 			await submission.mutateAsync({
 				id: current.id,
 				threadId: current.thread_id,
+				action,
 				decision,
 			})
 			// TODO: Replace the malicious summary modal with the tech review fail submission modal once the backend is implemented.
@@ -526,13 +555,13 @@ export function createReviewSubmission(
 		canRejectTechReview,
 		techReviewRejectDisabledReason,
 		submitTechReviewPass,
-		submitProjectReject: () => submitReview('rejected', false),
+		submitProjectReject: () => submitReview('reject', false),
 		canAddIssues,
 		addIssuesDisabledReason,
 		sendIssuesAsThreadMessage,
 		loadingAction,
 		submit,
-		submitDecision: (status: ProjectStatus) => submitReview(status),
+		submitDecision: (action: ReviewDecisionAction) => submitReview(action),
 		submitIssues: () => submitReview(),
 		uploadImage: (file: File) => upload.mutateAsync({ file, id: project.value?.id ?? '' }),
 	}

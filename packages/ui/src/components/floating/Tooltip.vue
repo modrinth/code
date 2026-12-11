@@ -113,7 +113,7 @@ watch(
 		const to = el.getBoundingClientRect()
 		const dx = from.left + from.width / 2 - (to.left + to.width / 2)
 		const dy = from.top + from.height / 2 - (to.top + to.height / 2)
-		if (Math.hypot(dx, dy) > 300) {
+		if (Math.hypot(dx, dy) > 150) {
 			moving.value = false
 			jumpKey.value++
 			return

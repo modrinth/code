@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Закрыть"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Посмотреть сведения"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Открыть сборку"
   },
@@ -410,6 +413,12 @@
   "app.download-manager.title": {
     "message": "Управление загрузками"
   },
+  "app.error.copied-debug-info": {
+    "message": "Скопировано"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Посмотреть отладочную информацию"
+  },
   "app.error.state-init.open-backups-folder": {
     "message": "Открыть папку резервных копий"
   },
@@ -456,7 +465,7 @@
     "message": "Покажите кнопку на левой части панели для просмотра скриншотов всех ваших экземпляров."
   },
   "app.features-settings.show-all-screenshots.title": {
-    "message": "Показать все скриншоты в боковой панели"
+    "message": "Все скриншоты в боковой панели"
   },
   "app.features-settings.show-files-tab.title": {
     "message": "Показывать вкладку файлов в сборках"
@@ -663,7 +672,7 @@
     "message": "Удалён"
   },
   "app.instance.admonitions.shared-instance.restored-body": {
-    "message": "Сборка восстановлена из последней отправленной версии. Неотправленные изменения, например, настроки или контент в другой установке, не включены."
+    "message": "Сборка восстановлена из последней отправленной версии. Неотправленные изменения, например, настройки или контент в другой установке, не включены."
   },
   "app.instance.admonitions.shared-instance.restored-header": {
     "message": "Скачен только отправленный контент"
@@ -712,6 +721,12 @@
   },
   "app.instance.confirm-delete.bulk-admonition-body": {
     "message": "Все данные для этих {count} сборок будут удалены навсегда, в том числе миры, настройки и весь установленный контент."
+  },
+  "app.instance.confirm-delete.bulk-delete-button": {
+    "message": "Удалить {count} сборок"
+  },
+  "app.instance.confirm-delete.bulk-header": {
+    "message": "Удалить {count} сборок"
   },
   "app.instance.confirm-delete.delete-button": {
     "message": "Удалить сборку"
@@ -792,7 +807,10 @@
     "message": "Пригласить друзей"
   },
   "app.instance.share.invite-modal.heading": {
-    "message": "Доступ к {name}"
+    "message": "Предоставить доступ  {name}"
+  },
+  "app.instance.share.invite-modal.user-limit-reached": {
+    "message": "Достигнут лимит в {limit} пользователей."
   },
   "app.instance.share.limit-reached.heading": {
     "message": "Достигнут лимит совместных сборок"
@@ -816,7 +834,7 @@
     "message": "Сменить аккаунт"
   },
   "app.instance.share.locked.wrong-account-heading": {
-    "message": "Неправильная учётная запись"
+    "message": "Не тот аккаунт"
   },
   "app.instance.share.remove-user-modal.effect-access": {
     "message": "Пользователь больше не будет получать обновления совместной сборки"
@@ -858,7 +876,7 @@
     "message": "Отвяжите содержимое, чтобы поделиться сборкой"
   },
   "app.instance.share.unlink.header": {
-    "message": "Для обмена необходимо отменить связь"
+    "message": "Для открытия доступа требуется отвязка"
   },
   "app.instance.shared-instance-already-installed.body": {
     "message": "Совместный контент уже установлен в сборке <bold>{instanceName}</bold>. Создать копию?"
@@ -873,7 +891,7 @@
     "message": "Сборка"
   },
   "app.instance.shared-instance-wrong-account.fallback-username": {
-    "message": "привязанный аккаунт"
+    "message": "связанный аккаунт"
   },
   "app.instance.shared-instance-wrong-account.owner-admonition-body-v2": {
     "message": "для управления этим общим экземпляром. Вы не сможете отправлять обновления пользователям."
@@ -1308,16 +1326,25 @@
     "message": "Выбрать {name}"
   },
   "app.library.instance.shared-by": {
-    "message": "Совместная с {name}"
+    "message": "Доступ от {name}"
   },
   "app.library.instance.shared-by-owner": {
     "message": "Совместная с <owner>{name}</owner>"
   },
   "app.library.instance.shared-by-you": {
-    "message": "Поделились вы"
+    "message": "Доступ от вас"
   },
   "app.library.instance.stop": {
     "message": "Остановить"
+  },
+  "app.library.leave-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, one {Вы потеряете доступ к этой совместной сборке, и она будет удалена из вашей библиотеки. Чтобы присоединиться к ней снова, вам потребуется новое приглашение.} other {Вы потеряете доступ к этим совместным сборкам, и они будут удалены из вашей библиотеки. Чтобы присоединиться к ним снова, вам потребуется новое приглашение.}}"
+  },
+  "app.library.leave-shared-instance.modal.admonition-header": {
+    "message": "{count, plural, one {Выход из совместной сборки} other {Выход из # совместных сборок}}"
+  },
+  "app.library.leave-shared-instance.modal.header": {
+    "message": "{count, plural, one {Покинуть совместную сборку} other {Покинуть # совместных сборок}}"
   },
   "app.library.search.no-results.title": {
     "message": "Нет сборок по вашему запросу."
@@ -1367,14 +1394,23 @@
   "app.library.title": {
     "message": "Библиотека"
   },
+  "app.library.unpublish-and-leave-shared-instances.modal.admonition-body": {
+    "message": "{unpublishCount, plural, one {# совместная сборка будет удалена с серверов Modrinth, а её пользователи} other {# совместной сборки будут удалены с серверов Modrinth, а их пользователи}} перестанут получать изменения. {leaveCount, plural, one {Вы потеряете доступ к другой совместной сборке и вам потребуется новое приглашение для повторного присоединения.} other {Вы потеряете доступ к другим # совместным сборкам и потребуется будет новое приглашение для повторного присоединения.}} Все они удалятся из вашей библиотеки."
+  },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "Закрытие доступа и выход из совместных сборок"
   },
+  "app.library.unpublish-and-leave-shared-instances.modal.header": {
+    "message": "Снять с публикации и покинуть {count} совместных сборок"
+  },
+  "app.library.unpublish-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, =1 {Совместная сборка будет удалена с серверов Modrinth. Её пользователи перестанут получать обновления, и она будет удалена из вашей библиотеки.} other {Совместные сборки будут удалены с серверов Modrinth. Их пользователи перестанут получать обновления, и она будет удалена из вашей библиотеки.}}"
+  },
   "app.library.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Закрытие доступа к {count, plural, =1 {совместной сборке} one {# совместной сборке} other {# совместным сборкам}}"
+    "message": "{count, plural, one {Снятие с публикации совместной сборки} other {Снятие с публикации # совместных сборок}}"
   },
   "app.library.unpublish-shared-instance.modal.header": {
-    "message": "Закрытие доступа к {count, plural, =1 {совместной сборке} one {# совместной сборке} other {# совместным сборкам}}"
+    "message": "{count, plural, one {Снять с публикации совместную сборку} other {Снять с публикации # совместных сборок}}"
   },
   "app.modal.install-to-play.additional-context": {
     "message": "Подробности"
@@ -1443,7 +1479,10 @@
     "message": "За помощью обращайтесь в <support-link>поддержку</support-link>. О найденных ошибках пишите на <github-link>GitHub</github-link>."
   },
   "app.modal.install-to-play.reviewed-files": {
-    "message": "Файлы не c Modrinth не проверяются."
+    "message": "Файлы, не опубликованные на Modrinth, не проходят проверку."
+  },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Установить в песочнице"
   },
   "app.modal.install-to-play.shared-instance": {
     "message": "Сборка"
@@ -1506,7 +1545,7 @@
     "message": "Требуется обновление"
   },
   "app.modal.update-to-play.update-required-description": {
-    "message": "Обновите {name} до последней версии, чтобы запустить игру."
+    "message": "Обновите <name>{name}</name> до последней версии, чтобы запустить игру."
   },
   "app.nav.add-account": {
     "message": "Добавить аккаунт"
@@ -1787,6 +1826,9 @@
   "app.server-sharing-update.notification.dismiss": {
     "message": "Закрыть"
   },
+  "app.server-sharing-update.notification.purchase-description": {
+    "message": "Получите сервер и пригласите друзей поиграть с управляемой им сборкой."
+  },
   "app.server-sharing-update.notification.view-update": {
     "message": "Подробнее"
   },
@@ -1902,7 +1944,7 @@
     "message": "Настройки модов"
   },
   "app.settings.game-options.category.custom.label": {
-    "message": "Модовые настройки"
+    "message": "Пользовательские настройки"
   },
   "app.settings.game-options.category.language.description": {
     "message": "Язык игры"
@@ -1923,7 +1965,7 @@
     "message": "Онлайн"
   },
   "app.settings.game-options.category.skin-customization.description": {
-    "message": "Слои скина и ведущая рука"
+    "message": "Слои скина и основная рука"
   },
   "app.settings.game-options.category.skin-customization.label": {
     "message": "Внешний вид"
@@ -2058,7 +2100,7 @@
     "message": "В простое"
   },
   "app.settings.game-options.compatibility.none": {
-    "message": "Некоторые из ваших сборок не могут использовать эту настройку"
+    "message": "Некоторые сборки не могут использовать эту настройку"
   },
   "app.settings.game-options.compatibility.reason.launcher-controlled": {
     "message": "Данный параметр может быть изменен настройками запуска Modrinth."
@@ -2235,7 +2277,7 @@
     "message": "Изменение курсора"
   },
   "app.settings.game-options.setting.allow-server-listing.description": {
-    "message": "Разрешить отображать имя игрока в списке серверов."
+    "message": "Отображение имени игрока в списке серверов."
   },
   "app.settings.game-options.setting.allow-server-listing.label": {
     "message": "Показывать в списках"
@@ -2253,7 +2295,7 @@
     "message": "3D анаглиф"
   },
   "app.settings.game-options.setting.anisotropic-filtering.label": {
-    "message": "Анизотропная фильтрация (1.7.2–1.7.10)"
+    "message": "Анизотропная фильтрация"
   },
   "app.settings.game-options.setting.anisotropy.label": {
     "message": "Анизотропная фильтрация"
@@ -2415,13 +2457,13 @@
     "message": "Профиль"
   },
   "app.settings.game-options.setting.gui-scale.description": {
-    "message": "Размер игрового интерфейса и HUD."
+    "message": "Размер игрового интерфейса."
   },
   "app.settings.game-options.setting.gui-scale.label": {
     "message": "Интерфейс"
   },
   "app.settings.game-options.setting.hat.description": {
-    "message": "Отображать слой шапки на скине."
+    "message": "Отображать второй слой головы на скине."
   },
   "app.settings.game-options.setting.hat.label": {
     "message": "Головной убор"
@@ -2453,6 +2495,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Враждебные мобы"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Улучшенный туман"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Улучшенная прозрачность"
   },
@@ -2472,7 +2517,7 @@
     "message": "Инверсия оси мыши Y"
   },
   "app.settings.game-options.setting.jacket.description": {
-    "message": "Отображать слой куртки на скине."
+    "message": "Отображать второй слой торса на скине."
   },
   "app.settings.game-options.setting.jacket.label": {
     "message": "Куртка"
@@ -2550,7 +2595,7 @@
     "message": "Диаграмма профилирования"
   },
   "app.settings.game-options.setting.key-debug-profiling.label": {
-    "message": "Начать/остановить профилирование"
+    "message": "Запустить профилирование"
   },
   "app.settings.game-options.setting.key-debug-reload-chunks.label": {
     "message": "Перезагрузить чанки"
@@ -2627,6 +2672,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Быстрые действия"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Повторить рецепт/сделку"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Вправо"
   },
@@ -2661,7 +2709,7 @@
     "message": "Переключение интерфейса"
   },
   "app.settings.game-options.setting.key-toggle-spectator-shader.label": {
-    "message": "Переключение шейдеров наблюдения"
+    "message": "Переключить шейдер наблюдателя"
   },
   "app.settings.game-options.setting.key-use.label": {
     "message": "Использовать/Установить"
@@ -2749,6 +2797,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Игроки"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Отображение DXGI"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Сборка чанков"
@@ -2904,16 +2955,31 @@
     "message": "Discord Rich Presence"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth собирает анонимные данные об использовании для персонализации и улучшения сервиса. Отключите этот параметр, чтобы отказаться от сбора данных."
+    "message": "Modrinth собирает аналитические данные и информацию об использовании приложения например, о том, какие функции используются, чтобы помочь нам улучшить приложение. Эти данные не привязаны к вашему имени, адресу электронной почты или учетной записи Modrinth. Отключив эту опцию, вы отказываетесь от участия, и ваши данные больше не будут собираться."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Включить телеметрию"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "ID установки — случайный идентификатор для данной копии Modrinth App. Он не связан с именем, почтой или аккаунтом."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "ID установки"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Сбросить ID установки"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "Сброс ID установки"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Телеметрия"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Показывать кнопку «Получить отчёт» на всех этапах установки. Для прерванных установок кнопка видна всегда."
+    "message": "Показывать кнопку «Посмотреть сведения» на всех этапах установки. Для прерванных установок кнопка видна всегда."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Отчёты на всех этапах установки"
+    "message": "Всегда показывать отладочную информацию"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "Приложение может замедлиться, пока кеш не восстановится."
@@ -2957,8 +3023,14 @@
   "app.settings.resource-management.app-directory.modal.current": {
     "message": "Текущий"
   },
+  "app.settings.resource-management.app-directory.modal.drive-root": {
+    "message": "Выберите папку, а не корень диска, чтобы файлы не потерялись."
+  },
   "app.settings.resource-management.app-directory.modal.header": {
     "message": "Сменить каталог приложения"
+  },
+  "app.settings.resource-management.app-directory.modal.instances-running": {
+    "message": "Закройте все запущенные сборки перед изменением каталога."
   },
   "app.settings.resource-management.app-directory.modal.more-options": {
     "message": "Другие варианты перемещения"
@@ -3074,6 +3146,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Лишний"
   },
+  "app.settings.sandbox.description": {
+    "message": "Запустите сборку в песочнице для ограничения доступа модов."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Отключить песочницу"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Если кто-то или мод просит отключить песочницу, это может быть попытка получить ваши данные. Перед отключением убедитесь, что понимаете риски ниже."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Отключить песочницу?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "По вопросам <support>обращайтесь в поддержку</support> или прочитайте <article>справочную статью</article>."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Кто-то может получить доступ к аккаунту, притворяться вами или заблокировать доступ."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Украсть аккаунт Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Ваши документы, фото и другие файлы будут украдены или стёрты."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Читать, изменять или удалять файлы"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Ваш Discord, пароли в браузере и банковские данные будут украдены."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Украсть пароли и логины"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Вредоносный мод может:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Чтение папки документов"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Позволяет модам читать файлы из папки «Документы»."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Чтение папки загрузок"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Позволяет модам читать файлы из папки «Загрузки»."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Доступ к другим папкам"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Добавить"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Выбрать папку"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Позволяет модам читать и изменять выбранные файлы. Добавляйте только те папки, к которым нестрашно предоставить доступ."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Путь к папке..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "Песочница изолирует Minecraft, ограничивая модам доступ системными файлами, .minecraft и разрешённым ниже. Некоторые моды могут не работать из-за ограничений доступа песочницы. <link>Подробнее</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Запустить сборку в песочнице для ограничения доступа модов."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Сборка песочницы"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Доступ к сети"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Позволяет подключаться к интернету, серверам и онлайн-сервисам."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Настройки песочницы"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Сборки песочницы"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "Изоляция недоступна на этой системе, поэтому сборки, которым требуется песочница, не запустятся: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Предустановки игры"
   },
@@ -3165,7 +3324,7 @@
     "message": "Изменить настройки игры"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Загружены последние настройки. Проверьте изменения, затем сохраните ещё раз."
+    "message": "Загружены последние настройки. Проверьте изменения и повторите попытку."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Настройки изменились где-то ещё"
@@ -3203,9 +3362,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Повторить"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Сохранить настройки"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Поиск настроек..."
   },
@@ -3213,7 +3369,7 @@
     "message": "Синхронизированные опции применяются ко всем сборкам и переписывают значения, добавленные наборами модов."
   },
   "app.settings.synced-options.game-settings.sync-setting": {
-    "message": "Синхронизировать {setting} между сборками."
+    "message": "Синхронизировать {setting} между сборками"
   },
   "app.settings.synced-options.game-settings.sync-title": {
     "message": "Синхронизация настроек игры"
@@ -3224,14 +3380,11 @@
   "app.settings.synced-options.game-settings.title": {
     "message": "Настройки игры"
   },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Изменения не сохранены."
-  },
   "app.settings.synced-options.game-settings.unsync-setting": {
-    "message": "Перестать синхронизировать {setting} между сборками."
+    "message": "Перестать синхронизировать {setting} между сборками"
   },
   "app.settings.synced-options.game-settings.value-mixed": {
-    "message": "Отличается в разных сборках."
+    "message": "Отличается в разных сборках"
   },
   "app.settings.synced-options.game-settings.value-off": {
     "message": "Выкл"
@@ -3329,6 +3482,9 @@
   "app.settings.tabs.resources": {
     "message": "Ресурсы"
   },
+  "app.settings.tabs.sandbox": {
+    "message": "Изоляция"
+  },
   "app.settings.tabs.syncing": {
     "message": "Синхронизация"
   },
@@ -3375,7 +3531,7 @@
     "message": "Удалить сборку"
   },
   "app.shared-instance.lock-notice.more-actions": {
-    "message": "Допонительно"
+    "message": "Дополнительно"
   },
   "app.shared-instance.lock-notice.reason": {
     "message": "Причина"
@@ -3860,11 +4016,17 @@
   "installation-settings.relink-shared-instance.button": {
     "message": "Повторно связать совместную сборку"
   },
+  "installation-settings.relink-shared-instance.description": {
+    "message": "Переподключите к совместной сборке эту отвязанную от неё сборку через ссылку или ID."
+  },
   "installation-settings.relink-shared-instance.modal.already-linked": {
     "message": "Сборка «{name}» уже связана с совместной сборкой."
   },
   "installation-settings.relink-shared-instance.modal.blocked-header": {
     "message": "Сборку невозможно повторно связать"
+  },
+  "installation-settings.relink-shared-instance.modal.confirm-body": {
+    "message": "Эта сборка снова становится источником совместной. Участники получат изменения после публикации обновления."
   },
   "installation-settings.relink-shared-instance.modal.description": {
     "message": "Переподключите эту сборку к вашей совместной сборке."
@@ -3881,8 +4043,14 @@
   "installation-settings.relink-shared-instance.modal.input-placeholder": {
     "message": "https://modrinth.com/share/..."
   },
+  "installation-settings.relink-shared-instance.modal.mismatch-body": {
+    "message": "Эта сборка использует {localLoader} {localGameVersion}, но совместная — {loader} {gameVersion}. Следующая публикация изменит совместную сборку в соответствии с этой сборкой."
+  },
   "installation-settings.relink-shared-instance.modal.mismatch-header": {
-    "message": "Другая версия игры или загрузчик"
+    "message": "Другая версия игры или загрузчика"
+  },
+  "installation-settings.relink-shared-instance.modal.not-owner": {
+    "message": "Повторно связать совместную сборку может только владелец. Переустановите её из библиотеки, чтобы получать изменения."
   },
   "installation-settings.relink-shared-instance.modal.relink-button": {
     "message": "Повторно связать"
@@ -4016,20 +4184,26 @@
   "instance.server-modal.resource-pack": {
     "message": "Набор ресурсов"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Управление настройками по умолчанию"
-  },
-  "instance.settings.reset-setting-to-default": {
-    "message": "Сбросить «{setting}»"
-  },
-  "instance.settings.reset-to-default": {
-    "message": "Сбросить"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "Игра"
   },
   "instance.settings.sidebar.label.instance": {
     "message": "Сборка"
+  },
+  "instance.settings.source.app-settings": {
+    "message": "Настройки"
+  },
+  "instance.settings.source.customize": {
+    "message": "Украсить"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Сбросить"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Используются настройки по умолчанию из приложения."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Используются свои настройки в сборке"
   },
   "instance.settings.synced-options.data-override": {
     "message": "Отключить это переопределение для редактирования синхронизированных данных."
@@ -4151,9 +4325,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Выберите канал обновления"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Сборка использует стандартные команды запуска если их не поменять."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Команды запуска"
   },
@@ -4174,6 +4345,9 @@
   },
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Введите команду перед запуском..."
+  },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Настройки команд запуска"
   },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Команды выполняются в рабочем каталоге сборки. Переменные:"
@@ -4214,9 +4388,6 @@
   "instance.settings.tabs.installation.locked": {
     "message": "Параметры установки недоступны, пока сборка заблокирована."
   },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Ваша сборка использует стандартные параметры Java и памяти, пока вы не измените их здесь."
-  },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Введите переменные среды..."
   },
@@ -4247,8 +4418,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "Для версии Minecraft этой сборки рекомендуется Java {version}."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Настройки Java и памяти"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Изоляция"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Настройки изоляции"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Доступ"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "Настройки"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Рассинхронизация истории команд"
@@ -4277,6 +4460,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Синхронизация настроек игры отключена в настройках приложения."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Глобальные настройки"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Заменённые инструменты будут сохранены в резервной копии."
   },
@@ -4301,17 +4487,11 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Оставить серверы этой сборки отдельно."
   },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Глобальные настройки"
-  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Включить принудительное разделение, чтобы хранить синхронизированные настройки отдельно для этой сборки."
+    "message": "Включить переопределения для прекращения синхронизации для этой сборки."
   },
   "instance.settings.tabs.syncing": {
     "message": "Синхронизация"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Ваша сборка использует настройки окна по умолчанию, пока вы не замените их здесь."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Полноэкранный режим"
@@ -4331,6 +4511,9 @@
   "instance.settings.tabs.window.label": {
     "message": "Окно"
   },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Настройки окна"
+  },
   "instance.settings.tabs.window.width": {
     "message": "Ширина"
   },
@@ -4339,9 +4522,6 @@
   },
   "instance.settings.tabs.window.width.enter": {
     "message": "Введите ширину..."
-  },
-  "instance.settings.using-defaults": {
-    "message": "Используются предустановки"
   },
   "instance.shared-instance.error.title": {
     "message": "Произошла ошибка"
@@ -4376,11 +4556,14 @@
   "instance.shared-instance.unavailable.access-revoked-text": {
     "message": "Доступ к сборке отозван. Сборка всё ещё доступна, но она не будет связана и не будет обновляться."
   },
+  "instance.shared-instance.unavailable.locked-owner-text": {
+    "message": "Совместная сборка заблокирована модерацией Modrinth. Вы больше не можете отправлять изменения и повторно делиться сборкой."
+  },
   "instance.shared-instance.unavailable.locked-owner-title": {
     "message": "Сборка больше не может быть совместной"
   },
   "instance.shared-instance.unavailable.locked-text": {
-    "message": "Совместная сборка заблокирована модераторами контента. Она больше не будет получать обновления от основной сборки и недоступна для игры."
+    "message": "Совместная сборка заблокирована модерацией Modrinth. Она больше не будет получать обновления от основной сборки и недоступна для игры."
   },
   "instance.shared-instance.unavailable.locked-title": {
     "message": "Сборка заблокирована"

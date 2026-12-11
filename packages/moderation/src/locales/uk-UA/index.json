@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Додайте зовнішні посилання"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Додайте короткий зміст для привабливого вступу до вашого проєкту."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Додайте короткий зміст"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Заголовки одного рівня не повинні розташовуватися поруч один з одним."
   },
@@ -243,7 +249,7 @@
     "defaultMessage": "Виберіть загальнодоступну версію збірки"
   },
   "nags.multiple-resolution-tags.description": {
-    "defaultMessage": "Ви вибрали {count, plural, one {# позначку роздільности} few {# позначки роздільности} other{# позначок родільности}} ({tags}). Пакети ресурсів здебільшого мають мати тільки позначку, що збігається з їхньою роздільністю."
+    "defaultMessage": "Ви вибрали {count, plural, one {# позначку роздільности} few {# позначки роздільности} other {# позначок родільности}} ({tags}). Пакети ресурсів здебільшого мають указувати тільки позначку, яка відповідає їхній основній роздільності."
   },
   "nags.multiple-resolution-tags.title": {
     "defaultMessage": "Виберіть правильну роздільність"
@@ -501,7 +507,7 @@
     "defaultMessage": "Видалити застороги"
   },
   "project-review.issue-target.remove-tags": {
-    "defaultMessage": "Видалити теги"
+    "defaultMessage": "Видалити позначки"
   },
   "project-review.issue-target.version": {
     "defaultMessage": "Змінити версію"

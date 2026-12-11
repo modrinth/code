@@ -1334,9 +1334,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "Yêu cầu cập nhật"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Cần cập nhật để chơi {name}. Vui lòng cập nhật lên phiên bản mới nhất để khởi chạy trò chơi."
-  },
   "app.nav.add-account": {
     "message": "Thêm tài khoản"
   },
@@ -2723,17 +2720,8 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
   },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth thu thập dữ liệu phân tích và sử dụng đã được ẩn danh để cải thiện và cá nhân hóa trải nghiệm người dùng. Khi tắt tùy chọn này, bạn sẽ từ chối tham gia và dữ liệu của bạn sẽ không còn được thu thập."
-  },
   "app.settings.privacy.telemetry.title": {
     "message": "Dữ liệu đo từ xa"
-  },
-  "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Hiển thị thao tác Sao chép chi tiết khi một lượt cài đặt đang chờ hoặc đang chạy. Thao tác này luôn có sẵn với các lượt cài đặt thất bại hoặc bị gián đoạn."
-  },
-  "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Luôn hiển thị sao chép chi tiết"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "Ứng dụng có thể tải chậm hơn cho tới khi bộ nhớ đệm được tạo lại."
@@ -2906,9 +2894,6 @@
   "app.settings.synced-options.game-settings.button": {
     "message": "Chỉnh sửa cài đặt trò chơi"
   },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Chúng tôi đã tải cài đặt mới nhất. Hãy kiểm tra thay đổi của bạn rồi lưu lại."
-  },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Các cài đặt này đã được thay đổi ở nơi khác"
   },
@@ -2945,9 +2930,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "Thử lại"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Lưu cài đặt"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "Tìm cài đặt..."
   },
@@ -2965,9 +2947,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Cài đặt trò chơi"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Bạn có thay đổi chưa được lưu."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Ngừng đồng bộ {setting} giữa các bản cài đặt"
@@ -3868,12 +3847,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Giữ danh sách máy chủ nhiều người chơi của bản cài đặt này tách biệt khỏi danh sách đã đồng bộ."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Quản lý cài đặt đồng bộ"
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Bật ghi đè để giữ một cài đặt đã đồng bộ riêng cho bản cài đặt này."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Toàn màn hình"

@@ -837,7 +837,7 @@
     "message": "Mit Passkey fortfahren"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Es wurde zuletzt mit {method, select, password {einem Passwort} passkey {einem Passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} } angemeldet."
+    "message": "Du hast dich zuletzt mit {method, select, password {einem Passwort} passkey {einem Passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}}} angemeldet."
   },
   "auth.reauthenticate.page-title": {
     "message": "Erneut authentifizieren"
@@ -849,7 +849,7 @@
     "message": "Mit {provider} anmelden"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} muss erneut authentifiziert werden."
+    "message": "Als {name} anmelden, um fortzufahren"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Wiederherstellungs-E-Mail senden"
@@ -1129,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Zur Überprüfung senden mit Antwort"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Als Entwurf festlegen"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Als Entwurf festlegen mit Antwort"
   },
   "conversation-thread.action.withhold": {
     "message": "Zurückhalten"
@@ -3731,6 +3725,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Dein Projekt wurde vom Modrinth-Team {status, select, rejected {abgelehnt} withheld {zurückgehalten} other {{status}}}. In der Regel hast du die Möglichkeit, es nach Umsetzung der Anmerkungen erneut einzureichen."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Deine Einreichung wurde zurückgezogen."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Du musst die benötigten Schritte in der Veröffentlichungsliste abschliessen!"
   },
@@ -4104,10 +4101,10 @@
     "message": "Du kannst dein Projekt weiterhin ändern, dies hat keinen Einfluss auf deine Position in der Warteschlange."
   },
   "project.moderation.admonition.under-review.body.4": {
-    "message": "Wir bemühen uns, Einsendungen innerhalb von 24 bis 48 Stunden zu überprüfen, doch bei einigen Projekten kann es zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
+    "message": "Wir bemühen uns, Einreichungen innerhalb von 24 bis 48 Stunden zu überprüfen, bei einigen Projekten kann es jedoch zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
   },
   "project.moderation.admonition.under-review.body.4.alt-week": {
-    "message": "Wir bemühen uns, Einsendungen innerhalb von einer Woche zu überprüfen, doch bei einigen Projekten kann es zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
+    "message": "Wir bemühen uns, Einreichungen innerhalb einer Woche zu überprüfen, bei einigen Projekten kann es jedoch zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
   },
   "project.moderation.admonition.under-review.body.5": {
     "message": "<emphasis>Wir schätzen deine Geduld, während unsere Moderatoren hart daran arbeiten, Modrinth sicher zu halten, und freuen uns darauf, dir dabei zu helfen, deine Inhalte zu teilen! 💚</emphasis>"
@@ -4144,6 +4141,15 @@
   },
   "project.moderation.title": {
     "message": "Moderation"
+  },
+  "project.moderation.withdraw.button": {
+    "message": "Aus der Überprüfung zurückziehen"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Falls dein Projekt noch nicht bereit ist oder du keine Überprüfung mehr möchtest, kannst du es aus der Warteschlange zurückziehen. Wenn du dein Projekt erneut einreichst, verlierst du deinen aktuellen Platz in der Warteschlange."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Projekt aus der Überprüfung zurückziehen?"
   },
   "project.modpack-archive-warning.description": {
     "message": "Das Importieren dieser .mrpack-Datei könnte fehlschlagen."
@@ -4371,7 +4377,7 @@
     "message": "Angabe zu kostenpflichtigen Funktionen muss mindestens eine kostenpflichtige Funktion auflisten."
   },
   "project.settings.disclosures.save-blocked.photosensitivity-note": {
-    "message": "Angabe zur Fotosensibilitätswarnung muss eine Beschreibung enthalten."
+    "message": "Angabe zur Lichtempfindlichkeit muss eine Beschreibung enthalten."
   },
   "project.settings.disclosures.save-blocked.system-interactions-note": {
     "message": "Angabe zu externen Systeminteraktionen muss eine Beschreibung enthalten."
@@ -4401,7 +4407,7 @@
     "message": "Welche Daten werden erfasst?"
   },
   "project.settings.disclosures.telemetry.data-placeholder": {
-    "message": "z. B. Anonyme Startanalysen zur Erfassung der verwendeten Minecraft-Version und des verwendeten Mod-Loaders."
+    "message": "z. B. Anonyme Startanalysen zur Erfassung der verwendeten Minecraft-Version und des verwendeten Modloaders."
   },
   "project.settings.disclosures.telemetry.description": {
     "message": "Du musst dies aktivieren, falls dein Projekt Nutzungsdaten an dich selbst oder an einen Dritten zurücksendet."
@@ -4411,6 +4417,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Lade Versionen hoch, bevor du Angaben hinzufügst"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "Projekt wird bearbeitet"
   },
   "project.settings.editing-project": {
     "message": "{projectType}-Projekt bearbeiten"
@@ -5223,7 +5232,7 @@
     "message": "Lesezugriff Benutzerdaten"
   },
   "scopes.userReadEmail.description": {
-    "message": "Deine E-Mail lesen"
+    "message": "Deine E-Mail-Adresse einsehen"
   },
   "scopes.userReadEmail.label": {
     "message": "Lesezugriff Benutzer-E-Mail"
@@ -5732,18 +5741,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Diese App steht in keiner Verbindung zu Modrinth, trotz ihres Namens."
   },
-  "settings.billing.charges.description": {
-    "message": "Hier werden alle bisherigen Belastungen deines Modrinth-Kontos aufgeführt:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server-Testversion"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Vergangene Abbuchungen"
   },
@@ -5770,9 +5767,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Vorteile"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spare {amount}/Jahr, indem du auf jährliche Abrechnung umsteigst!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du hast dein Abonnement gekündigt."
@@ -5818,9 +5812,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Zahlungsmethode hinzufügen"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vorherige Änderungen ansehen"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Als primär festlegen"
@@ -5911,15 +5902,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnements"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Wechsel zu {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Zu {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} wechseln"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Monatliche Abrechnung kostet dich zusätzliche {amount} pro Jahr"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Wechselt am {date} zur {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} Abrechnung"
@@ -6278,6 +6260,9 @@
   "thread.message.thread-reopened": {
     "message": "hat den Thread erneut geöffnet."
   },
+  "thread.message.withdrew-from-review": {
+    "message": "hat das Projekt aus der Überprüfung zurückgezogen."
+  },
   "ui.latest-news-row.latest-news": {
     "message": "Neuste Nachrichten von Modrinth"
   },
@@ -6384,7 +6369,7 @@
     "message": "Als Mod verpacken"
   },
   "version.package-as-mod.description": {
-    "message": "Dadurch wird eine neue Version mit Unterstützung für die ausgewählten Mod-Loader erstellt. Du wirst zur neuen Version weitergeleitet und kannst diese nach deinen Wünschen bearbeiten."
+    "message": "Dadurch wird eine neue Version mit Unterstützung für die ausgewählten Modloader erstellt. Du wirst zur neuen Version weitergeleitet und kannst diese nach deinen Wünschen bearbeiten."
   },
   "version.package-as-mod.header": {
     "message": "Datenpaket als Mod packen"

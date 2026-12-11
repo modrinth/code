@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT queued FROM mods WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "queued",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "queued"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "f72c11b2f84eff1aee662c7af258013fb79ad5af9f88ef75a2fd236ce1024fdd"
+}

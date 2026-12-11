@@ -127,6 +127,13 @@
 				<h2 class="m-0 text-2xl font-semibold">{{ user?.username }}'s subscriptions</h2>
 			</div>
 			<div class="flex items-center gap-2">
+				<ButtonLink
+					v-if="user && isAdmin(auth.user)"
+					:to="{ path: '/settings/billing/charges', query: { user_id: user.id } }"
+				>
+					<ReceiptIcon aria-hidden="true" />
+					View user billing
+				</ButtonLink>
 				<ButtonLink :to="`/user/${user?.id}`">
 					<UserIcon aria-hidden="true" />
 					User profile
@@ -194,11 +201,13 @@
 	</div>
 </template>
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	CheckIcon,
 	CurrencyIcon,
 	ExternalIcon,
 	ModrinthPlusIcon,
+	ReceiptIcon,
 	ServerIcon,
 	UserIcon,
 	XIcon,
@@ -217,7 +226,7 @@ import {
 	useFormatDateTime,
 	useRelativeTime,
 } from '@modrinth/ui'
-import { capitalizeString } from '@modrinth/utils'
+import { capitalizeString, isAdmin } from '@modrinth/utils'
 import { DEFAULT_CREDIT_EMAIL_MESSAGE } from '@modrinth/utils/utils.ts'
 import { useQuery } from '@tanstack/vue-query'
 import dayjs from 'dayjs'
@@ -227,6 +236,7 @@ import AdminBillingChargeCard from '~/components/ui/admin/AdminBillingChargeCard
 
 const { addNotification } = injectNotificationManager()
 const { labrinth } = injectModrinthClient()
+const auth = await useAuth()
 const formatDateTime = useFormatDateTime({
 	timeStyle: 'short',
 	dateStyle: 'long',
@@ -343,7 +353,7 @@ async function applyCredit() {
 	} catch (err) {
 		addNotification({
 			title: 'Error applying credit',
-			text: err.data?.description ?? String(err),
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -367,7 +377,7 @@ async function refundCharge() {
 	} catch (err) {
 		addNotification({
 			title: 'Error refunding',
-			text: err.data?.description ?? err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -389,7 +399,7 @@ async function modifyCharge() {
 	} catch (err) {
 		addNotification({
 			title: 'Error while sending request',
-			text: err.data?.description ?? err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}

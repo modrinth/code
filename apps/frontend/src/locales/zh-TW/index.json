@@ -849,7 +849,7 @@
     "message": "使用 {provider} 登入"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} 需要重新驗證。"
+    "message": "以 {name} 登入以繼續"
   },
   "auth.reset-password.method-choice.action": {
     "message": "傳送密碼重設電子郵件"
@@ -1129,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "回覆並送交審查"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "設為草稿"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "回覆並設為草稿"
   },
   "conversation-thread.action.withhold": {
     "message": "保留"
@@ -3017,6 +3011,9 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "升級至 Modrinth+"
   },
+  "layout.nav.use-signed-out": {
+    "message": "以訪客身分查看"
+  },
   "layout.publish.email-verification-required.description": {
     "message": "在 Modrinth 上發行內容之前，你必須先驗證你的電子郵件地址。"
   },
@@ -3069,7 +3066,7 @@
     "message": "匯出主題"
   },
   "moderation.appearance.export-help": {
-    "message": "將你的外觀以JSON複製或將其下載，以便稍後分享或匯入。"
+    "message": "將你的外觀以 JSON 複製或將其下載，以便稍後分享或匯入。"
   },
   "moderation.appearance.file": {
     "message": "選擇 JSON 檔案"
@@ -3079,6 +3076,12 @@
   },
   "moderation.appearance.import": {
     "message": "匯入主題"
+  },
+  "moderation.appearance.import-help": {
+    "message": "貼上主題 JSON 或選擇 JSON 檔案，套用後即可預覽外觀。"
+  },
+  "moderation.appearance.invalid": {
+    "message": "無效的主題。請使用包含全部七項數值的第 1 版外觀匯出檔，並確保十六進位色碼有效、不透明度介於 0–100 之間，且邊框寬度介於 0–8 之間。"
   },
   "moderation.appearance.json": {
     "message": "主題 JSON"
@@ -3167,17 +3170,38 @@
   "moderation.keybinds.transfer.copy": {
     "message": "複製 JSON"
   },
+  "moderation.keybinds.transfer.copy-error": {
+    "message": "無法自動複製。請選取並複製下方的 JSON。"
+  },
   "moderation.keybinds.transfer.download": {
     "message": "下載 JSON"
+  },
+  "moderation.keybinds.transfer.export": {
+    "message": "匯出按鍵綁定"
+  },
+  "moderation.keybinds.transfer.export-help": {
+    "message": "將你的自訂按鍵綁定以 JSON 複製或將其下載，以便稍後分享或匯入。"
   },
   "moderation.keybinds.transfer.file": {
     "message": "選擇 JSON 檔案"
   },
+  "moderation.keybinds.transfer.file-error": {
+    "message": "無法讀取檔案。請選擇小於 64 KB 的 JSON 檔案。"
+  },
   "moderation.keybinds.transfer.import": {
     "message": "匯入按鍵綁定"
   },
+  "moderation.keybinds.transfer.import-help": {
+    "message": "貼上按鍵綁定 JSON 或選擇 JSON 檔案。套用後將會取代你目前的按鍵綁定；未列出的動作將恢復為預設值。"
+  },
+  "moderation.keybinds.transfer.invalid": {
+    "message": "無效的按鍵綁定。請使用第 1 版按鍵綁定匯出檔，並確保包含已知的動作 ID、按鍵定義陣列以及布林值修飾鍵。"
+  },
   "moderation.keybinds.transfer.json": {
     "message": "按鍵綁定 JSON"
+  },
+  "moderation.keybinds.transfer.too-large": {
+    "message": "這些按鍵綁定超出了你儲存的審查設定所允許的數量。請減少自訂按鍵綁定的數量，然後再試一次。"
   },
   "moderation.moderate": {
     "message": "管理"
@@ -3701,6 +3725,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "你的專案已被 Modrinth 工作人員{status, select, rejected {拒絕} withheld {擱置} other {{status}}}。在大部分情況下，你可以在處理完工作人員的留言訊息後，重新提交審核。"
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "你的提交已撤回。"
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "你必須完成發布檢查清單中的必要步驟！"
   },
@@ -4115,6 +4142,15 @@
   "project.moderation.title": {
     "message": "審查"
   },
+  "project.moderation.withdraw.button": {
+    "message": "撤回審查請求"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "如果你的專案尚未準備就緒，或你不再希望提交審查，你可以將其從審查佇列中撤回。再次提交專案時，專案會重新排入佇列，不會保留你目前的順位。"
+  },
+  "project.moderation.withdraw.title": {
+    "message": "要撤回專案審查請求嗎？"
+  },
   "project.modpack-archive-warning.description": {
     "message": "匯入這個 .mrpack 檔案時可能會出錯。"
   },
@@ -4381,6 +4417,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "請先上傳版本再新增揭露資訊"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "正在編輯專案"
   },
   "project.settings.editing-project": {
     "message": "正在編輯{projectType}專案"
@@ -5294,11 +5333,17 @@
   "servers.sharing-update.notification.dismiss": {
     "message": "忽略"
   },
+  "servers.sharing-update.notification.purchase-description": {
+    "message": "取得伺服器，並邀請好友一同遊玩由你的伺服器管理的實例。"
+  },
   "servers.sharing-update.notification.title": {
     "message": "與好友共遊伺服器"
   },
   "servers.sharing-update.notification.view-update": {
     "message": "查看更新"
+  },
+  "servers.sharing-update.web-description": {
+    "message": "你現在可以直接與好友分享你的伺服器。當他們在 Modrinth App 中接受邀請後，我們會為他們建立一個由你的伺服器管理的實例。"
   },
   "settings.account.button.complete-setup": {
     "message": "完成設定"
@@ -5696,18 +5741,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "儘管名稱如此，這個應用程式與 Modrinth 沒有任何關聯。"
   },
-  "settings.billing.charges.description": {
-    "message": "你對 Modrinth 帳號的所有過往支付紀錄皆會列於這裡："
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal 伺服器試用方案"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "過往支付紀錄"
   },
@@ -5734,9 +5767,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "福利"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "改用年繳方案，每年現省 {amount}！"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "你已取消訂閱。"
@@ -5782,9 +5812,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "新增付款方式"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "查看支付紀錄"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "設為主要付款方式"
@@ -5876,15 +5903,6 @@
   "settings.billing.subscription.title": {
     "message": "訂閱"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "即將切換為按{interval, select, monthly {月} yearly {年} other {{interval}}}計費"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "切換至按{interval, select, monthly {月} yearly {年} other {{interval}}}計費"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "每月帳單將額外收取 {amount}／年"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "將於{date}切換為按{interval, select, monthly {月} yearly {年} other {{interval}}}計費"
   },
@@ -5907,7 +5925,7 @@
     "message": "開發人員模式已停用"
   },
   "settings.head-title": {
-    "message": "顯示設定"
+    "message": "外觀設定"
   },
   "settings.pats.action.create": {
     "message": "建立個人存取權杖"
@@ -5917,6 +5935,9 @@
   },
   "settings.pats.empty-state.description": {
     "message": "你建立的權杖將顯示在這裡。"
+  },
+  "settings.pats.empty-state.heading": {
+    "message": "沒有個人存取權杖"
   },
   "settings.pats.modal.create.action": {
     "message": "建立個人存取權杖"
@@ -5939,6 +5960,12 @@
   "settings.pats.modal.revoke.action": {
     "message": "撤銷這個權杖"
   },
+  "settings.pats.modal.revoke.description": {
+    "message": "這個權杖將立即失效，你使用它設定的所有功能都將停止運作，這項動作無法復原。"
+  },
+  "settings.pats.modal.revoke.title": {
+    "message": "確定要撤銷這個權杖嗎？"
+  },
   "settings.pats.token.access-token": {
     "message": "存取權杖"
   },
@@ -5947,6 +5974,9 @@
   },
   "settings.pats.token.action.revoke": {
     "message": "撤銷權杖"
+  },
+  "settings.pats.token.disclaimer": {
+    "message": "請立即儲存權杖。你只能查看一次。一旦離開這個頁面，你將無法再次查看。"
   },
   "settings.pats.token.expired-ago": {
     "message": "已於 {ago}到期"
@@ -5973,7 +6003,7 @@
     "message": "目前的工作階段"
   },
   "settings.sessions.description.1": {
-    "message": "你目前已在下列裝置上登入 Modrinth 帳號。你可以分別撤銷每部裝置的工作階段來將其登出。如果你對某部裝置沒有印象，請立即登出該裝置，並變更你的 Modrinth 帳號密碼。"
+    "message": "你目前已在下列裝置上登入 Modrinth 帳號。你可以分別撤銷任何裝置的工作階段來將其登出。如果你對某部裝置沒有印象，請立即登出該裝置，並變更你的 Modrinth 帳號密碼。"
   },
   "settings.sessions.description.2": {
     "message": "下列位置是根據 IP 位址推算而來，可能不準確。VPN 和部分網際網路服務提供商可能會隱藏實際位置。"
@@ -6056,6 +6086,12 @@
   "thread-issues.change-facet-first": {
     "message": "請先做出所要求的變更，再標記為已處理。"
   },
+  "thread-issues.facet.acknowledge-checkbox": {
+    "message": "確認這項請求"
+  },
+  "thread-issues.facet.acknowledge-reply": {
+    "message": "在回覆中說明你的變更內容"
+  },
   "thread-issues.facet.version.changelog": {
     "message": "變更版本更新日誌"
   },
@@ -6065,11 +6101,17 @@
   "thread-issues.facet.version.environment": {
     "message": "變更版本執行環境"
   },
+  "thread-issues.facet.version.file-type": {
+    "message": "變更附加檔案類型"
+  },
   "thread-issues.facet.version.game-versions": {
     "message": "變更支援的遊戲版本"
   },
   "thread-issues.facet.version.remove": {
     "message": "移除此版本"
+  },
+  "thread-issues.facet.version.remove-files": {
+    "message": "移除所要求的附加檔案"
   },
   "thread-issues.hide-addressed": {
     "message": "隱藏已處理問題"
@@ -6217,6 +6259,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "已重新開啟討論串。"
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "已撤回專案審查請求。"
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinth 的最新消息"

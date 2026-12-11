@@ -3,6 +3,7 @@ use actix_web::test;
 use common::api_v3::ApiV3;
 use common::api_v3::request_data::get_public_project_creation_data;
 use common::database::*;
+use common::db::reset_project_to_draft;
 use common::dummy_data::DUMMY_CATEGORIES;
 
 use crate::common::api_common::models::CommonProject;
@@ -50,6 +51,69 @@ fn legacy_project_status(
         .unwrap(),
     )
     .unwrap()
+}
+
+#[actix_rt::test]
+async fn retained_project_flags_block_snapshot_approval_without_double_counting()
+ {
+    use labrinth::database::models::project_flag_item::{
+        DBProjectFlagRunResult, ProjectFlag, ProjectFlagRuleResult,
+    };
+    use labrinth::models::projects::ReviewOutcome;
+    use std::collections::BTreeMap;
+
+    with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
+        let project_id = DBProjectId::from(env.dummy.project_alpha.project_id_parsed);
+        let what = json!({
+            "key": "retained-lifecycle", "reason": "original evidence",
+            "retain_when_resolved": true, "flag_outcome": "manual_review",
+            "evidence": {"file": "original.jar"},
+        });
+        let mut transaction = env.db.pool.begin().await.unwrap();
+        let id = labrinth::database::models::ids::generate_project_flag_id(&mut transaction).await.unwrap();
+        sqlx::query!(
+            "INSERT INTO project_flags (id, project_id, what, active) VALUES ($1, $2, $3, TRUE)",
+            id.0, project_id.0, what,
+        ).execute(&mut transaction).await.unwrap();
+        transaction.commit().await.unwrap();
+        for (active, emitted, expected_outcome) in [
+            (true, false, None),
+            (false, false, None),
+            (false, true, None),
+            (true, true, None),
+        ] {
+            sqlx::query!("UPDATE project_flags SET active = $1 WHERE id = $2", active, id.0)
+                .execute(&*env.db.pool).await.unwrap();
+            let mut rules = BTreeMap::new();
+            if emitted {
+                rules.insert("1".into(), ProjectFlagRuleResult {
+                    flags: vec![serde_json::from_value::<ProjectFlag>(what.clone()).unwrap()],
+                    log: Vec::new(), error: None,
+                });
+            }
+            DBProjectFlagRunResult::upsert_many(vec![DBProjectFlagRunResult {
+                run_id: None, project_id, rules, error: None,
+                proposed_review_outcome: if emitted { None } else { Some(ReviewOutcome::Approved) },
+            }], &env.db.pool, || false).await.unwrap();
+            let stored = sqlx::query!(
+                "SELECT num_flags, proposed_review_outcome FROM project_flag_run_results WHERE project_id = $1 ORDER BY evaluated_at DESC, id DESC LIMIT 1",
+                project_id.0,
+            ).fetch_one(&*env.db.pool).await.unwrap();
+            assert_eq!(stored.num_flags, 1);
+            assert_eq!(stored.proposed_review_outcome, expected_outcome);
+            let stored = sqlx::query!("SELECT what, active FROM project_flags WHERE id = $1", id.0)
+                .fetch_one(&*env.db.pool).await.unwrap();
+            assert_eq!(stored.what, what);
+            assert_eq!(stored.active, active);
+            let visible = labrinth::database::models::project_flag_item::DBProjectFlag::get_project_flags(
+                project_id, &env.db.ro_pool,
+            ).await.unwrap().unwrap();
+            let visible = visible.iter().find(|flag| flag.flag.key == "retained-lifecycle").unwrap();
+            assert_eq!(visible.active, active);
+            assert_eq!(visible.flag.reason.as_deref(), Some("original evidence"));
+            assert!(visible.flag.retain_when_resolved);
+        }
+    }).await;
 }
 
 #[actix_rt::test]
@@ -112,20 +176,12 @@ async fn project_history_records_review_submission_and_cancellation() {
     with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
         let project_id = &env.dummy.project_alpha.project_id;
         let id = DBProjectId(parse_base62(project_id).unwrap() as i64);
-        let response = env
-            .api
-            .call(
-                test::TestRequest::patch()
-                    .uri(&format!("/v3/project/{project_id}"))
-                    .append_pat(ADMIN_USER_PAT)
-                    .set_json(json!({
-                        "in_review": false,
-                        "review_outcome": "never_reviewed",
-                    }))
-                    .to_request(),
-            )
-            .await;
-        assert_status!(&response, StatusCode::NO_CONTENT);
+        reset_project_to_draft(
+            &env.db,
+            env.dummy.project_alpha.project_id_parsed,
+        )
+        .await
+        .unwrap();
 
         sqlx::query!(
             r#"DELETE FROM project_history WHERE project_id = $1"#,
@@ -187,6 +243,23 @@ async fn project_history_records_review_submission_and_cancellation() {
                 submitted_history = Some(submission);
             }
             if !in_review {
+                let response = env
+                    .api
+                    .get_thread(
+                        &env.dummy.project_alpha.thread_id,
+                        ADMIN_USER_PAT,
+                    )
+                    .await;
+                assert_status!(&response, StatusCode::OK);
+                let thread: labrinth::models::threads::Thread =
+                    test::read_body_json(response).await;
+                assert!(thread.messages.iter().any(|message| matches!(
+                    message.body,
+                    labrinth::models::threads::MessageBody::ReviewWithdrawn {
+                        old_status: LegacyProjectStatus::Processing,
+                        new_status: LegacyProjectStatus::Draft,
+                    }
+                )));
                 assert!(matches!(
                     history[1].delta,
                     ProjectDelta::ChangeInReview {
@@ -1083,7 +1156,7 @@ pub async fn test_patch_project() {
                 .edit_project(
                     alpha_project_slug,
                     json!({
-                        "summary": "",
+                        "summary": "a".repeat(257),
                     }),
                     USER_USER_PAT,
                 )
@@ -1265,19 +1338,20 @@ async fn test_submit_invalid_project_for_review() {
             let api = &test_env.api;
             let project_slug = &test_env.dummy.project_alpha.project_slug;
 
-            let response = api
-                .edit_project(
-                    project_slug,
-                    json!({ "review_outcome": "never_reviewed", "in_review": false }),
-                    ADMIN_USER_PAT,
-                )
-                .await;
-            assert_status!(&response, StatusCode::NO_CONTENT);
+            reset_project_to_draft(
+                &test_env.db,
+                test_env.dummy.project_alpha.project_id_parsed,
+            )
+            .await
+            .unwrap();
 
             let project_before = api
                 .get_project_deserialized(project_slug, USER_USER_PAT)
                 .await;
-            assert_eq!(legacy_project_status(&project_before), LegacyProjectStatus::Draft);
+            assert_eq!(
+                legacy_project_status(&project_before),
+                LegacyProjectStatus::Draft
+            );
             let original_description = project_before.description;
 
             let response = api
@@ -1295,7 +1369,10 @@ async fn test_submit_invalid_project_for_review() {
             let project_after = api
                 .get_project_deserialized(project_slug, USER_USER_PAT)
                 .await;
-            assert_eq!(legacy_project_status(&project_after), LegacyProjectStatus::Draft);
+            assert_eq!(
+                legacy_project_status(&project_after),
+                LegacyProjectStatus::Draft
+            );
             assert_eq!(project_after.description, original_description);
         },
     )
@@ -1379,6 +1456,115 @@ async fn test_moderators_can_approve_invalid_project() {
 }
 
 #[actix_rt::test]
+async fn test_review_state_change_permissions() {
+    with_test_environment(
+        None,
+        |test_env: TestEnvironment<ApiV3>| async move {
+            let api = &test_env.api;
+            let project_slug = &test_env.dummy.project_alpha.project_slug;
+
+            reset_project_to_draft(
+                &test_env.db,
+                test_env.dummy.project_alpha.project_id_parsed,
+            )
+            .await
+            .unwrap();
+
+            // Submit for review
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": true }),
+                    USER_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert!(project.in_review);
+            let queued_before = project.queued;
+
+            // Resubmitting while already in review is a no-op
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": true }),
+                    USER_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert!(project.in_review);
+            assert_eq!(project.queued, queued_before);
+
+            // Cancelling review is still allowed
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": false }),
+                    USER_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert!(!project.in_review);
+
+            // Approve the project as a moderator
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "review_outcome": "approved", "in_review": false }),
+                    ADMIN_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+
+            // Non-moderators may not resubmit an approved project for review
+            for edit in [
+                json!({ "in_review": true }),
+                json!({ "status": "processing" }),
+            ] {
+                let response =
+                    api.edit_project(project_slug, edit, USER_USER_PAT).await;
+                assert_status!(&response, StatusCode::UNAUTHORIZED);
+            }
+            let project = api
+                .get_project_deserialized(project_slug, USER_USER_PAT)
+                .await;
+            assert_eq!(
+                legacy_project_status(&project),
+                LegacyProjectStatus::Approved
+            );
+            assert!(!project.in_review);
+
+            // Moderators may still resubmit and cancel review
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": true }),
+                    ADMIN_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "in_review": false }),
+                    ADMIN_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+        },
+    )
+    .await;
+}
+
+#[actix_rt::test]
 async fn test_edit_invalid_project_in_review_rolls_back() {
     with_test_environment(
         None,
@@ -1436,10 +1622,18 @@ async fn test_leaving_review_skips_validation() {
                 .get_project_deserialized(project_slug, USER_USER_PAT)
                 .await;
 
-            for (status, expected_status) in [
-                ("draft", LegacyProjectStatus::Draft),
-                ("rejected", LegacyProjectStatus::Rejected),
+            for (outcome, expected_status) in [
+                (None, LegacyProjectStatus::Draft),
+                (Some("rejected"), LegacyProjectStatus::Rejected),
             ] {
+                if outcome.is_none() {
+                    reset_project_to_draft(
+                        &test_env.db,
+                        test_env.dummy.project_alpha.project_id_parsed,
+                    )
+                    .await
+                    .unwrap();
+                }
                 let response = api
                     .edit_project(
                         project_slug,
@@ -1452,16 +1646,15 @@ async fn test_leaving_review_skips_validation() {
                     .await;
                 assert_status!(&response, StatusCode::NO_CONTENT);
 
+                let mut leave_review = json!({
+                    "description": "",
+                    "in_review": false,
+                });
+                if let Some(outcome) = outcome {
+                    leave_review["review_outcome"] = json!(outcome);
+                }
                 let response = api
-                    .edit_project(
-                        project_slug,
-                        json!({
-                            "description": "",
-                            "review_outcome": if status == "draft" { "never_reviewed" } else { status },
-                            "in_review": false,
-                        }),
-                        ADMIN_USER_PAT,
-                    )
+                    .edit_project(project_slug, leave_review, ADMIN_USER_PAT)
                     .await;
                 assert_status!(&response, StatusCode::NO_CONTENT);
 
@@ -1484,12 +1677,11 @@ async fn test_description_similarity_to_summary() {
 			let api = &test_env.api;
 			let project_slug = &test_env.dummy.project_alpha.project_slug;
 			let summary = "Explore new worlds with configurable tools and adventures.";
+			reset_project_to_draft(&test_env.db, test_env.dummy.project_alpha.project_id_parsed)
+				.await
+				.unwrap();
 			let response = api
-				.edit_project(
-					project_slug,
-					json!({ "review_outcome": "never_reviewed", "in_review": false, "summary": summary }),
-					ADMIN_USER_PAT,
-				)
+				.edit_project(project_slug, json!({ "summary": summary }), ADMIN_USER_PAT)
 				.await;
 			assert_status!(&response, StatusCode::NO_CONTENT);
 
@@ -1543,7 +1735,7 @@ async fn test_plugin_and_datapack_validation_use_mod_tags() {
                 .filter(|category| category.project_type == "mod")
                 .map(|category| category.name)
                 .collect::<Vec<_>>();
-            assert!(mod_categories.len() > 3);
+            assert!(mod_categories.len() > 8);
 
             for (project_type, loader, file) in [
                 ("plugin", "bukkit", TestFile::build_random_plugin()),
@@ -1578,9 +1770,8 @@ async fn test_plugin_and_datapack_validation_use_mod_tags() {
                 assert_status!(&response, StatusCode::OK);
                 let validation: serde_json::Value =
                     test::read_body_json(response).await;
-                let all_tags_selected = validation["nags"]
-                    .as_array()
-                    .unwrap()
+                let nags = validation["nags"].as_array().unwrap();
+                let all_tags_selected = nags
                     .iter()
                     .find(|nag| nag["kind"] == "all_tags_selected")
                     .expect("all shared mod tags should be detected as selected");
@@ -1589,6 +1780,7 @@ async fn test_plugin_and_datapack_validation_use_mod_tags() {
                     all_tags_selected["details"]["total_available_tags"],
                     mod_categories.len()
                 );
+                assert!(nags.iter().all(|nag| nag["kind"] != "too_many_tags"));
             }
         },
     )
@@ -1756,13 +1948,17 @@ async fn test_delete_gallery_item_from_invalid_project_in_review_rolls_back() {
                 .await;
             assert_status!(&response, StatusCode::NO_CONTENT);
 
+            reset_project_to_draft(
+                &test_env.db,
+                test_env.dummy.project_alpha.project_id_parsed,
+            )
+            .await
+            .unwrap();
+
             let response = api
                 .edit_project(
                     project_slug,
-                    json!({
-                        "description": "",
-                        "review_outcome": "never_reviewed", "in_review": false,
-                    }),
+                    json!({ "description": "" }),
                     ADMIN_USER_PAT,
                 )
                 .await;
@@ -2776,8 +2972,9 @@ async fn test_draft_description_save_allows_required_nags() {
     with_test_environment(None, |test_env: TestEnvironment<ApiV3>| async move {
 		let api = &test_env.api;
 		let slug = &test_env.dummy.project_alpha.project_slug;
-		let response = api.edit_project(slug, json!({ "review_outcome": "never_reviewed", "in_review": false }), ADMIN_USER_PAT).await;
-		assert_status!(&response, StatusCode::NO_CONTENT);
+		reset_project_to_draft(&test_env.db, test_env.dummy.project_alpha.project_id_parsed)
+			.await
+			.unwrap();
 
 		let response = api.edit_project(slug, json!({ "description": "Too short" }), USER_USER_PAT).await;
 		assert_status!(&response, StatusCode::NO_CONTENT);
@@ -2907,7 +3104,7 @@ async fn assert_no_technical_review_auto_approval(
 }
 
 #[actix_rt::test]
-async fn test_safe_technical_review_exit_auto_approves_resolved_issues() {
+async fn test_safe_technical_review_exit_defers_automatic_approval() {
     use labrinth::database::models::DBUserId;
     use labrinth::database::models::notification_item::DBNotification;
     use labrinth::routes::internal::delphi::tech_review_queue;
@@ -3033,13 +3230,13 @@ async fn test_safe_technical_review_exit_auto_approves_resolved_issues() {
                         USER_USER_PAT,
                     )
                     .await;
-                assert_eq!(legacy_project_status(&after), requested_status);
+                assert_eq!(legacy_project_status(&after), LegacyProjectStatus::Processing);
                 assert_eq!(
                     serde_json::to_value(labrinth::models::v2::projects::ProjectStatus::from_visibility(after.visibility)).unwrap(),
                     requested_status.as_str(),
                 );
-                assert_eq!(after.review_outcome, labrinth::models::projects::ProjectReviewOutcome::Approved);
-                assert!(!after.in_review);
+                assert_eq!(after.review_outcome, before.review_outcome);
+                assert!(after.in_review);
                 let queued = sqlx::query_scalar!(
                     r#"
 		SELECT EXISTS (
@@ -3058,24 +3255,9 @@ async fn test_safe_technical_review_exit_auto_approves_resolved_issues() {
                 assert_status!(&response, StatusCode::OK);
                 let thread: serde_json::Value =
                     test::read_body_json(response).await;
-                let auto_approvals = thread["messages"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .filter(|message| {
-                        message["body"]["type"] == "auto_approval"
-                    })
-                    .collect::<Vec<_>>();
-                assert_eq!(auto_approvals.len(), 1);
-                assert_eq!(
-                    auto_approvals[0]["body"]["old_status"],
-                    json!(old_status)
-                );
-                assert_eq!(
-                    auto_approvals[0]["body"]["new_status"],
-                    json!(requested_status)
-                );
-                assert!(auto_approvals[0]["author_id"].is_null());
+                assert!(!thread["messages"]
+                    .as_array().unwrap().iter()
+                    .any(|message| message["body"]["type"] == "auto_approval"));
                 let facets = thread["issues"]
                     .as_array()
                     .unwrap()
@@ -3085,8 +3267,8 @@ async fn test_safe_technical_review_exit_auto_approves_resolved_issues() {
                 assert_eq!(facets.len(), 3);
                 for facet in facets {
                     assert_eq!(facet["verdict"], "resolved");
-                    assert_eq!(facet["user_addressed"], true);
-                    assert_eq!(facet["moderator_verified"], true);
+                    assert_eq!(facet["user_addressed"], false);
+                    assert_eq!(facet["moderator_verified"], false);
                 }
 
                 let response = api
@@ -3103,14 +3285,7 @@ async fn test_safe_technical_review_exit_auto_approves_resolved_issues() {
                             .any(|before| before["id"] == notification["id"])
                     })
                     .collect::<Vec<_>>();
-                assert_eq!(new_notifications.len(), 1);
-                assert!(new_notifications.iter().any(
-					|notification| notification["body"]
-						== json!({
-							"type": "status_change", "project_id": project.project_id,
-							"old_status": old_status, "new_status": requested_status,
-						})
-				));
+                assert!(new_notifications.iter().all(|notification| notification["body"]["type"] != "project_status_approved"));
                 let stored_notifications_after = DBNotification::get_all_user(
                     DBUserId(USER_USER_ID_PARSED),
                     &**test_env.db.ro_pool,
@@ -3125,13 +3300,8 @@ async fn test_safe_technical_review_exit_auto_approves_resolved_issues() {
                             .any(|before| before.id == notification.id)
                     })
                     .collect::<Vec<_>>();
-                assert_eq!(new_stored_notifications.len(), 2);
-                assert!(new_stored_notifications.iter().any(|notification| {
-                    serde_json::to_value(&notification.body).unwrap()
-                        == json!({
-                            "type": "project_status_approved",
-                            "project_id": project.project_id,
-                        })
+                assert!(new_stored_notifications.iter().all(|notification| {
+                    serde_json::to_value(&notification.body).unwrap()["type"] != "project_status_approved"
                 }));
 
                 if old_status != LegacyProjectStatus::Processing {
@@ -3163,7 +3333,7 @@ async fn test_safe_technical_review_exit_auto_approves_resolved_issues() {
                         .filter(|message| message["body"]["type"]
                             == "auto_approval")
                         .count(),
-                    1
+                    0
                 );
                 let response = api
                     .get_user_notifications(USER_USER_ID, USER_USER_PAT)
@@ -3418,12 +3588,20 @@ async fn test_safe_technical_review_exit_requires_processing_status() {
         with_test_environment(
             None,
             move |test_env: TestEnvironment<ApiV3>| async move {
+                let patch = if status == LegacyProjectStatus::Draft {
+                    reset_project_to_draft(
+                        &test_env.db,
+                        test_env.dummy.project_alpha.project_id_parsed,
+                    )
+                    .await
+                    .unwrap();
+                    json!({ "in_review": false })
+                } else {
+                    json!({ "in_review": false, "review_outcome": status.as_str() })
+                };
                 queue_project_for_technical_review(
 					&test_env,
-					json!({
-                        "in_review": false,
-                        "review_outcome": if status == LegacyProjectStatus::Draft { "never_reviewed" } else { status.as_str() },
-                    }),
+					patch,
 					vec![vec![
 						json!({ "type": "remove_tags", "value": { "tags": ["magic"] } }),
 					]],
