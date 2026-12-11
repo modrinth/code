@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "さっそく遊ぶ"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "インスタンスを表示"
-  },
   "app.hosting.update-required.description": {
     "message": "Modrinth Hostingを利用するには、Modrinth Appを更新してください"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "ローダーのプロセッサーを実行中"
   },
-  "app.instance.action.add-content": {
-    "message": "コンテンツの追加"
-  },
-  "app.instance.action.copy-path": {
-    "message": "パスをコピー"
-  },
   "app.instance.action.edit": {
     "message": "編集"
-  },
-  "app.instance.action.open-folder": {
-    "message": "フォルダーを開く"
   },
   "app.instance.action.play": {
     "message": "プレイ"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "ライブラリの操作"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "新しいインスタンス"
-  },
   "app.library.filter.add": {
     "message": "フィルターを追加"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "ライブラリから隠す"
   },
-  "app.library.instance.action.add-content": {
-    "message": "コンテンツの追加"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "お気に入りに追加"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "非公開にして終了"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "インスタンスを表示"
   },
   "app.library.instance.actions.label": {
     "message": "インスタンスの操作"
@@ -1670,14 +1649,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "ドラッグしてサイズ変更"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "このインスタンスはロックされています"
-  },
   "app.quick-instance-switcher.title": {
     "message": "最近のインスタンス"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "インスタンスを表示"
   },
   "app.restarting": {
     "message": "再起動中…"
@@ -4117,9 +4090,6 @@
   },
   "instance.action.more-actions": {
     "message": "その他の操作"
-  },
-  "instance.action.open-folder": {
-    "message": "フォルダーを開く"
   },
   "instance.action.repair": {
     "message": "修復"

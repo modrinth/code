@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Недавнее"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Посмотреть сборку"
-  },
   "app.hosting.update-required.description": {
     "message": "Обновитесь, чтобы использовать Modrinth Hosting через Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Запуск процессоров загрузчика"
   },
-  "app.instance.action.add-content": {
-    "message": "Добавить контент"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Копировать путь"
-  },
   "app.instance.action.edit": {
     "message": "Изменить"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Открыть папку"
   },
   "app.instance.action.play": {
     "message": "Играть"
@@ -1064,9 +1052,6 @@
   "app.library.actions.label": {
     "message": "Действия в библиотеке"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Новая сборка"
-  },
   "app.library.filter.add": {
     "message": "Добавить фильтр"
   },
@@ -1238,9 +1223,6 @@
   "app.library.instance-hidden.title": {
     "message": "Скрыто из библиотеки"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Добавить контент"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Добавить в избранное"
   },
@@ -1282,9 +1264,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Закрыть доступ и выйти"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Посмотреть сборку"
   },
   "app.library.instance.actions.label": {
     "message": "Действия со сборкой"
@@ -1658,14 +1637,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Потяните для изменения размера"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Сборка заблокирована"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Недавние сборки"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Посмотреть сборку"
   },
   "app.restarting": {
     "message": "Перезапуск..."
@@ -4102,9 +4075,6 @@
   },
   "instance.action.more-actions": {
     "message": "Дополнительно"
-  },
-  "instance.action.open-folder": {
-    "message": "Открыть папку"
   },
   "instance.action.repair": {
     "message": "Исправить"

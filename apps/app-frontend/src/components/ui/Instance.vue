@@ -121,20 +121,11 @@ const openFolder = async () => {
 	await showInstanceInFolder(props.instance.id)
 }
 
-const addContent = async () => {
-	if (props.instance.content_locked || installing.value || modLoading.value) return
-	await router.push({
-		path: `/browse/${props.instance.loader === 'vanilla' ? 'datapack' : 'mod'}`,
-		query: { i: props.instance.id },
-	})
-}
-
 defineExpose({
 	play,
 	stop,
 	seeInstance,
 	openFolder,
-	addContent,
 	instance: props.instance,
 })
 

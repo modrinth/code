@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Wskocz do gry"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Pokaż instancję"
-  },
   "app.hosting.update-required.description": {
     "message": "Musisz pobrać aktualizacje, by móc korzystać z Modrinth Hosting poprzez Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Uruchamianie procesorów loadera"
   },
-  "app.instance.action.add-content": {
-    "message": "Dodaj zawartość"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Kopiuj ścieżkę"
-  },
   "app.instance.action.edit": {
     "message": "Edytuj"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Otwórz folder"
   },
   "app.instance.action.play": {
     "message": "Graj"
@@ -1061,9 +1049,6 @@
   "app.library.actions.label": {
     "message": "Opcje biblioteki"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nowa instancja"
-  },
   "app.library.filter.add": {
     "message": "Dodaj filtr"
   },
@@ -1235,9 +1220,6 @@
   "app.library.instance-hidden.title": {
     "message": "Ukryte z biblioteki"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Dodaj zawartość"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Dodaj do ulubionych"
   },
@@ -1279,9 +1261,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Cofnij publikację i opuść"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Pokaż instancję"
   },
   "app.library.instance.actions.label": {
     "message": "Opcje instancji"
@@ -1658,14 +1637,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Przeciągnij, aby zmienić rozmiar"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Ta instancja jest zablokowana"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Ostatnie instancje"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Zobacz instalacje"
   },
   "app.restarting": {
     "message": "Uruchamianie ponowne..."
@@ -4105,9 +4078,6 @@
   },
   "instance.action.more-actions": {
     "message": "Więcej akcji"
-  },
-  "instance.action.open-folder": {
-    "message": "Otwórz folder"
   },
   "instance.action.repair": {
     "message": "Napraw"

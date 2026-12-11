@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Hemen Katıl"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Kurulumu göster"
-  },
   "app.hosting.update-required.description": {
     "message": "Modrinth Hosting'i Modrinth App'ten kullanmak için güncellemeniz gerekiyor"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Yükleyici işlemcileri çalıştırılıyor"
   },
-  "app.instance.action.add-content": {
-    "message": "İçerik ekle"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Yolu kopyala"
-  },
   "app.instance.action.edit": {
     "message": "Düzenle"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Klasörü aç"
   },
   "app.instance.action.play": {
     "message": "Oyna"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Kütüphane eylemleri"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Yeni kurulum"
-  },
   "app.library.filter.add": {
     "message": "Filtre ekle"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "Kütüphaneden gizli"
   },
-  "app.library.instance.action.add-content": {
-    "message": "İçerik ekle"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Favorilere ekle"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Yayından kaldır ve çık"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Kurulumu göster"
   },
   "app.library.instance.actions.label": {
     "message": "Kurulum eylemleri"
@@ -1670,14 +1649,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Yeniden boyutlandırmak için kaydırın"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Bu kurulum kilitlenmiştir"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Son kurulumlar"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Kurulumu göster"
   },
   "app.restarting": {
     "message": "Yeniden Başlatılıyor..."
@@ -3550,9 +3523,6 @@
   },
   "instance.action.more-actions": {
     "message": "Daha fazla seçenek"
-  },
-  "instance.action.open-folder": {
-    "message": "Klasörü aç"
   },
   "instance.action.repair": {
     "message": "Onar"

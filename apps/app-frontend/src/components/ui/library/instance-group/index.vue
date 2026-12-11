@@ -13,6 +13,7 @@ import {
 	Button,
 	commonMessages,
 	ContextMenu,
+	contextMenuEventForElement,
 	defineMessages,
 	injectNotificationManager,
 	InlineEditableText,
@@ -44,6 +45,7 @@ import type {
 import { useLibrary } from '@/components/ui/library/use-library'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { isUninstalledSharedInstance } from '@/features/library/library-instance'
+import { libraryActionMessages } from '@/features/library/messages'
 import { FAVORITES_GROUP_ID, MAX_INSTANCE_GROUP_NAME_LENGTH } from '@/helpers/instance-groups'
 
 const INSTANCE_GRID_OBSERVER_ACTIVATION_DELAY = 500
@@ -80,7 +82,9 @@ const {
 	groupIdPendingNameEdit,
 	completePendingGroupNameEdit,
 	handleInstanceContextMenu,
+	handleUninstalledSharedInstanceContextMenu,
 	openGroupInstancesModal,
+	openNewGroupModal,
 	displayState,
 	activeInstanceGroupDrag,
 	instanceGroupDragTarget,
@@ -294,10 +298,6 @@ const messages = defineMessages({
 		id: 'app.library.group.delete-description',
 		defaultMessage: 'Instances in this group will be ungrouped.',
 	},
-	newInstance: {
-		id: 'app.library.context-menu.create-instance',
-		defaultMessage: 'New instance',
-	},
 	addToGroup: {
 		id: 'app.library.group.context-menu.add-to-group',
 		defaultMessage: 'Add to group',
@@ -317,6 +317,30 @@ function openInstanceContextMenu(event: MouseEvent, instanceId: string, instance
 	if (!instanceComponent) return
 
 	handleInstanceContextMenu(event, instanceComponent, instanceGroupId)
+}
+
+function handleInstanceKeyboardContextMenu(
+	event: KeyboardEvent,
+	instanceId: string,
+	instanceGroupId: string,
+) {
+	if (event.key !== 'Enter' || !event.shiftKey) return
+
+	event.preventDefault()
+	event.stopPropagation()
+
+	const target =
+		(event.currentTarget as HTMLElement).querySelector<HTMLElement>(
+			'[data-library-instance-card]',
+		) ?? (event.currentTarget as HTMLElement)
+	const menuEvent = contextMenuEventForElement(target)
+	const instance = props.instanceGroup.instances.find((item) => item.id === instanceId)
+	if (instance && isUninstalledSharedInstance(instance)) {
+		handleUninstalledSharedInstanceContextMenu(menuEvent, instance)
+		return
+	}
+
+	openInstanceContextMenu(menuEvent, instanceId, instanceGroupId)
 }
 
 function setInstanceComponent(instanceId: string, component: unknown) {
@@ -354,9 +378,15 @@ function openGroupContextMenu(event: MouseEvent) {
 	groupOptions.value?.open(event, [
 		{
 			id: 'new_instance',
-			label: formatMessage(messages.newInstance),
+			label: formatMessage(libraryActionMessages.newInstance),
 			icon: PlusIcon,
 			action: () => showCreationModal?.(),
+		},
+		{
+			id: 'new_group',
+			label: formatMessage(libraryActionMessages.newGroup),
+			icon: SquarePlusIcon,
+			action: () => openNewGroupModal(),
 		},
 		{
 			id: 'add_instances',
@@ -668,6 +698,10 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 							@focusin="focusedInstanceId = instance.id"
 							@focusout="handleCardBlur($event, instance.id)"
 							@keydown="handleCardTab($event, index)"
+							@keydown.capture="
+								(event: KeyboardEvent) =>
+									handleInstanceKeyboardContextMenu(event, instance.id, instanceGroup.id)
+							"
 						>
 							<UninstalledSharedInstanceCard
 								v-if="isUninstalledSharedInstance(instance)"

@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Entrar"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Ver instância"
-  },
   "app.hosting.update-required.description": {
     "message": "Você precisa atualizar para usar o Modrinth Hosting através do Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Executando processadores de carregamento"
   },
-  "app.instance.action.add-content": {
-    "message": "Adicionar conteúdo"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Copiar caminho"
-  },
   "app.instance.action.edit": {
     "message": "Editar"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Abrir pasta"
   },
   "app.instance.action.play": {
     "message": "Jogar"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Ações da livraria"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nova instância"
-  },
   "app.library.filter.add": {
     "message": "Adicionar filtro"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "Oculto da biblioteca"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Adicionar conteúdo"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Adicionar aos favoritos"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Despublicar e sair"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Ver instância"
   },
   "app.library.instance.actions.label": {
     "message": "Ações de instância"
@@ -1670,14 +1649,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Arraste para redimensionar"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Essa instância foi fechada"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Instâncias recentes"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Ver instância"
   },
   "app.restarting": {
     "message": "Reiniciando..."
@@ -4117,9 +4090,6 @@
   },
   "instance.action.more-actions": {
     "message": "Mais ações"
-  },
-  "instance.action.open-folder": {
-    "message": "Abrir pasta"
   },
   "instance.action.repair": {
     "message": "Reparar"

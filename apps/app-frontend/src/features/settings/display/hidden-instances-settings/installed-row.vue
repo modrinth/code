@@ -19,7 +19,7 @@ const { card, playing, modLoading, installing, seeInstance } = useInstanceAction
 	},
 )
 
-const options = computed(() => getInstanceOptions(card.value))
+const options = computed(() => getInstanceOptions(card.value, { includeHide: true }))
 const loading = computed(() => !playing.value && (modLoading.value || installing.value))
 </script>
 

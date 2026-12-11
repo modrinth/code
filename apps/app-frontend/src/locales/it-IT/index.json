@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Recenti"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Mostra istanza"
-  },
   "app.hosting.update-required.description": {
     "message": "È necessario aggiornare l'app per usare Modrinth Hosting"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Esecuzione dei processor del loader"
   },
-  "app.instance.action.add-content": {
-    "message": "Aggiungi contenuti"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Copia percorso"
-  },
   "app.instance.action.edit": {
     "message": "Modifica"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Apri cartella"
   },
   "app.instance.action.play": {
     "message": "Avvia"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Azioni sulla libreria"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nuova istanza"
-  },
   "app.library.filter.add": {
     "message": "Aggiungi filtro"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "Nascosto dalla libreria"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Aggiungi contenuti"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Aggiungi ai preferiti"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Ritira e lascia"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Mostra istanza"
   },
   "app.library.instance.actions.label": {
     "message": "Azioni sull'istanza"
@@ -1670,14 +1649,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Trascina per ridimensionare"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "L'istanza è stata bloccata"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Istanze recenti"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Mostra istanza"
   },
   "app.restarting": {
     "message": "Riavvio..."
@@ -4114,9 +4087,6 @@
   },
   "instance.action.more-actions": {
     "message": "Altre azioni"
-  },
-  "instance.action.open-folder": {
-    "message": "Apri cartella"
   },
   "instance.action.repair": {
     "message": "Ripara"

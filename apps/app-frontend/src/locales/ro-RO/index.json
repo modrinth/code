@@ -491,9 +491,6 @@
   "app.home.jump-back-in.title": {
     "message": "Dă-i drumul!"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Vizualizează instanța"
-  },
   "app.hosting.update-required.description": {
     "message": "Trebuie să efectuați o actualizare pentru a putea utiliza serviciul Modrinth Hosting prin intermediul aplicației Modrinth"
   },
@@ -557,17 +554,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Executarea procesoarelor de încărcare"
   },
-  "app.instance.action.add-content": {
-    "message": "Adaugă conținut"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Copiază calea"
-  },
   "app.instance.action.edit": {
     "message": "Editează"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Deschide folder-ul"
   },
   "app.instance.action.play": {
     "message": "Joacă"

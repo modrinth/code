@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PlayIcon, PlusIcon } from '@modrinth/assets'
+import { PlayIcon, PlusIcon, SquarePlusIcon } from '@modrinth/assets'
 import {
 	ContextMenu,
 	defineMessages,
@@ -19,6 +19,7 @@ import WelcomeScreen from '@/components/ui/WelcomeScreen.vue'
 import RecentWorldsList from '@/components/ui/world/RecentWorldsList.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { useHiddenInstances } from '@/features/library/hidden-instances/use-hidden-instances'
+import { libraryActionMessages } from '@/features/library/messages'
 import { prefetchSharedInstanceLibrary } from '@/features/library/shared-instances/queries'
 import { traceStartupStep } from '@/helpers/startup-debug'
 import { instanceListQueryOptions } from '@/pages/instance/query-options'
@@ -35,6 +36,7 @@ const { handleError } = injectNotificationManager()
 const { hasCreatedInstance, isReady } = injectOnboardingChecklist()
 const showCreationModal = inject<() => void>('showCreationModal')
 const pageOptions = ref<InstanceType<typeof ContextMenu>>()
+const librarySection = ref<{ openNewGroupModal: (instanceIds?: Iterable<string>) => void }>()
 const appSettings = useAppSettings()
 const { hiddenIds: hiddenInstanceIds } = useHiddenInstances()
 const auth = injectAuth()
@@ -48,10 +50,6 @@ const messages = defineMessages({
 	home: {
 		id: 'app.navigation.home',
 		defaultMessage: 'Home',
-	},
-	newInstance: {
-		id: 'app.library.context-menu.create-instance',
-		defaultMessage: 'New instance',
 	},
 	libraryActionsLabel: {
 		id: 'app.library.actions.label',
@@ -109,9 +107,15 @@ function openPageContextMenu(event: MouseEvent) {
 	pageOptions.value?.open(event, [
 		{
 			id: 'new_instance',
-			label: formatMessage(messages.newInstance),
+			label: formatMessage(libraryActionMessages.newInstance),
 			icon: PlusIcon,
 			action: () => showCreationModal?.(),
+		},
+		{
+			id: 'new_group',
+			label: formatMessage(libraryActionMessages.newGroup),
+			icon: SquarePlusIcon,
+			action: () => librarySection.value?.openNewGroupModal(),
 		},
 	])
 }
@@ -129,7 +133,7 @@ function openPageContextMenu(event: MouseEvent) {
 			v-if="recentInstances?.length > 0 && appSettings.showJumpIn"
 			:recent-instances="recentInstances"
 		/>
-		<LibrarySection :instances="instances" />
+		<LibrarySection ref="librarySection" :instances="instances" />
 		<ContextMenu ref="pageOptions" :label="formatMessage(messages.libraryActionsLabel)" />
 	</div>
 </template>

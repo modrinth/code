@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "เชื่อมต่อโดยตรง"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "ดูโปรไฟล์เกม"
-  },
   "app.hosting.update-required.description": {
     "message": "คุณจำเป็นต้องอัปเดตเพื่อใช้งาน Modrinth Hosting ผ่านแอป Modrinth"
   },
@@ -596,17 +593,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "กำลังรันตัวประมวลผลของตัวรัน"
   },
-  "app.instance.action.add-content": {
-    "message": "เพิ่มทรัพยากร"
-  },
-  "app.instance.action.copy-path": {
-    "message": "คัดลอกเส้นทาง"
-  },
   "app.instance.action.edit": {
     "message": "แก้ไข"
-  },
-  "app.instance.action.open-folder": {
-    "message": "เปิดโฟลเดอร์"
   },
   "app.instance.action.play": {
     "message": "เล่น"

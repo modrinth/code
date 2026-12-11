@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Швидкий перехід"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Переглянути примірник"
-  },
   "app.hosting.update-required.description": {
     "message": "Вам потрібно оновитися, щоб використовувати Modrinth Hosting через застосунок Modrinth"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Запускаємо процесори завантажувача"
   },
-  "app.instance.action.add-content": {
-    "message": "Додати вміст"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Копіювати шлях"
-  },
   "app.instance.action.edit": {
     "message": "Редагувати"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Відкрити теку"
   },
   "app.instance.action.play": {
     "message": "Грати"
@@ -1064,9 +1052,6 @@
   "app.library.actions.label": {
     "message": "Дії з бібліотекою"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Новий примірник"
-  },
   "app.library.filter.add": {
     "message": "Додати фільтр"
   },
@@ -1238,9 +1223,6 @@
   "app.library.instance-hidden.title": {
     "message": "Приховано з бібліотеки"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Додати вміст"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Додати до обраного"
   },
@@ -1282,9 +1264,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Видалити публікацію та вийти"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Переглянути примірник"
   },
   "app.library.instance.actions.label": {
     "message": "Дії з примірником"
@@ -1661,14 +1640,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Перетягніть, щоб змінити розмір"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Цей примірник заблоковано"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Останні примірники"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Переглянути примірник"
   },
   "app.restarting": {
     "message": "Перезапуск..."
@@ -4108,9 +4081,6 @@
   },
   "instance.action.more-actions": {
     "message": "Інші дії"
-  },
-  "instance.action.open-folder": {
-    "message": "Відкрити теку"
   },
   "instance.action.repair": {
     "message": "Виправити"
