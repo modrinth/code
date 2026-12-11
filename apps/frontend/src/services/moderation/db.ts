@@ -1,6 +1,7 @@
 const DB_NAME = 'modrinth-moderation'
-const DB_VERSION = 6
+const DB_VERSION = 7
 export const FLAG_RUN_RESULTS_STORE = 'flag-run-results'
+export const LOCAL_FLAG_RUNS_STORE = 'local-flag-runs'
 
 function hasIndexedDb(): boolean {
 	return typeof window !== 'undefined' && typeof indexedDB !== 'undefined'
@@ -26,6 +27,9 @@ function openDatabase(): Promise<IDBDatabase> {
 			}
 			if (!db.objectStoreNames.contains(FLAG_RUN_RESULTS_STORE)) {
 				db.createObjectStore(FLAG_RUN_RESULTS_STORE)
+			}
+			if (!db.objectStoreNames.contains(LOCAL_FLAG_RUNS_STORE)) {
+				db.createObjectStore(LOCAL_FLAG_RUNS_STORE)
 			}
 		}
 

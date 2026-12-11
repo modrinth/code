@@ -71,61 +71,127 @@
 				<Button :disabled="isFetching" @click="refetch()">Try again</Button>
 			</div>
 			<ul v-if="runs.length" class="m-0 flex list-none flex-col gap-3 p-0">
-				<RunHistoryCard v-for="run in runs" :key="run.id" @open="navigateTo(runPath(run.id))">
-					<template #heading>
+				<template v-for="entry in runs" :key="`${entry.kind}-${entry.id}`">
+					<RunHistoryCard v-if="entry.kind === 'server'" @open="navigateTo(runPath(entry.run.id))">
+						<template #heading>
+							<NuxtLink
+								:to="runPath(entry.run.id)"
+								:aria-label="`View run from ${formatDate(entry.run.started_at, true)}`"
+								class="cursor-pointer rounded-md border-0 bg-transparent p-0 text-left text-contrast focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+								@click.stop
+							>
+								<time
+									v-tooltip="formatDate(entry.run.started_at, true)"
+									:datetime="entry.run.started_at"
+									class="text-lg font-semibold"
+								>
+									{{ formatDate(entry.run.started_at) }}
+								</time>
+							</NuxtLink>
+							<ProjectFlagScanBadge :run="entry.run" :num-workers="activity?.num_workers" />
+						</template>
+
+						<template #counts>
+							<ProjectFlagRunCountBadges :run="entry.run" />
+						</template>
+						<template #actions>
+							<TeleportOverflowMenu
+								type="quiet"
+								:disabled="busy"
+								:label="`Options for run ${entry.run.id}`"
+								tooltip="Run options"
+								:options="runOptions(entry.run)"
+							>
+								<MoreHorizontalIcon aria-hidden="true" />
+							</TeleportOverflowMenu>
+						</template>
+						<span>Started by</span>
 						<NuxtLink
-							:to="runPath(run.id)"
-							:aria-label="`View run from ${formatDate(run.started_at, true)}`"
-							class="cursor-pointer rounded-md border-0 bg-transparent p-0 text-left text-contrast focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+							v-if="entry.run.started_by"
+							:to="`/user/${entry.run.started_by.id}`"
+							class="ml-0.5 inline-flex min-w-0 items-center gap-2 font-medium text-contrast hover:underline"
 							@click.stop
 						>
-							<time
-								v-tooltip="formatDate(run.started_at, true)"
-								:datetime="run.started_at"
-								class="text-lg font-semibold"
-							>
-								{{ formatDate(run.started_at) }}
-							</time>
+							<Avatar
+								:src="starterAvatars.get(entry.run.started_by.id)"
+								size="1.5rem"
+								circle
+								no-shadow
+							/>
+							<span class="break-all">{{ entry.run.started_by.username }}</span>
 						</NuxtLink>
-						<ProjectFlagScanBadge :run="run" :num-workers="activity?.num_workers" />
-					</template>
-
-					<template #counts>
-						<ProjectFlagRunCountBadges :run="run" />
-					</template>
-					<template #actions>
-						<TeleportOverflowMenu
-							type="quiet"
-							:disabled="busy"
-							:label="`Options for run ${run.id}`"
-							tooltip="Run options"
-							:options="runOptions(run)"
+						<span v-else>unknown user</span>
+						<time
+							v-tooltip="formatDate(entry.run.started_at, true)"
+							:datetime="entry.run.started_at"
 						>
-							<MoreHorizontalIcon aria-hidden="true" />
-						</TeleportOverflowMenu>
-					</template>
-					<span>Started by</span>
-					<NuxtLink
-						v-if="run.started_by"
-						:to="`/user/${run.started_by.id}`"
-						class="ml-0.5 inline-flex min-w-0 items-center gap-2 font-medium text-contrast hover:underline"
-						@click.stop
-					>
-						<Avatar :src="starterAvatars.get(run.started_by.id)" size="1.5rem" circle no-shadow />
-						<span class="break-all">{{ run.started_by.username }}</span>
-					</NuxtLink>
-					<span v-else>unknown user</span>
-					<time v-tooltip="formatDate(run.started_at, true)" :datetime="run.started_at">
-						{{ formatRelativeTime(run.started_at) }}
-					</time>
-				</RunHistoryCard>
+							{{ formatRelativeTime(entry.run.started_at) }}
+						</time>
+					</RunHistoryCard>
+					<RunHistoryCard v-else @open="navigateTo(localRunPath(entry.run.localId))">
+						<template #heading>
+							<NuxtLink
+								:to="localRunPath(entry.run.localId)"
+								:aria-label="`View local run ${entry.run.filename}`"
+								class="min-w-0 cursor-pointer break-all rounded-md border-0 bg-transparent p-0 text-left text-lg font-semibold text-contrast focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+								@click.stop
+							>
+								<time
+									v-if="entry.run.startedAt"
+									v-tooltip="formatDate(entry.run.startedAt, true)"
+									:datetime="entry.run.startedAt"
+								>
+									{{ formatDate(entry.run.startedAt) }}
+								</time>
+								<template v-else>{{ entry.run.filename }}</template>
+							</NuxtLink>
+							<TagItem
+								v-tooltip="'Opened from a run file and saved only in this browser'"
+								tabindex="0"
+								class="!bg-highlight-blue !text-blue"
+							>
+								<MonitorIcon aria-hidden="true" /> Local file
+							</TagItem>
+						</template>
+						<template #counts>
+							<TagItem>{{ plural(entry.run.projects, 'project') }}</TagItem>
+							<TagItem v-if="entry.run.reviewed">
+								{{ entry.run.reviewed.toLocaleString('en-US') }} reviewed
+							</TagItem>
+						</template>
+						<template #actions>
+							<Button
+								v-tooltip="'Remove from this browser'"
+								type="quiet"
+								:aria-label="`Remove local run ${entry.run.filename}`"
+								:disabled="removingLocalRun"
+								@click="removeLocal(entry.run.localId)"
+							>
+								<XIcon aria-hidden="true" />
+							</Button>
+						</template>
+						<span>From</span>
+						<span class="break-all font-medium text-contrast">{{ entry.run.filename }}</span>
+						<span aria-hidden="true">·</span>
+						<span class="break-all">Run {{ entry.run.runId }}</span>
+						<span aria-hidden="true">·</span>
+						<span>
+							Saved
+							<time v-tooltip="formatDate(entry.run.savedAt, true)" :datetime="entry.run.savedAt">
+								{{ formatRelativeTime(entry.run.savedAt) }}
+							</time>
+						</span>
+					</RunHistoryCard>
+				</template>
 			</ul>
 			<p
 				v-else-if="data"
 				class="universal-card m-0 flex h-[102px] items-center justify-center text-center text-secondary"
 			>
 				{{
-					data.length ? 'No runs match your search and time period.' : 'No project flag runs yet.'
+					allRuns.length
+						? 'No runs match your search and time period.'
+						: 'No project flag runs yet.'
 				}}
 			</p>
 			<div
@@ -196,13 +262,16 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjectFlagRun } from '@modrinth/api-client'
 import {
 	CalendarIcon,
 	LoaderCircleIcon,
+	MonitorIcon,
 	MoreHorizontalIcon,
 	PlayIcon,
 	SearchIcon,
 	UploadIcon,
+	XIcon,
 } from '@modrinth/assets'
 import {
 	Admonition,
@@ -216,9 +285,11 @@ import {
 	Pagination,
 	Tabs,
 	type TabsValue,
+	TagItem,
 	TeleportOverflowMenu,
 	TimeFramePicker,
 	type TimeFramePickerSelection,
+	useLoadingBarToken,
 	useRelativeTime,
 } from '@modrinth/ui'
 import ButtonFrame from '@modrinth/ui/src/components/base/buttons/ButtonFrame.vue'
@@ -227,7 +298,14 @@ import { useNow } from '@vueuse/core'
 import Fuse from 'fuse.js'
 
 import { getAnalyticsTimeRange } from '~/components/analytics-dashboard/query-builder/timeframe'
-import { openLocalRun } from '~/components/ui/moderation/project-flag/local-run'
+import {
+	localRunOptions,
+	localRunsKey,
+	localRunsOptions,
+	type LocalRunSummary,
+	removeLocalRun,
+	saveLocalRun,
+} from '~/components/ui/moderation/project-flag/local-run'
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 import {
 	projectFlagRunActivityKey,
@@ -241,19 +319,23 @@ import ProjectFlagRunActions from './run-actions.vue'
 import ProjectFlagRunCountBadges from './run-count-badges.vue'
 import { formatDate, formatRunStatus } from './run-format'
 import RunHistoryCard from './run-history-card.vue'
+import { plural } from './run-results/context'
 import ProjectFlagScanBadge from './scan-badge.vue'
 
 const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal
 const { addNotification } = injectNotificationManager()
 const openingLocalRun = ref(false)
+useLoadingBarToken(openingLocalRun)
 
 async function openRunFile([file]: File[]) {
 	if (!file) return
 	openingLocalRun.value = true
 	try {
-		await openLocalRun(file)
-		await navigateTo('/moderation/project-flag/runs/local')
+		const run = await saveLocalRun(file)
+		queryClient.setQueryData(localRunOptions(run.localId).queryKey, run)
+		void queryClient.invalidateQueries({ queryKey: localRunsKey, exact: true })
+		await navigateTo(localRunPath(run.localId))
 	} catch (error) {
 		addNotification({
 			type: 'error',
@@ -348,8 +430,43 @@ function submitRun() {
 	startRun(ids)
 }
 const { data, isPending, isError, error, isFetching, refetch } = useQuery(historyOptions)
+const { data: localRuns, error: localRunsError } = useQuery(localRunsOptions())
+const { mutate: removeLocal, isPending: removingLocalRun } = useMutation({
+	mutationFn: removeLocalRun,
+	onSuccess: (_, localId) => {
+		queryClient.setQueryData(localRunsOptions().queryKey, (runs) =>
+			runs?.filter((run) => run.localId !== localId),
+		)
+		queryClient.removeQueries({ queryKey: localRunOptions(localId).queryKey })
+	},
+	onError: (error) => {
+		addNotification({ type: 'error', title: 'Could not remove the local run', text: error.message })
+	},
+})
+
+type RunEntry =
+	| { kind: 'server'; id: string; startedAt: string; run: ProjectFlagRun }
+	| { kind: 'local'; id: string; startedAt: string; run: LocalRunSummary }
+
+/** Server runs and run files saved in this browser, newest first. Local runs without a start time sort by when they were saved. */
+const allRuns = computed<RunEntry[]>(() =>
+	[
+		...(data.value ?? []).map((run) => ({
+			kind: 'server' as const,
+			id: run.id,
+			startedAt: run.started_at,
+			run,
+		})),
+		...(localRuns.value ?? []).map((run) => ({
+			kind: 'local' as const,
+			id: run.localId,
+			startedAt: run.startedAt ?? run.savedAt,
+			run,
+		})),
+	].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt)),
+)
 const timeFilteredRuns = computed(() => {
-	const history = data.value ?? []
+	const history = allRuns.value
 	if (timeframe.mode === 'preset' && timeframe.preset === 'all_time') return history
 
 	const { start, end } = getAnalyticsTimeRange({ ...timeframe, nowTimestamp: now.value.getTime() })
@@ -359,19 +476,29 @@ const timeFilteredRuns = computed(() => {
 		(timeframe.mode === 'preset' && timeframe.preset === 'yesterday')
 	const upperBound = isFixedRange ? end.getTime() : now.value.getTime()
 	return history.filter((run) => {
-		const startedAt = Date.parse(run.started_at)
+		const startedAt = Date.parse(run.startedAt)
 		return startedAt >= start.getTime() && startedAt < upperBound
 	})
 })
 const runSearch = computed(
 	() =>
 		new Fuse(
-			timeFilteredRuns.value.map((run) => ({
-				run,
-				status: formatRunStatus(run.status),
-			})),
+			timeFilteredRuns.value.map((entry) =>
+				entry.kind === 'server'
+					? {
+							entry,
+							ids: [entry.run.id],
+							user: entry.run.started_by?.username,
+							status: formatRunStatus(entry.run.status),
+						}
+					: {
+							entry,
+							ids: [entry.run.runId, entry.run.filename],
+							status: 'Local file',
+						},
+			),
 			{
-				keys: ['run.id', 'run.started_by.username', 'status'],
+				keys: ['ids', 'user', 'status'],
 				threshold: 0.3,
 				ignoreLocation: true,
 			},
@@ -379,7 +506,7 @@ const runSearch = computed(
 )
 const filteredRuns = computed(() =>
 	searchTerm.value
-		? runSearch.value.search(searchTerm.value).map(({ item }) => item.run)
+		? runSearch.value.search(searchTerm.value).map(({ item }) => item.entry)
 		: timeFilteredRuns.value,
 )
 const runs = computed(() => filteredRuns.value.slice(offset.value, offset.value + PAGE_SIZE))
@@ -394,7 +521,13 @@ watch(
 	},
 )
 const starterIds = computed(() =>
-	[...new Set(runs.value.flatMap((run) => (run.started_by ? [run.started_by.id] : [])))].sort(),
+	[
+		...new Set(
+			runs.value.flatMap((entry) =>
+				entry.kind === 'server' && entry.run.started_by ? [entry.run.started_by.id] : [],
+			),
+		),
+	].sort(),
 )
 const { data: starters, error: startersError } = useQuery({
 	queryKey: computed(
@@ -412,7 +545,12 @@ function runPath(id: string) {
 	return `/moderation/project-flag/runs/${encodeURIComponent(id)}`
 }
 
+function localRunPath(localId: string) {
+	return { path: '/moderation/project-flag/runs/local', query: { run: localId } }
+}
+
 useFlagErrorNotification(activityError, 'Could not load scan activity')
 useFlagErrorNotification(error, 'Could not load runs')
+useFlagErrorNotification(localRunsError, 'Could not load local runs')
 useFlagErrorNotification(startersError, 'Could not load run starters')
 </script>

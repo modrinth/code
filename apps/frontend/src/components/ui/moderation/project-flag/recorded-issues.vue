@@ -11,6 +11,12 @@
 				wrapper-class="min-w-0 w-full max-w-sm"
 				clearable
 			/>
+			<DropdownFilterBar
+				v-model="selectedFilters"
+				:categories="filterCategories"
+				:show-label="false"
+				add-label="Filters"
+			/>
 			<Combobox v-model="sort" :options="sortOptions" class="!w-56" aria-label="Sort issues" />
 			<span role="status" class="text-sm font-medium text-secondary">
 				{{ plural(visibleIssues.length, 'issue') }}
@@ -22,11 +28,16 @@
 			projects the rules would treat more leniently than moderators did: rejected or withheld
 			projects they would approve, and rejected projects they would only withhold. Issues with the
 			highest share let through come first; those with fewer than 10 rejected or withheld projects
-			go last. Projects that errored are left out.
+			go last. Projects that errored are left out. Filters narrow the projects counted for each
+			issue.
 		</p>
 
 		<p v-if="!visibleIssues.length" class="m-0 text-sm text-secondary">
-			{{ search ? 'No recorded issues match your search.' : 'No recorded issues in this run.' }}
+			{{
+				search || filtering
+					? 'No recorded issues match your search or filters.'
+					: 'No recorded issues in this run.'
+			}}
 		</p>
 		<ul v-else class="m-0 flex flex-col gap-2 p-0">
 			<ExpandableCard
@@ -84,13 +95,19 @@
 <script setup lang="ts">
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
 import { SearchIcon } from '@modrinth/assets'
-import { Combobox, type ComboboxOption, Input } from '@modrinth/ui'
+import { Combobox, type ComboboxOption, DropdownFilterBar, Input } from '@modrinth/ui'
 
 import { issueTitles } from './issue-titles'
 import type { ReviewLabel } from './local-run'
 import { isLetThrough } from './review-correctness'
 import { injectRunResults, plural } from './run-results/context'
 import ExpandableCard from './run-results/expandable-card.vue'
+import {
+	filterableProject,
+	matchesProjectFilters,
+	projectFilterCategories,
+	type ProjectFilters,
+} from './run-results/project-filters'
 import ProjectTable from './run-results/project-table.vue'
 import { outcomeStyles } from './tuning/outcome-styles'
 import { type TuningOutcome, tuningOutcomes } from './tuning/resolve-checks'
@@ -102,9 +119,14 @@ const props = defineProps<{
 	rows: readonly ProjectFlagRunResult[]
 }>()
 
-const { labels, outcomes } = injectRunResults()
+const context = injectRunResults()
+const { labels } = context
 
 const search = ref('')
+const selectedFilters = defineModel<ProjectFilters>('filters', { default: () => ({}) })
+const filtering = computed(() =>
+	Object.values(selectedFilters.value).some((values) => values.length),
+)
 type SortKey = 'letThrough' | 'projects' | 'title'
 const sort = ref<SortKey>('letThrough')
 const sortOptions: ComboboxOption<SortKey>[] = [
@@ -153,7 +175,25 @@ function outcomeBar(
 	return { label, segments, summary }
 }
 
-const resultsById = computed(() => new Map(props.rows.map((row) => [row.project.id, row])))
+const reviewedProjects = computed(() =>
+	props.rows.flatMap((result) =>
+		labels.value.has(result.project.id) ? [filterableProject(result, context)] : [],
+	),
+)
+
+const filterCategories = computed(() =>
+	projectFilterCategories(reviewedProjects.value, { labelled: true, ruleFilter: false }),
+)
+
+/** Reviewed projects that pass the filters; the issue filter picks issues rather than projects. */
+const projectsById = computed(() => {
+	const { issue: _, ...filters } = selectedFilters.value
+	return new Map(
+		reviewedProjects.value
+			.filter((project) => matchesProjectFilters(project, filters))
+			.map((project) => [project.id, project]),
+	)
+})
 
 const allIssues = computed(() => {
 	const byIssue = new Map<string, string[]>()
@@ -164,46 +204,49 @@ const allIssues = computed(() => {
 			byIssue.set(issue, ids)
 		}
 	}
-	return [...byIssue].map(([issue, ids]) => {
-		const projects = ids.flatMap((id) => {
-			const result = resultsById.value.get(id)
-			if (!result) return []
-			const review = labels.value.get(id)!.review_outcome
-			const outcome = outcomes.value.get(id) ?? null
-			return [{ result, review, outcome, letThrough: isLetThrough(review, outcome) }]
+	const issueFilter = selectedFilters.value.issue ?? []
+	return [...byIssue]
+		.filter(([issue]) => !issueFilter.length || issueFilter.includes(issue))
+		.map(([issue, ids]) => {
+			const projects = ids.flatMap((id) => {
+				const project = projectsById.value.get(id)
+				if (!project) return []
+				const review = project.label!.review_outcome
+				const { result, outcome } = project
+				return [{ result, review, outcome, letThrough: isLetThrough(review, outcome) }]
+			})
+			const predicted = projects.filter((project) => project.outcome !== null)
+			const letThrough = projects.filter((project) => project.letThrough).length
+			const restricted = predicted.filter((project) => project.review !== 'approved').length
+			const title = issueTitles.get(issue) ?? issue
+			return {
+				id: issue,
+				title,
+				searchText: `${issue}\n${title}`.toLowerCase(),
+				projects: projects
+					.sort((a, b) => Number(b.letThrough) - Number(a.letThrough))
+					.map((project) => project.result),
+				bars: [
+					outcomeBar(
+						'Review',
+						predicted.map((project) => reviewAsOutcome[project.review]),
+						(count, outcome) =>
+							`${plural(count, 'project')} ${outcomeStyles[outcome].noun} by moderators`,
+					),
+					outcomeBar(
+						'Rules',
+						predicted.map((project) => project.outcome!),
+						(count, outcome) =>
+							`${plural(count, 'project')} would be ${outcomeStyles[outcome].noun} by the rules`,
+					),
+				],
+				letThrough,
+				restricted,
+				letThroughTooltip: restricted
+					? `${letThrough.toLocaleString('en-US')} of the ${plural(restricted, 'project')} moderators rejected or withheld for this issue`
+					: 'No rejected or withheld projects with a prediction',
+			}
 		})
-		const predicted = projects.filter((project) => project.outcome !== null)
-		const letThrough = projects.filter((project) => project.letThrough).length
-		const restricted = predicted.filter((project) => project.review !== 'approved').length
-		const title = issueTitles.get(issue) ?? issue
-		return {
-			id: issue,
-			title,
-			searchText: `${issue}\n${title}`.toLowerCase(),
-			projects: projects
-				.sort((a, b) => Number(b.letThrough) - Number(a.letThrough))
-				.map((project) => project.result),
-			bars: [
-				outcomeBar(
-					'Review',
-					predicted.map((project) => reviewAsOutcome[project.review]),
-					(count, outcome) =>
-						`${plural(count, 'project')} ${outcomeStyles[outcome].noun} by moderators`,
-				),
-				outcomeBar(
-					'Rules',
-					predicted.map((project) => project.outcome!),
-					(count, outcome) =>
-						`${plural(count, 'project')} would be ${outcomeStyles[outcome].noun} by the rules`,
-				),
-			],
-			letThrough,
-			restricted,
-			letThroughTooltip: restricted
-				? `${letThrough.toLocaleString('en-US')} of the ${plural(restricted, 'project')} moderators rejected or withheld for this issue`
-				: 'No rejected or withheld projects with a prediction',
-		}
-	})
 })
 type Issue = (typeof allIssues.value)[number]
 
@@ -232,7 +275,10 @@ const compare: Record<SortKey, (a: Issue, b: Issue) => number> = {
 const visibleIssues = computed(() => {
 	const term = search.value.trim().toLowerCase()
 	return allIssues.value
-		.filter((issue) => !term || issue.searchText.includes(term))
+		.filter(
+			(issue) =>
+				(!filtering.value || issue.projects.length) && (!term || issue.searchText.includes(term)),
+		)
 		.sort((a, b) => compare[sort.value](a, b) || a.id.localeCompare(b.id, 'en'))
 })
 </script>

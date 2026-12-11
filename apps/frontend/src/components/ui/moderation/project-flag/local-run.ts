@@ -1,5 +1,7 @@
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
-import { shallowRef } from 'vue'
+import { queryOptions } from '@tanstack/vue-query'
+
+import { dbDelete, dbGet, dbPut, LOCAL_FLAG_RUNS_STORE } from '~/services/moderation/db'
 
 import { tuningOutcomes } from './tuning/resolve-checks'
 
@@ -104,30 +106,109 @@ export function parseLocalRun(json: string) {
 		results.push(row)
 		if (record(row) && 'review_outcome' in row) labels.set(id, label(row, id))
 	}
-	return { id: data.id, local: { results, projects: [] }, labels }
+	return {
+		id: data.id,
+		startedAt: typeof data.started_at === 'string' ? data.started_at : null,
+		local: { results, projects: [] },
+		labels,
+	}
 }
 
 export type LoadedLocalRun = ReturnType<typeof parseLocalRun> & {
 	filename: string
-	previewId: string
+	/** ID of the saved copy in this browser. */
+	localId: string
 }
 
-/** The run file most recently opened from the run history, kept in memory for the local run page. */
-export const openedLocalRun = shallowRef<LoadedLocalRun>()
+/** A run file saved in this browser, as listed in the run history. */
+export interface LocalRunSummary {
+	localId: string
+	/** ID of the server run the file was exported from. */
+	runId: string
+	filename: string
+	/** When the exported run started, if the file records it. */
+	startedAt: string | null
+	savedAt: string
+	projects: number
+	reviewed: number
+}
 
-/** Reads a run export into memory. Throws a readable error when the file is not a valid run. */
-export async function openLocalRun(file: File) {
-	let run: ReturnType<typeof parseLocalRun>
+const LOCAL_RUNS_INDEX_KEY = 'index'
+
+export const localRunsKey = ['moderation', 'project-flag', 'local-runs'] as const
+
+function readableError(cause: unknown) {
+	if (cause instanceof SyntaxError) return 'The file contains invalid JSON.'
+	return cause instanceof Error ? cause.message : String(cause)
+}
+
+async function readLocalRun(file: Blob) {
 	try {
-		run = parseLocalRun(await file.text())
+		return parseLocalRun(await file.text())
 	} catch (cause) {
-		throw new Error(
-			cause instanceof SyntaxError
-				? 'The file contains invalid JSON.'
-				: cause instanceof Error
-					? cause.message
-					: String(cause),
-		)
+		throw new Error(readableError(cause))
 	}
-	openedLocalRun.value = { ...run, filename: file.name, previewId: `local-${crypto.randomUUID()}` }
+}
+
+async function localRunIndex() {
+	return (await dbGet<LocalRunSummary[]>(LOCAL_FLAG_RUNS_STORE, LOCAL_RUNS_INDEX_KEY)) ?? []
+}
+
+/** Run files saved in this browser, most recently saved first. */
+export function localRunsOptions() {
+	return queryOptions({
+		queryKey: localRunsKey,
+		queryFn: localRunIndex,
+		staleTime: Infinity,
+		enabled: import.meta.client,
+	})
+}
+
+/** A saved run file, read and checked again; null when it is no longer saved. */
+export function localRunOptions(localId: string) {
+	return queryOptions({
+		queryKey: [...localRunsKey, localId] as const,
+		shallow: true,
+		queryFn: async (): Promise<LoadedLocalRun | null> => {
+			const [summary] = (await localRunIndex()).filter((run) => run.localId === localId)
+			const file = await dbGet<Blob>(LOCAL_FLAG_RUNS_STORE, localId)
+			if (!summary || !file) return null
+			return { ...(await readLocalRun(file)), filename: summary.filename, localId }
+		},
+		staleTime: Infinity,
+		enabled: import.meta.client,
+	})
+}
+
+/** Reads a run export and saves it in this browser, replacing an earlier copy of the same file. Throws a readable error when the file is not a valid run. */
+export async function saveLocalRun(file: File): Promise<LoadedLocalRun> {
+	const run = await readLocalRun(file)
+	const index = await localRunIndex()
+	const replaced = index.filter((entry) => entry.runId === run.id && entry.filename === file.name)
+	const localId = crypto.randomUUID()
+	await dbPut(LOCAL_FLAG_RUNS_STORE, localId, file)
+	await dbPut(LOCAL_FLAG_RUNS_STORE, LOCAL_RUNS_INDEX_KEY, [
+		{
+			localId,
+			runId: run.id,
+			filename: file.name,
+			startedAt: run.startedAt,
+			savedAt: new Date().toISOString(),
+			projects: run.local.results.length,
+			reviewed: run.labels.size,
+		},
+		...index.filter((entry) => !replaced.includes(entry)),
+	] satisfies LocalRunSummary[])
+	await Promise.all(replaced.map((entry) => dbDelete(LOCAL_FLAG_RUNS_STORE, entry.localId)))
+	return { ...run, filename: file.name, localId }
+}
+
+export async function removeLocalRun(localId: string) {
+	const index = await localRunIndex()
+	await dbPut(
+		LOCAL_FLAG_RUNS_STORE,
+		LOCAL_RUNS_INDEX_KEY,
+		index.filter((entry) => entry.localId !== localId),
+	)
+	await dbDelete(LOCAL_FLAG_RUNS_STORE, localId)
 }

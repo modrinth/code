@@ -33,6 +33,7 @@
 			<ProjectTable
 				v-if="activeTab === 'projects'"
 				:key="focusKey"
+				v-model:filters="filters"
 				:rows="focusedRows"
 				:initial-expanded="projectId"
 				:empty-message="emptyMessage"
@@ -40,9 +41,10 @@
 			/>
 			<RuleList v-else-if="activeTab === 'rules'" :rows="rows" :original-rows="originalRows" />
 			<FlagList v-else-if="activeTab === 'flags'" :rows="rows" :original-rows="originalRows" />
-			<RecordedIssues v-else-if="activeTab === 'issues'" :rows="rows" />
+			<RecordedIssues v-else-if="activeTab === 'issues'" v-model:filters="filters" :rows="rows" />
 			<ProjectTable
 				v-else-if="activeTab === 'errors'"
+				v-model:filters="filters"
 				:rows="errorRows"
 				show-error
 				empty-message="No scan errors."
@@ -54,7 +56,7 @@
 <script setup lang="ts">
 import type { Labrinth, ProjectFlagRun, ProjectFlagRunResult } from '@modrinth/api-client'
 import { LoaderCircleIcon } from '@modrinth/assets'
-import { Button, injectModrinthClient, Tabs } from '@modrinth/ui'
+import { Button, injectModrinthClient, Tabs, useLoadingBarToken } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
@@ -71,6 +73,13 @@ import { isTuningRun } from '../tuning/run-preview'
 import { useRunTuning } from '../tuning/use-run-tuning'
 import { provideRunResults, type RunResultsTab } from './context'
 import FlagList from './flag-list.vue'
+import {
+	filtersFromQuery,
+	filtersToQuery,
+	type ProjectFilters,
+	sameFilters,
+	withoutFilterQuery,
+} from './project-filters'
 import ProjectTable from './project-table.vue'
 import RuleList from './rule-list.vue'
 
@@ -94,6 +103,21 @@ const emit = defineEmits<{
 	selectProject: [id: string | undefined]
 }>()
 const client = injectModrinthClient()
+const route = useRoute()
+const router = useRouter()
+
+/** The open tab's filters, kept in the URL so they survive reloads and shared links. */
+const filters = computed<ProjectFilters>({
+	get: (previous) => {
+		const next = filtersFromQuery(route.query)
+		return previous && sameFilters(previous, next) ? previous : next
+	},
+	set: (value) =>
+		router.replace({
+			query: { ...withoutFilterQuery(route.query), ...filtersToQuery(value) },
+			hash: route.hash,
+		}),
+})
 
 const allResults = useQuery(
 	computed(() => ({
@@ -107,6 +131,7 @@ const { data: progress } = useQuery(
 const rawResults = computed(() => props.local?.results ?? allResults.data.value?.results)
 const isPending = computed(() => !props.local && allResults.isPending.value)
 const isError = computed(() => !props.local && allResults.isError.value)
+useLoadingBarToken(isPending)
 
 const tuningRun = computed(() => isTuningRun(rawResults.value ?? []))
 const tuning = useRunTuning(() => props.run.id, rawResults, tuningRun, !props.imported)

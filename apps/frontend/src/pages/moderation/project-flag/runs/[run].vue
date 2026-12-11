@@ -147,6 +147,7 @@ import ProjectFlagRunCountBadges from '~/components/ui/moderation/project-flag/r
 import { formatDate } from '~/components/ui/moderation/project-flag/run-format'
 import type { RunResultsTab } from '~/components/ui/moderation/project-flag/run-results/context'
 import ProjectFlagRunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'
+import { withoutFilterQuery } from '~/components/ui/moderation/project-flag/run-results/project-filters'
 import ProjectFlagScanBadge from '~/components/ui/moderation/project-flag/scan-badge.vue'
 import ScanErrorBadge from '~/components/ui/moderation/project-flag/scan-error-badge.vue'
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
@@ -202,7 +203,7 @@ const selectedProjectId = computed(() =>
 
 function showTab(tab: RunResultsTab) {
 	return router.replace({
-		query: { ...route.query, tab, project: undefined },
+		query: { ...withoutFilterQuery(route.query), tab, project: undefined },
 		hash: route.hash,
 	})
 }

@@ -190,22 +190,13 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
-import {
-	CheckIcon,
-	ChevronRightIcon,
-	CopyIcon,
-	ExternalIcon,
-	ScaleIcon,
-	SearchIcon,
-	XIcon,
-} from '@modrinth/assets'
+import { ChevronRightIcon, CopyIcon, ExternalIcon, ScaleIcon, SearchIcon } from '@modrinth/assets'
 import {
 	Avatar,
 	Button,
 	ButtonLink,
 	CopyLinkButton,
 	DropdownFilterBar,
-	type DropdownFilterBarCategory,
 	injectNotificationManager,
 	Input,
 	Pagination,
@@ -213,25 +204,24 @@ import {
 	Table,
 	type TableColumn,
 } from '@modrinth/ui'
-import type { Component } from 'vue'
 
 import { issueTitles } from '../issue-titles'
-import type { ReviewLabel } from '../local-run'
 import OutcomeBadge from '../outcome-badge.vue'
-import { type ReviewMatch, reviewMatch } from '../review-correctness'
-import { type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
+import { tuningOutcomes } from '../tuning/resolve-checks'
 import { tuningOutcomeLabels } from '../tuning/run-preview'
 import ColumnHeader from './column-header.vue'
-import {
-	injectRunResults,
-	plural,
-	type RuleResult,
-	ruleResult,
-	ruleResultLabels,
-	ruleResults,
-	spacedColumns,
-} from './context'
+import { injectRunResults, plural, spacedColumns } from './context'
 import ProjectDetail from './project-detail.vue'
+import {
+	type FilterableProject,
+	filterableProject,
+	matchesProjectFilters,
+	matchOrder,
+	matchStyles,
+	projectFilterCategories,
+	type ProjectFilters,
+	reviewOrder,
+} from './project-filters'
 import TruncatedText from './truncated-text.vue'
 
 const PAGE_SIZE = 50
@@ -254,12 +244,13 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ expand: [projectId: string | undefined] }>()
 
-const { labels, outcomes, originalOutcomes, tuningRun, readOnly } = injectRunResults()
+const context = injectRunResults()
+const { labels, tuningRun, readOnly } = context
 const { addNotification } = injectNotificationManager()
 
 const labelled = computed(() => labels.value.size > 0)
 const search = ref('')
-const selectedFilters = ref<Record<string, string[]>>({})
+const selectedFilters = defineModel<ProjectFilters>('filters', { default: () => ({}) })
 const sortColumn = ref<string>()
 const sortDirection = ref<SortDirection>('asc')
 const page = ref(1)
@@ -272,48 +263,18 @@ function toggle(id: string) {
 	emit('expand', next.has(id) ? id : undefined)
 }
 
-const reviewLabels: Record<ReviewLabel['review_outcome'], string> = {
-	rejected: 'Rejected',
-	withheld: 'Withheld',
-	approved: 'Approved',
-}
-const reviewOrder = Object.keys(reviewLabels) as ReviewLabel['review_outcome'][]
-
-const matchStyles: Record<ReviewMatch, { label: string; icon: Component; class: string }> = {
-	let_through: { label: 'Let through', icon: XIcon, class: 'text-red' },
-	too_strict: { label: 'Too strict', icon: XIcon, class: 'text-orange' },
-	matches: { label: 'Matches', icon: CheckIcon, class: 'text-green' },
-}
-const matchOrder = Object.keys(matchStyles) as ReviewMatch[]
-
-type Row = {
-	id: string
-	result: ProjectFlagRunResult
-	label: ReviewLabel | undefined
-	outcome: TuningOutcome | null
-	original: TuningOutcome | null | undefined
-	match: ReviewMatch | null
-	flagKeys: Set<string>
+type Row = FilterableProject & {
 	flagNames: string[]
 	issueTitles: string[]
-	ruleResult: RuleResult | undefined
 }
 
 const allRows = computed<Row[]>(() =>
 	props.rows.map((result) => {
-		const id = result.project.id
-		const label = labels.value.get(id)
+		const row = filterableProject(result, context, props.ruleId)
 		return {
-			id,
-			result,
-			label,
-			outcome: outcomes.value.get(id) ?? null,
-			original: originalOutcomes.value?.get(id),
-			match: label ? reviewMatch(label.review_outcome, outcomes.value.get(id) ?? null) : null,
-			flagKeys: new Set(result.effective_flags.map((flag) => flag.key)),
+			...row,
 			flagNames: [...new Set(result.effective_flags.map((flag) => flag.name ?? flag.key))],
-			issueTitles: (label?.issue_ids ?? []).map((issue) => issueTitles.get(issue) ?? issue),
-			ruleResult: props.ruleId ? ruleResult(result, props.ruleId) : undefined,
+			issueTitles: (row.label?.issue_ids ?? []).map((issue) => issueTitles.get(issue) ?? issue),
 		}
 	}),
 )
@@ -349,163 +310,19 @@ const columns = computed<TableColumn[]>(() =>
 	]),
 )
 
-function countOptions(counts: Map<string, number>, label: (value: string) => string) {
-	return [...counts]
-		.map(([value, count]) => ({
-			value,
-			label: `${label(value)} (${count.toLocaleString('en-US')})`,
-		}))
-		.sort((a, b) => a.label.localeCompare(b.label, 'en'))
-}
-
-function tally<T>(rows: Row[], values: (row: Row) => Iterable<T>) {
-	const counts = new Map<T, number>()
-	for (const row of rows)
-		for (const value of values(row)) counts.set(value, (counts.get(value) ?? 0) + 1)
-	return counts
-}
-
-const filterCategories = computed(() => {
-	const rows = allRows.value
-	const flagNames = new Map(
-		rows.flatMap((row) =>
-			row.result.effective_flags.map((flag) => [flag.key, flag.name ?? flag.key]),
-		),
-	)
-	const categories: DropdownFilterBarCategory[] = [
-		{
-			key: 'flagged',
-			label: 'Flagged',
-			options: countOptions(
-				tally(rows, (row) => [
-					row.result.error !== null ? 'error' : row.flagKeys.size ? 'yes' : 'no',
-				]),
-				(value) => ({ yes: 'Flagged', no: 'Not flagged', error: 'Scan error' })[value]!,
-			),
-		},
-		{
-			key: 'flag',
-			label: 'Flags',
-			options: countOptions(
-				tally(rows, (row) => row.flagKeys),
-				(key) => (flagNames.get(key) === key ? key : `${flagNames.get(key)} · ${key}`),
-			),
-			searchable: true,
-			searchPlaceholder: 'Search flags…',
-			submenuClass: 'w-[500px]',
-		},
-		{
-			key: 'outcome',
-			label: 'Rules outcome',
-			options: tuningOutcomes.flatMap((outcome) => {
-				const count = rows.filter((row) => row.outcome === outcome).length
-				return count
-					? [
-							{
-								value: outcome,
-								label: `${tuningOutcomeLabels[outcome]} (${count.toLocaleString('en-US')})`,
-							},
-						]
-					: []
-			}),
-		},
-	]
-	if (labelled.value) {
-		categories.push(
-			{
-				key: 'review',
-				label: 'Review outcome',
-				options: reviewOrder.flatMap((review) => {
-					const count = rows.filter((row) => row.label?.review_outcome === review).length
-					return count
-						? [
-								{
-									value: review,
-									label: `${reviewLabels[review]} (${count.toLocaleString('en-US')})`,
-								},
-							]
-						: []
-				}),
-			},
-			{
-				key: 'issue',
-				label: 'Issues',
-				options: countOptions(
-					tally(rows, (row) => row.label?.issue_ids ?? []),
-					(issue) => issueTitles.get(issue) ?? issue,
-				),
-				searchable: true,
-				searchPlaceholder: 'Search issues…',
-				submenuClass: 'w-[500px]',
-			},
-		)
-	}
-	if (props.ruleId) {
-		categories.unshift({
-			key: 'rule',
-			label: 'This rule',
-			options: ruleResults.flatMap((result) => {
-				const count = rows.filter((row) => row.ruleResult === result).length
-				return count
-					? [
-							{
-								value: result,
-								label: `${ruleResultLabels[result]} (${count.toLocaleString('en-US')})`,
-							},
-						]
-					: []
-			}),
-		})
-	}
-	const compare = new Map<string, number>()
-	for (const row of rows) {
-		if (row.match) compare.set(row.match, (compare.get(row.match) ?? 0) + 1)
-		if (row.original !== undefined && row.original !== row.outcome) {
-			compare.set('changed', (compare.get('changed') ?? 0) + 1)
-		}
-	}
-	if (compare.size) {
-		categories.push({
-			key: 'compare',
-			label: 'Compare',
-			options: countOptions(compare, (value) =>
-				value === 'changed'
-					? 'Outcome changed by tuning'
-					: value === 'matches'
-						? 'Matches review'
-						: matchStyles[value as ReviewMatch].label,
-			),
-		})
-	}
-	return categories.filter((category) => category.options.length > 0)
-})
-
-const matchers: Record<string, (row: Row, value: string) => boolean> = {
-	flagged: (row, value) =>
-		value === 'error'
-			? row.result.error !== null
-			: row.result.error === null && (value === 'yes') === row.flagKeys.size > 0,
-	flag: (row, value) => row.flagKeys.has(value),
-	rule: (row, value) => row.ruleResult === value,
-	outcome: (row, value) => row.outcome === value,
-	review: (row, value) => row.label?.review_outcome === value,
-	issue: (row, value) => row.label?.issue_ids?.includes(value) ?? false,
-	compare: (row, value) => {
-		if (value === 'changed') return row.original !== undefined && row.original !== row.outcome
-		return row.match === value
-	},
-}
+const filterCategories = computed(() =>
+	projectFilterCategories(allRows.value, { labelled: labelled.value, ruleFilter: !!props.ruleId }),
+)
 
 const filteredRows = computed(() => {
 	const term = search.value.trim().toLowerCase()
-	const filters = Object.entries(selectedFilters.value).filter(([, values]) => values.length)
 	return allRows.value.filter(
 		(row) =>
 			(!term ||
 				row.result.project.title.toLowerCase().includes(term) ||
 				row.result.project.slug?.toLowerCase().includes(term) ||
 				row.id.toLowerCase().includes(term)) &&
-			filters.every(([key, values]) => values.some((value) => matchers[key]?.(row, value))),
+			matchesProjectFilters(row, selectedFilters.value),
 	)
 })
 
