@@ -504,6 +504,7 @@ a:not(.no-click-animation),
 	background-color: var(--surface-3);
 	border-radius: var(--radius-lg);
 	border: 1px solid var(--surface-4);
+	box-shadow: var(--shadow-card);
 
 	margin-bottom: var(--gap-md);
 	outline: 2px solid transparent;

@@ -3,7 +3,7 @@
 		:role="selectable ? 'radio' : undefined"
 		:aria-checked="selectable ? selected : undefined"
 		:tabindex="selectable ? 0 : undefined"
-		class="grid items-center gap-3 rounded-2xl border border-solid px-3 py-3 transition-all"
+		class="card-surface grid items-center gap-3 px-3 py-3 shadow-none transition-all"
 		:class="{
 			'grid-cols-[min-content_minmax(0,1fr)_min-content]': selectable,
 			'grid-cols-[minmax(0,1fr)_min-content]': !selectable,

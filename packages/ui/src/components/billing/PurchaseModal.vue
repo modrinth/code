@@ -161,6 +161,7 @@
 					</div>
 					<Admonition
 						v-else-if="customOutOfStock && customMatchingProduct"
+						class="shadow-none"
 						type="info"
 						header="This plan is currently out of stock"
 					>
@@ -168,7 +169,12 @@
 						<a :href="outOfStockUrl" class="underline" target="_blank">out of capacity</a>
 						for your selected RAM amount. Please try again later, or try a different amount.
 					</Admonition>
-					<Admonition v-else type="info" header="We can't seem to find your selected plan">
+					<Admonition
+						v-else
+						class="shadow-none"
+						type="info"
+						header="We can't seem to find your selected plan"
+					>
 						We are currently unable to find a server for your selected RAM amount. Please try again
 						later, or try a different amount.
 					</Admonition>

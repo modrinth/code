@@ -1,5 +1,5 @@
 <template>
-	<div class="overflow-hidden rounded-2xl border border-solid border-surface-4">
+	<div class="card-surface bg-transparent overflow-hidden">
 		<div
 			v-if="hasHeaderSlot"
 			class="border-solid border-0 border-b border-surface-4 bg-surface-3 p-4"

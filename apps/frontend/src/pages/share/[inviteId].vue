@@ -128,7 +128,7 @@
 				<span class="pl-3 font-medium text-primary">{{
 					formatMessage(messages.knowThisUser)
 				}}</span>
-				<Admonition type="neutral" class="shadow-card !text-primary">
+				<Admonition type="neutral" class="!text-primary shadow-card">
 					<template #icon="{ iconClass }">
 						<CircleAlertIcon :class="[...iconClass, '!text-orange']" />
 					</template>

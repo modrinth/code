@@ -118,7 +118,7 @@
 				</template>
 				<template v-if="hasProjectOptions" #bottom>
 					<DownloadsThresholdInput
-						class="border-0 border-t border-solid border-surface-5 px-6 py-2.5"
+						class="border-0 border-t border-solid border-surface-4 px-6 py-2.5"
 						:label="formatMessage(analyticsMessages.projectsAbove)"
 						:input-aria-label="formatMessage(analyticsMessages.projectDownloadsThresholdAria)"
 						:threshold="projectDownloadsThreshold"
@@ -342,7 +342,7 @@
 						</template>
 						<template v-if="hasProjectOptions" #bottom>
 							<DownloadsThresholdInput
-								class="border-0 border-t border-solid border-surface-5 px-6 py-2.5"
+								class="border-0 border-t border-solid border-surface-4 px-6 py-2.5"
 								:label="formatMessage(analyticsMessages.projectsAbove)"
 								:input-aria-label="formatMessage(analyticsMessages.projectDownloadsThresholdAria)"
 								:threshold="projectDownloadsThreshold"

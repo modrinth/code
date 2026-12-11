@@ -15,11 +15,20 @@
 				<p v-if="description || $slots.description" class="m-0 text-primary">
 					<slot name="description">{{ description }}</slot>
 				</p>
-				<Admonition type="warning" :header="formatMessage(messages.unknownFilesWarning)">
+				<Admonition
+					class="shadow-none"
+					type="warning"
+					:header="formatMessage(messages.unknownFilesWarning)"
+				>
 					{{ externalWarningDescription || formatMessage(messages.unknownFilesDescription) }}
 				</Admonition>
 			</template>
-			<Admonition v-else :type="hasUnknownContent ? 'warning' : 'info'" :header="admonitionHeader">
+			<Admonition
+				v-else
+				class="shadow-none"
+				:type="hasUnknownContent ? 'warning' : 'info'"
+				:header="admonitionHeader"
+			>
 				<div class="flex flex-col gap-2">
 					<span>
 						<slot name="description">{{ description }}</slot>

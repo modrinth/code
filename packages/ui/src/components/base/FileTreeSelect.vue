@@ -2,7 +2,10 @@
 	<div class="flex w-full min-w-0 flex-col gap-2">
 		<div
 			class="flex w-full min-w-0 flex-col overflow-clip"
-			:class="{ 'rounded-[20px] border border-solid border-surface-4 shadow-sm': !flush }"
+			:class="{
+				'rounded-[20px] border border-solid border-surface-4': !flush,
+				'shadow-sm': !flush && !noShadow,
+			}"
 		>
 			<div
 				class="flex w-full min-w-0 select-none flex-row items-center justify-between bg-surface-3 p-3 font-medium"
@@ -285,6 +288,7 @@ const props = withDefaults(
 		showSize?: boolean
 		showModified?: boolean
 		flush?: boolean
+		noShadow?: boolean
 	}>(),
 	{
 		items: () => [],
@@ -293,6 +297,7 @@ const props = withDefaults(
 		showSize: true,
 		showModified: true,
 		flush: false,
+		noShadow: false,
 	},
 )
 

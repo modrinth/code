@@ -197,7 +197,7 @@ defineExpose({ show, hide })
 			</div>
 			<Accordion
 				v-if="hasMultipleFiles"
-				class="w-full bg-surface-4 border border-solid border-surface-5 rounded-2xl overflow-clip"
+				class="card-surface w-full bg-surface-4 border-surface-5 shadow-none overflow-clip"
 				button-class="p-4 w-full border-b border-solid border-b-surface-5 bg-surface-2 -mb-px hover:brightness-[--hover-brightness] group"
 				open-by-default
 			>

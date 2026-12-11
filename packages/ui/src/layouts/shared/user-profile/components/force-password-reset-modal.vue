@@ -7,7 +7,11 @@
 		max-width="500px"
 	>
 		<div class="flex flex-col gap-4">
-			<Admonition type="critical" :header="formatMessage(messages.admonitionTitle)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.admonitionTitle)"
+			>
 				{{ formatMessage(messages.admonitionBody, { username: user.username }) }}
 			</Admonition>
 

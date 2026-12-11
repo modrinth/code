@@ -195,6 +195,7 @@ defineExpose({ confirmChange, confirmDelete, confirmDesync })
 			</p>
 			<Admonition
 				v-else
+				class="shadow-none"
 				type="warning"
 				:header="
 					formatMessage(removingResourcePacks ? messages.resourcePackHeader : messages.title, {
@@ -208,7 +209,7 @@ defineExpose({ confirmChange, confirmDelete, confirmDesync })
 				<div
 					v-for="item in items"
 					:key="item.id"
-					class="rounded-xl border border-solid border-surface-4 bg-surface-2 p-4"
+					class="card-surface rounded-xl bg-surface-2 p-4 shadow-none"
 				>
 					<ContentCardItem
 						:project="

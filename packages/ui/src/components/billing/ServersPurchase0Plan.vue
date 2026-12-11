@@ -197,7 +197,7 @@ function selectCustom() {
 		<!-- Small -->
 		<div
 			v-if="plansByRam.small && smallPrice"
-			class="flex flex-col gap-4 rounded-2xl bg-surface-2 border-2 border-solid border-transparent p-5 h-full"
+			class="card-surface shadow-none flex flex-col gap-4 bg-surface-2 border-2 border-transparent p-5 h-full"
 		>
 			<div>
 				<div class="text-3xl font-semibold text-contrast leading-none">
@@ -252,7 +252,7 @@ function selectCustom() {
 			</div>
 
 			<div
-				class="w-full flex flex-col gap-4 rounded-2xl bg-brand-inverted border-brand-highlight border border-solid p-5 h-full"
+				class="card-surface shadow-none w-full flex flex-col gap-4 bg-brand-inverted border-brand-highlight p-5 h-full"
 				:style="{
 					backgroundImage:
 						'radial-gradient(86.12% 101.64% at 95.97% 94.07%, rgba(27, 217, 106, 0.23) 0%, rgba(14, 115, 56, 0.2) 100%)',
@@ -306,7 +306,7 @@ function selectCustom() {
 		<!-- Large -->
 		<div
 			v-if="plansByRam.large && largePrice"
-			class="flex flex-col gap-4 rounded-2xl bg-surface-2 border-2 border-solid border-transparent p-5 h-full"
+			class="card-surface shadow-none flex flex-col gap-4 bg-surface-2 border-2 border-transparent p-5 h-full"
 		>
 			<div>
 				<div class="text-3xl font-semibold text-contrast leading-none">
@@ -354,7 +354,7 @@ function selectCustom() {
 	<!-- Custom plan banner -->
 	<div
 		v-if="customStartingPrice"
-		class="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-surface-2 border-2 border-solid border-transparent p-5"
+		class="card-surface shadow-none mt-4 flex items-center justify-between gap-4 bg-surface-2 border-2 border-transparent p-5"
 	>
 		<div class="flex flex-col gap-1">
 			<div class="text-2xl font-semibold text-contrast">

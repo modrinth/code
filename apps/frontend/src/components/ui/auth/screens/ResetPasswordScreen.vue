@@ -4,7 +4,7 @@
 			{{ formatMessage(messages.longTitle) }}
 		</h1>
 		<template v-if="step === 'choose_method'">
-			<Admonition :type="'info'">
+			<Admonition class="shadow-none" :type="'info'">
 				<template #header>
 					<div class="-mb-2 flex flex-col gap-1.5 font-normal leading-normal">
 						<div>
@@ -47,7 +47,7 @@
 			</Button>
 		</template>
 		<template v-else-if="step === 'passed_challenge'">
-			<Admonition :type="'info'">
+			<Admonition class="shadow-none" :type="'info'">
 				<template #header>
 					<div class="-mb-2 flex flex-col gap-1.5 font-normal leading-normal">
 						<div>

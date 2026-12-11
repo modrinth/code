@@ -48,13 +48,13 @@ const messages = defineMessages({
 </script>
 
 <template>
-	<div class="flex flex-col gap-6">
+	<div class="flex flex-col gap-4">
 		<div
-			v-for="(majorVersion, index) in JAVA_MAJOR_VERSIONS"
+			v-for="majorVersion in JAVA_MAJOR_VERSIONS"
 			:key="`java-${majorVersion}`"
 			class="flex flex-col gap-2.5"
 		>
-			<h3 class="m-0 text-lg font-semibold text-contrast" :class="{ 'mt-4': index !== 0 }">
+			<h3 class="m-0 text-lg font-semibold text-contrast">
 				{{ formatMessage(messages.javaLocation, { version: majorVersion }) }}
 			</h3>
 			<JavaSelector

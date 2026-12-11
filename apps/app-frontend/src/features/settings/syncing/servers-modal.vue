@@ -365,7 +365,7 @@ defineExpose({ show })
 						:data="filteredSyncedServerRows"
 						row-key="id"
 						table-min-width="44rem"
-						class="!rounded-none !border-0"
+						class="!rounded-none !border-0 shadow-none"
 					>
 						<template #cell-server="{ row }">
 							<div class="flex min-w-0 items-center gap-3">

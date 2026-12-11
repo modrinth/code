@@ -18,7 +18,7 @@
 				</p>
 
 				<div class="grid gap-4" :class="{ 'sm:grid-cols-[3fr_2fr]': region }">
-					<div class="bg-surface-2 p-4 rounded-2xl">
+					<div class="card-surface border-0 shadow-none bg-surface-2 p-4">
 						<div class="flex items-center gap-2 mb-3">
 							<ModrinthServersIcon class="flex h-5 w-fit" />
 							<TagItem>{{ planName }}</TagItem>
@@ -33,7 +33,7 @@
 					</div>
 					<div
 						v-if="region"
-						class="bg-surface-2 p-4 rounded-2xl flex flex-col gap-2 items-center justify-center"
+						class="card-surface border-0 shadow-none bg-surface-2 p-4 flex flex-col gap-2 items-center justify-center"
 					>
 						<img
 							v-if="regionFlag"
@@ -51,13 +51,13 @@
 
 				<div
 					v-if="previewError"
-					class="mt-4 p-4 rounded-2xl bg-surface-2 text-sm text-red leading-relaxed"
+					class="card-surface border-0 shadow-none mt-4 p-4 bg-surface-2 text-sm text-red leading-relaxed"
 				>
 					{{ formatMessage(messages.previewError) }}
 				</div>
 				<ExpandableInvoiceTotal
 					v-else
-					class="mt-4"
+					class="mt-4 shadow-none"
 					:period="period"
 					:currency="currency"
 					:loading="loadingPreview"
@@ -78,7 +78,9 @@
 					"
 				/>
 
-				<div class="mt-2 flex items-center pl-4 pr-2 py-3 bg-bg rounded-2xl gap-2 text-secondary">
+				<div
+					class="card-surface border-0 shadow-none mt-2 flex items-center pl-4 pr-2 py-3 bg-bg gap-2 text-secondary"
+				>
 					<template v-if="loadingPreview && !paymentMethod">
 						<SpinnerIcon class="animate-spin" />
 					</template>

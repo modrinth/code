@@ -18,12 +18,12 @@
 			:class="[
 				indeterminate
 					? small
-						? 'h-0.5 w-2.5 translate-x-[11px] bg-black/90'
-						: 'h-0.5 w-3 translate-x-[14px] bg-black/90'
+						? 'h-0.5 w-2.5 translate-x-[11px] bg-brand-inverted'
+						: 'h-0.5 w-3 translate-x-[14px] bg-brand-inverted'
 					: modelValue
 						? small
-							? 'h-3 w-3 translate-x-[20px] bg-black/90'
-							: 'h-4 w-4 translate-x-[24px] bg-black/90'
+							? 'h-3 w-3 translate-x-[20px] bg-brand-inverted'
+							: 'h-4 w-4 translate-x-[24px] bg-brand-inverted'
 						: small
 							? 'h-3 w-3 bg-gray'
 							: 'h-4 w-4 bg-gray',

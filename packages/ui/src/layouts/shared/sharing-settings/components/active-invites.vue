@@ -86,6 +86,7 @@ const columns = computed<TableColumn<'id' | 'uses' | 'expiration' | 'actions'>[]
 		</h3>
 		<Admonition
 			v-if="ctx.error.value"
+			:class="{ 'shadow-none': isApp }"
 			type="critical"
 			:header="formatMessage(messages.invitesError)"
 		>
@@ -96,8 +97,8 @@ const columns = computed<TableColumn<'id' | 'uses' | 'expiration' | 'actions'>[]
 				<div
 					v-for="invite in ctx.invites.value"
 					:key="invite.id"
-					class="flex flex-col gap-3 rounded-[20px] border border-solid border-surface-5 p-4"
-					:class="isApp ? 'bg-surface-3' : 'bg-surface-2'"
+					class="card-surface flex flex-col gap-3 rounded-[20px] border-surface-5 p-4"
+					:class="{ 'bg-surface-2': !isApp, 'shadow-none': isApp }"
 				>
 					<div class="flex items-center justify-between gap-2">
 						<CopyCode :text="inviteUrl(invite.id)" :display-text="`/${invite.id}`" />
@@ -143,7 +144,7 @@ const columns = computed<TableColumn<'id' | 'uses' | 'expiration' | 'actions'>[]
 				:data="ctx.invites.value"
 				row-key="id"
 				table-min-width="36rem"
-				:class="ctx.invites.value.length > 0 ? 'hidden sm:block' : ''"
+				:class="[ctx.invites.value.length > 0 ? 'hidden sm:block' : '', { 'shadow-none': isApp }]"
 			>
 				<template #empty-state>
 					<div class="flex h-40 items-center justify-center text-secondary">
