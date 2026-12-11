@@ -84,7 +84,7 @@
 	<ShareModal ref="shareModal" header="Share Logs" link :social-buttons="false" />
 	<NewModal ref="deleteModal" header="Delete log file" :fade="'danger'" max-width="500px">
 		<div class="flex flex-col gap-6">
-			<Admonition type="critical" header="This is irreversible">
+			<Admonition class="shadow-none" type="critical" header="This is irreversible">
 				Deleting this log file cannot be undone. Are you sure you want to continue?
 			</Admonition>
 		</div>

@@ -126,7 +126,9 @@
 					class="absolute right-14 top-0 hidden max-w-[360px] lg:block"
 				/>
 				<div class="relative grid w-full grid-cols-1 gap-8 lg:grid-cols-2">
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
 							width="24"
@@ -151,7 +153,9 @@
 						</h3>
 					</div>
 
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<TagIcon tag="fabric" enforce-type="loader" class="size-8 text-brand" />
 						<h2 class="m-0 text-lg font-bold">{{ formatMessage(messages.yourFavoriteMods) }}</h2>
 						<h3 class="m-0 text-base font-normal text-secondary">
@@ -167,7 +171,7 @@
 					/>
 				</div>
 				<div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-3">
-					<div class="flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div class="card-surface flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12">
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
 							width="24"
@@ -191,7 +195,9 @@
 						</h3>
 					</div>
 
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
 							width="24"
@@ -219,7 +225,9 @@
 						</h3>
 					</div>
 
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<ServerIcon class="size-8 text-brand" />
 						<h2 class="m-0 text-lg font-bold">{{ formatMessage(messages.consistentlyFast) }}</h2>
 						<h3 class="m-0 text-base font-normal text-secondary">
@@ -255,7 +263,9 @@
 				/>
 				<div class="grid grid-cols-1 gap-9 lg:grid-cols-2">
 					<div class="grid w-full grid-cols-1 gap-8">
-						<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+						<div
+							class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
 								width="24"
@@ -288,7 +298,9 @@
 								>.modrinth.gg
 							</div>
 						</div>
-						<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+						<div
+							class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
 								width="24"
@@ -338,7 +350,9 @@
 					</div>
 				</div>
 				<div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-2">
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<TerminalSquareIcon class="size-8 text-brand" />
 						<h2 class="m-0 text-lg font-bold">
 							{{ formatMessage(messages.powerfulConsole) }}
@@ -347,7 +361,9 @@
 							{{ formatMessage(messages.powerfulConsoleDescription) }}
 						</h3>
 					</div>
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
 							width="24"
@@ -377,14 +393,18 @@
 				</div>
 
 				<div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-2">
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<TransferIcon class="size-8 text-brand" />
 						<h2 class="m-0 text-lg font-bold">{{ formatMessage(messages.sftpAccess) }}</h2>
 						<h3 class="m-0 text-base font-normal text-secondary">
 							{{ formatMessage(messages.sftpAccessDescription) }}
 						</h3>
 					</div>
-					<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+					<div
+						class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+					>
 						<VersionIcon class="size-8 text-brand" />
 						<h2 class="m-0 text-lg font-bold">{{ formatMessage(messages.advancedNetworking) }}</h2>
 						<h3 class="m-0 text-base font-normal text-secondary">
@@ -392,7 +412,9 @@
 						</h3>
 					</div>
 				</div>
-				<div class="relative flex flex-col gap-4 rounded-2xl bg-bg p-6 text-left md:p-12">
+				<div
+					class="card-surface relative flex flex-col gap-4 border-0 bg-surface-1 p-6 text-left md:p-12"
+				>
 					<h1 class="m-0 text-lg font-bold">{{ formatMessage(messages.faqHeading) }}</h1>
 					<div class="details-hide flex flex-col gap-1">
 						<details nav-hash="cpus" class="group" :open="$route.hash === '#cpus'">
@@ -592,7 +614,7 @@
 				</ul>
 
 				<div
-					class="mb-24 flex w-full flex-col items-start justify-between gap-4 rounded-2xl bg-bg p-8 text-left lg:flex-row lg:gap-0"
+					class="card-surface mb-24 flex w-full flex-col items-start justify-between gap-4 border-0 bg-surface-1 p-8 text-left lg:flex-row lg:gap-0"
 				>
 					<div class="flex flex-col gap-4">
 						<h1 class="m-0">{{ formatMessage(messages.knowWhatYouNeed) }}</h1>

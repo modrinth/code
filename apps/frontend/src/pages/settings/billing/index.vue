@@ -1,10 +1,6 @@
 <template>
 	<div class="flex flex-col gap-8">
-		<div
-			v-if="queryErrors.length"
-			role="alert"
-			class="flex flex-col gap-2 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
-		>
+		<div v-if="queryErrors.length" role="alert" class="card-surface flex flex-col gap-2 p-4">
 			<strong>{{ formatMessage(messages.loadError) }}</strong>
 			<p v-for="(error, index) in queryErrors" :key="index" class="m-0">
 				{{ getApiErrorMessage(error) }}
@@ -36,7 +32,7 @@
 					v-for="i in 2"
 					:key="`subscription-skeleton-${i}`"
 					aria-hidden="true"
-					class="flex flex-wrap justify-between gap-4 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+					class="card-surface flex flex-wrap justify-between gap-4 p-4"
 				>
 					<div class="flex flex-col gap-3">
 						<div
@@ -73,7 +69,7 @@
 				</div>
 			</div>
 			<div v-else class="flex flex-col gap-3">
-				<div class="rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4">
+				<div class="card-surface p-4">
 					<ConfirmModal
 						ref="modalCancel"
 						:title="formatMessage(cancelModalMessages.title)"
@@ -298,7 +294,7 @@
 					<div
 						v-for="subscription in pyroSubscriptions"
 						:key="subscription.id"
-						class="overflow-hidden rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+						class="card-surface overflow-hidden p-4"
 					>
 						<div class="flex flex-col justify-between gap-4">
 							<div class="flex flex-col gap-4">
@@ -616,7 +612,7 @@
 					v-for="i in 2"
 					:key="`payment-method-skeleton-${i}`"
 					aria-hidden="true"
-					class="flex items-center gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+					class="card-surface flex items-center gap-3 p-4"
 				>
 					<div
 						class="size-12 shrink-0 animate-pulse rounded-xl bg-surface-4 motion-reduce:animate-none"
@@ -634,17 +630,14 @@
 					/>
 				</div>
 			</div>
-			<div
-				v-else-if="paymentMethods.length === 0"
-				class="rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4 text-secondary"
-			>
+			<div v-else-if="paymentMethods.length === 0" class="card-surface p-4 text-secondary">
 				{{ formatMessage(messages.paymentMethodNone) }}
 			</div>
 			<div v-else class="flex flex-col gap-3">
 				<div
 					v-for="method in paymentMethods"
 					:key="method.id"
-					class="flex items-center justify-between gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+					class="card-surface flex items-center justify-between gap-3 p-4"
 				>
 					<div class="flex min-w-0 items-center gap-3">
 						<div

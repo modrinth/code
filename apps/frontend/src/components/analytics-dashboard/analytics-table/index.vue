@@ -1,5 +1,5 @@
 <template>
-	<div class="relative overflow-hidden rounded-2xl">
+	<div class="card-surface relative overflow-hidden border-0 bg-transparent">
 		<PageLoadingBar :loading="isDataLoading" />
 		<Table
 			v-model:selected-ids="tableSelectedGraphDatasetIds"

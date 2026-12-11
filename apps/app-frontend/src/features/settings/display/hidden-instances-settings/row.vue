@@ -59,7 +59,7 @@ const messages = defineMessages({
 
 <template>
 	<div
-		class="flex cursor-pointer items-center gap-3 rounded-[20px] bg-surface-3 p-3 -outline-offset-2 transition-[filter] hover:brightness-110 focus-visible:!outline-2"
+		class="card-surface shadow-none border-0 flex cursor-pointer items-center gap-3 rounded-[20px] p-3 -outline-offset-2 transition-[filter] hover:brightness-110 focus-visible:!outline-2"
 		role="button"
 		tabindex="0"
 		:aria-label="

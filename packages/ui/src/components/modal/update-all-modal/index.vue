@@ -468,7 +468,7 @@ defineExpose({ show, hide })
 								<div
 									v-for="row in rows"
 									:key="row.id"
-									class="min-w-0 rounded-2xl border border-solid border-surface-5 bg-surface-2 p-4"
+									class="card-surface min-w-0 border-surface-5 bg-surface-2 shadow-none p-4"
 									role="group"
 									:aria-label="row.project.title"
 									:class="

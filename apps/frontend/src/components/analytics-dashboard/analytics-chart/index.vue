@@ -7,7 +7,7 @@
 
 	<section
 		ref="graphSection"
-		class="relative flex flex-col rounded-2xl border border-solid border-surface-5 bg-surface-3"
+		class="card-surface relative flex flex-col"
 		:style="graphSectionStyle"
 	>
 		<AnalyticsChartHeader

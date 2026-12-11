@@ -6,7 +6,11 @@
 		fade="danger"
 		max-width="500px"
 	>
-		<Admonition type="critical" :header="formatMessage(messages.admonitionTitle)">
+		<Admonition
+			class="shadow-none"
+			type="critical"
+			:header="formatMessage(messages.admonitionTitle)"
+		>
 			{{ formatMessage(messages.admonitionBody, { username: user.username }) }}
 		</Admonition>
 

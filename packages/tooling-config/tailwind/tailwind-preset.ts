@@ -4,6 +4,9 @@ import type { Config } from 'tailwindcss'
 const config: Config = {
 	theme: {
 		extend: {
+			boxShadow: {
+				card: 'var(--shadow-card)',
+			},
 			colors: {
 				surface: {
 					1: 'var(--surface-1)',
@@ -117,7 +120,7 @@ const config: Config = {
 				inactive: 'var(--color-text-inactive)',
 				dark: 'var(--color-text-dark)',
 				inverted: 'var(--color-text-inverted)',
-				heading: 'var(--color-heading)',
+
 				bg: {
 					DEFAULT: 'var(--surface-1)', // var(--color-bg)
 					red: 'var(--color-red-bg)',
@@ -178,6 +181,9 @@ const config: Config = {
 					border: 'var(--color-button-border)',
 					bgSelected: 'var(--color-button-bg-selected)',
 					textSelected: 'var(--color-button-text-selected)',
+				},
+				checkbox: {
+					bg: 'var(--color-checkbox-bg)',
 				},
 				toggleHandle: 'var(--color-toggle-handle)',
 				dropdown: {

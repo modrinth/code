@@ -67,7 +67,7 @@ const title = computed(() =>
 
 <template>
 	<section
-		class="@container overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+		class="card-surface @container overflow-hidden rounded-[20px] bg-transparent shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
 		:aria-busy="disabled || undefined"
 	>
 		<div

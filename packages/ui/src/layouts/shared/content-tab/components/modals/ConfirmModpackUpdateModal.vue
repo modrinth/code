@@ -8,6 +8,7 @@
 	>
 		<div class="flex flex-col gap-6">
 			<Admonition
+				class="shadow-none"
 				type="warning"
 				:header="
 					formatMessage(messages.admonitionHeader, { action: downgrade ? 'downgrade' : 'update' })
@@ -19,7 +20,12 @@
 					})
 				}}
 			</Admonition>
-			<Admonition v-if="managedWarning" type="warning" :header="managedWarning.header">
+			<Admonition
+				v-if="managedWarning"
+				class="shadow-none"
+				type="warning"
+				:header="managedWarning.header"
+			>
 				{{ managedWarning.body }}
 			</Admonition>
 			<InlineBackupCreator

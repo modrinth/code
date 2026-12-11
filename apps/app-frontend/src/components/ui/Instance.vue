@@ -157,7 +157,7 @@ onMounted(() => {
 <template>
 	<template v-if="compact">
 		<div
-			class="card-shadow grid grid-cols-[auto_1fr_auto] bg-bg-raised rounded-xl p-3 pl-4 gap-2 cursor-pointer hover:brightness-90 transition-all"
+			class="card-surface border-0 grid grid-cols-[auto_1fr_auto] bg-bg-raised rounded-xl p-3 pl-4 gap-2 cursor-pointer hover:brightness-90 transition-all"
 			@click="seeInstance"
 			@mouseenter="checkProcess"
 		>
@@ -221,7 +221,7 @@ onMounted(() => {
 	</template>
 	<div v-else>
 		<div
-			class="button-base bg-bg-raised p-4 rounded-xl flex gap-3 group"
+			class="card-surface border-0 button-base bg-bg-raised p-4 rounded-xl flex gap-3 group"
 			@click="seeInstance"
 			@mouseenter="checkProcess"
 		>

@@ -15,7 +15,7 @@
 			:header="`${auth.user.email ? formatMessage(messages.changeEmailHeaderChange) : formatMessage(messages.changeEmailHeaderAdd)}`"
 		>
 			<div class="flex flex-col gap-6">
-				<Admonition type="info">
+				<Admonition class="shadow-none" type="info">
 					{{ formatMessage(messages.emailNotPublicNotice) }}
 				</Admonition>
 				<div class="flex flex-col gap-2.5">
@@ -350,7 +350,12 @@
 			:header="formatMessage(messages.manageProvidersModalHeader)"
 		>
 			<div class="flex flex-col gap-4">
-				<Table :columns="manageProvidersColumns" :data="authProviders" row-key="id">
+				<Table
+					class="shadow-none"
+					:columns="manageProvidersColumns"
+					:data="authProviders"
+					row-key="id"
+				>
 					<template #cell-provider="{ row }">
 						<span class="inline-flex items-center gap-1.5">
 							<component :is="row.icon" class="size-5" />

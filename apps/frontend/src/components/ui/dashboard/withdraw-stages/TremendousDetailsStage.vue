@@ -9,7 +9,11 @@
 			leave-to-class="opacity-0 max-h-0"
 		>
 			<div v-if="isUnverifiedEmail" class="overflow-hidden">
-				<Admonition type="warning" :header="formatMessage(messages.unverifiedEmailHeader)">
+				<Admonition
+					class="shadow-none"
+					type="warning"
+					:header="formatMessage(messages.unverifiedEmailHeader)"
+				>
 					{{ formatMessage(messages.unverifiedEmailMessage) }}
 				</Admonition>
 			</div>

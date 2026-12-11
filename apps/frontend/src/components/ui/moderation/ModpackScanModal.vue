@@ -419,6 +419,7 @@ defineExpose({ show, hide })
 				<div v-html="renderString((versionLoadError || rowScanError) ?? '')"></div>
 			</div>
 			<Table
+				class="shadow-none"
 				:columns="columns"
 				:data="Object.entries(rows).map(([_, row]) => row)"
 				row-key="id"

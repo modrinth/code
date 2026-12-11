@@ -163,7 +163,7 @@ watch(
 	z-index: 5;
 	pointer-events: none;
 	content: '';
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(37, 39, 45, 0.2) 100%);
+	background: linear-gradient(180deg, transparent 0%, var(--color-skin-card-shade) 100%);
 }
 
 .skin-button:has(:focus-visible) {

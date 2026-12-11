@@ -116,6 +116,7 @@ defineExpose({ show, hide })
 		<div class="flex flex-col gap-4">
 			<ServerNotice
 				v-if="notice"
+				class="shadow-none"
 				:level="notice.level"
 				:message="notice.message"
 				:dismissable="notice.dismissable"

@@ -3,7 +3,7 @@
 		<div
 			v-if="!dismissed"
 			:data-type="type"
-			class="collapsible-admonition flex flex-col rounded-2xl border border-solid text-contrast overflow-hidden"
+			class="card-surface collapsible-admonition flex flex-col bg-transparent text-contrast overflow-hidden"
 		>
 			<div
 				class="flex w-full cursor-pointer items-center gap-6 p-4 transition-[padding] duration-300 ease-in-out"

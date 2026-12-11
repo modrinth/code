@@ -1,6 +1,6 @@
 <template>
 	<NewModal ref="modal" fade="danger" :header="formatMessage(messages.header)" max-width="500px">
-		<Admonition type="critical" class="md:min-w-[400px]">
+		<Admonition type="critical" class="shadow-none md:min-w-[400px]">
 			<template #header>{{ formatMessage(messages.deletingName, { name: item?.name }) }}</template>
 			{{
 				formatMessage(

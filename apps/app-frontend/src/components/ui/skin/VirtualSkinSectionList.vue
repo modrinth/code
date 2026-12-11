@@ -373,6 +373,7 @@ defineExpose({ getAddSkinButtonElement })
 			<Accordion
 				button-class="group flex w-full items-center gap-[6px] bg-transparent m-0 p-0 border-none cursor-pointer text-left"
 				content-class="pt-2"
+				overflow-visible
 				:open-by-default="isSectionOpen(section.key)"
 				@on-open="setSectionOpen(section.key, true)"
 				@on-close="setSectionOpen(section.key, false)"

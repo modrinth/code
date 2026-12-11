@@ -57,7 +57,7 @@
 				<div v-if="!isEditing">
 					<FileUploadDragAndDrop
 						ref="fileUploadRef"
-						class="@container relative flex flex-col overflow-clip rounded-[20px] border border-solid border-surface-4 shadow-sm"
+						class="card-surface @container relative flex flex-col overflow-clip rounded-[20px] bg-transparent shadow-sm"
 						:disabled="isBusy || ctx.browseOnly"
 						@drop-error="handleDropError"
 						@files-dropped="handleDroppedFiles"

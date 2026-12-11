@@ -70,21 +70,21 @@
 	<div class="perks-hero">
 		<h2>What you get with Modrinth Plus!</h2>
 		<div class="mt-8 grid max-w-screen-lg gap-8 lg:grid-cols-3">
-			<div class="flex flex-col gap-4 rounded-xl bg-bg-raised p-4">
+			<div class="card-surface flex flex-col gap-4 rounded-xl border-0 p-4">
 				<HeartIcon class="h-8 w-8 text-purple" />
 				<span class="text-lg font-bold">Support Modrinth creators</span>
 				<span class="leading-5 text-secondary">
 					50% of your subscription goes directly to Modrinth creators.
 				</span>
 			</div>
-			<div class="flex flex-col gap-4 rounded-xl bg-bg-raised p-4">
+			<div class="card-surface flex flex-col gap-4 rounded-xl border-0 p-4">
 				<SparklesIcon class="h-8 w-8 text-purple" />
 				<span class="text-lg font-bold">Remove all ads</span>
 				<span class="leading-5 text-secondary">
 					Never see an advertisement again on the Modrinth app.
 				</span>
 			</div>
-			<div class="flex flex-col gap-4 rounded-xl bg-bg-raised p-4">
+			<div class="card-surface flex flex-col gap-4 rounded-xl border-0 p-4">
 				<StarIcon class="h-8 w-8 text-purple" />
 				<span class="text-lg font-bold">Profile badge</span>
 				<span class="leading-5 text-secondary">Get an exclusive badge on your user page.</span>

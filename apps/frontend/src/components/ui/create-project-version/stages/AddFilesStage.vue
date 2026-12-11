@@ -44,7 +44,7 @@
 
 			<div class="flex flex-col gap-2">
 				<div class="flex flex-col gap-2">
-					<Admonition v-if="hasSupplementaryFiles" type="warning">
+					<Admonition v-if="hasSupplementaryFiles" class="shadow-none" type="warning">
 						{{ formatMessage(messages.addFilesAdmonition) }}
 					</Admonition>
 

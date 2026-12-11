@@ -1,8 +1,5 @@
 <template>
-	<div
-		id="rule-6"
-		class="rounded-2xl border border-solid border-surface-4 bg-surface-3 markdown-body p-4"
-	>
+	<div id="rule-6" class="card-surface markdown-body p-4">
 		<nuxt-link to="/legal/rules#generative-ai" target="_blank">
 			<h2 class="!mt-0">6. Usage of Generative "AI"</h2>
 		</nuxt-link>

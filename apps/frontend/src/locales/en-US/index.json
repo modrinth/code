@@ -3689,6 +3689,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "This organization doesn't have any projects yet. Would you like to <create-link>create one</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Back to organization page"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Editing organization"
+  },
+  "organization.settings.organization-page": {
+    "message": "Organization page"
+  },
   "project-member-header.error-decline": {
     "message": "Failed to decline team invitation"
   },

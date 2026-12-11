@@ -10,9 +10,7 @@
 			>
 				<LeftArrowIcon aria-hidden="true" />
 			</ButtonLink>
-			<div
-				class="flex min-w-0 flex-1 flex-col gap-1 rounded-2xl border border-solid border-brand bg-surface-3 p-4"
-			>
+			<div class="card-surface flex min-w-0 flex-1 flex-col gap-1 border-brand p-4">
 				<strong class="text-brand">Admin view</strong>
 				<p class="m-0">
 					Viewing charges for <strong>{{ viewedUser?.username ?? viewedUserId }}</strong>
@@ -72,11 +70,7 @@
 				/>
 			</div>
 		</div>
-		<div
-			v-else-if="isError"
-			role="alert"
-			class="flex flex-col items-start gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
-		>
+		<div v-else-if="isError" role="alert" class="card-surface flex flex-col items-start gap-3 p-4">
 			<p class="m-0">{{ formatMessage(messages.loadError) }}</p>
 			<Button :disabled="isFetching" @click="refetch()">
 				{{ formatMessage(messages.retry) }}

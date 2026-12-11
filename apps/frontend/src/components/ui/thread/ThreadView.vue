@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<div v-if="flags.showThreadIds" class="m-4 font-bold text-heading">
+		<div v-if="flags.showThreadIds" class="m-4 font-bold text-primary">
 			Thread ID:
 			<CopyCode :text="thread.id" />
 		</div>

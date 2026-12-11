@@ -331,7 +331,9 @@ async function inspectDebugInfo(text) {
 							/>
 						</button>
 						<Collapsible :collapsed="errorCollapsed">
-							<div class="p-3 bg-surface-2 rounded-2xl text-xs flex flex-col gap-3 max-w-full">
+							<div
+								class="card-surface border-0 shadow-none p-3 bg-surface-2 text-xs flex flex-col gap-3 max-w-full"
+							>
 								<div
 									class="m-0 p-0 rounded-none bg-transparent text-sm font-mono break-words overflow-auto"
 								>
