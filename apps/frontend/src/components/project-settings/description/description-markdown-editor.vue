@@ -40,10 +40,11 @@ const mode = ref<MarkdownEditorMode>('split')
 	@apply bg-surface-3;
 	border: 1px solid var(--surface-5);
 	border-radius: 16px;
-	overflow: hidden;
+	overflow: clip;
 }
 
 .description-toolbar {
+	@apply sticky top-0 z-10 bg-surface-3;
 	padding: 8px 12px;
 	border-bottom: 1px solid var(--surface-5);
 
