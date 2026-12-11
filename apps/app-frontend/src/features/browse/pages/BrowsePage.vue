@@ -62,7 +62,10 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 				</template>
 			</BrowseInstallHeader>
 		</StickyBrowseHeader>
-		<BrowsePageLayout dense>
+		<BrowsePageLayout dense sidebar-to="#sidebar-teleport-target">
+			<template v-if="active" #sidebar>
+				<BrowseSidebar :locked-by="target?.name" show-title />
+			</template>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" :label="formatMessage(messages.projectActionsLabel)">
 					<template #open_link="{ option }">
@@ -84,8 +87,5 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 			@browse-modpacks="() => {}"
 			@create="serverInstall.onFlowCreate"
 		/>
-		<Teleport v-if="active" to="#sidebar-teleport-target">
-			<BrowseSidebar dense />
-		</Teleport>
 	</div>
 </template>
