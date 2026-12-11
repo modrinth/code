@@ -1,6 +1,6 @@
 <template>
 	<section
-		class="universal-card flex flex-col gap-5 text-sm"
+		class="universal-card flex flex-col gap-4 text-sm"
 		aria-labelledby="review-accuracy-heading"
 	>
 		<div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -8,94 +8,200 @@
 				Rule accuracy vs recorded reviews
 			</h3>
 			<button
-				v-if="errored.length"
+				v-if="card.errored.length"
 				type="button"
 				class="text-secondary hover:underline"
-				@click="emit('showProjects', errored, 'Projects with no prediction')"
+				@click="emit('showProjects', card.errored, 'Projects with no prediction')"
 			>
-				{{ plural(errored.length, 'project') }} errored, not counted
+				{{ plural(card.errored.length, 'project') }} errored, not counted
 			</button>
 		</div>
 
-		<div class="flex flex-col gap-3">
-			<div
-				v-for="row in rows"
-				:key="row.review"
-				class="grid grid-cols-[5rem_minmax(0,1fr)_14rem] items-center gap-3"
-			>
-				<span class="font-medium text-contrast">{{ row.label }}</span>
-				<div class="flex min-w-0 flex-col gap-1.5">
+		<div class="grid gap-3 lg:grid-cols-2">
+			<div :class="tile">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h4 :class="tileHeading">Manual review outcomes</h4>
+					<ul
+						class="m-0 flex list-none flex-wrap gap-3 p-0 text-xs text-secondary"
+						aria-label="Legend"
+					>
+						<li v-for="review in reviewOrder" :key="review" class="flex items-center gap-1.5">
+							<span
+								class="size-2.5 rounded-full"
+								:style="{ backgroundColor: reviewColors[review] }"
+								aria-hidden="true"
+							/>
+							{{ reviewLabels[review] }}
+						</li>
+					</ul>
+				</div>
+				<p class="m-0 my-2 mt-1 text-base tabular-nums text-primary">
+					<span class="font-semibold text-purple">{{
+						percentLabel(card.manual, card.counted)
+					}}</span>
+					of projects go to manual review
+					<span class="whitespace-nowrap text-secondary">
+						({{ count(card.manual) }} of {{ count(card.counted) }})
+					</span>
+				</p>
+				<p v-if="!tierRows.length" class="m-0 text-secondary">
+					No projects would be sent to manual review.
+				</p>
+				<div v-for="row in tierRows" :key="row.tier" class="flex flex-col gap-1.5">
+					<div class="flex items-baseline justify-between gap-2">
+						<span class="flex items-center gap-1.5 font-medium text-contrast">
+							<TagCategoryFlagIcon class="size-4 shrink-0 text-purple" aria-hidden="true" />
+							{{ tierLabels[row.tier] }}
+						</span>
+						<span class="tabular-nums text-secondary">{{ plural(row.total, 'project') }}</span>
+					</div>
 					<div
-						class="flex h-2.5 overflow-hidden rounded-full bg-surface-4"
+						class="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
 						role="img"
 						:aria-label="row.summary"
 					>
 						<div
 							v-for="segment in row.segments"
-							:key="segment.outcome"
+							v-show="segment.share > 0"
+							:key="segment.key"
 							:style="{ width: `${segment.share}%`, backgroundColor: segment.color }"
-							:title="`${segment.label}: ${segment.count.toLocaleString('en-US')}`"
 						/>
 					</div>
 					<SegmentLabels :segments="row.segments" class="text-xs tabular-nums text-secondary">
 						<template #default="{ segment }">
-							<span v-tooltip="segment.label" class="flex items-center gap-1">
-								<CheckIcon
-									v-if="segment.matches"
-									class="size-3.5 shrink-0 text-green"
-									aria-label="Agrees with review"
-								/>
-								<XIcon
-									v-else
-									class="size-3.5 shrink-0 text-red"
-									aria-label="Disagrees with review"
-								/>
-								{{ segment.count.toLocaleString('en-US') }} ({{ Math.round(segment.share) }}%)
-							</span>
+							<button
+								v-tooltip="segment.label"
+								type="button"
+								class="hover:text-contrast hover:underline"
+								@click="
+									emit(
+										'showProjects',
+										segment.ids,
+										`${tierLabels[row.tier]} manual review projects that were ${segment.label.toLowerCase()}`,
+									)
+								"
+							>
+								{{ count(segment.ids.length) }} ({{ Math.round(segment.share) }}%)
+							</button>
 						</template>
 					</SegmentLabels>
 				</div>
-				<div class="flex flex-col">
-					<span class="flex items-center gap-1.5">
-						<span class="font-semibold tabular-nums text-contrast">{{ row.percent }}%</span>
-						{{ row.goal }}
+			</div>
+
+			<div :class="tile">
+				<h4 :class="tileHeading">Review vs rule action</h4>
+				<div
+					class="grid grid-cols-[auto_4.5rem_repeat(3,minmax(0,1fr))] gap-1.5 tabular-nums"
+					role="table"
+					aria-label="Projects by actual review outcome and rule outcome"
+				>
+					<span class="col-span-2" aria-hidden="true" />
+					<span class="col-span-3 text-center text-xs font-normal text-primary" aria-hidden="true">
+						Rule outcome
 					</span>
-					<button
-						v-if="row.misses.length"
-						type="button"
-						class="w-fit text-left text-secondary hover:underline"
-						@click="emit('showProjects', row.misses, row.focusLabel)"
+					<div role="row" class="contents text-xs text-secondary">
+						<span class="col-span-2" role="columnheader" />
+						<span
+							v-for="action in autoActions"
+							:key="action"
+							role="columnheader"
+							class="flex items-center justify-center gap-1"
+						>
+							<component
+								:is="outcomeStyles[action].icon"
+								class="size-3.5 shrink-0"
+								:style="{ color: outcomeStyles[action].color }"
+								aria-hidden="true"
+							/>
+							{{ actionLabels[action] }}
+						</span>
+					</div>
+					<span
+						class="row-span-3 mr-2 rotate-180 self-center whitespace-nowrap text-xs font-normal text-primary [writing-mode:vertical-rl]"
+						aria-hidden="true"
 					>
-						{{ row.missLabel }}
-					</button>
+						Actual review outcome
+					</span>
+					<div v-for="row in matrixRows" :key="row.review" role="row" class="contents">
+						<span role="rowheader" class="self-center font-medium text-contrast">
+							{{ reviewLabels[row.review] }}
+						</span>
+						<span v-for="cell in row.cells" :key="cell.action" role="cell" class="min-w-0">
+							<button
+								type="button"
+								class="relative flex !w-full flex-col items-center justify-center rounded-xl py-2 transition-opacity enabled:hover:opacity-80 disabled:cursor-default"
+								:class="severityStyles[cell.severity].cell"
+								:disabled="!cell.ids.length"
+								:aria-label="`${count(cell.ids.length)} ${reviewLabels[row.review].toLowerCase()} projects the rules would ${actionVerbs[cell.action]}`"
+								@click="
+									emit(
+										'showProjects',
+										cell.ids,
+										`${reviewLabels[row.review]} projects the rules would ${actionVerbs[cell.action]}`,
+									)
+								"
+							>
+								<component
+									:is="severityStyles[cell.severity].icon"
+									class="absolute right-1.5 top-1.5 size-3.5"
+									:class="severityStyles[cell.severity].iconColor"
+									aria-hidden="true"
+								/>
+								<span class="text-xs font-semibold text-contrast">
+									{{ count(cell.ids.length) }}
+								</span>
+								<span class="text-xs text-secondary">
+									{{ percentLabel(cell.ids.length, row.total) }}
+								</span>
+							</button>
+						</span>
+					</div>
+					<div class="col-span-full mt-1 border-0 border-t border-solid border-surface-5" />
+					<div role="row" class="contents">
+						<span />
+						<span role="rowheader" class="self-center font-medium text-contrast">Precision</span>
+						<span
+							v-for="score in card.scores"
+							:key="score.action"
+							role="cell"
+							class="text-center text-sm font-medium text-contrast"
+						>
+							<span
+								v-tooltip="precisionTooltip(score)"
+								class="cursor-help underline decoration-dotted underline-offset-2"
+							>
+								{{ rateLabel(precision(score)) }}
+							</span>
+						</span>
+					</div>
 				</div>
 			</div>
 		</div>
-
-		<ul class="m-0 flex flex-wrap gap-4 p-0 text-secondary" aria-label="Legend">
-			<li v-for="outcome in outcomeOptions" :key="outcome.value" class="flex items-center gap-1.5">
-				<span
-					class="size-3 rounded-sm"
-					:style="{ backgroundColor: outcome.color }"
-					aria-hidden="true"
-				/>
-				{{ outcome.label }}
-			</li>
-		</ul>
 	</section>
 </template>
 
 <script setup lang="ts">
-import { CheckIcon, XIcon } from '@modrinth/assets'
+import { CheckIcon, CircleAlertIcon, TagCategoryFlagIcon, XIcon } from '@modrinth/assets'
+import type { Component } from 'vue'
 
 import type { ReviewLabel } from './local-run'
-import { correctOutcomes } from './review-correctness'
+import {
+	actionReview,
+	type ActionScore,
+	type AutoAction,
+	autoActions,
+	type CellSeverity,
+	cellSeverity,
+	type ManualTier,
+	manualTiers,
+	precision,
+	type Review,
+	reviewOrder,
+	scoreReviews,
+} from './review-scorecard'
 import SegmentLabels from './segment-labels.vue'
 import { outcomeStyles } from './tuning/outcome-styles'
-import { type TuningOutcome as Outcome, tuningOutcomes } from './tuning/resolve-checks'
-import { tuningOutcomeLabels } from './tuning/run-preview'
-
-type Review = ReviewLabel['review_outcome']
+import type { TuningOutcome as Outcome } from './tuning/resolve-checks'
 
 const props = defineProps<{
 	labels: ReadonlyMap<string, ReviewLabel>
@@ -105,90 +211,113 @@ const props = defineProps<{
 
 const emit = defineEmits<{ showProjects: [ids: string[], label: string] }>()
 
-const outcomeOptions = tuningOutcomes.map((value) => ({
-	value,
-	label: tuningOutcomeLabels[value],
-	color: outcomeStyles[value].fill,
-}))
+const actionLabels: Record<AutoAction, string> = {
+	reject: 'Reject',
+	withhold: 'Withhold',
+	approved: 'Approve',
+}
+const actionVerbs: Record<AutoAction, string> = {
+	reject: 'reject',
+	withhold: 'withhold',
+	approved: 'approve',
+}
+const reviewLabels: Record<Review, string> = {
+	rejected: 'Rejected',
+	withheld: 'Withheld',
+	approved: 'Approved',
+}
+const reviewColors: Record<Review, string> = {
+	rejected: 'var(--color-red)',
+	withheld: 'var(--color-orange)',
+	approved: 'var(--color-green)',
+}
+const tierLabels: Record<ManualTier, string> = {
+	manual_review_always: 'Always',
+	manual_review_high: 'High priority',
+	manual_review_low: 'Low priority',
+}
 
-const reviews: { review: Review; label: string; correct: readonly Outcome[]; goal: string }[] = [
-	{
-		review: 'rejected',
-		label: 'Rejected',
-		correct: correctOutcomes.rejected,
-		goal: 'rejected or sent to manual review',
+const severityStyles: Record<CellSeverity, { cell: string; icon: Component; iconColor: string }> = {
+	match: { cell: 'bg-highlight-green', icon: CheckIcon, iconColor: 'text-green' },
+	wrong: {
+		cell: 'bg-surface-1',
+		icon: XIcon,
+		iconColor: 'text-red',
 	},
-	{ review: 'withheld', label: 'Withheld', correct: correctOutcomes.withheld, goal: 'held' },
-	{ review: 'approved', label: 'Approved', correct: correctOutcomes.approved, goal: 'approved' },
-]
-
-function plural(count: number, noun: string) {
-	return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`
+	caution: {
+		cell: 'bg-surface-1',
+		icon: CircleAlertIcon,
+		iconColor: 'text-orange',
+	},
 }
 
-function percent(part: number, total: number) {
-	return total ? Math.round((part / total) * 100) : 0
+const tile =
+	'flex min-w-0 flex-col gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4'
+const tileHeading = 'm-0 text-base font-semibold text-contrast'
+
+function count(value: number) {
+	return value.toLocaleString('en-US')
 }
 
-const errored = computed(() =>
-	[...props.labels.keys()].filter((id) => (props.outcomes.get(id) ?? null) === null),
+function plural(value: number, noun: string) {
+	return `${count(value)} ${noun}${value === 1 ? '' : 's'}`
+}
+
+function percentLabel(part: number, total: number) {
+	return total ? `${Math.round((part / total) * 100)}%` : '–'
+}
+
+const card = computed(() => scoreReviews(props.labels, props.outcomes))
+
+const matrixRows = computed(() =>
+	reviewOrder.map((review) => {
+		const cells = autoActions.map((action) => ({
+			action,
+			ids: card.value.matrix[review][action],
+			severity: cellSeverity(review, action),
+		}))
+		return { review, cells, total: cells.reduce((sum, cell) => sum + cell.ids.length, 0) }
+	}),
 )
 
-const rows = computed(() =>
-	reviews.flatMap(({ review, label, correct, goal }) => {
-		const ids = [...props.labels].filter(([, value]) => value.review_outcome === review)
-		if (!ids.length) return []
-		const counts = Object.fromEntries(tuningOutcomes.map((outcome) => [outcome, 0])) as Record<
-			Outcome,
-			number
-		>
-		const misses: string[] = []
-		for (const [id] of ids) {
-			const outcome = props.outcomes.get(id) ?? null
-			if (!outcome) continue
-			counts[outcome]++
-			if (!correct.includes(outcome)) misses.push(id)
-		}
-		const total = tuningOutcomes.reduce((sum, outcome) => sum + counts[outcome], 0)
-		const value = percent(total - misses.length, total)
-		const wrong = outcomeOptions.filter(
-			(outcome) => !correct.includes(outcome.value) && counts[outcome.value],
-		)
-		const wrongText = wrong.map((outcome) => outcome.label.toLowerCase()).join(' or ')
-		const wrongCounts = wrong
-			.filter((outcome) => counts[outcome.value])
-			.map(
-				(outcome) =>
-					`${counts[outcome.value].toLocaleString('en-US')} ${outcome.label.toLowerCase()}`,
-			)
+function precisionTooltip(score: ActionScore) {
+	const taken = score.truePositives.length + score.falsePositives.length
+	const verb = actionVerbs[score.action]
+	if (!taken) return `The rules would not ${verb} any projects`
+	return `Of the ${plural(taken, 'project')} the rules would ${verb}, ${count(score.truePositives.length)} (${rateLabel(precision(score))}) were ${reviewLabels[actionReview[score.action]].toLowerCase()} by moderators`
+}
+
+function rateLabel(value: number | null) {
+	return value === null ? '–' : `${Math.round(value * 100)}%`
+}
+
+const tierRows = computed(() =>
+	manualTiers.flatMap((tier) => {
+		const byReview = card.value.tiers[tier]
+		const total = reviewOrder.reduce((sum, review) => sum + byReview[review].length, 0)
+		if (!total) return []
+		let start = 0
+		const segments = reviewOrder.map((review) => {
+			const share = (byReview[review].length / total) * 100
+			const segment = {
+				key: review,
+				start,
+				share,
+				ids: byReview[review],
+				label: reviewLabels[review],
+				color: reviewColors[review],
+			}
+			start += share
+			return segment
+		})
 		return [
 			{
-				review,
-				label,
-				goal,
-				percent: value,
-				misses,
-				missLabel: `${plural(misses.length, 'project')} would be ${wrongText}${wrongCounts.length > 1 ? ` (${wrongCounts.join(', ')})` : ''}`,
-				focusLabel: `${label} projects that would be ${wrongText}`,
-				summary: `${label}: ${value}% ${goal}, ${outcomeOptions
-					.map((outcome) => `${counts[outcome.value]} ${outcome.label.toLowerCase()}`)
+				tier,
+				total,
+				segments,
+				summary: `${tierLabels[tier]} manual review: ${reviewOrder
+					.map((review) => `${byReview[review].length} ${reviewLabels[review].toLowerCase()}`)
 					.join(', ')}`,
-				segments: outcomeOptions.map((outcome, index) => ({
-					key: outcome.value,
-					start: total
-						? (outcomeOptions
-								.slice(0, index)
-								.reduce((sum, previous) => sum + counts[previous.value], 0) /
-								total) *
-							100
-						: 0,
-					outcome: outcome.value,
-					label: outcome.label,
-					color: outcome.color,
-					count: counts[outcome.value],
-					share: total ? (counts[outcome.value] / total) * 100 : 0,
-					matches: correct.includes(outcome.value),
-				})),
 			},
 		]
 	}),

@@ -1,9 +1,6 @@
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
-import { queryOptions } from '@tanstack/vue-query'
 
-import { dbDelete, dbGet, dbPut, LOCAL_FLAG_RUNS_STORE } from '~/services/moderation/db'
-
-import { tuningOutcomes } from './tuning/resolve-checks'
+import { tuningOutcomes } from './tuning/resolve-checks.ts'
 
 const draftOutcomeNames = new Set<string>(tuningOutcomes)
 
@@ -95,6 +92,9 @@ export function parseLocalRun(json: string) {
 	if (!record(data) || typeof data.id !== 'string' || !Array.isArray(data.results)) {
 		throw new Error('Choose a run export with an id and a results array.')
 	}
+	if (data.name !== undefined && data.name !== null && typeof data.name !== 'string') {
+		throw new Error('The run name must be text.')
+	}
 	const results: ProjectFlagRunResult[] = []
 	const labels = new Map<string, ReviewLabel>()
 	const ids = new Set<string>()
@@ -108,10 +108,21 @@ export function parseLocalRun(json: string) {
 	}
 	return {
 		id: data.id,
+		name: normalizeRunName(data.name),
 		startedAt: typeof data.started_at === 'string' ? data.started_at : null,
 		local: { results, projects: [] },
 		labels,
 	}
+}
+
+/** A run name with surrounding whitespace removed; null when nothing is left. */
+export function normalizeRunName(name: unknown) {
+	return typeof name === 'string' && name.trim() ? name.trim() : null
+}
+
+/** How a run is named in the UI: its name, or its ID when it has none. */
+export function runDisplayName(run: { name: string | null; id: string }) {
+	return run.name ?? run.id
 }
 
 export type LoadedLocalRun = ReturnType<typeof parseLocalRun> & {
@@ -125,6 +136,8 @@ export interface LocalRunSummary {
 	localId: string
 	/** ID of the server run the file was exported from. */
 	runId: string
+	/** The file's name for the run, or the one it was renamed to here. */
+	name: string | null
 	filename: string
 	/** When the exported run started, if the file records it. */
 	startedAt: string | null
@@ -133,9 +146,14 @@ export interface LocalRunSummary {
 	reviewed: number
 }
 
-const LOCAL_RUNS_INDEX_KEY = 'index'
+/** Key-value storage that keeps local runs, such as an IndexedDB object store. */
+export interface LocalRunStorage {
+	get<T>(key: string): Promise<T | null>
+	put(key: string, value: unknown): Promise<void>
+	delete(key: string): Promise<void>
+}
 
-export const localRunsKey = ['moderation', 'project-flag', 'local-runs'] as const
+const LOCAL_RUNS_INDEX_KEY = 'index'
 
 function readableError(cause: unknown) {
 	if (cause instanceof SyntaxError) return 'The file contains invalid JSON.'
@@ -150,65 +168,75 @@ async function readLocalRun(file: Blob) {
 	}
 }
 
-async function localRunIndex() {
-	return (await dbGet<LocalRunSummary[]>(LOCAL_FLAG_RUNS_STORE, LOCAL_RUNS_INDEX_KEY)) ?? []
-}
+/**
+ * Run files saved in storage. Each file is kept exactly as opened, so its results are read and
+ * checked again on every load; the run's name lives in the index, so renaming never rewrites it.
+ */
+export function createLocalRunStore(storage: LocalRunStorage) {
+	async function list() {
+		const index = (await storage.get<LocalRunSummary[]>(LOCAL_RUNS_INDEX_KEY)) ?? []
+		return index.map((entry) => ({ ...entry, name: entry.name ?? null }))
+	}
 
-/** Run files saved in this browser, most recently saved first. */
-export function localRunsOptions() {
-	return queryOptions({
-		queryKey: localRunsKey,
-		queryFn: localRunIndex,
-		staleTime: Infinity,
-		enabled: import.meta.client,
-	})
-}
-
-/** A saved run file, read and checked again; null when it is no longer saved. */
-export function localRunOptions(localId: string) {
-	return queryOptions({
-		queryKey: [...localRunsKey, localId] as const,
-		shallow: true,
-		queryFn: async (): Promise<LoadedLocalRun | null> => {
-			const [summary] = (await localRunIndex()).filter((run) => run.localId === localId)
-			const file = await dbGet<Blob>(LOCAL_FLAG_RUNS_STORE, localId)
-			if (!summary || !file) return null
-			return { ...(await readLocalRun(file)), filename: summary.filename, localId }
-		},
-		staleTime: Infinity,
-		enabled: import.meta.client,
-	})
-}
-
-/** Reads a run export and saves it in this browser, replacing an earlier copy of the same file. Throws a readable error when the file is not a valid run. */
-export async function saveLocalRun(file: File): Promise<LoadedLocalRun> {
-	const run = await readLocalRun(file)
-	const index = await localRunIndex()
-	const replaced = index.filter((entry) => entry.runId === run.id && entry.filename === file.name)
-	const localId = crypto.randomUUID()
-	await dbPut(LOCAL_FLAG_RUNS_STORE, localId, file)
-	await dbPut(LOCAL_FLAG_RUNS_STORE, LOCAL_RUNS_INDEX_KEY, [
-		{
+	async function load(localId: string): Promise<LoadedLocalRun | null> {
+		const summary = (await list()).find((run) => run.localId === localId)
+		const file = await storage.get<Blob>(localId)
+		if (!summary || !file) return null
+		return {
+			...(await readLocalRun(file)),
+			name: summary.name,
+			filename: summary.filename,
 			localId,
-			runId: run.id,
-			filename: file.name,
-			startedAt: run.startedAt,
-			savedAt: new Date().toISOString(),
-			projects: run.local.results.length,
-			reviewed: run.labels.size,
-		},
-		...index.filter((entry) => !replaced.includes(entry)),
-	] satisfies LocalRunSummary[])
-	await Promise.all(replaced.map((entry) => dbDelete(LOCAL_FLAG_RUNS_STORE, entry.localId)))
-	return { ...run, filename: file.name, localId }
+		}
+	}
+
+	/** Reads a run export and saves it, replacing an earlier copy of the same file. Throws a readable error when the file is not a valid run. */
+	async function save(file: File): Promise<LoadedLocalRun> {
+		const run = await readLocalRun(file)
+		const index = await list()
+		const replaced = index.filter((entry) => entry.runId === run.id && entry.filename === file.name)
+		const localId = crypto.randomUUID()
+		await storage.put(localId, file)
+		await storage.put(LOCAL_RUNS_INDEX_KEY, [
+			{
+				localId,
+				runId: run.id,
+				name: run.name,
+				filename: file.name,
+				startedAt: run.startedAt,
+				savedAt: new Date().toISOString(),
+				projects: run.local.results.length,
+				reviewed: run.labels.size,
+			},
+			...index.filter((entry) => !replaced.includes(entry)),
+		] satisfies LocalRunSummary[])
+		await Promise.all(replaced.map((entry) => storage.delete(entry.localId)))
+		return { ...run, filename: file.name, localId }
+	}
+
+	/** Renames a saved run. A blank name clears it, so the run is shown by its ID. */
+	async function rename(localId: string, name: string) {
+		const index = await list()
+		const summary = index.find((entry) => entry.localId === localId)
+		if (!summary) throw new Error('This local run is no longer saved in this browser.')
+		const renamed = { ...summary, name: normalizeRunName(name) }
+		await storage.put(
+			LOCAL_RUNS_INDEX_KEY,
+			index.map((entry) => (entry === summary ? renamed : entry)),
+		)
+		return renamed
+	}
+
+	async function remove(localId: string) {
+		const index = await list()
+		await storage.put(
+			LOCAL_RUNS_INDEX_KEY,
+			index.filter((entry) => entry.localId !== localId),
+		)
+		await storage.delete(localId)
+	}
+
+	return { list, load, save, rename, remove }
 }
 
-export async function removeLocalRun(localId: string) {
-	const index = await localRunIndex()
-	await dbPut(
-		LOCAL_FLAG_RUNS_STORE,
-		LOCAL_RUNS_INDEX_KEY,
-		index.filter((entry) => entry.localId !== localId),
-	)
-	await dbDelete(LOCAL_FLAG_RUNS_STORE, localId)
-}
+export type LocalRunStore = ReturnType<typeof createLocalRunStore>

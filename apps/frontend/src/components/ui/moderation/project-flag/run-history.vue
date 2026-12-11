@@ -132,18 +132,11 @@
 						<template #heading>
 							<NuxtLink
 								:to="localRunPath(entry.run.localId)"
-								:aria-label="`View local run ${entry.run.filename}`"
+								:aria-label="`View local run ${localRunName(entry.run)}`"
 								class="min-w-0 cursor-pointer break-all rounded-md border-0 bg-transparent p-0 text-left text-lg font-semibold text-contrast focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
 								@click.stop
 							>
-								<time
-									v-if="entry.run.startedAt"
-									v-tooltip="formatDate(entry.run.startedAt, true)"
-									:datetime="entry.run.startedAt"
-								>
-									{{ formatDate(entry.run.startedAt) }}
-								</time>
-								<template v-else>{{ entry.run.filename }}</template>
+								{{ localRunName(entry.run) }}
 							</NuxtLink>
 							<TagItem
 								v-tooltip="'Opened from a run file and saved only in this browser'"
@@ -163,7 +156,7 @@
 							<Button
 								v-tooltip="'Remove from this browser'"
 								type="quiet"
-								:aria-label="`Remove local run ${entry.run.filename}`"
+								:aria-label="`Remove local run ${localRunName(entry.run)}`"
 								:disabled="removingLocalRun"
 								@click="removeLocal(entry.run.localId)"
 							>
@@ -174,6 +167,18 @@
 						<span class="break-all font-medium text-contrast">{{ entry.run.filename }}</span>
 						<span aria-hidden="true">·</span>
 						<span class="break-all">Run {{ entry.run.runId }}</span>
+						<template v-if="entry.run.startedAt">
+							<span aria-hidden="true">·</span>
+							<span>
+								Started
+								<time
+									v-tooltip="formatDate(entry.run.startedAt, true)"
+									:datetime="entry.run.startedAt"
+								>
+									{{ formatDate(entry.run.startedAt) }}
+								</time>
+							</span>
+						</template>
 						<span aria-hidden="true">·</span>
 						<span>
 							Saved
@@ -299,13 +304,15 @@ import Fuse from 'fuse.js'
 
 import { getAnalyticsTimeRange } from '~/components/analytics-dashboard/query-builder/timeframe'
 import {
+	type LocalRunSummary,
+	runDisplayName,
+} from '~/components/ui/moderation/project-flag/local-run'
+import {
 	localRunOptions,
 	localRunsKey,
 	localRunsOptions,
-	type LocalRunSummary,
-	removeLocalRun,
-	saveLocalRun,
-} from '~/components/ui/moderation/project-flag/local-run'
+	localRunStore,
+} from '~/components/ui/moderation/project-flag/local-run-queries'
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
 import {
 	projectFlagRunActivityKey,
@@ -332,7 +339,7 @@ async function openRunFile([file]: File[]) {
 	if (!file) return
 	openingLocalRun.value = true
 	try {
-		const run = await saveLocalRun(file)
+		const run = await localRunStore.save(file)
 		queryClient.setQueryData(localRunOptions(run.localId).queryKey, run)
 		void queryClient.invalidateQueries({ queryKey: localRunsKey, exact: true })
 		await navigateTo(localRunPath(run.localId))
@@ -432,7 +439,7 @@ function submitRun() {
 const { data, isPending, isError, error, isFetching, refetch } = useQuery(historyOptions)
 const { data: localRuns, error: localRunsError } = useQuery(localRunsOptions())
 const { mutate: removeLocal, isPending: removingLocalRun } = useMutation({
-	mutationFn: removeLocalRun,
+	mutationFn: localRunStore.remove,
 	onSuccess: (_, localId) => {
 		queryClient.setQueryData(localRunsOptions().queryKey, (runs) =>
 			runs?.filter((run) => run.localId !== localId),
@@ -493,7 +500,7 @@ const runSearch = computed(
 						}
 					: {
 							entry,
-							ids: [entry.run.runId, entry.run.filename],
+							ids: [entry.run.name ?? '', entry.run.runId, entry.run.filename],
 							status: 'Local file',
 						},
 			),
@@ -545,8 +552,12 @@ function runPath(id: string) {
 	return `/moderation/project-flag/runs/${encodeURIComponent(id)}`
 }
 
+function localRunName(run: LocalRunSummary) {
+	return runDisplayName({ name: run.name, id: run.runId })
+}
+
 function localRunPath(localId: string) {
-	return { path: '/moderation/project-flag/runs/local', query: { run: localId } }
+	return `/moderation/project-flag/runs/local/${encodeURIComponent(localId)}`
 }
 
 useFlagErrorNotification(activityError, 'Could not load scan activity')
