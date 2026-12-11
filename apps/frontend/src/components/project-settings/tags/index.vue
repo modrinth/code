@@ -429,6 +429,8 @@ const toggleFeatured = (tag: string) => {
 		</EmptyState>
 		<SettingsSection
 			v-else
+			data-project-field="tags"
+			data-project-field-scroll-only
 			:title="formatMessage(commonProjectSettingsMessages.tags)"
 			:subtitle="formatMessage(messages.description, { contentType: projectCopyType(projectV3) })"
 		>

@@ -1,13 +1,9 @@
 <template>
-	<div>
+	<div data-project-field="description" data-project-field-scroll-only>
 		<AiImageWarningModal ref="aiImageWarningModal" />
 		<ConfirmLeaveModal ref="confirmLeaveModal" />
 		<SettingsSection :title="formatMessage(messages.title)" class="mb-3" />
-		<div
-			class="[&_.cm-editor]:text-sm"
-			data-project-field="description"
-			data-project-field-scroll-only
-		>
+		<div class="[&_.cm-editor]:text-sm">
 			<div class="mb-4 flex flex-col gap-2.5 empty:hidden">
 				<ProjectIssueCard target="modify_description" :field-action="descriptionIssueAction" />
 				<ValidationMessage

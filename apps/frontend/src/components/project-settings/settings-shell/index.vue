@@ -37,6 +37,10 @@ const drawerPinned = ref(false)
 </template>
 
 <style scoped>
+.project-settings :deep([data-project-field]) {
+	@apply scroll-mt-8;
+}
+
 .project-settings :deep(.project-field-highlight-anchor) {
 	@apply relative;
 }

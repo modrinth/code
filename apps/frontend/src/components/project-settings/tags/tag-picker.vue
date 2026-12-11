@@ -25,11 +25,7 @@ function categoryIconName(category: Category) {
 </script>
 
 <template>
-	<div
-		data-project-field="tags"
-		data-project-field-scroll-only
-		class="settings-content-card flex flex-col gap-6 overflow-y-auto p-6"
-	>
+	<div class="settings-content-card flex flex-col gap-6 overflow-y-auto p-6">
 		<SettingsSection
 			v-for="group in groups"
 			:key="group.id"

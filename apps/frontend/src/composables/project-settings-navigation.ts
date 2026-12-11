@@ -37,10 +37,9 @@ export function provideProjectSettingsNavigation(
 		pendingField = undefined
 		clearHighlight?.()
 		const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)').matches
-		const fitsViewport = element.getBoundingClientRect().height < view.innerHeight
 		element.scrollIntoView({
 			behavior: reducedMotion ? 'instant' : 'smooth',
-			block: fitsViewport ? 'center' : 'start',
+			block: 'start',
 		})
 		if (element.hasAttribute('data-project-field-scroll-only')) return
 
