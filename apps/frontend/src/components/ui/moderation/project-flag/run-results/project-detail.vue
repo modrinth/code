@@ -36,12 +36,27 @@
 					:key="section.label"
 					class="flex min-w-0 flex-col gap-3"
 				>
-					<h3 class="m-0 text-base font-medium text-primary">
-						{{ section.label }} ({{ section.rules.length }})
-					</h3>
+					<div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+						<h3 class="m-0 text-base font-medium text-primary">
+							{{ section.label }} ({{ section.rules.length }})
+						</h3>
+						<Input
+							v-if="section.searchable"
+							v-model="searches[section.label]"
+							:icon="SearchIcon"
+							type="search"
+							:aria-label="`Search ${section.label.toLowerCase()}`"
+							placeholder="Search rules…"
+							wrapper-class="min-w-0 w-full max-w-sm"
+							clearable
+						/>
+					</div>
 					<p v-if="!section.rules.length" class="m-0 text-sm text-primary">No flagged rules</p>
+					<p v-else-if="!section.visibleRules.length" class="m-0 text-sm text-secondary">
+						No rules match your search.
+					</p>
 					<RuleCard
-						v-for="[ruleId, rule] in section.rules"
+						v-for="[ruleId, rule] in section.visibleRules"
 						:key="`${result.project.id}:${ruleId}`"
 						:rule="rule"
 						:no-findings="section.noFindings"
@@ -64,7 +79,9 @@
 
 <script setup lang="ts">
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
-import { computed } from 'vue'
+import { SearchIcon } from '@modrinth/assets'
+import { Input } from '@modrinth/ui'
+import { computed, ref, watch } from 'vue'
 
 import { type TuningOutcome, wouldFlag } from '../tuning/resolve-checks'
 import { tuningOutcomeLabels } from '../tuning/run-preview'
@@ -102,6 +119,19 @@ const scanError = computed(() =>
 	}),
 )
 const ruleEntries = computed(() => Object.entries(props.result?.rules ?? {}))
+/** Search text for each rule section, by section label. */
+const searches = ref<Record<string, string>>({})
+watch(
+	() => props.result?.project.id,
+	() => (searches.value = {}),
+)
+type RuleEntry = (typeof ruleEntries.value)[number]
+function matchesSearch([ruleId, rule]: RuleEntry, query: string) {
+	return (
+		ruleId.toLowerCase().includes(query) ||
+		(rule.name ?? 'Deleted rule').toLowerCase().includes(query)
+	)
+}
 const ruleSections = computed(() =>
 	[
 		{
@@ -126,6 +156,18 @@ const ruleSections = computed(() =>
 			noFindings: true,
 			rules: ruleEntries.value.filter(([, rule]) => rule.error === null && rule.flags.length === 0),
 		},
-	].filter((section) => section.label === 'Flagged rules' || section.rules.length > 0),
+	]
+		.filter((section) => section.label === 'Flagged rules' || section.rules.length > 0)
+		.map((section) => {
+			const searchable = section.rules.length > 4
+			const query = searchable ? (searches.value[section.label] ?? '').trim().toLowerCase() : ''
+			return {
+				...section,
+				searchable,
+				visibleRules: query
+					? section.rules.filter((entry) => matchesSearch(entry, query))
+					: section.rules,
+			}
+		}),
 )
 </script>
