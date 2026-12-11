@@ -1088,23 +1088,11 @@
   "conversation-thread.action.add-private-note": {
     "message": "プライベートメモを追加"
   },
-  "conversation-thread.action.approve": {
-    "message": "承認"
-  },
-  "conversation-thread.action.approve-with-reply": {
-    "message": "送信して承認"
-  },
   "conversation-thread.action.close-report": {
     "message": "レポートを閉じる"
   },
   "conversation-thread.action.close-with-reply": {
     "message": "返信して閉じる"
-  },
-  "conversation-thread.action.reject": {
-    "message": "却下済み"
-  },
-  "conversation-thread.action.reject-with-reply": {
-    "message": "返信して拒否する"
   },
   "conversation-thread.action.reopen-thread": {
     "message": "スレッドを再開する"
@@ -1115,26 +1103,8 @@
   "conversation-thread.action.reply-to-thread": {
     "message": "スレッドに返信する"
   },
-  "conversation-thread.action.resubmit-for-review": {
-    "message": "再審査を申請する"
-  },
-  "conversation-thread.action.resubmit-for-review-with-reply": {
-    "message": "返信付きで再審査を申請する"
-  },
   "conversation-thread.action.send": {
     "message": "送信"
-  },
-  "conversation-thread.action.send-to-review": {
-    "message": "審査に送信する"
-  },
-  "conversation-thread.action.send-to-review-with-reply": {
-    "message": "返信付きで審査に送信する"
-  },
-  "conversation-thread.action.withhold": {
-    "message": "保留にする"
-  },
-  "conversation-thread.action.withhold-with-reply": {
-    "message": "返信付きで保留にする"
   },
   "conversation-thread.closed-thread.description": {
     "message": "このスレッドは閉じられているため、新しいメッセージを送信できません。"
@@ -1183,33 +1153,6 @@
   },
   "conversation-thread.reply.unknown-issue": {
     "message": "モデレーションに関する問題"
-  },
-  "conversation-thread.resubmit-modal.confirmation.description": {
-    "message": "モデレーターからのメッセージに対応したことを確認する"
-  },
-  "conversation-thread.resubmit-modal.confirmation.label": {
-    "message": "モデレーターからのコメントに適切に対応したことを確認します。"
-  },
-  "conversation-thread.resubmit-modal.description.auto-approval": {
-    "message": "<project-title>{projectTitle}</project-title>を再送信しています。すべてのモデレーションの問題が解決された場合、自動的に承認される場合もあります。 それ以外の場合は、レビューのためにモデレータに送信されます。"
-  },
-  "conversation-thread.resubmit-modal.header.resubmitting": {
-    "message": "再審査に再提出しています"
-  },
-  "conversation-thread.resubmit-modal.header.submitting": {
-    "message": "審査に提出しています"
-  },
-  "conversation-thread.resubmit-modal.reminder": {
-    "message": "モデレーションチームからのすべてのコメントに対応したことを確認してください。"
-  },
-  "conversation-thread.resubmit-modal.warning": {
-    "message": "モデレーターのコメントに対応せずに繰り返し再提出すると、アカウントが停止される場合があります。"
-  },
-  "conversation-thread.resubmit-required-actions-tooltip": {
-    "message": "再提出するには、上記の必要なすべてのアクションを完了する必要があります"
-  },
-  "conversation-thread.submit-modal.description": {
-    "message": "<project-title>{projectTitle}</project-title>をモデレーターによる再審査に提出します。"
   },
   "create-project-version.create-modal.stage.add-files.admonition": {
     "message": "補足ファイルはソースコードなどの支援用リソースのためのものであり、別バージョンや派生版を配布するためのものではありません。"
@@ -1343,9 +1286,6 @@
   "create-project-version.create-modal.stage.metadata.versions": {
     "message": "バージョン"
   },
-  "create.collection.collection-info": {
-    "message": "新しいコレクションは、{count, plural, =0 {空の} other {#個のプロジェクトを含む}}公開コレクションとして作成されます。"
-  },
   "create.collection.create-collection": {
     "message": "コレクションを作成"
   },
@@ -1409,9 +1349,6 @@
   "create.organization.name-placeholder": {
     "message": "組織名を入力…"
   },
-  "create.organization.ownership-info": {
-    "message": "あなたはこの組織のオーナーになりますが、いつでも他のメンバーを招待して所有権を譲渡することができます。"
-  },
   "create.organization.summary-description": {
     "message": "組織の説明を一、二文で入力してください。"
   },
@@ -1439,20 +1376,11 @@
   "create.project.name-placeholder": {
     "message": "プロジェクト名を入力…"
   },
-  "create.project.organization-icon-alt": {
-    "message": "{name}アイコン"
-  },
-  "create.project.owner-description": {
-    "message": "プロジェクトオーナーを自分自身または自身が所属している組織に設定してください。"
-  },
   "create.project.owner-label": {
     "message": "オーナー"
   },
   "create.project.server-project-title": {
     "message": "サーバープロジェクトを作成"
-  },
-  "create.project.summary-description": {
-    "message": "プロジェクトの説明を一、二文で入力してください。"
   },
   "create.project.summary-label": {
     "message": "概要"
@@ -1463,26 +1391,11 @@
   "create.project.title": {
     "message": "プロジェクトを作成"
   },
-  "create.project.type-label": {
-    "message": "タイプ"
-  },
-  "create.project.type-project": {
-    "message": "プロジェクト"
-  },
-  "create.project.type-server": {
-    "message": "サーバー"
-  },
   "create.project.unknown-user": {
     "message": "不明なユーザー"
   },
   "create.project.url-label": {
     "message": "URL"
-  },
-  "create.project.user-avatar-alt": {
-    "message": "ユーザーのアバター"
-  },
-  "create.project.visibility-description": {
-    "message": "プロジェクトが承認された後の公開範囲"
   },
   "create.project.visibility-private": {
     "message": "非公開"
@@ -1909,9 +1822,6 @@
   },
   "dashboard.overview.notifications.error.loading": {
     "message": "通知の読み込み中にエラーが発生しました："
-  },
-  "dashboard.overview.notifications.history.label": {
-    "message": "履歴"
   },
   "dashboard.overview.notifications.history.title": {
     "message": "通知履歴"
@@ -4052,66 +3962,6 @@
   "project.install-context.back-to-discover": {
     "message": "探索に戻る"
   },
-  "project.moderation.admonition.approved.body.private": {
-    "message": "あなたのプロジェクトは非公開です。あなたと招待した人のみ閲覧することができます。"
-  },
-  "project.moderation.admonition.approved.body.public": {
-    "message": "あなたのプロジェクトはModrinthに公開され、閲覧できるようになりました。"
-  },
-  "project.moderation.admonition.approved.body.unlisted": {
-    "message": "プロジェクトはリストに追加されていません。つまり、直接リンクでのみアクセスでき、Modrinth では見つかりません。"
-  },
-  "project.moderation.admonition.approved.body.visibility-message": {
-    "message": "プロジェクトの <visibility-settings-link>表示設定</visibility-settings-link> でプロジェクトの表示を変更できます。"
-  },
-  "project.moderation.admonition.approved.header": {
-    "message": "プロジェクトが承認されました"
-  },
-  "project.moderation.admonition.draft.body": {
-    "message": "これは下書きです。\nModrinthのモデレーターによって審査、承認されるまで、他のユーザーには表示されません。"
-  },
-  "project.moderation.admonition.draft.header": {
-    "message": "ドラフト"
-  },
-  "project.moderation.admonition.draft.submit-for-review": {
-    "message": "すべての必要なステップを完了し、プロジェクトがModrinthの<rules-link>Content Rules</rules-link>に遵守していればプロジェクトをレビューに送信できます。"
-  },
-  "project.moderation.admonition.rejected.address-all-concerns": {
-    "message": "このプロジェクトを再送信する前に、以下のメッセージに記載されている問題を含むすべてのモデレーションの懸念に対処してください。"
-  },
-  "project.moderation.admonition.rejected.header": {
-    "message": "変更をリクエスト済み"
-  },
-  "project.moderation.admonition.rejected.spam-notice": {
-    "message": "すべてのモデレーションの懸念に最初に対処せずに繰り返しプロジェクトを送信すると、アカウントが停止される可能性があります。"
-  },
-  "project.moderation.admonition.under-review.body.1": {
-    "message": "あなたのプロジェクトはモデレーターによる審査待ちとなっております。"
-  },
-  "project.moderation.admonition.under-review.body.2": {
-    "message": "あなたのプロジェクトはスキャンされ、その後、人間のモデレーターによって審査され、Modrinth の <rules-link>コンテンツルール</rules-link> および <terms-link>利用規約</terms-link> に準拠しているかどうかが確認されます。"
-  },
-  "project.moderation.admonition.under-review.body.3": {
-    "message": "審査を待っている間もプロジェクトを編集することができます。編集をしても審査の順番が変わるわけではございません。"
-  },
-  "project.moderation.admonition.under-review.body.4": {
-    "message": "提出されたプロジェクトは24～48時間以内に審査することを目指していますが、プロジェクトによっては遅れが発生してしまう場合があります。プロジェクトに問題があることを意味するというわけではありません。"
-  },
-  "project.moderation.admonition.under-review.body.4.alt-week": {
-    "message": "プロジェクトの審査は一週間以内に行うことを目標としていますが、遅れが発生する場合があります。審査の遅れは、プロジェクトに問題があることを意味するものではありません。"
-  },
-  "project.moderation.admonition.under-review.body.5": {
-    "message": "<emphasis>モデレーターがModrinthの安全を守るために尽くしております。ご協力お願いします。皆様のプロジェクト審査をサポートできることを楽しみにしております💚</emphasis>"
-  },
-  "project.moderation.admonition.under-review.header": {
-    "message": "プロジェクトは審査中です"
-  },
-  "project.moderation.admonition.withheld.body": {
-    "message": "プロジェクトは一般公開されず、直接リンクからのみアクセスできます。{requestedStatus, select, unlisted { 選択した<visibility-settings-link>公開設定</visibility-settings-link>では、通常、対応は不要です。} other { 再提出する前に、以下のメッセージに記載された問題など、モデレーションで指摘されたすべての問題に対応してください。}}"
-  },
-  "project.moderation.admonition.withheld.header": {
-    "message": "スタッフにより限定公開"
-  },
   "project.moderation.error.unauthorized": {
     "message": "アクセス権限がありません"
   },
@@ -4121,14 +3971,8 @@
   "project.moderation.thread.approved-warning": {
     "message": "このスレッドは積極的に監視されていませんが、必要に応じてプロジェクトに関する情報をレビューすることができます。"
   },
-  "project.moderation.thread.help-center-note.1": {
-    "message": "コンテンツモデレータは、ほとんどの問題に対してサポートを提供することはできません。このスレッドへのメッセージはスタッフに通知しません。"
-  },
   "project.moderation.thread.help-center-note.2": {
     "message": "サポートが必要な場合、または追加のお問い合わせがある場合は、 <help-center-link>Modrinth Help Center</help-center-link> にアクセスし、青い吹き出しをクリックしてサポートに連絡してください。"
-  },
-  "project.moderation.thread.private-description": {
-    "message": "これはModrinthモデレーターとのプライベートな会話スレッドです。このプロジェクトに関する問題について、メッセージが送られることがあります。"
   },
   "project.moderation.thread.title": {
     "message": "モデレーション メッセージ"
@@ -4196,17 +4040,8 @@
   "project.settings.delete-project.confirmation.title": {
     "message": "本当にプロジェクトを削除しますか？"
   },
-  "project.settings.delete-project.description.1": {
-    "message": "このプロジェクトをModrinthから完全に削除します。削除したプロジェクトはModrinthのスタッフやサポートでも<emphasis>復元できません</emphasis>。"
-  },
-  "project.settings.delete-project.description.2": {
-    "message": "ModrinthでホストされているModパックでアクティブに使用されているこのプロジェクトにアップロードされたファイルは、引き続き存在する可能性があります。"
-  },
   "project.settings.delete-project.title": {
     "message": "プロジェクトを削除"
-  },
-  "project.settings.description.intro": {
-    "message": "ここでプロジェクトの詳細説明を入力することができます。説明は、プロジェクトの目的と機能を明確かつ正直に説明する必要があります。 完全な要件については、 <rules>Content Rules</rules> のセクション2.1を参照してください。"
   },
   "project.settings.description.title": {
     "message": "概要"
@@ -4400,62 +4235,11 @@
   "project.settings.disclosures.telemetry.title": {
     "message": "テレメトリーを含む"
   },
-  "project.settings.disclosures.upload-version-first.heading": {
-    "message": "開示情報を追加する前にバージョンをアップロードしてください"
-  },
   "project.settings.editing-generic-project": {
     "message": "プロジェクトを編集中"
   },
   "project.settings.editing-project": {
     "message": "{projectType}のプロジェクトを編集中"
-  },
-  "project.settings.general.name.description": {
-    "message": "接頭辞、接尾辞、括弧書き、追加の説明は避けてください。プロジェクトの実際の名称のみを記載してください。"
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "例: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "例: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "例: Beter than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "例: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "例: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "名前"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "プロジェクトの概要を一文以内で記載してください。"
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "例: ゲームの進行システムをネザーを中心に据えるように大幅に変更する。"
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "例: 着用可能な建設作業着を追加する。"
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "例：リアルな坑道建設の仕組みを追加する。"
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "例：ネザーポータル同士の接続方法を改善する。"
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "例：夜間に遭遇する通常のMobに、強力なボスバージョンを追加する。"
-  },
-  "project.settings.general.tagline.title": {
-    "message": "キャッチフレーズ"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
-  "project.settings.license.all-rights": {
-    "message": "無断転載禁止 / ライセンスなし"
   },
   "project.settings.license.allow-later": {
     "message": "後の版を許可する"
@@ -4466,44 +4250,8 @@
   "project.settings.license.custom-name-invalid": {
     "message": "カスタムライセンスの名前には文字、数字、ピリオド、ハイフンのみを含めることができます。"
   },
-  "project.settings.license.custom-name-required": {
-    "message": "カスタムライセンスの名前を入力してください。"
-  },
-  "project.settings.license.custom-url-description": {
-    "message": "完全なライセンステキストのリンク。カスタムライセンスであるため、リンクを提供する必要があります。"
-  },
-  "project.settings.license.intro": {
-    "message": "{type}に適したライセンスを選ぶことが重要です。一覧から選ぶか、独自のライセンスを指定できます。選んだライセンスのURLを指定することもできます。URLを指定しない場合は、ライセンスの全文が表示されます。詳しくは<guide>ライセンスガイド</guide>をご覧ください。"
-  },
-  "project.settings.license.later": {
-    "message": "以降のバージョン"
-  },
-  "project.settings.license.later-description": {
-    "message": "選択したライセンスには「またはそれ以降」の条項があります。ここにチェックを入れると、利用者は以降のバージョンのライセンスでもプロジェクトを利用できます。"
-  },
-  "project.settings.license.missing-url": {
-    "message": "独自ライセンスの全文を掲載しているページのURLを入力してください。"
-  },
   "project.settings.license.name": {
     "message": "ライセンス名"
-  },
-  "project.settings.license.name-description": {
-    "message": "独自ライセンスの正式名称。"
-  },
-  "project.settings.license.name-placeholder": {
-    "message": "ライセンス名"
-  },
-  "project.settings.license.optional-label": {
-    "message": "任意"
-  },
-  "project.settings.license.optional-url": {
-    "message": "ライセンスのURL（任意）"
-  },
-  "project.settings.license.select": {
-    "message": "ライセンス"
-  },
-  "project.settings.license.select-placeholder": {
-    "message": "ライセンスを検索…"
   },
   "project.settings.license.title": {
     "message": "ライセンス"
@@ -4515,12 +4263,6 @@
     "message": "ライセンスが更新されました。"
   },
   "project.settings.license.url": {
-    "message": "ライセンスURL"
-  },
-  "project.settings.license.url-description": {
-    "message": "ライセンスの全文を掲載しているページのURLです。リンクを指定しない場合は、ライセンスの全文が表示されます。"
-  },
-  "project.settings.license.url-placeholder": {
     "message": "ライセンスURL"
   },
   "project.settings.links.add-link": {
@@ -4612,42 +4354,6 @@
   },
   "project.settings.links.wiki-description": {
     "message": "プロジェクトに関する情報、ドキュメント、ヘルプが掲載されているページ。"
-  },
-  "project.settings.monetization.description": {
-    "message": "Modrinthのプロジェクトは、<rewards-program-link>報酬プログラム</rewards-program-link>に自動で参加します。このプロジェクトで収益を得たくない場合（または法的な理由で収益を得られない場合）は、ここで収益化を無効にできます。"
-  },
-  "project.settings.monetization.disabled-description": {
-    "message": "このプロジェクトは収益化の対象外です。誤りだと思われる場合は、<contact-support-link>サポートにお問い合わせください</contact-support-link>。"
-  },
-  "project.settings.monetization.title": {
-    "message": "収益化"
-  },
-  "project.settings.permissions.attention-needed.description.proj-approved": {
-    "message": "以下のすべてのファイルについて、再配布の許可を示す証拠を提出してください。手続きが完了すると、保留中のバージョンは自動的に公開されます。"
-  },
-  "project.settings.permissions.attention-needed.description.proj-draft": {
-    "message": "プロジェクトを審査に提出する前に、以下のすべてのファイルについて、再配布の許可を示す証拠を提出してください。"
-  },
-  "project.settings.permissions.attention-needed.title": {
-    "message": "出所不明の外部コンテンツ"
-  },
-  "project.settings.permissions.awaiting-review-count": {
-    "message": "{count, plural, =0 {審査待ちはありません} other {#件が審査待ち}}"
-  },
-  "project.settings.permissions.bad-proof.description": {
-    "message": "一部の外部コンテンツについて、提出された許可情報がModrinthのモデレーションチームに却下されました。以下の項目を確認し、有効な証拠を提出するか、該当するコンテンツを削除してください。"
-  },
-  "project.settings.permissions.bad-proof.title": {
-    "message": "一部の証拠が却下されました"
-  },
-  "project.settings.permissions.collapse-all": {
-    "message": "すべて折りたたむ"
-  },
-  "project.settings.permissions.completed.description": {
-    "message": "すべての外部コンテンツについて、許可情報とクレジットが登録されています。"
-  },
-  "project.settings.permissions.completed.title": {
-    "message": "許可情報の登録が完了しました！"
   },
   "project.settings.permissions.delete-all-groups": {
     "message": "すべてのグループを削除"
@@ -4745,9 +4451,6 @@
   "project.settings.server.latency-label": {
     "message": "レイテンシ: {latency}ms"
   },
-  "project.settings.server.optional-label": {
-    "message": "任意"
-  },
   "project.settings.server.ping-failed-message": {
     "message": "サーバーがPingに応答しませんでした。ホスティング事業者がブロックしている可能性があるため、何度か再試行してください。それでも応答がない場合は、<support-link>サポートにお問い合わせください</support-link>。"
   },
@@ -4763,33 +4466,6 @@
   "project.settings.server.select-region-placeholder": {
     "message": "地域を選択"
   },
-  "project.settings.server.server-online": {
-    "message": "サーバーはオンラインです！"
-  },
-  "project.settings.server.srv-records-hint": {
-    "message": "<srv-tooltip>［SRVレコード］</srv-tooltip>を設定している場合、ポート番号の指定は不要です。設定しておらず、25565以外のポートを使う場合は、:12345 のように指定できます"
-  },
-  "project.settings.server.srv-records-tooltip": {
-    "message": "ここに入力するアドレスには、Minecraftサーバーのアドレスとポートを指定するDNSのSRVレコード _minecraft._tcp.(ご利用のドメイン) を設定できます。"
-  },
-  "project.settings.tags.all-tags-selected-warning": {
-    "message": "選択できるタグ{count}件をすべて選んでいます。プロジェクトに実際に当てはまるタグだけを選択してください。"
-  },
-  "project.settings.tags.categories-description": {
-    "message": "{type}のテーマや機能に当てはまるカテゴリをすべて選択してください。"
-  },
-  "project.settings.tags.featured-tags": {
-    "message": "注目タグ"
-  },
-  "project.settings.tags.featured-tags-required": {
-    "message": "注目タグを少なくとも一つ設定してください。"
-  },
-  "project.settings.tags.featured-tags-select-description": {
-    "message": "関連するタグを選択してください。タグの残りのタグの前に表示されます。"
-  },
-  "project.settings.tags.features-description": {
-    "message": "{type}で使われている機能をすべて選択してください。"
-  },
   "project.settings.tags.group-title.categories": {
     "message": "{showType, select, yes {{types}のカテゴリ} other {カテゴリ}}"
   },
@@ -4801,33 +4477,6 @@
   },
   "project.settings.tags.group-title.resolutions": {
     "message": "{showType, select, yes {{types}の解像度} other {解像度}}"
-  },
-  "project.settings.tags.multiple-resolution-tags-warning": {
-    "message": "解像度タグを{count}件選択しています（{tags}）。通常、リソースパックの解像度タグは一つだけです。"
-  },
-  "project.settings.tags.performance-impact-description": {
-    "message": "{type}が実際にどの程度パフォーマンスに影響するかを選択してください。{type}の設定によって負荷が変わる場合は、複数選択できます。"
-  },
-  "project.settings.tags.resolutions-description": {
-    "message": "{type}に含まれるテクスチャの解像度を選択してください（複数選択可）。"
-  },
-  "project.settings.tags.select-at-least-one-category": {
-    "message": "注目カテゴリを設定するには、少なくとも一つのカテゴリを選択してください。"
-  },
-  "project.settings.tags.title": {
-    "message": "タグ"
-  },
-  "project.settings.tags.too-many-tags-project-warning": {
-    "message": "タグを{count}件選択しています。プロジェクトの特徴を伝え、見つけやすくするため、8件以下に絞ることをおすすめします。"
-  },
-  "project.settings.tags.too-many-tags-server-hard-warning": {
-    "message": "タグを{count}件選択しています。サーバーの特徴を伝え、見つけやすくするため、18件以下に絞ってください。"
-  },
-  "project.settings.tags.too-many-tags-server-soft-warning": {
-    "message": "タグを{count}件選択しています。サーバーの特徴を伝え、見つけやすくするため、12件以下に絞ることをおすすめします。"
-  },
-  "project.settings.tags.upload-version-first.heading": {
-    "message": "タグを追加する前にバージョンをアップロードしてください"
   },
   "project.slug-suggestions.label": {
     "message": "提案:"

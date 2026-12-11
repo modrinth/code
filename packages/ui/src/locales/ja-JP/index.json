@@ -3518,12 +3518,6 @@
   "markdown-editor.toolbar.video": {
     "defaultMessage": "動画"
   },
-  "markdown-editor.upload-error.no-file": {
-    "defaultMessage": "ファイルが指定されていません"
-  },
-  "markdown-editor.upload-error.no-handler": {
-    "defaultMessage": "画像アップロードハンドラーが指定されていません"
-  },
   "markdown-editor.url-label": {
     "defaultMessage": "URL"
   },
@@ -8706,4 +8700,3 @@
     "defaultMessage": "タイプ"
   }
 }
-

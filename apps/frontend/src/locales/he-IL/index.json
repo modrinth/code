@@ -722,29 +722,17 @@
   "collection.title": {
     "message": "{name} - אוסף"
   },
-  "conversation-thread.action.approve": {
-    "message": "אישור"
-  },
-  "conversation-thread.action.reject": {
-    "message": "דחה"
-  },
   "conversation-thread.action.reply": {
     "message": "תשובה"
   },
   "conversation-thread.action.send": {
     "message": "שליחה"
   },
-  "conversation-thread.action.withhold": {
-    "message": "ניכוי"
-  },
   "conversation-thread.reply-modal.description": {
     "message": "הפרויקט שלך כבר אושר. לפיכך, צוות הניהול אינו עוקב באופן פעיל אחר השרשור הזה. עם זאת, הם עדיין עשויים לראות את ההודעה שלך אם יש בעיה בפרויקט שלך."
   },
   "conversation-thread.reply-modal.help-center-note": {
     "message": "אם אתם צריכים ליצור קשר עם צוות הניהול, אנא השתמשו ב<help-center-link>מרכז העזרה של Modrinth</help-center-link> ולחצו על הבועה הכחולה בפינה הימנית התחתונה כדי ליצור קשר עם התמיכה."
-  },
-  "conversation-thread.resubmit-modal.description.auto-approval": {
-    "message": "אתה שולח מחדש את <project-title>{projectTitle}</project-title>. אם כל בעיות הניהול ייפתרו, ייתכן שהפרויקט יאושר אוטומטית. אחרת, הוא יישלח למנהלים לבדיקה."
   },
   "create-project-version.create-modal.stage.add-files.admonition": {
     "message": "קבצים נלווים נועדו למשאבי תמיכה כמו קוד מקור, ולא עבור גרסאות חלופיות או וריאציות."
@@ -784,9 +772,6 @@
   },
   "create-project-version.create-modal.stage.metadata.versions": {
     "message": "גרסאות"
-  },
-  "create.collection.collection-info": {
-    "message": "האוסף החדש שלך יווצר עכשיו כאוסף ציבורי עם {count, plural, =0 {no projects} one {# project} other {# projects}}."
   },
   "create.collection.create-collection": {
     "message": "צור אוסף"
@@ -851,9 +836,6 @@
   "create.organization.name-placeholder": {
     "message": "הכנס שם ארגון..."
   },
-  "create.organization.ownership-info": {
-    "message": "אתה תהיה הבעלים של ארגון זה, אבל אתה יכול להזמין חברים אחרים ולהעביר את הבעלות אליהם בכל זמן."
-  },
   "create.organization.summary-description": {
     "message": "משפט או שניים שמפרטים על הארגון שלך."
   },
@@ -881,17 +863,11 @@
   "create.project.name-placeholder": {
     "message": "הכנס שם פרויקט..."
   },
-  "create.project.owner-description": {
-    "message": "הגדר את בעלי הפרויקט כעצמך או כארגון שבו אתה חבר."
-  },
   "create.project.owner-label": {
     "message": "בעלים"
   },
   "create.project.server-project-title": {
     "message": "יצירת פרויקט שרת"
-  },
-  "create.project.summary-description": {
-    "message": "משפט או שניים שמפרטים על הפרויקט שלך."
   },
   "create.project.summary-label": {
     "message": "סיכום"
@@ -902,20 +878,8 @@
   "create.project.title": {
     "message": "יוצר פרויקט"
   },
-  "create.project.type-label": {
-    "message": "סוג"
-  },
-  "create.project.type-project": {
-    "message": "פרויקט"
-  },
-  "create.project.type-server": {
-    "message": "שרת"
-  },
   "create.project.url-label": {
     "message": "URL"
-  },
-  "create.project.visibility-description": {
-    "message": "מצב נראות הפרויקט שלך אחרי שאושר."
   },
   "create.project.visibility-private": {
     "message": "פרויקט פרטי"
@@ -1213,9 +1177,6 @@
   },
   "dashboard.notifications.link.see-all": {
     "message": "ראה הכל"
-  },
-  "dashboard.overview.notifications.history.label": {
-    "message": "היסטוריה"
   },
   "dashboard.projects.head-title": {
     "message": "פרויקטים"
@@ -2489,14 +2450,8 @@
   "project.gallery.title": {
     "message": "גלריה"
   },
-  "project.moderation.admonition.draft.submit-for-review": {
-    "message": "לאחר שתשלים את כל השלבים הנדרשים ותוודא שהפרויקט שלך עומד ב<rules-link>כללי התוכן</rules-link> של Modrinth, תוכל להגיש את הפרויקט שלך לבדיקה."
-  },
   "project.moderation.admonition.under-review.body.2": {
     "message": "הפרויקט שלך ייסרק ולאחר מכן ייבדק על ידי מנהלים אנושיים כדי לוודא שהוא עומד ב<rules-link>כללי התוכן</rules-link> וב<terms-link>תנאי השימוש</terms-link> של Modrinth."
-  },
-  "project.moderation.admonition.withheld.body": {
-    "message": "הפרויקט שלך לא יופיע באופן פומבי וניתן יהיה לגשת אליו רק באמצעות קישור ישיר.{requestedStatus, select, unlisted { בהתבסס על <visibility-settings-link>הגדרות הנראות</visibility-settings-link> שבחרת, סביר להניח שאין צורך בפעולה.} other { אנא טפל בכל חששות הניהול, כולל כל בעיה המפורטת בהודעות שלהלן לפני הגשת פרויקט זה מחדש.}}"
   },
   "project.moderation.thread.help-center-note.2": {
     "message": "אם אתם זקוקים לעזרה או שיש לכם שאלות נוספות, אנא בקרו ב<help-center-link>מרכז העזרה של Modrinth</help-center-link> ולחצו על הבועה הכחולה כדי ליצור קשר עם התמיכה."
@@ -2519,9 +2474,6 @@
   "project.settings.delete-project.confirmation.description": {
     "message": "אם תמשיך, כל המידע של הפרויקט הזה וכל הגרסאות שלו יימחקו באופן מיידי ממסד הנתונים שלנו. שום דבר מזה לא ניתן לשחזור מאוחר יותר אם תשנה את דעתך. שקול פשוט להגדיר את הפרויקט שלך כפרטי עבור אפשרות פחות קבועה."
   },
-  "project.settings.description.intro": {
-    "message": "ניתן להקליד כאן תיאור מורחב של הפרויקט. התיאור חייב לתאר בצורה ברורה וכנה את מטרת הפרויקט ותפקידו. ראה סעיף 2.1 של <rules>כללי התוכן</rules> לקבלת הדרישות המלאות."
-  },
   "project.settings.disclosures.advertising.description.2": {
     "message": "אין זה חל על קידום דיסקרטי של תוכן רלוונטי ללא ערך כספי ישיר (כגון קישור לפרופיל של Modrinth בתפריט התצורה שלך), ואין זה חל על פרסומות בדף הפרויקט כגון באנרים ממומנים בתיאור."
   },
@@ -2534,50 +2486,8 @@
   "project.settings.disclosures.telemetry.data-description": {
     "message": "ניתן להוסיף מדיניות פרטיות, או רשימה של סוגי הנתונים שנאספים. זכרו לציין אם הנתונים אנונימיים או מכילים מידע המאפשר זיהוי אישי (PII)."
   },
-  "project.settings.general.name.description": {
-    "message": "הימנע מקידומות, סיומות, סוגריים או תיאורים נוספים — רק שמו האמיתי של הפרויקט."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "למשל: נת'ר אוברהול 2"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "לדוגמה: מפלצות מסוכנות"
-  },
-  "project.settings.general.name.title": {
-    "message": "שם"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "תאר את הפרויקט שלך במשפט אחד בלבד."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "לדוגמה: משנה לגמרי את התקדמות המשחק כך שתתמקד בנת'ר."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "לדוגמה: מוסיף ציוד בנייה שאפשר ללבוש."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "לדוגמה: מוסיף מכניקות ריאליסטיות לבניית מכרות."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "לדוגמה: משפר את הדרך שבה פורטלים של הנת'ר מתחברים אחד לשני."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "לדוגמה: מוסיף גרסאות \"בוס\" חזקות למפלצות הרגילות שמופיעות בלילה."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "שורת מחץ"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.custom": {
     "message": "מותאם אישית"
-  },
-  "project.settings.license.intro": {
-    "message": "חשוב לבחור רישיון מתאים עבור ה-{type} שלך. באפשרותך לבחור רישיון מהרשימה שלנו או לספק רישיון מותאם אישית. באפשרותך גם לספק כתובת URL מותאמת אישית לרישיון שבחרת; אחרת, טקסט הרישיון יוצג. עיין ב-<guide>מדריך הרישוי</guide> שלנו למידע נוסף."
-  },
-  "project.settings.license.optional-label": {
-    "message": "לא חובה"
   },
   "project.settings.license.select": {
     "message": "רישיון"
@@ -2612,9 +2522,6 @@
   "project.settings.links.title": {
     "message": "קישורים"
   },
-  "project.settings.monetization.description": {
-    "message": "פרויקטים ב-Modrinth נרשמים אוטומטית ל-<rewards-program-link>תוכנית התגמולים</rewards-program-link>. אם אינך רוצה (או לא יכול מסיבות משפטיות) להרוויח הכנסות מפרויקט זה, תוכל לכבות אותה כאן."
-  },
   "project.settings.permissions.bad-proof.description": {
     "message": "צוות הניהול של Modrinth דחה את פרטי ההרשאה שסיפקת עבור תוכן חיצוני מסוים. אנא עיין בפריטים שנדחו להלן וספק הוכחה מקובלת או הסר את התוכן."
   },
@@ -2630,9 +2537,6 @@
   "project.settings.permissions.sort.status": {
     "message": "מצב"
   },
-  "project.settings.server.optional-label": {
-    "message": "לא חובה"
-  },
   "project.settings.server.ping-failed-message": {
     "message": "לא הצלחנו לבצע פינג לשרת זה. ייתכן שהוא חסום על ידי המארח שלך, לכן נסה לרענן את השרת מספר פעמים. אם הוא עדיין לא מגיב, אנא <support-link>צור קשר עם התמיכה</support-link>."
   },
@@ -2647,9 +2551,6 @@
   },
   "project.settings.server.srv-records-hint": {
     "message": "אם יש לך <srv-tooltip>[רשומות SRV]</srv-tooltip>, אינך צריך להוסיף פורט. אחרת, אם יש לך פורט שאינו 25565, תוכל לכלול אותו כ-:12345"
-  },
-  "project.settings.tags.title": {
-    "message": "תגים"
   },
   "project.versions.copy-id-option": {
     "message": "העתק מזהה"
