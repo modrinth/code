@@ -36,7 +36,9 @@
 					:key="section.label"
 					class="flex min-w-0 flex-col gap-3"
 				>
-					<div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+					<div
+						class="sticky top-[var(--sticky-top,0px)] z-[4] -mx-4 -my-2 flex min-w-0 flex-wrap items-center justify-between gap-2 bg-surface-1 px-4 py-2"
+					>
 						<h3 class="m-0 text-base font-medium text-primary">
 							{{ section.label }} ({{ section.rules.length }})
 						</h3>

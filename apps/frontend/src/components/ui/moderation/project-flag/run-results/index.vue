@@ -36,6 +36,7 @@
 					:key="panelKey"
 					v-model:filters="filters"
 					:rows="focusedRows"
+					:page-size="200"
 					:empty-message="emptyMessage"
 				/>
 				<RuleList

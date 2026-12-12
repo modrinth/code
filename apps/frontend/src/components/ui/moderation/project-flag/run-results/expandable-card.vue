@@ -1,5 +1,5 @@
 <template>
-	<li class="list-none rounded-xl border border-solid border-surface-5 bg-surface-2">
+	<li ref="card" class="list-none rounded-xl border border-solid border-surface-5 bg-surface-2">
 		<button
 			ref="header"
 			type="button"
@@ -37,9 +37,20 @@
 import { ChevronRightIcon } from '@modrinth/assets'
 import { useElementSize } from '@vueuse/core'
 
-defineProps<{ open: boolean }>()
+const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ toggle: [] }>()
 
+const card = useTemplateRef<HTMLLIElement>('card')
 const header = useTemplateRef<HTMLButtonElement>('header')
 const { height: headerHeight } = useElementSize(header, undefined, { box: 'border-box' })
+
+/** After closing a card whose header was stuck, jumps back to where the card sits. */
+watch(
+	() => props.open,
+	(open) => {
+		const top = card.value?.getBoundingClientRect().top
+		if (!open && top !== undefined && top < 0) window.scrollBy({ top, behavior: 'instant' })
+	},
+	{ flush: 'post' },
+)
 </script>

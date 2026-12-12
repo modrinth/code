@@ -162,6 +162,7 @@
 						</span>
 					</div>
 					<ProjectDetail
+						class="[--sticky-top:var(--below-row-top,0px)]"
 						:read-only="readOnly"
 						:result="row.result"
 						:tuning-outcome="tuningRun ? row.outcome : undefined"
@@ -258,7 +259,8 @@ const page = ref(1)
 const expanded = ref(new Set<string>())
 
 function toggle(id: string) {
-	const row = detailsElements.get(id)?.closest('tr')?.previousElementSibling
+	const details = detailsElements.get(id)
+	const row = details && detailsRow(details)
 	const next = new Set(expanded.value)
 	if (!next.delete(id)) next.add(id)
 	expanded.value = next
@@ -291,17 +293,46 @@ const detailsObserver = import.meta.client
 			}
 		})
 	: undefined
-onBeforeUnmount(() => detailsObserver?.disconnect())
+/** Each open project's details, keyed by its row, so they know how far below the stuck row to stick. */
+const detailsByRow = new Map<Element, HTMLElement>()
+const rowSizeObserver = import.meta.client
+	? new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				const height = (entry.target as HTMLElement).offsetHeight
+				detailsByRow
+					.get(entry.target)
+					?.style.setProperty('--below-row-top', `calc(var(--sticky-top, 0px) + ${height}px)`)
+			}
+		})
+	: undefined
+onBeforeUnmount(() => {
+	detailsObserver?.disconnect()
+	rowSizeObserver?.disconnect()
+})
+
+function detailsRow(element: HTMLElement) {
+	return element.closest('tr')?.previousElementSibling ?? undefined
+}
 
 const vObserveDetails: Directive<HTMLElement> = {
 	mounted: (element) => {
 		if (element.dataset.projectId) detailsElements.set(element.dataset.projectId, element)
 		detailsObserver?.observe(element)
+		const row = detailsRow(element)
+		if (row) {
+			detailsByRow.set(row, element)
+			rowSizeObserver?.observe(row)
+		}
 	},
 	beforeUnmount: (element) => {
 		if (element.dataset.projectId) detailsElements.delete(element.dataset.projectId)
 		detailsObserver?.unobserve(element)
 		setDetailsOnScreen(element.dataset.projectId, false)
+		const row = detailsRow(element)
+		if (row) {
+			detailsByRow.delete(row)
+			rowSizeObserver?.unobserve(row)
+		}
 	},
 }
 

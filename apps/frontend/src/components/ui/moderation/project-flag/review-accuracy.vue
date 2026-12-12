@@ -89,7 +89,7 @@
 			</div>
 
 			<div :class="tile">
-				<h4 :class="tileHeading">Review vs rule action</h4>
+				<h4 :class="tileHeading">Review vs rule outcome</h4>
 				<div
 					class="grid grid-cols-[auto_4.5rem_repeat(3,minmax(0,1fr))] gap-1.5 tabular-nums"
 					role="table"
