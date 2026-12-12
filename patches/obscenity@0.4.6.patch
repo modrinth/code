@@ -1,0 +1,22 @@
+diff --git a/package.json b/package.json
+index c2039883cf030bfe837cab0569a5f126d8138aed..ca3db9b751cdef40a2dafb10328f925733220c63 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,7 @@
+     "!/dist/*.tsbuildinfo"
+   ],
+   "main": "./dist/index.js",
+-  "module": "./dist/index.mjs",
++  "module": "./dist/index.js",
+   "types": "./dist/index.d.ts",
+   "exports": {
+     "react-native": {
+@@ -16,7 +16,7 @@
+     },
+     "import": {
+       "types": "./dist/index.d.ts",
+-      "default": "./dist/index.mjs"
++      "default": "./dist/index.js"
+     },
+     "require": {
+       "types": "./dist/index.d.ts",

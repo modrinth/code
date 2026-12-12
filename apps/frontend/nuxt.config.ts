@@ -281,6 +281,9 @@ export default defineNuxtConfig({
 		},
 	},
 	compatibilityDate: '2025-01-01',
+	future: {
+		compatibilityVersion: 5,
+	},
 	telemetry: false,
 	experimental: {
 		asyncContext: true,

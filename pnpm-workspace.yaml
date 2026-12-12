@@ -18,6 +18,7 @@ patchedDependencies:
   'readable-stream@2.3.8': 'patches/readable-stream@2.3.8.patch'
   '@vue-email/markdown@0.0.7': 'patches/@vue-email__markdown@0.0.7.patch'
   '@vue-email/tailwind@0.2.0': 'patches/@vue-email__tailwind@0.2.0.patch'
+  obscenity@0.4.6: patches/obscenity@0.4.6.patch
 packageExtensions:
   '@vue-email/markdown@0.0.7':
     dependencies:

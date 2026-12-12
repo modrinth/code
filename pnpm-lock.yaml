@@ -192,6 +192,7 @@ packageExtensionsChecksum: sha256-GmICvIni5Nch5wyrJ+6StQ+BPUkvMjJcmw6K5FzXkg0=
 patchedDependencies:
   '@vue-email/markdown@0.0.7': 74b9a61c29070865eb56aae15f58d6974cf081e4239a6fce97d7085544381666
   '@vue-email/tailwind@0.2.0': 2041a0234c35df17aa8af3c870f60638349e9b7be5f239a6ab15fe096858613c
+  obscenity@0.4.6: 65d6f751bd410afab31fb638ea814c664c92fd5e7ce35f9b8f34c2391543fef1
   readable-stream@2.3.8: 3045f7adf989b4e668a4a13819b7285b0de186b79bbf22408acaf2a41c6eaa86
 
 importers:
@@ -912,7 +913,7 @@ importers:
         version: 2.2.1(@vueuse/core@15.1.0(vue@3.5.47(typescript@5.9.3)))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vue@3.5.47(typescript@5.9.3))
       obscenity:
         specifier: ^0.4.6
-        version: 0.4.6
+        version: 0.4.6(patch_hash=65d6f751bd410afab31fb638ea814c664c92fd5e7ce35f9b8f34c2391543fef1)
       overlayscrollbars:
         specifier: ^2.15.1
         version: 2.15.1
@@ -19071,7 +19072,7 @@ snapshots:
 
   object-inspect@1.13.4: {}
 
-  obscenity@0.4.6: {}
+  obscenity@0.4.6(patch_hash=65d6f751bd410afab31fb638ea814c664c92fd5e7ce35f9b8f34c2391543fef1): {}
 
   obug@2.1.1: {}
 
