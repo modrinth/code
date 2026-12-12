@@ -14,7 +14,7 @@ export type ListProjectFlagModulesParams = {
 	offset?: number
 }
 
-export type SaveProjectFlagModuleRequest = ProjectFlagModule
+export type SaveProjectFlagModuleRequest = Pick<ProjectFlagModule, 'name' | 'script'>
 
 export type ProjectFlagContextField =
 	| 'title'
@@ -103,11 +103,55 @@ export type FlagOutcome =
 	| 'withhold'
 	| 'manual_review_low'
 
+export type DraftFlagOutcome = FlagOutcome
+
+/** A comparison recorded by an older tuning run. */
+export type Check = {
+	param: string
+	op: '>' | '>=' | '<' | '<=' | '==' | '!='
+	value: number | boolean | string | null
+	threshold: number | boolean | string
+	passed: boolean
+}
+
+export type FlagComparison = {
+	name: string
+	project_value: Check['value']
+	op: Check['op']
+	rule_value: Check['threshold']
+}
+
+export type FlagCondition = FlagComparison | { all: FlagCondition[] } | { any: FlagCondition[] }
+
+export type LegacyFlagCondition =
+	| Check
+	| { kind: 'all' | 'any'; conditions: LegacyFlagCondition[]; passed: boolean }
+
+export type ProjectFlagDetail = {
+	label: string
+	value: string | number | boolean
+	format: 'text' | 'code' | 'number' | 'percent' | 'duration' | 'datetime' | 'url'
+}
+
+type SuggestedIssue = { issue_id: string; issue_toggle_ids?: string[] }
+
 export interface ProjectFlag {
 	key: string
-	flag_outcome: FlagOutcome
+	flag_outcome: FlagOutcome | 'withheld' | 'manual_review'
+	/** Older runs stored the intended outcome separately. */
+	draft_flag_outcome?: DraftFlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
+	name?: string
+	location?: { review_panel_key: string }
+	suggest_issue?: SuggestedIssue
+	details?: ProjectFlagDetail[]
+	flag_when?: FlagCondition | LegacyFlagCondition
+	would_flag?: boolean
+	/** Flat AND conditions in runs recorded before flag_when was added. */
+	checks?: Check[]
+	/** Candidate result in runs recorded before would_flag was added. */
+	passed?: boolean
 	/** Thread issues applied when this flag withholds or rejects the project. */
 	apply_issues?: Labrinth.Threads.v3.NewThreadIssue[]
 	[field: string]: ProjectFlagValue | Labrinth.Threads.v3.NewThreadIssue[] | undefined
@@ -153,7 +197,7 @@ export interface ProjectFlagRun {
 	num_flagged: number
 	/** Distinct flag violations, including retained flags and partial results from failed evaluations. */
 	num_flags: number
-	/** Successfully evaluated projects with no flags (would be approved). */
+	/** Successfully evaluated projects with no flags. */
 	num_no_flags: number
 	/** Projects with any project or rule error, even if also flagged. */
 	num_errors: number
