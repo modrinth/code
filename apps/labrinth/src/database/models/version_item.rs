@@ -958,7 +958,10 @@ impl DBVersion {
     {
         let val = redis.get_cached_keys(
             VERSION_FILES_NAMESPACE,
-            &hashes.iter().map(|x| format!("{algorithm}_{x}")).collect::<Vec<_>>(),
+            &hashes
+                .iter()
+                .map(|x| format!("{algorithm}_{}", x.to_lowercase()))
+                .collect::<Vec<_>>(),
             |file_ids| async move {
                 let files = sqlx::query!(
                     "
