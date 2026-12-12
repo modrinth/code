@@ -65,7 +65,7 @@ export default defineNuxtConfig({
 		define: {
 			global: {},
 		},
-		esbuild: {
+		oxc: {
 			define: {
 				global: 'globalThis',
 			},
