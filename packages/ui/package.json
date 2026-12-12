@@ -56,9 +56,9 @@
 	},
 	"dependencies": {
 		"@codemirror/commands": "^6.11.2",
-		"@codemirror/lang-markdown": "^6.2.3",
+		"@codemirror/lang-markdown": "^6.5.0",
 		"@codemirror/language": "^6.13.1",
-		"@codemirror/state": "^6.3.2",
+		"@codemirror/state": "^6.7.0",
 		"@codemirror/view": "^6.44.2",
 		"@intercom/messenger-js-sdk": "^0.0.14",
 		"@modrinth/api-client": "workspace:*",
