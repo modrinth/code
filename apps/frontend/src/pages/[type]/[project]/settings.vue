@@ -15,7 +15,6 @@ import {
 	VersionIcon,
 } from '@modrinth/assets'
 import {
-	commonMessages,
 	commonProjectSettingsMessages,
 	injectProjectPageContext,
 	Toggle,
@@ -65,14 +64,6 @@ const navItems = computed(() => {
 			label: formatMessage(commonProjectSettingsMessages.general),
 			icon: InfoIcon,
 		},
-		flags.value.newProjectGeneralSettings
-			? {
-					link: `/${base}/settings/general`,
-					label: formatMessage(commonProjectSettingsMessages.general),
-					badge: formatMessage(commonMessages.newBadge),
-					icon: InfoIcon,
-				}
-			: null,
 		isServerProject.value && {
 			link: `/${base}/settings/server`,
 			label: formatMessage(commonProjectSettingsMessages.server),

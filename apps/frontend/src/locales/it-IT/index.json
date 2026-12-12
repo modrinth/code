@@ -4424,51 +4424,6 @@
   "project.settings.editing-project": {
     "message": "Modifica {projectType}"
   },
-  "project.settings.general.name.description": {
-    "message": "Evita prefissi, suffissi, parentesi, o descrizioni aggiuntive—solo il nome effettivo del progetto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "es. Il Nether Reinventato 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "es. Attrezzature di costruzione"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "es. Meglio che scavare"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "es. Portali migliorati"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "es. Mob pericolosi"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nome"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Riepiloga il tuo progetto in non più di una frase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "es. Ripensa l'avanzamento del gioco perché si concentri attorno al Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "es. Aggiunge attrezzatura di costruzione indossabile."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "es. Aggiunge meccaniche realistiche di costruzione di miniere."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "es. Migliora il collegamento dei portali del Nether tra loro."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "es. Aggiunge varianti boss potentissime dei mob normali che potrai incontrare di notte."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Riepilogo"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Tutti i diritti riservati/Nessuna licenza"
   },

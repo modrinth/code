@@ -4424,51 +4424,6 @@
   "project.settings.editing-project": {
     "message": "{projectType}-Projekt bearbeiten"
   },
-  "project.settings.general.name.description": {
-    "message": "Vermeide Prefixe, Suffixe, Klammern oder zusätzliche Beschreibungen—Nur der tatsächliche Projektname."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "z.B. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "z.B. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "z.B. Better tha Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "z.B. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "z.B. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Name"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Fasse dein Projekt in nicht mehr als einem Satz zusammen."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "z.B. Überarbeitet den Spielfortschritt, sofern es sich um den Nether handelt."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "z.B. Fügt tragbare Bauausrüstung hinzu."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "z.B. Fügt realistische Mechaniken zum Bau von Minenschächten hinzu."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "z.B. Verbessert wie Netherportale sich mit einander verbinden."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "z.B. Fügt mächtige Boss-versionen der normalen Mobs hinzu, welchen man nachts begegnen kann."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Alle Rechte vorbehalten/Keine Lizenz"
   },

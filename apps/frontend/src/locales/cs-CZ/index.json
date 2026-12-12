@@ -2618,12 +2618,6 @@
   "project.notification.updated.title": {
     "message": "Projekt aktualizován"
   },
-  "project.settings.general.name.title": {
-    "message": "Název"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.permissions.attention-needed.description.proj-approved": {
     "message": "Doložte prosím, že máte oprávnění k redistribuci všech následujících souborů. Po dokončení budou zadržené verze automaticky publikovány."
   },

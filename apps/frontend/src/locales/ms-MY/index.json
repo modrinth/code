@@ -3002,51 +3002,6 @@
   "project.settings.disclosures.last-updated.moderator": {
     "message": "Penyederhana"
   },
-  "project.settings.general.name.description": {
-    "message": "Elakkan awalan, akhiran, kurungan atau perihalan tambahan—hanya nama sebenar projek."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "cth. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "cth. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "cth. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "cth. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "cth. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nama"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Ringkaskan projek anda dalam tidak lebih daripada satu ayat."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "cth. Membaik pulih perkembangan permainan untuk sentiasa berkait rapat dengan Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "cth. Menambah peralatan pembinaan yang boleh dipakai."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "cth. Menambahkan mekanik binaan gua perlombongan yang realistik."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "cth. Memperbaik cara gerbang Nether memaut antara satu sama lain."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "cth. Menambahkan versi bos yang berkuasa bagi makhluk biasa untuk dijumpai pada waktu malam."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.intro": {
     "message": "Adalah penting untuk memilih lesen yang sesuai bagi {type} anda. Anda boleh memilih satu lesen daripada senarai kami atau menyediakan lesen tersuai. Anda juga boleh menyediakan URL tersuai untuk lesen pilihan anda; jika tidak, teks lesen tersebut akan dipaparkan. Sila rujuk <guide>panduan pelesenan</guide> kami untuk maklumat lanjut."
   },

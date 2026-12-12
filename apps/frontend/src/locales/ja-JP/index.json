@@ -4409,51 +4409,6 @@
   "project.settings.editing-project": {
     "message": "{projectType}のプロジェクトを編集中"
   },
-  "project.settings.general.name.description": {
-    "message": "接頭辞、接尾辞、括弧書き、追加の説明は避けてください。プロジェクトの実際の名称のみを記載してください。"
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "例: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "例: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "例: Beter than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "例: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "例: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "名前"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "プロジェクトの概要を一文以内で記載してください。"
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "例: ゲームの進行システムをネザーを中心に据えるように大幅に変更する。"
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "例: 着用可能な建設作業着を追加する。"
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "例：リアルな坑道建設の仕組みを追加する。"
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "例：ネザーポータル同士の接続方法を改善する。"
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "例：夜間に遭遇する通常のMobに、強力なボスバージョンを追加する。"
-  },
-  "project.settings.general.tagline.title": {
-    "message": "キャッチフレーズ"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "無断転載禁止 / ライセンスなし"
   },
