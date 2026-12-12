@@ -8,6 +8,7 @@ import requestSourceObf from '../messages/checklist/messages/tech-review/request
 import requestSourceObfModpack from '../messages/checklist/messages/tech-review/request-source-obf-modpack.md'
 import unclearMisleading from '../messages/checklist/messages/tech-review/unclear-misleading.md'
 import unsafeFunctionality from '../messages/checklist/messages/tech-review/unsafe-functionality.md'
+import { projectHasCustomServerModpack } from '../../utils'
 import { issue, markdown, panel, section, select, toggle } from './component-builders/builders'
 import { issueTargets } from './component-builders/targets'
 
@@ -54,7 +55,8 @@ export const techReviewRequestSourceIssue = issue({
 	title: 'Source code requested',
 	category: 'Tech review',
 	message: ({ projectV3, selected, getMarkdownValue, getSelectValues }) => {
-		const isModpack = projectV3.project_types.includes('modpack')
+		const isModpack =
+			projectV3.project_types.includes('modpack') || projectHasCustomServerModpack(projectV3)
 		let message = requestSource
 		if (selected.toggleIds.includes('tech-review-source-obfuscated')) {
 			message = isModpack ? requestSourceObfModpack : requestSourceObf
@@ -144,7 +146,7 @@ export const techReviewPanel = panel({
 		}),
 		section({
 			shown: ({ projectV3, selected }) =>
-				projectV3.project_types.includes('modpack') &&
+				(projectV3.project_types.includes('modpack') || projectHasCustomServerModpack(projectV3)) &&
 				(selected.toggleIds.includes('tech-review-source-obfuscated') ||
 					selected.toggleIds.includes('tech-review-source-binaries')),
 		}).content(
