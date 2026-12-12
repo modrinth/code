@@ -6,6 +6,8 @@ import deadline from './messages/checklist/messages/post-approval/missed-deadlin
 import account from './messages/checklist/messages/status-alerts/account-issues.md'
 import correctionsApplied from './messages/checklist/messages/status-alerts/corrections-applied.md'
 import correctionsAppliedApproved from './messages/checklist/messages/status-alerts/corrections-applied-approved.md'
+import aiOnModrinth from './messages/checklist/library/ai-on-modrinth.md'
+import aiAppealDenied from './messages/checklist/library/ai-appeal-denied.md'
 import demonetized from './messages/checklist/messages/status-alerts/demonetized.md'
 import demonetizedModpack from './messages/checklist/messages/status-alerts/demonetized-modpack.md'
 import sharedInstances from './messages/checklist/messages/status-alerts/private-use/note/shared-instance.md'
@@ -30,6 +32,15 @@ export interface MessageLibraryEntry extends MessageTemplate {
 }
 
 export const messageLibrary: readonly MessageLibraryEntry[] = [
+	{
+		label: 'AI on Modrinth',
+		body: aiOnModrinth,
+		shown: ({ project }) => project.status === 'approved',
+	},
+	{
+		label: 'AI appeal denied',
+		body: aiAppealDenied,
+	},
 	{
 		label: 'Corrections applied',
 		body: correctionsApplied,
