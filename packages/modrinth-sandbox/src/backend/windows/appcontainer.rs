@@ -45,7 +45,7 @@ use windows::{
             },
             NO_INHERITANCE, OBJECT_INHERIT_ACE, PSECURITY_DESCRIPTOR, PSID,
             SE_DACL_AUTO_INHERIT_REQ, SE_DACL_AUTO_INHERITED,
-            SE_DACL_PROTECTED, SECURITY_CAPABILITIES,
+            SE_DACL_PROTECTED, SECURITY_CAPABILITIES, SECURITY_DESCRIPTOR,
             SECURITY_DESCRIPTOR_CONTROL, SID_AND_ATTRIBUTES, SetFileSecurityW,
             SetSecurityDescriptorControl, SetSecurityDescriptorDacl,
             WELL_KNOWN_SID_TYPE, WinCapabilityInternetClientServerSid,
@@ -86,7 +86,7 @@ use crate::{
         SandboxHandle, SandboxHandleOp, pathset::ReadWritePathSet,
     },
     helper::MakeHelper,
-    path_access::{PathPermission, PathRule, PathRules},
+    path_access::{PathPermission, PathRule, PathRules, normalize_path},
 };
 
 use super::{
@@ -95,6 +95,9 @@ use super::{
     drag_intercept::DragInterceptHandle,
     home::link_into_sandbox_home,
 };
+
+mod jvm_temp;
+use jvm_temp::JvmTempDir;
 
 #[derive(Debug)]
 pub struct AppContainer;
@@ -168,12 +171,39 @@ fn spawn(
     command
         .path_rules
         .push(PathRule::Unblock(app_container_folder.clone()));
-    let (path_set, path_rules) = command.take_paths()?;
+    let (mut path_set, mut path_rules) = command.take_paths()?;
     let real_home = std::env::home_dir();
     let home = real_home
         .clone()
         .filter(|home| path_set.can_write(home.clone()))
         .unwrap_or_else(|| sandbox_home.clone());
+
+    let jvm_temp_dir = if command.is_jvm {
+        let dir = JvmTempDir::create(
+            &app_container_folder,
+            &temp_state,
+            command.working_directory.as_deref(),
+            &app_container_sid,
+        )
+        .with_context(|| {
+            format!("creating JVM temp directory in {}", temp_state.display())
+        })?;
+        ensure!(
+            path_rules.add_bind(dir.path(), PathPermission::ReadWrite)?
+                == PathPermission::ReadWrite,
+            "sandbox rules prohibit writing to JVM temp directory {:?}",
+            dir.path()
+        );
+        let mut user_home = OsString::from("-Duser.home=");
+        user_home.push(&home);
+        let mut java_temp_argument = OsString::from("-Djava.io.tmpdir=");
+        java_temp_argument.push(dunce::simplified(dir.path()));
+        let defaults = [user_home.into(), java_temp_argument.into()];
+        drop(command.args.splice(..0, defaults));
+        Some(dir)
+    } else {
+        None
+    };
 
     command.extra_environment.extend([
         ("APPDATA".into(), roaming_state.into()),
@@ -185,11 +215,6 @@ fn spawn(
         ("TEMP".into(), temp_state.clone().into()),
         ("TMP".into(), temp_state.into()),
     ]);
-    if command.is_jvm {
-        let mut user_home = OsString::from("-Duser.home=");
-        user_home.push(&home);
-        command.args.insert(0, user_home.into());
-    }
 
     let environment = command.take_environment();
 
@@ -309,6 +334,13 @@ fn spawn(
             parents_to_add.insert(parent.to_path_buf());
         }
     }
+    if jvm_temp_dir.is_some()
+        && let Some(package_dir) = app_container_folder.parent()
+    {
+        // Java looks up each ancestor by name. AC and TempState already grant
+        // access to this AppContainer, don't replace their Windows-owned ACLs
+        parents_to_add.insert(normalize_path(package_dir.to_owned()));
+    }
 
     let mut parents: HashSet<std::path::PathBuf> = HashSet::default();
     loop {
@@ -351,6 +383,11 @@ fn spawn(
             )?,
         );
     }
+    if let Some(dir) = &jvm_temp_dir {
+        // Its ACL was set at creation. Never replay a grant on a temp path
+        // from the ledger after that directory has been removed
+        path_set.insert_writable(dir.path().to_owned());
+    }
 
     instance_grants.extend(
         command
@@ -368,6 +405,7 @@ fn spawn(
     let mut parents_to_elevate = Vec::new();
     let mut read_paths_to_elevate = Vec::new();
     let mut write_paths_to_elevate = Vec::new();
+    let mut remove_traverse_paths_to_elevate = Vec::new();
     let mut remove_paths_to_elevate = Vec::new();
     let mut not_revoked = Vec::new();
 
@@ -386,7 +424,11 @@ fn spawn(
                 && was_listed
             {
                 if grant.kind == GrantKind::File && is_access_denied(&err) {
-                    remove_paths_to_elevate.push(path);
+                    if grant.permission == PermissionType::Traverse {
+                        remove_traverse_paths_to_elevate.push(path);
+                    } else {
+                        remove_paths_to_elevate.push(path);
+                    }
                 } else {
                     tracing::warn!(
                         "unable to revoke sandbox access from {path:?}: {err:#}"
@@ -457,6 +499,7 @@ fn spawn(
     if !parents_to_elevate.is_empty()
         || !read_paths_to_elevate.is_empty()
         || !write_paths_to_elevate.is_empty()
+        || !remove_traverse_paths_to_elevate.is_empty()
         || !remove_paths_to_elevate.is_empty()
         || need_set_network_isolation_elevated
     {
@@ -470,6 +513,9 @@ fn spawn(
         arguments.push(std::env::join_paths(parents_to_elevate)?.into());
         arguments.push(std::env::join_paths(read_paths_to_elevate)?.into());
         arguments.push(std::env::join_paths(write_paths_to_elevate)?.into());
+        arguments.push(
+            std::env::join_paths(remove_traverse_paths_to_elevate)?.into(),
+        );
         arguments.push(std::env::join_paths(remove_paths_to_elevate)?.into());
 
         info!(?arguments, "spawning elevated helper command");
@@ -533,6 +579,7 @@ fn spawn(
         imp: SandboxChild::AppContainer(AppContainerChild {
             _drag_intercept: drag_intercept,
             child,
+            jvm_temp_dir,
         }),
     };
 
@@ -562,6 +609,7 @@ pub(crate) struct AppContainerChild {
     /// Must be dropped before `child`, as its process ID can be reused after that.
     _drag_intercept: Option<DragInterceptHandle>,
     child: WindowsChild,
+    jvm_temp_dir: Option<JvmTempDir>,
 }
 
 #[async_trait]
@@ -571,11 +619,17 @@ impl SandboxChildOp for AppContainerChild {
     }
 
     fn try_wait(&mut self) -> Result<Option<SandboxExitStatus>> {
-        self.child.try_wait()
+        let status = self.child.try_wait()?;
+        if status.is_some() {
+            self.jvm_temp_dir = None;
+        }
+        Ok(status)
     }
 
     async fn wait(&mut self) -> Result<SandboxExitStatus> {
-        self.child.wait().await
+        let status = self.child.wait().await?;
+        self.jvm_temp_dir = None;
+        Ok(status)
     }
 
     async fn kill(&mut self) -> Result<()> {
@@ -1064,23 +1118,33 @@ fn find_explicit_aces(
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(descriptor.0))) };
     }
-    let Some(acl_ref) = (unsafe { acl.as_ref() }) else {
-        return Ok(Vec::new());
-    };
-
     let mut aces = Vec::new();
+    visit_package_aces(app_container, acl, |header, mask| {
+        let flags = u32::from(header.AceFlags);
+        if flags & INHERITED_ACE.0 == 0 {
+            aces.push(ExplicitAce {
+                ace_type: u32::from(header.AceType),
+                flags,
+                mask,
+            });
+        }
+    })?;
+    Ok(aces)
+}
+
+fn visit_package_aces(
+    app_container: &PSID,
+    acl: *const ACL,
+    mut visit: impl FnMut(ACE_HEADER, u32),
+) -> Result<()> {
+    let Some(acl_ref) = (unsafe { acl.as_ref() }) else {
+        return Ok(());
+    };
     for index in 0..acl_ref.AceCount {
         let mut ace = std::ptr::null_mut();
         unsafe { GetAce(acl, u32::from(index), &raw mut ace)? };
         let header = unsafe { ace.cast::<ACE_HEADER>().read() };
-        let ace_type = u32::from(header.AceType);
-        let flags = u32::from(header.AceFlags);
-
-        if flags & INHERITED_ACE.0 != 0 {
-            continue;
-        }
-
-        let (sid, mask) = match ace_type {
+        let (sid, mask) = match u32::from(header.AceType) {
             ACCESS_ALLOWED_ACE_TYPE => {
                 let ace = ace.cast::<ACCESS_ALLOWED_ACE>();
                 unsafe { (&raw mut (*ace).SidStart, (*ace).Mask) }
@@ -1092,14 +1156,10 @@ fn find_explicit_aces(
             _ => continue,
         };
         if unsafe { EqualSid(PSID(sid.cast()), *app_container) }.is_ok() {
-            aces.push(ExplicitAce {
-                ace_type,
-                flags,
-                mask,
-            });
+            visit(header, mask);
         }
     }
-    Ok(aces)
+    Ok(())
 }
 
 /// Checks for an entry that exactly matches what [`set_acl`] would add.
@@ -1127,11 +1187,44 @@ fn is_already_granted(
         }))
 }
 
+#[derive(Clone, Copy)]
+enum AclChange {
+    Set(PermissionType),
+    GrantNewDirectory,
+    RevokeTraversal,
+    RevokeInheritable,
+}
+
 fn set_acl(
     app_container: &PSID,
     path: &Path,
     perms: PermissionType,
 ) -> Result<()> {
+    update_acl(app_container, path, SE_FILE_OBJECT, AclChange::Set(perms))
+}
+
+fn update_acl(
+    app_container: &PSID,
+    path: &Path,
+    object_type: SE_OBJECT_TYPE,
+    change: AclChange,
+) -> Result<()> {
+    let (mode, mask, mut propagate) = match change {
+        AclChange::Set(perms) => (
+            SET_ACCESS,
+            access_rights(perms),
+            perms != PermissionType::Traverse,
+        ),
+        AclChange::GrantNewDirectory => {
+            (GRANT_ACCESS, access_rights(PermissionType::Write), false)
+        }
+        AclChange::RevokeTraversal => (REVOKE_ACCESS, 0, false),
+        AclChange::RevokeInheritable => (REVOKE_ACCESS, 0, true),
+    };
+    let already_removed = |err| {
+        mode == REVOKE_ACCESS
+            && matches!(err, ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND)
+    };
     let encoded_path = path
         .as_os_str()
         .encode_wide()
@@ -1142,7 +1235,7 @@ fn set_acl(
     let err = unsafe {
         GetNamedSecurityInfoW(
             PCWSTR(encoded_path.as_ptr()),
-            SE_FILE_OBJECT,
+            object_type,
             DACL_SECURITY_INFORMATION,
             None,
             None,
@@ -1151,25 +1244,39 @@ fn set_acl(
             &mut old_descriptor,
         )
     };
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
+    if already_removed(err) {
+        return Ok(());
     }
+    err.ok()?;
 
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
     }
 
     let mut ea = EXPLICIT_ACCESS_W::default();
-    ea.grfAccessMode = SET_ACCESS;
-    ea.grfAccessPermissions = access_rights(perms);
-    ea.grfInheritance = if matches!(perms, PermissionType::Traverse) {
-        NO_INHERITANCE
-    } else {
-        OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE
-    };
+    ea.grfAccessMode = mode;
+    ea.grfAccessPermissions = mask;
+    ea.grfInheritance =
+        if mode == GRANT_ACCESS || (mode == SET_ACCESS && propagate) {
+            OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE
+        } else {
+            NO_INHERITANCE
+        };
+    if !propagate && mode != GRANT_ACCESS {
+        let mut listed = false;
+        visit_package_aces(app_container, old_acl, |header, _| {
+            let flags = u32::from(header.AceFlags);
+            if flags & INHERITED_ACE.0 == 0 {
+                listed = true;
+                // A downgrade to traversal must remove the old grant from children
+                propagate |=
+                    flags & (OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE).0 != 0;
+            }
+        })?;
+        if mode == REVOKE_ACCESS && !listed {
+            return Ok(());
+        }
+    }
     ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
     ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
     ea.Trustee.ptstrName = windows::core::PWSTR(app_container.0 as *mut u16);
@@ -1192,10 +1299,7 @@ fn set_acl(
         .into());
     }
 
-    if ea.grfInheritance == NO_INHERITANCE {
-        // Only compare ACLs if inheritance is disabled.
-        // Sometimes children don't properly inherit the ACLs,
-        // so we need to be sure to apply them even if the parent is correct
+    if !propagate {
         match acl_eq(old_acl, new_acl) {
             Ok(true) => return Ok(()),
             Ok(false) => {}
@@ -1207,29 +1311,25 @@ fn set_acl(
         }
     }
 
-    let err = if ea.grfInheritance == NO_INHERITANCE {
+    let err = if !propagate {
         // We use SetFileSecurityW (obsolete) instead of SetNamedSecurityInfoW (recommended)
         // because SetFileSecurityW doesn't automatically propagate changes to children.
         // Ideally SetNamedSecurityInfoW would realize that the changes don't affect the
         // children, but it's not smart enough.
         // This is necessary because propagating to all children of C:\ (for example) is extremely slow
 
-        let mut security_buf = vec![0; 64]; // 64 is SECURITY_DESCRIPTOR_MIN_LENGTH
+        let mut descriptor = SECURITY_DESCRIPTOR::default();
+        let descriptor = PSECURITY_DESCRIPTOR((&raw mut descriptor).cast());
 
         unsafe {
             InitializeSecurityDescriptor(
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
+                descriptor,
                 SECURITY_DESCRIPTOR_REVISION,
             )?;
         }
 
         unsafe {
-            SetSecurityDescriptorDacl(
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
-                true,
-                Some(new_acl),
-                false,
-            )?;
+            SetSecurityDescriptorDacl(descriptor, true, Some(new_acl), false)?;
         }
 
         // SetFileSecurityW clears these flags unless they're requested. Without
@@ -1252,7 +1352,7 @@ fn set_acl(
         }
         unsafe {
             SetSecurityDescriptorControl(
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
+                descriptor,
                 preserved | SE_DACL_AUTO_INHERIT_REQ,
                 flags,
             )?;
@@ -1262,7 +1362,7 @@ fn set_acl(
             let success = SetFileSecurityW(
                 PCWSTR(encoded_path.as_ptr()),
                 DACL_SECURITY_INFORMATION,
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
+                descriptor,
             );
             if success.as_bool() {
                 ERROR_SUCCESS
@@ -1274,7 +1374,7 @@ fn set_acl(
         unsafe {
             SetNamedSecurityInfoW(
                 PCWSTR(encoded_path.as_ptr()),
-                SE_FILE_OBJECT,
+                object_type,
                 DACL_SECURITY_INFORMATION,
                 None,
                 None,
@@ -1284,13 +1384,9 @@ fn set_acl(
         }
     };
 
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
+    if !already_removed(err) {
+        err.ok()?;
     }
-
     Ok(())
 }
 
@@ -1367,10 +1463,17 @@ fn apply_grant(app_container: &PSID, grant: &Grant) -> Result<()> {
 }
 
 fn revoke_grant(app_container: &PSID, grant: &Grant) -> Result<()> {
-    remove_from_acl(
+    let change = match grant.permission {
+        PermissionType::Traverse => AclChange::RevokeTraversal,
+        PermissionType::Read | PermissionType::Write => {
+            AclChange::RevokeInheritable
+        }
+    };
+    update_acl(
         app_container,
         Path::new(&grant.path),
         object_type(grant.kind),
+        change,
     )
 }
 
@@ -1389,91 +1492,6 @@ fn object_type(kind: GrantKind) -> SE_OBJECT_TYPE {
         GrantKind::File => SE_FILE_OBJECT,
         GrantKind::RegistryKey => SE_REGISTRY_KEY,
     }
-}
-
-fn remove_from_acl(
-    app_container: &PSID,
-    path: &Path,
-    object_type: SE_OBJECT_TYPE,
-) -> Result<()> {
-    let encoded_path = path
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
-    let mut old_acl = std::ptr::null_mut();
-    let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
-    let err = unsafe {
-        GetNamedSecurityInfoW(
-            PCWSTR(encoded_path.as_ptr()),
-            object_type,
-            DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(&mut old_acl),
-            None,
-            &mut old_descriptor,
-        )
-    };
-    if err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND {
-        return Ok(());
-    }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
-    scopeguard::defer! {
-        unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
-    }
-
-    let mut access = EXPLICIT_ACCESS_W::default();
-    access.grfAccessMode = REVOKE_ACCESS;
-    access.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
-    access.Trustee.pMultipleTrustee = std::ptr::null_mut();
-    access.Trustee.ptstrName = PWSTR(app_container.0 as *mut u16);
-    access.Trustee.TrusteeForm = TRUSTEE_IS_SID;
-    access.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
-
-    let mut new_acl = std::ptr::null_mut();
-    let err = unsafe {
-        SetEntriesInAclW(Some(&[access]), Some(old_acl), &mut new_acl)
-    };
-    if new_acl.is_null() {
-        return Err(Error::new(ErrorKind::Other, "new acl was null").into());
-    }
-    scopeguard::defer! {
-        unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl.cast()))) };
-    }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
-
-    let err = unsafe {
-        SetNamedSecurityInfoW(
-            PCWSTR(encoded_path.as_ptr()),
-            object_type,
-            DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(new_acl),
-            None,
-        )
-    };
-    if err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND {
-        return Ok(());
-    }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
-    Ok(())
 }
 
 fn acl_eq(first: *const ACL, second: *const ACL) -> Result<bool> {
@@ -1547,9 +1565,11 @@ pub fn run_helper(
         Some(traverse_paths),
         Some(read_paths),
         Some(write_paths),
+        Some(remove_traverse_paths),
         Some(remove_paths),
         None,
     ) = (
+        args.next(),
         args.next(),
         args.next(),
         args.next(),
@@ -1587,9 +1607,15 @@ pub fn run_helper(
         try_set_network_isolation(&psid)?;
     }
 
-    for path in std::env::split_paths(remove_paths.as_os_str()) {
-        if !path.as_os_str().is_empty() {
-            if let Err(err) = remove_from_acl(&psid, &path, SE_FILE_OBJECT) {
+    for (paths, change) in [
+        (remove_traverse_paths, AclChange::RevokeTraversal),
+        (remove_paths, AclChange::RevokeInheritable),
+    ] {
+        for path in std::env::split_paths(&paths) {
+            if path.as_os_str().is_empty() {
+                continue;
+            }
+            if let Err(err) = update_acl(&psid, &path, SE_FILE_OBJECT, change) {
                 tracing::warn!(
                     "unable to revoke sandbox access from {path:?}: {err:#}"
                 );
