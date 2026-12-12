@@ -7,6 +7,8 @@
 				: formatMessage(messages.title)
 		"
 		:max-width="'550px'"
+		:on-show="() => (isOpen = true)"
+		:on-hide="() => (isOpen = false)"
 	>
 		<div class="flex w-full flex-col gap-6">
 			<RestrictedActionAlert
@@ -56,18 +58,39 @@
 				<label for="slug" class="text-md font-semibold text-contrast">
 					{{ formatMessage(messages.urlLabel) }}
 				</label>
-				<Input
-					id="slug"
-					v-model="slug"
-					:maxlength="64"
-					class="w-full"
-					type="text"
-					autocomplete="off"
-					:disabled="hasHitLimit"
-					@update:model-value="manualSlug = true"
-				>
-					<template #prefix>https://modrinth.com/project/</template>
-				</Input>
+				<div>
+					<Input
+						id="slug"
+						v-model="slug"
+						class="w-full"
+						type="text"
+						autocomplete="off"
+						autocapitalize="none"
+						:spellcheck="false"
+						:disabled="hasHitLimit"
+						:error="slugInvalid"
+						:aria-describedby="slugStatus ? slugStatusId : undefined"
+						@update:model-value="manualSlug = true"
+					>
+						<template #prefix>https://modrinth.com/project/</template>
+					</Input>
+					<span :id="slugStatusId" class="sr-only" role="status">{{ slugStatusMessage }}</span>
+					<InlineValidationMessage
+						v-if="slugInvalid"
+						:message="slugStatusMessage"
+						class="mt-1.5 text-sm"
+						aria-hidden="true"
+					/>
+					<p
+						v-else-if="slugStatus"
+						class="m-0 mt-1.5 flex items-start gap-1 text-sm"
+						:class="slugStatus === 'slugAvailable' ? 'text-green' : 'text-secondary'"
+						aria-hidden="true"
+					>
+						<CheckCircleIcon v-if="slugStatus === 'slugAvailable'" class="mt-0.5 size-4 shrink-0" />
+						{{ slugStatusMessage }}
+					</p>
+				</div>
 				<SlugSuggestions
 					:selected="slug"
 					:suggestions="slugSuggestions"
@@ -146,7 +169,8 @@
 
 <script setup lang="ts">
 import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
-import { OrganizationIcon, PlusIcon, XIcon } from '@modrinth/assets'
+import { CheckCircleIcon, OrganizationIcon, PlusIcon, XIcon } from '@modrinth/assets'
+import { isValidProjectSlug } from '@modrinth/moderation/src/utils'
 import { Button } from '@modrinth/ui'
 import {
 	Chips,
@@ -156,20 +180,26 @@ import {
 	defineMessages,
 	injectModrinthClient,
 	injectNotificationManager,
+	InlineValidationMessage,
 	Input,
 	NewModal,
 	Textarea,
 	useDebugLogger,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, defineAsyncComponent, h } from 'vue'
+import { type QueryFilters, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { refDebounced } from '@vueuse/core'
+import { computed, defineAsyncComponent, h, useId } from 'vue'
 
 import SlugSuggestions from '~/components/ui/SlugSuggestions.vue'
 import {
 	generateUrlSlug,
+	PROJECT_SLUG_SUGGESTIONS_QUERY_KEY,
+	SLUG_CHECK_DEBOUNCE,
 	useProjectSlugSuggestions,
 	useSlugSuggestionVisibility,
 } from '~/composables/project-slug-suggestions'
+import { projectQueryOptions } from '~/composables/queries/project'
 
 import CreateLimitAlert from './CreateLimitAlert.vue'
 import RestrictedActionAlert from './RestrictedActionAlert.vue'
@@ -235,6 +265,31 @@ const messages = defineMessages({
 		id: 'create.project.url-label',
 		defaultMessage: 'URL',
 	},
+	slugAvailable: {
+		id: 'create.project.slug-available',
+		defaultMessage: 'This project URL is available.',
+	},
+	slugTaken: {
+		id: 'create.project.slug-taken',
+		defaultMessage: 'This project URL is already taken.',
+	},
+	slugChecking: {
+		id: 'create.project.slug-checking',
+		defaultMessage: 'Checking availability...',
+	},
+	slugInvalidLength: {
+		id: 'create.project.slug-invalid-length',
+		defaultMessage: 'Invalid project URL. Use 3–64 characters.',
+	},
+	slugInvalidCharacters: {
+		id: 'create.project.slug-invalid-characters',
+		defaultMessage:
+			'Invalid project URL. Use only letters A–Z or a–z, digits 0–9, periods, underscores, and hyphens.',
+	},
+	slugCheckFailed: {
+		id: 'create.project.slug-check-failed',
+		defaultMessage: 'Unable to check URL availability. You can still try creating the project.',
+	},
 	visibilityDescription: {
 		id: 'create.project.visibility-description',
 		defaultMessage: 'The visibility of your project after it has been approved.',
@@ -290,6 +345,7 @@ const props = defineProps<{
 }>()
 
 const modal = ref<InstanceType<typeof NewModal>>()
+const isOpen = ref(false)
 const hasHitLimit = ref(false)
 const isRestricted = ref(false)
 
@@ -297,6 +353,44 @@ const name = ref('')
 const slug = ref('')
 const description = ref('')
 const manualSlug = ref(false)
+const client = injectModrinthClient()
+const queryClient = useQueryClient()
+const slugStatusId = useId()
+const slugSyntaxError = computed(() => {
+	const length = Array.from(slug.value).length
+	if (length < 3 || length > 64) return 'slugInvalidLength'
+	if (!isValidProjectSlug(slug.value)) return 'slugInvalidCharacters'
+	return undefined
+})
+const slugForLookup = computed(() => (slugSyntaxError.value ? '' : slug.value.toLowerCase()))
+const debouncedSlug = refDebounced(slugForLookup, SLUG_CHECK_DEBOUNCE)
+const slugAvailability = useQuery(
+	computed(() => ({
+		...projectQueryOptions.slugAvailability(slugForLookup.value, '', client),
+		enabled: isOpen.value && !!slugForLookup.value && debouncedSlug.value === slugForLookup.value,
+		staleTime: 10_000,
+		networkMode: 'always',
+	})),
+)
+const slugStatus = computed(() => {
+	if (!isOpen.value || (!slug.value && !manualSlug.value)) return undefined
+	if (slugSyntaxError.value) return slugSyntaxError.value
+	if (debouncedSlug.value !== slugForLookup.value || slugAvailability.isFetching.value)
+		return 'slugChecking'
+	if (slugAvailability.data.value === false) return 'slugTaken'
+	if (slugAvailability.isError.value || slugAvailability.isPaused.value) return 'slugCheckFailed'
+	if (slugAvailability.data.value === true) return 'slugAvailable'
+	return 'slugChecking'
+})
+const slugInvalid = computed(
+	() =>
+		slugStatus.value === 'slugInvalidLength' ||
+		slugStatus.value === 'slugInvalidCharacters' ||
+		slugStatus.value === 'slugTaken',
+)
+const slugStatusMessage = computed(() =>
+	slugStatus.value ? formatMessage(messages[slugStatus.value]) : undefined,
+)
 const {
 	onFocusIn: onSlugSuggestionFocusIn,
 	onFocusOut: onSlugSuggestionFocusOut,
@@ -306,6 +400,7 @@ const { checking: checkingSlugSuggestions, suggestions: slugSuggestions } =
 	useProjectSlugSuggestions({
 		title: name,
 		username: () => auth.value.user?.username,
+		enabled: isOpen,
 	})
 const projectType = ref<ProjectTypes>('project')
 const projectTypeOptions = computed<ComboboxOption<ProjectTypes>[]>(() => [
@@ -339,9 +434,8 @@ const visibility = ref<VisibilityOption>(visibilities.value[0])
 
 const disableCreate = computed(() => {
 	if (hasHitLimit.value || isRestricted.value) return true
-	if (!name.value.trim() || !slug.value.trim()) return true
-	if (!manualSlug.value && checkingSlugSuggestions.value) return true
-	if (!manualSlug.value && !slugSuggestions.value.includes(slug.value)) return true
+	if (!name.value.trim()) return true
+	if (slugStatus.value !== 'slugAvailable' && slugStatus.value !== 'slugCheckFailed') return true
 	if (owner.value !== 'self' && !organizations.value.find((org) => org.id === owner.value))
 		return true
 	return false
@@ -383,7 +477,7 @@ const userOption = computed(() => ({
 		: undefined,
 }))
 
-const { labrinth } = injectModrinthClient()
+const { labrinth } = client
 
 async function fetchOrganizations() {
 	if (!auth.value.user?.id) return
@@ -493,7 +587,30 @@ async function createProject() {
 		}
 
 		modal.value?.hide()
-		await router.push(`/project/${slug.value}/settings`)
+		const createdSlug = projectData.slug.toLowerCase()
+		const { queryKey } = projectQueryOptions.slugAvailability(createdSlug, '', client)
+		const availabilityQueries = {
+			queryKey: queryKey.slice(0, -1),
+			predicate: ({ queryKey: [, , , projectId] }) => projectId !== createdProjectId,
+		} satisfies QueryFilters
+		const suggestionQueries = {
+			queryKey: PROJECT_SLUG_SUGGESTIONS_QUERY_KEY,
+			predicate: ({ queryKey: [, , candidates, projectId] }) =>
+				projectId !== createdProjectId &&
+				Array.isArray(candidates) &&
+				candidates.includes(createdSlug),
+		} satisfies QueryFilters
+		await Promise.all([
+			queryClient.cancelQueries(suggestionQueries),
+			queryClient.cancelQueries(availabilityQueries),
+		])
+		queryClient.setQueriesData(availabilityQueries, false)
+		queryClient.setQueryData(queryKey, false)
+		queryClient.setQueriesData<string[]>(suggestionQueries, (suggestions) =>
+			suggestions?.filter((suggestion) => suggestion !== createdSlug),
+		)
+		await queryClient.invalidateQueries({ ...suggestionQueries, refetchType: 'none' })
+		await router.push(`/project/${projectData.slug}/settings`)
 	} catch (err: unknown) {
 		const error = err as { data?: { description?: string } }
 		addNotification({
@@ -528,7 +645,7 @@ function selectSlugSuggestion(suggestion: string) {
 	manualSlug.value = true
 }
 
-watch([slugSuggestions, checkingSlugSuggestions], ([suggestions, checking]) => {
-	if (!manualSlug.value && !checking) slug.value = suggestions[0] ?? ''
+watch([slugSuggestions, checkingSlugSuggestions], ([[suggestion], checking]) => {
+	if (!manualSlug.value && !checking && suggestion) slug.value = suggestion
 })
 </script>

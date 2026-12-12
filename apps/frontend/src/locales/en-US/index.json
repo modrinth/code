@@ -1451,6 +1451,24 @@
   "create.project.server-project-title": {
     "message": "Creating a server project"
   },
+  "create.project.slug-available": {
+    "message": "This project URL is available."
+  },
+  "create.project.slug-check-failed": {
+    "message": "Unable to check URL availability. You can still try creating the project."
+  },
+  "create.project.slug-checking": {
+    "message": "Checking availability..."
+  },
+  "create.project.slug-invalid-characters": {
+    "message": "Invalid project URL. Use only letters A–Z or a–z, digits 0–9, periods, underscores, and hyphens."
+  },
+  "create.project.slug-invalid-length": {
+    "message": "Invalid project URL. Use 3–64 characters."
+  },
+  "create.project.slug-taken": {
+    "message": "This project URL is already taken."
+  },
   "create.project.summary-description": {
     "message": "A sentence or two that describes your project."
   },
