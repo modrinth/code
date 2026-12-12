@@ -179,7 +179,7 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		return result
 	}
 
-	function setQueueState(items: string[], skipProcessedIds?: boolean = null) {
+	function setQueueState(items: string[], skipProcessedIds: boolean | null = null) {
 		isQueueMode.value = true
 		currentQueue.value = {
 			projectOrder: [...items],
@@ -194,7 +194,10 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		}
 	}
 
-	async function setQueue(projectIds: string[], skipProcessedIds?: boolean = null): Promise<void> {
+	async function setQueue(
+		projectIds: string[],
+		skipProcessedIds: boolean | null = null,
+	): Promise<void> {
 		await withMutation(() => {
 			setQueueState(projectIds, skipProcessedIds)
 		})

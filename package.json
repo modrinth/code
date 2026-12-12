@@ -43,7 +43,7 @@
 		"keep-a-changelog": "^3.0.2",
 		"prettier": "^3.3.2",
 		"turbo": "^2.11.5",
-		"vue": "^3.5.43",
+		"vue": "^3.5.46",
 		"yaml": "^2.8.2"
 	},
 	"packageManager": "pnpm@12.11.2",
