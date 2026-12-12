@@ -3,7 +3,7 @@
 		<span
 			class="page-header-metadata-item-divider absolute right-full flex h-full w-[1.625rem] items-center justify-center"
 		>
-			<BulletDivider class="shrink-0" />
+			<BulletDivider class="shrink-0 !bg-current text-secondary opacity-30" />
 		</span>
 		<AutoLink
 			v-if="to && !disabled"

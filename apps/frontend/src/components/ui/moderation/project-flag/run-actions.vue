@@ -109,7 +109,7 @@ import { useRunDataOptions } from './run-data-option'
 const emit = defineEmits<{ deleted: [id: string] }>()
 defineSlots<{
 	default(props: {
-		runOptions: (run: ProjectFlagRun, tuningRun?: boolean) => ButtonMenuOption[]
+		runOptions: (run: ProjectFlagRun, tuningRun?: boolean, inTechReview?: boolean) => ButtonMenuOption[]
 		busy: boolean
 	}): unknown
 }>()
@@ -236,13 +236,16 @@ const { mutate: deleteRun, isPending: isDeleting } = useMutation({
 	},
 })
 
-// TODO: Use the dedicated export endpoint when available.
-function runOptions(run: ProjectFlagRun, tuningRun = false): ButtonMenuOption[] {
+function runOptions(
+	run: ProjectFlagRun,
+	tuningRun = false,
+	inTechReview?: boolean,
+): ButtonMenuOption[] {
 	const alreadyDeployed = !!run.ruleset_id && deployment.value?.ruleset_id === run.ruleset_id
 	const runJson = async () => {
-		const { results } = await queryClient.fetchQuery(projectFlagRunResultsOptions(client, run))
+		const { results, ...metadata } = await api.exportRun(run.id)
 		const chunks: Blob[] = []
-		let chunk = [JSON.stringify({ ...run }).slice(0, -1), ',"results":[']
+		let chunk = [JSON.stringify(metadata).slice(0, -1), ',"results":[']
 		let chunkLength = 0
 		for (const [index, result] of results.entries()) {
 			const json = JSON.stringify(result)
@@ -274,7 +277,7 @@ function runOptions(run: ProjectFlagRun, tuningRun = false): ButtonMenuOption[] 
 		},
 		runProjectIdsOption(() =>
 			queryClient
-				.fetchQuery(projectFlagRunResultsOptions(client, run))
+				.fetchQuery(projectFlagRunResultsOptions(client, run, { in_tech_review: inTechReview }))
 				.then(({ results }) => results.map(({ project }) => project.id).join(', ')),
 		),
 		runDataOption(`project-flag-run-${run.id}.json`, runJson),

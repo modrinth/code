@@ -1,5 +1,5 @@
 <template>
-	<NewModal ref="purchaseModal">
+	<NewModal v-if="price" ref="purchaseModal">
 		<template #title>
 			<span class="text-contrast text-xl font-extrabold">
 				<template v-if="productType === 'midas'">Subscribe to Modrinth+!</template>
@@ -161,6 +161,7 @@
 					</div>
 					<Admonition
 						v-else-if="customOutOfStock && customMatchingProduct"
+						class="shadow-none"
 						type="info"
 						header="This plan is currently out of stock"
 					>
@@ -168,7 +169,12 @@
 						<a :href="outOfStockUrl" class="underline" target="_blank">out of capacity</a>
 						for your selected RAM amount. Please try again later, or try a different amount.
 					</Admonition>
-					<Admonition v-else type="info" header="We can't seem to find your selected plan">
+					<Admonition
+						v-else
+						class="shadow-none"
+						type="info"
+						header="We can't seem to find your selected plan"
+					>
 						We are currently unable to find a server for your selected RAM amount. Please try again
 						later, or try a different amount.
 					</Admonition>
@@ -585,10 +591,11 @@ const paymentLoading = ref(false)
 const selectedPlan = ref('yearly')
 const currency = computed(() => getCurrency(props.country))
 const price = computed(() => {
+	const prices = mutatedProduct.value?.prices?.filter((x) => x.prices?.type === 'recurring') ?? []
 	return (
-		mutatedProduct.value?.prices?.find((x) => x.currency_code === currency.value) ??
-		mutatedProduct.value?.prices?.find((x) => x.currency_code === 'USD') ??
-		null
+		prices.find((x) => x.currency_code === currency.value) ??
+		prices.find((x) => x.currency_code === 'USD') ??
+		prices[0]
 	)
 })
 
@@ -716,16 +723,16 @@ function formatPaymentMethodLabel(paymentMethod) {
 
 	if (paymentMethod.type === 'card') {
 		return formatMessage(paymentMethodMessages.paymentMethodCardDisplay, {
-			card_brand:
-				formatMessage(paymentMethodMessages[paymentMethod.card?.brand]) ??
-				formatMessage(paymentMethodMessages.unknown),
+			card_brand: formatMessage(
+				paymentMethodMessages[paymentMethod.card?.brand] ?? paymentMethodMessages.unknown,
+			),
 			last_four: paymentMethod.card?.last4 ?? '****',
 		})
 	}
 
-	const typeLabel =
-		formatMessage(paymentMethodMessages[paymentMethod.type]) ??
-		formatMessage(paymentMethodMessages.unknown)
+	const typeLabel = formatMessage(
+		paymentMethodMessages[paymentMethod.type] ?? paymentMethodMessages.unknown,
+	)
 	let suffix = ''
 
 	if (paymentMethod.type === 'cashapp' && paymentMethod.cashapp?.cashtag) {
@@ -888,7 +895,10 @@ async function validatePayment() {
 
 	await refreshPayment(await createConfirmationToken())
 
-	elements.update({ currency: price.value.currency_code.toLowerCase(), amount: total.value })
+	elements.update({
+		currency: price.value.currency_code.toLowerCase(),
+		amount: total.value,
+	})
 
 	loadingPaymentMethodModal.value = 0
 	confirmationToken.value = await createConfirmationToken()
@@ -986,6 +996,10 @@ async function submitPayment() {
 
 defineExpose({
 	show: () => {
+		if (!price.value && !props.customServer) {
+			props.onError(new Error('No recurring price is available for this product.'))
+			return
+		}
 		if (props.customServer) {
 			updateRamValues()
 		}

@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagModule } from '@modrinth/api-client'
+import type { SaveProjectFlagModuleRequest } from '@modrinth/api-client'
 import { LoaderCircleIcon } from '@modrinth/assets'
 import { Button } from '@modrinth/ui'
 import type { Ace } from 'ace-builds'
@@ -57,7 +57,7 @@ const props = withDefaults(
 		lineNumberDigits?: number
 		variant?: 'default' | 'source'
 		wordWrap?: boolean
-		modules?: ProjectFlagModule[]
+		modules?: SaveProjectFlagModuleRequest[]
 		runtime?: RhaiEditorRuntime
 	}>(),
 	{ wordWrap: true, label: 'Rhai expression' },

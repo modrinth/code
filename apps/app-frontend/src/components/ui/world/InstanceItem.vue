@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import {
-	EyeIcon,
-	FolderOpenIcon,
 	MoreVerticalIcon,
 	PlayIcon,
 	SparklesIcon,
@@ -15,6 +13,7 @@ import {
 	type ButtonMenuOption,
 	commonMessages,
 	ContextMenu,
+	contextMenuEventForElement,
 	defineMessages,
 	injectNotificationManager,
 	SmartClickable,
@@ -31,6 +30,8 @@ import { useRouter } from 'vue-router'
 
 import { useAppEvent } from '@/composables/use-app-event'
 import { handleSevereError } from '@/composables/use-error.js'
+import type { InstanceCard } from '@/features/instances/use-instance-actions'
+import { useInstanceMenu } from '@/features/instances/use-instance-menu'
 import { getInstanceIconUrl, kill, run } from '@/helpers/instance'
 import { get_by_instance_id } from '@/helpers/process'
 import type { GameInstance } from '@/helpers/types'
@@ -47,6 +48,7 @@ const formatDateTime = useFormatDateTime({
 })
 
 const router = useRouter()
+const { getInstanceOptions } = useInstanceMenu()
 
 const emit = defineEmits<{
 	(e: 'play' | 'stop'): void
@@ -79,10 +81,6 @@ const messages = defineMessages({
 		id: 'app.home.jump-back-in.more-options',
 		defaultMessage: 'More options',
 	},
-	viewInstance: {
-		id: 'app.home.jump-back-in.view-instance',
-		defaultMessage: 'View instance',
-	},
 	instanceActions: {
 		id: 'app.home.jump-back-in.actions.label',
 		defaultMessage: 'Instance actions',
@@ -105,7 +103,7 @@ const loading = ref(false)
 const playing = ref(false)
 const installing = computed(() => props.instance.install_stage.includes('installing'))
 
-const play = async (event: MouseEvent) => {
+const play = async (event: MouseEvent | null) => {
 	event?.stopPropagation()
 	if (playDisabled.value) return
 	loading.value = true
@@ -130,7 +128,7 @@ const play = async (event: MouseEvent) => {
 	}
 }
 
-const stop = async (event: MouseEvent) => {
+const stop = async (event: MouseEvent | null) => {
 	event?.stopPropagation()
 	loading.value = true
 	await kill(props.instance.id).catch(handleError)
@@ -163,57 +161,42 @@ const seeInstance = async () => {
 	await router.push(`/instance/${encodeURIComponent(props.instance.id)}`)
 }
 
-const overflowOptions = computed((): ButtonMenuOption[] => [
-	{
-		id: 'open-instance',
-		label: formatMessage(messages.viewInstance),
-		icon: EyeIcon,
-		shown: !!props.instance.id,
-		disabled: installing.value,
-		action: seeInstance,
-	},
-	{
-		id: 'open-folder',
-		label: formatMessage(commonMessages.openFolderButton),
-		icon: FolderOpenIcon,
-		action: () => showInstanceInFolder(props.instance.id),
-	},
-])
+const openFolder = async () => {
+	await showInstanceInFolder(props.instance.id)
+}
 
-const contextMenuOptions = computed((): ButtonMenuOption[] => [
-	showStop.value
-		? {
-				id: 'stop',
-				label: formatMessage(commonMessages.stopButton),
-				icon: StopCircleIcon,
-				tone: 'red',
-				action: (event) => stop(event),
-			}
-		: {
-				id: 'play',
-				label: formatMessage(
-					installing.value ? commonMessages.installingLabel : commonMessages.playButton,
-				),
-				icon: installing.value ? SpinnerIcon : PlayIcon,
-				tone: 'brand',
-				disabled: playDisabled.value,
-				tooltip: props.instance.launch_blocked
-					? formatMessage(messages.lockedTooltip)
-					: playing.value
-						? formatMessage(messages.alreadyOpenTooltip)
-						: undefined,
-				action: (event) => play(event),
-			},
-	{ type: 'divider' },
-	...overflowOptions.value,
-])
+const instanceCard = computed(
+	(): InstanceCard => ({
+		instance: props.instance,
+		playing: playing.value,
+		play,
+		stop,
+		seeInstance,
+		openFolder,
+	}),
+)
+
+const overflowOptions = computed((): ButtonMenuOption[] =>
+	getInstanceOptions(instanceCard.value, { includePlayStop: false }),
+)
+
+const contextMenuOptions = computed((): ButtonMenuOption[] =>
+	getInstanceOptions(instanceCard.value),
+)
 
 function openContextMenu(event: MouseEvent) {
-	cardOptions.value?.open(event, contextMenuOptions.value)
+	cardOptions.value?.open(event, () => contextMenuOptions.value)
+}
+
+function handleKeydown(event: KeyboardEvent) {
+	if (event.key !== 'Enter' || !event.shiftKey) return
+	event.preventDefault()
+	event.stopPropagation()
+	openContextMenu(contextMenuEventForElement(event.currentTarget as HTMLElement))
 }
 </script>
 <template>
-	<div @contextmenu.prevent.stop="openContextMenu">
+	<div @contextmenu.prevent.stop="openContextMenu" @keydown.capture="handleKeydown">
 		<SmartClickable class="[--active-scale:0.99]">
 			<template v-if="!installing" #clickable>
 				<router-link
@@ -222,8 +205,8 @@ function openContextMenu(event: MouseEvent) {
 				/>
 			</template>
 			<div
-				class="clickable-card grid grid-cols-[auto_minmax(0,3fr)_minmax(0,4fr)_auto] items-center gap-2 border border-surface-4 rounded-[20px] smart-clickable:highlight-on-hover transition-[filter] ease-out [--hover-brightness:1.1] min-h-20 p-3"
-				:class="newlyAdded ? 'border-dashed bg-surface-2' : 'bg-bg-raised border-solid'"
+				class="card-surface clickable-card grid grid-cols-[auto_minmax(0,3fr)_minmax(0,4fr)_auto] items-center gap-2 rounded-[20px] smart-clickable:highlight-on-hover transition-[filter] ease-out [--hover-brightness:1.1] min-h-20 p-3"
+				:class="newlyAdded ? 'border-dashed bg-surface-2' : 'bg-bg-raised'"
 			>
 				<Avatar
 					:src="getInstanceIconUrl(instanceIcon)"

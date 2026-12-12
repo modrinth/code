@@ -1,6 +1,7 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
+    time::Duration,
 };
 
 use anyhow::{Context, Result, anyhow};
@@ -36,6 +37,12 @@ use crate::{
 const BATCH_SIZE: i32 = 64;
 
 const BATCHES_PER_EXECUTION: usize = 100;
+
+/// Start-to-close timeout for evaluating one batch of a run.
+const BATCH_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+
+/// Batches are not retried, so a failed batch fails the run.
+const BATCH_ATTEMPTS: u32 = 1;
 
 /// Execution status of a run, as reported by Temporal.
 #[derive(
@@ -282,10 +289,7 @@ impl ProjectFlagRunWorkflow {
                 .execute_activity(
                     RunActivities::evaluate_batch,
                     input.clone(),
-                    super::activity_options(
-                        super::LONG_ACTIVITY_TIMEOUT,
-                        super::ACTIVITY_ATTEMPTS,
-                    ),
+                    super::activity_options(BATCH_TIMEOUT, BATCH_ATTEMPTS),
                 )
                 .await?;
             if !scanned_any {
@@ -431,23 +435,29 @@ use temporalio_common::protos::temporal::api::{
     },
 };
 
+/// Returns the frozen summary of a completed run.
+pub fn completed_summary(
+    run: &DBProjectFlagRun,
+) -> Option<ProjectFlagRunSummary> {
+    run.completed_at.is_some().then(|| ProjectFlagRunSummary {
+        flag_counts: run.flag_counts.clone(),
+        total_flagged: run.total_flagged,
+        total_by_outcome: ProjectFlagRunOutcomeCounts {
+            approved: run.total_approved,
+            withheld: run.total_withheld,
+            rejected: run.total_rejected,
+        },
+        total_errors: run.total_errors,
+    })
+}
+
 /// Reads the frozen summary stored in Postgres once the run has been finalized.
 pub async fn summary(
     pool: &ReadOnlyPgPool,
     id: DBProjectFlagRunId,
 ) -> Result<Option<ProjectFlagRunSummary>> {
     let run = DBProjectFlagRun::get(id, pool).await?;
-    Ok(run.filter(|run| run.completed_at.is_some()).map(|run| {
-        ProjectFlagRunSummary {
-            flag_counts: run.flag_counts,
-            total_flagged: run.total_flagged,
-            total_by_outcome: ProjectFlagRunOutcomeCounts {
-                approved: run.total_approved,
-                withheld: run.total_withheld,
-            },
-            total_errors: run.total_errors,
-        }
-    }))
+    Ok(run.as_ref().and_then(completed_summary))
 }
 
 pub async fn describe(
@@ -768,7 +778,7 @@ mod tests {
     fn final_activity_summary_round_trips_with_zero_counts() {
         let value = serde_json::json!({
             "flag_counts": {}, "total_flagged": 0,
-            "total_by_outcome": {"approved": 0, "withheld": 0},
+            "total_by_outcome": {"approved": 0, "withheld": 0, "rejected": 0},
             "total_errors": 0,
         });
         let summary: Option<ProjectFlagRunSummary> =
@@ -787,6 +797,8 @@ mod tests {
         });
         let mut legacy = value.clone();
         legacy["total_projects"] = serde_json::json!(4);
+        let mut value = value;
+        value["total_by_outcome"]["rejected"] = serde_json::json!(0);
         let summary: ProjectFlagRunSummary =
             serde_json::from_value(legacy).unwrap();
         assert_eq!(serde_json::to_value(summary).unwrap(), value);

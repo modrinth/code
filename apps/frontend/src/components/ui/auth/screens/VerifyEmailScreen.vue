@@ -5,7 +5,7 @@
 				{{ formatMessage(alreadyVerifiedMessages.title) }}
 			</h1>
 
-			<Admonition type="success">
+			<Admonition class="shadow-none" type="success">
 				{{ formatMessage(alreadyVerifiedMessages.description) }}
 			</Admonition>
 
@@ -25,7 +25,7 @@
 				{{ formatMessage(postVerificationMessages.title) }}
 			</h1>
 
-			<Admonition type="success">
+			<Admonition class="shadow-none" type="success">
 				{{ formatMessage(postVerificationMessages.description) }}
 			</Admonition>
 
@@ -51,10 +51,10 @@
 				{{ formatMessage(failedVerificationMessages.title) }}
 			</h1>
 
-			<Admonition v-if="auth.user" type="warning">
+			<Admonition v-if="auth.user" class="shadow-none" type="warning">
 				{{ formatMessage(failedVerificationMessages.loggedInDescription) }}
 			</Admonition>
-			<Admonition v-else type="warning">
+			<Admonition v-else class="shadow-none" type="warning">
 				{{ formatMessage(failedVerificationMessages.description) }}
 			</Admonition>
 

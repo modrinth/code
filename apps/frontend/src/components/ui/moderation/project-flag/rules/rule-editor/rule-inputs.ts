@@ -19,6 +19,7 @@ export const contextFields: { value: ProjectFlagContextField; label: string }[] 
 	{ value: 'version_changelogs', label: 'Version changelogs' },
 	{ value: 'filenames', label: 'Version filenames' },
 	{ value: 'server_addresses', label: 'Server address (java/bedrock)' },
+	{ value: 'disclosures', label: 'Disclosures (including notes)' },
 ]
 
 export function getPatternErrors(rows: FileScanPattern[]) {

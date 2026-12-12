@@ -12,10 +12,13 @@ use crate::util::error::Context;
 use crate::{
     auth::{
         UserWithScopes, checks::is_visible_organization,
-        filter_review_visible_project_ids, filter_visible_collections,
-        filter_visible_projects, get_user_from_headers,
+        filter_visible_collections, filter_visible_projects,
+        get_user_from_headers,
     },
-    database::models::{DBModerationNote, DBOrganization, DBProjectId, DBUser},
+    database::models::{
+        DBModerationNote, DBOrganization, DBProjectId, DBUser,
+        pat_item::DBPersonalAccessToken, session_item::DBSession,
+    },
     file_hosting::{FileHost, FileHostPublicity},
     models::{
         ids::OrganizationId,
@@ -1041,7 +1044,7 @@ pub async fn user_edit(
 
                 if existing_user_id_option
                     .map(|x| UserId::from(x.id))
-                    .is_none_or(|id| id == user.id)
+                    .is_none_or(|id| id == user_id)
                 {
                     sqlx::query!(
                         "
@@ -1084,6 +1087,14 @@ pub async fn user_edit(
                     )));
                 }
 
+                crate::auth::validate::require_privileged_token(
+                    &req,
+                    &mut transaction,
+                    &redis,
+                )
+                .await
+                .api_context("checking privileged token age")?;
+
                 let role = role.to_string();
 
                 sqlx::query!(
@@ -1107,6 +1118,14 @@ pub async fn user_edit(
                     )));
                 }
 
+                crate::auth::validate::require_privileged_token(
+                    &req,
+                    &mut transaction,
+                    &redis,
+                )
+                .await
+                .api_context("checking privileged token age")?;
+
                 sqlx::query!(
                     "
                     UPDATE users
@@ -1122,11 +1141,23 @@ pub async fn user_edit(
             }
 
             if let Some(venmo_handle) = &new_user.venmo_handle {
-                if !scopes.contains(Scopes::PAYOUTS_WRITE) {
+                let may_edit_payout_destination = (user.id == user_id
+                    && scopes.contains(Scopes::PAYOUTS_WRITE))
+                    || scopes.contains(Scopes::ADMIN_WRITE);
+
+                if !may_edit_payout_destination {
                     return Err(ApiError::Auth(anyhow!(
                         "You do not have the permissions to edit the venmo handle of this user!",
                     )));
                 }
+
+                crate::auth::validate::require_privileged_token(
+                    &req,
+                    &mut transaction,
+                    &redis,
+                )
+                .await
+                .api_context("checking privileged token age")?;
 
                 sqlx::query!(
                     "
@@ -1142,7 +1173,8 @@ pub async fn user_edit(
                 .internal_context("querying database for `user_edit`")?;
             }
 
-            if let Some(allow_friend_requests) = &user.allow_friend_requests {
+            if let Some(allow_friend_requests) = &new_user.allow_friend_requests
+            {
                 sqlx::query!(
                     "
                     UPDATE users
@@ -1405,13 +1437,12 @@ pub async fn user_delete(
     )
     .await
     .auth_context("authenticating API request")?;
-    let id_option = DBUser::get(&info.into_inner().0, &**pool, &redis)
+    let target = DBUser::get(&info.into_inner().0, &**pool, &redis)
         .await
-        .internal_context("failed to get user")?;
-
-    let id = id_option
-        .map(|x| x.id)
+        .internal_context("failed to get user")?
         .not_found_context("resource not found")?;
+
+    let id = target.id;
     if !user.scopes.contains(Scopes::ADMIN_WRITE) && user.user.id != id.into() {
         return Err(ApiError::Auth(anyhow!(
             "You do not have permission to delete this user!",
@@ -1431,20 +1462,29 @@ pub async fn user_delete(
     .await
     .api_context("checking privileged token age")?;
 
-    let result = DBUser::remove(id, &mut transaction, &redis)
+    let revoked = DBUser::remove(id, &mut transaction, &redis)
         .await
-        .internal_context("failed to remove user")?;
+        .internal_context("failed to remove user")?
+        .not_found_context("resource not found")?;
 
     transaction
         .commit()
         .await
         .internal_context("failed to commit transaction")?;
 
-    if result.is_some() {
-        Ok(())
-    } else {
-        Err(ApiError::NotFound(anyhow!("resource not found")))
-    }
+    DBUser::clear_caches(&[(id, Some(target.username))], &redis)
+        .await
+        .internal_context("clearing user cache")?;
+
+    DBSession::clear_user_sessions_cache(id, revoked.sessions, &redis)
+        .await
+        .internal_context("clearing session cache")?;
+
+    DBPersonalAccessToken::clear_user_pats_cache(id, revoked.pats, &redis)
+        .await
+        .internal_context("clearing personal access token cache")?;
+
+    Ok(())
 }
 
 #[utoipa::path(tag = "users", responses((status = OK)))]
@@ -1499,22 +1539,10 @@ pub async fn user_follows(
         .await
         .internal_context("fetching followed projects")?;
 
-        let review_visible_project_ids = filter_review_visible_project_ids(
-            project_data.iter().map(|project| &project.inner).collect(),
-            &Some(user),
-            &pool,
-        )
-        .await
-        .api_context("filtering review-visible project ids")?;
-
-        let projects: Vec<_> = project_data
-            .into_iter()
-            .map(|project| {
-                let can_view_review =
-                    review_visible_project_ids.contains(&project.inner.id);
-                Project::from_db_for_viewer(project, can_view_review)
-            })
-            .collect();
+        let projects =
+            filter_visible_projects(project_data, &Some(user), &pool, false)
+                .await
+                .api_context("filtering visible projects")?;
 
         Ok(HttpResponse::Ok().json(projects))
     } else {

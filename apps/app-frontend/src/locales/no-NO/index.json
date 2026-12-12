@@ -461,9 +461,6 @@
   "app.home.jump-back-in.title": {
     "message": "Hopp inn"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Vis instans"
-  },
   "app.install.phase.downloading_content": {
     "message": "Laster ned innhold"
   },
@@ -493,12 +490,6 @@
   },
   "app.install.phase.resolving_pack": {
     "message": "Løser innhold"
-  },
-  "app.instance.action.add-content": {
-    "message": "Legg til innhold"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Kopier sti"
   },
   "app.instance.action.edit": {
     "message": "Rediger"

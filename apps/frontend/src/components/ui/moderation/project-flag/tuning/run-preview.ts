@@ -96,7 +96,13 @@ export function previewResult(row: ProjectFlagRunResult, thresholds: RuleThresho
 		effective_flags,
 		num_flags: effective_flags.length,
 		proposed_review_outcome:
-			outcome === 'approved' ? 'approved' : outcome === 'withhold' ? 'withheld' : null,
+			outcome === 'approved'
+				? 'approved'
+				: outcome === 'withhold'
+					? 'withheld'
+					: outcome === 'reject'
+						? 'rejected'
+						: null,
 		outcome,
 	}
 }

@@ -153,7 +153,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagModule } from '@modrinth/api-client'
+import type { ProjectFlagModule, SaveProjectFlagModuleRequest } from '@modrinth/api-client'
 import { XIcon } from '@modrinth/assets'
 import {
 	Button,
@@ -184,14 +184,14 @@ const props = defineProps<{
 interface ModuleDraft {
 	id: number
 	saved?: ProjectFlagModule
-	draft: ProjectFlagModule
+	draft: SaveProjectFlagModuleRequest
 	saveError?: string
 }
 
 interface ModuleWrite {
 	id: number
 	oldName?: string
-	module: ProjectFlagModule
+	module: SaveProjectFlagModuleRequest
 }
 
 type ModuleWriteResult =
@@ -627,7 +627,7 @@ async function saveModules() {
 	const results = await save(
 		changedEntries.value.map((entry) => {
 			entry.saveError = undefined
-			return { id: entry.id, oldName: entry.saved?.name, module: { ...entry.draft } }
+			return { id: entry.id, oldName: entry.saved?.name, module: { name: entry.draft.name, script: entry.draft.script } }
 		}),
 	)
 	return results.every((result) => 'saved' in result)

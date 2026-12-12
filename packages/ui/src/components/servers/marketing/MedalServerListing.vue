@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="transition-all"
+		class="rounded-2xl shadow-[shadow:var(--shadow-card)] transition-transform"
 		:class="{
 			pressable: !isDisabled,
 			hoverable: !isDisabled,
@@ -13,7 +13,7 @@
 		@keydown.space.prevent.self="navigateToServer"
 	>
 		<div
-			class="medal-promotion flex flex-row items-center overflow-x-hidden rounded-2xl p-4 transition-all duration-150"
+			class="card-surface medal-promotion flex flex-row items-center overflow-x-hidden p-4 shadow-none transition-all duration-150"
 			:class="{
 				'!rounded-b-none border-b-0': hasNotice,
 				'!bg-surface-2': isDisabled,
@@ -379,7 +379,7 @@ onUnmounted(() => {
 
 .hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover))
 	.medal-promotion {
-	filter: brightness(1.05) saturate(1.1);
+	filter: brightness(var(--hover-brightness)) saturate(1.1);
 }
 
 .pressable:active:not(:has([data-subdomain-label]:active, [data-server-listing-button]:active)) {

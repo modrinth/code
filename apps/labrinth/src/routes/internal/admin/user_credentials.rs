@@ -121,7 +121,7 @@ pub async fn force_password_reset(
     .await
     .internal_context("clearing user password and setting email")?;
 
-    let sessions = DBSession::remove_all_for_user(target.id, &mut txn)
+    let sessions = DBSession::remove_all_for_user(target.id, None, &mut txn)
         .await
         .internal_context("revoking user sessions")?;
 

@@ -18,7 +18,7 @@
 				</p>
 
 				<div class="grid gap-4" :class="{ 'sm:grid-cols-[3fr_2fr]': region }">
-					<div class="bg-surface-2 p-4 rounded-2xl">
+					<div class="card-surface border-0 shadow-none bg-surface-2 p-4">
 						<div class="flex items-center gap-2 mb-3">
 							<ModrinthServersIcon class="flex h-5 w-fit" />
 							<TagItem>{{ planName }}</TagItem>
@@ -33,7 +33,7 @@
 					</div>
 					<div
 						v-if="region"
-						class="bg-surface-2 p-4 rounded-2xl flex flex-col gap-2 items-center justify-center"
+						class="card-surface border-0 shadow-none bg-surface-2 p-4 flex flex-col gap-2 items-center justify-center"
 					>
 						<img
 							v-if="regionFlag"
@@ -51,13 +51,13 @@
 
 				<div
 					v-if="previewError"
-					class="mt-4 p-4 rounded-2xl bg-surface-2 text-sm text-red leading-relaxed"
+					class="card-surface border-0 shadow-none mt-4 p-4 bg-surface-2 text-sm text-red leading-relaxed"
 				>
 					{{ formatMessage(messages.previewError) }}
 				</div>
 				<ExpandableInvoiceTotal
 					v-else
-					class="mt-4"
+					class="mt-4 shadow-none"
 					:period="period"
 					:currency="currency"
 					:loading="loadingPreview"
@@ -69,13 +69,18 @@
 										title: formatMessage(messages.planItem, { plan: planName }),
 										amount: preview.subtotal,
 									},
-									{ title: formatMessage(messages.taxItem), amount: preview.tax },
+									{
+										title: formatMessage(messages.taxItem),
+										amount: preview.tax,
+									},
 								]
 							: []
 					"
 				/>
 
-				<div class="mt-2 flex items-center pl-4 pr-2 py-3 bg-bg rounded-2xl gap-2 text-secondary">
+				<div
+					class="card-surface border-0 shadow-none mt-2 flex items-center pl-4 pr-2 py-3 bg-bg gap-2 text-secondary"
+				>
 					<template v-if="loadingPreview && !paymentMethod">
 						<SpinnerIcon class="animate-spin" />
 					</template>
@@ -169,7 +174,6 @@ import {
 	XIcon,
 } from '@modrinth/assets'
 import { useQueryClient } from '@tanstack/vue-query'
-import type Stripe from 'stripe'
 import { computed, ref, useTemplateRef } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
@@ -194,7 +198,7 @@ const { labrinth } = injectModrinthClient()
 const queryClient = useQueryClient()
 
 const props = defineProps<{
-	paymentMethods?: Stripe.PaymentMethod[]
+	paymentMethods?: Labrinth.Billing.Internal.PaymentMethod[]
 	regions?: Archon.Servers.v1.Region[]
 	onAddPaymentMethod?: () => void
 }>()
@@ -239,10 +243,22 @@ const messages = defineMessages({
 		defaultMessage: 'Modrinth Hosting ({plan})',
 	},
 	taxItem: { id: 'billing.resubscribe-modal.tax-item', defaultMessage: 'Tax' },
-	planSmall: { id: 'billing.resubscribe-modal.plan.small', defaultMessage: 'Small' },
-	planMedium: { id: 'billing.resubscribe-modal.plan.medium', defaultMessage: 'Medium' },
-	planLarge: { id: 'billing.resubscribe-modal.plan.large', defaultMessage: 'Large' },
-	planCustom: { id: 'billing.resubscribe-modal.plan.custom', defaultMessage: 'Custom' },
+	planSmall: {
+		id: 'billing.resubscribe-modal.plan.small',
+		defaultMessage: 'Small',
+	},
+	planMedium: {
+		id: 'billing.resubscribe-modal.plan.medium',
+		defaultMessage: 'Medium',
+	},
+	planLarge: {
+		id: 'billing.resubscribe-modal.plan.large',
+		defaultMessage: 'Large',
+	},
+	planCustom: {
+		id: 'billing.resubscribe-modal.plan.custom',
+		defaultMessage: 'Custom',
+	},
 	period: {
 		id: 'billing.resubscribe-modal.period',
 		defaultMessage:
@@ -283,12 +299,18 @@ const messages = defineMessages({
 		id: 'billing.resubscribe-modal.failed-load',
 		defaultMessage: 'Failed to load subscription details.',
 	},
-	cancelButton: { id: 'billing.resubscribe-modal.cancel', defaultMessage: 'Cancel' },
+	cancelButton: {
+		id: 'billing.resubscribe-modal.cancel',
+		defaultMessage: 'Cancel',
+	},
 	resubscribeButton: {
 		id: 'billing.resubscribe-modal.resubscribe',
 		defaultMessage: 'Resubscribe',
 	},
-	errorTitle: { id: 'billing.resubscribe-modal.error.title', defaultMessage: 'Error' },
+	errorTitle: {
+		id: 'billing.resubscribe-modal.error.title',
+		defaultMessage: 'Error',
+	},
 	errorText: {
 		id: 'billing.resubscribe-modal.error.text',
 		defaultMessage: 'Cannot resubscribe, failed to load subscription details.',
@@ -301,9 +323,7 @@ const messages = defineMessages({
 
 const savedPaymentMethods = computed(() => props.paymentMethods ?? [])
 
-const paymentMethod = computed(
-	() => (preview.value?.payment_method as Stripe.PaymentMethod | undefined) ?? undefined,
-)
+const paymentMethod = computed(() => preview.value?.payment_method)
 
 const currency = computed(() => preview.value?.currency_code ?? 'USD')
 
@@ -401,12 +421,14 @@ async function loadPreview() {
 	}
 }
 
-async function selectPaymentMethod(method: Stripe.PaymentMethod) {
+async function selectPaymentMethod(method: Labrinth.Billing.Internal.PaymentMethod) {
 	if (method.id === paymentMethod.value?.id || settingPaymentMethodId.value) return
 
 	settingPaymentMethodId.value = method.id
 	try {
-		await labrinth.billing_internal.editPaymentMethod(method.id, { primary: true })
+		await labrinth.billing_internal.editPaymentMethod(method.id, {
+			primary: true,
+		})
 		await queryClient.invalidateQueries({ queryKey: ['billing', 'customer'] })
 		await loadPreview()
 		choosingPaymentMethod.value = false

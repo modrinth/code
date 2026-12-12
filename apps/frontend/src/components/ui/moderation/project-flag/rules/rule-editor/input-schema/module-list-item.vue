@@ -37,12 +37,12 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagModule } from '@modrinth/api-client'
+import type { SaveProjectFlagModuleRequest } from '@modrinth/api-client'
 import { EditIcon, MoreHorizontalIcon, TrashIcon } from '@modrinth/assets'
 import { type ButtonMenuOption, InlineEditableText, TeleportOverflowMenu } from '@modrinth/ui'
 import { computed, nextTick, useTemplateRef } from 'vue'
 
-export interface ModuleListEntry extends ProjectFlagModule {
+export interface ModuleListEntry extends SaveProjectFlagModuleRequest {
 	id: number
 }
 

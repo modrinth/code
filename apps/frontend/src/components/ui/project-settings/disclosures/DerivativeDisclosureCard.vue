@@ -144,7 +144,7 @@ function setOptionalField(
 			<div
 				v-for="({ source, id }, index) in sources"
 				:key="id"
-				class="relative flex flex-col gap-4 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+				class="card-surface relative flex flex-col gap-4 p-4 shadow-none"
 				:class="{ 'mt-8': variant === 'review' && editing && index === 0 }"
 			>
 				<div class="absolute right-3 top-3">

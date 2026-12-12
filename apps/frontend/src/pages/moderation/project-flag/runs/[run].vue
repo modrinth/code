@@ -29,7 +29,13 @@
 			<Button @click="refetchRun()">Try again</Button>
 		</div>
 		<ProjectFlagRunActions v-else v-slot="{ runOptions, busy }" @deleted="returnToRuns">
-			<ProjectFlagRunResults :key="resultRun.id" :run="resultRun" :tab="tab" @change-tab="showTab">
+			<ProjectFlagRunResults
+				:key="resultRun.id"
+				:run="resultRun"
+				:tab="tab"
+				:result-filters="{ in_tech_review: inTechReview }"
+				@change-tab="showTab"
+			>
 				<template #default="{ approvedCount, flaggedCount, withheldCount, tuningRun }">
 					<header v-if="run" class="universal-card !mb-4 flex min-w-0 flex-col gap-3">
 						<div class="flex flex-wrap items-center justify-between gap-3">
@@ -74,7 +80,7 @@
 									type="quiet"
 									label="Run options"
 									tooltip="Run options"
-									:options="runOptions(run, tuningRun)"
+									:options="runOptions(run, tuningRun, inTechReview)"
 									:disabled="busy"
 								>
 									<MoreHorizontalIcon aria-hidden="true" />
@@ -82,6 +88,12 @@
 							</div>
 						</div>
 						<div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+							<Combobox
+								v-model="techReview"
+								class="!w-[14rem]"
+								:options="techReviewOptions"
+								placeholder="Tech review"
+							/>
 							<span>Started by</span>
 							<NuxtLink
 								v-if="run.started_by"
@@ -128,6 +140,8 @@ import {
 	Admonition,
 	Avatar,
 	Button,
+	Combobox,
+	type ComboboxOption,
 	injectModrinthClient,
 	TagItem,
 	TeleportOverflowMenu,
@@ -154,6 +168,16 @@ useHead({ title: 'Project flag run - Modrinth' })
 const route = useRoute()
 const router = useRouter()
 const runId = computed(() => String(route.params.run))
+type TechReviewFilter = 'any' | 'in' | 'out'
+const techReview = ref<TechReviewFilter>('any')
+const techReviewOptions: ComboboxOption<TechReviewFilter>[] = [
+	{ value: 'any', label: 'All projects' },
+	{ value: 'in', label: 'In tech review' },
+	{ value: 'out', label: 'Not in tech review' },
+]
+const inTechReview = computed(() =>
+	techReview.value === 'any' ? undefined : techReview.value === 'in',
+)
 const resultTabs: RunResultsTab[] = ['projects', 'rules', 'flags', 'issues', 'errors']
 const runsList = { path: '/moderation/project-flag', query: { tab: 'runs' } }
 const client = injectModrinthClient()

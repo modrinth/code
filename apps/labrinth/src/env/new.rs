@@ -47,6 +47,9 @@ pub struct ProjectFlags {
     /// Per-project inference request window, configured in seconds.
     #[serde_as(as = "DurationSeconds<u64>")]
     pub inference_requests_window: Duration,
+    /// Maximum total bytes of string data in a single rule script value,
+    /// including strings nested in arrays and maps.
+    pub script_max_string_bytes: usize,
 }
 
 impl Default for ProjectFlags {
@@ -62,6 +65,7 @@ impl Default for ProjectFlags {
             infer_ai_generated: None,
             inference_requests_limit: NonZero::new(20).unwrap(),
             inference_requests_window: Duration::from_secs(3600),
+            script_max_string_bytes: 16 * 1024 * 1024,
         }
     }
 }

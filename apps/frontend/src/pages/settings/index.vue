@@ -44,7 +44,7 @@ import {
 	useVIntl,
 } from '@modrinth/ui'
 
-import { isDarkTheme, type Theme } from '~/plugins/theme/index.ts'
+import { getThemeOptions, isDarkTheme, type Theme } from '~/plugins/theme/index.ts'
 
 const { addNotification } = injectNotificationManager()
 const auth = injectAuth()
@@ -129,13 +129,7 @@ const sidebarPreferences = computed<SidebarPreferences>(() => ({
 	left_aligned_content: cosmetics.value.leftContentLayout,
 }))
 
-const themeOptions = computed(() => {
-	const options: ('system' | Theme)[] = ['system', 'light', 'dark', 'oled']
-	if (flags.value.developerMode || theme.preferred === 'retro') {
-		options.push('retro')
-	}
-	return options
-})
+const themeOptions = computed(() => getThemeOptions(flags.value.developerMode, theme.preferred))
 
 function setTheme(value: Theme | 'system'): void {
 	if (value !== 'system') {

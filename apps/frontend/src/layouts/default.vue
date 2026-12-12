@@ -552,6 +552,7 @@
 					<PlusIcon aria-hidden="true" />
 					{{ formatMessage(messages.publish) }}
 				</TeleportOverflowMenu>
+				<ThemeCycleButton v-if="flags.showHeaderThemeCycle" />
 				<TeleportOverflowMenu
 					v-if="auth.user"
 					type="quiet"
@@ -902,6 +903,7 @@ import CollectionCreateModal from '~/components/ui/create/CollectionCreateModal.
 import OrganizationCreateModal from '~/components/ui/create/OrganizationCreateModal.vue'
 import ProjectCreateModal from '~/components/ui/create/ProjectCreateModal.vue'
 import ModrinthFooter from '~/components/ui/ModrinthFooter.vue'
+import ThemeCycleButton from '~/components/ui/ThemeCycleButton.vue'
 import {
 	browseSignedOut,
 	forgetStoredAccount,

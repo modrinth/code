@@ -527,9 +527,6 @@
   "app.home.jump-back-in.title": {
     "message": "Hoppa in"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Visa instans"
-  },
   "app.hosting.update-required.description": {
     "message": "Du behöver uppdatera för att använda Modrinth Hosting genom Modrinth App"
   },
@@ -596,17 +593,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Kör läsar-processorer"
   },
-  "app.instance.action.add-content": {
-    "message": "Lägg till innehåll"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Kopiera sökväg"
-  },
   "app.instance.action.edit": {
     "message": "Redigera"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Öppna mapp"
   },
   "app.instance.action.play": {
     "message": "Spela"
@@ -1052,9 +1040,6 @@
   "app.library.actions.label": {
     "message": "Biblioteksåtgärder"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Ny instans"
-  },
   "app.library.filter.add": {
     "message": "Lägg till filter"
   },
@@ -1226,9 +1211,6 @@
   "app.library.instance-hidden.title": {
     "message": "Gömd från bibliotek"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Lägg till innehåll"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Lägg till i favoriter"
   },
@@ -1270,9 +1252,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Avpublicera och lämna"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Visa instans"
   },
   "app.library.instance.actions.label": {
     "message": "Instansåtgärder"
@@ -1613,14 +1592,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Dra för att ändra storlek"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Den här instansen har låsts"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Senaste instanser"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Visa instans"
   },
   "app.restarting": {
     "message": "Startar om..."
@@ -2819,9 +2792,6 @@
   "app.settings.resource-management.app-database-backups.title": {
     "message": "Säkerhetskopior av appdatabas"
   },
-  "app.settings.resource-management.app-directory.description": {
-    "message": "Var Modrinth App lagrar instanser och andra filer. Ändringar träder i kraft efter appen startas om."
-  },
   "app.settings.resource-management.app-directory.modal.new": {
     "message": "Ny"
   },
@@ -2941,9 +2911,6 @@
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "Ändar spelinställningar"
-  },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Vi läste in de senaste inställningarna. Granska dina ändringar och spara sedan igen."
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Inställningar tillagda av moddar kommer att synas här efter att Modrinth hittar dem i någon av dina instanser."
@@ -3566,9 +3533,6 @@
   "instance.action.more-actions": {
     "message": "Fler åtgärder"
   },
-  "instance.action.open-folder": {
-    "message": "Öppna mapp"
-  },
   "instance.action.repair": {
     "message": "Reparera"
   },
@@ -3814,15 +3778,6 @@
   },
   "instance.settings.tabs.java.hooks": {
     "message": "Hooks"
-  },
-  "instance.settings.tabs.java.java-arguments": {
-    "message": "Anpassade Java-argument"
-  },
-  "instance.settings.tabs.java.java-installation": {
-    "message": "Anpassad Java-installation"
-  },
-  "instance.settings.tabs.java.java-memory": {
-    "message": "Anpassad minnestilldelning"
   },
   "instance.settings.tabs.java.java-path-placeholder": {
     "message": "/sökväg/till/java"

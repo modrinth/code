@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Arquivos não publicados no Modrinth não são revisados."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Ambiente isolado e instalar"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Alguns conteúdos do seu servidor não puderam ser analisados e podem ser afetados por esta alteração."
   },
@@ -7388,6 +7391,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Aplicações autorizadas"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Teste do servidor Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Cobranças e assinaturas"
   },
@@ -8336,6 +8348,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Dispensar tudo"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "O ambiente isolado (sandbox) controla o Minecraft, limitando os mods aos arquivos do sistema, à pasta .minecraft e a qualquer outro arquivo permitido por nós ou por você nas configurações abaixo. Alguns mods podem não funcionar se o ambiente isolado bloquear o acesso necessário a eles."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Saiba mais"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Limitar o acesso aos mods com um ambiente isolado"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Não instalar"
   },
@@ -8365,6 +8386,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Arquivos não publicados no Modrinth não são revisados."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Ambiente isolado e instalar"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Arquivos não reconhecidos"

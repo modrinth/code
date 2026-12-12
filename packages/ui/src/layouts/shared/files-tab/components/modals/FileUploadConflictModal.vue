@@ -2,7 +2,11 @@
 	<NewModal ref="modal" :header="formatMessage(messages.header)" :closable="true" no-padding>
 		<div class="max-w-[500px]">
 			<div class="flex flex-col gap-4 p-4">
-				<Admonition type="warning" :header="formatMessage(messages.warningHeader)">
+				<Admonition
+					class="shadow-none"
+					type="warning"
+					:header="formatMessage(messages.warningHeader)"
+				>
 					<span>
 						<template v-if="hasMany">
 							{{ formatMessage(messages.overwriteManyWarning) }}

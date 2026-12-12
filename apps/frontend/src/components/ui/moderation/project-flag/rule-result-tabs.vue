@@ -16,7 +16,7 @@
 			class="min-h-0 min-w-0"
 			:class="panelClass"
 		>
-			<p v-if="running" role="status" class="m-0 text-sm text-secondary">Running tests…</p>
+			<p v-if="running" role="status" class="m-0 text-sm text-secondary">Running AI scans and testing rules… This can take up to a minute.</p>
 			<pre
 				v-else-if="activeView === 'error' && error != null"
 				role="alert"
@@ -118,6 +118,7 @@
 					<span v-if="flag.reason" class="min-w-0 whitespace-pre-wrap break-words">{{
 						flag.reason
 					}}</span>
+					<ProjectFlagAppliedIssues v-if="flag.apply_issues?.length" :issues="flag.apply_issues" />
 				</li>
 			</ul>
 		</div>
@@ -130,6 +131,7 @@ import { CheckIcon, TagCategoryFlagIcon, XIcon } from '@modrinth/assets'
 import { Tabs, type TabsValue } from '@modrinth/ui'
 import { computed } from 'vue'
 
+import ProjectFlagAppliedIssues from './ProjectFlagAppliedIssues.vue'
 import { isEvaluationTimeout } from './test-projects'
 import {
 	candidateResult,

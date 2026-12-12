@@ -8,7 +8,7 @@
 		>
 			<div class="max-h-[70vh] overflow-y-auto">
 				<Table
-					class="!rounded-none !border-0"
+					class="!rounded-none !border-0 shadow-none"
 					:columns="projectTableColumns"
 					:data="props.projects"
 					row-key="id"

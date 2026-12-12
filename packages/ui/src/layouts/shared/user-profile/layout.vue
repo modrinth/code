@@ -7,7 +7,11 @@
 			fade="danger"
 			max-width="500px"
 		>
-			<Admonition type="critical" :header="formatMessage(messages.blockUserAdmonitionTitle)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.blockUserAdmonitionTitle)"
+			>
 				{{ formatMessage(messages.blockUserAdmonitionBody, { username: user.username }) }}
 			</Admonition>
 
@@ -304,7 +308,7 @@
 							/>
 						</template>
 						<div
-							class="smart-clickable:outline-on-focus smart-clickable:highlight-on-hover flex h-full w-full flex-col gap-4 overflow-hidden rounded-2xl border-[1px] border-solid border-surface-4 bg-surface-3 p-4 text-left transition-all"
+							class="card-surface smart-clickable:outline-on-focus smart-clickable:highlight-on-hover flex h-full w-full flex-col gap-4 overflow-hidden p-4 text-left transition-all"
 						>
 							<div class="grid grid-cols-[auto_1fr] gap-4">
 								<Avatar :src="collection.icon_url" size="64px" no-shadow />
@@ -541,7 +545,7 @@ const { formatMessage } = useVIntl()
 const sidebarSectionClass = computed(() =>
 	props.variant === 'app'
 		? 'border-0 border-b-[1px] border-solid border-[--brand-gradient-border] p-4'
-		: 'rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4',
+		: 'card-surface p-4',
 )
 
 const messages = defineMessages({

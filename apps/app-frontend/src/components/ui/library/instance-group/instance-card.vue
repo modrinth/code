@@ -53,17 +53,8 @@ const emit = defineEmits<{
 
 const instanceCardElement = ref<InstanceType<typeof InstanceCardView> | null>(null)
 const isPrimaryPointerDown = ref(false)
-const {
-	playing,
-	modLoading,
-	installing,
-	checkProcess,
-	play,
-	stop,
-	seeInstance,
-	openFolder,
-	addContent,
-} = useInstanceActions(() => props.instance)
+const { playing, modLoading, installing, checkProcess, play, stop, seeInstance, openFolder } =
+	useInstanceActions(() => props.instance)
 const installed = computed(() => props.instance.install_stage === 'installed')
 const loadingIndicatorRequested = computed(
 	() => !playing.value && (modLoading.value || installing.value),
@@ -172,8 +163,9 @@ defineExpose({
 	stop,
 	seeInstance,
 	openFolder,
-	addContent,
-	instance: props.instance,
+	get instance() {
+		return props.instance
+	},
 	get playing() {
 		return playing.value
 	},

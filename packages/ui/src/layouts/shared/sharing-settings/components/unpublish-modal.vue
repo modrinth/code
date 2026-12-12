@@ -48,7 +48,11 @@ defineExpose({
 		fade="warning"
 		max-width="500px"
 	>
-		<Admonition type="warning" :header="formatMessage(messages.unpublishModalAdmonitionHeader)">
+		<Admonition
+			class="shadow-none"
+			type="warning"
+			:header="formatMessage(messages.unpublishModalAdmonitionHeader)"
+		>
 			{{ formatMessage(description) }}
 		</Admonition>
 		<template #actions>

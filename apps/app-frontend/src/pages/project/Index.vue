@@ -71,7 +71,7 @@
 					v-else
 					:project="data"
 					:project-v3="projectV3"
-					:show-status-badge="data.status !== 'approved'"
+					:status-badge="data.status !== 'approved' ? projectV3?.status : undefined"
 					@contextmenu.prevent.stop="handleRightClick"
 					@category="(category) => router.push(`${projectSearchUrl}?f=categories:${category}`)"
 				>
@@ -1143,7 +1143,7 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 			svg,
 			img,
 			span {
-				color: var(--color-heading);
+				color: var(--color-base);
 			}
 		}
 

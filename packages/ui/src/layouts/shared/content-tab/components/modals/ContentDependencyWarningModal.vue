@@ -7,7 +7,11 @@
 		:on-hide="() => backupCreator?.cancelBackup()"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="critical" :header="formatMessage(messages.admonitionHeader)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.admonitionHeader)"
+			>
 				{{
 					visibleItems.length === 1
 						? formatMessage(messages.singleAdmonitionBody, {

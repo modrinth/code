@@ -24,9 +24,10 @@ export const tuningOutcomes: readonly TuningOutcome[] = [
 export function draftOutcome(
 	flag: Pick<ProjectFlag, 'flag_outcome' | 'draft_flag_outcome'>,
 ): DraftFlagOutcome {
-	return (
-		flag.draft_flag_outcome ?? (flag.flag_outcome === 'withheld' ? 'withhold' : 'manual_review_low')
-	)
+	if (flag.draft_flag_outcome) return flag.draft_flag_outcome
+	if (flag.flag_outcome === 'withheld') return 'withhold'
+	if (flag.flag_outcome === 'manual_review') return 'manual_review_low'
+	return flag.flag_outcome
 }
 
 /** The more precedent of two outcomes. */

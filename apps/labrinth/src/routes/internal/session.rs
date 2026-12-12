@@ -375,7 +375,9 @@ pub async fn refresh(
 
         DBSession::remove(session.id, &mut transaction)
             .await
-            .internal_context("deleting session from database")?;
+            .internal_context("deleting session from database")?
+            .ok_or_else(|| AuthenticationError::InvalidCredentials)
+            .auth_context("session was already refreshed or revoked")?;
         let new_session = issue_session_with_created(
             req,
             session.user_id,

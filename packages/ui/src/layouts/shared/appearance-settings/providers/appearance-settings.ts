@@ -43,6 +43,7 @@ interface SidebarSettings {
 export interface AppearanceSettingsContext {
 	theme: ThemeSettings
 	advancedRendering: AppearanceSetting<boolean>
+	zoom?: AppearanceSetting<number> & { enabled: AppearanceRef<boolean> }
 	nativeDecorations?: AppearanceSetting<boolean>
 	projectLayouts?: ProjectLayoutSettings
 	externalLinksNewTab?: AppearanceSetting<boolean>
@@ -60,6 +61,7 @@ export interface AppearanceSettingsProviderOptions {
 		syncDisabled: AppearanceRef<boolean>
 	}
 	advancedRendering: WritableAppearanceSetting<boolean>
+	zoom?: WritableAppearanceSetting<number> & { enabled: AppearanceRef<boolean> }
 	nativeDecorations?: WritableAppearanceSetting<boolean>
 	projectLayouts?: {
 		value: AppearanceRef<readonly ProjectLayoutSetting[]>
@@ -203,6 +205,12 @@ export function provideAppearanceSettings(
 			},
 		},
 		advancedRendering: createSetting(options.advancedRendering),
+		zoom: options.zoom
+			? {
+					...createSetting(options.zoom),
+					enabled: options.zoom.enabled,
+				}
+			: undefined,
 		nativeDecorations: options.nativeDecorations
 			? createSetting(options.nativeDecorations)
 			: undefined,

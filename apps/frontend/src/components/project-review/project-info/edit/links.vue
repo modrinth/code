@@ -28,6 +28,7 @@
 					</TeleportOverflowMenu>
 				</div>
 				<Table
+					class="shadow-none"
 					:columns="section.columns"
 					:data="section.rows"
 					row-key="id"

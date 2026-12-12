@@ -146,7 +146,7 @@ pub async fn create_module(
     session_queue: web::Data<AuthQueue>,
     engine: web::Data<ProjectFlagEngine>,
 ) -> Result<web::Json<DBProjectFlagModule>, ApiError> {
-    get_user_from_headers(
+    let user = get_user_from_headers(
         &req,
         &**pool,
         &redis,
@@ -156,9 +156,14 @@ pub async fn create_module(
     .await
     .auth_context("authenticating moderator")?;
     validate_module(&body, &engine)?;
-    let module = DBProjectFlagModule::create(&body.name, &body.script, &pool)
-        .await
-        .map_err(write_error)?;
+    let module = DBProjectFlagModule::create(
+        &body.name,
+        &body.script,
+        user.user.id.into(),
+        &pool,
+    )
+    .await
+    .map_err(write_error)?;
     Ok(web::Json(module))
 }
 
@@ -177,7 +182,7 @@ pub async fn update_module(
     session_queue: web::Data<AuthQueue>,
     engine: web::Data<ProjectFlagEngine>,
 ) -> Result<web::Json<DBProjectFlagModule>, ApiError> {
-    get_user_from_headers(
+    let user = get_user_from_headers(
         &req,
         &**pool,
         &redis,
@@ -192,6 +197,7 @@ pub async fn update_module(
         &query.name,
         &body.name,
         &body.script,
+        user.user.id.into(),
         &pool,
     )
     .await

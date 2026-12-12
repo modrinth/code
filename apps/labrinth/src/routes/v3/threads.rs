@@ -14,7 +14,7 @@ use crate::models::images::{Image, ImageContext};
 use crate::models::notifications::NotificationBody;
 use crate::models::pats::Scopes;
 use crate::models::thread_issues::{
-    ThreadIssueAcknowledgement, ThreadIssueTarget,
+    NewThreadIssue, ThreadIssueAcknowledgement, ThreadIssueTarget,
 };
 use crate::models::threads::{MessageBody, Thread, ThreadType};
 use crate::models::users::User;
@@ -237,7 +237,7 @@ pub async fn filter_authorized_threads(
     );
     if is_moderator {
         user_ids.extend(return_threads.iter().flat_map(|thread| {
-            thread.issues.iter().map(|issue| issue.created_by)
+            thread.issues.iter().filter_map(|issue| issue.created_by)
         }));
     }
 
@@ -268,7 +268,9 @@ pub async fn filter_authorized_threads(
                 .collect::<Vec<_>>(),
         );
         if is_moderator {
-            authors.extend(thread.issues.iter().map(|issue| issue.created_by));
+            authors.extend(
+                thread.issues.iter().filter_map(|issue| issue.created_by),
+            );
         }
 
         final_threads.push(Thread::from(
@@ -342,7 +344,9 @@ pub async fn thread_get(
                 .collect::<Vec<_>>(),
         );
         if is_moderator {
-            authors.extend(data.issues.iter().map(|issue| issue.created_by));
+            authors.extend(
+                data.issues.iter().filter_map(|issue| issue.created_by),
+            );
         }
 
         let users: Vec<User> =
@@ -413,17 +417,6 @@ pub async fn threads_get(
         .api_context("filtering authorized threads")?;
 
     Ok(HttpResponse::Ok().json(threads))
-}
-
-#[derive(Deserialize, utoipa::ToSchema)]
-pub struct NewThreadIssueFacet {
-    pub what: ThreadIssueTarget,
-}
-
-#[derive(Deserialize, utoipa::ToSchema)]
-pub struct NewThreadIssue {
-    pub facets: Vec<NewThreadIssueFacet>,
-    pub why: serde_json::Value,
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -631,18 +624,11 @@ pub async fn thread_issues_create(
 
     database::models::DBThreadIssue::insert_many(
         thread_id,
-        moderator.id.into(),
+        Some(moderator.id.into()),
         new_issues
             .issues
             .into_iter()
-            .map(|issue| ThreadIssueBuilder {
-                facets: issue
-                    .facets
-                    .into_iter()
-                    .map(|facet| facet.what)
-                    .collect(),
-                why: issue.why,
-            })
+            .map(ThreadIssueBuilder::from)
             .collect(),
         &mut transaction,
     )

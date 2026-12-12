@@ -2,11 +2,13 @@
 	<button
 		v-tooltip="disabled ? formatMessage(analyticsStatCardMessages.unavailableTooltip) : ''"
 		type="button"
-		class="flex h-full appearance-none flex-col gap-2.5 rounded-2xl border border-solid p-5 px-4 text-left transition-colors sm:gap-4"
+		class="card-surface flex h-full appearance-none flex-col gap-2.5 p-5 px-4 text-left shadow-[0_1px_1px_rgba(0,0,0,0.12)] transition-[background-color,box-shadow,filter,transform] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow sm:gap-4"
 		:class="{
-			'cursor-not-allowed border-surface-5 bg-surface-2 opacity-60': disabled,
+			'border-surface-5': disabled || !active,
+			'cursor-not-allowed bg-surface-2 opacity-60': disabled,
 			'cursor-default border-brand bg-brand-highlight': !disabled && active,
-			'border-surface-5 bg-surface-3 hover:bg-surface-4 active:scale-95': !disabled && !active,
+			'cursor-pointer bg-surface-4 hover:brightness-[--hover-brightness] focus-visible:brightness-[--hover-brightness] active:scale-[0.97]':
+				!disabled && !active,
 		}"
 		:disabled="disabled"
 		@click="emit('click')"
@@ -16,7 +18,7 @@
 				class="text-base font-medium"
 				:class="{
 					'text-secondary': disabled,
-					'text-primary': !disabled,
+					'text-contrast': !disabled,
 				}"
 			>
 				{{ label }}

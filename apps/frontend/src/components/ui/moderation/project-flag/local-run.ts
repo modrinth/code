@@ -2,7 +2,7 @@ import type { ProjectFlagRunResult } from '@modrinth/api-client'
 
 import { tuningOutcomes } from './tuning/resolve-checks.ts'
 
-const draftOutcomeNames = new Set<string>(tuningOutcomes)
+const flagOutcomes = new Set<string>(tuningOutcomes.filter((value) => value !== 'approved'))
 
 export interface ReviewLabel {
 	review_outcome: 'approved' | 'rejected' | 'withheld'
@@ -41,10 +41,11 @@ function flag(value: unknown) {
 	return (
 		record(value) &&
 		typeof value.key === 'string' &&
-		(value.flag_outcome === 'manual_review' || value.flag_outcome === 'withheld') &&
+		(value.flag_outcome === 'manual_review' ||
+			value.flag_outcome === 'withheld' ||
+			(typeof value.flag_outcome === 'string' && flagOutcomes.has(value.flag_outcome))) &&
 		(value.draft_flag_outcome == null ||
-			(value.draft_flag_outcome !== 'approved' &&
-				draftOutcomeNames.has(String(value.draft_flag_outcome)))) &&
+			(typeof value.draft_flag_outcome === 'string' && flagOutcomes.has(value.draft_flag_outcome))) &&
 		(value.flag_when == null || condition(value.flag_when)) &&
 		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition))) &&
 		(value.details == null || (Array.isArray(value.details) && value.details.every(record)))
@@ -88,7 +89,8 @@ function label(row: Record<string, unknown>, id: string): ReviewLabel {
 }
 
 export function parseLocalRun(json: string) {
-	const data: unknown = JSON.parse(json)
+	const input: unknown = JSON.parse(json)
+	const data = record(input) && record(input.run) ? { ...input.run, results: input.results } : input
 	if (!record(data) || typeof data.id !== 'string' || !Array.isArray(data.results)) {
 		throw new Error('Choose a run export with an id and a results array.')
 	}
@@ -99,6 +101,10 @@ export function parseLocalRun(json: string) {
 	const labels = new Map<string, ReviewLabel>()
 	const ids = new Set<string>()
 	for (const [index, row] of data.results.entries()) {
+		if (record(row) && row.skipped === true) continue
+		if (record(row) && record(row.project) && row.project.title === null) {
+			row.project.title = row.project.id
+		}
 		if (!result(row)) throw new Error(`Invalid project result at row ${index + 1}.`)
 		const id = row.project.id
 		if (ids.has(id)) throw new Error(`Duplicate result for project ${id}.`)

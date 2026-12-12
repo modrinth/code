@@ -263,7 +263,7 @@
 	<!-- MOBILE VERSIONS TABLE/LIST -->
 	<div
 		v-if="versions.length > 0"
-		class="flex flex-col gap-4 rounded-2xl bg-bg-raised p-5 sm:hidden"
+		class="card-surface flex flex-col gap-4 bg-bg-raised p-5 sm:hidden"
 	>
 		<template v-for="(version, index) in currentVersions" :key="version.id ?? index">
 			<div

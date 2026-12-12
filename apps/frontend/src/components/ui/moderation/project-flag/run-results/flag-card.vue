@@ -18,9 +18,10 @@
 			<template #title>Flag data</template>
 			<pre
 				class="m-0 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-2"
-				>{{ JSON.stringify(flag, null, 2) }}</pre
+				>{{ JSON.stringify(flagEvidence(flag), null, 2) }}</pre
 			>
 		</Accordion>
+		<ProjectFlagAppliedIssues v-if="flag.apply_issues?.length" :issues="flag.apply_issues" />
 	</div>
 </template>
 
@@ -28,6 +29,9 @@
 import type { ProjectFlag } from '@modrinth/api-client'
 import { PanelTopIcon } from '@modrinth/assets'
 import { Accordion } from '@modrinth/ui'
+
+import { flagEvidence } from '../flag-evidence'
+import ProjectFlagAppliedIssues from '../ProjectFlagAppliedIssues.vue'
 
 defineProps<{ flag: ProjectFlag }>()
 </script>

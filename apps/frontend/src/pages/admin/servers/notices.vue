@@ -82,6 +82,7 @@
 			<div v-if="!newNoticeSurvey" class="flex flex-col gap-2">
 				<span class="text-lg font-semibold text-contrast"> Preview </span>
 				<ServerNotice
+					class="shadow-none"
 					:level="newNoticeLevel.id"
 					:message="
 						!trimmedMessage || trimmedMessage.length < 1
@@ -143,7 +144,7 @@
 				<div
 					v-for="notice in notices"
 					:key="`notice-${notice.id}`"
-					class="col-span-full grid grid-cols-subgrid gap-4 rounded-2xl bg-bg-raised p-4"
+					class="card-surface col-span-full grid grid-cols-subgrid gap-4 border-0 p-4"
 				>
 					<div class="col-span-full grid grid-cols-subgrid items-center gap-4">
 						<div>

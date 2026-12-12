@@ -17,6 +17,9 @@ use labrinth::search;
 use labrinth::util::anrok;
 use labrinth::util::gotenberg::GotenbergClient;
 use labrinth::util::ratelimit::rate_limit_middleware;
+use labrinth::util::sentry::{
+    ScrubbedRootSpanBuilder, scrubbed_request_target,
+};
 use labrinth::{app_data_config, app_fallback_config, app_routes_config, env};
 use labrinth::{clickhouse, database, file_hosting};
 use scalar_api_reference::actix_web::config as scalar_config;
@@ -276,7 +279,7 @@ async fn app(config: env::Config) -> std::io::Result<()> {
         document_error_responses(&mut docs_internal);
 
         let app = App::new()
-            .wrap(TracingLogger::default())
+            .wrap(TracingLogger::<ScrubbedRootSpanBuilder>::new())
             .wrap_fn(|req, srv| {
                 // We capture the same fields as `tracing-actix-web`'s `RootSpanBuilder`.
                 // See `root_span!` macro.
@@ -285,7 +288,7 @@ async fn app(config: env::Config) -> std::io::Result<()> {
                     http.method = %req.method(),
                     http.client_ip = %req.connection_info().realip_remote_addr().unwrap_or(""),
                     http.user_agent = %req.headers().get("User-Agent").map_or("", |h| h.to_str().unwrap_or("")),
-                    http.target = %req.uri().path_and_query().map_or("", |p| p.as_str()),
+                    http.target = %scrubbed_request_target(req.uri()),
                     http.authenticated = %req.headers().get("Authorization").is_some()
                 );
 

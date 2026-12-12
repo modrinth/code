@@ -103,6 +103,7 @@ import ProjectTable from './project-table.vue'
 import RuleList from './rule-list.vue'
 
 const props = defineProps<{
+	resultFilters?: { in_tech_review?: boolean }
 	run: Pick<ProjectFlagRun, 'id' | 'status'> & Partial<ProjectFlagRun>
 	tab: RunResultsTab
 	imported?: boolean
@@ -124,12 +125,12 @@ const router = useRouter()
 
 const allResults = useQuery(
 	computed(() => ({
-		...projectFlagRunResultsOptions(client, props.run),
+		...projectFlagRunResultsOptions(client, props.run, props.resultFilters ?? {}),
 		enabled: !props.local,
 	})),
 )
 const { data: progress } = useQuery(
-	computed(() => projectFlagRunResultsProgressOptions(props.run, {})),
+	computed(() => projectFlagRunResultsProgressOptions(props.run, props.resultFilters ?? {})),
 )
 const rawResults = computed(() => props.local?.results ?? allResults.data.value?.results)
 const isPending = computed(() => !props.local && allResults.isPending.value)

@@ -261,7 +261,7 @@ async fn make_version_manifest(
 }
 
 // CVE-2026-114938
-const DISABLE_BASE64_INTRINSICS: &str = "-XX:-UseBASE64Intrinsics";
+pub(crate) const DISABLE_BASE64_INTRINSICS: &str = "-XX:-UseBASE64Intrinsics";
 
 /// Disables base64 intrinsics for Java 17+ (CVE-2026-114938)
 fn disable_base64_intrinsics(manifest: &mut mojang::VersionManifest) {

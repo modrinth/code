@@ -602,9 +602,6 @@
   "app.library.actions.label": {
     "message": "Akcije biblioteke"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nova instanca"
-  },
   "app.library.filter.add": {
     "message": "Dodaj filter"
   },
@@ -776,9 +773,6 @@
   "app.library.instance-hidden.title": {
     "message": "Sakriveno iz biblioteke"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Dodaj sadržaj"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Dodaj u omiljeno"
   },
@@ -820,9 +814,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Povuci objavu i ukloni"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Pregledaj instancu"
   },
   "app.library.instance.actions.label": {
     "message": "Akcije instance"

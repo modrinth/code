@@ -7,7 +7,8 @@
 			role="radio"
 			:aria-checked="selected === item"
 			:disabled="isDisabled(item)"
-			class="btn !brightness-100 hover:!brightness-125"
+			:size="size === 'small' ? 'sm' : 'md'"
+			class="chip px-4 font-medium"
 			:class="{
 				selected: selected === item,
 				capitalize: capitalize,
@@ -78,8 +79,7 @@ function toggleItem(item: T) {
 	grid-gap: 0.5rem;
 	flex-wrap: wrap;
 
-	.btn {
-		border: 1px solid transparent;
+	.chip {
 		&.capitalize {
 			text-transform: capitalize;
 		}
@@ -97,7 +97,9 @@ function toggleItem(item: T) {
 	.selected {
 		color: var(--color-brand);
 		background-color: var(--color-brand-highlight);
-		border: 1px solid var(--color-brand);
+		box-shadow:
+			inset 0 0 0 1px var(--color-brand),
+			0 1px 1px rgba(0, 0, 0, 0.12);
 	}
 }
 </style>

@@ -193,15 +193,14 @@ const messages = defineMessages({
 
 		<div class="flex flex-col gap-4">
 			<Admonition
+				class="shadow-none"
 				type="warning"
 				:header="formatMessage(sharedInstanceErrorMessages.lockedOwnerTitle)"
 				:body="formatMessage(sharedInstanceErrorMessages.lockedOwnerText)"
 			/>
 			<div v-if="reason" class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">{{ formatMessage(messages.reason) }}</span>
-				<div
-					class="relative overflow-hidden rounded-xl border border-solid border-surface-4 bg-surface-2"
-				>
+				<div class="card-surface relative overflow-hidden rounded-xl bg-surface-2 shadow-none">
 					<!-- eslint-disable-next-line vue/no-v-html -->
 					<div
 						ref="reasonScroll"

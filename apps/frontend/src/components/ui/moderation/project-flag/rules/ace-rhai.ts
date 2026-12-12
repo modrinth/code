@@ -1,5 +1,5 @@
 // eslint-disable-next-line simple-import-sort/imports -- The Rust mode reads the global initialized by Ace.
-import type { ProjectFlagModule } from '@modrinth/api-client'
+import type { SaveProjectFlagModuleRequest } from '@modrinth/api-client'
 import type { Ace } from 'ace-builds'
 import ace from '@modrinth/ui/src/utils/ace-core.ts'
 import 'ace-builds/src-noconflict/mode-rust'
@@ -85,9 +85,9 @@ function importedModule(session: Ace.EditSession, position: Ace.Point, alias: st
 }
 
 export function createRhaiEditorOptions(
-	getModules: () => readonly ProjectFlagModule[],
+	getModules: () => readonly SaveProjectFlagModuleRequest[],
 ): Partial<Ace.EditorOptions> {
-	const cache = new WeakMap<ProjectFlagModule, Ace.Completion[]>()
+	const cache = new WeakMap<SaveProjectFlagModuleRequest, Ace.Completion[]>()
 	const completer: Ace.Completer = {
 		triggerCharacters: [':'],
 		getCompletions(_editor, session, position, prefix, callback) {

@@ -96,7 +96,7 @@ const filterClass = computed(() => {
 	if (ctx.filtersMenuOpen?.value) {
 		return 'border-0 border-b-[1px] border-solid border-divider last:border-b-0'
 	}
-	return 'card-shadow rounded-2xl bg-surface-3 border border-solid border-surface-4'
+	return 'card-surface'
 })
 
 const buttonClass = computed(() => {
@@ -181,7 +181,7 @@ function getFilterOpenByDefault(filterId: string): boolean {
 			:class="
 				isApp
 					? 'flex flex-col gap-3 border-0 border-b-[1px] p-4 last:border-b-0 border-[--brand-gradient-border] border-solid'
-					: 'card-shadow flex flex-col gap-3 rounded-2xl bg-bg-raised border-solid border-surface-4 border p-4'
+					: 'card-surface flex flex-col gap-3 bg-bg-raised p-4'
 			"
 		>
 			<label

@@ -1,6 +1,6 @@
 <template>
 	<div class="flex w-full flex-col gap-6">
-		<Admonition type="circle-warning">
+		<Admonition class="shadow-none" type="circle-warning">
 			<IntlFormatted :message-id="messages.warning">
 				<template #exact="{ children }">
 					<span class="underline"><component :is="() => children" /></span>

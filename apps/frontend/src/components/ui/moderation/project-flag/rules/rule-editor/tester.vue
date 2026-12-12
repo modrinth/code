@@ -102,6 +102,9 @@
 						</IconButton>
 					</div>
 				</div>
+				<p v-if="result?.ai_scan_error" role="status" class="m-0 p-3 text-sm text-orange">
+					AI answers may be missing. {{ result.ai_scan_error }}
+				</p>
 				<RuleResultTabs
 					v-model:value="activeView"
 					:result="result"

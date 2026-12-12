@@ -26,7 +26,7 @@
 		:moderation="moderation"
 		raised
 		:auth="auth"
-		class="card-shadow mb-4 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+		class="card-surface mb-4 p-4"
 	/>
 	<p v-if="filteredReports.length === 0">You don't have any active reports.</p>
 </template>

@@ -139,6 +139,7 @@ defineExpose({ show, hide })
 			</p>
 			<Admonition
 				v-else
+				class="shadow-none"
 				:type="isSyncedServer ? 'warning' : 'critical'"
 				:header="
 					formatMessage(warningHeaderMessage, {

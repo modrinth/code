@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Loslegen"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Instanz anzeigen"
-  },
   "app.hosting.update-required.description": {
     "message": "Du musst aktualisieren, um Modrinth Hosting durch die Modrinth App zu verwenden"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Loader-Prozesse werden ausgeführt"
   },
-  "app.instance.action.add-content": {
-    "message": "Inhalte hinzufügen"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Pfad kopieren"
-  },
   "app.instance.action.edit": {
     "message": "Bearbeiten"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Ordner öffnen"
   },
   "app.instance.action.play": {
     "message": "Spielen"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Bibliotheksaktionen"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Neue Instanz"
-  },
   "app.library.filter.add": {
     "message": "Filter hinzufügen"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "Aus Bibliothek ausgeblendet"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Inhalte hinzufügen"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Zu Favoriten hinzufügen"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Veröffentlichung aufheben und verlassen"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Instanz anzeigen"
   },
   "app.library.instance.actions.label": {
     "message": "Instanzaktionen"
@@ -1493,6 +1472,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Dateien, die nicht auf Modrinth veröffentlicht werden, werden nicht überprüft."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Mit Sandbox installieren"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Geteilte Instanz"
   },
@@ -1552,6 +1534,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Aktualisierung erforderlich"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "Zum Spielen von <name>{name}</name> ist ein Update erforderlich. Aktualisiere auf die neueste Version, um das Spiel zu starten."
   },
   "app.nav.add-account": {
     "message": "Konto hinzufügen"
@@ -1664,14 +1649,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Ziehen zur Größenänderung"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Diese Instanz wurde gesperrt"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Letzte Instanzen"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Instanz anzeigen"
   },
   "app.restarting": {
     "message": "Wird neu gestartet..."
@@ -3155,6 +3134,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Nicht zugeordnet"
   },
+  "app.settings.sandbox.description": {
+    "message": "Starte Instanzen in einer Sandbox, um einzuschränken, worauf Mods zugreifen können."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Sandbox deaktivieren"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Falls dich jemand online oder eine Mod auffordert, die Sandbox zu deaktivieren, wird eventuell versucht, an deine persönlichen Daten zu gelangen. Bestätige vor dem Deaktivieren, dass du die folgenden Risiken verstehst."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Sandbox deaktivieren?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Falls du Fragen hast, <support>wende dich bitte an den Support</support> oder lies unseren <article>Hilfeartikel</article>, bevor du fortfährst."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Jemand könnte auf dein Konto zugreifen, sich als dich ausgeben oder dich aussperren."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Dein Minecraft-Konto übernehmen"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Deine Dokumente, Fotos und andere Dateien könnten gestohlen oder gelöscht werden."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Deine Dateien lesen, ändern oder löschen"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Deine Discord- und Browser-Passwörter sowie deine Bankzugangsdaten könnten gestohlen werden."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Deine Passwörter und Anmeldedaten stehlen"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Eine bösartige Mod könnte:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Lesezugriff auf den Dokumenten-Ordner"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Erlaubt Mods, Dateien in deinem Dokumenten-Ordner zu lesen."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Lesezugriff auf den Downloads-Ordner"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Erlaubt Mods, Dateien in deinem Downloads-Ordner zu lesen."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Zugriff auf andere Ordner"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Hinzufügen"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Nach einem Ordner suchen"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Erlaubt Mods, von dir ausgewählte Dateien zu lesen oder zu ändern. Füge nur Ordner hinzu, auf die Mods bedenkenlos zugreifen dürfen."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Pfad zum Ordner..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "Die Sandbox isoliert Minecraft und beschränkt Mods auf deine Systemdateien, .minecraft und alles, was wir oder du unten erlauben. Manche Mods funktionieren möglicherweise nicht, wenn die Sandbox einen benötigten Zugriff blockiert. <link>Mehr erfahren</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Starte diese Instanz in einer Sandbox, um einzuschränken, worauf Mods zugreifen können."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Instanz in Sandbox starten"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Netzwerkzugriff"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Erlaubt Verbindungen zum Internet, zu Mehrspieler-Servern und zu Online-Diensten."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Sandbox-Einstellungen"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Instanzen in Sandbox starten"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "Die Sandbox ist auf diesem System nicht verfügbar. Instanzen, die sie benötigen, werden nicht gestartet: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Instanz-Standardwerte"
   },
@@ -3246,7 +3312,7 @@
     "message": "Spieleinstellungen bearbeiten"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Wir haben die aktuellen Einstellungen geladen. Überprüfe deine Änderungen und speichere sie anschließend erneut."
+    "message": "Wir haben die neuesten Einstellungen geladen. Überprüfe deine Änderung und versuche es erneut."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Diese Einstellungen haben sich woanders geändert"
@@ -3403,6 +3469,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "Ressourcen"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "Sandbox"
   },
   "app.settings.tabs.syncing": {
     "message": "Synchronisierung"
@@ -4022,9 +4091,6 @@
   "instance.action.more-actions": {
     "message": "Weitere Aktionen"
   },
-  "instance.action.open-folder": {
-    "message": "Ordner öffnen"
-  },
   "instance.action.repair": {
     "message": "Reparieren"
   },
@@ -4111,6 +4177,21 @@
   },
   "instance.settings.sidebar.label.instance": {
     "message": "Instanz"
+  },
+  "instance.settings.source.app-settings": {
+    "message": "App-Einstellungen"
+  },
+  "instance.settings.source.customize": {
+    "message": "Anpassen"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Auf App-Standard zurücksetzen"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Verwendet die Standardwerte aus deinen App-Einstellungen."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Verwendet eigene Einstellungen für diese Instanz"
   },
   "instance.settings.synced-options.data-override": {
     "message": "Deaktiviere diese Überschreibung, um synchronisierte Daten zu bearbeiten."
@@ -4253,6 +4334,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Ausgeführter Befehl nach dem Starten des Spiels eingeben..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Start-Hook-Einstellungen"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Hooks werden im Arbeitsverzeichnis der Instanz mit den folgenden Variablen ausgeführt:"
   },
@@ -4322,8 +4406,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "Java {version} wird für die Minecraft-Version dieser Instanz empfohlen."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Java- und Speichereinstellungen"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Sandbox"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Sandbox-Einstellungen"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Teilen"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "App-Einstellungen"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Befehlsverlauf desynchronisieren"
@@ -4352,6 +4448,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Synchronisierung der Spieleinstellungen ist in den Einstellungen der App deaktiviert."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Synchronisierte Einstellungen"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Bevor Änderungen vorgenommen werden, wird eine Sicherung der zu ersetzenden Version erstellt."
   },
@@ -4377,7 +4476,7 @@
     "message": "Halte die Mehrspieler-Server dieser Instanz von den synchronisierten Servern getrennt."
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Aktiviere eine Überschreibung, um eine synchronisierte Einstellung für diese Instanz separat beizubehalten."
+    "message": "Aktiviere eine Überschreibung, um die Synchronisierung für diese Instanz zu beenden."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronisierung"
@@ -4399,6 +4498,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "Fenster"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Fenstereinstellungen"
   },
   "instance.settings.tabs.window.width": {
     "message": "Breite"

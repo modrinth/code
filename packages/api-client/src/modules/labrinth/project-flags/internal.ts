@@ -14,6 +14,7 @@ import type {
 	ProjectFlagRuleSchemaResponse,
 	ProjectFlagRun,
 	ProjectFlagRunActivity,
+	ProjectFlagRunExport,
 	ProjectFlagRunResults,
 	SaveProjectFlagModuleRequest,
 	StartProjectFlagRunRequest,
@@ -94,6 +95,15 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			`/moderation/project-flag/project/${encodeURIComponent(projectId)}`,
 			{ api: 'labrinth', version: 'internal', method: 'GET' },
 		)
+	}
+
+	/** Lists the keys of every flag across all projects, sorted. */
+	public async listFlagKeys(): Promise<string[]> {
+		return this.client.request<string[]>('/moderation/project-flag/flag-keys', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'GET',
+		})
 	}
 
 	public async getProjectContext(projectId: string): Promise<ProjectFlagRuleSchemaResponse> {
@@ -188,6 +198,14 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	/** Downloads the complete data of a run, including every project scan result. */
+	public async exportRun(id: string): Promise<ProjectFlagRunExport> {
+		return this.client.request<ProjectFlagRunExport>(
+			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/json`,
+			{ api: 'labrinth', version: 'internal', method: 'GET' },
+		)
+	}
+
 	public async getRunResults(
 		id: string,
 		params: ListProjectFlagRunResultsParams = {},
@@ -233,6 +251,10 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		})
 	}
 
+	/**
+	 * Evaluates a rule against projects. The server waits up to 45 seconds for
+	 * AI scans before evaluating, so this uses a longer timeout than the default.
+	 */
 	public async evalRule(data: EvalProjectFlagRuleRequest): Promise<ProjectFlagEvaluationResult[]> {
 		return this.client.request<ProjectFlagEvaluationResult[]>(
 			'/moderation/project-flag/rule/eval',
@@ -241,7 +263,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'POST',
 				body: data,
-				timeout: 60_000,
+				timeout: 120_000,
 				retry: false,
 			},
 		)

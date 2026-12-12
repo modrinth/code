@@ -24,7 +24,7 @@
 					@switch-page="switchPage"
 				/>
 			</div>
-			<div class="card changelog-wrapper">
+			<div class="card changelog-wrapper card-shadow">
 				<template v-if="paginatedVersions && !isLoadingVersions">
 					<div v-for="version in paginatedVersions" :key="version.id" class="changelog-item">
 						<div
