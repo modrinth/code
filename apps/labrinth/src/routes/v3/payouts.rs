@@ -1306,28 +1306,9 @@ pub struct RevenueData {
 pub async fn platform_revenue(
     query: web::Query<RevenueQuery>,
     pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let all_time_payouts = sqlx::query!(
-        "
-        SELECT SUM(amount) from payouts_values
-        ",
-    )
-    .fetch_optional(&**pool)
-    .await
-    .internal_context("fetching all time payouts from database")?
-    .and_then(|x| x.sum)
-    .unwrap_or(Decimal::ZERO);
-
-    let all_available = sqlx::query!(
-        "
-        SELECT SUM(amount) from payouts_values WHERE date_available <= NOW()
-        ",
-    )
-    .fetch_optional(&**pool)
-    .await
-    .internal_context("fetching all available from database")?
-    .and_then(|x| x.sum)
-    .unwrap_or(Decimal::ZERO);
+    let totals = platform_revenue_totals(&pool, &redis).await?;
 
     let utc = Utc::now();
     let start = query.start.unwrap_or(utc - Duration::days(30));
@@ -1357,10 +1338,79 @@ pub async fn platform_revenue(
     .collect();
 
     let res = RevenueResponse {
-        all_time: all_time_payouts,
-        all_time_available: all_available,
+        all_time: totals.all_time,
+        all_time_available: totals.all_time_available,
         data: revenue_data,
     };
 
     Ok(HttpResponse::Ok().json(res))
+}
+
+const PLATFORM_REVENUE_TOTALS_CACHE_NAMESPACE: &str =
+    "platform_revenue_totals:v1";
+const PLATFORM_REVENUE_TOTALS_CACHE_TTL_SECONDS: i64 = 10 * 60;
+
+#[derive(Serialize, Deserialize)]
+struct PlatformRevenueTotals {
+    all_time: Decimal,
+    all_time_available: Decimal,
+}
+
+async fn platform_revenue_totals(
+    pool: &PgPool,
+    redis: &RedisPool,
+) -> Result<PlatformRevenueTotals, ApiError> {
+    let mut redis_connection = redis
+        .connect()
+        .await
+        .internal_context("connecting to redis")?;
+    let cache_key = redis
+        .key()
+        .entity(PLATFORM_REVENUE_TOTALS_CACHE_NAMESPACE, "all");
+
+    if let Some(cached) = redis_connection
+        .get_deserialized::<PlatformRevenueTotals>(&cache_key)
+        .await
+        .internal_context("getting cached platform revenue totals")?
+    {
+        return Ok(cached);
+    }
+
+    let all_time = sqlx::query!(
+        "
+        SELECT SUM(amount) from payouts_values
+        ",
+    )
+    .fetch_optional(pool)
+    .await
+    .internal_context("fetching all time payouts from database")?
+    .and_then(|x| x.sum)
+    .unwrap_or(Decimal::ZERO);
+
+    let all_time_available = sqlx::query!(
+        "
+        SELECT SUM(amount) from payouts_values WHERE date_available <= NOW()
+        ",
+    )
+    .fetch_optional(pool)
+    .await
+    .internal_context("fetching all available from database")?
+    .and_then(|x| x.sum)
+    .unwrap_or(Decimal::ZERO);
+
+    let totals = PlatformRevenueTotals {
+        all_time,
+        all_time_available,
+    };
+
+    redis_connection
+        .set_serialized(
+            &cache_key,
+            &totals,
+            Some(PLATFORM_REVENUE_TOTALS_CACHE_TTL_SECONDS),
+        )
+        .await
+        .internal_context("caching platform revenue totals")?;
+
+    Ok(totals)
 }
