@@ -167,7 +167,7 @@ function isActive(item: NavStackLinkItem): boolean {
 const filteredItems = computed(() => props.items?.filter((x) => x.shown === undefined || x.shown))
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 li {
 	text-align: unset;
 }

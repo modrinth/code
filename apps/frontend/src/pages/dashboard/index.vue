@@ -143,7 +143,7 @@ const notifications = computed(() => {
 
 const extraNotifs = computed(() => (data.value ? data.value.extraNotifs : 0))
 </script>
-<style lang="scss">
+<style>
 .dashboard-header {
 	display: flex;
 	gap: var(--spacing-card-bg);

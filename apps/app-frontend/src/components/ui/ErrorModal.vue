@@ -378,7 +378,7 @@ async function inspectDebugInfo(text) {
 }
 </style>
 
-<style scoped lang="scss">
+<style scoped>
 .cta-button {
 	display: flex;
 	align-items: center;

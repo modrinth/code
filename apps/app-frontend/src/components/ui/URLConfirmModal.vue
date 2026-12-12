@@ -77,7 +77,7 @@ async function install() {
 	</ModalWrapper>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .modal-body {
 	display: flex;
 	flex-direction: column;

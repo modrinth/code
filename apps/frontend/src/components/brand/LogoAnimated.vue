@@ -70,7 +70,7 @@
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 div {
 	display: flex;
 	justify-content: center;

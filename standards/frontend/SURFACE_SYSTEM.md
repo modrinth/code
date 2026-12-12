@@ -62,7 +62,7 @@ Do not apply `card-surface` to ordinary inputs, buttons, avatars, tooltips, or m
 
 ## Brand and Semantic Colors
 
-Not every color is exposed as a Figma variable. `packages/assets/styles/variables.scss` holds the full set, with light, dark, and OLED variants.
+Not every color is exposed as a Figma variable. `packages/assets/styles/variables.css` holds the full set, with light, dark, and OLED variants.
 
 - `bg-{color}`, `text-{color}`, and similar utilities use the primary brand colors.
 - `bg-{color}-highlight` is the 25% opacity semantic highlight.

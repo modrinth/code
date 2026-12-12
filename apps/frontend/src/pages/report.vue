@@ -688,7 +688,7 @@ const warnings: Record<string, MessageDescriptor[]> = {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .page {
 	padding: 1rem;
 	margin-left: auto;

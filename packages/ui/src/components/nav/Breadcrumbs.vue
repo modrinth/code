@@ -29,7 +29,7 @@ defineProps({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .breadcrumbs {
 	display: flex;
 	margin-bottom: var(--gap-lg);

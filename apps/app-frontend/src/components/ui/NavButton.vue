@@ -52,7 +52,7 @@ defineOptions({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .nav-button {
 	position: relative;
 

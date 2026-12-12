@@ -9,6 +9,6 @@ import { TooltipDirective } from '@modrinth/ui'
 useFavicon()
 </script>
 
-<style lang="scss">
-@import '~/assets/styles/global.scss';
+<style>
+@import '~/assets/styles/global.css';
 </style>

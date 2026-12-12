@@ -383,7 +383,7 @@ function developerModeIncrement() {
 		</div>
 	</footer>
 </template>
-<style scoped lang="scss">
+<style scoped>
 .footer-brand-background {
 	background: var(--brand-gradient-strong-bg);
 	border-color: var(--brand-gradient-border);

@@ -260,7 +260,7 @@ onUnmounted(() => {
 defineExpose({ show, hide, open })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .open-in-app-modal {
 	position: fixed;
 	inset: 0;

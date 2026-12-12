@@ -1590,9 +1590,9 @@ function changeTheme() {
 }
 </script>
 
-<style lang="scss">
-@import '~/assets/styles/global.scss';
-// @import '@modrinth/assets';
+<style>
+@import '~/assets/styles/global.css';
+/* @import '@modrinth/assets'; */
 
 .layout {
 	min-height: 100vh;
@@ -1637,7 +1637,7 @@ function changeTheme() {
 		padding-bottom: var(--size-rounded-card);
 		left: 0;
 		background-color: var(--color-raised-bg);
-		z-index: 11; // 20 = modals, 10 = svg icons
+		z-index: 11; /* 20 = modals, 10 = svg icons */
 		transform: translateY(calc(100% + env(safe-area-inset-bottom)));
 		transition: transform 0.4s cubic-bezier(0.54, 0.84, 0.42, 1);
 		border-radius: var(--size-rounded-card) var(--size-rounded-card) 0 0;
@@ -1673,14 +1673,14 @@ function changeTheme() {
 			}
 		}
 
-		&-browse {
+		&.nav-menu-browse {
 			&.expanded {
 				transform: translateY(0);
 				box-shadow: 0 0 20px 2px rgba(0, 0, 0, 0.3);
 			}
 		}
 
-		&-mobile {
+		&.nav-menu-mobile {
 			.account-container {
 				opacity: 0;
 				padding-bottom: 0;
@@ -1729,7 +1729,7 @@ function changeTheme() {
 		bottom: 0;
 		background-color: var(--color-raised-bg);
 		box-shadow: 0 0 20px 2px rgba(0, 0, 0, 0.3);
-		z-index: 11; // 20 = modals, 10 = svg icons
+		z-index: 11; /* 20 = modals, 10 = svg icons */
 		width: 100%;
 		align-items: center;
 		justify-content: space-between;
@@ -1827,7 +1827,7 @@ function changeTheme() {
 				margin-right: 2rem;
 			}
 
-			&.router-link-exact-active:not(&.no-active) {
+			&.router-link-exact-active:not(.no-active) {
 				svg {
 					color: var(--color-brand);
 				}

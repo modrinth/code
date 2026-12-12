@@ -308,7 +308,7 @@ function hash(str: string): number {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .avatar {
 	--_size: 2rem;
 

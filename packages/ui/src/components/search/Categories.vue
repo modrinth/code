@@ -20,7 +20,7 @@ defineProps<{
 }>()
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .categories {
 	display: flex;
 	flex-direction: row;

@@ -1016,7 +1016,7 @@ const openProjectLink = (project) => openUrl(getProjectLink(project))
 const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLink(project))
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .root-container {
 	display: flex;
 	flex-direction: row;

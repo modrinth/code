@@ -155,7 +155,7 @@ const messages = defineMessages({
 		</div>
 	</div>
 </template>
-<style scoped lang="scss">
+<style scoped>
 :deep(.description-body) {
 	p {
 		margin: 0;

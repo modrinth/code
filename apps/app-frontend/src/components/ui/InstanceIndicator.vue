@@ -64,4 +64,4 @@ const instanceLink = computed(() => {
 	</div>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped></style>

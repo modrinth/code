@@ -582,7 +582,7 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .header-buttons {
 	display: flex;
 	align-items: center;
@@ -644,7 +644,7 @@ onUnmounted(() => {
 			opacity: 1;
 			padding: 2rem 2rem 0 2rem;
 
-			&:not(&:hover) {
+			&:not(:hover) {
 				opacity: 0.4;
 				.text {
 					transform: translateY(2.5rem) scale(0.8);

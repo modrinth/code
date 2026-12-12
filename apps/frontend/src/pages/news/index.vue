@@ -115,7 +115,7 @@ useSeoMeta({
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .page {
 	> *:not(.full-width-bg),
 	> .full-width-bg > * {

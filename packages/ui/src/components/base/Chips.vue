@@ -73,7 +73,7 @@ function toggleItem(item: T) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .chips {
 	display: flex;
 	grid-gap: 0.5rem;

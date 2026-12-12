@@ -1296,7 +1296,7 @@ await loadSkins()
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .skin-preview-subtitle {
 	container-type: inline-size;
 }

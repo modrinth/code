@@ -2302,7 +2302,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<UpdateToPlayModal ref="updateToPlayModal" :show-external-warnings="false" />
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .app-grid-layout,
 .app-contents {
 	--top-bar-height: 3rem;
@@ -2316,7 +2316,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	grid-template-columns: auto 1fr;
 	grid-template-rows: auto minmax(0, 1fr);
 	position: relative;
-	//z-index: 0;
+	/*z-index: 0; */
 	background-color: var(--color-raised-bg);
 	height: 100vh;
 }
@@ -2349,7 +2349,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 	display: grid;
 	grid-template-columns: 1fr 0px;
-	// transition: grid-template-columns 0.4s ease-in-out;
+	/* transition: grid-template-columns 0.4s ease-in-out; */
 
 	&.sidebar-enabled {
 		grid-template-columns: 1fr 300px;

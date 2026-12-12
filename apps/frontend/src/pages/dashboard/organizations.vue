@@ -120,7 +120,7 @@ const openCreateOrgModal = (event) => {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .project-meta-item {
 	display: flex;
 	flex-direction: column;
@@ -212,12 +212,12 @@ const openCreateOrgModal = (event) => {
 			height: 100%;
 			padding: var(--spacing-card-sm);
 
-			// Left edge of table
+			/* Left edge of table */
 			&:first-child {
 				padding-left: var(--spacing-card-bg);
 			}
 
-			// Right edge of table
+			/* Right edge of table */
 			&:last-child {
 				padding-right: var(--spacing-card-bg);
 			}

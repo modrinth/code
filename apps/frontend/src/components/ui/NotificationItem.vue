@@ -577,7 +577,7 @@ function getLoaderCategories(ver) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .notification {
 	display: grid;
 	grid-template:

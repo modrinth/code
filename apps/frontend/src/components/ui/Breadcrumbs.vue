@@ -29,9 +29,9 @@ defineProps({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .breadcrumbs {
-	//padding: var(--spacing-card-md) var(--spacing-card-lg);
+	/*padding: var(--spacing-card-md) var(--spacing-card-lg); */
 	display: flex;
 	margin-bottom: var(--spacing-card-bg);
 	align-items: center;

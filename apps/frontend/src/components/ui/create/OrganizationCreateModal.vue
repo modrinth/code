@@ -209,7 +209,7 @@ defineExpose({
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .modal-creation {
 	input {
 		width: 20rem;

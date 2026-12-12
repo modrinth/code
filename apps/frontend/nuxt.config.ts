@@ -59,14 +59,6 @@ export default defineNuxtConfig({
 		},
 	},
 	vite: {
-		css: {
-			preprocessorOptions: {
-				scss: {
-					// TODO: dont forget about this
-					silenceDeprecations: ['import'],
-				},
-			},
-		},
 		optimizeDeps: {
 			include: ['vue-router'],
 		},

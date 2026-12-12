@@ -39,7 +39,7 @@ defineProps({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .animate {
 	.ring {
 		transform-origin: center;

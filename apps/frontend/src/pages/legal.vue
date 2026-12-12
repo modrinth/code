@@ -39,7 +39,7 @@ import NavStack from '~/components/ui/NavStack.vue'
 const route = useNativeRoute()
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .normal-page__content :deep(a) {
 	color: var(--color-link);
 	text-decoration: underline;

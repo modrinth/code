@@ -736,7 +736,7 @@ const creatorFeatureMessages = defineMessages({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .landing-hero {
 	background-image: var(--landing-maze-bg);
 	background-size: cover;
@@ -866,7 +866,7 @@ const creatorFeatureMessages = defineMessages({
 				transition:
 					background 0.5s ease-in-out,
 					transform 0.05s ease-in-out;
-				// Removed due to lag on mobile :(
+				/* Removed due to lag on mobile :( */
 
 				&:hover {
 					z-index: -2;
@@ -970,7 +970,7 @@ const creatorFeatureMessages = defineMessages({
 				max-width: 35rem;
 				background: var(--landing-blob-gradient);
 				box-shadow: var(--landing-blob-shadow);
-				// backdrop-filter: blur(6px);
+				/* backdrop-filter: blur(6px); */
 				background-blend-mode: multiply;
 				padding: 1rem;
 				z-index: 1;
@@ -1135,7 +1135,7 @@ const creatorFeatureMessages = defineMessages({
 							align-items: center;
 							background: var(--landing-card-bg);
 							box-shadow: var(--landing-card-shadow);
-							//backdrop-filter: blur(4px);
+							/*backdrop-filter: blur(4px); */
 							margin: 0 auto;
 
 							img,

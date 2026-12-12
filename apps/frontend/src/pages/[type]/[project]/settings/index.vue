@@ -872,7 +872,7 @@ const messages = defineMessages({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .visibility-info {
 	padding: 0;
 	list-style: none;

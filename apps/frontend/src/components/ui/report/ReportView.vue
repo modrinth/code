@@ -150,7 +150,7 @@ async function updateThread(newThread) {
 	await queryClient.invalidateQueries({ queryKey: ['report', props.reportId] })
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .stacked {
 	display: flex;
 	flex-direction: column;

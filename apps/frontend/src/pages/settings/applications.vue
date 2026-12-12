@@ -794,7 +794,7 @@ async function removeApp() {
 	stopLoading()
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .uri-input-list {
 	display: grid;
 	row-gap: 0.5rem;

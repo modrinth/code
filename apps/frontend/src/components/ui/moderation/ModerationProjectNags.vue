@@ -542,7 +542,7 @@ function getFormattedMessage(message: string | MessageDescriptor, values?: Nag['
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .is-dragging,
 .is-dragging * {
 	cursor: grabbing !important;

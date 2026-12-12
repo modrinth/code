@@ -101,7 +101,7 @@ const NOTICE_TYPE_BTN: Record<string, 'blue' | 'orange' | 'red'> = {
 
 const heading = computed(() => NOTICE_HEADINGS[props.level] ?? messages.info)
 </script>
-<style scoped lang="scss">
+<style scoped>
 .markdown-body > *:first-child {
 	margin-top: 0;
 }

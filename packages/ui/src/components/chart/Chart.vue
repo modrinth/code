@@ -266,7 +266,7 @@ defineExpose({
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .chart {
 	width: 100%;
 	height: 100%;

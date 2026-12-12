@@ -219,7 +219,7 @@ withDefaults(
 )
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .vue-notification-group {
 	position: fixed;
 	bottom: 1.5rem;

@@ -696,7 +696,7 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 		@create="onModpackFlowCreate"
 	/>
 </template>
-<style lang="scss" scoped>
+<style scoped>
 .search-background {
 	width: 100%;
 	height: 20rem;

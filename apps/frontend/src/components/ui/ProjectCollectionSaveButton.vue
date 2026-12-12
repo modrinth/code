@@ -101,7 +101,7 @@ const filteredCollections = computed(() =>
 )
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .popout-checkbox {
 	padding: var(--gap-sm) var(--gap-md);
 	white-space: nowrap;

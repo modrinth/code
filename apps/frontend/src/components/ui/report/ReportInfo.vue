@@ -192,7 +192,7 @@ const messages = defineMessages({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .report {
 	display: flex;
 	flex-direction: column;

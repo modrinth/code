@@ -42,7 +42,7 @@ function toggleCollapsed() {
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .header {
 	display: flex;
 

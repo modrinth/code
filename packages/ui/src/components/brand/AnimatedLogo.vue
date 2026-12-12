@@ -71,7 +71,7 @@
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 div {
 	height: 5rem;
 

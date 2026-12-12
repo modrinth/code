@@ -468,7 +468,7 @@ const messages = defineMessages({
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .oauth-provider-last-sign-in-badge {
 	position: absolute;
 	top: -0.75rem;

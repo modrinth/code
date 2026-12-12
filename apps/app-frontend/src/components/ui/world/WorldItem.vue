@@ -675,7 +675,7 @@ function openContextMenu(event: MouseEvent) {
 		<ContextMenu ref="cardOptions" :label="formatMessage(messages.worldActions)" />
 	</div>
 </template>
-<style scoped lang="scss">
+<style scoped>
 .clickable-card:has([data-no-card-click]:hover) {
 	--hover-brightness: 1;
 }

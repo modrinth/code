@@ -124,7 +124,7 @@ watch(
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .skeleton {
 	background: linear-gradient(145deg, var(--surface-2), var(--surface-3));
 	animation: skeleton-pulse 2700ms ease-in-out infinite;

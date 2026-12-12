@@ -260,7 +260,7 @@ function getVersionLoaders(version) {
 }
 </script>
 
-<style lang="scss">
+<style>
 .changelog-wrapper {
 	padding-bottom: calc(var(--spacing-card-md) + 0.5rem);
 }

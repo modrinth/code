@@ -124,7 +124,7 @@ const onHide = () => {
 	</ModalWrapper>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .filter-header {
 	display: flex;
 	flex-wrap: wrap;

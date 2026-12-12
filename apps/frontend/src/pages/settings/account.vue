@@ -1219,7 +1219,7 @@ async function exportData() {
 	stopLoading()
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 canvas {
 	margin: 0 auto;
 	border-radius: var(--size-rounded-card);

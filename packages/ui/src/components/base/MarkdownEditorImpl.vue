@@ -1135,7 +1135,7 @@ function openVideoModal() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .file-input {
 	width: 100%;
 	padding: 1.5rem;

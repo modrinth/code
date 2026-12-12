@@ -27,7 +27,7 @@ const colorClasses = computed(
 		`--_radial-bg: var(--color-${props.color}-highlight);--_radial-border: var(--color-${props.color});`,
 )
 </script>
-<style scoped lang="scss">
+<style scoped>
 .radial-header {
 	background-image: radial-gradient(50% 100% at 50% 100%, var(--_radial-bg) 10%, #ffffff00 100%);
 	position: relative;

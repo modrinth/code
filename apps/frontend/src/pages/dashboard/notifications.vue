@@ -207,7 +207,7 @@ function changePage(newPage) {
 	if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .read-toggle-input {
 	display: flex;
 	align-items: center;

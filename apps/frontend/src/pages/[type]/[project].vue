@@ -2576,7 +2576,7 @@ provideProjectPageContext({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .settings-header {
 	display: flex;
 	flex-direction: row;

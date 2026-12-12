@@ -688,7 +688,7 @@ async function removePat(id) {
 	stopLoading()
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .scope-items :deep(.checkbox-outer) {
 	justify-content: flex-start !important;
 }

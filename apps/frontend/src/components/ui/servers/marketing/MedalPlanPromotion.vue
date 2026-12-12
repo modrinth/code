@@ -64,7 +64,7 @@ const messages = defineMessages({
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .medal-promotion {
 	position: relative;
 	border: 1px solid var(--medal-promotion-bg-orange);

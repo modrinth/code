@@ -111,7 +111,7 @@ defineExpose({ nudge })
 	</FloatingActionBar>
 </template>
 
-<style lang="scss">
+<style>
 .v-popper__inner.v-popper--theme-tooltip.unsaved-changes-save-tooltip {
 	max-width: 22rem;
 	white-space: pre-line;

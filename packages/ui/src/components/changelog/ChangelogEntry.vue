@@ -103,7 +103,7 @@ const messages = defineMessages({
 	},
 })
 </script>
-<style lang="scss" scoped>
+<style scoped>
 :deep(.changelog-body) {
 	line-height: 1.4;
 	word-break: break-word;
