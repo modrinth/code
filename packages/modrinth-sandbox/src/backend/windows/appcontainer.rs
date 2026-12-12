@@ -152,6 +152,7 @@ fn spawn(
         app_container_sid_to_string(&app_container_sid)?;
     let acl_ledger = AppliedAclLedger::open(&app_container_sid_string)
         .context("opening AppContainer ACL ledger")?;
+
     let app_container_folder =
         get_app_container_folder(&app_container_sid_string)?;
     let local_state = app_container_folder.join("LocalState");
@@ -176,8 +177,6 @@ fn spawn(
         .unwrap_or_else(|| sandbox_home.clone());
 
     command.extra_environment.extend([
-        ("APPDATA".into(), roaming_state.into()),
-        ("LOCALAPPDATA".into(), local_state.into()),
         ("HOME".into(), home.clone().into()),
         ("USERPROFILE".into(), home.clone().into()),
         ("HOMEDRIVE".into(), "".into()),
