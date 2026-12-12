@@ -2,7 +2,11 @@
 	<li class="list-none rounded-xl border border-solid border-surface-5 bg-surface-2">
 		<button
 			type="button"
-			class="flex !w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3 py-2.5 text-left"
+			class="flex !w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl px-3 py-2.5 text-left"
+			:class="{
+				'sticky top-0 z-10 rounded-b-none border-0 border-b border-solid border-surface-5 bg-surface-2':
+					open,
+			}"
 			:aria-expanded="open"
 			@click="emit('toggle')"
 		>
@@ -18,10 +22,7 @@
 				<slot name="stats" />
 			</span>
 		</button>
-		<div
-			v-if="open"
-			class="flex flex-col gap-4 border-0 border-t border-solid border-surface-5 p-3"
-		>
+		<div v-if="open" class="flex flex-col gap-4 p-3">
 			<slot />
 		</div>
 	</li>

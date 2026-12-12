@@ -28,12 +28,12 @@ export function isLetThrough(review: ReviewLabel['review_outcome'], outcome: Tun
 
 export type ReviewMatch = 'matches' | 'let_through' | 'too_strict'
 
-/** How the rules outcome compares with the recorded review; null when evaluation errored. */
+/** How the rules outcome compares with the recorded review; null when evaluation errored or the rules send the project to manual review. */
 export function reviewMatch(
 	review: ReviewLabel['review_outcome'],
 	outcome: TuningOutcome | null,
 ): ReviewMatch | null {
-	if (outcome === null) return null
+	if (outcome === null || manualReview.includes(outcome)) return null
 	if (isCorrect(review, outcome)) return 'matches'
 	return isLetThrough(review, outcome) ? 'let_through' : 'too_strict'
 }

@@ -55,7 +55,11 @@
 				<template #stats>
 					<CardStats :stats="flag.stats" :total="filteredRows.length" />
 				</template>
-				<ProjectTable :rows="flag.projects" empty-message="No projects have this flag." />
+				<ProjectTable
+					:rows="flag.projects"
+					:page-size="200"
+					empty-message="No projects have this flag."
+				/>
 			</ExpandableCard>
 		</ul>
 	</div>

@@ -86,7 +86,11 @@
 						</template>
 					</span>
 				</template>
-				<ProjectTable :rows="issue.projects" empty-message="No projects with this issue." />
+				<ProjectTable
+					:rows="issue.projects"
+					:page-size="200"
+					empty-message="No projects with this issue."
+				/>
 			</ExpandableCard>
 		</ul>
 	</div>

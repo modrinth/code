@@ -224,8 +224,6 @@ import {
 } from './project-filters'
 import TruncatedText from './truncated-text.vue'
 
-const PAGE_SIZE = 50
-
 const props = withDefaults(
 	defineProps<{
 		rows: readonly ProjectFlagRunResult[]
@@ -235,11 +233,14 @@ const props = withDefaults(
 		emptyMessage?: string
 		/** Project to expand on first render. */
 		initialExpanded?: string
+		/** Projects per page. */
+		pageSize?: number
 	}>(),
 	{
 		ruleId: undefined,
 		emptyMessage: 'No projects.',
 		initialExpanded: undefined,
+		pageSize: 50,
 	},
 )
 const emit = defineEmits<{ expand: [projectId: string | undefined] }>()
@@ -371,11 +372,11 @@ const sortedRows = computed(() => {
 
 watch([search, selectedFilters, sortColumn, sortDirection], () => (page.value = 1), { deep: true })
 
-const pageCount = computed(() => Math.ceil(sortedRows.value.length / PAGE_SIZE))
-const pageOffset = computed(() => (page.value - 1) * PAGE_SIZE)
+const pageCount = computed(() => Math.ceil(sortedRows.value.length / props.pageSize))
+const pageOffset = computed(() => (page.value - 1) * props.pageSize)
 watch(pageCount, (count) => (page.value = Math.min(page.value, Math.max(1, count))))
 const tableRows = computed(() =>
-	sortedRows.value.slice(pageOffset.value, pageOffset.value + PAGE_SIZE),
+	sortedRows.value.slice(pageOffset.value, pageOffset.value + props.pageSize),
 )
 
 async function copyProjectIds() {
