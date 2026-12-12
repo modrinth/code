@@ -29,6 +29,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "サーバー設定の読み込みに失敗しました"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "前回に使用"
+  },
   "badge.alpha": {
     "defaultMessage": "Alpha"
   },

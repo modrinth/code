@@ -863,9 +863,6 @@
   "auth.sign-in.forgot-password": {
     "message": "نسيت كلمة المرور"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "آخر استخدام"
-  },
   "auth.sign-in.no-account": {
     "message": "ليس لديك حساب؟"
   },

@@ -29,6 +29,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Načtení nastavení serveru se nezdařilo"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Naposledy použitý"
+  },
   "badge.alpha": {
     "defaultMessage": "Alpha"
   },

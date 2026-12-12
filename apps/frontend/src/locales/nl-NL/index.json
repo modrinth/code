@@ -899,9 +899,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Wachtwoord vergeten"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Laatst gebruikt"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Modrinth App inlog callback"
   },

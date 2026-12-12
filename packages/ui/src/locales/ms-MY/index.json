@@ -5,6 +5,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Gagal memuat tetapan pelayan"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Kali terakhir digunakan"
+  },
   "badge.alpha": {
     "defaultMessage": "Alfa"
   },

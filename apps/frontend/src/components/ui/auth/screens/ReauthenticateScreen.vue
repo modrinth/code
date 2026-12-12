@@ -49,8 +49,8 @@
 					<h1 class="m-0 text-2xl font-semibold text-contrast">
 						{{ formatMessage(messages.title, { name: account.username }) }}
 					</h1>
-					<p v-if="account.authMethod" class="m-0 text-primary">
-						{{ formatMessage(messages.lastSignedInWith, { method: account.authMethod }) }}
+					<p v-if="lastUsedMethod" class="m-0 text-primary">
+						{{ formatMessage(messages.lastSignedInWith, { method: lastUsedMethod }) }}
 					</p>
 				</div>
 			</div>
@@ -58,9 +58,8 @@
 			<template v-if="oauthProvider">
 				<div class="flex flex-col gap-2.5">
 					<ButtonLink
-						type="colored"
-						color="brand"
-						class="!w-full !justify-center"
+						class="relative !w-full !justify-center overflow-visible"
+						:class="{ '!border !border-[var(--color-green)]': lastUsedMethod === oauthProvider.id }"
 						:disabled="!oauthCodeChallenge"
 						:href="providerAuthUrl(oauthProvider.id)"
 						:aria-label="
@@ -70,6 +69,7 @@
 					>
 						<component :is="oauthProvider.icon" />
 						{{ formatMessage(messages.signInWithProvider, { provider: oauthProvider.name }) }}
+						<LastUsedBadge v-if="lastUsedMethod === oauthProvider.id" />
 					</ButtonLink>
 					<Button v-if="embedded" class="!w-full !justify-center" @click="signInAnotherWay">
 						{{ formatMessage(messages.signInAnotherWay) }}
@@ -80,16 +80,18 @@
 				</div>
 			</template>
 
-			<template v-else-if="account.authMethod === 'passkey'">
+			<template v-else-if="preferredAuthMethod === 'passkey'">
 				<div class="flex flex-col gap-2.5">
 					<Button
 						type="colored"
 						color="brand"
-						class="!w-full !justify-center"
+						class="relative !w-full !justify-center overflow-visible"
+						:class="{ '!border !border-[var(--color-green)]': lastUsedMethod === 'passkey' }"
 						@click="beginPasskeySignIn"
 					>
 						<UserKeyIcon />
 						{{ formatMessage(messages.continueWithPasskey) }}
+						<LastUsedBadge v-if="lastUsedMethod === 'passkey'" />
 					</Button>
 					<Button v-if="embedded" class="!w-full !justify-center" @click="signInAnotherWay">
 						{{ formatMessage(messages.signInAnotherWay) }}
@@ -102,11 +104,11 @@
 
 			<template v-else>
 				<section
-					v-if="account.authMethod !== 'password'"
+					v-if="preferredAuthMethod !== 'password'"
 					class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
 				>
 					<ButtonLink
-						v-for="provider in oauthProviders"
+						v-for="provider in availableOAuthProviders"
 						:key="provider.id"
 						class="relative w-full !justify-center"
 						:disabled="!oauthCodeChallenge"
@@ -117,15 +119,25 @@
 						<component :is="provider.icon" />
 						<span>{{ provider.name }}</span>
 					</ButtonLink>
-					<Button class="w-full !justify-center sm:col-span-2" @click="beginPasskeySignIn">
+					<Button
+						class="w-full !justify-center sm:col-span-2"
+						:class="{
+							'overflow-visible !border !border-[var(--color-green)]': lastUsedMethod === 'passkey',
+						}"
+						@click="beginPasskeySignIn"
+					>
 						<UserKeyIcon />
 						{{ formatMessage(messages.continueWithPasskey) }}
+						<LastUsedBadge v-if="lastUsedMethod === 'passkey'" />
 					</Button>
 				</section>
 
-				<div v-if="account.authMethod !== 'password'" class="h-px w-full bg-surface-5" />
+				<div
+					v-if="canUsePassword && preferredAuthMethod !== 'password'"
+					class="h-px w-full bg-surface-5"
+				/>
 
-				<section class="flex w-full flex-col gap-2.5">
+				<section v-if="canUsePassword" class="flex w-full flex-col gap-2.5">
 					<label for="reauth-username" hidden>
 						{{ formatMessage(commonMessages.emailUsernameLabel) }}
 					</label>
@@ -162,28 +174,38 @@
 					<Button
 						type="colored"
 						color="brand"
-						class="!w-full"
+						class="relative !w-full overflow-visible"
+						:class="{ '!border !border-[var(--color-green)]': lastUsedMethod === 'password' }"
 						:disabled="globals.captcha_enabled ? !captchaToken : false"
 						@click="beginPasswordSignIn"
 					>
 						{{ formatMessage(commonMessages.signInButton) }}
 						<RightArrowIcon />
+						<LastUsedBadge v-if="lastUsedMethod === 'password'" />
 					</Button>
 					<Button
-						v-if="embedded && account.authMethod === 'password'"
+						v-if="embedded && showAlternativeSignIn"
 						class="!w-full !justify-center"
 						@click="signInAnotherWay"
 					>
 						{{ formatMessage(messages.signInAnotherWay) }}
 					</Button>
 					<ButtonLink
-						v-else-if="account.authMethod === 'password'"
+						v-else-if="showAlternativeSignIn"
 						class="!w-full !justify-center"
 						:to="signInAnotherWayRoute"
 					>
 						{{ formatMessage(messages.signInAnotherWay) }}
 					</ButtonLink>
 				</section>
+				<template v-else>
+					<Button v-if="embedded" class="!w-full !justify-center" @click="signInAnotherWay">
+						{{ formatMessage(messages.signInAnotherWay) }}
+					</Button>
+					<ButtonLink v-else class="!w-full !justify-center" :to="signInAnotherWayRoute">
+						{{ formatMessage(messages.signInAnotherWay) }}
+					</ButtonLink>
+				</template>
 			</template>
 		</template>
 	</AuthCard>
@@ -201,6 +223,7 @@ import {
 	injectModrinthClient,
 	injectNotificationManager,
 	Input,
+	LastUsedBadge,
 	useGlobals,
 	useVIntl,
 } from '@modrinth/ui'
@@ -211,14 +234,18 @@ import OpeningAuthProvider from '@/components/ui/auth/OpeningAuthProvider.vue'
 import Turnstile from '@/components/ui/auth/Turnstile.vue'
 import TwoFactorAuthCodeInput from '@/components/ui/auth/TwoFactorAuthCodeInput.vue'
 import {
+	availableAuthMethod,
+	confirmedAuthMethod,
+	type StoredAccountAuthMethod,
+} from '@/composables/account-auth-method.ts'
+import {
 	hydrateStoredAccounts,
+	rememberLastSignInAuthMethod,
 	rememberSessionCreated,
 	rememberStoredAccount,
-	setPendingAuthMethod,
-	type StoredAccountAuthMethod,
 	useStoredAccounts,
 } from '@/composables/accounts.ts'
-import { getAuthUrl, promotePendingSignInOAuthProvider } from '@/composables/auth.ts'
+import { getAuthUrl } from '@/composables/auth.ts'
 import { authQueryString, getAuthErrorMessage } from '@/composables/auth-form.ts'
 import {
 	finishAuth,
@@ -230,6 +257,7 @@ import {
 import { useProviderOpening } from '@/composables/external-auth.ts'
 import { useOAuthCodeChallenge } from '@/composables/oauth-pkce.ts'
 import { type OAuthProviderId, oauthProviders } from '@/composables/oauth-providers.ts'
+import { clearPendingOAuthSignIn } from '@/composables/oauth-sign-in.ts'
 import { getPasskeyCredential } from '@/helpers/passkey.ts'
 
 const client = injectModrinthClient()
@@ -293,13 +321,17 @@ const signedIn = await useAuth()
 const accountId = computed(
 	() => props.accountId || authQueryString(route.query.account) || signedIn.value.user?.id || '',
 )
+const activeUser = computed(() => {
+	const user = signedIn.value.user
+	return user?.id === accountId.value ? user : null
+})
 const account = computed(() => {
 	const stored = storedAccounts.value.find((item) => item.id === accountId.value)
 	if (stored) {
 		return stored
 	}
-	const user = signedIn.value.user
-	if (!user || user.id !== accountId.value) {
+	const user = activeUser.value
+	if (!user) {
 		return null
 	}
 	return {
@@ -308,6 +340,7 @@ const account = computed(() => {
 		avatarUrl: user.avatar_url,
 		token: signedIn.value.token,
 		authMethod: undefined,
+		authMethodConfirmed: undefined,
 	}
 })
 const redirectTarget = computed(
@@ -318,8 +351,23 @@ const redirectTarget = computed(
 		(account.value ? `/user/${account.value.username}` : ''),
 )
 const loginIdentifier = computed(() => account.value?.username || '')
+const canUsePassword = computed(() => activeUser.value?.has_password !== false)
+const linkedProviders = computed(() => activeUser.value?.auth_providers)
+const preferredAuthMethod = computed(() =>
+	linkedProviders.value == null
+		? undefined
+		: availableAuthMethod(account.value?.authMethod, activeUser.value),
+)
+const lastUsedMethod = computed(() => confirmedAuthMethod(account.value, activeUser.value))
+const availableOAuthProviders = computed(() => {
+	const linked = linkedProviders.value
+	return linked == null ? oauthProviders : oauthProviders.filter(({ id }) => linked.includes(id))
+})
 const oauthProvider = computed(() =>
-	oauthProviders.find((provider) => provider.id === account.value?.authMethod),
+	availableOAuthProviders.value.find((provider) => provider.id === preferredAuthMethod.value),
+)
+const showAlternativeSignIn = computed(
+	() => preferredAuthMethod.value === 'password' || linkedProviders.value == null,
 )
 
 const signInAnotherWayRoute = computed(() => ({
@@ -362,21 +410,16 @@ const { openingProviderName, beginProviderHandoff, cancelProviderOpening } = use
 
 const oauthCodeChallenge = useOAuthCodeChallenge()
 
-function providerAuthUrl(provider: string) {
+function providerAuthUrl(provider: string, attemptId?: string) {
 	const challenge = oauthCodeChallenge.value
 	if (!challenge) {
 		return undefined
 	}
-	return getAuthUrl(provider, redirectTarget.value, false, challenge)
+	return getAuthUrl(provider, redirectTarget.value, false, challenge, attemptId)
 }
 
 function onOAuthProviderClick(provider: OAuthProviderId, event: MouseEvent) {
-	const url = providerAuthUrl(provider)
-	if (!url) {
-		event.preventDefault()
-		return
-	}
-	beginProviderHandoff(provider, event, url, {
+	beginProviderHandoff(provider, event, (attemptId) => providerAuthUrl(provider, attemptId), {
 		skip: Boolean(route.query.launcher),
 	})
 }
@@ -394,11 +437,11 @@ async function completeSignIn(
 	await queryClient.resetQueries()
 
 	const signedIn = await useAuth()
-	if (signedIn.value.user && signedIn.value.token) {
-		rememberStoredAccount(signedIn.value.user, signedIn.value.token, { authMethod })
+	if (signedIn.value.user && signedIn.value.token === sessionToken) {
+		rememberStoredAccount(signedIn.value.user, sessionToken, { authMethod })
 	}
 
-	promotePendingSignInOAuthProvider()
+	rememberLastSignInAuthMethod(authMethod)
 	await finishAuth(redirectTarget.value, true)
 }
 
@@ -412,7 +455,7 @@ function notifyError(error: unknown) {
 }
 
 async function beginPasswordSignIn() {
-	setPendingAuthMethod(null)
+	clearPendingOAuthSignIn()
 	startLoading()
 	try {
 		const res = await client.labrinth.auth_v2.login({
@@ -459,6 +502,7 @@ async function begin2FASignIn(code: string) {
 }
 
 async function beginPasskeySignIn() {
+	clearPendingOAuthSignIn()
 	startLoading()
 	try {
 		const start = await client.labrinth.auth_v2.authenticatePasskeyStart()
@@ -467,7 +511,6 @@ async function beginPasskeySignIn() {
 			flow: start.flow,
 			credential,
 		})
-		setPendingAuthMethod('passkey')
 		await completeSignIn(result.session, 'passkey', result.created)
 	} catch (err) {
 		notifyError(err)

@@ -911,9 +911,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Не памʼятаю пароль"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Востаннє використано"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Виклик Modrinth App"
   },

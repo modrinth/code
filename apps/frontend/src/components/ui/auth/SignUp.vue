@@ -208,21 +208,16 @@ function openSignIn() {
 
 const oauthCodeChallenge = useOAuthCodeChallenge()
 
-function providerAuthUrl(provider: string) {
+function providerAuthUrl(provider: string, attemptId?: string) {
 	const challenge = oauthCodeChallenge.value
 	if (!challenge) {
 		return undefined
 	}
-	return getAuthUrl(provider, redirectTarget, requestsAppSession.value, challenge)
+	return getAuthUrl(provider, redirectTarget, requestsAppSession.value, challenge, attemptId)
 }
 
 const onOAuthProviderClick = (provider: OAuthProviderId, event: MouseEvent) => {
-	const url = providerAuthUrl(provider)
-	if (!url) {
-		event.preventDefault()
-		return
-	}
-	beginProviderHandoff(provider, event, url, {
+	beginProviderHandoff(provider, event, (attemptId) => providerAuthUrl(provider, attemptId), {
 		skip: Boolean(routeQuery.launcher || requestsAppSession.value),
 	})
 }

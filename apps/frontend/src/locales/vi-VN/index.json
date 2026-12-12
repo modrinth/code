@@ -890,9 +890,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Quên mật khẩu"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Dùng gần đây nhất"
-  },
   "auth.sign-in.launcher.callback.title": {
     "message": "Phản hồi đăng nhập Ứng dụng Modrinth"
   },

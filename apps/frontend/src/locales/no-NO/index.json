@@ -632,9 +632,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Glemt passord"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Sist brukt"
-  },
   "auth.sign-in.no-account": {
     "message": "Har du ikke en konto?"
   },
