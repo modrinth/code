@@ -29,7 +29,7 @@ function onProdLinkClick(e: MouseEvent) {
 						:href="url"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="text-link"
+						class="text-link hover:underline"
 						@click="onProdLinkClick"
 					>
 						{{ url }}

@@ -3,7 +3,7 @@
 		<template v-for="(link, index) in linkStack" :key="index">
 			<NuxtLink
 				:to="link.href"
-				class="breadcrumb goto-link"
+				class="breadcrumb text-blue hover:underline focus-visible:underline"
 				:class="{ trim: link.allowTrimming ? link.allowTrimming : false }"
 			>
 				{{ link.label }}

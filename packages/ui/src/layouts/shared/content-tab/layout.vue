@@ -1027,7 +1027,7 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 				v-if="ctx.error.value"
 				class="flex w-full flex-col items-center justify-center gap-4 p-4"
 			>
-				<div class="card-shadow universal-card flex flex-col items-center gap-4 p-6">
+				<div class="shadow-card universal-card flex flex-col items-center gap-4 p-6">
 					<h2 class="m-0 text-xl font-bold">{{ formatMessage(messages.failedToLoad) }}</h2>
 					<p class="text-secondary">{{ ctx.error.value.message }}</p>
 					<Button type="colored" color="brand" @click="handleRefresh">{{

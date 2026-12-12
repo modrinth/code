@@ -221,7 +221,7 @@
 
 						<div class="flex flex-wrap items-center justify-center gap-2.5 !text-base">
 							<NuxtLink
-								class="text-link"
+								class="text-link hover:underline"
 								:to="{
 									path: '/auth/reset-password',
 									query: routeQuery,
@@ -230,12 +230,17 @@
 								{{ formatMessage(messages.forgotPasswordLabel) }}
 							</NuxtLink>
 							<div class="h-1.5 w-1.5 rounded-full bg-surface-5" />
-							<button v-if="embedded" type="button" class="inline text-link" @click="openSignUp">
+							<button
+								v-if="embedded"
+								type="button"
+								class="inline text-link hover:underline"
+								@click="openSignUp"
+							>
 								{{ formatMessage(messages.createAccountLabel) }}
 							</button>
 							<NuxtLink
 								v-else
-								class="inline text-link"
+								class="inline text-link hover:underline"
 								:to="{
 									path: '/auth/sign-up',
 									query: routeQuery,

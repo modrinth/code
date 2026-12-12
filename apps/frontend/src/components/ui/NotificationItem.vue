@@ -75,13 +75,10 @@
 			</div>
 		</template>
 		<template v-else>
-			<nuxt-link
-				v-if="!type"
-				:to="notification.link"
-				class="notification__icon backed-svg"
-				:class="{ raised: raised }"
-			>
-				<BellIcon />
+			<nuxt-link v-if="!type" :to="notification.link" class="notification__icon">
+				<Avatar size="xs" no-shadow :raised="raised">
+					<BellIcon />
+				</Avatar>
 			</nuxt-link>
 			<DoubleIcon v-else class="notification__icon">
 				<template #primary>
@@ -214,7 +211,6 @@
 				<nuxt-link v-else :to="notification.link" class="title-link">
 					<span v-html="renderString(notification.title)" />
 				</nuxt-link>
-				<!--      <span v-else class="known-errors">Error reading notification.</span>-->
 			</div>
 			<div v-if="hasBody" class="notification__body">
 				<ThreadSummary
@@ -238,7 +234,7 @@
 						<VersionIcon />
 						<nuxt-link
 							:to="getVersionLink(notif.extra_data.project, notif.extra_data.version)"
-							class="text-link"
+							class="text-link hover:underline"
 						>
 							{{ notif.extra_data.version.name }}
 						</nuxt-link>

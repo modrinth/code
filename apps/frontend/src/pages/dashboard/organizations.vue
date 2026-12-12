@@ -2,8 +2,8 @@
 	<div>
 		<OrganizationCreateModal ref="createOrgModal" />
 		<section class="universal-card">
-			<div class="header__row">
-				<h2 class="header__title text-2xl">{{ formatMessage(messages.organizationsTitle) }}</h2>
+			<div class="mb-3 flex flex-row flex-wrap items-center gap-2 [&>*]:shrink-0">
+				<h2 class="m-0 grow text-2xl">{{ formatMessage(messages.organizationsTitle) }}</h2>
 				<div class="input-group">
 					<Button type="colored" color="brand" @click="openCreateOrgModal">
 						<PlusIcon aria-hidden="true" />

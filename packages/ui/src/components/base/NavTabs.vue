@@ -11,7 +11,7 @@
 				ref="scrollContainer"
 				class="relative flex w-fit rounded-full bg-bg-raised p-1 text-xs sm:text-sm font-bold"
 				:class="{
-					'card-shadow border border-solid border-surface-4': mode === 'navigation',
+					'shadow-card border border-solid border-surface-4': mode === 'navigation',
 					'tab-color-delayed': colorChangeDelayed,
 				}"
 				v-bind="pageNav ? {} : $attrs"

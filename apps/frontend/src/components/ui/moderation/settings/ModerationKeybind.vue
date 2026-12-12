@@ -61,7 +61,7 @@
 				</Button>
 			</span>
 		</div>
-		<span :id="statusId" class="visually-hidden" role="status" aria-live="polite">{{
+		<span :id="statusId" class="sr-only" role="status" aria-live="polite">{{
 			editing !== -1 ? formatMessage(messages.recording, { setting: title }) : conflictMessage
 		}}</span>
 	</div>

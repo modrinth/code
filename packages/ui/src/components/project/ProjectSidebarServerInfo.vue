@@ -1,6 +1,6 @@
 <template>
 	<div v-if="loading || hasContent" class="flex flex-col gap-3">
-		<h2 class="text-lg m-0">{{ formatMessage(messages.title) }}</h2>
+		<h2 class="m-0 text-lg font-semibold text-contrast">{{ formatMessage(messages.title) }}</h2>
 
 		<div
 			v-if="ipAddress"

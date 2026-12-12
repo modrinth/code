@@ -188,7 +188,7 @@ const proofImageItems = computed(() =>
 									:href="licenseReadDisplay.value"
 									target="_blank"
 									rel="noopener"
-									class="text-link truncate"
+									class="text-link hover:underline truncate"
 								>
 									{{ licenseReadDisplay.value }}
 								</a>
@@ -200,9 +200,13 @@ const proofImageItems = computed(() =>
 								<span class="text-secondary font-medium">
 									{{ formatMessage(messages.linkLabel) }}
 								</span>
-								<a :href="linkToWork" target="_blank" rel="noopener" class="text-link truncate">{{
-									linkToWork
-								}}</a>
+								<a
+									:href="linkToWork"
+									target="_blank"
+									rel="noopener"
+									class="text-link hover:underline truncate"
+									>{{ linkToWork }}</a
+								>
 							</template>
 							<template v-if="readViewFields.includes('notes')">
 								<span class="text-secondary font-medium">

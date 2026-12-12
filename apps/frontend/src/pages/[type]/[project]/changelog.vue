@@ -24,7 +24,7 @@
 					@switch-page="switchPage"
 				/>
 			</div>
-			<div class="card changelog-wrapper card-shadow">
+			<div class="card changelog-wrapper shadow-card">
 				<template v-if="paginatedVersions && !isLoadingVersions">
 					<div v-for="version in paginatedVersions" :key="version.id" class="changelog-item">
 						<div
@@ -44,9 +44,11 @@
 									</h2>
 									<span v-if="version.author">
 										by
-										<nuxt-link class="text-link" :to="'/user/' + version.author.user.username">{{
-											version.author.user.username
-										}}</nuxt-link>
+										<nuxt-link
+											class="text-link hover:underline"
+											:to="'/user/' + version.author.user.username"
+											>{{ version.author.user.username }}</nuxt-link
+										>
 									</span>
 									<span>
 										on

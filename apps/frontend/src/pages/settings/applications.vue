@@ -161,7 +161,7 @@
 		<p class="mb-4 mt-2 leading-tight">
 			<IntlFormatted :message-id="messages.descriptionIntro">
 				<template #docs-link="{ children }">
-					<a class="text-link" href="https://docs.modrinth.com">
+					<a class="text-link hover:underline" href="https://docs.modrinth.com">
 						<component :is="() => normalizeChildren(children)" />
 					</a>
 				</template>

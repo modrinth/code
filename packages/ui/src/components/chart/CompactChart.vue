@@ -215,10 +215,6 @@ svg {
 		gap: var(--gap-xs);
 		padding: var(--gap-sm);
 
-		.card-divider {
-			margin: var(--gap-xs) 0;
-		}
-
 		.label {
 			display: flex;
 			flex-direction: row;

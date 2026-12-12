@@ -32,7 +32,7 @@
 								</IntlFormatted>
 							</PageHeaderMetadataItem>
 							<PageHeaderMetadataItem v-if="authorization.app.url">
-								<a class="text-link" :to="authorization.app.url" target="_blank">
+								<a class="text-link hover:underline" :to="authorization.app.url" target="_blank">
 									{{ authorization.app.url }}
 								</a>
 							</PageHeaderMetadataItem>

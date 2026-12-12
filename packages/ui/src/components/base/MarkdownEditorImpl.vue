@@ -1286,15 +1286,6 @@ function openVideoModal() {
 	justify-content: space-between;
 	gap: var(--gap-xs);
 	padding-bottom: var(--gap-xs);
-
-	.btn {
-		width: 100%;
-		padding-left: 2.5rem;
-		min-height: 4rem;
-		display: flex;
-		align-items: center;
-		justify-content: start;
-	}
 }
 
 .cm-disabled {

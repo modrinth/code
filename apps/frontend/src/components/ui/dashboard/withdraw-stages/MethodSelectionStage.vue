@@ -13,7 +13,7 @@
 					</span>
 				</template>
 				<template #tax-link="{ children }">
-					<span class="cursor-pointer text-link" @click="onShowTaxForm">
+					<span class="cursor-pointer text-link hover:underline" @click="onShowTaxForm">
 						<component :is="() => normalizeChildren(children)" />
 					</span>
 				</template>

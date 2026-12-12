@@ -243,10 +243,10 @@ onBeforeUnmount(cancelRecording)
 			</Button>
 		</span>
 
-		<span :id="statusId" class="visually-hidden" role="status" aria-live="polite">
+		<span :id="statusId" class="sr-only" role="status" aria-live="polite">
 			{{ statusMessage }}
 		</span>
-		<span v-if="conflicts.length" :id="conflictId" class="visually-hidden">
+		<span v-if="conflicts.length" :id="conflictId" class="sr-only">
 			{{ conflictMessage }}
 		</span>
 	</div>

@@ -224,9 +224,14 @@ async function inspectDebugInfo(text) {
 							different Microsoft account.
 						</p>
 						<div class="cta-button">
-							<button class="btn btn-primary" :disabled="loadingMinecraft" @click="loginMinecraft">
+							<Button
+								type="colored"
+								color="brand"
+								:disabled="loadingMinecraft"
+								@click="loginMinecraft"
+							>
 								<LogInIcon /> Try another account
-							</button>
+							</Button>
 						</div>
 						<h3>Using PC Game Pass, coming from Bedrock, or just bought the game?</h3>
 						<p>
@@ -236,9 +241,14 @@ async function inspectDebugInfo(text) {
 						</p>
 					</template>
 					<div class="cta-button">
-						<button class="btn btn-primary" :disabled="loadingMinecraft" @click="loginMinecraft">
+						<Button
+							type="colored"
+							color="brand"
+							:disabled="loadingMinecraft"
+							@click="loginMinecraft"
+						>
 							<LogInIcon /> Try signing in again
-						</button>
+						</Button>
 					</div>
 				</template>
 				<template v-if="errorType === 'directory_move'">
@@ -265,12 +275,10 @@ async function inspectDebugInfo(text) {
 					</template>
 
 					<div class="cta-button">
-						<button class="btn" @click="retryDirectoryChange">
-							<UpdatedIcon /> Retry directory change
-						</button>
-						<button class="btn btn-danger" @click="cancelDirectoryChange">
+						<Button @click="retryDirectoryChange"> <UpdatedIcon /> Retry directory change </Button>
+						<Button type="colored" color="red" @click="cancelDirectoryChange">
 							<XIcon /> Cancel directory change
-						</button>
+						</Button>
 					</div>
 				</template>
 				<template v-else-if="errorType === 'state_init'">
@@ -288,9 +296,9 @@ async function inspectDebugInfo(text) {
 					<p>The Modrinth App failed to find the loader version for this instance.</p>
 					<p>To resolve this, you need to repair the instance. Click the button below to do so.</p>
 					<div class="cta-button">
-						<button class="btn btn-primary" :disabled="loadingRepair" @click="repairInstance">
+						<Button type="colored" color="brand" :disabled="loadingRepair" @click="repairInstance">
 							<HammerIcon /> Repair instance
-						</button>
+						</Button>
 					</div>
 				</template>
 				<template v-else>

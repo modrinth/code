@@ -47,7 +47,7 @@
 							</strong>
 						</template>
 						<template #creator-link="{ children }">
-							<nuxt-link class="text-link" :to="'/user/' + createdBy.id">
+							<nuxt-link class="text-link hover:underline" :to="'/user/' + createdBy.id">
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
 						</template>

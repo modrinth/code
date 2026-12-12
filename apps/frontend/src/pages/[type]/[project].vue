@@ -495,7 +495,7 @@
 						:supported-versions="serverSupportedVersions"
 						:loaders="serverModpackLoaders"
 						:status-online="projectV3?.minecraft_java_server?.ping?.data != null"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<ProjectSidebarCompatibility
 						v-if="
@@ -504,23 +504,23 @@
 						:project="project"
 						:tags="tags"
 						:project-v3="projectV3"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<AdPlaceholder v-if="!auth.user && tags.approvedStatuses.includes(projectV3.status)" />
 					<ProjectSidebarLinks
 						:project="project"
 						:project-v3="projectV3"
 						:link-target="$external()"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
-					<ProjectSidebarTags :project="project" class="card flex-card card-shadow" />
+					<ProjectSidebarTags :project="project" class="card flex flex-col gap-3 shadow-card" />
 					<ProjectSidebarCreators
 						:organization="organization"
 						:members="members"
 						:loading="creatorsLoading"
 						:org-link="(slug) => `/organization/${slug}`"
 						:user-link="(username) => `/user/${username}`"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					>
 						<template v-if="showCreatorStats" #organization-details>
 							<ProjectStatusStats
@@ -542,7 +542,7 @@
 						:link-target="$external()"
 						:hide-license="isServerProject"
 						:show-followers="isServerProject"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 				</div>
 

@@ -128,7 +128,7 @@
 									</DropdownSelect>
 								</div>
 							</div>
-							<div class="results display-mode--list">
+							<div class="results flex flex-col">
 								<ProjectCard
 									v-for="result in searchProjects"
 									:key="result.project_id"

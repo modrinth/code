@@ -1,6 +1,6 @@
 <template>
 	<div v-if="project.versions?.length > 0" class="flex flex-col gap-3">
-		<h2 class="text-lg m-0">{{ formatMessage(messages.title) }}</h2>
+		<h2 class="m-0 text-lg font-semibold text-contrast">{{ formatMessage(messages.title) }}</h2>
 		<section class="flex flex-col gap-2">
 			<h3 class="text-primary !font-normal text-base m-0">
 				{{ formatMessage(messages.minecraftJava) }}

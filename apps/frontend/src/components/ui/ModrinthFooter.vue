@@ -370,7 +370,7 @@ function developerModeIncrement() {
 				}}</span>
 				<AutoLink
 					v-else
-					class="text-link"
+					class="text-link hover:underline"
 					target="_blank"
 					:to="`https://github.com/${config.public.owner}/code/commit/${config.public.hash}`"
 				>

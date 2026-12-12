@@ -74,7 +74,7 @@
 						}}
 						<Tooltip class="inline-flex shrink-0">
 							<nuxt-link
-								class="inline-flex items-center justify-center text-link"
+								class="inline-flex items-center justify-center text-link hover:underline"
 								to="/legal/cmp-info#pending"
 							>
 								<UnknownIcon class="inline-block size-4 align-middle md:size-5" />

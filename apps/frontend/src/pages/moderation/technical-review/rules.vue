@@ -91,7 +91,7 @@
 				</code>
 			</div>
 			<a
-				class="flex w-fit items-center gap-1 text-sm text-link"
+				class="flex w-fit items-center gap-1 text-sm text-link hover:underline"
 				href="https://cel.dev/reference/api-reference"
 				target="_blank"
 				rel="noopener noreferrer"
@@ -133,7 +133,7 @@
 						<ul class="m-0 mb-3 list-disc pl-5 text-sm text-secondary">
 							<li>
 								<a
-									class="text-link"
+									class="text-link hover:underline"
 									href="https://cel.dev/reference/api-reference#general_string_functions"
 									target="_blank"
 									rel="noopener noreferrer"
@@ -147,7 +147,7 @@
 							</li>
 							<li>
 								<a
-									class="text-link"
+									class="text-link hover:underline"
 									href="https://docs.rs/url/latest/url/struct.Url.html"
 									target="_blank"
 									rel="noopener noreferrer"

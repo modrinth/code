@@ -19,7 +19,9 @@
 			</template>
 			<div class="markdown-body" v-html="licenseHtml" />
 		</NewModal>
-		<h2 class="text-lg m-0">{{ formatMessage(commonMessages.detailsLabel) }}</h2>
+		<h2 class="m-0 text-lg font-semibold text-contrast">
+			{{ formatMessage(commonMessages.detailsLabel) }}
+		</h2>
 		<div
 			class="flex flex-col gap-3 [&>div>svg]:shrink-0 [&>div>svg]:mt-[1px] [&>div]:flex [&>div]:gap-2 [&>div]:items-start [&>div>div]:min-w-0"
 		>

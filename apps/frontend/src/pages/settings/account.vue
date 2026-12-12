@@ -118,7 +118,7 @@
 						/>
 						<div
 							v-if="newPassword !== confirmNewPassword && confirmNewPassword.length > 0"
-							class="known-errors"
+							class="min-h-0 text-red"
 						>
 							{{ formatMessage(messages.passwordsDoNotMatchError) }}
 						</div>
@@ -207,7 +207,7 @@
 							v-if="twoFactorIncorrect"
 							id="remove-two-factor-error"
 							role="alert"
-							class="known-errors m-0 text-center"
+							class="m-0 min-h-0 text-center text-red"
 						>
 							{{ formatMessage(messages.twoFactorIncorrectError) }}
 						</p>
@@ -295,7 +295,7 @@
 								v-if="twoFactorIncorrect"
 								id="verify-two-factor-error"
 								role="alert"
-								class="known-errors m-0"
+								class="m-0 min-h-0 text-red"
 							>
 								{{ formatMessage(messages.twoFactorIncorrectError) }}
 							</p>

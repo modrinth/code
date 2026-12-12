@@ -34,7 +34,7 @@
 					v-if="row.started_by"
 					data-no-row-click
 					:to="`/user/${row.started_by.id}`"
-					class="text-link"
+					class="text-link hover:underline"
 					>{{ row.started_by.username }}</NuxtLink
 				>
 				<span v-else class="text-secondary">Unknown</span>
@@ -200,7 +200,7 @@
 						<NuxtLink
 							v-if="selectedRun.started_by"
 							:to="`/user/${selectedRun.started_by.id}`"
-							class="text-link"
+							class="text-link hover:underline"
 							>{{ selectedRun.started_by.username }}</NuxtLink
 						>
 						<span v-else>Unknown</span>
@@ -367,7 +367,7 @@
 							<div class="flex flex-wrap items-center justify-between gap-2 text-sm">
 								<NuxtLink
 									:to="`/project/${encodeURIComponent(row.project.slug ?? row.project.id)}`"
-									class="text-link"
+									class="text-link hover:underline"
 									>View project</NuxtLink
 								>
 								<span class="text-secondary">Evaluated {{ formatDate(row.evaluated_at) }}</span>

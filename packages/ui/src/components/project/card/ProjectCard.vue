@@ -89,7 +89,7 @@
 						v-if="downloads !== undefined || followers !== undefined"
 						class="flex items-center gap-3 justify-between flex-wrap"
 					>
-						<div class="flex items-center gap-3 no-wrap flex-wrap">
+						<div class="flex flex-wrap items-center gap-3 whitespace-nowrap">
 							<ProjectCardStats :downloads="downloads" :followers="followers" />
 						</div>
 						<ProjectCardDate v-if="date && autoDisplayDate" :type="autoDisplayDate" :date="date" />

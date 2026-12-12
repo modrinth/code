@@ -450,14 +450,19 @@
 							<p class="mb-3 mt-0 leading-normal">
 								<IntlFormatted :message-id="messages.mavenDescription">
 									<template #gradle-link="{ children }">
-										<a href="https://gradle.org/" class="text-link" target="_blank" rel="noopener">
+										<a
+											href="https://gradle.org/"
+											class="text-link hover:underline"
+											target="_blank"
+											rel="noopener"
+										>
 											<component :is="() => children" />
 										</a>
 									</template>
 									<template #article-link="{ children }">
 										<a
 											href="https://support.modrinth.com/en/articles/8801191-modrinth-maven"
-											class="text-link"
+											class="text-link hover:underline"
 											target="_blank"
 											rel="noopener"
 										>

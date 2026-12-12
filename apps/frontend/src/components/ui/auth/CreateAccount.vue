@@ -27,7 +27,7 @@
 							{{ formatMessage(messages.infoPanelText) }}
 						</div>
 						<a
-							class="w-fit text-link underline"
+							class="w-fit text-link underline hover:underline"
 							:href="SOURCE_CODE_URL"
 							target="_blank"
 							rel="noopener noreferrer"

@@ -13,6 +13,7 @@ import {
 } from '@modrinth/assets'
 import {
 	Admonition,
+	Avatar,
 	Button,
 	ButtonLink,
 	type ButtonMenuOption,
@@ -267,12 +268,9 @@ defineExpose({ openInspector })
 		aria-label="Shared instance"
 		class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 gap-y-2 border-0 border-t border-solid border-surface-4 px-4 py-3"
 	>
-		<div
-			class="backed-svg circle raised border border-solid border-surface-5 shadow-[var(--shadow-card)]"
-			style="--size: 2rem"
-		>
+		<Avatar size="2rem" circle raised>
 			<BoxesIcon />
-		</div>
+		</Avatar>
 		<div class="mt-1.5 flex flex-wrap items-center gap-2">
 			<span class="font-bold text-contrast">Shared instance</span>
 			<span v-if="contextVersion" class="text-sm text-secondary">

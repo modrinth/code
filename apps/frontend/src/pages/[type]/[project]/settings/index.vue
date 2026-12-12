@@ -255,7 +255,7 @@
 							<nuxt-link
 								to="/legal/cmp-info"
 								target="_blank"
-								class="smart-clickable:allow-pointer-events text-link"
+								class="smart-clickable:allow-pointer-events text-link hover:underline"
 							>
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
