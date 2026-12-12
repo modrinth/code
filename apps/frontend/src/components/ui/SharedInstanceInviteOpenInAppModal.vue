@@ -78,7 +78,7 @@
 							<div class="flex flex-col gap-2">
 								<div class="flex items-center gap-2 text-base">
 									<div
-										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-solid border-brand bg-brand-highlight text-brand"
+										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>
@@ -86,7 +86,7 @@
 								</div>
 								<div class="flex items-center gap-2 text-base">
 									<div
-										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-solid border-brand bg-brand-highlight text-brand"
+										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>
@@ -94,7 +94,7 @@
 								</div>
 								<div class="flex items-center gap-2 text-base">
 									<div
-										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-solid border-brand bg-brand-highlight text-brand"
+										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>

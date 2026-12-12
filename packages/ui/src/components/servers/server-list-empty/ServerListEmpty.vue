@@ -16,7 +16,7 @@
 				<div class="flex w-full flex-col gap-6">
 					<div v-for="feature in features" :key="feature.key" class="flex items-start gap-4">
 						<div
-							class="feature-icon relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[0.875rem] border border-solid bg-surface-1 text-brand"
+							class="feature-icon relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[0.875rem] border bg-surface-1 text-brand"
 						>
 							<div class="feature-icon-gradient absolute left-[-1px] top-[-1px] size-[6.25rem]" />
 							<div class="feature-icon-shade absolute left-[-1px] top-[-1px] size-[6.25rem]" />

@@ -197,7 +197,7 @@ onMounted(async () => {
 	<transition name="popup-survey">
 		<div
 			v-if="availableSurvey"
-			class="w-[400px] z-20 fixed -bottom-12 pb-16 right-[--right-bar-width] mr-4 rounded-t-2xl shadow-card bg-bg-raised border-surface-5 border-[1px] border-solid border-b-0 p-4"
+			class="w-[400px] z-20 fixed -bottom-12 pb-16 right-[--right-bar-width] mr-4 rounded-t-2xl shadow-card bg-bg-raised border-surface-5 border border-b-0 p-4"
 		>
 			<h2 class="text-lg font-extrabold mt-0 mb-2">
 				{{ formatMessage(messages.surveyTitle) }}

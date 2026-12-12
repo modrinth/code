@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-if="tabs.length > 0"
-		class="inline-flex w-fit items-center gap-1 border border-solid border-surface-5 shadow-sm"
+		class="inline-flex w-fit items-center gap-1 border border-surface-5 shadow-sm"
 		:class="[
 			wrap ? 'h-auto max-w-full flex-wrap' : 'overflow-x-auto',
 			size === 'large' ? 'rounded-[14px] p-[3px]' : 'rounded-xl p-0.5',
@@ -14,7 +14,7 @@
 			:key="tab.value"
 			ref="tabButtons"
 			type="button"
-			class="flex min-h-6 shrink-0 cursor-pointer items-center justify-center gap-2 border border-solid outline-none transition-all active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-brand-shadow disabled:cursor-not-allowed disabled:opacity-50"
+			class="flex min-h-6 shrink-0 cursor-pointer items-center justify-center gap-2 border outline-none transition-all active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-brand-shadow disabled:cursor-not-allowed disabled:opacity-50"
 			:class="[
 				wrap ? 'h-8' : 'h-full',
 				size === 'large'

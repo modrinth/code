@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-if="file"
-		class="flex h-10 min-w-0 items-center gap-2 rounded-[14px] border border-solid border-surface-5 bg-surface-4 px-4"
+		class="flex h-10 min-w-0 items-center gap-2 rounded-[14px] border border-surface-5 bg-surface-4 px-4"
 	>
 		<FileIcon class="size-5 shrink-0 text-primary" aria-hidden="true" />
 		<span class="min-w-0 flex-1 truncate font-semibold text-contrast" :title="file.name">

@@ -74,7 +74,7 @@ function getPreviewClass(option: T): string {
 			@click="emit('update:modelValue', option)"
 		>
 			<div class="preview" :class="getPreviewClass(option)" aria-hidden="true">
-				<div class="example-card rounded-lg border border-solid border-surface-4 bg-surface-3">
+				<div class="example-card rounded-lg border border-surface-4 bg-surface-3">
 					<div class="example-icon"></div>
 					<div class="example-text-1"></div>
 					<div class="example-text-2"></div>

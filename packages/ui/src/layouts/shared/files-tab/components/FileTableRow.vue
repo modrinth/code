@@ -178,7 +178,7 @@ const formatBytes = useFormatBytes()
 const containerClasses = computed(() => {
 	const dropTarget = isDropTarget.value
 	return [
-		'group m-0 flex w-full select-none items-center justify-between gap-4 overflow-hidden border-0 border-t border-solid border-surface-4 pl-3 pr-4 py-3 focus:!outline-none',
+		'group m-0 flex w-full select-none items-center justify-between gap-4 overflow-hidden border-0 border-t border-surface-4 pl-3 pr-4 py-3 focus:!outline-none',
 		dropTarget
 			? '!bg-brand-highlight'
 			: props.selected

@@ -186,7 +186,7 @@
 					<span
 						v-for="metric in getMetricKindOptions(row.for_metric_kind)"
 						:key="metric.value"
-						class="inline-flex items-center rounded-full border border-solid border-surface-5 px-2 py-0.5 text-xs font-medium text-secondary"
+						class="inline-flex items-center rounded-full border border-surface-5 px-2 py-0.5 text-xs font-medium text-secondary"
 					>
 						{{ metric.label }}
 					</span>

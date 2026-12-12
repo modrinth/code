@@ -71,7 +71,7 @@
 		<template #category-footer="{ category, setSelectedValues, closeMenu }">
 			<DownloadsThresholdInput
 				v-if="category.key === 'country'"
-				class="border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+				class="border-0 border-t border-surface-4 px-3 py-2.5"
 				:label="formatMessage(analyticsMessages.countriesAbove)"
 				:input-aria-label="formatMessage(analyticsMessages.countryDownloadsThresholdAria)"
 				:threshold="countryDownloadsThreshold"
@@ -91,7 +91,7 @@
 			/>
 			<DownloadsThresholdInput
 				v-else-if="category.key === 'version_id'"
-				class="border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+				class="border-0 border-t border-surface-4 px-3 py-2.5"
 				:label="formatMessage(analyticsMessages.projectVersionsAbove)"
 				:input-aria-label="formatMessage(analyticsMessages.projectVersionDownloadsThresholdAria)"
 				:threshold="projectVersionDownloadsThreshold"
@@ -111,7 +111,7 @@
 			/>
 			<DownloadsThresholdInput
 				v-else-if="category.key === 'game_version'"
-				class="border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+				class="border-0 border-t border-surface-4 px-3 py-2.5"
 				:label="formatMessage(analyticsMessages.gameVersionsAbove)"
 				:input-aria-label="formatMessage(analyticsMessages.gameVersionDownloadsThresholdAria)"
 				:threshold="gameVersionDownloadsThreshold"
@@ -134,7 +134,7 @@
 		<template #preview-footer="{ category, setSelectedValues, closeMenu }">
 			<DownloadsThresholdInput
 				v-if="category.key === 'country'"
-				class="border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+				class="border-0 border-t border-surface-4 px-3 py-2.5"
 				:label="formatMessage(analyticsMessages.countriesAbove)"
 				:input-aria-label="formatMessage(analyticsMessages.countryDownloadsThresholdAria)"
 				:threshold="countryDownloadsThreshold"
@@ -154,7 +154,7 @@
 			/>
 			<DownloadsThresholdInput
 				v-else-if="category.key === 'version_id'"
-				class="border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+				class="border-0 border-t border-surface-4 px-3 py-2.5"
 				:label="formatMessage(analyticsMessages.projectVersionsAbove)"
 				:input-aria-label="formatMessage(analyticsMessages.projectVersionDownloadsThresholdAria)"
 				:threshold="projectVersionDownloadsThreshold"
@@ -174,7 +174,7 @@
 			/>
 			<DownloadsThresholdInput
 				v-else-if="category.key === 'game_version'"
-				class="border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+				class="border-0 border-t border-surface-4 px-3 py-2.5"
 				:label="formatMessage(analyticsMessages.gameVersionsAbove)"
 				:input-aria-label="formatMessage(analyticsMessages.gameVersionDownloadsThresholdAria)"
 				:threshold="gameVersionDownloadsThreshold"

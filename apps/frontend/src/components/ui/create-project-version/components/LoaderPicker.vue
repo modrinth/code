@@ -11,7 +11,7 @@
 		/>
 
 		<div
-			class="flex min-h-[150px] flex-1 flex-col gap-4 overflow-y-auto rounded-xl border border-solid border-surface-5 p-3"
+			class="flex min-h-[150px] flex-1 flex-col gap-4 overflow-y-auto rounded-xl border border-surface-5 p-3"
 		>
 			<div v-if="groupedLoaders[loaderGroup].length" class="flex flex-col gap-1.5">
 				<div class="flex flex-wrap gap-2">
@@ -19,7 +19,7 @@
 						v-for="loader in groupedLoaders[loaderGroup]"
 						:key="`loader-${loader.name}`"
 						:action="() => toggleLoader(loader.name)"
-						class="border !border-solid !transition-all hover:bg-button-bgHover hover:no-underline"
+						class="border !transition-all hover:bg-button-bgHover hover:no-underline"
 						:class="
 							selectedLoaders.includes(loader.name)
 								? 'border-brand bg-brand-highlight text-brand'

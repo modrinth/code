@@ -64,7 +64,7 @@ const steps = computed(() => [
 
 const accordionButtonClass = computed(
 	() =>
-		`flex w-full cursor-pointer items-center justify-between rounded-t-2xl border border-solid border-button-border bg-button-bg p-3 text-left text-contrast transition-[filter] hover:brightness-110${collapsedCornersVisible.value ? ' rounded-b-2xl' : ''}`,
+		`flex w-full cursor-pointer items-center justify-between rounded-t-2xl border border-button-border bg-button-bg p-3 text-left text-contrast transition-[filter] hover:brightness-110${collapsedCornersVisible.value ? ' rounded-b-2xl' : ''}`,
 )
 
 function handleAccordionOpen() {
@@ -85,13 +85,13 @@ onUnmounted(() => clearTimeout(collapseTimer))
 <template>
 	<div
 		v-if="isReady && showChecklist"
-		class="border-0 border-b-[1px] border-solid border-[--brand-gradient-border] px-3 p-4"
+		class="border-0 border-b border-[--brand-gradient-border] px-3 p-4"
 	>
 		<Accordion
 			open-by-default
 			class="card-surface border-0 bg-transparent w-full overflow-hidden text-base"
 			:button-class="accordionButtonClass"
-			content-class="flex flex-col gap-2 rounded-b-2xl border border-t-0 border-solid border-surface-5 bg-button-bg p-3"
+			content-class="flex flex-col gap-2 rounded-b-2xl border border-t-0 border-surface-5 bg-button-bg p-3"
 			@on-open="handleAccordionOpen"
 			@on-close="handleAccordionClose"
 		>
@@ -102,7 +102,7 @@ onUnmounted(() => clearTimeout(collapseTimer))
 				v-for="step in steps"
 				:key="step.id"
 				type="button"
-				class="flex h-10 w-full items-center gap-2 rounded-xl border border-solid border-button-border bg-button-bg px-4 py-2.5 text-left text-primary shadow-[0_1px_0.5px_rgb(0_0_0_/_12%)] transition-[filter]"
+				class="flex h-10 w-full items-center gap-2 rounded-xl border border-button-border bg-button-bg px-4 py-2.5 text-left text-primary shadow-[0_1px_0.5px_rgb(0_0_0_/_12%)] transition-[filter]"
 				:class="
 					step.complete
 						? '!cursor-default opacity-50'

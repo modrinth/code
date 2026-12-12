@@ -11,7 +11,7 @@
 				<li v-for="(item, index) in steps" :key="item.key" class="flex gap-3">
 					<div class="flex shrink-0 flex-col items-center">
 						<div
-							class="flex size-10 items-center justify-center rounded-full border border-solid border-surface-5 bg-surface-4 text-secondary"
+							class="flex size-10 items-center justify-center rounded-full border border-surface-5 bg-surface-4 text-secondary"
 						>
 							<component :is="item.icon" class="size-6" aria-hidden="true" />
 						</div>

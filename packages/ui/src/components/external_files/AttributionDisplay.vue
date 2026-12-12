@@ -228,7 +228,7 @@ const proofImageItems = computed(() =>
 									v-for="(src, idx) in attribution.image_urls"
 									:key="`${src}-${idx}`"
 									type="button"
-									class="block cursor-zoom-in bg-transparent p-0 rounded-xl border-[1px] border-solid border-surface-5 overflow-hidden shrink-0"
+									class="block cursor-zoom-in bg-transparent p-0 rounded-xl border border-surface-5 overflow-hidden shrink-0"
 									@click="proofImageViewer?.show(idx)"
 								>
 									<img
@@ -264,7 +264,7 @@ const proofImageItems = computed(() =>
 
 			<div
 				v-if="attributedAt"
-				class="inline-flex items-center flex-wrap gap-x-2 gap-y-1 pt-3 mt-1 border-0 border-t border-solid border-surface-5"
+				class="inline-flex items-center flex-wrap gap-x-2 gap-y-1 pt-3 mt-1 border-0 border-t border-surface-5"
 			>
 				<IntlFormatted
 					:message-id="messages.lastUpdated"
@@ -298,10 +298,7 @@ const proofImageItems = computed(() =>
 				</IntlFormatted>
 			</div>
 		</div>
-		<div
-			v-if="$slots.footer"
-			class="p-4 border-surface-4 border bg-surface-2 border-solid rounded-b-2xl"
-		>
+		<div v-if="$slots.footer" class="p-4 border-surface-4 border bg-surface-2 rounded-b-2xl">
 			<slot name="footer" />
 		</div>
 	</div>

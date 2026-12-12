@@ -12,7 +12,7 @@
 			title="Slicer"
 			:aria-busy="loadingFiles"
 			allow="clipboard-read; clipboard-write"
-			class="block min-h-0 w-full flex-1 rounded-xl border border-solid border-surface-4 bg-surface-1"
+			class="block min-h-0 w-full flex-1 rounded-xl border border-surface-4 bg-surface-1"
 		/>
 	</div>
 	<p v-else-if="isLoading || versionsQuery.isPending.value" role="status" class="m-0">Loading...</p>

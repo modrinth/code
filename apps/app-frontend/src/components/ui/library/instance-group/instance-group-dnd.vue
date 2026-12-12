@@ -227,7 +227,7 @@ async function handleDragEnd(event: DragEndEvent) {
 		<div
 			ref="instanceGroupDragStatusPopover"
 			popover="manual"
-			class="pointer-events-none fixed inset-auto z-[9999] m-0 rounded-xl border border-solid border-surface-5 bg-surface-4 px-2 py-1.5 text-sm font-semibold text-contrast empty:hidden"
+			class="pointer-events-none fixed inset-auto z-[9999] m-0 rounded-xl border border-surface-5 bg-surface-4 px-2 py-1.5 text-sm font-semibold text-contrast empty:hidden"
 			:style="instanceGroupDragStatusStyle"
 		>
 			{{ instanceGroupDragStatus }}

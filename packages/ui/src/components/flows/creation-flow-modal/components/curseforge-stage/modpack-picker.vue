@@ -2,9 +2,7 @@
 	<div class="flex flex-col gap-6">
 		<template v-if="modpack">
 			<div class="flex items-center gap-3 rounded-[20px] bg-surface-2 p-3">
-				<div
-					class="size-12 shrink-0 overflow-hidden rounded-2xl border border-solid border-surface-5"
-				>
+				<div class="size-12 shrink-0 overflow-hidden rounded-2xl border border-surface-5">
 					<Avatar
 						v-if="modpack.icon_url"
 						:src="modpack.icon_url"

@@ -34,7 +34,7 @@
 					</h2>
 
 					<div
-						class="flex flex-col items-center gap-4 bg-surface-3 rounded-3xl border border-solid border-surface-5 p-6"
+						class="flex flex-col items-center gap-4 bg-surface-3 rounded-3xl border border-surface-5 p-6"
 					>
 						<div class="flex items-center gap-3 rounded-xl bg-surface-2 p-3 w-full">
 							<Avatar :src="serverProject.icon" :alt="serverProject.name" size="48px" />
@@ -57,7 +57,7 @@
 							<div class="flex flex-col gap-2">
 								<div class="flex text-base gap-2 items-center">
 									<div
-										class="w-5 h-5 border border-solid rounded-full flex items-center justify-center border-brand bg-brand-highlight text-brand"
+										class="w-5 h-5 border rounded-full flex items-center justify-center border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>
@@ -65,7 +65,7 @@
 								</div>
 								<div class="flex text-base gap-2 items-center">
 									<div
-										class="w-5 h-5 border border-solid rounded-full flex items-center justify-center border-brand bg-brand-highlight text-brand"
+										class="w-5 h-5 border rounded-full flex items-center justify-center border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>
@@ -73,7 +73,7 @@
 								</div>
 								<div class="flex text-base gap-2 items-center">
 									<div
-										class="w-5 h-5 border border-solid rounded-full flex items-center justify-center border-brand bg-brand-highlight text-brand"
+										class="w-5 h-5 border rounded-full flex items-center justify-center border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>

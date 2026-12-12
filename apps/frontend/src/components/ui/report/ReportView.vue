@@ -22,7 +22,7 @@
 				action.
 			</p>
 			<ConversationThread
-				class="overflow-clip rounded-b-2xl border-0 border-t border-solid border-surface-4 bg-surface-2"
+				class="overflow-clip rounded-b-2xl border-0 border-t border-surface-4 bg-surface-2"
 				:thread="thread"
 				:report="report"
 				:auth="auth"

@@ -500,7 +500,7 @@ function openContextMenu(event: MouseEvent) {
 						<TagItem
 							v-if="managed"
 							v-tooltip="formatMessage(messages.linkedServer)"
-							class="border !border-solid border-blue bg-highlight-blue text-xs"
+							class="border border-blue bg-highlight-blue text-xs"
 							:style="`--_color: var(--color-blue)`"
 						>
 							<LockIcon aria-hidden="true" class="h-5 w-5" />
@@ -510,7 +510,7 @@ function openContextMenu(event: MouseEvent) {
 							v-tooltip="formatMessage(messages.syncedServer)"
 							role="img"
 							tabindex="0"
-							class="inline-flex shrink-0 cursor-help items-center justify-center rounded-full border border-solid border-brand-blue bg-highlight-blue px-2.5 py-1 text-brand-blue smart-clickable:allow-pointer-events focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
+							class="inline-flex shrink-0 cursor-help items-center justify-center rounded-full border border-brand-blue bg-highlight-blue px-2.5 py-1 text-brand-blue smart-clickable:allow-pointer-events focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
 						>
 							<Link2Icon class="size-5" aria-hidden="true" />
 						</span>

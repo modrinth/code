@@ -11,7 +11,7 @@
 		<div v-if="layout === 'grid'" :class="[baseCardStyle, 'flex flex-col']">
 			<div
 				:style="{ '--_project-color': cssColor }"
-				class="relative bg-project-gradient overflow-clip aspect-[2/1] w-full border-0 border-b-[1px] border-solid border-surface-4"
+				class="relative bg-project-gradient overflow-clip aspect-[2/1] w-full border-0 border-b border-surface-4"
 			>
 				<img
 					v-if="banner"

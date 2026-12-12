@@ -1,8 +1,17 @@
 @import './reset.css';
 
-/* Use border box on everything to preserve everyone's sanity */
-* {
+/* Use border box on everything to preserve everyone's sanity.
+   Default solid transparent borders so Tailwind width/color utilities work without border-solid. */
+*,
+::before,
+::after {
 	box-sizing: border-box;
+	border: 0 solid transparent;
+}
+
+/* normalize.css sets border-style: none on images; keep them on the same default */
+img {
+	border-style: solid;
 }
 
 body {

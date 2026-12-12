@@ -36,10 +36,7 @@ onMounted(async () => {
 </script>
 
 <template>
-	<div
-		class="overflow-hidden rounded-xl border border-solid border-surface-4"
-		:class="{ '!border-red': error }"
-	>
+	<div class="overflow-hidden rounded-xl border border-surface-4" :class="{ '!border-red': error }">
 		<component
 			:is="editorComponent"
 			v-if="editorComponent"

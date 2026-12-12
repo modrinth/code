@@ -490,7 +490,7 @@ html:is(.dark-mode, .oled-mode) .markdown-body img[src$='#gh-light-mode-only'] {
 	display: none;
 }
 .markdown-body pre {
-	@apply bg-surface-2 rounded-xl p-4 border border-solid border-surface-5;
+	@apply bg-surface-2 rounded-xl p-4 border border-surface-5;
 	margin-top: 1rem;
 	overflow-x: auto;
 }
@@ -501,7 +501,7 @@ html:is(.dark-mode, .oled-mode) .markdown-body img[src$='#gh-light-mode-only'] {
 	border-radius: 0;
 }
 .markdown-body code {
-	@apply bg-surface-3 rounded-md p-4 border border-solid border-surface-5;
+	@apply bg-surface-3 rounded-md p-4 border border-surface-5;
 	padding: 0.2em 0.4em;
 	font-size: 80%;
 	border-radius: var(--radius-sm);
@@ -546,14 +546,14 @@ html:is(.dark-mode, .oled-mode) .markdown-body img[src$='#gh-light-mode-only'] {
 	border-bottom: 0.1rem solid var(--color-button-bg);
 }
 .markdown-body details {
-	@apply border border-solid border-surface-5 bg-surface-3 rounded-xl p-2;
+	@apply border border-surface-5 bg-surface-3 rounded-xl p-2;
 	display: grid;
 	grid-template-rows: min-content 0fr;
 	transition: grid-template-rows 0.3s var(--ease-out-expo);
 	overflow: clip;
 }
 .markdown-body details summary {
-	@apply bg-surface-4 hover:bg-surface-5 p-2 flex items-center gap-1 text-contrast -m-2 border border-solid border-transparent;
+	@apply bg-surface-4 hover:bg-surface-5 p-2 flex items-center gap-1 text-contrast -m-2 border border-transparent;
 	font-weight: 600;
 	cursor: pointer;
 	background-color: var(--color-button-bg);

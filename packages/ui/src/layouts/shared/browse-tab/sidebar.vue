@@ -91,10 +91,10 @@ function closeFiltersMenu() {
 
 const filterClass = computed(() => {
 	if (isApp.value) {
-		return 'border-0 border-b-[1px] [&:first-child>button]:pt-4 last:border-b-0 border-[--brand-gradient-border] border-solid'
+		return 'border-0 border-b [&:first-child>button]:pt-4 last:border-b-0 border-[--brand-gradient-border]'
 	}
 	if (ctx.filtersMenuOpen?.value) {
-		return 'border-0 border-b-[1px] border-solid border-divider last:border-b-0'
+		return 'border-0 border-b border-divider last:border-b-0'
 	}
 	return 'card-surface'
 })
@@ -109,7 +109,7 @@ const buttonClass = computed(() => {
 const contentClass = computed(() => (isApp.value ? 'mt-2 mb-3' : 'mb-4 mx-3'))
 const innerPanelClass = computed(() => (isApp.value ? 'ml-2 mr-3' : 'p-1'))
 const selectedProjectClass = computed(() =>
-	isApp.value ? 'bg-surface-4 border border-solid border-surface-5' : 'bg-surface-2',
+	isApp.value ? 'bg-surface-4 border border-surface-5' : 'bg-surface-2',
 )
 
 function hasProvidedFilter(filterId: string): boolean {
@@ -168,7 +168,7 @@ function getFilterOpenByDefault(filterId: string): boolean {
 	>
 		<div
 			v-if="ctx.filtersMenuOpen?.value"
-			class="sticky top-0 z-10 mx-1 flex items-center justify-between gap-3 border-0 border-b-[1px] border-solid border-divider bg-bg-raised px-6 py-4"
+			class="sticky top-0 z-10 mx-1 flex items-center justify-between gap-3 border-0 border-b border-divider bg-bg-raised px-6 py-4"
 		>
 			<h3 class="m-0 text-lg text-contrast">{{ formatMessage(commonMessages.filtersLabel) }}</h3>
 			<IconButton label="Close" @click="closeFiltersMenu">
@@ -180,7 +180,7 @@ function getFilterOpenByDefault(filterId: string): boolean {
 			v-if="ctx.showHideInstalled?.value || ctx.showHideSelected?.value"
 			:class="
 				isApp
-					? 'flex flex-col gap-3 border-0 border-b-[1px] p-4 last:border-b-0 border-[--brand-gradient-border] border-solid'
+					? 'flex flex-col gap-3 border-0 border-b p-4 last:border-b-0 border-[--brand-gradient-border]'
 					: 'card-surface flex flex-col gap-3 bg-bg-raised p-4'
 			"
 		>

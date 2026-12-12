@@ -219,7 +219,7 @@ const sections = computed(() =>
 								<dl
 									v-for="(source, index) in section.data.sources"
 									:key="index"
-									class="disclosure-fields border-0 border-l-2 border-solid border-surface-4 pl-3"
+									class="disclosure-fields border-0 border-l-2 border-surface-4 pl-3"
 								>
 									<div>
 										<dt>Name</dt>

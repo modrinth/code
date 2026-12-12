@@ -293,7 +293,7 @@ defineExpose({ show, hide })
 			>
 				<div
 					v-if="!loading && rows.length"
-					class="update-all-modal-scroll-header relative z-[1] grid shrink-0 border-0 border-b border-solid border-surface-5 bg-surface-3"
+					class="update-all-modal-scroll-header relative z-[1] grid shrink-0 border-0 border-b border-surface-5 bg-surface-3"
 					:class="
 						compactTable
 							? 'grid-cols-1'
@@ -360,7 +360,7 @@ defineExpose({ show, hide })
 								<tr
 									v-for="(row, index) in rows"
 									:key="row.id"
-									class="h-[57px] border-0 border-b border-solid border-surface-5"
+									class="h-[57px] border-0 border-b border-surface-5"
 									:class="[
 										index % 2 ? 'bg-surface-1.5' : 'bg-surface-2',
 										row.version && !controlsDisabled
@@ -573,7 +573,7 @@ defineExpose({ show, hide })
 					v-if="activeRow && activeRow.version"
 					key="changelog-panel"
 					as="section"
-					class="@container absolute inset-y-0 right-0 z-10 flex w-full min-w-0 flex-col border-0 border-l border-solid border-surface-5 bg-surface-2 @[720px]:w-[calc(100%_-_240px)] @[940px]:w-[calc(100%_-_304px)] @[1080px]:w-[calc(100%_-_360px)]"
+					class="@container absolute inset-y-0 right-0 z-10 flex w-full min-w-0 flex-col border-0 border-l border-surface-5 bg-surface-2 @[720px]:w-[calc(100%_-_240px)] @[940px]:w-[calc(100%_-_304px)] @[1080px]:w-[calc(100%_-_360px)]"
 					:aria-labelledby="changelogHeadingId"
 					:initial="noChangelogMotion ? { x: 0, opacity: 1 } : { x: '100%', opacity: 0 }"
 					animate="open"
@@ -594,7 +594,7 @@ defineExpose({ show, hide })
 						}}
 					</div>
 					<div
-						class="grid min-h-[68px] grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-0 border-b border-solid border-surface-5 p-4 @[560px]:flex @[560px]:flex-wrap"
+						class="grid min-h-[68px] grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-0 border-b border-surface-5 p-4 @[560px]:flex @[560px]:flex-wrap"
 					>
 						<IconButton
 							v-tooltip="formatMessage(messages.closeChangelog)"
@@ -666,7 +666,7 @@ defineExpose({ show, hide })
 		</div>
 
 		<div
-			class="flex shrink-0 flex-col items-stretch justify-between gap-4 border-0 border-t border-solid border-surface-5 p-4 @[720px]:flex-row @[720px]:items-center @[720px]:p-6"
+			class="flex shrink-0 flex-col items-stretch justify-between gap-4 border-0 border-t border-surface-5 p-4 @[720px]:flex-row @[720px]:items-center @[720px]:p-6"
 		>
 			<div class="flex min-w-0 flex-1 items-start gap-2">
 				<CircleAlertIcon class="size-6 shrink-0 text-orange" aria-hidden="true" />

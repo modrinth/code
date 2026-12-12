@@ -1,7 +1,9 @@
 <template>
 	<div
 		class="overflow-hidden"
-		:class="{ 'rounded-[20px] border border-solid border-surface-4': !frameless }"
+		:class="{
+			'rounded-[20px] border border-surface-4': !frameless,
+		}"
 	>
 		<component
 			:is="editorComponent"

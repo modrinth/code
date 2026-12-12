@@ -1,6 +1,6 @@
 <template>
 	<div class="card-surface">
-		<div class="flex flex-col gap-2 border-0 border-b border-solid border-surface-4 p-4">
+		<div class="flex flex-col gap-2 border-0 border-b border-surface-4 p-4">
 			<div class="flex flex-wrap justify-between gap-3">
 				<div class="flex items-center gap-3">
 					<Avatar :src="authorization.app.icon_url" size="48px" no-shadow />

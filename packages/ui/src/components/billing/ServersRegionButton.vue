@@ -45,7 +45,7 @@ function setRegion() {
 <template>
 	<button
 		:disabled="outOfStock"
-		class="rounded-2xl p-4 font-semibold transition-all border-2 border-solid flex flex-col items-center justify-center gap-3"
+		class="rounded-2xl p-4 font-semibold transition-all border-2 flex flex-col items-center justify-center gap-3"
 		:class="{
 			'bg-button-bg border-transparent text-primary': !isCurrentRegion,
 			'bg-brand-highlight border-brand text-contrast': isCurrentRegion,
@@ -57,7 +57,7 @@ function setRegion() {
 	>
 		<img
 			v-if="flag"
-			class="aspect-[16/10] max-w-16 w-full object-cover rounded-md border-1 border-solid"
+			class="aspect-[16/10] max-w-16 w-full object-cover rounded-md border-1"
 			:class="[
 				isCurrentRegion ? 'border-brand' : 'border-button-border',
 				{ 'saturate-[0.25]': outOfStock },

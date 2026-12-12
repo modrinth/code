@@ -36,10 +36,7 @@
 				</div>
 			</template>
 			<template #dropdown-footer>
-				<div
-					v-if="showVersionsCheckbox"
-					class="border-0 border-t border-solid border-surface-5 p-3"
-				>
+				<div v-if="showVersionsCheckbox" class="border-0 border-t border-surface-5 p-3">
 					<Checkbox
 						v-model="showAllVersionsModel"
 						:label="formatMessage(messages.showAllVersions)"

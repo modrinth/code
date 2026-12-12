@@ -384,8 +384,7 @@ export const CloseOnSelectInScrollablePanel: Story = {
 			const value = ref('2026-06-15')
 			return { value }
 		},
-		template: /* html */ `
-			<div class="h-[320px] w-[360px] overflow-y-auto rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
+		template: /* html */ `<div class="h-[320px] w-[360px] overflow-y-auto rounded-xl border border-surface-5 bg-surface-2 p-4">
 				<div class="h-[360px]"></div>
 				<div class="flex max-w-sm flex-col gap-2">
 					<DatePicker
@@ -509,8 +508,7 @@ export const InsideClippedContainer: Story = {
 
 			return { datePicker, value }
 		},
-		template: /* html */ `
-			<div class="h-[220px] w-[360px] overflow-hidden rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
+		template: /* html */ `<div class="h-[220px] w-[360px] overflow-hidden rounded-xl border border-surface-5 bg-surface-2 p-4">
 				<div class="flex flex-col gap-2">
 					<DatePicker
 						ref="datePicker"

@@ -46,7 +46,7 @@
 					tabindex="-1"
 					:aria-labelledby="hideHeader ? undefined : headerId"
 					:aria-label="hideHeader ? header : undefined"
-					class="modal-body flex flex-col bg-bg-raised rounded-2xl border border-solid border-surface-5 outline-none"
+					class="modal-body flex flex-col bg-bg-raised rounded-2xl border border-surface-5 outline-none"
 					:class="{ 'changing-stage': contentTransitioning, resizing }"
 					:inert="contentTransitioning"
 					:style="sheetDragStyle"
@@ -60,7 +60,7 @@
 					<div
 						v-if="!hideHeader"
 						data-tauri-drag-region
-						class="grid grid-cols-[1fr_auto] items-center gap-4 p-6 border-solid border-0 border-b-[1px] border-surface-5 max-w-full"
+						class="grid grid-cols-[1fr_auto] items-center gap-4 p-6 border-0 border-b border-surface-5 max-w-full"
 					>
 						<div :id="headerId" class="flex text-wrap break-words items-center gap-3 min-w-0">
 							<slot name="title">
@@ -159,7 +159,7 @@
 					<div
 						v-if="$slots.actions"
 						:class="{
-							'pt-4 border-0 border-t border-solid border-surface-5': actionsDivider,
+							'pt-4 border-0 border-t border-surface-5': actionsDivider,
 							'pt-3': !actionsDivider && !props.noPadding,
 						}"
 						class="p-4"

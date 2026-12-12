@@ -186,7 +186,7 @@ const messages = defineMessages({
 				size="3rem"
 				no-shadow
 				raised
-				class="!rounded-xl border border-solid border-surface-5"
+				class="!rounded-xl border border-surface-5"
 			/>
 			<span class="text-2xl font-semibold text-contrast">{{ formatMessage(messages.title) }}</span>
 		</template>

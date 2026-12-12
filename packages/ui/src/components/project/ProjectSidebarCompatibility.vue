@@ -20,9 +20,7 @@
 			</h3>
 			<div class="flex flex-wrap gap-1">
 				<template v-if="noModpackLoader">
-					<TagItem class="border !border-solid border-surface-5 hover:no-underline">
-						No mod loader
-					</TagItem>
+					<TagItem class="border border-surface-5 hover:no-underline"> No mod loader </TagItem>
 				</template>
 				<template v-else>
 					<TagItem

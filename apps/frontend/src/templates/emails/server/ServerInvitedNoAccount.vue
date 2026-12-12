@@ -55,7 +55,7 @@ import StyledEmail from '../shared/StyledEmail.vue'
 			>.
 		</Text>
 
-		<Section class="border-0 border-t border-solid border-divider pt-4">
+		<Section class="border-0 border-t border-divider pt-4">
 			<Text class="mb-3 mt-0 text-base font-bold">What does my role let me do?</Text>
 			<Row>
 				<Column class="pr-2 align-top">

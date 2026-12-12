@@ -100,7 +100,7 @@ onUnmounted(() => resizeObserver?.disconnect())
 		ref="container"
 		role="radiogroup"
 		:aria-label="ariaLabel"
-		class="relative h-9 items-center gap-0.5 rounded-xl border border-solid border-surface-5 p-px shadow-[0_1px_3px_rgba(0,0,0,0.15)]"
+		class="relative h-9 items-center gap-0.5 rounded-xl border border-surface-5 p-px shadow-[0_1px_3px_rgba(0,0,0,0.15)]"
 		:class="[layoutClass, { 'opacity-50': disabled }]"
 	>
 		<div

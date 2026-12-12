@@ -544,7 +544,7 @@ const router = useRouter()
 const { formatMessage } = useVIntl()
 const sidebarSectionClass = computed(() =>
 	props.variant === 'app'
-		? 'border-0 border-b-[1px] border-solid border-[--brand-gradient-border] p-4'
+		? 'border-0 border-b border-[--brand-gradient-border] p-4'
 		: 'card-surface p-4',
 )
 

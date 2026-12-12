@@ -116,7 +116,7 @@ onMounted(() => {
 <template>
 	<div class="page py-6">
 		<div
-			class="flex flex-wrap items-center justify-between gap-4 border-0 border-b-[1px] border-solid border-divider px-6 pb-6"
+			class="flex flex-wrap items-center justify-between gap-4 border-0 border-b border-divider px-6 pb-6"
 		>
 			<nuxt-link :to="`/news`">
 				<h1 class="m-0 text-3xl font-semibold hover:underline">News</h1>
@@ -173,12 +173,12 @@ onMounted(() => {
 			<ShareArticleButtons :title="article.title" :url="articleUrl" />
 			<img
 				:src="article.thumbnail"
-				class="aspect-video w-full rounded-xl border-[1px] border-solid border-button-border object-cover sm:rounded-2xl"
+				class="aspect-video w-full rounded-xl border border-button-border object-cover sm:rounded-2xl"
 				:alt="article.title"
 			/>
 			<ArticleBody :html="article.html" />
 			<h3
-				class="mb-0 mt-4 border-0 border-t-[1px] border-solid border-divider pt-4 text-base font-extrabold sm:text-lg"
+				class="mb-0 mt-4 border-0 border-t border-divider pt-4 text-base font-extrabold sm:text-lg"
 			>
 				Share this article
 			</h3>

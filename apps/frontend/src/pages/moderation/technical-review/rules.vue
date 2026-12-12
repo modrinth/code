@@ -53,9 +53,7 @@
 			</div>
 
 			<label class="font-semibold text-contrast" for="rule-expression">CEL expression</label>
-			<div
-				class="relative overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-sm"
-			>
+			<div class="relative overflow-hidden rounded-[20px] border border-surface-4 shadow-sm">
 				<component
 					:is="editorComponent"
 					v-if="editorComponent"

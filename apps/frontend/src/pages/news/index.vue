@@ -65,7 +65,7 @@ useSeoMeta({
 		<template v-if="articles && articles.length">
 			<div
 				v-if="featuredArticle"
-				class="full-width-bg brand-gradient-bg mt-6 border-0 border-y-[1px] border-solid py-4"
+				class="full-width-bg brand-gradient-bg mt-6 border-0 border-y py-4"
 			>
 				<nuxt-link
 					:to="`${featuredArticle.path}`"
@@ -75,7 +75,7 @@ useSeoMeta({
 						<div class="featured-image-container">
 							<img
 								:src="featuredArticle.thumbnail"
-								class="aspect-video w-full rounded-2xl border-[1px] border-solid border-button-border object-cover"
+								class="aspect-video w-full rounded-2xl border border-button-border object-cover"
 							/>
 						</div>
 						<div class="featured-content">

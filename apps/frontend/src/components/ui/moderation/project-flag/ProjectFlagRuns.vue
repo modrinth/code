@@ -361,9 +361,7 @@
 							>
 							<span v-if="row.error !== null" class="text-sm text-red">Error</span>
 						</summary>
-						<div
-							class="flex min-w-0 flex-col gap-4 border-0 border-t border-solid border-surface-5 p-4"
-						>
+						<div class="flex min-w-0 flex-col gap-4 border-0 border-t border-surface-5 p-4">
 							<div class="flex flex-wrap items-center justify-between gap-2 text-sm">
 								<NuxtLink
 									:to="`/project/${encodeURIComponent(row.project.slug ?? row.project.id)}`"

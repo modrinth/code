@@ -1,5 +1,5 @@
 <template>
-	<footer class="shrink-0 border-0 border-t border-solid border-divider text-sm">
+	<footer class="shrink-0 border-0 border-t border-divider text-sm">
 		<div v-if="navigationError" role="alert" class="px-3 py-2 text-red">
 			Could not change projects. Please try again
 		</div>

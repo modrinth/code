@@ -266,7 +266,7 @@ defineExpose({ openInspector })
 <template>
 	<section
 		aria-label="Shared instance"
-		class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 gap-y-2 border-0 border-t border-solid border-surface-4 px-4 py-3"
+		class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 gap-y-2 border-0 border-t border-surface-4 px-4 py-3"
 	>
 		<Avatar size="2rem" circle raised>
 			<BoxesIcon />
@@ -365,29 +365,27 @@ defineExpose({ openInspector })
 							<template v-else>None</template>
 						</dd>
 					</div>
-					<div
-						class="flex min-w-0 flex-col gap-0.5 border-0 border-l border-solid border-surface-4 px-4 py-3"
-					>
+					<div class="flex min-w-0 flex-col gap-0.5 border-0 border-l border-surface-4 px-4 py-3">
 						<dt class="text-sm font-semibold text-secondary">Content</dt>
 						<dd class="m-0 font-semibold text-contrast">
 							{{ contentPending ? 'Loading…' : contentFailed ? 'Failed to load' : contentSummary }}
 						</dd>
 					</div>
 					<div
-						class="flex min-w-0 flex-col gap-0.5 border-0 border-t border-solid border-surface-4 px-4 py-3 lg:border-l lg:border-t-0"
+						class="flex min-w-0 flex-col gap-0.5 border-0 border-t border-surface-4 px-4 py-3 lg:border-l lg:border-t-0"
 					>
 						<dt class="text-sm font-semibold text-secondary">Members</dt>
 						<dd class="m-0 font-semibold text-contrast">{{ memberSummary }}</dd>
 					</div>
 					<div
-						class="flex min-w-0 flex-col gap-0.5 border-0 border-l border-t border-solid border-surface-4 px-4 py-3 lg:border-t-0"
+						class="flex min-w-0 flex-col gap-0.5 border-0 border-l border-t border-surface-4 px-4 py-3 lg:border-t-0"
 					>
 						<dt class="text-sm font-semibold text-secondary">Owner</dt>
 						<dd class="m-0 font-semibold text-contrast">{{ ownerSummaryText }}</dd>
 					</div>
 				</dl>
 				<div
-					class="flex flex-wrap items-center gap-2 border-0 border-t border-solid border-surface-4 bg-surface-2 px-4 py-3"
+					class="flex flex-wrap items-center gap-2 border-0 border-t border-surface-4 bg-surface-2 px-4 py-3"
 				>
 					<Button v-if="contentFailed" :loading="contentFetching" @click="refetchContent()">
 						Retry loading content

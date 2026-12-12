@@ -146,7 +146,7 @@
 				:review-submission-disabled="reviewSubmissionDisabled"
 				:current-member="currentMember ?? undefined"
 				:auth="auth"
-				class="overflow-clip rounded-b-2xl border-0 border-t border-solid border-surface-4 bg-surface-2"
+				class="overflow-clip rounded-b-2xl border-0 border-t border-surface-4 bg-surface-2"
 				@update-thread="updateThread"
 			>
 				<template #actions="{ isLoading }">
@@ -162,7 +162,7 @@
 			</ConversationThread>
 			<div
 				v-else
-				class="flex items-center justify-center gap-2 rounded-b-2xl border-0 border-t border-solid border-surface-4 bg-surface-2 py-12"
+				class="flex items-center justify-center gap-2 rounded-b-2xl border-0 border-t border-surface-4 bg-surface-2 py-12"
 			>
 				<template v-if="pending">
 					<SpinnerIcon class="size-5 animate-spin" /> Loading messages

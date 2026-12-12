@@ -67,7 +67,7 @@ const isToggleLocked = computed(() => !!props.disabled || (!!props.toggleDisable
 		<div
 			v-if="$slots.expanded"
 			v-show="enabled"
-			class="disclosure-details editable-review-section relative flex flex-col gap-4 border-0 border-t border-solid border-surface-4 bg-surface-2 p-4 text-sm text-secondary"
+			class="disclosure-details editable-review-section relative flex flex-col gap-4 border-0 border-t border-surface-4 bg-surface-2 p-4 text-sm text-secondary"
 			:class="{ 'box-border min-h-14': onToggleEditing }"
 		>
 			<div v-if="editing" class="absolute right-4 top-2 flex justify-end gap-1.5">

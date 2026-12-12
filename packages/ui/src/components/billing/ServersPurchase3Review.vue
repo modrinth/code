@@ -198,7 +198,7 @@ function setInterval(newInterval: ServerBillingInterval) {
 		>
 			<img
 				v-if="flag"
-				class="aspect-[16/10] max-w-12 w-full object-cover rounded-md border-1 border-button-border border-solid"
+				class="aspect-[16/10] max-w-12 w-full object-cover rounded-md border-1 border-button-border"
 				:src="flag"
 				alt=""
 				aria-hidden="true"
@@ -225,7 +225,7 @@ function setInterval(newInterval: ServerBillingInterval) {
 					? 'bg-button-bg border-transparent'
 					: 'bg-transparent  border-button-border'
 			"
-			class="rounded-2xl active:scale-[0.98] transition-transform duration-100 border-2 border-solid p-4 flex items-center gap-2"
+			class="rounded-2xl active:scale-[0.98] transition-transform duration-100 border-2 p-4 flex items-center gap-2"
 			@click="setInterval('monthly')"
 		>
 			<RadioButtonCheckedIcon v-if="interval === 'monthly'" class="size-6 text-brand" />
@@ -245,7 +245,7 @@ function setInterval(newInterval: ServerBillingInterval) {
 					? 'bg-button-bg border-transparent'
 					: 'bg-transparent  border-button-border'
 			"
-			class="rounded-2xl active:scale-[0.98] transition-transform duration-100 border-2 border-solid p-4 flex items-center gap-2"
+			class="rounded-2xl active:scale-[0.98] transition-transform duration-100 border-2 p-4 flex items-center gap-2"
 			@click="setInterval('quarterly')"
 		>
 			<RadioButtonCheckedIcon v-if="interval === 'quarterly'" class="size-6 text-brand" />

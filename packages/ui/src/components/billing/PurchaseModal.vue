@@ -238,7 +238,7 @@
 						</span>
 					</div>
 				</div>
-				<div class="mt-4 flex justify-between border-0 border-t border-solid border-code-bg pt-4">
+				<div class="mt-4 flex justify-between border-0 border-t border-code-bg pt-4">
 					<span class="text-xl text-secondary">Total</span>
 					<div class="flex items-baseline gap-2">
 						<span class="text-2xl font-extrabold text-primary">
@@ -317,7 +317,7 @@
 						<span class="text-secondary">Tax</span>
 						<span class="text-secondary text-end">{{ formatPrice(tax, price.currency_code) }}</span>
 					</div>
-					<div class="mt-4 flex justify-between border-0 border-t border-solid border-code-bg pt-4">
+					<div class="mt-4 flex justify-between border-0 border-t border-code-bg pt-4">
 						<span class="text-lg font-bold">Today's total</span>
 						<span class="text-lg font-extrabold text-primary text-end">
 							{{ formatPrice(total, price.currency_code) }}

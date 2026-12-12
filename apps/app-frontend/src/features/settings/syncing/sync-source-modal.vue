@@ -101,7 +101,7 @@ defineExpose({ show, hide })
 		:disable-close="pending"
 		:on-after-hide="() => emit('close')"
 	>
-		<p class="m-0 border-0 border-b border-solid border-surface-5 p-6 text-primary">
+		<p class="m-0 border-0 border-b border-surface-5 p-6 text-primary">
 			{{ description }}
 		</p>
 

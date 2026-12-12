@@ -199,7 +199,7 @@
 						</div>
 						<div
 							v-if="warnings[reportType]"
-							class="flex gap-2 rounded-xl border-2 border-solid border-brand-orange bg-highlight-orange p-4 text-contrast"
+							class="flex gap-2 rounded-xl border-2 border-brand-orange bg-highlight-orange p-4 text-contrast"
 						>
 							<IssuesIcon class="h-5 w-5 shrink-0 text-orange" />
 							<div class="flex flex-col gap-2">

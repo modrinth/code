@@ -43,7 +43,7 @@
 				<div
 					v-if="showHoverGuide"
 					aria-hidden="true"
-					class="pointer-events-none absolute bottom-0 left-0 top-0 z-10 mb-[1.8rem] mt-2.5 border-0 border-l border-solid border-contrast opacity-25"
+					class="pointer-events-none absolute bottom-0 left-0 top-0 z-10 mb-[1.8rem] mt-2.5 border-0 border-l border-contrast opacity-25"
 					:style="{ transform: `translate(${hoverState.x}px, 0)` }"
 				/>
 				<div

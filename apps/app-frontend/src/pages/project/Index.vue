@@ -55,7 +55,7 @@
 		<div class="flex flex-col gap-4 p-6">
 			<div
 				v-if="projectInstallContext"
-				class="sticky top-0 z-20 -mx-6 -mt-6 rounded-tl-[--radius-xl] border-0 border-b border-solid bg-surface-1 px-6 py-4 border-surface-5"
+				class="sticky top-0 z-20 -mx-6 -mt-6 rounded-tl-[--radius-xl] border-0 border-b bg-surface-1 px-6 py-4 border-surface-5"
 			>
 				<BrowseInstallHeader :install-context="projectHeaderInstallContext" />
 			</div>
@@ -1174,6 +1174,6 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 }
 
 .project-sidebar-section {
-	@apply p-4 flex flex-col gap-2 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid;
+	@apply p-4 flex flex-col gap-2 border-0 border-b border-[--brand-gradient-border];
 }
 </style>

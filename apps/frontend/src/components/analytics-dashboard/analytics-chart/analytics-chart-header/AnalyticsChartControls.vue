@@ -53,7 +53,7 @@
 
 				<div
 					v-if="hasDisplayControls"
-					class="flex flex-col gap-1 border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+					class="flex flex-col gap-1 border-0 border-t border-surface-4 px-3 py-2.5"
 				>
 					<div class="mb-0.5 text-xs font-semibold text-secondary">
 						{{ formatMessage(analyticsChartMessages.displayControls) }}
@@ -93,9 +93,7 @@
 					</div>
 				</div>
 
-				<div
-					class="flex flex-col gap-1 border-0 border-t border-solid border-surface-4 px-3 py-2.5"
-				>
+				<div class="flex flex-col gap-1 border-0 border-t border-surface-4 px-3 py-2.5">
 					<div class="mb-0.5 text-xs font-semibold text-secondary">
 						{{ formatMessage(analyticsChartMessages.annotations) }}
 					</div>

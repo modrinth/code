@@ -2,7 +2,7 @@ button,
 input[type='button'] {
 	margin: 0;
 	padding: 0;
-	border: 0;
+	border: 0 solid transparent;
 	background: transparent;
 	color: inherit;
 	font: inherit;

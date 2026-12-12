@@ -411,7 +411,7 @@ const authorLink = computed(() =>
 					}}
 					<div class="flex gap-1 flex-wrap mt-2">
 						<template v-if="isModpack && noModpackLoader">
-							<TagItem class="border !border-solid border-surface-5 hover:no-underline">
+							<TagItem class="border border-surface-5 hover:no-underline">
 								{{ formatMessage(messages.noModpackLoader) }}
 							</TagItem>
 						</template>

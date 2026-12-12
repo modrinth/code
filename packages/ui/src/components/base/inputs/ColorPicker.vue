@@ -13,7 +13,7 @@
 		@click="toggle"
 	>
 		<span
-			class="size-full rounded-xl border border-solid border-surface-5"
+			class="size-full rounded-xl border border-surface-5"
 			:style="{ backgroundColor: model }"
 		/>
 	</button>

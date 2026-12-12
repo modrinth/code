@@ -7,9 +7,7 @@
 		</div>
 
 		<div v-else class="flex flex-col gap-6">
-			<div
-				class="flex items-center justify-between gap-4 border-0 border-b border-solid border-surface-5 pb-6"
-			>
+			<div class="flex items-center justify-between gap-4 border-0 border-b border-surface-5 pb-6">
 				<div>
 					<h3 id="auto-backups-label" class="m-0 text-lg font-semibold text-contrast">
 						{{ formatMessage(messages.autoTitle) }}

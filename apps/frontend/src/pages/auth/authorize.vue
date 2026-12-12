@@ -6,7 +6,7 @@
 	/>
 	<div
 		v-else
-		class="universal-card flex w-full max-w-[27rem] flex-col gap-6 border border-solid border-surface-5 !p-6"
+		class="universal-card flex w-full max-w-[27rem] flex-col gap-6 border border-surface-5 !p-6"
 	>
 		<div v-if="authorizationError" class="flex flex-col gap-2.5">
 			<h1 class="m-0 mx-auto text-xl font-semibold text-contrast">

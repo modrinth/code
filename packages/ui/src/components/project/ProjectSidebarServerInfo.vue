@@ -58,7 +58,7 @@
 				<TagItem
 					v-for="loader in loaders ?? []"
 					:key="`loader-${loader}`"
-					class="border !border-solid border-surface-5"
+					class="border border-surface-5"
 					:style="`--_color: var(--color-platform-${loader})`"
 				>
 					<component :is="getLoaderIcon(loader)" v-if="getLoaderIcon(loader)" />

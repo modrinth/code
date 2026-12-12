@@ -105,7 +105,7 @@
 
 @layer components {
 	.card-surface {
-		@apply rounded-2xl border border-solid border-surface-4 bg-surface-3 shadow-[shadow:var(--shadow-card)];
+		@apply rounded-2xl border border-surface-4 bg-surface-3 shadow-card;
 	}
 }
 

@@ -9,7 +9,7 @@
 			<ServerRegion v-if="minecraftServer?.region" :region="minecraftServer.region" flag-only />
 			<template v-if="hostingStatus !== undefined">
 				<TagItem
-					class="border !border-solid !font-medium w-max"
+					class="border !font-medium w-max"
 					:class="{
 						'border-green bg-highlight-green text-green': hostingStatus === 'running',
 						'border-red bg-highlight-red text-red': hostingStatus === 'stopped',

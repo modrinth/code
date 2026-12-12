@@ -567,10 +567,7 @@ const messages = defineMessages({
 							<div class="relative">
 								<Motion
 									as="div"
-									:class="[
-										'absolute inset-0 rounded-2xl border border-solid',
-										placeholderClasses[item.type],
-									]"
+									:class="['absolute inset-0 rounded-2xl border', placeholderClasses[item.type]]"
 									:initial="false"
 									:animate="{ opacity: isExpanded ? 0 : 1 }"
 									:transition="springTransition"

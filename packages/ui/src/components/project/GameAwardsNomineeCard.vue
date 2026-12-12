@@ -34,7 +34,7 @@
 			</IconButton>
 		</div>
 		<template v-if="!compact">
-			<hr class="w-full border-0 border-t border-solid border-t-[--tga-divider]" />
+			<hr class="w-full border-0 border-t border-t-[--tga-divider]" />
 			<div class="flex flex-col gap-1.5">
 				<h2 :id="titleId" class="m-0 text-lg font-semibold leading-none text-[--tga-heading]">
 					{{ formatMessage(messages.category) }}

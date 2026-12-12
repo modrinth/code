@@ -110,8 +110,7 @@ function fileItemPreview(
 			provide(TECH_REVIEW_DECISIONS_KEY, useTechReviewDecisions(computed(() => [args.file])))
 			return { args }
 		},
-		template: /* html */ `
-			<div class="w-[34rem] max-w-[calc(100vw-2rem)] rounded-xl border border-solid border-surface-5 bg-surface-2 p-1.5" data-file-item-preview>
+		template: /* html */ `<div class="w-[34rem] max-w-[calc(100vw-2rem)] rounded-xl border border-surface-5 bg-surface-2 p-1.5" data-file-item-preview>
 				<FileItem v-bind="args" />
 			</div>
 		`,

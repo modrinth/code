@@ -93,15 +93,11 @@ const toTransparent = computed(() => {
 				{{ project.description }}
 			</p>
 			<div class="flex items-center gap-2 text-sm text-secondary font-semibold mt-auto">
-				<div
-					class="flex items-center gap-1 pr-2 border-0 border-r-[1px] border-solid border-button-border"
-				>
+				<div class="flex items-center gap-1 pr-2 border-0 border-r border-button-border">
 					<DownloadIcon />
 					{{ formatCompactNumber(project.downloads) }}
 				</div>
-				<div
-					class="flex items-center gap-1 pr-2 border-0 border-r-[1px] border-solid border-button-border"
-				>
+				<div class="flex items-center gap-1 pr-2 border-0 border-r border-button-border">
 					<HeartIcon />
 					{{ formatCompactNumber(project.follows) }}
 				</div>

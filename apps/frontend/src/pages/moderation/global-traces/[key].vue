@@ -28,7 +28,7 @@
 						</h2>
 						<span
 							v-if="latestLocalTrace"
-							class="rounded-full border border-solid px-2.5 py-1 text-sm font-medium capitalize"
+							class="rounded-full border px-2.5 py-1 text-sm font-medium capitalize"
 							:class="getSeverityBadgeColor(latestLocalTrace.severity)"
 						>
 							{{ latestLocalTrace.severity }}
@@ -55,7 +55,7 @@
 			</div>
 
 			<div
-				class="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-divider pt-3"
+				class="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-divider pt-3"
 			>
 				<p class="m-0 text-sm text-secondary">
 					{{ pageStart }}-{{ pageEnd }} of {{ trace.local_trace_count }} local traces

@@ -11,7 +11,7 @@
 					<div v-else>
 						<div v-if="content.kind === 'vanilla'" class="flex items-center gap-1.5">
 							<div
-								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-solid border-surface-5 bg-surface-4 font-medium"
+								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-surface-5 bg-surface-4 font-medium"
 							>
 								<BoxIcon class="h-4 w-4 shrink-0 text-secondary" />
 							</div>
@@ -23,7 +23,7 @@
 							class="flex items-center gap-1.5"
 						>
 							<div
-								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-solid border-surface-5 bg-surface-4 font-medium"
+								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-surface-5 bg-surface-4 font-medium"
 							>
 								<PackageIcon class="h-4 w-4 shrink-0 text-secondary" />
 							</div>
@@ -31,7 +31,7 @@
 						</div>
 						<div v-else class="flex items-center gap-1.5">
 							<div
-								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-solid border-surface-5 bg-surface-4 font-medium"
+								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-surface-5 bg-surface-4 font-medium"
 							>
 								<PackagePlusIcon class="h-4 w-4 shrink-0 text-secondary" />
 							</div>
@@ -103,7 +103,7 @@
 							/>
 							<div
 								v-else
-								class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-surface-3"
+								class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-surface-5 bg-surface-3"
 							>
 								<PackagePlusIcon class="h-10 w-10 shrink-0 text-secondary" />
 							</div>

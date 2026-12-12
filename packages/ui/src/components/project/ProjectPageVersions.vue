@@ -165,7 +165,7 @@
 		<template #cell-platforms="{ row: version }">
 			<div class="flex min-w-0 w-full max-w-[12rem] flex-wrap gap-1">
 				<template v-if="version.noModLoader">
-					<TagItem class="w-fit max-w-full truncate border !border-solid border-surface-5">
+					<TagItem class="w-fit max-w-full truncate border border-surface-5">
 						<span class="min-w-0 truncate">No mod loader</span>
 					</TagItem>
 				</template>
@@ -363,7 +363,7 @@
 								</template>
 							</FloatingMenu>
 							<template v-if="version.noModLoader">
-								<TagItem class="border !border-solid border-surface-5"> No mod loader </TagItem>
+								<TagItem class="border border-surface-5"> No mod loader </TagItem>
 							</template>
 							<template v-else>
 								<TagItem

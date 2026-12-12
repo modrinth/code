@@ -41,7 +41,7 @@
 
 			<div class="flex flex-col">
 				<div
-					class="flex flex-row justify-between border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2"
+					class="flex flex-row justify-between border-0 !border-b-[2px] border-divider p-1.5 md:p-2"
 				>
 					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
 						><span
@@ -59,7 +59,7 @@
 				<div
 					v-for="(date, i) in dateSegments"
 					:key="date.date"
-					class="flex flex-row justify-between border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2"
+					class="flex flex-row justify-between border-0 !border-b-[2px] border-divider p-1.5 md:p-2"
 				>
 					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base">
 						<span

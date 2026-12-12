@@ -14,7 +14,7 @@
 		@click="toggle"
 	>
 		<span
-			class="aspect-square flex shrink-0 items-center justify-center border-[1px] border-solid"
+			class="aspect-square flex shrink-0 items-center justify-center border"
 			:class="[
 				color === 'white'
 					? {
