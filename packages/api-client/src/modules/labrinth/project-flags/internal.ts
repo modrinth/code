@@ -198,11 +198,14 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
-	/** Downloads the complete data of a run, including every project scan result. */
+	/**
+	 * Downloads the complete data of a run, including every project scan result.
+	 * Large runs return every result in one response, so this uses a longer timeout than the default.
+	 */
 	public async exportRun(id: string): Promise<ProjectFlagRunExport> {
 		return this.client.request<ProjectFlagRunExport>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/json`,
-			{ api: 'labrinth', version: 'internal', method: 'GET' },
+			{ api: 'labrinth', version: 'internal', method: 'GET', timeout: 120_000 },
 		)
 	}
 
