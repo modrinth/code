@@ -1,6 +1,6 @@
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
 import { CheckIcon, XIcon } from '@modrinth/assets'
-import type { DropdownFilterBarCategory } from '@modrinth/ui'
+import type { ComboboxOption, DropdownFilterBarCategory } from '@modrinth/ui'
 import type { Component } from 'vue'
 import type { LocationQuery } from 'vue-router'
 
@@ -23,6 +23,44 @@ export const reviewLabels: Record<ReviewLabel['review_outcome'], string> = {
 	approved: 'Approved',
 }
 export const reviewOrder = Object.keys(reviewLabels) as ReviewLabel['review_outcome'][]
+
+export type ReviewFilter = ReviewLabel['review_outcome'] | 'all'
+
+export const reviewFilterOptions: ComboboxOption<ReviewFilter>[] = [
+	{ value: 'all', label: 'All reviews' },
+	...reviewOrder.map((value) => ({ value, label: `Review: ${reviewLabels[value]}` })),
+]
+
+/** The review outcome filter on the Rules and Flags tabs, kept in the URL under the same `filter_review` key as the Projects tab's review filter. */
+export function useReviewFilter() {
+	const route = useRoute()
+	const router = useRouter()
+	return computed<ReviewFilter>({
+		get: () => {
+			const [value] = filtersFromQuery(route.query).review ?? []
+			return reviewOrder.find((review) => review === value) ?? 'all'
+		},
+		set: (value) =>
+			router.replace({
+				query: {
+					...route.query,
+					[`${FILTER_QUERY_PREFIX}review`]: value === 'all' ? undefined : value,
+				},
+				hash: route.hash,
+			}),
+	})
+}
+
+/** Rows whose recorded review matches the filter; every row for 'all'. */
+export function rowsWithReview(
+	rows: readonly ProjectFlagRunResult[],
+	labels: ReadonlyMap<string, ReviewLabel>,
+	review: ReviewFilter,
+) {
+	return review === 'all'
+		? rows
+		: rows.filter((row) => labels.get(row.project.id)?.review_outcome === review)
+}
 
 export const matchStyles: Record<ReviewMatch, { label: string; icon: Component; class: string }> = {
 	let_through: { label: 'Let through', icon: XIcon, class: 'text-red' },

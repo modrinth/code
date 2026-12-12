@@ -67,75 +67,22 @@ export function spacedColumns(columns: TableColumn[]): TableColumn[] {
 	)
 }
 
-/** How often a rule or flag fires, and how that lines up with recorded reviews. */
+/** How often a rule or flag fires. */
 export type CardStats = {
 	flagged: number
 	/** Flagged at the run's own thresholds. */
 	original: number
-	/** Projects that reached the rule or flag, flagged or not. */
-	candidates: number
-	/** Flagged projects with a recorded review. */
-	reviewed: number
-	/** Flagged projects that moderators rejected or withheld. */
-	restricted: number
-	/** Flagged projects that nothing else flags. */
-	unique: number
-	/** Of those, the ones moderators approved. */
-	uniqueApproved: number
 }
 
 export function emptyStats(): CardStats {
-	return {
-		flagged: 0,
-		original: 0,
-		candidates: 0,
-		reviewed: 0,
-		restricted: 0,
-		unique: 0,
-		uniqueApproved: 0,
-	}
+	return { flagged: 0, original: 0 }
 }
 
-export function countFlagged(
-	stats: CardStats,
-	review: ReviewLabel['review_outcome'] | undefined,
-	unique: boolean,
-) {
-	stats.flagged++
-	if (review) {
-		stats.reviewed++
-		if (review !== 'approved') stats.restricted++
-	}
-	if (unique) {
-		stats.unique++
-		if (review === 'approved') stats.uniqueApproved++
-	}
-}
-
-/** Share of reviewed, flagged projects that moderators rejected or withheld; null with none reviewed. */
-export function precision(stats: CardStats) {
-	return stats.reviewed ? stats.restricted / stats.reviewed : null
-}
-
-/** Orders rule or flag cards by a sort key, leaving cards without a precision last. */
+/** Orders rule or flag cards by a sort key. */
 export function compareCards(
-	key: 'flagged' | 'precision' | 'unique' | 'name',
+	key: 'flagged' | 'name',
 	a: { stats: CardStats },
 	b: { stats: CardStats },
 ) {
-	switch (key) {
-		case 'flagged':
-			return b.stats.flagged - a.stats.flagged
-		case 'unique':
-			return b.stats.unique - a.stats.unique
-		case 'precision': {
-			const precisionA = precision(a.stats)
-			const precisionB = precision(b.stats)
-			if (precisionA === null || precisionB === null)
-				return Number(precisionA === null) - Number(precisionB === null)
-			return precisionA - precisionB
-		}
-		case 'name':
-			return 0
-	}
+	return key === 'flagged' ? b.stats.flagged - a.stats.flagged : 0
 }

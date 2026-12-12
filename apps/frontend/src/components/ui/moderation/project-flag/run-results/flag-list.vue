@@ -11,6 +11,13 @@
 				clearable
 			/>
 			<Combobox v-model="sort" :options="sortOptions" class="!w-56" aria-label="Sort flags" />
+			<Combobox
+				v-if="labels.size"
+				v-model="review"
+				:options="reviewFilterOptions"
+				class="!w-56"
+				aria-label="Filter by review outcome"
+			/>
 			<span role="status" class="text-sm font-medium text-secondary">
 				{{ plural(visibleFlags.length, 'flag') }}
 			</span>
@@ -46,7 +53,7 @@
 					/>
 				</template>
 				<template #stats>
-					<CardStats :stats="flag.stats" noun="flag" />
+					<CardStats :stats="flag.stats" :total="filteredRows.length" />
 				</template>
 				<ProjectTable :rows="flag.projects" empty-message="No projects have this flag." />
 			</ExpandableCard>
@@ -65,12 +72,12 @@ import CardStats from './card-stats.vue'
 import {
 	type CardStats as Stats,
 	compareCards,
-	countFlagged,
 	emptyStats,
 	injectRunResults,
 	plural,
 } from './context'
 import ExpandableCard from './expandable-card.vue'
+import { reviewFilterOptions, rowsWithReview, useReviewFilter } from './project-filters'
 import ProjectTable from './project-table.vue'
 
 const props = defineProps<{
@@ -82,8 +89,13 @@ const props = defineProps<{
 const { labels } = injectRunResults()
 
 const search = ref('')
-type SortKey = 'flagged' | 'precision' | 'unique' | 'name'
-const sort = ref<SortKey>(labels.value.size ? 'precision' : 'flagged')
+const review = useReviewFilter()
+const filteredRows = computed(() => rowsWithReview(props.rows, labels.value, review.value))
+const filteredOriginalRows = computed(() =>
+	rowsWithReview(props.originalRows, labels.value, review.value),
+)
+type SortKey = 'flagged' | 'name'
+const sort = ref<SortKey>('flagged')
 const expanded = ref(new Set<string>())
 
 function toggle(id: string) {
@@ -110,9 +122,7 @@ const flags = computed<FlagRow[]>(() => {
 			outcomeSet: Set<TuningOutcome>
 		}
 	>()
-	for (const row of props.rows) {
-		const review = labels.value.get(row.project.id)?.review_outcome
-		const keys = new Set(row.effective_flags.map((flag) => flag.key))
+	for (const row of filteredRows.value) {
 		for (const flag of row.effective_flags) {
 			let entry = byKey.get(flag.key)
 			if (!entry) {
@@ -129,21 +139,15 @@ const flags = computed<FlagRow[]>(() => {
 			if (entry.projects.at(-1) === row) continue
 			entry.outcomeSet.add(draftOutcome(flag))
 			entry.projects.push(row)
-			countFlagged(entry.stats, review, keys.size === 1)
+			entry.stats.flagged++
 		}
-		const candidates = new Set<string>()
 		for (const rule of Object.values(row.rules)) {
 			for (const flag of rule.flags) {
 				byKey.get(flag.key)?.rules.add(rule.name ?? 'Deleted rule')
-				candidates.add(flag.key)
 			}
 		}
-		for (const key of candidates) {
-			const entry = byKey.get(key)
-			if (entry) entry.stats.candidates++
-		}
 	}
-	for (const row of props.originalRows) {
+	for (const row of filteredOriginalRows.value) {
 		for (const key of new Set(row.effective_flags.map((flag) => flag.key))) {
 			const entry = byKey.get(key)
 			if (entry) entry.stats.original++
@@ -161,9 +165,7 @@ const flags = computed<FlagRow[]>(() => {
 })
 
 const sortOptions = computed<ComboboxOption<SortKey>[]>(() => [
-	...(labels.value.size ? [{ value: 'precision' as const, label: 'Lowest precision' }] : []),
 	{ value: 'flagged', label: 'Most flagged' },
-	{ value: 'unique', label: 'Most unique impact' },
 	{ value: 'name', label: 'Name (A–Z)' },
 ])
 
