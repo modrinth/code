@@ -2024,9 +2024,6 @@
   "dashboard.revenue.available-now": {
     "message": "Ya disponible"
   },
-  "dashboard.revenue.balance": {
-    "message": "Balance"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Los ingresos estimados pueden estar sujetos a cambios hasta que estén disponibles."
   },

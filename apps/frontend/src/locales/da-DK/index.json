@@ -1298,9 +1298,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tilgængelige nu"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg2": {
     "message": "Klik for at læse hvordan Modrinth håndtere din omsætning."
   },

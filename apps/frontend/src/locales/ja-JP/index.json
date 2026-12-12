@@ -2027,9 +2027,6 @@
   "dashboard.revenue.available-now": {
     "message": "現在出金可能"
   },
-  "dashboard.revenue.balance": {
-    "message": "残高"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "推定収益額は、利用可能になるまで変更される場合があります。"
   },

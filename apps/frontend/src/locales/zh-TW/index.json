@@ -2030,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "可提領"
   },
-  "dashboard.revenue.balance": {
-    "message": "餘額"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "預估收益在開放領取前可能有所變動。"
   },

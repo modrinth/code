@@ -2024,9 +2024,6 @@
   "dashboard.revenue.available-now": {
     "message": "Dostępne teraz"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Szacunkowe przychody mogą ulec zmianie do momentu ich udostępnienia."
   },

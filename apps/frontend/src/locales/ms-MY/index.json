@@ -1493,9 +1493,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tersedia sekarang"
   },
-  "dashboard.revenue.balance": {
-    "message": "Baki"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Anggaran hasil pendapatan mungkin tertakluk kepada perubahan sehingga ia tersedia."
   },

@@ -1244,9 +1244,6 @@
   "dashboard.revenue.available-now": {
     "message": "זמין כעת"
   },
-  "dashboard.revenue.balance": {
-    "message": "יתרה"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "ההכנסה המשוערת עשויה להשתנות עד שתהיה זמינה."
   },
