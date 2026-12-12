@@ -8,8 +8,8 @@ use super::{
 use crate::env::ENV;
 use crate::test::asserts::assert_status;
 use crate::test::setup;
-use actix_http::header::{AUTHORIZATION, HeaderName, HeaderValue};
-use actix_http::{HttpMessage, StatusCode};
+use actix_http::StatusCode;
+use actix_http::header::{HeaderName, HeaderValue};
 use actix_web::dev::ServiceResponse;
 use futures::Future;
 
@@ -177,21 +177,11 @@ where
 
 /// Recording session activity needs the client IP, which test requests lack.
 /// The rate limit bypass key skips that recording, as it does for the
-/// frontend's server-side requests.
+/// frontend's server-side requests. It is set on every request because some
+/// routes take the session token from the body rather than a header.
 fn skip_session_activity_recording(
     mut req: actix_http::Request,
 ) -> actix_http::Request {
-    let is_session = req
-        .headers()
-        .get(AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|token| {
-            token.trim_start_matches("Bearer ").starts_with("mra_")
-        });
-    if !is_session {
-        return req;
-    }
-
     req.headers_mut().insert(
         HeaderName::from_static("x-ratelimit-key"),
         HeaderValue::from_str(&ENV.RATE_LIMIT_IGNORE_KEY)
