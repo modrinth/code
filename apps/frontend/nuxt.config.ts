@@ -229,20 +229,6 @@ export default defineNuxtConfig({
 			},
 		},
 	},
-	floatingVue: {
-		themes: {
-			'ribbit-popout': {
-				$extend: 'dropdown',
-				placement: 'bottom-end',
-				instantMove: true,
-				distance: 8,
-			},
-			'dismissable-prompt': {
-				$extend: 'dropdown',
-				placement: 'bottom-start',
-			},
-		},
-	},
 	nitro: {
 		rollupConfig: {
 			// @ts-expect-error because of rolldown-vite - completely fine though

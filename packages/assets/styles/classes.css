@@ -235,15 +235,12 @@ a:not(.no-click-animation):active:not(a:not(.no-click-animation):disabled) {
 }
 
 .v-popper--theme-dropdown,
-.v-popper--theme-dropdown.v-popper--theme-ribbit-popout,
 .v-popper--theme-analytics-controls-menu {
 	--_popper-arrow-bg: var(--surface-3);
 	--_popper-arrow-border: var(--surface-5);
 }
 .v-popper--theme-dropdown.v-popper__inner,
 .v-popper--theme-dropdown .v-popper__inner,
-.v-popper--theme-dropdown.v-popper--theme-ribbit-popout.v-popper__inner,
-.v-popper--theme-dropdown.v-popper--theme-ribbit-popout .v-popper__inner,
 .v-popper--theme-analytics-controls-menu.v-popper__inner,
 .v-popper--theme-analytics-controls-menu .v-popper__inner {
 	border: 1px solid var(--surface-5);
