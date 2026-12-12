@@ -1028,13 +1028,21 @@ fn can_access_ourselves(path: &Path, permission: PermissionType) -> bool {
     !result.is_err_and(|err| err.kind() == ErrorKind::PermissionDenied)
 }
 
+#[derive(PartialEq, Eq, Hash)]
 struct ExplicitAce {
     ace_type: u32,
     flags: u32,
     mask: u32,
 }
 
-/// Finds the entries for an AppContainer in an ACL, other than inherited ones.
+impl ExplicitAce {
+    fn is_inherit(&self) -> bool {
+        (self.flags & OBJECT_INHERIT_ACE.0) != 0
+            || (self.flags & CONTAINER_INHERIT_ACE.0) != 0
+    }
+}
+
+/// Finds the entries for an AppContainer in an ACL from path, other than inherited ones.
 fn find_explicit_aces(
     app_container: &PSID,
     path: &Path,
@@ -1063,6 +1071,15 @@ fn find_explicit_aces(
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(descriptor.0))) };
     }
+
+    find_explicit_aces_for_acl(app_container, acl)
+}
+
+/// Finds the entries for an AppContainer in an ACL, other than inherited ones.
+fn find_explicit_aces_for_acl(
+    app_container: &PSID,
+    acl: *mut ACL,
+) -> Result<Vec<ExplicitAce>> {
     let Some(acl_ref) = (unsafe { acl.as_ref() }) else {
         return Ok(Vec::new());
     };
@@ -1099,6 +1116,34 @@ fn find_explicit_aces(
         }
     }
     Ok(aces)
+}
+
+/// Determine if an ACL change requires propagation by checking if an added or removed
+/// ace has the inherit flag set
+fn should_propagate_acl_change(
+    app_container: &PSID,
+    old_acl: *mut ACL,
+    new_acl: *mut ACL,
+    recursive_when_no_entry: bool,
+) -> Result<bool> {
+    let old_aces = find_explicit_aces_for_acl(app_container, old_acl)?
+        .into_iter()
+        .collect::<HashSet<_>>();
+    let new_aces = find_explicit_aces_for_acl(app_container, new_acl)?
+        .into_iter()
+        .collect::<HashSet<_>>();
+
+    for changed in old_aces.symmetric_difference(&new_aces) {
+        if changed.is_inherit() {
+            return Ok(true);
+        }
+    }
+
+    if old_aces.is_empty() {
+        Ok(recursive_when_no_entry)
+    } else {
+        Ok(false)
+    }
 }
 
 /// Checks for an entry that exactly matches what [`set_acl`] would add.
@@ -1210,7 +1255,14 @@ fn set_acl(
         encoded_path,
         old_descriptor,
         new_acl,
-        ea.grfInheritance != NO_INHERITANCE,
+        ea.grfInheritance != NO_INHERITANCE
+            || should_propagate_acl_change(
+                app_container,
+                old_acl,
+                new_acl,
+                false,
+            )
+            .unwrap_or(true),
     )?;
 
     if err != ERROR_SUCCESS {
@@ -1481,49 +1533,13 @@ fn remove_from_acl(
             )
         }
     } else {
-        // Determine if ACL modification should be recursive or not
-        // Looks for an existing ACL matching the appcontainer sid with OBJECT_INHERIT_ACE or CONTAINER_INHERIT_ACE set
-        // Technically, this could be smarter by comparing the new acl to the old acl and seeing if anything with
-        // inheritance actually changed, but this is fine for our purposes
-        // If there is no ACL matching the app container, recursive remains set to recursive_when_no_entry
-        let mut recursive = recursive_when_no_entry;
-        if let Some(acl_ref) = unsafe { old_acl.as_ref() } {
-            for index in 0..acl_ref.AceCount {
-                let mut ace = std::ptr::null_mut();
-                unsafe { GetAce(old_acl, u32::from(index), &raw mut ace)? };
-                let header = unsafe { ace.cast::<ACE_HEADER>().read() };
-                let ace_type = u32::from(header.AceType);
-                let flags = u32::from(header.AceFlags);
-
-                if flags & INHERITED_ACE.0 != 0 {
-                    continue;
-                }
-
-                let sid = match ace_type {
-                    ACCESS_ALLOWED_ACE_TYPE => {
-                        let ace = ace.cast::<ACCESS_ALLOWED_ACE>();
-                        unsafe { &raw mut (*ace).SidStart }
-                    }
-                    ACCESS_DENIED_ACE_TYPE => {
-                        let ace = ace.cast::<ACCESS_DENIED_ACE>();
-                        unsafe { &raw mut (*ace).SidStart }
-                    }
-                    _ => continue,
-                };
-                if unsafe { EqualSid(PSID(sid.cast()), *app_container) }.is_ok()
-                {
-                    if (flags & OBJECT_INHERIT_ACE.0) == 0
-                        && (flags & CONTAINER_INHERIT_ACE.0) == 0
-                    {
-                        recursive = false;
-                    } else {
-                        recursive = true;
-                        break;
-                    }
-                }
-            }
-        }
-
+        let recursive = should_propagate_acl_change(
+            app_container,
+            old_acl,
+            new_acl,
+            recursive_when_no_entry,
+        )
+        .unwrap_or(true);
         apply_new_acl_to_path(encoded_path, old_descriptor, new_acl, recursive)?
     };
 
