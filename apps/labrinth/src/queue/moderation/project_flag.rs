@@ -287,7 +287,7 @@ pub struct FlagUser {
     /// Other directly user-owned projects; excludes the evaluated project.
     pub projects: Vec<ProjectWithThread>,
     /// Ban status from the shared instances service, or null if the service
-    /// is not configured.
+    /// is not configured or the lookup failed.
     pub shared_instances_blacklist: Option<SharedInstancesBlacklist>,
     /// Projects the user is a member of which are in review or rejected and
     /// whose most recent technical review verdict was `unsafe`, i.e. which
@@ -313,14 +313,30 @@ struct UserModeration {
     tech_review_flagged_projects: Vec<FlaggedProject>,
 }
 
-/// Returns `None` when the shared instances service is not configured.
+/// Returns `None` when the shared instances service is not configured or the
+/// lookup fails, so that an unavailable service does not block flag
+/// evaluation.
 async fn shared_instances_blacklist(
     user_id: ariadne::ids::UserId,
-) -> Result<Option<SharedInstancesBlacklist>> {
+) -> Option<SharedInstancesBlacklist> {
     if ENV.SHARED_INSTANCES_URL.is_empty() {
-        return Ok(None);
+        return None;
     }
-    let status = HTTP_CLIENT
+    match fetch_shared_instances_blacklist(user_id).await {
+        Ok(status) => Some(status),
+        Err(error) => {
+            tracing::warn!(
+                "failed to fetch shared instances blacklist status for user {user_id}: {error:#}"
+            );
+            None
+        }
+    }
+}
+
+async fn fetch_shared_instances_blacklist(
+    user_id: ariadne::ids::UserId,
+) -> Result<SharedInstancesBlacklist> {
+    HTTP_CLIENT
         .get(format!(
             "{}/v1/blacklist/{user_id}",
             ENV.SHARED_INSTANCES_URL
@@ -332,8 +348,7 @@ async fn shared_instances_blacklist(
         .context("fetching shared instances blacklist status")?
         .json::<SharedInstancesBlacklist>()
         .await
-        .context("decoding shared instances blacklist status")?;
-    Ok(Some(status))
+        .context("decoding shared instances blacklist status")
 }
 
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
@@ -761,18 +776,16 @@ impl ProjectFlagEngine {
             )
             .map(|user_id| async move {
                 let (shared_instances_blacklist, tech_review_flagged_projects) =
-                    tokio::try_join!(
+                    tokio::join!(
                         shared_instances_blacklist(user_id.into()),
-                        async {
-                            user_flagged_projects(
-                                user_id,
-                                &*self.ro_pool,
-                                &self.redis,
-                            )
-                            .await
-                            .map_err(|error| anyhow!("{error}"))
-                        },
-                    )?;
+                        user_flagged_projects(
+                            user_id,
+                            &*self.ro_pool,
+                            &self.redis,
+                        ),
+                    );
+                let tech_review_flagged_projects = tech_review_flagged_projects
+                    .map_err(|error| anyhow!("{error}"))?;
                 anyhow::Ok((
                     user_id,
                     UserModeration {
