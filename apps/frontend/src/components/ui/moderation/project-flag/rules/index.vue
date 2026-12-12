@@ -312,10 +312,27 @@ const nameCollator = new Intl.Collator('en', { sensitivity: 'base' })
 const ruleSearch = computed(
 	() => new Fuse(rules.value, { keys: ['name', 'id'], threshold: 0.3, ignoreLocation: true }),
 )
+const searchTerm = computed(() => search.value?.trim() ?? '')
+let sortBeforeSearch: { column: string | undefined; direction: SortDirection } | undefined
+
+watch(
+	() => !!searchTerm.value,
+	(searching) => {
+		if (searching) {
+			sortBeforeSearch = { column: sortColumn.value, direction: sortDirection.value }
+			sortColumn.value = undefined
+		} else if (sortBeforeSearch && sortColumn.value === undefined) {
+			sortColumn.value = sortBeforeSearch.column
+			sortDirection.value = sortBeforeSearch.direction
+		}
+	},
+)
+
 const visibleRules = computed<RuleRow[]>(() => {
-	const term = search.value?.trim()
+	const term = searchTerm.value
 	const matches = term ? ruleSearch.value.search(term).map(({ item }) => item) : rules.value
 	const column = sortColumn.value
+	if (!column) return matches
 	const direction = sortDirection.value === 'asc' ? 1 : -1
 	return [...matches].sort((a, b) => {
 		const byName = nameCollator.compare(a.name, b.name)
