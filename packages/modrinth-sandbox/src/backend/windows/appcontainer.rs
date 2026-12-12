@@ -1206,7 +1206,30 @@ fn set_acl(
         }
     }
 
-    let err = if ea.grfInheritance == NO_INHERITANCE {
+    let err = apply_new_acl_to_path(
+        encoded_path,
+        old_descriptor,
+        new_acl,
+        ea.grfInheritance != NO_INHERITANCE,
+    )?;
+
+    if err != ERROR_SUCCESS {
+        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
+            err.0,
+        ))
+        .into());
+    }
+
+    Ok(())
+}
+
+fn apply_new_acl_to_path(
+    encoded_path: Vec<u16>,
+    old_descriptor: PSECURITY_DESCRIPTOR,
+    new_acl: *mut ACL,
+    recursive: bool,
+) -> Result<windows::Win32::Foundation::WIN32_ERROR, anyhow::Error> {
+    let err = if !recursive {
         // We use SetFileSecurityW (obsolete) instead of SetNamedSecurityInfoW (recommended)
         // because SetFileSecurityW doesn't automatically propagate changes to children.
         // Ideally SetNamedSecurityInfoW would realize that the changes don't affect the
@@ -1282,15 +1305,7 @@ fn set_acl(
             )
         }
     };
-
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
-
-    Ok(())
+    Ok(err)
 }
 
 fn set_registry_acl(app_container: &PSID, path: &Path) -> Result<()> {
@@ -1370,6 +1385,7 @@ fn revoke_grant(app_container: &PSID, grant: &Grant) -> Result<()> {
         app_container,
         Path::new(&grant.path),
         object_type(grant.kind),
+        grant.permission != PermissionType::Traverse,
     )
 }
 
@@ -1394,6 +1410,7 @@ fn remove_from_acl(
     app_container: &PSID,
     path: &Path,
     object_type: SE_OBJECT_TYPE,
+    recursive_when_no_entry: bool,
 ) -> Result<()> {
     let encoded_path = path
         .as_os_str()
@@ -1427,18 +1444,17 @@ fn remove_from_acl(
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
     }
 
-    let mut access = EXPLICIT_ACCESS_W::default();
-    access.grfAccessMode = REVOKE_ACCESS;
-    access.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
-    access.Trustee.pMultipleTrustee = std::ptr::null_mut();
-    access.Trustee.ptstrName = PWSTR(app_container.0 as *mut u16);
-    access.Trustee.TrusteeForm = TRUSTEE_IS_SID;
-    access.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
+    let mut ea = EXPLICIT_ACCESS_W::default();
+    ea.grfAccessMode = REVOKE_ACCESS;
+    ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
+    ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
+    ea.Trustee.ptstrName = PWSTR(app_container.0 as *mut u16);
+    ea.Trustee.TrusteeForm = TRUSTEE_IS_SID;
+    ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
 
     let mut new_acl = std::ptr::null_mut();
-    let err = unsafe {
-        SetEntriesInAclW(Some(&[access]), Some(old_acl), &mut new_acl)
-    };
+    let err =
+        unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
     if new_acl.is_null() {
         return Err(Error::new(ErrorKind::Other, "new acl was null").into());
     }
@@ -1452,17 +1468,65 @@ fn remove_from_acl(
         .into());
     }
 
-    let err = unsafe {
-        SetNamedSecurityInfoW(
-            PCWSTR(encoded_path.as_ptr()),
-            object_type,
-            DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(new_acl),
-            None,
-        )
+    let err = if object_type != SE_FILE_OBJECT {
+        unsafe {
+            SetNamedSecurityInfoW(
+                PCWSTR(encoded_path.as_ptr()),
+                object_type,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(new_acl),
+                None,
+            )
+        }
+    } else {
+        // Determine if ACL modification should be recursive or not
+        // Looks for an existing ACL matching the appcontainer sid with OBJECT_INHERIT_ACE or CONTAINER_INHERIT_ACE set
+        // Technically, this could be smarter by comparing the new acl to the old acl and seeing if anything with
+        // inheritance actually changed, but this is fine for our purposes
+        // If there is no ACL matching the app container, recursive remains set to recursive_when_no_entry
+        let mut recursive = recursive_when_no_entry;
+        if let Some(acl_ref) = unsafe { old_acl.as_ref() } {
+            for index in 0..acl_ref.AceCount {
+                let mut ace = std::ptr::null_mut();
+                unsafe { GetAce(old_acl, u32::from(index), &raw mut ace)? };
+                let header = unsafe { ace.cast::<ACE_HEADER>().read() };
+                let ace_type = u32::from(header.AceType);
+                let flags = u32::from(header.AceFlags);
+
+                if flags & INHERITED_ACE.0 != 0 {
+                    continue;
+                }
+
+                let sid = match ace_type {
+                    ACCESS_ALLOWED_ACE_TYPE => {
+                        let ace = ace.cast::<ACCESS_ALLOWED_ACE>();
+                        unsafe { &raw mut (*ace).SidStart }
+                    }
+                    ACCESS_DENIED_ACE_TYPE => {
+                        let ace = ace.cast::<ACCESS_DENIED_ACE>();
+                        unsafe { &raw mut (*ace).SidStart }
+                    }
+                    _ => continue,
+                };
+                if unsafe { EqualSid(PSID(sid.cast()), *app_container) }.is_ok()
+                {
+                    if (flags & OBJECT_INHERIT_ACE.0) == 0
+                        && (flags & CONTAINER_INHERIT_ACE.0) == 0
+                    {
+                        recursive = false;
+                    } else {
+                        recursive = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        apply_new_acl_to_path(encoded_path, old_descriptor, new_acl, recursive)?
     };
+
     if err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND {
         return Ok(());
     }
@@ -1588,7 +1652,9 @@ pub fn run_helper(
 
     for path in std::env::split_paths(remove_paths.as_os_str()) {
         if !path.as_os_str().is_empty() {
-            if let Err(err) = remove_from_acl(&psid, &path, SE_FILE_OBJECT) {
+            if let Err(err) =
+                remove_from_acl(&psid, &path, SE_FILE_OBJECT, true)
+            {
                 tracing::warn!(
                     "unable to revoke sandbox access from {path:?}: {err:#}"
                 );
