@@ -1,7 +1,7 @@
 import type { ProjectFlagRunResult } from '@modrinth/api-client'
 import { CheckIcon, XIcon } from '@modrinth/assets'
 import type { ComboboxOption, DropdownFilterBarCategory } from '@modrinth/ui'
-import type { Component } from 'vue'
+import type { Component, Ref } from 'vue'
 import type { LocationQuery } from 'vue-router'
 
 import { issueTitles } from '../issue-titles'
@@ -31,23 +31,14 @@ export const reviewFilterOptions: ComboboxOption<ReviewFilter>[] = [
 	...reviewOrder.map((value) => ({ value, label: `Review: ${reviewLabels[value]}` })),
 ]
 
-/** The review outcome filter on the Rules and Flags tabs, kept in the URL under the same `filter_review` key as the Projects tab's review filter. */
-export function useReviewFilter() {
-	const route = useRoute()
-	const router = useRouter()
+/** The review outcome picked in the Rules and Flags tabs, stored as the same `review` filter the Projects tab uses. */
+export function reviewFilterModel(filters: Ref<ProjectFilters>) {
 	return computed<ReviewFilter>({
-		get: () => {
-			const [value] = filtersFromQuery(route.query).review ?? []
-			return reviewOrder.find((review) => review === value) ?? 'all'
+		get: () => reviewOrder.find((review) => review === filters.value.review?.[0]) ?? 'all',
+		set: (value) => {
+			const { review: _, ...rest } = filters.value
+			filters.value = value === 'all' ? rest : { ...rest, review: [value] }
 		},
-		set: (value) =>
-			router.replace({
-				query: {
-					...route.query,
-					[`${FILTER_QUERY_PREFIX}review`]: value === 'all' ? undefined : value,
-				},
-				hash: route.hash,
-			}),
 	})
 }
 

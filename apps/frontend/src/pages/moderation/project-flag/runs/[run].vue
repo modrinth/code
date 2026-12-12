@@ -29,14 +29,7 @@
 			<Button @click="refetchRun()">Try again</Button>
 		</div>
 		<ProjectFlagRunActions v-else v-slot="{ runOptions, busy }" @deleted="returnToRuns">
-			<ProjectFlagRunResults
-				:key="resultRun.id"
-				:run="resultRun"
-				:tab="tab"
-				:project-id="selectedProjectId"
-				@change-tab="showTab"
-				@select-project="selectProject"
-			>
+			<ProjectFlagRunResults :key="resultRun.id" :run="resultRun" :tab="tab" @change-tab="showTab">
 				<template #default="{ approvedCount, flaggedCount, withheldCount, tuningRun }">
 					<header v-if="run" class="universal-card !mb-4 flex min-w-0 flex-col gap-3">
 						<div class="flex flex-wrap items-center justify-between gap-3">
@@ -147,7 +140,6 @@ import ProjectFlagRunCountBadges from '~/components/ui/moderation/project-flag/r
 import { formatDate } from '~/components/ui/moderation/project-flag/run-format'
 import type { RunResultsTab } from '~/components/ui/moderation/project-flag/run-results/context'
 import ProjectFlagRunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'
-import { withoutFilterQuery } from '~/components/ui/moderation/project-flag/run-results/project-filters'
 import ProjectFlagScanBadge from '~/components/ui/moderation/project-flag/scan-badge.vue'
 import ScanErrorBadge from '~/components/ui/moderation/project-flag/scan-error-badge.vue'
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
@@ -197,19 +189,12 @@ const tab = computed(() =>
 		? (route.query.tab as RunResultsTab)
 		: 'projects',
 )
-const selectedProjectId = computed(() =>
-	typeof route.query.project === 'string' ? route.query.project : undefined,
-)
 
 function showTab(tab: RunResultsTab) {
 	return router.replace({
-		query: { ...withoutFilterQuery(route.query), tab, project: undefined },
+		query: { ...route.query, tab },
 		hash: route.hash,
 	})
-}
-
-function selectProject(projectId: string | undefined) {
-	return router.replace({ query: { ...route.query, project: projectId }, hash: route.hash })
 }
 useFlagErrorNotification(runError, 'Could not load the run')
 useFlagErrorNotification(activityError, 'Could not load scan activity')

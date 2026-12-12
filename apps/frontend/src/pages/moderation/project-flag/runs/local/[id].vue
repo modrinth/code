@@ -76,10 +76,8 @@
 				:labels="loaded.labels"
 				imported
 				:tab="tab"
-				:project-id="projectId"
 				:project-ids="focus?.ids"
 				@change-tab="showTab"
-				@select-project="selectProject"
 			>
 				<template #default="{ tuningRun, outcomes }">
 					<ReviewAccuracy
@@ -132,7 +130,6 @@ import {
 	type RunResultsTab,
 } from '~/components/ui/moderation/project-flag/run-results/context'
 import RunResults from '~/components/ui/moderation/project-flag/run-results/index.vue'
-import { withoutFilterQuery } from '~/components/ui/moderation/project-flag/run-results/project-filters'
 
 const route = useRoute()
 const router = useRouter()
@@ -201,9 +198,6 @@ const tab = computed(() =>
 		? (route.query.tab as RunResultsTab)
 		: 'projects',
 )
-const projectId = computed(() =>
-	typeof route.query.project === 'string' ? route.query.project : undefined,
-)
 const focus = shallowRef<{ ids: ReadonlySet<string>; label: string }>()
 
 watch(localId, () => {
@@ -218,12 +212,8 @@ function showProjects(ids: string[], label: string) {
 
 function showTab(value: RunResultsTab) {
 	return router.replace({
-		query: { ...withoutFilterQuery(route.query), tab: value, project: undefined },
+		query: { ...route.query, tab: value },
 		hash: route.hash,
 	})
-}
-
-function selectProject(id: string | undefined) {
-	return router.replace({ query: { ...route.query, project: id }, hash: route.hash })
 }
 </script>

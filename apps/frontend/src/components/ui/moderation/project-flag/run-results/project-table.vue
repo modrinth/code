@@ -235,19 +235,15 @@ const props = withDefaults(
 		ruleId?: string
 		showError?: boolean
 		emptyMessage?: string
-		/** Project to expand on first render. */
-		initialExpanded?: string
 		/** Projects per page. */
 		pageSize?: number
 	}>(),
 	{
 		ruleId: undefined,
 		emptyMessage: 'No projects.',
-		initialExpanded: undefined,
 		pageSize: 50,
 	},
 )
-const emit = defineEmits<{ expand: [projectId: string | undefined] }>()
 
 const context = injectRunResults()
 const { labels, tuningRun, readOnly } = context
@@ -259,14 +255,13 @@ const selectedFilters = defineModel<ProjectFilters>('filters', { default: () => 
 const sortColumn = ref<string>()
 const sortDirection = ref<SortDirection>('asc')
 const page = ref(1)
-const expanded = ref(new Set<string>(props.initialExpanded ? [props.initialExpanded] : []))
+const expanded = ref(new Set<string>())
 
 function toggle(id: string) {
 	const row = detailsElements.get(id)?.closest('tr')?.previousElementSibling
 	const next = new Set(expanded.value)
 	if (!next.delete(id)) next.add(id)
 	expanded.value = next
-	emit('expand', next.has(id) ? id : undefined)
 	if (row instanceof HTMLElement) nextTick(() => scrollBackTo(row))
 }
 

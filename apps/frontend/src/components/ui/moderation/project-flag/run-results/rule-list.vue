@@ -101,7 +101,12 @@ import {
 	ruleResults,
 } from './context'
 import ExpandableCard from './expandable-card.vue'
-import { reviewFilterOptions, rowsWithReview, useReviewFilter } from './project-filters'
+import {
+	type ProjectFilters,
+	reviewFilterModel,
+	reviewFilterOptions,
+	rowsWithReview,
+} from './project-filters'
 import ProjectTable from './project-table.vue'
 
 const props = defineProps<{
@@ -113,7 +118,8 @@ const props = defineProps<{
 const { labels, tuning, tuningRun } = injectRunResults()
 
 const search = ref('')
-const review = useReviewFilter()
+const filters = defineModel<ProjectFilters>('filters', { default: () => ({}) })
+const review = reviewFilterModel(filters)
 const filteredRows = computed(() => rowsWithReview(props.rows, labels.value, review.value))
 const filteredOriginalRows = computed(() =>
 	rowsWithReview(props.originalRows, labels.value, review.value),

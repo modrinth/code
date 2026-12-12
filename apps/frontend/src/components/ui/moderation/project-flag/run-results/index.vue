@@ -30,25 +30,43 @@
 				class="bg-surface-2 [&_[role=tab][aria-selected=true]]:border-brand [&_[role=tab][aria-selected=true]]:bg-brand-highlight [&_[role=tab][aria-selected=true]]:text-brand"
 				@update:value="emit('changeTab', $event as RunResultsTab)"
 			/>
-			<ProjectTable
-				v-if="activeTab === 'projects'"
-				:key="focusKey"
-				v-model:filters="filters"
-				:rows="focusedRows"
-				:initial-expanded="projectId"
-				:empty-message="emptyMessage"
-				@expand="emit('selectProject', $event)"
-			/>
-			<RuleList v-else-if="activeTab === 'rules'" :rows="rows" :original-rows="originalRows" />
-			<FlagList v-else-if="activeTab === 'flags'" :rows="rows" :original-rows="originalRows" />
-			<RecordedIssues v-else-if="activeTab === 'issues'" v-model:filters="filters" :rows="rows" />
-			<ProjectTable
-				v-else-if="activeTab === 'errors'"
-				v-model:filters="filters"
-				:rows="errorRows"
-				show-error
-				empty-message="No scan errors."
-			/>
+			<KeepAlive>
+				<ProjectTable
+					v-if="activeTab === 'projects'"
+					:key="panelKey"
+					v-model:filters="filters"
+					:rows="focusedRows"
+					:empty-message="emptyMessage"
+				/>
+				<RuleList
+					v-else-if="activeTab === 'rules'"
+					:key="panelKey"
+					v-model:filters="filters"
+					:rows="rows"
+					:original-rows="originalRows"
+				/>
+				<FlagList
+					v-else-if="activeTab === 'flags'"
+					:key="panelKey"
+					v-model:filters="filters"
+					:rows="rows"
+					:original-rows="originalRows"
+				/>
+				<RecordedIssues
+					v-else-if="activeTab === 'issues'"
+					:key="panelKey"
+					v-model:filters="filters"
+					:rows="rows"
+				/>
+				<ProjectTable
+					v-else-if="activeTab === 'errors'"
+					:key="panelKey"
+					v-model:filters="filters"
+					:rows="errorRows"
+					show-error
+					empty-message="No scan errors."
+				/>
+			</KeepAlive>
 		</section>
 	</div>
 </template>
@@ -86,8 +104,6 @@ import RuleList from './rule-list.vue'
 const props = defineProps<{
 	run: Pick<ProjectFlagRun, 'id' | 'status'> & Partial<ProjectFlagRun>
 	tab: RunResultsTab
-	/** Project to expand in the projects table. */
-	projectId?: string
 	imported?: boolean
 	/** Limits the projects table to these projects. */
 	projectIds?: ReadonlySet<string>
@@ -100,24 +116,10 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
 	changeTab: [tab: RunResultsTab]
-	selectProject: [id: string | undefined]
 }>()
 const client = injectModrinthClient()
 const route = useRoute()
 const router = useRouter()
-
-/** The open tab's filters, kept in the URL so they survive reloads and shared links. */
-const filters = computed<ProjectFilters>({
-	get: (previous) => {
-		const next = filtersFromQuery(route.query)
-		return previous && sameFilters(previous, next) ? previous : next
-	},
-	set: (value) =>
-		router.replace({
-			query: { ...withoutFilterQuery(route.query), ...filtersToQuery(value) },
-			hash: route.hash,
-		}),
-})
 
 const allResults = useQuery(
 	computed(() => ({
@@ -203,6 +205,30 @@ const tabs = computed(() => {
 const activeTab = computed<RunResultsTab>(() =>
 	tabs.value.some((tab) => tab.value === props.tab) ? props.tab : 'projects',
 )
+
+/** Identifies a tab's panel; each selection of projects gets its own Projects panel. */
+function panelKeyFor(tab: RunResultsTab) {
+	return tab === 'projects' ? `projects:${focusKey.value}` : tab
+}
+const panelKey = computed(() => panelKeyFor(activeTab.value))
+
+/** Each panel's filters, so they survive switching tabs; the open panel's are mirrored into the URL. */
+const panelFilters = ref<Record<string, ProjectFilters>>({
+	[panelKeyFor(props.tab)]: filtersFromQuery(route.query),
+})
+const filters = computed<ProjectFilters>({
+	get: () => panelFilters.value[panelKey.value] ?? {},
+	set: (value) => {
+		panelFilters.value = { ...panelFilters.value, [panelKey.value]: value }
+	},
+})
+watch(filters, (value) => {
+	if (sameFilters(value, filtersFromQuery(route.query))) return
+	router.replace({
+		query: { ...withoutFilterQuery(route.query), ...filtersToQuery(value) },
+		hash: route.hash,
+	})
+})
 
 const emptyMessage = computed(() => {
 	if (props.projectIds) return 'No projects in this selection.'
