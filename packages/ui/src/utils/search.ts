@@ -913,7 +913,7 @@ export function useSearch(
 				const quoted = override.values.map(formatSearchFilterValue).join(', ')
 				parts.push(`environment ${operator} [${quoted}]`)
 			}
-		} else {
+		} else if (filters.value.some((filterType) => filterType.id === 'environment')) {
 			const client = filterValues.some(
 				(filter) => filter.type === 'environment' && filter.option === 'client',
 			)
