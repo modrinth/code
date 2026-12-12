@@ -84,7 +84,7 @@ pub async fn lock_user(
         .await
         .internal_context("locking user")?;
 
-    let sessions = DBSession::remove_all_for_user(target.id, &mut txn)
+    let sessions = DBSession::remove_all_for_user(target.id, None, &mut txn)
         .await
         .internal_context("revoking user sessions")?;
 

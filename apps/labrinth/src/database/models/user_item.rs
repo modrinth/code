@@ -2,10 +2,13 @@ use super::ids::{DBProjectId, DBUserId};
 use super::{DBCollectionId, DBReportId, DBThreadId};
 use crate::database::models::DBOrganizationId;
 use crate::database::models::charge_item::DBCharge;
+use crate::database::models::pat_item::DBPersonalAccessToken;
+use crate::database::models::session_item::DBSession;
 use crate::database::models::thread_item::ThreadMessageBuilder;
 use crate::database::models::user_lock_item::DBUserLock;
 use crate::database::models::user_restriction_item::DBUserRestriction;
 use crate::database::models::user_subscription_item::DBUserSubscription;
+use crate::database::models::{DBPatId, DBSessionId};
 use crate::database::{PgTransaction, models};
 use crate::models::billing::ChargeStatus;
 use crate::models::pats::Scopes;
@@ -15,7 +18,7 @@ use crate::models::projects::{
 use crate::models::threads::MessageBody;
 use crate::models::users::Badges;
 use anyhow::{Context, Result};
-use ariadne::ids::base62_impl::{parse_base62, to_base62};
+use ariadne::ids::base62_impl::parse_base62;
 use chrono::{DateTime, Utc};
 use dashmap::DashMap;
 use futures::TryStreamExt;
@@ -24,6 +27,12 @@ use serde::{Deserialize, Serialize};
 use std::fmt::{Debug, Display};
 use std::hash::Hash;
 use xredis::RedisPool;
+
+/// Tokens deleted alongside a user, whose Redis caches must be cleared after the transaction commits.
+pub struct RevokedUserTokens {
+    pub sessions: Vec<(DBSessionId, String)>,
+    pub pats: Vec<(DBPatId, String)>,
+}
 
 const USERS_NAMESPACE: &str = "users:v4";
 const USER_USERNAMES_NAMESPACE: &str = "users_usernames:v4";
@@ -323,7 +332,8 @@ impl DBUser {
                                 .zip(u.restriction_updated)
                                 .map(|((removed_perms, restricted_by), updated)| DBUserRestriction {
                                     user_id: DBUserId(u.id),
-                                    removed_perms: Scopes::from_postgres(removed_perms),
+                                    // Truncate rather than fall back to `NONE`, so an unknown bit can't lift the whole restriction
+                                    removed_perms: Scopes::from_bits_truncate(removed_perms as u64),
                                     reason: u.restriction_reason,
                                     private_reason: u.restriction_private_reason,
                                     restricted_by: DBUserId(restricted_by),
@@ -612,30 +622,6 @@ impl DBUser {
         Ok(reports)
     }
 
-    pub async fn get_backup_codes<'a, E>(
-        user_id: DBUserId,
-        exec: E,
-    ) -> std::result::Result<Vec<String>, sqlx::Error>
-    where
-        E: crate::database::Executor<'a, Database = sqlx::Postgres>,
-    {
-        use futures::stream::TryStreamExt;
-
-        let codes = sqlx::query!(
-            "
-            SELECT code FROM user_backup_codes
-            WHERE user_id = $1
-            ",
-            user_id as DBUserId,
-        )
-        .fetch(exec)
-        .map_ok(|m| to_base62(m.code as u64))
-        .try_collect::<Vec<String>>()
-        .await?;
-
-        Ok(codes)
-    }
-
     pub async fn remove_2fa(
         user_id: DBUserId,
         transaction: &mut PgTransaction<'_>,
@@ -723,16 +709,13 @@ impl DBUser {
         id: DBUserId,
         transaction: &mut PgTransaction<'_>,
         redis: &RedisPool,
-    ) -> Result<Option<()>> {
+    ) -> Result<Option<RevokedUserTokens>> {
         let user = Self::get_id(id, &mut *transaction, redis)
             .await
             .context("failed to get user by ID")?;
 
         if let Some(delete_user) = user {
-            let username = delete_user.username.clone();
-            DBUser::clear_caches(&[(id, Some(delete_user.username))], redis)
-                .await
-                .context("failed to clear caches")?;
+            let username = delete_user.username;
 
             let deleted_user: DBUserId =
                 crate::models::users::DELETED_USER.into();
@@ -1089,27 +1072,15 @@ impl DBUser {
             .await
             .context("failed to update uploaded_images owner_id")?;
 
-            sqlx::query!(
-                "
-                DELETE FROM sessions
-                WHERE user_id = $1
-                ",
-                id as DBUserId,
-            )
-            .execute(&mut *transaction)
-            .await
-            .context("failed to delete sessions")?;
+            let sessions =
+                DBSession::remove_all_for_user(id, None, transaction)
+                    .await
+                    .context("failed to delete sessions")?;
 
-            sqlx::query!(
-                "
-                DELETE FROM pats
-                WHERE user_id = $1
-                ",
-                id as DBUserId,
-            )
-            .execute(&mut *transaction)
-            .await
-            .context("failed to delete pats")?;
+            let pats =
+                DBPersonalAccessToken::remove_all_for_user(id, transaction)
+                    .await
+                    .context("failed to delete pats")?;
 
             sqlx::query!(
                 "
@@ -1370,7 +1341,7 @@ impl DBUser {
             .await
             .context("failed to delete moderation_locks")?;
 
-            Ok(Some(()))
+            Ok(Some(RevokedUserTokens { sessions, pats }))
         } else {
             Ok(None)
         }

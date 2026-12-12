@@ -18,10 +18,10 @@ use crate::util::avalara1099;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
 use crate::util::gotenberg::GotenbergClient;
+use crate::util::guards::is_configured_secret;
 use actix_web::{HttpRequest, HttpResponse, delete, get, post, web};
 use anyhow::anyhow;
 use chrono::{DateTime, Duration, Utc};
-use hex::ToHex;
 use hmac::{Hmac, KeyInit, Mac};
 use modrinth_util::decimal::Decimal2dp;
 use reqwest::Method;
@@ -376,17 +376,22 @@ pub async fn tremendous_webhook(
         .and_then(|x| x.to_str().ok())
         .and_then(|x| x.split('=').next_back())
         .request_context_with(|| "missing webhook signature".to_string())?;
+    let signature = hex::decode(signature)
+        .request_context_with(|| "invalid webhook signature".to_string())?;
+
+    if !is_configured_secret(&ENV.TREMENDOUS_PRIVATE_KEY) {
+        return Err(ApiError::Internal(anyhow!(
+            "`TREMENDOUS_PRIVATE_KEY` must be set"
+        )));
+    }
 
     let mut mac: Hmac<Sha256> =
         Hmac::new_from_slice(ENV.TREMENDOUS_PRIVATE_KEY.as_bytes())
             .map_err(|err| anyhow!(err))
             .failed_dependency_context("error initializing HMAC".to_string())?;
     mac.update(body.as_bytes());
-    let request_signature = mac.finalize().into_bytes().encode_hex::<String>();
-
-    if &*request_signature != signature {
-        return Err(ApiError::Request(anyhow!("Invalid webhook signature",)));
-    }
+    mac.verify_slice(&signature)
+        .request_context_with(|| "invalid webhook signature".to_string())?;
 
     #[derive(Deserialize)]
     pub struct TremendousResource {

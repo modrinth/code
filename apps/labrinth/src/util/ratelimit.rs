@@ -6,6 +6,7 @@ use crate::database::models::user_limits::get_user_requests_per_minute;
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::env::ENV;
 use crate::routes::ApiError;
+use crate::util::guards::secret_matches;
 use actix_web::{
     Error, ResponseError,
     body::{EitherBody, MessageBody},
@@ -266,7 +267,7 @@ pub async fn rate_limit_middleware(
     }
 
     if let Some(key) = req.headers().get("x-ratelimit-key")
-        && key.to_str().ok() == Some(&ENV.RATE_LIMIT_IGNORE_KEY)
+        && secret_matches(key.as_bytes(), &ENV.RATE_LIMIT_IGNORE_KEY)
     {
         return Ok(next.call(req).await?.map_into_left_body());
     }

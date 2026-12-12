@@ -178,6 +178,24 @@ where
 }
 
 #[tracing::instrument(skip_all)]
+pub async fn take_deserialized<C, R>(
+    connection: &mut C,
+    key: &str,
+    settings: &CacheSettings,
+) -> Result<Option<R>>
+where
+    C: ConnectionLike,
+    R: for<'a> serde::Deserialize<'a>,
+{
+    let value: Option<Vec<u8>> = cmd("GETDEL")
+        .arg(key)
+        .query_async(connection)
+        .await
+        .context("taking serialized value from Redis")?;
+    Ok(value.and_then(|value| settings.decode_value(&value)))
+}
+
+#[tracing::instrument(skip_all)]
 pub async fn get_many_deserialized<C, R>(
     connection: &mut C,
     keys: &[String],

@@ -124,7 +124,7 @@ import RevenueInputField from '@/components/ui/dashboard/RevenueInputField.vue'
 import WithdrawFeeBreakdown from '@/components/ui/dashboard/WithdrawFeeBreakdown.vue'
 import { isSessionYoung } from '@/composables/accounts.ts'
 import { getAuthUrl, removeAuthProvider, useAuth, useAuthState } from '@/composables/auth.ts'
-import { isReauthCancelled, requestReauth } from '@/composables/reauth.ts'
+import { isReauthCancelled, requestReauth, runPrivileged } from '@/composables/reauth.ts'
 import { useWithdrawContext } from '@/providers/creator-withdraw.ts'
 
 const { withdrawData, maxWithdrawAmount, availableMethods, calculateFees, saveStateToStorage } =
@@ -210,11 +210,13 @@ async function saveVenmoHandle() {
 	venmoSaveSuccess.value = false
 
 	try {
-		await useBaseFetch(`user/${(auth.value.user as any)?.id}`, {
-			method: 'PATCH',
-			body: {
-				venmo_handle: venmoHandle.value.trim(),
-			},
+		await runPrivileged(async () => {
+			await useBaseFetch(`user/${(auth.value.user as any)?.id}`, {
+				method: 'PATCH',
+				body: {
+					venmo_handle: venmoHandle.value.trim(),
+				},
+			})
 		})
 
 		await useAuth(auth.value.token)
@@ -226,6 +228,9 @@ async function saveVenmoHandle() {
 			venmoSaveSuccess.value = false
 		}, 3000)
 	} catch (error) {
+		if (isReauthCancelled(error)) {
+			return
+		}
 		console.error('Failed to update Venmo handle:', error)
 		venmoSaveError.value = 'Failed to save Venmo handle. Please try again.'
 	} finally {

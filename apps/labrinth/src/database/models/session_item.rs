@@ -350,27 +350,33 @@ impl DBSession {
         id: DBSessionId,
         transaction: &mut PgTransaction<'_>,
     ) -> std::result::Result<Option<()>, sqlx::error::Error> {
-        sqlx::query!(
+        let removed = sqlx::query!(
             "
             DELETE FROM sessions WHERE id = $1
             ",
             id as DBSessionId,
         )
         .execute(&mut *transaction)
-        .await?;
+        .await?
+        .rows_affected()
+            == 1;
 
-        Ok(Some(()))
+        Ok(removed.then_some(()))
     }
 
     pub async fn remove_all_for_user(
         user_id: DBUserId,
+        keep_session: Option<&str>,
         transaction: &mut PgTransaction<'_>,
     ) -> std::result::Result<Vec<(DBSessionId, String)>, sqlx::Error> {
         let sessions = sqlx::query!(
             "
-            DELETE FROM sessions WHERE user_id = $1 RETURNING id, session
+            DELETE FROM sessions
+            WHERE user_id = $1 AND session IS DISTINCT FROM $2
+            RETURNING id, session
             ",
-            user_id.0
+            user_id.0,
+            keep_session,
         )
         .fetch(&mut *transaction)
         .map_ok(|x| (DBSessionId(x.id), x.session))

@@ -24,6 +24,7 @@ use rand::distr::Alphanumeric;
 use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 use serde::{Deserialize, Serialize};
+use subtle::ConstantTimeEq;
 use xredis::RedisPool;
 
 use self::errors::{OAuthError, OAuthErrorType};
@@ -260,12 +261,7 @@ pub async fn request_token(
 
         // Ensure auth code is single use
         // per IETF RFC6749 Section 10.5 (https://datatracker.ietf.org/doc/html/rfc6749#section-10.5)
-        let flow = DBFlow::take_if(
-            &req_params.code,
-            |f| matches!(f, DBFlow::OAuthAuthorizationCodeSupplied { .. }),
-            &redis,
-        )
-        .await?;
+        let flow = DBFlow::take(&req_params.code, &redis).await?;
         if let Some(DBFlow::OAuthAuthorizationCodeSupplied {
             user_id,
             client_id,
@@ -362,12 +358,7 @@ pub async fn accept_or_reject_client_scopes(
             .await?;
     }
 
-    let flow = DBFlow::take_if(
-        &body.flow,
-        |f| matches!(f, DBFlow::InitOAuthAppApproval { .. }),
-        &redis,
-    )
-    .await?;
+    let flow = DBFlow::take(&body.flow, &redis).await?;
     if let Some(DBFlow::InitOAuthAppApproval {
         user_id,
         client_id,
@@ -432,7 +423,12 @@ fn authenticate_client_token_request(
 ) -> Result<(), OAuthError> {
     let client_secret = extract_authorization_header(req)?;
     let hashed_client_secret = DBOAuthClient::hash_secret(client_secret);
-    if client.secret_hash != hashed_client_secret {
+    let secret_matches: bool = client
+        .secret_hash
+        .as_bytes()
+        .ct_eq(hashed_client_secret.as_bytes())
+        .into();
+    if !secret_matches {
         Err(OAuthError::error(
             OAuthErrorType::ClientAuthenticationFailed,
         ))
