@@ -38,6 +38,7 @@
 	"dependencies": {
 		"@codemirror/commands": "^6.11.2",
 		"@codemirror/language": "^6.13.1",
+		"@codemirror/state": "^6.7.0",
 		"@codemirror/view": "^6.44.2",
 		"@contentauth/c2pa-web": "^0.17.3",
 		"@floating-ui/vue": "^2.0.1",
