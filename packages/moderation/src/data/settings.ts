@@ -304,6 +304,39 @@ const settings = {
 			step: 60,
 			unit: 's',
 		}),
+		ShowProjectFeaturedCollectionsButton: setting.asToggle({
+			type: 'toggle',
+			id: 'show-project-featured-collections-button',
+			title: 'Show featured collections button on project pages',
+			description: 'Show the featured collections button on public project pages.',
+			default: false,
+		}),
+		FeaturedCollectionsUnfeaturedOpen: setting.asToggle({
+			type: 'toggle',
+			id: 'featured-collections-unfeatured-open',
+			title: 'Expand unfeatured collections',
+			default: true,
+		}),
+		FeaturedCollectionsPotwOpen: setting.asToggle({
+			type: 'toggle',
+			id: 'featured-collections-potw-open',
+			title: 'Expand projects of the week',
+			default: true,
+		}),
+		FeaturedCollectionsFeaturedOpen: setting.asToggle({
+			type: 'toggle',
+			id: 'featured-collections-featured-open',
+			title: 'Expand other featured collections',
+			default: true,
+		}),
+		FeaturedCollectionsLastAddTarget: setting.asString({
+			type: 'string',
+			id: 'featured-collections-last-add-target',
+			title: 'Last collection contents were added to',
+			description:
+				'The collection chosen the last time project contents were added from another collection.',
+			default: '',
+		}),
 	},
 } as const
 

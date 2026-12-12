@@ -769,7 +769,7 @@ export function useSearch(
 				display: 'none',
 				searchable: false,
 				options: [],
-				allows_custom_options: 'and',
+				allows_custom_options: 'or',
 			},
 			{
 				id: 'advanced',

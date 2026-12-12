@@ -370,6 +370,14 @@
 								:collect-project="onUserCollectProject"
 								:create-collection="(event) => modalCollection?.show(event)"
 							/>
+							<ProjectFeatureButton
+								v-if="
+									auth.user &&
+									isStaff(auth.user) &&
+									modSettings.get(moderationSettings.General.ShowProjectFeaturedCollectionsButton)
+								"
+								:project-id="project.id"
+							/>
 
 							<TeleportOverflowMenu
 								type="quiet"
@@ -643,6 +651,7 @@ import AdPlaceholder from '~/components/ui/AdPlaceholder.vue'
 import CollectionCreateModal from '~/components/ui/create/CollectionCreateModal.vue'
 import ModerationProjectNags from '~/components/ui/moderation/ModerationProjectNags.vue'
 import ModpackScanModal from '~/components/ui/moderation/ModpackScanModal.vue'
+import ProjectFeatureButton from '~/components/ui/moderation/ProjectFeatureButton.vue'
 import ProjectCollectionSaveButton from '~/components/ui/ProjectCollectionSaveButton.vue'
 import ProjectDownloadModal from '~/components/ui/ProjectDownloadModal/index.vue'
 import ProjectMemberHeader from '~/components/ui/ProjectMemberHeader.vue'
