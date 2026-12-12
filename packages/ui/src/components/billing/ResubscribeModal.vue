@@ -37,7 +37,7 @@
 					>
 						<img
 							v-if="regionFlag"
-							class="aspect-[16/10] max-w-12 w-full object-cover rounded-md border-1 border-button-border border-solid"
+							class="aspect-[16/10] max-w-12 w-full object-cover rounded-md border-1 border-button-border"
 							:src="regionFlag"
 							alt=""
 							aria-hidden="true"

@@ -144,7 +144,7 @@
 							v-if="row.openReports.length"
 							:to="`/moderation/reports/${row.openReports[0].id}`"
 							target="_blank"
-							class="border-blue/60 inline-flex items-center whitespace-nowrap rounded-full border border-solid bg-highlight-blue px-2 py-0.5 text-xs font-semibold text-blue hover:underline"
+							class="border-blue/60 inline-flex items-center whitespace-nowrap rounded-full border bg-highlight-blue px-2 py-0.5 text-xs font-semibold text-blue hover:underline"
 						>
 							{{
 								row.openReports.length === 1

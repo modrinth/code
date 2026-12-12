@@ -128,7 +128,7 @@
 									</DropdownSelect>
 								</div>
 							</div>
-							<div class="results display-mode--list">
+							<div class="results flex flex-col">
 								<ProjectCard
 									v-for="result in searchProjects"
 									:key="result.project_id"
@@ -736,7 +736,7 @@ const creatorFeatureMessages = defineMessages({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .landing-hero {
 	background-image: var(--landing-maze-bg);
 	background-size: cover;
@@ -830,27 +830,9 @@ const creatorFeatureMessages = defineMessages({
 					animation-play-state: paused !important;
 				}
 
-				@keyframes scroll {
-					from {
-						transform: translateX(0);
-					}
-					to {
-						transform: translateX(calc(-100%));
-					}
-				}
-
 				&.offset {
 					animation: scroll-inverse 40s linear infinite;
 					transform: translateX(-100%);
-
-					@keyframes scroll-inverse {
-						from {
-							transform: translateX(calc(-100%));
-						}
-						to {
-							transform: translateX(calc(0%));
-						}
-					}
 				}
 			}
 
@@ -866,7 +848,7 @@ const creatorFeatureMessages = defineMessages({
 				transition:
 					background 0.5s ease-in-out,
 					transform 0.05s ease-in-out;
-				// Removed due to lag on mobile :(
+				/* Removed due to lag on mobile :( */
 
 				&:hover {
 					z-index: -2;
@@ -970,7 +952,7 @@ const creatorFeatureMessages = defineMessages({
 				max-width: 35rem;
 				background: var(--landing-blob-gradient);
 				box-shadow: var(--landing-blob-shadow);
-				// backdrop-filter: blur(6px);
+				/* backdrop-filter: blur(6px); */
 				background-blend-mode: multiply;
 				padding: 1rem;
 				z-index: 1;
@@ -1135,7 +1117,7 @@ const creatorFeatureMessages = defineMessages({
 							align-items: center;
 							background: var(--landing-card-bg);
 							box-shadow: var(--landing-card-shadow);
-							//backdrop-filter: blur(4px);
+							/*backdrop-filter: blur(4px); */
 							margin: 0 auto;
 
 							img,
@@ -1359,39 +1341,57 @@ const creatorFeatureMessages = defineMessages({
 			animation-play-state: paused !important;
 		}
 	}
+}
 
-	@keyframes slide {
-		0%,
-		12.5% {
-			top: 0;
-		}
-		14.3%,
-		26.8% {
-			top: -1.2em;
-		}
-		28.6%,
-		41.1% {
-			top: -2.4em;
-		}
-		42.9%,
-		55.4% {
-			top: -3.6em;
-		}
-		57.2%,
-		69.7% {
-			top: -4.8em;
-		}
-		71.5%,
-		84% {
-			top: -6em;
-		}
-		85.8%,
-		98.3% {
-			top: -7.2em;
-		}
-		100% {
-			top: -8.4em;
-		}
+@keyframes scroll {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(calc(-100%));
+	}
+}
+
+@keyframes scroll-inverse {
+	from {
+		transform: translateX(calc(-100%));
+	}
+	to {
+		transform: translateX(calc(0%));
+	}
+}
+
+@keyframes slide {
+	0%,
+	12.5% {
+		top: 0;
+	}
+	14.3%,
+	26.8% {
+		top: -1.2em;
+	}
+	28.6%,
+	41.1% {
+		top: -2.4em;
+	}
+	42.9%,
+	55.4% {
+		top: -3.6em;
+	}
+	57.2%,
+	69.7% {
+		top: -4.8em;
+	}
+	71.5%,
+	84% {
+		top: -6em;
+	}
+	85.8%,
+	98.3% {
+		top: -7.2em;
+	}
+	100% {
+		top: -8.4em;
 	}
 }
 

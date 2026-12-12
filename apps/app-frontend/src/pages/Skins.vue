@@ -1107,7 +1107,7 @@ await loadSkins()
 				>
 					<template v-if="hasPendingSkinChange" #nametag-badge>
 						<div
-							class="flex items-center justify-center gap-1.5 rounded-full border border-solid border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue"
+							class="flex items-center justify-center gap-1.5 rounded-full border border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue"
 						>
 							<EyeIcon class="size-5 shrink-0" />
 							{{ formatMessage(messages.previewingBadge) }}
@@ -1183,7 +1183,7 @@ await loadSkins()
 									<img
 										:src="EarsModIcon"
 										alt=""
-										class="size-10 shrink-0 rounded-[7px] border border-solid border-surface-5 object-cover"
+										class="size-10 shrink-0 rounded-[7px] border border-surface-5 object-cover"
 									/>
 									<p
 										class="ears-feature-description m-0 min-w-0 flex-1 text-sm font-medium leading-5 text-primary"
@@ -1296,7 +1296,7 @@ await loadSkins()
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .skin-preview-subtitle {
 	container-type: inline-size;
 }

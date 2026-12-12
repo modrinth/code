@@ -899,7 +899,7 @@ const updateMembers = async () => {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .org {
 	display: grid;
 	grid-template-columns: auto 1fr;

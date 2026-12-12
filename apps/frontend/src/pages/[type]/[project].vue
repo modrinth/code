@@ -80,15 +80,15 @@
 			>
 				<div>
 					<div
-						class="animation-ring-3 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight opacity-40"
+						class="animation-ring-3 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight opacity-40"
 					></div>
 
 					<div
-						class="animation-ring-2 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight opacity-60"
+						class="animation-ring-2 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight opacity-60"
 					></div>
 
 					<div
-						class="animation-ring-1 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight"
+						class="animation-ring-1 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight"
 					>
 						<DownloadIcon class="h-20 w-20 text-contrast" />
 					</div>
@@ -106,7 +106,7 @@
 			<div
 				v-if="projectInstallContext && !isSettings"
 				ref="stickyInstallHeaderRef"
-				class="sticky top-0 z-20 mx-auto max-w-[80rem] border-0 border-solid border-divider bg-surface-1 px-6 pt-4"
+				class="sticky top-0 z-20 mx-auto max-w-[80rem] border-0 border-divider bg-surface-1 px-6 pt-4"
 				:class="[isInstallHeaderStuck ? 'border-t' : '']"
 			>
 				<BrowseInstallHeader
@@ -495,7 +495,7 @@
 						:supported-versions="serverSupportedVersions"
 						:loaders="serverModpackLoaders"
 						:status-online="projectV3?.minecraft_java_server?.ping?.data != null"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<ProjectSidebarCompatibility
 						v-if="
@@ -504,23 +504,23 @@
 						:project="project"
 						:tags="tags"
 						:project-v3="projectV3"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<AdPlaceholder v-if="!auth.user && tags.approvedStatuses.includes(projectV3.status)" />
 					<ProjectSidebarLinks
 						:project="project"
 						:project-v3="projectV3"
 						:link-target="$external()"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
-					<ProjectSidebarTags :project="project" class="card flex-card card-shadow" />
+					<ProjectSidebarTags :project="project" class="card flex flex-col gap-3 shadow-card" />
 					<ProjectSidebarCreators
 						:organization="organization"
 						:members="members"
 						:loading="creatorsLoading"
 						:org-link="(slug) => `/organization/${slug}`"
 						:user-link="(username) => `/user/${username}`"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					>
 						<template v-if="showCreatorStats" #organization-details>
 							<ProjectStatusStats
@@ -542,7 +542,7 @@
 						:link-target="$external()"
 						:hide-license="isServerProject"
 						:show-followers="isServerProject"
-						class="card flex-card card-shadow"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 				</div>
 
@@ -2576,7 +2576,7 @@ provideProjectPageContext({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .settings-header {
 	display: flex;
 	flex-direction: row;

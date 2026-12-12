@@ -81,7 +81,7 @@
 				</div>
 				<div
 					v-if="instanceUsers.length"
-					class="flex items-center gap-2 rounded-full border border-solid border-surface-3 bg-surface-2 px-4 py-2 text-primary [box-shadow:0_1px_1px_rgb(0_0_0/12%)]"
+					class="flex items-center gap-2 rounded-full border border-surface-3 bg-surface-2 px-4 py-2 text-primary [box-shadow:0_1px_1px_rgb(0_0_0/12%)]"
 				>
 					<div class="flex shrink-0 items-center">
 						<Avatar
@@ -98,7 +98,7 @@
 						/>
 						<div
 							v-if="hiddenUserCount"
-							class="flex size-7 items-center justify-center rounded-full border-2 border-solid border-surface-2 bg-surface-3 text-xs font-medium leading-4 text-primary"
+							class="flex size-7 items-center justify-center rounded-full border-2 border-surface-2 bg-surface-3 text-xs font-medium leading-4 text-primary"
 						>
 							+{{ hiddenUserCount }}
 						</div>

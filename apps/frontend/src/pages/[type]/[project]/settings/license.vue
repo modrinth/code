@@ -18,7 +18,7 @@
 								to="/news/article/licensing-guide/"
 								target="_blank"
 								rel="noopener"
-								class="text-link"
+								class="text-link hover:underline"
 								><component :is="() => children"
 							/></NuxtLink>
 						</template>

@@ -3,7 +3,7 @@
 		<template v-for="(link, index) in linkStack" :key="index">
 			<RouterLink
 				:to="link.href"
-				class="breadcrumb goto-link"
+				class="breadcrumb text-blue hover:underline focus-visible:underline"
 				:class="{ trim: link.allowTrimming ? link.allowTrimming : false }"
 			>
 				{{ link.label }}
@@ -29,7 +29,7 @@ defineProps({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .breadcrumbs {
 	display: flex;
 	margin-bottom: var(--gap-lg);

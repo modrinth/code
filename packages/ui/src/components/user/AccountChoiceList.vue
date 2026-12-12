@@ -1,5 +1,5 @@
 <template>
-	<div class="flex w-full flex-col rounded-2xl border border-solid border-surface-5 bg-surface-4">
+	<div class="flex w-full flex-col rounded-2xl border border-surface-5 bg-surface-4">
 		<button
 			v-for="account in accounts"
 			:key="account.id"
@@ -50,5 +50,5 @@ const emit = defineEmits<{
 }>()
 
 const rowClass =
-	'flex w-full !w-full items-center gap-2 border-0 border-t border-solid border-surface-5 bg-surface-4 px-4 py-2 text-left transition-colors first:rounded-t-2xl first:border-t-0 last:rounded-b-2xl hover:bg-surface-5'
+	'flex w-full !w-full items-center gap-2 border-0 border-t border-surface-5 bg-surface-4 px-4 py-2 text-left transition-colors first:rounded-t-2xl first:border-t-0 last:rounded-b-2xl hover:bg-surface-5'
 </script>

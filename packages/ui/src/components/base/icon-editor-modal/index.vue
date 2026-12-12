@@ -318,10 +318,10 @@ const messages = defineMessages({
 	>
 		<div class="flex h-[552px] max-h-[calc(100vh-168px)] min-h-0">
 			<aside
-				class="flex w-[244px] shrink-0 flex-col gap-4 overflow-y-auto border-0 border-r border-solid border-surface-5 p-6"
+				class="flex w-[244px] shrink-0 flex-col gap-4 overflow-y-auto border-0 border-r border-surface-5 p-6"
 			>
 				<div
-					class="flex w-full flex-col items-center gap-3.5 rounded-[20px] border border-solid border-surface-4 bg-surface-2 p-5"
+					class="flex w-full flex-col items-center gap-3.5 rounded-[20px] border border-surface-4 bg-surface-2 p-5"
 				>
 					<Avatar
 						:src="selectedSymbolOption.asset"
@@ -373,7 +373,7 @@ const messages = defineMessages({
 			</aside>
 
 			<div class="min-w-0 flex-1 overflow-y-auto bg-surface-2">
-				<section class="border-0 border-b border-solid border-surface-5 p-4">
+				<section class="border-0 border-b border-surface-5 p-4">
 					<h3 class="m-0 mb-3 text-lg font-semibold text-contrast">
 						{{ formatMessage(messages.background) }}
 					</h3>
@@ -427,7 +427,7 @@ const messages = defineMessages({
 						<template v-for="(option, index) in symbolOptions" :key="option.id">
 							<hr
 								v-if="index === vanillaSymbolStartIndex"
-								class="col-span-6 my-2.5 mx-1 w-full border-0 border-t border-solid border-surface-5"
+								class="col-span-6 my-2.5 mx-1 w-full border-0 border-t border-surface-5"
 							/>
 							<button
 								v-tooltip="{

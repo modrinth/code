@@ -159,7 +159,7 @@ onMounted(() => {
 	}
 })
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .main-hero {
 	background:
 		linear-gradient(360deg, rgba(199, 138, 255, 0.2) 10.92%, var(--color-bg) 100%),

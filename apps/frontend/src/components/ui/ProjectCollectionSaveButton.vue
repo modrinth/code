@@ -22,7 +22,7 @@
 			/>
 			<div
 				v-if="filteredCollections.length > 0"
-				class="mt-2 max-h-[40rem] overflow-y-auto rounded-xl border border-solid border-surface-4 bg-surface-2 p-2 text-primary"
+				class="mt-2 max-h-[40rem] overflow-y-auto rounded-xl border border-surface-4 bg-surface-2 p-2 text-primary"
 			>
 				<Checkbox
 					v-for="option in filteredCollections"
@@ -101,7 +101,7 @@ const filteredCollections = computed(() =>
 )
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .popout-checkbox {
 	padding: var(--gap-sm) var(--gap-md);
 	white-space: nowrap;

@@ -12,7 +12,7 @@
 	/>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .overlay {
 	position: absolute;
 	top: 0;

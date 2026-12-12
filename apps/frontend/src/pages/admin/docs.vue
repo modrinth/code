@@ -200,10 +200,7 @@ onMounted(() => {
 			</div>
 		</NewModal>
 		<div>
-			<div
-				v-if="filtered.length === 0"
-				class="border-0 border-b border-solid border-surface-4 pb-4"
-			>
+			<div v-if="filtered.length === 0" class="border-0 border-b border-surface-4 pb-4">
 				No templates match your search.
 			</div>
 

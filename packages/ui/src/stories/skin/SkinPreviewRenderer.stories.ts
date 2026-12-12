@@ -92,7 +92,7 @@ const meta = {
 			<div class="h-[80vh] min-h-[32rem] max-h-[48rem] w-[22rem]">
 				<SkinPreviewRenderer v-bind="args" nametag="Steve">
 					<template #nametag-badge>
-						<div class="flex items-center justify-center gap-1.5 rounded-full border border-solid border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue">
+						<div class="flex items-center justify-center gap-1.5 rounded-full border border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue">
 							<EyeIcon class="size-5 shrink-0" /> Previewing
 						</div>
 					</template>

@@ -196,7 +196,7 @@ defineProps<{
 	color?: string
 }>()
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .version-badge {
 	display: flex;
 	align-items: center;

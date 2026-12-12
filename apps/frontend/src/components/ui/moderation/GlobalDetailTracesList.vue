@@ -51,7 +51,7 @@
 							</h2>
 							<span
 								v-if="getLatestLocalTrace(trace)"
-								class="rounded-full border border-solid px-2.5 py-1 text-sm font-medium capitalize"
+								class="rounded-full border px-2.5 py-1 text-sm font-medium capitalize"
 								:class="getSeverityBadgeColor(getLatestLocalTrace(trace)?.severity)"
 							>
 								{{ getLatestLocalTrace(trace)?.severity }}

@@ -100,9 +100,13 @@
 				class="card-surface mb-0 mt-3 flex list-none flex-col gap-2 rounded-xl border-surface-5 bg-surface-2 p-3 text-sm shadow-none"
 			>
 				<li v-for="pkg in packages" :key="pkg.name">
-					<a :href="pkg.docs" target="_blank" rel="noopener noreferrer" class="text-link">{{
-						pkg.name
-					}}</a>
+					<a
+						:href="pkg.docs"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="text-link hover:underline"
+						>{{ pkg.name }}</a
+					>
 					<span class="text-secondary"> — {{ pkg.description }}</span>
 				</li>
 			</ul>

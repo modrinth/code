@@ -210,7 +210,7 @@ function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[
 }
 </script>
 <template>
-	<section class="border-0 border-b border-solid border-divider pb-6">
+	<section class="border-0 border-b border-divider pb-6">
 		<div class="flex items-center justify-between gap-4">
 			<div>
 				<h2 id="sync-behavior-across-devices-label" class="m-0 text-lg font-semibold text-contrast">
@@ -292,7 +292,7 @@ function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[
 		</div>
 	</section>
 
-	<section class="mt-8 border-0 border-t border-solid border-divider pt-6">
+	<section class="mt-8 border-0 border-t border-divider pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.contentTitle) }}
 		</h2>
@@ -341,7 +341,7 @@ function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[
 		</div>
 	</section>
 
-	<section class="mt-8 border-0 border-t border-solid border-divider pt-6">
+	<section class="mt-8 border-0 border-t border-divider pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.confirmationsTitle) }}
 		</h2>

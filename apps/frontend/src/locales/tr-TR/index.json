@@ -4127,51 +4127,6 @@
   "project.settings.editing-project": {
     "message": "{projectType} projesi düzenleniyor"
   },
-  "project.settings.general.name.description": {
-    "message": "Önek, ek veya açıklayıcılardan kaçının—sadece projenin asıl adı."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ör. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ör. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ör. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ör. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ör. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Ad"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Bir cümlede projenizi özetleyin."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ör. Overhauls game progression to revolve around the Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ör. Adds wearable construction gear."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ör. Adds realistic mineshaft-building mechanics."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ör. Improves how Nether portals link to each other."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ör. Adds powerful boss versions of the normal mobs to encounter in the night."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Kısa tanıtım cümlesi"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.custom": {
     "message": "Özel"
   },

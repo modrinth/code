@@ -637,7 +637,7 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 	<div
 		v-if="installContext"
 		ref="stickyInstallHeaderRef"
-		class="sticky top-0 z-20 -mx-6 mb-2 border-0 border-solid border-divider bg-surface-1 px-6 pt-4"
+		class="sticky top-0 z-20 -mx-6 mb-2 border-0 border-divider bg-surface-1 px-6 pt-4"
 		:class="[isInstallHeaderStuck ? 'border-t' : '']"
 	>
 		<BrowseInstallHeader divider bottom-padding />
@@ -696,7 +696,7 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 		@create="onModpackFlowCreate"
 	/>
 </template>
-<style lang="scss" scoped>
+<style scoped>
 .search-background {
 	width: 100%;
 	height: 20rem;

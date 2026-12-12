@@ -238,7 +238,7 @@ export const WithTopSlot: Story = {
 								@keydown.space.stop
 							>
 								<span
-									class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1px] border-solid"
+									class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border"
 									:class="
 										isAllLanguagesSelected
 											? 'border-button-border bg-brand text-brand-inverted'
@@ -330,7 +330,7 @@ export const CustomInputContent: Story = {
 		showChevron: false,
 		clearable: false,
 		triggerClass:
-			'h-10 max-w-[16rem] border border-solid border-surface-5 bg-surface-4 px-3 py-1.5 hover:bg-surface-5 hover:brightness-100 active:brightness-100',
+			'h-10 max-w-[16rem] border border-surface-5 bg-surface-4 px-3 py-1.5 hover:bg-surface-5 hover:brightness-100 active:brightness-100',
 	},
 	render: (args) => ({
 		components: { MultiSelect },

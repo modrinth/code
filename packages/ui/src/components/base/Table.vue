@@ -1,9 +1,6 @@
 <template>
 	<div class="card-surface bg-transparent overflow-hidden">
-		<div
-			v-if="hasHeaderSlot"
-			class="border-solid border-0 border-b border-surface-4 bg-surface-3 p-4"
-		>
+		<div v-if="hasHeaderSlot" class="border-0 border-b border-surface-4 bg-surface-3 p-4">
 			<slot name="header" />
 		</div>
 		<div class="overflow-x-auto overflow-y-hidden">
@@ -70,7 +67,7 @@
 					tag="tbody"
 				>
 					<tr v-if="data.length === 0" key="empty" class="bg-surface-2">
-						<td :colspan="columnSpan" class="border-solid border-0 border-t border-surface-4 p-0">
+						<td :colspan="columnSpan" class="border-0 border-t border-surface-4 p-0">
 							<slot name="empty-state">
 								<div class="text-secondary flex h-64 items-center justify-center">
 									No data available.
@@ -89,7 +86,7 @@
 							>
 								<td
 									v-if="showSelection"
-									class="w-12 border-solid border-0 border-t border-surface-4 focus:outline-none"
+									class="w-12 border-0 border-t border-surface-4 focus:outline-none"
 								>
 									<Checkbox
 										:model-value="isSelected(row)"
@@ -102,7 +99,7 @@
 								<td
 									v-for="column in columns"
 									:key="column.key"
-									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-solid border-0 border-t border-surface-4"
+									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-0 border-t border-surface-4"
 									:class="[`text-${column.align ?? 'left'}`, column.cellClass]"
 								>
 									<slot
@@ -130,7 +127,7 @@
 				</TransitionGroup>
 				<tbody v-else :ref="setListContainer">
 					<tr v-if="data.length === 0" class="bg-surface-2">
-						<td :colspan="columnSpan" class="border-solid border-0 border-t border-surface-4 p-0">
+						<td :colspan="columnSpan" class="border-0 border-t border-surface-4 p-0">
 							<slot name="empty-state">
 								<div class="text-secondary flex h-64 items-center justify-center">
 									No data available.
@@ -156,7 +153,7 @@
 							>
 								<td
 									v-if="showSelection"
-									class="w-12 border-solid border-0 border-t border-surface-4 focus:outline-none"
+									class="w-12 border-0 border-t border-surface-4 focus:outline-none"
 								>
 									<Checkbox
 										:model-value="isSelected(row)"
@@ -169,7 +166,7 @@
 								<td
 									v-for="column in columns"
 									:key="column.key"
-									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-solid border-0 border-t border-surface-4"
+									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-0 border-t border-surface-4"
 									:class="[`text-${column.align ?? 'left'}`, column.cellClass]"
 								>
 									<slot

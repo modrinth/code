@@ -242,7 +242,7 @@ function submitTransfer() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .project-name-cell {
 	display: flex;
 	min-width: 0;

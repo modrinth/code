@@ -302,6 +302,6 @@ function saveCacheLimit() {
 				</template>
 			</Input>
 		</div>
-		<hr class="m-0 w-full border-0 border-t border-solid border-surface-5" />
+		<hr class="m-0 w-full border-0 border-t border-surface-5" />
 	</section>
 </template>

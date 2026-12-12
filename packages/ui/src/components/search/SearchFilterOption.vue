@@ -102,7 +102,7 @@ const messages = defineMessages({
 	},
 })
 </script>
-<style scoped lang="scss">
+<style scoped>
 .search-filter-option:hover,
 .search-filter-option:has(button:focus-visible) {
 	button,

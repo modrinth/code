@@ -155,7 +155,7 @@
 			<div
 				v-if="isAddMenuOpen && !isMobileActiveSubmenu"
 				ref="menuContainer"
-				class="fixed z-[9999] flex flex-col overflow-x-hidden overflow-y-auto rounded-[14px] border border-solid border-surface-5 bg-surface-4 shadow-2xl"
+				class="fixed z-[9999] flex flex-col overflow-x-hidden overflow-y-auto rounded-[14px] border border-surface-5 bg-surface-4 shadow-2xl"
 				:style="addMenuStyle"
 				role="menu"
 				@pointerdown.stop
@@ -198,7 +198,7 @@
 			<div
 				v-if="isAddMenuOpen && activeCategory && (isMobileAddMenuLayout || hasSubmenuPosition)"
 				ref="submenu"
-				class="fixed z-[10000] flex max-h-[min(70vh,32rem)] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-[14px] border border-solid border-surface-5 bg-surface-4 shadow-2xl"
+				class="fixed z-[10000] flex max-h-[min(70vh,32rem)] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-[14px] border border-surface-5 bg-surface-4 shadow-2xl"
 				:class="activeCategory.submenuClass ?? DEFAULT_SUBMENU_CLASS"
 				:style="submenuStyle"
 				@mouseenter="handleSubmenuMouseEnter"
@@ -208,7 +208,7 @@
 			>
 				<div
 					v-if="isMobileAddMenuLayout"
-					class="flex items-center border-0 border-b border-solid border-b-surface-5 bg-surface-4"
+					class="flex items-center border-0 border-b border-b-surface-5 bg-surface-4"
 				>
 					<button
 						type="button"
@@ -221,7 +221,7 @@
 				</div>
 				<div
 					v-if="activeCategory.searchable"
-					class="flex justify-between border-0 border-b border-solid border-b-surface-5 py-1.5 w-full"
+					class="flex justify-between border-0 border-b border-b-surface-5 py-1.5 w-full"
 				>
 					<Input
 						v-model="categorySearchQuery"
@@ -242,10 +242,7 @@
 					></slot>
 				</div>
 
-				<div
-					v-if="$slots['category-top']"
-					class="border-0 border-b border-solid border-b-surface-5"
-				>
+				<div v-if="$slots['category-top']" class="border-0 border-b border-b-surface-5">
 					<slot
 						name="category-top"
 						:category="activeCategory"
@@ -256,7 +253,7 @@
 				</div>
 
 				<div
-					class="flex items-center justify-between gap-3 border-0 border-b border-solid border-b-surface-5 px-4 py-2.5 text-sm"
+					class="flex items-center justify-between gap-3 border-0 border-b border-b-surface-5 px-4 py-2.5 text-sm"
 				>
 					<span class="font-semibold text-secondary">{{ activeCategorySelectionLabel }}</span>
 					<button
@@ -310,9 +307,7 @@
 									class="flex items-center justify-between gap-3 border-0 px-4 py-2.5 text-sm font-semibold text-secondary"
 									:class="[
 										item.class,
-										item.dividerBefore && index > 0
-											? 'border-t border-solid border-surface-5'
-											: undefined,
+										item.dividerBefore && index > 0 ? 'border-t border-surface-5' : undefined,
 									]"
 								>
 									<span class="flex min-w-0 items-center gap-2">
@@ -355,7 +350,7 @@
 								>
 									<span
 										v-if="checkboxPosition === 'left'"
-										class="checkbox-shadow flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1px] border-solid"
+										class="checkbox-shadow flex h-5 w-5 shrink-0 items-center justify-center rounded-md border"
 										:class="
 											item.selected
 												? 'border-button-border bg-brand text-brand-inverted'
@@ -1999,7 +1994,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .checkbox-shadow {
 	box-shadow: 1px 1px 2px 0 rgba(0, 0, 0, 0.08);
 }

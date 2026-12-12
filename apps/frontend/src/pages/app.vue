@@ -1206,7 +1206,7 @@ useSeoMeta({
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .landing-hero {
 	position: relative;
 	background: #0f1121 url('https://cdn.modrinth.com/app-landing/cube-black.png') no-repeat center
@@ -1652,18 +1652,20 @@ useSeoMeta({
 				width: 100%;
 				height: 100%;
 
-				.base-circle {
+				.base-circle,
+				.first-circle,
+				.second-circle,
+				.third-circle {
 					position: absolute;
 					border-radius: 100%;
 					top: 4rem;
 					left: 50%;
 					transform: translate(-50%, -50%);
 					z-index: -1;
-					border: 1px solid rgba(#a8b1ddbf, 0.25);
+					border: 1px solid rgba(168, 177, 221, 0.25);
 				}
 
 				.first-circle {
-					@extend .base-circle;
 					width: 15rem;
 					height: 15rem;
 					background: radial-gradient(
@@ -1674,7 +1676,6 @@ useSeoMeta({
 				}
 
 				.second-circle {
-					@extend .base-circle;
 					width: 25rem;
 					height: 25rem;
 					opacity: 0.75;
@@ -1692,7 +1693,6 @@ useSeoMeta({
 				}
 
 				.third-circle {
-					@extend .base-circle;
 					width: 35rem;
 					height: 35rem;
 					opacity: 0.5;
@@ -1823,7 +1823,7 @@ useSeoMeta({
 						transition:
 							background 0.5s ease-in-out,
 							transform 0.05s ease-in-out;
-						// Removed due to lag on mobile :(
+						/* Removed due to lag on mobile :( */
 						background: var(--landing-blob-gradient);
 
 						img {
@@ -1994,7 +1994,7 @@ useSeoMeta({
 
 .table {
 	display: grid;
-	border: 1px solid rgba(#a8b1ddbf, 0.25);
+	border: 1px solid rgba(168, 177, 221, 0.25);
 	gap: 0.25rem;
 	overflow: hidden;
 	font-size: var(--font-size-sm);
@@ -2013,7 +2013,7 @@ useSeoMeta({
 
 	.row {
 		&:not(.header) {
-			border-top: 1px solid rgba(#a8b1ddbf, 0.25);
+			border-top: 1px solid rgba(168, 177, 221, 0.25);
 		}
 	}
 }
@@ -2331,7 +2331,7 @@ useSeoMeta({
 	}
 
 	.bottom-transition {
-		background: linear-gradient(rgba(#f8f7f8, 0) 0%, #f8f7f8 100%);
+		background: linear-gradient(rgba(248, 247, 248, 0) 0%, #f8f7f8 100%);
 	}
 
 	.dark-icon {
@@ -2385,7 +2385,7 @@ useSeoMeta({
 	}
 
 	.base-circle {
-		border: 1px solid rgba(#a8b1ddbf, 0.25) !important;
+		border: 1px solid rgba(168, 177, 221, 0.25) !important;
 	}
 
 	.first-circle {

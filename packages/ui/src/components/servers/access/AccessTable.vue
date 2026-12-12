@@ -33,7 +33,7 @@
 		<template #cell-joined="{ row: member }">
 			<span
 				v-if="member.pending"
-				class="inline-flex h-7 items-center rounded-full border border-surface-4 border-solid bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
+				class="inline-flex h-7 items-center rounded-full border border-surface-4 bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
 			>
 				{{ formatMessage(messages.pendingLabel) }}
 			</span>
@@ -46,7 +46,7 @@
 		<template #cell-role="{ row: member }">
 			<span
 				v-if="member.isOwner"
-				class="inline-flex h-7 items-center rounded-full border border-solid px-2.5 py-1 text-sm font-semibold leading-none"
+				class="inline-flex h-7 items-center rounded-full border px-2.5 py-1 text-sm font-semibold leading-none"
 				:class="roleClasses(member.role)"
 			>
 				{{ formatRole(member.role) }}
@@ -57,7 +57,7 @@
 					:options="roleComboboxOptions"
 					:display-value="formatRole(member.role)"
 					:disabled="!canManageUsers"
-					:trigger-class="`${roleTriggerClass(member.role)} !inline-flex !w-auto !h-7 !min-h-0 !rounded-full !border !border-solid !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`"
+					:trigger-class="`${roleTriggerClass(member.role)} !inline-flex !w-auto !h-7 !min-h-0 !rounded-full !border !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`"
 					dropdown-class="!rounded-[24px] !bg-surface-3"
 					dropdown-min-width="18rem"
 					force-direction="down"
@@ -158,7 +158,7 @@
 					</span>
 					<span
 						v-if="member.isOwner"
-						class="inline-flex h-7 w-fit max-w-full items-center truncate rounded-full border border-solid px-2.5 py-1 text-sm font-semibold leading-none"
+						class="inline-flex h-7 w-fit max-w-full items-center truncate rounded-full border px-2.5 py-1 text-sm font-semibold leading-none"
 						:class="roleClasses(member.role)"
 					>
 						{{ formatRole(member.role) }}
@@ -171,7 +171,7 @@
 							:disabled="!canManageUsers"
 							:trigger-class="
 								roleTriggerClass(member.role) +
-								` !inline-flex !w-auto !max-w-full !h-7 !min-h-0 !rounded-full !border !border-solid !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`
+								` !inline-flex !w-auto !max-w-full !h-7 !min-h-0 !rounded-full !border !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`
 							"
 							dropdown-class="!rounded-[24px] !bg-surface-3"
 							dropdown-min-width="18rem"
@@ -195,7 +195,7 @@
 					</span>
 					<span
 						v-if="member.pending"
-						class="inline-flex h-7 w-fit max-w-full items-center rounded-full border border-surface-4 border-solid bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
+						class="inline-flex h-7 w-fit max-w-full items-center rounded-full border border-surface-4 bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
 					>
 						{{ formatMessage(messages.pendingLabel) }}
 					</span>
@@ -230,7 +230,7 @@
 			</div>
 		</div>
 		<div
-			class="border-0 border-t border-solid border-surface-4 bg-surface-2 px-4 py-8 text-center text-secondary"
+			class="border-0 border-t border-surface-4 bg-surface-2 px-4 py-8 text-center text-secondary"
 		>
 			{{ formatMessage(messages.emptyState) }}
 		</div>

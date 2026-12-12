@@ -110,12 +110,22 @@
 				<p v-if="!routeQuery.launcher" class="m-0 text-center">
 					<IntlFormatted :message-id="messages.legalDisclaimer">
 						<template #terms-link="{ children }">
-							<NuxtLink to="/legal/terms" class="text-link" target="_blank" rel="noopener">
+							<NuxtLink
+								to="/legal/terms"
+								class="text-link hover:underline"
+								target="_blank"
+								rel="noopener"
+							>
 								<component :is="() => children" />
 							</NuxtLink>
 						</template>
 						<template #privacy-policy-link="{ children }">
-							<NuxtLink to="/legal/privacy" class="text-link" target="_blank" rel="noopener">
+							<NuxtLink
+								to="/legal/privacy"
+								class="text-link hover:underline"
+								target="_blank"
+								rel="noopener"
+							>
 								<component :is="() => children" />
 							</NuxtLink>
 						</template>
@@ -124,12 +134,17 @@
 
 				<div class="mx-auto flex flex-wrap items-center justify-start gap-2 text-center">
 					{{ formatMessage(messages.alreadyHaveAccountLabel) }}
-					<button v-if="embedded" type="button" class="mr-1 text-link" @click="openSignIn">
+					<button
+						v-if="embedded"
+						type="button"
+						class="mr-1 text-link hover:underline"
+						@click="openSignIn"
+					>
 						{{ formatMessage(commonMessages.signInButton) }}
 					</button>
 					<NuxtLink
 						v-else
-						class="mr-1 text-link"
+						class="mr-1 text-link hover:underline"
 						:to="{
 							path: '/auth/sign-in',
 							query: routeQuery,

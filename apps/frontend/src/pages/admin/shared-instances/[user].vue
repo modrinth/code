@@ -9,7 +9,7 @@
 	<div class="normal-page no-sidebar !pb-6">
 		<div class="normal-page__content flex flex-col gap-4">
 			<header
-				class="flex flex-col gap-3 border-0 border-b border-solid border-divider pb-4 sm:flex-row sm:items-center sm:justify-between"
+				class="flex flex-col gap-3 border-0 border-b border-divider pb-4 sm:flex-row sm:items-center sm:justify-between"
 			>
 				<div class="flex min-w-0 items-center gap-3">
 					<Avatar

@@ -102,7 +102,7 @@ const isLocalDisabled = computed(() => {
 })
 
 const BUTTON_BASE_CLASS =
-	'custom-focus-indicator flex size-8 cursor-pointer items-center justify-center border-0 border-l border-solid border-l-surface-5 p-0 transition-[background-color,filter] duration-150 ease-in-out group-first/verdict-action:rounded-s-[calc(var(--radius-md)-1px)] group-first/verdict-action:border-l-0 group-last/verdict-action:rounded-e-[calc(var(--radius-md)-1px)] disabled:cursor-not-allowed disabled:opacity-50 [&>svg]:size-4'
+	'custom-focus-indicator flex size-8 cursor-pointer items-center justify-center border-0 border-l border-l-surface-5 p-0 transition-[background-color,filter] duration-150 ease-in-out group-first/verdict-action:rounded-s-[calc(var(--radius-md)-1px)] group-first/verdict-action:border-l-0 group-last/verdict-action:rounded-e-[calc(var(--radius-md)-1px)] disabled:cursor-not-allowed disabled:opacity-50 [&>svg]:size-4'
 
 function buttonClass(decision: 'safe' | 'malware', scope: 'local' | 'global') {
 	const isSelected = selected(decision, scope)
@@ -120,7 +120,7 @@ function buttonClass(decision: 'safe' | 'malware', scope: 'local' | 'global') {
 
 <template>
 	<div
-		class="flex items-center overflow-hidden rounded-xl border border-solid border-surface-5 bg-surface-3"
+		class="flex items-center overflow-hidden rounded-xl border border-surface-5 bg-surface-3"
 		role="group"
 		:aria-label="groupAriaLabel"
 	>

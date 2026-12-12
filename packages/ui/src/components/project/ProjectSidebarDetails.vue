@@ -17,9 +17,11 @@
 					{{ project.license.name ? project.license.name : formatMessage(messages.licenseTitle) }}
 				</span>
 			</template>
-			<div class="markdown-body" v-html="licenseHtml" />
+			<MarkdownBody :html="licenseHtml" />
 		</NewModal>
-		<h2 class="text-lg m-0">{{ formatMessage(commonMessages.detailsLabel) }}</h2>
+		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
+			{{ formatMessage(commonMessages.detailsLabel) }}
+		</h2>
 		<div
 			class="flex flex-col gap-3 [&>div>svg]:shrink-0 [&>div>svg]:mt-[1px] [&>div]:flex [&>div]:gap-2 [&>div]:items-start [&>div>div]:min-w-0"
 		>
@@ -268,7 +270,7 @@ import { defineMessage, defineMessages, useVIntl } from '../../composables/i18n'
 import { injectModrinthClient } from '../../providers'
 import { commonMessages } from '../../utils/common-messages'
 import { getActiveDisclosures } from '../../utils/disclosures'
-import { Avatar, BasicMarkdownText, IntlFormatted } from '../base'
+import { Avatar, BasicMarkdownText, IntlFormatted, MarkdownBody } from '../base'
 import { NewModal } from '../modal'
 
 const LICENSE_STALE_TIME = 1000 * 60 * 10

@@ -62,7 +62,7 @@ async function copyDetailCelInput() {
 	<div
 		:id="`tech-review-detail-${flag.detail.id}`"
 		ref="row"
-		class="flex shrink-0 flex-col gap-0.5 border-0 border-solid border-surface-3"
+		class="flex shrink-0 flex-col gap-0.5 border-0 border-surface-3"
 		:class="{
 			'border-b pb-4': divider,
 			'focused-trace -mx-2 p-2': focused,

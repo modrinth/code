@@ -495,7 +495,7 @@ async function copyPermalink() {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .page-header__settings {
 	display: flex;
 	flex-direction: row;

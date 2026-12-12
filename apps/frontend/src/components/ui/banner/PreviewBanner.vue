@@ -42,7 +42,7 @@ const url = computed(() => `https://modrinth.com${route.fullPath}`)
 			<span>
 				<IntlFormatted :message-id="messages.description">
 					<template #url>
-						<a :href="url" target="_blank" rel="noopener" class="text-link">
+						<a :href="url" target="_blank" rel="noopener" class="text-link hover:underline">
 							{{ url }}
 						</a>
 					</template>
@@ -61,7 +61,7 @@ const url = computed(() => `https://modrinth.com${route.fullPath}`)
 							:href="`https://github.com/${config.public.owner}/code/commit/${config.public.hash}`"
 							target="_blank"
 							rel="noopener"
-							class="text-link"
+							class="text-link hover:underline"
 						>
 							{{ config.public.hash }}
 						</a>

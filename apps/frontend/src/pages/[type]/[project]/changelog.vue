@@ -24,7 +24,7 @@
 					@switch-page="switchPage"
 				/>
 			</div>
-			<div class="card changelog-wrapper card-shadow">
+			<div class="card changelog-wrapper shadow-card">
 				<template v-if="paginatedVersions && !isLoadingVersions">
 					<div v-for="version in paginatedVersions" :key="version.id" class="changelog-item">
 						<div
@@ -44,9 +44,11 @@
 									</h2>
 									<span v-if="version.author">
 										by
-										<nuxt-link class="text-link" :to="'/user/' + version.author.user.username">{{
-											version.author.user.username
-										}}</nuxt-link>
+										<nuxt-link
+											class="text-link hover:underline"
+											:to="'/user/' + version.author.user.username"
+											>{{ version.author.user.username }}</nuxt-link
+										>
 									</span>
 									<span>
 										on
@@ -66,10 +68,9 @@
 									Download
 								</ButtonLink>
 							</div>
-							<div
+							<MarkdownBody
 								v-if="version.changelog && !version.duplicate"
-								class="markdown-body"
-								v-html="renderHighlightedString(version.changelog)"
+								:markdown="version.changelog"
 							/>
 						</div>
 					</div>
@@ -95,11 +96,11 @@ import {
 	getEnvironmentFilterValue,
 	injectModrinthClient,
 	injectProjectPageContext,
+	MarkdownBody,
 	Pagination,
 	useFormatDateTime,
 } from '@modrinth/ui'
 import VersionFilterControl from '@modrinth/ui/src/components/version/VersionFilterControl.vue'
-import { renderHighlightedString } from '@modrinth/utils'
 import { useQuery } from '@tanstack/vue-query'
 import { onMounted, watch } from 'vue'
 
@@ -260,7 +261,7 @@ function getVersionLoaders(version) {
 }
 </script>
 
-<style lang="scss">
+<style>
 .changelog-wrapper {
 	padding-bottom: calc(var(--spacing-card-md) + 0.5rem);
 }

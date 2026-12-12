@@ -2,7 +2,7 @@
 	<Transition name="find">
 		<div
 			v-if="isFindOpen && !isEditingImage"
-			class="absolute right-3 top-3 z-10 flex flex-col gap-1 rounded-2xl border border-solid border-surface-5 bg-surface-3 p-1.5 shadow-lg"
+			class="absolute right-3 top-3 z-10 flex flex-col gap-1 rounded-2xl border border-surface-5 bg-surface-3 p-1.5 shadow-lg"
 			@keydown.escape.stop="close"
 		>
 			<!-- Find row -->

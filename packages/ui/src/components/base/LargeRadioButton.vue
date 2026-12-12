@@ -3,7 +3,7 @@
 		role="radio"
 		:aria-checked="selected"
 		:aria-disabled="disabled"
-		class="px-4 py-3 text-left border-0 font-medium border-2 border-button-bg border-solid flex gap-2 transition-all cursor-pointer rounded-xl"
+		class="px-4 py-3 text-left border-0 font-medium border-2 border-button-bg flex gap-2 transition-all cursor-pointer rounded-xl"
 		:class="
 			(selected ? 'text-contrast bg-button-bg' : 'text-primary bg-transparent') +
 			(disabled

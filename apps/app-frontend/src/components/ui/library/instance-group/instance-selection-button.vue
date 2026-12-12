@@ -40,7 +40,7 @@ const holdingShift = computed(() => keys.shift.value)
 				'size-[20px]': compact,
 				'size-[24px]': !compact,
 				'border-0 !opacity-100': selected,
-				'border-2 border-solid border-primary bg-transparent': !selected,
+				'border-2 border-primary bg-transparent': !selected,
 				'[outline:3px_solid_var(--color-purple)] outline-offset-1':
 					holdingShift && isSelectionAnchor,
 			}"

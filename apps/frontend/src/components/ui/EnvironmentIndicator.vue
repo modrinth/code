@@ -92,7 +92,7 @@ defineProps({
 
 const tags = useGeneratedState()
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .environment {
 	display: flex;
 	color: var(--color-text) !important;

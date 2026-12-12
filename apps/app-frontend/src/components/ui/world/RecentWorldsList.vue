@@ -554,7 +554,7 @@ onUnmounted(() => {
 		</div>
 	</Accordion>
 </template>
-<style scoped lang="scss">
+<style scoped>
 .grid-when-huge {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(670px, 1fr));
@@ -595,7 +595,7 @@ onUnmounted(() => {
 }
 </style>
 
-<style lang="scss">
+<style>
 body.recent-worlds-resizing,
 body.recent-worlds-resizing * {
 	cursor: ns-resize !important;

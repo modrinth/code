@@ -204,7 +204,7 @@ defineExpose({ show, hide })
 			<Accordion
 				ref="searchAccordionRef"
 				class="card-surface w-full bg-surface-4 border-surface-5 shadow-none overflow-clip"
-				button-class="p-4 w-full border-b border-solid border-b-surface-5 bg-surface-2 -mb-px hover:brightness-[--hover-brightness] group"
+				button-class="p-4 w-full border-b border-b-surface-5 bg-surface-2 -mb-px hover:brightness-[--hover-brightness] group"
 				open-by-default
 				@on-open="handleSearchPanelOpen"
 			>
@@ -215,7 +215,7 @@ defineExpose({ show, hide })
 				</template>
 				<div class="flex flex-col bg-surface-4 min-h-0">
 					<form
-						class="flex flex-wrap gap-2 shrink-0 p-4 bg-surface-3 border-0 border-b border-solid border-surface-5"
+						class="flex flex-wrap gap-2 shrink-0 p-4 bg-surface-3 border-0 border-b border-surface-5"
 						@submit.prevent="executeSearch"
 					>
 						<Input
@@ -293,7 +293,7 @@ defineExpose({ show, hide })
 				v-if="hasMultipleFiles"
 				ref="filesAccordionRef"
 				class="card-surface w-full bg-surface-4 border-surface-5 shadow-none overflow-clip"
-				button-class="p-4 w-full border-b border-solid border-b-surface-5 bg-surface-2 -mb-px hover:brightness-[--hover-brightness] group"
+				button-class="p-4 w-full border-b border-b-surface-5 bg-surface-2 -mb-px hover:brightness-[--hover-brightness] group"
 				@on-open="handleFilesPanelOpen"
 			>
 				<template #title>

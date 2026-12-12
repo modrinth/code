@@ -10,7 +10,7 @@
 				{{ name }}
 			</span>
 
-			<TagItem class="shrink-0 border !border-solid border-surface-5">
+			<TagItem class="shrink-0 border border-surface-5">
 				{{ isPrimary ? 'Primary' : fileTypeLabels[fileType ?? 'unknown'] }}
 			</TagItem>
 		</div>

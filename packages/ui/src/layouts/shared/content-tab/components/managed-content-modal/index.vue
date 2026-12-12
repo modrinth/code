@@ -173,9 +173,9 @@ const { selectedMetadataFilters, metadataFilterCategories, applyMetadataFilters 
 		showUpdates: false,
 	})
 const metadataFilterTriggerClass =
-	'!h-[34px] !rounded-xl !border !border-solid !border-surface-5 !bg-transparent !px-3 !text-sm !font-medium !text-primary !shadow-[0_1px_1.5px_rgba(0,0,0,0.15)] transition-all duration-100 active:scale-[0.97] hover:!bg-surface-3 focus-visible:!outline-none focus-visible:!ring-4 focus-visible:!ring-brand-shadow [&>svg]:!size-5'
+	'!h-[34px] !rounded-xl !border !border-surface-5 !bg-transparent !px-3 !text-sm !font-medium !text-primary !shadow-[0_1px_1.5px_rgba(0,0,0,0.15)] transition-all duration-100 active:scale-[0.97] hover:!bg-surface-3 focus-visible:!outline-none focus-visible:!ring-4 focus-visible:!ring-brand-shadow [&>svg]:!size-5'
 const metadataFilterPreviewTriggerClass =
-	'!h-[34px] !rounded-xl !border !border-solid !border-brand !bg-brand-highlight !px-3 !text-sm !font-medium !text-brand !shadow-[0_1px_1.5px_rgba(0,0,0,0.15)] transition-all duration-100 active:scale-[0.97] hover:!bg-brand-highlight focus-visible:!outline-none focus-visible:!ring-4 focus-visible:!ring-brand-shadow [&>svg]:!size-5 [&>svg]:!text-brand'
+	'!h-[34px] !rounded-xl !border !border-brand !bg-brand-highlight !px-3 !text-sm !font-medium !text-brand !shadow-[0_1px_1.5px_rgba(0,0,0,0.15)] transition-all duration-100 active:scale-[0.97] hover:!bg-brand-highlight focus-visible:!outline-none focus-visible:!ring-4 focus-visible:!ring-brand-shadow [&>svg]:!size-5 [&>svg]:!text-brand'
 const selectedIds = ref<string[]>([])
 const highlightedItemId = ref<string>()
 
@@ -559,9 +559,7 @@ defineExpose({ show, showLoading, hide, getState, restore, updateItem, setItems 
 			</span>
 		</template>
 		<div class="flex max-h-[min(600px,calc(95vh-10rem))] flex-col">
-			<div
-				class="flex shrink-0 flex-col gap-4 px-6 py-4 border-b border-solid border-0 border-surface-4"
-			>
+			<div class="flex shrink-0 flex-col gap-4 px-6 py-4 border-b border-0 border-surface-4">
 				<p v-if="description" class="m-0 text-secondary">{{ description }}</p>
 				<slot name="toolbar" />
 				<Input
@@ -706,7 +704,7 @@ defineExpose({ show, showLoading, hide, getState, restore, updateItem, setItems 
 			</div>
 
 			<div
-				class="flex items-center justify-between px-6 py-4 border-t border-solid border-0 border-surface-4 shrink-0"
+				class="flex items-center justify-between px-6 py-4 border-t border-0 border-surface-4 shrink-0"
 			>
 				<div class="flex items-center gap-2">
 					<template v-for="(count, type, idx) in stats" :key="type">

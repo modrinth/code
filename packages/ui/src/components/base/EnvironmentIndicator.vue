@@ -101,7 +101,7 @@ withDefaults(
 	},
 )
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .environment {
 	display: flex;
 	color: var(--color-text) !important;

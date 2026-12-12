@@ -209,7 +209,7 @@ const isChildOfDropdown = (element) => {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .animated-dropdown {
 	width: 20rem;
 	height: 40px;
@@ -323,7 +323,7 @@ const isChildOfDropdown = (element) => {
 
 .options-enter-from,
 .options-leave-to {
-	// this is not 100% due to a safari bug
+	/* this is not 100% due to a safari bug */
 	&.up {
 		transform: translateY(99.999%);
 	}

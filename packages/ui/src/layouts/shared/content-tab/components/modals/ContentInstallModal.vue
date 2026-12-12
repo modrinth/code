@@ -11,9 +11,7 @@
 			class="flex items-center gap-2.5 rounded-[20px] bg-surface-2 mx-6 mt-6 p-3"
 		>
 			<AutoLink :to="projectInfo.link" class="shrink-0">
-				<div
-					class="size-14 shrink-0 overflow-hidden rounded-2xl border border-solid border-surface-5"
-				>
+				<div class="size-14 shrink-0 overflow-hidden rounded-2xl border border-surface-5">
 					<Avatar
 						v-if="projectInfo.iconUrl"
 						:src="projectInfo.iconUrl"
@@ -225,7 +223,7 @@
 				>
 					<template v-if="hasReleaseData" #dropdown-footer>
 						<button
-							class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-solid border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
+							class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
 							@mousedown.prevent
 							@click="showSnapshots = !showSnapshots"
 						>

@@ -1,6 +1,8 @@
 <template>
 	<div v-if="loading || hasContent" class="flex flex-col gap-3">
-		<h2 class="text-lg m-0">{{ formatMessage(messages.title) }}</h2>
+		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
+			{{ formatMessage(messages.title) }}
+		</h2>
 
 		<div
 			v-if="ipAddress"
@@ -20,8 +22,10 @@
 			class="h-12 rounded-2xl bg-surface-4 animate-pulse"
 		></div>
 
-		<section v-if="requiredContent" class="flex flex-col gap-2">
-			<h3 class="text-primary text-base m-0">{{ formatMessage(messages.requiredContent) }}</h3>
+		<section v-if="requiredContent" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-semibold leading-none text-primary">
+				{{ formatMessage(messages.requiredContent) }}
+			</h3>
 			<ServerModpackContentCard
 				:name="requiredContent.name"
 				:version-number="requiredContent.versionNumber ?? ''"
@@ -33,12 +37,16 @@
 				:loading-version="loading"
 			/>
 		</section>
-		<section v-else-if="loading" class="flex flex-col gap-2">
-			<h3 class="text-primary text-base m-0">{{ formatMessage(messages.requiredContent) }}</h3>
+		<section v-else-if="loading" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-semibold leading-none text-primary">
+				{{ formatMessage(messages.requiredContent) }}
+			</h3>
 			<div class="h-[52px] rounded-2xl bg-surface-4 animate-pulse"></div>
 		</section>
-		<section v-if="recommendedVersions.length" class="flex flex-col gap-2">
-			<h3 class="text-primary text-base m-0">{{ formatMessage(messages.minecraftJava) }}</h3>
+		<section v-if="recommendedVersions.length" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-semibold leading-none text-primary">
+				{{ formatMessage(messages.minecraftJava) }}
+			</h3>
 			<div class="flex flex-wrap gap-1.5">
 				<TagItem
 					v-for="version in formatVersionsForDisplay(recommendedVersions, tags.gameVersions)"
@@ -58,7 +66,7 @@
 				<TagItem
 					v-for="loader in loaders ?? []"
 					:key="`loader-${loader}`"
-					class="border !border-solid border-surface-5"
+					class="border border-surface-5"
 					:style="`--_color: var(--color-platform-${loader})`"
 				>
 					<component :is="getLoaderIcon(loader)" v-if="getLoaderIcon(loader)" />
@@ -66,8 +74,10 @@
 				</TagItem>
 			</div>
 		</section>
-		<section v-else-if="loading" class="flex flex-col gap-2">
-			<h3 class="text-primary text-base m-0">{{ formatMessage(messages.minecraftJava) }}</h3>
+		<section v-else-if="loading" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-semibold leading-none text-primary">
+				{{ formatMessage(messages.minecraftJava) }}
+			</h3>
 			<div class="flex flex-wrap gap-1.5">
 				<div
 					v-for="width in ['w-16', 'w-20']"
@@ -77,8 +87,10 @@
 				></div>
 			</div>
 		</section>
-		<section v-if="props.ping !== undefined || region" class="flex flex-col gap-2">
-			<h3 class="text-primary text-base m-0">{{ formatMessage(messages.region) }}</h3>
+		<section v-if="props.ping !== undefined || region" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-semibold leading-none text-primary">
+				{{ formatMessage(messages.region) }}
+			</h3>
 			<div class="flex flex-wrap gap-1.5 items-center">
 				<ServerPing
 					v-if="projectV3?.status !== 'draft'"
@@ -88,8 +100,10 @@
 				<ServerRegion v-if="region" :region="region" />
 			</div>
 		</section>
-		<section v-if="languages.length > 0" class="flex flex-col gap-2">
-			<h3 class="text-primary text-base m-0">{{ formatMessage(messages.languages) }}</h3>
+		<section v-if="languages.length > 0" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-semibold leading-none text-primary">
+				{{ formatMessage(messages.languages) }}
+			</h3>
 			<div class="flex flex-wrap gap-1.5">
 				<TagItem v-for="language in languages" :key="`${language}`">
 					{{ SERVER_LANGUAGES[language] ? formatMessage(SERVER_LANGUAGES[language]) : language }}

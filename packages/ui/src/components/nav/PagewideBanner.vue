@@ -1,7 +1,7 @@
 <template>
 	<div
 		:class="[
-			'banner-grid relative border-b-2 border-solid border-0 z-10',
+			'banner-grid relative border-b-2 border-0 z-10',
 			containerClasses[variant],
 			{ 'no-actions': !$slots.actions, slim: slim },
 		]"

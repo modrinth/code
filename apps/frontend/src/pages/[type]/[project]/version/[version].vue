@@ -36,7 +36,7 @@
 									<span
 										v-for="{ value: loader, label } in selectedOptions"
 										:key="`package-loader-tag-${loader}`"
-										class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid bg-surface-4 px-2 py-1 text-sm font-medium transition-all hover:brightness-[110%]"
+										class="inline-flex cursor-pointer items-center gap-1 rounded-full border bg-surface-4 px-2 py-1 text-sm font-medium transition-all hover:brightness-[110%]"
 										:style="`color: var(--color-platform-${loader})`"
 										@click.stop="packageLoaders = packageLoaders.filter((x) => x !== loader)"
 									>
@@ -444,20 +444,25 @@
 					</button>
 					<Collapsible
 						:collapsed="devInfoCollapsed"
-						class="rounded-b-2xl border-0 border-t border-solid border-surface-4"
+						class="rounded-b-2xl border-0 border-t border-surface-4"
 					>
 						<div class="flex flex-col p-4">
 							<p class="mb-3 mt-0 leading-normal">
 								<IntlFormatted :message-id="messages.mavenDescription">
 									<template #gradle-link="{ children }">
-										<a href="https://gradle.org/" class="text-link" target="_blank" rel="noopener">
+										<a
+											href="https://gradle.org/"
+											class="text-link hover:underline"
+											target="_blank"
+											rel="noopener"
+										>
 											<component :is="() => children" />
 										</a>
 									</template>
 									<template #article-link="{ children }">
 										<a
 											href="https://support.modrinth.com/en/articles/8801191-modrinth-maven"
-											class="text-link"
+											class="text-link hover:underline"
 											target="_blank"
 											rel="noopener"
 										>
@@ -481,7 +486,7 @@
 								{{ formatMessage(messages.gradleSnippet) }}
 							</h4>
 							<pre
-								class="m-0 overflow-x-auto rounded-xl border border-solid border-surface-4 bg-surface-3 text-sm"
+								class="m-0 overflow-x-auto rounded-xl border border-surface-4 bg-surface-3 text-sm"
 								>{{ gradleSnippet }}</pre
 							>
 						</div>

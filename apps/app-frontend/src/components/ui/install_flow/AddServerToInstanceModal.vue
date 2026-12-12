@@ -4,6 +4,7 @@ import {
 	Admonition,
 	Avatar,
 	Button,
+	ButtonLink,
 	defineMessages,
 	injectNotificationManager,
 	Input,
@@ -111,8 +112,9 @@ async function addServer(instance) {
 					:key="instance.id"
 					class="flex w-full items-center justify-between gap-2 bg-bg-raised text-icon shadow-none"
 				>
-					<router-link
-						class="btn btn-transparent p-2 text-left"
+					<ButtonLink
+						type="quiet"
+						class="!justify-start p-2 text-left"
 						:to="`/instance/${encodeURIComponent(instance.id)}`"
 						@click="modal.hide()"
 					>
@@ -122,7 +124,7 @@ async function addServer(instance) {
 							pad-transparent-corners
 						/>
 						{{ instance.name }}
-					</router-link>
+					</ButtonLink>
 					<Button :disabled="instance.added || instance.adding" @click="addServer(instance)">
 						<PlusIcon v-if="!instance.added && !instance.adding" />
 						<CheckIcon v-else-if="instance.added" />
@@ -134,7 +136,7 @@ async function addServer(instance) {
 					</Button>
 				</div>
 			</div>
-			<div class="input-group push-right">
+			<div class="input-group justify-end">
 				<Button @click="modal.hide()">{{ formatMessage(messages.cancel) }}</Button>
 			</div>
 		</div>

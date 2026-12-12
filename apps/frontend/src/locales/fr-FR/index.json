@@ -4421,51 +4421,6 @@
   "project.settings.editing-project": {
     "message": "Modification d'un {projectType}"
   },
-  "project.settings.general.name.description": {
-    "message": "Évitez les préfixes, suffixes, parenthèses, ou les descriptions - juste le nom actuel du projet."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ex. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ex. Équipement de construction"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ex. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ex. Portails améliorés"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ex. Mobs dangereux"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nom"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Résumez votre projet en moins d'une phrase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ex. Révise la progression du jeu pour la centrer autour du Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "e.g. Ajoute des équipements de chantier à porter."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ex. Ajoute des mécaniques réalistes de construction de mineshaft."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ex. Améliore la connexion entre les portails du Nether."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ex. Ajoute des versions boss plus puissantes des mobs normaux rencontrés la nuit."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Tous droits réservés / Aucune licence"
   },

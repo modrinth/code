@@ -74,7 +74,7 @@ const api = computed(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .animate {
 	.ring {
 		transform-origin: center;
@@ -88,13 +88,14 @@ const api = computed(() => {
 			animation: spin 2s ease-in-out infinite reverse;
 		}
 	}
-	@keyframes spin {
-		from {
-			transform: rotate(0deg);
-		}
-		to {
-			transform: rotate(360deg);
-		}
+}
+
+@keyframes spin {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
 	}
 }
 </style>

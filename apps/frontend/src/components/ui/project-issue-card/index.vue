@@ -82,7 +82,7 @@
 					<div class="flex flex-col gap-3 pb-3">
 						<IssueMessage
 							v-if="issueMessage(issue)"
-							class="markdown-body min-w-0 text-sm text-inherit"
+							class="min-w-0 text-sm text-inherit"
 							:message="issueMessage(issue)"
 						/>
 						<div

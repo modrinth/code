@@ -45,7 +45,7 @@
 			</template>
 			<template #header="{ verdictProps }">
 				<div
-					class="mb-2.5 flex shrink-0 items-center gap-2 border-0 border-b border-solid border-surface-3 pb-2.5"
+					class="mb-2.5 flex shrink-0 items-center gap-2 border-0 border-b border-surface-3 pb-2.5"
 				>
 					<div class="group/file-actions flex min-w-0 items-center gap-1">
 						<FloatingMenu

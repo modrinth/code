@@ -6,8 +6,7 @@
 		class="flex min-w-[18px] shrink-0 items-center justify-center rounded font-sans font-medium text-primary"
 		:class="{
 			'h-auto border-none bg-transparent !p-0 !text-sm shadow-none': tooltipContent,
-			'h-[18px] border border-solid border-surface-4 bg-surface-3 px-0.5 text-[10px]':
-				!tooltipContent,
+			'h-[18px] border border-surface-4 bg-surface-3 px-0.5 text-[10px]': !tooltipContent,
 		}"
 		v-bind="$attrs"
 	>

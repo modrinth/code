@@ -149,7 +149,7 @@ iframe[id^='google_ads_iframe'] {
 }
 </style>
 
-<style lang="scss" scoped>
+<style scoped>
 .light,
 .light-mode {
 	.dark-image {

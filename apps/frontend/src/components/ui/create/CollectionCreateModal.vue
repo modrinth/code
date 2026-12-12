@@ -169,20 +169,3 @@ defineExpose({
 	show,
 })
 </script>
-
-<style scoped lang="scss">
-.modal-creation {
-	input {
-		width: 20rem;
-		max-width: 100%;
-	}
-
-	.text-input-wrapper {
-		width: 100%;
-	}
-
-	.input-group {
-		margin-top: var(--gap-md);
-	}
-}
-</style>

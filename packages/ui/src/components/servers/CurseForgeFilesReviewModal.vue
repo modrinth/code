@@ -19,7 +19,7 @@
 					</IntlFormatted>
 				</Admonition>
 			</div>
-			<div class="max-h-[50vh] overflow-y-auto border-0 border-t border-solid border-surface-5">
+			<div class="max-h-[50vh] overflow-y-auto border-0 border-t border-surface-5">
 				<ContentCardTable
 					v-model:selected-ids="selectedIds"
 					:items="tableItems"

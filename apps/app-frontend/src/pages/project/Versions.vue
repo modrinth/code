@@ -164,7 +164,7 @@ function buildProjectHref(path) {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .filter-header {
 	display: flex;
 	flex-wrap: wrap;

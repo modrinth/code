@@ -48,12 +48,12 @@
 								<span>
 									<IntlFormatted :message-id="messages.violation">
 										<template #rules-link="{ children }">
-											<nuxt-link class="text-link" :to="`/legal/rules`">
+											<nuxt-link class="text-link hover:underline" :to="`/legal/rules`">
 												<component :is="() => children" />
 											</nuxt-link>
 										</template>
 										<template #terms-link="{ children }">
-											<nuxt-link class="text-link" :to="`/legal/terms`">
+											<nuxt-link class="text-link hover:underline" :to="`/legal/terms`">
 												<component :is="() => children" />
 											</nuxt-link>
 										</template>
@@ -77,7 +77,7 @@
 								<span v-if="itemIssueTracker" class="text-sm font-medium text-secondary">
 									<IntlFormatted :message-id="messages.bugReportsDescription">
 										<template #issues-link="{ children }">
-											<a class="text-link" :href="itemIssueTracker" target="_blank">
+											<a class="text-link hover:underline" :href="itemIssueTracker" target="_blank">
 												<component :is="() => children" />
 												<ExternalIcon aria-hidden="true" class="mb-1 ml-1 h-2.5 w-2.5" />
 											</a>
@@ -93,7 +93,7 @@
 								<span class="text-sm font-medium text-secondary">
 									<IntlFormatted :message-id="messages.dmcaTakedownDescription">
 										<template #policy-link="{ children }">
-											<nuxt-link class="text-link" :to="`/legal/copyright`">
+											<nuxt-link class="text-link hover:underline" :to="`/legal/copyright`">
 												<component :is="() => children" />
 											</nuxt-link>
 										</template>
@@ -199,7 +199,7 @@
 						</div>
 						<div
 							v-if="warnings[reportType]"
-							class="flex gap-2 rounded-xl border-2 border-solid border-brand-orange bg-highlight-orange p-4 text-contrast"
+							class="flex gap-2 rounded-xl border-2 border-brand-orange bg-highlight-orange p-4 text-contrast"
 						>
 							<IssuesIcon class="h-5 w-5 shrink-0 text-orange" />
 							<div class="flex flex-col gap-2">
@@ -210,7 +210,7 @@
 								>
 									<IntlFormatted :message-id="warning">
 										<template #copyright-policy-link="{ children }">
-											<nuxt-link class="text-link" :to="`/legal/copyright`">
+											<nuxt-link class="text-link hover:underline" :to="`/legal/copyright`">
 												<component :is="() => children" />
 											</nuxt-link>
 										</template>
@@ -688,7 +688,7 @@ const warnings: Record<string, MessageDescriptor[]> = {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .page {
 	padding: 1rem;
 	margin-left: auto;

@@ -79,7 +79,7 @@ const theme: DockviewTheme = {
 }
 
 .project-review-tabs :deep(.dv-tabs-container) {
-	@apply rounded-xl border border-solid border-surface-5 p-0.5 shadow-sm;
+	@apply rounded-xl border border-surface-5 p-0.5 shadow-sm;
 
 	flex-wrap: wrap;
 	height: auto;

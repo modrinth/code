@@ -64,7 +64,7 @@
 					/>
 					<span
 						v-if="message.preview"
-						class="border-blue/60 rounded-full border border-solid bg-highlight-blue px-2 py-0.5 text-xs font-semibold text-blue"
+						class="border-blue/60 rounded-full border bg-highlight-blue px-2 py-0.5 text-xs font-semibold text-blue"
 					>
 						{{ formatMessage(imageMessages.preview) }}
 					</span>
@@ -94,10 +94,10 @@
 			>
 				{{ timeSincePosted }}
 			</span>
-			<div
+			<MarkdownBody
 				v-if="message.body.type === 'text'"
 				v-image-previews="imagePreviews ? formatMessage(imageMessages.openImage) : null"
-				class="message__body markdown-body min-w-0 max-w-full leading-5 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
+				class="message__body min-w-0 max-w-full leading-5 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
 				:class="[
 					bodyClasses,
 					imagePreviews
@@ -113,7 +113,7 @@
 					:message="message.body.body"
 					class="[&>:first-child>:first-child]:mt-0 [&>:last-child>:last-child]:mb-0"
 				/>
-			</div>
+			</MarkdownBody>
 			<div
 				v-else
 				class="message__body min-w-0 max-w-full leading-5 [&_.version-badge]:relative [&_.version-badge]:top-0.5 [&_.version-badge]:!inline-flex [&_.version-badge]:align-baseline"
@@ -262,6 +262,7 @@ import {
 	defineMessages,
 	injectModrinthClient,
 	IntlFormatted,
+	MarkdownBody,
 	TeleportOverflowMenu,
 	useFormatDateTime,
 	useRelativeTime,

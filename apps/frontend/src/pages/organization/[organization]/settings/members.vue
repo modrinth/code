@@ -392,7 +392,7 @@ const onTransferOwnership = useClientTry(async (teamId, uid) => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .member {
 	.member-header {
 		display: flex;

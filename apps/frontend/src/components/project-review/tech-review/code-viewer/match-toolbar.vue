@@ -88,7 +88,7 @@ defineExpose({
 		ref="root"
 		role="search"
 		aria-label="Find in source file"
-		class="absolute right-5 top-2 z-30 flex max-w-[calc(100%_-_2rem)] flex-wrap items-center gap-0.5 rounded-xl border border-solid border-surface-5 bg-surface-3 p-1 shadow-lg"
+		class="absolute right-5 top-2 z-30 flex max-w-[calc(100%_-_2rem)] flex-wrap items-center gap-0.5 rounded-xl border border-surface-5 bg-surface-3 p-1 shadow-lg"
 		:class="isSearchMode ? 'w-[28rem]' : 'w-max'"
 	>
 		<template v-if="mode === 'closed'">

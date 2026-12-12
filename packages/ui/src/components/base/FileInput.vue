@@ -75,7 +75,7 @@ function handleChange(e: Event) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 label {
 	flex-direction: unset;
 	max-height: unset;

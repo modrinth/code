@@ -6,7 +6,10 @@
 				<h1>
 					{{ auth.user.username }}
 				</h1>
-				<NuxtLink class="goto-link" :to="`/user/${auth.user.username}`">
+				<NuxtLink
+					class="inline-flex items-center gap-1 text-blue hover:underline focus-visible:underline"
+					:to="`/user/${auth.user.username}`"
+				>
 					{{ formatMessage(commonMessages.visitYourProfile) }}
 					<ChevronRightIcon class="featured-header-chevron" aria-hidden="true" />
 				</NuxtLink>
@@ -14,13 +17,13 @@
 		</section>
 		<div>
 			<section class="universal-card">
-				<div class="header__row">
-					<h2 class="header__title text-2xl">
+				<div class="mb-3 flex flex-row flex-wrap items-center gap-2 [&>*]:shrink-0">
+					<h2 class="m-0 grow text-2xl">
 						{{ formatMessage(commonMessages.notificationsLabel) }}
 					</h2>
 					<nuxt-link
 						v-if="notifications.length > 0"
-						class="goto-link"
+						class="inline-flex items-center gap-1 text-blue hover:underline focus-visible:underline"
 						to="/dashboard/notifications"
 					>
 						{{ formatMessage(messages.seeAll) }}
@@ -41,15 +44,15 @@
 					/>
 					<nuxt-link
 						v-if="extraNotifs > 0"
-						class="goto-link view-more-notifs mt-4"
+						class="view-more-notifs mt-4 inline-flex items-center gap-1 text-blue hover:underline focus-visible:underline"
 						to="/dashboard/notifications"
 					>
 						{{ formatMessage(messages.viewMore, { extraNotifs: extraNotifs }) }}
 						<ChevronRightIcon />
 					</nuxt-link>
 				</template>
-				<div v-else class="universal-body">
-					<p>{{ formatMessage(messages.noUnreadNotifications) }}</p>
+				<div v-else>
+					<p class="m-0">{{ formatMessage(messages.noUnreadNotifications) }}</p>
 					<ButtonLink to="/dashboard/notifications/history" class="!mt-4 w-fit">
 						<HistoryIcon />
 						{{ formatMessage(messages.viewNotificationHistory) }}
@@ -143,7 +146,7 @@ const notifications = computed(() => {
 
 const extraNotifs = computed(() => (data.value ? data.value.extraNotifs : 0))
 </script>
-<style lang="scss">
+<style>
 .dashboard-header {
 	display: flex;
 	gap: var(--spacing-card-bg);

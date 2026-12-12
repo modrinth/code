@@ -1,8 +1,10 @@
 <template>
 	<div v-if="project.versions?.length > 0" class="flex flex-col gap-3">
-		<h2 class="text-lg m-0">{{ formatMessage(messages.title) }}</h2>
-		<section class="flex flex-col gap-2">
-			<h3 class="text-primary !font-normal text-base m-0">
+		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
+			{{ formatMessage(messages.title) }}
+		</h2>
+		<section class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-normal leading-none text-primary">
 				{{ formatMessage(messages.minecraftJava) }}
 			</h3>
 			<div class="flex flex-wrap gap-1">
@@ -14,15 +16,13 @@
 				</TagItem>
 			</div>
 		</section>
-		<section v-if="project.project_type !== 'resourcepack'" class="flex flex-col gap-2">
-			<h3 class="text-primary !font-normal text-base m-0">
+		<section v-if="project.project_type !== 'resourcepack'" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-normal leading-none text-primary">
 				{{ formatMessage(messages.platforms) }}
 			</h3>
 			<div class="flex flex-wrap gap-1">
 				<template v-if="noModpackLoader">
-					<TagItem class="border !border-solid border-surface-5 hover:no-underline">
-						No mod loader
-					</TagItem>
+					<TagItem class="border border-surface-5 hover:no-underline"> No mod loader </TagItem>
 				</template>
 				<template v-else>
 					<TagItem
@@ -37,8 +37,8 @@
 				</template>
 			</div>
 		</section>
-		<section v-if="showEnvironments" class="flex flex-col gap-2">
-			<h3 class="text-primary !font-normal text-base m-0">
+		<section v-if="showEnvironments" class="flex flex-col gap-3">
+			<h3 class="m-0 text-base font-normal leading-none text-primary">
 				{{ formatMessage(messages.environments) }}
 			</h3>
 			<div class="flex flex-wrap gap-1">
@@ -51,9 +51,11 @@
 				!(project.client_side === 'unsupported' && project.server_side === 'unsupported') &&
 				!(project.client_side === 'unknown' && project.server_side === 'unknown')
 			"
-			class="flex flex-col gap-2"
+			class="flex flex-col gap-3"
 		>
-			<h3 class="text-primary text-base m-0">{{ formatMessage(messages.environments) }}</h3>
+			<h3 class="m-0 text-base font-semibold leading-none text-primary">
+				{{ formatMessage(messages.environments) }}
+			</h3>
 			<div class="flex flex-wrap gap-1">
 				<TagItem
 					v-if="

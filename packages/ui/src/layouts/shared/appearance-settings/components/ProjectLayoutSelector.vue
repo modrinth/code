@@ -38,7 +38,7 @@ const messages = defineMessages({
 				v-for="layout in layoutOptions"
 				:key="layout"
 				type="button"
-				class="flex !w-full cursor-pointer flex-col overflow-hidden rounded-[var(--radius-md)] border border-solid border-divider bg-button-bg p-0 text-left text-primary outline-2 outline-transparent transition-[filter,transform] hover:brightness-[0.85] focus-visible:ring-4 focus-visible:ring-brand-shadow active:scale-[0.97] active:brightness-[0.8]"
+				class="flex !w-full cursor-pointer flex-col overflow-hidden rounded-[var(--radius-md)] border border-divider bg-button-bg p-0 text-left text-primary outline-2 outline-transparent transition-[filter,transform] hover:brightness-[0.85] focus-visible:ring-4 focus-visible:ring-brand-shadow active:scale-[0.97] active:brightness-[0.8]"
 				:class="{ '!text-contrast': modelValue === layout }"
 				:aria-pressed="modelValue === layout"
 				@click="emit('update:modelValue', layout)"
@@ -52,7 +52,7 @@ const messages = defineMessages({
 						<div
 							v-for="previewCard in 4"
 							:key="previewCard"
-							class="rounded-lg border-2 border-solid"
+							class="rounded-lg border-2"
 							:class="
 								modelValue === layout
 									? 'border-brand bg-brand-highlight'

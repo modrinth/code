@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Copyright Policy</h1>
 		<h2>Reporting Claims of Copyright Infringement</h2>
 		<p>
@@ -101,10 +101,12 @@
 			It is our policy in appropriate circumstances to disable and/or terminate the accounts of
 			users who are repeat infringers.
 		</p>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script setup>
+import { MarkdownBody } from '@modrinth/ui'
+
 const description =
 	'The Copyright Policy of Modrinth, an open source modding platform focused on Minecraft.'
 

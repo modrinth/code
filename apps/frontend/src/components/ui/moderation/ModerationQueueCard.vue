@@ -19,7 +19,7 @@
 							{{ queueEntry.project.name }}
 						</NuxtLink>
 						<div
-							class="flex items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1"
+							class="flex items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1"
 						>
 							<component
 								:is="getProjectTypeIcon(queueEntry.project.project_types[0] as any)"
@@ -37,7 +37,7 @@
 							</span>
 						</div>
 						<div
-							class="flex items-center gap-2 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1"
+							class="flex items-center gap-2 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1"
 						>
 							<span class="text-sm text-secondary">Requesting</span>
 							<Badge
@@ -52,7 +52,7 @@
 						<div
 							v-if="showExternalDependencies"
 							v-tooltip="'External dependencies'"
-							class="flex items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1"
+							class="flex items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1"
 						>
 							<FileIcon aria-hidden="true" class="size-4 text-secondary" />
 							<span class="text-sm font-medium text-secondary">

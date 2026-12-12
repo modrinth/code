@@ -943,9 +943,9 @@ function openEditModal(event) {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .animated-dropdown {
-	// Omorphia's dropdowns are harcoded in width, so we need to override that
+	/* Omorphia's dropdowns are harcoded in width, so we need to override that */
 	width: 100% !important;
 }
 

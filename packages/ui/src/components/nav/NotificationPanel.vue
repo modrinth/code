@@ -18,7 +18,7 @@
 				@mouseleave="setNotificationTimer(item)"
 			>
 				<div
-					class="flex w-full gap-2 overflow-hidden rounded-lg bg-bg-raised border border-solid border-surface-5"
+					class="flex w-full gap-2 overflow-hidden rounded-lg bg-bg-raised border border-surface-5"
 					:class="item.containerClass"
 				>
 					<div
@@ -219,7 +219,7 @@ withDefaults(
 )
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .vue-notification-group {
 	position: fixed;
 	bottom: 1.5rem;

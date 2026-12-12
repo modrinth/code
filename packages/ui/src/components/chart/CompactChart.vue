@@ -165,7 +165,7 @@ const chartOptions = ref({
 	</Card>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .compact-chart {
 	display: flex;
 	flex-direction: column;
@@ -214,10 +214,6 @@ svg {
 		flex-direction: column;
 		gap: var(--gap-xs);
 		padding: var(--gap-sm);
-
-		.card-divider {
-			margin: var(--gap-xs) 0;
-		}
 
 		.label {
 			display: flex;

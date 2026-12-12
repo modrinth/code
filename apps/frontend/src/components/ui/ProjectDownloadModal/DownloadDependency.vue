@@ -13,7 +13,7 @@
 				/>
 				<span
 					v-else-if="!dependency.hideIcon"
-					class="flex size-6 flex-shrink-0 items-center justify-center rounded-lg border border-solid border-surface-5 text-secondary"
+					class="flex size-6 flex-shrink-0 items-center justify-center rounded-lg border border-surface-5 text-secondary"
 				>
 					<component
 						:is="dependency.fallbackIcon ?? PackageIcon"
@@ -44,7 +44,7 @@
 				<TagItem
 					v-if="dependency.isAdditionalFile"
 					v-tooltip="metadataTooltip"
-					class="min-w-0 max-w-[50%] shrink-0 truncate border !border-solid border-surface-5"
+					class="min-w-0 max-w-[50%] shrink-0 truncate border border-surface-5"
 				>
 					{{ metadataLabel }}
 				</TagItem>

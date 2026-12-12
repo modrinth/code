@@ -29,6 +29,20 @@
 		:class="{ circle: circle, 'no-shadow': noShadow, raised: raised }"
 		aria-hidden="true"
 	/>
+	<span
+		v-else-if="!!$slots.default"
+		class="avatar avatar--icon shrink-0"
+		:style="`--_size: ${cssSize}${tint ? `;--_tint:oklch(50% 75% ${tint})` : ''}`"
+		:class="{
+			tint: tint,
+			circle: circle,
+			'no-shadow': noShadow,
+			raised: raised,
+		}"
+		aria-hidden="true"
+	>
+		<slot />
+	</span>
 	<svg
 		v-else
 		class="avatar shrink-0"
@@ -308,7 +322,7 @@ function hash(str: string): number {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .avatar {
 	--_size: 2rem;
 
@@ -361,6 +375,17 @@ function hash(str: string): number {
 
 	&.tint {
 		background-color: color-mix(in oklch, var(--color-button-bg) 100%, var(--_tint) 5%);
+	}
+
+	&.avatar--icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+
+		:deep(svg) {
+			width: calc(0.6 * var(--_override-size, var(--_size)));
+			height: calc(0.6 * var(--_override-size, var(--_size)));
+		}
 	}
 }
 </style>

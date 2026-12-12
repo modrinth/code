@@ -12,7 +12,7 @@
 					<div class="m-0">
 						Edit the Minecraft server properties file here, or use the
 						<AutoLink
-							class="goto-link !inline-block"
+							class="text-blue hover:underline focus-visible:underline"
 							:to="filesTabLink"
 							@click="onFilesTabLinkClick"
 						>
@@ -20,7 +20,7 @@
 						</AutoLink>
 						to edit the full file. If you're unsure about a setting, the
 						<AutoLink
-							class="goto-link !inline-block"
+							class="text-blue hover:underline focus-visible:underline"
 							to="https://minecraft.wiki/w/Server.properties"
 							target="_blank"
 						>
@@ -260,7 +260,7 @@
 							<div>
 								All other properties can be edited in server.properties via the
 								<AutoLink
-									class="goto-link !inline-block"
+									class="text-blue hover:underline focus-visible:underline"
 									:to="filesTabLink"
 									@click="onFilesTabLinkClick"
 								>

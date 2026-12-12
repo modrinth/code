@@ -12,9 +12,7 @@
 				<span class="font-semibold text-contrast"> Added loaders </span>
 				<Button type="quiet" @click="onClearAll()">Clear all</Button>
 			</div>
-			<div
-				class="flex flex-col gap-1.5 gap-y-4 rounded-xl border border-solid border-surface-5 p-3 py-4"
-			>
+			<div class="flex flex-col gap-1.5 gap-y-4 rounded-xl border border-surface-5 p-3 py-4">
 				<div class="flex flex-wrap gap-2">
 					<template
 						v-for="loader in draftVersion.loaders.map((loaderName) =>
@@ -25,7 +23,7 @@
 							v-if="loader"
 							:key="`loader-${loader.name}`"
 							:action="() => toggleLoader(loader.name)"
-							class="border !border-solid border-surface-5 !transition-all hover:bg-button-bgHover hover:no-underline"
+							class="border border-surface-5 !transition-all hover:bg-button-bgHover hover:no-underline"
 							:style="`--_color: var(--color-platform-${loader.name})`"
 						>
 							<component :is="getLoaderIcon(loader.name)" v-if="getLoaderIcon(loader.name)" />

@@ -69,8 +69,7 @@ const RootFontSize = defineComponent({
 	},
 })
 
-const tableTemplate = /* html */ `
-	<div class="@container relative flex flex-col overflow-clip rounded-[20px] border border-solid border-surface-4 shadow-sm">
+const tableTemplate = /* html */ `<div class="@container relative flex flex-col overflow-clip rounded-[20px] border border-surface-4 shadow-sm">
 		<FileTableHeader
 			sort-field="name"
 			:sort-desc="false"

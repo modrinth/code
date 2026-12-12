@@ -59,14 +59,6 @@ export default defineNuxtConfig({
 		},
 	},
 	vite: {
-		css: {
-			preprocessorOptions: {
-				scss: {
-					// TODO: dont forget about this
-					silenceDeprecations: ['import'],
-				},
-			},
-		},
 		optimizeDeps: {
 			include: ['vue-router'],
 		},
@@ -234,20 +226,6 @@ export default defineNuxtConfig({
 			compilerOptions: {
 				moduleResolution: 'bundler',
 				allowImportingTsExtensions: true,
-			},
-		},
-	},
-	floatingVue: {
-		themes: {
-			'ribbit-popout': {
-				$extend: 'dropdown',
-				placement: 'bottom-end',
-				instantMove: true,
-				distance: 8,
-			},
-			'dismissable-prompt': {
-				$extend: 'dropdown',
-				placement: 'bottom-start',
 			},
 		},
 	},

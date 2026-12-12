@@ -236,14 +236,14 @@
 							>
 								<TagItem
 									v-if="record.type === 'SRV'"
-									class="w-fit border !border-solid border-purple bg-highlight-purple !font-medium"
+									class="w-fit border border-purple bg-highlight-purple !font-medium"
 									:style="`--_color: var(--color-purple)`"
 								>
 									{{ record.type }}
 								</TagItem>
 								<TagItem
 									v-else
-									class="w-fit border !border-solid border-blue bg-highlight-blue !font-medium"
+									class="w-fit border border-blue bg-highlight-blue !font-medium"
 									:style="`--_color: var(--color-blue)`"
 								>
 									{{ record.type }}
@@ -268,14 +268,14 @@
 							<template #cell-type="{ row }">
 								<TagItem
 									v-if="row.type === 'SRV'"
-									class="border !border-solid border-purple bg-highlight-purple !font-medium"
+									class="border border-purple bg-highlight-purple !font-medium"
 									:style="`--_color: var(--color-purple)`"
 								>
 									{{ row.type }}
 								</TagItem>
 								<TagItem
 									v-else
-									class="border !border-solid border-blue bg-highlight-blue !font-medium"
+									class="border border-blue bg-highlight-blue !font-medium"
 									:style="`--_color: var(--color-blue)`"
 								>
 									{{ row.type }}

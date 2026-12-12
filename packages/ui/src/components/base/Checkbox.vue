@@ -14,7 +14,7 @@
 		@click="toggle"
 	>
 		<span
-			class="aspect-square flex shrink-0 items-center justify-center border-[1px] border-solid"
+			class="aspect-square flex shrink-0 items-center justify-center border"
 			:class="[
 				color === 'white'
 					? {
@@ -79,7 +79,7 @@ function toggle(event: MouseEvent) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .checkbox-shadow {
 	box-shadow: 1px 1px 2px 0 rgba(0, 0, 0, 0.08);
 }
