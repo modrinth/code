@@ -1312,7 +1312,7 @@ pub async fn auth_callback(
         let flow = DBFlow::take(&state, &redis)
             .await
             .context("failed to take flow state")?
-            .context("no flow for state")?;
+            .ok_or(AuthenticationError::InvalidCredentials)?;
 
         // Extract cookie header from request
         let DBFlow::OAuth {
@@ -1323,9 +1323,7 @@ pub async fn auth_callback(
             session_id,
         } = flow
         else {
-            return Err(AuthenticationError::Internal(anyhow!(
-                "invalid flow kind"
-            )));
+            return Err(AuthenticationError::InvalidCredentials);
         };
 
         let linking_user_id = if provider == AuthProvider::PayPal {
@@ -1350,10 +1348,7 @@ pub async fn auth_callback(
             .await?;
         }
 
-        let token = provider
-            .get_token(query)
-            .await
-            .context("failed to get token from provider")?;
+        let token = provider.get_token(query).await?;
         let oauth_user = provider
             .get_user(&token)
             .await
