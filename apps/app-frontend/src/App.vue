@@ -34,6 +34,7 @@ import {
 	I18nDebugPanel,
 	IconButton,
 	LoadingBar,
+	MarkdownBody,
 	NotificationPanel,
 	PopupNotificationPanel,
 	provideFileDownload,
@@ -2211,10 +2212,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				:header="criticalErrorMessage.header"
 				class="m-6 mb-0"
 			>
-				<div
-					class="markdown-body text-primary"
-					v-html="renderString(criticalErrorMessage.body ?? '')"
-				></div>
+				<MarkdownBody class="text-primary" :html="renderString(criticalErrorMessage.body ?? '')" />
 			</Admonition>
 			<Admonition
 				v-if="authUnreachable"

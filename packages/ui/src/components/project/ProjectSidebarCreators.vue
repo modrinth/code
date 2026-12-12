@@ -1,6 +1,8 @@
 <template>
 	<div class="flex flex-col gap-3">
-		<h2 class="m-0 text-lg font-semibold text-contrast">{{ formatMessage(messages.title) }}</h2>
+		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
+			{{ formatMessage(messages.title) }}
+		</h2>
 		<div class="flex flex-col gap-3 font-semibold">
 			<template v-if="loading">
 				<div v-for="i in 2" :key="`creator-skeleton-${i}`" class="flex gap-2 items-center">

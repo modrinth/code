@@ -11,6 +11,7 @@ import {
 	injectModrinthClient,
 	injectNotificationManager,
 	injectPopupNotificationManager,
+	MarkdownBody,
 	NewModal,
 	SplitButton,
 	useScrollIndicator,
@@ -46,7 +47,8 @@ const popupNotificationManager = injectPopupNotificationManager()
 const instanceActions = injectInstanceActions()
 
 const modal = ref<InstanceType<typeof NewModal>>()
-const reasonScroll = ref<HTMLElement | null>(null)
+const markdownBodyRef = ref<InstanceType<typeof MarkdownBody> | null>(null)
+const reasonScroll = computed(() => (markdownBodyRef.value?.$el as HTMLElement | undefined) ?? null)
 const { showTopFade, showBottomFade } = useScrollIndicator(reasonScroll)
 
 const instance = ref<GameInstance | null>(null)
@@ -201,11 +203,10 @@ const messages = defineMessages({
 			<div v-if="reason" class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">{{ formatMessage(messages.reason) }}</span>
 				<div class="card-surface relative overflow-hidden rounded-xl bg-surface-2 shadow-none">
-					<!-- eslint-disable-next-line vue/no-v-html -->
-					<div
-						ref="reasonScroll"
-						class="markdown-body max-h-64 overflow-y-auto break-words px-4 py-3 text-primary"
-						v-html="renderedReason"
+					<MarkdownBody
+						ref="markdownBodyRef"
+						class="max-h-64 overflow-y-auto break-words px-4 py-3 text-primary"
+						:html="renderedReason"
 					/>
 					<div
 						v-if="showTopFade"

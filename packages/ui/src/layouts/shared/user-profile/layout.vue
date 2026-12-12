@@ -377,8 +377,11 @@
 
 			<template #sidebar>
 				<div class="flex flex-col" :class="{ 'gap-4': variant === 'web' }">
-					<div v-if="sortedOrganizations.length > 0" :class="sidebarSectionClass">
-						<h2 class="m-0 mb-2 text-lg font-semibold text-contrast">
+					<div
+						v-if="sortedOrganizations.length > 0"
+						:class="[sidebarSectionClass, 'flex flex-col gap-3']"
+					>
+						<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
 							{{ formatMessage(messages.profileOrganizations) }}
 						</h2>
 						<div class="flex flex-wrap gap-2">

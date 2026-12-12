@@ -28,7 +28,7 @@
 				<XIcon /> Dismiss
 			</Button>
 		</template>
-		<div v-if="message" class="markdown-body" v-html="renderString(message)" />
+		<MarkdownBody v-if="message" :html="renderString(message)" />
 	</Admonition>
 </template>
 
@@ -42,6 +42,7 @@ import { Button } from '#ui/components/base/buttons'
 import { defineMessages, type MessageDescriptor, useVIntl } from '../../composables/i18n'
 import Admonition from './Admonition.vue'
 import CopyCode from './CopyCode.vue'
+import MarkdownBody from './MarkdownBody.vue'
 
 const { formatMessage } = useVIntl()
 const emit = defineEmits<{

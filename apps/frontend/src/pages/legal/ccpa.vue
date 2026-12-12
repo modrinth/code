@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Privacy Notice for California Residents</h1>
 		<p><strong>Effective Date: </strong><em>August 5th, 2023</em></p>
 		<p><strong>Last reviewed on: </strong><em>March 11th, 2025</em></p>
@@ -450,10 +450,12 @@
 			such use, or wish to exercise your rights under California law, please do not hesitate to
 			contact us at <a href="mailto:support@modrinth.com">support@modrinth.com</a>.
 		</p>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script setup>
+import { MarkdownBody } from '@modrinth/ui'
+
 const description =
 	'The California Privacy Notice of Modrinth, an open source modding platform focused on Minecraft.'
 

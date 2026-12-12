@@ -17,9 +17,9 @@
 					{{ project.license.name ? project.license.name : formatMessage(messages.licenseTitle) }}
 				</span>
 			</template>
-			<div class="markdown-body" v-html="licenseHtml" />
+			<MarkdownBody :html="licenseHtml" />
 		</NewModal>
-		<h2 class="m-0 text-lg font-semibold text-contrast">
+		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
 			{{ formatMessage(commonMessages.detailsLabel) }}
 		</h2>
 		<div
@@ -270,7 +270,7 @@ import { defineMessage, defineMessages, useVIntl } from '../../composables/i18n'
 import { injectModrinthClient } from '../../providers'
 import { commonMessages } from '../../utils/common-messages'
 import { getActiveDisclosures } from '../../utils/disclosures'
-import { Avatar, BasicMarkdownText, IntlFormatted } from '../base'
+import { Avatar, BasicMarkdownText, IntlFormatted, MarkdownBody } from '../base'
 import { NewModal } from '../modal'
 
 const LICENSE_STALE_TIME = 1000 * 60 * 10

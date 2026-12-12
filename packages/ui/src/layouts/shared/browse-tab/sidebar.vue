@@ -170,7 +170,9 @@ function getFilterOpenByDefault(filterId: string): boolean {
 			v-if="ctx.filtersMenuOpen?.value"
 			class="sticky top-0 z-10 mx-1 flex items-center justify-between gap-3 border-0 border-b border-divider bg-bg-raised px-6 py-4"
 		>
-			<h3 class="m-0 text-lg text-contrast">{{ formatMessage(commonMessages.filtersLabel) }}</h3>
+			<h3 class="m-0 text-lg font-semibold leading-none text-contrast">
+				{{ formatMessage(commonMessages.filtersLabel) }}
+			</h3>
 			<IconButton label="Close" @click="closeFiltersMenu">
 				<XIcon />
 			</IconButton>
@@ -227,7 +229,9 @@ function getFilterOpenByDefault(filterId: string): boolean {
 			:open-by-default="true"
 		>
 			<template #header>
-				<h3 :class="isApp ? 'text-base m-0' : 'm-0 text-lg font-semibold'">
+				<h3
+					:class="isApp ? 'm-0 text-base leading-none' : 'm-0 text-lg font-semibold leading-none'"
+				>
 					{{ serverEnvironmentFilterType.formatted_name }}
 				</h3>
 			</template>
@@ -255,7 +259,11 @@ function getFilterOpenByDefault(filterId: string): boolean {
 				@on-close="() => filterType.id === 'advanced' && setAdvancedFiltersCollapsed(true)"
 			>
 				<template #header>
-					<h3 :class="isApp ? 'text-base m-0' : 'm-0 text-base font-semibold'">
+					<h3
+						:class="
+							isApp ? 'm-0 text-base leading-none' : 'm-0 text-base font-semibold leading-none'
+						"
+					>
 						{{ filterType.formatted_name }}
 					</h3>
 				</template>
@@ -288,7 +296,9 @@ function getFilterOpenByDefault(filterId: string): boolean {
 				@on-close="() => filter.id === 'advanced' && setAdvancedFiltersCollapsed(true)"
 			>
 				<template #header>
-					<h3 :class="isApp ? 'text-base m-0' : 'm-0 text-lg font-semibold'">
+					<h3
+						:class="isApp ? 'm-0 text-base leading-none' : 'm-0 text-lg font-semibold leading-none'"
+					>
 						{{ filter.formatted_name }}
 					</h3>
 				</template>

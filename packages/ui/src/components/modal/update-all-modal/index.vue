@@ -8,7 +8,6 @@ import {
 	SpinnerIcon,
 	XIcon,
 } from '@modrinth/assets'
-import { renderHighlightedString } from '@modrinth/utils'
 import { useElementSize, useMediaQuery } from '@vueuse/core'
 import { AnimatePresence, Motion, useReducedMotion } from 'motion-v'
 import { computed, nextTick, ref, useId, watch } from 'vue'
@@ -16,6 +15,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
 import Checkbox from '#ui/components/base/Checkbox.vue'
+import MarkdownBody from '#ui/components/base/MarkdownBody.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { useVIntl } from '#ui/composables/i18n'
 import { useScrollIndicator } from '#ui/composables/scroll-indicator'
@@ -651,10 +651,10 @@ defineExpose({ show, hide })
 							<SpinnerIcon class="size-6 animate-spin" aria-hidden="true" />
 							{{ formatMessage(messages.loadingChangelog) }}
 						</div>
-						<div
+						<MarkdownBody
 							v-else-if="activeRow.version.changelog"
-							class="markdown-body [&>:first-child]:!mt-0"
-							v-html="renderHighlightedString(activeRow.version.changelog)"
+							class="[&>:first-child]:!mt-0"
+							:markdown="activeRow.version.changelog"
 						/>
 						<p v-else class="m-0 text-secondary">{{ formatMessage(messages.noChangelog) }}</p>
 					</div>

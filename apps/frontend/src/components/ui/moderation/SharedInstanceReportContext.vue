@@ -18,6 +18,7 @@ import {
 	ButtonLink,
 	type ButtonMenuOption,
 	injectModrinthClient,
+	MarkdownBody,
 	TeleportOverflowMenu,
 } from '@modrinth/ui'
 import { renderString } from '@modrinth/utils'
@@ -293,11 +294,10 @@ defineExpose({ openInspector })
 					<LockIcon :class="iconClass" />
 				</template>
 				<span>{{ quarantineNotice }}</span>
-				<!-- eslint-disable-next-line vue/no-v-html -->
-				<div
+				<MarkdownBody
 					v-if="instanceQuarantine.reason"
-					class="markdown-body text-contrast/85 mt-2 break-words rounded-xl bg-black/20 px-4 py-3 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
-					v-html="renderedReason"
+					class="text-contrast/85 mt-2 break-words rounded-xl bg-black/20 px-4 py-3 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
+					:html="renderedReason"
 				/>
 				<template #actions>
 					<div class="mt-2 flex flex-wrap gap-2">

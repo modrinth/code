@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CopyCode, ImageViewerEditor } from '@modrinth/ui'
+import { CopyCode, ImageViewerEditor, MarkdownBody } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
 import IssueMarkdown from './issue-markdown.vue'
@@ -18,7 +18,7 @@ const viewer = ref<InstanceType<typeof ImageViewerEditor>>()
 </script>
 
 <template>
-	<div class="markdown-body min-w-0">
+	<MarkdownBody class="min-w-0">
 		<template v-for="(block, index) in blocks" :key="index">
 			<IssueMarkdown v-if="block.type === 'markdown'" :html="block.html" />
 			<CopyCode
@@ -48,5 +48,5 @@ const viewer = ref<InstanceType<typeof ImageViewerEditor>>()
 			</div>
 		</template>
 		<ImageViewerEditor :key="message" ref="viewer" :items="images" editor="disabled" />
-	</div>
+	</MarkdownBody>
 </template>

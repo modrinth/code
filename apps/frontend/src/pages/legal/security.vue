@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Security Notice</h1>
 
 		<p>
@@ -49,10 +49,12 @@
 			>.
 		</p>
 		<p><em>Version 2026-03</em></p>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script setup>
+import { MarkdownBody } from '@modrinth/ui'
+
 const description =
 	'The Security Notice of Modrinth, an open source modding platform focused on Minecraft.'
 

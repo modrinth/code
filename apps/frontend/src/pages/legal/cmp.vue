@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Rewards Program Terms</h1>
 		<p>
 			These REWARDS PROGRAM TERMS ("Terms") constitute a legally binding agreement between you (or
@@ -70,10 +70,12 @@
 			these Terms or modify or cease to offer the Rewards Program at any time, to any person, for
 			any reason or no reason.
 		</p>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script setup>
+import { MarkdownBody } from '@modrinth/ui'
+
 const description =
 	'The Rewards Program Terms of Modrinth, an open source modding platform focused on Minecraft.'
 

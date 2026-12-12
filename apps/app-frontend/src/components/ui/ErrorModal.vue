@@ -16,6 +16,7 @@ import {
 	Collapsible,
 	defineMessages,
 	injectNotificationManager,
+	MarkdownBody,
 	useVIntl,
 } from '@modrinth/ui'
 import { computed, ref } from 'vue'
@@ -187,7 +188,7 @@ async function inspectDebugInfo(text) {
 <template>
 	<ModalWrapper ref="errorModal" :header="title" :closable="closable">
 		<div class="modal-body max-w-[550px]">
-			<div class="markdown-body">
+			<MarkdownBody>
 				<template v-if="errorType === 'minecraft_auth'">
 					<template v-if="metadata.network">
 						<h3>Network issues</h3>
@@ -313,7 +314,7 @@ async function inspectDebugInfo(text) {
 						assist! Make sure to provide the following debug information to the agent:
 					</p>
 				</template>
-			</div>
+			</MarkdownBody>
 			<div class="flex items-center gap-2">
 				<ButtonLink :href="supportLink" @click="errorModal.hide()"
 					><ChatIcon /> Get support</ButtonLink

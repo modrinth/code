@@ -161,7 +161,7 @@
 									/>
 									<IssueMessage
 										v-else
-										class="issue-message markdown-body min-h-12 rounded-xl border border-surface-4 px-2.5 pb-2.5 text-xs [overflow-wrap:anywhere]"
+										class="issue-message min-h-12 rounded-xl border border-surface-4 px-2.5 pb-2.5 text-xs [overflow-wrap:anywhere]"
 										:message="displayMessage"
 										highlighted
 									/>

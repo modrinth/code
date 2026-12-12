@@ -20,7 +20,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 
 import { Accordion, Collapsible, ConfirmModal, ProjectStatusBadge, Tooltip } from '#ui/components'
 import type { ButtonMenuOption } from '#ui/components/base'
-import { CopyCode } from '#ui/components/base'
+import { CopyCode, MarkdownBody } from '#ui/components/base'
 import { Button, IconButton, TeleportOverflowMenu } from '#ui/components/base/buttons'
 import { commonMessages, getProjectStatusColor, getProjectStatusIcon } from '#ui/utils'
 
@@ -770,9 +770,8 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 											</div>
 											<div class="leading-[1.5]">Reason:</div>
 											<div>
-												<div
-													class="markdown-body"
-													v-html="
+												<MarkdownBody
+													:html="
 														renderString(group.attribution?.moderation_status?.reason || 'N/A')
 													"
 												/>
@@ -872,9 +871,8 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 									v-else-if="group.attribution?.moderation_status?.reason"
 									class="flex flex-col gap-2 mt-3"
 								>
-									<div
-										class="markdown-body"
-										v-html="renderString(group.attribution?.moderation_status?.reason)"
+									<MarkdownBody
+										:html="renderString(group.attribution?.moderation_status?.reason)"
 									/>
 								</div>
 							</div>
