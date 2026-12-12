@@ -8,7 +8,7 @@ use crate::env::ENV;
 use crate::models::ids::PayoutId;
 use crate::models::pats::Scopes;
 use crate::models::payouts::{
-    PayoutMethod, PayoutMethodType, PayoutStatus, Withdrawal,
+    PayoutMethod, PayoutMethodType, PayoutRestriction, PayoutStatus, Withdrawal,
 };
 use crate::queue::payouts::PayoutsQueue;
 use crate::queue::session::AuthQueue;
@@ -1050,6 +1050,7 @@ pub struct BalanceResponse {
     balance: UserBalance,
     requested_form_type: Option<users_compliance::FormType>,
     form_completion_status: Option<FormCompletionStatus>,
+    payout_restriction: Option<PayoutRestriction>,
 }
 
 /// Get account balance.
@@ -1112,10 +1113,15 @@ pub async fn get_balance(
         );
     }
 
+    let payout_restriction = DBPayoutRestriction::get(user.id.into(), &**pool)
+        .await
+        .internal_context("fetching payout restriction")?;
+
     Ok(HttpResponse::Ok().json(BalanceResponse {
         balance,
         requested_form_type,
         form_completion_status,
+        payout_restriction,
     }))
 }
 

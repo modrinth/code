@@ -168,6 +168,7 @@ pub enum LegacyNotificationBody {
         date_available: DateTime<Utc>,
     },
     DiscordRoleCreatorClub,
+    PayoutRestricted,
     Custom {
         key: String,
         title: String,
@@ -265,6 +266,9 @@ impl LegacyNotification {
             }
             NotificationBody::DiscordRoleCreatorClub => {
                 Some("discord_role_creator_club".to_string())
+            }
+            NotificationBody::PayoutRestricted => {
+                Some("payout_restricted".to_string())
             }
             NotificationBody::Custom { .. } => Some("custom".to_string()),
             NotificationBody::LegacyMarkdown {
@@ -398,6 +402,9 @@ impl LegacyNotification {
             },
             NotificationBody::DiscordRoleCreatorClub => {
                 LegacyNotificationBody::DiscordRoleCreatorClub
+            }
+            NotificationBody::PayoutRestricted => {
+                LegacyNotificationBody::PayoutRestricted
             }
             NotificationBody::LegacyMarkdown {
                 notification_type,
