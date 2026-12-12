@@ -830,27 +830,9 @@ const creatorFeatureMessages = defineMessages({
 					animation-play-state: paused !important;
 				}
 
-				@keyframes scroll {
-					from {
-						transform: translateX(0);
-					}
-					to {
-						transform: translateX(calc(-100%));
-					}
-				}
-
 				&.offset {
 					animation: scroll-inverse 40s linear infinite;
 					transform: translateX(-100%);
-
-					@keyframes scroll-inverse {
-						from {
-							transform: translateX(calc(-100%));
-						}
-						to {
-							transform: translateX(calc(0%));
-						}
-					}
 				}
 			}
 
@@ -1359,39 +1341,57 @@ const creatorFeatureMessages = defineMessages({
 			animation-play-state: paused !important;
 		}
 	}
+}
 
-	@keyframes slide {
-		0%,
-		12.5% {
-			top: 0;
-		}
-		14.3%,
-		26.8% {
-			top: -1.2em;
-		}
-		28.6%,
-		41.1% {
-			top: -2.4em;
-		}
-		42.9%,
-		55.4% {
-			top: -3.6em;
-		}
-		57.2%,
-		69.7% {
-			top: -4.8em;
-		}
-		71.5%,
-		84% {
-			top: -6em;
-		}
-		85.8%,
-		98.3% {
-			top: -7.2em;
-		}
-		100% {
-			top: -8.4em;
-		}
+@keyframes scroll {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(calc(-100%));
+	}
+}
+
+@keyframes scroll-inverse {
+	from {
+		transform: translateX(calc(-100%));
+	}
+	to {
+		transform: translateX(calc(0%));
+	}
+}
+
+@keyframes slide {
+	0%,
+	12.5% {
+		top: 0;
+	}
+	14.3%,
+	26.8% {
+		top: -1.2em;
+	}
+	28.6%,
+	41.1% {
+		top: -2.4em;
+	}
+	42.9%,
+	55.4% {
+		top: -3.6em;
+	}
+	57.2%,
+	69.7% {
+		top: -4.8em;
+	}
+	71.5%,
+	84% {
+		top: -6em;
+	}
+	85.8%,
+	98.3% {
+		top: -7.2em;
+	}
+	100% {
+		top: -8.4em;
 	}
 }
 

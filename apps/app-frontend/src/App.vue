@@ -2395,6 +2395,18 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	pointer-events: none;
 }
 
+@keyframes pop {
+	0% {
+		scale: 0.5;
+	}
+	50% {
+		opacity: 0.5;
+	}
+	100% {
+		scale: 1.5;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.nav-button-animated-enter-active {
 		transition: all 0.5s cubic-bezier(0.15, 1.4, 0.64, 0.96);
@@ -2416,18 +2428,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		position: absolute;
 		animation: pop 0.5s ease-in forwards;
 		opacity: 0;
-	}
-
-	@keyframes pop {
-		0% {
-			scale: 0.5;
-		}
-		50% {
-			opacity: 0.5;
-		}
-		100% {
-			scale: 1.5;
-		}
 	}
 
 	.nav-button-animated-enter-from {
