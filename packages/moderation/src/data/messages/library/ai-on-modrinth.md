@@ -1,7 +1,7 @@
 ## AI Content on Modrinth
 
 It has come to our attention that this project may be displaying or include a significant amount of AI-generated content. \
-%S6%, we ask that you take all of the following steps as applicable:
+%R6%, we ask that you take all of the following steps as applicable:
 
 - Remove AI-generated images from your project page.
 - Ensure text on your project page, such as the Description, is not primarily AI-generated.
