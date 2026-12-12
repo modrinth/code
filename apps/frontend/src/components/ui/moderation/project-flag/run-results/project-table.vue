@@ -31,9 +31,10 @@
 			:columns="columns"
 			:data="tableRows"
 			table-layout="auto"
+			class="!overflow-clip [&>div]:!overflow-clip"
 			row-clickable
 			:row-below-visible="(row) => expanded.has(row.id)"
-			:row-class="(row) => (expanded.has(row.id) ? '!bg-surface-3' : 'hover:brightness-110')"
+			:row-class="rowClass"
 			@row-click="(row) => toggle(row.id)"
 		>
 			<template v-for="column in columns" :key="column.key" #[`header-${column.key}`]>
@@ -148,7 +149,9 @@
 			</template>
 			<template #row-below="{ row }">
 				<div
-					class="flex max-h-[70vh] cursor-auto flex-col gap-3 overflow-y-auto overscroll-contain border-0 border-t border-solid border-surface-4 bg-surface-1 p-4"
+					v-observe-details
+					class="flex cursor-auto flex-col gap-3 border-0 border-t border-solid border-surface-4 bg-surface-1 p-4"
+					:data-project-id="row.id"
 					data-no-row-click
 				>
 					<div v-if="row.label" class="flex flex-wrap items-center gap-2 text-sm">
@@ -204,6 +207,7 @@ import {
 	Table,
 	type TableColumn,
 } from '@modrinth/ui'
+import type { Directive } from 'vue'
 
 import { issueTitles } from '../issue-titles'
 import OutcomeBadge from '../outcome-badge.vue'
@@ -258,10 +262,61 @@ const page = ref(1)
 const expanded = ref(new Set<string>(props.initialExpanded ? [props.initialExpanded] : []))
 
 function toggle(id: string) {
+	const row = detailsElements.get(id)?.closest('tr')?.previousElementSibling
 	const next = new Set(expanded.value)
 	if (!next.delete(id)) next.add(id)
 	expanded.value = next
 	emit('expand', next.has(id) ? id : undefined)
+	if (row instanceof HTMLElement) nextTick(() => scrollBackTo(row))
+}
+
+/** After closing a project whose row was stuck, jumps back to where that row sits. */
+function scrollBackTo(row: HTMLElement) {
+	const stickyTop = parseFloat(getComputedStyle(row).getPropertyValue('--sticky-top')) || 0
+	const { top } = row.getBoundingClientRect()
+	if (top < stickyTop) window.scrollBy({ top: top - stickyTop, behavior: 'instant' })
+}
+
+/** Open projects whose details are on screen; their rows stick to the top until the details scroll past. */
+const detailsOnScreen = ref(new Set<string>())
+const detailsElements = new Map<string, HTMLElement>()
+
+function setDetailsOnScreen(id: string | undefined, onScreen: boolean) {
+	if (!id || detailsOnScreen.value.has(id) === onScreen) return
+	const next = new Set(detailsOnScreen.value)
+	if (onScreen) next.add(id)
+	else next.delete(id)
+	detailsOnScreen.value = next
+}
+
+const detailsObserver = import.meta.client
+	? new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				setDetailsOnScreen((entry.target as HTMLElement).dataset.projectId, entry.isIntersecting)
+			}
+		})
+	: undefined
+onBeforeUnmount(() => detailsObserver?.disconnect())
+
+const vObserveDetails: Directive<HTMLElement> = {
+	mounted: (element) => {
+		if (element.dataset.projectId) detailsElements.set(element.dataset.projectId, element)
+		detailsObserver?.observe(element)
+	},
+	beforeUnmount: (element) => {
+		if (element.dataset.projectId) detailsElements.delete(element.dataset.projectId)
+		detailsObserver?.unobserve(element)
+		setDetailsOnScreen(element.dataset.projectId, false)
+	},
+}
+
+/** Sticks below an open card's header, which sets `--sticky-top`. */
+const stickyRow =
+	'[&>td]:sticky [&>td]:top-[var(--sticky-top,0px)] [&>td]:z-[5] [&>td]:bg-surface-3'
+
+function rowClass(row: Row) {
+	if (!expanded.value.has(row.id)) return 'hover:brightness-110'
+	return detailsOnScreen.value.has(row.id) ? `!bg-surface-3 ${stickyRow}` : '!bg-surface-3'
 }
 
 type Row = FilterableProject & {

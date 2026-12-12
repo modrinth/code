@@ -64,7 +64,7 @@
 		</NewModal>
 	</section>
 	<div
-		class="sticky top-2 z-20 !mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-solid border-surface-5 bg-surface-2 px-4 py-3 shadow-lg"
+		class="!mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-solid border-surface-5 bg-surface-2 px-4 py-3"
 	>
 		<ul class="m-0 flex flex-1 flex-wrap items-center gap-2 p-0" aria-label="Preview outcomes">
 			<li v-for="stat in stats" :key="stat.outcome" class="list-none">

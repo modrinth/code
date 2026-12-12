@@ -1,6 +1,7 @@
 <template>
 	<li class="list-none rounded-xl border border-solid border-surface-5 bg-surface-2">
 		<button
+			ref="header"
 			type="button"
 			class="flex !w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl px-3 py-2.5 text-left"
 			:class="{
@@ -22,7 +23,11 @@
 				<slot name="stats" />
 			</span>
 		</button>
-		<div v-if="open" class="flex flex-col gap-4 p-3">
+		<div
+			v-if="open"
+			class="flex flex-col gap-4 p-3"
+			:style="{ '--sticky-top': `${headerHeight}px` }"
+		>
 			<slot />
 		</div>
 	</li>
@@ -30,7 +35,11 @@
 
 <script setup lang="ts">
 import { ChevronRightIcon } from '@modrinth/assets'
+import { useElementSize } from '@vueuse/core'
 
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ toggle: [] }>()
+
+const header = useTemplateRef<HTMLButtonElement>('header')
+const { height: headerHeight } = useElementSize(header, undefined, { box: 'border-box' })
 </script>
