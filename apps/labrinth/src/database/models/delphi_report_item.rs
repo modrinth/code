@@ -197,8 +197,7 @@ impl DBDelphiReportIssue {
                 "
                 INSERT INTO delphi_report_issues (report_id, issue_type)
                 VALUES ($1, $2)
-                ON CONFLICT (report_id, issue_type) DO UPDATE SET
-                    issue_type = EXCLUDED.issue_type
+                ON CONFLICT (report_id, issue_type) DO SELECT
                 RETURNING id
                 ",
                 self.report_id as DelphiReportId,
