@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO sessions (\n                id, session, user_id, os, platform,\n                city, country, region, region_code, ip, user_agent,\n                expires, refresh_expires, created\n            )\n            VALUES (\n                $1, $2, $3, $4, $5,\n                $6, $7, $8, $9, $10, $11,\n                $12, $13, COALESCE($14, NOW())\n            )\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Varchar",
+        "Int8",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "492644a1e9465d954cfccbb501702b8475e97eb6bc4edb154db8b22cfe317303"
+}

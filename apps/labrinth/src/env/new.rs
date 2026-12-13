@@ -18,6 +18,14 @@ pub struct Config {
     /// soft-restricted, unless a stricter restriction already applies.
     #[serde(default)]
     pub payout_restricted_countries: StringCsv,
+    /// Region names (Cloudflare `cf-region`), comma-separated and
+    /// case-insensitive.
+    #[serde(default)]
+    pub payout_restricted_regions: StringCsv,
+    /// Region codes (Cloudflare `cf-region-code`, ISO 3166-2 subdivision
+    /// part), comma-separated and case-insensitive.
+    #[serde(default)]
+    pub payout_restricted_region_codes: StringCsv,
 }
 
 impl Config {

@@ -24,6 +24,8 @@ pub struct SessionBuilder {
 
     pub city: Option<String>,
     pub country: Option<String>,
+    pub region: Option<String>,
+    pub region_code: Option<String>,
 
     pub ip: String,
     pub user_agent: String,
@@ -49,13 +51,13 @@ impl SessionBuilder {
             "
             INSERT INTO sessions (
                 id, session, user_id, os, platform,
-                city, country, ip, user_agent,
+                city, country, region, region_code, ip, user_agent,
                 expires, refresh_expires, created
             )
             VALUES (
                 $1, $2, $3, $4, $5,
-                $6, $7, $8, $9,
-                $10, $11, COALESCE($12, NOW())
+                $6, $7, $8, $9, $10, $11,
+                $12, $13, COALESCE($14, NOW())
             )
             ",
             id as DBSessionId,
@@ -65,6 +67,8 @@ impl SessionBuilder {
             self.platform,
             self.city,
             self.country,
+            self.region,
+            self.region_code,
             self.ip,
             self.user_agent,
             self.expires
@@ -98,6 +102,8 @@ pub struct DBSession {
 
     pub city: Option<String>,
     pub country: Option<String>,
+    pub region: Option<String>,
+    pub region_code: Option<String>,
     pub ip: String,
 }
 
@@ -188,7 +194,7 @@ impl DBSession {
                 sqlx::query!(
                     "
                     SELECT id, user_id, session, created, last_login, expires, refresh_expires, os, platform,
-                    city, country, ip, user_agent
+                    city, country, region, region_code, ip, user_agent
                     FROM sessions
                     WHERE id = ANY($1) OR session = ANY($2)
                     ORDER BY created DESC
@@ -210,6 +216,8 @@ impl DBSession {
                             platform: x.platform,
                             city: x.city,
                             country: x.country,
+                            region: x.region,
+                            region_code: x.region_code,
                             ip: x.ip,
                             user_agent: x.user_agent,
                         };

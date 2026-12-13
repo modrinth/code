@@ -9,6 +9,7 @@ use crate::database::models::session_item::SessionBuilder;
 use crate::database::models::user_lock_item::DBUserLock;
 use crate::database::{PgPool, PgTransaction};
 use crate::env::ENV;
+use crate::env::StringCsv;
 use crate::models::pats::Scopes;
 use crate::models::sessions::Session;
 use crate::queue::session::AuthQueue;
@@ -38,6 +39,8 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
 pub struct SessionMetadata {
     pub city: Option<String>,
     pub country: Option<String>,
+    pub region: Option<String>,
+    pub region_code: Option<String>,
     pub ip: String,
 
     pub os: Option<String>,
@@ -64,6 +67,11 @@ pub async fn get_session_metadata(
         .get("cf-ipcountry")
         .and_then(|x| x.to_str().ok());
     let city = req.headers().get("cf-ipcity").and_then(|x| x.to_str().ok());
+    let region = req.headers().get("cf-region").and_then(|x| x.to_str().ok());
+    let region_code = req
+        .headers()
+        .get("cf-region-code")
+        .and_then(|x| x.to_str().ok());
 
     let user_agent = req
         .headers()
@@ -84,11 +92,34 @@ pub async fn get_session_metadata(
         platform: os.map(|x| x.1.to_string()),
         city: city.map(|x| x.to_string()),
         country: country.map(|x| x.to_string()),
+        region: region.map(|x| x.to_string()),
+        region_code: region_code.map(|x| x.to_string()),
         ip: ip_addr
             .ok_or_else(|| AuthenticationError::InvalidCredentials)?
             .to_string(),
         user_agent: user_agent.to_string(),
     })
+}
+
+/// Whether the login location matches any of the payout restriction lists
+/// (country, region name, or region code).
+fn payout_restricted(
+    config: &crate::env::Config,
+    country: Option<&str>,
+    region: Option<&str>,
+    region_code: Option<&str>,
+) -> bool {
+    let listed = |entries: &StringCsv, value: Option<&str>| {
+        value.is_some_and(|value| {
+            entries
+                .iter()
+                .any(|entry| entry.eq_ignore_ascii_case(value))
+        })
+    };
+
+    listed(&config.payout_restricted_countries, country)
+        || listed(&config.payout_restricted_regions, region)
+        || listed(&config.payout_restricted_region_codes, region_code)
 }
 
 pub async fn issue_session(
@@ -132,6 +163,8 @@ async fn issue_session_with_created(
     let session = format!("mra_{session}");
 
     let login_country = metadata.country.clone();
+    let login_region = metadata.region.clone();
+    let login_region_code = metadata.region_code.clone();
 
     let id = SessionBuilder {
         session,
@@ -140,6 +173,8 @@ async fn issue_session_with_created(
         platform: metadata.platform,
         city: metadata.city,
         country: metadata.country,
+        region: metadata.region,
+        region_code: metadata.region_code,
         ip: metadata.ip,
         user_agent: metadata.user_agent,
         expires: None,
@@ -149,12 +184,13 @@ async fn issue_session_with_created(
     .insert(transaction)
     .await?;
 
-    if let Some(country) = login_country
-        && let Some(config) = req.app_data::<web::Data<crate::env::Config>>()
-        && config
-            .payout_restricted_countries
-            .iter()
-            .any(|code| code.eq_ignore_ascii_case(&country))
+    if let Some(config) = req.app_data::<web::Data<crate::env::Config>>()
+        && payout_restricted(
+            config,
+            login_country.as_deref(),
+            login_region.as_deref(),
+            login_region_code.as_deref(),
+        )
     {
         let applied =
             DBPayoutRestriction::soft_restrict(user_id, &mut *transaction)
@@ -163,8 +199,10 @@ async fn issue_session_with_created(
         if applied {
             tracing::info!(
                 user_id = user_id.0,
-                country,
-                "soft-restricted payouts from login country"
+                country = login_country.as_deref().unwrap_or(""),
+                region = login_region.as_deref().unwrap_or(""),
+                region_code = login_region_code.as_deref().unwrap_or(""),
+                "soft-restricted payouts from login location"
             );
         }
     }
