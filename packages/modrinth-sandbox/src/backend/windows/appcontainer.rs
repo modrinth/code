@@ -60,8 +60,8 @@ use windows::{
             CreateFileW, DELETE, FILE_ALL_ACCESS, FILE_CREATE_PIPE_INSTANCE,
             FILE_FLAG_BACKUP_SEMANTICS, FILE_GENERIC_EXECUTE,
             FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_SHARE_DELETE,
-            FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_TRAVERSE, FILE_WRITE_DATA,
-            OPEN_EXISTING, READ_CONTROL, WRITE_DAC,
+            FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_TRAVERSE, OPEN_EXISTING,
+            READ_CONTROL, WRITE_DAC,
         },
         System::{
             Com::CoTaskMemFree,
@@ -100,7 +100,7 @@ use super::{
     WindowsChild,
     acl::{AppliedAclLedger, Grant, GrantKind, PermissionType, paths_equal},
     drag_intercept::DragInterceptHandle,
-    home::link_into_sandbox_home,
+    linking::try_link_from_real_to_sandbox,
 };
 
 #[derive(Debug)]
@@ -304,16 +304,87 @@ fn spawn(
             .with_context(|| anyhow!("creating directory {path:?}"))?;
     }
 
-    if let Some(real_home) = &real_home
-        && home == sandbox_home
     {
-        for path in path_set.iter_both() {
-            if let Err(err) =
-                link_into_sandbox_home(path, real_home, &sandbox_home)
-            {
-                tracing::warn!(
-                    "unable to link {path:?} into sandbox home: {err:#}"
-                );
+        // This code attempts to links files from $HOME and $LOCALAPPDATA.
+        // This is because many applications might try to use these environment variables to find files
+        // For example, openvr stores stuff at $LOCALAPPDATA/openvr
+        // The problem is that the sandbox moves $HOME and $LOCALAPPDATA, so these files can no longer be found
+        // The solution is to create a junction inside the sandboxed folder pointing to the real folder, thus
+        // $LOCALAPPDATA/openvr points to the real $LOCALAPPDATA/openvr outside the sandbox.
+
+        let working_directory = command
+            .working_directory
+            .clone()
+            .or_else(|| std::env::current_dir().ok());
+        let canonicalized_paths = path_set
+            .iter_both()
+            .flat_map(|path| path.canonicalize().ok())
+            .collect::<Vec<_>>();
+
+        if let Some(real_home) = &real_home
+            && home == sandbox_home
+            && let Ok(real_home) = real_home.canonicalize()
+            && let Ok(sandbox_home) = sandbox_home.canonicalize()
+        {
+            let env_appdata = std::env::var_os("APPDATA")
+                .map(PathBuf::from)
+                .and_then(|path| path.canonicalize().ok());
+            let explicit_appdata =
+                real_home.join("AppData").canonicalize().ok();
+
+            for path in &canonicalized_paths {
+                // AppData is inside home, but we don't want to link it. Any file in AppData is probably discovered through
+                // $APPDATA instead of $HOME, so relocating it isn't needed
+                if let Some(env_appdata) = &env_appdata
+                    && path.starts_with(env_appdata)
+                {
+                    continue;
+                }
+                if let Some(explicit_appdata) = &explicit_appdata
+                    && path.starts_with(explicit_appdata)
+                {
+                    continue;
+                }
+                if let Some(working_directory) = &working_directory
+                    && path.starts_with(working_directory)
+                {
+                    continue;
+                }
+
+                if let Err(err) = try_link_from_real_to_sandbox(
+                    &path,
+                    &real_home,
+                    &sandbox_home,
+                ) {
+                    tracing::warn!(
+                        "unable to link {path:?} into sandbox home: {err:#}"
+                    );
+                }
+            }
+        }
+
+        if let Some(real_local_appdata) =
+            std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
+            && let Ok(real_local_appdata) = real_local_appdata.canonicalize()
+            && let Ok(app_container_folder) =
+                app_container_folder.canonicalize()
+        {
+            for path in &canonicalized_paths {
+                if let Some(working_directory) = &working_directory
+                    && path.starts_with(working_directory)
+                {
+                    continue;
+                }
+
+                if let Err(err) = try_link_from_real_to_sandbox(
+                    &path,
+                    &real_local_appdata,
+                    &app_container_folder,
+                ) {
+                    tracing::warn!(
+                        "unable to link {path:?} into sandbox localappdata: {err:#}"
+                    );
+                }
             }
         }
     }
