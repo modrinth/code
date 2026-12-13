@@ -179,6 +179,18 @@ fn spawn(
         .filter(|home| path_set.can_write(home.clone()))
         .unwrap_or_else(|| sandbox_home.clone());
 
+    command.ensure_dirs_exist.extend([home.clone(), temp_state.clone()]);
+
+    if command.is_jvm {
+        let mut user_home = OsString::from("-Duser.home=");
+        user_home.push(&home);
+        command.args.insert(0, user_home.into());
+
+        let mut java_temp_argument = OsString::from("-Djava.io.tmpdir=");
+        java_temp_argument.push(&temp_state);
+        command.args.insert(0, java_temp_argument.into());
+    }
+
     command.extra_environment.extend([
         ("HOME".into(), home.clone().into()),
         ("USERPROFILE".into(), home.clone().into()),
@@ -187,11 +199,6 @@ fn spawn(
         ("TEMP".into(), temp_state.clone().into()),
         ("TMP".into(), temp_state.into()),
     ]);
-    if command.is_jvm {
-        let mut user_home = OsString::from("-Duser.home=");
-        user_home.push(&home);
-        command.args.insert(0, user_home.into());
-    }
 
     let environment = command.take_environment();
 
