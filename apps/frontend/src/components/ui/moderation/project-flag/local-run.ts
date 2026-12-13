@@ -44,8 +44,6 @@ function flag(value: unknown) {
 		(value.flag_outcome === 'manual_review' ||
 			value.flag_outcome === 'withheld' ||
 			(typeof value.flag_outcome === 'string' && flagOutcomes.has(value.flag_outcome))) &&
-		(value.draft_flag_outcome == null ||
-			(typeof value.draft_flag_outcome === 'string' && flagOutcomes.has(value.draft_flag_outcome))) &&
 		(value.flag_when == null || condition(value.flag_when)) &&
 		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition))) &&
 		(value.details == null || (Array.isArray(value.details) && value.details.every(record)))

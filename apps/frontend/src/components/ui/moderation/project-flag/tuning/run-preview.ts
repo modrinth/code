@@ -82,10 +82,7 @@ export function previewResult(row: ProjectFlagRunResult, thresholds: RuleThresho
 	const outcome =
 		row.error === null
 			? projectOutcome(
-					effective_flags.map(({ flag_outcome, draft_flag_outcome }) => ({
-						flag_outcome,
-						draft_flag_outcome,
-					})),
+					effective_flags.map(({ flag_outcome }) => ({ flag_outcome })),
 					{},
 				)
 			: null

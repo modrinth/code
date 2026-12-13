@@ -71,7 +71,11 @@ import { SearchIcon } from '@modrinth/assets'
 import { Combobox, type ComboboxOption, Input } from '@modrinth/ui'
 
 import OutcomeBadge from '../outcome-badge.vue'
-import { draftOutcome, type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
+import {
+	normalizeFlagOutcome,
+	type TuningOutcome,
+	tuningOutcomes,
+} from '../tuning/resolve-checks'
 import CardStats from './card-stats.vue'
 import {
 	type CardStats as Stats,
@@ -147,7 +151,7 @@ const flags = computed<FlagRow[]>(() => {
 				byKey.set(flag.key, entry)
 			}
 			if (entry.projects.at(-1) === row) continue
-			entry.outcomeSet.add(draftOutcome(flag))
+			entry.outcomeSet.add(normalizeFlagOutcome(flag))
 			entry.projects.push(row)
 			entry.stats.flagged++
 		}

@@ -103,8 +103,6 @@ export type FlagOutcome =
 	| 'withhold'
 	| 'manual_review_low'
 
-export type DraftFlagOutcome = FlagOutcome
-
 /** A comparison recorded by an older tuning run. */
 export type Check = {
 	param: string
@@ -138,8 +136,6 @@ type SuggestedIssue = { issue_id: string; issue_toggle_ids?: string[] }
 export interface ProjectFlag {
 	key: string
 	flag_outcome: FlagOutcome | 'withheld' | 'manual_review'
-	/** Older runs stored the intended outcome separately. */
-	draft_flag_outcome?: DraftFlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
 	name?: string

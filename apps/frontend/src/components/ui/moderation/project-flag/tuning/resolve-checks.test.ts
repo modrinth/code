@@ -3,8 +3,8 @@ import { test } from 'node:test'
 
 import type {
 	Check,
-	DraftFlagOutcome,
 	FlagCondition,
+	FlagOutcome,
 	LegacyFlagCondition,
 	ProjectFlagRunResult,
 } from '@modrinth/api-client'
@@ -105,9 +105,8 @@ test('combines checks with AND and accepts flags with no checks', () => {
 	assert.equal(flagPasses({ checks: [score, age] }, { score: 0.9, age: 3 }), false)
 })
 
-test('ranks draft outcomes by precedence', () => {
-	const flag = (draft_flag_outcome: DraftFlagOutcome) =>
-		({ flag_outcome: 'manual_review', draft_flag_outcome }) as const
+test('ranks flag outcomes by precedence', () => {
+	const flag = (flag_outcome: FlagOutcome) => ({ flag_outcome })
 	assert.equal(projectOutcome([flag('manual_review_low'), flag('withhold')], {}), 'withhold')
 	assert.equal(
 		projectOutcome([flag('withhold'), flag('manual_review_high')], {}),

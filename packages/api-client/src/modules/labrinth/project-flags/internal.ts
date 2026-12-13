@@ -117,6 +117,13 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	public async clearProjectScanCache(projectId: string): Promise<void> {
+		return this.client.request<void>(
+			`/moderation/project-flag/project/${encodeURIComponent(projectId)}/scan-cache`,
+			{ api: 'labrinth', version: 'internal', method: 'DELETE', retry: false },
+		)
+	}
+
 	public async list(params: ListProjectFlagRulesParams = {}): Promise<ProjectFlagRule[]> {
 		return this.client.request<ProjectFlagRule[]>('/moderation/project-flag/rules', {
 			api: 'labrinth',

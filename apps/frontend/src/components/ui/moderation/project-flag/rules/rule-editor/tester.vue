@@ -100,6 +100,17 @@
 						>
 							<SquareTextIcon aria-hidden="true" />
 						</IconButton>
+						<IconButton
+							v-tooltip="clearScanCacheLabel"
+							type="quiet"
+							size="xs"
+							circular
+							:label="clearScanCacheLabel"
+							:disabled="isClearingCache || isProjectRunning(activeId)"
+							@click="clearScanCache(activeId)"
+						>
+							<BrushCleaningIcon aria-hidden="true" />
+						</IconButton>
 					</div>
 				</div>
 				<p v-if="result?.ai_scan_error" role="status" class="m-0 p-3 text-sm text-orange">
@@ -121,13 +132,14 @@
 
 <script setup lang="ts">
 import type { EvalProjectFlagRuleRequest, ProjectFlagRuleParams } from '@modrinth/api-client'
-import { PlayIcon, SquareTextIcon } from '@modrinth/assets'
+import { BrushCleaningIcon, PlayIcon, SquareTextIcon } from '@modrinth/assets'
 import {
 	Avatar,
 	Button,
 	CopyCode,
 	IconButton,
 	injectModrinthClient,
+	injectNotificationManager,
 	type TabsValue,
 } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -149,6 +161,7 @@ import { candidateResult, wouldFlag } from '../../tuning/resolve-checks'
 import { useTestProjectIds } from '../../use-test-project-ids'
 
 const setRuleContextLabel = 'Set rule context with this project'
+const clearScanCacheLabel = 'Clear AI scan cache for this project'
 const emit = defineEmits<{ setRuleContext: [projectId: string] }>()
 const props = defineProps<{
 	initialProjectId?: string
@@ -166,6 +179,7 @@ const testPanesStyle = computed(() => ({
 		: undefined,
 }))
 const client = injectModrinthClient()
+const { addNotification } = injectNotificationManager()
 const queryClient = useQueryClient()
 const activeProjectId = ref<string>()
 watch(selectedListName, () => {
@@ -190,6 +204,26 @@ const projects = computed(
 function projectName(id: string) {
 	return projects.value.get(id)?.title ?? id
 }
+
+const { mutate: clearScanCache, isPending: isClearingCache } = useMutation({
+	mutationFn: (projectId: string) =>
+		client.labrinth.project_flags_internal.clearProjectScanCache(projectId),
+	onSuccess: (_, projectId) => {
+		void queryClient.invalidateQueries({
+			queryKey: [...projectFlagProjectContextQueryKey, projectId],
+		})
+		addNotification({
+			type: 'success',
+			title: `Cleared AI scan cache for ${projectName(projectId)}`,
+		})
+	},
+	onError: (error, projectId) =>
+		addNotification({
+			type: 'error',
+			title: `Could not clear AI scan cache for ${projectName(projectId)}`,
+			text: formatRequestError(error),
+		}),
+})
 
 const {
 	mutate: run,
@@ -263,6 +297,7 @@ function status(id: string) {
 }
 
 const runDisabledReason = computed(() => {
+	if (isClearingCache.value) return 'Wait for the AI scan cache to clear.'
 	if (isPending.value) return 'A test is running.'
 	if (listsError.value) return listsError.value
 	if (listsBusy.value) return 'Wait for the project list.'

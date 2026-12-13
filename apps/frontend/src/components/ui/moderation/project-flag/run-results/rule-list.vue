@@ -83,7 +83,7 @@ import { Checkbox, Combobox, type ComboboxOption, Input } from '@modrinth/ui'
 
 import OutcomeBadge from '../outcome-badge.vue'
 import {
-	draftOutcome,
+	normalizeFlagOutcome,
 	type TuningOutcome,
 	tuningOutcomes,
 	wouldFlag,
@@ -189,7 +189,7 @@ const rules = computed<RuleRow[]>(() => {
 			if (rule.error !== null) entry.errors++
 			if (rule.flags.length || rule.error !== null) entry.projects.push(row)
 			for (const flag of rule.flags) {
-				entry.outcomeSet.add(draftOutcome(flag))
+				entry.outcomeSet.add(normalizeFlagOutcome(flag))
 				entry.flagText.add(flag.key)
 				if (flag.name) entry.flagText.add(flag.name)
 			}

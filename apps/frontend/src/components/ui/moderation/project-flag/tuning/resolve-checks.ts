@@ -1,14 +1,14 @@
 import type {
-	DraftFlagOutcome,
 	FlagComparison,
 	FlagCondition,
+	FlagOutcome,
 	LegacyFlagCondition,
 	ProjectFlag,
 } from '@modrinth/api-client'
 
 export type Thresholds = Readonly<Record<string, FlagComparison['rule_value']>>
 export type RuleThresholds = Readonly<Partial<Record<string, Thresholds>>>
-export type TuningOutcome = DraftFlagOutcome | 'approved'
+export type TuningOutcome = FlagOutcome | 'approved'
 
 /** Project outcomes from most to least precedent. */
 export const tuningOutcomes: readonly TuningOutcome[] = [
@@ -20,11 +20,7 @@ export const tuningOutcomes: readonly TuningOutcome[] = [
 	'approved',
 ]
 
-/** The outcome a flag drafts, falling back to its backend outcome for flags without a draft. */
-export function draftOutcome(
-	flag: Pick<ProjectFlag, 'flag_outcome' | 'draft_flag_outcome'>,
-): DraftFlagOutcome {
-	if (flag.draft_flag_outcome) return flag.draft_flag_outcome
+export function normalizeFlagOutcome(flag: Pick<ProjectFlag, 'flag_outcome'>): FlagOutcome {
 	if (flag.flag_outcome === 'withheld') return 'withhold'
 	if (flag.flag_outcome === 'manual_review') return 'manual_review_low'
 	return flag.flag_outcome
@@ -138,14 +134,12 @@ export function flagPasses(
 }
 
 export function projectOutcome(
-	flags: (CandidateCondition &
-		CandidateResult &
-		Pick<ProjectFlag, 'flag_outcome' | 'draft_flag_outcome'>)[],
+	flags: (CandidateCondition & CandidateResult & Pick<ProjectFlag, 'flag_outcome'>)[],
 	thresholds: Thresholds,
 ): TuningOutcome {
 	let outcome: TuningOutcome = 'approved'
 	for (const flag of flags) {
-		if (flagPasses(flag, thresholds)) outcome = strongerOutcome(outcome, draftOutcome(flag))
+		if (flagPasses(flag, thresholds)) outcome = strongerOutcome(outcome, normalizeFlagOutcome(flag))
 	}
 	return outcome
 }
