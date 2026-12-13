@@ -74,7 +74,7 @@
 							:class="{ 'text-contrast': hoveredSeg === `upcoming-${date.date}-${i}` }"
 						>
 							<span
-								class="zone--striped -small my-auto block size-4 rounded-full md:size-5"
+								class="zone--striped-small my-auto block size-4 rounded-full md:size-5"
 								:class="[date.stripeClass, date.highlightClass]"
 							></span>
 							{{
