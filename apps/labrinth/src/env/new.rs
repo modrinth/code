@@ -7,10 +7,17 @@ use serde::Deserialize;
 use serde_with::{DurationSeconds, serde_as};
 use url::Url;
 
+use super::StringCsv;
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Config {
     #[serde(default)]
     pub project_flags: ProjectFlags,
+    /// ISO 3166-1 alpha-2 country codes, comma-separated and case-insensitive.
+    /// Users logging in from one of these countries get their payouts
+    /// soft-restricted, unless a stricter restriction already applies.
+    #[serde(default)]
+    pub payout_restricted_countries: StringCsv,
 }
 
 impl Config {

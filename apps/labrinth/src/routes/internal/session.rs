@@ -3,6 +3,7 @@ use crate::auth::validate::{
 };
 use crate::auth::{AuthenticationError, get_user_from_headers};
 use crate::database::models::DBUserId;
+use crate::database::models::payout_restriction_item::DBPayoutRestriction;
 use crate::database::models::session_item::DBSession;
 use crate::database::models::session_item::SessionBuilder;
 use crate::database::models::user_lock_item::DBUserLock;
@@ -130,6 +131,8 @@ async fn issue_session_with_created(
 
     let session = format!("mra_{session}");
 
+    let login_country = metadata.country.clone();
+
     let id = SessionBuilder {
         session,
         user_id,
@@ -145,6 +148,26 @@ async fn issue_session_with_created(
     }
     .insert(transaction)
     .await?;
+
+    if let Some(country) = login_country
+        && let Some(config) = req.app_data::<web::Data<crate::env::Config>>()
+        && config
+            .payout_restricted_countries
+            .iter()
+            .any(|code| code.eq_ignore_ascii_case(&country))
+    {
+        let applied =
+            DBPayoutRestriction::soft_restrict(user_id, &mut *transaction)
+                .await?;
+
+        if applied {
+            tracing::info!(
+                user_id = user_id.0,
+                country,
+                "soft-restricted payouts from login country"
+            );
+        }
+    }
 
     let session = DBSession::get_id(id, &mut *transaction, redis)
         .await?
