@@ -53,7 +53,7 @@ use std::os::windows::io::{AsRawHandle, OwnedHandle};
 use std::path::Path;
 use std::{ffi::OsStr, os::windows::ffi::OsStrExt};
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use windows::{
@@ -140,9 +140,18 @@ impl Grant {
         path: &Path,
         permission: PermissionType,
     ) -> Result<Option<Self>> {
-        let Ok(path) = path.canonicalize() else {
+        let path = if is_named_pipe_path(path) {
+            path.to_path_buf()
+        } else if let Ok(path) = path.canonicalize() {
+            path
+        } else {
+            tracing::warn!(
+                "Path doesn't exist or couldn't be canonicalized so ACL grant couldn't be created: {:?}",
+                path
+            );
             return Ok(None);
         };
+
         let path = path.to_str().ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -154,6 +163,21 @@ impl Grant {
             path: path.to_owned(),
             permission,
         }))
+    }
+}
+
+pub fn is_named_pipe_path(path: &Path) -> bool {
+    if let Some(std::path::Component::Prefix(prefix)) = path.components().next()
+    {
+        match prefix.kind() {
+            std::path::Prefix::Verbatim(os_str)
+            | std::path::Prefix::DeviceNS(os_str) => {
+                os_str.eq_ignore_ascii_case("pipe")
+            }
+            _ => false,
+        }
+    } else {
+        false
     }
 }
 
@@ -236,8 +260,8 @@ impl AppliedAclLedger {
         &self,
         instance_id: Uuid,
         grants: Vec<Grant>,
-        apply: impl Fn(&Grant) -> Result<()>,
-        revoke: impl Fn(&Grant) -> Result<()>,
+        apply: impl Fn(&Grant) -> windows::core::Result<()>,
+        revoke: impl Fn(&Grant) -> windows::core::Result<()>,
     ) -> Result<()> {
         let mut ledger = self.lock()?;
         let old_effective = effective_union(&ledger.state, |_| true);
@@ -284,7 +308,7 @@ impl AppliedAclLedger {
             ledger.instance_mut(instance_id)?.grants =
                 normalize_grants(old_grants.iter().chain(applied));
             ledger.persist()?;
-            return Err(err);
+            return Err(err).context("applying acl grant");
         }
         Ok(())
     }

@@ -491,6 +491,15 @@ pub async fn setup_minecraft_command(
     }
     read_write_paths.extend(signalrgb_effects_dir());
 
+    // Discord RPC (\\.\pipe\discord-ipc-{0-9})
+    #[cfg(windows)]
+    for i in 0..=9 {
+        let path = PathBuf::from(format!("\\\\.\\pipe\\discord-ipc-{i}"));
+        if path.exists() {
+            read_write_paths.push(path);
+        }
+    }
+
     let mut on_start: Vec<Box<dyn FnOnce(&mut SandboxChild) + Send + Sync>> =
         Vec::new();
     let mut on_finish: Vec<Box<dyn FnOnce() + Send + Sync>> = Vec::new();

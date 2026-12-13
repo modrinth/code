@@ -6,8 +6,10 @@ pub async fn open_dir(path: PathBuf, select: bool) {
     // Therefore, we use platform specific operations that are designed to specifically open a folder
     #[cfg(target_os = "macos")]
     {
-        let result =
-            tokio::task::spawn_blocking(move || reveal_in_finder(&path, select)).await;
+        let result = tokio::task::spawn_blocking(move || {
+            reveal_in_finder(&path, select)
+        })
+        .await;
         if let Err(err) = result {
             tracing::error!("SandboxAPI failed to reveal directory: {err}");
         }
@@ -15,55 +17,59 @@ pub async fn open_dir(path: PathBuf, select: bool) {
     #[cfg(target_os = "windows")]
     {
         // ShellExecuteExW requires COM to be initialized, which the spawn thread has done
-        let result = crate::backend::run_on_spawn_thread(move || {
-            unsafe {
-                use std::os::windows::ffi::OsStrExt;
-                if select && let Some(parent) = path.parent() {
-                    use windows::Win32::UI::Shell::{ILCreateFromPathW, ILFree, SHOpenFolderAndSelectItems};
+        let result = crate::backend::run_on_spawn_thread(move || unsafe {
+            use std::os::windows::ffi::OsStrExt;
+            if select && let Some(parent) = path.parent() {
+                use windows::Win32::UI::Shell::{
+                    ILCreateFromPathW, ILFree, SHOpenFolderAndSelectItems,
+                };
 
-                    let encoded_parent = parent
-                        .as_os_str()
-                        .encode_wide()
-                        .chain([0])
-                        .collect::<Vec<_>>();
+                let encoded_parent = parent
+                    .as_os_str()
+                    .encode_wide()
+                    .chain([0])
+                    .collect::<Vec<_>>();
 
-                    let encoded_path = path
-                        .as_os_str()
-                        .encode_wide()
-                        .chain([0])
-                        .collect::<Vec<_>>();
+                let encoded_path = path
+                    .as_os_str()
+                    .encode_wide()
+                    .chain([0])
+                    .collect::<Vec<_>>();
 
-                    let parent_item = ILCreateFromPathW(windows::core::PCWSTR(encoded_parent.as_ptr()));
-                    scopeguard::defer! {
-                        ILFree(Some(parent_item));
-                    }
-
-                    let path_item = ILCreateFromPathW(windows::core::PCWSTR(encoded_path.as_ptr()));
-                    scopeguard::defer! {
-                        ILFree(Some(path_item));
-                    }
-
-                    let highlight = [path_item as *const _];
-                    SHOpenFolderAndSelectItems(parent_item, Some(&highlight), 0)
-                } else {
-                    use windows::Win32::UI::Shell::SHELLEXECUTEINFOW;
-
-                    let folder = path
-                        .as_os_str()
-                        .encode_wide()
-                        .chain([0])
-                        .collect::<Vec<_>>();
-
-                    let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW::default();
-                    sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as _;
-                    sei.fMask = windows::Win32::UI::Shell::SEE_MASK_DEFAULT;
-                    sei.lpVerb = windows::core::w!("explore");
-                    sei.lpFile = windows::core::PCWSTR(folder.as_ptr());
-                    sei.nShow =
-                        windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL.0;
-
-                    windows::Win32::UI::Shell::ShellExecuteExW(&mut sei)
+                let parent_item = ILCreateFromPathW(windows::core::PCWSTR(
+                    encoded_parent.as_ptr(),
+                ));
+                scopeguard::defer! {
+                    ILFree(Some(parent_item));
                 }
+
+                let path_item = ILCreateFromPathW(windows::core::PCWSTR(
+                    encoded_path.as_ptr(),
+                ));
+                scopeguard::defer! {
+                    ILFree(Some(path_item));
+                }
+
+                let highlight = [path_item as *const _];
+                SHOpenFolderAndSelectItems(parent_item, Some(&highlight), 0)
+            } else {
+                use windows::Win32::UI::Shell::SHELLEXECUTEINFOW;
+
+                let folder = path
+                    .as_os_str()
+                    .encode_wide()
+                    .chain([0])
+                    .collect::<Vec<_>>();
+
+                let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW::default();
+                sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as _;
+                sei.fMask = windows::Win32::UI::Shell::SEE_MASK_DEFAULT;
+                sei.lpVerb = windows::core::w!("explore");
+                sei.lpFile = windows::core::PCWSTR(folder.as_ptr());
+                sei.nShow =
+                    windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL.0;
+
+                windows::Win32::UI::Shell::ShellExecuteExW(&mut sei)
             }
         })
         .await;

@@ -15,9 +15,10 @@ use tracing::info;
 use windows::{
     Win32::{
         Foundation::{
-            ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, ERROR_FILE_NOT_FOUND,
-            ERROR_INSUFFICIENT_BUFFER, ERROR_PATH_NOT_FOUND, ERROR_SUCCESS,
-            GetLastError, HANDLE, LocalFree,
+            CloseHandle, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS,
+            ERROR_FILE_NOT_FOUND, ERROR_INSUFFICIENT_BUFFER,
+            ERROR_PATH_NOT_FOUND, ERROR_SUCCESS, GetLastError, HANDLE,
+            LocalFree, WIN32_ERROR,
         },
         NetworkManagement::WindowsFirewall::{
             NetworkIsolationGetAppContainerConfig,
@@ -29,10 +30,10 @@ use windows::{
                 ConvertSidToStringSidW, ConvertStringSidToSidW,
                 EXPLICIT_ACCESS_W, GRANT_ACCESS, GetNamedSecurityInfoW,
                 GetSecurityInfo, NO_MULTIPLE_TRUSTEE, REVOKE_ACCESS,
-                SE_FILE_OBJECT, SE_OBJECT_TYPE, SE_REGISTRY_KEY,
-                SE_WINDOW_OBJECT, SET_ACCESS, SetEntriesInAclW,
-                SetNamedSecurityInfoW, SetSecurityInfo, TRUSTEE_IS_GROUP,
-                TRUSTEE_IS_SID, TRUSTEE_W,
+                SE_FILE_OBJECT, SE_KERNEL_OBJECT, SE_OBJECT_TYPE,
+                SE_REGISTRY_KEY, SE_WINDOW_OBJECT, SET_ACCESS,
+                SetEntriesInAclW, SetNamedSecurityInfoW, SetSecurityInfo,
+                TRUSTEE_IS_GROUP, TRUSTEE_IS_SID, TRUSTEE_W,
             },
             CONTAINER_INHERIT_ACE, CreateWellKnownSid,
             DACL_SECURITY_INFORMATION, DeriveCapabilitySidsFromName, EqualSid,
@@ -56,9 +57,11 @@ use windows::{
             WinCapabilityPrivateNetworkClientServerSid,
         },
         Storage::FileSystem::{
-            DELETE, FILE_ALL_ACCESS, FILE_FLAG_BACKUP_SEMANTICS,
-            FILE_GENERIC_EXECUTE, FILE_GENERIC_READ, FILE_GENERIC_WRITE,
-            FILE_TRAVERSE, READ_CONTROL, WRITE_DAC,
+            CreateFileW, DELETE, FILE_ALL_ACCESS, FILE_CREATE_PIPE_INSTANCE,
+            FILE_FLAG_BACKUP_SEMANTICS, FILE_GENERIC_EXECUTE,
+            FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_SHARE_DELETE,
+            FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_TRAVERSE, FILE_WRITE_DATA,
+            OPEN_EXISTING, READ_CONTROL, WRITE_DAC,
         },
         System::{
             Com::CoTaskMemFree,
@@ -87,6 +90,7 @@ use crate::{
     backend::{
         Backend, ExposedPath, SandboxChild, SandboxChildOp, SandboxEnv,
         SandboxHandle, SandboxHandleOp, pathset::ReadWritePathSet,
+        windows::acl::is_named_pipe_path,
     },
     helper::MakeHelper,
     path_access::{PathPermission, PathRule, PathRules},
@@ -179,7 +183,9 @@ fn spawn(
         .filter(|home| path_set.can_write(home.clone()))
         .unwrap_or_else(|| sandbox_home.clone());
 
-    command.ensure_dirs_exist.extend([home.clone(), temp_state.clone()]);
+    command
+        .ensure_dirs_exist
+        .extend([home.clone(), temp_state.clone()]);
 
     if command.is_jvm {
         let mut user_home = OsString::from("-Duser.home=");
@@ -314,6 +320,9 @@ fn spawn(
 
     let mut parents_to_add: HashSet<std::path::PathBuf> = HashSet::default();
     for path in path_set.iter_both() {
+        if is_named_pipe_path(&path) {
+            continue;
+        }
         if let Some(parent) = path.parent() {
             parents_to_add.insert(parent.to_path_buf());
         }
@@ -416,7 +425,7 @@ fn spawn(
         let path = PathBuf::from(&grant.path);
 
         // Check our own permissions before granting access to the appcontainer
-        if grant.kind == GrantKind::File {
+        if grant.kind == GrantKind::File && !is_named_pipe_path(&path) {
             if grant.permission == PermissionType::Write
                 && !can_access_ourselves(&path, grant.permission)
             {
@@ -441,13 +450,13 @@ fn spawn(
             false,
         ) {
             let mut desired_access =
-                access_rights(grant.permission, grant.kind);
+                access_rights(&path, grant.kind, grant.permission);
             let mut missing_permissions_self = desired_access;
-            let mut missing_permissions_children = if grant.kind
-                == GrantKind::File
-                && grant.permission.inherit()
-                && path.is_dir()
-            {
+            let mut missing_permissions_children = if should_use_inheritable_ace(
+                &path,
+                grant.kind,
+                grant.permission,
+            ) {
                 desired_access
             } else {
                 0
@@ -473,18 +482,17 @@ fn spawn(
                     }
                 } else if ace.ace_type == ACCESS_DENIED_ACE_TYPE {
                     if (ace.mask & desired_access) != 0 {
+                        let read_access_rights = access_rights(
+                            &path,
+                            grant.kind,
+                            PermissionType::Read,
+                        );
                         if grant.permission == PermissionType::Write
-                            && (ace.mask
-                                & access_rights(
-                                    PermissionType::Read,
-                                    grant.kind,
-                                ))
-                                == 0
+                            && (ace.mask & read_access_rights) == 0
                         {
                             // Write is blocked for ALL_APPLICATION_PACKAGES, but read isn't. Downgrade
                             grant.permission = PermissionType::Read;
-                            desired_access =
-                                access_rights(PermissionType::Read, grant.kind);
+                            desired_access = read_access_rights;
                             missing_permissions_self &= desired_access;
                             missing_permissions_children &= desired_access;
                         } else {
@@ -843,14 +851,7 @@ impl SandboxHandleOp for WindowsSandboxHandle {
             .add_grants(
                 self.acl_instance_id,
                 grants,
-                |grant| {
-                    apply_grant(&app_container_sid, grant).with_context(|| {
-                        format!(
-                            "granting dynamic sandbox {:?} access to {:?}",
-                            grant.permission, grant.path
-                        )
-                    })
-                },
+                |grant| apply_grant(&app_container_sid, grant),
                 |grant| revoke_grant(&app_container_sid, grant),
             )
             .context("adding dynamic AppContainer ACL grants")?;
@@ -992,7 +993,9 @@ fn create_app_container(
     result
 }
 
-fn try_set_network_isolation(app_container: &PSID) -> Result<()> {
+fn try_set_network_isolation(
+    app_container: &PSID,
+) -> windows::core::Result<()> {
     let mut current_count: u32 = 0;
     let mut current_containers: *mut SID_AND_ATTRIBUTES = std::ptr::null_mut();
 
@@ -1015,13 +1018,7 @@ fn try_set_network_isolation(app_container: &PSID) -> Result<()> {
             }
         }
     }
-
-    if result != 0 {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            result,
-        ))
-        .into());
-    }
+    win32_to_result(WIN32_ERROR(result))?;
 
     let mut new_containers = Vec::with_capacity(current_count as usize + 1);
     for index in 0..current_count {
@@ -1042,29 +1039,21 @@ fn try_set_network_isolation(app_container: &PSID) -> Result<()> {
     let result = unsafe {
         NetworkIsolationSetAppContainerConfig(new_containers.as_slice())
     };
-    if result != 0 {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            result,
-        ))
-        .into());
-    }
-
-    Ok(())
+    win32_to_result(WIN32_ERROR(result))
 }
 
-pub(super) fn is_access_denied(err: &anyhow::Error) -> bool {
-    err.downcast_ref::<std::io::Error>().is_some_and(|err| {
-        err.kind() == ErrorKind::PermissionDenied
-            || err.raw_os_error().unwrap_or(0)
-                == HRESULT::from_win32(ERROR_ACCESS_DENIED.0).0
-    }) || err
-        .downcast_ref::<windows::core::Error>()
-        .is_some_and(|err| {
-            err.code() == HRESULT::from_win32(ERROR_ACCESS_DENIED.0)
-        })
+pub(super) fn is_access_denied(err: &windows::core::Error) -> bool {
+    err.code() == HRESULT::from_win32(ERROR_ACCESS_DENIED.0)
 }
 
-fn add_writeattributes_to_winsta(app_container: &PSID) -> Result<()> {
+fn is_file_not_found_error(err: &windows::core::Error) -> bool {
+    err.code() == HRESULT::from_win32(ERROR_FILE_NOT_FOUND.0)
+        || err.code() == HRESULT::from_win32(ERROR_PATH_NOT_FOUND.0)
+}
+
+fn add_writeattributes_to_winsta(
+    app_container: &PSID,
+) -> windows::core::Result<()> {
     let winsta = unsafe {
         OpenWindowStationW(
             windows::core::w!("winsta0"),
@@ -1085,12 +1074,7 @@ fn add_writeattributes_to_winsta(app_container: &PSID) -> Result<()> {
             None,
         )
     };
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
+    win32_to_result(err)?;
 
     let mut ea = EXPLICIT_ACCESS_W::default();
     ea.grfAccessMode = GRANT_ACCESS;
@@ -1105,17 +1089,13 @@ fn add_writeattributes_to_winsta(app_container: &PSID) -> Result<()> {
     let mut new_acl = std::ptr::null_mut();
     let err =
         unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    win32_to_result(err)?;
+
     if new_acl.is_null() {
         return Err(Error::new(ErrorKind::Other, "new acl was null").into());
     }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl as *mut _))) };
-    }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
     }
 
     match acl_eq(old_acl, new_acl) {
@@ -1139,17 +1119,27 @@ fn add_writeattributes_to_winsta(app_container: &PSID) -> Result<()> {
             None,
         )
     };
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
-
-    Ok(())
+    win32_to_result(err)
 }
 
-fn access_rights(permission: PermissionType, kind: GrantKind) -> u32 {
+fn access_rights(
+    path: &Path,
+    kind: GrantKind,
+    permission: PermissionType,
+) -> u32 {
+    if is_named_pipe_path(path) {
+        if permission == PermissionType::Write {
+            // Interestingly, most discord RPC implementations open the pipe with "rw" permission
+            // corresponding to FILE_GENERIC_READ | FILE_GENERIC_WRITE. In theory, removing
+            // FILE_CREATE_PIPE_INSTANCE should cause the CreateFileW call to fail.
+            // Instead, it seems to work just fine. I wonder if this is a special case in the kernel...
+            return (FILE_GENERIC_READ | FILE_GENERIC_WRITE).0
+                & !FILE_CREATE_PIPE_INSTANCE.0;
+        } else {
+            return FILE_GENERIC_READ.0;
+        }
+    }
+
     const TRAVERSE_FOR_FILE: u32 = FILE_GENERIC_READ.0 | FILE_TRAVERSE.0;
     const READ_FOR_FILE: u32 = TRAVERSE_FOR_FILE | FILE_GENERIC_EXECUTE.0;
     const WRITE_FOR_FILE: u32 = READ_FOR_FILE | FILE_GENERIC_WRITE.0 | DELETE.0;
@@ -1176,7 +1166,7 @@ fn access_rights(permission: PermissionType, kind: GrantKind) -> u32 {
 /// can't normally access.
 fn can_access_ourselves(path: &Path, permission: PermissionType) -> bool {
     let result = OpenOptions::new()
-        .access_mode(access_rights(permission, GrantKind::File))
+        .access_mode(access_rights(path, GrantKind::File, permission))
         .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
         .open(path);
     // Other errors, such as the file being in use, aren't related to permissions
@@ -1204,29 +1194,61 @@ fn find_aces(
     object_type: SE_OBJECT_TYPE,
     explicit_only: bool,
 ) -> Result<Vec<GrantedAce>> {
+    let mut acl = std::ptr::null_mut();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+
     let encoded_path = path
         .as_os_str()
         .encode_wide()
         .chain([0])
         .collect::<Vec<_>>();
-    let mut acl = std::ptr::null_mut();
-    let mut descriptor = PSECURITY_DESCRIPTOR::default();
-    unsafe {
-        GetNamedSecurityInfoW(
-            PCWSTR(encoded_path.as_ptr()),
-            object_type,
-            DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(&raw mut acl),
-            None,
-            &raw mut descriptor,
-        )
-        .ok()?;
-    }
+
+    let err = if object_type == SE_FILE_OBJECT && is_named_pipe_path(path) {
+        let handle = unsafe {
+            CreateFileW(
+                PCWSTR(encoded_path.as_ptr()),
+                READ_CONTROL.0,
+                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                None,
+                OPEN_EXISTING,
+                FILE_FLAG_BACKUP_SEMANTICS,
+                None,
+            )?
+        };
+        scopeguard::defer! {
+            _ = unsafe { CloseHandle(handle) };
+        }
+
+        unsafe {
+            GetSecurityInfo(
+                handle,
+                SE_KERNEL_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(&mut acl),
+                None,
+                Some(&mut descriptor),
+            )
+        }
+    } else {
+        unsafe {
+            GetNamedSecurityInfoW(
+                PCWSTR(encoded_path.as_ptr()),
+                object_type,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(&raw mut acl),
+                None,
+                &raw mut descriptor,
+            )
+        }
+    };
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(descriptor.0))) };
     }
+    win32_to_result(err)?;
 
     find_aces_for_acl(app_container, object_type, acl, explicit_only)
 }
@@ -1328,6 +1350,17 @@ fn should_propagate_acl_change(
     }
 }
 
+fn should_use_inheritable_ace(
+    path: &Path,
+    kind: GrantKind,
+    permission: PermissionType,
+) -> bool {
+    permission.inherit()
+        && kind == GrantKind::File
+        && !is_named_pipe_path(path)
+        && path.is_dir()
+}
+
 /// Checks for an entry that exactly matches what [`set_acl`] would add.
 fn is_already_granted(
     app_container: &PSID,
@@ -1338,12 +1371,12 @@ fn is_already_granted(
     let aces = find_aces(app_container, path, object_type(kind), true)?;
 
     // Windows removes the inheritance flags from files
-    let expected_flags = if !permission.inherit() || !path.is_dir() {
-        0
-    } else {
+    let expected_flags = if should_use_inheritable_ace(path, kind, permission) {
         (OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE).0
+    } else {
+        0
     };
-    let expected_mask = access_rights(permission, kind);
+    let expected_mask = access_rights(path, kind, permission);
 
     Ok(!aces.is_empty()
         && aces.iter().all(|ace| {
@@ -1357,32 +1390,49 @@ fn set_acl(
     app_container: &PSID,
     path: &Path,
     perms: PermissionType,
-) -> Result<()> {
+) -> windows::core::Result<()> {
+    let object_type = if is_named_pipe_path(path) {
+        SE_KERNEL_OBJECT
+    } else {
+        SE_FILE_OBJECT
+    };
+
     let encoded_path = path
         .as_os_str()
         .encode_wide()
         .chain([0])
         .collect::<Vec<_>>();
+
+    let handle = unsafe {
+        CreateFileW(
+            PCWSTR(encoded_path.as_ptr()),
+            (READ_CONTROL | WRITE_DAC).0,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            None,
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS,
+            None,
+        )?
+    };
+    scopeguard::defer! {
+        _ = unsafe { CloseHandle(handle) };
+    }
+
     let mut old_acl = std::ptr::null_mut();
     let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
     let err = unsafe {
-        GetNamedSecurityInfoW(
-            PCWSTR(encoded_path.as_ptr()),
-            SE_FILE_OBJECT,
+        GetSecurityInfo(
+            handle,
+            object_type,
             DACL_SECURITY_INFORMATION,
             None,
             None,
             Some(&mut old_acl),
             None,
-            &mut old_descriptor,
+            Some(&mut old_descriptor),
         )
     };
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
+    win32_to_result(err)?;
 
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
@@ -1390,12 +1440,13 @@ fn set_acl(
 
     let mut ea = EXPLICIT_ACCESS_W::default();
     ea.grfAccessMode = SET_ACCESS;
-    ea.grfAccessPermissions = access_rights(perms, GrantKind::File);
-    ea.grfInheritance = if perms.inherit() {
-        OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE
-    } else {
-        NO_INHERITANCE
-    };
+    ea.grfAccessPermissions = access_rights(path, GrantKind::File, perms);
+    ea.grfInheritance =
+        if object_type == SE_FILE_OBJECT && perms.inherit() && path.is_dir() {
+            OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE
+        } else {
+            NO_INHERITANCE
+        };
     ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
     ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
     ea.Trustee.ptstrName = windows::core::PWSTR(app_container.0 as *mut u16);
@@ -1405,17 +1456,13 @@ fn set_acl(
     let mut new_acl = std::ptr::null_mut();
     let err =
         unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    win32_to_result(err)?;
+
     if new_acl.is_null() {
         return Err(Error::new(ErrorKind::Other, "new acl was null").into());
     }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl as *mut _))) };
-    }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
     }
 
     if ea.grfInheritance == NO_INHERITANCE {
@@ -1433,125 +1480,138 @@ fn set_acl(
         }
     }
 
-    let err = apply_new_acl_to_path(
-        encoded_path,
-        old_descriptor,
-        new_acl,
-        ea.grfInheritance != NO_INHERITANCE
-            || should_propagate_acl_change(
-                app_container,
-                SE_FILE_OBJECT,
-                old_acl,
-                new_acl,
-                false,
-            )
-            .unwrap_or(true),
-    )?;
-
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
+    if object_type == SE_FILE_OBJECT
+        && ea.grfInheritance == NO_INHERITANCE
+        && !should_propagate_acl_change(
+            app_container,
+            SE_FILE_OBJECT,
+            old_acl,
+            new_acl,
+            false,
+        )
+        .unwrap_or(true)
+    {
+        apply_new_acl_to_path_non_recursive(
+            &encoded_path,
+            old_descriptor,
+            new_acl,
+        )
+    } else {
+        apply_new_acl_to_handle(handle, object_type, new_acl)
     }
-
-    Ok(())
 }
 
-fn apply_new_acl_to_path(
-    encoded_path: Vec<u16>,
+fn apply_new_acl_to_path_non_recursive(
+    encoded_path: &[u16],
     old_descriptor: PSECURITY_DESCRIPTOR,
     new_acl: *mut ACL,
-    recursive: bool,
-) -> Result<windows::Win32::Foundation::WIN32_ERROR, anyhow::Error> {
-    let err = if !recursive {
-        // We use SetFileSecurityW (obsolete) instead of SetNamedSecurityInfoW (recommended)
-        // because SetFileSecurityW doesn't automatically propagate changes to children.
-        // Ideally SetNamedSecurityInfoW would realize that the changes don't affect the
-        // children, but it's not smart enough.
-        // This is necessary because propagating to all children of C:\ (for example) is extremely slow
+) -> windows_core::Result<()> {
+    // We use SetFileSecurityW (obsolete) instead of SetNamedSecurityInfoW (recommended)
+    // because SetFileSecurityW doesn't automatically propagate changes to children.
+    // Ideally SetNamedSecurityInfoW would realize that the changes don't affect the
+    // children, but it's not smart enough.
+    // This is necessary because propagating to all children of C:\ (for example) is extremely slow
 
-        let mut security_buf = vec![0; 64]; // 64 is SECURITY_DESCRIPTOR_MIN_LENGTH
+    let mut security_buf = vec![0; 64]; // 64 is SECURITY_DESCRIPTOR_MIN_LENGTH
 
-        unsafe {
-            InitializeSecurityDescriptor(
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
-                SECURITY_DESCRIPTOR_REVISION,
-            )?;
-        }
+    unsafe {
+        InitializeSecurityDescriptor(
+            PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
+            SECURITY_DESCRIPTOR_REVISION,
+        )?;
+    }
 
-        unsafe {
-            SetSecurityDescriptorDacl(
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
-                true,
-                Some(new_acl),
-                false,
-            )?;
-        }
+    unsafe {
+        SetSecurityDescriptorDacl(
+            PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
+            true,
+            Some(new_acl),
+            false,
+        )?;
+    }
 
-        // SetFileSecurityW clears these flags unless they're requested. Without
-        // SE_DACL_AUTO_INHERITED, anything created in the directory won't inherit
-        // from its new parent after being moved. Without SE_DACL_PROTECTED, the
-        // directory can inherit from its parent even if the user disabled that
-        let mut old_control = 0;
-        let mut revision = 0;
-        unsafe {
-            GetSecurityDescriptorControl(
-                old_descriptor,
-                &mut old_control,
-                &mut revision,
-            )?;
-        }
-        let preserved = SE_DACL_AUTO_INHERITED | SE_DACL_PROTECTED;
-        let mut flags = SECURITY_DESCRIPTOR_CONTROL(old_control) & preserved;
-        if flags.contains(SE_DACL_AUTO_INHERITED) {
-            flags |= SE_DACL_AUTO_INHERIT_REQ;
-        }
-        unsafe {
-            SetSecurityDescriptorControl(
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
-                preserved | SE_DACL_AUTO_INHERIT_REQ,
-                flags,
-            )?;
-        }
+    // SetFileSecurityW clears these flags unless they're requested. Without
+    // SE_DACL_AUTO_INHERITED, anything created in the directory won't inherit
+    // from its new parent after being moved. Without SE_DACL_PROTECTED, the
+    // directory can inherit from its parent even if the user disabled that
+    let mut old_control = 0;
+    let mut revision = 0;
+    unsafe {
+        GetSecurityDescriptorControl(
+            old_descriptor,
+            &mut old_control,
+            &mut revision,
+        )?;
+    }
+    let preserved = SE_DACL_AUTO_INHERITED | SE_DACL_PROTECTED;
+    let mut flags = SECURITY_DESCRIPTOR_CONTROL(old_control) & preserved;
+    if flags.contains(SE_DACL_AUTO_INHERITED) {
+        flags |= SE_DACL_AUTO_INHERIT_REQ;
+    }
+    unsafe {
+        SetSecurityDescriptorControl(
+            PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
+            preserved | SE_DACL_AUTO_INHERIT_REQ,
+            flags,
+        )?;
+    }
 
-        unsafe {
-            let success = SetFileSecurityW(
-                PCWSTR(encoded_path.as_ptr()),
-                DACL_SECURITY_INFORMATION,
-                PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
-            );
-            if success.as_bool() {
-                ERROR_SUCCESS
-            } else {
-                GetLastError()
-            }
+    unsafe {
+        let success = SetFileSecurityW(
+            PCWSTR(encoded_path.as_ptr()),
+            DACL_SECURITY_INFORMATION,
+            PSECURITY_DESCRIPTOR(security_buf.as_mut_ptr() as *mut _),
+        );
+        if success.as_bool() {
+            Ok(())
+        } else {
+            win32_to_result(GetLastError())
         }
-    } else {
-        unsafe {
-            SetNamedSecurityInfoW(
-                PCWSTR(encoded_path.as_ptr()),
-                SE_FILE_OBJECT,
-                DACL_SECURITY_INFORMATION,
-                None,
-                None,
-                Some(new_acl),
-                None,
-            )
-        }
-    };
-    Ok(err)
+    }
 }
 
-fn set_registry_acl(app_container: &PSID, path: &Path) -> Result<()> {
+fn apply_new_acl_to_handle(
+    handle: HANDLE,
+    object_type: SE_OBJECT_TYPE,
+    new_acl: *mut ACL,
+) -> windows::core::Result<()> {
+    let code = unsafe {
+        SetSecurityInfo(
+            handle,
+            object_type,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(new_acl),
+            None,
+        )
+    };
+    win32_to_result(code)
+}
+
+fn win32_to_result(code: WIN32_ERROR) -> windows::core::Result<()> {
+    if code != ERROR_SUCCESS {
+        Err(windows::core::Error::from_hresult(HRESULT::from_win32(
+            code.0,
+        )))
+    } else {
+        Ok(())
+    }
+}
+
+fn set_registry_acl(
+    app_container: &PSID,
+    path: &Path,
+) -> windows::core::Result<()> {
     let encoded_path = path
         .as_os_str()
         .encode_wide()
         .chain([0])
         .collect::<Vec<_>>();
+
     let mut old_acl = std::ptr::null_mut();
     let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
-    unsafe {
+    let err = unsafe {
         GetNamedSecurityInfoW(
             PCWSTR(encoded_path.as_ptr()),
             SE_REGISTRY_KEY,
@@ -1562,8 +1622,9 @@ fn set_registry_acl(app_container: &PSID, path: &Path) -> Result<()> {
             None,
             &raw mut old_descriptor,
         )
-        .ok()?;
-    }
+    };
+    win32_to_result(err)?;
+
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
     }
@@ -1581,10 +1642,11 @@ fn set_registry_acl(app_container: &PSID, path: &Path) -> Result<()> {
         },
     };
     let mut new_acl = std::ptr::null_mut();
-    unsafe {
+    let err = unsafe {
         SetEntriesInAclW(Some(&[access]), Some(old_acl), &raw mut new_acl)
-            .ok()?;
-    }
+    };
+    win32_to_result(err)?;
+
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl.cast()))) };
     }
@@ -1592,7 +1654,7 @@ fn set_registry_acl(app_container: &PSID, path: &Path) -> Result<()> {
     if acl_eq(old_acl, new_acl)? {
         return Ok(());
     }
-    unsafe {
+    let err = unsafe {
         SetNamedSecurityInfoW(
             PCWSTR(encoded_path.as_ptr()),
             SE_REGISTRY_KEY,
@@ -1602,12 +1664,14 @@ fn set_registry_acl(app_container: &PSID, path: &Path) -> Result<()> {
             Some(new_acl),
             None,
         )
-        .ok()?;
-    }
-    Ok(())
+    };
+    win32_to_result(err)
 }
 
-fn apply_grant(app_container: &PSID, grant: &Grant) -> Result<()> {
+fn apply_grant(
+    app_container: &PSID,
+    grant: &Grant,
+) -> windows::core::Result<()> {
     let path = Path::new(&grant.path);
     match grant.kind {
         GrantKind::File => set_acl(app_container, path, grant.permission),
@@ -1615,12 +1679,16 @@ fn apply_grant(app_container: &PSID, grant: &Grant) -> Result<()> {
     }
 }
 
-fn revoke_grant(app_container: &PSID, grant: &Grant) -> Result<()> {
+fn revoke_grant(
+    app_container: &PSID,
+    grant: &Grant,
+) -> windows::core::Result<()> {
+    let path = Path::new(&grant.path);
     remove_from_acl(
         app_container,
-        Path::new(&grant.path),
+        path,
         object_type(grant.kind),
-        grant.permission.inherit(),
+        should_use_inheritable_ace(path, grant.kind, grant.permission),
     )
 }
 
@@ -1647,35 +1715,68 @@ fn remove_from_acl(
     path: &Path,
     object_type: SE_OBJECT_TYPE,
     recursive_when_no_entry: bool,
-) -> Result<()> {
+) -> windows::core::Result<()> {
+    let result = if object_type == SE_REGISTRY_KEY {
+        remove_from_acl_registry_inner(app_container, path)
+    } else {
+        remove_from_acl_file_inner(app_container, path, recursive_when_no_entry)
+    };
+    if let Err(err) = &result
+        && is_file_not_found_error(err)
+    {
+        return Ok(());
+    }
+    result
+}
+
+fn remove_from_acl_file_inner(
+    app_container: &PSID,
+    path: &Path,
+    recursive_when_no_entry: bool,
+) -> windows::core::Result<()> {
+    let object_type = if is_named_pipe_path(path) {
+        SE_KERNEL_OBJECT
+    } else {
+        SE_FILE_OBJECT
+    };
+
     let encoded_path = path
         .as_os_str()
         .encode_wide()
         .chain([0])
         .collect::<Vec<_>>();
+
+    let handle = unsafe {
+        CreateFileW(
+            PCWSTR(encoded_path.as_ptr()),
+            (READ_CONTROL | WRITE_DAC).0,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            None,
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS,
+            None,
+        )?
+    };
+    scopeguard::defer! {
+        _ = unsafe { CloseHandle(handle) };
+    }
+
     let mut old_acl = std::ptr::null_mut();
     let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
     let err = unsafe {
-        GetNamedSecurityInfoW(
-            PCWSTR(encoded_path.as_ptr()),
+        GetSecurityInfo(
+            handle,
             object_type,
             DACL_SECURITY_INFORMATION,
             None,
             None,
             Some(&mut old_acl),
             None,
-            &mut old_descriptor,
+            Some(&mut old_descriptor),
         )
     };
-    if err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND {
-        return Ok(());
-    }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
+    win32_to_result(err)?;
+
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
     }
@@ -1691,56 +1792,103 @@ fn remove_from_acl(
     let mut new_acl = std::ptr::null_mut();
     let err =
         unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    win32_to_result(err)?;
+
     if new_acl.is_null() {
         return Err(Error::new(ErrorKind::Other, "new acl was null").into());
     }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl.cast()))) };
     }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
 
-    let err = if object_type != SE_FILE_OBJECT {
-        unsafe {
-            SetNamedSecurityInfoW(
-                PCWSTR(encoded_path.as_ptr()),
-                object_type,
-                DACL_SECURITY_INFORMATION,
-                None,
-                None,
-                Some(new_acl),
-                None,
-            )
-        }
-    } else {
-        let recursive = should_propagate_acl_change(
+    if object_type == SE_FILE_OBJECT
+        && !should_propagate_acl_change(
             app_container,
             object_type,
             old_acl,
             new_acl,
             recursive_when_no_entry,
         )
-        .unwrap_or(true);
-        apply_new_acl_to_path(encoded_path, old_descriptor, new_acl, recursive)?
-    };
-
-    if err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND {
-        return Ok(());
+        .unwrap_or(true)
+    {
+        apply_new_acl_to_path_non_recursive(
+            &encoded_path,
+            old_descriptor,
+            new_acl,
+        )
+    } else {
+        apply_new_acl_to_handle(handle, object_type, new_acl)
     }
-    if err != ERROR_SUCCESS {
-        return Err(windows::core::Error::from_hresult(HRESULT::from_win32(
-            err.0,
-        ))
-        .into());
-    }
-    Ok(())
 }
 
-fn acl_eq(first: *const ACL, second: *const ACL) -> Result<bool> {
+fn remove_from_acl_registry_inner(
+    app_container: &PSID,
+    path: &Path,
+) -> windows::core::Result<()> {
+    let encoded_path = path
+        .as_os_str()
+        .encode_wide()
+        .chain([0])
+        .collect::<Vec<_>>();
+
+    let mut old_acl = std::ptr::null_mut();
+    let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
+    let err = unsafe {
+        GetNamedSecurityInfoW(
+            PCWSTR(encoded_path.as_ptr()),
+            SE_REGISTRY_KEY,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(&mut old_acl),
+            None,
+            &mut old_descriptor,
+        )
+    };
+    win32_to_result(err)?;
+
+    scopeguard::defer! {
+        unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
+    }
+
+    let mut ea = EXPLICIT_ACCESS_W::default();
+    ea.grfAccessMode = REVOKE_ACCESS;
+    ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
+    ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
+    ea.Trustee.ptstrName = PWSTR(app_container.0 as *mut u16);
+    ea.Trustee.TrusteeForm = TRUSTEE_IS_SID;
+    ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
+
+    let mut new_acl = std::ptr::null_mut();
+    let err =
+        unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    win32_to_result(err)?;
+
+    if new_acl.is_null() {
+        return Err(Error::new(ErrorKind::Other, "new acl was null").into());
+    }
+    scopeguard::defer! {
+        unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl.cast()))) };
+    }
+
+    let code = unsafe {
+        SetNamedSecurityInfoW(
+            PCWSTR(encoded_path.as_ptr()),
+            SE_REGISTRY_KEY,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(new_acl),
+            None,
+        )
+    };
+    win32_to_result(code)
+}
+
+fn acl_eq(
+    first: *const ACL,
+    second: *const ACL,
+) -> windows::core::Result<bool> {
     if first.is_null() && second.is_null() {
         return Ok(true);
     }
