@@ -92,6 +92,12 @@ pub enum PermissionType {
     Write,
 }
 
+impl PermissionType {
+    pub fn inherit(self) -> bool {
+        self != PermissionType::Traverse
+    }
+}
+
 impl From<PathPermission> for PermissionType {
     fn from(permission: PathPermission) -> Self {
         match permission {
@@ -259,8 +265,7 @@ impl AppliedAclLedger {
             };
 
             let mut applied = &pending[..index];
-            // Traverse isn't inherited, so it can't be partially applied
-            if grant.permission != PermissionType::Traverse {
+            if grant.permission.inherit() {
                 // Revoke first in order to ensure any partially applied permissions
                 // are cleaned up before applying the old grant
                 let reverted = revoke(grant)

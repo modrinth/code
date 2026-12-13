@@ -36,31 +36,34 @@ use windows::{
             },
             CONTAINER_INHERIT_ACE, CreateWellKnownSid,
             DACL_SECURITY_INFORMATION, DeriveCapabilitySidsFromName, EqualSid,
-            FreeSid, GetAce, GetSecurityDescriptorControl, INHERITED_ACE,
+            FAILED_ACCESS_ACE_FLAG, FreeSid, GENERIC_MAPPING, GetAce,
+            GetSecurityDescriptorControl, INHERIT_ONLY_ACE, INHERITED_ACE,
             InitializeSecurityDescriptor,
             Isolation::{
                 CreateAppContainerProfile,
                 DeriveAppContainerSidFromAppContainerName,
                 GetAppContainerFolderPath,
             },
-            NO_INHERITANCE, OBJECT_INHERIT_ACE, PSECURITY_DESCRIPTOR, PSID,
-            SE_DACL_AUTO_INHERIT_REQ, SE_DACL_AUTO_INHERITED,
-            SE_DACL_PROTECTED, SECURITY_CAPABILITIES,
-            SECURITY_DESCRIPTOR_CONTROL, SID_AND_ATTRIBUTES, SetFileSecurityW,
+            MapGenericMask, NO_INHERITANCE, OBJECT_INHERIT_ACE,
+            PSECURITY_DESCRIPTOR, PSID, SE_DACL_AUTO_INHERIT_REQ,
+            SE_DACL_AUTO_INHERITED, SE_DACL_PROTECTED, SECURITY_CAPABILITIES,
+            SECURITY_DESCRIPTOR_CONTROL, SID_AND_ATTRIBUTES,
+            SUCCESSFUL_ACCESS_ACE_FLAG, SetFileSecurityW,
             SetSecurityDescriptorControl, SetSecurityDescriptorDacl,
-            WELL_KNOWN_SID_TYPE, WinCapabilityInternetClientServerSid,
+            WELL_KNOWN_SID_TYPE, WinBuiltinAnyPackageSid,
+            WinCapabilityInternetClientServerSid,
             WinCapabilityInternetClientSid,
             WinCapabilityPrivateNetworkClientServerSid,
         },
         Storage::FileSystem::{
-            DELETE, FILE_FLAG_BACKUP_SEMANTICS, FILE_GENERIC_EXECUTE,
-            FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_TRAVERSE, READ_CONTROL,
-            WRITE_DAC,
+            DELETE, FILE_ALL_ACCESS, FILE_FLAG_BACKUP_SEMANTICS,
+            FILE_GENERIC_EXECUTE, FILE_GENERIC_READ, FILE_GENERIC_WRITE,
+            FILE_TRAVERSE, READ_CONTROL, WRITE_DAC,
         },
         System::{
             Com::CoTaskMemFree,
             Memory::{GetProcessHeap, HEAP_FLAGS, HeapFree},
-            Registry::KEY_READ,
+            Registry::{KEY_ALL_ACCESS, KEY_EXECUTE, KEY_READ, KEY_WRITE},
             StationsAndDesktops::OpenWindowStationW,
             SystemServices::{
                 ACCESS_ALLOWED_ACE_TYPE, ACCESS_DENIED_ACE_TYPE,
@@ -396,36 +399,170 @@ fn spawn(
         }
     }
 
+    // Create SID for ALL_APPLICATION_PACKAGES (not a capability but it uses the same system)
+    let mut all_application_packages =
+        OwnedCapability::new(WinBuiltinAnyPackageSid)?;
+
     for grant in prepared.desired_effective() {
+        let mut grant = grant.clone();
+
         let path = PathBuf::from(&grant.path);
-        if let Err(err) = apply_grant(&app_container_sid, grant) {
+
+        // Check our own permissions before granting access to the appcontainer
+        if grant.kind == GrantKind::File {
+            if grant.permission == PermissionType::Write
+                && !can_access_ourselves(&path, grant.permission)
+            {
+                tracing::warn!(
+                    "unable to grant sandbox write access to {path:?}, since we can't write to it ourselves, falling back to read access"
+                );
+                grant.permission = PermissionType::Read;
+            }
+            if !can_access_ourselves(&path, grant.permission) {
+                tracing::warn!(
+                    "unable to grant sandbox {:?} access to {path:?}, since we don't have access ourselves",
+                    grant.permission
+                );
+                continue;
+            }
+        }
+
+        if let Ok(aces) = find_aces(
+            &all_application_packages.as_psid(),
+            &path,
+            object_type(grant.kind),
+            false,
+        ) {
+            let mut desired_access =
+                access_rights(grant.permission, grant.kind);
+            let mut missing_permissions_self = desired_access;
+            let mut missing_permissions_children = if grant.kind
+                == GrantKind::File
+                && grant.permission.inherit()
+                && path.is_dir()
+            {
+                desired_access
+            } else {
+                0
+            };
+            let mut blocked = false;
+            for ace in &aces {
+                if ace.ace_type == ACCESS_ALLOWED_ACE_TYPE {
+                    const INHERIT_ALL: u32 =
+                        OBJECT_INHERIT_ACE.0 | CONTAINER_INHERIT_ACE.0;
+                    let inherit_flags = ace.flags
+                        & !(INHERITED_ACE
+                            | SUCCESSFUL_ACCESS_ACE_FLAG
+                            | FAILED_ACCESS_ACE_FLAG)
+                            .0;
+                    if inherit_flags == INHERIT_ALL {
+                        missing_permissions_self &= !ace.mask;
+                        missing_permissions_children &= !ace.mask;
+                    } else if inherit_flags == INHERIT_ALL | INHERIT_ONLY_ACE.0
+                    {
+                        missing_permissions_children &= !ace.mask;
+                    } else if inherit_flags & !INHERIT_ALL == NO_INHERITANCE.0 {
+                        missing_permissions_self &= !ace.mask;
+                    }
+                } else if ace.ace_type == ACCESS_DENIED_ACE_TYPE {
+                    if (ace.mask & desired_access) != 0 {
+                        if grant.permission == PermissionType::Write
+                            && (ace.mask
+                                & access_rights(
+                                    PermissionType::Read,
+                                    grant.kind,
+                                ))
+                                == 0
+                        {
+                            // Write is blocked for ALL_APPLICATION_PACKAGES, but read isn't. Downgrade
+                            grant.permission = PermissionType::Read;
+                            desired_access =
+                                access_rights(PermissionType::Read, grant.kind);
+                            missing_permissions_self &= desired_access;
+                            missing_permissions_children &= desired_access;
+                        } else {
+                            // If a permission we want has been explicitly denied for ALL_APPLICATION_PACKAGES,
+                            // we skip applying the ACL (even if the deny is inherited and our acl would override it)
+                            blocked = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if blocked {
+                tracing::warn!(
+                    "skipping sandbox grant to {path:?} since there is an ALL_APPLICATION_PACKAGES ACE with ACCESS_DENIED on the path"
+                );
+                continue;
+            }
+            if missing_permissions_self == 0
+                && missing_permissions_children == 0
+            {
+                // Check if we still need to remove a stronger permission
+                if let Ok(aces) = find_aces(
+                    &app_container_sid,
+                    &path,
+                    object_type(grant.kind),
+                    true,
+                ) && !aces.is_empty()
+                {
+                    let mut need_to_revoke = false;
+                    for ace in aces {
+                        if ace.ace_type == ACCESS_ALLOWED_ACE_TYPE
+                            && (ace.mask & !desired_access) != 0
+                        {
+                            need_to_revoke = true;
+                            break;
+                        }
+                    }
+                    if need_to_revoke {
+                        // recursive_when_no_entry false is fine since we're only doing this to remove the existing ace
+                        // we just found. If somehow that ace disappears between now and the revoke then there's no point
+                        // in doing it recursively
+                        let revoke_result = remove_from_acl(
+                            &app_container_sid,
+                            &path,
+                            object_type(grant.kind),
+                            false,
+                        );
+                        if let Err(err) = revoke_result {
+                            if grant.kind == GrantKind::File
+                                && is_access_denied(&err)
+                            {
+                                remove_paths_to_elevate.push(path);
+                            } else {
+                                tracing::warn!(
+                                    "unable to revoke sandbox access from {path:?}: {err:#}"
+                                );
+                            }
+                        }
+                    }
+                }
+
+                // All the permissions we want are already granted for ALL_APPLICATION_PACKAGES
+                // so we don't need to apply our own grant
+                continue;
+            }
+        }
+
+        if let Err(err) = apply_grant(&app_container_sid, &grant) {
             if grant.kind == GrantKind::RegistryKey {
                 tracing::warn!(
                     "unable to grant sandbox access to registry key {path:?}: {err:#}"
                 );
             } else if is_access_denied(&err) {
-                let mut permission = grant.permission;
-                if permission == PermissionType::Write
-                    && !can_access_ourselves(&path, permission)
-                {
-                    tracing::warn!(
-                        "unable to grant sandbox write access to {path:?}, since we can't write to it ourselves, falling back to read access"
-                    );
-                    permission = PermissionType::Read;
-                }
-                if !can_access_ourselves(&path, permission) {
-                    tracing::warn!(
-                        "unable to grant sandbox {permission:?} access to {path:?}, since we don't have access ourselves"
-                    );
-                    continue;
-                }
                 // Otherwise the user would be prompted for every launch
-                if is_already_granted(&app_container_sid, &path, permission)
-                    .unwrap_or(false)
+                if is_already_granted(
+                    &app_container_sid,
+                    grant.kind,
+                    &path,
+                    grant.permission,
+                )
+                .unwrap_or(false)
                 {
                     continue;
                 }
-                match permission {
+                match grant.permission {
                     PermissionType::Traverse => parents_to_elevate.push(path),
                     PermissionType::Read => read_paths_to_elevate.push(path),
                     PermissionType::Write => write_paths_to_elevate.push(path),
@@ -1005,15 +1142,26 @@ fn add_writeattributes_to_winsta(app_container: &PSID) -> Result<()> {
     Ok(())
 }
 
-fn access_rights(permission: PermissionType) -> u32 {
-    const TRAVERSE: u32 = FILE_GENERIC_READ.0 | FILE_TRAVERSE.0;
-    const READ: u32 = TRAVERSE | FILE_GENERIC_EXECUTE.0;
-    const WRITE: u32 = READ | FILE_GENERIC_WRITE.0 | DELETE.0;
+fn access_rights(permission: PermissionType, kind: GrantKind) -> u32 {
+    const TRAVERSE_FOR_FILE: u32 = FILE_GENERIC_READ.0 | FILE_TRAVERSE.0;
+    const READ_FOR_FILE: u32 = TRAVERSE_FOR_FILE | FILE_GENERIC_EXECUTE.0;
+    const WRITE_FOR_FILE: u32 = READ_FOR_FILE | FILE_GENERIC_WRITE.0 | DELETE.0;
 
-    match permission {
-        PermissionType::Traverse => TRAVERSE,
-        PermissionType::Read => READ,
-        PermissionType::Write => WRITE,
+    const TRAVERSE_FOR_KEY: u32 = KEY_READ.0;
+    const READ_FOR_KEY: u32 = TRAVERSE_FOR_KEY | KEY_EXECUTE.0;
+    const WRITE_FOR_KEY: u32 = READ_FOR_KEY | KEY_WRITE.0;
+
+    match kind {
+        GrantKind::File => match permission {
+            PermissionType::Traverse => TRAVERSE_FOR_FILE,
+            PermissionType::Read => READ_FOR_FILE,
+            PermissionType::Write => WRITE_FOR_FILE,
+        },
+        GrantKind::RegistryKey => match permission {
+            PermissionType::Traverse => TRAVERSE_FOR_KEY,
+            PermissionType::Read => READ_FOR_KEY,
+            PermissionType::Write => WRITE_FOR_KEY,
+        },
     }
 }
 
@@ -1021,33 +1169,34 @@ fn access_rights(permission: PermissionType) -> u32 {
 /// can't normally access.
 fn can_access_ourselves(path: &Path, permission: PermissionType) -> bool {
     let result = OpenOptions::new()
-        .access_mode(access_rights(permission))
+        .access_mode(access_rights(permission, GrantKind::File))
         .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
         .open(path);
     // Other errors, such as the file being in use, aren't related to permissions
     !result.is_err_and(|err| err.kind() == ErrorKind::PermissionDenied)
 }
 
-#[derive(PartialEq, Eq, Hash)]
-struct ExplicitAce {
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct GrantedAce {
     ace_type: u32,
     flags: u32,
     mask: u32,
 }
 
-impl ExplicitAce {
+impl GrantedAce {
     fn is_inherit(&self) -> bool {
         (self.flags & OBJECT_INHERIT_ACE.0) != 0
             || (self.flags & CONTAINER_INHERIT_ACE.0) != 0
     }
 }
 
-/// Finds the entries for an AppContainer in an ACL from path, other than inherited ones.
-fn find_explicit_aces(
+/// Finds the entries for an AppContainer in an ACL from path
+fn find_aces(
     app_container: &PSID,
     path: &Path,
     object_type: SE_OBJECT_TYPE,
-) -> Result<Vec<ExplicitAce>> {
+    explicit_only: bool,
+) -> Result<Vec<GrantedAce>> {
     let encoded_path = path
         .as_os_str()
         .encode_wide()
@@ -1072,16 +1221,34 @@ fn find_explicit_aces(
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(descriptor.0))) };
     }
 
-    find_explicit_aces_for_acl(app_container, acl)
+    find_aces_for_acl(app_container, object_type, acl, explicit_only)
 }
 
-/// Finds the entries for an AppContainer in an ACL, other than inherited ones.
-fn find_explicit_aces_for_acl(
+/// Finds the entries for an AppContainer in an ACL
+fn find_aces_for_acl(
     app_container: &PSID,
+    object_type: SE_OBJECT_TYPE,
     acl: *mut ACL,
-) -> Result<Vec<ExplicitAce>> {
+    explicit_only: bool,
+) -> Result<Vec<GrantedAce>> {
     let Some(acl_ref) = (unsafe { acl.as_ref() }) else {
         return Ok(Vec::new());
+    };
+
+    let generic_mapping = match object_type {
+        SE_FILE_OBJECT => Some(GENERIC_MAPPING {
+            GenericRead: FILE_GENERIC_READ.0,
+            GenericWrite: FILE_GENERIC_WRITE.0,
+            GenericExecute: FILE_GENERIC_EXECUTE.0,
+            GenericAll: FILE_ALL_ACCESS.0,
+        }),
+        SE_REGISTRY_KEY => Some(GENERIC_MAPPING {
+            GenericRead: KEY_READ.0,
+            GenericWrite: KEY_WRITE.0,
+            GenericExecute: KEY_EXECUTE.0,
+            GenericAll: KEY_ALL_ACCESS.0,
+        }),
+        _ => None,
     };
 
     let mut aces = Vec::new();
@@ -1092,11 +1259,11 @@ fn find_explicit_aces_for_acl(
         let ace_type = u32::from(header.AceType);
         let flags = u32::from(header.AceFlags);
 
-        if flags & INHERITED_ACE.0 != 0 {
+        if explicit_only && flags & INHERITED_ACE.0 != 0 {
             continue;
         }
 
-        let (sid, mask) = match ace_type {
+        let (sid, mut mask) = match ace_type {
             ACCESS_ALLOWED_ACE_TYPE => {
                 let ace = ace.cast::<ACCESS_ALLOWED_ACE>();
                 unsafe { (&raw mut (*ace).SidStart, (*ace).Mask) }
@@ -1108,7 +1275,12 @@ fn find_explicit_aces_for_acl(
             _ => continue,
         };
         if unsafe { EqualSid(PSID(sid.cast()), *app_container) }.is_ok() {
-            aces.push(ExplicitAce {
+            if let Some(generic_mapping) = generic_mapping {
+                unsafe {
+                    MapGenericMask(&mut mask, &generic_mapping);
+                }
+            }
+            aces.push(GrantedAce {
                 ace_type,
                 flags,
                 mask,
@@ -1122,16 +1294,19 @@ fn find_explicit_aces_for_acl(
 /// ace has the inherit flag set
 fn should_propagate_acl_change(
     app_container: &PSID,
+    object_type: SE_OBJECT_TYPE,
     old_acl: *mut ACL,
     new_acl: *mut ACL,
     recursive_when_no_entry: bool,
 ) -> Result<bool> {
-    let old_aces = find_explicit_aces_for_acl(app_container, old_acl)?
-        .into_iter()
-        .collect::<HashSet<_>>();
-    let new_aces = find_explicit_aces_for_acl(app_container, new_acl)?
-        .into_iter()
-        .collect::<HashSet<_>>();
+    let old_aces =
+        find_aces_for_acl(app_container, object_type, old_acl, true)?
+            .into_iter()
+            .collect::<HashSet<_>>();
+    let new_aces =
+        find_aces_for_acl(app_container, object_type, new_acl, true)?
+            .into_iter()
+            .collect::<HashSet<_>>();
 
     for changed in old_aces.symmetric_difference(&new_aces) {
         if changed.is_inherit() {
@@ -1149,19 +1324,19 @@ fn should_propagate_acl_change(
 /// Checks for an entry that exactly matches what [`set_acl`] would add.
 fn is_already_granted(
     app_container: &PSID,
+    kind: GrantKind,
     path: &Path,
     permission: PermissionType,
 ) -> Result<bool> {
-    let aces = find_explicit_aces(app_container, path, SE_FILE_OBJECT)?;
+    let aces = find_aces(app_container, path, object_type(kind), true)?;
 
     // Windows removes the inheritance flags from files
-    let expected_flags =
-        if permission == PermissionType::Traverse || !path.is_dir() {
-            0
-        } else {
-            (OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE).0
-        };
-    let expected_mask = access_rights(permission);
+    let expected_flags = if !permission.inherit() || !path.is_dir() {
+        0
+    } else {
+        (OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE).0
+    };
+    let expected_mask = access_rights(permission, kind);
 
     Ok(!aces.is_empty()
         && aces.iter().all(|ace| {
@@ -1208,11 +1383,11 @@ fn set_acl(
 
     let mut ea = EXPLICIT_ACCESS_W::default();
     ea.grfAccessMode = SET_ACCESS;
-    ea.grfAccessPermissions = access_rights(perms);
-    ea.grfInheritance = if matches!(perms, PermissionType::Traverse) {
-        NO_INHERITANCE
-    } else {
+    ea.grfAccessPermissions = access_rights(perms, GrantKind::File);
+    ea.grfInheritance = if perms.inherit() {
         OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE
+    } else {
+        NO_INHERITANCE
     };
     ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
     ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
@@ -1258,6 +1433,7 @@ fn set_acl(
         ea.grfInheritance != NO_INHERITANCE
             || should_propagate_acl_change(
                 app_container,
+                SE_FILE_OBJECT,
                 old_acl,
                 new_acl,
                 false,
@@ -1437,16 +1613,17 @@ fn revoke_grant(app_container: &PSID, grant: &Grant) -> Result<()> {
         app_container,
         Path::new(&grant.path),
         object_type(grant.kind),
-        grant.permission != PermissionType::Traverse,
+        grant.permission.inherit(),
     )
 }
 
 /// Whether there's anything for [`revoke_grant`] to remove from the path itself.
 fn is_grant_listed(app_container: &PSID, grant: &Grant) -> Result<bool> {
-    let aces = find_explicit_aces(
+    let aces = find_aces(
         app_container,
         Path::new(&grant.path),
         object_type(grant.kind),
+        true,
     )?;
     Ok(!aces.is_empty())
 }
@@ -1535,6 +1712,7 @@ fn remove_from_acl(
     } else {
         let recursive = should_propagate_acl_change(
             app_container,
+            object_type,
             old_acl,
             new_acl,
             recursive_when_no_entry,
