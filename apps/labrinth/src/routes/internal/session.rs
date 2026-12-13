@@ -131,10 +131,12 @@ fn payout_restricted(
         })
     };
 
-    listed(&config.payout_restricted_countries, country)
-        || listed(&config.payout_restricted_regions, region)
-        || listed(&config.payout_restricted_region_codes, region_code)
-        || listed(&config.payout_restricted_locales, locale)
+    let restrictions = &config.payout_restrictions;
+
+    listed(&restrictions.countries, country)
+        || listed(&restrictions.regions, region)
+        || listed(&restrictions.region_codes, region_code)
+        || listed(&restrictions.locales, locale)
 }
 
 pub async fn issue_session(

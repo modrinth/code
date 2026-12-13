@@ -13,23 +13,30 @@ use super::StringCsv;
 pub struct Config {
     #[serde(default)]
     pub project_flags: ProjectFlags,
-    /// ISO 3166-1 alpha-2 country codes, comma-separated and case-insensitive.
-    /// Users logging in from one of these countries get their payouts
-    /// soft-restricted, unless a stricter restriction already applies.
+    /// Restriction lists that soft-restrict payouts for users logging in
+    /// from a matching location or locale, unless a stricter restriction
+    /// already applies.
     #[serde(default)]
-    pub payout_restricted_countries: StringCsv,
+    pub payout_restrictions: PayoutRestrictions,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct PayoutRestrictions {
+    /// ISO 3166-1 alpha-2 country codes, comma-separated and case-insensitive.
+    #[serde(default)]
+    pub countries: StringCsv,
     /// Region names (Cloudflare `cf-region`), comma-separated and
     /// case-insensitive.
     #[serde(default)]
-    pub payout_restricted_regions: StringCsv,
+    pub regions: StringCsv,
     /// Region codes (Cloudflare `cf-region-code`, ISO 3166-2 subdivision
     /// part), comma-separated and case-insensitive.
     #[serde(default)]
-    pub payout_restricted_region_codes: StringCsv,
+    pub region_codes: StringCsv,
     /// Browser locale tags (the preferred `Accept-Language` tag, e.g.
     /// `en-US`), comma-separated and case-insensitive.
     #[serde(default)]
-    pub payout_restricted_locales: StringCsv,
+    pub locales: StringCsv,
 }
 
 impl Config {
