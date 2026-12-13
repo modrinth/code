@@ -490,6 +490,7 @@ pub async fn setup_minecraft_command(
         }
     }
     read_write_paths.extend(signalrgb_effects_dir());
+    read_write_paths.extend(openvr_dir());
 
     // Discord RPC (\\.\pipe\discord-ipc-{0-9})
     #[cfg(windows)]
@@ -691,4 +692,18 @@ fn signalrgb_effects_dir() -> Option<PathBuf> {
     .into_iter()
     .map(|documents| documents.join("WhirlwindFX").join("Effects"))
     .find(|effects| effects.is_dir())
+}
+
+// Used by vivecraft
+fn openvr_dir() -> Option<PathBuf> {
+    if !cfg!(windows) {
+        return None;
+    }
+    if let Some(local_appdata) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+        let openvr = local_appdata.join("openvr");
+        if openvr.is_dir() {
+            return Some(openvr);
+        }
+    }
+    None
 }
