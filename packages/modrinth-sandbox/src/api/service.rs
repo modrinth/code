@@ -438,6 +438,17 @@ impl SandboxApiService {
             Some(params)
         };
 
+        let Some(method) = request.method else {
+            RequestStatus::MethodNotAllowed.write(stream).await;
+            return;
+        };
+        if !matches!(method, "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD") {
+            // Only allow a reasonable set of http methods. We don't want something like
+            // TRACE for example which might leak headers back to the application
+            RequestStatus::MethodNotAllowed.write(stream).await;
+            return;
+        }
+
         // We check for this authorization header in order to prevent other applications
         // on the system from interacting with our API. This isn't strictly necessary, but
         // is good practice
