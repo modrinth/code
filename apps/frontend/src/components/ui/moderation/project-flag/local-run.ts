@@ -1,8 +1,30 @@
-import type { ProjectFlagRunResult } from '@modrinth/api-client'
+import type { FlagOutcome, ProjectFlagRunResult } from '@modrinth/api-client'
 
 import { tuningOutcomes } from './tuning/resolve-checks.ts'
 
 const flagOutcomes = new Set<string>(tuningOutcomes.filter((value) => value !== 'approved'))
+
+/** Outcome names in run files recorded before Labrinth renamed them. */
+const legacyFlagOutcomes: Readonly<Record<string, FlagOutcome>> = {
+	withheld: 'withhold',
+	manual_review: 'manual_review_low',
+}
+
+function knownFlagOutcome(value: unknown) {
+	return (
+		typeof value === 'string' &&
+		(flagOutcomes.has(value) || Object.hasOwn(legacyFlagOutcomes, value))
+	)
+}
+
+/** Renames legacy flag outcomes in place, so the rest of the frontend sees only current names. */
+function renameLegacyOutcomes(row: ProjectFlagRunResult) {
+	const flagLists = [row.effective_flags, ...Object.values(row.rules).map((rule) => rule.flags)]
+	for (const flag of flagLists.flat()) {
+		const outcome: string = flag.flag_outcome
+		if (Object.hasOwn(legacyFlagOutcomes, outcome)) flag.flag_outcome = legacyFlagOutcomes[outcome]
+	}
+}
 
 export interface ReviewLabel {
 	review_outcome: 'approved' | 'rejected' | 'withheld'
@@ -41,9 +63,7 @@ function flag(value: unknown) {
 	return (
 		record(value) &&
 		typeof value.key === 'string' &&
-		(value.flag_outcome === 'manual_review' ||
-			value.flag_outcome === 'withheld' ||
-			(typeof value.flag_outcome === 'string' && flagOutcomes.has(value.flag_outcome))) &&
+		knownFlagOutcome(value.flag_outcome) &&
 		(value.flag_when == null || condition(value.flag_when)) &&
 		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition))) &&
 		(value.details == null || (Array.isArray(value.details) && value.details.every(record)))
@@ -107,6 +127,7 @@ export function parseLocalRun(json: string) {
 		const id = row.project.id
 		if (ids.has(id)) throw new Error(`Duplicate result for project ${id}.`)
 		ids.add(id)
+		renameLegacyOutcomes(row)
 		results.push(row)
 		if (record(row) && 'review_outcome' in row) labels.set(id, label(row, id))
 	}

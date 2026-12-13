@@ -49,6 +49,47 @@ test('reads the optional run name', () => {
 	assert.equal(run.local.results.length, 1)
 })
 
+test('renames legacy flag outcomes when a run file is read', () => {
+	const legacy = (key: string, flag_outcome: string) => ({
+		key,
+		flag_outcome,
+		reason: null,
+		retain_when_resolved: false,
+	})
+	const json = JSON.stringify({
+		id: 'ME1TASWL',
+		results: [
+			{
+				project: { id: 'AABBCCDD', title: 'Example' },
+				error: null,
+				num_flags: 2,
+				effective_flags: [legacy('withheld', 'withheld'), legacy('review', 'manual_review')],
+				rules: {
+					rule: {
+						name: 'Rule',
+						flags: [legacy('withheld', 'withheld'), legacy('high', 'manual_review_high')],
+						log: [],
+						error: null,
+					},
+				},
+			},
+		],
+	})
+	const [row] = parseLocalRun(json).local.results
+	assert.deepEqual(
+		row?.effective_flags.map((flag) => flag.flag_outcome),
+		['withhold', 'manual_review_low'],
+	)
+	assert.deepEqual(
+		row?.rules.rule?.flags.map((flag) => flag.flag_outcome),
+		['withhold', 'manual_review_high'],
+	)
+	assert.throws(
+		() => parseLocalRun(json.replace('"manual_review_high"', '"approved"')),
+		/Invalid project result at row 1/,
+	)
+})
+
 test('imports runs without a name and shows their ID', () => {
 	for (const extra of [{}, { name: null }, { name: '' }, { name: '   ' }]) {
 		const run = parseLocalRun(runJson(extra))

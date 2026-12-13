@@ -135,7 +135,11 @@ type SuggestedIssue = { issue_id: string; issue_toggle_ids?: string[] }
 
 export interface ProjectFlag {
 	key: string
-	flag_outcome: FlagOutcome | 'withheld' | 'manual_review'
+	flag_outcome: FlagOutcome
+	/**
+	 * @deprecated used when not all flag outcomes were recorded in a run, and the project was not withheld or rejected.
+	 */
+	draft_flag_outcome?: FlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
 	name?: string

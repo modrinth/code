@@ -20,9 +20,18 @@ export const tuningOutcomes: readonly TuningOutcome[] = [
 	'approved',
 ]
 
-export function normalizeFlagOutcome(flag: Pick<ProjectFlag, 'flag_outcome'>): FlagOutcome {
-	if (flag.flag_outcome === 'withheld') return 'withhold'
-	if (flag.flag_outcome === 'manual_review') return 'manual_review_low'
+type OutcomeFields = Pick<ProjectFlag, 'flag_outcome' | 'draft_flag_outcome'>
+
+/**
+ * The flag's outcome, preferring `draft_flag_outcome` when it holds a known outcome.
+ * `draft_flag_outcome` is deprecated: it is read only for runs recorded while FlagBuilder
+ * mapped outcomes down in tuning mode.
+ */
+export function normalizeFlagOutcome(flag: OutcomeFields): FlagOutcome {
+	const draft: string | undefined = flag.draft_flag_outcome
+	if (draft !== 'approved' && tuningOutcomes.some((outcome) => outcome === draft)) {
+		return draft as FlagOutcome
+	}
 	return flag.flag_outcome
 }
 
@@ -134,7 +143,7 @@ export function flagPasses(
 }
 
 export function projectOutcome(
-	flags: (CandidateCondition & CandidateResult & Pick<ProjectFlag, 'flag_outcome'>)[],
+	flags: (CandidateCondition & CandidateResult & OutcomeFields)[],
 	thresholds: Thresholds,
 ): TuningOutcome {
 	let outcome: TuningOutcome = 'approved'

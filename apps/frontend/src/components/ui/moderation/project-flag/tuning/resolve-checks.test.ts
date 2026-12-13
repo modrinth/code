@@ -14,9 +14,11 @@ import {
 	conditionMatches,
 	flagCondition,
 	flagPasses,
+	normalizeFlagOutcome,
 	projectOutcome,
 	resolveFlagCondition,
 } from './resolve-checks.ts'
+import { previewResult } from './run-preview.ts'
 import { parseThresholdJson, thresholdJsonKeys } from './threshold-json.ts'
 import { updateThresholdSource } from './threshold-source.ts'
 import { collectTuningParameters, countMatching, type Parameter } from './tuning-parameters.ts'
@@ -119,9 +121,64 @@ test('ranks flag outcomes by precedence', () => {
 	)
 })
 
+test('prefers a known deprecated draft outcome over the mapped flag outcome', () => {
+	assert.equal(
+		normalizeFlagOutcome({ flag_outcome: 'manual_review_low', draft_flag_outcome: 'reject' }),
+		'reject',
+	)
+	assert.equal(
+		normalizeFlagOutcome({ flag_outcome: 'manual_review_low', draft_flag_outcome: 'withhold' }),
+		'withhold',
+	)
+	const unknown = { flag_outcome: 'withhold', draft_flag_outcome: 'approved' } as never
+	assert.equal(normalizeFlagOutcome(unknown), 'withhold')
+	assert.equal(normalizeFlagOutcome({ flag_outcome: 'manual_review_low' }), 'manual_review_low')
+	assert.equal(
+		projectOutcome(
+			[
+				{ flag_outcome: 'manual_review_low', draft_flag_outcome: 'reject' },
+				{ flag_outcome: 'withhold', draft_flag_outcome: 'withhold' },
+			],
+			{},
+		),
+		'reject',
+	)
+})
+
+test('previews a run row with its deprecated draft outcomes', () => {
+	const row: ProjectFlagRunResult = {
+		project: { id: 'project', title: 'Project', slug: null, icon_url: null },
+		rules: {
+			rule: {
+				name: 'Rule',
+				flags: [
+					{
+						key: 'flag',
+						flag_outcome: 'manual_review_low',
+						draft_flag_outcome: 'reject',
+						reason: null,
+						retain_when_resolved: false,
+						would_flag: true,
+					},
+				],
+				log: [],
+				error: null,
+			},
+		},
+		effective_flags: [],
+		num_flags: 0,
+		proposed_review_outcome: null,
+		error: null,
+		evaluated_at: '',
+	}
+	const preview = previewResult(row, {})
+	assert.equal(preview.outcome, 'reject')
+	assert.equal(preview.proposed_review_outcome, 'rejected')
+})
+
 test('calculates approval, manual review, and withheld outcomes from passing flags', () => {
-	const review = { flag_outcome: 'manual_review' } as const
-	const withheld = { flag_outcome: 'withheld', checks: [score] } as const
+	const review = { flag_outcome: 'manual_review_low' } as const
+	const withheld = { flag_outcome: 'withhold', checks: [score] } as const
 	assert.equal(projectOutcome([], {}), 'approved')
 	assert.equal(projectOutcome([withheld], {}), 'approved')
 	assert.equal(projectOutcome([review, withheld], {}), 'manual_review_low')
@@ -208,7 +265,7 @@ test('keeps identically named thresholds scoped to their rules', () => {
 						flags: [
 							{
 								key: 'score',
-								flag_outcome: 'manual_review' as const,
+								flag_outcome: 'manual_review_low' as const,
 								reason: null,
 								retain_when_resolved: false,
 								checks: [{ ...score, threshold }],
@@ -271,7 +328,7 @@ test('resolves nested conditions after overriding a threshold', () => {
 		true,
 	)
 	assert.equal(
-		projectOutcome([{ flag_when: condition, flag_outcome: 'withheld' }], { score: 0.9 }),
+		projectOutcome([{ flag_when: condition, flag_outcome: 'withhold' }], { score: 0.9 }),
 		'withhold',
 	)
 	const normalized = flagCondition({ flag_when: condition })
@@ -310,7 +367,7 @@ test('collects tunable values only from the current condition when both fields e
 				flags: [
 					{
 						key: 'flag',
-						flag_outcome: 'manual_review',
+						flag_outcome: 'manual_review_low',
 						reason: null,
 						retain_when_resolved: false,
 						flag_when: condition,
@@ -392,7 +449,7 @@ test('partitions histogram observations at exact bin boundaries', () => {
 				flags: [
 					{
 						key: 'score',
-						flag_outcome: 'manual_review',
+						flag_outcome: 'manual_review_low',
 						reason: null,
 						retain_when_resolved: false,
 						checks: [{ ...score, value, threshold: 1 }],

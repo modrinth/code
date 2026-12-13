@@ -9,7 +9,7 @@ import {
 	type RuleThresholds,
 	type TuningOutcome,
 	wouldFlag,
-} from './resolve-checks'
+} from './resolve-checks.ts'
 
 export const tuningOutcomeLabels: Record<TuningOutcome, string> = {
 	manual_review_always: 'Manual review (always)',
@@ -82,7 +82,10 @@ export function previewResult(row: ProjectFlagRunResult, thresholds: RuleThresho
 	const outcome =
 		row.error === null
 			? projectOutcome(
-					effective_flags.map(({ flag_outcome }) => ({ flag_outcome })),
+					effective_flags.map(({ flag_outcome, draft_flag_outcome }) => ({
+						flag_outcome,
+						draft_flag_outcome,
+					})),
 					{},
 				)
 			: null
