@@ -162,11 +162,9 @@ fn spawn(
 
     let app_container_folder =
         get_app_container_folder(&app_container_sid_string)?;
-    let local_state = app_container_folder.join("LocalState");
-    let roaming_state = app_container_folder.join("RoamingState");
-    let temp_state = app_container_folder.join("TempState");
-    let sandbox_home = local_state.join("Home");
-    for path in [&local_state, &roaming_state, &temp_state, &sandbox_home] {
+    let temp = app_container_folder.join("Temp");
+    let sandbox_home = app_container_folder.join("Home");
+    for path in [&temp, &sandbox_home] {
         std::fs::create_dir_all(path).with_context(|| {
             format!("creating AppContainer storage directory {path:?}")
         })?;
@@ -183,27 +181,24 @@ fn spawn(
         .filter(|home| path_set.can_write(home.clone()))
         .unwrap_or_else(|| sandbox_home.clone());
 
-    command
-        .ensure_dirs_exist
-        .extend([home.clone(), temp_state.clone()]);
-
     if command.is_jvm {
         let mut user_home = OsString::from("-Duser.home=");
         user_home.push(&home);
         command.args.insert(0, user_home.into());
 
         let mut java_temp_argument = OsString::from("-Djava.io.tmpdir=");
-        java_temp_argument.push(&temp_state);
+        java_temp_argument.push(&temp);
         command.args.insert(0, java_temp_argument.into());
     }
 
+    // Note: Windows itself will also change a few environment variables, notably: LOCALAPPDATA, TEMP and TMP
+    // It might be tempting to try changing APPDATA to point to an isolated directory, but this is wrong
+    // Windows relies on the APPDATA variable in order to set up the appcontainer correctly
     command.extra_environment.extend([
         ("HOME".into(), home.clone().into()),
         ("USERPROFILE".into(), home.clone().into()),
         ("HOMEDRIVE".into(), "".into()),
         ("HOMEPATH".into(), home.clone().into()),
-        ("TEMP".into(), temp_state.clone().into()),
-        ("TMP".into(), temp_state.into()),
     ]);
 
     let environment = command.take_environment();
