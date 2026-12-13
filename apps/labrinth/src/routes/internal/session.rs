@@ -41,6 +41,7 @@ pub struct SessionMetadata {
     pub country: Option<String>,
     pub region: Option<String>,
     pub region_code: Option<String>,
+    pub locale: Option<String>,
     pub ip: String,
 
     pub os: Option<String>,
@@ -72,6 +73,17 @@ pub async fn get_session_metadata(
         .headers()
         .get("cf-region-code")
         .and_then(|x| x.to_str().ok());
+    let locale = req
+        .headers()
+        .get("accept-language")
+        .and_then(|x| x.to_str().ok())
+        .and_then(|x| {
+            x.split(',')
+                .next()
+                .and_then(|x| x.split(';').next())
+                .map(str::trim)
+                .filter(|x| !x.is_empty())
+        });
 
     let user_agent = req
         .headers()
@@ -94,6 +106,7 @@ pub async fn get_session_metadata(
         country: country.map(|x| x.to_string()),
         region: region.map(|x| x.to_string()),
         region_code: region_code.map(|x| x.to_string()),
+        locale: locale.map(|x| x.to_string()),
         ip: ip_addr
             .ok_or_else(|| AuthenticationError::InvalidCredentials)?
             .to_string(),
@@ -101,13 +114,14 @@ pub async fn get_session_metadata(
     })
 }
 
-/// Whether the login location matches any of the payout restriction lists
-/// (country, region name, or region code).
+/// Whether the login location or locale matches any of the payout
+/// restriction lists (country, region name, region code, or locale).
 fn payout_restricted(
     config: &crate::env::Config,
     country: Option<&str>,
     region: Option<&str>,
     region_code: Option<&str>,
+    locale: Option<&str>,
 ) -> bool {
     let listed = |entries: &StringCsv, value: Option<&str>| {
         value.is_some_and(|value| {
@@ -120,6 +134,7 @@ fn payout_restricted(
     listed(&config.payout_restricted_countries, country)
         || listed(&config.payout_restricted_regions, region)
         || listed(&config.payout_restricted_region_codes, region_code)
+        || listed(&config.payout_restricted_locales, locale)
 }
 
 pub async fn issue_session(
@@ -165,6 +180,7 @@ async fn issue_session_with_created(
     let login_country = metadata.country.clone();
     let login_region = metadata.region.clone();
     let login_region_code = metadata.region_code.clone();
+    let login_locale = metadata.locale.clone();
 
     let id = SessionBuilder {
         session,
@@ -175,6 +191,7 @@ async fn issue_session_with_created(
         country: metadata.country,
         region: metadata.region,
         region_code: metadata.region_code,
+        locale: metadata.locale,
         ip: metadata.ip,
         user_agent: metadata.user_agent,
         expires: None,
@@ -190,6 +207,7 @@ async fn issue_session_with_created(
             login_country.as_deref(),
             login_region.as_deref(),
             login_region_code.as_deref(),
+            login_locale.as_deref(),
         )
     {
         let applied =
@@ -202,6 +220,7 @@ async fn issue_session_with_created(
                 country = login_country.as_deref().unwrap_or(""),
                 region = login_region.as_deref().unwrap_or(""),
                 region_code = login_region_code.as_deref().unwrap_or(""),
+                locale = login_locale.as_deref().unwrap_or(""),
                 "soft-restricted payouts from login location"
             );
         }

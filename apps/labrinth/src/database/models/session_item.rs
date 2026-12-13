@@ -26,6 +26,7 @@ pub struct SessionBuilder {
     pub country: Option<String>,
     pub region: Option<String>,
     pub region_code: Option<String>,
+    pub locale: Option<String>,
 
     pub ip: String,
     pub user_agent: String,
@@ -51,13 +52,13 @@ impl SessionBuilder {
             "
             INSERT INTO sessions (
                 id, session, user_id, os, platform,
-                city, country, region, region_code, ip, user_agent,
+                city, country, region, region_code, locale, ip, user_agent,
                 expires, refresh_expires, created
             )
             VALUES (
                 $1, $2, $3, $4, $5,
-                $6, $7, $8, $9, $10, $11,
-                $12, $13, COALESCE($14, NOW())
+                $6, $7, $8, $9, $10, $11, $12,
+                $13, $14, COALESCE($15, NOW())
             )
             ",
             id as DBSessionId,
@@ -69,6 +70,7 @@ impl SessionBuilder {
             self.country,
             self.region,
             self.region_code,
+            self.locale,
             self.ip,
             self.user_agent,
             self.expires
@@ -104,6 +106,7 @@ pub struct DBSession {
     pub country: Option<String>,
     pub region: Option<String>,
     pub region_code: Option<String>,
+    pub locale: Option<String>,
     pub ip: String,
 }
 
@@ -194,7 +197,7 @@ impl DBSession {
                 sqlx::query!(
                     "
                     SELECT id, user_id, session, created, last_login, expires, refresh_expires, os, platform,
-                    city, country, region, region_code, ip, user_agent
+                    city, country, region, region_code, locale, ip, user_agent
                     FROM sessions
                     WHERE id = ANY($1) OR session = ANY($2)
                     ORDER BY created DESC
@@ -218,6 +221,7 @@ impl DBSession {
                             country: x.country,
                             region: x.region,
                             region_code: x.region_code,
+                            locale: x.locale,
                             ip: x.ip,
                             user_agent: x.user_agent,
                         };

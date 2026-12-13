@@ -26,6 +26,10 @@ pub struct Config {
     /// part), comma-separated and case-insensitive.
     #[serde(default)]
     pub payout_restricted_region_codes: StringCsv,
+    /// Browser locale tags (the preferred `Accept-Language` tag, e.g.
+    /// `en-US`), comma-separated and case-insensitive.
+    #[serde(default)]
+    pub payout_restricted_locales: StringCsv,
 }
 
 impl Config {

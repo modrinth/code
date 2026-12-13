@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                    SELECT id, user_id, session, created, last_login, expires, refresh_expires, os, platform,\n                    city, country, region, region_code, ip, user_agent\n                    FROM sessions\n                    WHERE id = ANY($1) OR session = ANY($2)\n                    ORDER BY created DESC\n                    ",
+  "query": "\n                    SELECT id, user_id, session, created, last_login, expires, refresh_expires, os, platform,\n                    city, country, region, region_code, locale, ip, user_agent\n                    FROM sessions\n                    WHERE id = ANY($1) OR session = ANY($2)\n                    ORDER BY created DESC\n                    ",
   "describe": {
     "columns": [
       {
@@ -148,6 +148,17 @@
       },
       {
         "ordinal": 13,
+        "name": "locale",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sessions",
+            "name": "locale"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
         "name": "ip",
         "type_info": "Varchar",
         "origin": {
@@ -158,7 +169,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "user_agent",
         "type_info": "Varchar",
         "origin": {
@@ -189,9 +200,10 @@
       true,
       true,
       true,
+      true,
       false,
       false
     ]
   },
-  "hash": "0efa2d4acef987745b4e0c783f6812db1b6c51d9f278aa9947bc4bf02ec5be2c"
+  "hash": "c79e3f981399054e2cbb5d917148917e875f239dcfeb0c0fc87779e7dae27982"
 }
