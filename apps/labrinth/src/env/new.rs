@@ -25,12 +25,9 @@ pub struct PayoutRestrictions {
     /// ISO 3166-1 alpha-2 country codes, comma-separated and case-insensitive.
     #[serde(default)]
     pub countries: StringCsv,
-    /// Region names (Cloudflare `cf-region`), comma-separated and
-    /// case-insensitive.
-    #[serde(default)]
-    pub regions: StringCsv,
-    /// Region codes (Cloudflare `cf-region-code`, ISO 3166-2 subdivision
-    /// part), comma-separated and case-insensitive.
+    /// Region codes in ISO 3166-2 form (`<country>-<subdivision code>`),
+    /// built from the Cloudflare `cf-ipcountry`
+    /// and `cf-region-code` headers, comma-separated and case-insensitive.
     #[serde(default)]
     pub region_codes: StringCsv,
     /// Browser locale tags (the preferred `Accept-Language` tag, e.g.

@@ -115,11 +115,10 @@ pub async fn get_session_metadata(
 }
 
 /// Whether the login location or locale matches any of the payout
-/// restriction lists (country, region name, region code, or locale).
+/// restriction lists (country, ISO 3166-2 region code, or locale).
 fn payout_restricted(
     config: &crate::env::Config,
     country: Option<&str>,
-    region: Option<&str>,
     region_code: Option<&str>,
     locale: Option<&str>,
 ) -> bool {
@@ -134,7 +133,6 @@ fn payout_restricted(
     let restrictions = &config.payout_restrictions;
 
     listed(&restrictions.countries, country)
-        || listed(&restrictions.regions, region)
         || listed(&restrictions.region_codes, region_code)
         || listed(&restrictions.locales, locale)
 }
@@ -180,8 +178,11 @@ async fn issue_session_with_created(
     let session = format!("mra_{session}");
 
     let login_country = metadata.country.clone();
-    let login_region = metadata.region.clone();
-    let login_region_code = metadata.region_code.clone();
+    let login_region_code = metadata
+        .country
+        .as_ref()
+        .zip(metadata.region_code.as_ref())
+        .map(|(country, region_code)| format!("{country}-{region_code}"));
     let login_locale = metadata.locale.clone();
 
     let id = SessionBuilder {
@@ -207,7 +208,6 @@ async fn issue_session_with_created(
         && payout_restricted(
             config,
             login_country.as_deref(),
-            login_region.as_deref(),
             login_region_code.as_deref(),
             login_locale.as_deref(),
         )
@@ -220,7 +220,6 @@ async fn issue_session_with_created(
             tracing::info!(
                 user_id = user_id.0,
                 country = login_country.as_deref().unwrap_or(""),
-                region = login_region.as_deref().unwrap_or(""),
                 region_code = login_region_code.as_deref().unwrap_or(""),
                 locale = login_locale.as_deref().unwrap_or(""),
                 "soft-restricted payouts from login location"
