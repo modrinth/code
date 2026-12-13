@@ -442,7 +442,10 @@ impl SandboxApiService {
             RequestStatus::MethodNotAllowed.write(stream).await;
             return;
         };
-        if !matches!(method, "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD") {
+        if !matches!(
+            method,
+            "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD"
+        ) {
             // Only allow a reasonable set of http methods. We don't want something like
             // TRACE for example which might leak headers back to the application
             RequestStatus::MethodNotAllowed.write(stream).await;

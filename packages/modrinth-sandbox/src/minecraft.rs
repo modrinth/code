@@ -699,7 +699,9 @@ fn openvr_dir() -> Option<PathBuf> {
     if !cfg!(windows) {
         return None;
     }
-    if let Some(local_appdata) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+    if let Some(local_appdata) =
+        std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
+    {
         let openvr = local_appdata.join("openvr");
         if openvr.is_dir() {
             return Some(openvr);
