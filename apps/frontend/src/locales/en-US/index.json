@@ -2228,6 +2228,15 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Please complete tax form"
   },
+  "discover.filters.clear-all": {
+    "message": "Clear all"
+  },
+  "discover.filters.show-results": {
+    "message": "Show {count, plural, one {# result} other {# results}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Show results"
+  },
   "discover.install.error.unsupported-content-type": {
     "message": "This content type cannot be installed to a server from Discover."
   },

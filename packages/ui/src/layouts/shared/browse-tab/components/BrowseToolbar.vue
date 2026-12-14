@@ -198,7 +198,7 @@ const searchPlaceholder = computed(() =>
 					</Combobox>
 
 					<Button
-						v-if="ctx.filtersMenuOpen && !ctx.filtersMenuOpen.value"
+						v-if="ctx.filtersMenuOpen"
 						class="lg:hidden"
 						@click="ctx.filtersMenuOpen.value = true"
 					>
@@ -234,7 +234,7 @@ const searchPlaceholder = computed(() =>
 		>
 			<template #controls>
 				<IconButton
-					v-if="ctx.filtersMenuOpen && !ctx.filtersMenuOpen.value"
+					v-if="ctx.filtersMenuOpen"
 					v-tooltip="formatMessage(messages.filterResults)"
 					type="quiet"
 					size="lg"

@@ -10,6 +10,7 @@ import {
 	useStickyObserver,
 	useVIntl,
 } from '@modrinth/ui'
+import { useElementSize } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import AdPlaceholder from '~/components/ui/AdPlaceholder.vue'
@@ -85,6 +86,9 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 	stickyInstallHeaderRef,
 	'DiscoverInstallHeader',
 )
+const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, undefined, {
+	box: 'border-box',
+})
 </script>
 <template>
 	<Teleport v-if="flags.searchBackground" to="#absolute-background-teleport">
@@ -123,6 +127,7 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 		:stacked="!isServerContext"
 		:sidebar-side="cosmetics.rightSearchLayout ? 'right' : 'left'"
 		:class="{ 'mt-6 sm:mt-0': !target }"
+		:style="{ '--browse-sidebar-top': `${installHeaderHeight}px` }"
 	>
 		<template #sidebar>
 			<SiteBrowseSidebar v-model:menu-open="filtersMenuOpen" :locked-by="target?.name">

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { BanIcon, CheckIcon, ChevronDownIcon } from '@modrinth/assets'
-import type { Component } from 'vue'
-import { computed, ref } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
+import type { Component, ComponentPublicInstance } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 
 import Collapsible from '#ui/components/base/Collapsible.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
@@ -27,7 +28,83 @@ const messages = defineMessages({
 	},
 })
 
+const REWRAP_DURATION_MS = 200
+
 const expandedId = ref<string | null>(null)
+const container = ref<HTMLElement | null>(null)
+const chipElements = new Map<string, HTMLElement>()
+const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+
+type ChipPositions = Map<string, { x: number; y: number }>
+
+let positionsBeforePanelEnd: ChipPositions | null = null
+
+function setChipElement(optionId: string, el: Element | ComponentPublicInstance | null) {
+	if (el instanceof HTMLElement) chipElements.set(optionId, el)
+	else chipElements.delete(optionId)
+}
+
+function chipPositions(): ChipPositions {
+	const origin = container.value?.getBoundingClientRect()
+	return new Map(
+		[...chipElements].map(([id, el]) => {
+			const rect = el.getBoundingClientRect()
+			return [id, { x: rect.left - (origin?.left ?? 0), y: rect.top - (origin?.top ?? 0) }]
+		}),
+	)
+}
+
+function animateFrom(before: ChipPositions) {
+	for (const el of chipElements.values()) {
+		el.getAnimations().forEach((animation) => animation.cancel())
+	}
+	const after = chipPositions()
+	for (const [id, el] of chipElements) {
+		const from = before.get(id)
+		const to = after.get(id)
+		if (!from || !to) continue
+		const dx = from.x - to.x
+		const dy = from.y - to.y
+		if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
+		el.animate(
+			[{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+			{ duration: REWRAP_DURATION_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+		)
+	}
+}
+
+async function toggleExpanded(optionId: string) {
+	if (expandedId.value === optionId) {
+		expandedId.value = null
+		return
+	}
+	const before = prefersReducedMotion.value ? null : chipPositions()
+	expandedId.value = optionId
+	await nextTick()
+	if (before) animateFrom(before)
+}
+
+function isPanelResize(event: TransitionEvent) {
+	return (
+		event.propertyName === 'grid-template-rows' &&
+		event.target instanceof HTMLElement &&
+		event.target.parentElement === container.value
+	)
+}
+
+function onPanelTransitionEndCapture(event: TransitionEvent) {
+	if (isPanelResize(event) && !prefersReducedMotion.value) {
+		positionsBeforePanelEnd = chipPositions()
+	}
+}
+
+async function onPanelTransitionEnd(event: TransitionEvent) {
+	const before = positionsBeforePanelEnd
+	positionsBeforePanelEnd = null
+	if (!before || !isPanelResize(event)) return
+	await nextTick()
+	animateFrom(before)
+}
 
 const negative = computed(() => !props.type.supports.includes('include'))
 const activeState = computed(() => (negative.value ? 'excluded' : 'included'))
@@ -95,11 +172,17 @@ function hoverClass(active: boolean) {
 </script>
 
 <template>
-	<div class="flex flex-wrap gap-1.5">
+	<div
+		ref="container"
+		class="flex flex-wrap gap-1.5"
+		@transitionend.capture="onPanelTransitionEndCapture"
+		@transitionend="onPanelTransitionEnd"
+	>
 		<template v-for="option in type.options" :key="option.id">
 			<template v-if="option.sub_options?.length">
 				<span
-					class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border text-sm font-semibold transition-colors duration-150"
+					:ref="(el) => setChipElement(option.id, el)"
+					class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border border-solid text-sm font-semibold transition-colors duration-150"
 					:class="chipClass(activeSubOptionCount(option) > 0)"
 				>
 					<button
@@ -150,7 +233,7 @@ function hoverClass(active: boolean) {
 								},
 							)
 						"
-						@click="expandedId = expandedId === option.id ? null : option.id"
+						@click="toggleExpanded(option.id)"
 					>
 						<ChevronDownIcon
 							class="size-4 transition-transform"
@@ -200,6 +283,7 @@ function hoverClass(active: boolean) {
 			</template>
 			<button
 				v-else
+				:ref="(el) => setChipElement(option.id, el)"
 				type="button"
 				class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-sm font-semibold transition-colors duration-150"
 				:class="[chipClass(isActive(option)), !isActive(option) && hoverClass(false)]"

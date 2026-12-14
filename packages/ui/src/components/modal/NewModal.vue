@@ -1004,6 +1004,10 @@ defineOptions({
 		border-radius: 20px 20px 0 0;
 		scale: 1;
 		translate: 0 100%;
+		transition:
+			translate 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+			opacity 0.2s ease-in-out,
+			visibility 0.3s ease-in-out;
 
 		> [data-modal-content] {
 			display: flex;

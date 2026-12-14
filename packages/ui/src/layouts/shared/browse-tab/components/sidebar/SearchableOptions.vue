@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckIcon, EyeIcon, EyeOffIcon, XIcon } from '@modrinth/assets'
-import { useEventListener } from '@vueuse/core'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
@@ -14,9 +14,10 @@ import ScrollFade from './ScrollFade.vue'
 
 const QUICK_COUNT = 7
 const EXPAND_DURATION_MS = 200
+const COLLAPSE_FALLBACK_MS = EXPAND_DURATION_MS + 100
 const EXPANDED_MAX_HEIGHT = 'min(calc(100vh - var(--top-bar-height, 0px) - 16rem), 30rem)'
 const OPTION_CLASS =
-	'inline-flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg border text-sm font-semibold transition-colors'
+	'inline-flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg border border-solid text-sm font-semibold transition-[color,background-color,border-color,opacity] duration-200 ease-out motion-reduce:transition-none'
 const TOGGLE_CLASS =
 	'inline-flex h-7 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-none bg-transparent px-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-4 hover:text-contrast'
 
@@ -60,7 +61,9 @@ const expandedLimit = ref<number>()
 const rowHeight = ref(0)
 const rowGap = ref(0)
 let collapseTimer: number | undefined
+let scrollFrame: number | undefined
 let resizeObserver: ResizeObserver | undefined
+const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
 const grid = computed(() => isVersionFilterType(props.type))
 const layoutClass = computed(() =>
@@ -83,6 +86,7 @@ const pinnedOptions = computed(() =>
 		(option) => quickIds.value.has(option.id) || selectedIds.value.includes(option.id),
 	),
 )
+const pinnedIds = computed(() => new Set(pinnedOptions.value.map((option) => option.id)))
 const hasMore = computed(() => primaryOptions.value.length > pinnedOptions.value.length)
 const visibleOptions = computed(() => (expanded.value ? primaryOptions.value : pinnedOptions.value))
 
@@ -119,8 +123,14 @@ useEventListener(window, 'resize', () => {
 	if (open.value) measureExpanded()
 })
 
-function expand() {
+function stopCollapse() {
 	window.clearTimeout(collapseTimer)
+	if (scrollFrame !== undefined) cancelAnimationFrame(scrollFrame)
+	scrollFrame = undefined
+}
+
+function expand() {
+	stopCollapse()
 	expanded.value = true
 	nextTick(() => {
 		measureExpanded()
@@ -130,12 +140,42 @@ function expand() {
 	})
 }
 
+function scrollToTopWithCollapse(scrollEl: HTMLElement) {
+	const start = scrollEl.scrollTop
+	if (start === 0) return
+	const startTime = performance.now()
+	const step = (now: number) => {
+		const progress = Math.min(1, (now - startTime) / EXPAND_DURATION_MS)
+		scrollEl.scrollTop = start * (1 - progress) ** 3
+		scrollFrame = progress < 1 ? requestAnimationFrame(step) : undefined
+	}
+	scrollFrame = requestAnimationFrame(step)
+}
+
+function finishCollapse() {
+	if (open.value || !expanded.value) return
+	stopCollapse()
+	const scrollEl = scrollArea.value?.$el
+	if (scrollEl) scrollEl.scrollTop = 0
+	expanded.value = false
+}
+
 function collapse() {
 	open.value = false
-	scrollArea.value?.$el.scrollTo({ top: 0, behavior: 'smooth' })
-	collapseTimer = window.setTimeout(() => {
-		expanded.value = false
-	}, EXPAND_DURATION_MS)
+	stopCollapse()
+	if (prefersReducedMotion.value) {
+		finishCollapse()
+		return
+	}
+	const scrollEl = scrollArea.value?.$el
+	if (scrollEl) scrollToTopWithCollapse(scrollEl)
+	collapseTimer = window.setTimeout(finishCollapse, COLLAPSE_FALLBACK_MS)
+}
+
+function onScrollAreaTransitionEnd(event: TransitionEvent) {
+	if (event.target === event.currentTarget && event.propertyName === 'max-height') {
+		finishCollapse()
+	}
 }
 
 onMounted(() => {
@@ -147,7 +187,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-	window.clearTimeout(collapseTimer)
+	stopCollapse()
 	resizeObserver?.disconnect()
 })
 
@@ -177,6 +217,7 @@ function optionLabel(option: FilterOption) {
 function optionClass(option: FilterOption) {
 	return [
 		grid.value ? 'px-1' : 'px-2',
+		!open.value && !pinnedIds.value.has(option.id) && 'opacity-0',
 		selectedIds.value.includes(option.id)
 			? 'border-brand bg-brand-highlight text-brand'
 			: 'border-surface-5 bg-transparent text-primary hover:bg-surface-4 hover:text-contrast',
@@ -230,49 +271,62 @@ function toggle(optionId: string) {
 			</template>
 		</Combobox>
 
-		<ScrollFade
-			ref="scrollArea"
-			class="-mr-1 pr-1 transition-[max-height] duration-200 ease-out"
-			:style="heightStyle"
-		>
-			<div ref="content" :class="layoutClass">
-				<button
-					v-for="option in visibleOptions"
-					:key="option.id"
-					type="button"
-					:class="[OPTION_CLASS, optionClass(option)]"
-					:aria-pressed="selectedIds.includes(option.id)"
-					@click="toggle(option.id)"
-				>
-					<CheckIcon
-						v-if="!grid && selectedIds.includes(option.id)"
-						class="size-4 shrink-0"
-						:stroke-width="3"
-						aria-hidden="true"
-					/>
-					<span class="truncate">{{ optionLabel(option) }}</span>
-				</button>
-				<button
-					v-if="hasMore && !expanded"
-					type="button"
-					:class="TOGGLE_CLASS"
-					aria-expanded="false"
-					@click="expand"
-				>
-					{{ formatMessage(messages.more) }}
-				</button>
+		<div>
+			<ScrollFade
+				ref="scrollArea"
+				class="-mr-1 pr-1"
+				:disabled="!open"
+				:style="heightStyle"
+				@transitionend="onScrollAreaTransitionEnd"
+			>
+				<div ref="content" :class="layoutClass">
+					<button
+						v-for="option in visibleOptions"
+						:key="option.id"
+						type="button"
+						:class="[OPTION_CLASS, optionClass(option)]"
+						:aria-pressed="selectedIds.includes(option.id)"
+						@click="toggle(option.id)"
+					>
+						<CheckIcon
+							v-if="!grid && selectedIds.includes(option.id)"
+							class="size-4 shrink-0"
+							:stroke-width="3"
+							aria-hidden="true"
+						/>
+						<span class="truncate">{{ optionLabel(option) }}</span>
+					</button>
+					<Transition
+						enter-from-class="opacity-0"
+						enter-active-class="transition-opacity duration-200 ease-out motion-reduce:transition-none"
+					>
+						<button
+							v-if="hasMore && !expanded"
+							type="button"
+							:class="TOGGLE_CLASS"
+							aria-expanded="false"
+							@click="expand"
+						>
+							{{ formatMessage(messages.more) }}
+						</button>
+					</Transition>
+				</div>
+			</ScrollFade>
+			<div
+				v-if="expanded"
+				class="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
+				:class="open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+				:inert="!open"
+			>
+				<div class="-mx-1 -mb-1 min-h-0 overflow-hidden px-1 pb-1">
+					<div class="pt-2">
+						<button type="button" :class="TOGGLE_CLASS" aria-expanded="true" @click="collapse">
+							{{ formatMessage(messages.less) }}
+						</button>
+					</div>
+				</div>
 			</div>
-		</ScrollFade>
-		<button
-			v-if="expanded"
-			type="button"
-			class="self-start"
-			:class="TOGGLE_CLASS"
-			aria-expanded="true"
-			@click="collapse"
-		>
-			{{ formatMessage(messages.less) }}
-		</button>
+		</div>
 
 		<ul v-if="selectedExtraOptions.length" class="m-0 flex list-none flex-wrap gap-1.5 p-0">
 			<li v-for="option in selectedExtraOptions" :key="option.id">
