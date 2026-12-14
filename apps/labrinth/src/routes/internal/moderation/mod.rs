@@ -33,6 +33,7 @@ pub mod external_license;
 mod ownership;
 pub mod project_flag;
 mod queue;
+mod recently_changed;
 pub mod tech_review;
 pub mod user_restrictions;
 
@@ -41,6 +42,7 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
         .configure(copyright_archives::config)
         .service(get_projects)
         .configure(queue::config)
+        .configure(recently_changed::config)
         .service(get_project_auto_approve)
         .service(cancel_project_auto_approve)
         .service(get_auto_approve_queue)
