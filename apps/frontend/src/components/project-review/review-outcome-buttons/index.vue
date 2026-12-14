@@ -116,7 +116,11 @@ const {
 	submitIssues,
 } = injectReviewSubmission()
 const { generating } = injectReviewMessages()
-type OutcomeAction = ReviewDecisionAction | 'tech-review-pass' | 'tech-review-fail' | 'project-reject'
+type OutcomeAction =
+	| ReviewDecisionAction
+	| 'tech-review-pass'
+	| 'tech-review-fail'
+	| 'project-reject'
 /** What happens to the queue after a submitted outcome: move on, mark the project done, or neither. */
 type AfterOutcome = 'next' | 'complete' | 'stay'
 const advancingAction = ref<OutcomeAction | 'fail-later'>()
