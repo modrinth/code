@@ -584,7 +584,15 @@ impl DBProject {
             .await
             .context("deleting project links")?;
 
-            for version in project.versions {
+            let version_ids = sqlx::query_scalar!(
+                r#"SELECT id AS "id: DBVersionId" FROM versions WHERE mod_id = $1"#,
+                id as DBProjectId,
+            )
+            .fetch_all(&mut *transaction)
+            .await
+            .context("fetching all project versions")?;
+
+            for version in version_ids {
                 super::DBVersion::remove_full(version, redis, transaction)
                     .await
                     .context("removing project version")?;

@@ -1868,23 +1868,13 @@ pub(crate) async fn freeze_project_flag_ruleset(
     };
     let hash = snapshot.content_hash()?.to_hex().to_string();
 
-    let inserted = sqlx::query_scalar!(r#"
+    sqlx::query_scalar!(r#"
         INSERT INTO project_flag_rulesets (id, content_hash, rules, modules, created_by)
         VALUES ($1, $2, $3, $4, $5)
-        ON CONFLICT (content_hash) DO NOTHING
+        ON CONFLICT (content_hash) DO SELECT
         RETURNING id
     "#, uuid::Uuid::now_v7(), hash, row.rules, row.modules, user_id.0)
-        .fetch_optional(&mut *transaction).await.context("persisting immutable project flag ruleset")?;
-    if let Some(id) = inserted {
-        return Ok(id);
-    }
-    sqlx::query_scalar!(
-        r#"SELECT id FROM project_flag_rulesets WHERE content_hash = $1"#,
-        hash,
-    )
-    .fetch_one(&mut *transaction)
-    .await
-    .context("loading existing immutable project flag ruleset")
+        .fetch_one(&mut *transaction).await.context("persisting immutable project flag ruleset")
 }
 
 #[cfg(test)]
