@@ -3,13 +3,17 @@ use chrono::{DateTime, Utc};
 use xredis::RedisPool;
 
 use super::{
-    MAX_PROJECTS_PER_PAGE, ModerationQueueProject, default_count,
-    listed_version_statuses, row_to_queue_project,
+    ModerationQueueProject, default_count, listed_version_statuses,
+    row_to_queue_project,
 };
 use crate::{
-    auth::get_user_from_headers, database::ReadOnlyPgPool,
-    models::pats::Scopes, queue::session::AuthQueue, routes::ApiError,
-    util::error::Context, workflow::project_flag::approve::ScheduledOutcome,
+    auth::get_user_from_headers,
+    database::{ReadOnlyPgPool, models::DBProjectId},
+    models::{ids::ProjectId, pats::Scopes},
+    queue::session::AuthQueue,
+    routes::ApiError,
+    util::error::Context,
+    workflow::project_flag::approve::ScheduledOutcome,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -26,10 +30,13 @@ pub struct QueryQueue {
     pub submission_kind: Option<SubmissionKind>,
     pub project_flags: Vec<String>,
     pub order: QueueOrder,
-    /// Number of projects to return; defaults to 100 and is capped at 200. Zero returns only the total.
+    /// Number of projects to return; defaults to 100. Zero returns every matching project.
     #[serde(default = "default_count")]
     pub limit: u16,
     pub offset: u32,
+    /// Return only the project IDs instead of full cards, to minimize the response size.
+    #[serde(default)]
+    pub only_ids: bool,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
@@ -69,6 +76,7 @@ impl Default for QueryQueue {
             order: QueueOrder::default(),
             limit: default_count(),
             offset: 0,
+            only_ids: false,
         }
     }
 }
@@ -86,7 +94,12 @@ pub struct QueueProject {
 #[derive(Debug, Serialize, ToSchema)]
 pub struct QueueResponse {
     pub total: i64,
-    pub projects: Vec<QueueProject>,
+    /// Full project cards. Omitted when `only_ids` is requested.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub projects: Option<Vec<QueueProject>>,
+    /// Project IDs only. Omitted unless `only_ids` is requested.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ids: Option<Vec<ProjectId>>,
 }
 
 /// Query moderation cards. Empty filter lists select all; entries within each list are ORed.
@@ -110,6 +123,8 @@ async fn query_queue(
     .await
     .auth_context("authenticating moderator")?;
     let query = query.into_inner();
+    let only_ids = query.only_ids;
+    let limit = (query.limit != 0).then(|| i64::from(query.limit));
     let scheduled = matches!(query.queue_kind, QueueKind::ScheduledForApproval);
     let types: Vec<String> =
         query.project_types.into_iter().map(|t| t.0).collect();
@@ -205,9 +220,21 @@ async fn query_queue(
         "#,
         scheduled, &statuses, submission,
         &query.project_flags, &types, newest,
-        i64::from(query.limit.min(MAX_PROJECTS_PER_PAGE)), i64::from(query.offset),
+        limit, i64::from(query.offset),
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
     let total = rows.first().map_or(0, |row| row.total_count);
+    if only_ids {
+        let ids = rows
+            .into_iter()
+            .filter_map(|row| row.id)
+            .map(|id| ProjectId::from(DBProjectId(id)))
+            .collect();
+        return Ok(web::Json(QueueResponse {
+            total,
+            projects: None,
+            ids: Some(ids),
+        }));
+    }
     let mut projects = Vec::new();
     for row in rows {
         if let Some(project) = row_to_queue_project(
@@ -242,7 +269,11 @@ async fn query_queue(
             });
         }
     }
-    Ok(web::Json(QueueResponse { total, projects }))
+    Ok(web::Json(QueueResponse {
+        total,
+        projects: Some(projects),
+        ids: None,
+    }))
 }
 
 #[cfg(test)]
