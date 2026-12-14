@@ -10,8 +10,10 @@ import {
 	getEnvironmentFilterValue,
 } from '#ui/components/project/settings/environment/environments'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { formatCategory, loaderMessages } from '#ui/utils/tag-messages'
 
 import type { ContentItem } from '../types'
+import { environmentMessages } from './content-derived-groups'
 import { getContentWarningType } from './content-filtering'
 
 export type ContentMetadataFilterValue = Record<string, string[]>
@@ -90,21 +92,9 @@ const messages = defineMessages({
 		id: 'content.enabled-for.server-and-player',
 		defaultMessage: 'Server and player',
 	},
-	clientSideOnly: {
-		id: 'project.settings.environment.client_only.title',
-		defaultMessage: 'Client-side only',
-	},
-	serverSideOnly: {
-		id: 'project.settings.environment.server_only.title',
-		defaultMessage: 'Server-side only',
-	},
-	clientAndServer: {
-		id: 'project.settings.environment.client_and_server.title',
-		defaultMessage: 'Client and server',
-	},
-	singleplayerOnly: {
-		id: 'project.settings.environment.singleplayer.title',
-		defaultMessage: 'Singleplayer only',
+	category: {
+		id: 'content.metadata-filter.category',
+		defaultMessage: 'Category',
 	},
 	state: {
 		id: 'content.metadata-filter.state',
@@ -188,16 +178,17 @@ export function useContentMetadataFilters(
 	}
 
 	function getEnvironmentFilterLabel(value: EnvironmentFilterValue) {
-		switch (value) {
-			case 'client':
-				return formatMessage(messages.clientSideOnly)
-			case 'server':
-				return formatMessage(messages.serverSideOnly)
-			case 'client_and_server':
-				return formatMessage(messages.clientAndServer)
-			case 'singleplayer':
-				return formatMessage(messages.singleplayerOnly)
-		}
+		return formatMessage(environmentMessages[value])
+	}
+
+	function categoriesOf(item: ContentItem) {
+		const categories = [
+			...(item.project?.categories ?? []),
+			...(item.project?.additional_categories ?? []),
+		]
+		return [...new Set(categories)]
+			.filter((category) => !(category in loaderMessages))
+			.map((category) => option(category, formatCategory(formatMessage, category)))
 	}
 
 	const definitions = computed<MetadataFilterDefinition[]>(() => [
@@ -237,6 +228,12 @@ export function useContentMetadataFilters(
 						return value ? [option(value, getEnvironmentFilterLabel(value))] : []
 					},
 				},
+		{
+			key: 'category',
+			label: formatMessage(messages.category),
+			searchable: true,
+			values: categoriesOf,
+		},
 		{
 			key: 'state',
 			label: formatMessage(messages.state),

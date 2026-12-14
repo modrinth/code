@@ -2,7 +2,6 @@ import { useLocalStorage } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 
-import { useFormatDateTime } from '#ui/composables/format-date-time'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
 import type { ContentGroupsManager } from '../providers/content-manager'
@@ -12,18 +11,12 @@ import {
 	buildDerivedSections,
 	type ContentDerivedGroupBy,
 	contentDerivedSectionId,
+	hasEnvironmentData,
 } from './content-derived-groups'
 
 export type ContentGroupBy = 'custom' | ContentDerivedGroupBy | 'none'
 
-export const contentGroupByOptions: ContentGroupBy[] = [
-	'none',
-	'custom',
-	'category',
-	'author',
-	'date',
-	'license',
-]
+export const contentGroupByOptions: ContentGroupBy[] = ['none', 'custom', 'environment']
 
 export interface ContentGroupSection {
 	id: string
@@ -35,6 +28,7 @@ export interface ContentGroupSection {
 export interface ContentGroupingOptions {
 	manager: ContentGroupsManager | undefined
 	activeType: Ref<ContentType>
+	typeItems: Ref<ContentItem[]>
 	visibleItems: Ref<ContentItem[]>
 	filtering: Ref<boolean>
 	persistKey?: string
@@ -59,11 +53,16 @@ function persistedRecord<T>(key: string | undefined, prefix: string) {
 
 export function useContentGrouping(options: ContentGroupingOptions) {
 	const { formatMessage } = useVIntl()
-	const formatMonth = useFormatDateTime({ month: 'long', year: 'numeric' })
-	const formatters = { formatMessage, formatMonth: (date: Date) => formatMonth(date) }
+	const formatters = { formatMessage }
 	const manager = options.manager
 
 	const supported = computed(() => !!manager?.supportsType(options.activeType.value))
+
+	const groupByOptions = computed(() =>
+		contentGroupByOptions.filter(
+			(option) => option !== 'environment' || hasEnvironmentData(options.typeItems.value),
+		),
+	)
 
 	const groupByByType = persistedRecord<ContentGroupBy>(options.persistKey, 'content-group-by')
 	function setGroupBy(type: ContentType, value: ContentGroupBy) {
@@ -72,7 +71,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 	const groupBy = computed<ContentGroupBy>({
 		get: () => {
 			const value = groupByByType.value[options.activeType.value]
-			return value && contentGroupByOptions.includes(value) ? value : 'none'
+			return value && groupByOptions.value.includes(value) ? value : 'none'
 		},
 		set: (value) => setGroupBy(options.activeType.value, value),
 	})
@@ -140,7 +139,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 
 	function sectionIdOf(item: ContentItem) {
 		if (groupBy.value !== 'custom' && groupBy.value !== 'none') {
-			return contentDerivedSectionId(groupBy.value, item, formatters)
+			return contentDerivedSectionId(groupBy.value, item)
 		}
 		return groupIdOf(item) ?? UNGROUPED_CONTENT_SECTION_ID
 	}
@@ -236,6 +235,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 
 	return {
 		supported,
+		groupByOptions,
 		groupBy,
 		grouped,
 		customGrouped,

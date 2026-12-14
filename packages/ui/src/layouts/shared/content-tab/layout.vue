@@ -172,6 +172,7 @@ const rows = computed(() => visibleItems.value.map(toRow))
 const grouping = useContentGrouping({
 	manager: ctx.groups,
 	activeType,
+	typeItems,
 	visibleItems,
 	filtering: computed(
 		() =>
@@ -438,6 +439,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 						:filter-categories="metadataFilterCategories"
 						:sort-fields="sortFields"
 						:show-grouping="grouping.supported.value"
+						:group-by-options="grouping.groupByOptions.value"
 						:new-group-disabled="grouping.creating.value || typeItems.length === 0"
 						@add="ctx.browse(activeType)"
 						@upload="ctx.upload()"

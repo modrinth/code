@@ -776,29 +776,8 @@
   "content.groups.delete-modal.header": {
     "defaultMessage": "Delete group"
   },
-  "content.groups.derived.this-month": {
-    "defaultMessage": "This month"
-  },
-  "content.groups.derived.this-week": {
-    "defaultMessage": "This week"
-  },
-  "content.groups.derived.today": {
-    "defaultMessage": "Today"
-  },
-  "content.groups.derived.uncategorized": {
-    "defaultMessage": "Uncategorized"
-  },
-  "content.groups.derived.unknown-author": {
-    "defaultMessage": "Unknown author"
-  },
-  "content.groups.derived.unknown-date": {
-    "defaultMessage": "Unknown date"
-  },
-  "content.groups.derived.unknown-license": {
-    "defaultMessage": "Unknown license"
-  },
-  "content.groups.derived.yesterday": {
-    "defaultMessage": "Yesterday"
+  "content.groups.derived.unknown-environment": {
+    "defaultMessage": "Unknown environment"
   },
   "content.groups.expand": {
     "defaultMessage": "Expand group"
@@ -887,6 +866,9 @@
   "content.managed-card.view-content": {
     "defaultMessage": "View content"
   },
+  "content.metadata-filter.category": {
+    "defaultMessage": "Category"
+  },
   "content.metadata-filter.environment": {
     "defaultMessage": "Environment"
   },
@@ -974,20 +956,11 @@
   "content.page-layout.group-by": {
     "defaultMessage": "Group by"
   },
-  "content.page-layout.group-by.author": {
-    "defaultMessage": "Author"
-  },
-  "content.page-layout.group-by.category": {
-    "defaultMessage": "Category"
-  },
   "content.page-layout.group-by.custom": {
     "defaultMessage": "Custom groups"
   },
-  "content.page-layout.group-by.date-added": {
-    "defaultMessage": "Date added"
-  },
-  "content.page-layout.group-by.license": {
-    "defaultMessage": "License"
+  "content.page-layout.group-by.environment": {
+    "defaultMessage": "Environment"
   },
   "content.page-layout.group-by.none": {
     "defaultMessage": "No grouping"

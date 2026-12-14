@@ -21,7 +21,7 @@ import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
 import type { ContentSortField, ContentSortMode } from '../composables/content-sort'
-import { type ContentGroupBy, contentGroupByOptions } from '../composables/use-content-grouping'
+import type { ContentGroupBy } from '../composables/use-content-grouping'
 import type { ContentMetadataFilterValue } from '../composables/use-content-metadata-filters'
 import type { ContentType } from '../types'
 import ContentSortMenu from './ContentSortMenu.vue'
@@ -40,6 +40,7 @@ const props = defineProps<{
 	filterCategories: DropdownFilterBarCategory[]
 	sortFields: ContentSortField[]
 	showGrouping: boolean
+	groupByOptions: ContentGroupBy[]
 	newGroupDisabled: boolean
 }>()
 
@@ -89,21 +90,9 @@ const messages = defineMessages({
 		id: 'content.page-layout.group-by.custom',
 		defaultMessage: 'Custom groups',
 	},
-	category: {
-		id: 'content.page-layout.group-by.category',
-		defaultMessage: 'Category',
-	},
-	author: {
-		id: 'content.page-layout.group-by.author',
-		defaultMessage: 'Author',
-	},
-	dateAdded: {
-		id: 'content.page-layout.group-by.date-added',
-		defaultMessage: 'Date added',
-	},
-	license: {
-		id: 'content.page-layout.group-by.license',
-		defaultMessage: 'License',
+	environment: {
+		id: 'content.page-layout.group-by.environment',
+		defaultMessage: 'Environment',
 	},
 	noGrouping: {
 		id: 'content.page-layout.group-by.none',
@@ -117,15 +106,12 @@ const messages = defineMessages({
 
 const groupByLabels: Record<ContentGroupBy, (typeof messages)[keyof typeof messages]> = {
 	custom: messages.customGroups,
-	category: messages.category,
-	author: messages.author,
-	date: messages.dateAdded,
-	license: messages.license,
+	environment: messages.environment,
 	none: messages.noGrouping,
 }
 
 const groupByOptions = computed<ButtonMenuOption[]>(() =>
-	contentGroupByOptions.map((option) => ({
+	props.groupByOptions.map((option) => ({
 		id: option,
 		label: formatMessage(groupByLabels[option]),
 		selected: groupBy.value === option,
