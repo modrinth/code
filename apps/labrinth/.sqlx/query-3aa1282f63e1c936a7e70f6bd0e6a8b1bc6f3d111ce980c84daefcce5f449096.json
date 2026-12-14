@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            DELETE FROM sessions WHERE user_id = $1 RETURNING id, session\n            ",
+  "query": "\n            DELETE FROM sessions\n            WHERE user_id = $1 AND session IS DISTINCT FROM $2\n            RETURNING id, session\n            ",
   "describe": {
     "columns": [
       {
@@ -28,7 +28,8 @@
     ],
     "parameters": {
       "Left": [
-        "Int8"
+        "Int8",
+        "Text"
       ]
     },
     "nullable": [
@@ -36,5 +37,5 @@
       false
     ]
   },
-  "hash": "31c1a2872410a5834e9995ad73cdc1cdeda4f3386e385dd66bec5be2aaa75b5b"
+  "hash": "3aa1282f63e1c936a7e70f6bd0e6a8b1bc6f3d111ce980c84daefcce5f449096"
 }

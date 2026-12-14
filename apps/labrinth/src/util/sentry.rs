@@ -9,6 +9,7 @@ use actix_http::{
     StatusCode,
     header::{self, HeaderMap},
 };
+use actix_web::body::MessageBody;
 use actix_web::dev::{Service, ServiceRequest, ServiceResponse, Transform};
 use bytes::{Bytes, BytesMut};
 use futures::{
@@ -19,6 +20,7 @@ use sentry::{
     Hub, MaxRequestBodySize, SentryFutureExt,
     protocol::{self, ClientSdkPackage, Event, Request},
 };
+use tracing_actix_web::{DefaultRootSpanBuilder, RootSpanBuilder};
 
 use crate::routes::ApiError;
 
@@ -252,7 +254,7 @@ fn sentry_request_from_http(
     sentry_req
 }
 
-/// Scrub PII (username and password) from the given URL.
+/// Scrub PII (username, password and sensitive query parameters) from the given URL.
 pub fn scrub_pii_from_url(mut url: url::Url) -> url::Url {
     // the set calls will fail and return an error if the URL is relative
     // in those cases, just ignore the errors
@@ -262,7 +264,54 @@ pub fn scrub_pii_from_url(mut url: url::Url) -> url::Url {
     if url.password().is_some() {
         let _ = url.set_password(Some(PII_REPLACEMENT));
     }
+    if let Some(scrubbed_query) = url.query().map(scrub_sensitive_query) {
+        url.set_query(Some(&scrubbed_query));
+    }
     url
+}
+
+/// Replaces the values of query parameters which can carry session tokens or authorization codes.
+pub fn scrub_sensitive_query(query: &str) -> String {
+    let pairs =
+        url::form_urlencoded::parse(query.as_bytes()).map(|(key, value)| {
+            if SENSITIVE_QUERY_PARAMS.contains(&key.as_ref()) {
+                (key, Cow::Borrowed(PII_REPLACEMENT))
+            } else {
+                (key, value)
+            }
+        });
+
+    url::form_urlencoded::Serializer::new(String::new())
+        .extend_pairs(pairs)
+        .finish()
+}
+
+/// The request path and query, with sensitive query parameters scrubbed.
+pub fn scrubbed_request_target(uri: &actix_web::http::Uri) -> String {
+    match uri.query() {
+        Some(query) => {
+            format!("{}?{}", uri.path(), scrub_sensitive_query(query))
+        }
+        None => uri.path().to_string(),
+    }
+}
+
+/// [`DefaultRootSpanBuilder`] with sensitive query parameters scrubbed from `http.target`.
+pub struct ScrubbedRootSpanBuilder;
+
+impl RootSpanBuilder for ScrubbedRootSpanBuilder {
+    fn on_request_start(request: &ServiceRequest) -> tracing::Span {
+        let span = DefaultRootSpanBuilder::on_request_start(request);
+        span.record("http.target", scrubbed_request_target(request.uri()));
+        span
+    }
+
+    fn on_request_end<B: MessageBody>(
+        span: tracing::Span,
+        outcome: &Result<ServiceResponse<B>, actix_web::Error>,
+    ) {
+        DefaultRootSpanBuilder::on_request_end(span, outcome);
+    }
 }
 
 async fn capture_request_body(req: &mut ServiceRequest) -> String {
@@ -313,7 +362,16 @@ const SENSITIVE_HEADERS_UPPERCASE: &[&str] = &[
     "X_FORWARDED_FOR",
     "X_REAL_IP",
     "X_API_KEY",
+    "MODRINTH_ADMIN",
+    "X_MEDAL_ACCESS_KEY",
+    "EXTERNAL_NOTIFICATION_KEY",
+    "MODRINTH_SUBSCRIPTIONS_KEY",
+    "X_RATELIMIT_KEY",
 ];
+
+/// `token` and `auth_token` carry session tokens on `/auth/init`, `code` carries
+/// session tokens on `/launcher_socket` and authorization codes on OAuth callbacks.
+const SENSITIVE_QUERY_PARAMS: &[&str] = &["token", "auth_token", "code"];
 
 const PII_REPLACEMENT: &str = "[Filtered]";
 

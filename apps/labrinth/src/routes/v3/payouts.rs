@@ -18,10 +18,10 @@ use crate::util::avalara1099;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
 use crate::util::gotenberg::GotenbergClient;
+use crate::util::guards::is_configured_secret;
 use actix_web::{HttpRequest, HttpResponse, delete, get, post, web};
 use anyhow::anyhow;
 use chrono::{DateTime, Duration, Utc};
-use hex::ToHex;
 use hmac::{Hmac, KeyInit, Mac};
 use modrinth_util::decimal::Decimal2dp;
 use reqwest::Method;
@@ -376,17 +376,22 @@ pub async fn tremendous_webhook(
         .and_then(|x| x.to_str().ok())
         .and_then(|x| x.split('=').next_back())
         .request_context_with(|| "missing webhook signature".to_string())?;
+    let signature = hex::decode(signature)
+        .request_context_with(|| "invalid webhook signature".to_string())?;
+
+    if !is_configured_secret(&ENV.TREMENDOUS_PRIVATE_KEY) {
+        return Err(ApiError::Internal(anyhow!(
+            "`TREMENDOUS_PRIVATE_KEY` must be set"
+        )));
+    }
 
     let mut mac: Hmac<Sha256> =
         Hmac::new_from_slice(ENV.TREMENDOUS_PRIVATE_KEY.as_bytes())
             .map_err(|err| anyhow!(err))
             .failed_dependency_context("error initializing HMAC".to_string())?;
     mac.update(body.as_bytes());
-    let request_signature = mac.finalize().into_bytes().encode_hex::<String>();
-
-    if &*request_signature != signature {
-        return Err(ApiError::Request(anyhow!("Invalid webhook signature",)));
-    }
+    mac.verify_slice(&signature)
+        .request_context_with(|| "invalid webhook signature".to_string())?;
 
     #[derive(Deserialize)]
     pub struct TremendousResource {
@@ -1301,28 +1306,9 @@ pub struct RevenueData {
 pub async fn platform_revenue(
     query: web::Query<RevenueQuery>,
     pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let all_time_payouts = sqlx::query!(
-        "
-        SELECT SUM(amount) from payouts_values
-        ",
-    )
-    .fetch_optional(&**pool)
-    .await
-    .internal_context("fetching all time payouts from database")?
-    .and_then(|x| x.sum)
-    .unwrap_or(Decimal::ZERO);
-
-    let all_available = sqlx::query!(
-        "
-        SELECT SUM(amount) from payouts_values WHERE date_available <= NOW()
-        ",
-    )
-    .fetch_optional(&**pool)
-    .await
-    .internal_context("fetching all available from database")?
-    .and_then(|x| x.sum)
-    .unwrap_or(Decimal::ZERO);
+    let totals = platform_revenue_totals(&pool, &redis).await?;
 
     let utc = Utc::now();
     let start = query.start.unwrap_or(utc - Duration::days(30));
@@ -1352,10 +1338,79 @@ pub async fn platform_revenue(
     .collect();
 
     let res = RevenueResponse {
-        all_time: all_time_payouts,
-        all_time_available: all_available,
+        all_time: totals.all_time,
+        all_time_available: totals.all_time_available,
         data: revenue_data,
     };
 
     Ok(HttpResponse::Ok().json(res))
+}
+
+const PLATFORM_REVENUE_TOTALS_CACHE_NAMESPACE: &str =
+    "platform_revenue_totals:v1";
+const PLATFORM_REVENUE_TOTALS_CACHE_TTL_SECONDS: i64 = 10 * 60;
+
+#[derive(Serialize, Deserialize)]
+struct PlatformRevenueTotals {
+    all_time: Decimal,
+    all_time_available: Decimal,
+}
+
+async fn platform_revenue_totals(
+    pool: &PgPool,
+    redis: &RedisPool,
+) -> Result<PlatformRevenueTotals, ApiError> {
+    let mut redis_connection = redis
+        .connect()
+        .await
+        .internal_context("connecting to redis")?;
+    let cache_key = redis
+        .key()
+        .entity(PLATFORM_REVENUE_TOTALS_CACHE_NAMESPACE, "all");
+
+    if let Some(cached) = redis_connection
+        .get_deserialized::<PlatformRevenueTotals>(&cache_key)
+        .await
+        .internal_context("getting cached platform revenue totals")?
+    {
+        return Ok(cached);
+    }
+
+    let all_time = sqlx::query!(
+        "
+        SELECT SUM(amount) from payouts_values
+        ",
+    )
+    .fetch_optional(pool)
+    .await
+    .internal_context("fetching all time payouts from database")?
+    .and_then(|x| x.sum)
+    .unwrap_or(Decimal::ZERO);
+
+    let all_time_available = sqlx::query!(
+        "
+        SELECT SUM(amount) from payouts_values WHERE date_available <= NOW()
+        ",
+    )
+    .fetch_optional(pool)
+    .await
+    .internal_context("fetching all available from database")?
+    .and_then(|x| x.sum)
+    .unwrap_or(Decimal::ZERO);
+
+    let totals = PlatformRevenueTotals {
+        all_time,
+        all_time_available,
+    };
+
+    redis_connection
+        .set_serialized(
+            &cache_key,
+            &totals,
+            Some(PLATFORM_REVENUE_TOTALS_CACHE_TTL_SECONDS),
+        )
+        .await
+        .internal_context("caching platform revenue totals")?;
+
+    Ok(totals)
 }

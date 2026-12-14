@@ -638,6 +638,15 @@ const messages = defineMessages({
 		id: 'settings.account.email.field.placeholder',
 		defaultMessage: 'Enter your email address...',
 	},
+	emailConfirmationSentTitle: {
+		id: 'settings.account.email.confirmation-sent.title',
+		defaultMessage: 'Check your inbox',
+	},
+	emailConfirmationSentText: {
+		id: 'settings.account.email.confirmation-sent.text',
+		defaultMessage:
+			'We sent a confirmation link to {email}. Your account email will change once you open it.',
+	},
 	saveEmailButton: {
 		id: 'settings.account.email.action.save',
 		defaultMessage: 'Save email',
@@ -888,7 +897,7 @@ const modal_confirm = ref()
 const email = ref(auth.value.user.email)
 
 async function openChangeEmail() {
-	if (!(await ensurePrivileged(Boolean(auth.value.user.email)))) return
+	if (!(await ensurePrivileged())) return
 	changeEmailModal.value.show()
 }
 
@@ -916,9 +925,13 @@ async function saveEmail() {
 					email: email.value,
 				},
 			})
-		}, Boolean(auth.value.user.email))
+		})
 		changeEmailModal.value.hide()
-		await useAuth(auth.value.token)
+		addNotification({
+			title: formatMessage(messages.emailConfirmationSentTitle),
+			text: formatMessage(messages.emailConfirmationSentText, { email: email.value }),
+			type: 'success',
+		})
 	} catch (err) {
 		if (!isReauthCancelled(err)) {
 			addNotification({

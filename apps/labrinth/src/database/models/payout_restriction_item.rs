@@ -49,6 +49,34 @@ impl DBPayoutRestriction {
         Ok(result.rows_affected() > 0)
     }
 
+    /// Soft-restricts payouts for a user, leaving an existing hard
+    /// restriction untouched. Returns `true` if the soft restriction was
+    /// applied.
+    pub async fn soft_restrict<'a, E>(
+        user_id: DBUserId,
+        exec: E,
+    ) -> Result<bool>
+    where
+        E: crate::database::Executor<'a, Database = sqlx::Postgres>,
+    {
+        let result = sqlx::query!(
+            r#"
+            INSERT INTO payout_restrictions (user_id, restriction)
+            VALUES ($1, $2)
+            ON CONFLICT (user_id) DO UPDATE
+            SET restriction = EXCLUDED.restriction
+            WHERE payout_restrictions.restriction <> 'hard'
+            "#,
+            user_id as DBUserId,
+            PayoutRestriction::Soft.as_str(),
+        )
+        .execute(exec)
+        .await
+        .context("soft-restricting payouts")?;
+
+        Ok(result.rows_affected() > 0)
+    }
+
     pub async fn upsert<'a, E>(
         user_id: DBUserId,
         restriction: PayoutRestriction,

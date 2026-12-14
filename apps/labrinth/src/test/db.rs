@@ -25,6 +25,16 @@ pub mod pat {
     pub const ENEMY: Pat = Pat("mrp_patenemy");
 }
 
+/// Dummy session tokens, which act as a logged in user.
+#[allow(missing_docs, reason = "self-explanatory")]
+pub mod session {
+    pub const ADMIN: &str = "mra_sessionadmin";
+    pub const MODERATOR: &str = "mra_sessionmoderator";
+    pub const USER: &str = "mra_sessionuser";
+    pub const FRIEND: &str = "mra_sessionfriend";
+    pub const ENEMY: &str = "mra_sessionenemy";
+}
+
 /// See [`AppendPat::append_pat`].
 pub trait AppendPat {
     /// Appends a [`Pat`] authorization token to an
@@ -125,7 +135,7 @@ pub async fn add_minecraft_meta_dummy_data(db: &PgPool) -> Result<()> {
 ///
 /// Errors if the fixture could not be applied.
 pub async fn add_dummy_data(db: &PgPool) -> Result<()> {
-    // Fixture SQL only substitutes numeric values and hard-coded, quote-free PATs.
+    // Fixture SQL only substitutes numeric values and hard-coded, quote-free tokens.
     db.execute(AssertSqlSafe(
         include_str!("../../fixtures/dummy_data.sql")
             //
@@ -143,6 +153,12 @@ pub async fn add_dummy_data(db: &PgPool) -> Result<()> {
             .replace("{{pat::USER}}", pat::USER.0)
             .replace("{{pat::FRIEND}}", pat::FRIEND.0)
             .replace("{{pat::ENEMY}}", pat::ENEMY.0)
+            //
+            .replace("{{session::ADMIN}}", session::ADMIN)
+            .replace("{{session::MODERATOR}}", session::MODERATOR)
+            .replace("{{session::USER}}", session::USER)
+            .replace("{{session::FRIEND}}", session::FRIEND)
+            .replace("{{session::ENEMY}}", session::ENEMY)
             //
             .replace(
                 "{{all_scopes}}",

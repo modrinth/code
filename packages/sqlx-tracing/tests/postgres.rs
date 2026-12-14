@@ -18,7 +18,7 @@ struct PostgresContainer {
 
 impl PostgresContainer {
     async fn create() -> Self {
-        let container = GenericImage::new("postgres", "15-alpine")
+        let container = GenericImage::new("postgres", "19-trixie")
             .with_wait_for(WaitFor::message_on_stderr(
                 "database system is ready to accept connections",
             ))

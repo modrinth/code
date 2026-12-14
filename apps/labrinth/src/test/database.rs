@@ -30,12 +30,12 @@ pub const USER_USER_ID_PARSED: i64 = 3;
 pub const FRIEND_USER_ID_PARSED: i64 = 4;
 pub const ENEMY_USER_ID_PARSED: i64 = 5;
 
-// These are full-scoped PATs- as if the user was logged in (including illegal scopes).
-pub const ADMIN_USER_PAT: Option<&str> = Some("mrp_patadmin");
-pub const MOD_USER_PAT: Option<&str> = Some("mrp_patmoderator");
-pub const USER_USER_PAT: Option<&str> = Some("mrp_patuser");
-pub const FRIEND_USER_PAT: Option<&str> = Some("mrp_patfriend");
-pub const ENEMY_USER_PAT: Option<&str> = Some("mrp_patenemy");
+// These are session tokens, as if the user was logged in. Privileged actions only accept sessions.
+pub const ADMIN_USER_PAT: Option<&str> = Some(super::db::session::ADMIN);
+pub const MOD_USER_PAT: Option<&str> = Some(super::db::session::MODERATOR);
+pub const USER_USER_PAT: Option<&str> = Some(super::db::session::USER);
+pub const FRIEND_USER_PAT: Option<&str> = Some(super::db::session::FRIEND);
+pub const ENEMY_USER_PAT: Option<&str> = Some(super::db::session::ENEMY);
 
 const TEMPLATE_DATABASE_NAME: &str = "labrinth_tests_template";
 
