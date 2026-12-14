@@ -4,9 +4,12 @@ import {
 	EditIcon,
 	EyeIcon,
 	InfoIcon,
+	PlusIcon,
 	RotateCounterClockwiseIcon,
+	SearchIcon,
 	ShirtIcon,
 	SpinnerIcon,
+	UploadIcon,
 	WindowsIcon,
 } from '@modrinth/assets'
 import {
@@ -17,8 +20,10 @@ import {
 	injectAuth,
 	injectModrinthClient,
 	injectNotificationManager,
+	Input,
 	SkinPreviewRenderer,
 	Toggle,
+	useFileDropTarget,
 	useVIntl,
 } from '@modrinth/ui'
 import { arrayBufferToBase64 } from '@modrinth/utils'
@@ -34,7 +39,6 @@ import { handleSevereError } from '@/composables/use-error.js'
 import { injectMinecraftAccounts } from '@/features/minecraft-accounts/context'
 import { deleteLegacySkinPreviewStorage } from '@/features/skins/legacy-preview-storage'
 import { check_reachable, get_default_user, login as login_flow, users } from '@/helpers/auth'
-import { listenNativeDragDrop, type NativeDragDropEvent } from '@/helpers/native-drag-drop'
 import type { Cape, Skin, SkinTextureUrl } from '@/helpers/skins.ts'
 import {
 	equip_skin,
@@ -63,11 +67,6 @@ useRootBreadcrumb({
 	to: '/skins',
 	visual: { type: 'icon', component: ShirtIcon },
 })
-
-type UnlistenFn = () => void
-type VirtualSkinSectionListExpose = {
-	getAddSkinButtonElement: () => HTMLElement | null | undefined
-}
 
 const PENDING_SKIN_REFRESH_DELAY_MS = 11_000
 const DEFAULT_SKIN_SECTION_SORT_ORDER = ['Default skins', 'Modrinth Pride']
@@ -211,11 +210,24 @@ const messages = defineMessages({
 		id: 'app.skins.sign-in.button',
 		defaultMessage: 'Sign in to Microsoft',
 	},
+	newSkinButton: {
+		id: 'app.skins.new-skin-button',
+		defaultMessage: 'New skin',
+	},
+	searchPlaceholder: {
+		id: 'app.skins.search-placeholder',
+		defaultMessage: 'Search skins',
+	},
+	dropToAddSkin: {
+		id: 'app.skins.drop-to-add',
+		defaultMessage: 'Drop a skin file to add it',
+	},
 })
 
 const editSkinModal = useTemplateRef('editSkinModal')
 const addSkinFileInput = useTemplateRef<HTMLInputElement>('addSkinFileInput')
-const skinSectionList = useTemplateRef<VirtualSkinSectionListExpose>('skinSectionList')
+const skinDropTarget = useTemplateRef<HTMLElement>('skinDropTarget')
+const skinSearch = ref('')
 
 const { formatMessage } = useVIntl()
 const notifications = injectNotificationManager()
@@ -357,11 +369,7 @@ const hasPendingSkinChange = computed(
 
 let userCheckInterval: number | null = null
 let pendingSkinRefreshTimeout: number | null = null
-let unlistenAddSkinDragDrop: UnlistenFn | null = null
 let isUnmounted = false
-
-const isDraggingSkinFile = ref(false)
-const isAddSkinButtonDragActive = ref(false)
 
 const deleteSkinModal = ref()
 const skinToDelete = ref<Skin | null>(null)
@@ -851,127 +859,29 @@ async function onAddSkinFileInputChange(e: Event) {
 	}
 }
 
-function isSkinImagePath(path: string) {
-	return path.toLowerCase().endsWith('.png')
+function isSkinImageName(name: string) {
+	return name.toLowerCase().endsWith('.png')
 }
 
-function isSkinFileDrag(event: DragEvent) {
-	const items = Array.from(event.dataTransfer?.items ?? [])
-	const files = Array.from(event.dataTransfer?.files ?? [])
-
-	return (
-		items.some((item) => item.kind === 'file' && item.type === 'image/png') ||
-		files.some((file) => file.type === 'image/png' || isSkinImagePath(file.name))
-	)
-}
-
-function isPositionOverAddSkinButton(position: { x: number; y: number }) {
-	const element = skinSectionList.value?.getAddSkinButtonElement()
-
-	if (!element) {
-		return false
-	}
-
-	const { x, y } = position
-	const rect = element.getBoundingClientRect()
-
-	return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
-}
-
-async function handleAddSkinNativeDragDrop(event: NativeDragDropEvent) {
-	if (isSkinManagementReadOnly.value) return
-
-	if (event.type === 'leave') {
-		isDraggingSkinFile.value = false
-		isAddSkinButtonDragActive.value = false
-		return
-	}
-
-	if (event.type === 'enter') {
-		isDraggingSkinFile.value = event.paths.some(isSkinImagePath)
-	}
-
-	if (event.type === 'enter' || event.type === 'over') {
-		isAddSkinButtonDragActive.value =
-			isDraggingSkinFile.value && isPositionOverAddSkinButton(event.position)
-		return
-	}
-
-	const hasSkinPath = event.paths.some(isSkinImagePath)
-	const shouldUpload =
-		(isDraggingSkinFile.value || hasSkinPath) && isPositionOverAddSkinButton(event.position)
-
-	isDraggingSkinFile.value = false
-	isAddSkinButtonDragActive.value = false
-
-	if (!shouldUpload) {
-		return
-	}
-
-	const skinPath = event.paths.find(isSkinImagePath)
-
-	if (!skinPath) {
-		return
-	}
-
-	try {
-		const data = await get_dragged_skin_data(skinPath)
-		await processSkinFileBuffer(data)
-	} catch (error) {
+const { isDragging: isDraggingSkinFile, dropTargetProps: skinDropTargetProps } = useFileDropTarget({
+	target: skinDropTarget,
+	disabled: isSkinManagementReadOnly,
+	async onFiles(files) {
+		const file = files.find((file) => file.type === 'image/png' || isSkinImageName(file.name))
+		if (file) await processSkinFileBuffer(await file.arrayBuffer())
+	},
+	async onLocalFiles(files) {
+		const file = files.find((file) => isSkinImageName(file.path))
+		if (file) await processSkinFileBuffer(await get_dragged_skin_data(file.path))
+	},
+	onError(error) {
 		addNotification({
 			title: formatMessage(messages.droppedFileErrorTitle),
 			text: getErrorMessage(error) || formatMessage(messages.droppedFileErrorText),
 			type: 'error',
 		})
-	}
-}
-
-function onAddSkinDragOver(event: DragEvent) {
-	if (isSkinManagementReadOnly.value) return
-
-	if (!isSkinFileDrag(event)) {
-		return
-	}
-
-	isAddSkinButtonDragActive.value = true
-}
-
-function onAddSkinDragLeave() {
-	if (isSkinManagementReadOnly.value) return
-
-	isAddSkinButtonDragActive.value = false
-}
-
-async function onAddSkinDrop(event: DragEvent) {
-	if (isSkinManagementReadOnly.value) return
-
-	isAddSkinButtonDragActive.value = false
-
-	const file = Array.from(event.dataTransfer?.files ?? []).find(
-		(file) => file.type === 'image/png' || isSkinImagePath(file.name),
-	)
-
-	if (!file) {
-		return
-	}
-
-	await processSkinFileBuffer(await file.arrayBuffer())
-}
-
-async function setupAddSkinDragDropListener() {
-	try {
-		const unlisten = await listenNativeDragDrop(handleAddSkinNativeDragDrop)
-
-		if (isUnmounted) {
-			unlisten()
-			return
-		}
-
-		unlistenAddSkinDragDrop = unlisten
-	} catch (error) {
-		handleError(error as Error)
-	}
-}
+	},
+})
 
 async function processSkinFileBuffer(buffer: Uint8Array | ArrayBuffer) {
 	if (isSkinManagementReadOnly.value) return
@@ -999,18 +909,10 @@ watch(selectedSkin, () => {
 	earsFeaturesEnabled.value = true
 })
 
-watch(isSkinManagementReadOnly, (readOnly) => {
-	if (readOnly) {
-		isDraggingSkinFile.value = false
-		isAddSkinButtonDragActive.value = false
-	}
-})
-
 onMounted(() => {
 	window.addEventListener('offline', onOffline)
 	window.addEventListener('online', onOnline)
 	userCheckInterval = window.setInterval(checkUserChanges, 250)
-	void setupAddSkinDragDropListener()
 	deleteLegacySkinPreviewStorage()
 })
 
@@ -1026,11 +928,6 @@ onUnmounted(() => {
 	if (pendingSkinRefreshTimeout !== null) {
 		window.clearTimeout(pendingSkinRefreshTimeout)
 		pendingSkinRefreshTimeout = null
-	}
-
-	if (unlistenAddSkinDragDrop) {
-		unlistenAddSkinDragDrop()
-		unlistenAddSkinDragDrop = null
 	}
 })
 
@@ -1243,26 +1140,62 @@ await loadSkins()
 			</div>
 		</div>
 
-		<div class="pt-2">
+		<div
+			ref="skinDropTarget"
+			class="relative flex flex-col gap-4"
+			@dragenter="skinDropTargetProps.onDragenter"
+			@dragover="skinDropTargetProps.onDragover"
+			@dragleave="skinDropTargetProps.onDragleave"
+			@drop="skinDropTargetProps.onDrop"
+		>
+			<div class="flex items-center gap-3">
+				<Input
+					v-model="skinSearch"
+					:icon="SearchIcon"
+					type="text"
+					autocomplete="off"
+					:spellcheck="false"
+					size="medium"
+					wrapper-class="min-w-0 flex-1 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+					input-class="!text-sm"
+					clearable
+					:clear-label="formatMessage(commonMessages.clearButton)"
+					:aria-label="formatMessage(messages.searchPlaceholder)"
+					:placeholder="formatMessage(messages.searchPlaceholder)"
+				/>
+				<Button
+					type="colored"
+					color="brand"
+					size="lg"
+					:disabled="isSkinManagementReadOnly"
+					@click="openAddSkinFileBrowser"
+				>
+					<PlusIcon aria-hidden="true" />
+					{{ formatMessage(messages.newSkinButton) }}
+				</Button>
+			</div>
 			<VirtualSkinSectionList
-				ref="skinSectionList"
 				:saved-skins="savedSkins"
 				:default-skin-sections="defaultSkinSections"
 				:capes="capes"
 				:is-skin-selected="isSkinSelected"
 				:is-skin-active="isSkinActive"
-				:is-add-skin-button-drag-active="isAddSkinButtonDragActive"
+				:search="skinSearch"
 				:read-only="isSkinManagementReadOnly"
 				@select="changeSkin"
 				@edit="(skin, event) => editSkinModal?.show(event, skin)"
 				@delete="confirmDeleteSkin"
 				@reorder-saved-skins="reorderSavedSkins"
-				@add-skin="openAddSkinFileBrowser"
-				@add-skin-dragenter="onAddSkinDragOver"
-				@add-skin-dragover="onAddSkinDragOver"
-				@add-skin-dragleave="onAddSkinDragLeave"
-				@add-skin-drop="onAddSkinDrop"
 			/>
+			<div
+				v-if="isDraggingSkinFile"
+				class="pointer-events-none absolute -inset-3 z-10 flex items-center justify-center rounded-[20px] border-2 border-dashed border-brand bg-bg/80"
+			>
+				<div class="flex flex-col items-center gap-2 text-contrast">
+					<UploadIcon class="size-12" />
+					<p class="m-0 text-xl font-semibold">{{ formatMessage(messages.dropToAddSkin) }}</p>
+				</div>
+			</div>
 		</div>
 
 		<div v-if="!currentUser" class="sticky bottom-6 z-20 col-span-full">

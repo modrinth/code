@@ -3611,12 +3611,6 @@
   "app.sidebar.playing-as": {
     "message": "Playing as"
   },
-  "app.skins.add-button": {
-    "message": "Add skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Drag and drop"
-  },
   "app.skins.apply-button": {
     "message": "Apply"
   },
@@ -3637,6 +3631,9 @@
   },
   "app.skins.demo.title": {
     "message": "Editing with a demo account"
+  },
+  "app.skins.drop-to-add": {
+    "message": "Drop a skin file to add it"
   },
   "app.skins.dropped-file-error.text": {
     "message": "Failed to read the dropped file."
@@ -3701,6 +3698,9 @@
   "app.skins.modal.upload-skin-first-tooltip": {
     "message": "Upload a skin first!"
   },
+  "app.skins.new-skin-button": {
+    "message": "New skin"
+  },
   "app.skins.preview.edit-button": {
     "message": "Edit skin"
   },
@@ -3718,6 +3718,9 @@
   },
   "app.skins.reorder-error.title": {
     "message": "Failed to reorder skins"
+  },
+  "app.skins.search-placeholder": {
+    "message": "Search skins"
   },
   "app.skins.section.builders-and-biomes": {
     "message": "Builders & Biomes"
