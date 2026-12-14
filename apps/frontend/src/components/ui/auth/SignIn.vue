@@ -42,7 +42,13 @@
 					:aria-describedby="twoFactorError ? 'two-factor-error' : undefined"
 					@complete="begin2FASignIn"
 				/>
-				<Admonition v-if="twoFactorError" id="two-factor-error" type="critical" role="alert">
+				<Admonition
+					v-if="twoFactorError"
+					id="two-factor-error"
+					class="shadow-none"
+					type="critical"
+					role="alert"
+				>
 					{{ formatMessage(messages.twoFactorIncorrect) }}
 				</Admonition>
 			</div>

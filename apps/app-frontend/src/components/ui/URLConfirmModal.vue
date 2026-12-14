@@ -60,6 +60,7 @@ async function install() {
 				:banner="project.featured_gallery ?? undefined"
 				:color="project.color ?? undefined"
 				layout="list"
+				no-shadow
 				class="project-card"
 			/>
 			<div class="button-row">

@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "התעלם"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "בדוק פרטים"
+  },
   "app.action-bar.install.open-instance": {
     "message": "הצג התקנה"
   },
@@ -521,9 +524,6 @@
   "app.home.jump-back-in.title": {
     "message": "קפוץ פנימה"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "הצג התקנה"
-  },
   "app.hosting.update-required.description": {
     "message": "עליך לעדכן בכדי להשתמש ב- Modrinth Hosting דרך אפליקציית ה Modrinth"
   },
@@ -590,17 +590,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "מריץ מעבדי טעינה"
   },
-  "app.instance.action.add-content": {
-    "message": "להוסיף תוכן"
-  },
-  "app.instance.action.copy-path": {
-    "message": "להעתיק שביל"
-  },
   "app.instance.action.edit": {
     "message": "לערוך"
-  },
-  "app.instance.action.open-folder": {
-    "message": "לפתוח תיקייה"
   },
   "app.instance.action.play": {
     "message": "להתחיל"
@@ -658,6 +649,9 @@
   },
   "app.instance.admonitions.shared-instance.removed-label": {
     "message": "הוסר"
+  },
+  "app.instance.admonitions.shared-instance.restored-body": {
+    "message": "מופע זה שוחזר מהגרסה האחרונה שדחפת. כל דבר שעדיין לא דחפת, כמו שינויי תצורה או תוכן בהתקנה האחרת שלך, אינו כלול."
   },
   "app.instance.admonitions.shared-instance.review-admonition-header": {
     "message": "קדם עדכון"
@@ -992,20 +986,29 @@
   "app.java-selector.browse": {
     "message": "עיון"
   },
+  "app.java-selector.copy-path": {
+    "message": "העתק מיקום"
+  },
   "app.java-selector.detect": {
     "message": "זהה"
+  },
+  "app.java-selector.edit-path": {
+    "message": "עריכת נתיב"
   },
   "app.java-selector.installing": {
     "message": "מתקין..."
   },
+  "app.java-selector.invalid": {
+    "message": "לא תקין"
+  },
   "app.java-selector.path.placeholder": {
     "message": "/path/to/java"
   },
+  "app.java-selector.valid": {
+    "message": "בתוקף"
+  },
   "app.library.actions.label": {
     "message": "פעולות ספרייה"
-  },
-  "app.library.context-menu.create-instance": {
-    "message": "העתק חדש"
   },
   "app.library.filter.add": {
     "message": "הוספת מסנן"
@@ -1015,6 +1018,9 @@
   },
   "app.library.filter.game-version": {
     "message": "גרסת משחק"
+  },
+  "app.library.filter.install-state.installed": {
+    "message": "מותקן"
   },
   "app.library.filter.instance-type": {
     "message": "סוג העתק"
@@ -1039,6 +1045,18 @@
   },
   "app.library.filter.owner.me": {
     "message": "את/ה"
+  },
+  "app.library.filter.owner.others": {
+    "message": "אחרים"
+  },
+  "app.library.filter.sharing": {
+    "message": "שיתוף"
+  },
+  "app.library.filter.sharing.not-shared": {
+    "message": "לא משותף"
+  },
+  "app.library.filter.sharing.shared": {
+    "message": "שותף"
   },
   "app.library.group-by.custom-group": {
     "message": "קבוצה מותאמת אישית"
@@ -1157,9 +1175,6 @@
   "app.library.instance-hidden.title": {
     "message": "מוסתר מהספרייה"
   },
-  "app.library.instance.action.add-content": {
-    "message": "הוסף תוכן"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "הוסף למועדפים"
   },
@@ -1201,9 +1216,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "בטל פרסום ועזוב"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "ראה התקן"
   },
   "app.library.instance.actions.label": {
     "message": "פעולות התקן"
@@ -1256,6 +1268,9 @@
   "app.library.instance.stop": {
     "message": "עצור"
   },
+  "app.library.leave-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, one {תאבד גישה למופע משותף זה והוא יוסר מהספרייה שלך. תזדקק להזמנה חדשה כדי להצטרף אליו שוב.} other {תאבד גישה למופעים משותפים אלה והם יוסרו מהספרייה שלך. תזדקק להזמנה חדשה כדי להצטרף אליהם שוב.}}"
+  },
   "app.library.search.no-results.title": {
     "message": "שום התקן מתאים לחיפוש שלך."
   },
@@ -1306,6 +1321,9 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-body": {
     "message": "{unpublishCount, plural, one {המופע המשותף # שבבעלותך יימחק משרתי Modrinth, ואנשים המשתמשים בו} other {המופעים המשותפים # שבבעלותך יימחקו משרתי Modrinth, ואנשים המשתמשים בהם}} יפסיקו לקבל עדכונים. {leaveCount, plural, one {תאבד גישה למופע המשותף השני ותצטרך הזמנה חדשה כדי להצטרף אליו מחדש.} other {תאבד גישה ל-# המופעים המשותפים האחרים ותצטרך הזמנה חדשה כדי להצטרף אליהם מחדש.}} כולם יוסרו מהספרייה שלך."
+  },
+  "app.library.unpublish-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, one {פעולה זו מוחקת את המופע המשותף משרתי Modrinth. אנשים המשתמשים בו באפליקציית Modrinth יפסיקו לקבל עדכונים, והוא יוסר מהספרייה שלך.} other {פעולה זו מוחקת את המופעים המשותפים הללו משרתי Modrinth. אנשים המשתמשים בהם באפליקציית Modrinth יפסיקו לקבל עדכונים, והם יוסרו מהספרייה שלך.}}"
   },
   "app.modal.install-to-play.additional-context": {
     "message": "הוספת הקשר"
@@ -1381,6 +1399,9 @@
   },
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "התקן משותף זה מכיל קבצים שאינם מפורסמים ב-Modrinth. אנו ממליצים בחום להתקין קבצים אך ורק ממקורות שאתם סומכים עליהם."
+  },
+  "app.modal.install-to-play.unavailable-description": {
+    "message": "לא ניתן להוריד כרגע את גרסת המוד-חבילת שבה משתמש שרת זה. ייתכן שהיא לא פורסמה או נמצאת בבדיקה. נסה שוב מאוחר יותר, או צור קשר עם בעל השרת."
   },
   "app.modal.install-to-play.unknown-files-description": {
     "message": "שרת חבילת מודים זה מכיל קבצים שאינם מפורסמים ב-Modrinth. אנו ממליצים בחום להתקין קבצים אך ורק ממקורות שאתם סומכים עליהם."
@@ -1529,12 +1550,6 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "גרור כדי לשנות גודל"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "התקן זה ננעל"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "ראה התקן"
-  },
   "app.restarting": {
     "message": "מפעיל מחדש..."
   },
@@ -1577,8 +1592,20 @@
   "app.screenshots.group.date": {
     "message": "תאריך"
   },
+  "app.screenshots.group.instance": {
+    "message": "התקנה"
+  },
+  "app.screenshots.group.new": {
+    "message": "קבוצה חדשה"
+  },
+  "app.screenshots.group.this-month": {
+    "message": "חודש זה"
+  },
   "app.screenshots.group.today": {
     "message": "היום"
+  },
+  "app.screenshots.group.ungrouped": {
+    "message": "לא מקובץ"
   },
   "app.screenshots.group.yesterday": {
     "message": "אתמול"
@@ -1586,11 +1613,32 @@
   "app.screenshots.more-actions": {
     "message": "פעולות נוספות"
   },
+  "app.screenshots.search": {
+    "message": "חיפוש"
+  },
+  "app.screenshots.selection.export-zip": {
+    "message": "ייצוא ZIP"
+  },
   "app.screenshots.selection.global-export-filename": {
     "message": "צילומי_מסך.zip"
   },
+  "app.screenshots.sort-by": {
+    "message": "מיין לפי"
+  },
   "app.screenshots.sort.name": {
     "message": "שם"
+  },
+  "app.screenshots.sort.newest": {
+    "message": "החדש ביותר"
+  },
+  "app.screenshots.sort.oldest": {
+    "message": "ישן ביותר"
+  },
+  "app.server-sharing-update.notification.dismiss": {
+    "message": "התעלם"
+  },
+  "app.settings.default-instance-options.fullscreen.title": {
+    "message": "מסך מלא"
   },
   "app.settings.default-instance-options.height.placeholder": {
     "message": "הכנס גובה..."
@@ -1640,17 +1688,47 @@
   "app.settings.game-options.category.chat.label": {
     "message": "צ'אט"
   },
+  "app.settings.game-options.category.controls.label": {
+    "message": "הצג גם"
+  },
   "app.settings.game-options.category.language.description": {
     "message": "שפת משחק"
   },
   "app.settings.game-options.category.language.label": {
     "message": "שפה"
   },
+  "app.settings.game-options.category.online.label": {
+    "message": "מקוון"
+  },
+  "app.settings.game-options.category.video.label": {
+    "message": "סרטון"
+  },
   "app.settings.game-options.choice.all": {
     "message": "הכל"
   },
+  "app.settings.game-options.choice.balanced": {
+    "message": "מאוזן"
+  },
   "app.settings.game-options.choice.chat": {
     "message": "צ'אט"
+  },
+  "app.settings.game-options.choice.constant": {
+    "message": "קבוע"
+  },
+  "app.settings.game-options.choice.crosshair": {
+    "message": "כוונת"
+  },
+  "app.settings.game-options.choice.custom": {
+    "message": "מותאם אישית"
+  },
+  "app.settings.game-options.choice.decreased": {
+    "message": "ירידה"
+  },
+  "app.settings.game-options.choice.default": {
+    "message": "ברירת המחדל"
+  },
+  "app.settings.game-options.choice.fabulous": {
+    "message": "נהדר"
   },
   "app.settings.game-options.choice.fancy": {
     "message": "מפואר"
@@ -1661,8 +1739,14 @@
   "app.settings.game-options.choice.fast": {
     "message": "מהיר"
   },
+  "app.settings.game-options.choice.frequent": {
+    "message": "שכיח"
+  },
   "app.settings.game-options.choice.hidden": {
     "message": "מוסתר"
+  },
+  "app.settings.game-options.choice.hotbar": {
+    "message": "סרגל כלים"
   },
   "app.settings.game-options.choice.left": {
     "message": "שמאל"
@@ -1670,17 +1754,41 @@
   "app.settings.game-options.choice.limited": {
     "message": "מוגבל"
   },
+  "app.settings.game-options.choice.max-fps": {
+    "message": "מקס FPS"
+  },
+  "app.settings.game-options.choice.maximum": {
+    "message": "מרבי"
+  },
+  "app.settings.game-options.choice.minimal": {
+    "message": "מינימלי"
+  },
+  "app.settings.game-options.choice.minimum": {
+    "message": "מינימלי"
+  },
+  "app.settings.game-options.choice.nearby": {
+    "message": "בקרבת מקום"
+  },
   "app.settings.game-options.choice.never": {
     "message": "אף פעם"
   },
   "app.settings.game-options.choice.none": {
     "message": "ללא"
   },
+  "app.settings.game-options.choice.normal": {
+    "message": "רגיל"
+  },
   "app.settings.game-options.choice.off": {
     "message": "כבוי"
   },
   "app.settings.game-options.choice.on": {
     "message": "פעיל"
+  },
+  "app.settings.game-options.choice.opengl": {
+    "message": "OpenGL"
+  },
+  "app.settings.game-options.choice.pause": {
+    "message": "תפריט עצירה"
   },
   "app.settings.game-options.choice.right": {
     "message": "ימין"
@@ -1691,8 +1799,32 @@
   "app.settings.game-options.choice.shown": {
     "message": "מוצג"
   },
+  "app.settings.game-options.choice.system": {
+    "message": "מערכת"
+  },
   "app.settings.game-options.choice.tiny": {
     "message": "קטן"
+  },
+  "app.settings.game-options.choice.vulkan": {
+    "message": "Vulkan"
+  },
+  "app.settings.game-options.keybind.key.arrow-down": {
+    "message": "חץ מטה"
+  },
+  "app.settings.game-options.keybind.key.arrow-left": {
+    "message": "חץ שמאלה"
+  },
+  "app.settings.game-options.keybind.key.arrow-up": {
+    "message": "חץ למעלה"
+  },
+  "app.settings.game-options.keybind.key.backspace": {
+    "message": "מחיקה אחורה"
+  },
+  "app.settings.game-options.keybind.key.caps-lock": {
+    "message": "Caps lock"
+  },
+  "app.settings.game-options.keybind.key.delete": {
+    "message": "מחק"
   },
   "app.settings.game-options.keybind.key.end": {
     "message": "סיום"
@@ -1700,14 +1832,47 @@
   "app.settings.game-options.keybind.key.enter": {
     "message": "Enter"
   },
+  "app.settings.game-options.keybind.key.escape": {
+    "message": "ברח"
+  },
   "app.settings.game-options.keybind.key.home": {
     "message": "בית"
+  },
+  "app.settings.game-options.keybind.key.insert": {
+    "message": "הוספה"
+  },
+  "app.settings.game-options.keybind.key.left-alt": {
+    "message": "Alt שמאלי"
+  },
+  "app.settings.game-options.keybind.key.left-control": {
+    "message": "Ctrl שמאלי"
+  },
+  "app.settings.game-options.keybind.key.left-shift": {
+    "message": "Shift שמאלי"
+  },
+  "app.settings.game-options.keybind.key.left-super": {
+    "message": "Super שמאלי"
   },
   "app.settings.game-options.keybind.key.menu": {
     "message": "תפריט"
   },
+  "app.settings.game-options.keybind.key.num-lock": {
+    "message": "Num Lock"
+  },
+  "app.settings.game-options.keybind.key.page-down": {
+    "message": "Page Down"
+  },
+  "app.settings.game-options.keybind.key.page-up": {
+    "message": "דיפדוף מעלה"
+  },
   "app.settings.game-options.keybind.key.pause": {
     "message": "השהה"
+  },
+  "app.settings.game-options.keybind.key.right-alt": {
+    "message": "Alt ימני"
+  },
+  "app.settings.game-options.keybind.key.right-control": {
+    "message": "Ctrl ימני"
   },
   "app.settings.game-options.keybind.key.space": {
     "message": "רווח"
@@ -1718,11 +1883,32 @@
   "app.settings.game-options.keybind.modifier.alt": {
     "message": "Alt"
   },
+  "app.settings.game-options.keybind.modifier.command": {
+    "message": "פקודה"
+  },
   "app.settings.game-options.keybind.modifier.control": {
     "message": "Ctrl"
   },
   "app.settings.game-options.keybind.modifier.shift": {
     "message": "Shift"
+  },
+  "app.settings.game-options.keybind.modifier.super": {
+    "message": "סופר"
+  },
+  "app.settings.game-options.keybind.mouse.left": {
+    "message": "לחצן עכבר שמאלי"
+  },
+  "app.settings.game-options.setting.anisotropy.label": {
+    "message": "אניזוטרופיה"
+  },
+  "app.settings.game-options.setting.auto-jump.label": {
+    "message": "קפיצה אוטומטית"
+  },
+  "app.settings.game-options.setting.blocks-volume.label": {
+    "message": "בלוקים"
+  },
+  "app.settings.game-options.setting.brightness.label": {
+    "message": "בהירות"
   },
   "app.settings.game-options.setting.cape.label": {
     "message": "גלימה"
@@ -1730,23 +1916,143 @@
   "app.settings.game-options.setting.chat-colors.label": {
     "message": "צבעי צ'אט"
   },
+  "app.settings.game-options.setting.chat-delay.label": {
+    "message": "עיכוב צ'אט"
+  },
+  "app.settings.game-options.setting.chat-links.label": {
+    "message": "קישורי אינטרנט"
+  },
+  "app.settings.game-options.setting.chat-scale.label": {
+    "message": "גודל צ'אט"
+  },
+  "app.settings.game-options.setting.chat-width.label": {
+    "message": "רוחב צ'אט"
+  },
+  "app.settings.game-options.setting.clouds.label": {
+    "message": "עננים"
+  },
+  "app.settings.game-options.setting.fullscreen.label": {
+    "message": "מסך מלא"
+  },
+  "app.settings.game-options.setting.graphics.label": {
+    "message": "גרפיקה"
+  },
+  "app.settings.game-options.setting.hat.label": {
+    "message": "כובע"
+  },
+  "app.settings.game-options.setting.jacket.label": {
+    "message": "ג'קט"
+  },
+  "app.settings.game-options.setting.key-attack.label": {
+    "message": "התקפה"
+  },
+  "app.settings.game-options.setting.key-chat.label": {
+    "message": "פתח צ'אט"
+  },
+  "app.settings.game-options.setting.key-command.label": {
+    "message": "פקודה"
+  },
+  "app.settings.game-options.setting.key-friends.label": {
+    "message": "חברים"
+  },
+  "app.settings.game-options.setting.key-hotbar-1.label": {
+    "message": "סרגל כלים 1"
+  },
+  "app.settings.game-options.setting.key-hotbar-2.label": {
+    "message": "סרגל כלים 2"
+  },
+  "app.settings.game-options.setting.key-hotbar-3.label": {
+    "message": "סרגל כלים 3"
+  },
+  "app.settings.game-options.setting.key-hotbar-4.label": {
+    "message": "סרגל כלים 4"
+  },
+  "app.settings.game-options.setting.key-hotbar-5.label": {
+    "message": "סרגל כלים 5"
+  },
+  "app.settings.game-options.setting.key-hotbar-6.label": {
+    "message": "סרגל כלים 6"
+  },
+  "app.settings.game-options.setting.key-hotbar-7.label": {
+    "message": "סרגל כלים 7"
+  },
+  "app.settings.game-options.setting.key-hotbar-8.label": {
+    "message": "סרגל כלים 8"
+  },
+  "app.settings.game-options.setting.key-hotbar-9.label": {
+    "message": "סרגל כלים 9"
+  },
+  "app.settings.game-options.setting.key-inventory.label": {
+    "message": "תיק חפצים"
+  },
   "app.settings.game-options.setting.key-jump.label": {
     "message": "קפיצה"
   },
   "app.settings.game-options.setting.key-sneak.label": {
     "message": "התגנבות"
   },
+  "app.settings.game-options.setting.key-sprint.label": {
+    "message": "ריצה מהירה"
+  },
+  "app.settings.game-options.setting.key-use.label": {
+    "message": "שימוש בפריט"
+  },
+  "app.settings.game-options.setting.language.label": {
+    "message": "שפה"
+  },
+  "app.settings.game-options.setting.main-hand.label": {
+    "message": "יד ראשית"
+  },
   "app.settings.game-options.setting.music-volume.label": {
     "message": "מוזיקה"
+  },
+  "app.settings.game-options.setting.narrator.label": {
+    "message": "קורא מסך"
+  },
+  "app.settings.game-options.setting.particles.label": {
+    "message": "חלקיקים"
+  },
+  "app.settings.game-options.setting.players-volume.label": {
+    "message": "שחקנים"
+  },
+  "app.settings.game-options.setting.subtitles.label": {
+    "message": "כתוביות"
   },
   "app.settings.game-options.setting.ui-volume.label": {
     "message": "ממשק"
   },
+  "app.settings.game-options.setting.vignette.label": {
+    "message": "עמעום שוליים"
+  },
   "app.settings.game-options.setting.vsync.label": {
     "message": "VSync"
   },
+  "app.settings.game-options.setting.weather-volume.label": {
+    "message": "מזג האוויר"
+  },
   "app.settings.operating-system.macos": {
     "message": "macOS"
+  },
+  "app.settings.privacy.ads-consent.intro": {
+    "message": "פרסומות מאפשרות את Modrinth ומממנות תשלומים ליוצרים. השותפים שלנו עשויים לאחסן או לגשת לקובצי Cookie באפליקציה כדי להתאים אישית מודעות ולמדוד ביצועים. באפשרותך לבטל את הסכמתך או לנהל את ההעדפות שלך למטה."
+  },
+  "app.settings.privacy.telemetry.description": {
+    "message": "Modrinth אוספת נתוני ניתוח ושימוש, כגון אילו תכונות נעשה בהן שימוש, כדי לעזור לנו לשפר את האפליקציה. נתונים אלה אינם מקושרים לשם, לדוא\"ל או לחשבון Modrinth שלך. על ידי השבתת אפשרות זו, אתה מבטל את הסכמתך והנתונים שלך לא ייאספו עוד."
+  },
+  "app.settings.privacy.telemetry.title": {
+    "message": "טלמטריה"
+  },
+  "app.settings.resource-management.app-cache.title": {
+    "message": "מטמון אפליקציות"
+  },
+  "app.settings.resource-management.app-directory.modal.current": {
+    "message": "נוכחי"
+  },
+  "app.settings.resource-management.app-directory.modal.new": {
+    "message": "חדש"
+  },
+  "app.settings.resource-management.app-directory.open-folder": {
+    "message": "פתח תיקייה"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "מספר הקבצים שהאפליקציה יכולה להוריד בו זמנית. יש להוריד מספר זה אם ההורדות אינן אמינות בחיבור שלך. נדרש הפעלה מחדש של האפליקציה."
@@ -1754,8 +2060,47 @@
   "app.settings.resource-management.store.cache-limit.unit": {
     "message": "GiB"
   },
+  "app.settings.resource-management.store.clearing": {
+    "message": "מנקה…"
+  },
+  "app.settings.resource-management.store.shared.label": {
+    "message": "שותף"
+  },
+  "app.settings.resource-management.store.unique.label": {
+    "message": "ייחודי"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "אם מישהו באינטרנט או מנהל מבקש ממך להשבית את ארגז החול, ייתכן שהוא מנסה לקבל גישה לנתונים האישיים שלך. לפני השבתתו, ודא שאתה מבין את הסיכונים המפורטים להלן."
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "הוספה"
+  },
+  "app.settings.sandbox.info": {
+    "message": "ארגז החול מבודד את Minecraft, ומגביל את המודים לקבצי המערכת שלך, קובצי .minecraft וכל דבר שאנחנו או שאתה מאפשרים למטה. ייתכן שחלק מהמודים לא יעבדו אם ארגז החול חוסם את הגישה הדרושה להם. <link>למידע נוסף</link>"
+  },
+  "app.settings.sidebar.label.system": {
+    "message": "מערכת"
+  },
+  "app.settings.synced-options.choose-sync-source.command-history-description": {
+    "message": "בחר מאיזה מופע להעתיק את היסטוריית הפקודות שלך. היסטוריה זו משמשת רק לסנכרון הראשוני, ותוכל לערוך אותה מכל מופע לאחר מכן."
+  },
+  "app.settings.synced-options.choose-sync-source.creative-hotbars-description": {
+    "message": "בחר מאיזה מופע להעתיק את סרגלי ה-hotbar הקריאייטיב השמורים שלך. סרגלי hotbar אלה משמשים רק לסנכרון הראשוני, וניתן לערוך אותם מכל מופע לאחר מכן."
+  },
+  "app.settings.synced-options.choose-sync-source.game-settings-description": {
+    "message": "בחר מאיזה מופע להעתיק את הגדרות המשחק שלך. הגדרות אלו משמשות רק לסנכרון הראשוני, ותוכל לערוך אותן מכל מופע לאחר מכן."
+  },
+  "app.settings.synced-options.choose-sync-source.multiplayer-servers-description": {
+    "message": "בחר מאיזה מופע להעתיק את שרתי מרובי המשתתפים שלך. שרתים אלה משמשים רק לסנכרון הראשוני, ותוכל לערוך אותם מכל מופע לאחר מכן."
+  },
+  "app.settings.synced-options.choose-sync-source.retry": {
+    "message": "נסה שוב"
+  },
   "app.settings.synced-options.choose-sync-source.sync": {
     "message": "סנכרן"
+  },
+  "app.settings.synced-options.game-settings.enable-all": {
+    "message": "סנכרן הכל"
   },
   "app.settings.synced-options.game-settings.retry": {
     "message": "נסה שוב"
@@ -1769,11 +2114,23 @@
   "app.settings.synced-options.multiplayer-servers.address": {
     "message": "כתובת השרת"
   },
+  "app.settings.synced-options.multiplayer-servers.filter-offline": {
+    "message": "לא מקוון"
+  },
+  "app.settings.synced-options.multiplayer-servers.filter-online": {
+    "message": "מקוון"
+  },
+  "app.settings.synced-options.multiplayer-servers.status": {
+    "message": "מצב"
+  },
   "app.settings.tabs.appearance": {
     "message": "מראה"
   },
   "app.settings.tabs.behavior": {
     "message": "אופן פעולה"
+  },
+  "app.settings.tabs.features": {
+    "message": "תכונות"
   },
   "app.settings.tabs.java-installations": {
     "message": "התקנות ג'אווה"
@@ -1784,11 +2141,38 @@
   "app.settings.tabs.privacy": {
     "message": "פרטיות"
   },
+  "app.settings.tabs.resources": {
+    "message": "משאבים"
+  },
+  "app.settings.tabs.syncing": {
+    "message": "מסנכרן"
+  },
   "app.settings.tabs.window": {
     "message": "חלון"
   },
+  "app.settings.troubleshooting.report-ad.copied": {
+    "message": "מועתק"
+  },
+  "app.settings.troubleshooting.report-ad.description": {
+    "message": "ראיתם מודעה לא הולמת או פוגענית? העתיקו את הפרטים שלה בזמן שהיא מוצגת ושלחו אותם ל-<support>תמיכה של Modrinth</support>. נבדוק אותה ונסיר אותה."
+  },
+  "app.shared-instance.lock-notice.reason": {
+    "message": "סיבה"
+  },
+  "app.skins.add-button": {
+    "message": "הוסף סקין"
+  },
   "app.skins.apply-button": {
     "message": "החל"
+  },
+  "app.skins.modal.add-skin-button": {
+    "message": "הוסף סקין"
+  },
+  "app.skins.modal.arm-style-slim": {
+    "message": "מרזה"
+  },
+  "app.skins.modal.arm-style-wide": {
+    "message": "רחב"
   },
   "app.skins.modal.cape-fallback-name": {
     "message": "גלימה"
@@ -1802,11 +2186,41 @@
   "app.skins.modal.save-skin-button": {
     "message": "שמור סקין"
   },
+  "app.skins.modal.saving-tooltip": {
+    "message": "שומר..."
+  },
+  "app.skins.modal.texture-section": {
+    "message": "טקסטורה"
+  },
+  "app.skins.preview.edit-button": {
+    "message": "עריכת סקין"
+  },
+  "app.skins.section.modrinth": {
+    "message": "Modrinth"
+  },
+  "app.skins.toggle-ears-features-on": {
+    "message": "הפעל"
+  },
+  "app.sync-instances-update.choose-source.data-packs": {
+    "message": "בחר מאיזה מופע להעתיק את חבילות הנתונים שלך. חבילות אלה משמשות רק לסנכרון הראשוני, ותוכל לערוך אותן מכל מופע לאחר מכן."
+  },
+  "app.sync-instances-update.choose-source.resource-packs": {
+    "message": "בחר מאיזה מופע להעתיק את חבילות המשאבים שלך. חבילות אלו משמשות רק לסנכרון הראשוני, ותוכל לערוך אותן מכל מופע לאחר מכן."
+  },
   "app.synced-content.change.enable-description": {
     "message": "הפעל זאת בכל המופעים המסונכרנים, או רק במופע זה. הפעלתו כאן בלבד תפעיל עקיפות עבור מופע זה."
   },
+  "app.synced-content.delete.override-description": {
+    "message": "ניתן להסיר אותו רק ממופע זה או מכל המופעים המסונכרנים. הסרתו רק ממופע זה תאפשר עקיפות, ומופע זה לא יקבל עוד שינויים מסונכרנים עבור סוגי תוכן אלה."
+  },
+  "app.synced-content.delete.resource-pack-description": {
+    "message": "ניתן להסיר {count, plural, one {אותו} other {אותם}} מהמופע הנוכחי בלבד או מכל המופעים המסונכרנים. הסרה {count, plural, one {שלו} other {שלהם}} מהמופע הנוכחי בלבד תאפשר ביצוע שינויים מותאמים אישית, והמופע הזה לא יקבל עוד עדכונים מסונכרנים של חבילות המשאבים."
+  },
   "app.synced-content.desync.keep": {
     "message": "שמור"
+  },
+  "app.synced-content.desync.remove": {
+    "message": "מחק"
   },
   "app.update-popup.body.download-complete": {
     "message": "Modrinth App v{version} סיימה את תהליך ההורדה. יש לרענן כדי לעדכן עכשיו, או באופן אוטומטי בעת סגירת האפליקציה."
@@ -1852,6 +2266,9 @@
   },
   "app.world.world-item.offline": {
     "message": "לא מקוון"
+  },
+  "content.shared-instance.delete-bulk-body": {
+    "message": "חלק מהפרויקטים שנבחרו הם חלק מהמופע המשותף. מחיקתם משנה רק את העותק המקומי שלך, ועדכוני מופעים משותפים עתידיים עשויים לשחזר או לשנות אותם שוב."
   },
   "content.shared-instance.disable-bulk-body": {
     "message": "חלק מהפרויקטים שנבחרו הם חלק מהמופע המשותף. השבתתם משנה רק את העותק המקומי שלך, ועדכוני מופעים משותפים עתידיים עשויים להפעיל אותם מחדש, לשחזר אותם או לשנות אותם שוב."
@@ -1919,14 +2336,29 @@
   "friends.sign-in-to-add-friends": {
     "message": "אפשר <link>להתחבר לחשבון Modrinth</link> כדי להוסיף חברים ולראות במה הם משחקים!"
   },
+  "installation-settings.advanced.title": {
+    "message": "הגדרות מתקדמות"
+  },
+  "installation-settings.relink-shared-instance.modal.mismatch-body": {
+    "message": "מופע זה משתמש ב-{localLoader} {localGameVersion}, אך המופע המשותף משתמש ב-{loader} {gameVersion}. הפרסום הבא שלך ישנה את המופע המשותף כך שיתאים למופע זה."
+  },
+  "installation-settings.relink-shared-instance.modal.relink-button": {
+    "message": "קשר מחדש"
+  },
   "installation-settings.relink-shared-instance.modal.server-managed": {
     "message": "ההתקנה הזו מנוהלת על ידי שרת, לכן היא לא יכולה להיות מקושרת מחדש."
   },
   "installation-settings.shared-instance.unpublish-description": {
     "message": "הסר את המופע המשותף הזה מ-Modrinth והפסק לשלוח עדכונים לכל מי שמשתמש בו. המופע המקומי שלך לא יושפע."
   },
+  "installation-settings.unlink-shared-instance.modal.admonition-body": {
+    "message": "זה משפיע רק על המופע המקומי שלך. התוכן המותקן שלך יישאר במכשיר זה, והמופע המשותף ואנשים אחרים המשתמשים בו לא יושפעו."
+  },
   "installation-settings.unpublish-shared-instance.modal.admonition-body": {
     "message": "פעולה זו מוחקת את המופע המשותף משרתי Modrinth. אנשים המשתמשים בו באפליקציית Modrinth יפסיקו לקבל עדכונים, אך המופע המקומי שלך והתוכן שלו יישארו במכשיר זה."
+  },
+  "instance.action.repair": {
+    "message": "תיקון"
   },
   "instance.add-server.add-and-play": {
     "message": "הוסף ושחק"
@@ -1985,6 +2417,15 @@
   "instance.settings.sidebar.label.game": {
     "message": "משחק"
   },
+  "instance.settings.sidebar.label.instance": {
+    "message": "התקנה"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "שימוש בהגדרות ברירת המחדל של האפליקציה שלך."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "שימוש בהגדרות מותאמות אישית עבור מופע זה"
+  },
   "instance.settings.tabs.behavior.worlds": {
     "message": "הצג את תפריט העולמות"
   },
@@ -2039,6 +2480,9 @@
   "instance.settings.tabs.general.update-channel.beta": {
     "message": "בטא"
   },
+  "instance.settings.tabs.general.update-channel.release": {
+    "message": "שחרר"
+  },
   "instance.settings.tabs.hooks.post-exit": {
     "message": "לאחר יציאה"
   },
@@ -2077,6 +2521,9 @@
   },
   "instance.settings.tabs.sharing": {
     "message": "שיתוף"
+  },
+  "instance.settings.tabs.synced-options.shared-settings.description": {
+    "message": "הפעל עקיפה כדי להפסיק את הסנכרון עבור מופע זה."
   },
   "instance.settings.tabs.syncing": {
     "message": "מסנכרן"

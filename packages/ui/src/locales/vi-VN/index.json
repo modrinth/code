@@ -5774,6 +5774,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Ứng dụng được ủy quyền"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Máy chủ dùng thử Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Thanh toán và gói đăng ký"
   },
@@ -6712,9 +6721,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Tắt hết"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Không cài đặt"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Không hiển thị lại cảnh báo này"

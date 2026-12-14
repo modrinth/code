@@ -9,13 +9,25 @@ pub const MEDAL_KEY_HEADER: &str = "X-Medal-Access-Key";
 pub const EXTERNAL_NOTIFICATION_KEY_HEADER: &str = "External-Notification-Key";
 pub const SUBSCRIPTIONS_KEY_HEADER: &str = "Modrinth-Subscriptions-Key";
 
+/// Whether a secret from the environment was actually set, rather than left at
+/// its empty or `"none"` default.
+pub fn is_configured_secret(key: &str) -> bool {
+    !key.is_empty() && key != "none"
+}
+
+/// Compares `provided` against the configured secret `key` in constant time.
+/// Never matches when `key` is unconfigured, so an empty value can't pass.
+pub fn secret_matches(provided: &[u8], key: &str) -> bool {
+    is_configured_secret(key) && bool::from(provided.ct_eq(key.as_bytes()))
+}
+
 /// Checks that the header `name` matches `key`, comparing in constant time to
 /// avoid leaking the key through timing side channels.
 fn header_matches_key(ctx: &GuardContext, name: &str, key: &str) -> bool {
     ctx.head()
         .headers()
         .get(name)
-        .is_some_and(|it| it.as_bytes().ct_eq(key.as_bytes()).into())
+        .is_some_and(|it| secret_matches(it.as_bytes(), key))
 }
 
 pub fn admin_key_guard(ctx: &GuardContext) -> bool {

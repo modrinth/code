@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Dateien, die nicht auf Modrinth veröffentlicht werden, werden nicht überprüft."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Mit Sandbox installieren"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Einige Inhalte auf deinem Server konnten nicht analysiert werden und sind möglicherweise von dieser Änderung betroffen."
   },
@@ -4278,13 +4281,13 @@
     "defaultMessage": "Auf GitHub unterstützen"
   },
   "project.about.links.donate.kofi": {
-    "defaultMessage": "Spenden auf Ko-fi"
+    "defaultMessage": "Auf Ko-fi spenden"
   },
   "project.about.links.donate.patreon": {
-    "defaultMessage": "Spenden auf Patreon"
+    "defaultMessage": "Auf Patreon spenden"
   },
   "project.about.links.donate.paypal": {
-    "defaultMessage": "Spenden auf PayPal"
+    "defaultMessage": "Auf PayPal spenden"
   },
   "project.about.links.issues": {
     "defaultMessage": "Fehler melden"
@@ -4452,7 +4455,7 @@
     "defaultMessage": "{projectName} ist einer der fünf Nominierten. Jetzt braucht es deine Stimme!"
   },
   "project.game-awards.category.best-user-creation": {
-    "defaultMessage": "Beste Nutzer Kreation"
+    "defaultMessage": "Beste Nutzerkreation"
   },
   "project.game-awards.days-left": {
     "defaultMessage": "{days, plural, one {# Tag übrig} other {# Tage übrig}}"
@@ -4470,7 +4473,7 @@
     "defaultMessage": "Offizieller Kandidat"
   },
   "project.game-awards.vote": {
-    "defaultMessage": "Stimme bei den Game Awards ab"
+    "defaultMessage": "Bei Game Awards abstimmen"
   },
   "project.game-awards.vote-now": {
     "defaultMessage": "Jetzt abstimmen"
@@ -7391,6 +7394,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autorisierte Apps"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal Server-Testversion"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Abrechnung und Abonnements"
   },
@@ -8339,6 +8351,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Alle ausblenden"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "Die Sandbox isoliert Minecraft und beschränkt Mods auf deine Systemdateien, .minecraft und alles, was wir oder du unten erlauben. Manche Mods funktionieren möglicherweise nicht, wenn die Sandbox einen benötigten Zugriff blockiert."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Mehr erfahren"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Zugriff von Mods mit einer Sandbox einschränken"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Nicht installieren"
   },
@@ -8368,6 +8389,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Dateien, die nicht auf Modrinth veröffentlicht werden, werden nicht überprüft."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Mit Sandbox installieren"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Nicht erkannte Dateien"

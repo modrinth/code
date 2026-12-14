@@ -7,7 +7,7 @@
 		:on-hide="() => resolveConfirmation(false)"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="warning" :header="formatMessage(admonitionMessage)">
+			<Admonition class="shadow-none" type="warning" :header="formatMessage(admonitionMessage)">
 				{{ formatMessage(bodyMessage, { project }) }}
 			</Admonition>
 		</div>

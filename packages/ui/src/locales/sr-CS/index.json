@@ -5363,6 +5363,12 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autorizirane aplikacije"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Probna verzija Medal servera"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
   "settings.billing.title": {
     "defaultMessage": "Naplate i pretplate"
   },
@@ -5962,9 +5968,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Odbaci sve"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Ne instaliraj"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Ne prikazuj ovo upozorenje ponovo"

@@ -18,7 +18,7 @@
 				/>
 			</template>
 			<template v-else>
-				<div class="flex flex-col gap-1 rounded-2xl bg-button-bg p-4">
+				<div class="card-surface flex flex-col gap-1 border-0 bg-button-bg p-4 shadow-none">
 					<span class="text-lg font-semibold text-contrast">{{ preview.name }}</span>
 					<span class="text-secondary">
 						{{
@@ -32,6 +32,7 @@
 				</div>
 				<Admonition
 					v-if="blockerMessage"
+					class="shadow-none"
 					type="critical"
 					:header="formatMessage(messages.blockedHeader)"
 				>
@@ -40,6 +41,7 @@
 				<template v-else>
 					<Admonition
 						v-if="preview.gameVersionMismatch || preview.loaderMismatch"
+						class="shadow-none"
 						type="warning"
 						:header="formatMessage(messages.mismatchHeader)"
 					>

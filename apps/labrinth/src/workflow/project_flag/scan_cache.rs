@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::database::PgPool;
+use crate::database::models::DBProjectId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -63,6 +64,7 @@ pub(super) fn input_hash(
 pub(crate) async fn load_scan(
     pool: &PgPool,
     scan_kind: ProjectFlagScanKind,
+    project_id: DBProjectId,
     input_hash: &[u8],
     model_version: i64,
 ) -> Result<Option<Value>> {
@@ -70,9 +72,13 @@ pub(crate) async fn load_scan(
         r#"
         SELECT result
         FROM project_flag_scans
-        WHERE scan_kind = $1 AND input_hash = $2 AND model_version = $3
+        WHERE scan_kind = $1
+            AND project_id = $2
+            AND input_hash = $3
+            AND model_version = $4
         "#,
         scan_kind.as_str(),
+        project_id as DBProjectId,
         input_hash,
         model_version,
     )
@@ -84,6 +90,7 @@ pub(crate) async fn load_scan(
 pub(super) async fn persist_scan(
     pool: &PgPool,
     scan_kind: ProjectFlagScanKind,
+    project_id: DBProjectId,
     input_hash: &[u8],
     model_version: i64,
     result: &Value,
@@ -91,11 +98,12 @@ pub(super) async fn persist_scan(
     sqlx::query!(
         r#"
         INSERT INTO project_flag_scans
-            (scan_kind, input_hash, model_version, result)
-        VALUES ($1, $2, $3, $4)
-        ON CONFLICT (scan_kind, input_hash, model_version) DO NOTHING
+            (scan_kind, project_id, input_hash, model_version, result)
+        VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT (scan_kind, input_hash, model_version, project_id) DO NOTHING
         "#,
         scan_kind.as_str(),
+        project_id as DBProjectId,
         input_hash,
         model_version,
         result,
@@ -104,9 +112,26 @@ pub(super) async fn persist_scan(
     .await
     .context("persisting project flag scan")?;
 
-    load_scan(pool, scan_kind, input_hash, model_version)
+    load_scan(pool, scan_kind, project_id, input_hash, model_version)
         .await?
         .context("persisted project flag scan is missing")
+}
+
+pub(crate) async fn clear_project_scans(
+    pool: &PgPool,
+    project_id: DBProjectId,
+) -> Result<u64> {
+    let result = sqlx::query!(
+        r#"
+        DELETE FROM project_flag_scans
+        WHERE project_id = $1
+        "#,
+        project_id as DBProjectId,
+    )
+    .execute(pool)
+    .await
+    .context("clearing project flag scans")?;
+    Ok(result.rows_affected())
 }
 
 #[cfg(test)]

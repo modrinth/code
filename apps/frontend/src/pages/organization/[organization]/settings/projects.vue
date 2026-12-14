@@ -145,7 +145,7 @@
 			</div>
 		</NewModal>
 		<ModalCreation ref="modal_creation" :organization-id="organization.id" />
-		<section class="relative mb-3 overflow-hidden rounded-2xl">
+		<section class="card-surface relative mb-3 overflow-hidden border-0 bg-transparent">
 			<Table
 				v-model:sort-column="sortColumn"
 				v-model:sort-direction="sortDirection"

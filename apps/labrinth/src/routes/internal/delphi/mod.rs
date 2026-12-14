@@ -6,7 +6,7 @@ use std::{collections::HashMap, fmt::Write, time::Instant};
 use xredis::RedisPool;
 
 use crate::env::ENV;
-use crate::{database::PgPool, util::http::HttpClient};
+use crate::{database::PgPool, util::http::HTTP_CLIENT};
 use actix_web::{HttpRequest, HttpResponse, get, post, web};
 use anyhow::anyhow;
 use chrono::{DateTime, Utc};
@@ -494,7 +494,6 @@ pub async fn issue_type_schema(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    http: web::Data<HttpClient>,
 ) -> Result<HttpResponse, ApiError> {
     get_user_from_headers(
         &req,
@@ -521,7 +520,8 @@ pub async fn issue_type_schema(
         cache_entry => Ok(HttpResponse::Ok().json(
             &cache_entry
                 .insert((
-                    http.get(format!("{}/schema", ENV.DELPHI_URL))
+                    HTTP_CLIENT
+                        .get(format!("{}/schema", ENV.DELPHI_URL))
                         .send()
                         .await
                         .and_then(|res| res.error_for_status())

@@ -20,7 +20,7 @@
 				preserve-day
 				:placeholder="formatMessage(messages.dateOfBirthPlaceholder)"
 			/>
-			<Admonition :type="'info'">
+			<Admonition class="shadow-none" :type="'info'">
 				<template #header>
 					<div class="-mb-3 -mt-1 flex flex-col gap-0 text-sm font-normal leading-normal">
 						<div>

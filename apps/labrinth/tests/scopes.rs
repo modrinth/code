@@ -23,6 +23,7 @@ use common::{database::*, scopes::ScopeTest};
 use labrinth::models::ids::ProjectId;
 use labrinth::models::pats::Scopes;
 use labrinth::models::teams::ProjectPermissions;
+use labrinth::test::pats::create_test_pat;
 use serde_json::json;
 // For each scope, we (using test_scope):
 // - create a PAT with a given set of scopes for a function
@@ -80,11 +81,10 @@ async fn user_scopes() {
                 "user",
                 json!( {
                     // Do not include 'username', as to not change the rest of the tests
+                    // Do not include 'role' or 'badges', which need a session
                     "name": "NewName",
                     "bio": "New bio",
                     "location": "New location",
-                    "role": "admin",
-                    "badges": 5,
                     // Do not include payout info, different scope
                 }),
                 pat.as_deref(),
@@ -97,17 +97,27 @@ async fn user_scopes() {
             .await
             .unwrap();
 
-        // User deletion
-        // (The failure is first, and this is the last test for this test function, we can delete it and use the same PAT for both tests)
-        let delete_user = Scopes::USER_DELETE;
-        let req_gen = |pat: Option<String>| async move {
-            api.delete_user("enemy", pat.as_deref()).await
-        };
-        ScopeTest::new(&test_env)
-            .with_user_id(ENEMY_USER_ID_PARSED)
-            .test(req_gen, delete_user)
-            .await
-            .unwrap();
+        // Privileged user edits and user deletion need a session, so even a PAT with the scopes is rejected
+        let admin_pat =
+            create_test_pat(Scopes::all(), ADMIN_USER_ID_PARSED, &test_env.db)
+                .await;
+        let resp = api
+            .edit_user(
+                "user",
+                json!({ "role": "admin", "badges": 5 }),
+                Some(&admin_pat),
+            )
+            .await;
+        assert_status!(&resp, StatusCode::UNAUTHORIZED);
+
+        let enemy_pat = create_test_pat(
+            Scopes::USER_DELETE,
+            ENEMY_USER_ID_PARSED,
+            &test_env.db,
+        )
+        .await;
+        let resp = api.delete_user("enemy", Some(&enemy_pat)).await;
+        assert_status!(&resp, StatusCode::UNAUTHORIZED);
     })
     .await;
 }
@@ -907,40 +917,46 @@ pub async fn thread_scopes() {
 pub async fn pat_scopes() {
     with_test_environment_all(None, |test_env| async move {
         let api = &test_env.api;
-        // Pat create
-        let pat_create = Scopes::PAT_CREATE;
-        let req_gen = |pat: Option<String>| async move {
-            let req = test::TestRequest::post()
+        let create_pat_request = |pat: Option<&str>| {
+            test::TestRequest::post()
                 .uri("/_internal/pat")
                 .set_json(json!({
                     "scopes": 1,
                     "name": "test_pat_scopes Name",
                     "expires": Utc::now() + Duration::days(1),
                 }))
-                .append_pat(pat.as_deref())
-                .to_request();
-            api.call(req).await
+                .append_pat(pat)
+                .to_request()
         };
-        let (_, success) = ScopeTest::new(&test_env)
-            .test(req_gen, pat_create)
-            .await
-            .unwrap();
+        let resp = api.call(create_pat_request(USER_USER_PAT)).await;
+        assert_status!(&resp, StatusCode::OK);
+        let success: serde_json::Value = test::read_body_json(resp).await;
         let pat_id = success["id"].as_str().unwrap();
 
-        // Pat write
-        let pat_write = Scopes::PAT_WRITE;
-        let req_gen = |pat: Option<String>| async move {
-            let req = test::TestRequest::patch()
-                .uri(&format!("/_internal/pat/{pat_id}"))
-                .set_json(json!({}))
-                .append_pat(pat.as_deref())
-                .to_request();
-            api.call(req).await
-        };
-        ScopeTest::new(&test_env)
-            .test(req_gen, pat_write)
-            .await
-            .unwrap();
+        // Pat create, write and delete need a session, so even a PAT with the scopes is rejected
+        let pat = create_test_pat(
+            Scopes::PAT_CREATE | Scopes::PAT_WRITE | Scopes::PAT_DELETE,
+            USER_USER_ID_PARSED,
+            &test_env.db,
+        )
+        .await;
+        let resp = api.call(create_pat_request(Some(&pat))).await;
+        assert_status!(&resp, StatusCode::UNAUTHORIZED);
+
+        let req = test::TestRequest::patch()
+            .uri(&format!("/_internal/pat/{pat_id}"))
+            .set_json(json!({}))
+            .append_pat(Some(&pat))
+            .to_request();
+        let resp = api.call(req).await;
+        assert_status!(&resp, StatusCode::UNAUTHORIZED);
+
+        let req = test::TestRequest::delete()
+            .uri(&format!("/_internal/pat/{pat_id}"))
+            .append_pat(Some(&pat))
+            .to_request();
+        let resp = api.call(req).await;
+        assert_status!(&resp, StatusCode::UNAUTHORIZED);
 
         // Pat read
         let pat_read = Scopes::PAT_READ;
@@ -953,20 +969,6 @@ pub async fn pat_scopes() {
         };
         ScopeTest::new(&test_env)
             .test(req_gen, pat_read)
-            .await
-            .unwrap();
-
-        // Pat delete
-        let pat_delete = Scopes::PAT_DELETE;
-        let req_gen = |pat: Option<String>| async move {
-            let req = test::TestRequest::delete()
-                .uri(&format!("/_internal/pat/{pat_id}"))
-                .append_pat(pat.as_deref())
-                .to_request();
-            api.call(req).await
-        };
-        ScopeTest::new(&test_env)
-            .test(req_gen, pat_delete)
             .await
             .unwrap();
     })

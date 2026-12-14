@@ -35,7 +35,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="ml-8 mt-3 rounded-2xl bg-bg-raised px-4 py-3">
+		<div class="card-surface border-0 ml-8 mt-3 bg-bg-raised px-4 py-3">
 			<div class="changelog-body" v-html="renderHighlightedString(entry.body)" />
 		</div>
 	</div>

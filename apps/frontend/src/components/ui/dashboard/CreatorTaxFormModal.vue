@@ -11,7 +11,11 @@
 			:class="[currentStage === 'form-selection' ? 'sm:w-[540px]' : 'sm:w-[400px]']"
 		>
 			<div v-if="currentStage === 'form-selection'">
-				<Admonition type="info" :header="formatMessage(messages.securityHeader)">
+				<Admonition
+					class="shadow-none"
+					type="info"
+					:header="formatMessage(messages.securityHeader)"
+				>
 					<IntlFormatted :message-id="messages.securityDescription">
 						<template #security-link="{ children }">
 							<a

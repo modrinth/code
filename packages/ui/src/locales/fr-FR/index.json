@@ -77,6 +77,9 @@
   "billing.resubscribe-modal.no-payment-method": {
     "defaultMessage": "Pas de méthode de paiement sélectionné"
   },
+  "billing.resubscribe-modal.period": {
+    "defaultMessage": "{interval, select, fiveDays {5 jours} monthly {mois} quarterly {3 mois} yearly {an} other {{interval}}}"
+  },
   "billing.resubscribe-modal.plan-item": {
     "defaultMessage": "Modrinth Hosting ({plan})"
   },
@@ -91,6 +94,12 @@
   },
   "billing.resubscribe-modal.plan.small": {
     "defaultMessage": "Petit"
+  },
+  "billing.resubscribe-modal.preview-error": {
+    "defaultMessage": "Nous n'avons pas pu calculer le coût du réabonnement. Assurez-vous que votre mode de paiement dispose d'une adresse de facturation, puis réessayez."
+  },
+  "billing.resubscribe-modal.recurring-notice": {
+    "defaultMessage": "En cliquant sur \"Se réabonner\", vous reprenez un abonnement récurrent."
   },
   "billing.resubscribe-modal.resubscribe": {
     "defaultMessage": "Se réabonner"
@@ -377,6 +386,9 @@
   "color-picker.hue": {
     "defaultMessage": "Teinte {label}"
   },
+  "color-picker.saturation-and-brightness": {
+    "defaultMessage": "{label} saturation et luminosité "
+  },
   "console.actions.collapse": {
     "defaultMessage": "Réduire"
   },
@@ -473,8 +485,14 @@
   "content.confirm-environment.required-admonition-title": {
     "defaultMessage": "Ce contenu est nécessaire ici"
   },
+  "content.confirm-environment.server-body": {
+    "defaultMessage": "{project} n'est pas destiné à fonctionner sur un serveur. L'activer peut causer des erreurs ou empêcher votre serveur de démarrer."
+  },
   "content.confirm-environment.server-title": {
     "defaultMessage": "Activer pour votre serveur ?"
+  },
+  "content.confirm-environment.singleplayer-body": {
+    "defaultMessage": "{project} est destiné au joueur solo. L'activer sur votre serveur pourrait causer des erreurs ou empêcher votre serveur de démarrer."
   },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {Rétrograder} other {Mettre à jour}} peut causer des erreurs de compatibilité. Les mods ou le contenu ajouté par-dessus le modpack seront gardés, mais il est possible qu'ils ne soient pas compatibles avec la nouvelle version."
@@ -545,6 +563,9 @@
   "content.diff-modal.added-count": {
     "defaultMessage": "{count} ajoutés"
   },
+  "content.diff-modal.config-file-count": {
+    "defaultMessage": "{count, plural, one {# fichier} other {# fichiers}}"
+  },
   "content.diff-modal.config-files-updated": {
     "defaultMessage": "Fichiers de configuration"
   },
@@ -608,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Les fichiers qui ne sont pas publiés sur Modrinth ne sont pas examinés."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Isoler et installer"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Certains contenus de votre serveur n’ont pas pu être analysés et peuvent être affectés par ce changement."
   },
@@ -623,6 +647,9 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} mis à jour"
   },
+  "content.enabled-for.description": {
+    "defaultMessage": "Choisissez où ce contenu est activé. Utilisez le bouton Actions pour l'activer ou le désactiver entièrement."
+  },
   "content.enabled-for.label": {
     "defaultMessage": "Activé pour"
   },
@@ -635,8 +662,14 @@
   "content.enabled-for.player-only-filter": {
     "defaultMessage": "Joueur seulement"
   },
+  "content.enabled-for.player-tooltip": {
+    "defaultMessage": "Inclure ce contenu dans l'instance partagée ou .mrpack que les joueurs téléchargent."
+  },
   "content.enabled-for.please-wait": {
     "defaultMessage": "Veuillez patienter"
+  },
+  "content.enabled-for.required-here": {
+    "defaultMessage": "Ce contenu doit être activé ici pour fonctionner correctement."
   },
   "content.enabled-for.server": {
     "defaultMessage": "Serveur"
@@ -761,8 +794,14 @@
   "content.metadata-filter.warning.client-only": {
     "defaultMessage": "Contenu client uniquement"
   },
+  "content.metadata-filter.warning.client-only-dependency-on-server": {
+    "defaultMessage": "Mod client uniquement sur le serveur"
+  },
   "content.metadata-filter.warning.compatibility-unknown": {
     "defaultMessage": "Compatibilité inconnue"
+  },
+  "content.metadata-filter.warning.requires-client-only-dependency": {
+    "defaultMessage": "Besoin d'un mod client uniquement"
   },
   "content.metadata-filter.warning.server-only": {
     "defaultMessage": "Contenu serveur seulement"
@@ -793,6 +832,12 @@
   },
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Impossible de charger le contenu"
+  },
+  "content.page-layout.failed-to-load-changelog": {
+    "defaultMessage": "Échec du chargement du journal des modifications"
+  },
+  "content.page-layout.failed-to-load-updates": {
+    "defaultMessage": "Impossible de charger les mises à jour disponibles"
   },
   "content.page-layout.filter.add": {
     "defaultMessage": "Filtre"
@@ -914,14 +959,32 @@
   "creation-flow.curseforge.change-button": {
     "defaultMessage": "Changer"
   },
+  "creation-flow.curseforge.checking-server-pack": {
+    "defaultMessage": "Recherche d'un pack de serveur..."
+  },
+  "creation-flow.curseforge.description": {
+    "defaultMessage": "Utilisez un modpack qui n'est pas disponible sur Modrinth."
+  },
+  "creation-flow.curseforge.file-description": {
+    "defaultMessage": "Vous aurez besoin du fichier modpack habituel et pourrez éventuellement ajouter un pack de serveur après si nous ne pouvons pas en trouver un."
+  },
   "creation-flow.curseforge.file-label": {
     "defaultMessage": "fichier Modpack CurseForge"
+  },
+  "creation-flow.curseforge.ftb-installer": {
+    "defaultMessage": "Cette version est livrée avec l'installateur de serveur FTB, que nous utiliserons pour configurer le serveur."
+  },
+  "creation-flow.curseforge.invalid-link": {
+    "defaultMessage": "Entrez un lien pour le modpack Minecraft ou la version modpack de CurseForge."
   },
   "creation-flow.curseforge.link-description": {
     "defaultMessage": "Vous pouvez utiliser un lien vers un modpack ou une version spécifique d'un modpack."
   },
   "creation-flow.curseforge.link-label": {
     "defaultMessage": "lien du modpack CurseForge"
+  },
+  "creation-flow.curseforge.lookup-failed": {
+    "defaultMessage": "Nous n'avons pas pu atteindre CurseForge. Veuillez réessayer."
   },
   "creation-flow.curseforge.minecraft-version": {
     "defaultMessage": "Minecraft {version}"
@@ -941,8 +1004,26 @@
   "creation-flow.curseforge.selected-file-label": {
     "defaultMessage": "fichier Modpack"
   },
+  "creation-flow.curseforge.server-pack-available": {
+    "defaultMessage": "Un pack de serveur est disponible pour cette version. Nous allons installer {filename} sur le serveur."
+  },
+  "creation-flow.curseforge.server-pack-closest": {
+    "defaultMessage": "Un pack de serveurs n'est pas disponible pour cette version. La version la plus proche avec un pack de serveur est <link>{version}</link>."
+  },
+  "creation-flow.curseforge.server-pack-description": {
+    "defaultMessage": "Vous pouvez éventuellement ajouter un pack de serveur pour faciliter la détermination de ce qui doit être installé sur le serveur."
+  },
+  "creation-flow.curseforge.server-pack-label": {
+    "defaultMessage": "Pack de serveur <optional>(facultatif)</optional>"
+  },
+  "creation-flow.curseforge.server-pack-none": {
+    "defaultMessage": "Nous n'avons pas trouvé de pack de serveur pour aucune version de ce projet. Nous vous recommandons de choisir un autre pack ou de télécharger manuellement le pack du serveur."
+  },
   "creation-flow.curseforge.title": {
     "defaultMessage": "Télécharger un modpack CurseForge"
+  },
+  "creation-flow.curseforge.upload-prompt": {
+    "defaultMessage": "Glissez et déposez un fichier ou cliquez pour naviguer"
   },
   "creation-flow.modal.custom-setup.build-number.label": {
     "defaultMessage": "Numéro du build"
@@ -1074,7 +1155,7 @@
     "defaultMessage": "Laisser vide pour une génération aléatoire."
   },
   "creation-flow.modal.final-config.world-seed.label-with-optional": {
-    "defaultMessage": "Graine du monde <optional>(Facultatif)</optional>"
+    "defaultMessage": "Graine du monde <optional>(facultatif)</optional>"
   },
   "creation-flow.modal.final-config.world-seed.placeholder": {
     "defaultMessage": "Saisir la graine"
@@ -1299,7 +1380,7 @@
     "defaultMessage": "e.g. MPL-1.1"
   },
   "external-files.permissions-card.editor.input-optional": {
-    "defaultMessage": "(optionnel)"
+    "defaultMessage": "(facultatif)"
   },
   "external-files.permissions-card.editor.license-label": {
     "defaultMessage": "Licence"
@@ -1378,6 +1459,9 @@
   },
   "external-files.permissions-card.file-count": {
     "defaultMessage": "{count, plural, one {# fichier} other {# fichiers}}"
+  },
+  "external-files.permissions-card.file-database-id": {
+    "defaultMessage": "ID de base de données"
   },
   "external-files.permissions-card.included-files": {
     "defaultMessage": "Fichiers inclut:"
@@ -1700,6 +1784,9 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "L'extraction a commencé"
   },
+  "files.layout.selected-count": {
+    "defaultMessage": "{count} sélectionné(s)"
+  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Vous avez des changements non sauvegardés."
   },
@@ -1865,6 +1952,9 @@
   "files.validation.name-required": {
     "defaultMessage": "Un nom est requis."
   },
+  "files.zip-url-modal.backup-name": {
+    "defaultMessage": "Avant l'envoi de l'URL .zip"
+  },
   "files.zip-url-modal.error-url-invalid": {
     "defaultMessage": "L'URL doit être valide."
   },
@@ -1914,7 +2004,7 @@
     "defaultMessage": "Ligne d'adresse"
   },
   "form.label.address-line-2": {
-    "defaultMessage": "Ligne d'adresse 2 (optionnel)"
+    "defaultMessage": "Ligne d'adresse 2 (facultatif)"
   },
   "form.label.amount": {
     "defaultMessage": "Quantité"
@@ -2027,6 +2117,24 @@
   "header.category.resolutions": {
     "defaultMessage": "Résolution"
   },
+  "hosting.content.enabled-for.client-only-on-server-warning": {
+    "defaultMessage": "Ce contenu réservé coté client est activé sur le serveur et peut empêcher le serveur de démarrer."
+  },
+  "hosting.content.enabled-for.compatibility-unknown-warning": {
+    "defaultMessage": "Nous n'avons pas pu déterminer si ce contenu fonctionne sur le serveur, pour les joueurs, ou les deux."
+  },
+  "hosting.content.enabled-for.resource-pack-lock": {
+    "defaultMessage": "Les packs de ressources ne peuvent être activés que pour les joueurs."
+  },
+  "hosting.content.enabled-for.server-only-for-players-warning": {
+    "defaultMessage": "Ce contenu réservé aux serveurs est inclus pour les joueurs et peut causer des problèmes lorsqu'ils lancent le jeu."
+  },
+  "hosting.content.enabled-for.shader-lock": {
+    "defaultMessage": "Les Shaders ne peuvent être activés que pour les joueurs."
+  },
+  "hosting.content.enabled-for.singleplayer-only-on-server-warning": {
+    "defaultMessage": "Ce contenu solo est activé sur le serveur et peut empêcher le serveur de démarrer."
+  },
   "hosting.content.failed-to-bulk-delete": {
     "defaultMessage": "Impossible de supprimer le contenu"
   },
@@ -2044,6 +2152,9 @@
   },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "Impossible de retirer le contenu"
+  },
+  "hosting.content.failed-to-set-enabled-for": {
+    "defaultMessage": "Impossible de changer où {name} est activé"
   },
   "hosting.content.failed-to-toggle": {
     "defaultMessage": "Impossible d'activer ou de désactiver {name}"
@@ -2093,6 +2204,9 @@
   "hosting.loader.reset-server": {
     "defaultMessage": "Réinitialiser le serveur"
   },
+  "hosting.loader.reset-server-description": {
+    "defaultMessage": "Supprime toutes les données de votre serveur, y compris vos mondes, mods et fichiers de configuration. Les sauvegardes resteront et pourront être restaurées. Les joueurs invités garderont leur accès."
+  },
   "hosting.loader.reset-to-onboarding-button": {
     "defaultMessage": "Réinitialiser à l'intégration"
   },
@@ -2114,11 +2228,47 @@
   "hosting.save-banner.saved": {
     "defaultMessage": "Sauvegardé"
   },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Redémarrez automatiquement votre serveur quand il plante après le démarrage."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Redémarrer en cas de plantage"
+  },
+  "hosting.settings.properties.motd-profanity": {
+    "defaultMessage": "En raison des directives d'utilisation de Minecraft, le MOTD de votre serveur ne peut pas contenir de blasphèmes. Détecté : «{value}»."
+  },
+  "hosting.settings.properties.motd-profanity-save-error": {
+    "defaultMessage": "En raison des directives d'utilisation de Minecraft, le MOTD de votre serveur ne peut pas contenir de blasphème. Détecté : «{value}»"
+  },
+  "hosting.settings.update-channel": {
+    "defaultMessage": "Mettre à jour le canal"
+  },
   "hosting.settings.update-channel.alpha": {
     "defaultMessage": "Alpha"
   },
+  "hosting.settings.update-channel.alpha.description": {
+    "defaultMessage": "Les versions stables, bêta et alpha seront affichées comme mises à jour disponibles."
+  },
   "hosting.settings.update-channel.beta": {
     "defaultMessage": "Bêta"
+  },
+  "hosting.settings.update-channel.beta.description": {
+    "defaultMessage": "Les versions stables et bêta seront affichées comme mises à jour disponibles."
+  },
+  "hosting.settings.update-channel.release": {
+    "defaultMessage": "Stable"
+  },
+  "hosting.settings.update-channel.release.description": {
+    "defaultMessage": "Seules les versions stables seront affichées comme mises à jour disponibles."
+  },
+  "hosting.settings.update-channel.select": {
+    "defaultMessage": "Sélectionner le canal de mise à jour"
+  },
+  "hosting.settings.warn-environment-changes.description": {
+    "defaultMessage": "Demandez la confirmation avant d'activer le contenu du côté non pris en charge ou de le désactiver du côté requis."
+  },
+  "hosting.settings.warn-environment-changes.title": {
+    "defaultMessage": "Avertir du contenu incompatible ou requis"
   },
   "hosting.specs.burst": {
     "defaultMessage": "Jusqu'à {cpus} processeurs"
@@ -2333,6 +2483,9 @@
   "installation-settings.platform-lock-tooltip": {
     "defaultMessage": "Vous devrez réinitialiser votre serveur pour changer de loader."
   },
+  "installation-settings.reinstall-modpack.description": {
+    "defaultMessage": "La réinstallation du modpack réinitialise le contenu {type} à son état d'origine, supprimant tous les mods ou contenus que vous avez ajoutés."
+  },
   "installation-settings.reinstall-modpack.title": {
     "defaultMessage": "Réinstaller le modpack"
   },
@@ -2528,6 +2681,9 @@
   "instance.icon-editor.symbol.crafting-table": {
     "defaultMessage": "Établi"
   },
+  "instance.icon-editor.symbol.create-wrench": {
+    "defaultMessage": "Clé à Molette"
+  },
   "instance.icon-editor.symbol.creeper": {
     "defaultMessage": "Creeper"
   },
@@ -2537,11 +2693,26 @@
   "instance.icon-editor.symbol.ender-chest": {
     "defaultMessage": "Coffre de l'Ender"
   },
+  "instance.icon-editor.symbol.ender-dragon": {
+    "defaultMessage": "Dragon de l'Ender"
+  },
+  "instance.icon-editor.symbol.engine": {
+    "defaultMessage": "Engine"
+  },
   "instance.icon-editor.symbol.fabric": {
     "defaultMessage": "Fabric"
   },
   "instance.icon-editor.symbol.forge": {
     "defaultMessage": "Forge"
+  },
+  "instance.icon-editor.symbol.furnace": {
+    "defaultMessage": "Fourneau"
+  },
+  "instance.icon-editor.symbol.gizmo": {
+    "defaultMessage": "Gizmo"
+  },
+  "instance.icon-editor.symbol.globe": {
+    "defaultMessage": "Globe"
   },
   "instance.icon-editor.symbol.grass-block": {
     "defaultMessage": "Bloc d'herbe"
@@ -2549,14 +2720,29 @@
   "instance.icon-editor.symbol.lantern": {
     "defaultMessage": "Lanterne"
   },
+  "instance.icon-editor.symbol.moobloom": {
+    "defaultMessage": "Moobloom"
+  },
+  "instance.icon-editor.symbol.mr-pack": {
+    "defaultMessage": "Mr Pack"
+  },
   "instance.icon-editor.symbol.neoforge": {
     "defaultMessage": "NeoForge"
   },
   "instance.icon-editor.symbol.orb": {
     "defaultMessage": "Orbe"
   },
+  "instance.icon-editor.symbol.oxygen-distributor": {
+    "defaultMessage": "Distributeur d'Oxygène"
+  },
+  "instance.icon-editor.symbol.pancakes": {
+    "defaultMessage": "Pancakes"
+  },
   "instance.icon-editor.symbol.pickaxe": {
     "defaultMessage": "Pioche"
+  },
+  "instance.icon-editor.symbol.poke-ball": {
+    "defaultMessage": "Poke Ball"
   },
   "instance.icon-editor.symbol.quilt": {
     "defaultMessage": "Quilt"
@@ -2564,17 +2750,35 @@
   "instance.icon-editor.symbol.redstone-block": {
     "defaultMessage": "Block de Redstone"
   },
+  "instance.icon-editor.symbol.sculk-sensor": {
+    "defaultMessage": "Détecteur Sculk"
+  },
   "instance.icon-editor.symbol.skeleton": {
     "defaultMessage": "Squelette"
   },
   "instance.icon-editor.symbol.slime-block": {
     "defaultMessage": "Bloc de slime"
   },
+  "instance.icon-editor.symbol.space-helmet": {
+    "defaultMessage": "Casque Spatial"
+  },
   "instance.icon-editor.symbol.sword": {
     "defaultMessage": "Épée"
   },
+  "instance.icon-editor.symbol.tiny-potato": {
+    "defaultMessage": "Petite Patate"
+  },
   "instance.icon-editor.symbol.tnt": {
     "defaultMessage": "TNT"
+  },
+  "instance.icon-editor.symbol.wrenth-rinth": {
+    "defaultMessage": "Clé à molette Modrinth"
+  },
+  "instance.icon-editor.symbol.zombie": {
+    "defaultMessage": "Zombie"
+  },
+  "instance.icon-editor.title": {
+    "defaultMessage": "Éditeur d'icônes"
   },
   "instance.settings.sharing.active-invites.actions": {
     "defaultMessage": "Actions"
@@ -2611,6 +2815,9 @@
   },
   "instance.shared-instance.publish-review.added-label": {
     "defaultMessage": "Ajouté"
+  },
+  "instance.shared-instance.publish-review.changes-tab": {
+    "defaultMessage": "Changements"
   },
   "instance.shared-instance.publish-review.files-tab": {
     "defaultMessage": "Fichierss"
@@ -3984,7 +4191,7 @@
     "defaultMessage": "Soumis le {date}"
   },
   "project.about.details.updated": {
-    "defaultMessage": "Mise à jour le {date}"
+    "defaultMessage": "Mis à jour le {date}"
   },
   "project.about.links.discord": {
     "defaultMessage": "Rejoindre le serveur Discord"
@@ -4014,7 +4221,7 @@
     "defaultMessage": "Visiter le site web"
   },
   "project.about.links.source": {
-    "defaultMessage": "Voir la source"
+    "defaultMessage": "Voir le code source"
   },
   "project.about.links.store": {
     "defaultMessage": "Visiter la page boutique"
@@ -4059,7 +4266,7 @@
     "defaultMessage": "Contient de la publicité"
   },
   "project.disclosure.ai-functionality.title": {
-    "defaultMessage": "Fonctionnalités d’IA générative"
+    "defaultMessage": "Fonctionnalités d'IAG"
   },
   "project.disclosure.ai-generated-content.title": {
     "defaultMessage": "Contient du contenu généré par IA : {types}"
@@ -4527,10 +4734,10 @@
     "defaultMessage": "Optionnel sur les deux, fonctionne mieux lorsqu'il est installé des deux côtés"
   },
   "project.settings.environment.client_and_server.optional_client.title": {
-    "defaultMessage": "Optionnel côté client"
+    "defaultMessage": "Facultatif côté client"
   },
   "project.settings.environment.client_and_server.optional_server.title": {
-    "defaultMessage": "Optionnel côté serveur"
+    "defaultMessage": "Facultatif côté serveur"
   },
   "project.settings.environment.client_and_server.required_both.title": {
     "defaultMessage": "Requis partout"
@@ -4761,19 +4968,19 @@
     "defaultMessage": "Inclus"
   },
   "search.filter.dependency_type.optional": {
-    "defaultMessage": "Optionnel"
+    "defaultMessage": "Facultatif"
   },
   "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Optionnel ou inclus"
+    "defaultMessage": "Facultatif ou inclus"
   },
   "search.filter.dependency_type.required": {
-    "defaultMessage": "Requis"
+    "defaultMessage": "Nécessaire"
   },
   "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Requis ou inclus"
+    "defaultMessage": "Nécessaire ou inclus"
   },
   "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Requis ou optionnel"
+    "defaultMessage": "Nécessaire ou facultatif"
   },
   "search.filter.dependent_project": {
     "defaultMessage": "Dépend de : {project}"
@@ -4857,7 +5064,7 @@
     "defaultMessage": "{usage} (IA)"
   },
   "search.filter_type.advanced.disclosure.ai_functionality": {
-    "defaultMessage": "Fonctionnalités d’IA générative"
+    "defaultMessage": "Fonctionnalités d'IAG"
   },
   "search.filter_type.advanced.disclosure.archived": {
     "defaultMessage": "Archivé"
@@ -4866,7 +5073,7 @@
     "defaultMessage": "Contenu dérivé"
   },
   "search.filter_type.advanced.disclosure.epilepsy_triggers": {
-    "defaultMessage": "Déclencheurs de photosensibilité"
+    "defaultMessage": "Épilepsie photosensible"
   },
   "search.filter_type.advanced.disclosure.paid_features": {
     "defaultMessage": "Fonctionnalités payantes"
@@ -5075,6 +5282,9 @@
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "Attribution de port supprimée"
   },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "Serveur automatiquement redémarré après un crash"
+  },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "Serveur créé"
   },
@@ -5099,11 +5309,17 @@
   "servers.access-page.activity-log-filter.action.server-restarted": {
     "defaultMessage": "Serveur redémarré"
   },
+  "servers.access-page.activity-log-filter.action.server-resuspended": {
+    "defaultMessage": "Serveur suspendu à nouveau"
+  },
   "servers.access-page.activity-log-filter.action.server-started": {
     "defaultMessage": "Serveur démarré"
   },
   "servers.access-page.activity-log-filter.action.server-stopped": {
     "defaultMessage": "Serveur arrêté"
+  },
+  "servers.access-page.activity-log-filter.action.server-suspended": {
+    "defaultMessage": "Serveur suspendu"
   },
   "servers.access-page.activity-log-filter.action.sftp-login": {
     "defaultMessage": "Connexion via SFTP"
@@ -5273,6 +5489,12 @@
   "servers.admonitions.background-task-running": {
     "defaultMessage": "Tâche d'arrière-plan en exécution"
   },
+  "servers.admonitions.curseforge-files.review": {
+    "defaultMessage": "Vérifier les fichiers"
+  },
+  "servers.admonitions.curseforge-files.title": {
+    "defaultMessage": "Vérifier où ces fichiers doivent être installés"
+  },
   "servers.audit-log.actor.support": {
     "defaultMessage": "Support"
   },
@@ -5317,6 +5539,12 @@
   },
   "servers.audit-log.event.addon-enabled": {
     "defaultMessage": "Contenu <content></content> activé"
+  },
+  "servers.audit-log.event.addon-player-disabled": {
+    "defaultMessage": "Désactivation de <files></files> pour les joueurs"
+  },
+  "servers.audit-log.event.addon-player-enabled": {
+    "defaultMessage": "Activation de <files></files> pour les joueurs"
   },
   "servers.audit-log.event.addon-updated": {
     "defaultMessage": "Contenu <content></content> mis à jour"
@@ -5564,6 +5792,9 @@
   "servers.backups.admonition.fallback-name": {
     "defaultMessage": "Votre sauvegarde"
   },
+  "servers.backups.admonition.migration-cancelled.title": {
+    "defaultMessage": "Mise à jour du serveur annulée"
+  },
   "servers.backups.admonition.restore-cancelled.description": {
     "defaultMessage": "La restauration de {backupName} a été annulée."
   },
@@ -5678,6 +5909,9 @@
   "servers.backups.deleted.search-label": {
     "defaultMessage": "Rechercher les sauvegardes supprimées"
   },
+  "servers.backups.deleted.undelete": {
+    "defaultMessage": "Annuler la suppression"
+  },
   "servers.backups.empty.description": {
     "defaultMessage": "Créer votre première sauvegarde"
   },
@@ -5764,6 +5998,9 @@
   },
   "servers.files.config-push.later": {
     "defaultMessage": "Plus tard"
+  },
+  "servers.files.server-locked": {
+    "defaultMessage": "Ce serveur est verrouillé et ses fichiers sont en lecture seulement."
   },
   "servers.files.zip-created": {
     "defaultMessage": "ZIP créé"
@@ -5943,7 +6180,7 @@
     "defaultMessage": "Votre serveur a été suspendu par les actions de la modération."
   },
   "servers.listing.notice.pending-change": {
-    "defaultMessage": "Votre serveur pasera au forfait {planSize} le <date>{formattedDate}</date>."
+    "defaultMessage": "Votre serveur passera au forfait {planSize} le <date>{formattedDate}</date>."
   },
   "servers.listing.notice.provisioning": {
     "defaultMessage": "Veuillez patienter pendant que nous mettons en place votre serveur. Cela peut prendre jusqu'à 10 minutes."
@@ -6044,6 +6281,15 @@
   "servers.manage.handle-error.title": {
     "defaultMessage": "Une erreur est survenue"
   },
+  "servers.manage.lock-server": {
+    "defaultMessage": "Verrouiller le serveur"
+  },
+  "servers.manage.locked.badge": {
+    "defaultMessage": "Verrouillé"
+  },
+  "servers.manage.locked.header": {
+    "defaultMessage": "Serveur verrouillé par le support"
+  },
   "servers.manage.new-server-button": {
     "defaultMessage": "Nouveau serveur"
   },
@@ -6091,6 +6337,9 @@
   },
   "servers.manage.shared-servers-title": {
     "defaultMessage": "Serveurs partagés"
+  },
+  "servers.manage.unlock.success-title": {
+    "defaultMessage": "Serveur déverrouillé"
   },
   "servers.manage.your-servers-title": {
     "defaultMessage": "Vos serveurs"
@@ -6158,6 +6407,18 @@
   "servers.notice.undismissable": {
     "defaultMessage": "Obligatoire"
   },
+  "servers.play-migration.acknowledge": {
+    "defaultMessage": "Je comprends que mon serveur va être réinstallé et redémarré."
+  },
+  "servers.play-migration.backup.name": {
+    "defaultMessage": "Avant de réinstaller le contenu du serveur"
+  },
+  "servers.play-migration.backup.title": {
+    "defaultMessage": "Sauvegardez votre serveur"
+  },
+  "servers.play-migration.confirm": {
+    "defaultMessage": "Faire une sauvegarde et réinstaller"
+  },
   "servers.play-migration.mrpack.file-label": {
     "defaultMessage": "fichier .mrpack"
   },
@@ -6197,6 +6458,18 @@
   "servers.play.players.all": {
     "defaultMessage": "Tout"
   },
+  "servers.play.players.joined": {
+    "defaultMessage": "Rejoint"
+  },
+  "servers.play.players.last-played": {
+    "defaultMessage": "Dernière fois joué"
+  },
+  "servers.play.players.loading": {
+    "defaultMessage": "Chargement des utilisateurs..."
+  },
+  "servers.play.players.method.direct": {
+    "defaultMessage": "Invitation directe"
+  },
   "servers.play.players.method.link": {
     "defaultMessage": "Partager le lien"
   },
@@ -6208,6 +6481,9 @@
   },
   "servers.play.players.revoke-access": {
     "defaultMessage": "Révoquer l'accès"
+  },
+  "servers.play.players.revoke-access-for": {
+    "defaultMessage": "Révoquer l'accès de {username}"
   },
   "servers.play.players.title": {
     "defaultMessage": "Joueurs invités"
@@ -6401,6 +6677,9 @@
   "servers.setup.onboarding.invite.done": {
     "defaultMessage": "Terminé"
   },
+  "servers.setup.onboarding.invite.preparing": {
+    "defaultMessage": "Préparation de votre lien d'invitation..."
+  },
   "servers.setup.onboarding.invite.retry": {
     "defaultMessage": "Réessayer"
   },
@@ -6455,6 +6734,9 @@
   "servers.setup.uploading-modpack.header": {
     "defaultMessage": "Téléversement du modpack"
   },
+  "servers.sharing-update.badge": {
+    "defaultMessage": "Nouvelle mise à jour"
+  },
   "servers.sharing-update.continue": {
     "defaultMessage": "Continuer"
   },
@@ -6502,6 +6784,15 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "Applications autorisées"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Essai du serveur Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Hébergement Modrinth"
   },
   "settings.billing.title": {
     "defaultMessage": "Facturation et abonnements"
@@ -6606,7 +6897,7 @@
     "defaultMessage": "Feature flags"
   },
   "settings.form.group.optional": {
-    "defaultMessage": "(optionnel)"
+    "defaultMessage": "(facultatif)"
   },
   "settings.language.categories.default": {
     "defaultMessage": "Langues standard"
@@ -7442,9 +7733,6 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Ignorer tout"
   },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Ne pas installer"
-  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Ne plus afficher cet avertissement"
   },
@@ -7502,6 +7790,12 @@
   "user-restrictions.group.collections": {
     "defaultMessage": "Collections"
   },
+  "user-restrictions.group.create-projects": {
+    "defaultMessage": "Créer un projet"
+  },
+  "user-restrictions.group.edit-projects": {
+    "defaultMessage": "Modifier un projet"
+  },
   "user-restrictions.group.organizations": {
     "defaultMessage": "Organisations"
   },
@@ -7511,8 +7805,41 @@
   "user-restrictions.group.versions": {
     "defaultMessage": "Versions"
   },
+  "user-restrictions.scope.collection-create": {
+    "defaultMessage": "Créer une collection"
+  },
+  "user-restrictions.scope.collection-delete": {
+    "defaultMessage": "Supprimer une collection"
+  },
+  "user-restrictions.scope.collection-write": {
+    "defaultMessage": "Modifier une collection"
+  },
+  "user-restrictions.scope.organization-create": {
+    "defaultMessage": "Créer une organisation"
+  },
+  "user-restrictions.scope.organization-delete": {
+    "defaultMessage": "Supprimer une organisation"
+  },
+  "user-restrictions.scope.organization-write": {
+    "defaultMessage": "Modifier une organisation"
+  },
+  "user-restrictions.scope.project-create": {
+    "defaultMessage": "Créer un nouveau projet"
+  },
+  "user-restrictions.scope.project-delete": {
+    "defaultMessage": "Supprimer un projet"
+  },
+  "user-restrictions.scope.project-write": {
+    "defaultMessage": "Modifier un projet, gérer les membres d'une équipe et accepter des invitations"
+  },
   "user-restrictions.scope.user-write": {
     "defaultMessage": "Modifier le profil, suivre les projets et modifier les préférences"
+  },
+  "user-restrictions.scope.version-delete": {
+    "defaultMessage": "Supprimer une version and fichiers d'une version"
+  },
+  "user-restrictions.scope.version-write": {
+    "defaultMessage": "Modifier une version et ajouter des fichiers à une version"
   },
   "user.profile.badge.alpha.about.1": {
     "defaultMessage": "Cet utilisateur existe depuis Modrinth Alpha, qui s'est terminé en novembre 2020."

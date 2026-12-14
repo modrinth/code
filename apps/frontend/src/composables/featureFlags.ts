@@ -28,6 +28,7 @@ export const DEFAULT_FEATURE_FLAGS = validateValues({
 
 	// Feature toggles
 	projectTypesPrimaryNav: false,
+	showHeaderThemeCycle: false,
 	hidePlusPromoInUserMenu: false,
 	projectBackground: false,
 	searchBackground: false,

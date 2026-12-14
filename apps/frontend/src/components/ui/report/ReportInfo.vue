@@ -211,7 +211,7 @@ const messages = defineMessages({
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-card-xs);
-		color: var(--color-heading);
+		color: var(--color-contrast);
 		grid-area: title;
 
 		img,

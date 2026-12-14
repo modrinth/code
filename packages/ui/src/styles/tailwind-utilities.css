@@ -103,6 +103,12 @@
 	background-color: var(--button-menu-trailing-color, var(--color-secondary));
 }
 
+@layer components {
+	.card-surface {
+		@apply rounded-2xl border border-solid border-surface-4 bg-surface-3 shadow-[shadow:var(--shadow-card)];
+	}
+}
+
 @layer utilities {
 	.heading-xl {
 		@apply m-0 text-xl font-semibold leading-none text-contrast;

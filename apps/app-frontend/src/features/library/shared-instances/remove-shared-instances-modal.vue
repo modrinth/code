@@ -5,9 +5,12 @@
 		fade="warning"
 		max-width="500px"
 	>
-		<Admonition type="warning" :header="formatMessage(copy.admonitionHeader, values)">{{
-			formatMessage(copy.body, values)
-		}}</Admonition>
+		<Admonition
+			class="shadow-none"
+			type="warning"
+			:header="formatMessage(copy.admonitionHeader, values)"
+			>{{ formatMessage(copy.body, values) }}</Admonition
+		>
 		<template #actions
 			><div class="flex justify-end gap-2">
 				<Button type="outlined" class="!border" @click="hide">

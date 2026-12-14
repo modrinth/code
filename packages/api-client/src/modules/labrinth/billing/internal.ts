@@ -41,8 +41,8 @@ export class LabrinthBillingInternalModule extends AbstractModule {
 	 * Get Stripe customer information
 	 * GET /_internal/billing/customer
 	 */
-	public async getCustomer(): Promise<unknown> {
-		return this.client.request<unknown>('/billing/customer', {
+	public async getCustomer(): Promise<Labrinth.Billing.Internal.Customer> {
+		return this.client.request<Labrinth.Billing.Internal.Customer>('/billing/customer', {
 			api: 'labrinth',
 			version: 'internal',
 			method: 'GET',
@@ -90,15 +90,18 @@ export class LabrinthBillingInternalModule extends AbstractModule {
 	}
 
 	/**
-	 * Get user's payment methods
+	 * Get user's payment methods, or undefined if no Stripe customer exists
 	 * GET /_internal/billing/payment_methods
 	 */
-	public async getPaymentMethods(): Promise<unknown[]> {
-		return this.client.request<unknown[]>('/billing/payment_methods', {
-			api: 'labrinth',
-			version: 'internal',
-			method: 'GET',
-		})
+	public async getPaymentMethods(): Promise<Labrinth.Billing.Internal.PaymentMethod[] | undefined> {
+		return this.client.request<Labrinth.Billing.Internal.PaymentMethod[] | undefined>(
+			'/billing/payment_methods',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'GET',
+			},
+		)
 	}
 
 	/**

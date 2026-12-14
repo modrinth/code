@@ -2309,6 +2309,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autoriserte apper"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal-Server-Prøveperiode"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Fakturering og abonnementer"
   },

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useMounted } from '@vueuse/core'
 import { computed, type MaybeRefOrGetter, onScopeDispose, toValue } from 'vue'
 
-import { getCachedLinkNags, validateCachedLinkNetwork } from './queries'
+import { validateProjectLinkNetwork } from './queries'
 import { PROJECT_REVIEW_VALIDATION_ERROR } from './submission'
 import { projectLinkTargets } from './targets'
 
@@ -22,25 +22,11 @@ export function useProjectLinkValidation(
 		const value = toValue(project)
 		return value ? projectLinkTargets(value) : []
 	})
-	let checkedProjectId: string | undefined
-	let refreshNetwork = false
 	const query = useQuery({
 		queryKey: computed(() => ['project', toValue(projectId), 'link-validation', targets.value]),
 		enabled: computed(() => mounted.value && toValue(enabled) && !!toValue(project)),
-		placeholderData: () => getCachedLinkNags(queryClient, toValue(projectId), targets.value),
-		queryFn: async ({ signal }) => {
-			const fresh = refreshNetwork || checkedProjectId !== toValue(projectId)
-			checkedProjectId = toValue(projectId)
-			refreshNetwork = false
-			return validateCachedLinkNetwork(
-				queryClient,
-				client,
-				toValue(projectId),
-				targets.value,
-				signal,
-				fresh,
-			)
-		},
+		queryFn: ({ signal }) => validateProjectLinkNetwork(queryClient, client, targets.value, signal),
+		networkMode: 'always',
 		staleTime: 0,
 		retry: false,
 		refetchOnWindowFocus: false,
@@ -53,13 +39,11 @@ export function useProjectLinkValidation(
 			if (!value) throw new Error(PROJECT_REVIEW_VALIDATION_ERROR)
 			if (value.status !== 'processing') return
 			const id = toValue(projectId)
-			const nags = await validateCachedLinkNetwork(
+			const nags = await validateProjectLinkNetwork(
 				queryClient,
 				client,
-				id,
 				projectLinkTargets(value, patch),
 				saveController.signal,
-				true,
 			)
 			if (id !== toValue(projectId)) throw new Error(PROJECT_REVIEW_VALIDATION_ERROR)
 			if (nags.some((nag) => nag.severity === 'required')) {
@@ -73,9 +57,6 @@ export function useProjectLinkValidation(
 			() => toValue(enabled) && (!mounted.value || query.isPending.value || query.isFetching.value),
 		),
 		isError: query.isError,
-		refresh: () => {
-			refreshNetwork = true
-			return query.refetch({ cancelRefetch: false })
-		},
+		refresh: () => query.refetch({ cancelRefetch: false }),
 	}
 }

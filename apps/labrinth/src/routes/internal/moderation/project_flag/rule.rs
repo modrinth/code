@@ -2,14 +2,15 @@ use actix_web::{HttpRequest, delete, get, post, put, web};
 use anyhow::anyhow;
 use futures::{StreamExt, stream};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use validator::Validate;
 use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
 use crate::database::models::project_flag_item::{
     DBProjectFlagRunResult, ProjectFlagRunResultFilters,
-    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectRuleParams,
+    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectFlagRunRuleResult,
+    ProjectRuleParams,
 };
 use crate::database::models::{
     DBProject, DBProjectFlagRule, DBProjectFlagRunId,
@@ -26,9 +27,9 @@ use crate::routes::ApiError;
 use crate::util::error::Context as _;
 use crate::util::temporal::TemporalClient;
 use crate::util::validate::{validate_name, validation_errors_to_string};
-use crate::workflow::project_flag::run;
+use crate::workflow::project_flag::{ai_scan, run};
 
-use super::run_response::ProjectFlagRunResponse;
+use super::run_response::{ProjectFlagRunExport, ProjectFlagRunResponse};
 use super::schema_example;
 
 /// Get an example project flag rule context.
@@ -368,12 +369,23 @@ pub async fn list_run_results(
         results.total_errors = Some(summary.total_errors);
     }
     for result in &mut results.results {
-        result.error = result.error.take().map(|message| {
+        to_public_rule_ids(&mut result.rules, &mut result.error);
+    }
+    Ok(web::Json(results))
+}
+
+/// Rewrites internal rule IDs in rule errors and result keys to public rule IDs.
+fn to_public_rule_ids(
+    rules: &mut BTreeMap<String, ProjectFlagRunRuleResult>,
+    error: &mut Option<String>,
+) {
+    if let Some(message) = error.take() {
+        *error = Some(
             message
                 .lines()
                 .map(|line| {
                     if let Some((id, rest)) = line.split_once(": ")
-                        && result.rules.contains_key(id)
+                        && rules.contains_key(id)
                         && let Ok(id) = id.parse::<u64>()
                     {
                         return format!("{}: {rest}", ProjectFlagRuleId(id));
@@ -381,20 +393,19 @@ pub async fn list_run_results(
                     line.to_owned()
                 })
                 .collect::<Vec<_>>()
-                .join("\n")
-        });
-        result.rules = std::mem::take(&mut result.rules)
-            .into_iter()
-            .map(|(id, rule)| {
-                let public_id = id
-                    .parse::<u64>()
-                    .map(|id| ProjectFlagRuleId(id).to_string())
-                    .unwrap_or(id);
-                (public_id, rule)
-            })
-            .collect();
+                .join("\n"),
+        );
     }
-    Ok(web::Json(results))
+    *rules = std::mem::take(rules)
+        .into_iter()
+        .map(|(id, rule)| {
+            let public_id = id
+                .parse::<u64>()
+                .map(|id| ProjectFlagRuleId(id).to_string())
+                .unwrap_or(id);
+            (public_id, rule)
+        })
+        .collect();
 }
 
 // utoipa's route macro cannot represent QUERY, so register its operation explicitly.
@@ -553,6 +564,64 @@ pub async fn get_run(
             .await
             .internal_context("aggregating project flag run counts")?;
     Ok(web::Json(Some(response)))
+}
+
+/// Download the complete data of a project flag run as a JSON document.
+#[utoipa::path(
+    context_path = "/moderation/project-flag",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    params(("id" = ProjectFlagRunId, Path)),
+    responses(
+        (status = OK, body = ProjectFlagRunExport),
+        (status = UNAUTHORIZED),
+        (status = FORBIDDEN),
+        (status = NOT_FOUND)
+    )
+)]
+#[get("/rules/run/{id}/json")]
+pub async fn get_run_json(
+    req: HttpRequest,
+    path: web::Path<ProjectFlagRunId>,
+    temporal: web::Data<TemporalClient>,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<web::Json<ProjectFlagRunExport>, ApiError> {
+    get_user_from_headers(
+        &req,
+        &***ro_pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_READ,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+
+    let id = path.into_inner().into();
+    let run = run::describe(&ro_pool, id)
+        .await
+        .internal_context("describing project flag run")?
+        .ok_or_else(|| {
+            ApiError::NotFound(anyhow!("project flag run not found"))
+        })?;
+    let summary = run::completed_summary(&run);
+    let (response, results) = tokio::join!(
+        ProjectFlagRunResponse::from_run_with_state(run, &temporal, &ro_pool),
+        DBProjectFlagRunResult::export(id, &ro_pool),
+    );
+    let response =
+        response.internal_context("aggregating project flag run counts")?;
+    let mut results =
+        results.internal_context("exporting project flag run results")?;
+    for result in &mut results {
+        to_public_rule_ids(&mut result.rules, &mut result.error);
+    }
+    Ok(web::Json(ProjectFlagRunExport {
+        run: response,
+        summary,
+        results,
+    }))
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -786,7 +855,19 @@ pub struct ProjectFlagEvaluationResult {
     #[serde(flatten)]
     pub evaluation: ProjectFlagEvaluation,
     pub error: Option<String>,
+    /// Why AI answers may be missing from the evaluation, if the AI scan
+    /// failed or had not finished by the deadline.
+    pub ai_scan_error: Option<String>,
 }
+
+/// How long rule evaluation waits for AI scans before evaluating with
+/// whatever answers are cached. Unfinished scans keep running in the
+/// background.
+const EVAL_AI_SCAN_TIMEOUT: std::time::Duration =
+    std::time::Duration::from_secs(45);
+
+/// Maximum number of AI scan workflows awaited concurrently per evaluation.
+const EVAL_AI_SCAN_CONCURRENCY: usize = 16;
 
 #[derive(Deserialize, Validate, utoipa::ToSchema)]
 pub struct EvalRule {
@@ -813,6 +894,7 @@ pub async fn eval_rule(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
     engine: web::Data<ProjectFlagEngine>,
+    temporal: web::Data<TemporalClient>,
 ) -> Result<web::Json<Vec<ProjectFlagEvaluationResult>>, ApiError> {
     get_user_from_headers(
         &req,
@@ -842,10 +924,44 @@ pub async fn eval_rule(
     .internal_context("joining project flag compilation")?
     .request_context("compiling project flag expression")?;
     let mut seen = HashSet::new();
-    let project_ids =
-        body.project_ids.into_iter().filter(|id| seen.insert(*id));
+    let project_ids = body
+        .project_ids
+        .into_iter()
+        .filter(|id| seen.insert(*id))
+        .collect::<Vec<_>>();
+    let questions = call
+        .decision_questions
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let deadline = tokio::time::Instant::now() + EVAL_AI_SCAN_TIMEOUT;
+    let mut ai_scan_errors = stream::iter(project_ids.iter().copied())
+        .map(|project_id| {
+            let input = ai_scan::AiScanInput::new(project_id, &questions);
+            let temporal = &temporal;
+            async move {
+                let error = match tokio::time::timeout_at(
+                    deadline,
+                    ai_scan::scan(temporal, input),
+                )
+                .await
+                {
+                    Ok(Ok(())) => None,
+                    Ok(Err(error)) => Some(format!("{error:#}")),
+                    Err(_) => Some(
+                        "AI scan did not finish in time; it continues in the background"
+                            .to_owned(),
+                    ),
+                };
+                (project_id, error)
+            }
+        })
+        .buffer_unordered(EVAL_AI_SCAN_CONCURRENCY)
+        .collect::<HashMap<_, _>>()
+        .await;
     let evaluations = stream::iter(project_ids)
         .map(|project_id| {
+            let ai_scan_error = ai_scan_errors.remove(&project_id).flatten();
             let call = &call;
             let engine = &engine;
             let ro_pool = &***ro_pool;
@@ -869,6 +985,7 @@ pub async fn eval_rule(
                         project_id,
                         evaluation,
                         error: None,
+                        ai_scan_error,
                     },
                     Err(error) => ProjectFlagEvaluationResult {
                         project_id,
@@ -877,6 +994,7 @@ pub async fn eval_rule(
                             log: Vec::new(),
                         },
                         error: Some(format!("{error:#}")),
+                        ai_scan_error,
                     },
                 }
             }
@@ -1048,11 +1166,13 @@ mod tests {
                 log: vec!["tested".to_owned()],
             },
             error: None,
+            ai_scan_error: Some("timed out".to_owned()),
         };
         assert_eq!(
             serde_json::to_value(result).unwrap(),
             json!({
                 "project_id": "Abcd", "flags": [], "log": ["tested"], "error": null,
+                "ai_scan_error": "timed out",
             })
         );
     }

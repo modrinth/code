@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            DELETE FROM oauth_access_tokens tokens\n            USING oauth_client_authorizations auths\n            WHERE tokens.authorization_id = auths.id AND auths.user_id = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ca6ea2acca8ded92e9b09cb7e6b85d2c60ed11f2b95494dfb2584339701e7825"
+}

@@ -364,8 +364,8 @@ async fn shared_content_diffs(
     state: &State,
 ) -> crate::Result<Vec<SharedInstanceUpdateDiff>> {
     let (before_versions, after_versions) = tokio::try_join!(
-        shared_versions_by_id(&before.version_ids, true, state),
-        shared_versions_by_id(&after.version_ids, false, state),
+        shared_versions_by_id(&before.version_ids, state),
+        shared_versions_by_id(&after.version_ids, state),
     )?;
     let mut diff = diff_content_sets(
         &ContentSetSnapshot {
@@ -437,7 +437,10 @@ async fn shared_content_diffs(
     let missing_before_ids = before
         .version_ids
         .iter()
-        .filter(|id| !resolved_before_ids.contains(id.as_str()))
+        .filter(|id| {
+            !resolved_before_ids.contains(id.as_str())
+                && !after.version_ids.contains(id)
+        })
         .collect::<BTreeSet<_>>();
     if !diff.has_changes() && missing_before_ids.is_empty() {
         return Ok(Vec::new());

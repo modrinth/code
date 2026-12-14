@@ -518,9 +518,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 </script>
 
 <template>
-	<div
-		class="bg-surface-2 p-0 rounded-2xl flex flex-col border-[1px] border-solid border-surface-5 overflow-hidden"
-	>
+	<div class="card-surface bg-surface-2 p-0 flex flex-col border-surface-5 overflow-hidden">
 		<div class="flex items-center bg-surface-3 gap-3">
 			<button
 				class="flex grow items-center m-0 appearance-none p-4 bg-transparent group transition-all gap-3 text-left min-w-0 outline-offset-[-3px] rounded-2xl"
@@ -900,7 +898,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 
 				<div
 					v-else
-					class="rounded-2xl p-4 mt-2 border-[1px] border-solid border-surface-5 flex flex-col gap-3"
+					class="card-surface bg-transparent shadow-none p-4 mt-2 border-surface-5 flex flex-col gap-3"
 				>
 					<AttributionEditor
 						:project-id="projectId"

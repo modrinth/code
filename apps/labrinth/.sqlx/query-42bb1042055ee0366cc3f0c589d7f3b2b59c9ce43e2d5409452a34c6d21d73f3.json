@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE project_scheduled_outcomes SET outcome = 'withheld', scheduled_for = NOW() - INTERVAL '1 minute' WHERE project_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "42bb1042055ee0366cc3f0c589d7f3b2b59c9ce43e2d5409452a34c6d21d73f3"
+}

@@ -80,7 +80,7 @@ const paginatedItems = computed(() =>
 				</div>
 			</slot>
 		</div>
-		<div class="bg-bg-raised rounded-xl">
+		<div class="card-surface border-0 bg-bg-raised rounded-xl">
 			<ContentListItem
 				v-for="(itemRef, index) in paginatedItems"
 				:key="itemRef.filename"

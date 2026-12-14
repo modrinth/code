@@ -5717,6 +5717,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "İzin verilen uygulamalar"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal Sunucu Denemesi"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Barındırma"
+  },
   "settings.billing.title": {
     "defaultMessage": "Faturalar ve abonelikler"
   },
@@ -6652,9 +6661,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Tümünü görmezden gel"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "İndirme"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Bu uyarıyı tekrar gösterme"

@@ -626,6 +626,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Розглядатимуть лише ті файли, які опубліковані на Modrinth."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Установити в пісочниці"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Деякий уміст на вашому сервері не вдалося проаналізувати, тож ця зміна може вплинути на нього."
   },
@@ -1923,7 +1926,7 @@
     "defaultMessage": "Виникла невідома помилка"
   },
   "files.zip-url-modal.zip-description": {
-    "defaultMessage": "Скопіюйте й вставте пряме посилання на завантаження файлу .zip."
+    "defaultMessage": "Скопіюйте й уставте пряме посилання на завантаження файлу .zip."
   },
   "files.zip-url-modal.zip-header": {
     "defaultMessage": "Вивантаження вмісту .zip із посилання"
@@ -7340,6 +7343,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Авторизовані застосунки"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Пробний сервер Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.billing.title": {
     "defaultMessage": "Оплата й передплати"
   },
@@ -8288,6 +8300,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Відхилити все"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "Пісочниця ізолює Minecraft, завдяки чому моди мають обмежений доступ до системних файлів, .minecraft та всього, що ми або ви дозволите нижче. Деякі моди можуть працювати неправильно, якщо пісочниця блокує потрібні їм дозволи."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Дізнатися більше"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Обмежити доступ модам за допомогою пісочниці"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Не встановлювати"
   },
@@ -8317,6 +8338,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Розглядатимуть лише ті файли, які опубліковані на Modrinth."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Установити в пісочниці"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Нерозпізнані файли"

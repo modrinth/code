@@ -1,31 +1,26 @@
 use std::sync::LazyLock;
 
-use derive_more::Deref;
-
-pub static HTTP_CLIENT: LazyLock<HttpClient> = LazyLock::new(HttpClient::new);
-
-#[derive(Debug, Clone, Deref)]
-pub struct HttpClient(reqwest::Client);
-
-impl HttpClient {
-    pub fn new() -> Self {
-        let client = reqwest::Client::builder()
-            .default_headers(reqwest::header::HeaderMap::from_iter([(
-                reqwest::header::USER_AGENT,
-                reqwest::header::HeaderValue::from_static(concat!(
-                    "Labrinth/",
-                    env!("COMPILATION_DATE")
-                )),
-            )]))
-            .timeout(std::time::Duration::from_secs(30))
-            .build()
-            .unwrap();
-        Self(client)
-    }
+fn client_builder() -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .default_headers(reqwest::header::HeaderMap::from_iter([(
+            reqwest::header::USER_AGENT,
+            reqwest::header::HeaderValue::from_static(concat!(
+                "Modrinth/Labrinth/",
+                env!("COMPILATION_DATE"),
+                " (support@modrinth.com)"
+            )),
+        )]))
+        .timeout(std::time::Duration::from_secs(30))
 }
 
-impl Default for HttpClient {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+pub static HTTP_CLIENT: LazyLock<reqwest::Client> =
+    LazyLock::new(|| client_builder().build().unwrap());
+
+/// Same as [`HTTP_CLIENT`] but never follows redirects, for requests whose
+/// body and authorization must only ever reach the configured endpoint.
+pub static AI_HTTP_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+    client_builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap()
+});

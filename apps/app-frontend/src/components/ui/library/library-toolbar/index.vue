@@ -7,14 +7,13 @@ import FilterMenu from '@/components/ui/library/library-toolbar/filter-menu.vue'
 import NewGroupModal from '@/components/ui/library/library-toolbar/new-group-modal.vue'
 import SortMenu from '@/components/ui/library/library-toolbar/sort-menu.vue'
 import { useLibrary } from '@/components/ui/library/use-library'
+import { libraryActionMessages } from '@/features/library/messages'
 
 const { search, selectedLibraryInstances, openNewGroupModal } = useLibrary()
 const showCreationModal = inject<() => void>('showCreationModal')
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	search: { id: 'app.library.search.placeholder', defaultMessage: 'Search' },
-	newGroup: { id: 'app.library.group.new', defaultMessage: 'New group' },
-	newInstance: { id: 'app.library.instance.new', defaultMessage: 'New instance' },
 })
 const selectedInstanceIds = computed(
 	() =>
@@ -39,11 +38,11 @@ function openNewGroup() {
 			/>
 			<Button @click="openNewGroup">
 				<SquarePlusIcon />
-				{{ formatMessage(messages.newGroup) }}
+				{{ formatMessage(libraryActionMessages.newGroup) }}
 			</Button>
 			<Button type="colored" color="brand" @click="showCreationModal?.()">
 				<PlusIcon />
-				{{ formatMessage(messages.newInstance) }}
+				{{ formatMessage(libraryActionMessages.newInstance) }}
 			</Button>
 		</div>
 		<div class="flex flex-wrap items-center gap-2">

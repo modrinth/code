@@ -15,7 +15,7 @@
 						mode === 'modpack' ? messages.modpackWarningTitle : messages.modWarningTitle,
 					)
 				"
-				class="w-full"
+				class="w-full shadow-none"
 			>
 				<span class="font-medium text-contrast">{{ fileName }}</span>
 				{{
@@ -39,7 +39,7 @@
 						row-key="id"
 						virtualized
 						:virtual-row-height="48"
-						class="shadow-sm"
+						class="shadow-none"
 					>
 						<template #cell-name="{ value }">
 							<span class="block truncate" :title="String(value)">{{ value }}</span>

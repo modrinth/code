@@ -194,7 +194,7 @@ defineExpose({ show, hide })
 	>
 		<div class="flex flex-col gap-4 w-[650px]">
 			<div
-				class="rounded-xl bg-surface-3 border border-solid border-surface-5 p-3 flex flex-col gap-1 shrink-0"
+				class="card-surface rounded-xl shadow-none border-surface-5 p-3 flex flex-col gap-1 shrink-0"
 			>
 				<span class="font-semibold text-contrast">{{ groupPreviewTitle }}</span>
 				<span v-if="attributionKindLabel" class="text-secondary text-sm">{{
@@ -203,7 +203,7 @@ defineExpose({ show, hide })
 			</div>
 			<Accordion
 				ref="searchAccordionRef"
-				class="w-full bg-surface-4 border border-solid border-surface-5 rounded-2xl overflow-clip"
+				class="card-surface w-full bg-surface-4 border-surface-5 shadow-none overflow-clip"
 				button-class="p-4 w-full border-b border-solid border-b-surface-5 bg-surface-2 -mb-px hover:brightness-[--hover-brightness] group"
 				open-by-default
 				@on-open="handleSearchPanelOpen"
@@ -270,7 +270,7 @@ defineExpose({ show, hide })
 								:proof="project.proof"
 								:files="project.files"
 								:cf_id="project.flame_project_id"
-								class="mx-4 mt-3"
+								class="mx-4 mt-3 shadow-none"
 							>
 								<template #actions>
 									<Button
@@ -292,7 +292,7 @@ defineExpose({ show, hide })
 			<Accordion
 				v-if="hasMultipleFiles"
 				ref="filesAccordionRef"
-				class="w-full bg-surface-4 border border-solid border-surface-5 rounded-2xl overflow-clip"
+				class="card-surface w-full bg-surface-4 border-surface-5 shadow-none overflow-clip"
 				button-class="p-4 w-full border-b border-solid border-b-surface-5 bg-surface-2 -mb-px hover:brightness-[--hover-brightness] group"
 				@on-open="handleFilesPanelOpen"
 			>

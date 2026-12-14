@@ -252,10 +252,13 @@ const props = defineProps<{
 	environment?: ProjectCardEnvironmentValue
 	status?: ProjectStatus
 	maxTags?: number
+	noShadow?: boolean
 }>()
 
-const baseCardStyle =
-	'w-full h-full border-[1px] border-solid border-surface-4 overflow-hidden bg-surface-3 rounded-2xl transition-all smart-clickable:outline-on-focus smart-clickable:highlight-on-hover'
+const baseCardStyle = computed(() => [
+	'w-full h-full card-surface overflow-hidden transition-all smart-clickable:outline-on-focus smart-clickable:highlight-on-hover',
+	{ 'shadow-none': props.noShadow },
+])
 
 const updatedDate = computed(() =>
 	props.dateUpdated ? dayjs(props.dateUpdated).toDate() : undefined,

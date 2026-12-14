@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO project_flag_scans\n            (scan_kind, project_id, input_hash, model_version, result)\n        VALUES ($1, $2, $3, $4, $5)\n        ON CONFLICT (scan_kind, input_hash, model_version, project_id) DO NOTHING\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Bytea",
+        "Int8",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ba8bc205d5815927e9e419625f756846ce5895aacebd49a75a47586c0cefcf24"
+}

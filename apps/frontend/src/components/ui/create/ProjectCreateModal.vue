@@ -9,7 +9,12 @@
 		:max-width="'550px'"
 	>
 		<div class="flex w-full flex-col gap-6">
-			<RestrictedActionAlert v-model="isRestricted" scope="PROJECT_CREATE" @navigate="cancel" />
+			<RestrictedActionAlert
+				v-model="isRestricted"
+				class="shadow-none"
+				scope="PROJECT_CREATE"
+				@navigate="cancel"
+			/>
 			<CreateLimitAlert v-model="hasHitLimit" type="project" />
 
 			<div class="flex flex-col gap-2.5">

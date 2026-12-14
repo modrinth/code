@@ -99,6 +99,10 @@
 
 	--color-button-bg: var(--surface-4);
 	--color-button-border: rgba(161, 161, 161, 0.35);
+	--color-checkbox-bg: var(--surface-4);
+	--color-avatar-outline: rgb(0 0 0 / 10%);
+	--color-skin-card-shade: rgba(37, 39, 45, 0.05);
+	--skin-nametag-background-opacity: 0.05;
 	--color-scrollbar: #96a2b0;
 
 	--color-divider: var(--surface-5);
@@ -139,7 +143,7 @@
 		hsla(0, 0%, 0%, 0) 0px 0px 0px 0px, hsla(0, 0%, 0%, 0) 0px 0px 0px 0px,
 		hsla(0, 0%, 0%, 0.1) 0px 4px 6px -1px, hsla(0, 0%, 0%, 0.1) 0px 2px 4px -1px;
 
-	--shadow-card: rgba(50, 50, 100, 0.1) 0px 2px 4px 0px;
+	--shadow-card: rgba(50, 50, 100, 0.1) 0px 1px 3px 0px, rgba(50, 50, 100, 0.2) 0px 1px 2px 0px;
 
 	--brand-gradient-bg: linear-gradient(
 		0deg,
@@ -332,6 +336,10 @@ html {
 
 	--color-button-bg: var(--surface-4);
 	--color-button-border: rgba(193, 190, 209, 0.12);
+	--color-checkbox-bg: var(--surface-2);
+	--color-avatar-outline: rgb(255 255 255 / 15%);
+	--color-skin-card-shade: rgba(37, 39, 45, 0.2);
+	--skin-nametag-background-opacity: 0.2;
 	--color-scrollbar: var(--surface-5);
 
 	--color-divider: var(--color-button-bg);
@@ -419,7 +427,8 @@ html {
 	--surface-2-5: #0c0d11;
 	--surface-3: #101013;
 	--surface-4: #1b1b20;
-	--surface-5: #25262b;
+	--surface-5: #35363c;
+	--color-checkbox-bg: var(--surface-4);
 
 	--color-ad: #0d1828;
 
@@ -435,11 +444,13 @@ html {
 	);
 
 	--color-gradient-button-bg: linear-gradient(180deg, #1b1b20 0%, #25262b 100%);
+	--color-avatar-outline: rgb(255 255 255 / 5%);
 }
 
 .retro-mode {
 	@extend .dark-mode;
 	--surface-1: #191917;
+	--surface-1-5: #11110e;
 	--surface-2: rgb(22, 22, 21);
 	--surface-2-5: #3a3c3e;
 	--surface-3: #232421;

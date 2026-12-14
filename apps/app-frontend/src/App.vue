@@ -69,6 +69,7 @@ import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
+import { useAppZoom } from '@/app/runtime/use-app-zoom'
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
 import { useSharedInstanceLockSync } from '@/app/runtime/use-shared-instance-lock-sync'
 import AppSidebar from '@/app/shell/sidebar/index.vue'
@@ -283,6 +284,7 @@ const hostingIntercom = useHostingIntercom({
 const notificationManager = new AppNotificationManager()
 provideNotificationManager(notificationManager)
 const { handleError, addNotification } = notificationManager
+useAppZoom(handleError)
 
 useAppEvent(
 	'warning',
@@ -709,6 +711,7 @@ async function setupApp() {
 		locale,
 		hide_nametag_skins_page,
 		advanced_rendering,
+		app_zoom,
 		toggle_sidebar,
 		sync_theme_across_devices,
 		sync_behavior_across_devices,
@@ -741,6 +744,7 @@ async function setupApp() {
 		await traceStartupStep('Apply startup locale', () => setLocale(locale))
 	}
 
+	appSettings.appZoom = app_zoom
 	Object.assign(appSettings.featureFlags, feature_flags)
 	isMaximized.value = await traceStartupStep('Read window maximized state', () =>
 		getCurrentWindow().isMaximized(),

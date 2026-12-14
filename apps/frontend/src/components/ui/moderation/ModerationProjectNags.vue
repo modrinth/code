@@ -60,7 +60,7 @@
 					<div
 						v-for="nag in visibleNags"
 						:key="nag.id"
-						class="flex w-[268px] shrink-0 flex-col gap-2.5 rounded-2xl border border-solid border-surface-5 bg-surface-2 p-4"
+						class="card-surface flex w-[268px] shrink-0 flex-col gap-2.5 border-surface-5 bg-surface-2 p-4 shadow-none"
 					>
 						<span class="flex items-start gap-2 font-medium text-contrast">
 							<component

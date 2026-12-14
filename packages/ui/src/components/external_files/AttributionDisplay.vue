@@ -152,8 +152,8 @@ const proofImageItems = computed(() =>
 <template>
 	<div>
 		<div
-			class="flex flex-col gap-4 rounded-t-2xl p-4 mt-2 bg-surface-3 border border-solid border-surface-4"
-			:class="{ 'rounded-b-2xl': !$slots.footer, 'border-b-0': $slots.footer }"
+			class="card-surface shadow-none flex flex-col gap-4 p-4 mt-2"
+			:class="{ 'rounded-b-none border-b-0': $slots.footer }"
 		>
 			<div class="flex gap-4">
 				<div class="flex flex-col gap-3 w-full">

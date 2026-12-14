@@ -654,6 +654,7 @@ defineExpose({ show, showLoading, hide, getState, restore, updateItem, setItems 
 					<div ref="scrollContainer" class="min-h-0 overflow-y-auto">
 						<ContentCardTable
 							v-model:selected-ids="selectedIds"
+							class="shadow-none"
 							:items="tableItems"
 							:highlighted-item-id="highlightedItemId"
 							:show-selection="props.enableToggle"

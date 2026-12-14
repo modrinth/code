@@ -8,6 +8,8 @@ import type InstanceActionModals from './instance-action-modals.vue'
 export interface InstanceActionsContext {
 	confirmDelete: (instance: GameInstance) => void
 	editIcon: (instance: GameInstance) => void
+	duplicateInstance: (instance: GameInstance) => void
+	openSettings: (instance: GameInstance, tab?: number) => void
 }
 
 export const [injectInstanceActions, provideInstanceActions] =
@@ -19,5 +21,7 @@ export function setupInstanceActionsProvider() {
 	provideInstanceActions({
 		confirmDelete: (instance) => modals.value?.confirmDelete(instance),
 		editIcon: (instance) => void modals.value?.editIcon(instance),
+		duplicateInstance: (instance) => modals.value?.duplicateInstance(instance),
+		openSettings: (instance, tab) => void modals.value?.openSettings(instance, tab),
 	})
 }

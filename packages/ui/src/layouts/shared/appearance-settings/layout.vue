@@ -4,6 +4,7 @@ import { useVIntl } from '#ui/composables'
 
 import AppearanceSettingsThemeSelector from './components/appearance-settings-theme-selector.vue'
 import AppearanceSettingRow from './components/AppearanceSettingRow.vue'
+import AppearanceZoomControl from './components/AppearanceZoomControl.vue'
 import ProjectLayoutSelector from './components/ProjectLayoutSelector.vue'
 import { appearanceSettingsMessages as messages } from './messages'
 import { injectAppearanceSettings } from './providers'
@@ -18,6 +19,8 @@ const systemTheme = theme.system
 const preferredDarkTheme = theme.preferredDark
 const syncAcrossDevices = theme.syncAcrossDevices.value
 const syncDisabled = theme.syncAcrossDevices.disabled
+const zoom = appearance.zoom
+const zoomEnabled = zoom?.enabled
 const advancedRendering = appearance.advancedRendering.value
 const nativeDecorations = appearance.nativeDecorations
 const nativeDecorationsValue = nativeDecorations?.value
@@ -99,6 +102,22 @@ const sidebarPreferenceValues = sidebarPreferences?.value
 
 		<div class="mt-8 border-0 border-t border-solid border-divider pt-6">
 			<div class="flex flex-col gap-6">
+				<AppearanceSettingRow
+					v-if="zoom && zoomEnabled"
+					control-id="app-zoom"
+					title="Zoom"
+					description="Adjust the size of the app interface. Changes are applied after 1s to avoid the UI jumping around."
+				>
+					<template #default="{ labelledBy }">
+						<AppearanceZoomControl
+							id="app-zoom"
+							:model-value="zoom.value.value"
+							:aria-labelledby="labelledBy"
+							@update:model-value="zoom.update"
+						/>
+					</template>
+				</AppearanceSettingRow>
+
 				<AppearanceSettingRow
 					control-id="advanced-rendering"
 					:title="formatMessage(messages.advancedRenderingTitle)"

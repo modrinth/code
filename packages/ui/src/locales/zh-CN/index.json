@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "未发布到 Modrinth 的文件未经过审核。"
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "在沙盒中安装"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "你服务器上的部分内容未能完成分析，可能受此变更影响。"
   },
@@ -7391,6 +7394,15 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "已授权的应用"
   },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Medal 服务器试用"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hostings"
+  },
   "settings.billing.title": {
     "defaultMessage": "财务及订阅"
   },
@@ -8339,8 +8351,17 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "全部忽略"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "沙盒隔离了 Minecraft，限制模组只能访问你的系统文件、.minecraft 文件夹，以及下方由我们或你明确允许访问的内容。\n如果沙盒阻止了某些模组所需的文件访问权限，这些模组可能无法正常运行。"
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "了解更多"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "使用沙盒限制模组访问权限"
+  },
   "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "不要安装"
+    "defaultMessage": "请勿安装"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "不再显示此警告"
@@ -8368,6 +8389,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "未发布到 Modrinth 的文件未经过审核。"
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "在沙盒中安装"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "未识别文件"

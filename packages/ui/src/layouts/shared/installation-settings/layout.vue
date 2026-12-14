@@ -596,8 +596,8 @@ const messages = defineMessages({
 					{{ formatMessage(commonMessages.installationInfoTitle) }}
 				</span>
 				<div
-					class="flex flex-col gap-2.5 rounded-[20px] border border-solid border-surface-5 p-4"
-					:class="ctx.isApp ? 'bg-surface-3' : 'bg-surface-2'"
+					class="card-surface flex flex-col gap-2.5 rounded-[20px] border-surface-5 p-4"
+					:class="{ 'bg-surface-2': !ctx.isApp, 'shadow-none': ctx.isApp }"
 				>
 					<div
 						v-for="row in ctx.installationInfo.value"
@@ -623,8 +623,8 @@ const messages = defineMessages({
 					</span>
 					<div
 						v-if="ctx.modpack.value"
-						class="flex items-center gap-2.5 rounded-[20px] border border-solid border-surface-5 p-3"
-						:class="ctx.isApp ? 'bg-surface-3' : 'bg-surface-2'"
+						class="card-surface flex items-center gap-2.5 rounded-[20px] border-surface-5 p-3"
+						:class="{ 'bg-surface-2': !ctx.isApp, 'shadow-none': ctx.isApp }"
 					>
 						<AutoLink
 							:to="ctx.modpack.value.link"
@@ -720,6 +720,7 @@ const messages = defineMessages({
 					</div>
 					<Admonition
 						v-if="isManagedModpack && (showModpackVersionActions || isLocalFile)"
+						:class="{ 'shadow-none': ctx.isApp }"
 						type="warning"
 						:header="ctx.managedModpackWarning?.value.admonitionHeader"
 					>
@@ -842,7 +843,10 @@ const messages = defineMessages({
 					<span class="text-lg font-semibold text-contrast">
 						{{ formatMessage(messages.editInstallationTitle) }}
 					</span>
-					<div class="flex flex-col gap-3 rounded-[20px] border border-solid border-surface-5 p-4">
+					<div
+						class="card-surface flex flex-col gap-3 rounded-[20px] border-surface-5 bg-transparent p-4"
+						:class="{ 'shadow-none': ctx.isApp }"
+					>
 						<div class="flex flex-col gap-2.5">
 							<span class="font-semibold text-contrast">
 								{{ formatMessage(commonMessages.platformLabel) }}
@@ -996,8 +1000,8 @@ const messages = defineMessages({
 						{{ formatMessage(commonMessages.installationInfoTitle) }}
 					</span>
 					<div
-						class="flex flex-col gap-2.5 rounded-[20px] border border-solid border-surface-5 p-4"
-						:class="ctx.isApp ? 'bg-surface-3' : 'bg-surface-2'"
+						class="card-surface flex flex-col gap-2.5 rounded-[20px] border-surface-5 p-4"
+						:class="{ 'bg-surface-2': !ctx.isApp, 'shadow-none': ctx.isApp }"
 					>
 						<div
 							v-for="row in ctx.installationInfo.value"

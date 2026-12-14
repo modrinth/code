@@ -2,6 +2,7 @@
 	<div ref="rootRef" class="flex flex-col gap-3 sm:gap-4">
 		<Admonition
 			v-if="blockedRegionName"
+			class="shadow-none"
 			type="critical"
 			:header="formatMessage(messages.blockedRegionHeader)"
 		>

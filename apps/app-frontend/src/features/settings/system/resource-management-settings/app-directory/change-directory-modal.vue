@@ -159,6 +159,7 @@ defineExpose({ show })
 	<NewModal ref="modal" :header="formatMessage(messages.header)" fade="danger" max-width="560px">
 		<div class="flex flex-col gap-6">
 			<Admonition
+				class="shadow-none"
 				type="critical"
 				:header="formatMessage(messages.admonitionHeader)"
 				:body="formatMessage(messages.admonitionBody)"

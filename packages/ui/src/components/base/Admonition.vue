@@ -1,7 +1,7 @@
 <template>
 	<div
 		:class="[
-			'relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-2 rounded-2xl border border-solid p-4 text-contrast',
+			'card-surface relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-2 p-4 text-contrast',
 			centerContent ? 'items-center' : 'items-start',
 			progress != null ? 'overflow-hidden pb-5' : '',
 			typeClasses[type],
@@ -178,7 +178,7 @@ const typeClasses = {
 	critical: 'border-brand-red bg-bg-red',
 	success: 'border-brand-green bg-bg-green',
 	moderation: 'border-brand-orange bg-bg-orange',
-	neutral: 'border-surface-4 bg-surface-3',
+	neutral: '',
 }
 
 const iconClasses = {
