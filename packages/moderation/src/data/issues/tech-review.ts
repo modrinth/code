@@ -1,5 +1,6 @@
 import { CodeIcon } from '@modrinth/assets'
 
+import { projectHasCustomServerModpack } from '../../utils'
 import misusedObfuscation from '../messages/checklist/messages/tech-review/misused-obfuscation.md'
 import requestSource from '../messages/checklist/messages/tech-review/request-source.md'
 import requestSourceBin from '../messages/checklist/messages/tech-review/request-source-bin.md'
@@ -8,7 +9,6 @@ import requestSourceObf from '../messages/checklist/messages/tech-review/request
 import requestSourceObfModpack from '../messages/checklist/messages/tech-review/request-source-obf-modpack.md'
 import unclearMisleading from '../messages/checklist/messages/tech-review/unclear-misleading.md'
 import unsafeFunctionality from '../messages/checklist/messages/tech-review/unsafe-functionality.md'
-import { projectHasCustomServerModpack } from '../../utils'
 import { issue, markdown, panel, section, select, toggle } from './component-builders/builders'
 import { issueTargets } from './component-builders/targets'
 
