@@ -136,30 +136,18 @@ async fn query_recently_changed(
                 h.done_by AS changed_by,
                 h.delta ->> 'from' AS from_outcome,
                 h.delta ->> 'to' AS to_outcome,
-                COALESCE(h.delta -> 'reason' ->> 'type', 'by_user') AS change_source
+                COALESCE(
+                    h.delta -> 'reason' ->> 'type',
+                    CASE WHEN h.done_by IS NULL THEN 'auto' ELSE 'by_user' END
+                ) AS change_source
             FROM project_history h
             WHERE h.delta ->> 'kind' = 'change_review_outcome'
                 AND h.occurred_at >= $1
             ORDER BY h.project_id, h.occurred_at DESC, h.id DESC
         ), filtered AS (
-            SELECT c.id, c.changed_at, c.changed_by, c.from_outcome, c.to_outcome,
-                c.change_source,
-                m.slug, m.name, m.summary, m.icon_url, m.visibility, m.in_review,
-                m.review_outcome, m.queued, m.initial_queued, m.published, m.updated,
-                m.organization_id, m.team_id,
-                CASE WHEN jsonb_typeof(m.components -> 'minecraft_server') = 'object'
-                    THEN array_append(array_remove(COALESCE(t.types, ARRAY[]::text[]), 'modpack'), 'minecraft_java_server')
-                    ELSE COALESCE(t.types, ARRAY[]::text[]) END AS project_types
+            SELECT c.*
             FROM changes c
             INNER JOIN mods m ON m.id = c.id
-            LEFT JOIN LATERAL (
-                SELECT array_agg(DISTINCT pt.name::text) AS types
-                FROM versions v
-                JOIN loaders_versions lv ON lv.version_id = v.id
-                JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
-                JOIN project_types pt ON pt.id = lpt.joining_project_type_id
-                WHERE v.mod_id = m.id AND v.status = ANY($4)
-            ) t ON true
             WHERE ($2::text IS NULL OR c.change_source = $2)
                 AND ($7::text IS NULL OR c.to_outcome = $7)
         ), total AS (
@@ -170,21 +158,37 @@ async fn query_recently_changed(
                 CASE WHEN NOT $3 THEN changed_at END ASC, id ASC
             LIMIT $5 OFFSET $6
         ), cards AS (
-            SELECT p.*, o.name AS organization_name, o.icon_url AS organization_icon_url,
+            SELECT m.id, m.slug, m.name, m.summary, m.icon_url, m.visibility, m.in_review,
+                m.review_outcome, m.queued, m.initial_queued, m.published, m.updated,
+                m.organization_id,
+                CASE WHEN jsonb_typeof(m.components -> 'minecraft_server') = 'object'
+                    THEN array_append(array_remove(COALESCE(t.types, ARRAY[]::text[]), 'modpack'), 'minecraft_java_server')
+                    ELSE COALESCE(t.types, ARRAY[]::text[]) END AS project_types,
+                o.name AS organization_name, o.icon_url AS organization_icon_url,
                 owner.user_id AS owner_id, owner.username AS owner_name, owner.avatar_url AS owner_icon_url,
                 (SELECT count(*) FROM versions v JOIN dependencies d ON d.dependent_id = v.id
                     WHERE v.mod_id = p.id AND d.dependency_file_name IS NOT NULL) AS external_dependencies_count
             FROM page p
-            LEFT JOIN organizations o ON o.id = p.organization_id
+            INNER JOIN mods m ON m.id = p.id
+            LEFT JOIN LATERAL (
+                SELECT array_agg(DISTINCT pt.name::text) AS types
+                FROM versions v
+                JOIN loaders_versions lv ON lv.version_id = v.id
+                JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
+                JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                WHERE v.mod_id = m.id AND v.status = ANY($4)
+            ) t ON true
+            LEFT JOIN organizations o ON o.id = m.organization_id
             LEFT JOIN LATERAL (
                 SELECT tm.user_id, u.username, u.avatar_url
                 FROM team_members tm JOIN users u ON u.id = tm.user_id
-                WHERE tm.team_id = p.team_id AND tm.is_owner
+                WHERE tm.team_id = m.team_id AND tm.is_owner
                 ORDER BY tm.ordering ASC LIMIT 1
-            ) owner ON p.organization_id IS NULL
+            ) owner ON m.organization_id IS NULL
+            WHERE NOT $8
         )
         SELECT total.total_count AS "total_count!",
-                cards.id AS "id?",
+                page.id AS "id?",
                 cards.slug AS "slug?",
                 cards.name AS "name?",
                 cards.summary AS "summary?",
@@ -204,14 +208,16 @@ async fn query_recently_changed(
                 cards.owner_icon_url AS "owner_icon_url?",
                 cards.project_types AS "project_types?: Vec<String>",
                 cards.external_dependencies_count AS "external_dependencies_count?",
-                cards.changed_at AS "changed_at?",
-                cards.changed_by AS "changed_by?",
-                cards.from_outcome AS "from_outcome?",
-                cards.to_outcome AS "to_outcome?",
-                cards.change_source AS "change_source?"
-        FROM total LEFT JOIN cards ON true
-        ORDER BY CASE WHEN $3 THEN cards.changed_at END DESC,
-            CASE WHEN NOT $3 THEN cards.changed_at END ASC, cards.id ASC
+                page.changed_at AS "changed_at?",
+                page.changed_by AS "changed_by?",
+                page.from_outcome AS "from_outcome?",
+                page.to_outcome AS "to_outcome?",
+                page.change_source AS "change_source?"
+        FROM total
+        LEFT JOIN page ON true
+        LEFT JOIN cards ON cards.id = page.id
+        ORDER BY CASE WHEN $3 THEN page.changed_at END DESC,
+            CASE WHEN NOT $3 THEN page.changed_at END ASC, page.id ASC
         "#,
         changed_since,
         change_source,
@@ -220,6 +226,7 @@ async fn query_recently_changed(
         limit,
         i64::from(query.offset),
         outcome,
+        only_ids,
     )
     .fetch_all(&***ro_pool)
     .await

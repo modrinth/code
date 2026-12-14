@@ -190,9 +190,10 @@ async fn query_queue(
                 WHERE tm.team_id = p.team_id AND tm.is_owner
                 ORDER BY tm.ordering ASC LIMIT 1
             ) owner ON p.organization_id IS NULL
+            WHERE NOT $9
         )
         SELECT total.total_count AS "total_count!",
-                cards.id AS "id?",
+                page.id AS "id?",
                 cards.slug AS "slug?",
                 cards.name AS "name?",
                 cards.summary AS "summary?",
@@ -212,15 +213,17 @@ async fn query_queue(
                 cards.owner_icon_url AS "owner_icon_url?",
                 cards.project_types AS "project_types?: Vec<String>",
                 cards.external_dependencies_count AS "external_dependencies_count?",
-            cards.scheduled_for AS "scheduled_for?",
-            cards.scheduled_outcome AS "scheduled_outcome?"
-        FROM total LEFT JOIN cards ON true
-        ORDER BY CASE WHEN $6 THEN cards.sort_time END DESC NULLS LAST,
-            CASE WHEN NOT $6 THEN cards.sort_time END ASC NULLS LAST, cards.id ASC
+                page.scheduled_for AS "scheduled_for?",
+                page.scheduled_outcome AS "scheduled_outcome?"
+        FROM total
+        LEFT JOIN page ON true
+        LEFT JOIN cards ON cards.id = page.id
+        ORDER BY CASE WHEN $6 THEN page.sort_time END DESC NULLS LAST,
+            CASE WHEN NOT $6 THEN page.sort_time END ASC NULLS LAST, page.id ASC
         "#,
         scheduled, &statuses, submission,
         &query.project_flags, &types, newest,
-        limit, i64::from(query.offset),
+        limit, i64::from(query.offset), only_ids,
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
     let total = rows.first().map_or(0, |row| row.total_count);
     if only_ids {
