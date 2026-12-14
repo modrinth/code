@@ -1,5 +1,5 @@
 <template>
-	<div class="min-w-0 self-start">
+	<div class="w-full min-w-0 self-start">
 		<section class="flex min-w-0 flex-col gap-4" aria-label="Project scan results">
 			<template v-if="result">
 				<p v-if="tuningOutcome" class="m-0 text-sm font-medium text-contrast">

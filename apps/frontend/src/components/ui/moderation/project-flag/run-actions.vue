@@ -109,7 +109,11 @@ import { useRunDataOptions } from './run-data-option'
 const emit = defineEmits<{ deleted: [id: string] }>()
 defineSlots<{
 	default(props: {
-		runOptions: (run: ProjectFlagRun, tuningRun?: boolean, inTechReview?: boolean) => ButtonMenuOption[]
+		runOptions: (
+			run: ProjectFlagRun,
+			tuningRun?: boolean,
+			inTechReview?: boolean,
+		) => ButtonMenuOption[]
 		busy: boolean
 	}): unknown
 }>()
@@ -242,25 +246,7 @@ function runOptions(
 	inTechReview?: boolean,
 ): ButtonMenuOption[] {
 	const alreadyDeployed = !!run.ruleset_id && deployment.value?.ruleset_id === run.ruleset_id
-	const runJson = async () => {
-		const { results, ...metadata } = await api.exportRun(run.id)
-		const chunks: Blob[] = []
-		let chunk = [JSON.stringify(metadata).slice(0, -1), ',"results":[']
-		let chunkLength = 0
-		for (const [index, result] of results.entries()) {
-			const json = JSON.stringify(result)
-			chunk.push(index === 0 ? '\n' : ',\n', json)
-			chunkLength += json.length + 2
-			if (chunkLength >= 1024 * 1024) {
-				chunks.push(new Blob(chunk))
-				chunk = []
-				chunkLength = 0
-			}
-		}
-		chunk.push('\n]}')
-		chunks.push(new Blob(chunk))
-		return new Blob(chunks, { type: 'application/json' })
-	}
+	const runJson = () => api.exportRun(run.id)
 	return [
 		{
 			id: 'copy-run-id',

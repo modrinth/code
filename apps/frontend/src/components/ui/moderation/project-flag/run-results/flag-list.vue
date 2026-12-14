@@ -71,11 +71,7 @@ import { SearchIcon } from '@modrinth/assets'
 import { Combobox, type ComboboxOption, Input } from '@modrinth/ui'
 
 import OutcomeBadge from '../outcome-badge.vue'
-import {
-	normalizeFlagOutcome,
-	type TuningOutcome,
-	tuningOutcomes,
-} from '../tuning/resolve-checks'
+import { normalizeFlagOutcome, type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
 import CardStats from './card-stats.vue'
 import {
 	type CardStats as Stats,

@@ -14,7 +14,6 @@ import type {
 	ProjectFlagRuleSchemaResponse,
 	ProjectFlagRun,
 	ProjectFlagRunActivity,
-	ProjectFlagRunExport,
 	ProjectFlagRunResults,
 	SaveProjectFlagModuleRequest,
 	StartProjectFlagRunRequest,
@@ -206,13 +205,20 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 	}
 
 	/**
-	 * Downloads the complete data of a run, including every project scan result.
-	 * Large runs return every result in one response, so this uses a longer timeout than the default.
+	 * Downloads the complete data of a run, including every project scan result, as a JSON file
+	 * shaped like `ProjectFlagRunExport`. The body is kept as a Blob because large runs exceed the
+	 * browser's maximum string length when parsed, and it uses a longer timeout than the default.
 	 */
-	public async exportRun(id: string): Promise<ProjectFlagRunExport> {
-		return this.client.request<ProjectFlagRunExport>(
+	public async exportRun(id: string): Promise<Blob> {
+		return this.client.request<Blob>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/json`,
-			{ api: 'labrinth', version: 'internal', method: 'GET', timeout: 120_000 },
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'GET',
+				responseType: 'blob',
+				timeout: 120_000,
+			},
 		)
 	}
 

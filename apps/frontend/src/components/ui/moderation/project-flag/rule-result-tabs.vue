@@ -16,7 +16,9 @@
 			class="min-h-0 min-w-0"
 			:class="panelClass"
 		>
-			<p v-if="running" role="status" class="m-0 text-sm text-secondary">Running AI scans and testing rules… This can take up to a minute.</p>
+			<p v-if="running" role="status" class="m-0 text-sm text-secondary">
+				Running AI scans and testing rules… This can take up to a minute.
+			</p>
 			<pre
 				v-else-if="activeView === 'error' && error != null"
 				role="alert"

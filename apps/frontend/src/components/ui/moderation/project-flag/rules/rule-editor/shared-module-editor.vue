@@ -627,7 +627,11 @@ async function saveModules() {
 	const results = await save(
 		changedEntries.value.map((entry) => {
 			entry.saveError = undefined
-			return { id: entry.id, oldName: entry.saved?.name, module: { name: entry.draft.name, script: entry.draft.script } }
+			return {
+				id: entry.id,
+				oldName: entry.saved?.name,
+				module: { name: entry.draft.name, script: entry.draft.script },
+			}
 		}),
 	)
 	return results.every((result) => 'saved' in result)
