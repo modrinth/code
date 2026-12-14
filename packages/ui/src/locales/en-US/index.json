@@ -1211,6 +1211,9 @@
   "creation-flow.modal.custom-setup.content-loader.label": {
     "defaultMessage": "Content loader"
   },
+  "creation-flow.modal.custom-setup.content-loader.locked": {
+    "defaultMessage": "This {projectType} is only available for {loader}"
+  },
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Select game version"
   },

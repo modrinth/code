@@ -16,15 +16,22 @@
 					/>
 				</div>
 			</div>
-			<div class="flex flex-col gap-1">
-				<span class="font-semibold text-contrast">
+			<div class="flex min-w-0 flex-col gap-1">
+				<span class="truncate font-semibold text-contrast">
 					{{ ctx.projectInstall.value.title }}
 				</span>
 				<div
-					v-if="ctx.projectInstall.value.owner"
-					class="flex items-center gap-2 text-sm text-secondary"
+					v-if="
+						ctx.projectInstall.value.owner ||
+						ctx.projectInstall.value.contentType ||
+						ctx.projectInstall.value.versionNumber
+					"
+					class="flex min-w-0 items-center gap-1.5 text-sm text-secondary"
 				>
-					<div class="flex items-center gap-1.5 text-inherit">
+					<div
+						v-if="ctx.projectInstall.value.owner"
+						class="flex min-w-0 items-center gap-1.5 text-inherit"
+					>
 						<Avatar
 							:src="ctx.projectInstall.value.owner.iconUrl"
 							:alt="ctx.projectInstall.value.owner.name"
@@ -32,8 +39,25 @@
 							:circle="ctx.projectInstall.value.owner.circle"
 							no-shadow
 						/>
-						<span class="font-medium">{{ ctx.projectInstall.value.owner.name }}</span>
+						<span class="truncate font-medium">{{ ctx.projectInstall.value.owner.name }}</span>
 					</div>
+					<template v-if="ctx.projectInstall.value.contentType">
+						<BulletDivider v-if="ctx.projectInstall.value.owner" class="!mx-0 shrink-0" />
+						<span class="shrink-0 whitespace-nowrap">
+							{{
+								formatMessage(getProjectTypeTitleMessage(ctx.projectInstall.value.contentType), {
+									count: 1,
+								})
+							}}
+						</span>
+					</template>
+					<template v-if="ctx.projectInstall.value.versionNumber">
+						<BulletDivider
+							v-if="ctx.projectInstall.value.owner || ctx.projectInstall.value.contentType"
+							class="!mx-0 shrink-0"
+						/>
+						<span class="truncate">{{ ctx.projectInstall.value.versionNumber }}</span>
+					</template>
 				</div>
 			</div>
 		</div>
@@ -65,7 +89,24 @@
 					? formatMessage(messages.loaderLabel)
 					: formatMessage(messages.contentLoaderLabel)
 			}}</span>
+			<span
+				v-if="lockedLoader"
+				v-tooltip="
+					formatMessage(messages.contentLoaderLocked, {
+						projectType: formatProjectTypeSentence(
+							formatMessage,
+							ctx.projectInstall.value?.contentType,
+						),
+						loader: formatLoaderLabel(lockedLoader),
+					})
+				"
+				class="inline-flex h-9 w-fit cursor-default items-center gap-1.5 rounded-xl border border-solid border-brand bg-brand-highlight px-[13px] text-sm font-medium text-brand"
+			>
+				<LockIcon class="size-4 shrink-0" aria-hidden="true" />
+				{{ formatLoaderLabel(lockedLoader) }}
+			</span>
 			<SegmentedControl
+				v-else
 				v-model="selectedLoader"
 				:items="effectiveLoaders"
 				:format-label="formatLoaderLabel"
@@ -180,14 +221,16 @@
 
 <script setup lang="ts">
 import type { Paper } from '@modrinth/api-client'
-import { EyeIcon, EyeOffIcon } from '@modrinth/assets'
+import { EyeIcon, EyeOffIcon, LockIcon } from '@modrinth/assets'
 import { commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { useDebugLogger } from '#ui/composables/debug-logger'
+import { formatProjectTypeSentence, getProjectTypeTitleMessage } from '#ui/utils/common-messages'
 
 import { injectFilePicker, injectModrinthClient, injectTags } from '../../../../providers'
 import Avatar from '../../../base/Avatar.vue'
+import BulletDivider from '../../../base/BulletDivider.vue'
 import Collapsible from '../../../base/Collapsible.vue'
 import Combobox, { type ComboboxOption } from '../../../base/Combobox.vue'
 import Input from '../../../base/inputs/Input.vue'
@@ -227,6 +270,10 @@ const messages = defineMessages({
 	contentLoaderLabel: {
 		id: 'creation-flow.modal.custom-setup.content-loader.label',
 		defaultMessage: 'Content loader',
+	},
+	contentLoaderLocked: {
+		id: 'creation-flow.modal.custom-setup.content-loader.locked',
+		defaultMessage: 'This {projectType} is only available for {loader}',
 	},
 	noVersionsAvailable: {
 		id: 'creation-flow.modal.custom-setup.options.no-versions-available',
@@ -303,6 +350,12 @@ const effectiveLoaders = computed(() => {
 	}
 	return ctx.availableLoaders
 })
+
+const lockedLoader = computed(() =>
+	ctx.projectInstall.value?.compatibleLoaders.length === 1
+		? ctx.projectInstall.value.compatibleLoaders[0]
+		: null,
+)
 
 // Pre-select loader and game version from initial values
 onMounted(() => {
