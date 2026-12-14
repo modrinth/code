@@ -3,7 +3,7 @@
 	"compilerOptions": {
 		"allowImportingTsExtensions": true,
 		"paths": {
-			"#messages/*": ["./src/data/messages/checklist/messages/*"]
+			"#messages/*": ["./src/data/messages/*"]
 		}
 	}
 }
