@@ -6857,9 +6857,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "No servers you own match your search."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "No servers found."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "No shared servers match your search."
   },

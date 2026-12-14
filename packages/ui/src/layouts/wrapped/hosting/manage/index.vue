@@ -223,10 +223,6 @@
 							{{ formatMessage(messages.noSharedServersFound) }}
 						</div>
 					</section>
-
-					<div v-if="filteredData.length === 0 && !isPollingForNewServers">
-						{{ formatMessage(messages.noServersFound) }}
-					</div>
 				</div>
 			</Transition>
 		</template>
@@ -327,7 +323,6 @@ const messages = defineMessages({
 		id: 'servers.manage.checking-for-new-servers',
 		defaultMessage: 'Checking for new servers...',
 	},
-	noServersFound: { id: 'servers.manage.no-servers-found', defaultMessage: 'No servers found.' },
 	noOwnedServersFound: {
 		id: 'servers.manage.no-owned-servers-found',
 		defaultMessage: 'No servers you own match your search.',

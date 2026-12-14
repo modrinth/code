@@ -63,9 +63,8 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		options.persistKey ? `content-active-type:${options.persistKey}` : undefined,
 		'',
 	)
-	const activeType = ref<ContentType>(
-		isAvailableType(storedType.value) ? storedType.value : defaultType,
-	)
+	const restoredStoredType = isAvailableType(storedType.value)
+	const activeType = ref<ContentType>(restoredStoredType ? storedType.value : defaultType)
 	syncRefToRouteQuery(activeType, 'type', defaultType, isAvailableType)
 	watch(activeType, (next) => {
 		storedType.value = next
@@ -78,7 +77,8 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		options.items.value.filter((item) => contentTypeOf(item) === activeType.value),
 	)
 
-	let autoSelectedType: ContentType | null = activeType.value === defaultType ? defaultType : null
+	let autoSelectedType: ContentType | null =
+		!restoredStoredType && activeType.value === defaultType ? defaultType : null
 	debug('setup', {
 		defaultType,
 		activeType: activeType.value,
