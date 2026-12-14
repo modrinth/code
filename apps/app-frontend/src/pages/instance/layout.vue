@@ -1,7 +1,7 @@
 <template>
-	<div v-if="instance" :class="{ 'flex h-full flex-col': isFixedRender }">
+	<div v-if="instance" :class="{ 'flex min-h-full flex-col': isFillRender }">
 		<div
-			:class="['p-6 pb-4', { 'shrink-0': isFixedRender }]"
+			class="p-6 pb-4"
 			@contextmenu.prevent.stop="(event) => handleRightClick(event)"
 		>
 			<ExportModal v-if="!instance.quarantined" ref="exportModal" :instance="instance" />
@@ -58,7 +58,7 @@
 				@report="reportSharedInstance"
 			/>
 		</div>
-		<div :class="['px-6', { 'shrink-0': isFixedRender }]">
+		<div class="px-6">
 			<Collapsible :collapsed="searchTransitionActive" :duration-ms="200" overflow-visible fade>
 				<div class="pb-4">
 					<NavTabs :links="tabs" />
@@ -80,7 +80,7 @@
 				@review-update="reviewSharedInstanceUpdate"
 			/>
 		</div>
-		<div :class="['px-6 pb-6', { 'min-h-0 flex-1 overflow-y-auto': isFixedRender }]">
+		<div :class="['px-6 pb-6', { 'flex flex-1 flex-col': isFillRender }]">
 			<RouterView v-slot="{ Component }">
 				<template v-if="Component">
 					<Suspense
@@ -524,13 +524,14 @@ const basePath = computed(() => `/instance/${encodeURIComponent(instanceId.value
  * - `'scroll'` (default): the whole instance page scrolls inside `.app-viewport`. This lets
  *   `position: sticky` children (and the viewport-rooted `IntersectionObserver` used by
  *   `useStickyObserver`) work correctly.
- * - `'fixed'`: the header + tabs are pinned and only the tab body scrolls in its own container.
- *   Used by tabs whose content (e.g. the log console) needs a bounded height to resolve `h-full`.
+ * - `'fill'`: the page is at least as tall as the viewport and the tab body stretches to fill the
+ *   remaining space with `flex-1`. Content that sets a minimum height (e.g. the log console) can
+ *   grow past the viewport, in which case the whole page scrolls like `'scroll'`.
  */
-const renderMode = computed<'scroll' | 'fixed'>(() =>
-	route.meta.renderMode === 'fixed' ? 'fixed' : 'scroll',
+const renderMode = computed<'scroll' | 'fill'>(() =>
+	route.meta.renderMode === 'fill' ? 'fill' : 'scroll',
 )
-const isFixedRender = computed(() => renderMode.value === 'fixed')
+const isFillRender = computed(() => renderMode.value === 'fill')
 const currentUserCanUseSharedInstances = sharedInstanceState.currentUserCanUseSharedInstances
 const showShareTab = computed(() => {
 	const linkType = instance.value?.link?.type

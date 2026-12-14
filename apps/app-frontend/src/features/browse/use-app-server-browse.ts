@@ -10,7 +10,7 @@ import {
 } from '@modrinth/assets'
 import type { ButtonMenuOption, CardAction } from '@modrinth/ui'
 import { commonMessages, defineMessages, useDebugLogger, useVIntl } from '@modrinth/ui'
-import { useQueryClient } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { Ref } from 'vue'
 import { onUnmounted, ref, shallowRef } from 'vue'
 import type { Router } from 'vue-router'
@@ -21,6 +21,7 @@ import { fetchCachedServerStatus, getFreshCachedServerStatus } from '@/features/
 import { worldKeys } from '@/features/worlds/queries'
 import { kill, list as listInstances } from '@/helpers/instance'
 import { get_by_instance_id } from '@/helpers/process'
+import { globalSyncedOptionsQueryOptions } from '@/helpers/synced-options'
 import type { GameInstance } from '@/helpers/types'
 import { addServerToInstance } from '@/platform/app-lib/worlds/commands'
 import { openExternalUrl } from '@/platform/external-links'
@@ -70,6 +71,7 @@ export function useAppServerBrowse(options: UseAppServerBrowseOptions) {
 	const { formatMessage } = useVIntl()
 	const queryClient = useQueryClient()
 	const debugLog = useDebugLogger('BrowseServer')
+	const globalSyncedOptionsQuery = useQuery(globalSyncedOptionsQueryOptions())
 	const serverPings = shallowRef<Record<string, number | undefined>>({})
 	const runningServerProjects = ref<Record<string, string>>({})
 	const preparingServerProjects = ref<string[]>([])
@@ -225,21 +227,23 @@ export function useAppServerBrowse(options: UseAppServerBrowseOptions) {
 
 		const actions: CardAction[] = []
 
-		actions.push({
-			key: 'add',
-			label: '',
-			icon: isInstalled ? CheckIcon : PlusIcon,
-			disabled: isInstalled,
-			circular: true,
-			tooltip: isInstalled
-				? formatMessage(messages.alreadyAdded)
-				: options.instance.value
-					? formatMessage(messages.addToInstanceName, {
-							instanceName: options.instance.value.name,
-						})
-					: formatMessage(commonMessages.addServerToInstanceButton),
-			onClick: () => handleAddServerToInstance(serverResult),
-		})
+		if (!globalSyncedOptionsQuery.data.value?.multiplayer_servers) {
+			actions.push({
+				key: 'add',
+				label: '',
+				icon: isInstalled ? CheckIcon : PlusIcon,
+				disabled: isInstalled,
+				circular: true,
+				tooltip: isInstalled
+					? formatMessage(messages.alreadyAdded)
+					: options.instance.value
+						? formatMessage(messages.addToInstanceName, {
+								instanceName: options.instance.value.name,
+							})
+						: formatMessage(commonMessages.addServerToInstanceButton),
+				onClick: () => handleAddServerToInstance(serverResult),
+			})
+		}
 
 		if (runningServerProjects.value[serverResult.project_id]) {
 			actions.push({

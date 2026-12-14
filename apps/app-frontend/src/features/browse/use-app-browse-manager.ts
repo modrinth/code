@@ -208,19 +208,23 @@ export function useAppBrowseManager({
 
 	const projectTypeTabs = computed<ProjectTypeTab[]>(() => {
 		const tab = (label: string, type: string, shown?: boolean) => ({ label, type, shown })
+		const shownForEnvironment = (type: string) =>
+			isServerContentEnvironmentProjectType(serverFilters.environment.value, type)
 
 		if (isSetup.value) {
 			return [
 				tab(formatMessage(messages.modpacksProjectType), 'modpack'),
 				tab(formatMessage(messages.modsProjectType), 'mod'),
-				tab(formatMessage(messages.pluginsProjectType), 'plugin'),
-				tab(formatMessage(messages.dataPacksProjectType), 'datapack'),
+				tab(formatMessage(messages.pluginsProjectType), 'plugin', shownForEnvironment('plugin')),
+				tab(
+					formatMessage(messages.dataPacksProjectType),
+					'datapack',
+					shownForEnvironment('datapack'),
+				),
 			]
 		}
 
 		if (isServerContext.value) {
-			const shownForEnvironment = (type: string) =>
-				isServerContentEnvironmentProjectType(serverFilters.environment.value, type)
 			const serverLoader = server.platform.value.loader?.toLowerCase()
 			return [
 				tab(formatMessage(messages.modsProjectType), 'mod'),
@@ -554,6 +558,10 @@ export function useAppBrowseManager({
 		})
 	}
 
+	const showEnvironmentFilter = computed(
+		() => serverFilters.showEnvironment.value && projectType.value !== 'modpack',
+	)
+
 	function projectBrowseQuery() {
 		if (!active.value || !target.value) return undefined
 		return { ...route.query, b: route.fullPath }
@@ -568,12 +576,12 @@ export function useAppBrowseManager({
 		install,
 		actions: (hit) => (view.isServerType.value ? appServerBrowse.getServerCardActions(hit) : []),
 		providedFilters,
-		hiddenFilterTypes: computed(() => (serverFilters.showEnvironment.value ? ['environment'] : [])),
+		hiddenFilterTypes: computed(() => (showEnvironmentFilter.value ? ['environment'] : [])),
 		lockedFilterMessages,
 		toggles,
 		serverEnvironment: {
 			selected: serverFilters.environment,
-			shown: serverFilters.showEnvironment,
+			shown: showEnvironmentFilter,
 		},
 		links: {
 			project: (hit) => ({

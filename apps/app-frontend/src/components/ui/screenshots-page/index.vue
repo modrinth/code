@@ -293,10 +293,10 @@ const messages = defineMessages({
 		defaultMessage: '{count} selected',
 	},
 	exportZip: { id: 'app.screenshots.selection.export-zip', defaultMessage: 'Export ZIP' },
-	newGroup: { id: 'app.screenshots.group.new', defaultMessage: 'New group' },
+	newGroup: { id: 'app.screenshots.selection.group', defaultMessage: 'Group' },
 	removeFromGroup: {
 		id: 'app.screenshots.selection.remove-from-group',
-		defaultMessage: 'Remove from group',
+		defaultMessage: 'Ungroup',
 	},
 	zipArchive: { id: 'app.screenshots.selection.zip-archive', defaultMessage: 'ZIP archive' },
 	globalExportFilename: {

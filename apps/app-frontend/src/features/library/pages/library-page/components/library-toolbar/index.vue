@@ -23,7 +23,11 @@ import GroupMenu from './group-menu.vue'
 import SortMenu from './sort-menu.vue'
 import { useLibraryFilterCategories } from './use-library-filter-categories'
 
-const { search, filters, activeTab, tabInstances } = injectLibraryView()
+const { search, filters, activeTab, tabInstances, groupsLoaded } = injectLibraryView()
+
+const showingEmptyStateCta = computed(
+	() => groupsLoaded.value && activeTab.value !== 'available' && tabInstances.value.length === 0,
+)
 const { selectedInstanceIds } = injectLibrarySelection()
 const instanceCreation = injectInstanceCreation()
 const { openNewGroupModal } = injectLibraryActions()
@@ -69,6 +73,7 @@ function openNewGroup(event: MouseEvent) {
 					{{ formatMessage(libraryActionMessages.newGroup) }}
 				</Button>
 				<Button
+					v-if="!showingEmptyStateCta"
 					type="colored"
 					color="brand"
 					size="lg"

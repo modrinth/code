@@ -113,11 +113,11 @@ const messages = defineMessages({
 	},
 	removeFromGroup: {
 		id: 'content.page-layout.groups.remove-from-group',
-		defaultMessage: 'Remove from group',
+		defaultMessage: 'Ungroup',
 	},
 	newGroup: {
 		id: 'content.page-layout.groups.new-group',
-		defaultMessage: 'New group',
+		defaultMessage: 'Group',
 	},
 })
 
@@ -603,9 +603,13 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					<MinusIcon />
 					<span class="bar-label">{{ formatMessage(messages.removeFromGroup) }}</span>
 				</Button>
+			</template>
+
+			<template #actions-end>
 				<Button
 					v-if="supportsUpdateAll && getUpdateCandidates(selectedItems).length > 0"
 					v-tooltip="busyMessage ?? formatMessage(commonMessages.updateButton)"
+					:aria-label="formatMessage(commonMessages.updateButton)"
 					type="quiet"
 					color="green"
 					:disabled="isBusy || !!updateAllFlow?.loading"
@@ -615,16 +619,14 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					@focus="prefetchUpdates(selectedItems)"
 				>
 					<DownloadIcon />
-					<span class="bar-label">{{ formatMessage(commonMessages.updateButton) }}</span>
 				</Button>
-			</template>
 
-			<template #actions-end>
 				<div v-if="removableSelectedItems.length > 0" class="mx-1 h-6 w-px bg-surface-5" />
 
 				<Button
 					v-if="removableSelectedItems.length > 0"
 					v-tooltip="busyMessage ?? formatMessage(commonMessages.deleteLabel)"
+					:aria-label="formatMessage(commonMessages.deleteLabel)"
 					type="quiet"
 					color="red"
 					:disabled="isBusy"
@@ -632,7 +634,6 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					@click="deleteFlow?.promptDelete([...selectedItems], $event)"
 				>
 					<TrashIcon />
-					<span class="bar-label">{{ formatMessage(commonMessages.deleteLabel) }}</span>
 				</Button>
 			</template>
 		</ContentSelectionBar>

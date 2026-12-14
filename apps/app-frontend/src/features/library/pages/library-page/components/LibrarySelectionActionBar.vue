@@ -205,11 +205,11 @@ const messages = defineMessages({
 	},
 	newGroup: {
 		id: 'app.library.selection.new-group',
-		defaultMessage: 'New group',
+		defaultMessage: 'Group',
 	},
 	removeFromGroup: {
 		id: 'app.library.selection.remove-from-group',
-		defaultMessage: 'Remove from group',
+		defaultMessage: 'Ungroup',
 	},
 	install: {
 		id: 'app.library.selection.install',

@@ -217,12 +217,16 @@ export function useDiscoverBrowse({
 	const serverEnvironment = ref<ServerContentEnvironment | null>(
 		parseServerContentEnvironment(route.query.env),
 	)
-	const showServerEnvironment = computed(() => !!serverId.value && !isSetup.value)
+	const showServerEnvironment = computed(() => !!serverId.value)
+	const showServerEnvironmentFilter = computed(
+		() => showServerEnvironment.value && projectType.value !== 'modpack',
+	)
 
 	watch(
 		[serverEnvironment, currentType, showServerEnvironment],
 		([environment, type, show]) => {
 			if (!show) return
+			if (type === 'modpack' && isSetup.value) return
 			const allowed = type !== 'modpack' && isServerContentEnvironmentProjectType(environment, type)
 			if (allowed && (route.query.env ?? null) === environment) return
 			void navigateTo(
@@ -249,7 +253,9 @@ export function useDiscoverBrowse({
 
 		if (serverData.value && type !== 'modpack' && !isSetup.value) {
 			const { gameVersion } = platform.value
-			if (gameVersion) filters.push({ type: 'game_version', option: gameVersion })
+			if (gameVersion && type !== 'shader') {
+				filters.push({ type: 'game_version', option: gameVersion })
+			}
 
 			const loader = platform.value.loader?.toLowerCase()
 			if (type === 'mod' && loader && MOD_LOADERS.includes(loader)) {
@@ -479,7 +485,7 @@ export function useDiscoverBrowse({
 		actions: () =>
 			flags.value.showDiscoverProjectButtons && !view.isServerType.value ? previewActions() : [],
 		providedFilters,
-		hiddenFilterTypes: computed(() => (showServerEnvironment.value ? ['environment'] : [])),
+		hiddenFilterTypes: computed(() => (showServerEnvironmentFilter.value ? ['environment'] : [])),
 		lockedFilterMessages: {
 			gameVersion: formatMessage(messages.gameVersionProvidedByServer),
 			modLoader: formatMessage(messages.modLoaderProvidedByServer),
@@ -488,7 +494,7 @@ export function useDiscoverBrowse({
 			gameVersionShaderMessage: formatMessage(messages.gameVersionShaderMessage),
 		},
 		toggles,
-		serverEnvironment: { selected: serverEnvironment, shown: showServerEnvironment },
+		serverEnvironment: { selected: serverEnvironment, shown: showServerEnvironmentFilter },
 		links: {
 			project: (hit) => ({
 				path: `/${getProjectTypeForUrl(projectTypeForUrl.value, hit.loaders)}/${hit.slug ?? hit.project_id}`,

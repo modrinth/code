@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, onUpdated, ref, watch } from 'vue'
 
+import { measureSliderInsets } from '../../../utils/slider-insets'
 import type { TabFrameColor, TabFrameSize } from './types'
 
 const props = withDefaults(
@@ -92,12 +93,7 @@ function getSliderPosition() {
 	const tab = tabElements()[props.activeIndex]
 	if (!parent || !tab) return null
 
-	return {
-		left: tab.offsetLeft,
-		top: tab.offsetTop,
-		right: parent.clientWidth - tab.offsetLeft - tab.offsetWidth,
-		bottom: parent.clientHeight - tab.offsetTop - tab.offsetHeight,
-	}
+	return measureSliderInsets(parent, tab)
 }
 
 function ownerWindow() {

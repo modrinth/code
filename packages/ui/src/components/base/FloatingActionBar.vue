@@ -69,18 +69,33 @@ function checkCompact() {
 	const el = toolbarEl.value
 	if (!el) return
 
+	const parent = el.parentElement!
 	const clone = el.cloneNode(true) as HTMLElement
 	clone.classList.remove('bar-compact')
 	clone.style.position = 'absolute'
 	clone.style.visibility = 'hidden'
 	clone.style.pointerEvents = 'none'
-	clone.style.width = `${el.offsetWidth}px`
+	clone.style.width = 'max-content'
+	clone.style.maxWidth = 'none'
 
-	el.parentElement!.appendChild(clone)
-	const needsCompact = clone.offsetHeight > 70
+	parent.appendChild(clone)
+	const labelledWidth = clone.getBoundingClientRect().width
 	clone.remove()
 
-	compact.value = needsCompact
+	compact.value = labelledWidth > getAvailableWidth(el, parent)
+}
+
+function getAvailableWidth(el: HTMLElement, parent: HTMLElement) {
+	const parentStyle = window.getComputedStyle(parent)
+	const parentWidth =
+		parent.clientWidth -
+		Number.parseFloat(parentStyle.paddingLeft) -
+		Number.parseFloat(parentStyle.paddingRight)
+	const maxWidth = window.getComputedStyle(el).maxWidth
+
+	if (maxWidth.endsWith('%')) return (parentWidth * Number.parseFloat(maxWidth)) / 100
+	if (maxWidth.endsWith('px')) return Math.min(parentWidth, Number.parseFloat(maxWidth))
+	return parentWidth
 }
 
 function clearIntercomBubbleClearance() {
@@ -161,6 +176,7 @@ watch(
 			scheduleIntercomBubbleClearanceUpdate()
 		})
 		observer.observe(el.parentElement!)
+		observer.observe(el)
 		checkCompact()
 		scheduleIntercomBubbleClearanceUpdate()
 	},
@@ -243,7 +259,7 @@ defineOptions({
 							'bar-compact': compact,
 							'floating-action-bar-attention': attentionRequested,
 						},
-						inline ? 'w-full' : 'mx-auto md:max-w-[min(max(calc(100%-400px),560px),760px)]',
+						inline ? 'w-full' : 'mx-auto w-fit max-w-full md:max-w-[75%]',
 					]"
 					@animationend="attentionRequested = false"
 				>

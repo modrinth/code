@@ -47,8 +47,8 @@ const messages = defineMessages({
 })
 
 const groupLabels = {
-	custom: messages.groupCustom,
 	none: messages.groupNone,
+	custom: messages.groupCustom,
 	instance: messages.groupInstance,
 	date: messages.groupDate,
 } satisfies Record<ScreenshotGroupBy, (typeof messages)[keyof typeof messages]>

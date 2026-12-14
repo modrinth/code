@@ -146,9 +146,9 @@ export function useInstanceBrowseTarget({
 		const filters: FilterValue[] = []
 		const current = instance.value
 
-		if (current && type !== 'resourcepack') {
+		if (current) {
 			const isVanillaShader = type === 'shader' && current.loader === 'vanilla'
-			if (current.game_version && !isVanillaShader) {
+			if (current.game_version && type !== 'shader') {
 				filters.push({ type: 'game_version', option: current.game_version })
 			}
 			if (type === 'mod' && MOD_LOADERS.includes(current.loader)) {

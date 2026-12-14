@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { CheckIcon, XIcon } from '@modrinth/assets'
+import { CheckIcon, EyeIcon, EyeOffIcon, XIcon } from '@modrinth/assets'
+import { useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { commonMessages } from '#ui/utils/common-messages'
 import type { FilterOption, FilterType } from '#ui/utils/search'
 
 import { injectBrowseFilters } from '../../providers/browse-filters'
@@ -12,7 +14,7 @@ import ScrollFade from './ScrollFade.vue'
 
 const QUICK_COUNT = 7
 const EXPAND_DURATION_MS = 200
-const EXPANDED_MAX_HEIGHT = 'calc(100vh - var(--top-bar-height) - 16rem)'
+const EXPANDED_MAX_HEIGHT = 'min(calc(100vh - var(--top-bar-height, 0px) - 16rem), 30rem)'
 const OPTION_CLASS =
 	'inline-flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg border text-sm font-semibold transition-colors'
 const TOGGLE_CLASS =
@@ -54,6 +56,9 @@ const content = ref<HTMLElement | null>(null)
 const scrollArea = ref<{ $el: HTMLElement } | null>(null)
 const collapsedHeight = ref<number>()
 const expandedHeight = ref<number>()
+const expandedLimit = ref<number>()
+const rowHeight = ref(0)
+const rowGap = ref(0)
 let collapseTimer: number | undefined
 let resizeObserver: ResizeObserver | undefined
 
@@ -81,20 +86,44 @@ const pinnedOptions = computed(() =>
 const hasMore = computed(() => primaryOptions.value.length > pinnedOptions.value.length)
 const visibleOptions = computed(() => (expanded.value ? primaryOptions.value : pinnedOptions.value))
 
+const expandedMaxHeight = computed(() => {
+	const full = expandedHeight.value ?? 0
+	const limit = expandedLimit.value
+	if (limit === undefined || full <= limit || rowHeight.value === 0) return full
+	const pitch = rowHeight.value + rowGap.value
+	const halfRow = rowHeight.value / 2
+	return Math.max(0, Math.floor((limit - halfRow) / pitch)) * pitch + halfRow
+})
+
 const heightStyle = computed(() => {
-	if (open.value) {
-		return {
-			maxHeight: `min(${expandedHeight.value ?? 0}px, ${EXPANDED_MAX_HEIGHT})`,
-		}
-	}
+	if (open.value) return { maxHeight: `${expandedMaxHeight.value}px` }
 	return collapsedHeight.value === undefined ? {} : { maxHeight: `${collapsedHeight.value}px` }
+})
+
+function measureExpanded() {
+	const scrollEl = scrollArea.value?.$el
+	const contentEl = content.value
+	if (!scrollEl || !contentEl) return
+	const probe = document.createElement('div')
+	probe.style.position = 'absolute'
+	probe.style.height = EXPANDED_MAX_HEIGHT
+	scrollEl.appendChild(probe)
+	expandedLimit.value = probe.offsetHeight
+	probe.remove()
+	expandedHeight.value = contentEl.offsetHeight
+	rowHeight.value = (contentEl.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0
+	rowGap.value = parseFloat(getComputedStyle(contentEl).rowGap) || 0
+}
+
+useEventListener(window, 'resize', () => {
+	if (open.value) measureExpanded()
 })
 
 function expand() {
 	window.clearTimeout(collapseTimer)
 	expanded.value = true
 	nextTick(() => {
-		expandedHeight.value = content.value?.offsetHeight
+		measureExpanded()
 		requestAnimationFrame(() => {
 			open.value = true
 		})
@@ -112,7 +141,7 @@ function collapse() {
 onMounted(() => {
 	resizeObserver = new ResizeObserver(() => {
 		if (!expanded.value) collapsedHeight.value = content.value?.offsetHeight
-		else if (open.value) expandedHeight.value = content.value?.offsetHeight
+		else if (open.value) measureExpanded()
 	})
 	if (content.value) resizeObserver.observe(content.value)
 })
@@ -128,9 +157,16 @@ const selectedExtraOptions = computed(() =>
 	),
 )
 
+const showAllSearchOptions = ref(false)
+const hasExtraOptions = computed(() => props.type.options.some((option) => option.toggle_group))
+
 const searchOptions = computed<ComboboxOption<string>[]>(() =>
 	props.type.options
-		.filter((option) => !selectedIds.value.includes(option.id))
+		.filter(
+			(option) =>
+				!selectedIds.value.includes(option.id) &&
+				(showAllSearchOptions.value || !option.toggle_group),
+		)
 		.map((option) => ({ value: option.id, label: optionLabel(option) })),
 )
 
@@ -173,7 +209,26 @@ function toggle(optionId: string) {
 			searchable
 			show-search-icon
 			@select="toggle($event.value)"
-		/>
+		>
+			<template v-if="hasExtraOptions" #dropdown-footer>
+				<button
+					type="button"
+					class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-solid border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
+					@mousedown.prevent
+					@click="showAllSearchOptions = !showAllSearchOptions"
+				>
+					<EyeOffIcon v-if="showAllSearchOptions" class="size-4" aria-hidden="true" />
+					<EyeIcon v-else class="size-4" aria-hidden="true" />
+					{{
+						formatMessage(
+							showAllSearchOptions
+								? commonMessages.hideSnapshotsButton
+								: commonMessages.showAllVersionsButton,
+						)
+					}}
+				</button>
+			</template>
+		</Combobox>
 
 		<ScrollFade
 			ref="scrollArea"

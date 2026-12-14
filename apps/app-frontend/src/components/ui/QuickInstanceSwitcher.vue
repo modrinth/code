@@ -392,16 +392,19 @@ function handleInstanceKeydown(event, instance) {
 			@keydown.up.prevent="nudgeLimit(-1)"
 			@keydown.down.prevent="nudgeLimit(1)"
 		>
-			<div
-				class="h-px w-8 transition-colors duration-200"
-				:class="
-					showOverdrag
-						? 'bg-red'
-						: canDrag
-							? 'bg-surface-5 group-hover:bg-secondary group-focus-visible:bg-secondary'
-							: 'bg-surface-5'
-				"
-			></div>
+			<div v-if="canDrag" class="flex flex-col gap-0.5">
+				<span
+					v-for="line in 2"
+					:key="line"
+					class="h-px w-8 transition-colors duration-200"
+					:class="
+						showOverdrag
+							? 'bg-red'
+							: 'bg-surface-5 group-hover:bg-secondary group-focus-visible:bg-secondary'
+					"
+				/>
+			</div>
+			<div v-else class="h-px w-8 bg-surface-5"></div>
 		</div>
 		<div ref="footer" class="flex shrink-0 flex-col items-center">
 			<slot />

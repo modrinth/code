@@ -1413,10 +1413,10 @@
     "message": "Install"
   },
   "app.library.selection.new-group": {
-    "message": "New group"
+    "message": "Group"
   },
   "app.library.selection.remove-from-group": {
-    "message": "Remove from group"
+    "message": "Ungroup"
   },
   "app.library.selection.removing-shared-instances": {
     "message": "Removing selected shared instances"
@@ -1865,11 +1865,14 @@
   "app.screenshots.selection.global-export-filename": {
     "message": "Modrinth screenshots.zip"
   },
+  "app.screenshots.selection.group": {
+    "message": "Group"
+  },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
   },
   "app.screenshots.selection.remove-from-group": {
-    "message": "Remove from group"
+    "message": "Ungroup"
   },
   "app.screenshots.selection.selected-count": {
     "message": "{count} selected"

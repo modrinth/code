@@ -6,6 +6,7 @@ import { computed, ref } from 'vue'
 import Accordion from '#ui/components/base/Accordion.vue'
 import IconButton from '#ui/components/base/buttons/IconButton.vue'
 import Collapsible from '#ui/components/base/Collapsible.vue'
+import TagItem from '#ui/components/base/TagItem.vue'
 import Toggle from '#ui/components/base/Toggle.vue'
 import SearchSidebarFilter from '#ui/components/search/SearchSidebarFilter.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
@@ -210,9 +211,9 @@ function selectRadio(section: BrowseFilterSection, option: FilterOption) {
 }
 
 function selectServerEnvironment(option: FilterOption) {
-	serverEnvironment.selection.value = [
-		{ type: serverEnvironment.filterType.value.id, option: option.id, negative: false },
-	]
+	serverEnvironment.selection.value = isServerEnvironmentSelected(option)
+		? []
+		: [{ type: serverEnvironment.filterType.value.id, option: option.id, negative: false }]
 }
 
 function isServerEnvironmentSelected(option: FilterOption) {
@@ -297,7 +298,11 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 						button-class="flex w-full cursor-pointer flex-col gap-1 border-none bg-transparent px-4 py-2"
 						content-class="mb-2"
 						inner-panel-class="mx-4"
-						selected-project-class="bg-surface-3 border border-surface-5"
+						:selected-project-class="
+							cards
+								? 'bg-surface-3 border border-solid border-surface-5'
+								: 'bg-transparent border border-solid border-surface-5'
+						"
 						open-by-default
 						overflow-visible
 					>
@@ -323,12 +328,12 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 								class="m-0 flex min-w-0 items-center gap-1.5 text-base font-semibold text-contrast"
 							>
 								<span class="truncate">{{ section.type.formatted_name }}</span>
-								<span
+								<TagItem
 									v-if="section.selectedCount > 0"
-									class="rounded bg-highlight-red px-1.5 text-xs font-semibold tabular-nums text-brand-red"
+									class="border-surface-5 bg-surface-4 tabular-nums text-secondary"
 								>
 									{{ section.selectedCount }}
-								</span>
+								</TagItem>
 							</h3>
 						</template>
 						<div class="flex items-start justify-between gap-2">

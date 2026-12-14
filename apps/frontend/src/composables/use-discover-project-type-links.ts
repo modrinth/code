@@ -73,7 +73,11 @@ export function useDiscoverProjectTypeLinks(
 		return selectableProjectTypes
 			.filter((type) => {
 				if (isServerSetup.value) {
-					return ['mods', 'plugins', 'modpacks', 'datapacks'].includes(type.type)
+					if (type.type === 'modpacks') return true
+					return (
+						['mods', 'plugins', 'datapacks'].includes(type.type) &&
+						isServerContentEnvironmentProjectType(serverEnvironment.value, type.type.slice(0, -1))
+					)
 				}
 				if (!isServerContext.value) return true
 				if (type.type === 'plugins' && !serverSupportsPlugins.value) return false

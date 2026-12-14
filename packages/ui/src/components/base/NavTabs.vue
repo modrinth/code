@@ -83,6 +83,8 @@ import type { Component } from 'vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
+import { measureSliderInsets } from '../../utils/slider-insets'
+
 const route = useRoute()
 
 defineOptions({ inheritAttrs: false })
@@ -240,12 +242,7 @@ function getSliderPosition() {
 	const parent = scrollContainer.value
 	if (!el || !parent) return null
 
-	return {
-		left: el.offsetLeft,
-		top: el.offsetTop,
-		right: parent.clientWidth - el.offsetLeft - el.offsetWidth,
-		bottom: parent.clientHeight - el.offsetTop - el.offsetHeight,
-	}
+	return measureSliderInsets(parent, el)
 }
 
 function applySliderPosition(newPosition: {

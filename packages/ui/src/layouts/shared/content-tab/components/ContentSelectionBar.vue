@@ -13,10 +13,6 @@ import type { ContentItem } from '../types'
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	selectedCount: {
-		id: 'content.selection-bar.selected-count',
-		defaultMessage: '{count, number} {contentType} selected',
-	},
 	selectedCountSimple: {
 		id: 'content.selection-bar.selected-count-simple',
 		defaultMessage: '{count, number} selected',
@@ -141,12 +137,6 @@ const selectedCountText = computed(() => {
 		})
 	}
 
-	if (props.contentTypeLabel) {
-		return formatMessage(messages.selectedCount, {
-			count,
-			contentType: formatContentTypeSentence(formatMessage, props.contentTypeLabel, count),
-		})
-	}
 	return formatMessage(messages.selectedCountSimple, { count })
 })
 
@@ -190,7 +180,7 @@ const bulkProgressMessage = computed(() => {
 			</Button>
 		</div>
 
-		<div v-if="!isBulkOperating" class="ml-auto flex items-center gap-0.5">
+		<div v-if="!isBulkOperating" class="ml-auto flex items-center gap-0.5 pl-8">
 			<slot name="actions" />
 
 			<Button

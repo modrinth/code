@@ -17,8 +17,8 @@ import {
 export type ContentGroupBy = 'custom' | ContentDerivedGroupBy | 'none'
 
 export const contentGroupByOptions: ContentGroupBy[] = [
-	'custom',
 	'none',
+	'custom',
 	'category',
 	'author',
 	'date',

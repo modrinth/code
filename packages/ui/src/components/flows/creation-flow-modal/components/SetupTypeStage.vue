@@ -102,13 +102,6 @@
 					@click="triggerFileInput"
 				/>
 				<BigOptionButton
-					:disabled="ctx.navigating.value"
-					:icon="BoxesIcon"
-					:title="formatMessage(messages.customSetupTitle)"
-					:description="formatMessage(messages.customSetupDescription)"
-					@click="setSetupType('custom')"
-				/>
-				<BigOptionButton
 					v-if="ctx.flowType === 'server-onboarding' || ctx.flowType === 'reset-server'"
 					v-tooltip="ctx.finishDisabled.value ? ctx.finishDisabledTooltip.value : undefined"
 					:disabled="ctx.navigating.value || ctx.finishDisabled.value"
@@ -116,6 +109,13 @@
 					:title="formatMessage(curseforgeMessages.title)"
 					:description="formatMessage(curseforgeMessages.description)"
 					@click="ctx.setSetupType('curseforge')"
+				/>
+				<BigOptionButton
+					:disabled="ctx.navigating.value"
+					:icon="BoxesIcon"
+					:title="formatMessage(messages.customSetupTitle)"
+					:description="formatMessage(messages.customSetupDescription)"
+					@click="setSetupType('custom')"
 				/>
 				<BigOptionButton
 					:disabled="ctx.navigating.value"
