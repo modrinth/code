@@ -125,12 +125,6 @@ export type LegacyFlagCondition =
 	| Check
 	| { kind: 'all' | 'any'; conditions: LegacyFlagCondition[]; passed: boolean }
 
-export type ProjectFlagDetail = {
-	label: string
-	value: string | number | boolean
-	format: 'text' | 'code' | 'number' | 'percent' | 'duration' | 'datetime' | 'url'
-}
-
 type SuggestedIssue = { issue_id: string; issue_toggle_ids?: string[] }
 
 export interface ProjectFlag {
@@ -145,7 +139,8 @@ export interface ProjectFlag {
 	name?: string
 	location?: { review_panel_key: string }
 	suggest_issue?: SuggestedIssue
-	details?: ProjectFlagDetail[]
+	/** Raw evidence for moderators and evaluation, such as confidences, paths or matches. */
+	evidence?: { [key: string]: ProjectFlagValue }
 	flag_when?: FlagCondition | LegacyFlagCondition
 	would_flag?: boolean
 	/** Flat AND conditions in runs recorded before flag_when was added. */

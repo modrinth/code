@@ -66,7 +66,7 @@ function flag(value: unknown) {
 		knownFlagOutcome(value.flag_outcome) &&
 		(value.flag_when == null || condition(value.flag_when)) &&
 		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition))) &&
-		(value.details == null || (Array.isArray(value.details) && value.details.every(record)))
+		(value.evidence == null || record(value.evidence))
 	)
 }
 
