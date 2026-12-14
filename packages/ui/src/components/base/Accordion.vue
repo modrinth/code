@@ -96,6 +96,10 @@ watch(
 	{ immediate: true },
 )
 
+watch(isOpen, (value) => {
+	if (!value) showOverflow.value = false
+})
+
 function open() {
 	toggledOpen.value = true
 	emit('onOpen')

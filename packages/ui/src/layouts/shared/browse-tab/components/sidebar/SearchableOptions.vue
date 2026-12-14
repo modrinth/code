@@ -4,13 +4,13 @@ import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
+import ScrollFade from '#ui/components/base/ScrollFade.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 import type { FilterOption, FilterType } from '#ui/utils/search'
 
 import { injectBrowseFilters } from '../../providers/browse-filters'
 import { isVersionFilterType } from './filter-kinds'
-import ScrollFade from './ScrollFade.vue'
 
 const QUICK_COUNT = 7
 const EXPAND_DURATION_MS = 200

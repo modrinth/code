@@ -29,6 +29,7 @@ import _ArrowUpNarrowWideIcon from './icons/arrow-up-narrow-wide.svg?component'
 import _ArrowUpRightIcon from './icons/arrow-up-right.svg?component'
 import _ArrowUpZAIcon from './icons/arrow-up-z-a.svg?component'
 import _AsteriskIcon from './icons/asterisk.svg?component'
+import _AtSignIcon from './icons/at-sign.svg?component'
 import _BadgeCheckIcon from './icons/badge-check.svg?component'
 import _BadgeDollarSignIcon from './icons/badge-dollar-sign.svg?component'
 import _AlphaBadge from './icons/badges/alpha.svg?component'
@@ -550,6 +551,7 @@ export const ArrowUpNarrowWideIcon = _ArrowUpNarrowWideIcon
 export const ArrowUpRightIcon = _ArrowUpRightIcon
 export const ArrowUpZAIcon = _ArrowUpZAIcon
 export const AsteriskIcon = _AsteriskIcon
+export const AtSignIcon = _AtSignIcon
 export const BadgeCheckIcon = _BadgeCheckIcon
 export const BadgeDollarSignIcon = _BadgeDollarSignIcon
 export const AlphaBadge = _AlphaBadge

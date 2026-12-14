@@ -19,7 +19,7 @@
 				:input-attrs="{ 'aria-labelledby': ariaLabelledby, ...searchInputAttrs }"
 				:appearance="searchInputVariant"
 				:size="searchInputSize"
-				wrapper-class="w-full"
+				:wrapper-class="searchWrapperClass ? `w-full ${searchWrapperClass}` : 'w-full'"
 				:input-class="resolvedSearchInputClass"
 				class="relative z-[1]"
 				@input="handleSearchInput"
@@ -120,10 +120,17 @@
 				<div
 					v-if="shouldRenderDropdown"
 					ref="dropdownRef"
-					class="fixed z-[100005] flex flex-col overflow-hidden rounded-[14px] bg-surface-4 border border-surface-5"
+					class="fixed z-[100005] flex flex-col overflow-hidden rounded-[14px]"
 					:class="[
+						menuDropdown
+							? 'bg-surface-3 shadow-lg ring-1 ring-surface-5'
+							: 'border border-solid border-surface-5 bg-surface-4',
 						props.dropdownClass,
-						openDirection === 'up' ? 'shadow-[0_-25px_50px_-12px_rgb(0,0,0,0.25)]' : 'shadow-2xl',
+						menuDropdown
+							? ''
+							: openDirection === 'up'
+								? 'shadow-[0_-25px_50px_-12px_rgb(0,0,0,0.25)]'
+								: 'shadow-2xl',
 					]"
 					:style="[dropdownStyle, { transformOrigin: dropdownTransformOrigin }]"
 					:role="listbox ? 'listbox' : 'menu'"
@@ -134,7 +141,8 @@
 					<div
 						v-if="filteredOptions.length > 0"
 						ref="optionsScrollbarRef"
-						class="combobox-options-scrollbar bg-surface-4"
+						class="combobox-options-scrollbar"
+						:class="menuDropdown ? 'bg-surface-3' : 'bg-surface-4'"
 						data-overlayscrollbars-initialize
 						@mousedown.prevent.stop
 					>
@@ -144,7 +152,11 @@
 							:style="{ maxHeight: `${maxHeight}px` }"
 							data-overlayscrollbars-viewport
 						>
-							<div ref="optionsListRef" class="relative flex flex-col">
+							<div
+								ref="optionsListRef"
+								class="relative flex flex-col"
+								:class="{ 'p-2': menuDropdown }"
+							>
 								<template v-for="(item, index) in filteredOptions" :key="item.key">
 									<div v-if="item.type === 'divider'" class="h-px bg-surface-5"></div>
 									<component
@@ -157,8 +169,11 @@
 										:aria-selected="listbox && item.value === modelValue"
 										:aria-disabled="item.disabled || undefined"
 										:data-focused="focusedIndex === index"
-										class="group/option flex items-center gap-2.5 cursor-pointer px-4 py-3 text-left transition-all duration-150"
-										:class="getOptionClasses(item, index)"
+										class="group/option flex items-center gap-2.5 cursor-pointer text-left transition-all duration-150"
+										:class="[
+											menuDropdown ? 'min-h-9 rounded-[10px] px-3 py-1.5' : 'px-4 py-3',
+											getOptionClasses(item, index),
+										]"
 										tabindex="-1"
 										@mousedown.prevent
 										@click="handleOptionClick(item, index)"
@@ -203,7 +218,11 @@
 						</div>
 					</div>
 
-					<div v-else-if="searchQuery" class="p-4 text-center text-sm text-secondary">
+					<div
+						v-else-if="searchQuery"
+						class="text-center text-sm text-secondary"
+						:class="menuDropdown ? 'px-3 py-2.5' : 'p-4'"
+					>
 						{{ noOptionsMessage }}
 					</div>
 
@@ -258,7 +277,7 @@ export interface ComboboxOption<T> {
 	searchTerms?: string[]
 }
 
-export type ComboboxSearchInputVariant = 'surface' | 'button'
+export type ComboboxSearchInputVariant = 'surface' | 'button' | 'transparent'
 
 type OverlayScrollbarsInstance = NonNullable<ReturnType<typeof OverlayScrollbars>>
 type ViewportRect = {
@@ -316,6 +335,8 @@ const props = withDefaults(
 		triggerSize?: ButtonSize
 		triggerInteraction?: ButtonInteraction
 		dropdownClass?: string
+		/** `menu` renders the darker, compact panel used by overflow menus. */
+		dropdownVariant?: 'default' | 'menu'
 		animateDropdown?: boolean
 		/** Additional selectors to ignore when detecting outside clicks */
 		outsideClickIgnore?: string[]
@@ -346,6 +367,7 @@ const props = withDefaults(
 		searchSpellcheck?: boolean
 		searchInputAttrs?: Record<string, string | number | boolean | undefined>
 		searchInputVariant?: ComboboxSearchInputVariant
+		searchWrapperClass?: string
 		searchInputSize?: InputSize
 		ariaLabelledby?: string
 	}>(),
@@ -371,6 +393,7 @@ const props = withDefaults(
 		triggerSize: 'md',
 		triggerInteraction: 'surface',
 		animateDropdown: true,
+		dropdownVariant: 'default',
 		dropdownAlign: 'left',
 		outsideClickIgnore: () => [],
 		ariaLabelledby: undefined,
@@ -389,6 +412,7 @@ const emit = defineEmits<{
 
 const slots = useSlots()
 
+const menuDropdown = computed(() => props.dropdownVariant === 'menu')
 const isOpen = ref(false)
 const searchQuery = ref('')
 const userHasTyped = ref(false)
@@ -527,6 +551,18 @@ const shouldRenderDropdown = computed(() => {
 function getOptionClasses(item: ComboboxOption<T> & { key: string }, _index: number) {
 	const isSelected = props.listbox && item.value === props.modelValue
 
+	if (menuDropdown.value) {
+		return [
+			item.class,
+			{
+				'text-contrast hover:bg-surface-4 focus:bg-surface-4 data-[focused=true]:bg-surface-4':
+					!isSelected,
+				'bg-highlight-green text-green': isSelected,
+				'cursor-not-allowed opacity-50 pointer-events-none': item.disabled,
+			},
+		]
+	}
+
 	return [
 		item.class,
 		{
@@ -580,10 +616,10 @@ function scrollOptionIntoView(index: number, block: 'center' | 'nearest') {
 }
 
 function estimateDropdownHeight(): number {
-	const optionHeight = 44
-	const optionWithSubLabelHeight = 68
+	const optionHeight = menuDropdown.value ? 36 : 44
+	const optionWithSubLabelHeight = menuDropdown.value ? 60 : 68
 	const dividerHeight = 1
-	let height = 0
+	let height = menuDropdown.value && filteredOptions.value.length > 0 ? 16 : 0
 
 	if (filteredOptions.value.length === 0) {
 		if (searchQuery.value) {

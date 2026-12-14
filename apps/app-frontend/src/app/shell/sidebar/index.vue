@@ -40,6 +40,9 @@ const upgradeHeight = ref(0)
 const promotionPaddingStyle = computed(() =>
 	props.showAd ? { paddingBottom: `calc(1rem + ${upgradeHeight.value}px)` } : undefined,
 )
+const promotionFadeStyle = computed(() =>
+	props.showAd ? { height: `calc(2rem + ${upgradeHeight.value}px)` } : undefined,
+)
 const { showTopFade, showBottomFade, checkScrollState } = useScrollIndicator(scrollViewport)
 
 let removeScrollbarListener: (() => void) | undefined
@@ -111,22 +114,22 @@ const messages = defineMessages({
 					class="sidebar-teleport-content empty:hidden"
 					:style="promotionPaddingStyle"
 				></div>
-				<div class="sidebar-default-content hidden" :class="{ 'sidebar-enabled': visible }">
-					<div
-						v-show="hasLoggedIntoMinecraft"
-						class="p-4 border-0 border-b border-[--brand-gradient-border]"
-					>
-						<h3 class="text-base text-primary font-medium m-0">
-							{{ formatMessage(messages.playingAs) }}
-						</h3>
+				<div
+					class="sidebar-default-content hidden flex-col pb-2 pt-1"
+					:class="{ 'sidebar-enabled': visible }"
+				>
+					<section v-show="hasLoggedIntoMinecraft" class="px-4 py-2">
+						<div class="mb-2 flex h-6 items-center">
+							<h3 class="m-0 min-w-0 truncate text-base font-semibold text-contrast">
+								{{ formatMessage(messages.playingAs) }}
+							</h3>
+						</div>
 						<Suspense>
 							<AccountsCard ref="accounts" />
 						</Suspense>
-					</div>
-					<div
-						v-show="showFriendsList"
-						class="p-4 border-0 border-b border-[--brand-gradient-border]"
-					>
+					</section>
+					<div v-show="hasLoggedIntoMinecraft" class="sidebar-divider" aria-hidden="true" />
+					<section v-show="showFriendsList" class="px-4 py-2">
 						<Suspense>
 							<FriendsList
 								ref="friends"
@@ -134,8 +137,11 @@ const messages = defineMessages({
 								:sign-in="requestSignIn"
 							/>
 						</Suspense>
-					</div>
-					<PrideFundraiserBanner class="p-4 border-0 border-b border-[--brand-gradient-border]" />
+					</section>
+					<div v-show="showFriendsList" class="sidebar-divider" aria-hidden="true" />
+					<PrideFundraiserBanner
+						class="px-4 py-2 after:mt-4 after:block after:border-0 after:border-t after:border-solid after:border-surface-5 after:content-['']"
+					/>
 					<NewsSidebar :style="promotionPaddingStyle" />
 				</div>
 			</div>
@@ -147,6 +153,7 @@ const messages = defineMessages({
 			<div
 				class="sidebar-scroll-fade pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8 transition-opacity duration-200 motion-reduce:transition-none"
 				:class="showAd || showBottomFade ? 'opacity-100' : 'opacity-0'"
+				:style="promotionFadeStyle"
 				aria-hidden="true"
 			/>
 		</div>
@@ -166,7 +173,12 @@ const messages = defineMessages({
 }
 
 .sidebar-teleport-content:empty + .sidebar-default-content.sidebar-enabled {
-	display: contents;
+	display: flex;
+}
+
+.sidebar-divider {
+	margin: 0.5rem 1rem;
+	border-top: 1px solid var(--surface-5);
 }
 
 .sidebar-scroll-fade {

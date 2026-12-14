@@ -3989,11 +3989,29 @@
   "content.shared-instance.warning-header": {
     "message": "This is part of the shared instance"
   },
+  "friends.action.add": {
+    "message": "Add"
+  },
   "friends.action.add-friend": {
     "message": "Add a friend"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} friend {count, plural, one {request} other {requests}}"
+  "friends.action.hide-add": {
+    "message": "Hide"
+  },
+  "friends.add-friend.inline.no-results": {
+    "message": "No users found"
+  },
+  "friends.add-friend.inline.placeholder": {
+    "message": "Modrinth username"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "Remove {username}"
+  },
+  "friends.add-friend.inline.searching": {
+    "message": "Searching..."
+  },
+  "friends.add-friend.inline.send": {
+    "message": "Send friend {count, plural, one {request} other {requests}}"
   },
   "friends.add-friend.submit": {
     "message": "Send friend request"
@@ -4019,11 +4037,26 @@
   "friends.friend.cancel-request": {
     "message": "Cancel request"
   },
+  "friends.friend.ignore-request": {
+    "message": "Ignore"
+  },
   "friends.friend.remove-friend": {
     "message": "Remove friend"
   },
+  "friends.friend.request-received": {
+    "message": "Wants to be friends"
+  },
   "friends.friend.request-sent": {
     "message": "Friend request sent"
+  },
+  "friends.friend.status.offline": {
+    "message": "Offline"
+  },
+  "friends.friend.status.online": {
+    "message": "Online"
+  },
+  "friends.friend.status.playing": {
+    "message": "Playing {instance}"
   },
   "friends.friend.view-profile": {
     "message": "View profile"
@@ -4032,7 +4065,7 @@
     "message": "Friends"
   },
   "friends.heading.active": {
-    "message": "Active"
+    "message": "Playing"
   },
   "friends.heading.offline": {
     "message": "Offline"
@@ -4041,16 +4074,16 @@
     "message": "Online"
   },
   "friends.heading.pending": {
-    "message": "Pending"
+    "message": "Sent"
+  },
+  "friends.heading.requests": {
+    "message": "Requests"
   },
   "friends.no-friends-match": {
     "message": "No friends matching ''{query}''"
   },
   "friends.search-friends-placeholder": {
     "message": "Search friends..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Sign in to a Modrinth account</link> to add friends and see what they're playing!"
