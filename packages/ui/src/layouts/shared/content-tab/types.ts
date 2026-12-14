@@ -1,4 +1,4 @@
-import type { Labrinth } from '@modrinth/api-client'
+import type { Labrinth, LocalFile } from '@modrinth/api-client'
 import type { RouteLocationRaw } from 'vue-router'
 
 import type { ButtonMenuOption } from '#ui/components/base/buttons'
@@ -218,3 +218,12 @@ export interface ManagedContent {
 	prefetchView?: () => void
 	prefetchPrimaryAction?: () => void
 }
+
+export type ShaderLoaderConflictVariant = 'install-shader' | 'enable-optifine' | 'enable-loader'
+
+export type OptiFineFile = File | LocalFile
+
+export type OptiFineFileCheck =
+	| { status: 'valid'; edition: string }
+	| { status: 'wrong-version'; gameVersion: string }
+	| { status: 'not-optifine' }
