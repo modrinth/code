@@ -929,6 +929,63 @@
   "content.metadata-filter.warnings": {
     "defaultMessage": "Warnings"
   },
+  "content.optifine-missing-banner.add-button": {
+    "defaultMessage": "Add OptiFine"
+  },
+  "content.optifine-missing-banner.body": {
+    "defaultMessage": "Your shaders won’t load until you add OptiFine for Minecraft {gameVersion}."
+  },
+  "content.optifine-missing-banner.header": {
+    "defaultMessage": "OptiFine isn’t installed"
+  },
+  "content.optifine-required.add-header": {
+    "defaultMessage": "Add OptiFine"
+  },
+  "content.optifine-required.add-optifine-button": {
+    "defaultMessage": "Add OptiFine"
+  },
+  "content.optifine-required.admonition-body": {
+    "defaultMessage": "This version of Minecraft needs OptiFine to load shaders. Modrinth App can’t download OptiFine for you."
+  },
+  "content.optifine-required.admonition-header": {
+    "defaultMessage": "This instance needs OptiFine for shaders"
+  },
+  "content.optifine-required.checking-file": {
+    "defaultMessage": "Checking file..."
+  },
+  "content.optifine-required.file-description": {
+    "defaultMessage": "Download OptiFine for Minecraft {gameVersion} from <link>optifine.net</link> and then drop the file here."
+  },
+  "content.optifine-required.file-label": {
+    "defaultMessage": "OptiFine file"
+  },
+  "content.optifine-required.file-not-optifine": {
+    "defaultMessage": "This file isn’t OptiFine. Download the .jar from optifine.net."
+  },
+  "content.optifine-required.file-unreadable": {
+    "defaultMessage": "Modrinth App couldn’t read this file. Try adding it again."
+  },
+  "content.optifine-required.file-valid": {
+    "defaultMessage": "OptiFine {edition} for Minecraft {gameVersion}"
+  },
+  "content.optifine-required.file-wrong-version": {
+    "defaultMessage": "This is OptiFine for Minecraft {fileVersion}. This instance needs {gameVersion}."
+  },
+  "content.optifine-required.header": {
+    "defaultMessage": "OptiFine required"
+  },
+  "content.optifine-required.install-shader-button": {
+    "defaultMessage": "Install shader"
+  },
+  "content.optifine-required.installing-label": {
+    "defaultMessage": "Installing"
+  },
+  "content.optifine-required.remove-file": {
+    "defaultMessage": "Remove {filename}"
+  },
+  "content.optifine-required.upload-prompt": {
+    "defaultMessage": "Drag and drop file or click to browse"
+  },
   "content.page-layout.add-content": {
     "defaultMessage": "Add content"
   },
@@ -1103,6 +1160,72 @@
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} selected"
   },
+  "content.shader-loader-conflict.admonition-header": {
+    "defaultMessage": "OptiFine conflicts with {loader}"
+  },
+  "content.shader-loader-conflict.disable-loader-button": {
+    "defaultMessage": "Disable {loader} and {renderer}"
+  },
+  "content.shader-loader-conflict.disable-optifine-button": {
+    "defaultMessage": "Disable OptiFine"
+  },
+  "content.shader-loader-conflict.disabling-label": {
+    "defaultMessage": "Disabling"
+  },
+  "content.shader-loader-conflict.effect-active": {
+    "defaultMessage": "{shader} will be set as your active shader"
+  },
+  "content.shader-loader-conflict.effect-loader-disabled": {
+    "defaultMessage": "{loader} and {renderer} will be disabled. You can turn them back on from the Mods tab"
+  },
+  "content.shader-loader-conflict.effect-loader-enabled": {
+    "defaultMessage": "{loader} and {renderer} will be enabled"
+  },
+  "content.shader-loader-conflict.effect-loader-installed": {
+    "defaultMessage": "{loader} and {renderer} will be installed and enabled"
+  },
+  "content.shader-loader-conflict.effect-optifine-disabled": {
+    "defaultMessage": "{withOptifabric, select, true {OptiFine and OptiFabric will be disabled. You can turn them back on from the Mods tab} other {OptiFine will be disabled. You can turn it back on from the Mods tab}}"
+  },
+  "content.shader-loader-conflict.effect-switch-to-loader": {
+    "defaultMessage": "Your shaders will load through {loader} instead. Incompatible shaders will be disabled."
+  },
+  "content.shader-loader-conflict.effect-switch-to-optifine": {
+    "defaultMessage": "Your shaders will load through OptiFine instead. Incompatible shaders will be disabled."
+  },
+  "content.shader-loader-conflict.enable-body": {
+    "defaultMessage": "{loader} and {renderer} are installed in this instance for your shaders. OptiFine isn’t compatible with them and would stop your instance from starting."
+  },
+  "content.shader-loader-conflict.enable-loader-body": {
+    "defaultMessage": "To turn on {loader} and {renderer}, Modrinth App needs to disable OptiFine. You currently have OptiFine enabled which would crash your instance."
+  },
+  "content.shader-loader-conflict.enabling-label": {
+    "defaultMessage": "Enabling"
+  },
+  "content.shader-loader-conflict.header": {
+    "defaultMessage": "Shader loader conflict"
+  },
+  "content.shader-loader-conflict.install-body": {
+    "defaultMessage": "To use {shader}, Modrinth App needs to install {loader} and {renderer}. You currently have OptiFine installed which would crash your instance."
+  },
+  "content.shader-loader-conflict.installed-label": {
+    "defaultMessage": "Installed"
+  },
+  "content.shader-loader-conflict.installing-label": {
+    "defaultMessage": "Installing"
+  },
+  "content.shader-loader-conflict.reason-loader": {
+    "defaultMessage": "Shader loader"
+  },
+  "content.shader-loader-conflict.reason-optifabric": {
+    "defaultMessage": "Loads OptiFine on Fabric"
+  },
+  "content.shader-loader-conflict.reason-required-by": {
+    "defaultMessage": "Required by {project}"
+  },
+  "content.shader-loader-conflict.what-happens-label": {
+    "defaultMessage": "What happens?"
+  },
   "content.table.section.collapse": {
     "defaultMessage": "Collapse group"
   },
@@ -1114,6 +1237,12 @@
   },
   "content.update-flow.failed-to-load-versions": {
     "defaultMessage": "Failed to load versions"
+  },
+  "content.vanilla-shaders-banner.body": {
+    "defaultMessage": "You installed some shaders packaged as resource packs, these can be found in the resource packs tab."
+  },
+  "content.vanilla-shaders-banner.header": {
+    "defaultMessage": "Looking for vanilla shaders?"
   },
   "creation-flow.button.create-instance": {
     "defaultMessage": "Create instance"
