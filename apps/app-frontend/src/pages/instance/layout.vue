@@ -1,9 +1,6 @@
 <template>
 	<div v-if="instance" :class="{ 'flex min-h-full flex-col': isFillRender }">
-		<div
-			class="p-6 pb-4"
-			@contextmenu.prevent.stop="(event) => handleRightClick(event)"
-		>
+		<div class="p-6 pb-4" @contextmenu.prevent.stop="(event) => handleRightClick(event)">
 			<ExportModal v-if="!instance.quarantined" ref="exportModal" :instance="instance" />
 			<ConfirmDeleteInstanceModal
 				ref="deleteConfirmModal"

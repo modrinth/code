@@ -455,9 +455,6 @@
   "friends.action.add-friend": {
     "message": "Magdagdag ng kaibigan"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count, plural, one {{count}} other {{count} na}} hiling na makipagkaibigan"
-  },
   "friends.add-friend.submit": {
     "message": "Magpadala ng hiling na makipagkaibigan"
   },
@@ -508,9 +505,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Hanapin ang mga kaibigan..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Mag-sign in sa Modrinth account</link> upang maidagdag ang mga kaibigan at malaman ang kanilang nilalaro!"

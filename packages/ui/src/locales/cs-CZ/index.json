@@ -848,9 +848,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Aktualizování {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} vybráno"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} vybráno"
   },

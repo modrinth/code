@@ -3344,12 +3344,6 @@
   "app.sidebar.playing-as": {
     "message": "Spelen als"
   },
-  "app.skins.add-button": {
-    "message": "Skin toevoegen"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Slepen en neerzetten"
-  },
   "app.skins.apply-button": {
     "message": "Toepassen"
   },
@@ -3719,9 +3713,6 @@
   "friends.action.add-friend": {
     "message": "Voeg een vriend toe"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} vriend {count, plural,one {verzoek} other {verzoeken}}"
-  },
   "friends.add-friend.submit": {
     "message": "Stuur een vriendschapsverzoek"
   },
@@ -3775,9 +3766,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Zoek vrienden..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Log in op een Modrinth-account</link> om vrienden toe te voegen en te zien wat zij spelen!"

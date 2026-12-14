@@ -797,9 +797,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "{contentType} güncelleniyor..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} seçildi"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} seçildi"
   },

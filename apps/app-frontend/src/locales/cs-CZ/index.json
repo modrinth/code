@@ -3197,12 +3197,6 @@
   "app.settings.tabs.privacy": {
     "message": "Soukromí"
   },
-  "app.skins.add-button": {
-    "message": "Přidat skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Přetáhni a pusť"
-  },
   "app.skins.apply-button": {
     "message": "Použít"
   },
@@ -3434,9 +3428,6 @@
   "friends.action.add-friend": {
     "message": "Přidat přítele"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {žádost} few {žádosti} other {žádostí}} o přátelství"
-  },
   "friends.add-friend.submit": {
     "message": "Poslat žádost o přátelství"
   },
@@ -3490,9 +3481,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Hledat přátele..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Přihlas se k Modrinth účtu</link>, abys mohl přidávat přátele a vidět, co hrají!"

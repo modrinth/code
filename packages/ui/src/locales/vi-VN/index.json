@@ -683,9 +683,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Đang cập nhật {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} hiện được chọn"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} đã được chọn"
   },

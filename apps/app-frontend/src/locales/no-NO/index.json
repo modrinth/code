@@ -614,9 +614,6 @@
   "friends.action.add-friend": {
     "message": "Legg til en venn"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} venne{count, plural,one {forespørsel} other {forespørsler}}"
-  },
   "friends.add-friend.submit": {
     "message": "Send venneforespørsel"
   },
@@ -667,9 +664,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Søk venner..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Logg inn til en Modrinth-bruker</link> for å legge til venner og se hva de spiller!"

@@ -1991,9 +1991,6 @@
   "friends.action.add-friend": {
     "message": "Adicionar um amigo"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural,one {pedido} other {pedidos}} de amizade"
-  },
   "friends.add-friend.submit": {
     "message": "Enviar pedido de amizade"
   },
@@ -2044,9 +2041,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Procurar amigos..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Inicia a sessão com uma conta Modrinth</link> para adicionar amigos e ver o que estão a jogar!"

@@ -3494,12 +3494,6 @@
   "app.sidebar.playing-as": {
     "message": "プレイ中のアカウント"
   },
-  "app.skins.add-button": {
-    "message": "スキンを追加"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "ドラッグ＆ドロップ"
-  },
   "app.skins.apply-button": {
     "message": "適用"
   },
@@ -3872,9 +3866,6 @@
   "friends.action.add-friend": {
     "message": "フレンドを追加"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count}件の{count, plural, one {フレンドリクエスト} other {フレンドリクエスト}}"
-  },
   "friends.add-friend.submit": {
     "message": "フレンド申請を送信"
   },
@@ -3928,9 +3919,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "フレンドを検索…"
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Modrinthアカウントにサインイン</link>して友達を追加し、彼らがプレイしているゲームをチェックしよう！"

@@ -3032,12 +3032,6 @@
   "app.sidebar.playing-as": {
     "message": "Spelar som"
   },
-  "app.skins.add-button": {
-    "message": "Lägg till utseende"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Dra och släpp"
-  },
   "app.skins.apply-button": {
     "message": "Tillämpa"
   },
@@ -3368,9 +3362,6 @@
   "friends.action.add-friend": {
     "message": "Lägg till en vän"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} vän{count, plural, one {förfrågan} other {förfrågningar}}"
-  },
   "friends.add-friend.submit": {
     "message": "Skicka vänförfrågan"
   },
@@ -3424,9 +3415,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Sök efter vänner..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Logga in på ett Modrinth-konto</link> för att lägga till vänner och se vad de spelar!"

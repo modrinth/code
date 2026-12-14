@@ -3029,12 +3029,6 @@
   "app.sidebar.playing-as": {
     "message": "اللعب كـ"
   },
-  "app.skins.add-button": {
-    "message": "إضافة مظهر"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "أسحب ثم أفلت"
-  },
   "app.skins.apply-button": {
     "message": "تطبيق"
   },
@@ -3404,9 +3398,6 @@
   "friends.action.add-friend": {
     "message": "إضافة صديق"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {طلب صداقة} other {طلبات صداقة}}"
-  },
   "friends.add-friend.submit": {
     "message": "إرسال طلب صداقة"
   },
@@ -3460,9 +3451,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "ابحث عن الأصدقاء..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>سجّل الدخول إلى حساب Modrinth</link> لإضافة الأصدقاء ومعرفة ما الذي يلعبونه!"

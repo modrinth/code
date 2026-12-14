@@ -848,12 +848,6 @@
   "app.settings.tabs.privacy": {
     "message": "ความเป็นส่วนตัว"
   },
-  "app.skins.add-button": {
-    "message": "เพิ่มสกิน"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "ลากและวาง"
-  },
   "app.skins.apply-button": {
     "message": "นำไปใช้"
   },
@@ -1052,9 +1046,6 @@
   "friends.action.add-friend": {
     "message": "เพิ่มเพื่อน"
   },
-  "friends.action.view-friend-requests": {
-    "message": "คำขอเป็นเพื่อน {count} {count, plural, other {คน}}"
-  },
   "friends.add-friend.submit": {
     "message": "ส่งคำขอเป็นเพื่อน"
   },
@@ -1105,9 +1096,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "ค้นหาเพื่อน"
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>ล็อกอินเข้าบัญชี Modrinth</link> เพื่อเพิ่มเพื่อนและเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"

@@ -3398,12 +3398,6 @@
   "app.sidebar.playing-as": {
     "message": "Şu olarak oynuyor"
   },
-  "app.skins.add-button": {
-    "message": "Dış görünüm ekle"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Sürükle ve bırak"
-  },
   "app.skins.apply-button": {
     "message": "Uygula"
   },
@@ -3680,9 +3674,6 @@
   "friends.action.add-friend": {
     "message": "Bir arkadaş ekle"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} arkadaşlık isteği"
-  },
   "friends.add-friend.submit": {
     "message": "Arkadaşlık isteği gönder"
   },
@@ -3736,9 +3727,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Arkadaşları ara..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "Arkadaş eklemek ve ne oynadıklarını görmek için bir <link>Modrinth hesabına giriş yap</link>!"

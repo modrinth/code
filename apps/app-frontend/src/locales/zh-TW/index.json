@@ -3494,12 +3494,6 @@
   "app.sidebar.playing-as": {
     "message": "目前遊玩帳號"
   },
-  "app.skins.add-button": {
-    "message": "新增外觀"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "拖曳"
-  },
   "app.skins.apply-button": {
     "message": "套用"
   },
@@ -3872,9 +3866,6 @@
   "friends.action.add-friend": {
     "message": "新增好友"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} 個好友{count, plural, other {邀請}}"
-  },
   "friends.add-friend.submit": {
     "message": "送出好友邀請"
   },
@@ -3928,9 +3919,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "搜尋好友..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>登入 Modrinth 帳號</link>即可新增好友並查看他們正在玩什麼！"

@@ -866,9 +866,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "正在更新{contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "已選取 {count, number} 個{contentType}"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "已選取 {count, number} 個項目"
   },

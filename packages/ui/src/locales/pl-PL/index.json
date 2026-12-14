@@ -872,9 +872,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Aktualizowanie {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "Wybrano {count, number} {contentType}"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "Wybrano {count, number}"
   },

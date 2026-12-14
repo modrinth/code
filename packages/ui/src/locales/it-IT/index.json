@@ -872,9 +872,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Aggiornamento {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} contenuti selezionati"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "Selezionati: {count, number}"
   },

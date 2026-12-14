@@ -3494,12 +3494,6 @@
   "app.sidebar.playing-as": {
     "message": "플레이 중인 계정은"
   },
-  "app.skins.add-button": {
-    "message": "스킨 추가"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "드레그 엔 드롭"
-  },
   "app.skins.apply-button": {
     "message": "적용"
   },
@@ -3872,9 +3866,6 @@
   "friends.action.add-friend": {
     "message": "친구 추가"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count}건의 친구 요청"
-  },
   "friends.add-friend.submit": {
     "message": "친구 요청 보내기"
   },
@@ -3928,9 +3919,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "친구 검색 중..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Modrinth 계정으로 로그인</link>하여 친구를 초대하고 무엇을 플레이 중인지 확인하세요!"

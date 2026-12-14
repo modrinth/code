@@ -512,12 +512,6 @@
   "app.settings.tabs.privacy": {
     "message": "Privasi"
   },
-  "app.skins.add-button": {
-    "message": "Tambah rupa"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Seret dan lepas"
-  },
   "app.skins.apply-button": {
     "message": "Terapkan"
   },
@@ -692,9 +686,6 @@
   "friends.action.add-friend": {
     "message": "Tambah teman"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, other {permintaan}} teman"
-  },
   "friends.add-friend.submit": {
     "message": "Kirim permintaan teman"
   },
@@ -745,9 +736,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Cari teman..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Masuk ke akun Modrinth</link> untuk menambah teman dan melihat apa yang mereka mainkan!"

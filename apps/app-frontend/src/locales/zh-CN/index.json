@@ -3494,12 +3494,6 @@
   "app.sidebar.playing-as": {
     "message": "游玩账户"
   },
-  "app.skins.add-button": {
-    "message": "添加皮肤"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "拖放"
-  },
   "app.skins.apply-button": {
     "message": "应用"
   },
@@ -3872,9 +3866,6 @@
   "friends.action.add-friend": {
     "message": "添加好友"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} 个好友请求"
-  },
   "friends.add-friend.submit": {
     "message": "发送好友请求"
   },
@@ -3928,9 +3919,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "搜索好友…"
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "登录你的 <link>Modrinth 账号</link>，添加好友，看看他们在玩什么！"

@@ -722,9 +722,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Se actualizează {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} selectat"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} selectat"
   },

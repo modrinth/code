@@ -845,9 +845,6 @@
   "friends.action.add-friend": {
     "message": "Adaugă un prieten"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} prieten {count, plural,one {cerere} other {cerere}}"
-  },
   "friends.add-friend.submit": {
     "message": "Trimite cerere de prietenie"
   },
@@ -898,9 +895,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Caută prieteni..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Conectează-te la un cont Modrinth</link> pentru a adăuga prieteni și a vedea ce joacă!"

@@ -1463,9 +1463,6 @@
   "app.settings.tabs.privacy": {
     "message": "Privasi"
   },
-  "app.skins.add-button": {
-    "message": "Tambah kekulit"
-  },
   "app.skins.apply-button": {
     "message": "Terapkan"
   },
@@ -1604,9 +1601,6 @@
   "friends.action.add-friend": {
     "message": "Tambah rakan"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, other {permintaan}} rakan"
-  },
   "friends.add-friend.submit": {
     "message": "Hantar permintaan rakan"
   },
@@ -1657,9 +1651,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Cari rakan..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Log masuk ke akaun Modrinth</link> untuk menambah rakan dan melihat apa yang mereka mainkan!"

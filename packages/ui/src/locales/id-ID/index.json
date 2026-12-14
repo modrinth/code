@@ -437,9 +437,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Memperbarui {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} dipilih"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} dipilih"
   },

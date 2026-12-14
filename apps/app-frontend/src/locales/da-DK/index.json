@@ -644,12 +644,6 @@
   "app.settings.tabs.privacy": {
     "message": "Privatliv"
   },
-  "app.skins.add-button": {
-    "message": "Tilføj skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Træk og slip"
-  },
   "app.skins.apply-button": {
     "message": "Brug"
   },
@@ -824,9 +818,6 @@
   "friends.action.add-friend": {
     "message": "Tilføj en ven"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} venne{count, plural, one {anmodning} other {anmodninger}}"
-  },
   "friends.add-friend.submit": {
     "message": "Send en venneanmodning"
   },
@@ -877,9 +868,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Søg venner..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Log ind på en Modrinth konto</link> for at tilføje venner og se hvad de spiller!"

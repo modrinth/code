@@ -3479,12 +3479,6 @@
   "app.sidebar.playing-as": {
     "message": "Сейчас играет"
   },
-  "app.skins.add-button": {
-    "message": "Добавить скин"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Перетащите сюда"
-  },
   "app.skins.apply-button": {
     "message": "Применить"
   },
@@ -3857,9 +3851,6 @@
   "friends.action.add-friend": {
     "message": "Добавить в друзья"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {запрос} few {запроса} other {запросов}} дружбы"
-  },
   "friends.add-friend.submit": {
     "message": "Отправить запрос дружбы"
   },
@@ -3913,9 +3904,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Поиск по друзьям..."
-  },
-  "friends.section.heading": {
-    "message": "{title} — {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Войдите в аккаунт Modrinth</link>, чтобы добавлять друзей и следить за ними!"

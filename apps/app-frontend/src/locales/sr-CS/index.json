@@ -974,12 +974,6 @@
   "app.settings.tabs.privacy": {
     "message": "Privatnost"
   },
-  "app.skins.add-button": {
-    "message": "Dodaj skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Prevuci i ispusti"
-  },
   "app.skins.apply-button": {
     "message": "Primeni"
   },
@@ -1157,9 +1151,6 @@
   "friends.action.add-friend": {
     "message": "Dodaj prijatelja/prijateljicu"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {zahtev} other {zahteva}} za prijateljstva"
-  },
   "friends.add-friend.submit": {
     "message": "Pošaljite zahtev za prijateljstvo"
   },
@@ -1210,9 +1201,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Traži prijatelje..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Prijavi se na Modrinth račun</link> da bi dodao prijatelje i vidio šta igraju!"

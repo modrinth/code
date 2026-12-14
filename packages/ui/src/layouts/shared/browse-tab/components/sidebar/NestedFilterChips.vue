@@ -66,10 +66,10 @@ function animateFrom(before: ChipPositions) {
 		const dx = from.x - to.x
 		const dy = from.y - to.y
 		if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
-		el.animate(
-			[{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-			{ duration: REWRAP_DURATION_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
-		)
+		el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], {
+			duration: REWRAP_DURATION_MS,
+			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+		})
 	}
 }
 

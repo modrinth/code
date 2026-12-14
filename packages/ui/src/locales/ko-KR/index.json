@@ -872,9 +872,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "{contentType} 업데이트 중..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{contentType} {count, number}개 선택됨"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number}개 선택됨"
   },

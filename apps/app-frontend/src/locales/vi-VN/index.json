@@ -3116,12 +3116,6 @@
   "app.sidebar.playing-as": {
     "message": "Đang chơi với tên"
   },
-  "app.skins.add-button": {
-    "message": "Thêm skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Kéo và thả"
-  },
   "app.skins.apply-button": {
     "message": "Áp dụng"
   },
@@ -3491,9 +3485,6 @@
   "friends.action.add-friend": {
     "message": "Thêm bạn"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {lời mời kết bạn} other {lời mời kết bạn}}"
-  },
   "friends.add-friend.submit": {
     "message": "Gửi lời mời kết bạn"
   },
@@ -3547,9 +3538,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Tìm bạn bè..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Đăng nhập tài khoản Modrinth</link> để thêm bạn và xem họ đang chơi gì!"

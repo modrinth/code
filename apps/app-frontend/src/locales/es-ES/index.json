@@ -3494,12 +3494,6 @@
   "app.sidebar.playing-as": {
     "message": "Jugando como"
   },
-  "app.skins.add-button": {
-    "message": "Añadir skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Arrastrar y soltar"
-  },
   "app.skins.apply-button": {
     "message": "Aplicar"
   },
@@ -3872,9 +3866,6 @@
   "friends.action.add-friend": {
     "message": "Agrega a un amigo"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {petición} other {peticiones}} de amistad"
-  },
   "friends.add-friend.submit": {
     "message": "Envía una petición de amistad"
   },
@@ -3928,9 +3919,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Buscar amigos..."
-  },
-  "friends.section.heading": {
-    "message": "{title}: {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "¡<link>Inicia sesión en una cuenta Modrinth</link> para añadir amigos y ver a qué están jugando!"
