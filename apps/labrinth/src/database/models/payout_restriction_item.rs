@@ -7,18 +7,20 @@ use crate::models::payouts::PayoutRestriction;
 pub struct DBPayoutRestriction {
     pub user_id: DBUserId,
     pub restriction: PayoutRestriction,
+    /// Internal note on why the restriction was applied.
+    pub note: Option<String>,
 }
 
 impl DBPayoutRestriction {
     pub async fn get<'a, E>(
         user_id: DBUserId,
         exec: E,
-    ) -> Result<Option<PayoutRestriction>>
+    ) -> Result<Option<DBPayoutRestriction>>
     where
         E: crate::database::Executor<'a, Database = sqlx::Postgres>,
     {
         let row = sqlx::query!(
-            "SELECT restriction FROM payout_restrictions WHERE user_id = $1",
+            "SELECT restriction, note FROM payout_restrictions WHERE user_id = $1",
             user_id as DBUserId,
         )
         .fetch_optional(exec)
@@ -26,9 +28,16 @@ impl DBPayoutRestriction {
         .context("fetching payout restriction")?;
 
         row.map(|row| {
-            PayoutRestriction::from_string(&row.restriction).with_context(
-                || format!("unknown payout restriction `{}`", row.restriction),
-            )
+            let restriction = PayoutRestriction::from_string(&row.restriction)
+                .with_context(|| {
+                    format!("unknown payout restriction `{}`", row.restriction)
+                })?;
+
+            anyhow::Ok(DBPayoutRestriction {
+                user_id,
+                restriction,
+                note: row.note,
+            })
         })
         .transpose()
     }
@@ -49,11 +58,12 @@ impl DBPayoutRestriction {
         Ok(result.rows_affected() > 0)
     }
 
-    /// Soft-restricts payouts for a user, leaving an existing hard
-    /// restriction untouched. Returns `true` if the soft restriction was
+    /// Soft-restricts payouts for a user, leaving any existing restriction
+    /// (and its note) untouched. Returns `true` if the soft restriction was
     /// applied.
     pub async fn soft_restrict<'a, E>(
         user_id: DBUserId,
+        note: &str,
         exec: E,
     ) -> Result<bool>
     where
@@ -61,14 +71,13 @@ impl DBPayoutRestriction {
     {
         let result = sqlx::query!(
             r#"
-            INSERT INTO payout_restrictions (user_id, restriction)
-            VALUES ($1, $2)
-            ON CONFLICT (user_id) DO UPDATE
-            SET restriction = EXCLUDED.restriction
-            WHERE payout_restrictions.restriction <> 'hard'
+            INSERT INTO payout_restrictions (user_id, restriction, note)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (user_id) DO NOTHING
             "#,
             user_id as DBUserId,
             PayoutRestriction::Soft.as_str(),
+            note,
         )
         .execute(exec)
         .await
@@ -80,6 +89,7 @@ impl DBPayoutRestriction {
     pub async fn upsert<'a, E>(
         user_id: DBUserId,
         restriction: PayoutRestriction,
+        note: Option<&str>,
         exec: E,
     ) -> Result<()>
     where
@@ -87,13 +97,14 @@ impl DBPayoutRestriction {
     {
         sqlx::query!(
             r#"
-            INSERT INTO payout_restrictions (user_id, restriction)
-            VALUES ($1, $2)
+            INSERT INTO payout_restrictions (user_id, restriction, note)
+            VALUES ($1, $2, $3)
             ON CONFLICT (user_id) DO UPDATE
-            SET restriction = EXCLUDED.restriction
+            SET restriction = EXCLUDED.restriction, note = EXCLUDED.note
             "#,
             user_id as DBUserId,
             restriction.as_str(),
+            note,
         )
         .execute(exec)
         .await

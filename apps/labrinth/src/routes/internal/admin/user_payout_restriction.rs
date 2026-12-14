@@ -1,6 +1,6 @@
 use actix_web::{HttpRequest, delete, get, post, web};
 use anyhow::anyhow;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
@@ -22,6 +22,14 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 #[derive(Deserialize, utoipa::ToSchema)]
 pub struct SetPayoutRestrictionRequest {
     pub restriction: PayoutRestriction,
+    /// Internal note on why the restriction was applied.
+    pub note: Option<String>,
+}
+
+#[derive(Serialize, utoipa::ToSchema)]
+pub struct PayoutRestrictionResponse {
+    pub restriction: PayoutRestriction,
+    pub note: Option<String>,
 }
 
 async fn authenticate_admin(
@@ -64,7 +72,7 @@ async fn get_target(
 #[utoipa::path(
 	context_path = "/admin/user",
 	tag = "moderation",
-	responses((status = OK, body = PayoutRestriction), (status = NOT_FOUND))
+	responses((status = OK, body = PayoutRestrictionResponse), (status = NOT_FOUND))
 )]
 #[get("/{id}/payout-restriction")]
 pub async fn get_payout_restriction(
@@ -73,7 +81,7 @@ pub async fn get_payout_restriction(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<PayoutRestriction>, ApiError> {
+) -> Result<web::Json<PayoutRestrictionResponse>, ApiError> {
     authenticate_admin(&req, &pool, &redis, &session_queue).await?;
 
     let target = get_target(&path.into_inner().0, &pool, &redis).await?;
@@ -83,7 +91,10 @@ pub async fn get_payout_restriction(
         .internal_context("fetching payout restriction")?
         .not_found_context("user has no payout restriction")?;
 
-    Ok(web::Json(restriction))
+    Ok(web::Json(PayoutRestrictionResponse {
+        restriction: restriction.restriction,
+        note: restriction.note,
+    }))
 }
 
 /// Sets a user's payout restriction, replacing any existing one.
@@ -106,9 +117,14 @@ pub async fn set_payout_restriction(
 
     let target = get_target(&path.into_inner().0, &pool, &redis).await?;
 
-    DBPayoutRestriction::upsert(target.id, body.restriction, &**pool)
-        .await
-        .internal_context("setting payout restriction")?;
+    DBPayoutRestriction::upsert(
+        target.id,
+        body.restriction,
+        body.note.as_deref(),
+        &**pool,
+    )
+    .await
+    .internal_context("setting payout restriction")?;
 
     Ok(())
 }

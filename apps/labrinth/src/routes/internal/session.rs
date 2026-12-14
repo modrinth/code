@@ -114,14 +114,14 @@ pub async fn get_session_metadata(
     })
 }
 
-/// Whether the login location or locale matches any of the payout
-/// restriction lists (country, ISO 3166-2 region code, or locale).
-fn payout_restricted(
+/// Returns a note describing which payout restriction list (country,
+/// ISO 3166-2 region code, or locale) the login location or locale matches.
+fn payout_restriction_note(
     config: &crate::env::Config,
     country: Option<&str>,
     region_code: Option<&str>,
     locale: Option<&str>,
-) -> bool {
+) -> Option<String> {
     let listed = |entries: &StringCsv, value: Option<&str>| {
         value.is_some_and(|value| {
             entries
@@ -132,9 +132,20 @@ fn payout_restricted(
 
     let restrictions = &config.payout_restrictions;
 
-    listed(&restrictions.countries, country)
-        || listed(&restrictions.region_codes, region_code)
-        || listed(&restrictions.locales, locale)
+    let (kind, value) = if listed(&restrictions.countries, country) {
+        ("country", country)
+    } else if listed(&restrictions.region_codes, region_code) {
+        ("region code", region_code)
+    } else if listed(&restrictions.locales, locale) {
+        ("locale", locale)
+    } else {
+        return None;
+    };
+
+    Some(format!(
+        "automatically restricted: logged in from restricted {kind} `{}`",
+        value.unwrap_or_default()
+    ))
 }
 
 pub async fn issue_session(
@@ -205,16 +216,19 @@ async fn issue_session_with_created(
     .await?;
 
     if let Some(config) = req.app_data::<web::Data<crate::env::Config>>()
-        && payout_restricted(
+        && let Some(note) = payout_restriction_note(
             config,
             login_country.as_deref(),
             login_region_code.as_deref(),
             login_locale.as_deref(),
         )
     {
-        let applied =
-            DBPayoutRestriction::soft_restrict(user_id, &mut *transaction)
-                .await?;
+        let applied = DBPayoutRestriction::soft_restrict(
+            user_id,
+            &note,
+            &mut *transaction,
+        )
+        .await?;
 
         if applied {
             tracing::info!(
