@@ -64,7 +64,7 @@
 					/>
 					<span
 						v-if="message.preview"
-						class="border-blue rounded-full border bg-highlight-blue px-2 py-0.5 text-xs font-semibold text-blue"
+						class="rounded-full border border-blue bg-highlight-blue px-2 py-0.5 text-xs font-semibold text-blue"
 					>
 						{{ formatMessage(imageMessages.preview) }}
 					</span>
