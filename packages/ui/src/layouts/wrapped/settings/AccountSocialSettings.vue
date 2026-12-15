@@ -35,6 +35,24 @@
 
 			<div class="flex flex-col gap-2.5">
 				<h2 class="m-0 text-lg font-semibold text-contrast">
+					{{ formatMessage(messages.activityStatusTitle) }}
+				</h2>
+				<SegmentedControl
+					:model-value="activityPrivacy"
+					:items="activityPrivacyOptions"
+					:format-label="formatInteractionSource"
+					:disabled-items="preferenceControlsDisabled ? activityPrivacyOptions : undefined"
+					:disabled-tooltip="preferenceControlsTooltip"
+					:aria-label="formatMessage(messages.activityStatusTitle)"
+					@update:model-value="setActivityPrivacy"
+				/>
+				<p class="m-0 text-secondary">
+					{{ formatMessage(messages.activityStatusDescription) }}
+				</p>
+			</div>
+
+			<div class="flex flex-col gap-2.5">
+				<h2 class="m-0 text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.sharedInstanceInvitesTitle) }}
 				</h2>
 				<SegmentedControl
@@ -213,6 +231,7 @@ type BlockedUserTableColumn = 'user' | 'actions'
 type BlockedUser = Labrinth.Users.v2.User & Record<BlockedUserTableColumn, unknown>
 type FriendPrivacy = Labrinth.Users.v3.FriendPrivacy
 type InvitePrivacy = Labrinth.Users.v3.InvitePrivacy
+type ActivityPrivacy = Labrinth.Users.v3.ActivityPrivacy
 type SocialPreferencesPatch = NonNullable<Labrinth.Users.v3.PartialUserPreferences['social']>
 
 const props = defineProps<{
@@ -237,8 +256,10 @@ const saving = ref(false)
 const friendPrivacy = ref<FriendPrivacy>('everyone')
 const sharedInstancesPrivacy = ref<InvitePrivacy>('everyone')
 const hostingAccessPrivacy = ref<InvitePrivacy>('everyone')
+const activityPrivacy = ref<ActivityPrivacy>('friends')
 const friendPrivacyOptions: FriendPrivacy[] = ['everyone', 'mutual', 'none']
 const invitePrivacyOptions: InvitePrivacy[] = ['everyone', 'friends', 'none']
+const activityPrivacyOptions: ActivityPrivacy[] = ['friends', 'none']
 const preferenceControlsDisabled = computed(
 	() => preferencesLoading.value || preferencesUpdating.value || saving.value || !preferences.value,
 )
@@ -249,7 +270,7 @@ const preferenceControlsTooltip = computed(() => {
 })
 const { showTopFade, showBottomFade, checkScrollState } = useScrollIndicator(blockedUsersTable)
 
-function formatInteractionSource(source: FriendPrivacy | InvitePrivacy): string {
+function formatInteractionSource(source: FriendPrivacy | InvitePrivacy | ActivityPrivacy): string {
 	switch (source) {
 		case 'everyone':
 			return formatMessage(messages.everyone)
@@ -270,11 +291,12 @@ watch(
 		friendPrivacy.value = value.social.friend_privacy
 		sharedInstancesPrivacy.value = value.social.shared_instances_privacy
 		hostingAccessPrivacy.value = value.social.hosting_access_privacy
+		activityPrivacy.value = value.social.activity_privacy ?? 'friends'
 	},
 	{ immediate: true, flush: 'sync' },
 )
 
-async function updateSocialPreference<T extends FriendPrivacy | InvitePrivacy>(
+async function updateSocialPreference<T extends FriendPrivacy | InvitePrivacy | ActivityPrivacy>(
 	target: Ref<T>,
 	value: T,
 	patch: SocialPreferencesPatch,
@@ -306,6 +328,11 @@ function setSharedInstancesPrivacy(value: InvitePrivacy | null): void {
 function setHostingAccessPrivacy(value: InvitePrivacy | null): void {
 	if (!value) return
 	void updateSocialPreference(hostingAccessPrivacy, value, { hosting_access_privacy: value })
+}
+
+function setActivityPrivacy(value: ActivityPrivacy | null): void {
+	if (!value) return
+	void updateSocialPreference(activityPrivacy, value, { activity_privacy: value })
 }
 
 const columns = computed<TableColumn<BlockedUserTableColumn>[]>(() => [
@@ -407,6 +434,14 @@ const messages = defineMessages({
 	friendRequestsDescription: {
 		id: 'settings.social.friend-requests.description',
 		defaultMessage: 'Control who can send you friend requests on Modrinth.',
+	},
+	activityStatusTitle: {
+		id: 'settings.social.activity-status.title',
+		defaultMessage: 'Activity status',
+	},
+	activityStatusDescription: {
+		id: 'settings.social.activity-status.description',
+		defaultMessage: "Control who can see when you're online and what you're playing.",
 	},
 	sharedInstanceInvitesTitle: {
 		id: 'settings.social.shared-instance-invites.title',

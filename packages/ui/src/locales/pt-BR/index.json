@@ -4958,26 +4958,14 @@
   "s.bg": {
     "defaultMessage": "Tarefa em segundo plano em execução\t"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Qualquer tipo de dependência"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Incorporado"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Opcional"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Opcional ou incorporado"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Obrigatório"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Obrigatório ou incorporado"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Obrigatório ou opcional"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Limpar filtro de dependências"

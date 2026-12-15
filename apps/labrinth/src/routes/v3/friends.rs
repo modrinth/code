@@ -253,11 +253,27 @@ pub async fn friends(
     .auth_context("authenticating API request")?
     .user;
 
-    let friends = DBFriend::get_user_friends(user.id.into(), None, &***pool)
+    let user_id: DBUserId = user.id.into();
+    let last_seen = DBFriend::get_user_friends_last_seen(user_id, &***pool)
+        .await
+        .internal_context("fetching friends last seen times from database")?;
+
+    let friends = DBFriend::get_user_friends(user_id, None, &***pool)
         .await
         .internal_context("fetching friends from database")?
         .into_iter()
-        .map(UserFriend::from)
+        .map(|friend| {
+            let other_id = if friend.user_id == user_id {
+                friend.friend_id
+            } else {
+                friend.user_id
+            };
+            let last_seen = friend
+                .accepted
+                .then(|| last_seen.get(&other_id).copied())
+                .flatten();
+            UserFriend::from(friend, last_seen)
+        })
         .collect::<Vec<_>>();
 
     Ok(HttpResponse::Ok().json(friends))

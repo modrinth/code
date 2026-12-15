@@ -4163,26 +4163,14 @@
   "s.bg": {
     "defaultMessage": "Đang chạy tác vụ nền"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Mọi loại phần phụ thuộc"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Nhúng"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Tùy chọn"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Tùy chọn hoặc nhúng"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Bắt buộc"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Bắt buộc hoặc nhúng"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Bắt buộc hoặc tùy chọn"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Xóa bộ lọc phần phụ thuộc"

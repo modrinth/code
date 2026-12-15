@@ -2,10 +2,13 @@ use crate::auth::AuthenticationError;
 use crate::auth::validate::get_user_record_from_bearer_token;
 use crate::database::models::friend_item::DBFriend;
 use crate::database::models::notification_item::DBNotification;
+use crate::database::models::user_item::DBUser;
+use crate::database::models::user_preferences_item::DBUserPreferences;
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::notifications::{Notification, NotificationBody};
 use crate::models::pats::Scopes;
 use crate::models::users::User;
+use crate::models::v3::preferences::{ActivityPrivacy, UserPreferences};
 use crate::queue::session::AuthQueue;
 use crate::queue::socket::{
     ActiveSocket, ActiveSockets, SocketId, TunnelSocketType,
@@ -100,6 +103,14 @@ pub async fn ws_init(
             .await
             .internal_context("fetching friends from database")?;
 
+    let preferences = DBUserPreferences::get(user.id.into(), &***ro_pool)
+        .await
+        .internal_context("fetching user preferences")?;
+    let activity_hidden = UserPreferences::resolve(preferences)
+        .social
+        .activity_privacy
+        == ActivityPrivacy::None;
+
     let friend_statuses = if !friends.is_empty() {
         let db = db.clone();
         let redis = redis.clone();
@@ -171,8 +182,10 @@ pub async fn ws_init(
 
     let db = db.clone();
     let socket_id = db.next_socket_id.fetch_add(1, Ordering::Relaxed);
-    db.sockets
-        .insert(socket_id, ActiveSocket::new(status.clone(), session));
+    db.sockets.insert(
+        socket_id,
+        ActiveSocket::new(status.clone(), session, activity_hidden),
+    );
     db.sockets_by_user_id
         .entry(user.id)
         .or_default()
@@ -181,15 +194,20 @@ pub async fn ws_init(
     #[cfg(debug_assertions)]
     tracing::info!("Connection {socket_id} opened by {}", user.id);
 
-    replace_user_status(None, Some(&status), &redis)
+    if let Err(err) = DBUser::update_last_seen(user.id.into(), &**pool).await {
+        tracing::warn!("failed to update last seen time: {err:#}");
+    }
+    if !activity_hidden {
+        replace_user_status(None, Some(&status), &redis)
+            .await
+            .internal_context("reading HTTP response body")?;
+        broadcast_friends_message(
+            &redis,
+            RedisFriendsMessage::StatusUpdate { status },
+        )
         .await
         .internal_context("reading HTTP response body")?;
-    broadcast_friends_message(
-        &redis,
-        RedisFriendsMessage::StatusUpdate { status },
-    )
-    .await
-    .internal_context("reading HTTP response body")?;
+    }
 
     let (shutdown_sender, mut shutdown_receiver) =
         tokio::sync::oneshot::channel::<()>();
@@ -256,7 +274,12 @@ pub async fn ws_init(
             match message {
                 ClientToServerMessage::StatusUpdate { profile_name } => {
                     if let Some(mut pair) = db.sockets.get_mut(&socket_id) {
-                        let ActiveSocket { status, .. } = pair.value_mut();
+                        let ActiveSocket {
+                            status,
+                            activity_hidden,
+                            ..
+                        } = pair.value_mut();
+                        let activity_hidden = *activity_hidden;
 
                         let old_status = status.clone();
 
@@ -274,6 +297,10 @@ pub async fn ws_init(
                         let user_status = status.clone();
                         // We drop the pair to avoid holding the lock for too long
                         drop(pair);
+
+                        if activity_hidden {
+                            continue;
+                        }
 
                         let _ = replace_user_status(
                             Some(&old_status),
@@ -398,7 +425,7 @@ pub async fn ws_init(
         }
 
         let _ = shutdown_sender.send(());
-        let _ = close_socket(socket_id, &ro_pool, &db, &redis).await;
+        let _ = close_socket(socket_id, &pool, &ro_pool, &db, &redis).await;
     });
 
     Ok(res)
@@ -514,8 +541,68 @@ pub async fn send_notification_to_user(
     Ok(())
 }
 
+/// Applies a change to a user's activity privacy to their sockets on this instance,
+/// publishing or withdrawing their status for friends
+pub async fn apply_activity_privacy(
+    user_id: UserId,
+    hidden: bool,
+    sockets: &ActiveSockets,
+    redis: &RedisPool,
+) -> Result<()> {
+    let Some(socket_ids) = sockets
+        .sockets_by_user_id
+        .get(&user_id)
+        .map(|ids| ids.iter().map(|id| *id).collect::<Vec<_>>())
+    else {
+        return Ok(());
+    };
+
+    let mut changed_statuses = Vec::new();
+    for socket_id in socket_ids {
+        if let Some(mut socket) = sockets.sockets.get_mut(&socket_id)
+            && socket.activity_hidden != hidden
+        {
+            socket.activity_hidden = hidden;
+            changed_statuses.push(socket.status.clone());
+        }
+    }
+
+    if changed_statuses.is_empty() {
+        return Ok(());
+    }
+
+    if hidden {
+        for status in &changed_statuses {
+            replace_user_status(Some(status), None, redis)
+                .await
+                .context("removing user status from redis")?;
+        }
+        broadcast_friends_message(
+            redis,
+            RedisFriendsMessage::UserOffline { user: user_id },
+        )
+        .await
+        .context("broadcasting user offline status")?;
+    } else {
+        for status in changed_statuses {
+            replace_user_status(None, Some(&status), redis)
+                .await
+                .context("adding user status to redis")?;
+            broadcast_friends_message(
+                redis,
+                RedisFriendsMessage::StatusUpdate { status },
+            )
+            .await
+            .context("broadcasting user status")?;
+        }
+    }
+
+    Ok(())
+}
+
 pub async fn close_socket(
     id: SocketId,
+    pool: &PgPool,
     ro_pool: &ReadOnlyPgPool,
     db: &ActiveSockets,
     redis: &RedisPool,
@@ -529,15 +616,20 @@ pub async fn close_socket(
 
         let _ = socket.socket.close(None).await;
 
-        replace_user_status(Some(&socket.status), None, redis)
+        if let Err(err) = DBUser::update_last_seen(user_id.into(), pool).await {
+            tracing::warn!("failed to update last seen time: {err:#}");
+        }
+        if !socket.activity_hidden {
+            replace_user_status(Some(&socket.status), None, redis)
+                .await
+                .context("removing user status from redis")?;
+            broadcast_friends_message(
+                redis,
+                RedisFriendsMessage::UserOffline { user: user_id },
+            )
             .await
-            .context("removing user status from redis")?;
-        broadcast_friends_message(
-            redis,
-            RedisFriendsMessage::UserOffline { user: user_id },
-        )
-        .await
-        .context("broadcasting user offline status")?;
+            .context("broadcasting user offline status")?;
+        }
 
         for owned_socket in socket.owned_tunnel_sockets {
             let Some((_, tunnel_socket)) =

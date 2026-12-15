@@ -4958,26 +4958,14 @@
   "s.bg": {
     "defaultMessage": "后台任务正在运行"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "任意依赖类型"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "嵌入"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "可选"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "可选或嵌入"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "必需"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "必需或嵌入"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "必需或可选"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "清除依赖过滤器"

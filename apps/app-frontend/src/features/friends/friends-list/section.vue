@@ -3,8 +3,8 @@ import {
 	CheckIcon,
 	ChevronRightIcon,
 	MoreVerticalIcon,
-	TrashIcon,
 	UserIcon,
+	UserMinusIcon,
 	XIcon,
 } from '@modrinth/assets'
 import type { ButtonMenuOption } from '@modrinth/ui'
@@ -14,16 +14,19 @@ import {
 	ContextMenu,
 	defineMessages,
 	IconButton,
-	IntlFormatted,
 	ScrollFade,
 	TeleportOverflowMenu,
 	UserAvatar,
 	useVIntl,
 } from '@modrinth/ui'
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
-import type { FriendWithUserData } from '@/helpers/friends.ts'
+import { type FriendWithUserData, normalizeFriendKey } from '@/helpers/friends.ts'
+
+import FriendStatus from './friend-status.vue'
+import ProfileCard from './profile-card.vue'
+import { injectFriendProfileCard } from './profile-card-context'
 
 const { formatMessage } = useVIntl()
 const router = useRouter()
@@ -80,7 +83,7 @@ function createContextMenuOptions(friend: FriendWithUserData): ButtonMenuOption[
 			? {
 					id: 'remove-friend',
 					label: formatMessage(messages.removeFriend),
-					icon: TrashIcon,
+					icon: UserMinusIcon,
 					tone: 'red',
 					hoverFilledOnly: true,
 					action: () => void props.removeFriend(friend),
@@ -99,35 +102,34 @@ function openProfile(username: string) {
 }
 
 const friendOptions = useTemplateRef('friendOptions')
+const profileCard = injectFriendProfileCard()
+
+const activeFriend = computed(() =>
+	props.friends.find((friend) => friendKey(friend) === profileCard.activeKey.value),
+)
+
+function friendKey(friend: FriendWithUserData) {
+	return normalizeFriendKey(friend.username)
+}
+
+function acceptActiveFriend(friend: FriendWithUserData) {
+	profileCard.close()
+	props.acceptFriend?.(friend)
+}
+
+function removeActiveFriend(friend: FriendWithUserData) {
+	profileCard.close()
+	void props.removeFriend(friend)
+}
 
 const messages = defineMessages({
 	removeFriend: {
 		id: 'friends.friend.remove-friend',
 		defaultMessage: 'Remove friend',
 	},
-	friendRequestSent: {
-		id: 'friends.friend.request-sent',
-		defaultMessage: 'Friend request sent',
-	},
-	friendRequestReceived: {
-		id: 'friends.friend.request-received',
-		defaultMessage: 'Wants to be friends',
-	},
 	ignoreRequest: {
 		id: 'friends.friend.ignore-request',
 		defaultMessage: 'Ignore',
-	},
-	playing: {
-		id: 'friends.friend.status.playing',
-		defaultMessage: 'Playing {instance}',
-	},
-	online: {
-		id: 'friends.friend.status.online',
-		defaultMessage: 'Online',
-	},
-	offline: {
-		id: 'friends.friend.status.offline',
-		defaultMessage: 'Offline',
 	},
 	cancelRequest: {
 		id: 'friends.friend.cancel-request',
@@ -179,6 +181,10 @@ const messages = defineMessages({
 					<RouterLink
 						:to="`/user/${encodeURIComponent(friend.username)}`"
 						class="group/link no-click-animation flex min-w-0 flex-1 items-center gap-2.5 text-inherit no-underline"
+						:data-friend-row="friendKey(friend)"
+						@mouseenter="profileCard.rowEnter(friendKey(friend))"
+						@mouseleave="profileCard.rowLeave()"
+						@click="profileCard.close()"
 					>
 						<UserAvatar
 							:src="friend.avatar"
@@ -194,25 +200,11 @@ const messages = defineMessages({
 							>
 								{{ friend.username }}
 							</span>
-							<span class="truncate text-xs text-secondary">
-								<template v-if="acceptFriend">
-									{{ formatMessage(messages.friendRequestReceived) }}
-								</template>
-								<template v-else-if="!friend.accepted">
-									{{ formatMessage(messages.friendRequestSent) }}
-								</template>
-								<IntlFormatted v-else-if="friend.status" :message-id="messages.playing">
-									<template #instance>
-										<span class="text-contrast">{{ friend.status }}</span>
-									</template>
-								</IntlFormatted>
-								<template v-else-if="friend.online">
-									{{ formatMessage(messages.online) }}
-								</template>
-								<template v-else>
-									{{ formatMessage(messages.offline) }}
-								</template>
-							</span>
+							<FriendStatus
+								class="text-xs text-secondary"
+								:friend="friend"
+								:incoming="!!acceptFriend"
+							/>
 						</span>
 					</RouterLink>
 					<div class="-mr-1 flex shrink-0 items-center">
@@ -254,7 +246,7 @@ const messages = defineMessages({
 						>
 							<MoreVerticalIcon />
 							<template #remove-friend>
-								<TrashIcon />
+								<UserMinusIcon />
 								{{ formatMessage(messages.removeFriend) }}
 							</template>
 						</TeleportOverflowMenu>
@@ -273,4 +265,13 @@ const messages = defineMessages({
 			</ScrollFade>
 		</template>
 	</Accordion>
+	<ProfileCard
+		v-if="activeFriend"
+		:key="friendKey(activeFriend)"
+		:friend="activeFriend"
+		:friend-key="friendKey(activeFriend)"
+		:incoming="!!acceptFriend"
+		@accept="acceptActiveFriend(activeFriend)"
+		@remove="removeActiveFriend(activeFriend)"
+	/>
 </template>

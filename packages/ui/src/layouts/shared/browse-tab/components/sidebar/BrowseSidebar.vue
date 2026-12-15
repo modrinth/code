@@ -313,62 +313,68 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 						</template>
 					</SearchSidebarFilter>
 
-					<Accordion
-						v-else-if="filterSectionKind(section.type) === 'nested'"
-						:open-by-default="isSectionOpen(section)"
-						class="px-4 py-2"
-						button-class="group flex w-full cursor-pointer flex-col border-none bg-transparent p-0 text-left"
-						content-class="flex flex-col gap-2 pt-2"
-						@on-open="setSectionOpen(section, true)"
-						@on-close="setSectionOpen(section, false)"
-						@transitionend="revealOpenedSection(section, $event)"
-					>
-						<template #button="{ open }">
-							<div class="flex w-full items-center gap-1 text-contrast">
-								<h3
-									class="m-0 flex min-w-0 items-center gap-1.5 text-base font-semibold text-contrast"
-								>
-									<span class="truncate">{{ section.type.formatted_name }}</span>
-									<Transition
-										enter-active-class="transition-opacity duration-200"
-										leave-active-class="transition-opacity duration-200"
-										enter-from-class="opacity-0"
-										leave-to-class="opacity-0"
+					<div v-else-if="filterSectionKind(section.type) === 'nested'" class="relative">
+						<Accordion
+							:open-by-default="isSectionOpen(section)"
+							class="px-4 py-2"
+							button-class="group flex w-full cursor-pointer flex-col border-none bg-transparent p-0 text-left"
+							content-class="flex flex-col gap-2 pt-2"
+							@on-open="setSectionOpen(section, true)"
+							@on-close="setSectionOpen(section, false)"
+							@transitionend="revealOpenedSection(section, $event)"
+						>
+							<template #button="{ open }">
+								<div class="flex w-full items-center gap-1 text-contrast">
+									<h3
+										class="m-0 flex min-w-0 flex-1 items-center gap-1.5 text-base font-semibold text-contrast"
 									>
-										<TagItem
-											v-if="section.selectedCount > 0 && !open"
-											class="tabular-nums"
-											:style="{
-												'--_bg-color': 'var(--color-red-bg)',
-												'--_color': 'var(--color-red)',
-											}"
+										<span class="truncate">{{ section.type.formatted_name }}</span>
+										<Transition
+											enter-active-class="transition-opacity duration-200"
+											leave-active-class="transition-opacity duration-200"
+											enter-from-class="opacity-0"
+											leave-to-class="opacity-0"
 										>
-											{{ section.selectedCount }}
-										</TagItem>
-									</Transition>
-								</h3>
-								<DropdownIcon
-									class="ml-auto size-5 shrink-0 text-primary transition-transform duration-300 group-hover:text-contrast"
-									:class="{ 'rotate-180': open }"
-								/>
-							</div>
-						</template>
-						<div class="flex items-start justify-between gap-2">
+											<TagItem
+												v-if="section.selectedCount > 0 && !open"
+												class="tabular-nums"
+												:style="{
+													'--_bg-color': 'var(--color-red-bg)',
+													'--_color': 'var(--color-red)',
+												}"
+											>
+												{{ section.selectedCount }}
+											</TagItem>
+										</Transition>
+									</h3>
+									<span
+										v-if="section.selectedCount > 0"
+										aria-hidden="true"
+										class="invisible shrink-0 px-1 text-sm font-medium"
+									>
+										{{ formatMessage(commonMessages.clearButton) }}
+									</span>
+									<DropdownIcon
+										class="ml-auto size-5 shrink-0 text-primary transition-transform duration-300 group-hover:text-contrast"
+										:class="{ 'rotate-180': open }"
+									/>
+								</div>
+							</template>
 							<AdvancedFiltersPersistenceNote
 								v-if="section.type.id === ADVANCED_FILTER_ID"
 								class="!mb-0 !px-0"
 							/>
-							<button
-								v-if="section.selectedCount > 0"
-								type="button"
-								class="ml-auto shrink-0 cursor-pointer rounded border-none bg-transparent px-1 text-sm font-medium text-secondary transition-colors hover:text-contrast"
-								@click="filters.clearSection(section.type.id)"
-							>
-								{{ formatMessage(commonMessages.clearButton) }}
-							</button>
-						</div>
-						<NestedFilterChips :type="section.type" />
-					</Accordion>
+							<NestedFilterChips :type="section.type" />
+						</Accordion>
+						<button
+							v-if="section.selectedCount > 0"
+							type="button"
+							class="absolute right-10 top-2 flex h-6 cursor-pointer items-center rounded border-none bg-transparent px-1 text-sm font-medium text-secondary transition-colors hover:text-contrast"
+							@click="filters.clearSection(section.type.id)"
+						>
+							{{ formatMessage(commonMessages.clearButton) }}
+						</button>
+					</div>
 
 					<FilterSection
 						v-else

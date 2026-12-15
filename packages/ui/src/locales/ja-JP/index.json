@@ -4961,26 +4961,14 @@
   "s.bg": {
     "defaultMessage": "バックグラウンドタスクが実行中です"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "任意の依存関係の種類"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "埋め込み型"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "オプション"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "オプションまたは組み込み"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "必須"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "必須または埋め込まれている"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "必須またはオプション"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "依存関係フィルターをクリアする"

@@ -4046,6 +4046,9 @@
   "friends.friend.request-sent": {
     "message": "Friend request sent"
   },
+  "friends.friend.status.last-online": {
+    "message": "Last online {time}"
+  },
   "friends.friend.status.offline": {
     "message": "Offline"
   },
@@ -4078,6 +4081,15 @@
   },
   "friends.no-friends-match": {
     "message": "No friends matching ''{query}''"
+  },
+  "friends.profile-card.friends-since": {
+    "message": "Friends since {date}"
+  },
+  "friends.profile-card.joined": {
+    "message": "Joined Modrinth {date}"
+  },
+  "friends.profile-card.label": {
+    "message": "{username}'s profile"
   },
   "friends.search-friends-placeholder": {
     "message": "Search friends..."

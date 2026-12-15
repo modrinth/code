@@ -4391,14 +4391,8 @@
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Valfri"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Valfri eller inbäddad"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Nödvändig"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Obligatorisk eller frivillig"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "Sök efter ett projekt..."

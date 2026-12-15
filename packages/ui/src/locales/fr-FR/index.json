@@ -4958,26 +4958,14 @@
   "s.bg": {
     "defaultMessage": "Tâche d'arrière-plan en exécution"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Tout type de dépendance"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Inclus"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Facultatif"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Facultatif ou inclus"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Nécessaire"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Nécessaire ou inclus"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Nécessaire ou facultatif"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Effacer le filtre de dépendance"

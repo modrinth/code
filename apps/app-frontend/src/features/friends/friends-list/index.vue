@@ -10,19 +10,25 @@ import {
 	IntlFormatted,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import type { FriendCacheUser, FriendWithUserData } from '@/helpers/friends.ts'
+import {
+	type FriendCacheUser,
+	type FriendWithUserData,
+	normalizeFriendKey,
+} from '@/helpers/friends.ts'
 import type { ModrinthCredentials } from '@/helpers/mr_auth'
 import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
 
 import { useFriends } from '../use-friends'
 import AddFriendsRow from './add-friends-row.vue'
+import { setupFriendProfileCard } from './profile-card-context'
 import FriendsSection from './section.vue'
 
 const { formatMessage } = useVIntl()
+const profileCard = setupFriendProfileCard()
 
 const { handleError } = injectNotificationManager()
 const appSettings = useAppSettings()
@@ -99,6 +105,13 @@ const filteredFriends = computed<FriendWithUserData[]>(() =>
 		x.username.trim().toLowerCase().includes(search.value.trim().toLowerCase()),
 	),
 )
+
+watch(filteredFriends, (friends) => {
+	const activeKey = profileCard.activeKey.value
+	if (activeKey && !friends.some((friend) => normalizeFriendKey(friend.username) === activeKey)) {
+		profileCard.close()
+	}
+})
 
 const activeFriends = computed<FriendWithUserData[]>(() =>
 	filteredFriends.value.filter((x) => !!x.status && x.online && x.accepted),

@@ -7799,6 +7799,12 @@
   "settings.sessions.title": {
     "defaultMessage": "Sessions"
   },
+  "settings.social.activity-status.description": {
+    "defaultMessage": "Control who can see when you're online and what you're playing."
+  },
+  "settings.social.activity-status.title": {
+    "defaultMessage": "Activity status"
+  },
   "settings.social.blocked-users.column.actions": {
     "defaultMessage": "Actions"
   },

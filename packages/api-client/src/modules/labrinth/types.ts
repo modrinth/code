@@ -2025,6 +2025,7 @@ export namespace Labrinth {
 			export type LayoutOption = 'grid' | 'rows'
 			export type FriendPrivacy = 'none' | 'mutual' | 'everyone'
 			export type InvitePrivacy = 'none' | 'friends' | 'everyone'
+			export type ActivityPrivacy = 'none' | 'friends'
 
 			export type AppearancePreferences = {
 				auto: boolean
@@ -2073,6 +2074,7 @@ export namespace Labrinth {
 				friend_privacy: FriendPrivacy
 				shared_instances_privacy: InvitePrivacy
 				hosting_access_privacy: InvitePrivacy
+				activity_privacy: ActivityPrivacy
 			}
 
 			export type DismissalPreferences = {

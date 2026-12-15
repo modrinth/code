@@ -4577,26 +4577,14 @@
   "s.bg": {
     "defaultMessage": "Achtergrondtaak wordt uitgevoerd"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Elk type afhankelijkheid"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Ingesloten"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Optioneel"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Optioneel of ingesloten"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Vereist"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Vereist of ingesloten"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Vereist of optioneel"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Afhankelijke filter wissen"

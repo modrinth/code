@@ -20,8 +20,7 @@ withDefaults(
 </template>
 
 <style scoped>
-.button-group
-	:deep([data-button].button-frame--outlined + [data-button].button-frame--outlined) {
+.button-group :deep([data-button].button-frame--outlined + [data-button].button-frame--outlined) {
 	margin-inline-start: 1px;
 }
 

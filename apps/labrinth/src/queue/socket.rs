@@ -34,6 +34,7 @@ impl ActiveSockets {
         self.sockets_by_user_id
             .get(&user)
             .and_then(|x| x.iter().next().and_then(|x| self.sockets.get(&*x)))
+            .filter(|x| !x.activity_hidden)
             .map(|x| x.status.clone())
     }
 
@@ -63,14 +64,21 @@ pub struct ActiveSocket {
     pub status: UserStatus,
     pub socket: Session,
     pub owned_tunnel_sockets: DashSet<Uuid>,
+    /// Whether the user has hidden their activity from friends
+    pub activity_hidden: bool,
 }
 
 impl ActiveSocket {
-    pub fn new(status: UserStatus, session: Session) -> Self {
+    pub fn new(
+        status: UserStatus,
+        session: Session,
+        activity_hidden: bool,
+    ) -> Self {
         Self {
             status,
             socket: session,
             owned_tunnel_sockets: DashSet::new(),
+            activity_hidden,
         }
     }
 }
