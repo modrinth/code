@@ -181,7 +181,7 @@ const filterCategories: DropdownFilterBarCategory[] = [
 	},
 	{
 		key: 'source',
-		label: 'Source',
+		label: 'Review type',
 		options: [
 			{ value: 'auto', label: 'Automatic' },
 			{ value: 'manual', label: 'Manual' },
@@ -279,7 +279,7 @@ const pageRange = computed(() => {
 const columns: TableColumn[] = [
 	{ key: 'name', label: 'Project' },
 	{ key: 'change', label: 'Outcome change', headerClass: 'pl-4', cellClass: 'pl-4' },
-	{ key: 'source', label: 'Source', headerClass: 'pl-4', cellClass: 'pl-4' },
+	{ key: 'source', label: 'Review type', headerClass: 'pl-4', cellClass: 'pl-4' },
 	{ key: 'changed_at', label: 'Changed', headerClass: 'pl-4', cellClass: 'whitespace-nowrap pl-4' },
 	{ key: 'actions', align: 'right', cellClass: 'pl-4' },
 ]

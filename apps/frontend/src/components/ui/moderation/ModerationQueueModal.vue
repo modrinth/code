@@ -250,11 +250,11 @@ function retryCounts() {
 function filterButtonProps(selected: boolean) {
 	return {
 		'aria-pressed': selected,
-		type: selected ? 'colored' : 'base',
-		color: selected ? 'green' : undefined,
+		type: 'base',
 		class: [
 			'!py-1.5',
-			selected && '!bg-[var(--color-button-bg-selected)] !text-[var(--color-button-text-selected)]',
+			selected &&
+				'!bg-brand-highlight !text-brand !shadow-[inset_0_0_0_1px_var(--color-brand)]',
 		],
 	} as const
 }
