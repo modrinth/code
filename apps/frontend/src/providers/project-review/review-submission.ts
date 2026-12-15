@@ -548,6 +548,7 @@ export function createReviewSubmission(
 		techReviewRejectDisabledReason,
 		submitTechReviewPass,
 		submitProjectReject: () => submitReview('reject', false),
+		submitTechReviewReject: () => submitReview('reject', true),
 		canAddIssues,
 		addIssuesDisabledReason,
 		sendIssuesAsThreadMessage,
