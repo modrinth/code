@@ -60,22 +60,23 @@
 				<div class="pb-4">
 					<NavTabs :links="tabs" />
 				</div>
+				<InstanceAdmonitions
+					class="mb-4"
+					:instance="instance"
+					:shared-instance-unavailable-reason="sharedInstanceUnavailableReason"
+					:shared-instance-unavailable-manager="sharedInstanceUnavailableManager"
+					:shared-instance-lock-reason="sharedInstanceLockReason"
+					:shared-instance-wrong-account="sharedInstanceWrongAccount"
+					:shared-instance-expected-user-id="sharedInstanceExpectedUserId"
+					:shared-instance-role="instance.shared_instance?.role"
+					:shared-instance-signed-out="sharedInstanceSignedOut"
+					:shared-instance-update-available="sharedInstanceUpdatePreview?.updateAvailable === true"
+					@published="refreshInstance"
+					@delete="requestInstanceDeletion"
+					@review-update="reviewSharedInstanceUpdate"
+				/>
+				<div ref="contentHeaderTarget" />
 			</Collapsible>
-			<InstanceAdmonitions
-				class="mb-4"
-				:instance="instance"
-				:shared-instance-unavailable-reason="sharedInstanceUnavailableReason"
-				:shared-instance-unavailable-manager="sharedInstanceUnavailableManager"
-				:shared-instance-lock-reason="sharedInstanceLockReason"
-				:shared-instance-wrong-account="sharedInstanceWrongAccount"
-				:shared-instance-expected-user-id="sharedInstanceExpectedUserId"
-				:shared-instance-role="instance.shared_instance?.role"
-				:shared-instance-signed-out="sharedInstanceSignedOut"
-				:shared-instance-update-available="sharedInstanceUpdatePreview?.updateAvailable === true"
-				@published="refreshInstance"
-				@delete="requestInstanceDeletion"
-				@review-update="reviewSharedInstanceUpdate"
-			/>
 		</div>
 		<div :class="['px-6 pb-6', { 'flex flex-1 flex-col': isFillRender }]">
 			<RouterView v-slot="{ Component }">
@@ -112,6 +113,7 @@ import {
 	defineMessages,
 	injectNotificationManager,
 	NavTabs,
+	provideContentHeaderTarget,
 	useLoadingBarToken,
 	useRouteLinkTransition,
 	useVIntl,
@@ -251,6 +253,8 @@ const browseTransition = useRouteLinkTransition((route) => route.query.i === ins
 const searchTransitionActive = computed(
 	() => browseTransition.value.active && !!browseTransition.value.route?.path.startsWith('/browse'),
 )
+const contentHeaderTarget = ref<HTMLElement | null>(null)
+provideContentHeaderTarget(contentHeaderTarget)
 
 async function invalidateContent(targetInstanceId: string) {
 	await Promise.all([

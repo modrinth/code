@@ -68,8 +68,10 @@ export interface RouteLinkTransition {
 	route: LinkedRoute | null
 }
 
-export function useRouteLinkTransition(isLinked: RouteExitPredicate) {
-	const scope = injectRouteScope(null) ?? useRouteScope()
+export function useRouteLinkTransition(
+	isLinked: RouteExitPredicate,
+	scope: RouteScopeContext = injectRouteScope(null) ?? useRouteScope(),
+) {
 	const previousRoute = usePreviousRoute()
 	const origin = previousRoute && isLinked(previousRoute) ? previousRoute : null
 	const entering = useRouteEnterTransition(!!origin)

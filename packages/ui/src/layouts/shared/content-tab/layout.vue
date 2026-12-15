@@ -41,6 +41,7 @@ import {
 	useContentSelection,
 	useContentViewState,
 } from './composables'
+import { injectContentHeaderTarget } from './providers/content-header'
 import { injectContentManager } from './providers/content-manager'
 import { getUpdateCandidates } from './queries'
 import type { ContentCardTableItem, ContentItem, ContentSide } from './types'
@@ -129,6 +130,8 @@ const isServer = computed(() => ctx.target.value.kind === 'server')
 const browseTransition =
 	ctx.isBrowseRoute && injectRouteScope(null) ? useRouteLinkTransition(ctx.isBrowseRoute) : null
 const collapsedForBrowse = computed(() => !!browseTransition?.value.active)
+const headerTargetRef = injectContentHeaderTarget(null)
+const headerTarget = computed(() => headerTargetRef?.value ?? null)
 
 const {
 	types,
@@ -416,35 +419,36 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 			</div>
 
 			<template v-else>
-				<Collapsible
-					v-if="ctx.managed.value"
-					:collapsed="collapsedForBrowse"
-					:duration-ms="200"
-					base-class="-mb-4"
-					class="flex flex-col gap-4 pb-4"
-					overflow-visible
-					fade
-				>
-					<ManagedContentCard
-						:data="ctx.managed.value.card"
-						:disabled="!!ctx.managed.value.disabledReason"
-						:disabled-text="ctx.managed.value.disabledReason"
-						:show-view-content="!!ctx.managed.value.view"
-						:show-settings="!!ctx.managed.value.openSettings"
-						:show-primary-action="!!(ctx.managed.value.update || ctx.managed.value.primaryAction)"
-						@view-content="ctx.managed.value?.view?.()"
-						@settings="ctx.managed.value?.openSettings?.()"
-						@primary-action="managedPrimaryAction"
-						@prefetch-view-content="ctx.managed.value?.prefetchView?.()"
-						@prefetch-primary-action="ctx.managed.value?.prefetchPrimaryAction?.()"
-					/>
-					<span
-						v-if="ctx.items.value.length > 0"
-						class="text-2xl font-semibold leading-8 text-contrast"
+				<Teleport v-if="ctx.managed.value" :to="headerTarget ?? 'body'" :disabled="!headerTarget">
+					<Collapsible
+						:collapsed="!headerTarget && collapsedForBrowse"
+						:duration-ms="200"
+						:base-class="headerTarget ? undefined : '-mb-4'"
+						class="flex flex-col gap-4 pb-4"
+						overflow-visible
+						fade
 					>
-						{{ formatMessage(messages.additionalContent) }}
-					</span>
-				</Collapsible>
+						<ManagedContentCard
+							:data="ctx.managed.value.card"
+							:disabled="!!ctx.managed.value.disabledReason"
+							:disabled-text="ctx.managed.value.disabledReason"
+							:show-view-content="!!ctx.managed.value.view"
+							:show-settings="!!ctx.managed.value.openSettings"
+							:show-primary-action="!!(ctx.managed.value.update || ctx.managed.value.primaryAction)"
+							@view-content="ctx.managed.value?.view?.()"
+							@settings="ctx.managed.value?.openSettings?.()"
+							@primary-action="managedPrimaryAction"
+							@prefetch-view-content="ctx.managed.value?.prefetchView?.()"
+							@prefetch-primary-action="ctx.managed.value?.prefetchPrimaryAction?.()"
+						/>
+						<span
+							v-if="ctx.items.value.length > 0"
+							class="text-2xl font-semibold leading-8 text-contrast"
+						>
+							{{ formatMessage(messages.additionalContent) }}
+						</span>
+					</Collapsible>
+				</Teleport>
 
 				<div v-if="ctx.items.value.length > 0" class="flex flex-col gap-4">
 					<ContentToolbar

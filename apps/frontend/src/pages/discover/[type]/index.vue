@@ -120,7 +120,7 @@ const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, u
 		:tabs="projectTypeTabs"
 		:label="formatMessage(messages.projectTypes)"
 		replace
-		class="w-fit max-w-full"
+		class="mt-1 w-fit max-w-full"
 	/>
 
 	<BrowsePageLayout

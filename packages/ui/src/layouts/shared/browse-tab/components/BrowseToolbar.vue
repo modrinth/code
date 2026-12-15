@@ -237,7 +237,7 @@ const searchPlaceholder = computed(() =>
 				<IconButton
 					v-if="ctx.filtersMenuOpen"
 					v-tooltip="formatMessage(messages.filterResults)"
-					type="quiet"
+					type="outlined"
 					size="lg"
 					class="lg:hidden"
 					:label="formatMessage(messages.filterResults)"
@@ -260,17 +260,6 @@ const searchPlaceholder = computed(() =>
 					<ChevronsUpDownIcon aria-hidden="true" />
 				</TeleportOverflowMenu>
 
-				<IconButton
-					v-if="ctx.display"
-					v-tooltip="formatMessage(messages.changeDisplayMode)"
-					type="quiet"
-					size="lg"
-					:label="formatMessage(messages.changeDisplayMode)"
-					@click="ctx.display.cycle()"
-				>
-					<component :is="displayModeIcon" aria-hidden="true" />
-				</IconButton>
-
 				<TeleportOverflowMenu
 					type="base"
 					size="lg"
@@ -283,6 +272,17 @@ const searchPlaceholder = computed(() =>
 					{{ view.sort.value.display }}
 					<ChevronsUpDownIcon aria-hidden="true" />
 				</TeleportOverflowMenu>
+
+				<IconButton
+					v-if="ctx.display"
+					v-tooltip="formatMessage(messages.changeDisplayMode)"
+					type="base"
+					size="lg"
+					:label="formatMessage(messages.changeDisplayMode)"
+					@click="ctx.display.cycle()"
+				>
+					<component :is="displayModeIcon" aria-hidden="true" />
+				</IconButton>
 			</template>
 		</ListToolbar>
 
