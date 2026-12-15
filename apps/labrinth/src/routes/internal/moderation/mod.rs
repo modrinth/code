@@ -260,6 +260,95 @@ impl TechReviewFilter {
     }
 }
 
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(transparent)]
+pub struct ProjectType(pub String);
+
+#[derive(Debug, Default, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueKind {
+    #[default]
+    InReview,
+    ScheduledForApproval,
+}
+
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SubmissionKind {
+    New,
+    Resubmission,
+}
+
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Deserialize,
+    Serialize,
+    PartialEq,
+    Eq,
+    utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueOrder {
+    #[default]
+    OldestFirst,
+    NewestFirst,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeSource {
+    Auto,
+    Manual,
+}
+
+#[derive(Debug, Deserialize, utoipa::ToSchema)]
+#[serde(default)]
+pub struct ModerationProjectsQuery {
+    /// Filter by how the project's review outcome changed. Only used by recently changed.
+    pub source: Option<ChangeSource>,
+    /// Filter by the review outcome the project changed to. Only used by recently changed.
+    pub outcome: Option<ReviewOutcome>,
+    /// Only include changes at or after this time. Only used by recently changed. Defaults to 3 days ago.
+    pub changed_since: Option<DateTime<Utc>>,
+    /// Queue to query. Only used by the queue endpoint.
+    pub queue_kind: QueueKind,
+    pub project_types: Vec<ProjectType>,
+    pub submission_kind: Option<SubmissionKind>,
+    pub project_flags: Vec<String>,
+    pub tech_review: TechReviewFilter,
+    /// Sort order. Defaults to oldest first for the queue and newest first for recently changed.
+    pub order: Option<QueueOrder>,
+    /// Number of projects to return; defaults to 100. Zero returns every matching project.
+    #[serde(default = "default_count")]
+    pub limit: u16,
+    pub offset: u32,
+    /// Return only the project IDs instead of full cards, to minimize the response size.
+    #[serde(default)]
+    pub only_ids: bool,
+}
+
+impl Default for ModerationProjectsQuery {
+    fn default() -> Self {
+        Self {
+            source: None,
+            outcome: None,
+            changed_since: None,
+            queue_kind: QueueKind::default(),
+            project_types: Vec::new(),
+            submission_kind: None,
+            project_flags: Vec::new(),
+            tech_review: TechReviewFilter::default(),
+            order: None,
+            limit: default_count(),
+            offset: 0,
+            only_ids: false,
+        }
+    }
+}
+
 #[derive(Deserialize, utoipa::ToSchema)]
 pub struct ProjectsRequestOptions {
     /// How many projects to fetch.

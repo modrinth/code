@@ -1,22 +1,25 @@
+use std::collections::{HashMap, HashSet};
+
 use actix_web::{HttpRequest, query, web};
 use ariadne::ids::UserId;
 use chrono::{DateTime, Duration, Utc};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use utoipa::ToSchema;
 use xredis::RedisPool;
 
-use super::queue::QueueOrder;
 use super::{
-    ModerationQueueProject, default_count, listed_version_statuses,
-    row_to_queue_project,
+    ChangeSource, ModerationProjectsQuery, ModerationQueueProject, QueueOrder,
+    SubmissionKind, listed_version_statuses, row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
     database::{
         ReadOnlyPgPool,
-        models::{DBProjectId, DBUserId},
+        models::{DBProjectId, DBUser, DBUserId},
     },
-    models::{ids::ProjectId, pats::Scopes, projects::ReviewOutcome},
+    models::{
+        ids::ProjectId, pats::Scopes, projects::ReviewOutcome, users::User,
+    },
     queue::session::AuthQueue,
     routes::ApiError,
     util::error::Context,
@@ -24,47 +27,6 @@ use crate::{
 
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(query_recently_changed);
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(default)]
-pub struct QueryRecentlyChanged {
-    /// Filter by how the project's review outcome changed. Omit for both.
-    pub source: Option<ChangeSource>,
-    /// Filter by the review outcome the project changed to. Omit for any.
-    pub outcome: Option<ReviewOutcome>,
-    /// Only include changes at or after this time. Defaults to 3 days ago.
-    pub changed_since: Option<DateTime<Utc>>,
-    /// Sort by change time. Defaults to newest first.
-    pub order: QueueOrder,
-    /// Number of projects to return; defaults to 100. Zero returns every matching project.
-    #[serde(default = "default_count")]
-    pub limit: u16,
-    pub offset: u32,
-    /// Return only the project IDs instead of full cards, to minimize the response size.
-    #[serde(default)]
-    pub only_ids: bool,
-}
-
-impl Default for QueryRecentlyChanged {
-    fn default() -> Self {
-        Self {
-            source: None,
-            outcome: None,
-            changed_since: None,
-            order: QueueOrder::NewestFirst,
-            limit: default_count(),
-            offset: 0,
-            only_ids: false,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, Deserialize, Serialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum ChangeSource {
-    Auto,
-    Manual,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -92,6 +54,9 @@ pub struct RecentlyChangedResponse {
     /// Project IDs only. Omitted unless `only_ids` is requested.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ids: Option<Vec<ProjectId>>,
+    /// User objects for all `changed_by` IDs referenced by `projects`, keyed by user ID.
+    #[serde(default)]
+    pub users: HashMap<UserId, User>,
 }
 
 /// Query projects whose review outcome changed recently. Uses the project
@@ -100,7 +65,7 @@ pub struct RecentlyChangedResponse {
 #[query("/recently-changed")]
 async fn query_recently_changed(
     req: HttpRequest,
-    query: web::Json<QueryRecentlyChanged>,
+    query: web::Json<ModerationProjectsQuery>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -125,7 +90,14 @@ async fn query_recently_changed(
         ChangeSource::Manual => "by_user",
     });
     let outcome = query.outcome.map(|outcome| outcome.as_str());
-    let newest = matches!(query.order, QueueOrder::NewestFirst);
+    let newest = matches!(query.order, None | Some(QueueOrder::NewestFirst));
+    let types: Vec<String> =
+        query.project_types.into_iter().map(|t| t.0).collect();
+    let submission = query.submission_kind.map(|kind| match kind {
+        SubmissionKind::New => "new",
+        SubmissionKind::Resubmission => "resubmission",
+    });
+    let tech_review = query.tech_review.in_tech_review();
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
@@ -144,12 +116,38 @@ async fn query_recently_changed(
             WHERE h.delta ->> 'kind' = 'change_review_outcome'
                 AND h.occurred_at >= $1
             ORDER BY h.project_id, h.occurred_at DESC, h.id DESC
-        ), filtered AS (
-            SELECT c.*
+        ), candidates AS (
+            SELECT c.*,
+                CASE WHEN jsonb_typeof(m.components -> 'minecraft_server') = 'object'
+                    THEN array_append(array_remove(COALESCE(t.types, ARRAY[]::text[]), 'modpack'), 'minecraft_java_server')
+                    ELSE COALESCE(t.types, ARRAY[]::text[]) END AS project_types
             FROM changes c
             INNER JOIN mods m ON m.id = c.id
+            LEFT JOIN LATERAL (
+                SELECT array_agg(DISTINCT pt.name::text) AS types
+                FROM versions v
+                JOIN loaders_versions lv ON lv.version_id = v.id
+                JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
+                JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                WHERE v.mod_id = m.id AND v.status = ANY($4)
+            ) t ON true
             WHERE ($2::text IS NULL OR c.change_source = $2)
                 AND ($7::text IS NULL OR c.to_outcome = $7)
+                AND ($9::text IS NULL
+                    OR ($9 = 'new' AND m.queued = m.initial_queued)
+                    OR ($9 = 'resubmission' AND m.queued > m.initial_queued))
+                AND (cardinality($10::text[]) = 0 OR EXISTS (
+                    SELECT 1 FROM project_flags f WHERE f.project_id = m.id
+                        AND (f.active OR (f.what->>'retain_when_resolved')::boolean = true)
+                        AND f.what->>'key' = ANY($10)
+                ))
+                AND ($11::bool IS NULL OR EXISTS (
+                    SELECT 1 FROM delphi_tech_review_queue queued
+                    WHERE queued.project_id = m.id
+                ) = $11)
+        ), filtered AS (
+            SELECT * FROM candidates
+            WHERE cardinality($12::text[]) = 0 OR project_types && $12
         ), total AS (
             SELECT count(*) AS total_count FROM filtered
         ), page AS (
@@ -227,6 +225,10 @@ async fn query_recently_changed(
         i64::from(query.offset),
         outcome,
         only_ids,
+        submission,
+        &query.project_flags,
+        tech_review,
+        &types,
     )
     .fetch_all(&***ro_pool)
     .await
@@ -242,6 +244,7 @@ async fn query_recently_changed(
             total,
             projects: None,
             ids: Some(ids),
+            users: HashMap::new(),
         }));
     }
     let mut projects = Vec::new();
@@ -293,9 +296,27 @@ async fn query_recently_changed(
             });
         }
     }
+    let changed_by_ids = projects
+        .iter()
+        .filter_map(|project| project.changed_by)
+        .map(DBUserId::from)
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect::<Vec<_>>();
+    let users = if changed_by_ids.is_empty() {
+        HashMap::new()
+    } else {
+        DBUser::get_many_ids(&changed_by_ids, &***ro_pool, &redis)
+            .await
+            .internal_context("fetching users from database")?
+            .into_iter()
+            .map(|user| (UserId::from(user.id), User::from(user)))
+            .collect()
+    };
     Ok(web::Json(RecentlyChangedResponse {
         total,
         projects: Some(projects),
         ids: None,
+        users,
     }))
 }

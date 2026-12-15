@@ -3,8 +3,8 @@ use chrono::{DateTime, Utc};
 use xredis::RedisPool;
 
 use super::{
-    ModerationQueueProject, TechReviewFilter, default_count,
-    listed_version_statuses, row_to_queue_project,
+    ModerationProjectsQuery, ModerationQueueProject, QueueKind, QueueOrder,
+    SubmissionKind, listed_version_statuses, row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
@@ -15,72 +15,11 @@ use crate::{
     util::error::Context,
     workflow::project_flag::approve::ScheduledOutcome,
 };
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use utoipa::ToSchema;
 
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(query_queue);
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(default)]
-pub struct QueryQueue {
-    pub queue_kind: QueueKind,
-    pub project_types: Vec<ProjectType>,
-    pub submission_kind: Option<SubmissionKind>,
-    pub project_flags: Vec<String>,
-    pub tech_review: TechReviewFilter,
-    pub order: QueueOrder,
-    /// Number of projects to return; defaults to 100. Zero returns every matching project.
-    #[serde(default = "default_count")]
-    pub limit: u16,
-    pub offset: u32,
-    /// Return only the project IDs instead of full cards, to minimize the response size.
-    #[serde(default)]
-    pub only_ids: bool,
-}
-
-#[derive(Debug, Deserialize, Serialize, ToSchema)]
-#[serde(transparent)]
-pub struct ProjectType(pub String);
-
-#[derive(Debug, Default, Deserialize, Serialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum QueueKind {
-    #[default]
-    InReview,
-    ScheduledForApproval,
-}
-
-#[derive(Debug, Deserialize, Serialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum SubmissionKind {
-    New,
-    Resubmission,
-}
-
-#[derive(Debug, Default, Deserialize, Serialize, ToSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum QueueOrder {
-    #[default]
-    OldestFirst,
-    NewestFirst,
-}
-
-impl Default for QueryQueue {
-    fn default() -> Self {
-        Self {
-            queue_kind: QueueKind::default(),
-            project_types: Vec::new(),
-            submission_kind: None,
-            project_flags: Vec::new(),
-            tech_review: TechReviewFilter::default(),
-            order: QueueOrder::default(),
-            limit: default_count(),
-            offset: 0,
-            only_ids: false,
-        }
-    }
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -110,7 +49,7 @@ pub struct QueueResponse {
 #[query("/queue")]
 async fn query_queue(
     req: HttpRequest,
-    query: web::Json<QueryQueue>,
+    query: web::Json<ModerationProjectsQuery>,
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
@@ -135,7 +74,7 @@ async fn query_queue(
         SubmissionKind::Resubmission => "resubmission",
     });
     let tech_review = query.tech_review.in_tech_review();
-    let newest = matches!(query.order, QueueOrder::NewestFirst);
+    let newest = matches!(query.order, Some(QueueOrder::NewestFirst));
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
