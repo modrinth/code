@@ -24,6 +24,8 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 #[derive(Deserialize, utoipa::ToSchema)]
 pub struct SetPayoutRestrictionRequest {
     pub restriction: PayoutRestriction,
+    /// Shown to the user in the email sent when their restriction changes.
+    pub reason: String,
 }
 
 async fn authenticate_admin(
@@ -121,9 +123,12 @@ pub async fn set_payout_restriction(
         .await
         .internal_context("setting payout restriction")?;
 
-    if previous.is_none() {
+    if previous != Some(body.restriction) {
         NotificationBuilder {
-            body: NotificationBody::PayoutRestricted,
+            body: NotificationBody::PayoutRestricted {
+                restriction: body.restriction,
+                reason: body.reason.clone(),
+            },
         }
         .insert(target.id, &mut txn, &redis)
         .await

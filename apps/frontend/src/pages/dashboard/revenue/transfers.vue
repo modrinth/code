@@ -1,5 +1,5 @@
 <template>
-	<RevenueRestrictedState v-if="isPayoutRestricted" class="mb-20" />
+	<RevenueRestrictedState v-if="isHardRestricted" class="mb-20" />
 	<div v-else class="mb-20 flex flex-col gap-4 lg:pl-8">
 		<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 			<span class="text-xl font-semibold text-contrast md:text-2xl">{{
@@ -174,8 +174,8 @@ const { data: balance } = useQuery({
 })
 
 const flags = useFeatureFlags()
-const isPayoutRestricted = computed(
-	() => flags.value.testPayoutRestriction || !!balance.value?.payout_restriction,
+const isHardRestricted = computed(
+	() => flags.value.testHardPayoutRestriction || balance.value?.payout_restriction === 'hard',
 )
 
 const { data: transactions, refetch } = useQuery({

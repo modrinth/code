@@ -2048,14 +2048,11 @@
   "dashboard.revenue.processing.tooltip": {
     "message": "Revenue stays in processing until the end of the month, then becomes available 60 days later."
   },
-  "dashboard.revenue.restricted.contact-support": {
-    "message": "Contact support"
-  },
   "dashboard.revenue.restricted.description": {
-    "message": "Your account is not eligible to take part in the Rewards Program. If you think this is a mistake, please contact support."
+    "message": "Your account can no longer earn revenue or make withdrawals."
   },
   "dashboard.revenue.restricted.heading": {
-    "message": "Rewards Program unavailable"
+    "message": "Removed from the Rewards Program"
   },
   "dashboard.revenue.stats.received": {
     "message": "Received"
@@ -2095,6 +2092,9 @@
   },
   "dashboard.revenue.transactions.year.all": {
     "message": "All years"
+  },
+  "dashboard.revenue.withdraw.blocked-restricted": {
+    "message": "Withdrawals aren't available on your account. This is usually because your account was used from a country or region our payment provider isn't allowed to send payouts to. If you think this is a mistake, <support-link>contact support</support-link>."
   },
   "dashboard.revenue.withdraw.blocked-tin-mismatch": {
     "message": "Your withdrawals are temporarily locked because your TIN or SSN didn't match IRS records. Please contact support to reset and resubmit your tax form."

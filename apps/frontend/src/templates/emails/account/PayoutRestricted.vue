@@ -20,8 +20,13 @@ import StyledEmail from '../shared/StyledEmail.vue'
 			We've determined that your account is not eligible to take part in the
 			<VLink href="https://modrinth.com/legal/cmp" class="text-green underline"
 				>Rewards Program</VLink
-			>, so you can no longer withdraw revenue from your account.
+			>. You can no longer withdraw revenue. Any existing balance will remain in your account.
 		</Text>
+
+		<Section class="bg-bg-super mb-4 mt-4 rounded-lg border border-divider pb-4 pl-4 pr-4 pt-4">
+			<Text class="m-0 text-sm font-semibold text-secondary">Reason</Text>
+			<Text class="m-0 text-base">{payoutrestriction.reason}</Text>
+		</Section>
 
 		<Text class="text-base">If you think this is a mistake, please contact support.</Text>
 
