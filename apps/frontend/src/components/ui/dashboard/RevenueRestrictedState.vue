@@ -1,6 +1,6 @@
 <template>
 	<EmptyState
-		type="error"
+		type="no-credit-card"
 		:heading="formatMessage(messages.heading)"
 		:description="formatMessage(messages.description)"
 	/>
@@ -14,11 +14,11 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	heading: {
 		id: 'dashboard.revenue.restricted.heading',
-		defaultMessage: 'Removed from the Rewards Program',
+		defaultMessage: 'Rewards Program unavailable',
 	},
 	description: {
 		id: 'dashboard.revenue.restricted.description',
-		defaultMessage: 'Your account can no longer earn revenue or make withdrawals.',
+		defaultMessage: 'Your account has been removed from the Rewards Program.',
 	},
 })
 </script>
