@@ -28,15 +28,8 @@ if (existsSync(envFilePath)) {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-	css: {
-		preprocessorOptions: {
-			scss: {
-				// TODO: dont forget about this
-				silenceDeprecations: ['import'],
-			},
-		},
-	},
 	resolve: {
+		dedupe: ['vue-router'],
 		alias: [
 			{
 				find: '@modrinth/api-client',

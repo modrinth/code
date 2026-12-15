@@ -1,5 +1,5 @@
 <template>
-	<NewModal ref="purchaseModal">
+	<NewModal v-if="price" ref="purchaseModal">
 		<template #title>
 			<span class="text-contrast text-xl font-extrabold">
 				<template v-if="productType === 'midas'">Subscribe to Modrinth+!</template>
@@ -69,7 +69,7 @@
             placeholder="Select mod loader..."
           /> -->
 					<div class="grid lg:grid-cols-5 grid-cols-3 gap-4">
-						<button
+						<Button
 							v-for="loader in [
 								'Vanilla',
 								'Fabric',
@@ -80,15 +80,15 @@
 								'Purpur',
 							]"
 							:key="loader"
-							class="!h-24 btn flex !flex-col !items-center !justify-between !pt-4 !pb-3 !w-full"
+							class="!h-24 !w-full !flex-col !items-center !justify-between !pt-4 !pb-3"
 							:style="{
 								filter: serverLoader === loader ? 'brightness(1.5)' : '',
 							}"
 							@click="serverLoader = loader"
 						>
 							<TagIcon :tag="loader" enforce-type="loader" class="!h-12 !w-12" />
-							<p class="text-lg font-bold m-0">{{ loader }}</p>
-						</button>
+							<p class="m-0 text-lg font-bold">{{ loader }}</p>
+						</Button>
 					</div>
 					<div class="flex items-center gap-2">
 						<InfoIcon class="hidden sm:block" />
@@ -161,6 +161,7 @@
 					</div>
 					<Admonition
 						v-else-if="customOutOfStock && customMatchingProduct"
+						class="shadow-none"
 						type="info"
 						header="This plan is currently out of stock"
 					>
@@ -168,7 +169,12 @@
 						<a :href="outOfStockUrl" class="underline" target="_blank">out of capacity</a>
 						for your selected RAM amount. Please try again later, or try a different amount.
 					</Admonition>
-					<Admonition v-else type="info" header="We can't seem to find your selected plan">
+					<Admonition
+						v-else
+						class="shadow-none"
+						type="info"
+						header="We can't seem to find your selected plan"
+					>
 						We are currently unable to find a server for your selected RAM amount. Please try again
 						later, or try a different amount.
 					</Admonition>
@@ -232,7 +238,7 @@
 						</span>
 					</div>
 				</div>
-				<div class="mt-4 flex justify-between border-0 border-t border-solid border-code-bg pt-4">
+				<div class="mt-4 flex justify-between border-0 border-t border-code-bg pt-4">
 					<span class="text-xl text-secondary">Total</span>
 					<div class="flex items-baseline gap-2">
 						<span class="text-2xl font-extrabold text-primary">
@@ -311,7 +317,7 @@
 						<span class="text-secondary">Tax</span>
 						<span class="text-secondary text-end">{{ formatPrice(tax, price.currency_code) }}</span>
 					</div>
-					<div class="mt-4 flex justify-between border-0 border-t border-solid border-code-bg pt-4">
+					<div class="mt-4 flex justify-between border-0 border-t border-code-bg pt-4">
 						<span class="text-lg font-bold">Today's total</span>
 						<span class="text-lg font-extrabold text-primary text-end">
 							{{ formatPrice(total, price.currency_code) }}
@@ -350,14 +356,15 @@
 				</Checkbox>
 			</p>
 		</div>
-		<div class="input-group push-right pt-4">
+		<div class="input-group justify-end pt-4">
 			<template v-if="purchaseModalStep === 0">
-				<button class="btn" @click="$refs.purchaseModal.hide()">
+				<Button @click="$refs.purchaseModal.hide()">
 					<XIcon />
 					Cancel
-				</button>
-				<button
-					class="btn btn-primary"
+				</Button>
+				<Button
+					type="colored"
+					color="brand"
 					:disabled="
 						paymentLoading ||
 						(mutatedProduct.metadata.type === 'pyro' && !projectId && !serverName) ||
@@ -374,34 +381,37 @@
 						<RightArrowIcon />
 						{{ mutatedProduct.metadata.type === 'pyro' && !projectId ? 'Next' : 'Select' }}
 					</template>
-				</button>
+				</Button>
 			</template>
 			<template
 				v-else-if="
 					purchaseModalStep === (mutatedProduct.metadata.type === 'pyro' && !projectId ? 1 : 0)
 				"
 			>
-				<button
-					class="btn"
+				<Button
 					@click="
 						purchaseModalStep =
 							mutatedProduct.metadata.type === 'pyro' && !projectId ? 0 : purchaseModalStep
 					"
 				>
 					Back
-				</button>
-				<button class="btn btn-primary" :disabled="paymentLoading" @click="beginPurchaseFlow(true)">
+				</Button>
+				<Button
+					type="colored"
+					color="brand"
+					:disabled="paymentLoading"
+					@click="beginPurchaseFlow(true)"
+				>
 					<RightArrowIcon />
 					Select
-				</button>
+				</Button>
 			</template>
 			<template
 				v-else-if="
 					purchaseModalStep === (mutatedProduct.metadata.type === 'pyro' && !projectId ? 2 : 1)
 				"
 			>
-				<button
-					class="btn"
+				<Button
 					@click="
 						() => {
 							purchaseModalStep = mutatedProduct.metadata.type === 'pyro' && !projectId ? 1 : 0
@@ -411,35 +421,42 @@
 					"
 				>
 					Back
-				</button>
-				<button class="btn btn-primary" :disabled="paymentLoading" @click="validatePayment">
+				</Button>
+				<Button type="colored" color="brand" :disabled="paymentLoading" @click="validatePayment">
 					<RightArrowIcon />
 					Continue
-				</button>
+				</Button>
 			</template>
 			<template
 				v-else-if="
 					purchaseModalStep === (mutatedProduct.metadata.type === 'pyro' && !projectId ? 3 : 2)
 				"
 			>
-				<button class="btn" @click="$refs.purchaseModal.hide()">
+				<Button @click="$refs.purchaseModal.hide()">
 					<XIcon />
 					Cancel
-				</button>
-				<button
+				</Button>
+				<Button
 					v-if="mutatedProduct.metadata.type === 'pyro'"
-					class="btn btn-primary"
+					type="colored"
+					color="brand"
 					:disabled="paymentLoading || !eulaAccepted"
 					@click="submitPayment"
 				>
 					<CheckCircleIcon />
 					Subscribe
-				</button>
+				</Button>
 				<!-- Default Subscribe Button, so M+ still works -->
-				<button v-else class="btn btn-primary" :disabled="paymentLoading" @click="submitPayment">
+				<Button
+					v-else
+					type="colored"
+					color="brand"
+					:disabled="paymentLoading"
+					@click="submitPayment"
+				>
 					<CheckCircleIcon />
 					Subscribe
-				</button>
+				</Button>
 			</template>
 		</div>
 	</NewModal>
@@ -471,6 +488,7 @@ import { useVIntl } from '../../composables/i18n'
 import { useFormatDateTime, useFormatPrice } from '../../composables/index.ts'
 import { paymentMethodMessages } from '../../utils/common-messages'
 import Admonition from '../base/Admonition.vue'
+import Button from '../base/buttons/Button.vue'
 import Checkbox from '../base/Checkbox.vue'
 import Combobox from '../base/Combobox.vue'
 import Input from '../base/inputs/Input.vue'
@@ -585,10 +603,11 @@ const paymentLoading = ref(false)
 const selectedPlan = ref('yearly')
 const currency = computed(() => getCurrency(props.country))
 const price = computed(() => {
+	const prices = mutatedProduct.value?.prices?.filter((x) => x.prices?.type === 'recurring') ?? []
 	return (
-		mutatedProduct.value?.prices?.find((x) => x.currency_code === currency.value) ??
-		mutatedProduct.value?.prices?.find((x) => x.currency_code === 'USD') ??
-		null
+		prices.find((x) => x.currency_code === currency.value) ??
+		prices.find((x) => x.currency_code === 'USD') ??
+		prices[0]
 	)
 })
 
@@ -716,16 +735,16 @@ function formatPaymentMethodLabel(paymentMethod) {
 
 	if (paymentMethod.type === 'card') {
 		return formatMessage(paymentMethodMessages.paymentMethodCardDisplay, {
-			card_brand:
-				formatMessage(paymentMethodMessages[paymentMethod.card?.brand]) ??
-				formatMessage(paymentMethodMessages.unknown),
+			card_brand: formatMessage(
+				paymentMethodMessages[paymentMethod.card?.brand] ?? paymentMethodMessages.unknown,
+			),
 			last_four: paymentMethod.card?.last4 ?? '****',
 		})
 	}
 
-	const typeLabel =
-		formatMessage(paymentMethodMessages[paymentMethod.type]) ??
-		formatMessage(paymentMethodMessages.unknown)
+	const typeLabel = formatMessage(
+		paymentMethodMessages[paymentMethod.type] ?? paymentMethodMessages.unknown,
+	)
 	let suffix = ''
 
 	if (paymentMethod.type === 'cashapp' && paymentMethod.cashapp?.cashtag) {
@@ -888,7 +907,10 @@ async function validatePayment() {
 
 	await refreshPayment(await createConfirmationToken())
 
-	elements.update({ currency: price.value.currency_code.toLowerCase(), amount: total.value })
+	elements.update({
+		currency: price.value.currency_code.toLowerCase(),
+		amount: total.value,
+	})
 
 	loadingPaymentMethodModal.value = 0
 	confirmationToken.value = await createConfirmationToken()
@@ -986,6 +1008,10 @@ async function submitPayment() {
 
 defineExpose({
 	show: () => {
+		if (!price.value && !props.customServer) {
+			props.onError(new Error('No recurring price is available for this product.'))
+			return
+		}
 		if (props.customServer) {
 			updateRamValues()
 		}
@@ -1004,4 +1030,4 @@ defineExpose({
 	},
 })
 </script>
-<style scoped lang="scss"></style>
+<style scoped></style>

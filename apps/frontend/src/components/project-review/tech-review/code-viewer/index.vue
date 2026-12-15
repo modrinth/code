@@ -716,7 +716,7 @@ function selectSourceMatch(line: number, range: SourceMatch) {
 					>
 						<button
 							type="button"
-							class="source-line-number shrink-0 touch-none select-none border-0 border-r border-solid border-surface-5 bg-transparent px-4 py-0 text-right font-[inherit] text-primary"
+							class="source-line-number shrink-0 touch-none select-none border-0 border-r border-surface-5 bg-transparent px-4 py-0 text-right font-[inherit] text-primary"
 							:class="lineSelection ? 'cursor-text' : 'cursor-default'"
 							style="min-width: 3.5rem"
 							:data-line-number="n + 1"

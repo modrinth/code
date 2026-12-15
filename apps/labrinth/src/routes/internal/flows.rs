@@ -1,6 +1,7 @@
 use crate::auth::validate::{
-    get_full_user_from_headers, get_user_record_from_bearer_token,
-    require_privileged_bearer_token, require_privileged_token,
+    extract_authorization_header, get_full_user_from_headers,
+    get_user_record_from_bearer_token, require_privileged_bearer_token,
+    require_privileged_token,
 };
 use crate::auth::{AuthProvider, AuthenticationError, get_user_from_headers};
 use crate::database::PgPool;
@@ -25,6 +26,7 @@ use crate::util::captcha::check_turnstile;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
 use crate::util::ext::get_image_ext;
+use crate::util::http::HTTP_CLIENT;
 use crate::util::img::upload_image_optimized;
 use crate::util::neverbounce::{check_email, email_check_error_generic};
 use crate::util::stripe::StripeContext as _;
@@ -55,7 +57,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::str::FromStr;
 use thiserror::Error;
-use tracing::{debug, error, info, warn};
+use tracing::{debug, info, warn};
 use url::Url;
 use uuid::Uuid;
 use validator::Validate;
@@ -132,6 +134,25 @@ pub enum CreateAccountError {
 }
 
 impl CreateAccountError {
+    /// Maps unique violations from a concurrent signup to user errors, since the
+    /// existence checks before the insert can't see uncommitted rows.
+    fn from_user_insert(err: sqlx::Error) -> Self {
+        if let sqlx::Error::Database(database_error) = &err {
+            match database_error.constraint() {
+                Some("username_unique" | "users_username_key") => {
+                    return Self::UsernameTaken;
+                }
+                Some("email_unique" | "users_email_key") => {
+                    return Self::DuplicateEmail;
+                }
+                _ => {}
+            }
+        }
+
+        ApiError::Internal(anyhow!("inserting user into database: {err}"))
+            .into()
+    }
+
     fn as_api_error(&self) -> ApiErrorResponse<'_> {
         match self {
             Self::UsernameTaken => ApiErrorResponse {
@@ -210,7 +231,9 @@ impl TempUser {
         let (avatar_url, raw_avatar_url) = if let Some(avatar_url) =
             self.avatar_url
         {
-            let res = reqwest::get(&avatar_url)
+            let res = HTTP_CLIENT
+                .get(&avatar_url)
+                .send()
                 .await
                 .internal_context("fetching OAuth user avatar")?;
             let headers = res.headers().clone();
@@ -335,7 +358,7 @@ impl TempUser {
         }
         .insert(transaction)
         .await
-        .internal_context("inserting user into database")?;
+        .map_err(CreateAccountError::from_user_insert)?;
 
         Ok(user_id)
     }
@@ -448,7 +471,7 @@ impl AuthProvider {
                     "https://github.com/login/oauth/access_token?client_id={client_id}&client_secret={client_secret}&code={code}&redirect_uri={redirect_uri}"
                 );
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post(&url)
                     .header(reqwest::header::ACCEPT, "application/json")
                     .send()
@@ -472,7 +495,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://discord.com/api/v10/oauth2/token")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -497,7 +520,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://login.live.com/oauth20_token.srf")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -522,7 +545,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://gitlab.com/oauth/token")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -547,7 +570,7 @@ impl AuthProvider {
                 map.insert("grant_type", "authorization_code");
                 map.insert("redirect_uri", &redirect_uri);
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post("https://oauth2.googleapis.com/token")
                     .header(reqwest::header::ACCEPT, "application/json")
                     .form(&map)
@@ -589,7 +612,7 @@ impl AuthProvider {
                     }
                 }
 
-                let res = reqwest::Client::new()
+                let res = HTTP_CLIENT
                     .post("https://steamcommunity.com/openid/login")
                     .header("Accept-language", "en")
                     .form(&form)
@@ -625,7 +648,7 @@ impl AuthProvider {
                 map.insert("code", code.as_str());
                 map.insert("grant_type", "authorization_code");
 
-                let token: AccessToken = reqwest::Client::new()
+                let token: AccessToken = HTTP_CLIENT
                     .post(format!("{api_url}oauth2/token"))
                     .header(reqwest::header::ACCEPT, "application/json")
                     .header(
@@ -655,9 +678,8 @@ impl AuthProvider {
     ) -> Result<TempUser, AuthenticationError> {
         let res = match self {
             AuthProvider::GitHub => {
-                let response = reqwest::Client::new()
+                let response = HTTP_CLIENT
                     .get("https://api.github.com/user")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("token {token}"))
                     .send()
                     .await?;
@@ -704,9 +726,8 @@ impl AuthProvider {
                     pub email: Option<String>,
                 }
 
-                let discord_user: DiscordUser = reqwest::Client::new()
+                let discord_user: DiscordUser = HTTP_CLIENT
                     .get("https://discord.com/api/v10/users/@me")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -736,9 +757,8 @@ impl AuthProvider {
                     pub user_principal_name: String,
                 }
 
-                let microsoft_user: MicrosoftUser = reqwest::Client::new()
+                let microsoft_user: MicrosoftUser = HTTP_CLIENT
                     .get("https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?.json().await?;
@@ -768,9 +788,8 @@ impl AuthProvider {
                     pub bio: Option<String>,
                 }
 
-                let gitlab_user: GitLabUser = reqwest::Client::new()
+                let gitlab_user: GitLabUser = HTTP_CLIENT
                     .get("https://gitlab.com/api/v4/user")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -794,9 +813,8 @@ impl AuthProvider {
                     pub picture: Option<String>,
                 }
 
-                let google_user: GoogleUser = reqwest::Client::new()
+                let google_user: GoogleUser = HTTP_CLIENT
                     .get("https://www.googleapis.com/userinfo/v2/me")
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -837,11 +855,13 @@ impl AuthProvider {
                     avatar: Option<String>,
                 }
 
-                let response: String = reqwest::get(
-                    &format!(
-                        "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={api_key}&steamids={token}"
+                let response: String = HTTP_CLIENT
+                    .get(
+                        format!(
+                            "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={api_key}&steamids={token}"
+                        )
                     )
-                )
+                    .send()
                     .await?
                     .text()
                     .await?;
@@ -885,11 +905,10 @@ impl AuthProvider {
 
                 let api_url = &ENV.PAYPAL_API_URL;
 
-                let paypal_user: PayPalUser = reqwest::Client::new()
+                let paypal_user: PayPalUser = HTTP_CLIENT
                     .get(format!(
                         "{api_url}identity/openidconnect/userinfo?schema=openid"
                     ))
-                    .header(reqwest::header::USER_AGENT, "Modrinth")
                     .header(AUTHORIZATION, format!("Bearer {token}"))
                     .send()
                     .await?
@@ -1302,52 +1321,6 @@ pub async fn auth_callback(
     client: Data<PgPool>,
     redis: Data<RedisPool>,
 ) -> Result<HttpResponse, crate::auth::templates::ErrorPage> {
-    /// Ensures that the OAuth flow is removed from Redis when dropped.
-    ///
-    /// A guard is used here since it's safer than manually removing the flow
-    /// in each branch.
-    struct FlowGuard {
-        state: Option<String>,
-        redis: Data<RedisPool>,
-    }
-
-    impl Drop for FlowGuard {
-        fn drop(&mut self) {
-            let Some(state) = self.state.clone() else {
-                // has been replaced
-                return;
-            };
-            let redis = self.redis.clone();
-            tokio::spawn(async move {
-                if let Err(err) = DBFlow::remove(&state, &redis).await {
-                    error!("failed to remove DB flow state: {err:#}");
-                }
-            });
-        }
-    }
-
-    impl FlowGuard {
-        /// Prevents this guard from removing `state` when dropped, instead
-        /// replacing the flow for `state` with the new given `flow`.
-        pub async fn replace_with(
-            mut self,
-            flow: DBFlow,
-        ) -> Result<(), ApiError> {
-            let state = self
-                .state
-                .clone()
-                .expect("`self` should not be dropped yet");
-            let redis = self.redis.clone();
-            self.state = None;
-
-            flow.insert_with_state(Duration::minutes(10), &redis, &state)
-                .await
-                .internal_context("failed to insert new flow state")?;
-
-            Ok(())
-        }
-    }
-
     let state_string = query
         .get("state")
         .ok_or_else(|| AuthenticationError::InvalidCredentials)?
@@ -1355,10 +1328,10 @@ pub async fn auth_callback(
 
     let state = state_string.clone();
     let res: Result<HttpResponse, AuthenticationError> = async move {
-        let flow = DBFlow::get(&state, &redis)
+        let flow = DBFlow::take(&state, &redis)
             .await
-            .context("failed to fetch flow state")?
-            .context("no flow for state")?;
+            .context("failed to take flow state")?
+            .ok_or(AuthenticationError::InvalidCredentials)?;
 
         // Extract cookie header from request
         let DBFlow::OAuth {
@@ -1369,14 +1342,7 @@ pub async fn auth_callback(
             session_id,
         } = flow
         else {
-            return Err(AuthenticationError::Internal(anyhow!(
-                "invalid flow kind"
-            )));
-        };
-
-        let flow_guard = FlowGuard {
-            state: Some(state.clone()),
-            redis: redis.clone(),
+            return Err(AuthenticationError::InvalidCredentials);
         };
 
         let linking_user_id = if provider == AuthProvider::PayPal {
@@ -1401,10 +1367,7 @@ pub async fn auth_callback(
             .await?;
         }
 
-        let token = provider
-            .get_token(query)
-            .await
-            .context("failed to get token from provider")?;
+        let token = provider.get_token(query).await?;
         let oauth_user = provider
             .get_user(&token)
             .await
@@ -1576,14 +1539,14 @@ pub async fn auth_callback(
             // chosen settings (username, subscribe to newsletter), and handle navigation.
             let suggested_username = oauth_user.username.clone();
 
-            flow_guard
-                .replace_with(DBFlow::OAuthPending {
-                    url: url.clone(),
-                    provider,
-                    user: oauth_user,
-                })
-                .await
-                .context("failed to replace flow for state")?;
+            DBFlow::OAuthPending {
+                url: url.clone(),
+                provider,
+                user: oauth_user,
+            }
+            .insert_with_state(Duration::minutes(10), &redis, &state)
+            .await
+            .context("failed to insert pending OAuth flow for state")?;
 
             let mut redirect_url = url.clone();
             redirect_url
@@ -2002,6 +1965,13 @@ pub async fn create_oauth_account(
     )
     .await
     .auth_context("authenticating API request")?;
+
+    // Consumed only once the account is ready to commit, so a rejected username can be retried
+    DBFlow::take(&new_account.state, &redis)
+        .await
+        .internal_context("failed to take flow state")?
+        .request_context("flow state was already used")?;
+
     txn.commit()
         .await
         .internal_context("committing database transaction")?;
@@ -2212,8 +2182,7 @@ pub async fn check_sendy_subscription(
     form.insert("email", email);
     form.insert("list_id", id.as_str());
 
-    let client = reqwest::Client::new();
-    let response = client
+    let response = HTTP_CLIENT
         .post(format!("{url}/api/subscribers/subscription-status.php"))
         .form(&form)
         .send()
@@ -2399,17 +2368,6 @@ impl AccountRegisterFlow {
             return Err(CreateAccountError::WeakPassword(feedback));
         }
 
-        if !crate::database::models::DBUser::get_by_case_insensitive_email(
-            &self.email,
-            &mut *transaction,
-        )
-        .await
-        .internal_context("fetching existing user with email")?
-        .is_empty()
-        {
-            return Err(CreateAccountError::DuplicateEmail);
-        }
-
         Ok(ReadyAccountRegisterFlow { inner: self })
     }
 }
@@ -2424,6 +2382,19 @@ impl ReadyAccountRegisterFlow {
     ) -> Result<AuthSession, CreateAccountError> {
         let register_flow = self.inner;
 
+        // Checked here rather than in `validate`, which `/create/validate` exposes
+        // without a captcha and would otherwise reveal which emails are registered
+        if !crate::database::models::DBUser::get_by_case_insensitive_email(
+            &register_flow.email,
+            &mut *transaction,
+        )
+        .await
+        .internal_context("fetching existing user with email")?
+        .is_empty()
+        {
+            return Err(CreateAccountError::DuplicateEmail);
+        }
+
         let user_id = crate::database::models::generate_user_id(transaction)
             .await
             .internal_context("generating user ID")?;
@@ -2435,7 +2406,7 @@ impl ReadyAccountRegisterFlow {
             .internal_context("hashing password")?
             .to_string();
 
-        let insert_result = crate::database::models::DBUser {
+        crate::database::models::DBUser {
             id: user_id,
             github_id: None,
             discord_id: None,
@@ -2467,28 +2438,8 @@ impl ReadyAccountRegisterFlow {
             restriction: None,
         }
         .insert(transaction)
-        .await;
-        match insert_result {
-            Ok(()) => {}
-            Err(err) => {
-                if let sqlx::Error::Database(database_error) = &err {
-                    match database_error.constraint() {
-                        Some("username_unique" | "users_username_key") => {
-                            return Err(CreateAccountError::UsernameTaken);
-                        }
-                        Some("email_unique" | "users_email_key") => {
-                            return Err(CreateAccountError::DuplicateEmail);
-                        }
-                        _ => {}
-                    }
-                }
-
-                return Err(ApiError::Internal(anyhow!(
-                    "inserting registered user: {err}"
-                ))
-                .into());
-            }
-        }
+        .await
+        .map_err(CreateAccountError::from_user_insert)?;
 
         let res = issue_auth_sessions(
             req,
@@ -2726,7 +2677,6 @@ async fn validate_2fa_code(
     allow_backup: bool,
     user_id: crate::database::models::DBUserId,
     redis: &RedisPool,
-    pool: &PgPool,
     transaction: &mut PgTransaction<'_>,
 ) -> Result<bool, AuthenticationError> {
     let totp = totp_rs::Builder::new()
@@ -2742,53 +2692,94 @@ async fn validate_2fa_code(
         .map_err(|_| AuthenticationError::InvalidCredentials)?;
 
     const TOTP_NAMESPACE: &str = "used_totp:v4";
-    let mut conn = redis.connect().await?;
-    let logical_key = format!("{}-{}", input, user_id.0);
-    let key = redis
-        .key()
-        .with_slot(TOTP_NAMESPACE, &logical_key, &logical_key);
+    // Outlives the 90 second window accepted by `with_skew(1)` with 30 second steps
+    const TOTP_REPLAY_EXPIRY_SECS: i64 = 120;
 
-    // Check if TOTP has already been used
-    if conn.get(&key).await?.is_some() {
+    if totp.check_current(input.as_str()).is_some() {
+        let mut conn = redis.connect().await?;
+        let logical_key = format!("{}-{}", input, user_id.0);
+        let key =
+            conn.key()
+                .with_slot(TOTP_NAMESPACE, &logical_key, &logical_key);
+
+        let newly_used: Option<String> = redis::cmd("SET")
+            .arg(&key)
+            .arg("")
+            .arg("NX")
+            .arg("EX")
+            .arg(TOTP_REPLAY_EXPIRY_SECS)
+            .query_async(&mut conn)
+            .await
+            .context("marking TOTP code as used")?;
+
+        if newly_used.is_none() {
+            return Err(AuthenticationError::InvalidCredentials);
+        }
+
+        return Ok(true);
+    }
+
+    if !allow_backup {
         return Err(AuthenticationError::InvalidCredentials);
     }
 
-    if totp.check_current(input.as_str()).is_some() {
-        conn.set(&key, "", Some(60)).await?;
+    let Ok(code) = parse_base62(&input) else {
+        return Ok(false);
+    };
 
-        Ok(true)
-    } else if allow_backup {
-        let backup_codes =
-            crate::database::models::DBUser::get_backup_codes(user_id, pool)
-                .await?;
-
-        if !backup_codes.contains(&input) {
-            Ok(false)
-        } else {
-            let code = parse_base62(&input).unwrap_or_default();
-
-            sqlx::query!(
-                "
+    let consumed = sqlx::query!(
+        "
                     DELETE FROM user_backup_codes
                     WHERE user_id = $1 AND code = $2
                     ",
-                user_id as crate::database::models::ids::DBUserId,
-                code as i64,
-            )
-            .execute(&mut *transaction)
-            .await?;
+        user_id as crate::database::models::ids::DBUserId,
+        code as i64,
+    )
+    .execute(&mut *transaction)
+    .await?
+    .rows_affected()
+        == 1;
 
-            crate::database::models::DBUser::clear_caches(
-                &[(user_id, None)],
-                redis,
-            )
-            .await?;
-
-            Ok(true)
-        }
-    } else {
-        Err(AuthenticationError::InvalidCredentials)
+    if consumed {
+        crate::database::models::DBUser::clear_caches(
+            &[(user_id, None)],
+            redis,
+        )
+        .await?;
     }
+
+    Ok(consumed)
+}
+
+/// Counts every attempt before validation so concurrent guesses can't race past the limit.
+async fn two_factor_attempts_exceeded(
+    counter: &str,
+    redis: &RedisPool,
+) -> Result<bool, AuthenticationError> {
+    const TWO_FACTOR_ATTEMPTS_NAMESPACE: &str = "2fa_attempts:v1";
+    const MAX_TWO_FACTOR_ATTEMPTS: i64 = 5;
+    const TWO_FACTOR_ATTEMPTS_EXPIRY_SECS: i64 = 30 * 60;
+
+    let mut conn = redis
+        .connect()
+        .await
+        .context("connecting to redis to count 2FA attempts")?;
+    let key = conn.key().entity(TWO_FACTOR_ATTEMPTS_NAMESPACE, counter);
+
+    let (attempts,): (i64,) = redis::pipe()
+        .atomic()
+        .cmd("INCR")
+        .arg(&key)
+        .cmd("EXPIRE")
+        .arg(&key)
+        .arg(TWO_FACTOR_ATTEMPTS_EXPIRY_SECS)
+        .arg("NX")
+        .ignore()
+        .query_async(&mut conn)
+        .await
+        .context("incrementing 2FA attempt counter")?;
+
+    Ok(attempts > MAX_TWO_FACTOR_ATTEMPTS)
 }
 
 /// Complete login with 2FA.
@@ -2816,6 +2807,19 @@ pub async fn login_2fa(
         .auth_context("finding login flow")?;
 
     if let DBFlow::Login2FA { user_id } = flow {
+        if two_factor_attempts_exceeded(&login.flow, &redis)
+            .await
+            .internal_context("counting 2FA login attempts")?
+        {
+            DBFlow::remove(&login.flow, &redis)
+                .await
+                .internal_context("removing authentication flow from Redis")?;
+
+            return Err(ApiError::Auth(anyhow!(
+                AuthenticationError::InvalidCredentials,
+            )));
+        }
+
         let user =
             crate::database::models::DBUser::get_id(user_id, &**pool, &redis)
                 .await
@@ -2835,7 +2839,6 @@ pub async fn login_2fa(
             true,
             user.id,
             &redis,
-            &pool,
             &mut transaction,
         )
         .await
@@ -2976,6 +2979,19 @@ pub async fn finish_2fa_flow(
             )));
         }
 
+        if two_factor_attempts_exceeded(&login.flow, &redis)
+            .await
+            .internal_context("counting 2FA setup attempts")?
+        {
+            DBFlow::remove(&login.flow, &redis)
+                .await
+                .internal_context("removing 2FA initialization flow")?;
+
+            return Err(ApiError::Auth(anyhow!(
+                AuthenticationError::InvalidCredentials,
+            )));
+        }
+
         let mut transaction = pool
             .begin()
             .await
@@ -2987,7 +3003,6 @@ pub async fn finish_2fa_flow(
             false,
             user.id.into(),
             &redis,
-            &pool,
             &mut transaction,
         )
         .await
@@ -3127,6 +3142,15 @@ pub async fn remove_2fa(
         )));
     }
 
+    if two_factor_attempts_exceeded(&format!("remove-{}", user.id.0), &redis)
+        .await
+        .internal_context("counting 2FA removal attempts")?
+    {
+        return Err(ApiError::Auth(anyhow!(
+            AuthenticationError::InvalidCredentials,
+        )));
+    }
+
     let mut transaction = pool
         .begin()
         .await
@@ -3140,7 +3164,6 @@ pub async fn remove_2fa(
         true,
         user.id,
         &redis,
-        &pool,
         &mut transaction,
     )
     .await
@@ -3301,6 +3324,7 @@ pub async fn reset_password_begin(
 pub struct ChangePassword {
     pub flow: Option<String>,
     pub old_password: Option<String>,
+    #[validate(length(min = 8, max = 256))]
     pub new_password: Option<String>,
 }
 
@@ -3325,6 +3349,10 @@ pub async fn change_password(
     change_password: web::Json<ChangePassword>,
     session_queue: Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
+    change_password
+        .validate()
+        .request_context("validating request")?;
+
     let user = if let Some(flow) = &change_password.flow {
         let flow = DBFlow::get(flow, &redis)
             .await
@@ -3409,7 +3437,8 @@ pub async fn change_password(
                     &PasswordHash::new(pass)
                         .internal_context("validating data")?,
                 )
-                .internal_context("validating data")?;
+                .map_err(|_| AuthenticationError::InvalidCredentials)
+                .auth_context("verifying old password")?;
         }
 
         user
@@ -3480,6 +3509,26 @@ pub async fn change_password(
     .await
     .internal_context("updating database records for `change_password`")?;
 
+    let keep_session = match change_password.flow {
+        Some(_) => None,
+        None => Some(
+            extract_authorization_header(&req)
+                .auth_context("authenticating API request")?,
+        ),
+    };
+
+    let revoked_sessions =
+        DBSession::remove_all_for_user(user.id, keep_session, &mut transaction)
+            .await
+            .internal_context("revoking user sessions")?;
+
+    crate::database::models::oauth_token_item::DBOAuthAccessToken::remove_all_for_user(
+        user.id,
+        &mut transaction,
+    )
+    .await
+    .internal_context("revoking user oauth access tokens")?;
+
     if let Some(flow) = &change_password.flow {
         DBFlow::remove(flow, &redis)
             .await
@@ -3509,6 +3558,9 @@ pub async fn change_password(
     crate::database::models::DBUser::clear_caches(&[(user.id, None)], &redis)
         .await
         .internal_context("clearing cached data from Redis")?;
+    DBSession::clear_user_sessions_cache(user.id, revoked_sessions, &redis)
+        .await
+        .internal_context("clearing session cache")?;
 
     Ok(HttpResponse::Ok().finish())
 }
@@ -3517,6 +3569,79 @@ pub async fn change_password(
 pub struct SetEmail {
     #[validate(email)]
     pub email: String,
+}
+
+const PENDING_EMAIL_CHANGE_NAMESPACE: &str = "pending_email_change:v1";
+const EMAIL_CONFIRMATION_EXPIRY_HOURS: i64 = 24;
+
+/// The newest email change a user requested. Only the confirmation link in `flow`
+/// may replace the account email, so older links can't undo a later change.
+#[derive(Serialize, Deserialize)]
+struct PendingEmailChange {
+    flow: String,
+    email: String,
+}
+
+/// Creates a confirmation link for `email` and records it as the user's only valid pending change.
+async fn request_email_change(
+    user_id: DBUserId,
+    email: &str,
+    redis: &RedisPool,
+) -> anyhow::Result<String> {
+    let expiry = Duration::hours(EMAIL_CONFIRMATION_EXPIRY_HOURS);
+    let flow = DBFlow::ConfirmEmail {
+        user_id,
+        confirm_email: email.to_owned(),
+    }
+    .insert(expiry, redis)
+    .await
+    .context("inserting email confirmation flow")?;
+
+    let mut conn = redis
+        .connect()
+        .await
+        .context("connecting to redis to store pending email change")?;
+    let key = conn.key().entity(PENDING_EMAIL_CHANGE_NAMESPACE, user_id.0);
+    conn.set_serialized(
+        &key,
+        PendingEmailChange {
+            flow: flow.clone(),
+            email: email.to_owned(),
+        },
+        Some(expiry.num_seconds()),
+    )
+    .await
+    .context("storing pending email change")?;
+
+    Ok(flow)
+}
+
+async fn get_pending_email_change(
+    user_id: DBUserId,
+    redis: &RedisPool,
+) -> anyhow::Result<Option<PendingEmailChange>> {
+    let mut conn = redis
+        .connect()
+        .await
+        .context("connecting to redis to fetch pending email change")?;
+    let key = conn.key().entity(PENDING_EMAIL_CHANGE_NAMESPACE, user_id.0);
+    conn.get_deserialized(&key)
+        .await
+        .context("fetching pending email change")
+}
+
+async fn clear_pending_email_change(
+    user_id: DBUserId,
+    redis: &RedisPool,
+) -> anyhow::Result<()> {
+    let mut conn = redis
+        .connect()
+        .await
+        .context("connecting to redis to clear pending email change")?;
+    let key = conn.key().entity(PENDING_EMAIL_CHANGE_NAMESPACE, user_id.0);
+    conn.delete(&key)
+        .await
+        .context("clearing pending email change")
 }
 
 /// Set email address.
@@ -3540,7 +3665,6 @@ pub async fn set_email(
     email_address: web::Json<SetEmail>,
     email: web::Data<EmailQueue>,
     session_queue: Data<AuthQueue>,
-    stripe_client: Data<stripe::Client>,
 ) -> Result<HttpResponse, ApiError> {
     email_address
         .0
@@ -3563,11 +3687,9 @@ pub async fn set_email(
     .auth_context("authenticating API request")?
     .user;
 
-    if user.email.is_some() {
-        require_privileged_token(&req, &**pool, &redis)
-            .await
-            .api_context("checking privileged token age")?;
-    }
+    require_privileged_token(&req, &**pool, &redis)
+        .await
+        .api_context("checking privileged token age")?;
 
     if !crate::database::models::DBUser::get_by_case_insensitive_email(
         &email_address.email,
@@ -3591,50 +3713,11 @@ pub async fn set_email(
         .await
         .internal_context("starting database transaction")?;
 
-    sqlx::query!(
-        "
-        UPDATE users
-        SET email = $1, email_verified = FALSE
-        WHERE (id = $2)
-        ",
-        email_address.email,
-        user.id.0 as i64,
-    )
-    .execute(&mut transaction)
-    .await
-    .internal_context("querying database for `set_email`")?;
-
-    if let Some(user_email) = user.email.clone() {
-        NotificationBuilder {
-            body: NotificationBody::EmailChanged {
-                new_email: email_address.email.clone(),
-                to_email: user_email,
-            },
-        }
-        .insert(user.id.into(), &mut transaction, &redis)
-        .await
-        .internal_context("inserting database records for `set_email`")?;
-    }
-
-    if let Some(customer_id) = user
-        .stripe_customer_id
-        .as_ref()
-        .and_then(|x| stripe_shared::CustomerId::from_str(x).ok())
-    {
-        stripe_core::customer::UpdateCustomer::new(customer_id)
-            .email(email_address.email.as_str())
-            .send(&**stripe_client)
+    // The account email is only replaced once the new address is verified in `verify_email`
+    let flow =
+        request_email_change(user.id.into(), &email_address.email, &redis)
             .await
-            .stripe_context("communicating with payment provider")?;
-    }
-
-    let flow = DBFlow::ConfirmEmail {
-        user_id: user.id.into(),
-        confirm_email: email_address.email.clone(),
-    }
-    .insert(Duration::hours(24), &redis)
-    .await
-    .internal_context("inserting database records for `set_email`")?;
+            .internal_context("inserting database records for `set_email`")?;
 
     email
         .send_one(
@@ -3652,13 +3735,6 @@ pub async fn set_email(
         .commit()
         .await
         .internal_context("committing database transaction")?;
-
-    crate::database::models::DBUser::clear_caches(
-        &[(user.id.into(), None)],
-        &redis,
-    )
-    .await
-    .internal_context("clearing cached data from Redis")?;
 
     Ok(HttpResponse::Ok().finish())
 }
@@ -3694,7 +3770,25 @@ pub async fn resend_verify_email(
     .auth_context("authenticating API request")?
     .user;
 
-    if let Some(email_address) = user.email {
+    let pending_change = get_pending_email_change(user.id.into(), &redis)
+        .await
+        .internal_context("fetching pending email change")?;
+
+    let (email_address, flow) = if let Some(pending_change) = pending_change {
+        let flow =
+            request_email_change(user.id.into(), &pending_change.email, &redis)
+                .await
+                .internal_context(
+                    "inserting database records for `resend_verify_email`",
+                )?;
+        (pending_change.email, flow)
+    } else {
+        let Some(email_address) = user.email else {
+            return Err(ApiError::Request(anyhow!(
+                "User does not have an email.",
+            )));
+        };
+
         if user.email_verified.unwrap_or(false) {
             return Err(ApiError::Request(anyhow!(
                 "User email is already verified!",
@@ -3705,42 +3799,41 @@ pub async fn resend_verify_email(
             user_id: user.id.into(),
             confirm_email: email_address.clone(),
         }
-        .insert(Duration::hours(24), &redis)
+        .insert(Duration::hours(EMAIL_CONFIRMATION_EXPIRY_HOURS), &redis)
         .await
         .internal_context(
             "inserting database records for `resend_verify_email`",
         )?;
+        (email_address, flow)
+    };
 
-        let mailbox: Mailbox = email_address
-            .parse()
-            .request_context("invalid email address!".to_string())?;
+    let mailbox: Mailbox = email_address
+        .parse()
+        .request_context("invalid email address!".to_string())?;
 
-        let mut transaction = pool
-            .begin()
-            .await
-            .internal_context("starting database transaction")?;
+    let mut transaction = pool
+        .begin()
+        .await
+        .internal_context("starting database transaction")?;
 
-        email
-            .send_one(
-                &mut transaction,
-                NotificationBody::VerifyEmail { flow },
-                user.id.into(),
-                mailbox,
-            )
-            .await
-            .api_context("sending account email")?
-            .as_user_error()
-            .api_context("validating email delivery status")?;
+    email
+        .send_one(
+            &mut transaction,
+            NotificationBody::VerifyEmail { flow },
+            user.id.into(),
+            mailbox,
+        )
+        .await
+        .api_context("sending account email")?
+        .as_user_error()
+        .api_context("validating email delivery status")?;
 
-        transaction
-            .commit()
-            .await
-            .internal_context("committing database transaction")?;
+    transaction
+        .commit()
+        .await
+        .internal_context("committing database transaction")?;
 
-        Ok(HttpResponse::NoContent().finish())
-    } else {
-        Err(ApiError::Request(anyhow!("User does not have an email.",)))
-    }
+    Ok(HttpResponse::NoContent().finish())
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -3764,6 +3857,7 @@ pub async fn verify_email(
     pool: Data<PgPool>,
     redis: Data<RedisPool>,
     email: web::Json<VerifyEmail>,
+    stripe_client: Data<stripe::Client>,
 ) -> Result<HttpResponse, ApiError> {
     let flow = DBFlow::get(&email.flow, &redis)
         .await
@@ -3781,9 +3875,34 @@ pub async fn verify_email(
                 .ok_or_else(|| AuthenticationError::InvalidCredentials)
                 .auth_context("fetching user from database")?;
 
-        if user.email != Some(confirm_email) {
+        let email_changed = user.email.as_ref() != Some(&confirm_email);
+
+        if email_changed {
+            let is_latest_change = get_pending_email_change(user.id, &redis)
+                .await
+                .internal_context("fetching pending email change")?
+                .is_some_and(|pending| pending.flow == email.flow);
+
+            if !is_latest_change {
+                return Err(ApiError::Request(anyhow!(
+                    "this verification link is no longer valid, request a new one from your account settings"
+                )));
+            }
+        }
+
+        let email_taken =
+            crate::database::models::DBUser::get_by_case_insensitive_email(
+                &confirm_email,
+                &**pool,
+            )
+            .await
+            .internal_context("fetching user from database")?
+            .into_iter()
+            .any(|id| id != user.id);
+
+        if email_taken {
             return Err(ApiError::Request(anyhow!(
-                "E-mail does not match verify email. Try re-requesting the verification link.",
+                "Email is already registered on Modrinth! Try 'Forgot password' in incognito to access and delete your other account.",
             )));
         }
 
@@ -3795,14 +3914,42 @@ pub async fn verify_email(
         sqlx::query!(
             "
             UPDATE users
-            SET email_verified = TRUE
-            WHERE (id = $1)
+            SET email = $1, email_verified = TRUE
+            WHERE (id = $2)
             ",
+            confirm_email,
             user.id as crate::database::models::ids::DBUserId,
         )
         .execute(&mut transaction)
         .await
         .internal_context("querying database for `verify_email`")?;
+
+        if email_changed && let Some(old_email) = user.email.clone() {
+            NotificationBuilder {
+                body: NotificationBody::EmailChanged {
+                    new_email: confirm_email.clone(),
+                    to_email: old_email,
+                },
+            }
+            .insert(user.id, &mut transaction, &redis)
+            .await
+            .internal_context(
+                "inserting database records for `verify_email`",
+            )?;
+        }
+
+        if email_changed
+            && let Some(customer_id) = user
+                .stripe_customer_id
+                .as_ref()
+                .and_then(|x| stripe_shared::CustomerId::from_str(x).ok())
+        {
+            stripe_core::customer::UpdateCustomer::new(customer_id)
+                .email(confirm_email.as_str())
+                .send(&**stripe_client)
+                .await
+                .stripe_context("communicating with payment provider")?;
+        }
 
         DBFlow::remove(&email.flow, &redis)
             .await
@@ -3817,6 +3964,12 @@ pub async fn verify_email(
         )
         .await
         .internal_context("clearing cached data from Redis")?;
+
+        if email_changed {
+            clear_pending_email_change(user.id, &redis)
+                .await
+                .internal_context("clearing pending email change")?;
+        }
 
         Ok(HttpResponse::NoContent().finish())
     } else {
@@ -4079,12 +4232,9 @@ pub async fn register_passkey_finish(
         .request_context("validating request")?;
 
     let db_user_id: DBUserId = user.id.into();
-    let flow = DBFlow::take_if(
-        &response.flow,
-        |f| matches!(f, DBFlow::RegisterPasskey { user_id, .. } if *user_id == db_user_id),
-        &redis,
-    )
-    .await.internal_context("executing `DBFlow::take_if`")?;
+    let flow = DBFlow::take(&response.flow, &redis)
+        .await
+        .internal_context("taking passkey registration flow")?;
     if let Some(DBFlow::RegisterPasskey { user_id, state }) = flow {
         if user_id != db_user_id {
             return Err(ApiError::Auth(anyhow!(
@@ -4221,13 +4371,9 @@ pub async fn authenticate_passkey_finish(
     webauthn: Data<Webauthn>,
     response: web::Json<AuthenticatePasskeyFinish>,
 ) -> Result<web::Json<AuthSession>, ApiError> {
-    let flow = DBFlow::take_if(
-        &response.flow,
-        |f| matches!(f, DBFlow::AuthenticatePasskey { .. }),
-        &redis,
-    )
-    .await
-    .internal_context("executing `DBFlow::take_if`")?;
+    let flow = DBFlow::take(&response.flow, &redis)
+        .await
+        .internal_context("taking passkey authentication flow")?;
 
     if let Some(DBFlow::AuthenticatePasskey { state }) = flow {
         let credential_id = response.credential.get_credential_id();
@@ -4256,6 +4402,7 @@ pub async fn authenticate_passkey_finish(
                 // Log out all sessions
                 let sessions = DBSession::remove_all_for_user(
                     db_passkey.user_id,
+                    None,
                     &mut transaction,
                 )
                 .await

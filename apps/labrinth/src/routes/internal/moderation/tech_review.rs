@@ -949,7 +949,9 @@ pub async fn search_projects(
                 .messages
                 .iter()
                 .filter_map(|message| message.author_id)
-                .chain(thread.issues.iter().map(|issue| issue.created_by))
+                .chain(
+                    thread.issues.iter().filter_map(|issue| issue.created_by),
+                )
         })
         .collect::<Vec<_>>();
     let thread_authors =
@@ -1077,7 +1079,9 @@ pub async fn get_project_report(
                 .messages
                 .iter()
                 .filter_map(|message| message.author_id)
-                .chain(thread.issues.iter().map(|issue| issue.created_by))
+                .chain(
+                    thread.issues.iter().filter_map(|issue| issue.created_by),
+                )
         })
         .collect::<Vec<_>>();
     let thread_authors =
@@ -1266,27 +1270,17 @@ pub async fn submit_report(
     if verdict == DelphiVerdict::Unsafe {
         let record = sqlx::query!(
             r#"
-            WITH old AS (
-              SELECT id, visibility, in_review, review_outcome
-              FROM mods
-              WHERE id = $2
-            ),
-            updated AS (
-              UPDATE mods
-              SET review_outcome = $1, in_review = FALSE
-              FROM threads t
-              WHERE
-                mods.id = $2
-                AND t.mod_id = mods.id
-              RETURNING mods.id, t.id AS thread_id
-            )
-            SELECT
-              updated.thread_id AS "thread_id: DBThreadId",
+            UPDATE mods
+            SET review_outcome = $1, in_review = FALSE
+            FROM threads t
+            WHERE
+              mods.id = $2
+              AND t.mod_id = mods.id
+            RETURNING
+              t.id AS "thread_id: DBThreadId",
               old.visibility AS "old_visibility!",
               old.in_review AS "old_in_review!",
               old.review_outcome AS "old_review_outcome!"
-            FROM updated
-            INNER JOIN old ON old.id = updated.id
             "#,
             ReviewOutcome::Rejected.as_str(),
             project_id as _,
@@ -1947,8 +1941,8 @@ pub async fn get_organizations_flagged_projects(
 
 /// Finds a single user's in-review or rejected projects whose most recent
 /// `tech_review` thread message was an `unsafe` verdict. Shared by the
-/// single- and multi-user flagged-projects endpoints.
-async fn user_flagged_projects<'a, E>(
+/// single- and multi-user flagged-projects endpoints and project flag rules.
+pub(crate) async fn user_flagged_projects<'a, E>(
     user_id: DBUserId,
     pool: E,
     redis: &RedisPool,

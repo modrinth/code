@@ -216,6 +216,7 @@ pub(super) async fn scan_image(
 ) -> Result<ImageScanResult> {
     let (explicit_version, ai_generated_version) =
         scanner.image_model_versions()?;
+    let project_id = DBProjectId::from(input.project_id);
     let input_hash = image_input_hash(
         input.url.as_str(),
         ProjectFlagScanKind::Explicit,
@@ -243,7 +244,8 @@ pub(super) async fn scan_image(
     ] {
         if let Some(version) = version
             && let Some(result) =
-                load_scan(pool, scan_kind, hash.as_bytes(), version).await?
+                load_scan(pool, scan_kind, project_id, hash.as_bytes(), version)
+                    .await?
         {
             *probability = Some(image_scan_probability(&result)?);
         }
@@ -259,6 +261,7 @@ pub(super) async fn scan_image(
         load_scan(
             pool,
             ProjectFlagScanKind::ImageMetadata,
+            project_id,
             metadata_hash.as_bytes(),
             IMAGE_METADATA_VERSION,
         )
@@ -277,6 +280,7 @@ pub(super) async fn scan_image(
         persist_scan(
             pool,
             ProjectFlagScanKind::ImageMetadata,
+            project_id,
             metadata_hash.as_bytes(),
             IMAGE_METADATA_VERSION,
             &serde_json::json!({
@@ -289,11 +293,12 @@ pub(super) async fn scan_image(
     let explicit = async {
         if let Some(version) = explicit_version.filter(|_| needs_explicit) {
             let probability = scanner
-                .scan_image_explicit(input.project_id, &bytes, content_type)
+                .scan_image_explicit(input.project_id, &bytes)
                 .await?
                 .context("explicit image scanner is disabled")?;
             return persist_image_scan(
                 pool,
+                project_id,
                 input_hash.as_bytes(),
                 ProjectFlagScanKind::Explicit,
                 version,
@@ -314,6 +319,7 @@ pub(super) async fn scan_image(
                 .context("AI-generated image scanner is disabled")?;
             return persist_image_scan(
                 pool,
+                project_id,
                 ai_input_hash.as_bytes(),
                 ProjectFlagScanKind::AiGenerated,
                 version,
@@ -373,6 +379,7 @@ pub(crate) fn image_scan_probability(
 
 async fn persist_image_scan(
     pool: &PgPool,
+    project_id: DBProjectId,
     input_hash: &[u8],
     scan_kind: ProjectFlagScanKind,
     model_version: i64,
@@ -381,6 +388,7 @@ async fn persist_image_scan(
     let result = persist_scan(
         pool,
         scan_kind,
+        project_id,
         input_hash,
         model_version,
         &serde_json::json!({ "probability": probability }),

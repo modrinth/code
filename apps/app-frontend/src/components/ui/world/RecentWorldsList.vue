@@ -438,6 +438,7 @@ onUnmounted(() => {
 	<Accordion
 		v-if="loading || jumpBackInItems.length > 0"
 		open-by-default
+		overflow-visible
 		button-class="group mt-1 mb-3 flex w-fit cursor-pointer items-center border-0 bg-transparent p-0 text-left"
 	>
 		<template #title>
@@ -553,7 +554,7 @@ onUnmounted(() => {
 		</div>
 	</Accordion>
 </template>
-<style scoped lang="scss">
+<style scoped>
 .grid-when-huge {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(670px, 1fr));
@@ -561,11 +562,11 @@ onUnmounted(() => {
 
 .jump-back-in-item {
 	height: 5rem;
-	overflow: hidden;
 }
 
 .jump-back-in-item-enter-active,
 .jump-back-in-item-leave-active {
+	overflow: hidden;
 	transition:
 		opacity 0.25s ease,
 		transform 0.25s ease,
@@ -594,7 +595,7 @@ onUnmounted(() => {
 }
 </style>
 
-<style lang="scss">
+<style>
 body.recent-worlds-resizing,
 body.recent-worlds-resizing * {
 	cursor: ns-resize !important;

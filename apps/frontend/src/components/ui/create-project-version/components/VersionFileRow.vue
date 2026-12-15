@@ -17,7 +17,7 @@
 					<Combobox
 						v-model="selectedType"
 						:searchable="false"
-						class="rounded-xl border border-solid border-surface-5 text-sm"
+						class="rounded-xl border border-surface-5 text-sm"
 						:options="versionTypes"
 						:close-on-select="true"
 						:show-labels="false"

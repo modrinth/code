@@ -2,8 +2,8 @@
 	<div>
 		<OrganizationCreateModal ref="createOrgModal" />
 		<section class="universal-card">
-			<div class="header__row">
-				<h2 class="header__title text-2xl">{{ formatMessage(messages.organizationsTitle) }}</h2>
+			<div class="mb-3 flex flex-row flex-wrap items-center gap-2 [&>*]:shrink-0">
+				<h2 class="m-0 grow text-2xl">{{ formatMessage(messages.organizationsTitle) }}</h2>
 				<div class="input-group">
 					<Button type="colored" color="brand" @click="openCreateOrgModal">
 						<PlusIcon aria-hidden="true" />
@@ -120,7 +120,7 @@ const openCreateOrgModal = (event) => {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .project-meta-item {
 	display: flex;
 	flex-direction: column;
@@ -212,12 +212,12 @@ const openCreateOrgModal = (event) => {
 			height: 100%;
 			padding: var(--spacing-card-sm);
 
-			// Left edge of table
+			/* Left edge of table */
 			&:first-child {
 				padding-left: var(--spacing-card-bg);
 			}
 
-			// Right edge of table
+			/* Right edge of table */
 			&:last-child {
 				padding-right: var(--spacing-card-bg);
 			}

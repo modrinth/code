@@ -58,7 +58,7 @@ const toTransparent = computed(() => {
 
 <template>
 	<div
-		class="card-shadow bg-bg-raised rounded-xl overflow-clip cursor-pointer hover:brightness-90 transition-all"
+		class="card-surface border-0 bg-bg-raised rounded-xl overflow-clip cursor-pointer hover:brightness-90 transition-all"
 		@click="router.push(`/project/${project.slug}`)"
 	>
 		<div
@@ -93,15 +93,11 @@ const toTransparent = computed(() => {
 				{{ project.description }}
 			</p>
 			<div class="flex items-center gap-2 text-sm text-secondary font-semibold mt-auto">
-				<div
-					class="flex items-center gap-1 pr-2 border-0 border-r-[1px] border-solid border-button-border"
-				>
+				<div class="flex items-center gap-1 pr-2 border-0 border-r border-button-border">
 					<DownloadIcon />
 					{{ formatCompactNumber(project.downloads) }}
 				</div>
-				<div
-					class="flex items-center gap-1 pr-2 border-0 border-r-[1px] border-solid border-button-border"
-				>
+				<div class="flex items-center gap-1 pr-2 border-0 border-r border-button-border">
 					<HeartIcon />
 					{{ formatCompactNumber(project.follows) }}
 				</div>
@@ -116,4 +112,4 @@ const toTransparent = computed(() => {
 	</div>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped></style>

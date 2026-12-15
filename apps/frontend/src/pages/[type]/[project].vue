@@ -80,15 +80,15 @@
 			>
 				<div>
 					<div
-						class="animation-ring-3 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight opacity-40"
+						class="animation-ring-3 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight opacity-40"
 					></div>
 
 					<div
-						class="animation-ring-2 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight opacity-60"
+						class="animation-ring-2 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight opacity-60"
 					></div>
 
 					<div
-						class="animation-ring-1 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight"
+						class="animation-ring-1 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight"
 					>
 						<DownloadIcon class="h-20 w-20 text-contrast" />
 					</div>
@@ -106,7 +106,7 @@
 			<div
 				v-if="projectInstallContext && !isSettings"
 				ref="stickyInstallHeaderRef"
-				class="sticky top-0 z-20 mx-auto max-w-[80rem] border-0 border-solid border-divider bg-surface-1 px-6 pt-4"
+				class="sticky top-0 z-20 mx-auto max-w-[80rem] border-0 border-divider bg-surface-1 px-6 pt-4"
 				:class="[isInstallHeaderStuck ? 'border-t' : '']"
 			>
 				<BrowseInstallHeader
@@ -152,7 +152,7 @@
 						v-if="projectV3Loaded"
 						:project="project"
 						:project-v3="projectV3"
-						:show-status-badge="!!currentMember || projectV3.status !== 'approved'"
+						:status-badge="projectStatusBadge"
 						@category="(category) => router.push(`${projectSearchUrl}?f=categories:${category}`)"
 					>
 						<template #actions>
@@ -495,7 +495,7 @@
 						:supported-versions="serverSupportedVersions"
 						:loaders="serverModpackLoaders"
 						:status-online="projectV3?.minecraft_java_server?.ping?.data != null"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<ProjectSidebarCompatibility
 						v-if="
@@ -504,23 +504,23 @@
 						:project="project"
 						:tags="tags"
 						:project-v3="projectV3"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<AdPlaceholder v-if="!auth.user && tags.approvedStatuses.includes(projectV3.status)" />
 					<ProjectSidebarLinks
 						:project="project"
 						:project-v3="projectV3"
 						:link-target="$external()"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
-					<ProjectSidebarTags :project="project" class="card flex-card" />
+					<ProjectSidebarTags :project="project" class="card flex flex-col gap-3 shadow-card" />
 					<ProjectSidebarCreators
 						:organization="organization"
 						:members="members"
 						:loading="creatorsLoading"
 						:org-link="(slug) => `/organization/${slug}`"
 						:user-link="(username) => `/user/${username}`"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					>
 						<template v-if="showCreatorStats" #organization-details>
 							<ProjectStatusStats
@@ -542,7 +542,7 @@
 						:link-target="$external()"
 						:hide-license="isServerProject"
 						:show-followers="isServerProject"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 				</div>
 
@@ -1776,6 +1776,30 @@ const currentMember = computed(() => {
 	return val
 })
 
+const projectStatusBadge = computed(() => {
+	const project = projectV3.value
+	if (!project) return
+	if (!project.in_review) {
+		return currentMember.value || project.status !== 'approved' ? project.status : undefined
+	}
+
+	const user = auth.value.user
+	if (
+		user &&
+		(isStaff(user) ||
+			[...allMembers.value, ...(organization.value?.members ?? [])].some(
+				(member) => member.accepted && member.user.id === user.id,
+			))
+	) {
+		return 'processing'
+	}
+
+	if (project.review_outcome === 'approved') {
+		return project.visibility === 'public' ? undefined : project.visibility
+	}
+	return project.review_outcome === 'never_reviewed' ? 'draft' : project.review_outcome
+})
+
 const {
 	data: projectValidationResponse,
 	isFetching: projectValidationLoading,
@@ -2552,7 +2576,7 @@ provideProjectPageContext({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .settings-header {
 	display: flex;
 	flex-direction: row;
@@ -2653,7 +2677,7 @@ provideProjectPageContext({
 		width: fit-content;
 		height: fit-content;
 
-		> * {
+		& > * {
 			position: absolute;
 			scale: 1;
 			transition: all 0.2s ease-out;

@@ -31,7 +31,7 @@ if (!changelogEntry.value) {
 	<div v-if="changelogEntry">
 		<nuxt-link
 			:to="`/news/changelog?filter=${changelogEntry.product}`"
-			class="mb-4 mt-4 flex w-fit items-center gap-2 text-link"
+			class="mb-4 mt-4 flex w-fit items-center gap-2 text-link hover:underline"
 		>
 			<ChevronLeftIcon /> View full changelog
 		</nuxt-link>

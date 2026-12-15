@@ -1991,6 +1991,12 @@
   "settings.applications.title": {
     "defaultMessage": "Dine applikationer"
   },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
   "settings.display.theme.dark": {
     "defaultMessage": "Mørk"
   },

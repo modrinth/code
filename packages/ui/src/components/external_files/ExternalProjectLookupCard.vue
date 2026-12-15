@@ -43,9 +43,7 @@ async function copyProjectLink() {
 </script>
 
 <template>
-	<div
-		class="bg-surface-3 p-4 rounded-2xl flex flex-col gap-3 border border-solid border-surface-4"
-	>
+	<div class="card-surface p-4 flex flex-col gap-3">
 		<div class="flex gap-4 justify-between">
 			<div class="flex flex-col gap-2">
 				<span class="text-contrast font-semibold">{{ title }}</span>
@@ -90,9 +88,7 @@ async function copyProjectLink() {
 			<div class="font-medium">Notes:</div>
 			<div>{{ notes ?? 'N/A' }}</div>
 		</div>
-		<div
-			class="bg-surface-2 p-4 rounded-2xl flex flex-col gap-3 border border-solid border-surface-4"
-		>
+		<div class="card-surface bg-surface-2 shadow-none p-4 flex flex-col gap-3">
 			<span class="text-contrast font-semibold">Files</span>
 			<span v-if="!(files?.length > 0)" class="text-secondary">
 				No files available for external project.
@@ -100,7 +96,7 @@ async function copyProjectLink() {
 			<div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
 				<FloatingMenu v-for="file in files" :key="file.sha1" trigger="hover" placement="top">
 					<div
-						class="line-clamp-1 truncate px-2 py-1 flex gap-2 rounded-xl items-center border-solid border-2 border-surface-5 text-sm font-medium text-secondary"
+						class="line-clamp-1 truncate px-2 py-1 flex gap-2 rounded-xl items-center border-2 border-surface-5 text-sm font-medium text-secondary"
 					>
 						<FileIcon class="shrink-0 size-4" /> {{ file.name ?? file.sha1 }}
 					</div>
@@ -120,7 +116,7 @@ async function copyProjectLink() {
 				</FloatingMenu>
 			</div>
 		</div>
-		<div v-if="last_updated" class="pt-4 border-t-[1px] border-solid border-surface-5">
+		<div v-if="last_updated" class="pt-4 border-t border-surface-5">
 			{{ lastEditedText }}
 		</div>
 	</div>

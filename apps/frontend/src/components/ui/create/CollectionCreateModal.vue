@@ -3,6 +3,7 @@
 		<div class="min-w-md flex max-w-md flex-col gap-3">
 			<RestrictedActionAlert
 				v-model="isRestricted"
+				class="shadow-none"
 				scope="COLLECTION_CREATE"
 				@navigate="modal.hide()"
 			/>
@@ -168,20 +169,3 @@ defineExpose({
 	show,
 })
 </script>
-
-<style scoped lang="scss">
-.modal-creation {
-	input {
-		width: 20rem;
-		max-width: 100%;
-	}
-
-	.text-input-wrapper {
-		width: 100%;
-	}
-
-	.input-group {
-		margin-top: var(--gap-md);
-	}
-}
-</style>

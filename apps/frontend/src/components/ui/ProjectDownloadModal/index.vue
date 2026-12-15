@@ -38,6 +38,7 @@
 				</div>
 				<ServersPromo
 					v-if="flags.showProjectPageDownloadModalServersPromo"
+					class="shadow-none"
 					:link="`/hosting#plan`"
 					@close="
 						() => {

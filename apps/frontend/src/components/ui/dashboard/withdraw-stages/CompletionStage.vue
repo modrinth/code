@@ -6,7 +6,9 @@
 			</span>
 		</div>
 		<div class="flex w-full flex-col gap-3">
-			<div class="span-4 flex w-full flex-col gap-2.5 rounded-2xl bg-surface-2 p-4">
+			<div
+				class="card-surface span-4 flex w-full flex-col gap-2.5 border-0 bg-surface-2 p-4 shadow-none"
+			>
 				<div
 					class="flex w-full flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-0"
 				>
@@ -68,7 +70,7 @@
 						{{ formatMoney(result?.fee || 0) }}
 					</span>
 				</div>
-				<div class="border-b-1 h-0 w-full rounded-full border-b border-solid border-surface-5" />
+				<div class="border-b-1 h-0 w-full rounded-full border-b border-surface-5" />
 				<div
 					class="flex w-full flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-0"
 				>

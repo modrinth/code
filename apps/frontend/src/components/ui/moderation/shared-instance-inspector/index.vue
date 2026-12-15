@@ -321,6 +321,7 @@ defineExpose({ show, hide })
 		</div>
 		<div v-else-if="detailsError" class="p-6">
 			<Admonition
+				class="shadow-none"
 				type="critical"
 				header="Failed to load shared instance"
 				:body="getRequestErrorMessage(detailsError, 'The shared instance could not be loaded.')"
@@ -333,14 +334,12 @@ defineExpose({ show, hide })
 		</div>
 		<div v-else-if="details" class="flex h-[min(720px,calc(95vh-8rem))] flex-col overflow-hidden">
 			<section aria-label="Shared instance details" class="flex min-h-0 min-w-0 flex-1 flex-col">
-				<div
-					class="flex shrink-0 flex-col gap-4 border-0 border-b border-solid border-surface-4 px-6 py-4"
-				>
+				<div class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4">
 					<Tabs v-model:value="activeTab" :tabs="tabs" size="large" />
 				</div>
 				<div
 					v-if="activeTab === 'content'"
-					class="flex shrink-0 flex-col gap-4 border-0 border-b border-solid border-surface-4 px-6 py-4"
+					class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4"
 				>
 					<Input
 						v-model="searchQuery"
@@ -384,6 +383,7 @@ defineExpose({ show, hide })
 						</div>
 						<div v-else-if="contentError" class="p-6">
 							<Admonition
+								class="shadow-none"
 								type="critical"
 								header="Failed to load content"
 								:body="
@@ -441,6 +441,7 @@ defineExpose({ show, hide })
 					class="min-h-0 flex-1 overflow-y-auto p-6"
 					:user-id="details.owner.id"
 					:exclude-instance-id="details.id"
+					no-shadow
 					@inspect="inspectOtherInstance"
 				/>
 				<SharedInstanceOwnerPanel

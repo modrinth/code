@@ -5,11 +5,9 @@
 		class="relative mx-auto h-[38rem] w-full max-w-[25rem] select-none -mb-10"
 	>
 		<div
-			class="absolute inset-x-0 top-0 h-full overflow-hidden rounded-2xl border border-solid border-surface-3 bg-surface-2 shadow-card"
+			class="absolute inset-x-0 top-0 h-full overflow-hidden rounded-2xl border border-surface-3 bg-surface-2 shadow-card"
 		>
-			<div
-				class="flex items-center justify-between border-0 border-b border-solid border-surface-3 p-4"
-			>
+			<div class="flex items-center justify-between border-0 border-b border-surface-3 p-4">
 				<div class="flex items-center gap-2 text-contrast">
 					<UserPlusIcon class="size-5 text-primary" />
 					<span class="text-lg font-semibold">{{ formatMessage(messages.heading) }}</span>
@@ -17,7 +15,7 @@
 				<XIcon class="size-5 text-secondary" />
 			</div>
 
-			<div class="flex gap-2 border-0 border-b border-solid border-surface-3 p-4">
+			<div class="flex gap-2 border-0 border-b border-surface-3 p-4">
 				<div
 					class="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl bg-surface-3 px-3 text-sm text-secondary"
 				>
@@ -47,7 +45,7 @@
 							<Avatar :src="friend.avatarUrl" size="1.5rem" class="!border-none" circle no-shadow />
 							<span
 								v-if="friend.presence"
-								class="absolute bottom-0 right-[-1px] size-2 rounded-full border border-solid border-surface-1"
+								class="absolute bottom-0 right-[-1px] size-2 rounded-full border border-surface-1"
 								:class="friend.presence === 'online' ? 'bg-brand' : 'bg-blue'"
 							/>
 						</div>
@@ -72,9 +70,7 @@
 				</div>
 			</div>
 
-			<div
-				class="absolute inset-x-0 bottom-0 border-0 border-t border-solid border-surface-3 bg-surface-2 p-4"
-			>
+			<div class="absolute inset-x-0 bottom-0 border-0 border-t border-surface-3 bg-surface-2 p-4">
 				<p class="m-0 pb-2 text-base font-semibold text-contrast">
 					{{ formatMessage(messages.inviteLinkHeading) }}
 				</p>
@@ -91,7 +87,7 @@
 		/>
 
 		<div
-			class="absolute left-[32%] top-[23rem] z-10 flex w-[21rem] max-w-[calc(100%-1rem)] gap-4 !overflow-hidden rounded-2xl border border-solid border-surface-4 bg-surface-2 px-4 py-3 shadow-card"
+			class="card-surface absolute left-[32%] top-[23rem] z-10 flex w-[21rem] max-w-[calc(100%-1rem)] gap-4 !overflow-hidden bg-surface-2 px-4 py-3"
 		>
 			<div
 				class="absolute top-[16px] left-[16px] size-[20px] rounded-full bg-contrast opacity-75 blur-xl"
@@ -99,7 +95,7 @@
 			<div class="relative h-max">
 				<Avatar :src="geometricallyAvatar" size="2.25rem" circle no-shadow />
 				<span
-					class="absolute bottom-0 right-[-1px] size-3 rounded-full border-2 border-solid border-surface-2 bg-brand"
+					class="absolute bottom-0 right-[-1px] size-3 rounded-full border-2 border-surface-2 bg-brand"
 				/>
 			</div>
 			<div class="min-w-0 flex-1">

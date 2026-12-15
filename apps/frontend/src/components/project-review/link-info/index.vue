@@ -1,5 +1,8 @@
 <template>
-	<section class="flex flex-col gap-3 rounded-lg bg-surface-2 p-3 text-xs" aria-live="polite">
+	<section
+		class="card-surface flex flex-col gap-3 rounded-lg border-0 bg-surface-2 p-3 text-xs shadow-none"
+		aria-live="polite"
+	>
 		<div class="flex min-w-0 items-center gap-1 font-semibold text-contrast">
 			<GlobeIcon class="size-4 shrink-0" aria-hidden="true" />
 			<span>{{ match.platform }} · {{ linkInfoLabels[match.kind] }}</span>

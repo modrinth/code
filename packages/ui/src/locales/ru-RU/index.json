@@ -99,7 +99,7 @@
     "defaultMessage": "Малый"
   },
   "billing.resubscribe-modal.preview-error": {
-    "defaultMessage": "Не удалось посчитать стоимость возобновления подписки. Убедитесь, что у способа оплаты есть платёжный адрес, а затем повторите попытку."
+    "defaultMessage": "Не удалось посчитать стоимость возобновления подписки. Убедитесь, что у способа оплаты указан платёжный адрес, а затем повторите попытку."
   },
   "billing.resubscribe-modal.recurring-notice": {
     "defaultMessage": "Нажимая «Возобновить подписку», вы продолжаете периодическую подписку."
@@ -610,6 +610,9 @@
   },
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Файлы не c Modrinth не проверяются."
+  },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Установить в песочнице"
   },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Часть файлов на сервере не удалось распознать, изменения могут повлиять на их работу."
@@ -6186,7 +6189,7 @@
     "defaultMessage": "Скачивание не удалось"
   },
   "servers.download.unavailable.description": {
-    "defaultMessage": "Файлы данного мира недоступны для скачивания в данный момент."
+    "defaultMessage": "Невозможно скачать файлы мира."
   },
   "servers.download.unavailable.title": {
     "defaultMessage": "Скачивание недоступно"
@@ -6765,7 +6768,7 @@
     "defaultMessage": "Копировать адрес сервера"
   },
   "servers.play.card.app.description": {
-    "defaultMessage": "Самый простой способ поиграть - это приложение Modrinth, которое автоматически устанавливает все необходимое содержимое для вас и других игроков на вашем сервере."
+    "defaultMessage": "Простейший способ игры — Modrinth App. Нужный контент сразу будет установлен для вас игроков сервера."
   },
   "servers.play.card.app.invite-button": {
     "defaultMessage": "Пригласить игроков"
@@ -7303,6 +7306,15 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "Связанные приложения"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Пробный сервер от Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
   },
   "settings.billing.title": {
     "defaultMessage": "Платежи и подписки"
@@ -8249,6 +8261,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Закрыть всё"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "Песочница изолирует Minecraft, ограничивая модам доступ к файлам системы, .minecraft и разрешённым ниже. Некоторые моды могут не работать при ограничении доступа."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Подробнее"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Ограничение доступа мода песочницей"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Не устанавливать"
   },
@@ -8278,6 +8299,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Файлы не c Modrinth не проверяются."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Установка в песочнице"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Нераспознанные файлы"

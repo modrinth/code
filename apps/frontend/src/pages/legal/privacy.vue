@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Privacy Policy</h1>
 		<p><em>Last modified: November 17, 2023</em></p>
 
@@ -306,10 +306,12 @@
 			You do not need to be a citizen of the United Kingdom to use this method of lodging
 			complaints.
 		</p>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script setup>
+import { MarkdownBody } from '@modrinth/ui'
+
 const description =
 	'The Privacy Policy of Modrinth, an open source modding platform focused on Minecraft.'
 

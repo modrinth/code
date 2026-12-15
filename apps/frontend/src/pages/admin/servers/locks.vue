@@ -20,7 +20,7 @@
 			<div
 				v-for="lock in locks"
 				:key="lock.server_id"
-				class="relative overflow-clip rounded-xl bg-bg-raised p-4"
+				class="card-surface relative overflow-clip rounded-xl border-0 p-4"
 			>
 				<div class="absolute bottom-0 left-0 top-0 w-1 bg-red" />
 				<div class="ml-2 flex flex-col gap-2">

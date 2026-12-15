@@ -8,7 +8,7 @@ const meta = {
 	decorators: [
 		(story) => ({
 			components: { story },
-			template: '<div class="display-mode--grid"><story /></div>',
+			template: '<div class="grid grid-cols-1"><story /></div>',
 		}),
 	],
 } satisfies Meta<typeof ProjectCard>
@@ -159,7 +159,7 @@ export const DisplayModes: StoryObj = {
 			<div class="flex flex-col gap-8">
 				<div>
 					<h3 class="text-lg font-bold mb-4">Grid Mode</h3>
-					<div class="display-mode--grid">
+					<div class="grid grid-cols-1">
 						<ProjectCard
 							link="/mod/grid-mod"
 							layout="grid"
@@ -176,7 +176,7 @@ export const DisplayModes: StoryObj = {
 				</div>
 				<div>
 					<h3 class="text-lg font-bold mb-4">List Mode</h3>
-					<div class="display-mode--list">
+					<div class="flex flex-col">
 						<ProjectCard
 							link="/mod/list-mod"
 							layout="list"
@@ -193,7 +193,7 @@ export const DisplayModes: StoryObj = {
 				</div>
 				<div>
 					<h3 class="text-lg font-bold mb-4">Grid with Banner</h3>
-					<div class="display-mode--grid">
+					<div class="grid grid-cols-1">
 						<ProjectCard
 							link="/mod/gallery-mod"
 							layout="grid"

@@ -169,7 +169,7 @@ watch(thumbnail, (url, previousUrl) => {
 		ref="card"
 		role="button"
 		tabindex="0"
-		class="group relative isolate aspect-video min-w-0 cursor-pointer overflow-hidden rounded-xl border border-solid border-surface-5 bg-surface-2 p-0 text-left shadow-sm transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+		class="card-surface group relative isolate aspect-video min-w-0 cursor-pointer overflow-hidden rounded-xl border-surface-5 bg-surface-2 p-0 text-left shadow-sm transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
 		:class="{
 			'!border-contrast brightness-110': selected,
 			'!border-brand ring-2 ring-brand animate-pulse': highlighted,
@@ -204,9 +204,7 @@ watch(thumbnail, (url, previousUrl) => {
 		>
 			<span
 				class="relative flex size-6 items-center justify-center rounded-full opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-within:opacity-100 group-hover/selection:brightness-125"
-				:class="
-					selected ? 'border-0 !opacity-100' : 'border-2 border-solid border-primary bg-transparent'
-				"
+				:class="selected ? 'border-0 !opacity-100' : 'border-2 border-primary bg-transparent'"
 			>
 				<span v-if="selected" class="absolute inset-0 rounded-full bg-contrast" />
 				<CheckIcon v-if="selected" class="relative size-4 invert [stroke-width:3]" />

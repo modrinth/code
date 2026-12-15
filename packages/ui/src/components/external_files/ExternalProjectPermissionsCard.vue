@@ -20,7 +20,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 
 import { Accordion, Collapsible, ConfirmModal, ProjectStatusBadge, Tooltip } from '#ui/components'
 import type { ButtonMenuOption } from '#ui/components/base'
-import { CopyCode } from '#ui/components/base'
+import { CopyCode, MarkdownBody } from '#ui/components/base'
 import { Button, IconButton, TeleportOverflowMenu } from '#ui/components/base/buttons'
 import { commonMessages, getProjectStatusColor, getProjectStatusIcon } from '#ui/utils'
 
@@ -518,9 +518,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 </script>
 
 <template>
-	<div
-		class="bg-surface-2 p-0 rounded-2xl flex flex-col border-[1px] border-solid border-surface-5 overflow-hidden"
-	>
+	<div class="card-surface bg-surface-2 p-0 flex flex-col border-surface-5 overflow-hidden">
 		<div class="flex items-center bg-surface-3 gap-3">
 			<button
 				class="flex grow items-center m-0 appearance-none p-4 bg-transparent group transition-all gap-3 text-left min-w-0 outline-offset-[-3px] rounded-2xl"
@@ -559,10 +557,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 			</div>
 		</div>
 
-		<Collapsible
-			:collapsed="collapsed"
-			class="border-0 border-solid border-t border-surface-5 rounded-b-2xl"
-		>
+		<Collapsible :collapsed="collapsed" class="border-0 border-t border-surface-5 rounded-b-2xl">
 			<div class="flex flex-col gap-3 p-4">
 				<Accordion divider open-by-default force-open>
 					<template #title>
@@ -574,7 +569,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 						<span
 							v-for="file in group.files"
 							:key="file.sha1"
-							class="pl-3 rounded-xl grid grid-cols-[auto_1fr_auto] gap-2 items-start border-[1px] border-solid border-surface-5 bg-surface-2"
+							class="pl-3 rounded-xl grid grid-cols-[auto_1fr_auto] gap-2 items-start border border-surface-5 bg-surface-2"
 							:style="{
 								'border-color':
 									isModerator && file.moderation_external_license
@@ -642,7 +637,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 						:key="project.id"
 						:to="`/project/${project.id}`"
 						target="_blank"
-						class="px-3 py-2 rounded-xl flex flex-row gap-2 border-[1px] border-solid border-surface-5 bg-surface-3 hover:bg-surface-4 w-min"
+						class="px-3 py-2 rounded-xl flex flex-row gap-2 border border-surface-5 bg-surface-3 hover:bg-surface-4 w-min"
 						:style="{
 							'border-color': `var(--color-${getProjectStatusColor(project.status)})`,
 							color: `var(--color-${getProjectStatusColor(project.status)})`,
@@ -689,7 +684,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 							:key="version.id"
 							:to="`/project/${projectId}/version/${version.id}`"
 							target="_blank"
-							class="px-3 py-2 rounded-xl flex items-center gap-2 border-[1px] border-solid border-surface-5 bg-surface-3 hover:bg-surface-4"
+							class="px-3 py-2 rounded-xl flex items-center gap-2 border border-surface-5 bg-surface-3 hover:bg-surface-4"
 						>
 							<VersionIcon class="size-4 shrink-0" />
 							<span class="max-w-[22rem] truncate">
@@ -775,9 +770,8 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 											</div>
 											<div class="leading-[1.5]">Reason:</div>
 											<div>
-												<div
-													class="markdown-body"
-													v-html="
+												<MarkdownBody
+													:html="
 														renderString(group.attribution?.moderation_status?.reason || 'N/A')
 													"
 												/>
@@ -877,9 +871,8 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 									v-else-if="group.attribution?.moderation_status?.reason"
 									class="flex flex-col gap-2 mt-3"
 								>
-									<div
-										class="markdown-body"
-										v-html="renderString(group.attribution?.moderation_status?.reason)"
+									<MarkdownBody
+										:html="renderString(group.attribution?.moderation_status?.reason)"
 									/>
 								</div>
 							</div>
@@ -900,7 +893,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 
 				<div
 					v-else
-					class="rounded-2xl p-4 mt-2 border-[1px] border-solid border-surface-5 flex flex-col gap-3"
+					class="card-surface bg-transparent shadow-none p-4 mt-2 border-surface-5 flex flex-col gap-3"
 				>
 					<AttributionEditor
 						:project-id="projectId"

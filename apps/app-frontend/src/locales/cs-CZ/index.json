@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Nedávno hrané"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Zobrazit instanci"
-  },
   "app.hosting.update-required.description": {
     "message": "Musíte aktualizovat Modrinth Hosting přes Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Spuštění loader procesů"
   },
-  "app.instance.action.add-content": {
-    "message": "Přidat obsah"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Zkopírovat cestu"
-  },
   "app.instance.action.edit": {
     "message": "Upravit"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Otevřít složku"
   },
   "app.instance.action.play": {
     "message": "Hrát"
@@ -1070,9 +1058,6 @@
   "app.library.actions.label": {
     "message": "Akce knihovny"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nová instance"
-  },
   "app.library.filter.add": {
     "message": "Přidat filtr"
   },
@@ -1244,9 +1229,6 @@
   "app.library.instance-hidden.title": {
     "message": "Skryté v knihovně"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Přidat obsah"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Přidat do oblíbených"
   },
@@ -1288,9 +1270,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Zrušit publikování a odejít"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Zobrazit instanci"
   },
   "app.library.instance.actions.label": {
     "message": "Akce instance"
@@ -1661,14 +1640,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Přetažením změnte velikost"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Instance byla uzamčena"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Nedávné instance"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Zobrazit instanci"
   },
   "app.restarting": {
     "message": "Restartování..."
@@ -3125,6 +3098,9 @@
   "app.settings.resource-management.store.unique.label": {
     "message": "Speciální"
   },
+  "app.settings.sandbox.folders.add": {
+    "message": "Přidat"
+  },
   "app.settings.sidebar.label.system": {
     "message": "Systém"
   },
@@ -3166,9 +3142,6 @@
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "Upravit nastavení hry"
-  },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Načetli jsme nejnovější nastavení. Zkontrolujte změny, poté znovu uložte."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Tato nastavení se změnila jinde"
@@ -3542,9 +3515,6 @@
   "instance.action.more-actions": {
     "message": "Více akcí"
   },
-  "instance.action.open-folder": {
-    "message": "Otevřít složku"
-  },
   "instance.action.repair": {
     "message": "Opravit"
   },
@@ -3622,6 +3592,9 @@
   },
   "instance.server-modal.resource-pack": {
     "message": "Balíček textur"
+  },
+  "instance.settings.sidebar.label.game": {
+    "message": "Hra"
   },
   "instance.settings.tabs.general": {
     "message": "Obecné"

@@ -44,9 +44,11 @@
 					</h2>
 
 					<div
-						class="flex flex-col items-center gap-4 rounded-3xl border border-solid border-surface-5 bg-surface-3 p-6"
+						class="card-surface flex flex-col items-center gap-4 rounded-3xl border-surface-5 p-6 shadow-none"
 					>
-						<div class="flex w-full items-center gap-3 rounded-xl bg-surface-2 p-3">
+						<div
+							class="card-surface flex w-full items-center gap-3 rounded-xl border-0 bg-surface-2 p-3 shadow-none"
+						>
 							<Avatar
 								:src="instance.icon"
 								:alt="instance.name"
@@ -76,7 +78,7 @@
 							<div class="flex flex-col gap-2">
 								<div class="flex items-center gap-2 text-base">
 									<div
-										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-solid border-brand bg-brand-highlight text-brand"
+										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>
@@ -84,7 +86,7 @@
 								</div>
 								<div class="flex items-center gap-2 text-base">
 									<div
-										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-solid border-brand bg-brand-highlight text-brand"
+										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>
@@ -92,7 +94,7 @@
 								</div>
 								<div class="flex items-center gap-2 text-base">
 									<div
-										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-solid border-brand bg-brand-highlight text-brand"
+										class="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand bg-brand-highlight text-brand"
 									>
 										<CheckIcon />
 									</div>

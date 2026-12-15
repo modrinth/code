@@ -1,4 +1,4 @@
-import type { C2paSdk } from '@contentauth/c2pa-web'
+import type { C2pa } from '@contentauth/c2pa-web'
 
 // https://cv.iptc.org/newscodes/digitalsourcetype/
 // only detecting generative AI types
@@ -9,7 +9,7 @@ const AI_DIGITAL_SOURCE_TYPES = [
 	'com.anthropic.claude.provided', // claude doesnt include the normal source types
 ]
 
-let c2paInstance: Promise<C2paSdk> | null = null
+let c2paInstance: Promise<C2pa> | null = null
 
 // reference: https://github.com/contentauth/c2pa-js/blob/main/packages/c2pa-web/README.md
 export async function fileDeclaresAi(file: File): Promise<boolean> {
@@ -18,11 +18,7 @@ export async function fileDeclaresAi(file: File): Promise<boolean> {
 	}
 
 	try {
-		const { createC2pa, isSupportedReaderFormat } = await import('@contentauth/c2pa-web')
-
-		if (!isSupportedReaderFormat(file.type)) {
-			return false
-		}
+		const { createC2pa, Reader } = await import('@contentauth/c2pa-web')
 
 		if (!c2paInstance) {
 			c2paInstance = import('@contentauth/c2pa-web/resources/c2pa.wasm?url').then((wasm) =>
@@ -32,7 +28,11 @@ export async function fileDeclaresAi(file: File): Promise<boolean> {
 
 		const c2pa = await c2paInstance
 
-		const reader = await c2pa.reader.fromBlob(file.type, file)
+		const reader = await Reader.fromBlob(c2pa, file.type, file)
+		if (!reader) {
+			return false
+		}
+
 		const manifestStore = await reader.manifestStore()
 
 		await reader.free()

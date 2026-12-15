@@ -76,7 +76,9 @@ async function handleUpdateClick() {
 				:alt="formatMessage(messages.excitedRinthbotAlt)"
 				class="absolute right-8 top-0 h-28 w-auto md:right-20"
 			/>
-			<div class="relative flex flex-col gap-5 rounded-lg bg-bg-raised p-7 shadow-lg">
+			<div
+				class="card-surface relative flex flex-col gap-5 rounded-lg border-0 bg-bg-raised p-7 shadow-lg"
+			>
 				<div
 					class="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-green-500 to-transparent opacity-40"
 					style="

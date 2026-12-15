@@ -6,7 +6,7 @@ use std::{collections::HashMap, fmt::Write, time::Instant};
 use xredis::RedisPool;
 
 use crate::env::ENV;
-use crate::{database::PgPool, util::http::HttpClient};
+use crate::{database::PgPool, util::http::HTTP_CLIENT};
 use actix_web::{HttpRequest, HttpResponse, get, post, web};
 use anyhow::anyhow;
 use chrono::{DateTime, Utc};
@@ -247,6 +247,21 @@ async fn ingest_report_deserialized(
         .acquire(&mut transaction)
         .await
         .internal_context("locking file for Delphi report ingest")?;
+
+    // KEY SHARE holds off a concurrent delete of the file until we commit
+    let file_exists = sqlx::query_scalar!(
+        r#"SELECT 1 AS "exists!" FROM files WHERE id = $1 FOR KEY SHARE"#,
+        file_id as DBFileId,
+    )
+    .fetch_optional(&mut transaction)
+    .await
+    .internal_context("checking Delphi report file still exists")?
+    .is_some();
+
+    if !file_exists {
+        info!("Ignoring Delphi report for deleted file");
+        return Ok(());
+    }
 
     let report_id = DBDelphiReport {
         id: DelphiReportId(0), // This will be set by the database
@@ -494,7 +509,6 @@ pub async fn issue_type_schema(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    http: web::Data<HttpClient>,
 ) -> Result<HttpResponse, ApiError> {
     get_user_from_headers(
         &req,
@@ -521,7 +535,8 @@ pub async fn issue_type_schema(
         cache_entry => Ok(HttpResponse::Ok().json(
             &cache_entry
                 .insert((
-                    http.get(format!("{}/schema", ENV.DELPHI_URL))
+                    HTTP_CLIENT
+                        .get(format!("{}/schema", ENV.DELPHI_URL))
                         .send()
                         .await
                         .and_then(|res| res.error_for_status())

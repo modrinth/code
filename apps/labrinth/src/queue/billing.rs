@@ -25,6 +25,7 @@ use crate::util::archon::ArchonClient;
 use crate::util::archon::{CreateServerRequest, Specs};
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::util::http::HTTP_CLIENT;
 use crate::util::stripe::StripeContext as _;
 use anyhow::anyhow;
 use ariadne::ids::base62_impl::to_base62;
@@ -894,7 +895,7 @@ async fn unprovision_subscriptions(
                     _ => break 'server true,
                 };
 
-                let res = reqwest::Client::new()
+                let res = HTTP_CLIENT
                     .post(format!(
                         "{}/modrinth/v0/servers/{}/suspend",
                         ENV.ARCHON_URL,

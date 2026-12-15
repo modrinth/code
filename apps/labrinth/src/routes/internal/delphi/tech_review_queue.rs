@@ -79,6 +79,15 @@ pub async fn add_projects(
     .await
     .internal_context("failed to add projects to technical review queue")?;
 
+    crate::workflow::project_flag::approve::clear_for_technical_review(
+        &rows.iter().map(|row| row.project_id).collect::<Vec<_>>(),
+        txn,
+    )
+    .await
+    .internal_context(
+        "clearing scheduled outcomes entering technical review",
+    )?;
+
     for row in rows {
         ThreadMessageBuilder {
             author_id: None,

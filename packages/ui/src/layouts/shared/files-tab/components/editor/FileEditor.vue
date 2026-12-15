@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="editorContainer"
-		class="relative flex flex-col overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-sm"
+		class="relative flex flex-col overflow-hidden rounded-[20px] border border-surface-4 shadow-sm"
 	>
 		<EditorFindReplace
 			ref="findReplaceRef"
@@ -20,11 +20,9 @@
 		<component
 			:is="props.editorComponent"
 			v-if="!isEditingImage && !isLoading && props.editorComponent"
-			v-model:value="fileContent"
+			v-model="fileContent"
 			:lang="editorLanguage"
-			theme="modrinth"
 			:readonly="isEditorReadOnly"
-			:print-margin="false"
 			:style="{ height: editorHeight, fontSize: '0.875rem' }"
 			class="ace-modrinth rounded-[20px]"
 			@init="onEditorInit"

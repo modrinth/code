@@ -1,14 +1,14 @@
 <template>
 	<nav :aria-label="ariaLabel" class="w-full">
 		<ul
-			class="card-shadow m-0 mb-3 flex list-none flex-col items-start gap-1.5 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+			class="card-surface m-0 mb-3 flex list-none flex-col items-start gap-1.5 p-4"
 			:class="{ 'pt-3': filteredItems?.[0]?.type === 'heading' }"
 		>
 			<slot v-if="hasSlotContent" />
 
 			<template v-else>
 				<li v-for="(item, idx) in filteredItems" :key="getKey(item, idx)" class="contents">
-					<hr v-if="isSeparator(item)" class="my-1 w-full border-t border-solid" />
+					<hr v-if="isSeparator(item)" class="my-1 w-full border-t" />
 
 					<div
 						v-else-if="isHeading(item)"
@@ -167,7 +167,7 @@ function isActive(item: NavStackLinkItem): boolean {
 const filteredItems = computed(() => props.items?.filter((x) => x.shown === undefined || x.shown))
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 li {
 	text-align: unset;
 }

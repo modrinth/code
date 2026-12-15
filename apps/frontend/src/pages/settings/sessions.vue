@@ -12,7 +12,7 @@
 				<div
 					v-for="i in 2"
 					:key="`session-skeleton-${i}`"
-					class="flex flex-wrap items-center gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
+					class="card-surface flex flex-wrap items-center gap-3 p-4"
 				>
 					<div class="size-12 shrink-0 animate-pulse rounded-xl bg-surface-4" />
 					<div class="flex min-w-0 flex-1 flex-col gap-2">
@@ -33,19 +33,19 @@
 			<div
 				v-for="session in displaySessions"
 				:key="session.id"
-				class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-solid bg-surface-3 p-4"
-				:class="session.current ? 'border-green' : 'border-surface-4'"
+				class="card-surface flex flex-wrap items-center justify-between gap-3 p-4"
+				:class="session.current ? 'border-green' : ''"
 			>
 				<div class="flex min-w-0 flex-1 items-center gap-3">
 					<img
 						v-if="isModrinthAppSession(session)"
 						src="https://cdn.modrinth.com/mr-social-icon.jpg"
 						alt=""
-						class="mb-auto size-12 shrink-0 rounded-xl border border-solid border-white/10"
+						class="mb-auto size-12 shrink-0 rounded-xl border border-white/10"
 					/>
 					<div
 						v-else
-						class="mb-auto flex size-12 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-surface-4 text-contrast"
+						class="mb-auto flex size-12 shrink-0 items-center justify-center rounded-xl border border-surface-5 bg-surface-4 text-contrast"
 					>
 						<component :is="sessionOsIcon(session.os)" class="size-6" />
 					</div>

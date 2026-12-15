@@ -80,6 +80,7 @@ async function inspectDebugInfo(text: string) {
 	<NewModal ref="modal" header="Sign in Failed" :max-width="'548px'">
 		<div class="flex flex-col gap-6">
 			<Admonition
+				class="shadow-none"
 				type="warning"
 				body="	We couldn't sign you into your Microsoft account. This may be due to account restrictions or
 				regional limitations."
@@ -87,7 +88,7 @@ async function inspectDebugInfo(text: string) {
 			</Admonition>
 
 			<!-- Matched error details -->
-			<div class="bg-surface-2 rounded-2xl p-4 px-5 flex flex-col gap-3">
+			<div class="card-surface border-0 shadow-none bg-surface-2 p-4 px-5 flex flex-col gap-3">
 				<template v-if="matchedError">
 					<div class="flex flex-col gap-1.5">
 						<h3 class="text-base font-bold m-0">What we think happened</h3>
@@ -105,7 +106,7 @@ async function inspectDebugInfo(text: string) {
 								class="flex items-baseline gap-2"
 							>
 								<span
-									class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-surface-4 border border-solid border-surface-5 text-xs font-medium"
+									class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-surface-4 border border-surface-5 text-xs font-medium"
 								>
 									{{ index + 1 }}
 								</span>
@@ -173,7 +174,9 @@ async function inspectDebugInfo(text: string) {
 						/>
 					</button>
 					<Collapsible :collapsed="debugCollapsed">
-						<div class="p-3 bg-surface-2 rounded-2xl text-xs flex flex-col gap-3 max-w-full">
+						<div
+							class="card-surface border-0 shadow-none p-3 bg-surface-2 text-xs flex flex-col gap-3 max-w-full"
+						>
 							<div
 								class="m-0 p-0 rounded-none bg-transparent text-sm font-mono break-words overflow-auto"
 							>

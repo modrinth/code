@@ -4,7 +4,7 @@
 			{{ formatMessage(commonSettingsMessages.language) }}
 		</h2>
 
-		<Admonition type="warning" class="mb-4 mt-2">
+		<Admonition type="warning" class="mb-4 mt-2 shadow-none">
 			{{ formatMessage(languageSelectorMessages.languageWarning, { platform }) }}
 		</Admonition>
 
@@ -14,7 +14,7 @@
 				:values="{ platform }"
 			>
 				<template #~crowdin-link="{ children }">
-					<AutoLink to="https://translate.modrinth.com" class="text-link">
+					<AutoLink to="https://translate.modrinth.com" class="text-link hover:underline">
 						<component :is="() => children" />
 					</AutoLink>
 				</template>

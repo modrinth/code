@@ -4,6 +4,7 @@
 			<div class="flex flex-col gap-4">
 				<Admonition
 					v-if="hasNoProperties"
+					:class="{ 'shadow-none': serverSettings?.isApp.value }"
 					type="warning"
 					body="Some expected properties are missing from your server.properties - this usually means the server hasn't completed its first startup yet."
 				/>
@@ -11,7 +12,7 @@
 					<div class="m-0">
 						Edit the Minecraft server properties file here, or use the
 						<AutoLink
-							class="goto-link !inline-block"
+							class="text-blue hover:underline focus-visible:underline"
 							:to="filesTabLink"
 							@click="onFilesTabLinkClick"
 						>
@@ -19,7 +20,7 @@
 						</AutoLink>
 						to edit the full file. If you're unsure about a setting, the
 						<AutoLink
-							class="goto-link !inline-block"
+							class="text-blue hover:underline focus-visible:underline"
 							to="https://minecraft.wiki/w/Server.properties"
 							target="_blank"
 						>
@@ -47,7 +48,8 @@
 						<!-- Basic Properties -->
 						<!-- [&:not(:has(*:not(:empty)))]:hidden is to hide parent if all children are empty -->
 						<div
-							class="rounded-2xl border border-solid border-surface-5 p-4 pb-2 [&:not(:has(*:not(:empty)))]:hidden"
+							class="card-surface border-surface-5 bg-transparent p-4 pb-2 [&:not(:has(*:not(:empty)))]:hidden"
+							:class="{ 'shadow-none': serverSettings?.isApp.value }"
 						>
 							<div class="flex w-full flex-col gap-1.5">
 								<div v-if="isPropertyVisible('gamemode')" class="flex flex-col gap-2.5 my-1">
@@ -193,7 +195,8 @@
 										{{ group.label }}
 									</h3>
 									<div
-										class="flex flex-col gap-4 rounded-2xl border border-solid border-surface-5 p-4 sm:gap-2"
+										class="card-surface flex flex-col gap-4 border-surface-5 bg-transparent p-4 sm:gap-2"
+										:class="{ 'shadow-none': serverSettings?.isApp.value }"
 									>
 										<template v-for="key in group.properties" :key="key">
 											<div
@@ -257,7 +260,7 @@
 							<div>
 								All other properties can be edited in server.properties via the
 								<AutoLink
-									class="goto-link !inline-block"
+									class="text-blue hover:underline focus-visible:underline"
 									:to="filesTabLink"
 									@click="onFilesTabLinkClick"
 								>

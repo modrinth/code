@@ -3,7 +3,7 @@
 		v-if="editingVersion"
 		value="add-files"
 		:tabs="editTabs"
-		class="mb-5 border border-solid border-surface-5 !shadow-none !drop-shadow-none"
+		class="mb-5 border border-surface-5 !shadow-none !drop-shadow-none"
 		@change="setEditTab"
 	/>
 	<div class="flex w-full flex-col gap-4">
@@ -44,7 +44,7 @@
 
 			<div class="flex flex-col gap-2">
 				<div class="flex flex-col gap-2">
-					<Admonition v-if="hasSupplementaryFiles" type="warning">
+					<Admonition v-if="hasSupplementaryFiles" class="shadow-none" type="warning">
 						{{ formatMessage(messages.addFilesAdmonition) }}
 					</Admonition>
 

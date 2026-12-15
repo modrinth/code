@@ -7,7 +7,11 @@
 		:on-hide="() => backupCreator?.cancelBackup()"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="critical" :header="formatMessage(messages.admonitionHeader)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.admonitionHeader)"
+			>
 				{{
 					visibleItems.length === 1
 						? formatMessage(messages.singleAdmonitionBody, {
@@ -306,7 +310,7 @@ const visibleDependents = ref<ContentDependencyWarningDependent[]>(props.depende
 const visibleItemType = ref(props.itemType)
 const disableDependentsAfterDeleting = ref(false)
 const buttonsDisabled = ref(false)
-const modalContentCardClasses = 'rounded-xl border border-solid border-surface-5 p-4 !bg-surface-2'
+const modalContentCardClasses = 'rounded-xl border border-surface-5 p-4 !bg-surface-2'
 const {
 	showTopFade: showDeletingTopFade,
 	showBottomFade: showDeletingBottomFade,

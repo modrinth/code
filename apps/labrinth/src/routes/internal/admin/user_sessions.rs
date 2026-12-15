@@ -56,9 +56,10 @@ pub async fn revoke_user_sessions(
         .await
         .internal_context("starting database transaction")?;
 
-    let sessions = DBSession::remove_all_for_user(target.id, &mut transaction)
-        .await
-        .internal_context("revoking user sessions")?;
+    let sessions =
+        DBSession::remove_all_for_user(target.id, None, &mut transaction)
+            .await
+            .internal_context("revoking user sessions")?;
 
     let pats =
         DBPersonalAccessToken::remove_all_for_user(target.id, &mut transaction)

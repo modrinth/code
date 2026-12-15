@@ -60,7 +60,7 @@
 					<div
 						v-for="nag in visibleNags"
 						:key="nag.id"
-						class="flex w-[268px] shrink-0 flex-col gap-2.5 rounded-2xl border border-solid border-surface-5 bg-surface-2 p-4"
+						class="card-surface flex w-[268px] shrink-0 flex-col gap-2.5 border-surface-5 bg-surface-2 p-4 shadow-none"
 					>
 						<span class="flex items-start gap-2 font-medium text-contrast">
 							<component
@@ -88,7 +88,7 @@
 							:to="`/${project.project_type}/${project.slug ? project.slug : project.id}/${
 								nag.link.path
 							}`"
-							class="goto-link mt-auto"
+							class="mt-auto inline-flex items-center gap-1 text-blue hover:underline focus-visible:underline"
 						>
 							{{ getFormattedMessage(nag.link.title) }}
 							<ChevronRightIcon aria-hidden="true" class="featured-header-chevron" />
@@ -542,7 +542,7 @@ function getFormattedMessage(message: string | MessageDescriptor, values?: Nag['
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .is-dragging,
 .is-dragging * {
 	cursor: grabbing !important;

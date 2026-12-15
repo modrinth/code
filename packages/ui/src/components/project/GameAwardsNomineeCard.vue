@@ -1,7 +1,7 @@
 <template>
 	<component
 		:is="compact ? 'a' : 'section'"
-		class="game-awards-nominee-card mb-3 flex flex-col gap-2.5 rounded-[var(--radius-lg)] border border-solid p-4 !border-[color:var(--tga-divider)] bg-[image:var(--tga-background)] text-[--tga-meta]"
+		class="card-surface game-awards-nominee-card mb-3 flex flex-col gap-2.5 rounded-[var(--radius-lg)] p-4 !border-[color:var(--tga-divider)] bg-transparent bg-[image:var(--tga-background)] text-[--tga-meta]"
 		:class="
 			compact
 				? 'cursor-pointer no-underline transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tga-accent)]'
@@ -34,7 +34,7 @@
 			</IconButton>
 		</div>
 		<template v-if="!compact">
-			<hr class="w-full border-0 border-t border-solid border-t-[--tga-divider]" />
+			<hr class="w-full border-0 border-t border-t-[--tga-divider]" />
 			<div class="flex flex-col gap-1.5">
 				<h2 :id="titleId" class="m-0 text-lg font-semibold leading-none text-[--tga-heading]">
 					{{ formatMessage(messages.category) }}

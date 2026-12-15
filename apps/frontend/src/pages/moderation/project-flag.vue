@@ -18,7 +18,7 @@
 				{{ formatDate(deployment.deployed_at) }}
 				<template v-if="deployment.deployed_by">
 					by
-					<NuxtLink :to="`/user/${deployment.deployed_by}`" class="text-link">{{
+					<NuxtLink :to="`/user/${deployment.deployed_by}`" class="text-link hover:underline">{{
 						deployment.deployed_by
 					}}</NuxtLink></template
 				>
@@ -113,7 +113,7 @@
 							href="https://rhai.rs/book/language/comments.html"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="w-fit text-sm text-link"
+							class="w-fit text-sm text-link hover:underline"
 						>
 							Rhai reference
 						</a>

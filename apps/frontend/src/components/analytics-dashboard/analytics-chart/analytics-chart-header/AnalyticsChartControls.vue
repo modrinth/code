@@ -6,8 +6,7 @@
 		@open="isControlsMenuOpen = true"
 		@close="isControlsMenuOpen = false"
 	>
-		<button
-			type="button"
+		<Button
 			:aria-expanded="isControlsMenuOpen"
 			:aria-controls="controlsMenuId"
 			:aria-label="
@@ -15,10 +14,9 @@
 					activeCount: activeControlCountLabel,
 				})
 			"
-			class="btn-dropdown-animation inline-flex min-h-5 cursor-pointer items-center justify-between gap-2 rounded-xl border-0 bg-surface-4 px-3 py-2 text-left text-sm font-semibold text-button-text shadow-none transition-all duration-200 hover:brightness-[115%] focus-visible:brightness-[115%] active:brightness-[115%]"
 		>
-			<Settings2Icon class="size-4 text-secondary" aria-hidden="true" />
-			<span class="leading-tight text-primary">
+			<Settings2Icon aria-hidden="true" />
+			<span>
 				{{ formatMessage(analyticsChartMessages.controlsButton) }}
 			</span>
 			<span
@@ -28,11 +26,11 @@
 				{{ activeControlCount }}
 			</span>
 			<DropdownIcon
-				class="size-4 text-secondary transition-transform duration-[125ms] ease-in-out"
+				class="transition-transform duration-[125ms] ease-in-out"
 				:class="{ 'rotate-180': isControlsMenuOpen }"
 				aria-hidden="true"
 			/>
-		</button>
+		</Button>
 		<template #popper>
 			<div
 				:id="controlsMenuId"
@@ -55,7 +53,7 @@
 
 				<div
 					v-if="hasDisplayControls"
-					class="flex flex-col gap-1 border-0 border-t border-solid border-surface-4 px-3 py-2.5"
+					class="flex flex-col gap-1 border-0 border-t border-surface-4 px-3 py-2.5"
 				>
 					<div class="mb-0.5 text-xs font-semibold text-secondary">
 						{{ formatMessage(analyticsChartMessages.displayControls) }}
@@ -95,9 +93,7 @@
 					</div>
 				</div>
 
-				<div
-					class="flex flex-col gap-1 border-0 border-t border-solid border-surface-4 px-3 py-2.5"
-				>
+				<div class="flex flex-col gap-1 border-0 border-t border-surface-4 px-3 py-2.5">
 					<div class="mb-0.5 text-xs font-semibold text-secondary">
 						{{ formatMessage(analyticsChartMessages.annotations) }}
 					</div>
@@ -159,7 +155,7 @@ import {
 	Settings2Icon,
 	TagCategoryFlagIcon,
 } from '@modrinth/assets'
-import { FloatingMenu, Toggle, useVIntl } from '@modrinth/ui'
+import { Button, FloatingMenu, Toggle, useVIntl } from '@modrinth/ui'
 
 import { analyticsChartMessages, analyticsMessages } from '../../analytics-messages'
 

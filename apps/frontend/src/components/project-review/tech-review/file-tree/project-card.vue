@@ -135,7 +135,7 @@ const options = computed<ButtonMenuOption[]>(() => [
 	<section
 		v-if="project"
 		aria-label="Project overview"
-		class="max-h-[35%] min-h-0 shrink-0 overflow-y-auto border-0 border-t border-solid border-surface-3 pr-2 pt-1.5"
+		class="max-h-[35%] min-h-0 shrink-0 overflow-y-auto border-0 border-t border-surface-3 pr-2 pt-1.5"
 	>
 		<div>
 			<div class="flex min-w-0 items-center gap-1.5">
@@ -189,7 +189,7 @@ const options = computed<ButtonMenuOption[]>(() => [
 				</div>
 			</div>
 
-			<hr class="my-1.5 border-0 border-t border-solid border-surface-3" />
+			<hr class="my-1.5 border-0 border-t border-surface-3" />
 			<p v-if="membersLoading" role="status" class="mb-0 mt-2 text-xs text-secondary">
 				Loading members...
 			</p>
@@ -207,7 +207,7 @@ const options = computed<ButtonMenuOption[]>(() => [
 			<section
 				v-if="activeDisclosures.length"
 				aria-label="Project disclosures"
-				class="mt-1.5 border-0 border-t border-solid border-surface-3 pl-1 pt-1.5"
+				class="mt-1.5 border-0 border-t border-surface-3 pl-1 pt-1.5"
 			>
 				<ul class="m-0 flex list-none flex-wrap gap-x-2 gap-y-0.5 p-0">
 					<li v-for="disclosure in activeDisclosures" :key="disclosure.type">

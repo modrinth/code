@@ -1,11 +1,10 @@
 name: labrinth
 services:
   postgres_db:
-    # staging/prod Labrinth are currently using this version of Postgres
-    image: postgres:15-alpine
+    image: postgres:19-trixie
     container_name: labrinth-postgres
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
     ports:
       - '127.0.0.1:5432:5432'
     environment:
@@ -19,10 +18,10 @@ services:
       timeout: 5s
       retries: 3
   postgres_minecraft_meta:
-    image: postgres:15-alpine
+    image: postgres:19-trixie
     container_name: labrinth-postgres-minecraft-meta
     volumes:
-      - db-launcher-meta-data:/var/lib/postgresql/data
+      - db-launcher-meta-data:/var/lib/postgresql
     ports:
       - '127.0.0.1:5433:5432'
     environment:

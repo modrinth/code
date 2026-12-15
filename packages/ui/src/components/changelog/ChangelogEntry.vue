@@ -2,7 +2,7 @@
 	<div>
 		<div class="flex items-center gap-4">
 			<div
-				class="h-4 w-4 rounded-full border-2 border-solid border-button-border"
+				class="h-4 w-4 rounded-full border-2 border-button-border"
 				:class="recent || first ? 'bg-brand' : 'bg-button-bg'"
 			/>
 			<div class="flex flex-wrap items-center gap-2">
@@ -35,7 +35,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="ml-8 mt-3 rounded-2xl bg-bg-raised px-4 py-3">
+		<div class="card-surface border-0 ml-8 mt-3 bg-bg-raised px-4 py-3">
 			<div class="changelog-body" v-html="renderHighlightedString(entry.body)" />
 		</div>
 	</div>
@@ -103,7 +103,7 @@ const messages = defineMessages({
 	},
 })
 </script>
-<style lang="scss" scoped>
+<style scoped>
 :deep(.changelog-body) {
 	line-height: 1.4;
 	word-break: break-word;
@@ -153,7 +153,7 @@ const messages = defineMessages({
 		margin: 0;
 	}
 
-	* + p {
+	& * + p {
 		margin-top: 0.5rem;
 	}
 
@@ -161,11 +161,11 @@ const messages = defineMessages({
 		margin-top: 0.5rem;
 	}
 
-	* + h3 {
+	& * + h3 {
 		margin-top: 0.75rem;
 	}
 
-	* + li {
+	& * + li {
 		margin-top: 0.5rem;
 	}
 

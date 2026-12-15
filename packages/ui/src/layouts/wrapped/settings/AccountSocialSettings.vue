@@ -97,7 +97,7 @@
 				</ul>
 			</div>
 
-			<div class="relative overflow-hidden rounded-2xl border border-solid border-surface-4">
+			<div class="card-surface relative overflow-hidden bg-transparent shadow-none">
 				<Transition
 					enter-active-class="transition-all duration-200 ease-out"
 					enter-from-class="opacity-0 max-h-0"
@@ -118,7 +118,7 @@
 					@scroll="checkScrollState"
 				>
 					<Table
-						class="!rounded-none !border-0"
+						class="!rounded-none !border-0 shadow-none"
 						:columns="columns"
 						:data="blockedUsers"
 						row-key="id"

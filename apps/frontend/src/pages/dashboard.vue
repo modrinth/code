@@ -55,6 +55,7 @@
 					{{
 						formatMessage(messages.discordRoleBannerBody, {
 							roles: eligibleDiscordRolesLabel,
+							count: eligibleDiscordRoles.length,
 						})
 					}}
 				</div>
@@ -88,6 +89,7 @@ import {
 	commonMessages,
 	defineMessages,
 	injectModrinthClient,
+	injectUserPreferences,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
@@ -97,7 +99,8 @@ import NavStack from '~/components/ui/NavStack.vue'
 
 const auth = (await useAuth()) as Ref<{ user: Labrinth.Users.v3.User | null }>
 const client = injectModrinthClient()
-const dismissedDiscordRoleBannerUsers = useLocalStorage<string[]>(
+const { preferences, updatePreferences } = injectUserPreferences()
+const legacyDismissedDiscordRoleBannerUsers = useLocalStorage<string[]>(
 	'dashboard-discord-role-banner-dismissed-users',
 	[],
 )
@@ -148,7 +151,7 @@ const messages = defineMessages({
 	discordRoleBannerBody: {
 		id: 'dashboard.discord-roles.banner.body',
 		defaultMessage:
-			"You're eligible for {roles}. Link your Discord account through Modrinth and we'll sync them automatically.",
+			"You're eligible for the {roles} {count, plural, one {role} other {roles}} on Discord. Link your Discord account through Modrinth and we'll sync {count, plural, one {it} other {them}} automatically.",
 	},
 	discordRoleBannerCta: {
 		id: 'dashboard.discord-roles.banner.cta',
@@ -178,19 +181,31 @@ useSeoMeta({
 
 const route = useNativeRoute()
 
+const hasDismissedDiscordRoleBanner = computed(
+	() => preferences.value?.dismissals?.discord_role_banner,
+)
+const hasLegacyDiscordRoleBannerDismissal = computed(() =>
+	legacyDismissedDiscordRoleBannerUsers.value.includes(auth.value.user?.id ?? ''),
+)
+const canShowDiscordRoleBanner = computed(
+	() => hasDismissedDiscordRoleBanner.value === false && !hasLegacyDiscordRoleBannerDismissal.value,
+)
+
 const { data: projects } = useQuery({
 	queryKey: computed(() => ['dashboard-discord-role-eligibility', auth.value.user?.id, 'projects']),
 	queryFn: () => {
 		const userId = auth.value.user?.id
 		if (!userId) return []
 
-		return client.labrinth.users_v2.getProjects(userId)
+		return client.labrinth.users_v3.getProjects(userId)
 	},
-	enabled: computed(() => !!auth.value.user?.id),
+	enabled: computed(() => !!auth.value.user?.id && canShowDiscordRoleBanner.value),
 })
 
-const totalProjectDownloads = computed(() =>
-	(projects.value ?? []).reduce((total, project) => total + (project.downloads ?? 0), 0),
+const totalPublicProjectDownloads = computed(() =>
+	(projects.value ?? [])
+		.filter((project) => project.visibility === 'public' && project.review_outcome === 'approved')
+		.reduce((total, project) => total + (project.downloads ?? 0), 0),
 )
 
 const eligibleDiscordRoles = computed(() => {
@@ -200,11 +215,11 @@ const eligibleDiscordRoles = computed(() => {
 		roles.push(formatMessage(messages.discordRolePride))
 	}
 
-	if (totalProjectDownloads.value >= 20_000) {
+	if (totalPublicProjectDownloads.value > 20_000) {
 		roles.push(formatMessage(messages.discordRoleCreator))
 	}
 
-	if (totalProjectDownloads.value >= 1_000_000) {
+	if (totalPublicProjectDownloads.value >= 1_000_000) {
 		roles.push(formatMessage(messages.discordRoleBigCreator))
 	}
 
@@ -220,17 +235,38 @@ const eligibleDiscordRolesLabel = computed(() =>
 	roleListFormatter.format(eligibleDiscordRoles.value),
 )
 
-const hasDismissedDiscordRoleBanner = computed(() =>
-	dismissedDiscordRoleBannerUsers.value.includes(auth.value.user?.id ?? ''),
-)
 const showDiscordRoleBanner = computed(
-	() => eligibleDiscordRoles.value.length > 0 && !hasDismissedDiscordRoleBanner.value,
+	() => canShowDiscordRoleBanner.value && eligibleDiscordRoles.value.length > 0,
 )
 
 function dismissDiscordRoleBanner() {
-	const userId = auth.value.user?.id
-	if (!userId || dismissedDiscordRoleBannerUsers.value.includes(userId)) return
-
-	dismissedDiscordRoleBannerUsers.value = [...dismissedDiscordRoleBannerUsers.value, userId]
+	void updatePreferences({ dismissals: { discord_role_banner: true } }).catch(() => undefined)
 }
+
+function forgetLegacyDiscordRoleBannerDismissal(userId: string) {
+	legacyDismissedDiscordRoleBannerUsers.value = legacyDismissedDiscordRoleBannerUsers.value.filter(
+		(id) => id !== userId,
+	)
+}
+
+let isMigratingLegacyDiscordRoleBannerDismissal = false
+
+watch(
+	[() => auth.value.user?.id, hasDismissedDiscordRoleBanner, hasLegacyDiscordRoleBannerDismissal],
+	([userId, dismissed, hasLegacyDismissal]) => {
+		if (!userId || dismissed === undefined || !hasLegacyDismissal) return
+		if (isMigratingLegacyDiscordRoleBannerDismissal) return
+
+		if (dismissed) {
+			forgetLegacyDiscordRoleBannerDismissal(userId)
+			return
+		}
+
+		isMigratingLegacyDiscordRoleBannerDismissal = true
+		void updatePreferences({ dismissals: { discord_role_banner: true } })
+			.then(() => forgetLegacyDiscordRoleBannerDismissal(userId))
+			.catch(() => undefined)
+	},
+	{ immediate: true },
+)
 </script>

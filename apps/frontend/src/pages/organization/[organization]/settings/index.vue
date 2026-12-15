@@ -7,6 +7,7 @@ import {
 	FileButton,
 	injectNotificationManager,
 	Input,
+	SettingsOptionCard,
 	Textarea,
 	UnsavedChangesPopup,
 	useGlobals,
@@ -201,16 +202,17 @@ const onDeleteOrganization = useClientTry(async () => {
 			<label for="project-slug">
 				<span class="label__title">URL</span>
 			</label>
-			<div class="text-input-wrapper">
-				<div class="text-input-wrapper__before">https://modrinth.com/organization/</div>
-				<Input
-					id="project-slug"
-					v-model="current.slug"
-					:maxlength="64"
-					autocomplete="off"
-					:disabled="!hasPermission"
-				/>
-			</div>
+			<Input
+				id="project-slug"
+				v-model="current.slug"
+				:maxlength="64"
+				class="w-full"
+				type="text"
+				autocomplete="off"
+				:disabled="!hasPermission"
+			>
+				<template #prefix>https://modrinth.com/organization/</template>
+			</Input>
 
 			<label for="project-summary">
 				<span class="label__title">Summary</span>
@@ -223,20 +225,20 @@ const onDeleteOrganization = useClientTry(async () => {
 				resize="vertical"
 			/>
 		</div>
-		<div class="universal-card">
-			<div class="label">
-				<h3>
-					<span class="label__title size-card-header">Delete organization</span>
-				</h3>
-			</div>
-			<p>
-				Deleting your organization will transfer all of its projects to the organization owner. This
-				action cannot be undone.
-			</p>
-			<Button type="colored" color="red" @click="() => $refs.modal_deletion.show()">
-				<TrashIcon />
-				Delete organization
-			</Button>
+		<div class="mt-6 flex flex-col gap-4">
+			<h2 class="m-0 text-2xl font-semibold">Danger zone</h2>
+			<SettingsOptionCard title="Delete organization">
+				<p>
+					Deleting your organization will transfer all of its projects to the organization owner.
+					This action cannot be undone.
+				</p>
+				<template #actions>
+					<Button type="colored" color="red" @click="() => $refs.modal_deletion.show()">
+						<TrashIcon aria-hidden="true" />
+						Delete organization
+					</Button>
+				</template>
+			</SettingsOptionCard>
 		</div>
 		<UnsavedChangesPopup
 			:original="originalState"

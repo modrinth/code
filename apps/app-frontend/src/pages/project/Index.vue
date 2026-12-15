@@ -55,7 +55,7 @@
 		<div class="flex flex-col gap-4 p-6">
 			<div
 				v-if="projectInstallContext"
-				class="sticky top-0 z-20 -mx-6 -mt-6 rounded-tl-[--radius-xl] border-0 border-b border-solid bg-surface-1 px-6 py-4 border-surface-5"
+				class="sticky top-0 z-20 -mx-6 -mt-6 rounded-tl-[--radius-xl] border-0 border-b bg-surface-1 px-6 py-4 border-surface-5"
 			>
 				<BrowseInstallHeader :install-context="projectHeaderInstallContext" />
 			</div>
@@ -71,7 +71,7 @@
 					v-else
 					:project="data"
 					:project-v3="projectV3"
-					:show-status-badge="data.status !== 'approved'"
+					:status-badge="data.status !== 'approved' ? projectV3?.status : undefined"
 					@contextmenu.prevent.stop="handleRightClick"
 					@category="(category) => router.push(`${projectSearchUrl}?f=categories:${category}`)"
 				>
@@ -1016,7 +1016,7 @@ const openProjectLink = (project) => openUrl(getProjectLink(project))
 const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLink(project))
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .root-container {
 	display: flex;
 	flex-direction: row;
@@ -1143,7 +1143,7 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 			svg,
 			img,
 			span {
-				color: var(--color-heading);
+				color: var(--color-base);
 			}
 		}
 
@@ -1168,12 +1168,12 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 	width: 1rem;
 	margin-right: -1rem;
 
-	:deep(svg) {
+	& :deep(svg) {
 		color: var(--color-contrast);
 	}
 }
 
 .project-sidebar-section {
-	@apply p-4 flex flex-col gap-2 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid;
+	@apply p-4 flex flex-col gap-2 border-0 border-b border-[--brand-gradient-border];
 }
 </style>

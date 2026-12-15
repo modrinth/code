@@ -8,6 +8,12 @@ export type DarkTheme = (typeof DarkThemes)[number]
 
 export type Theme = LightTheme | DarkTheme
 
+export function getThemeOptions(developerMode: boolean, currentTheme: Theme | 'system') {
+	return ['system' as const, ...LightThemes, ...DarkThemes].filter(
+		(theme) => theme !== 'retro' || developerMode || currentTheme === 'retro',
+	)
+}
+
 export function isLightTheme(theme: Theme | (string & Record<never, never>)): theme is LightTheme {
 	return LightThemes.includes(theme as any)
 }

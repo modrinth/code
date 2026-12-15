@@ -54,7 +54,7 @@ useSeoMeta({
 		<div
 			v-for="flag in filteredFlags"
 			:key="`flag-${flag}`"
-			class="flex flex-row flex-wrap items-center gap-2 rounded-2xl bg-bg-raised p-4"
+			class="card-surface flex flex-row flex-wrap items-center gap-2 p-4"
 		>
 			<label :for="`toggle-${flag}`" class="flex-1">
 				<span class="block font-semibold capitalize">

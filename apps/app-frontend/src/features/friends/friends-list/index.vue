@@ -303,7 +303,7 @@ const messages = defineMessages({
 				:placeholder="formatMessage(messages.searchFriends)"
 				clearable
 				input-class="!text-primary !placeholder:text-primary"
-				wrapper-class="flex-1 !border-button-bg [&>span:first-child]:!text-primary [&>span:first-child]:!opacity-100"
+				wrapper-class="flex-1 !border-surface-5 [&>span:first-child]:!text-primary [&>span:first-child]:!opacity-100"
 				@keyup.esc="search = ''"
 			/>
 		</template>

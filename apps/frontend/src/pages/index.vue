@@ -128,11 +128,10 @@
 									</DropdownSelect>
 								</div>
 							</div>
-							<div class="results display-mode--list">
+							<div class="results flex flex-col">
 								<ProjectCard
 									v-for="result in searchProjects"
 									:key="result.project_id"
-									class="gradient-border"
 									:link="`/${result.project_type}/${result.slug ? result.slug : result.project_id}`"
 									:title="result.title"
 									:author="{
@@ -174,22 +173,30 @@
 							<h3>{{ formatMessage(commonMessages.notificationsLabel) }}</h3>
 							<div class="notifications">
 								<nuxt-link
-									v-for="(notification, index) in notifications"
-									:key="index"
-									:to="`/${notification.project_type}/${notification.slug}`"
-									:title="notification.title"
+									v-for="notification in notifications"
+									:key="notification.version.id"
+									:to="`/${notification.project.project_type}/${notification.project.slug}`"
+									:title="notification.project.title"
 									class="notification gradient-border"
 								>
-									<Avatar size="md" :src="notification.icon_url" :alt="notification.title" />
+									<Avatar
+										size="md"
+										:src="notification.project.icon_url"
+										:alt="notification.project.title"
+									/>
 									<div>
 										<span class="notif-header">
-											{{ formatMessage(messages.hasBeenUpdated, { title: notification.title }) }}
+											{{
+												formatMessage(messages.hasBeenUpdated, {
+													title: notification.project.title,
+												})
+											}}
 										</span>
 										<p class="notif-desc">
 											{{
 												formatMessage(messages.versionReleased, {
-													version: ['1.1.2', '1.0.3', '15.1'][index],
-													gameVersion: notification.versions[notification.versions.length - 1],
+													version: notification.version.version_number,
+													gameVersion: notification.gameVersion,
 												})
 											}}
 										</p>
@@ -198,7 +205,7 @@
 											<span>
 												{{
 													formatMessage(messages.receivedTime, {
-														time: formatRelativeTime(notification.date_modified),
+														time: formatRelativeTime(notification.version.date_published),
 													})
 												}}
 											</span>
@@ -474,7 +481,7 @@ const formatRelativeTime = useRelativeTime()
 const { formatMessage } = useVIntl()
 const { labrinth } = injectModrinthClient()
 
-const searchQuery = ref('leave')
+const searchQuery = ref('create')
 const sortType = ref('relevance')
 const sortOptions = ['relevance', 'downloads', 'follows', 'updated', 'newest']
 
@@ -494,7 +501,17 @@ const rows = ref(
 		: undefined,
 )
 
-const notifications = ref(homePageNotifs?.hits ?? [])
+const projectsById = new Map((homePageProjects ?? []).map((project) => [project.id, project]))
+const notifications = (Array.isArray(homePageNotifs) ? homePageNotifs : []).flatMap((version) => {
+	const project = projectsById.get(version.project_id)
+	if (!project) return []
+
+	const gameVersions = version.game_versions?.length ? version.game_versions : project.game_versions
+	const gameVersion = gameVersions?.[gameVersions.length - 1]
+	if (!gameVersion) return []
+
+	return [{ project, version, gameVersion }]
+})
 const searchProjects = ref(homePageSearch?.hits ?? [])
 
 async function updateSearchProjects() {
@@ -719,7 +736,7 @@ const creatorFeatureMessages = defineMessages({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .landing-hero {
 	background-image: var(--landing-maze-bg);
 	background-size: cover;
@@ -813,27 +830,9 @@ const creatorFeatureMessages = defineMessages({
 					animation-play-state: paused !important;
 				}
 
-				@keyframes scroll {
-					from {
-						transform: translateX(0);
-					}
-					to {
-						transform: translateX(calc(-100%));
-					}
-				}
-
 				&.offset {
 					animation: scroll-inverse 40s linear infinite;
 					transform: translateX(-100%);
-
-					@keyframes scroll-inverse {
-						from {
-							transform: translateX(calc(-100%));
-						}
-						to {
-							transform: translateX(calc(0%));
-						}
-					}
 				}
 			}
 
@@ -849,7 +848,7 @@ const creatorFeatureMessages = defineMessages({
 				transition:
 					background 0.5s ease-in-out,
 					transform 0.05s ease-in-out;
-				// Removed due to lag on mobile :(
+				/* Removed due to lag on mobile :( */
 
 				&:hover {
 					z-index: -2;
@@ -953,7 +952,7 @@ const creatorFeatureMessages = defineMessages({
 				max-width: 35rem;
 				background: var(--landing-blob-gradient);
 				box-shadow: var(--landing-blob-shadow);
-				// backdrop-filter: blur(6px);
+				/* backdrop-filter: blur(6px); */
 				background-blend-mode: multiply;
 				padding: 1rem;
 				z-index: 1;
@@ -974,6 +973,12 @@ const creatorFeatureMessages = defineMessages({
 
 				.demo-search {
 					height: max-content;
+					--color-button-bg: var(--brand-gradient-button);
+					--color-button-bg-hover: var(--brand-gradient-border);
+					--surface-4: var(--brand-gradient-button);
+					--surface-5: var(--brand-gradient-border);
+					--color-divider: var(--brand-gradient-border);
+					--color-divider-dark: var(--brand-gradient-border);
 
 					.search-controls {
 						display: flex;
@@ -981,20 +986,9 @@ const creatorFeatureMessages = defineMessages({
 						margin-bottom: 1rem;
 						gap: 0.5rem;
 
-						.iconified-input {
-							width: 100%;
-
-							svg {
-								opacity: 1;
-								color: var(--color-button-text-active);
-							}
-
-							input {
-								box-shadow:
-									inset 0 0 0 transparent,
-									0 0 0 0.25rem var(--color-brand-shadow);
-								color: var(--color-button-text-active);
-							}
+						& :deep(.selected) {
+							border: 1px solid var(--surface-5);
+							box-shadow: none;
 						}
 
 						.sort-by {
@@ -1009,21 +1003,43 @@ const creatorFeatureMessages = defineMessages({
 						flex-direction: column;
 						gap: 1rem;
 
-						.small-mode {
-							background: var(--landing-card-bg);
+						& :deep(.grid-project-card-list) {
+							position: relative;
+							isolation: isolate;
+							background-color: var(--landing-card-bg);
+							border: none;
+							border-radius: 1rem;
 							box-shadow: var(--landing-card-shadow);
-							background-blend-mode: multiply;
-							// backdrop-filter: blur(4px);
+
+							&::before {
+								content: '';
+								position: absolute;
+								inset: 0;
+								padding: 1px;
+								z-index: -1;
+								border-radius: inherit;
+								background: var(--landing-border-gradient);
+								pointer-events: none;
+
+								-webkit-mask:
+									linear-gradient(#fff 0 0) content-box,
+									linear-gradient(#fff 0 0);
+								mask:
+									linear-gradient(#fff 0 0) content-box,
+									linear-gradient(#fff 0 0);
+								-webkit-mask-composite: xor;
+								mask-composite: exclude;
+							}
 						}
 
 						@media screen and (max-width: 450px) {
-							.small-mode:nth-child(n + 2) {
+							& > :nth-child(n + 2) {
 								display: none;
 							}
 						}
 
 						@media screen and (max-width: 500px) {
-							.small-mode:nth-child(n + 3) {
+							& > :nth-child(n + 3) {
 								display: none;
 							}
 						}
@@ -1101,7 +1117,7 @@ const creatorFeatureMessages = defineMessages({
 							align-items: center;
 							background: var(--landing-card-bg);
 							box-shadow: var(--landing-card-shadow);
-							//backdrop-filter: blur(4px);
+							/*backdrop-filter: blur(4px); */
 							margin: 0 auto;
 
 							img,
@@ -1325,39 +1341,57 @@ const creatorFeatureMessages = defineMessages({
 			animation-play-state: paused !important;
 		}
 	}
+}
 
-	@keyframes slide {
-		0%,
-		12.5% {
-			top: 0;
-		}
-		14.3%,
-		26.8% {
-			top: -1.2em;
-		}
-		28.6%,
-		41.1% {
-			top: -2.4em;
-		}
-		42.9%,
-		55.4% {
-			top: -3.6em;
-		}
-		57.2%,
-		69.7% {
-			top: -4.8em;
-		}
-		71.5%,
-		84% {
-			top: -6em;
-		}
-		85.8%,
-		98.3% {
-			top: -7.2em;
-		}
-		100% {
-			top: -8.4em;
-		}
+@keyframes scroll {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(calc(-100%));
+	}
+}
+
+@keyframes scroll-inverse {
+	from {
+		transform: translateX(calc(-100%));
+	}
+	to {
+		transform: translateX(calc(0%));
+	}
+}
+
+@keyframes slide {
+	0%,
+	12.5% {
+		top: 0;
+	}
+	14.3%,
+	26.8% {
+		top: -1.2em;
+	}
+	28.6%,
+	41.1% {
+		top: -2.4em;
+	}
+	42.9%,
+	55.4% {
+		top: -3.6em;
+	}
+	57.2%,
+	69.7% {
+		top: -4.8em;
+	}
+	71.5%,
+	84% {
+		top: -6em;
+	}
+	85.8%,
+	98.3% {
+		top: -7.2em;
+	}
+	100% {
+		top: -8.4em;
 	}
 }
 

@@ -837,7 +837,7 @@
     "message": "使用通行密钥登录"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "上次登录使用的是 {method, select, password {密码} passkey {通行密钥} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }。"
+    "message": "你上次使用{method, select, password {密码} passkey {通行密钥} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }登入。"
   },
   "auth.reauthenticate.page-title": {
     "message": "重新身份验证"
@@ -849,7 +849,7 @@
     "message": "使用 {provider} 登录"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} 需要重新进行身份验证。"
+    "message": "以 {name} 登入以继续"
   },
   "auth.reset-password.method-choice.action": {
     "message": "发送密码重置邮件"
@@ -3722,6 +3722,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "你的项目已被 Modrinth 工作人员{status, select, rejected {退回} withheld {暂缓} other {{status}}} 。在多数情况下，你可在处理工作人员反馈后重新提交审核。"
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "您的提交已被撤回。"
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "你必须完成发布前检查单中必需的步骤！"
   },
@@ -4136,6 +4139,15 @@
   "project.moderation.title": {
     "message": "审核"
   },
+  "project.moderation.withdraw.button": {
+    "message": "从审核中退出"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "如果你的项目尚未准备好，或者你不再想要审查它，你可以从审核队列中撤回它。 当你再次提交你的项目时，你将不会在审核队列中保留你当前的位置。"
+  },
+  "project.moderation.withdraw.title": {
+    "message": "将此项目从审核中退出？"
+  },
   "project.modpack-archive-warning.description": {
     "message": "导入此 .mrpack 可能会出错。"
   },
@@ -4403,53 +4415,11 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "在添加披露前上传版本"
   },
+  "project.settings.editing-generic-project": {
+    "message": "正在编辑项目"
+  },
   "project.settings.editing-project": {
     "message": "编辑 {projectType} 项目"
-  },
-  "project.settings.general.name.description": {
-    "message": "请勿添加前缀、后缀、括号内容或附加说明——仅填写项目实际名称。"
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "例：Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "例：Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "例：Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "例：Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "例：Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "名称"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "一句话总结你的项目。"
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "例：Overhauls game progression to revolve around the Nether。"
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "例：Adds wearable construction gear。"
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "例：Adds realistic mineshaft-building mechanics。"
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "例：Improves how Nether portals link to each other。"
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "例：Adds powerful boss versions of the normal mobs to encounter in the night。"
-  },
-  "project.settings.general.tagline.title": {
-    "message": "概要"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "保留所有权利/无许可证"
@@ -5723,18 +5693,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "尽管名字如此，这个应用与Modrinth没有任何关联。"
   },
-  "settings.billing.charges.description": {
-    "message": "您过去所有支付给Modrinth账户的款项都将列在这里："
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal 服务器试用"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hostings"
-  },
   "settings.billing.charges.title": {
     "message": "过去费用"
   },
@@ -5761,9 +5719,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "福利"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "切换为年费支付，每年可节省{amount}！"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "你已取消订阅。"
@@ -5809,9 +5764,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "添加支付方式"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "查看更改历史记录"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "设为主要支付方式"
@@ -5902,15 +5854,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "订阅"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "即将切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "切换至{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "每月账单将为你每年额外增加 {amount}"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "将于{date}切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}计费周期"
@@ -6268,6 +6211,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "重新打开了对话消息。"
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "该项目已经撤销。"
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinth 的最新消息"

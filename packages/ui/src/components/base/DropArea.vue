@@ -102,7 +102,7 @@ onMounted(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .drop-area {
 	position: fixed;
 	top: 0;

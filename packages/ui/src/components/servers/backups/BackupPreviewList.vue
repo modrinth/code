@@ -38,7 +38,12 @@ onMounted(forceCheck)
 				class="flex max-h-[240px] flex-col gap-2 overflow-y-auto"
 				@scroll="checkScrollState"
 			>
-				<BackupItem v-for="backup in backups" :key="backup.id" :backup="backup" />
+				<BackupItem
+					v-for="backup in backups"
+					:key="backup.id"
+					class="shadow-none"
+					:backup="backup"
+				/>
 			</div>
 			<Transition
 				enter-active-class="transition-all duration-200 ease-out"

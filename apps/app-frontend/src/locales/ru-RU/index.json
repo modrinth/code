@@ -465,7 +465,7 @@
     "message": "Покажите кнопку на левой части панели для просмотра скриншотов всех ваших экземпляров."
   },
   "app.features-settings.show-all-screenshots.title": {
-    "message": "Показать все скриншоты в боковой панели"
+    "message": "Все скриншоты в боковой панели"
   },
   "app.features-settings.show-files-tab.title": {
     "message": "Показывать вкладку файлов в сборках"
@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Недавнее"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Посмотреть сборку"
-  },
   "app.hosting.update-required.description": {
     "message": "Обновитесь, чтобы использовать Modrinth Hosting через Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Запуск процессоров загрузчика"
   },
-  "app.instance.action.add-content": {
-    "message": "Добавить контент"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Копировать путь"
-  },
   "app.instance.action.edit": {
     "message": "Изменить"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Открыть папку"
   },
   "app.instance.action.play": {
     "message": "Играть"
@@ -1064,9 +1052,6 @@
   "app.library.actions.label": {
     "message": "Действия в библиотеке"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Новая сборка"
-  },
   "app.library.filter.add": {
     "message": "Добавить фильтр"
   },
@@ -1238,9 +1223,6 @@
   "app.library.instance-hidden.title": {
     "message": "Скрыто из библиотеки"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Добавить контент"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Добавить в избранное"
   },
@@ -1282,9 +1264,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Закрыть доступ и выйти"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Посмотреть сборку"
   },
   "app.library.instance.actions.label": {
     "message": "Действия со сборкой"
@@ -1481,6 +1460,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Файлы, не опубликованные на Modrinth, не проходят проверку."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Установить в песочнице"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Сборка"
   },
@@ -1540,6 +1522,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Требуется обновление"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "Обновите <name>{name}</name> до последней версии, чтобы запустить игру."
   },
   "app.nav.add-account": {
     "message": "Добавить аккаунт"
@@ -1652,14 +1637,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Потяните для изменения размера"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Сборка заблокирована"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Недавние сборки"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Посмотреть сборку"
   },
   "app.restarting": {
     "message": "Перезапуск..."
@@ -2094,7 +2073,7 @@
     "message": "В простое"
   },
   "app.settings.game-options.compatibility.none": {
-    "message": "Некоторые из ваших сборок не могут использовать эту настройку"
+    "message": "Некоторые сборки не могут использовать эту настройку"
   },
   "app.settings.game-options.compatibility.reason.launcher-controlled": {
     "message": "Данный параметр может быть изменен настройками запуска Modrinth."
@@ -2271,7 +2250,7 @@
     "message": "Изменение курсора"
   },
   "app.settings.game-options.setting.allow-server-listing.description": {
-    "message": "Разрешить отображать имя игрока в списке серверов."
+    "message": "Отображение имени игрока в списке серверов."
   },
   "app.settings.game-options.setting.allow-server-listing.label": {
     "message": "Показывать в списках"
@@ -2451,13 +2430,13 @@
     "message": "Профиль"
   },
   "app.settings.game-options.setting.gui-scale.description": {
-    "message": "Размер игрового интерфейса и HUD."
+    "message": "Размер игрового интерфейса."
   },
   "app.settings.game-options.setting.gui-scale.label": {
     "message": "Интерфейс"
   },
   "app.settings.game-options.setting.hat.description": {
-    "message": "Отображать слой шапки на скине."
+    "message": "Отображать второй слой головы на скине."
   },
   "app.settings.game-options.setting.hat.label": {
     "message": "Головной убор"
@@ -2511,7 +2490,7 @@
     "message": "Инверсия оси мыши Y"
   },
   "app.settings.game-options.setting.jacket.description": {
-    "message": "Отображать слой куртки на скине."
+    "message": "Отображать второй слой торса на скине."
   },
   "app.settings.game-options.setting.jacket.label": {
     "message": "Куртка"
@@ -3140,6 +3119,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Лишний"
   },
+  "app.settings.sandbox.description": {
+    "message": "Запустите сборку в песочнице для ограничения доступа модов."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Отключить песочницу"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Если кто-то или мод просит отключить песочницу, это может быть попытка получить ваши данные. Перед отключением убедитесь, что понимаете риски ниже."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Отключить песочницу?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "По вопросам <support>обращайтесь в поддержку</support> или прочитайте <article>справочную статью</article>."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Кто-то может получить доступ к аккаунту, притворяться вами или заблокировать доступ."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Украсть аккаунт Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Ваши документы, фото и другие файлы будут украдены или стёрты."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Читать, изменять или удалять файлы"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Ваш Discord, пароли в браузере и банковские данные будут украдены."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Украсть пароли и логины"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Вредоносный мод может:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Чтение папки документов"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Позволяет модам читать файлы из папки «Документы»."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Чтение папки загрузок"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Позволяет модам читать файлы из папки «Загрузки»."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Доступ к другим папкам"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Добавить"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Выбрать папку"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Позволяет модам читать и изменять выбранные файлы. Добавляйте только те папки, к которым нестрашно предоставить доступ."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Путь к папке..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "Песочница изолирует Minecraft, ограничивая модам доступ системными файлами, .minecraft и разрешённым ниже. Некоторые моды могут не работать из-за ограничений доступа песочницы. <link>Подробнее</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Запустить сборку в песочнице для ограничения доступа модов."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Сборка песочницы"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Доступ к сети"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Позволяет подключаться к интернету, серверам и онлайн-сервисам."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Настройки песочницы"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Сборки песочницы"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "Изоляция недоступна на этой системе, поэтому сборки, которым требуется песочница, не запустятся: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Предустановки игры"
   },
@@ -3231,7 +3297,7 @@
     "message": "Изменить настройки игры"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Загружены последние настройки. Проверьте изменения, затем сохраните ещё раз."
+    "message": "Загружены последние настройки. Проверьте изменения и повторите попытку."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Настройки изменились где-то ещё"
@@ -3388,6 +3454,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "Ресурсы"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "Изоляция"
   },
   "app.settings.tabs.syncing": {
     "message": "Синхронизация"
@@ -4007,9 +4076,6 @@
   "instance.action.more-actions": {
     "message": "Дополнительно"
   },
-  "instance.action.open-folder": {
-    "message": "Открыть папку"
-  },
   "instance.action.repair": {
     "message": "Исправить"
   },
@@ -4093,6 +4159,21 @@
   },
   "instance.settings.sidebar.label.instance": {
     "message": "Сборка"
+  },
+  "instance.settings.source.app-settings": {
+    "message": "Настройки"
+  },
+  "instance.settings.source.customize": {
+    "message": "Украсить"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Сбросить"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Используются настройки по умолчанию из приложения."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Используются свои настройки в сборке"
   },
   "instance.settings.synced-options.data-override": {
     "message": "Отключить это переопределение для редактирования синхронизированных данных."
@@ -4235,6 +4316,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Введите команду перед запуском..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Настройки команд запуска"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Команды выполняются в рабочем каталоге сборки. Переменные:"
   },
@@ -4304,8 +4388,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "Для версии Minecraft этой сборки рекомендуется Java {version}."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Настройки Java и памяти"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Изоляция"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Настройки изоляции"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Доступ"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "Настройки"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Рассинхронизация истории команд"
@@ -4334,6 +4430,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Синхронизация настроек игры отключена в настройках приложения."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Глобальные настройки"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Заменённые инструменты будут сохранены в резервной копии."
   },
@@ -4359,7 +4458,7 @@
     "message": "Оставить серверы этой сборки отдельно."
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Включить принудительное разделение, чтобы хранить синхронизированные настройки отдельно для этой сборки."
+    "message": "Включить переопределения для прекращения синхронизации для этой сборки."
   },
   "instance.settings.tabs.syncing": {
     "message": "Синхронизация"
@@ -4381,6 +4480,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "Окно"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Настройки окна"
   },
   "instance.settings.tabs.window.width": {
     "message": "Ширина"

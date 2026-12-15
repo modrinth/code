@@ -12,21 +12,21 @@
 					/>
 				</h3>
 			</div>
-			<Admonition v-if="requiredResourcePackAdmonitionVisible" type="info">
+			<Admonition v-if="requiredResourcePackAdmonitionVisible" class="shadow-none" type="info">
 				<IntlFormatted :message-id="messages.requiredResourcePackAdmonition">
 					<template #folder>
 						<code class="text-sm">resourcepacks</code>
 					</template>
 				</IntlFormatted>
 			</Admonition>
-			<Admonition v-if="dependencyResourcePackAdmonitionVisible" type="info">
+			<Admonition v-if="dependencyResourcePackAdmonitionVisible" class="shadow-none" type="info">
 				<IntlFormatted :message-id="messages.dependencyResourcePackAdmonition">
 					<template #folder>
 						<code class="text-sm">resourcepacks</code>
 					</template>
 				</IntlFormatted>
 			</Admonition>
-			<div class="rounded-2xl bg-surface-2 p-2 pl-4 pr-3">
+			<div class="card-surface border-0 bg-surface-2 p-2 pl-4 pr-3 shadow-none">
 				<DownloadDependency
 					v-for="dependency in downloadRows"
 					:key="dependency.key"
@@ -40,7 +40,7 @@
 			<h3 class="m-0 text-base font-semibold text-contrast">
 				{{ formatMessage(messages.recommendedTitle) }}
 			</h3>
-			<div class="rounded-2xl bg-surface-2 p-2 pl-4 pr-3">
+			<div class="card-surface border-0 bg-surface-2 p-2 pl-4 pr-3 shadow-none">
 				<DownloadDependency
 					v-for="dependency in recommendedRows"
 					:key="dependency.key"

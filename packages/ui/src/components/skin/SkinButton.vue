@@ -52,7 +52,7 @@ watch(
 <template>
 	<div
 		v-tooltip="tooltip ?? undefined"
-		class="skin-button group relative flex items-end justify-center overflow-hidden border border-solid transition-[border-color,box-shadow] duration-200"
+		class="skin-button group relative flex items-end justify-center overflow-hidden border transition-[border-color,box-shadow] duration-200"
 		:class="[
 			selected ? 'skin-button--selected' : '',
 			active ? 'skin-button--active' : '',
@@ -84,7 +84,7 @@ watch(
 
 		<span
 			v-if="active && !selected && !$slots['top-buttons']"
-			class="pointer-events-none absolute right-3 top-3 z-20 size-3 rounded-full border-2 border-solid border-surface-3 bg-green"
+			class="pointer-events-none absolute right-3 top-3 z-20 size-3 rounded-full border-2 border-surface-3 bg-green"
 		></span>
 
 		<span
@@ -124,7 +124,7 @@ watch(
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .skeleton {
 	background: linear-gradient(145deg, var(--surface-2), var(--surface-3));
 	animation: skeleton-pulse 2700ms ease-in-out infinite;
@@ -163,7 +163,7 @@ watch(
 	z-index: 5;
 	pointer-events: none;
 	content: '';
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(37, 39, 45, 0.2) 100%);
+	background: linear-gradient(180deg, transparent 0%, var(--color-skin-card-shade) 100%);
 }
 
 .skin-button:has(:focus-visible) {

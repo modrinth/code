@@ -33,7 +33,7 @@
 		<template #cell-joined="{ row: member }">
 			<span
 				v-if="member.pending"
-				class="inline-flex h-7 items-center rounded-full border border-surface-4 border-solid bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
+				class="inline-flex h-7 items-center rounded-full border border-surface-4 bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
 			>
 				{{ formatMessage(messages.pendingLabel) }}
 			</span>
@@ -46,7 +46,7 @@
 		<template #cell-role="{ row: member }">
 			<span
 				v-if="member.isOwner"
-				class="inline-flex h-7 items-center rounded-full border border-solid px-2.5 py-1 text-sm font-semibold leading-none"
+				class="inline-flex h-7 items-center rounded-full border px-2.5 py-1 text-sm font-semibold leading-none"
 				:class="roleClasses(member.role)"
 			>
 				{{ formatRole(member.role) }}
@@ -57,7 +57,7 @@
 					:options="roleComboboxOptions"
 					:display-value="formatRole(member.role)"
 					:disabled="!canManageUsers"
-					:trigger-class="`${roleTriggerClass(member.role)} !inline-flex !w-auto !h-7 !min-h-0 !rounded-full !border !border-solid !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`"
+					:trigger-class="`${roleTriggerClass(member.role)} !inline-flex !w-auto !h-7 !min-h-0 !rounded-full !border !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`"
 					dropdown-class="!rounded-[24px] !bg-surface-3"
 					dropdown-min-width="18rem"
 					force-direction="down"
@@ -104,7 +104,7 @@
 		<div
 			v-for="member in sortedMembers"
 			:key="member.id"
-			class="flex min-w-0 flex-col gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4"
+			class="card-surface flex min-w-0 flex-col gap-3 bg-surface-2 p-4"
 		>
 			<div class="flex min-w-0 items-center justify-between gap-2">
 				<AutoLink
@@ -158,7 +158,7 @@
 					</span>
 					<span
 						v-if="member.isOwner"
-						class="inline-flex h-7 w-fit max-w-full items-center truncate rounded-full border border-solid px-2.5 py-1 text-sm font-semibold leading-none"
+						class="inline-flex h-7 w-fit max-w-full items-center truncate rounded-full border px-2.5 py-1 text-sm font-semibold leading-none"
 						:class="roleClasses(member.role)"
 					>
 						{{ formatRole(member.role) }}
@@ -171,7 +171,7 @@
 							:disabled="!canManageUsers"
 							:trigger-class="
 								roleTriggerClass(member.role) +
-								` !inline-flex !w-auto !max-w-full !h-7 !min-h-0 !rounded-full !border !border-solid !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`
+								` !inline-flex !w-auto !max-w-full !h-7 !min-h-0 !rounded-full !border !px-2.5 !py-1 gap-1 !text-sm !font-semibold !leading-5`
 							"
 							dropdown-class="!rounded-[24px] !bg-surface-3"
 							dropdown-min-width="18rem"
@@ -195,7 +195,7 @@
 					</span>
 					<span
 						v-if="member.pending"
-						class="inline-flex h-7 w-fit max-w-full items-center rounded-full border border-surface-4 border-solid bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
+						class="inline-flex h-7 w-fit max-w-full items-center rounded-full border border-surface-4 bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
 					>
 						{{ formatMessage(messages.pendingLabel) }}
 					</span>
@@ -212,7 +212,7 @@
 		</div>
 	</div>
 
-	<div v-else class="overflow-hidden rounded-2xl border border-solid border-surface-4">
+	<div v-else class="card-surface bg-transparent overflow-hidden">
 		<div
 			class="grid min-h-14 grid-cols-[3.75rem_minmax(0,1fr)_7.25rem_2.75rem] bg-surface-3 sm:h-14 sm:grid-cols-[32%_28%_28%_12%]"
 		>
@@ -230,7 +230,7 @@
 			</div>
 		</div>
 		<div
-			class="border-0 border-t border-solid border-surface-4 bg-surface-2 px-4 py-8 text-center text-secondary"
+			class="border-0 border-t border-surface-4 bg-surface-2 px-4 py-8 text-center text-secondary"
 		>
 			{{ formatMessage(messages.emptyState) }}
 		</div>

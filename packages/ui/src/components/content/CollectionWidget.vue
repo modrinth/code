@@ -72,9 +72,7 @@ const messages = defineMessages({
 </script>
 
 <template>
-	<div
-		class="rounded-2xl border border-solid border-surface-4 bg-surface-3 overflow-hidden grid grid-cols-1 md:grid-cols-[2fr_4fr]"
-	>
+	<div class="card-surface overflow-hidden grid grid-cols-1 md:grid-cols-[2fr_4fr]">
 		<div class="flex flex-col gap-2 p-4">
 			<template v-if="isLoadingCollection">
 				<div class="size-[96px] rounded-[16px] bg-surface-4 animate-pulse"></div>
@@ -102,9 +100,7 @@ const messages = defineMessages({
 				<p v-else class="m-0 break-words">{{ collection?.description }}</p>
 			</template>
 		</div>
-		<div
-			class="flex flex-col bg-surface-2 border-0 border-l border-solid border-surface-4 overflow-hidden"
-		>
+		<div class="flex flex-col bg-surface-2 border-0 border-l border-surface-4 overflow-hidden">
 			<Input
 				v-if="(projects?.length ?? 0) > 5"
 				v-model="query"
@@ -115,7 +111,9 @@ const messages = defineMessages({
 			/>
 			<div
 				class="flex flex-col h-[20rem] overflow-y-auto"
-				:class="{ 'border-0 border-t border-solid border-surface-4': (projects?.length ?? 0) > 5 }"
+				:class="{
+					'border-0 border-t border-surface-4': (projects?.length ?? 0) > 5,
+				}"
 			>
 				<span v-if="isLoadingProjects" class="w-full py-12 text-center">
 					{{ formatMessage(messages.loadingProjects) }}
@@ -157,7 +155,7 @@ const messages = defineMessages({
 		</div>
 	</div>
 </template>
-<style scoped lang="scss">
+<style scoped>
 :deep(.description-body) {
 	p {
 		margin: 0;

@@ -2738,51 +2738,6 @@
   "project.notification.updated.title": {
     "message": "Prosjekt oppdatert"
   },
-  "project.settings.general.name.description": {
-    "message": "Unngå forstavelser, avledningsendelser, parantesisering, eller lagt til beskrivelser—bare det aktuelle navnet til prosjeket."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "Til dømes Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "Til dømes Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "Til dømes Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "Til dømes Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "Til dømes dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Navn"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Oppsummer prosjektet ditt med maks ei setning."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "Til dømes overhaler spillprogresjonen sånn at det omgår the Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "Til dømes Legger til konstruksjonsutstyr du kan ta på deg."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "Til dømes Legger til en realistisk mineshaft-byggemekanikk."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "Til dømes forbedrer hvordan Nether-portaler linker mellom hverandre."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "Til dømes Legger til en kraftig bossversjon av de normale mobsa som kan bli møtt om natta."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slagord"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.permissions.learn-more": {
     "message": "Lær mer"
   },
@@ -3527,18 +3482,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Er du sikker på at du har lyst å slette denne applikasjonen?"
   },
-  "settings.billing.charges.description": {
-    "message": "Alle de siste betalingene til Modrinth-kontoen din kommer til å bli lista opp her:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal-Server-Prøveperiode"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.expires": {
     "message": "Går ut {date}"
   },
@@ -3562,9 +3505,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Fordeler"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spar {amount}/year ved å bytte til årlig fakturering!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du har kansellert abonnementet ditt."
@@ -3610,9 +3550,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Legg til betalingsmetode"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vis forrige endringer"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Gjør den primær"
@@ -3697,9 +3634,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnement"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Månedlig fakturering kommer til å koste deg yttligere {amount} hvert year"
   },
   "settings.billing.update-method": {
     "message": "Oppdater metode"

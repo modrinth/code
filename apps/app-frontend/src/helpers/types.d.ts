@@ -225,6 +225,7 @@ export type AppSettings = {
 	default_page: 'Home' | 'Library'
 	collapsed_navigation: boolean
 	advanced_rendering: boolean
+	app_zoom: number
 	native_decorations: boolean
 	worlds_in_home: boolean
 	sync_theme_across_devices: boolean

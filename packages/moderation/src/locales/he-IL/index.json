@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "הוסף קישורים חיצוניים"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "הוסף סיכום קצר המספק הקדמה מושכת לפרויקט שלך."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "הוסף/י סיכום"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "כותרות מאותה רמה לא אמורות להיות אחת ליד השניה."
   },
@@ -46,6 +52,9 @@
   },
   "nags.all-languages.title": {
     "defaultMessage": "בחר שפות מדויקות"
+  },
+  "nags.all-tags-selected.description": {
+    "defaultMessage": "בחרת את כל {totalAvailableTags, plural, one {# available tag} other {# available tags}}. יש להשתמש בתגיות כדי לעזור למשתמשים למצוא פרויקטים רלוונטיים. אנא בחר רק תגיות רלוונטיות."
   },
   "nags.all-tags-selected.title": {
     "defaultMessage": "בחר תגיות מדויקות"
@@ -149,6 +158,63 @@
   "nags.link-validation.download.title": {
     "defaultMessage": "הסירו קישורי הורדת קבצים"
   },
+  "nags.link-validation.duplicate": {
+    "defaultMessage": "הקישור שלך ב- {linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} משמש גם ב- {otherLinkField, select, issues {Issue tracker} source {Source code} wiki {Wiki} discord {Discord invite} site {Website} store {Store} license {License} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {another field}}. כל קישור צריך להופיע פעם אחת בלבד."
+  },
+  "nags.link-validation.duplicate.title": {
+    "defaultMessage": "הסר קישורים כפולים"
+  },
+  "nags.link-validation.external-blocklist-match": {
+    "defaultMessage": "הקישור שלך ב-{linkField} אינו מותר. אנא הסר קישור זה, או החלף אותו בקישור מתאים לסוג הקישור {linkField}."
+  },
+  "nags.link-validation.external-blocklist-match.title": {
+    "defaultMessage": "החלף קישורים שגויים"
+  },
+  "nags.link-validation.global-blocklist-match": {
+    "defaultMessage": "הקישור שלך ב-{linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} משתמש בדומיין אסור. הסר או החלף קישור זה."
+  },
+  "nags.link-validation.global-blocklist-match.title": {
+    "defaultMessage": "הסר קישורים אסורים"
+  },
+  "nags.link-validation.ip-address": {
+    "defaultMessage": "הקישור שלך ב-{linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} משתמש בכתובת IP. השתמש בקישור URL עם שם דומיין."
+  },
+  "nags.link-validation.ip-address.title": {
+    "defaultMessage": "הסר קישור כתובת IP"
+  },
+  "nags.link-validation.malformed": {
+    "defaultMessage": "הקישור שלך ב-{linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} אינו חוקי. הזן כתובת URL מלאה של HTTPS."
+  },
+  "nags.link-validation.malformed.title": {
+    "defaultMessage": "תקן קישורים לא חוקיים"
+  },
+  "nags.link-validation.not-in-allowlist": {
+    "defaultMessage": "ייתכן שקישור ה-{linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} אינו מתאים לסוג הקישור. אנא ודא שהוא מתאים למטרה המיועדת שלו."
+  },
+  "nags.link-validation.not-in-allowlist.title": {
+    "defaultMessage": "בדוק דיוק הקישור"
+  },
+  "nags.link-validation.source-repository": {
+    "defaultMessage": "קישור קוד המקור שלך חייב להוביל למאגר בפלטפורמת אירוח נתמכת, או לשירות Gitea/Forgejo המתארח באופן עצמאי."
+  },
+  "nags.link-validation.source-repository.title": {
+    "defaultMessage": "קישור למאגר מקורות"
+  },
+  "nags.link-validation.title": {
+    "defaultMessage": "סקור קישור זה"
+  },
+  "nags.link-validation.unverifiable": {
+    "defaultMessage": "לא ניתן היה לאמת את הקישור שלך ל-{linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}}. ודא שהוא זמין באינטרנט ונגיש."
+  },
+  "nags.link-validation.unverifiable.title": {
+    "defaultMessage": "בדיקת זמינות קישורים"
+  },
+  "nags.link-validation.wrong-field": {
+    "defaultMessage": "הקישור שלך ל-{linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} אינו נכון עבור קישורי {linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}}. הסר או החלף אותו בקישור הנכון."
+  },
+  "nags.link-validation.wrong-field.title": {
+    "defaultMessage": "תקן קישורים שגויים"
+  },
   "nags.long-headers.title": {
     "defaultMessage": "קצר כותרות"
   },
@@ -173,11 +239,80 @@
   "nags.moderator-feedback.title": {
     "defaultMessage": "משוב סקירה"
   },
+  "nags.modpack-version-not-public.description": {
+    "defaultMessage": "גרסת המודאמפאק שנבחרה אינה זמינה לציבור. בחר גרסה שכל השחקנים יכולים לגשת אליה."
+  },
+  "nags.modpack-version-not-public.title": {
+    "defaultMessage": "בחר גרסת מודפאק זמינה לציבור"
+  },
+  "nags.multiple-resolution-tags.description": {
+    "defaultMessage": "בחרת {count, plural, one {# resolution tag} other {# resolution tags}} ({tags}). חבילות משאבים צריכות בדרך כלל לכלול רק את התג שתואם לרזולוציה הראשית."
+  },
   "nags.multiple-resolution-tags.title": {
     "defaultMessage": "בחר רזולוציה נכונה"
   },
+  "nags.project-description-content.title": {
+    "defaultMessage": "סקור את התיאור"
+  },
+  "nags.project-description-non-english.description": {
+    "defaultMessage": "תיאור הפרויקט שלך חייב להיות כתוב באנגלית או לכלול תרגום לאנגלית."
+  },
+  "nags.project-description-non-english.title": {
+    "defaultMessage": "תרגם את התיאור"
+  },
+  "nags.project-description-non-standard-text.description": {
+    "defaultMessage": "שימוש מוגזם בתווי טקסט לא סטנדרטיים, כגון \"Fancy text\" או \"Zalgo\", אינו מותר בתיאור הפרויקט שלך."
+  },
+  "nags.project-description-profanity.description": {
+    "defaultMessage": "תיאור הפרויקט שלך אינו יכול להכיל קללות מוגזמות. זוהה: “{value}”."
+  },
+  "nags.project-description-slur.description": {
+    "defaultMessage": "תיאור הפרויקט שלך אינו יכול להכיל מונחים פוגעניים. זוהה: “{value}”."
+  },
+  "nags.project-description-spam.description": {
+    "defaultMessage": "לא ניתן להשתמש בתווים, מילים או ביטויים חוזרים כדי למלא את תיאור הפרויקט."
+  },
+  "nags.project-description-spam.title": {
+    "defaultMessage": "הסר ספאם תיאורים"
+  },
+  "nags.project-name-non-standard-text.description": {
+    "defaultMessage": "תווי טקסט לא סטנדרטיים, כגון \"Fancy text\" או \"Zalgo\", אינם מותרים בשם הפרויקט."
+  },
+  "nags.project-name-profanity.description": {
+    "defaultMessage": "שם הפרויקט שלך אינו יכול להכיל קללות. זוהה: “{value}”."
+  },
+  "nags.project-name-slur.description": {
+    "defaultMessage": "שם הפרויקט שלך אינו יכול להכיל מונחים פוגעניים. זוהה: “{value}”."
+  },
   "nags.project-name-version.title": {
     "defaultMessage": "שינוי שם הפרויקט"
+  },
+  "nags.project-summary-content.title": {
+    "defaultMessage": "סקור את הסיכום"
+  },
+  "nags.project-summary-links.description": {
+    "defaultMessage": "אין להציב קישורים, כתובות URL וכתובות IP בסיכום. זוהה: \"{value}\""
+  },
+  "nags.project-summary-links.title": {
+    "defaultMessage": "הסר קישורי סיכום"
+  },
+  "nags.project-summary-non-english.description": {
+    "defaultMessage": "סיכום הפרויקט שלך חייב להיות כתוב באנגלית או לכלול תרגום לאנגלית."
+  },
+  "nags.project-summary-non-english.title": {
+    "defaultMessage": "תרגם את הסיכום"
+  },
+  "nags.project-summary-non-standard-text.description": {
+    "defaultMessage": "תווי טקסט לא סטנדרטיים, כגון \"Fancy text\" או \"Zalgo\", אינם מותרים בסיכום."
+  },
+  "nags.project-summary-profanity.description": {
+    "defaultMessage": "סיכום הפרויקט שלך אינו יכול להכיל קללות. זוהה: “{value}”."
+  },
+  "nags.project-summary-slur.description": {
+    "defaultMessage": "סיכום הפרויקט שלך אינו יכול להכיל מונחים פוגעניים. זוהה: “{value}”."
+  },
+  "nags.project-summary-spam.description": {
+    "defaultMessage": "לא ניתן להשתמש בתווים, מילים או ביטויים חוזרים כדי למלא את סיכום הפרויקט."
   },
   "nags.project-summary-spam.title": {
     "defaultMessage": "מחק ספאם מהסיכום"
@@ -296,10 +431,94 @@
   "nags.visit-links-settings.title": {
     "defaultMessage": "בקר בהגדרות הקישורים"
   },
+  "project-review.issue-location.disclosures": {
+    "defaultMessage": "עריכת גילויים"
+  },
+  "project-review.issue-location.gallery": {
+    "defaultMessage": "עריכת תמונות גלריה"
+  },
+  "project-review.issue-location.permissions": {
+    "defaultMessage": "עיון בהרשאות"
+  },
+  "project-review.issue-location.versions": {
+    "defaultMessage": "ניהול גירסאות"
+  },
   "project-review.issue-target.acknowledge": {
     "defaultMessage": "אישור"
   },
+  "project-review.issue-target.add-gallery-images": {
+    "defaultMessage": "הוסף תמונות גלריה"
+  },
+  "project-review.issue-target.add-project-disclosures": {
+    "defaultMessage": "הוסף גילויים"
+  },
+  "project-review.issue-target.mark-addressed": {
+    "defaultMessage": "סמן כתובת"
+  },
+  "project-review.issue-target.modify-description": {
+    "defaultMessage": "שנה/י תיאור"
+  },
+  "project-review.issue-target.modify-gallery-image": {
+    "defaultMessage": "שנה/י תמונת גלריה"
+  },
+  "project-review.issue-target.modify-icon": {
+    "defaultMessage": "שינוי סמל"
+  },
+  "project-review.issue-target.modify-license": {
+    "defaultMessage": "שנה/י רישיון"
+  },
+  "project-review.issue-target.modify-links": {
+    "defaultMessage": "שנה/י קישורים"
+  },
+  "project-review.issue-target.modify-project-disclosure": {
+    "defaultMessage": "שנה/י גילויים"
+  },
+  "project-review.issue-target.modify-project-disclosure-note": {
+    "defaultMessage": "שנה/י הערת גילוי נאות"
+  },
+  "project-review.issue-target.modify-server-address": {
+    "defaultMessage": "שנה/י כתובת השרת"
+  },
+  "project-review.issue-target.modify-server-languages": {
+    "defaultMessage": "שנה/י שפות שרת"
+  },
+  "project-review.issue-target.modify-slug": {
+    "defaultMessage": "שנה/י כתובת URL"
+  },
+  "project-review.issue-target.modify-summary": {
+    "defaultMessage": "שנה/י תקציר"
+  },
+  "project-review.issue-target.modify-team-member-role": {
+    "defaultMessage": "שינוי תפקיד חבר צוות"
+  },
+  "project-review.issue-target.modify-title": {
+    "defaultMessage": "שנה/י כותרת"
+  },
+  "project-review.issue-target.remove-gallery-images": {
+    "defaultMessage": "הסר תמונות גלריה"
+  },
+  "project-review.issue-target.remove-icon": {
+    "defaultMessage": "הסרת סמל"
+  },
+  "project-review.issue-target.remove-project-disclosures": {
+    "defaultMessage": "הסר גילויים"
+  },
+  "project-review.issue-target.remove-tags": {
+    "defaultMessage": "הסרת תגיות"
+  },
   "project-review.issue-target.version": {
     "defaultMessage": "שינוי גרסה"
+  },
+  "project.text-validation.description-matches-summary": {
+    "defaultMessage": "תיאור הפרויקט שלך צריך לספק מידע ייחודי ולא לחזור על סיכום הפרויקט."
+  },
+  "project.text-validation.summary-matches-title": {
+    "defaultMessage": "סיכום הפרויקט שלך צריך לספק מידע ייחודי ולא לחזור על שם הפרויקט."
+  },
+  "project.text-validation.summary-too-short": {
+    "defaultMessage": "הסיכום שלך קצר מדי. הוסף משפט או שניים שמתארים את הפרויקט שלך."
+  },
+  "project.text-validation.title-version-number": {
+    "defaultMessage": "שמות פרויקטים לא צריכים לכלול מספרי גרסה."
   }
 }

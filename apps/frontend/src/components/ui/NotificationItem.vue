@@ -13,14 +13,14 @@
 	>
 		<template v-if="type === 'server_invite'">
 			<div class="flex flex-col gap-4">
-				<ModrinthServersIcon class="h-auto w-56 max-w-full text-[var(--color-heading)]" />
+				<ModrinthServersIcon class="h-auto w-56 max-w-full text-primary" />
 				<div
-					class="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-lg leading-tight text-[var(--color-heading)]"
+					class="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-lg leading-tight text-primary"
 				>
 					<nuxt-link
 						v-if="invitedBy"
 						:to="`/user/${invitedBy.username}`"
-						class="inline-flex items-center font-bold text-[var(--color-heading)] hover:underline"
+						class="inline-flex items-center font-bold text-primary hover:underline"
 					>
 						<Avatar
 							:src="invitedBy.avatar_url"
@@ -35,9 +35,7 @@
 					<span v-if="invitedBy">has invited you to manage</span>
 					<span v-else>You have been invited to manage</span>
 					<span
-						><strong class="font-bold text-[var(--color-heading)]">{{
-							notification.body.server_name
-						}}</strong
+						><strong class="font-bold text-primary">{{ notification.body.server_name }}</strong
 						>.</span
 					>
 				</div>
@@ -77,13 +75,10 @@
 			</div>
 		</template>
 		<template v-else>
-			<nuxt-link
-				v-if="!type"
-				:to="notification.link"
-				class="notification__icon backed-svg"
-				:class="{ raised: raised }"
-			>
-				<BellIcon />
+			<nuxt-link v-if="!type" :to="notification.link" class="notification__icon">
+				<Avatar size="xs" no-shadow :raised="raised">
+					<BellIcon />
+				</Avatar>
 			</nuxt-link>
 			<DoubleIcon v-else class="notification__icon">
 				<template #primary>
@@ -216,7 +211,6 @@
 				<nuxt-link v-else :to="notification.link" class="title-link">
 					<span v-html="renderString(notification.title)" />
 				</nuxt-link>
-				<!--      <span v-else class="known-errors">Error reading notification.</span>-->
 			</div>
 			<div v-if="hasBody" class="notification__body">
 				<ThreadSummary
@@ -240,7 +234,7 @@
 						<VersionIcon />
 						<nuxt-link
 							:to="getVersionLink(notif.extra_data.project, notif.extra_data.version)"
-							class="text-link"
+							class="text-link hover:underline"
 						>
 							{{ notif.extra_data.version.name }}
 						</nuxt-link>
@@ -579,7 +573,7 @@ function getLoaderCategories(ver) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .notification {
 	display: grid;
 	grid-template:
@@ -623,7 +617,7 @@ function getLoaderCategories(ver) {
 	h2,
 	h3,
 	h4,
-	:deep(p) {
+	& :deep(p) {
 		margin: 0 !important;
 	}
 
@@ -633,7 +627,7 @@ function getLoaderCategories(ver) {
 
 	.notification__title {
 		grid-area: title;
-		color: var(--color-heading);
+		color: var(--color-contrast);
 		margin-block: auto;
 		display: inline-block;
 		vertical-align: middle;
@@ -673,7 +667,7 @@ function getLoaderCategories(ver) {
 				.version-info {
 					display: contents;
 
-					:deep(span) {
+					& :deep(span) {
 						color: var(--color-text);
 					}
 

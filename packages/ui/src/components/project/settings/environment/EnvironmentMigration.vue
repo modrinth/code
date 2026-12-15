@@ -177,7 +177,7 @@ const messages = defineMessages({
 			type="critical"
 			:header="formatMessage(messages.wrongProjectTypeTitle)"
 			:body="formatMessage(messages.wrongProjectTypeDescription)"
-			class="mb-3"
+			class="mb-3 shadow-none"
 		/>
 		<template v-else>
 			<Admonition
@@ -185,14 +185,14 @@ const messages = defineMessages({
 				type="critical"
 				:header="formatMessage(commonProjectSettingsMessages.noPermissionTitle)"
 				:body="formatMessage(commonProjectSettingsMessages.noPermissionDescription)"
-				class="mb-3"
+				class="mb-3 shadow-none"
 			/>
 			<Admonition
 				v-else-if="props.bulkEnvironment"
 				type="warning"
 				:header="formatMessage(messages.bulkEnvironmentTitle)"
 				:body="formatMessage(messages.bulkEnvironmentDescription)"
-				class="mb-3"
+				class="mb-3 shadow-none"
 			/>
 			<Admonition
 				v-else-if="
@@ -203,21 +203,21 @@ const messages = defineMessages({
 				type="critical"
 				:header="formatMessage(messages.missingEnvTitle)"
 				:body="formatMessage(messages.missingEnvDescription)"
-				class="mb-3"
+				class="mb-3 shadow-none"
 			/>
 			<Admonition
 				v-else-if="(projectV3?.environment?.length ?? 0) > 1"
 				type="info"
 				:header="formatMessage(messages.multipleEnvironmentsTitle)"
 				:body="formatMessage(messages.multipleEnvironmentsDescription)"
-				class="mb-3"
+				class="mb-3 shadow-none"
 			/>
 			<Admonition
 				v-else-if="needsToVerify"
 				type="warning"
 				:header="formatMessage(messages.reviewOptionsTitle)"
 				:body="formatMessage(messages.reviewOptionsDescription)"
-				class="mb-3"
+				class="mb-3 shadow-none"
 			/>
 			<EnvironmentSelector
 				v-model="current.environment"
