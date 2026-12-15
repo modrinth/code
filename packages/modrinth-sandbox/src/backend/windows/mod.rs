@@ -269,7 +269,9 @@ pub(crate) fn spawn(
             ERROR_INSUFFICIENT_BUFFER.0,
         )))
     {
-        result?;
+        result.context(
+            "initializing proc thread attribute list (calculating size)",
+        )?;
     }
 
     let mut proc_thread_attribute_list_alloc = vec![0; lpsize];
@@ -283,7 +285,8 @@ pub(crate) fn spawn(
             attribute_count,
             None,
             &raw mut lpsize,
-        )?
+        )
+        .context("initializing proc thread attribute list")?
     };
     scopeguard::defer! {
         unsafe { DeleteProcThreadAttributeList(lpproc_thread_attribute_list) };
@@ -299,7 +302,8 @@ pub(crate) fn spawn(
                 attribute.size,
                 None,
                 None,
-            )?
+            )
+            .context("updating proc thread attribute list")?
         };
     }
 
@@ -326,7 +330,8 @@ pub(crate) fn spawn(
                 .unwrap_or_default(),
             &raw const si_ex.StartupInfo,
             &raw mut pi,
-        )?
+        )
+        .context("creating process")?
     }
 
     unsafe {

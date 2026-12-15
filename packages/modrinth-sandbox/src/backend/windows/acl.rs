@@ -232,8 +232,9 @@ impl AppliedAclLedger {
             )
         })?;
         let key_path = format!(r"{REGISTRY_BASE}\{sid}");
-        let (key, _) =
-            RegKey::predef(HKEY_CURRENT_USER).create_subkey(key_path)?;
+        let (key, _) = RegKey::predef(HKEY_CURRENT_USER)
+            .create_subkey(key_path)
+            .context("creating ledger registry key")?;
         let mutex_name =
             to_wide(format!(r"Global\MinecraftSandboxAclLedger-{sid}"));
         Ok(Self { key, mutex_name })
@@ -242,7 +243,8 @@ impl AppliedAclLedger {
     /// Locks the global Windows mutex, allowing safe access to the sandbox ACL
     /// ledger.
     pub fn lock(&self) -> Result<LockedAclLedger<'_>> {
-        let mutex = LedgerMutexGuard::acquire(&self.mutex_name)?;
+        let mutex = LedgerMutexGuard::acquire(&self.mutex_name)
+            .context("acquiring mutex")?;
         LockedAclLedger::open(&self.key, mutex)
     }
 
@@ -258,10 +260,10 @@ impl AppliedAclLedger {
         &self,
         instance_id: Uuid,
         grants: Vec<Grant>,
-        apply: impl Fn(&Grant) -> windows::core::Result<()>,
-        revoke: impl Fn(&Grant) -> windows::core::Result<()>,
+        apply: impl Fn(&Grant) -> Result<()>,
+        revoke: impl Fn(&Grant) -> Result<()>,
     ) -> Result<()> {
-        let mut ledger = self.lock()?;
+        let mut ledger = self.lock().context("locking ledger")?;
         let old_effective = effective_union(&ledger.state, |_| true);
         let old_grants = ledger.instance_mut(instance_id)?.grants.clone();
         ledger.instance_mut(instance_id)?.grants =
@@ -305,7 +307,7 @@ impl AppliedAclLedger {
 
             ledger.instance_mut(instance_id)?.grants =
                 normalize_grants(old_grants.iter().chain(applied));
-            ledger.persist()?;
+            ledger.persist().context("persisting ledger")?;
             return Err(err).context("applying acl grant");
         }
         Ok(())
@@ -585,9 +587,10 @@ struct LedgerMutexGuard {
 impl LedgerMutexGuard {
     fn acquire(name: &[u16]) -> Result<Self> {
         let handle =
-            unsafe { CreateMutexW(None, false, PCWSTR(name.as_ptr())) }?;
-        let handle = super::to_owned_handle(handle)
-            .map_err(|error| io::Error::other(error.to_string()))?;
+            unsafe { CreateMutexW(None, false, PCWSTR(name.as_ptr())) }
+                .context("creating mutex")?;
+        let handle =
+            super::to_owned_handle(handle).context("creating owned handle")?;
         let wait = unsafe {
             WaitForSingleObject(HANDLE(handle.as_raw_handle()), INFINITE)
         };

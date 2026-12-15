@@ -1,4 +1,4 @@
-use anyhow::{Result, anyhow};
+use anyhow::{Context, Result, anyhow};
 use windows::Win32::UI::Shell::SHELLEXECUTEINFOW;
 
 use crate::{SandboxArg, helper::MakeHelper, util::to_wide};
@@ -29,7 +29,8 @@ pub fn spawn(
     };
 
     unsafe {
-        windows::Win32::UI::Shell::ShellExecuteExW(&raw mut sei)?;
+        windows::Win32::UI::Shell::ShellExecuteExW(&raw mut sei)
+            .context("spawning elevated helper")?;
     }
 
     if sei.hProcess.is_invalid() {

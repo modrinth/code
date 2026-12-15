@@ -13,6 +13,7 @@ use crate::{
         Backend, ExposedPath, SandboxChildOp, SandboxEnv, SandboxHandleOp,
     },
     path_access::PathPermission,
+    util::resolve_path,
 };
 
 use super::SandboxHandle;
@@ -40,6 +41,9 @@ impl SandboxEnv for NoSandbox {
 }
 
 async fn spawn(mut command: SandboxCommand) -> Result<crate::SandboxChild> {
+    let program =
+        resolve_path(&command.executable).context("resolving program path")?;
+
     for directory in &command.ensure_dirs_exist {
         tokio::fs::create_dir_all(directory)
             .await
@@ -47,7 +51,7 @@ async fn spawn(mut command: SandboxCommand) -> Result<crate::SandboxChild> {
     }
 
     let environment = command.take_environment();
-    let mut builder = tokio::process::Command::new(&command.executable);
+    let mut builder = tokio::process::Command::new(program);
     builder.args(command.args.iter().map(|arg| arg.as_os_str()));
     builder.env_clear();
     builder.envs(
