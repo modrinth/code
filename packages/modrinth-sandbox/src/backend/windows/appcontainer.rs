@@ -2167,7 +2167,12 @@ fn apply_acl_paths(
         if path.as_os_str().is_empty() {
             continue;
         }
-        set_acl(app_container, &path, permission)?;
+        let result = set_acl(app_container, &path, permission);
+
+        // allow traverse failures since they're more likely to touch root folders & aren't critical
+        if permission != PermissionType::Traverse {
+            result?;
+        }
     }
     Ok(())
 }
