@@ -207,6 +207,18 @@ function issueToggleIds(issues: unknown) {
 	return toggles
 }
 
+/** The review without some of its issues and their toggles. */
+export function withoutIssues(label: ReviewLabel, dropped: ReadonlySet<string>): ReviewLabel {
+	const toggles = label.issue_toggle_ids
+	return {
+		...label,
+		issue_ids: label.issue_ids?.filter((id) => !dropped.has(id)) ?? null,
+		...(toggles && {
+			issue_toggle_ids: new Map([...toggles].filter(([id]) => !dropped.has(id))),
+		}),
+	}
+}
+
 export function parseLocalRun(json: string) {
 	const input: unknown = JSON.parse(json)
 	const data = record(input) && record(input.run) ? { ...input.run, results: input.results } : input

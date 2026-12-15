@@ -6,6 +6,7 @@ import {
 	type LocalRunStorage,
 	parseLocalRun,
 	runDisplayName,
+	withoutIssues,
 } from './local-run.ts'
 
 function runJson(extra: Record<string, unknown> = {}) {
@@ -84,15 +85,12 @@ test('renames legacy flag outcomes when a run file is read', () => {
 		row?.rules.rule?.flags.map((flag) => flag.flag_outcome),
 		['withhold', 'manual_review_high'],
 	)
-	assert.throws(
-		() => parseLocalRun(json.replace('"manual_review_high"', '"approved"')),
-		{
-			message:
-				'Invalid project result at row 1 (project AABBCCDD): rules.rule.flags[1].flag_outcome is ' +
-				'"approved", expected one of manual_review_always, reject, manual_review_high, withhold, ' +
-				'manual_review_low.',
-		},
-	)
+	assert.throws(() => parseLocalRun(json.replace('"manual_review_high"', '"approved"')), {
+		message:
+			'Invalid project result at row 1 (project AABBCCDD): rules.rule.flags[1].flag_outcome is ' +
+			'"approved", expected one of manual_review_always, reject, manual_review_high, withhold, ' +
+			'manual_review_low.',
+	})
 })
 
 test('names the project, field and value when a result is invalid', () => {
@@ -240,4 +238,25 @@ test('lists runs saved before names were stored without a name', async () => {
 	const store = createLocalRunStore(storage)
 	assert.equal((await store.list())[0].name, null)
 	assert.equal((await store.load(saved.localId))?.name, null)
+})
+
+test('drops issues and their toggles from a review', () => {
+	const label = {
+		review_outcome: 'rejected' as const,
+		issue_ids: ['tech-review-unsafe-functionality', 'title-similarities'],
+		issue_toggle_ids: new Map([
+			['tech-review-unsafe-functionality', ['tech-review-safety-changes']],
+			['title-similarities', ['title-similarities-fork']],
+		]),
+	}
+	const dropped = new Set(['tech-review-unsafe-functionality'])
+	assert.deepEqual(withoutIssues(label, dropped), {
+		review_outcome: 'rejected',
+		issue_ids: ['title-similarities'],
+		issue_toggle_ids: new Map([['title-similarities', ['title-similarities-fork']]]),
+	})
+	assert.deepEqual(withoutIssues({ review_outcome: 'approved', issue_ids: null }, dropped), {
+		review_outcome: 'approved',
+		issue_ids: null,
+	})
 })

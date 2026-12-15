@@ -126,14 +126,15 @@
 				<span v-else>—</span>
 			</template>
 			<template #cell-issues="{ row }">
-				<ul v-if="row.issues.length" class="m-0 list-disc pl-4 text-sm">
-					<li
-						v-for="issue in row.issues"
-						:key="issue.id"
-						v-tooltip="issue.target ? 'This flag targets this issue' : undefined"
-						:class="{ 'font-semibold text-green': issue.target }"
-					>
-						{{ issue.title }}
+				<ul v-if="row.reviewIssues.length" class="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+					<li v-for="issue in row.reviewIssues" :key="issue.id" class="flex items-center gap-1.5">
+						<SeverityIcon :severity="issue.severity" />
+						<span
+							v-tooltip="issue.target ? 'This flag targets this issue' : undefined"
+							:class="{ 'font-semibold text-green': issue.target }"
+						>
+							{{ issue.title }}
+						</span>
 					</li>
 				</ul>
 				<span v-else>—</span>
@@ -183,7 +184,8 @@
 						<strong class="text-contrast">Recorded review</strong>
 						<OutcomeBadge :outcome="row.label.review_outcome" />
 						<span class="text-secondary">
-							Issues · {{ row.issues.map((issue) => issue.title).join(', ') || 'None recorded' }}
+							Issues ·
+							{{ row.reviewIssues.map((issue) => issue.title).join(', ') || 'None recorded' }}
 						</span>
 					</div>
 					<ProjectDetail
@@ -236,8 +238,10 @@ import {
 import type { Directive } from 'vue'
 
 import { isTargetIssue } from '../issue-detection'
+import { type Severity, severityOrder } from '../issue-severity'
 import { issueTitles } from '../issue-titles'
 import OutcomeBadge from '../outcome-badge.vue'
+import SeverityIcon from '../severity-icon.vue'
 import { tuningOutcomes } from '../tuning/resolve-checks'
 import { tuningOutcomeLabels } from '../tuning/run-preview'
 import ColumnHeader from './column-header.vue'
@@ -380,8 +384,8 @@ function rowClass(row: Row) {
 
 type Row = FilterableProject & {
 	flagNames: string[]
-	/** Review issues, marking those the flag in view targets. */
-	issues: { id: string; title: string; target: boolean }[]
+	/** Review issues, most severe first, marking those the flag in view targets. */
+	reviewIssues: { id: string; title: string; severity: Severity; target: boolean }[]
 }
 
 const allRows = computed<Row[]>(() =>
@@ -392,10 +396,10 @@ const allRows = computed<Row[]>(() =>
 		return {
 			...row,
 			flagNames: [...new Set(result.effective_flags.map((flag) => flag.name ?? flag.key))],
-			issues: (label?.issue_ids ?? []).map((id) => ({
-				id,
-				title: issueTitles.get(id) ?? id,
-				target: !!label && !!targets && isTargetIssue(label, id, targets),
+			reviewIssues: row.issues.map((issue) => ({
+				...issue,
+				title: issueTitles.get(issue.id) ?? issue.id,
+				target: !!label && !!targets && isTargetIssue(label, issue.id, targets),
 			})),
 		}
 	}),
@@ -449,7 +453,7 @@ const filteredRows = computed(() => {
 	)
 })
 
-type SortValue = string | number | boolean | null | undefined
+type SortValue = string | number | boolean | readonly number[] | null | undefined
 
 function sortValue(row: Row, column: string): SortValue {
 	switch (column) {
@@ -462,7 +466,7 @@ function sortValue(row: Row, column: string): SortValue {
 		case 'flags':
 			return row.flagKeys.size
 		case 'issues':
-			return row.label?.issue_ids?.length
+			return row.label?.issue_ids ? [issueSeverityRank(row), row.issues.length] : undefined
 		case 'match':
 			return row.match ? matchOrder.indexOf(row.match) : undefined
 		case 'detected':
@@ -470,6 +474,25 @@ function sortValue(row: Row, column: string): SortValue {
 		default:
 			return undefined
 	}
+}
+
+/** How severe the review's worst issue is, higher for more severe; 0 without issues. */
+function issueSeverityRank(row: Row) {
+	const highest = row.issues[0]?.severity
+	return highest ? severityOrder.length - severityOrder.indexOf(highest) : 0
+}
+
+function isTuple(value: SortValue): value is readonly number[] {
+	return Array.isArray(value)
+}
+
+/** Compares number lists element by element, so earlier elements take priority. */
+function compareTuples(a: readonly number[], b: readonly number[]) {
+	for (let index = 0; index < Math.max(a.length, b.length); index++) {
+		const difference = (a[index] ?? 0) - (b[index] ?? 0)
+		if (difference) return difference
+	}
+	return 0
 }
 
 /** Orders values ascending, keeping missing values last whichever way the column is sorted. */
@@ -480,7 +503,9 @@ function compareValues(a: SortValue, b: SortValue, direction: number) {
 	const difference =
 		typeof a === 'string' && typeof b === 'string'
 			? a.localeCompare(b, 'en')
-			: Number(a) - Number(b)
+			: isTuple(a) && isTuple(b)
+				? compareTuples(a, b)
+				: Number(a) - Number(b)
 	return difference * direction
 }
 

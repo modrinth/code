@@ -5,6 +5,12 @@ import type { Component, Ref } from 'vue'
 import type { LocationQuery } from 'vue-router'
 
 import { type Detection, detection } from '../issue-detection'
+import {
+	reviewIssueSeverities,
+	type Severity,
+	severityLabels,
+	severityOrder,
+} from '../issue-severity'
 import { issueTitles } from '../issue-titles'
 import type { ReviewLabel } from '../local-run'
 import { type ReviewMatch, reviewMatch } from '../review-correctness'
@@ -102,6 +108,8 @@ export type FilterableProject = {
 	match: ReviewMatch | null
 	/** How the review compares with the issues the flag in view targets; null without a review or targets. */
 	detection: Detection | null
+	/** The review's issues, most severe first. */
+	issues: { id: string; severity: Severity }[]
 	flagKeys: Set<string>
 	ruleResult: RuleResult | undefined
 }
@@ -167,6 +175,7 @@ export function filterableProject(
 		original: originalOutcomes.value?.get(id),
 		match: label ? reviewMatch(label.review_outcome, outcome) : null,
 		detection: label && targets?.length ? detection(label, targets) : null,
+		issues: label ? reviewIssueSeverities(label) : [],
 		flagKeys: new Set(result.effective_flags.map((flag) => flag.key)),
 		ruleResult: ruleId ? ruleResult(result, ruleId) : undefined,
 	}
@@ -259,6 +268,15 @@ export function projectFilterCategories(
 				),
 			},
 			{
+				key: 'severity',
+				label: 'Issue severity',
+				options: orderedOptions(
+					severityOrder,
+					severityLabels,
+					(severity) => rows.filter((row) => hasSeverity(row, severity)).length,
+				),
+			},
+			{
 				key: 'issue',
 				label: 'Issues',
 				options: countOptions(
@@ -314,6 +332,10 @@ export function projectFilterCategories(
 	return categories.filter((category) => category.options.length > 0)
 }
 
+function hasSeverity(row: FilterableProject, severity: string) {
+	return row.issues.some((issue) => issue.severity === severity)
+}
+
 const matchers: Record<string, (row: FilterableProject, value: string) => boolean> = {
 	flagged: (row, value) =>
 		value === 'error'
@@ -324,6 +346,7 @@ const matchers: Record<string, (row: FilterableProject, value: string) => boolea
 	outcome: (row, value) => row.outcome === value,
 	review: (row, value) => row.label?.review_outcome === value,
 	issue: (row, value) => row.label?.issue_ids?.includes(value) ?? false,
+	severity: hasSeverity,
 	detected: (row, value) => row.detection === value,
 	compare: (row, value) => {
 		if (value === 'changed') return row.original !== undefined && row.original !== row.outcome

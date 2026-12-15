@@ -84,7 +84,8 @@ import {
 	projectFlagRunResultsProgressOptions,
 } from '~/composables/queries/project-flag-run'
 
-import type { ReviewLabel } from '../local-run'
+import { techReviewIssueIds } from '../issue-titles'
+import { type ReviewLabel, withoutIssues } from '../local-run'
 import RecordedIssues from '../recorded-issues.vue'
 import TuningPanel from '../tuning/panel.vue'
 import { projectOutcome } from '../tuning/resolve-checks'
@@ -153,7 +154,16 @@ const outcomes = computed(() =>
 				]),
 			),
 )
-const labelMap = computed(() => props.labels ?? new Map<string, ReviewLabel>())
+/** Recorded reviews without tech review issues, which don't belong in the data the rules are measured against. */
+const labelMap = computed(
+	() =>
+		new Map<string, ReviewLabel>(
+			[...(props.labels ?? [])].map(([id, label]) => [
+				id,
+				withoutIssues(label, techReviewIssueIds),
+			]),
+		),
+)
 
 provideRunResults({
 	labels: labelMap,

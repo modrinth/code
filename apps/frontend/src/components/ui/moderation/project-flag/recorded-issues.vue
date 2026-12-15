@@ -26,10 +26,12 @@
 			For the projects with each issue, the top bar shows what moderators did and the bottom bar
 			what the rules would do. <span class="font-medium text-red">Let through</span> counts the
 			projects the rules would treat more leniently than moderators did: rejected or withheld
-			projects they would approve, and rejected projects they would only withhold. Issues with the
-			highest share let through come first; those with fewer than 10 rejected or withheld projects
-			go last. Projects that errored are left out. Filters narrow the projects counted for each
-			issue.
+			projects they would approve, and rejected projects they would only withhold. Issues come in
+			order of severity, then with the highest share let through first; within a severity, those
+			with fewer than 10 rejected or withheld projects go last. An issue's severity can differ
+			between projects, depending on the toggles picked, so the severity filter keeps only the
+			projects where the issue had that severity. Projects that errored are left out. Filters narrow
+			the projects counted for each issue.
 		</p>
 
 		<p v-if="!visibleIssues.length" class="m-0 text-sm text-secondary">
@@ -47,7 +49,13 @@
 				@toggle="toggle(issue.id)"
 			>
 				<template #title>
-					<span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+					<span class="-ml-1 flex min-w-0 flex-wrap items-baseline gap-x-2">
+						<SeverityIcon
+							v-if="issue.severity"
+							class="self-center"
+							:severity="issue.severity"
+							:tooltip="issue.severityTooltip"
+						/>
 						<span class="break-words font-medium text-contrast">{{ issue.title }}</span>
 						<code v-if="issue.title !== issue.id" class="break-all text-xs text-secondary">
 							{{ issue.id }}
@@ -101,6 +109,13 @@ import type { ProjectFlagRunResult } from '@modrinth/api-client'
 import { SearchIcon } from '@modrinth/assets'
 import { Combobox, type ComboboxOption, DropdownFilterBar, Input } from '@modrinth/ui'
 
+import {
+	highestSeverity,
+	issueSeverity,
+	type Severity,
+	severityLabels,
+	severityOrder,
+} from './issue-severity'
 import { issueTitles } from './issue-titles'
 import type { ReviewLabel } from './local-run'
 import { isLetThrough } from './review-correctness'
@@ -113,6 +128,7 @@ import {
 	type ProjectFilters,
 } from './run-results/project-filters'
 import ProjectTable from './run-results/project-table.vue'
+import SeverityIcon from './severity-icon.vue'
 import { outcomeStyles } from './tuning/outcome-styles'
 import { type TuningOutcome, tuningOutcomes } from './tuning/resolve-checks'
 
@@ -131,9 +147,10 @@ const selectedFilters = defineModel<ProjectFilters>('filters', { default: () => 
 const filtering = computed(() =>
 	Object.values(selectedFilters.value).some((values) => values.length),
 )
-type SortKey = 'letThrough' | 'projects' | 'title'
-const sort = ref<SortKey>('letThrough')
+type SortKey = 'severity' | 'letThrough' | 'projects' | 'title'
+const sort = ref<SortKey>('severity')
 const sortOptions: ComboboxOption<SortKey>[] = [
+	{ value: 'severity', label: 'Highest severity' },
 	{ value: 'letThrough', label: 'Most let through' },
 	{ value: 'projects', label: 'Most projects' },
 	{ value: 'title', label: 'Name (A–Z)' },
@@ -189,9 +206,9 @@ const filterCategories = computed(() =>
 	projectFilterCategories(reviewedProjects.value, { labelled: true, ruleFilter: false }),
 )
 
-/** Reviewed projects that pass the filters; the issue filter picks issues rather than projects. */
+/** Reviewed projects that pass the filters; the issue and severity filters pick issues rather than projects. */
 const projectsById = computed(() => {
-	const { issue: _, ...filters } = selectedFilters.value
+	const { issue: _issue, severity: _severity, ...filters } = selectedFilters.value
 	return new Map(
 		reviewedProjects.value
 			.filter((project) => matchesProjectFilters(project, filters))
@@ -209,16 +226,20 @@ const allIssues = computed(() => {
 		}
 	}
 	const issueFilter = selectedFilters.value.issue ?? []
+	const severityFilter = selectedFilters.value.severity ?? []
 	return [...byIssue]
 		.filter(([issue]) => !issueFilter.length || issueFilter.includes(issue))
 		.map(([issue, ids]) => {
 			const projects = ids.flatMap((id) => {
 				const project = projectsById.value.get(id)
 				if (!project) return []
+				const severity = issueSeverity(issue, project.label!)
+				if (severityFilter.length && !severityFilter.includes(severity)) return []
 				const review = project.label!.review_outcome
 				const { result, outcome } = project
-				return [{ result, review, outcome, letThrough: isLetThrough(review, outcome) }]
+				return [{ result, review, outcome, severity, letThrough: isLetThrough(review, outcome) }]
 			})
+			const severity = highestSeverity(projects.map((project) => project.severity))
 			const predicted = projects.filter((project) => project.outcome !== null)
 			const letThrough = projects.filter((project) => project.letThrough).length
 			const restricted = predicted.filter((project) => project.review !== 'approved').length
@@ -244,6 +265,8 @@ const allIssues = computed(() => {
 							`${plural(count, 'project')} would be ${outcomeStyles[outcome].noun} by the rules`,
 					),
 				],
+				severity,
+				severityTooltip: severityBreakdown(projects.map((project) => project.severity)),
 				letThrough,
 				restricted,
 				letThroughTooltip: restricted
@@ -253,6 +276,15 @@ const allIssues = computed(() => {
 		})
 })
 type Issue = (typeof allIssues.value)[number]
+
+/** How many projects had the issue at each severity, most severe first. */
+function severityBreakdown(severities: readonly Severity[]) {
+	return severityOrder
+		.map((severity) => ({ severity, count: severities.filter((s) => s === severity).length }))
+		.filter(({ count }) => count)
+		.map(({ severity, count }) => `${severityLabels[severity]} on ${plural(count, 'project')}`)
+		.join(', ')
+}
 
 /** Fewer rejected or withheld projects than this are too few for an issue's let-through rate to rank it. */
 const MIN_RATE_SAMPLE = 10
@@ -270,7 +302,15 @@ function compareLetThrough(a: Issue, b: Issue) {
 	)
 }
 
+/** Orders issues by the severity of their most severe project; issues with no projects go last. */
+function compareSeverity(a: Issue, b: Issue) {
+	const rank = (issue: Issue) =>
+		issue.severity ? severityOrder.indexOf(issue.severity) : severityOrder.length
+	return rank(a) - rank(b)
+}
+
 const compare: Record<SortKey, (a: Issue, b: Issue) => number> = {
+	severity: (a, b) => compareSeverity(a, b) || compareLetThrough(a, b),
 	letThrough: compareLetThrough,
 	projects: (a, b) => b.projects.length - a.projects.length,
 	title: (a, b) => a.title.localeCompare(b.title, 'en'),
