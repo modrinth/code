@@ -107,10 +107,10 @@ fn reveal_in_finder(directory: &std::path::Path, select: bool) {
     // empty folders work and nothing visible is selected. If we can't create
     // it, we fall back to opening the parent with the folder selected
 
+    let ds_store = directory.join(".DS_Store");
     let path = if select {
         directory
     } else {
-        let ds_store = directory.join(".DS_Store");
         // This must be exclusive to avoid truncating the target of a symlink
         let exists = match File::create_new(&ds_store) {
             Ok(_) => true,
