@@ -1,29 +1,21 @@
-use std::os::windows::ffi::OsStrExt;
-
 use anyhow::{Result, anyhow};
 use windows::Win32::UI::Shell::SHELLEXECUTEINFOW;
 
-use crate::{SandboxArg, helper::MakeHelper};
+use crate::{SandboxArg, helper::MakeHelper, util::to_wide};
 
 pub fn spawn(
     make_helper: MakeHelper,
     extra_arguments: Vec<SandboxArg>,
 ) -> Result<super::WindowsChild> {
     let helper = (make_helper)();
-    let application_name = helper
-        .get_program()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let application_name = to_wide(helper.get_program());
     let arguments = helper
         .get_args()
         .map(|argument| argument.to_os_string().into())
         .chain(extra_arguments)
         .collect::<Vec<_>>();
-    let command_line = super::join_windows_shell_arg(arguments.as_slice())
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let command_line =
+        to_wide(super::join_windows_shell_arg(arguments.as_slice()));
 
     let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW::default();
     sei.fMask = windows::Win32::UI::Shell::SEE_MASK_NOASYNC

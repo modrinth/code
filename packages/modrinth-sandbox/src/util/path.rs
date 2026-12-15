@@ -22,3 +22,9 @@ pub fn resolve_path(path: &Path) -> Result<PathBuf> {
 
     Ok(path)
 }
+
+#[cfg(windows)]
+pub fn to_wide(value: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
+    use std::os::windows::ffi::OsStrExt;
+    value.as_ref().encode_wide().chain([0]).collect()
+}

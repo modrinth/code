@@ -48,10 +48,10 @@
 //! identify the process, since Windows can reuse PIDs).
 
 use std::collections::{BTreeMap, HashSet};
+use std::ffi::OsStr;
 use std::io;
 use std::os::windows::io::{AsRawHandle, OwnedHandle};
 use std::path::Path;
-use std::{ffi::OsStr, os::windows::ffi::OsStrExt};
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -74,6 +74,7 @@ use windows::{
 use winreg::{RegKey, enums::HKEY_CURRENT_USER};
 
 use crate::path_access::PathPermission;
+use crate::util::to_wide;
 
 use super::appcontainer::is_access_denied;
 
@@ -234,10 +235,7 @@ impl AppliedAclLedger {
         let (key, _) =
             RegKey::predef(HKEY_CURRENT_USER).create_subkey(key_path)?;
         let mutex_name =
-            OsStr::new(&format!(r"Global\MinecraftSandboxAclLedger-{sid}"))
-                .encode_wide()
-                .chain([0])
-                .collect();
+            to_wide(&format!(r"Global\MinecraftSandboxAclLedger-{sid}"));
         Ok(Self { key, mutex_name })
     }
 

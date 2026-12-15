@@ -51,7 +51,7 @@ use windows::{
 use crate::{
     SandboxArg, SandboxExitStatus, SandboxStdio,
     backend::{Pipes, SandboxChildOp},
-    util::resolve_path,
+    util::{resolve_path, to_wide},
 };
 
 mod acl;
@@ -86,21 +86,12 @@ pub(crate) fn spawn(
         .map(|path| resolve_path(&path))
         .transpose()
         .context("resolving working directory path")?;
-    let application_name = program
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let application_name = to_wide(&program);
     let mut command_arguments = Vec::with_capacity(arguments.len() + 1);
     command_arguments.push(program.clone().into());
     command_arguments.extend(arguments);
-    let mut command_line = join_windows_shell_arg(&command_arguments)
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
-    let current_directory = working_directory.map(|dir| {
-        dir.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>()
-    });
+    let mut command_line = to_wide(&join_windows_shell_arg(&command_arguments));
+    let current_directory = working_directory.map(|dir| to_wide(dir));
 
     // Create env
     let mut env = Vec::new();

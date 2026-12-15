@@ -3,10 +3,7 @@ use std::{
     ffi::{OsStr, OsString},
     fs::OpenOptions,
     io::{Error, ErrorKind},
-    os::windows::{
-        ffi::{OsStrExt, OsStringExt},
-        fs::OpenOptionsExt,
-    },
+    os::windows::{ffi::OsStringExt, fs::OpenOptionsExt},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -94,6 +91,7 @@ use crate::{
     },
     helper::MakeHelper,
     path_access::{PathPermission, PathRule, PathRules},
+    util::to_wide,
 };
 
 use super::{
@@ -893,11 +891,7 @@ impl SandboxHandleOp for WindowsSandboxHandle {
 
         let acl_ledger = AppliedAclLedger::open(&self.app_container_sid)
             .context("opening AppContainer ACL ledger")?;
-        let sid = self
-            .app_container_sid
-            .encode_wide()
-            .chain([0])
-            .collect::<Vec<_>>();
+        let sid = to_wide(&*self.app_container_sid);
         let mut app_container_sid = PSID::default();
         unsafe {
             ConvertStringSidToSidW(
@@ -1009,10 +1003,7 @@ fn app_container_sid_to_string(app_container_sid: &PSID) -> Result<OsString> {
 }
 
 fn get_app_container_folder(app_container_sid: &OsStr) -> Result<PathBuf> {
-    let string_sid = app_container_sid
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let string_sid = to_wide(app_container_sid);
     let folder =
         unsafe { GetAppContainerFolderPath(PCWSTR(string_sid.as_ptr()))? };
     if folder.is_null() {
@@ -1031,9 +1022,8 @@ fn create_app_container(
     name: &OsStr,
     description: &OsStr,
 ) -> windows::core::Result<PSID> {
-    let encoded_name = name.encode_wide().chain([0]).collect::<Vec<_>>();
-    let encoded_description =
-        description.encode_wide().chain([0]).collect::<Vec<_>>();
+    let encoded_name = to_wide(name);
+    let encoded_description = to_wide(description);
 
     let mut result = unsafe {
         CreateAppContainerProfile(
@@ -1263,11 +1253,7 @@ fn find_aces(
     let mut acl = std::ptr::null_mut();
     let mut descriptor = PSECURITY_DESCRIPTOR::default();
 
-    let encoded_path = path
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let encoded_path = to_wide(path);
 
     let err = if object_type == SE_FILE_OBJECT && is_named_pipe_path(path) {
         let handle = unsafe {
@@ -1463,11 +1449,7 @@ fn set_acl(
         SE_FILE_OBJECT
     };
 
-    let encoded_path = path
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let encoded_path = to_wide(path);
 
     let handle = unsafe {
         CreateFileW(
@@ -1669,11 +1651,7 @@ fn set_registry_acl(
     app_container: &PSID,
     path: &Path,
 ) -> windows::core::Result<()> {
-    let encoded_path = path
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let encoded_path = to_wide(path);
 
     let mut old_acl = std::ptr::null_mut();
     let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
@@ -1806,11 +1784,7 @@ fn remove_from_acl_file_inner(
         SE_FILE_OBJECT
     };
 
-    let encoded_path = path
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let encoded_path = to_wide(path);
 
     let handle = unsafe {
         CreateFileW(
@@ -1891,11 +1865,7 @@ fn remove_from_acl_registry_inner(
     app_container: &PSID,
     path: &Path,
 ) -> windows::core::Result<()> {
-    let encoded_path = path
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let encoded_path = to_wide(path);
 
     let mut old_acl = std::ptr::null_mut();
     let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
@@ -2040,11 +2010,7 @@ pub fn run_helper(
         bail!("invalid arguments");
     };
 
-    let encoded_name = app_container_name
-        .as_os_str()
-        .encode_wide()
-        .chain([0])
-        .collect::<Vec<_>>();
+    let encoded_name = to_wide(app_container_name);
 
     let psid = unsafe {
         DeriveAppContainerSidFromAppContainerName(PCWSTR(

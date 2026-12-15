@@ -18,23 +18,14 @@ pub async fn open_dir(path: PathBuf, select: bool) {
     {
         // ShellExecuteExW requires COM to be initialized, which the spawn thread has done
         let result = crate::backend::run_on_spawn_thread(move || unsafe {
-            use std::os::windows::ffi::OsStrExt;
+            use crate::util::to_wide;
             if select && let Some(parent) = path.parent() {
                 use windows::Win32::UI::Shell::{
                     ILCreateFromPathW, ILFree, SHOpenFolderAndSelectItems,
                 };
 
-                let encoded_parent = parent
-                    .as_os_str()
-                    .encode_wide()
-                    .chain([0])
-                    .collect::<Vec<_>>();
-
-                let encoded_path = path
-                    .as_os_str()
-                    .encode_wide()
-                    .chain([0])
-                    .collect::<Vec<_>>();
+                let encoded_parent = to_wide(parent);
+                let encoded_path = to_wide(path);
 
                 let parent_item = ILCreateFromPathW(windows::core::PCWSTR(
                     encoded_parent.as_ptr(),
@@ -55,11 +46,7 @@ pub async fn open_dir(path: PathBuf, select: bool) {
             } else {
                 use windows::Win32::UI::Shell::SHELLEXECUTEINFOW;
 
-                let folder = path
-                    .as_os_str()
-                    .encode_wide()
-                    .chain([0])
-                    .collect::<Vec<_>>();
+                let folder = to_wide(path);
 
                 let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW::default();
                 sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as _;
