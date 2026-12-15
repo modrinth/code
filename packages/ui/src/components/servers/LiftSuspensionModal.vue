@@ -91,7 +91,7 @@
 <script setup lang="ts">
 import { LockOpenIcon, SpinnerIcon, XIcon } from '@modrinth/assets'
 import { useQueryClient } from '@tanstack/vue-query'
-import { useNow } from '@vueuse/core'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import Admonition from '#ui/components/base/Admonition.vue'
@@ -217,7 +217,7 @@ const selectedDuration = ref<DurationOption>('15m')
 const customMinutes = ref<number | undefined>()
 const restrictPower = ref(true)
 const isLifting = ref(false)
-const now = useNow({ interval: 30_000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) })
 
 const liftMinutes = computed(() => {
 	if (selectedDuration.value !== 'custom') return presetMinutes[selectedDuration.value]

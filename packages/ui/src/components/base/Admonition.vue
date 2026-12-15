@@ -101,7 +101,7 @@
 
 <script setup lang="ts">
 import { ClockIcon, XIcon } from '@modrinth/assets'
-import { useNow } from '@vueuse/core'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed } from 'vue'
 
 import { IconButton } from '#ui/components/base/buttons'
@@ -148,7 +148,7 @@ const formatDateTime = useFormatDateTime({
 	dateStyle: 'long',
 	timeStyle: 'short',
 })
-const now = useNow({ interval: 1000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 1000) })
 
 const normalizedProgress = computed(() => Math.min(Math.max(props.progress ?? 0, 0), 1))
 

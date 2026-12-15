@@ -27,6 +27,10 @@ const STAGING_MODRINTH_URL = 'https://staging.modrinth.com'
 
 export default defineNuxtConfig({
 	srcDir: 'src/',
+	serverDir: 'src/server',
+	dir: {
+		public: 'src/public',
+	},
 	alias: {
 		'@modrinth/api-client': API_CLIENT_SOURCE,
 		'#messages': moderationMessagesDirectory,
@@ -65,7 +69,7 @@ export default defineNuxtConfig({
 		define: {
 			global: {},
 		},
-		esbuild: {
+		oxc: {
 			define: {
 				global: 'globalThis',
 			},

@@ -303,6 +303,7 @@ const { data: allReports, pending: reportsPending } = await useLazyAsyncData(
 
 		return allReports
 	},
+	{ deep: true },
 )
 
 const isLoading = computed(() => reportsPending.value || allReports.value == null)
