@@ -36,9 +36,9 @@ use anyhow::anyhow;
 use ariadne::ids::UserId;
 use serde::{Deserialize, Serialize};
 use validator::Validate;
-
+use crate::auth::validate::require_privileged_token;
 use crate::database::models::user_preferences_item::DBUserPreferences;
-use crate::models::v3::preferences::{PartialUserPreferences, UserPreferences};
+use crate::models::v3::preferences::{AuthenticatedPreferences, PartialUserPreferences, UserPreferences};
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
     cfg.service(user_auth_get_route)
@@ -516,7 +516,15 @@ pub async fn edit_user_preferences(
         .internal_context("failed to fetch user preferences")?;
 
     let mut preferences = UserPreferences::resolve(stored);
+    let stored_preferences = preferences.clone();
+
     body.into_inner().apply_to(&mut preferences);
+
+    if stored_preferences.requires_authentication(&preferences) {
+        require_privileged_token(&req, &**pool, &redis)
+            .await
+            .api_context("checking privileged token age")?;
+    }
 
     let overrides = preferences.into_diff_from(&UserPreferences::default());
     DBUserPreferences::upsert(target.id, &overrides, &mut txn)

@@ -509,6 +509,11 @@
 			</Button>
 		</section>
 
+		<Toggle
+			v-model="authenticationForManualUploads"
+			@update:model-value="() => updatePreferences({ security: { require_reauth_for_manual_uploads: authenticationForManualUploads.value }})"
+		/>
+
 		<section id="delete-account" class="universal-card">
 			<h2>{{ formatMessage(messages.deleteAccountSectionTitle) }}</h2>
 			<p>{{ formatMessage(messages.deleteAccountSectionDescription) }}</p>
@@ -544,11 +549,11 @@ import {
 	ConfirmModal,
 	defineMessages,
 	getRemovedScopes,
-	injectNotificationManager,
+	injectNotificationManager, injectUserPreferences,
 	Input,
 	IntlFormatted,
 	NewModal,
-	Table,
+	Table, Toggle,
 	useVIntl,
 } from '@modrinth/ui'
 import KeyIcon from 'assets/icons/auth/key.svg'
@@ -572,12 +577,14 @@ import {
 	requestReauth,
 	runPrivileged,
 } from '~/composables/reauth.ts'
+import {saveFeatureFlags} from "~/composables/featureFlags.ts";
 
 definePageMeta({
 	middleware: 'auth',
 })
 
 const { addNotification } = injectNotificationManager()
+const { preferences, isLoading, updatePreferences } = injectUserPreferences()
 const auth = await useAuth()
 
 const { formatMessage } = useVIntl()
@@ -895,6 +902,7 @@ const changeEmailModal = ref()
 const manageProvidersModal = ref()
 const modal_confirm = ref()
 const email = ref(auth.value.user.email)
+const authenticationForManualUploads = ref(false)
 
 async function openChangeEmail() {
 	if (!(await ensurePrivileged())) return

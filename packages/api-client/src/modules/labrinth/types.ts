@@ -2079,6 +2079,10 @@ export namespace Labrinth {
 				discord_role_banner: boolean
 			}
 
+			export type SecurityPreferences = {
+				require_reauth_for_manual_uploads: boolean
+			}
+
 			export type UserPreferences = {
 				appearance: AppearancePreferences
 				behavior: BehaviorPreferences
@@ -2087,6 +2091,7 @@ export namespace Labrinth {
 				sidebars: SidebarPreferences
 				social: SocialPreferences
 				dismissals: DismissalPreferences
+				security: SecurityPreferences
 			}
 
 			export type PartialUserPreferences = {
@@ -2097,6 +2102,7 @@ export namespace Labrinth {
 				sidebars?: Partial<SidebarPreferences>
 				social?: Partial<SocialPreferences>
 				dismissals?: Partial<DismissalPreferences>
+				security?: Partial<SecurityPreferences>
 			}
 
 			export type Pride26CampaignDonation = {

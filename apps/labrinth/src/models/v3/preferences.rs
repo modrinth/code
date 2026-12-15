@@ -2,7 +2,11 @@ use component_derive::Component;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-#[derive(Debug, Serialize, Deserialize, ToSchema, Default, Component)]
+pub trait AuthenticatedPreferences {
+    fn requires_authentication(&self, new: &Self) -> bool;
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema, Default, Clone, Component)]
 pub struct UserPreferences {
     #[component(nested)]
     pub appearance: AppearancePreferences,
@@ -18,6 +22,8 @@ pub struct UserPreferences {
     pub social: SocialPreferences,
     #[component(nested)]
     pub dismissals: DismissalPreferences,
+    #[component(nested)]
+    pub security: SecurityPreferences,
 }
 
 impl UserPreferences {
@@ -30,15 +36,21 @@ impl UserPreferences {
     }
 }
 
+impl AuthenticatedPreferences for UserPreferences {
+    fn requires_authentication(&self, new: &Self) -> bool {
+        self.security.requires_authentication(&new.security)
+    }
+}
+
 #[derive(
-    Debug, Serialize, Deserialize, ToSchema, Default, PartialEq, Component,
+    Debug, Serialize, Deserialize, ToSchema, Default, Clone, PartialEq, Component,
 )]
 pub struct AppearancePreferences {
     pub auto: bool,
     pub theme: Theme,
 }
 
-#[derive(Debug, Serialize, Deserialize, ToSchema, PartialEq, Component)]
+#[derive(Debug, Serialize, Deserialize, ToSchema, Clone, PartialEq, Component)]
 pub struct BehaviorPreferences {
     pub minimize_app: bool,
     pub refocus_on_game_close: bool,
@@ -91,7 +103,7 @@ pub enum Theme {
     Retro,
 }
 
-#[derive(Debug, Serialize, Deserialize, ToSchema, PartialEq, Component)]
+#[derive(Debug, Serialize, Deserialize, ToSchema, Clone, PartialEq, Component)]
 pub struct LocalizationPreferences {
     pub locale: String,
 }
@@ -104,7 +116,7 @@ impl Default for LocalizationPreferences {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize, ToSchema, PartialEq, Component)]
+#[derive(Debug, Serialize, Deserialize, ToSchema, Clone, PartialEq, Component)]
 pub struct LayoutPreferences {
     pub mods: LayoutOption,
     pub plugins: LayoutOption,
@@ -139,7 +151,7 @@ pub enum LayoutOption {
 }
 
 #[derive(
-    Debug, Serialize, Deserialize, ToSchema, Default, PartialEq, Component,
+    Debug, Serialize, Deserialize, ToSchema, Default, Clone, PartialEq, Component,
 )]
 pub struct SidebarPreferences {
     pub right_aligned_search: bool,
@@ -147,7 +159,7 @@ pub struct SidebarPreferences {
 }
 
 #[derive(
-    Debug, Serialize, Deserialize, ToSchema, Default, PartialEq, Component,
+    Debug, Serialize, Deserialize, ToSchema, Default, Clone, PartialEq, Component,
 )]
 pub struct SocialPreferences {
     pub friend_privacy: FriendPrivacy,
@@ -156,7 +168,7 @@ pub struct SocialPreferences {
 }
 
 #[derive(
-    Debug, Serialize, Deserialize, ToSchema, Default, PartialEq, Component,
+    Debug, Serialize, Deserialize, ToSchema, Default, Clone, PartialEq, Component,
 )]
 pub struct DismissalPreferences {
     pub discord_role_banner: bool,
@@ -182,4 +194,25 @@ pub enum InvitePrivacy {
     Friends,
     #[default]
     Everyone,
+}
+
+#[derive(
+    Debug, Serialize, Deserialize, ToSchema, Clone, PartialEq, Component,
+)]
+pub struct SecurityPreferences {
+    pub require_reauth_for_manual_uploads: bool,
+}
+
+impl Default for SecurityPreferences {
+    fn default() -> Self {
+        Self {
+            require_reauth_for_manual_uploads: false,
+        }
+    }
+}
+
+impl AuthenticatedPreferences for SecurityPreferences {
+    fn requires_authentication(&self, new: &Self) -> bool {
+        self.require_reauth_for_manual_uploads != new.require_reauth_for_manual_uploads
+    }
 }
