@@ -14558,7 +14558,6 @@ dependencies = [
  "ariadne",
  "async-compression",
  "async-minecraft-ping",
- "async-recursion",
  "async-trait",
  "async-tungstenite",
  "async-walkdir",
