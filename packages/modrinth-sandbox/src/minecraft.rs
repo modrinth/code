@@ -490,7 +490,7 @@ pub async fn setup_minecraft_command(
         }
     }
     read_write_paths.extend(signalrgb_effects_dir());
-    read_write_paths.extend(openvr_dir());
+    read_only_paths.extend(openvr_dir());
 
     // Discord RPC (\\.\pipe\discord-ipc-{0-9})
     #[cfg(windows)]
