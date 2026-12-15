@@ -139,8 +139,11 @@ export interface ProjectFlag {
 	name?: string
 	location?: { review_panel_key: string }
 	suggest_issue?: SuggestedIssue
-	/** Raw evidence for moderators and evaluation, such as confidences, paths or matches. */
-	evidence?: { [key: string]: ProjectFlagValue }
+	/**
+	 * Raw evidence for moderators and evaluation, such as confidences, paths or matches. Rules set it
+	 * freely: usually an object, but older rule versions set a plain number or text.
+	 */
+	evidence?: ProjectFlagValue
 	flag_when?: FlagCondition | LegacyFlagCondition
 	would_flag?: boolean
 	/** Flat AND conditions in runs recorded before flag_when was added. */

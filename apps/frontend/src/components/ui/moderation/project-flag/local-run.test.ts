@@ -90,6 +90,38 @@ test('renames legacy flag outcomes when a run file is read', () => {
 	)
 })
 
+test('reads flags whose evidence is a plain value', () => {
+	const evidenceFlag = (key: string, evidence: unknown) => ({
+		key,
+		flag_outcome: 'manual_review_low',
+		reason: null,
+		retain_when_resolved: false,
+		evidence,
+	})
+	const flags = [
+		evidenceFlag('fully_generated', 0.28),
+		evidenceFlag('cracked_accounts', 'cracked accounts'),
+		evidenceFlag('matches', { phrase: 'made with ai' }),
+	]
+	const json = JSON.stringify({
+		id: 'ME1TASWL',
+		results: [
+			{
+				project: { id: 'AABBCCDD', title: 'Example' },
+				error: null,
+				num_flags: 0,
+				effective_flags: [],
+				rules: { rule: { name: 'Rule', flags, log: [], error: null } },
+			},
+		],
+	})
+	const [row] = parseLocalRun(json).local.results
+	assert.deepEqual(
+		row?.rules.rule?.flags.map((flag) => flag.evidence),
+		[0.28, 'cracked accounts', { phrase: 'made with ai' }],
+	)
+})
+
 test('imports runs without a name and shows their ID', () => {
 	for (const extra of [{}, { name: null }, { name: '' }, { name: '   ' }]) {
 		const run = parseLocalRun(runJson(extra))

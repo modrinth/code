@@ -65,8 +65,7 @@ function flag(value: unknown) {
 		typeof value.key === 'string' &&
 		knownFlagOutcome(value.flag_outcome) &&
 		(value.flag_when == null || condition(value.flag_when)) &&
-		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition))) &&
-		(value.evidence == null || record(value.evidence))
+		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition)))
 	)
 }
 
