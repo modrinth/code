@@ -127,8 +127,16 @@ const onChartReady = (index: number) => {
 	chartsReady.value.add(index)
 }
 
-const cpuGraph = computed(() => ({ data: cpuData.value, max: GRAPH_MAX, warning: cpuWarning.value }))
-const ramGraph = computed(() => ({ data: ramData.value, max: GRAPH_MAX, warning: ramWarning.value }))
+const cpuGraph = computed(() => ({
+	data: cpuData.value,
+	max: GRAPH_MAX,
+	warning: cpuWarning.value,
+}))
+const ramGraph = computed(() => ({
+	data: ramData.value,
+	max: GRAPH_MAX,
+	warning: ramWarning.value,
+}))
 
 const metrics = computed(() => {
 	const storageMetric = {
