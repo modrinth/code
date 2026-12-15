@@ -1,5 +1,5 @@
 use crate::state::{ProjectType, file_hash_cache_key, file_modified_at_ns};
-use crate::util::io::{self, IOError};
+use crate::util::io;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug)]
@@ -13,32 +13,46 @@ pub(crate) struct ScannedContentFile {
     pub has_linked_parent: bool,
 }
 
-pub(crate) fn scan_content_files(
+pub(crate) async fn scan_content_files(
+    instances_dir: &Path,
+    instance_path: &str,
+) -> crate::Result<Vec<ScannedContentFile>> {
+    let instances_dir = instances_dir.to_owned();
+    let instance_path = instance_path.to_owned();
+
+    io::read_batch(move |fs| scan_projects(fs, &instances_dir, &instance_path))
+        .await
+}
+
+fn scan_projects(
+    fs: &io::ReadIo,
     instances_dir: &Path,
     instance_path: &str,
 ) -> crate::Result<Vec<ScannedContentFile>> {
     crate::state::content_store::validate_instance_path(instance_path)?;
+
     let instance_full_path = instances_dir.join(instance_path);
     let instance_dir = io::canonicalize(instance_full_path)?;
     let linked_instance =
         instance_dir != io::canonicalize(instances_dir)?.join(instance_path);
+
     let mut files = Vec::new();
 
     for project_type in ProjectType::iterator() {
         let folder = project_type.get_folder();
         let folder_path = instance_dir.join(folder);
         let has_linked_parent = linked_instance
-            || std::fs::symlink_metadata(&folder_path)
+            || fs
+                .symlink_metadata(&folder_path)
                 .is_ok_and(|metadata| metadata.file_type().is_symlink());
 
         if !folder_path.exists() {
             continue;
         }
 
-        for entry in std::fs::read_dir(&folder_path)
-            .map_err(|err| IOError::with_path(err, &folder_path))?
-        {
-            let path = entry.map_err(IOError::from)?.path();
+        for entry in fs.read_dir(&folder_path)? {
+            let path = entry.map_err(io::IOError::from)?.path();
+
             if !path.is_file() {
                 continue;
             }
@@ -53,10 +67,12 @@ pub(crate) fn scan_content_files(
                 continue;
             }
 
-            let metadata = path.metadata().map_err(IOError::from)?;
+            let metadata = fs.metadata(&path)?;
+            let is_symlink = fs.symlink_metadata(&path)?.is_symlink();
             let size = metadata.len();
             let modified_at_ns =
-                file_modified_at_ns(&metadata).map_err(IOError::from)?;
+                file_modified_at_ns(&metadata).map_err(io::IOError::from)?;
+
             let relative_path = format!("{folder}/{file_name}");
             let hash_cache_key = file_hash_cache_key(
                 size,
@@ -71,11 +87,7 @@ pub(crate) fn scan_content_files(
                 enabled: !file_name.ends_with(".disabled"),
                 size,
                 hash_cache_key,
-                is_symlink: path
-                    .symlink_metadata()
-                    .map_err(IOError::from)?
-                    .file_type()
-                    .is_symlink(),
+                is_symlink,
             });
         }
     }

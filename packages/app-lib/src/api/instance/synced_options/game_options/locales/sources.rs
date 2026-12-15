@@ -1,8 +1,7 @@
-use super::super::options_file::sha1_bytes;
 use super::archive::{self, ArchiveIndex};
 use crate::ErrorKind;
 use crate::state::{CachedEntry, InstanceMetadata, Project, State};
-use crate::util::{fetch, io};
+use crate::util::io;
 use anyhow::bail;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
@@ -85,15 +84,19 @@ pub(super) async fn snapshot_instance(
         .directories
         .instances_dir()
         .join(&metadata.instance.path);
+
     let scanned =
         crate::state::instances::adapters::filesystem::scan_content_files(
             &state.directories.instances_dir(),
             &metadata.instance.path,
-        )?;
+        )
+        .await?;
+
     let scanned: Vec<_> = scanned
         .into_iter()
         .filter(|f| f.enabled && f.relative_path.starts_with("mods/"))
         .collect();
+
     let keys: Vec<_> =
         scanned.iter().map(|f| f.hash_cache_key.as_str()).collect();
     let hashes = CachedEntry::get_file_hash_many(
@@ -105,28 +108,37 @@ pub(super) async fn snapshot_instance(
     .await?;
     let by_path: BTreeMap<_, _> =
         hashes.into_iter().map(|h| (h.path, h.hash)).collect();
+
     let mut mods = Vec::new();
+
     for file in scanned {
         let path = instance_dir.join(&file.relative_path);
         let key = format!("{}/{}", metadata.instance.path, file.relative_path);
+
         let hash = match by_path.get(&key) {
             Some(hash) => hash.clone(),
-            None => fetch::sha1_file_async(&path).await?.1,
+            None => io::sha1_file(&path).await?.1,
         };
+
         mods.push(ArchiveSource { hash, path });
     }
+
     mods.sort_by(|a, b| a.path.cmp(&b.path));
+
     let snapshot = Snapshot {
         instance_id: metadata.instance.id.clone(),
         game_version: version.clone(),
         mods,
     };
+
     let bytes = serde_json::to_vec(&snapshot)?;
-    let id = sha1_bytes(&bytes);
+    let id = io::sha1_bytes(&bytes);
     let path = root(state).join("snapshots").join(format!("{id}.json"));
+
     if !io::read(&path).await.is_ok_and(|cached| cached == bytes) {
         write_json(&path, &snapshot).await?;
     }
+
     Ok(id)
 }
 
@@ -140,13 +152,20 @@ pub(super) async fn load_snapshot(
             "invalid locale snapshot hash".to_string()
         ));
     }
+
     let bytes =
         io::read(root(state).join("snapshots").join(format!("{id}.json")))
             .await?;
+
     archive::checked_bytes(bytes.clone(), id).inspect_err(|error| {
-		tracing::warn!(%error, expected_hash = id, actual_hash = sha1_bytes(&bytes),
-			"Game setting locales: snapshot checksum mismatch");
-	})?;
+        tracing::warn!(
+            %error,
+            expected_hash = id,
+            actual_hash = io::sha1_bytes(&bytes),
+            "Game setting locales: snapshot checksum mismatch"
+        );
+    })?;
+
     Ok(serde_json::from_slice(&bytes)?)
 }
 

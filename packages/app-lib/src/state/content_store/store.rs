@@ -4,6 +4,7 @@ use super::{
 };
 use crate::ErrorKind;
 use crate::state::DirectoryInfo;
+use crate::util::io;
 use anyhow::bail;
 use fs4::tokio::AsyncFileExt;
 use sqlx::SqlitePool;
@@ -12,7 +13,7 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokio::fs::{self, File};
-use tokio::sync::{Mutex, OwnedRwLockReadGuard, RwLock};
+use tokio::sync::{Mutex, OnceCell, OwnedRwLockReadGuard, RwLock};
 pub struct ContentStore {
     pub(crate) root: PathBuf,
     pub(crate) staging: PathBuf,
@@ -104,9 +105,22 @@ impl ContentStore {
 
 #[derive(Clone, Debug)]
 pub(crate) struct StoredFileHandle {
+    pub(super) sha1: OnceCell<String>,
     pub metadata: StoredFileMetadata,
     pub path: PathBuf,
     pub(super) _guard: Arc<OwnedRwLockReadGuard<()>>,
+}
+
+impl StoredFileHandle {
+    /// Computes SHA-1 on first use if it isn't already cached.
+    pub(crate) async fn sha1(&self) -> crate::Result<&str> {
+        self.sha1
+            .get_or_try_init(|| async {
+                io::sha1_file(&self.path).await.map(|(_, hash)| hash)
+            })
+            .await
+            .map(String::as_str)
+    }
 }
 
 #[derive(Clone, Debug)]

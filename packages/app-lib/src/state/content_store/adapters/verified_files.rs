@@ -1,8 +1,8 @@
+use crate::util::io;
 use parking_lot::Mutex;
-use sha2::{Digest, Sha512};
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::{self, Read};
+use std::io::{Result as IoResult, sink};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Instant, SystemTime};
@@ -94,37 +94,31 @@ impl VerifiedFiles {
         )
     }
 
-    fn hash(&self, path: &Path, on_read: &dyn Fn(u64)) -> io::Result<String> {
+    fn hash(&self, path: &Path, on_read: &dyn Fn(u64)) -> IoResult<String> {
         let mut file = File::open(path)?;
         let before = FileStamp::read(&file);
+
         if let Some(stamp) = &before {
             let mut files = self.files.lock();
+
             if let Some(verified) = files.get_mut(path)
                 && &verified.stamp == stamp
             {
                 verified.last_used = Instant::now();
+
                 return Ok(verified.sha512.clone());
             }
         }
-        let mut hasher = Sha512::new();
-        let mut buffer = vec![0; 256 * 1024];
-        let mut size = 0;
-        loop {
-            let read = file.read(&mut buffer)?;
-            if read == 0 {
-                break;
-            }
-            hasher.update(&buffer[..read]);
-            size += read as u64;
-            on_read(read as u64);
-        }
-        let sha512 =
-            crate::util::content_hash::encode_hex(hasher.finalize().as_slice());
+
+        let io::FileHashes { sha512, size } =
+            io::copy_sha512(&mut file, sink(), on_read)?;
+
         if let Some(stamp) = before
             && FileStamp::read(&file).as_ref() == Some(&stamp)
             && size == stamp.size
         {
             let mut files = self.files.lock();
+
             if files.len() >= MAX_VERIFIED_FILES
                 && !files.contains_key(path)
                 && let Some(oldest) = files
@@ -134,6 +128,7 @@ impl VerifiedFiles {
             {
                 files.remove(&oldest);
             }
+
             files.insert(
                 path.to_path_buf(),
                 VerifiedFile {
@@ -143,6 +138,7 @@ impl VerifiedFiles {
                 },
             );
         }
+
         Ok(sha512)
     }
 }
@@ -152,7 +148,7 @@ mod tests {
     use super::*;
     use std::cell::Cell;
     use std::fs;
-    use std::io::Write;
+    use std::io::{ErrorKind, Write};
 
     #[test]
     fn unchanged_files_are_not_read_again() {
@@ -188,10 +184,13 @@ mod tests {
     fn replacement_with_matching_size_and_write_time_is_rehashed() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("mod.jar");
+
         fs::write(&path, b"original").unwrap();
+
         let modified = fs::metadata(&path).unwrap().modified().unwrap();
         let cache = VerifiedFiles::default();
         let original = cache.hash(&path, &|_| {}).unwrap();
+
         fs::rename(&path, directory.path().join("old.jar")).unwrap();
         fs::write(&path, b"replaced").unwrap();
         File::options()
@@ -200,11 +199,12 @@ mod tests {
             .unwrap()
             .set_modified(modified)
             .unwrap();
+
         assert_ne!(cache.hash(&path, &|_| {}).unwrap(), original);
         fs::remove_file(&path).unwrap();
         assert_eq!(
             cache.hash(&path, &|_| {}).unwrap_err().kind(),
-            io::ErrorKind::NotFound
+            ErrorKind::NotFound
         );
     }
 
@@ -214,9 +214,12 @@ mod tests {
         let path = directory.path().join("mod.jar");
         let original = vec![0; 512 * 1024];
         let changed = vec![1; original.len()];
+
         fs::write(&path, &original).unwrap();
+
         let cache = VerifiedFiles::default();
         let edited = Cell::new(false);
+
         cache
             .hash(&path, &|_| {
                 if !edited.replace(true) {
@@ -224,16 +227,13 @@ mod tests {
                 }
             })
             .unwrap();
+
         let bytes = Cell::new(0);
         let actual = cache
             .hash(&path, &|read| bytes.set(bytes.get() + read))
             .unwrap();
+
         assert_eq!(bytes.get(), changed.len() as u64);
-        assert_eq!(
-            actual,
-            crate::util::content_hash::encode_hex(
-                Sha512::digest(&changed).as_slice(),
-            )
-        );
+        assert_eq!(actual, io::sha512_bytes(&changed));
     }
 }

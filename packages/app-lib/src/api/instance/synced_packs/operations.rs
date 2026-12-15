@@ -21,7 +21,7 @@ use crate::util::io;
 use crate::{ErrorKind, InvalidPack};
 use anyhow::{Context, bail};
 use bytes::Bytes;
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Error as IoError, Read};
 use std::path::Path;
 use uuid::Uuid;
 
@@ -81,7 +81,9 @@ pub(super) async fn pack_from_item(
         .content_store
         .read_path(&file, &metadata.instance.path)
         .await?;
+
     let bytes = Bytes::from(io::read(source.path()).await?);
+
     drop(source);
     let validation_bytes = bytes.clone();
     let project_type = item.project_type;
@@ -102,8 +104,9 @@ pub(super) async fn pack_from_item(
     } else {
         vec![metadata.applied_content_set.game_version.clone()]
     };
-    let sha1 = crate::util::fetch::sha1_async(bytes.clone()).await?;
-    let sha512 = cache_bytes(bytes, state).await?;
+
+    let (sha1, sha512) = cache_bytes(bytes, state).await?;
+
     let selected = if item.project_type == ProjectType::ResourcePack {
         match super::selection::selected_in_instance(
             metadata,
@@ -289,12 +292,13 @@ pub(in crate::api::instance) async fn seed_from_instance(
                     error.downcast_ref(),
                     Some(ErrorKind::InvalidPack(_))
                 ) || error.is::<serde_json::Error>()
-                    || error.is::<std::io::Error>() =>
+                    || error.is::<IoError>() =>
             {
                 tracing::warn!(
                     "Skipping pack {} from instance {instance_id} while initializing pack sync: {error}",
                     item.file_path
                 );
+
                 continue;
             }
             Err(error) => return Err(error),
@@ -555,16 +559,20 @@ pub async fn upload_synced_pack(
         .filter(|name| path_util::is_safe_file_name(name))
         .ok_or(ErrorKind::InputError("invalid pack filename".to_string()))?
         .to_string();
+
     let bytes = Bytes::from(io::read(path).await?);
     let validation_bytes = bytes.clone();
+
     tokio::task::spawn_blocking(move || {
         validate_pack(&validation_bytes, project_type)
     })
     .await??;
+
     let size = bytes.len() as u64;
-    let sha1 = crate::util::fetch::sha1_async(bytes.clone()).await?;
-    let sha512 = cache_bytes(bytes, &state).await?;
+    let (sha1, sha512) = cache_bytes(bytes, &state).await?;
+
     let _guard = state.synced_options.lock().await;
+
     if !get_global_options().await?.get(option) {
         bail!(ErrorKind::InputError(
             "pack syncing was disabled while preparing the upload".to_owned(),
