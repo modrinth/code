@@ -1,3 +1,4 @@
+pub mod ai_scan;
 pub(crate) mod approve;
 pub(crate) mod image_scan;
 mod model_scan;
@@ -34,12 +35,37 @@ use xredis::RedisPool;
 
 pub const PROJECT_FLAG_TASK_QUEUE: &str = "project-flags";
 
+/// Attempts per activity before its workflow fails.
+///
+/// Workflows are not retried after failing, so state is recomputed the next
+/// time the workflow is started.
+pub(crate) const ACTIVITY_ATTEMPTS: u32 = 5;
+
+/// Start-to-close timeout for activities which do a bounded amount of work.
+pub(crate) const ACTIVITY_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// Start-to-close timeout for activities which evaluate rules.
+pub(crate) const LONG_ACTIVITY_TIMEOUT: Duration = Duration::from_secs(600);
+
+/// Activity options which give up after `maximum_attempts` attempts.
+pub(crate) fn activity_options(
+    start_to_close: Duration,
+    maximum_attempts: u32,
+) -> ActivityOptions {
+    ActivityOptions::with_start_to_close_timeout(start_to_close)
+        .retry_policy(
+            temporalio_common::RetryPolicy::builder()
+                .maximum_attempts(maximum_attempts)
+                .build(),
+        )
+        .build()
+}
+
 pub fn project_flag_worker_options(
     config: ProjectFlags,
     pool: PgPool,
     redis: RedisPool,
     file_host: Arc<dyn FileHost>,
-    temporal: temporalio_client::Client,
     kafka: actix_web::web::Data<crate::util::kafka::KafkaClientState>,
 ) -> Result<WorkerOptions> {
     let engine =
@@ -54,27 +80,26 @@ pub fn project_flag_worker_options(
         .register_workflow::<run::ProjectFlagRunWorkflow>()
         .context("registering project flag run workflow")?
         .register_activities(run::RunActivities {
-            temporal: temporal.clone(),
             pool: pool.clone(),
             engine: engine.clone(),
         })
         .register_workflow::<ReconcileProjectFlagsWorkflow>()
         .context("registering project flag reconciliation workflow")?
-        .register_workflow::<approve::ApproveProjectWorkflow>()
-        .context("registering delayed project approval workflow")?
-        .register_activities(approve::ApprovalActivities {
+        .register_workflow::<ai_scan::ProjectFlagAiScanWorkflow>()
+        .context("registering project flag AI scan workflow")?
+        .register_workflow::<approve::ApplyScheduledOutcomeWorkflow>()
+        .context("registering scheduled outcome workflow")?
+        .register_activities(approve::ScheduledOutcomeActivities {
             config: config.clone(),
             kafka: kafka.clone(),
             pool: pool.clone(),
             redis: redis.clone(),
-            temporal: temporal.clone(),
         })
         .register_activities(ProjectFlagActivities {
             scanner: ModelScanner::new(config, redis.clone(), file_host),
             redis,
             pool,
             engine,
-            temporal,
             kafka,
         })
         .build())
@@ -136,9 +161,7 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::project_in_review,
                     project_id,
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(60),
-                    ),
+                    activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
                 )
                 .await?;
             if !in_review {
@@ -148,19 +171,25 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::deployed_ruleset,
                     (),
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(60),
-                    ),
+                    activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
                 )
                 .await?;
             let input = ReconcileRulesInput {
                 project_id,
                 ruleset_id,
-                approval_due: false,
+                outcome_due: false,
             };
             let (images, text) = futures::join!(
-                image_scan::scan_project_images(ctx, project_id),
-                text_scan::scan_project_text(ctx, input.clone()),
+                image_scan::scan_project_images(
+                    ctx,
+                    project_id,
+                    ACTIVITY_ATTEMPTS,
+                ),
+                text_scan::scan_project_text(
+                    ctx,
+                    input.clone(),
+                    ACTIVITY_ATTEMPTS,
+                ),
             );
             if ctx.state(|state| state.needs_reconcile) {
                 continue;
@@ -172,9 +201,7 @@ impl ReconcileProjectFlagsWorkflow {
                 .execute_activity(
                     ProjectFlagActivities::evaluate_and_apply_rules,
                     input.clone(),
-                    ActivityOptions::start_to_close_timeout(
-                        Duration::from_secs(600),
-                    ),
+                    activity_options(LONG_ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
                 )
                 .await?;
             if !applied {
@@ -185,11 +212,9 @@ impl ReconcileProjectFlagsWorkflow {
                 continue;
             }
             ctx.execute_activity(
-                approve::ApprovalActivities::schedule_approval,
+                approve::ScheduledOutcomeActivities::schedule_outcome,
                 input,
-                ActivityOptions::start_to_close_timeout(Duration::from_secs(
-                    60,
-                )),
+                activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
             )
             .await?;
             if !ctx.state(|state| state.needs_reconcile) {
@@ -209,7 +234,7 @@ pub struct ReconcileRulesInput {
     project_id: ProjectId,
     ruleset_id: Option<uuid::Uuid>,
     #[serde(default)]
-    approval_due: bool,
+    outcome_due: bool,
 }
 
 impl ReconcileRulesInput {
@@ -283,7 +308,6 @@ pub struct ProjectFlagActivities {
     pub scanner: ModelScanner,
     pub pool: PgPool,
     pub engine: crate::queue::moderation::project_flag::ProjectFlagEngine,
-    pub temporal: temporalio_client::Client,
     pub kafka: actix_web::web::Data<crate::util::kafka::KafkaClientState>,
 }
 
@@ -315,20 +339,15 @@ impl ProjectFlagActivities {
     #[activity]
     pub async fn evaluate_and_apply_rules(
         self: Arc<Self>,
-        ctx: ActivityContext,
+        _ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<bool, ActivityError> {
-        let approval_workflow = input
-            .approval_due
-            .then(|| approve::activity_execution(&self.temporal, &ctx))
-            .transpose()?;
         match run_rules::reconcile_rules(
             &self.engine,
             &self.pool,
             input.project_id().into(),
             input.ruleset_id(),
-            input.approval_due,
-            approval_workflow,
+            input.outcome_due,
         )
         .await
         {
@@ -360,11 +379,10 @@ impl ProjectFlagActivities {
         _ctx: ActivityContext,
         input: ImageScanInput,
     ) -> Result<ImageScanResult, ActivityError> {
-        if !project_in_review(&self.pool, input.project_id).await?
-            || !image_scan::project_images(&self.pool, input.project_id)
-                .await?
-                .iter()
-                .any(|image| image.url == input.url)
+        if !image_scan::project_images(&self.pool, input.project_id)
+            .await?
+            .iter()
+            .any(|image| image.url == input.url)
         {
             return Ok(ImageScanResult::default());
         }
@@ -379,9 +397,7 @@ impl ProjectFlagActivities {
         _ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<Option<ProjectTextScan>, ActivityError> {
-        if !project_in_review(&self.pool, input.project_id()).await?
-            || self.scanner.decision_model_version()?.is_none()
-        {
+        if self.scanner.decision_model_version()?.is_none() {
             return Ok(None);
         }
         Ok(text_scan::project_text(&self.pool, &self.redis, input).await?)
@@ -393,12 +409,7 @@ impl ProjectFlagActivities {
         _ctx: ActivityContext,
         input: TextScanInput,
     ) -> Result<Option<Vec<TextScanResult>>, ActivityError> {
-        if !project_in_review(&self.pool, input.project_id).await?
-            || !text_scan::text_input_is_current(
-                &self.pool,
-                &self.redis,
-                &input,
-            )
+        if !text_scan::text_input_is_current(&self.pool, &self.redis, &input)
             .await?
         {
             return Ok(None);
@@ -408,15 +419,41 @@ impl ProjectFlagActivities {
             .map_err(image_scan_activity_error)
     }
 
+    /// Answers decision questions about the project's current text, caching
+    /// each answer.
+    #[activity]
+    pub async fn scan_questions(
+        self: Arc<Self>,
+        _ctx: ActivityContext,
+        input: ai_scan::AiScanInput,
+    ) -> Result<(), ActivityError> {
+        let Some(content) = text_scan::load_project_text(
+            &self.pool,
+            &self.redis,
+            input.project_id,
+        )
+        .await?
+        else {
+            return Ok(());
+        };
+        text_scan::scan_questions(
+            &self.scanner,
+            &self.pool,
+            input.project_id,
+            &content,
+            &input.questions,
+        )
+        .await
+        .map_err(image_scan_activity_error)?;
+        Ok(())
+    }
+
     #[activity]
     pub async fn project_images(
         self: Arc<Self>,
         _ctx: ActivityContext,
         project_id: ProjectId,
     ) -> Result<Vec<ImageScanInput>, ActivityError> {
-        if !project_in_review(&self.pool, project_id).await? {
-            return Ok(Vec::new());
-        }
         Ok(image_scan::project_images(&self.pool, project_id).await?)
     }
 }

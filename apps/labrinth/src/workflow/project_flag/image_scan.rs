@@ -4,7 +4,7 @@ use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use temporalio_common::error::ApplicationFailure;
 use temporalio_sdk::{
-    ActivityOptions, WorkflowContext, WorkflowResult, activities::ActivityError,
+    WorkflowContext, WorkflowResult, activities::ActivityError,
 };
 use url::Url;
 use xredis::RedisPool;
@@ -21,12 +21,13 @@ use crate::models::v3::ids::ProjectId;
 pub(super) async fn scan_project_images<W>(
     ctx: &WorkflowContext<W>,
     project_id: ProjectId,
+    maximum_attempts: u32,
 ) -> WorkflowResult<()> {
     let images = ctx
         .execute_activity(
             ProjectFlagActivities::project_images,
             project_id,
-            scan_activity_options(),
+            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
         )
         .await?;
 
@@ -34,7 +35,7 @@ pub(super) async fn scan_project_images<W>(
         ctx.execute_activity(
             ProjectFlagActivities::scan_image,
             image,
-            scan_activity_options(),
+            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
         )
     }))
     .await;
@@ -43,16 +44,6 @@ pub(super) async fn scan_project_images<W>(
     }
 
     Ok(())
-}
-
-pub(super) fn scan_activity_options() -> ActivityOptions {
-    ActivityOptions::with_start_to_close_timeout(Duration::from_secs(60))
-        .retry_policy(
-            temporalio_common::RetryPolicy::builder()
-                .maximum_attempts(5)
-                .build(),
-        )
-        .build()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -225,6 +216,7 @@ pub(super) async fn scan_image(
 ) -> Result<ImageScanResult> {
     let (explicit_version, ai_generated_version) =
         scanner.image_model_versions()?;
+    let project_id = DBProjectId::from(input.project_id);
     let input_hash = image_input_hash(
         input.url.as_str(),
         ProjectFlagScanKind::Explicit,
@@ -252,7 +244,8 @@ pub(super) async fn scan_image(
     ] {
         if let Some(version) = version
             && let Some(result) =
-                load_scan(pool, scan_kind, hash.as_bytes(), version).await?
+                load_scan(pool, scan_kind, project_id, hash.as_bytes(), version)
+                    .await?
         {
             *probability = Some(image_scan_probability(&result)?);
         }
@@ -268,6 +261,7 @@ pub(super) async fn scan_image(
         load_scan(
             pool,
             ProjectFlagScanKind::ImageMetadata,
+            project_id,
             metadata_hash.as_bytes(),
             IMAGE_METADATA_VERSION,
         )
@@ -286,6 +280,7 @@ pub(super) async fn scan_image(
         persist_scan(
             pool,
             ProjectFlagScanKind::ImageMetadata,
+            project_id,
             metadata_hash.as_bytes(),
             IMAGE_METADATA_VERSION,
             &serde_json::json!({
@@ -298,11 +293,12 @@ pub(super) async fn scan_image(
     let explicit = async {
         if let Some(version) = explicit_version.filter(|_| needs_explicit) {
             let probability = scanner
-                .scan_image_explicit(input.project_id, &bytes, content_type)
+                .scan_image_explicit(input.project_id, &bytes)
                 .await?
                 .context("explicit image scanner is disabled")?;
             return persist_image_scan(
                 pool,
+                project_id,
                 input_hash.as_bytes(),
                 ProjectFlagScanKind::Explicit,
                 version,
@@ -323,6 +319,7 @@ pub(super) async fn scan_image(
                 .context("AI-generated image scanner is disabled")?;
             return persist_image_scan(
                 pool,
+                project_id,
                 ai_input_hash.as_bytes(),
                 ProjectFlagScanKind::AiGenerated,
                 version,
@@ -382,6 +379,7 @@ pub(crate) fn image_scan_probability(
 
 async fn persist_image_scan(
     pool: &PgPool,
+    project_id: DBProjectId,
     input_hash: &[u8],
     scan_kind: ProjectFlagScanKind,
     model_version: i64,
@@ -390,6 +388,7 @@ async fn persist_image_scan(
     let result = persist_scan(
         pool,
         scan_kind,
+        project_id,
         input_hash,
         model_version,
         &serde_json::json!({ "probability": probability }),
@@ -415,17 +414,6 @@ pub(crate) fn image_input_hash(
 #[cfg(test)]
 mod cache_identity_tests {
     use super::*;
-
-    #[test]
-    fn scan_retries_are_bounded() {
-        assert_eq!(
-            scan_activity_options()
-                .retry_policy
-                .unwrap()
-                .maximum_attempts(),
-            5
-        );
-    }
 
     #[test]
     fn explicit_identity_tracks_prompt_and_url() {

@@ -34,9 +34,7 @@
 						<p class="m-0">
 							{{ formatMessage(unauthorizedMessages.signedInAsLabel) }}
 						</p>
-						<div
-							class="flex items-center gap-2 rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4"
-						>
+						<div class="card-surface flex items-center gap-2 bg-surface-2 p-4 shadow-none">
 							<Avatar :src="auth.user.avatar_url" size="32px" circle />
 							<span class="font-medium text-contrast">{{ auth.user.username }}</span>
 							<UserRoleIcon :role="auth.user.role" />

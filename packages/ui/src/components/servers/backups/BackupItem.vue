@@ -28,7 +28,9 @@ const messages = defineMessages({
 </script>
 
 <template>
-	<div class="flex min-w-0 items-center gap-4 rounded-[20px] bg-surface-2 p-4">
+	<div
+		class="card-surface border-0 flex min-w-0 items-center gap-4 rounded-[20px] bg-surface-2 p-4"
+	>
 		<div
 			class="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-solid border-surface-5 bg-surface-4"
 		>

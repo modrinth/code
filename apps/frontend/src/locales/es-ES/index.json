@@ -837,7 +837,7 @@
     "message": "Continuar con clave de acceso"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "La última vez se ha iniciado sesión con {method, select, password {una contraseña} passkey {una llave de acceso} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "La última vez iniciaste sesión con {method, select, password {una contraseña} passkey {una llave de acceso} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}}}."
   },
   "auth.reauthenticate.page-title": {
     "message": "Reautenticar"
@@ -849,7 +849,7 @@
     "message": "Iniciar sesión con {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} necesita ser reautenticado."
+    "message": "Inicia sesión como {name} para continuar"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Enviar correo de recuperación"
@@ -1129,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Enviar para revisión con respuesta"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Cambiar a borrador"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Cambiar a borrador con respuesta"
   },
   "conversation-thread.action.withhold": {
     "message": "Retener"
@@ -3722,6 +3716,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Tu projecto a sido {status, select, rejected {Rechazado} withheld {Retenido} other {{status}}} por el personal de Modrinth. En la mayoria de los casos puedes volver a enviar tu solicitud luego de atender lo mencionado por el personal."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Tu envío ha sido retirado."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "¡Debes completar los pasos requeridos en la lista de verificación de publicación!"
   },
@@ -4136,6 +4133,15 @@
   "project.moderation.title": {
     "message": "Moderación"
   },
+  "project.moderation.withdraw.button": {
+    "message": "Retirar de la revisión"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Si tu proyecto no está listo o ya no quieres que sea revisado, puedes retirarlo de la cola de revisión. Cuando vuelvas a enviar tu proyecto, no conservarás tu posición actual en la cola de moderación."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "¿Retirar este proyecto de la revisión?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "Importar este .mrpack podría causar problemas."
   },
@@ -4402,6 +4408,9 @@
   },
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Sube versiones antes de añadir divulgaciones"
+  },
+  "project.settings.editing-generic-project": {
+    "message": "Editando proyecto"
   },
   "project.settings.editing-project": {
     "message": "Editando un proyecto de {projectType}"
@@ -5723,18 +5732,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Esta aplicación no está afiliada con Modrinth de ninguna manera, a pesar de su nombre."
   },
-  "settings.billing.charges.description": {
-    "message": "Aquí aparecerán todos los cargos anteriores de tu cuenta de Modrinth:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Versión de prueba de Medal Server"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Cargos anteriores"
   },
@@ -5761,9 +5758,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Beneficios"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "¡Ahorra {amount} al año cambiando a la facturación anual!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Has cancelado tu suscripción."
@@ -5809,9 +5803,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Añadir método de pago"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Ver cargos anteriores"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Establecer como principal"
@@ -5902,15 +5893,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Suscripciones"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Cambiando a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Cambiar a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "La facturación mensual te supondrá un coste adicional de {amount} al año"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Los cambios de la facturación a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}} se harán en {date}"
@@ -6268,6 +6250,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "reabrió el hilo."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "retiró el proyecto de la revisión."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Últimas noticias de Modrinth"

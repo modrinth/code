@@ -29,6 +29,9 @@ function warningText(details: Labrinth.Projects.v3.ProjectNag['details']) {
 			? undefined
 			: fieldNames[otherField === 'ko-fi' ? 'kofi' : otherField]
 	const other = otherName ? otherName[0].toUpperCase() + otherName.slice(1) : 'another field'
+	if (details.reason === 'unverifiable' && field === 'issues') {
+		return 'Your issue tracker link could not be verified. Check that it is accessible and users are able to create issues.'
+	}
 	switch (details.reason) {
 		case 'global_blocklist_match':
 			return `Your ${name} link uses a prohibited domain. Remove or replace this link.`

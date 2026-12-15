@@ -32,6 +32,7 @@
 				</IntlFormatted>
 			</span>
 			<Admonition
+				class="shadow-none"
 				type="warning"
 				show-actions-underneath
 				:header="formatMessage(messages.taxFormRequiredHeader)"

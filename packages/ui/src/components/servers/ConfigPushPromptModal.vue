@@ -6,7 +6,11 @@
 		:on-hide="() => resolvePrompt('later')"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="info" :header="formatMessage(messages.admonitionHeader)">
+			<Admonition
+				class="shadow-none"
+				type="info"
+				:header="formatMessage(messages.admonitionHeader)"
+			>
 				{{ formatMessage(messages.admonitionBody, { path }) }}
 			</Admonition>
 			<p v-if="serverRunning || includesOtherChanges" class="m-0 text-primary">

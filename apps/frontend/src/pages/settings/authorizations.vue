@@ -18,7 +18,7 @@
 				<div
 					v-for="i in 2"
 					:key="`authorization-skeleton-${i}`"
-					class="overflow-hidden rounded-2xl border border-solid border-surface-4 bg-surface-3"
+					class="card-surface overflow-hidden"
 				>
 					<div class="flex items-center gap-3 border-0 border-b border-solid border-surface-4 p-4">
 						<div class="size-12 shrink-0 animate-pulse rounded-xl bg-surface-4" />

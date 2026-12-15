@@ -7,7 +7,13 @@
 				Add pattern
 			</Button>
 		</div>
-		<Table :columns="columns" :data="rows" row-key="index" :row-below-visible="hasError">
+		<Table
+			class="shadow-none"
+			:columns="columns"
+			:data="rows"
+			row-key="index"
+			:row-below-visible="hasError"
+		>
 			<template #cell-name="{ row }">
 				<Input
 					:id="`file-pattern-name-${row.index}`"

@@ -11,7 +11,7 @@
 	>
 		<div class="flex flex-col">
 			<div class="p-5">
-				<Admonition type="info">
+				<Admonition class="shadow-none" type="info">
 					<IntlFormatted :message-id="messages.body" :values="{ count: addons.length }">
 						<template #bold="{ children }">
 							<span class="font-semibold text-contrast"><component :is="() => children" /></span>

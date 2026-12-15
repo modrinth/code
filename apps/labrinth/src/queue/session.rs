@@ -148,10 +148,6 @@ impl AuthQueue {
                     .context("removing expired session from database")?;
             }
 
-            DBSession::clear_cache(clear_cache_sessions, redis)
-                .await
-                .context("clearing expired session cache")?;
-
             let ids = pat_queue.iter().map(|id| id.0).collect_vec();
             let clear_cache_pats = pat_queue
                 .into_iter()
@@ -182,6 +178,9 @@ impl AuthQueue {
                 .commit()
                 .await
                 .context("committing database transaction")?;
+            DBSession::clear_cache(clear_cache_sessions, redis)
+                .await
+                .context("clearing expired session cache")?;
             DBPersonalAccessToken::clear_cache(clear_cache_pats, redis)
                 .await
                 .context("clearing personal access token cache")?;

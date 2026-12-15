@@ -16,7 +16,7 @@
 		<div
 			v-if="isOpen"
 			:id="schemaId"
-			class="mt-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-3"
+			class="card-surface mt-3 rounded-xl border-surface-5 bg-surface-2 p-3 shadow-none"
 		>
 			<div v-if="isPending" role="status" class="flex items-center gap-2 text-secondary">
 				<LoaderCircleIcon class="size-4 animate-spin" />
@@ -50,19 +50,19 @@
 			</div>
 			<p :id="contextHelpId" class="m-0 text-sm text-secondary">
 				Enter a base62 project ID, not a slug. This loads the project's current context without
-				running rules or inference. No files are scanned, so scanned_files is empty. Project
-				link_urls maps platform keys to objects containing platform, donation, and url. Decision
-				questions independently select title, summary, description, links, slug, license (ID, name,
-				URL), categories, additional categories, gallery titles, gallery descriptions, version
-				names, version numbers, version changelogs, version filenames, and typed Java/Bedrock server
-				listing addresses. Version text includes all available project versions. Only selected
-				fields are sent; account/private data, moderation data, server ping responses, and arbitrary
-				raw components are excluded. Named answers are available in ai.decisions when evaluating a
-				rule.
+				running rules or inference. No files are scanned, so scanned_files and copyright_matches are
+				empty. Project link_urls maps platform keys to objects containing platform, donation, and
+				url. Decision questions independently select title, summary, description, links, slug,
+				license (ID, name, URL), categories, additional categories, gallery titles, gallery
+				descriptions, version names, version numbers, version changelogs, version filenames, typed
+				Java/Bedrock server listing addresses, and disclosures. Version text includes all available
+				project versions. Only selected fields are sent; account/private data, moderation data,
+				server ping responses, and arbitrary raw components are excluded. Named answers are
+				available in ai.decisions when evaluating a rule.
 			</p>
 			<div
 				v-if="submittedProjectId"
-				class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-3"
+				class="card-surface rounded-xl border-surface-5 bg-surface-2 p-3 shadow-none"
 				:aria-busy="isContextFetching"
 			>
 				<p class="mb-3 mt-0 text-sm font-semibold text-contrast">
@@ -97,7 +97,7 @@
 				Imported packages
 			</summary>
 			<ul
-				class="mb-0 mt-3 flex list-none flex-col gap-2 rounded-xl border border-solid border-surface-5 bg-surface-2 p-3 text-sm"
+				class="card-surface mb-0 mt-3 flex list-none flex-col gap-2 rounded-xl border-surface-5 bg-surface-2 p-3 text-sm shadow-none"
 			>
 				<li v-for="pkg in packages" :key="pkg.name">
 					<a :href="pkg.docs" target="_blank" rel="noopener noreferrer" class="text-link">{{

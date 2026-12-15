@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Wskocz do gry"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Pokaż instancję"
-  },
   "app.hosting.update-required.description": {
     "message": "Musisz pobrać aktualizacje, by móc korzystać z Modrinth Hosting poprzez Modrinth App"
   },
@@ -546,7 +543,7 @@
     "message": "Podekscytowany Modrinth Bot"
   },
   "app.hosting.update-required.title": {
-    "message": "Wymagana aktualizacja Modrinth App"
+    "message": "Wymagana aktualizacja aplikacji Modrinth"
   },
   "app.install.phase.downloading_content": {
     "message": "Pobieranie zawartości"
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Uruchamianie procesorów loadera"
   },
-  "app.instance.action.add-content": {
-    "message": "Dodaj zawartość"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Kopiuj ścieżkę"
-  },
   "app.instance.action.edit": {
     "message": "Edytuj"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Otwórz folder"
   },
   "app.instance.action.play": {
     "message": "Graj"
@@ -1061,9 +1049,6 @@
   "app.library.actions.label": {
     "message": "Opcje biblioteki"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nowa instancja"
-  },
   "app.library.filter.add": {
     "message": "Dodaj filtr"
   },
@@ -1235,9 +1220,6 @@
   "app.library.instance-hidden.title": {
     "message": "Ukryte z biblioteki"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Dodaj zawartość"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Dodaj do ulubionych"
   },
@@ -1279,9 +1261,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Cofnij publikację i opuść"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Pokaż instancję"
   },
   "app.library.instance.actions.label": {
     "message": "Opcje instancji"
@@ -1481,6 +1460,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Pliki nieopublikowane w Modrinth nie są sprawdzane."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Środowisko zamknięte i instalacja"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Udostępniona instancja"
   },
@@ -1540,6 +1522,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Wymagana jest aktualizacja"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "Wymagana jest aktualizacja, aby zagrać w <name>{name}</name>. Pobierz najnowszą wersję, aby uruchomić grę."
   },
   "app.nav.add-account": {
     "message": "Dodaj konto"
@@ -1652,14 +1637,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Przeciągnij, aby zmienić rozmiar"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Ta instancja jest zablokowana"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Ostatnie instancje"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Zobacz instalacje"
   },
   "app.restarting": {
     "message": "Uruchamianie ponowne..."
@@ -3143,6 +3122,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "Nieużywany"
   },
+  "app.settings.sandbox.description": {
+    "message": "Uruchom instancje w środowisku zamkniętym, aby ograniczyć, do czego modyfikacje mają dostęp."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Wyłącz środowisko zamknięte"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Jeśli ktoś lub jakaś modyfikacja pyta cię o wyłączenie środowiska zamkniętego, może być to próba zyskania dostępu do twoich prywatnych danych. Przed wyłączeniem potwierdź, że rozumiesz ryzyka poniżej."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Wyłącz środowisko zamknięte?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Jeśli masz jakieś pytania, <support>zapytaj pomocy technicznej</support> lub przeczytaj nasz <article>pomocny artykuł</article> przed kontynuacją."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Ktoś może uzyskać dostęp do twojego konta, podszywać się pod ciebie lub zablokować twój dostęp."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Przejąć twoje konto Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Twoje dokumenty, zdjęcia i inne pliki mogą zostać skradzione lub usunięte."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Odczytać, zmodyfikować lub usunąć twoje pliki"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Twój Discord, hasła przeglądarki i dane bankowe mogą zostać skradzione."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Ukraść twoje hasła i loginy"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Złośliwa modyfikacja może:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Dostęp do odczytu folderu dokumenty"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Pozwala modyfikacji na odczyt plików w folderze Dokumenty."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Dostęp do odczytu folderu pobrane"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Pozwala modyfikacji na odczyt plików w folderze Pobrane."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Dostęp do innych folderów"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Dodaj"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Wybierz folder"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Umożliwia modom odczytywanie lub modyfikowanie wybranych plików. Unikaj folderów, które mogą zawierać wrażliwe dane."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Ścieżka folderu..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "Środowisko zamknięte izoluje Minecraft, ograniczając dostęp modyfikacji do plików systemowych, folderu .minecraft oraz lokalizacji dozwolonych przez nas lub przez ciebie poniżej. Niektóre modyfikacje mogą nie działać, jeśli wymagany przez nie dostęp jest zablokowany. <link>Dowiedz się więcej</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Uruchom instancję w zamkniętym środowisku, aby ograniczyć, gdzie modyfikacje mają dostęp."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Środowisko zamknięte"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Dostęp do internetu"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Pozwala na dostęp do internetu, serwerów wieloosobowych, oraz usług online."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Ustawienia środowiska"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Środowiska zamknięte"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "Środowisko zamknięte jest niedostępne na tym systemie operacyjnym, więc instancje, które wymagają go, nie uruchomią się: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Domyślne ustawienia instancji"
   },
@@ -3234,7 +3300,7 @@
     "message": "Edytuj ustawienia gry"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Wczytano najnowsze ustawienia. Sprawdź swoje zmiany i zapisz je ponownie."
+    "message": "Załadowaliśmy najnowsze ustawienia."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Te ustawienia zmieniono w innym miejscu"
@@ -3391,6 +3457,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "Zasoby"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "Środowisko zamknięte"
   },
   "app.settings.tabs.syncing": {
     "message": "Synchronizacja"
@@ -4010,9 +4079,6 @@
   "instance.action.more-actions": {
     "message": "Więcej akcji"
   },
-  "instance.action.open-folder": {
-    "message": "Otwórz folder"
-  },
   "instance.action.repair": {
     "message": "Napraw"
   },
@@ -4099,6 +4165,21 @@
   },
   "instance.settings.sidebar.label.instance": {
     "message": "Instancja"
+  },
+  "instance.settings.source.app-settings": {
+    "message": "Ustawienia aplikacji"
+  },
+  "instance.settings.source.customize": {
+    "message": "Dostosuj"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Przywróć do ustawień aplikacji"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Używanie domyślnych ustawień z ustawień twojej aplikacji."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Używanie niestandardowych ustawień dla tej instancji"
   },
   "instance.settings.synced-options.data-override": {
     "message": "Wyłącz ten wyjątek synchronizacji, aby móc edytować synchronizowane dane."
@@ -4241,6 +4322,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Wpisz komendę przed uruchomieniem..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Ustawienia haków uruchamiania"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Haki uruchamiane w katalogu roboczym instancji, z następującymi zmiennymi:"
   },
@@ -4310,8 +4394,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "Java {version} jest rekomendowana dla wersji Minecraft tej instancji."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Ustawienia pamięci i Java"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Środowisko zamknięte"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Ustawienia środowiska zamkniętego"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Udostępnianie"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "Ustawienia aplikacji"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "Wyłącz synchronizację historii poleceń"
@@ -4340,6 +4436,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Synchronizacja ustawień gry jest wyłączona w ustawieniach aplikacji."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "Synchronizowane ustawienia"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Przed wprowadzeniem zmian zostanie utworzona kopia zapasowa zastępowanej wersji."
   },
@@ -4365,7 +4464,7 @@
     "message": "Przechowuj serwery trybu wieloosobowego tej instancji oddzielnie od synchronizowanych serwerów."
   },
   "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Włącz wyjątek, aby dana opcja miała osobne ustawienie dla tej instancji."
+    "message": "Włącz nadpisanie, aby wyłączyć synchronizację dla tej instancji."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronizacja"
@@ -4387,6 +4486,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "Okno"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Ustawienia okna"
   },
   "instance.settings.tabs.window.width": {
     "message": "Szerokość"

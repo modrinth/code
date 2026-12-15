@@ -815,6 +815,9 @@
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Přihlásit se pomocí {provider}"
   },
+  "auth.reauthenticate.title": {
+    "message": "Pro pokračování se přihlaste s {name}"
+  },
   "auth.reset-password.method-choice.action": {
     "message": "Poslat e-mail pro obnovení"
   },
@@ -1085,12 +1088,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Odeslat ke kontrole s odpovědí"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Nastaven jako návrh"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Nastaven jako návrh s odpovědí"
-  },
   "conversation-thread.action.withhold": {
     "message": "Pozastavit"
   },
@@ -1108,6 +1105,9 @@
   },
   "conversation-thread.error.sending-message": {
     "message": "Chyba při odeslání zprávy"
+  },
+  "conversation-thread.image.open-externally": {
+    "message": "Otevřít externě"
   },
   "conversation-thread.reply-editor.placeholder.reply": {
     "message": "Odpovědět vláknu..."
@@ -1402,6 +1402,9 @@
   },
   "dashboard.collections.empty.no-match": {
     "message": "Žádné kolekce neodpovídají tvému vyhledávání"
+  },
+  "dashboard.collections.empty.no-match-hint": {
+    "message": "Zkuste upravit vaše filtry nebo vyhledávání."
   },
   "dashboard.collections.label.projects-count": {
     "message": "{count} {countPlural, plural, one {project} other {projects}}"
@@ -3127,12 +3130,6 @@
   },
   "settings.authorizations.revoke.confirm.title": {
     "message": "Opravdu si přejete odvolat tuto aplikaci?"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
   },
   "settings.billing.payment_method.primary": {
     "message": "Hlavní"

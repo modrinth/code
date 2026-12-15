@@ -10,11 +10,11 @@ use crate::models::v2::projects::{
 use crate::queue::session::AuthQueue;
 use crate::routes::v3::project_creation::default_project_type;
 use crate::routes::v3::project_creation::{CreateError, NewGalleryItem};
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::routes::{v2_reroute, v3};
 use crate::search::SearchState;
 use crate::util::MinecraftMeta;
 use crate::util::kafka::KafkaClientState;
-use crate::util::temporal::TemporalClient;
 use actix_multipart::Multipart;
 use actix_web::web;
 use actix_web::web::Data;
@@ -166,7 +166,7 @@ pub async fn project_create(
     session_queue: Data<AuthQueue>,
     kafka_client: Data<KafkaClientState>,
     search_state: Data<SearchState>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, CreateError> {
     // Convert V2 multipart payload to V3 multipart payload
     let redirect_client = client.clone();
@@ -319,7 +319,7 @@ pub async fn project_create(
         session_queue,
         kafka_client,
         search_state,
-        &temporal,
+        &mutations,
     )
     .await?;
 

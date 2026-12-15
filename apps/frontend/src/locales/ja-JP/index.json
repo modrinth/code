@@ -849,7 +849,7 @@
     "message": "{provider} でサインイン"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} は再認証する必要があります。"
+    "message": "{name} としてログインして、続行"
   },
   "auth.reset-password.method-choice.action": {
     "message": "再設定用メールを送信"
@@ -1129,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "返信付きで審査に送信する"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "下書きとして保存"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "返信付きで下書きに戻す"
   },
   "conversation-thread.action.withhold": {
     "message": "保留にする"
@@ -4409,6 +4403,9 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "開示情報を追加する前にバージョンをアップロードしてください"
   },
+  "project.settings.editing-generic-project": {
+    "message": "プロジェクトを編集中"
+  },
   "project.settings.editing-project": {
     "message": "{projectType}のプロジェクトを編集中"
   },
@@ -5729,18 +5726,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "このアプリは、その名前に反して、Modrinthとは一切関係ありません。"
   },
-  "settings.billing.charges.description": {
-    "message": "Modrinthアカウントでの過去の支払い履歴は、こちらに表示されます："
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server トライアル"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "過去の請求"
   },
@@ -5767,9 +5752,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "特典"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "年間プランなら {amount}/年 お得！"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "サブスクリプションをキャンセルしました。"
@@ -5815,9 +5797,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "支払い方法を追加する"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "過去の請求額を確認する"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "メインに設定"
@@ -5908,15 +5887,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "サブスクリプション"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替え中"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替える"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "月払いの場合年間で {amount} 高くなります"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "{date}に{interval, select, monthly {月払い} yearly {年払い} other {{interval}}}に切り替わります"

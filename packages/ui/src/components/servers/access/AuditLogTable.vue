@@ -120,7 +120,7 @@
 					<div
 						v-for="entry in filteredEntries"
 						:key="entry.id"
-						class="flex min-w-0 flex-col gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4"
+						class="card-surface flex min-w-0 flex-col gap-3 bg-surface-2 p-4"
 					>
 						<AutoLink
 							v-tooltip="actorName(entry)"
@@ -170,7 +170,7 @@
 					</div>
 				</TransitionGroup>
 
-				<div v-else class="overflow-hidden rounded-2xl border border-solid border-surface-4">
+				<div v-else class="card-surface bg-transparent overflow-hidden">
 					<div
 						class="hidden min-h-14 bg-surface-3 @[800px]:grid @[800px]:h-14"
 						:class="

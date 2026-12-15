@@ -12,6 +12,7 @@ use crate::{
     model::{
         FabriclikeLoader, FabriclikeStoredArtifact, GAME_VERSION_PLACEHOLDER,
     },
+    upstream::mojang::Argument,
     util::{
         MavenCoordinate, RequestExt, ResponseExt, Sha1, Sha256, TaskContext,
         from_json_slice,
@@ -481,6 +482,13 @@ pub fn normalize_profile(
     profile.inherits_from = profile
         .inherits_from
         .replace(template, GAME_VERSION_PLACEHOLDER);
+    if let Some(arguments) = &mut profile.arguments {
+        for arguments in arguments.values_mut() {
+            arguments.retain(|argument| {
+                !matches!(argument, Argument::Normal(value) if value == super::mojang::DISABLE_BASE64_INTRINSICS)
+            });
+        }
+    }
 
     let mut artifacts = Vec::new();
     for (index, library) in profile.libraries.iter_mut().enumerate() {

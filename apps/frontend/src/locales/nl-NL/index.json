@@ -827,9 +827,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Ga verder met toegangscode"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "De laatste keer dat er werd ingelogd, gebeurde dat met {method, select, password {een wachtwoord} passkey {een toegangscode} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Opnieuw authenticeren"
   },
@@ -838,9 +835,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Inloggen met {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} moet opnieuw worden geauthenticeerd."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Herstel email verzenden"
@@ -1117,12 +1111,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Versturen naar beoordelingen met antwoord"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Wijzig naar concept"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Wijzig naar concept met antwoord"
   },
   "conversation-thread.action.withhold": {
     "message": "Terughouden"
@@ -5216,18 +5204,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Deze app heeft, ondanks de naam, op geen enkele manier verband met Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Al je eerdere afschrijvingen van je Modrinth-account worden hier weergegeven:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Proefversie van Medal Server"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Eerdere aanklachten"
   },
@@ -5296,9 +5272,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Voeg betalings-methode toe"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Zie vorige betalingen"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Maak primair"
@@ -5383,12 +5356,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnementen"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Schakelt over naar {interval, select, monthly {maandelijks} yearly {jaarlijks} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Overschakelen naar {interval, select, monthly {maandelijks} yearly {jaarlijks} other {{interval}}}"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Schakelt over naar {interval, select, monthly {maandelijkse} yearly {jaarlijkse} other {{interval}}} facturering op {date}"

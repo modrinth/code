@@ -15,7 +15,7 @@
 			:header="`${auth.user.email ? formatMessage(messages.changeEmailHeaderChange) : formatMessage(messages.changeEmailHeaderAdd)}`"
 		>
 			<div class="flex flex-col gap-6">
-				<Admonition type="info">
+				<Admonition class="shadow-none" type="info">
 					{{ formatMessage(messages.emailNotPublicNotice) }}
 				</Admonition>
 				<div class="flex flex-col gap-2.5">
@@ -179,7 +179,7 @@
 						<label
 							id="remove-two-factor-label"
 							for="two-factor-code"
-							class="text-md font-semibold text-contrast"
+							class="text-md text-center font-semibold text-contrast"
 						>
 							{{ formatMessage(messages.twoFactorEnterCodeLabel) }}
 						</label>
@@ -187,6 +187,7 @@
 							id="two-factor-code"
 							ref="removeTwoFactorCodeInput"
 							v-model="twoFactorCode"
+							class="mx-auto"
 							allow-backup-code
 							:error="twoFactorIncorrect"
 							:readonly="twoFactorSubmitting"
@@ -199,14 +200,14 @@
 							@update:model-value="twoFactorIncorrect = false"
 							@keydown.enter.prevent="removeTwoFactor()"
 						/>
-						<span id="remove-two-factor-description" class="label__description">{{
-							formatMessage(messages.twoFactorEnterCodeDescription)
-						}}</span>
+						<span id="remove-two-factor-description" class="label__description text-center">
+							{{ formatMessage(messages.twoFactorEnterCodeDescription) }}
+						</span>
 						<p
 							v-if="twoFactorIncorrect"
 							id="remove-two-factor-error"
 							role="alert"
-							class="known-errors m-0"
+							class="known-errors m-0 text-center"
 						>
 							{{ formatMessage(messages.twoFactorIncorrectError) }}
 						</p>
@@ -349,7 +350,12 @@
 			:header="formatMessage(messages.manageProvidersModalHeader)"
 		>
 			<div class="flex flex-col gap-4">
-				<Table :columns="manageProvidersColumns" :data="authProviders" row-key="id">
+				<Table
+					class="shadow-none"
+					:columns="manageProvidersColumns"
+					:data="authProviders"
+					row-key="id"
+				>
 					<template #cell-provider="{ row }">
 						<span class="inline-flex items-center gap-1.5">
 							<component :is="row.icon" class="size-5" />
@@ -632,6 +638,15 @@ const messages = defineMessages({
 		id: 'settings.account.email.field.placeholder',
 		defaultMessage: 'Enter your email address...',
 	},
+	emailConfirmationSentTitle: {
+		id: 'settings.account.email.confirmation-sent.title',
+		defaultMessage: 'Check your inbox',
+	},
+	emailConfirmationSentText: {
+		id: 'settings.account.email.confirmation-sent.text',
+		defaultMessage:
+			'We sent a confirmation link to {email}. Your account email will change once you open it.',
+	},
 	saveEmailButton: {
 		id: 'settings.account.email.action.save',
 		defaultMessage: 'Save email',
@@ -882,7 +897,7 @@ const modal_confirm = ref()
 const email = ref(auth.value.user.email)
 
 async function openChangeEmail() {
-	if (!(await ensurePrivileged(Boolean(auth.value.user.email)))) return
+	if (!(await ensurePrivileged())) return
 	changeEmailModal.value.show()
 }
 
@@ -910,9 +925,13 @@ async function saveEmail() {
 					email: email.value,
 				},
 			})
-		}, Boolean(auth.value.user.email))
+		})
 		changeEmailModal.value.hide()
-		await useAuth(auth.value.token)
+		addNotification({
+			title: formatMessage(messages.emailConfirmationSentTitle),
+			text: formatMessage(messages.emailConfirmationSentText, { email: email.value }),
+			type: 'success',
+		})
 	} catch (err) {
 		if (!isReauthCancelled(err)) {
 			addNotification({

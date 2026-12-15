@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Dodaj zewnętrzne linki"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Dodaj krótkie podsumowanie, które zwięźle opisze Twój projekt."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Dodaj podsumowanie"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Nagłówki tego samego poziomu nie powinny znajdować się bezpośrednio obok siebie."
   },

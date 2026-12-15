@@ -809,12 +809,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Hantar untuk semakan dengan balasan"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Tetapkan kepada draf"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Tetapkan kepada draf dengan balasan"
-  },
   "conversation-thread.action.withhold": {
     "message": "Tahan"
   },
@@ -3821,18 +3815,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Adakah anda pasti mahu membatalkan aplikasi ini?"
   },
-  "settings.billing.charges.description": {
-    "message": "Semua caj anda ke akaun Modrinth anda yang lepas akan disenaraikan di sini:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Percubaan Pelayan Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Caj sebelum ini"
   },
@@ -3859,9 +3841,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Faedah"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Jimat {amount}/tahun dengan bertukar kepada pengebilan tahunan!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Anda telah membatalkan langganan anda."
@@ -3907,9 +3886,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Tambah kaedah pembayaran"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Lihat caj sebelum ini"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Jadikan utama"
@@ -3997,15 +3973,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Langganan"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Sedang menukar kepada {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Tukar kepada {interval, select, monthly {monthly} yearly {yearly} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Bil bulanan akan dikenakan bayaran tambahan sebanyak {amount} setahun"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Akan bertukar kepada pengebilan {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} pada {date}"

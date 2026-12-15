@@ -10,32 +10,54 @@
 		<ModalCreation ref="modal_creation" :organization-id="organization.id" />
 		<template v-if="routeHasSettings">
 			<template v-if="canAccessSettings">
-				<div class="normal-page__sidebar">
-					<div
-						class="bg-surface mb-4 flex flex-col rounded-xl border border-solid border-surface-4 p-4"
-					>
-						<div class="flex items-center gap-4">
-							<Avatar size="sm" :src="organization.icon_url" :raw-src="organization.raw_icon_url" />
-							<div class="flex flex-col justify-center gap-1">
-								<h2 class="m-0 text-base">
-									<nuxt-link :to="`/organization/${organization.slug}`">
-										{{ organization.name }}
-									</nuxt-link>
-								</h2>
-								<span>
+				<div class="normal-page__header mb-6">
+					<PageHeader :title="organization.name" row-class="items-center">
+						<template #leading>
+							<ButtonLink
+								v-tooltip="formatMessage(messages.backToOrganizationPage)"
+								:to="`/organization/${organization.slug}`"
+								:aria-label="formatMessage(messages.backToOrganizationPage)"
+								size="lg"
+								class="!w-10 !rounded-full !px-0"
+							>
+								<LeftArrowIcon aria-hidden="true" />
+							</ButtonLink>
+							<Avatar
+								:src="organization.icon_url"
+								:raw-src="organization.raw_icon_url"
+								:alt="organization.name"
+								:tint-by="organization.id"
+								size="64px"
+							/>
+						</template>
+						<template #metadata>
+							<PageHeaderMetadata>
+								<PageHeaderMetadataItem>
+									{{ formatMessage(messages.editingOrganization) }}
+								</PageHeaderMetadataItem>
+								<PageHeaderMetadataItem>
 									{{ formatCompactNumber(acceptedMembers?.length || 0) }}
 									member<template v-if="acceptedMembers?.length !== 1">s</template>
-								</span>
-							</div>
-						</div>
-					</div>
-
+								</PageHeaderMetadataItem>
+							</PageHeaderMetadata>
+						</template>
+						<template #actions>
+							<PageHeaderActions>
+								<ButtonLink :to="`/organization/${organization.slug}`">
+									<CompassIcon aria-hidden="true" />
+									{{ formatMessage(messages.organizationPage) }}
+								</ButtonLink>
+							</PageHeaderActions>
+						</template>
+					</PageHeader>
+				</div>
+				<div class="normal-page__sidebar">
 					<NavStack
 						:items="[
 							{
 								link: `/organization/${organization.slug}/settings`,
-								label: 'Overview',
-								icon: SettingsIcon,
+								label: 'General',
+								icon: InfoIcon,
 							},
 							{
 								link: `/organization/${organization.slug}/settings/members`,
@@ -162,8 +184,10 @@ import {
 	BoxIcon,
 	ChartIcon,
 	CheckIcon,
+	CompassIcon,
 	CrownIcon,
-	SettingsIcon,
+	InfoIcon,
+	LeftArrowIcon,
 	SpinnerIcon,
 	UsersIcon,
 	XIcon,
@@ -171,6 +195,7 @@ import {
 import {
 	Avatar,
 	Button,
+	ButtonLink,
 	catalogProjectTypes,
 	commonMessages,
 	defineMessages,
@@ -179,6 +204,10 @@ import {
 	IntlFormatted,
 	NavTabs,
 	normalizeChildren,
+	PageHeader,
+	PageHeaderActions,
+	PageHeaderMetadata,
+	PageHeaderMetadataItem,
 	parseProjectTypeRouteParam,
 	ProjectList,
 	SidebarCard,
@@ -213,6 +242,18 @@ const vintl = useVIntl()
 const { formatMessage } = vintl
 
 const messages = defineMessages({
+	backToOrganizationPage: {
+		id: 'organization.settings.back-to-organization-page',
+		defaultMessage: 'Back to organization page',
+	},
+	editingOrganization: {
+		id: 'organization.settings.editing-organization',
+		defaultMessage: 'Editing organization',
+	},
+	organizationPage: {
+		id: 'organization.settings.organization-page',
+		defaultMessage: 'Organization page',
+	},
 	noProjects: {
 		id: 'organization.projects.none',
 		defaultMessage: "This organization doesn't have any projects yet.",

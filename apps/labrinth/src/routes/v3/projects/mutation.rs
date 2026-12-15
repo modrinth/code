@@ -1,5 +1,6 @@
+use crate::env::ProjectFlags;
 use crate::util::temporal::TemporalClient;
-use crate::workflow::project_flag::approve::ApprovalHandle;
+use actix_web::web;
 use anyhow::anyhow;
 use xredis::RedisPool;
 
@@ -17,7 +18,7 @@ use crate::models::notifications::NotificationBody;
 use crate::models::pats::Scopes;
 use crate::models::projects::{
     ApprovalProvenance, ApprovalReason, AutoApprovalCause, LegacyProjectStatus,
-    Project, ProjectDelta, ProjectReviewOutcome, ProjectVisibility,
+    Project, ProjectDelta, ProjectVisibility, ReviewOutcome,
     ReviewOutcomeReason, Version,
 };
 use crate::models::thread_issues::{
@@ -58,7 +59,7 @@ pub(crate) async fn publish_automatic_review_search_update(
     let state = state.map(|state| {
         (
             ProjectVisibility::from_string(&state.visibility),
-            ProjectReviewOutcome::from_string(&state.review_outcome),
+            ReviewOutcome::from_string(&state.review_outcome),
         )
     });
     publish_review_search_action(
@@ -91,7 +92,7 @@ pub(crate) async fn publish_automatic_review_search_update(
 
 async fn publish_review_search_action<F, Fut>(
     project_id: ProjectId,
-    state: Option<(ProjectVisibility, ProjectReviewOutcome)>,
+    state: Option<(ProjectVisibility, ReviewOutcome)>,
     publish: F,
 ) -> anyhow::Result<()>
 where
@@ -129,10 +130,10 @@ mod automatic_review_search_tests {
             ProjectVisibility::Private,
         ] {
             for outcome in [
-                ProjectReviewOutcome::NeverReviewed,
-                ProjectReviewOutcome::Approved,
-                ProjectReviewOutcome::Rejected,
-                ProjectReviewOutcome::Withheld,
+                ReviewOutcome::NeverReviewed,
+                ReviewOutcome::Approved,
+                ReviewOutcome::Rejected,
+                ReviewOutcome::Withheld,
             ] {
                 let attempts = RefCell::new(Vec::new());
                 for fail in [true, false, false] {
@@ -154,7 +155,7 @@ mod automatic_review_search_tests {
                 assert_eq!(attempts.borrow().len(), 3);
                 for action in attempts.into_inner() {
                     if visibility == ProjectVisibility::Public
-                        && outcome == ProjectReviewOutcome::Approved
+                        && outcome == ReviewOutcome::Approved
                     {
                         assert!(
                             matches!(action, SearchProjectIndexQueueEventData::ChangeWithAllVersions { project_id: id } if id == project_id)
@@ -177,16 +178,16 @@ mod automatic_review_search_tests {
 pub(crate) fn legacy_status(
     visibility: ProjectVisibility,
     in_review: bool,
-    review_outcome: ProjectReviewOutcome,
+    review_outcome: ReviewOutcome,
 ) -> LegacyProjectStatus {
     if in_review {
         return LegacyProjectStatus::Processing;
     }
     match review_outcome {
-        ProjectReviewOutcome::NeverReviewed => LegacyProjectStatus::Draft,
-        ProjectReviewOutcome::Rejected => LegacyProjectStatus::Rejected,
-        ProjectReviewOutcome::Withheld => LegacyProjectStatus::Withheld,
-        ProjectReviewOutcome::Approved => match visibility {
+        ReviewOutcome::NeverReviewed => LegacyProjectStatus::Draft,
+        ReviewOutcome::Rejected => LegacyProjectStatus::Rejected,
+        ReviewOutcome::Withheld => LegacyProjectStatus::Withheld,
+        ReviewOutcome::Approved => match visibility {
             ProjectVisibility::Public => LegacyProjectStatus::Approved,
             ProjectVisibility::Unlisted => LegacyProjectStatus::Unlisted,
             ProjectVisibility::Private => LegacyProjectStatus::Private,
@@ -246,7 +247,7 @@ impl SyncedProjectState {
         self.project.in_review
     }
 
-    pub(crate) fn review_outcome(&self) -> ProjectReviewOutcome {
+    pub(crate) fn review_outcome(&self) -> ReviewOutcome {
         self.project.review_outcome
     }
 
@@ -295,7 +296,7 @@ impl SyncedProjectState {
         let new_status = legacy_status(
             self.project.visibility,
             false,
-            ProjectReviewOutcome::Approved,
+            ReviewOutcome::Approved,
         );
         let provenance = ApprovalProvenance {
             trigger: cause,
@@ -323,7 +324,7 @@ impl SyncedProjectState {
 			    approved = COALESCE(approved, NOW())
 			WHERE id = $2
 			"#,
-            ProjectReviewOutcome::Approved.as_str(),
+            ReviewOutcome::Approved.as_str(),
             self.data.inner.id as DBProjectId,
             reason,
         )
@@ -331,13 +332,13 @@ impl SyncedProjectState {
         .await
         .internal_context("auto-approving project")?;
 
-        if self.project.review_outcome != ProjectReviewOutcome::Approved {
+        if self.project.review_outcome != ReviewOutcome::Approved {
             db_models::DBProject::record_history(
                 self.data.inner.id,
                 None,
                 ProjectDelta::ChangeReviewOutcome {
                     from: self.project.review_outcome,
-                    to: ProjectReviewOutcome::Approved,
+                    to: ReviewOutcome::Approved,
                     reason: Some(ReviewOutcomeReason::Auto {
                         provenance: provenance.clone(),
                     }),
@@ -409,9 +410,9 @@ impl SyncedProjectState {
                 .internal_context("notifying project team of auto-approval")?;
         }
 
-        self.data.inner.review_outcome = ProjectReviewOutcome::Approved;
+        self.data.inner.review_outcome = ReviewOutcome::Approved;
         self.data.inner.in_review = false;
-        self.project.review_outcome = ProjectReviewOutcome::Approved;
+        self.project.review_outcome = ReviewOutcome::Approved;
         self.project.in_review = false;
         Ok(true)
     }
@@ -441,35 +442,56 @@ impl SyncedProjectState {
     }
 }
 
-pub(crate) async fn delayed_auto_approval_eligible(
+/// Records which automatic review outcome a project in review is heading for:
+/// rejected or withheld if its rules reject or withhold it, approved if it
+/// passes automatic approval checks, and none otherwise. A project in technical
+/// review heads for none, and its deadline restarts once it leaves.
+///
+/// With `approve_without_ruleset`, a project whose scheduled outcome is due and
+/// which passes the checks is approved immediately when no project flag ruleset
+/// is deployed (deployed rules apply outcomes themselves).
+pub(crate) async fn update_scheduled_outcome(
     project_id: DBProjectId,
     pool: &PgPool,
     redis: &RedisPool,
+    config: &crate::env::ProjectFlags,
     approve_without_ruleset: bool,
-    approval_workflow: Option<&ApprovalHandle>,
-    schedule: Option<&crate::workflow::project_flag::approve::ApprovalSchedule>,
-) -> Result<bool, ApiError> {
+) -> Result<(), ApiError> {
+    use crate::workflow::project_flag::approve::{self, ScheduledOutcome};
+
     let mut transaction = pool
         .begin()
         .await
-        .internal_context("starting delayed approval check")?;
+        .internal_context("starting scheduled outcome update")?;
     let deployed = sqlx::query_scalar!(
         r#"SELECT ruleset_id FROM project_flags_deployed WHERE singleton FOR SHARE"#
-    ).fetch_optional(&mut transaction).await.internal_context("locking delayed approval ruleset")?;
+    ).fetch_optional(&mut transaction).await.internal_context("locking scheduled outcome ruleset")?;
     let in_review = sqlx::query_scalar!(
         r#"SELECT in_review FROM mods WHERE id = $1 FOR UPDATE"#,
         project_id.0,
     )
     .fetch_optional(&mut transaction)
     .await
-    .internal_context("locking delayed approval project")?;
+    .internal_context("locking scheduled outcome project")?;
     if in_review != Some(true) {
-        return Ok(false);
+        return Ok(());
     }
     let technical_review = sqlx::query_scalar!(
         r#"SELECT EXISTS(SELECT 1 FROM delphi_tech_review_queue WHERE project_id = $1) AS "exists!""#,
         project_id.0,
-    ).fetch_one(&mut transaction).await.internal_context("checking delayed approval technical review")?;
+    ).fetch_one(&mut transaction).await.internal_context("checking scheduled outcome technical review")?;
+    if technical_review {
+        approve::clear_for_technical_review(&[project_id], &mut transaction)
+            .await
+            .internal_context(
+                "clearing scheduled outcome in technical review",
+            )?;
+        transaction
+            .commit()
+            .await
+            .internal_context("committing scheduled outcome")?;
+        return Ok(());
+    }
     let mut state = load_project_state_with_options(
         project_id,
         technical_review,
@@ -479,24 +501,55 @@ pub(crate) async fn delayed_auto_approval_eligible(
         redis,
     )
     .await?;
-    let eligible = state.in_review() && state.can_auto_approve();
-    if let Some(schedule) = schedule {
-        if !eligible
-            || !match approval_workflow {
-                Some(handle) => {
-                    crate::workflow::project_flag::approve::approval_permitted(
-                        handle,
-                    )
-                    .await
-                    .internal_context(
-                        "checking workflow scheduling permission",
-                    )?
-                }
-                None => false,
-            }
-        {
-            return Ok(false);
+    let flags = db_models::project_flag_item::DBProjectFlag::get_project_flags_with_executor(
+        project_id,
+        &mut transaction,
+    )
+    .await
+    .internal_context("loading scheduled outcome project flags")?
+    .unwrap_or_default();
+    let flag_outcome =
+        db_models::project_flag_item::effective_project_flag_outcome(
+            state.in_review(),
+            &flags,
+            false,
+        );
+    let outcome = match flag_outcome {
+        Some(ReviewOutcome::Withheld) => Some(ScheduledOutcome::Withheld),
+        Some(ReviewOutcome::Rejected) => Some(ScheduledOutcome::Rejected),
+        _ if state.in_review() && state.can_auto_approve() => {
+            Some(ScheduledOutcome::Approved)
         }
+        _ => None,
+    };
+    if approve_without_ruleset
+        && outcome == Some(ScheduledOutcome::Approved)
+        && deployed.is_none()
+        && approve::outcome_due(project_id, &mut transaction)
+            .await
+            .internal_context("checking scheduled outcome deadline")?
+    {
+        state
+            .approve_after_delay(
+                AutoApprovalCause::TechnicalReviewNoDetails,
+                &mut transaction,
+                redis,
+            )
+            .await?;
+        PreparedMutations {
+            states: vec![state],
+        }
+        .commit_without_reconciliation(transaction, redis)
+        .await?;
+        return Ok(());
+    }
+    let scheduled_for =
+        approve::record_outcome(project_id, outcome, config, &mut transaction)
+            .await
+            .internal_context("recording scheduled outcome")?;
+    if let Some(scheduled_for) = scheduled_for
+        && outcome == Some(ScheduledOutcome::Approved)
+    {
         let provenance = ApprovalProvenance {
             trigger: deployed
                 .map(|ruleset_id| AutoApprovalCause::ProjectFlags {
@@ -511,46 +564,17 @@ pub(crate) async fn delayed_auto_approval_eligible(
         };
         let delta = serde_json::to_value(ProjectDelta::AutoApprovalScheduled {
             provenance,
-            scheduled_for: schedule.scheduled_for,
+            scheduled_for,
         })
         .internal_context("serializing project approval schedule")?;
         record_approval_schedule_history(project_id, delta, &mut transaction)
             .await?;
-        transaction
-            .commit()
-            .await
-            .internal_context("committing project approval schedule")?;
-        return Ok(true);
     }
-    if eligible
-        && approve_without_ruleset
-        && deployed.is_none()
-        && match approval_workflow {
-            Some(handle) => {
-                crate::workflow::project_flag::approve::approval_permitted(
-                    handle,
-                )
-                .await
-                .internal_context("checking workflow approval permission")?
-            }
-            None => false,
-        }
-    {
-        state
-            .approve_after_delay(
-                AutoApprovalCause::TechnicalReviewNoDetails,
-                &mut transaction,
-                redis,
-            )
-            .await?;
-        PreparedMutations {
-            states: vec![state],
-        }
-        .commit_without_reconciliation(transaction, redis)
-        .await?;
-        return Ok(false);
-    }
-    Ok(eligible)
+    transaction
+        .commit()
+        .await
+        .internal_context("committing scheduled outcome")?;
+    Ok(())
 }
 
 /// The caller must hold the project's mutation lock until commit.
@@ -713,7 +737,7 @@ async fn load_project_state_with_options(
     .into_iter()
     .map(Version::from)
     .collect::<Vec<_>>();
-    let project = Project::from(data.clone());
+    let project = Project::from_db_unredacted(data.clone());
     let available_categories =
         db_models::categories::Category::list(&mut *transaction, redis)
             .await
@@ -805,8 +829,9 @@ async fn load_project_state_with_options(
 
 #[derive(serde::Serialize, utoipa::ToSchema)]
 pub struct AutoApprovalDiagnostics {
-    pub workflow:
-        Option<crate::workflow::project_flag::approve::ApprovalStatus>,
+    /// Scheduled review outcome of the current review, if it has one.
+    pub schedule:
+        Option<crate::workflow::project_flag::approve::OutcomeSchedule>,
     /// Current checks only; not evidence of a successful scan, deployed ruleset, or inference run.
     pub can_auto_approve: bool,
     pub eligible_by_checks: bool,
@@ -914,7 +939,7 @@ pub(crate) async fn auto_approval_diagnostics(
         .await
         .internal_context("closing read-only eligibility transaction")?;
     Ok(AutoApprovalDiagnostics {
-        workflow: None,
+        schedule: None,
         can_auto_approve: in_review && eligible_by_checks,
         eligible_by_checks,
         in_review,
@@ -952,29 +977,6 @@ fn ensure_reconciliation_sources_match(
 /// Revalidates the evaluated project, versions and file manifest under locks.
 /// Other rule context (teams, users, organizations, disclosures, attributions and
 /// moderation history) is included in the cache key, not transactionally reloaded.
-#[cfg(test)]
-async fn apply_project_flag_reconciliation(
-    context: &crate::queue::moderation::project_flag::FlagContext,
-    result: &db_models::project_flag_item::DBProjectFlagRunResult,
-    ruleset_id: uuid::Uuid,
-    file_manifest_hash: blake3::Hash,
-    pool: &PgPool,
-    redis: &RedisPool,
-) -> Result<(), ApiError> {
-    apply_project_flag_reconciliation_after_delay(
-        context,
-        result,
-        ruleset_id,
-        file_manifest_hash,
-        pool,
-        redis,
-        false,
-        None,
-        true,
-    )
-    .await
-}
-
 pub(crate) async fn apply_project_flag_reconciliation_after_delay(
     context: &crate::queue::moderation::project_flag::FlagContext,
     result: &db_models::project_flag_item::DBProjectFlagRunResult,
@@ -982,9 +984,7 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
     file_manifest_hash: blake3::Hash,
     pool: &PgPool,
     redis: &RedisPool,
-    approval_due: bool,
-    approval_workflow: Option<&ApprovalHandle>,
-    auto_withhold_enabled: bool,
+    outcome_due: bool,
 ) -> Result<(), ApiError> {
     use db_models::project_flag_item::ProjectFlag;
     use std::collections::BTreeMap;
@@ -1141,24 +1141,21 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
         &effective,
         false,
     );
+    let due = outcome_due
+        && desired.is_some()
+        && crate::workflow::project_flag::approve::outcome_due(
+            project_id,
+            &mut transaction,
+        )
+        .await
+        .internal_context("checking scheduled outcome deadline")?;
     let outcome = desired.filter(|outcome| {
-        *outcome != ProjectReviewOutcome::Approved
-            && (*outcome != ProjectReviewOutcome::Withheld
-                || auto_withhold_enabled)
+        due && matches!(
+            outcome,
+            ReviewOutcome::Withheld | ReviewOutcome::Rejected
+        )
     });
-    if approval_due
-        && desired == Some(ProjectReviewOutcome::Approved)
-        && match approval_workflow {
-            Some(handle) => {
-                crate::workflow::project_flag::approve::approval_permitted(
-                    handle,
-                )
-                .await
-                .internal_context("checking workflow approval permission")?
-            }
-            None => false,
-        }
-    {
+    if due && desired == Some(ReviewOutcome::Approved) {
         changed |= state
             .approve_after_delay(
                 AutoApprovalCause::ProjectFlags { ruleset_id },
@@ -1167,9 +1164,7 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
             )
             .await?;
     }
-    if let Some(outcome) =
-        outcome.filter(|outcome| *outcome != state.review_outcome())
-    {
+    if let Some(outcome) = outcome {
         sqlx::query!(
             r#"UPDATE mods SET review_outcome = $1, in_review = FALSE WHERE id = $2"#,
             outcome.as_str(),
@@ -1178,27 +1173,55 @@ pub(crate) async fn apply_project_flag_reconciliation_after_delay(
         .execute(&mut transaction)
         .await
         .internal_context("updating reconciled project review outcome")?;
-        db_models::DBProject::record_history(
-            project_id,
-            None,
-            ProjectDelta::ChangeReviewOutcome {
-                from: state.review_outcome(),
-                to: outcome,
-                reason: Some(ReviewOutcomeReason::Auto {
-                    provenance: ApprovalProvenance {
-                        trigger: AutoApprovalCause::ProjectFlags { ruleset_id },
-                        resolved_issue_ids: state
-                            .thread_issues
-                            .iter()
-                            .map(|issue| issue.id.into())
-                            .collect(),
-                    },
-                }),
-            },
-            &mut transaction,
-        )
-        .await
-        .internal_context("recording project flag review outcome history")?;
+        if outcome != state.review_outcome() {
+            db_models::DBProject::record_history(
+                project_id,
+                None,
+                ProjectDelta::ChangeReviewOutcome {
+                    from: state.review_outcome(),
+                    to: outcome,
+                    reason: Some(ReviewOutcomeReason::Auto {
+                        provenance: ApprovalProvenance {
+                            trigger: AutoApprovalCause::ProjectFlags {
+                                ruleset_id,
+                            },
+                            resolved_issue_ids: state
+                                .thread_issues
+                                .iter()
+                                .map(|issue| issue.id.into())
+                                .collect(),
+                        },
+                    }),
+                },
+                &mut transaction,
+            )
+            .await
+            .internal_context(
+                "recording project flag review outcome history",
+            )?;
+            let issues = effective
+                .iter()
+                .filter(|flag| {
+                    matches!(
+                        flag.flag.flag_outcome,
+                        db_models::project_flag_item::FlagOutcome::Withhold
+                            | db_models::project_flag_item::FlagOutcome::Reject
+                    )
+                })
+                .flat_map(|flag| flag.flag.apply_issues.iter().cloned())
+                .map(db_models::thread_issue_item::ThreadIssueBuilder::from)
+                .collect::<Vec<_>>();
+            if !issues.is_empty() {
+                DBThreadIssue::insert_many(
+                    state.data.thread_id,
+                    None,
+                    issues,
+                    &mut transaction,
+                )
+                .await
+                .internal_context("applying project flag thread issues")?;
+            }
+        }
         db_models::DBProject::record_history(
             project_id,
             None,
@@ -1232,7 +1255,7 @@ pub(crate) async fn finalize_mutation(
     pool: &PgPool,
     redis: &RedisPool,
     project_editor: Option<&UserWithScopes>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<(), ApiError> {
     finalize_mutations(
         &[project_id],
@@ -1240,7 +1263,7 @@ pub(crate) async fn finalize_mutation(
         pool,
         redis,
         project_editor,
-        temporal,
+        mutations,
     )
     .await
 }
@@ -1251,7 +1274,7 @@ pub(crate) async fn finalize_mutations(
     pool: &PgPool,
     redis: &RedisPool,
     project_editor: Option<&UserWithScopes>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<(), ApiError> {
     let prepared = prepare_mutations(
         project_ids,
@@ -1261,7 +1284,35 @@ pub(crate) async fn finalize_mutations(
         project_editor,
     )
     .await?;
-    prepared.commit(transaction, redis, temporal).await
+    prepared.commit(transaction, redis, mutations).await
+}
+
+/// Dependencies for committing project mutations and dispatching their
+/// project flag reconciliation.
+pub struct ProjectMutations {
+    pub temporal: web::Data<TemporalClient>,
+    pub project_flags: ProjectFlags,
+}
+
+impl ProjectMutations {
+    /// Starts reconciliation for a mutated project if it is in review and
+    /// [`ProjectFlags::reconcile_on_mutation`] is enabled.
+    async fn reconcile(
+        &self,
+        project_id: DBProjectId,
+        in_review: bool,
+    ) -> Result<(), ApiError> {
+        if !self.project_flags.reconcile_on_mutation {
+            return Ok(());
+        }
+        crate::workflow::project_flag::reconcile_project_review_state(
+            &self.temporal,
+            project_id.into(),
+            in_review,
+        )
+        .await
+        .internal_context("dispatching project flag reconciliation")
+    }
 }
 
 pub(crate) struct PreparedMutations {
@@ -1362,31 +1413,11 @@ impl PreparedMutations {
         self,
         transaction: PgTransaction<'_>,
         redis: &RedisPool,
-        temporal: &TemporalClient,
+        mutations: &ProjectMutations,
     ) -> Result<(), ApiError> {
-        let mut approval_executions = Vec::new();
-        for state in &self.states {
-            if !state.in_review() {
-                approval_executions.push(
-                    crate::workflow::project_flag::approve::current_execution(
-                        &temporal.client,
-                        state.data.inner.id.into(),
-                    )
-                    .await
-                    .internal_context("capturing approval execution")?,
-                );
-            }
-        }
         self.commit_without_reconciliation(transaction, redis)
             .await?;
-        for execution in approval_executions {
-            crate::workflow::project_flag::approve::terminate_execution(
-                execution,
-            )
-            .await
-            .internal_context("terminating approval execution")?;
-        }
-        self.dispatch_reconciliation(temporal).await
+        self.dispatch_reconciliation(mutations).await
     }
 
     /// Uploads do not exit review, so they need no approval-run completion lookup.
@@ -1395,27 +1426,23 @@ impl PreparedMutations {
         self,
         transaction: PgTransaction<'_>,
         redis: &RedisPool,
-        temporal: &TemporalClient,
+        mutations: &ProjectMutations,
         post_commit: impl std::future::Future<Output = ()>,
     ) -> Result<(), ApiError> {
         self.commit_without_reconciliation(transaction, redis)
             .await?;
         post_commit.await;
-        self.dispatch_reconciliation(temporal).await
+        self.dispatch_reconciliation(mutations).await
     }
 
     async fn dispatch_reconciliation(
         &self,
-        temporal: &TemporalClient,
+        mutations: &ProjectMutations,
     ) -> Result<(), ApiError> {
         for state in &self.states {
-            crate::workflow::project_flag::reconcile_project_review_state(
-                temporal,
-                state.data.inner.id.into(),
-                state.in_review(),
-            )
-            .await
-            .internal_context("dispatching project flag reconciliation")?;
+            mutations
+                .reconcile(state.data.inner.id, state.in_review())
+                .await?;
         }
 
         Ok(())
@@ -1425,21 +1452,21 @@ impl PreparedMutations {
 pub(crate) async fn finalize_project_edit(
     project_id: DBProjectId,
     original_in_review: bool,
-    original_review_outcome: ProjectReviewOutcome,
+    original_review_outcome: ReviewOutcome,
     original_slug: Option<String>,
     submit_for_review: bool,
     mut transaction: PgTransaction<'_>,
     pool: &PgPool,
     redis: &RedisPool,
     project_editor: Option<&UserWithScopes>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<bool, ApiError> {
     let state =
         sync_project_state(project_id, &mut transaction, pool, redis).await?;
 
     let entered_review = state.project.in_review && !original_in_review;
     let entered_approved_state = state.project.is_approved()
-        && original_review_outcome != ProjectReviewOutcome::Approved;
+        && original_review_outcome != ReviewOutcome::Approved;
 
     let validate_review_state = entered_review || submit_for_review;
 
@@ -1482,34 +1509,10 @@ pub(crate) async fn finalize_project_edit(
         state.verify_facets(&mut transaction).await?;
     }
 
-    let approval_execution = if original_in_review || entered_review {
-        crate::workflow::project_flag::approve::current_execution(
-            &temporal.client,
-            project_id.into(),
-        )
-        .await
-        .internal_context("capturing approval execution")?
-    } else {
-        None
-    };
-    if entered_review {
-        crate::workflow::project_flag::approve::terminate_execution(
-            approval_execution.clone(),
-        )
-        .await
-        .internal_context("terminating previous review approval execution")?;
-    }
     transaction
         .commit()
         .await
         .internal_context("committing project mutation")?;
-    if !state.in_review() {
-        crate::workflow::project_flag::approve::terminate_execution(
-            approval_execution,
-        )
-        .await
-        .internal_context("terminating approval execution")?;
-    }
 
     db_models::DBProject::clear_cache(
         project_id,
@@ -1532,13 +1535,7 @@ pub(crate) async fn finalize_project_edit(
     }
 
     if state.in_review() || original_in_review {
-        crate::workflow::project_flag::reconcile_project_review_state(
-            temporal,
-            project_id.into(),
-            state.in_review(),
-        )
-        .await
-        .internal_context("dispatching project flag reconciliation")?;
+        mutations.reconcile(project_id, state.in_review()).await?;
     }
 
     Ok(state.project.is_searchable())
@@ -1550,6 +1547,132 @@ mod tests {
     use crate::models::ids::ThreadIssueId;
     use ariadne::ids::UserId;
     use serde_json::json;
+
+    #[actix_rt::test]
+    async fn technical_review_blocks_and_restarts_scheduled_outcomes() {
+        use crate::test::{
+            api_v3::ApiV3,
+            environment::{TestEnvironment, with_test_environment},
+        };
+        use crate::workflow::project_flag::approve;
+        with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
+            let pool = &env.db.pool;
+            let project_id =
+                DBProjectId::from(env.dummy.project_alpha.project_id_parsed);
+            crate::test::db::reset_project_to_draft(
+                &env.db,
+                env.dummy.project_alpha.project_id_parsed,
+            )
+            .await
+            .unwrap();
+            let delay = std::time::Duration::from_secs(3600);
+            let config = crate::env::ProjectFlags {
+                scheduled_outcome_min_delay: delay,
+                scheduled_outcome_max_delay: delay,
+                ..Default::default()
+            };
+            sqlx::query!(
+                r#"UPDATE mods SET in_review = TRUE, queued = NOW() WHERE id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            sqlx::query!(
+                r#"INSERT INTO project_flags (id, run_id, project_id, what, active)
+                VALUES ($1, NULL, $2, $3, TRUE)"#,
+                i64::MAX - 7,
+                project_id.0,
+                json!({"key": "tech-review-withhold", "flag_outcome": "withhold"}),
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            sqlx::query!(
+                r#"INSERT INTO project_scheduled_outcomes (project_id, queued, outcome, blocked, scheduled_for)
+                SELECT id, queued, 'withheld', FALSE, NOW() - INTERVAL '1 minute' FROM mods WHERE id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            let mut transaction = pool.begin().await.unwrap();
+            delphi::tech_review_queue::add_projects(&[project_id], &mut transaction)
+                .await
+                .unwrap();
+            transaction.commit().await.unwrap();
+            let schedule = || async {
+                sqlx::query!(
+                    r#"SELECT outcome, scheduled_for FROM project_scheduled_outcomes WHERE project_id = $1"#,
+                    project_id.0,
+                )
+                .fetch_one(pool)
+                .await
+                .unwrap()
+            };
+            let due = || async {
+                let mut transaction = pool.begin().await.unwrap();
+                approve::outcome_due(project_id, &mut transaction).await.unwrap()
+            };
+
+            let cleared = schedule().await;
+            assert_eq!(cleared.outcome, None, "entering technical review clears the outcome");
+            assert_eq!(cleared.scheduled_for, None);
+            sqlx::query!(
+                r#"UPDATE project_scheduled_outcomes SET outcome = 'withheld', scheduled_for = NOW() - INTERVAL '1 minute' WHERE project_id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            assert!(!due().await, "outcomes in technical review are never due");
+            update_scheduled_outcome(project_id, pool, &env.db.redis_pool, &config, true)
+                .await
+                .unwrap();
+            let cleared = schedule().await;
+            assert_eq!(cleared.outcome, None);
+            assert_eq!(cleared.scheduled_for, None);
+            assert_eq!(
+                sqlx::query_scalar!(
+                    r#"SELECT review_outcome FROM mods WHERE id = $1"#,
+                    project_id.0,
+                )
+                .fetch_one(pool)
+                .await
+                .unwrap(),
+                ReviewOutcome::NeverReviewed.as_str(),
+            );
+
+            sqlx::query!(
+                r#"DELETE FROM delphi_tech_review_queue WHERE project_id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            let before = chrono::Utc::now();
+            update_scheduled_outcome(project_id, pool, &env.db.redis_pool, &config, false)
+                .await
+                .unwrap();
+            let restarted = schedule().await;
+            assert_eq!(restarted.outcome.as_deref(), Some("withheld"));
+            assert!(
+                restarted.scheduled_for.unwrap()
+                    >= before + chrono::Duration::from_std(delay).unwrap(),
+                "leaving technical review samples a fresh delay"
+            );
+            assert!(!due().await);
+            sqlx::query!(
+                r#"UPDATE project_scheduled_outcomes SET scheduled_for = NOW() - INTERVAL '1 minute' WHERE project_id = $1"#,
+                project_id.0,
+            )
+            .execute(pool)
+            .await
+            .unwrap();
+            assert!(due().await);
+        })
+        .await;
+    }
 
     #[actix_rt::test]
     async fn approval_schedule_history_records_each_event() {
@@ -1649,17 +1772,22 @@ mod tests {
             let manifest_hash = crate::workflow::project_flag::scan_cache::rules_input_hash(&manifest).unwrap();
 
             for (initial, flag, expected, exits_review) in [
-                (ProjectReviewOutcome::NeverReviewed, None, ProjectReviewOutcome::NeverReviewed, false),
-                (ProjectReviewOutcome::Approved, Some("withheld"), ProjectReviewOutcome::Withheld, true),
-                (ProjectReviewOutcome::Withheld, Some("withheld"), ProjectReviewOutcome::Withheld, false),
-                (ProjectReviewOutcome::NeverReviewed, Some("manual_review"), ProjectReviewOutcome::NeverReviewed, false),
+                (ReviewOutcome::NeverReviewed, None, ReviewOutcome::Approved, true),
+                (ReviewOutcome::Approved, Some("withheld"), ReviewOutcome::Withheld, true),
+                (ReviewOutcome::Withheld, Some("withheld"), ReviewOutcome::Withheld, true),
+                (ReviewOutcome::Approved, Some("reject"), ReviewOutcome::Rejected, true),
+                (ReviewOutcome::Rejected, Some("reject"), ReviewOutcome::Rejected, true),
+                (ReviewOutcome::NeverReviewed, Some("manual_review_always"), ReviewOutcome::NeverReviewed, false),
+                (ReviewOutcome::NeverReviewed, Some("manual_review"), ReviewOutcome::NeverReviewed, false),
             ] {
                 sqlx::query!(r#"UPDATE mods SET review_outcome = $1, in_review = TRUE WHERE id = $2"#, initial.as_str(), project_id.0)
+                    .execute(&*env.db.pool).await.unwrap();
+                sqlx::query!(r#"DELETE FROM project_scheduled_outcomes WHERE project_id = $1"#, project_id.0)
                     .execute(&*env.db.pool).await.unwrap();
                 let mut transaction = env.db.pool.begin().await.unwrap();
                 let mut state = load_project_state_with_options(project_id, false, false, &mut transaction, &env.db.pool, &env.db.redis_pool).await.unwrap();
                 if state.thread_issues.is_empty() {
-                    DBThreadIssue::insert_many(state.data.thread_id, db_models::DBUserId(crate::test::database::MOD_USER_ID_PARSED), vec![ThreadIssueBuilder {
+                    DBThreadIssue::insert_many(state.data.thread_id, Some(db_models::DBUserId(crate::test::database::MOD_USER_ID_PARSED)), vec![ThreadIssueBuilder {
                         facets: vec![ThreadIssueTarget::RemoveIcon], why: json!({}),
                     }], &mut transaction).await.unwrap();
                 }
@@ -1681,65 +1809,61 @@ mod tests {
                     images: crate::queue::moderation::project_flag::FlagImages::default(),
                     project: state.project,
                     team: FlagTeam { id: state.data.inner.team_id.into(), members: vec![] },
-                    users: vec![], organization: None, scanned_files: vec![],
+                    users: std::collections::HashMap::new(), organization: None, scanned_files: vec![], copyright_matches: vec![],
                     versions: state.versions, disclosures: vec![], attributions: vec![],
                     moderation_thread: FlagModerationThread { id: state.data.thread_id.into(), messages: vec![] },
                 };
                 let history_before = db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap().len();
+                let applied_issues = || async {
+                    let mut transaction = env.db.pool.begin().await.unwrap();
+                    DBThreadIssue::get_many_for_threads(&[context.moderation_thread.id.into()], &mut transaction).await.unwrap()
+                        .into_iter().filter(|issue| issue.created_by.is_none() && issue.why == json!({ "title": "flag issue" })).count()
+                };
+                let applied_issues_before = applied_issues().await;
                 let mut rules = BTreeMap::new();
                 if let Some(outcome) = flag {
                     let flag: ProjectFlag = serde_json::from_value(json!({
                         "key": "retained-review", "flag_outcome": outcome, "retain_when_resolved": true,
+                        "apply_issues": [{ "facets": [{ "what": { "type": "mark_addressed" } }], "why": { "title": "flag issue" } }],
                     })).unwrap();
                     rules.insert("test".into(), ProjectFlagRuleResult { flags: vec![flag], log: vec![], error: None });
                 }
                 let result = DBProjectFlagRunResult { run_id: None, project_id, rules, error: None, proposed_review_outcome: None };
-                if flag == Some("withheld") {
-                    apply_project_flag_reconciliation_after_delay(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool, false, None, false).await.unwrap();
-                    let retained = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
-                    assert!(retained.inner.in_review);
-                    assert_eq!(retained.inner.review_outcome, initial);
-                    assert_eq!(db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap().len(), history_before);
-                }
-                apply_project_flag_reconciliation(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool).await.unwrap();
-                let updated = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
-                assert_eq!(updated.inner.review_outcome, expected);
-                assert_eq!(updated.inner.in_review, !exits_review);
-                let project = Project::from(updated);
-                assert_eq!(project.review_outcome, expected);
-                assert_eq!(project.in_review, !exits_review);
-                assert_eq!(serde_json::to_value(crate::models::v2::projects::ProjectStatus::from_project(&project)).unwrap(), json!(if !exits_review { "processing" } else if expected == ProjectReviewOutcome::Approved { "approved" } else { "withheld" }));
-                let history = db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap();
-                let added = &history[history_before..];
-                assert_eq!(added.len(), if exits_review { 2 } else { 0 });
-                if exits_review {
-                    assert!(added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeReviewOutcome { from, to, .. } if from == initial && to == expected)));
-                    assert!(added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeInReview { from: true, to: false })));
-                }
-                if flag.is_none() {
-                    apply_project_flag_reconciliation(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool).await.unwrap();
+                for outcome_due in [false, true] {
+                    apply_project_flag_reconciliation_after_delay(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool, outcome_due).await.unwrap();
                     let pending = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
                     assert!(pending.inner.in_review);
                     assert_eq!(pending.inner.review_outcome, initial);
                     assert_eq!(db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap().len(), history_before);
-                    apply_project_flag_reconciliation_after_delay(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool, true, None, true).await.unwrap();
-                    let retained = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
-                    assert!(retained.inner.in_review);
-                    assert_eq!(retained.inner.review_outcome, initial);
-                    let mut transaction = env.db.pool.begin().await.unwrap();
-                    let mut state = load_project_state(project_id, &mut transaction, &env.db.pool, &env.db.redis_pool).await.unwrap();
-                    assert!(state.approve_after_delay(AutoApprovalCause::ProjectFlags { ruleset_id }, &mut transaction, &env.db.redis_pool).await.unwrap());
-                    PreparedMutations { states: vec![state] }.commit_without_reconciliation(transaction, &env.db.redis_pool).await.unwrap();
-                    let approved = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
-                    assert_eq!(approved.inner.review_outcome, ProjectReviewOutcome::Approved);
-                    assert!(!approved.inner.in_review);
-                    assert!(!delayed_auto_approval_eligible(project_id, &env.db.pool, &env.db.redis_pool, false, None, None).await.unwrap());
+                }
+                sqlx::query!(
+                    r#"INSERT INTO project_scheduled_outcomes (project_id, queued, outcome, scheduled_for)
+                    SELECT id, queued, 'approved', NOW() - INTERVAL '1 minute' FROM mods WHERE id = $1"#,
+                    project_id.0,
+                ).execute(&*env.db.pool).await.unwrap();
+                apply_project_flag_reconciliation_after_delay(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool, true).await.unwrap();
+                let updated = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
+                assert_eq!(updated.inner.review_outcome, expected);
+                assert_eq!(updated.inner.in_review, !exits_review);
+                let project = Project::from_db_unredacted(updated);
+                assert_eq!(project.review_outcome, expected);
+                assert_eq!(project.in_review, !exits_review);
+                assert_eq!(serde_json::to_value(crate::models::v2::projects::ProjectStatus::from_project(&project)).unwrap(), json!(if !exits_review { "processing" } else { match expected { ReviewOutcome::Approved => "approved", ReviewOutcome::Rejected => "rejected", _ => "withheld" } }));
+                let history = db_models::DBProject::get_history(project_id, &env.db.ro_pool).await.unwrap();
+                let added = &history[history_before..];
+                let outcome_changed = exits_review && initial != expected;
+                assert_eq!(added.len(), usize::from(exits_review) + usize::from(outcome_changed));
+                assert_eq!(outcome_changed, added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeReviewOutcome { from, to, .. } if from == initial && to == expected)));
+                let applies_issues = outcome_changed && matches!(flag, Some("withheld" | "reject"));
+                assert_eq!(applied_issues().await - applied_issues_before, usize::from(applies_issues));
+                if exits_review {
+                    assert!(added.iter().any(|entry| matches!(entry.delta, ProjectDelta::ChangeInReview { from: true, to: false })));
                 }
                 if flag == Some("manual_review") {
                     let mut context = context.clone();
                     context.project = project;
                     let result = DBProjectFlagRunResult { rules: BTreeMap::new(), ..result };
-                    apply_project_flag_reconciliation_after_delay(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool, true, None, true).await.unwrap();
+                    apply_project_flag_reconciliation_after_delay(&context, &result, ruleset_id, manifest_hash, &env.db.pool, &env.db.redis_pool, true).await.unwrap();
                     let retained = db_models::DBProject::get_id(project_id, &*env.db.ro_pool, &env.db.redis_pool).await.unwrap().unwrap();
                     assert!(retained.inner.in_review);
                     assert_eq!(retained.inner.review_outcome, initial);
@@ -1788,11 +1912,7 @@ mod tests {
             (ProjectVisibility::Public, LegacyProjectStatus::Approved),
         ] {
             assert_eq!(
-                legacy_status(
-                    visibility,
-                    false,
-                    ProjectReviewOutcome::Approved
-                ),
+                legacy_status(visibility, false, ReviewOutcome::Approved),
                 expected
             );
         }
@@ -1801,9 +1921,9 @@ mod tests {
     #[test]
     fn historical_review_status_does_not_replace_the_review_outcome() {
         for outcome in [
-            ProjectReviewOutcome::NeverReviewed,
-            ProjectReviewOutcome::Rejected,
-            ProjectReviewOutcome::Withheld,
+            ReviewOutcome::NeverReviewed,
+            ReviewOutcome::Rejected,
+            ReviewOutcome::Withheld,
         ] {
             assert_eq!(
                 legacy_status(ProjectVisibility::Public, true, outcome),
@@ -1814,7 +1934,7 @@ mod tests {
             legacy_status(
                 ProjectVisibility::Public,
                 false,
-                ProjectReviewOutcome::Withheld
+                ReviewOutcome::Withheld
             ),
             LegacyProjectStatus::Withheld
         );

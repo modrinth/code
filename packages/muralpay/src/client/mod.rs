@@ -23,12 +23,13 @@ pub struct Client {
 
 impl Client {
     pub fn new(
+        http: reqwest::Client,
         api_url: impl Into<String>,
         api_key: impl Into<SecretString>,
         transfer_api_key: impl Into<SecretString>,
     ) -> Self {
         Self {
-            http: reqwest::Client::new(),
+            http,
             api_url: api_url.into(),
             api_key: api_key.into(),
             transfer_api_key: transfer_api_key.into(),

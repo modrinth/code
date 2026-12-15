@@ -50,7 +50,10 @@ const {
 	setSelectedLibraryInstances,
 	toggleLibraryInstanceSelection,
 	canSelectLibraryInstance,
+	openNewGroupModal,
 } = provideLibrary(toRef(props, 'instances'))
+
+defineExpose({ openNewGroupModal })
 
 let restoreScrollFrame: number | undefined
 let unmounted = false

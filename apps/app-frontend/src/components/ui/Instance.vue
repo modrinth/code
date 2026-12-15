@@ -121,20 +121,11 @@ const openFolder = async () => {
 	await showInstanceInFolder(props.instance.id)
 }
 
-const addContent = async () => {
-	if (props.instance.content_locked || installing.value || modLoading.value) return
-	await router.push({
-		path: `/browse/${props.instance.loader === 'vanilla' ? 'datapack' : 'mod'}`,
-		query: { i: props.instance.id },
-	})
-}
-
 defineExpose({
 	play,
 	stop,
 	seeInstance,
 	openFolder,
-	addContent,
 	instance: props.instance,
 })
 
@@ -157,7 +148,7 @@ onMounted(() => {
 <template>
 	<template v-if="compact">
 		<div
-			class="card-shadow grid grid-cols-[auto_1fr_auto] bg-bg-raised rounded-xl p-3 pl-4 gap-2 cursor-pointer hover:brightness-90 transition-all"
+			class="card-surface border-0 grid grid-cols-[auto_1fr_auto] bg-bg-raised rounded-xl p-3 pl-4 gap-2 cursor-pointer hover:brightness-90 transition-all"
 			@click="seeInstance"
 			@mouseenter="checkProcess"
 		>
@@ -221,7 +212,7 @@ onMounted(() => {
 	</template>
 	<div v-else>
 		<div
-			class="button-base bg-bg-raised p-4 rounded-xl flex gap-3 group"
+			class="card-surface border-0 button-base bg-bg-raised p-4 rounded-xl flex gap-3 group"
 			@click="seeInstance"
 			@mouseenter="checkProcess"
 		>

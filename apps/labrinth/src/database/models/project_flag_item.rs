@@ -5,7 +5,8 @@ use ariadne::ids::random_base62;
 use chrono::{DateTime, Utc};
 
 use crate::database::{PgPool, ReadOnlyPgPool};
-use crate::models::projects::ProjectReviewOutcome;
+use crate::models::projects::ReviewOutcome;
+use crate::models::thread_issues::NewThreadIssue;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_with::{DisplayFromStr, serde_as};
@@ -13,7 +14,8 @@ use utoipa::ToSchema;
 use validator::Validate;
 
 use super::{
-    DBProjectFlagRuleId, DBProjectId, DBUserId, ProjectFlagId, ProjectFlagRunId,
+    DBProjectFlagRuleId, DBProjectFlagRunId, DBProjectId, DBUserId,
+    ProjectFlagId,
 };
 
 #[derive(
@@ -62,6 +64,8 @@ pub enum ContextField {
     VersionChangelogs,
     Filenames,
     ServerAddresses,
+    /// The project's active disclosures, including their notes.
+    Disclosures,
 }
 
 #[derive(
@@ -123,6 +127,10 @@ impl ProjectRuleParams {
 pub struct DBProjectFlagModule {
     pub name: String,
     pub script: String,
+    pub created_by: Option<DBUserId>,
+    pub created_at: DateTime<Utc>,
+    pub updated_by: Option<DBUserId>,
+    pub updated_at: DateTime<Utc>,
 }
 
 impl DBProjectFlagModule {
@@ -132,7 +140,12 @@ impl DBProjectFlagModule {
         pool: &ReadOnlyPgPool,
     ) -> Result<Vec<Self>> {
         let rows = sqlx::query!(
-            r#"SELECT name, script FROM project_flag_modules ORDER BY name LIMIT $1 OFFSET $2"#,
+            r#"
+            SELECT name, script, created_by, created_at, updated_by, updated_at
+            FROM project_flag_modules
+            ORDER BY name
+            LIMIT $1 OFFSET $2
+            "#,
             limit,
             offset,
         )
@@ -144,6 +157,10 @@ impl DBProjectFlagModule {
             .map(|row| Self {
                 name: row.name,
                 script: row.script,
+                created_by: row.created_by.map(DBUserId),
+                created_at: row.created_at,
+                updated_by: row.updated_by.map(DBUserId),
+                updated_at: row.updated_at,
             })
             .collect())
     }
@@ -153,7 +170,11 @@ impl DBProjectFlagModule {
         pool: &ReadOnlyPgPool,
     ) -> Result<Option<Self>> {
         let row = sqlx::query!(
-            r#"SELECT name, script FROM project_flag_modules WHERE name = $1"#,
+            r#"
+            SELECT name, script, created_by, created_at, updated_by, updated_at
+            FROM project_flag_modules
+            WHERE name = $1
+            "#,
             name,
         )
         .fetch_optional(&**pool)
@@ -162,18 +183,31 @@ impl DBProjectFlagModule {
         Ok(row.map(|row| Self {
             name: row.name,
             script: row.script,
+            created_by: row.created_by.map(DBUserId),
+            created_at: row.created_at,
+            updated_by: row.updated_by.map(DBUserId),
+            updated_at: row.updated_at,
         }))
     }
 
     pub async fn create(
         name: &str,
         script: &str,
+        user_id: DBUserId,
         pool: &PgPool,
     ) -> Result<Self> {
+        let now = Utc::now();
         let row = sqlx::query!(
-            r#"INSERT INTO project_flag_modules (name, script) VALUES ($1, $2) RETURNING name, script"#,
+            r#"
+            INSERT INTO project_flag_modules
+                (name, script, created_by, created_at, updated_by, updated_at)
+            VALUES ($1, $2, $3, $4, $3, $4)
+            RETURNING name, script, created_by, created_at, updated_by, updated_at
+            "#,
             name,
             script,
+            user_id.0,
+            now,
         )
         .fetch_one(pool)
         .await
@@ -181,6 +215,10 @@ impl DBProjectFlagModule {
         Ok(Self {
             name: row.name,
             script: row.script,
+            created_by: row.created_by.map(DBUserId),
+            created_at: row.created_at,
+            updated_by: row.updated_by.map(DBUserId),
+            updated_at: row.updated_at,
         })
     }
 
@@ -188,13 +226,22 @@ impl DBProjectFlagModule {
         current_name: &str,
         name: &str,
         script: &str,
+        user_id: DBUserId,
         pool: &PgPool,
     ) -> Result<Option<Self>> {
+        let now = Utc::now();
         let row = sqlx::query!(
-            r#"UPDATE project_flag_modules SET name = $2, script = $3 WHERE name = $1 RETURNING name, script"#,
+            r#"
+            UPDATE project_flag_modules
+            SET name = $2, script = $3, updated_by = $4, updated_at = $5
+            WHERE name = $1
+            RETURNING name, script, created_by, created_at, updated_by, updated_at
+            "#,
             current_name,
             name,
             script,
+            user_id.0,
+            now,
         )
         .fetch_optional(pool)
         .await
@@ -202,6 +249,10 @@ impl DBProjectFlagModule {
         Ok(row.map(|row| Self {
             name: row.name,
             script: row.script,
+            created_by: row.created_by.map(DBUserId),
+            created_at: row.created_at,
+            updated_by: row.updated_by.map(DBUserId),
+            updated_at: row.updated_at,
         }))
     }
 
@@ -427,6 +478,10 @@ impl DBProjectFlagRule {
     }
 }
 
+/// How a flag affects a project's automatic review outcome.
+///
+/// Variants are declared from highest to lowest precedence: a project
+/// receives the outcome of its highest-precedence flag.
 #[derive(
     Debug,
     Clone,
@@ -434,15 +489,39 @@ impl DBProjectFlagRule {
     Default,
     PartialEq,
     Eq,
+    PartialOrd,
+    Ord,
     Serialize,
     Deserialize,
     utoipa::ToSchema,
 )]
 #[serde(rename_all = "snake_case")]
 pub enum FlagOutcome {
-    Withheld,
+    /// Requires manual review, even if another flag would reject the project.
+    ManualReviewAlways,
+    Reject,
+    /// Requires manual review, unless another flag would reject the project.
+    ManualReviewHigh,
+    #[serde(alias = "withheld")]
+    Withhold,
+    /// Requires manual review instead of approval, unless another flag would
+    /// withhold or reject the project.
     #[default]
-    ManualReview,
+    #[serde(alias = "manual_review")]
+    ManualReviewLow,
+}
+
+impl FlagOutcome {
+    /// The automatic review outcome, or `None` if a moderator must decide.
+    fn review_outcome(self) -> Option<ReviewOutcome> {
+        match self {
+            Self::Reject => Some(ReviewOutcome::Rejected),
+            Self::Withhold => Some(ReviewOutcome::Withheld),
+            Self::ManualReviewAlways
+            | Self::ManualReviewHigh
+            | Self::ManualReviewLow => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -455,6 +534,10 @@ pub struct ProjectFlag {
     #[serde(default)]
     /// Keeps this violation blocking automatic approval after it stops being emitted.
     pub retain_when_resolved: bool,
+    /// Thread issues applied to the project when this flag's outcome changes
+    /// the project's review outcome to withheld or rejected.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub apply_issues: Vec<NewThreadIssue>,
     #[serde(flatten)]
     pub value: serde_json::Value,
 }
@@ -462,7 +545,7 @@ pub struct ProjectFlag {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DBProjectFlag {
     pub id: ProjectFlagId,
-    pub run_id: Option<ProjectFlagRunId>,
+    pub run_id: Option<DBProjectFlagRunId>,
     pub project_id: DBProjectId,
     pub what: ProjectFlag,
     pub active: bool,
@@ -479,13 +562,229 @@ type RuleResults = BTreeMap<String, ProjectFlagRuleResult>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DBProjectFlagRunResult {
-    pub run_id: Option<ProjectFlagRunId>,
+    pub run_id: Option<DBProjectFlagRunId>,
     pub project_id: DBProjectId,
     #[serde(default)]
-    pub proposed_review_outcome: Option<ProjectReviewOutcome>,
+    pub proposed_review_outcome: Option<ReviewOutcome>,
     #[serde(rename = "rule_results")]
     pub rules: BTreeMap<String, ProjectFlagRuleResult>,
     pub error: Option<String>,
+}
+
+/// Persisted data of a project flag run.
+///
+/// Execution state lives in Temporal; `completed_at` is only set once the run's
+/// summary has been finalized.
+#[derive(Debug, Clone)]
+pub struct DBProjectFlagRun {
+    pub id: DBProjectFlagRunId,
+    pub ruleset_id: uuid::Uuid,
+    pub total_projects: i64,
+    pub started_by: Option<ProjectFlagRunUser>,
+    pub started_at: DateTime<Utc>,
+    pub completed_at: Option<DateTime<Utc>>,
+    pub flag_counts: BTreeMap<String, i64>,
+    pub total_flagged: i64,
+    pub total_approved: i64,
+    pub total_withheld: i64,
+    pub total_rejected: i64,
+    pub total_errors: i64,
+}
+
+impl DBProjectFlagRun {
+    pub async fn insert(
+        id: DBProjectFlagRunId,
+        ruleset_id: uuid::Uuid,
+        total_projects: i64,
+        project_ids: &[DBProjectId],
+        started_by: DBUserId,
+        started_at: DateTime<Utc>,
+        pool: &PgPool,
+    ) -> Result<()> {
+        let project_ids = project_ids
+            .iter()
+            .map(|project_id| project_id.0)
+            .collect::<Vec<_>>();
+        sqlx::query!(
+            r#"
+            INSERT INTO project_flag_runs
+                (id, ruleset_id, total_projects, project_ids, started_by, started_at)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            "#,
+            id.0,
+            ruleset_id,
+            total_projects,
+            &project_ids,
+            started_by.0,
+            started_at,
+        )
+        .execute(pool)
+        .await
+        .context("inserting project flag run")?;
+        Ok(())
+    }
+
+    /// Fetches the run's frozen ruleset and up to `limit` of its projects,
+    /// starting at `offset` into the run's sorted project list.
+    ///
+    /// Returns `None` if the run does not exist.
+    pub async fn batch(
+        id: DBProjectFlagRunId,
+        offset: i32,
+        limit: i32,
+        pool: &PgPool,
+    ) -> Result<Option<(uuid::Uuid, Vec<DBProjectId>)>> {
+        let row = sqlx::query!(
+            r#"
+            SELECT ruleset_id, project_ids[$2 + 1 : $2 + $3] AS "project_ids!"
+            FROM project_flag_runs
+            WHERE id = $1
+            "#,
+            id.0,
+            offset,
+            limit,
+        )
+        .fetch_optional(pool)
+        .await
+        .context("fetching project flag run batch")?;
+        Ok(row.map(|row| {
+            (
+                row.ruleset_id,
+                row.project_ids.into_iter().map(DBProjectId).collect(),
+            )
+        }))
+    }
+
+    pub async fn get(
+        id: DBProjectFlagRunId,
+        pool: &ReadOnlyPgPool,
+    ) -> Result<Option<Self>> {
+        Ok(Self::get_many(&[id], pool).await?.pop())
+    }
+
+    pub async fn get_many(
+        ids: &[DBProjectFlagRunId],
+        pool: &ReadOnlyPgPool,
+    ) -> Result<Vec<Self>> {
+        let ids = ids.iter().map(|id| id.0).collect::<Vec<_>>();
+        let rows = sqlx::query!(
+            r#"
+            SELECT runs.id, runs.ruleset_id, runs.total_projects,
+                runs.started_by, users.username AS "started_by_username?",
+                runs.started_at, runs.completed_at,
+                runs.flag_counts AS "flag_counts: sqlx::types::Json<BTreeMap<String, i64>>",
+                runs.total_flagged, runs.total_approved, runs.total_withheld,
+                runs.total_rejected, runs.total_errors
+            FROM project_flag_runs AS runs
+            LEFT JOIN users ON users.id = runs.started_by
+            WHERE runs.id = ANY($1)
+            ORDER BY runs.started_at DESC, runs.id DESC
+            "#,
+            &ids,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("fetching project flag runs")?;
+        Ok(rows
+            .into_iter()
+            .map(|row| Self {
+                id: DBProjectFlagRunId(row.id),
+                ruleset_id: row.ruleset_id,
+                total_projects: row.total_projects,
+                started_by: row.started_by.zip(row.started_by_username).map(
+                    |(id, username)| ProjectFlagRunUser {
+                        id: DBUserId(id).into(),
+                        username,
+                    },
+                ),
+                started_at: row.started_at,
+                completed_at: row.completed_at,
+                flag_counts: row.flag_counts.0,
+                total_flagged: row.total_flagged,
+                total_approved: row.total_approved,
+                total_withheld: row.total_withheld,
+                total_rejected: row.total_rejected,
+                total_errors: row.total_errors,
+            })
+            .collect())
+    }
+
+    pub async fn list(
+        limit: i64,
+        offset: i64,
+        pool: &ReadOnlyPgPool,
+    ) -> Result<Vec<Self>> {
+        let rows = sqlx::query!(
+            r#"
+            SELECT runs.id, runs.ruleset_id, runs.total_projects,
+                runs.started_by, users.username AS "started_by_username?",
+                runs.started_at, runs.completed_at,
+                runs.flag_counts AS "flag_counts: sqlx::types::Json<BTreeMap<String, i64>>",
+                runs.total_flagged, runs.total_approved, runs.total_withheld,
+                runs.total_rejected, runs.total_errors
+            FROM project_flag_runs AS runs
+            LEFT JOIN users ON users.id = runs.started_by
+            ORDER BY runs.started_at DESC, runs.id DESC
+            LIMIT $1 OFFSET $2
+            "#,
+            limit,
+            offset,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("listing project flag runs")?;
+        Ok(rows
+            .into_iter()
+            .map(|row| Self {
+                id: DBProjectFlagRunId(row.id),
+                ruleset_id: row.ruleset_id,
+                total_projects: row.total_projects,
+                started_by: row.started_by.zip(row.started_by_username).map(
+                    |(id, username)| ProjectFlagRunUser {
+                        id: DBUserId(id).into(),
+                        username,
+                    },
+                ),
+                started_at: row.started_at,
+                completed_at: row.completed_at,
+                flag_counts: row.flag_counts.0,
+                total_flagged: row.total_flagged,
+                total_approved: row.total_approved,
+                total_withheld: row.total_withheld,
+                total_rejected: row.total_rejected,
+                total_errors: row.total_errors,
+            })
+            .collect())
+    }
+
+    /// Freezes the run's summary. Runs which were already completed keep their
+    /// original summary, so retried finalization is a no-op.
+    pub(crate) async fn mark_completed(
+        id: DBProjectFlagRunId,
+        summary: &ProjectFlagRunSummary,
+        transaction: &mut sqlx_tracing::Transaction<'_, sqlx::Postgres>,
+    ) -> Result<()> {
+        sqlx::query!(
+            r#"
+            UPDATE project_flag_runs
+            SET completed_at = CURRENT_TIMESTAMP,
+                flag_counts = $2, total_flagged = $3, total_approved = $4,
+                total_withheld = $5, total_rejected = $6, total_errors = $7
+            WHERE id = $1 AND completed_at IS NULL
+            "#,
+            id.0,
+            sqlx::types::Json(&summary.flag_counts) as _,
+            summary.total_flagged,
+            summary.total_by_outcome.approved,
+            summary.total_by_outcome.withheld,
+            summary.total_by_outcome.rejected,
+            summary.total_errors,
+        )
+        .execute(&mut *transaction)
+        .await
+        .context("completing project flag run")?;
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -533,25 +832,15 @@ pub(crate) fn effective_project_flag_outcome<'a>(
     in_review: bool,
     flags: impl IntoIterator<Item = &'a PersistedProjectFlag>,
     has_error: bool,
-) -> Option<ProjectReviewOutcome> {
+) -> Option<ReviewOutcome> {
     if !in_review || has_error {
         return None;
     }
-    let mut outcome = Some(ProjectReviewOutcome::Approved);
-    for flag in flags {
-        match flag.flag.flag_outcome {
-            FlagOutcome::Withheld => {
-                outcome = Some(ProjectReviewOutcome::Withheld)
-            }
-            FlagOutcome::ManualReview
-                if outcome != Some(ProjectReviewOutcome::Withheld) =>
-            {
-                outcome = None
-            }
-            FlagOutcome::ManualReview => {}
-        }
-    }
-    outcome
+    flags
+        .into_iter()
+        .map(|flag| flag.flag.flag_outcome)
+        .min()
+        .map_or(Some(ReviewOutcome::Approved), FlagOutcome::review_outcome)
 }
 
 impl DBProjectFlag {
@@ -590,6 +879,20 @@ impl DBProjectFlag {
                 .collect(),
         ))
     }
+
+    /// Lists the distinct keys of every flag, sorted.
+    pub async fn list_keys(pool: &ReadOnlyPgPool) -> Result<Vec<String>> {
+        sqlx::query_scalar!(
+            r#"
+            SELECT DISTINCT what->>'key' AS "key!"
+            FROM project_flags
+            ORDER BY 1
+            "#,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("listing project flag keys")
+    }
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -611,13 +914,40 @@ pub struct ProjectFlagRunRuleResult {
 pub struct ProjectFlagRunResult {
     pub project: ProjectFlagRunResultProject,
     /// Proposed review outcome at evaluation time; null for manual review, errors, projects not in review, or legacy results.
-    pub proposed_review_outcome: Option<ProjectReviewOutcome>,
+    pub proposed_review_outcome: Option<ReviewOutcome>,
     pub rules: BTreeMap<String, ProjectFlagRunRuleResult>,
     /// Effective violations at evaluation time, including resolved retained evidence.
     pub effective_flags: Vec<PersistedProjectFlag>,
     pub num_flags: i64,
     pub error: Option<String>,
     pub evaluated_at: DateTime<Utc>,
+}
+
+/// Full data of a project scan result in a run export, including skipped
+/// results for projects deleted before their results were persisted.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ProjectFlagRunExportResult {
+    pub project: ProjectFlagRunExportProject,
+    /// True when the project was deleted before its result was persisted; the
+    /// evaluation data is unavailable.
+    pub skipped: bool,
+    /// Proposed review outcome at evaluation time; null for manual review, errors, projects not in review, or legacy results.
+    pub proposed_review_outcome: Option<ReviewOutcome>,
+    pub rules: BTreeMap<String, ProjectFlagRunRuleResult>,
+    /// Effective violations at evaluation time, including resolved retained evidence.
+    pub effective_flags: Vec<PersistedProjectFlag>,
+    pub num_flags: i64,
+    pub error: Option<String>,
+    pub evaluated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ProjectFlagRunExportProject {
+    pub id: crate::models::ids::ProjectId,
+    /// Null when the project has been deleted since the run.
+    pub title: Option<String>,
+    pub slug: Option<String>,
+    pub icon_url: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -630,7 +960,7 @@ pub struct ProjectFlagRunResults {
     pub total_errors: Option<i64>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct ProjectFlagRunSummary {
     pub flag_counts: BTreeMap<String, i64>,
     pub total_flagged: i64,
@@ -642,6 +972,8 @@ pub struct ProjectFlagRunSummary {
 pub struct ProjectFlagRunOutcomeCounts {
     pub approved: i64,
     pub withheld: i64,
+    #[serde(default)]
+    pub rejected: i64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -660,6 +992,9 @@ pub struct ProjectFlagRunResultFilters {
     pub rule_id: Option<crate::models::ids::ProjectFlagRuleId>,
     pub flag_key: Option<String>,
     pub project_type: Option<String>,
+    /// `true` keeps only projects in the technical review queue, `false`
+    /// keeps only projects outside it.
+    pub in_tech_review: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -705,7 +1040,7 @@ impl ProjectFlagRunResultSort {
 impl DBProjectFlagRunResult {
     /// Freeze the existing-project result population. The caller holds the run lock.
     pub(crate) async fn finalize_summary(
-        run_id: ProjectFlagRunId,
+        run_id: DBProjectFlagRunId,
         transaction: &mut sqlx_tracing::Transaction<'_, sqlx::Postgres>,
     ) -> Result<ProjectFlagRunSummary> {
         let summary = sqlx::query!(
@@ -730,6 +1065,7 @@ impl DBProjectFlagRunResult {
                 COUNT(*) FILTER (WHERE jsonb_array_length(effective_flags) > 0) AS "total_flagged!",
                 COUNT(*) FILTER (WHERE proposed_review_outcome = 'approved') AS "approved!",
                 COUNT(*) FILTER (WHERE proposed_review_outcome = 'withheld') AS "withheld!",
+                COUNT(*) FILTER (WHERE proposed_review_outcome = 'rejected') AS "rejected!",
                 COUNT(*) FILTER (WHERE error IS NOT NULL) AS "total_errors!"
             FROM results
             "#,
@@ -744,15 +1080,16 @@ impl DBProjectFlagRunResult {
             total_by_outcome: ProjectFlagRunOutcomeCounts {
                 approved: summary.approved,
                 withheld: summary.withheld,
+                rejected: summary.rejected,
             },
             total_errors: summary.total_errors,
         })
     }
 
     pub async fn counts(
-        run_ids: &[ProjectFlagRunId],
-        pool: &PgPool,
-    ) -> Result<HashMap<ProjectFlagRunId, ProjectFlagRunCounts>> {
+        run_ids: &[DBProjectFlagRunId],
+        pool: &ReadOnlyPgPool,
+    ) -> Result<HashMap<DBProjectFlagRunId, ProjectFlagRunCounts>> {
         let ids = run_ids.iter().map(|id| id.0).collect::<Vec<_>>();
         let rows = sqlx::query!(
             r#"
@@ -768,14 +1105,14 @@ impl DBProjectFlagRunResult {
             "#,
             &ids,
         )
-        .fetch_all(pool)
+        .fetch_all(&**pool)
         .await
         .context("aggregating project flag run results")?;
         Ok(rows
             .into_iter()
             .map(|row| {
                 (
-                    ProjectFlagRunId(row.run_id),
+                    DBProjectFlagRunId(row.run_id),
                     ProjectFlagRunCounts {
                         num_flags: row.num_flags,
                         num_scanned: row.num_scanned,
@@ -789,8 +1126,80 @@ impl DBProjectFlagRunResult {
             .collect())
     }
 
+    /// Exports every persisted result of a run, including skipped results
+    /// for projects deleted before their results were persisted.
+    pub async fn export(
+        run_id: DBProjectFlagRunId,
+        pool: &ReadOnlyPgPool,
+    ) -> Result<Vec<ProjectFlagRunExportResult>> {
+        let rows = sqlx::query!(
+            r#"
+            SELECT results.project_id, projects.name AS "title?", projects.slug,
+                projects.icon_url,
+                results.rule_results AS "rules: sqlx::types::Json<RuleResults>",
+                results.num_flags, results.error, results.evaluated_at,
+                results.proposed_review_outcome, results.skipped,
+                results.effective_flags AS "effective_flags: sqlx::types::Json<Vec<PersistedProjectFlag>>"
+            FROM project_flag_run_results AS results
+            LEFT JOIN mods AS projects ON projects.id = results.project_id
+            WHERE results.run_id = $1
+            ORDER BY results.project_id
+            "#,
+            run_id.0,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("exporting project flag run results")?;
+        let mut rule_ids = rows
+            .iter()
+            .flat_map(|row| row.rules.0.keys())
+            .map(|id| id.parse::<i64>())
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .context("parsing project flag result rule IDs")?;
+        rule_ids.sort_unstable();
+        rule_ids.dedup();
+        let names = sqlx::query!(
+            r#"SELECT id, name FROM project_flag_rules WHERE id = ANY($1)"#,
+            &rule_ids,
+        )
+        .fetch_all(&**pool)
+        .await
+        .context("fetching project flag rule names")?
+        .into_iter()
+        .map(|row| (row.id.to_string(), row.name))
+        .collect::<BTreeMap<_, _>>();
+        Ok(rows
+            .into_iter()
+            .map(|row| ProjectFlagRunExportResult {
+                project: ProjectFlagRunExportProject {
+                    id: DBProjectId(row.project_id).into(),
+                    title: row.title,
+                    slug: row.slug,
+                    icon_url: row.icon_url,
+                },
+                skipped: row.skipped,
+                rules: row
+                    .rules
+                    .0
+                    .into_iter()
+                    .map(|(id, result)| {
+                        let name = names.get(&id).cloned();
+                        (id, ProjectFlagRunRuleResult { name, result })
+                    })
+                    .collect(),
+                proposed_review_outcome: row
+                    .proposed_review_outcome
+                    .map(|outcome| ReviewOutcome::from_string(&outcome)),
+                effective_flags: row.effective_flags.0,
+                num_flags: row.num_flags,
+                error: row.error,
+                evaluated_at: row.evaluated_at,
+            })
+            .collect())
+    }
+
     pub async fn list(
-        run_id: ProjectFlagRunId,
+        run_id: DBProjectFlagRunId,
         limit: i64,
         offset: i64,
         filters: &ProjectFlagRunResultFilters,
@@ -829,12 +1238,17 @@ impl DBProjectFlagRunResult {
                     INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id
                     INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                     WHERE v.mod_id = projects.id AND pt.name = $5
-                ))"#,
+                ))
+                AND ($6::bool IS NULL OR EXISTS (
+                    SELECT 1 FROM delphi_tech_review_queue queued
+                    WHERE queued.project_id = results.project_id
+                ) = $6)"#,
             run_id.0,
             rule_id,
             status,
             filters.flag_key,
             filters.project_type,
+            filters.in_tech_review,
         )
         .fetch_one(&**pool)
         .await
@@ -868,13 +1282,17 @@ impl DBProjectFlagRunResult {
                     INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                     WHERE v.mod_id = projects.id AND pt.name = $7
                 ))
+                AND ($8::bool IS NULL OR EXISTS (
+                    SELECT 1 FROM delphi_tech_review_queue queued
+                    WHERE queued.project_id = results.project_id
+                ) = $8)
             ORDER BY
-                CASE WHEN $8::text = 'project_name' THEN lower(projects.name) END ASC,
-                CASE WHEN $8::text = 'project_name' THEN projects.name END ASC,
-                CASE WHEN $8::text = 'flag_count' THEN results.num_flags END DESC,
-                CASE WHEN $8::text = 'submitted' THEN projects.queued END DESC NULLS LAST,
-                CASE WHEN $8::text = 'created' THEN projects.published END DESC,
-                CASE WHEN $8::text = 'updated' THEN projects.updated END DESC,
+                CASE WHEN $9::text = 'project_name' THEN lower(projects.name) END ASC,
+                CASE WHEN $9::text = 'project_name' THEN projects.name END ASC,
+                CASE WHEN $9::text = 'flag_count' THEN results.num_flags END DESC,
+                CASE WHEN $9::text = 'submitted' THEN projects.queued END DESC NULLS LAST,
+                CASE WHEN $9::text = 'created' THEN projects.published END DESC,
+                CASE WHEN $9::text = 'updated' THEN projects.updated END DESC,
                 results.project_id
             LIMIT $2 OFFSET $3
             "#,
@@ -885,6 +1303,7 @@ impl DBProjectFlagRunResult {
             status,
             filters.flag_key,
             filters.project_type,
+            filters.in_tech_review,
             sort.as_str(),
         )
         .fetch_all(&**pool)
@@ -933,9 +1352,9 @@ impl DBProjectFlagRunResult {
                             (id, ProjectFlagRunRuleResult { name, result })
                         })
                         .collect(),
-                    proposed_review_outcome: row.proposed_review_outcome.map(
-                        |outcome| ProjectReviewOutcome::from_string(&outcome),
-                    ),
+                    proposed_review_outcome: row
+                        .proposed_review_outcome
+                        .map(|outcome| ReviewOutcome::from_string(&outcome)),
                     effective_flags: row.effective_flags.0,
                     num_flags: row.num_flags,
                     error: row.error,
@@ -950,40 +1369,16 @@ impl DBProjectFlagRunResult {
         })
     }
 
-    pub async fn upsert_many(results: Vec<Self>, pool: &PgPool) -> Result<()> {
-        anyhow::ensure!(
-            results.iter().all(|r| r.run_id.is_none()),
-            "run results require a temporal activity guard"
-        );
-        Self::upsert_many_guarded(results, pool, None).await
-    }
-
-    pub(crate) async fn upsert_many_guarded(
+    /// Persists results, skipping projects that were deleted in the meantime.
+    ///
+    /// The runs the results belong to are locked first; if any of them has
+    /// been deleted, or `is_cancelled` returns true once they are locked,
+    /// nothing is written.
+    pub async fn upsert_many(
         results: Vec<Self>,
         pool: &PgPool,
-        guard: Option<(
-            &temporalio_client::Client,
-            &temporalio_sdk::activities::ActivityContext,
-        )>,
+        is_cancelled: impl Fn() -> bool,
     ) -> Result<()> {
-        Self::upsert_many_checked(results, pool, |id| async move {
-            let (client, ctx) = guard.context("run results require a temporal activity guard")?;
-            if ctx.is_cancelled() {
-                return Ok(false);
-            }
-            Ok(crate::workflow::project_flag::run::describe(client, id).await?
-                .is_some_and(|run| run.status == crate::workflow::project_flag::run::RunStatus::Running))
-        }).await
-    }
-
-    async fn upsert_many_checked<F>(
-        results: Vec<Self>,
-        pool: &PgPool,
-        can_persist: impl Fn(ProjectFlagRunId) -> F + Send + Sync,
-    ) -> Result<()>
-    where
-        F: std::future::Future<Output = Result<bool>> + Send,
-    {
         if results.is_empty() {
             return Ok(());
         }
@@ -1044,10 +1439,13 @@ impl DBProjectFlagRunResult {
             .await
             .context("starting project flag results transaction")?;
         for id in &run_ids {
-            let id = ProjectFlagRunId(*id);
-            crate::workflow::project_flag::run::lock_run(&mut transaction, id)
-                .await?;
-            if !can_persist(id).await? {
+            let id = DBProjectFlagRunId(*id);
+            let exists = crate::workflow::project_flag::run::lock_run(
+                &mut transaction,
+                id,
+            )
+            .await?;
+            if !exists || is_cancelled() {
                 return Ok(());
             }
         }
@@ -1116,7 +1514,7 @@ impl DBProjectFlagRunResult {
                 jsonb_array_length(results.effective_flags)::BIGINT,
                 results.error, results.proposed_review_outcome, results.effective_flags, results.skipped
             FROM jsonb_to_recordset($1) AS results(
-                id UUID, run_id UUID, project_id BIGINT, rule_results JSONB, error TEXT,
+                id UUID, run_id BIGINT, project_id BIGINT, rule_results JSONB, error TEXT,
                 proposed_review_outcome TEXT, effective_flags JSONB, skipped BOOLEAN
             )
             ORDER BY results.run_id, results.project_id
@@ -1171,12 +1569,44 @@ mod skipped_result_tests {
             .unwrap()
     }
 
+    /// Creates a running run row with an isolated ruleset for result tests.
+    async fn create_run(pool: &PgPool) -> DBProjectFlagRunId {
+        let mut transaction = pool.begin().await.unwrap();
+        let id = crate::database::models::ids::generate_project_flag_run_id(
+            &mut transaction,
+        )
+        .await
+        .unwrap();
+        let ruleset_id = uuid::Uuid::now_v7();
+        sqlx::query!(
+            r#"INSERT INTO project_flag_rulesets (id, content_hash, rules, modules)
+            VALUES ($1, $2, '[]'::jsonb, '{}'::jsonb)"#,
+            ruleset_id,
+            ruleset_id.to_string(),
+        )
+        .execute(&mut transaction)
+        .await
+        .unwrap();
+        sqlx::query!(
+            r#"INSERT INTO project_flag_runs
+                (id, ruleset_id, total_projects, started_at)
+            VALUES ($1, $2, 0, CURRENT_TIMESTAMP)"#,
+            id.0,
+            ruleset_id,
+        )
+        .execute(&mut transaction)
+        .await
+        .unwrap();
+        transaction.commit().await.unwrap();
+        id
+    }
+
     #[actix_rt::test]
     async fn result_filters_intersect_before_pagination() {
         with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
             let pool = &env.db.pool;
             let ro_pool = ReadOnlyPgPool::from(pool.clone());
-            let run_id = ProjectFlagRunId(uuid::Uuid::now_v7());
+            let run_id = create_run(pool).await;
             let projects = four_run_projects(&env).await;
             assert_eq!(projects.len(), 4);
             for (index, project) in projects.iter().enumerate() {
@@ -1213,7 +1643,7 @@ mod skipped_result_tests {
             ] {
                 let filters = ProjectFlagRunResultFilters {
                     rule_id: rule.then_some(crate::models::ids::ProjectFlagRuleId(123)),
-                    status, flag_key: key.map(str::to_owned), project_type: None,
+                    status, flag_key: key.map(str::to_owned), project_type: None, in_tech_review: None,
                 };
                 for offset in [0, 1, 100] {
                     let page = DBProjectFlagRunResult::list(run_id, 1, offset, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
@@ -1237,6 +1667,16 @@ mod skipped_result_tests {
                 let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
                 assert_eq!(page.total as usize, types.iter().filter(|row| &row.name == name).count());
             }
+            sqlx::query!(r#"DELETE FROM delphi_tech_review_queue WHERE project_id = ANY($1)"#, &projects)
+                .execute(pool).await.unwrap();
+            sqlx::query!(r#"INSERT INTO delphi_tech_review_queue (project_id) VALUES ($1)"#, projects[0])
+                .execute(pool).await.unwrap();
+            for (in_tech_review, expected) in [(None, 4), (Some(true), 1), (Some(false), 3)] {
+                let filters = ProjectFlagRunResultFilters { in_tech_review, ..Default::default() };
+                let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
+                assert_eq!(page.total, expected);
+                assert_eq!(page.results.len() as i64, expected);
+            }
         }).await;
     }
 
@@ -1245,7 +1685,7 @@ mod skipped_result_tests {
         with_test_environment(None, |env: TestEnvironment<ApiV3>| async move {
             let pool = &env.db.pool;
             let ro_pool = ReadOnlyPgPool::from(pool.clone());
-            let run_id = ProjectFlagRunId(uuid::Uuid::now_v7());
+            let run_id = create_run(pool).await;
             let projects = four_run_projects(&env).await;
             assert_eq!(projects.len(), 4);
             let flag = serde_json::json!({"key": "shared", "active": true});
@@ -1313,7 +1753,7 @@ mod skipped_result_tests {
             assert_eq!(retried_summary.total_by_outcome.approved, 1);
             assert_eq!(retried_summary.total_by_outcome.withheld, 0);
             assert_eq!(retried_summary.flag_counts, BTreeMap::from([("shared".into(), 1)]));
-            let empty_id = ProjectFlagRunId(uuid::Uuid::now_v7());
+            let empty_id = DBProjectFlagRunId::from(crate::models::ids::ProjectFlagRunId(ariadne::ids::random_base62(8)));
             let historical = DBProjectFlagRunResult::list(empty_id, 10, 0, &ProjectFlagRunResultFilters::default(), &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
             assert!(historical.flag_counts.is_none());
             let mut transaction = pool.begin().await.unwrap();
@@ -1340,20 +1780,20 @@ mod skipped_result_tests {
             let pool = &env.db.pool;
             let existing = sqlx::query_scalar!(r#"SELECT id FROM mods ORDER BY id LIMIT 1"#)
                 .fetch_one(pool).await.unwrap();
+            let ro_pool = ReadOnlyPgPool::from(pool.clone());
             for projects in [vec![existing, -1], vec![-1, -2]] {
-                let run_id = ProjectFlagRunId(uuid::Uuid::now_v7());
+                let run_id = create_run(pool).await;
                 let results = projects.into_iter().map(|id| DBProjectFlagRunResult {
                     run_id: Some(run_id), project_id: DBProjectId(id),
-                    proposed_review_outcome: Some(ProjectReviewOutcome::Approved),
+                    proposed_review_outcome: Some(ReviewOutcome::Approved),
                     rules: BTreeMap::new(), error: None,
                 }).collect::<Vec<_>>();
-                assert!(DBProjectFlagRunResult::upsert_many(results.clone(), pool).await.is_err());
                 let (first, retry) = tokio::join!(
-                    DBProjectFlagRunResult::upsert_many_checked(results.clone(), pool, |_| async { Ok(true) }),
-                    DBProjectFlagRunResult::upsert_many_checked(results.clone(), pool, |_| async { Ok(true) }),
+                    DBProjectFlagRunResult::upsert_many(results.clone(), pool, || false),
+                    DBProjectFlagRunResult::upsert_many(results.clone(), pool, || false),
                 );
                 first.unwrap(); retry.unwrap();
-                let counts = DBProjectFlagRunResult::counts(&[run_id], pool).await.unwrap().remove(&run_id).unwrap();
+                let counts = DBProjectFlagRunResult::counts(&[run_id], &ro_pool).await.unwrap().remove(&run_id).unwrap();
                 assert_eq!(counts.num_scanned, 2);
                 let skipped = if results[0].project_id.0 == existing { 1 } else { 2 };
                 assert_eq!(counts.num_skipped, skipped);
@@ -1374,8 +1814,8 @@ mod skipped_result_tests {
                 }
                 sqlx::query!(r#"DELETE FROM project_flag_run_results WHERE run_id = $1"#, run_id.0)
                     .execute(pool).await.unwrap();
-                DBProjectFlagRunResult::upsert_many_checked(results, pool, |_| async { Ok(false) }).await.unwrap();
-                assert!(DBProjectFlagRunResult::counts(&[run_id], pool).await.unwrap().is_empty());
+                DBProjectFlagRunResult::upsert_many(results, pool, || true).await.unwrap();
+                assert!(DBProjectFlagRunResult::counts(&[run_id], &ro_pool).await.unwrap().is_empty());
             }
         }).await;
     }
@@ -1428,23 +1868,13 @@ pub(crate) async fn freeze_project_flag_ruleset(
     };
     let hash = snapshot.content_hash()?.to_hex().to_string();
 
-    let inserted = sqlx::query_scalar!(r#"
+    sqlx::query_scalar!(r#"
         INSERT INTO project_flag_rulesets (id, content_hash, rules, modules, created_by)
         VALUES ($1, $2, $3, $4, $5)
-        ON CONFLICT (content_hash) DO NOTHING
+        ON CONFLICT (content_hash) DO SELECT
         RETURNING id
     "#, uuid::Uuid::now_v7(), hash, row.rules, row.modules, user_id.0)
-        .fetch_optional(&mut *transaction).await.context("persisting immutable project flag ruleset")?;
-    if let Some(id) = inserted {
-        return Ok(id);
-    }
-    sqlx::query_scalar!(
-        r#"SELECT id FROM project_flag_rulesets WHERE content_hash = $1"#,
-        hash,
-    )
-    .fetch_one(&mut *transaction)
-    .await
-    .context("loading existing immutable project flag ruleset")
+        .fetch_one(&mut *transaction).await.context("persisting immutable project flag ruleset")
 }
 
 #[cfg(test)]

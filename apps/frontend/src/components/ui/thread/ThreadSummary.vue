@@ -110,7 +110,7 @@ const displayMessages = computed(() => {
 
 		.thread-title {
 			font-weight: bold;
-			color: var(--color-heading);
+			color: var(--color-contrast);
 		}
 
 		.thread-messages {

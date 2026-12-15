@@ -147,8 +147,8 @@
 				<div class="flex flex-col gap-2.5 pb-10">
 					<div class="text-lg m-0 font-semibold text-contrast">Info</div>
 					<div
-						class="flex flex-col gap-2.5 rounded-[20px] border border-solid border-surface-5 p-4"
-						:class="isApp ? 'bg-surface-3' : 'bg-surface-2'"
+						class="card-surface flex flex-col gap-2.5 rounded-[20px] border-surface-5 p-4"
+						:class="{ 'bg-surface-2': !isApp, 'shadow-none': isApp }"
 					>
 						<div
 							v-for="property in visibleInfoProperties"

@@ -11,7 +11,13 @@
 			Each question uses only its selected project context. Each uncached question makes an
 			independent AI call, including in the tester. Answers remain available by key in ai.decisions.
 		</p>
-		<Table :columns="columns" :data="rows" row-key="index" :row-below-visible="hasError">
+		<Table
+			class="shadow-none"
+			:columns="columns"
+			:data="rows"
+			row-key="index"
+			:row-below-visible="hasError"
+		>
 			<template #cell-key="{ row }">
 				<Input
 					:id="`decision-questions-key-${row.index}`"
@@ -93,6 +99,7 @@ const contextFields: { value: ProjectFlagContextField; label: string }[] = [
 	{ value: 'version_changelogs', label: 'Version changelogs' },
 	{ value: 'filenames', label: 'Version filenames' },
 	{ value: 'server_addresses', label: 'Server listing addresses (Java/Bedrock)' },
+	{ value: 'disclosures', label: 'Disclosures (including notes)' },
 ]
 
 function addQuestion() {

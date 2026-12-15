@@ -6,7 +6,11 @@
 		max-width="500px"
 	>
 		<div class="flex flex-col gap-4">
-			<Admonition type="warning" :header="formatMessage(messages.temporaryHeader)">
+			<Admonition
+				class="shadow-none"
+				type="warning"
+				:header="formatMessage(messages.temporaryHeader)"
+			>
 				{{ formatMessage(messages.temporaryBody) }}
 			</Admonition>
 

@@ -13,9 +13,9 @@ use crate::models::pats::Scopes;
 use crate::models::teams::{OrganizationPermissions, ProjectPermissions};
 use crate::queue::session::AuthQueue;
 use crate::routes::ApiError;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
-use crate::util::temporal::TemporalClient;
 use actix_web::{HttpRequest, HttpResponse, delete, get, patch, post, web};
 use anyhow::anyhow;
 use ariadne::ids::UserId;
@@ -548,7 +548,7 @@ pub async fn add_team_member_route(
     new_member: web::Json<NewTeamMember>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     add_team_member(
         req,
@@ -557,7 +557,7 @@ pub async fn add_team_member_route(
         new_member,
         redis,
         session_queue,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -569,7 +569,7 @@ pub async fn add_team_member(
     new_member: web::Json<NewTeamMember>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let team_id = info.into_inner().0.into();
 
@@ -818,7 +818,7 @@ pub async fn add_team_member(
         &pool,
         &redis,
         Some(&current_user),
-        temporal,
+        mutations,
     )
     .await?;
     DBTeamMember::clear_cache(team_id, &redis)
@@ -849,7 +849,7 @@ pub async fn edit_team_member_route(
     edit_member: web::Json<EditTeamMember>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     edit_team_member(
         req,
@@ -858,7 +858,7 @@ pub async fn edit_team_member_route(
         edit_member,
         redis,
         session_queue,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -870,7 +870,7 @@ pub async fn edit_team_member(
     edit_member: web::Json<EditTeamMember>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let ids = info.into_inner();
     let id = ids.0.into();
@@ -1065,7 +1065,7 @@ pub async fn edit_team_member(
         &pool,
         &redis,
         Some(&current_user),
-        temporal,
+        mutations,
     )
     .await?;
     DBTeamMember::clear_cache(id, &redis)
@@ -1089,7 +1089,7 @@ pub async fn transfer_ownership_route(
     new_owner: web::Json<TransferOwnership>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     transfer_ownership(
         req,
@@ -1098,7 +1098,7 @@ pub async fn transfer_ownership_route(
         new_owner,
         redis,
         session_queue,
-        &temporal,
+        &mutations,
     )
     .await
 }
@@ -1110,7 +1110,7 @@ pub async fn transfer_ownership(
     new_owner: web::Json<TransferOwnership>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let id = info.into_inner().0;
 
@@ -1297,7 +1297,7 @@ pub async fn transfer_ownership(
             &pool,
             &redis,
             Some(&current_user),
-            temporal,
+            mutations,
         )
         .await?;
     } else {
@@ -1327,9 +1327,9 @@ pub async fn remove_team_member_route(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
-    remove_team_member(req, info, pool, redis, session_queue, &temporal).await
+    remove_team_member(req, info, pool, redis, session_queue, &mutations).await
 }
 
 pub async fn remove_team_member(
@@ -1338,7 +1338,7 @@ pub async fn remove_team_member(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: &TemporalClient,
+    mutations: &ProjectMutations,
 ) -> Result<HttpResponse, ApiError> {
     let ids = info.into_inner();
     let id = ids.0.into();
@@ -1504,7 +1504,7 @@ pub async fn remove_team_member(
             &pool,
             &redis,
             Some(&current_user),
-            temporal,
+            mutations,
         )
         .await?;
 

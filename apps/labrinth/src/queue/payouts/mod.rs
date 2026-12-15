@@ -6,6 +6,7 @@ use crate::models::payouts::{
 use crate::routes::ApiError;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::util::http::HTTP_CLIENT;
 use anyhow::Result;
 use anyhow::anyhow;
 use arc_swap::ArcSwapOption;
@@ -57,6 +58,7 @@ impl Default for PayoutsQueue {
 
 pub fn create_muralpay_client() -> Result<muralpay::Client> {
     Ok(muralpay::Client::new(
+        HTTP_CLIENT.clone(),
         &ENV.MURALPAY_API_URL,
         ENV.MURALPAY_API_KEY.as_str(),
         ENV.MURALPAY_TRANSFER_API_KEY.as_str(),
@@ -161,7 +163,6 @@ impl PayoutsQueue {
 
     async fn refresh_token(&self) -> Result<PayPalCredentials, ApiError> {
         let mut creds = self.credential.write().await;
-        let client = reqwest::Client::new();
 
         let combined_key =
             format!("{}:{}", ENV.PAYPAL_CLIENT_ID, ENV.PAYPAL_CLIENT_SECRET);
@@ -180,7 +181,7 @@ impl PayoutsQueue {
             expires_in: i64,
         }
 
-        let credential: PaypalCredential = client
+        let credential: PaypalCredential = HTTP_CLIENT
             .post(format!("{}oauth2/token", ENV.PAYPAL_API_URL))
             .header("Accept", "application/json")
             .header("Accept-Language", "en_US")
@@ -242,8 +243,7 @@ impl PayoutsQueue {
                 )?
         };
 
-        let client = reqwest::Client::new();
-        let mut request = client
+        let mut request = HTTP_CLIENT
             .request(
                 method,
                 if no_api_prefix.unwrap_or(false) {
@@ -334,8 +334,7 @@ impl PayoutsQueue {
         path: &str,
         body: Option<T>,
     ) -> Result<X, ApiError> {
-        let client = reqwest::Client::new();
-        let mut request = client
+        let mut request = HTTP_CLIENT
             .request(method, format!("{}{path}", ENV.TREMENDOUS_API_URL))
             .header(
                 "Authorization",

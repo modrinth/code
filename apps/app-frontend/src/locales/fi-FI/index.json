@@ -512,9 +512,6 @@
   "app.home.jump-back-in.title": {
     "message": "Hyppää sisään"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Näytä instanssi"
-  },
   "app.hosting.update-required.description": {
     "message": "Modrinth -ohjelma tulee päivittää käyttääksesi Modrinth Hosting -palvelua"
   },
@@ -581,17 +578,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Suoritetaan lataajan käsittelijöitä"
   },
-  "app.instance.action.add-content": {
-    "message": "Lisää sisältöä"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Kopioi tiedostopolku"
-  },
   "app.instance.action.edit": {
     "message": "Muokkaa"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Avaa kansio"
   },
   "app.instance.action.play": {
     "message": "Pelaa"

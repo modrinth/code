@@ -834,7 +834,7 @@
     "message": "Продовжити з ключем доступу"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Спосіб останнього входу: {method, select, password {пароль} passkey {ключ доступу} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "Ви востаннє входили за допомогою {method, select, password {пароля} passkey {ключа доступу} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "Повторний вхід"
@@ -846,7 +846,7 @@
     "message": "Увійти через {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} має знову ввійти."
+    "message": "Увійдіть як {name}, щоб продовжити"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Надіслати лист для відновлення"
@@ -1127,12 +1127,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Надіслати на розгляд з відповіддю"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Зробити чернеткою"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Зробити чернеткою з відповіддю"
-  },
   "conversation-thread.action.withhold": {
     "message": "Утримуватися"
   },
@@ -1206,7 +1200,7 @@
     "message": "Переконайтеся, що ви виправили всі зауваження команди модерації."
   },
   "conversation-thread.resubmit-modal.warning": {
-    "message": "Повторні відправлення без виправлення зауважень модераторів можуть призвести до блокування облікового запису."
+    "message": "Повторні заявки без виправлення зауважень модераторів можуть призвести до блокування облікового запису."
   },
   "conversation-thread.resubmit-required-actions-tooltip": {
     "message": "Ви повинні виконати всі необхідні дії, щоб заново відправити"
@@ -2397,10 +2391,10 @@
     "message": "Сервери Modrinth Hosting обладнані процесорами AMD Ryzen 7950X або 9950X та оперативною памʼяттю DDR5."
   },
   "hosting-marketing.faq.currency": {
-    "message": "У якій валюті вказані ціни?"
+    "message": "У якій валюті вказано ціни?"
   },
   "hosting-marketing.faq.currency.answer": {
-    "message": "Усі ціни вказані в доларах США (USD)."
+    "message": "Усі ціни вказано в доларах США (USD)."
   },
   "hosting-marketing.faq.ddos-protection": {
     "message": "Чи мають сервери Modrinth Hosting захист від DDoS-атак?"
@@ -2418,7 +2412,7 @@
     "message": "Сервери Modrinth Hosting працюють на надсучасному високопродуктивному обладнанні, проте важко сказати, як саме це вплине на швидкість роботи вашого сервера. На неї впливає безліч чинників, такі як моди, пакети даних або плагіни, які ви використовуєте на своєму сервері, і навіть поведінка гравців."
   },
   "hosting-marketing.faq.how-fast.answer.two": {
-    "message": "Більшість проблем з продуктивністю, як правило, є наслідком неоптимізованої збірки, мода, пакета даних або плагіна, що спричиняє затримку роботи сервера. Оскільки наші сервери є дуже потужними, ви не повинні мати особливих проблем, якщо виберете відповідний тарифний план для вмісту, який ви запускаєте на сервері."
+    "message": "Більшість проблем із продуктивністю, як правило, є наслідком неоптимізованої збірки, мода, пакета даних або плагіна, що спричиняє затримку роботи сервера. Оскільки наші сервери є дуже потужними, ви не повинні мати особливих проблем, якщо виберете відповідний тарифний план для вмісту, який ви запускаєте на сервері."
   },
   "hosting-marketing.faq.increase-storage": {
     "message": "Чи можна збільшити обсяг пам’яті на сервері?"
@@ -2463,7 +2457,7 @@
     "message": "Просунуте керування мережею"
   },
   "hosting-marketing.included.advanced-networking.description": {
-    "message": "Додайте власний домен до свого сервера, зарезервуйте до 15 портів для модів, які їх потребують та багато іншого."
+    "message": "Додайте власний домен до свого сервера, зарезервуйте до 15 портів для модів, які їх потребують, та багато іншого."
   },
   "hosting-marketing.included.backups-included": {
     "message": "Резервні копії включено"
@@ -2472,7 +2466,7 @@
     "message": "Кожен сервер має 15 резервних копій, які надійно зберігаються окремо від нього."
   },
   "hosting-marketing.included.custom-url": {
-    "message": "Користувацьке посилання"
+    "message": "Власне посилання"
   },
   "hosting-marketing.included.custom-url.description": {
     "message": "Діліться своїм сервером за допомогою власного посилання <contrast>modrinth.gg</contrast>."
@@ -2502,7 +2496,7 @@
     "message": "Modrinth Hosting пропонує потужні інструменти для керування вашим сервером."
   },
   "hosting-marketing.included.sftp-access": {
-    "message": "Доступ з SFTP"
+    "message": "Доступ із SFTP"
   },
   "hosting-marketing.included.sftp-access.description": {
     "message": "Отримуйте прямий доступ до файлів вашого сервера з SFTP, який убудовано в Modrinth Hosting."
@@ -2541,7 +2535,7 @@
     "message": "Виникла несподівана помилка"
   },
   "hosting-marketing.pick-customized-plan": {
-    "message": "Виберіть індивідуальний план із необхідними вам характеристиками."
+    "message": "Створіть свій план із потрібними вам умовами."
   },
   "hosting-marketing.server-for-everyone": {
     "message": "Ми маємо сервери для всіх"
@@ -2550,7 +2544,7 @@
     "message": "Керуйте всім на Modrinth"
   },
   "hosting-marketing.why.all-on-modrinth.description": {
-    "message": "Ваш сервер, моди, гравці та все інше — все це на Modrinth. Нема потреби перемикатися межи платформами."
+    "message": "Ваш сервер, моди, гравці та інше — це все на Modrinth. Немає потреби перемикатися між платформами."
   },
   "hosting-marketing.why.consistently-fast": {
     "message": "Постійно швидкий"
@@ -2568,7 +2562,7 @@
     "message": "Відчуйте сучасну, надійну мережеву гру"
   },
   "hosting-marketing.why.modern-reliable-hosting.description": {
-    "message": "Сервери Modrinth Hosting працюють на <contrast>високопродуктивних процесорах AMD з оперативною пам’яттю DDR5</contrast> і працюють на власному програмному забезпеченні, що забезпечує безперебійну роботу вашого сервера."
+    "message": "Сервери Modrinth Hosting працюють на <contrast>високопродуктивних процесорах AMD з оперативною пам’яттю DDR5</contrast> та на власному програмному забезпеченні, що забезпечує безперервну роботу вашого сервера."
   },
   "hosting-marketing.why.where-mods-are": {
     "message": "Грайте там, де всі ваші моди"
@@ -2583,7 +2577,7 @@
     "message": "Усі ваші улюблені моди"
   },
   "hosting-marketing.why.your-favorite-mods.description": {
-    "message": "Вибирайте між ванільною грою, Fabric, Forge, Quilt і NeoForge. Якщо воно є Modrinth — значить воно працюватиме на вашому сервері."
+    "message": "Вибирайте між ванільною грою, Fabric, Forge, Quilt і NeoForge. Якщо щось є на Modrinth — значить воно працюватиме на вашому сервері."
   },
   "hosting.plan.out-of-stock": {
     "message": "Немає в наявності"
@@ -3204,7 +3198,7 @@
     "message": "JSON призначень клавіш"
   },
   "moderation.keybinds.transfer.too-large": {
-    "message": "Ці призначення перевищують доступний розмір ваших налаштувань модерації. Зменште кількість призначень, тоді спробуйте ще раз."
+    "message": "Ці призначення перевищують доступний розмір ваших налаштувань модерації. Зменште кількість призначень і спробуйте ще раз."
   },
   "moderation.moderate": {
     "message": "Проглядати"
@@ -3728,6 +3722,9 @@
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Ваш проєкт {status, select, rejected {відхилено} withheld {затримано} other {{status}}} командою Modrinth. Зазвичай ви можете повторно відправити його на перевірку після виправлення зауважень персоналу."
   },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Вашу заявку відкликано."
+  },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Ви повинні завершити всі обов’язкові кроки в контрольному списку для публікації!"
   },
@@ -4142,6 +4139,15 @@
   "project.moderation.title": {
     "message": "Модерація"
   },
+  "project.moderation.withdraw.button": {
+    "message": "Відкликати розгляд"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Якщо ваш проєкт не готовий або не бажаєте, щоб його розглядали, то можна відкликати його розгляд. Місце в черзі не збережеться, якщо відправите його знову."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Відкликати проєкт із розгляду?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "Імпорт цього файлу .mrpack може працювати з помилками."
   },
@@ -4257,13 +4263,13 @@
     "message": "Досі не впевнені? Перегляньте наш довідник із <faq-link>засторог і використання ШІ</faq-link> та розділу 6 <rules>Правил умісту Modrinth</rules>, щоб дізнатися більше."
   },
   "project.settings.disclosures.ai.title": {
-    "message": "Містить уміст, згенерований ШІ"
+    "message": "Містить уміст, створений ШІ"
   },
   "project.settings.disclosures.ai.types-description": {
-    "message": "Який уміст було згенеровано ШІ?"
+    "message": "Який уміст було створено ШІ?"
   },
   "project.settings.disclosures.archived.banner-preview": {
-    "message": "Попередній перегляд банера"
+    "message": "Передвид стяга"
   },
   "project.settings.disclosures.archived.description.1": {
     "message": "Позначте свій проєкт як заархівований, щоб повідомити користувачам, що ви більше не працюєте над ним."
@@ -4326,7 +4332,7 @@
     "message": "Зверніться до <contact-support-link>підтримки</contact-support-link>, якщо цю засторогу потрібно зняти."
   },
   "project.settings.disclosures.lock-status.disabled.warning": {
-    "message": "Ця засторога закріплена модерацією. Зверніться до <contact-support-link>підтримки</contact-support-link>, якщо вважаєте це помилкою."
+    "message": "Цю засторогу закріпили модератори. Зверніться до <contact-support-link>підтримки</contact-support-link>, якщо вважаєте, що це помилка."
   },
   "project.settings.disclosures.lock-status.fully-locked.warning": {
     "message": "Зверніться до <contact-support-link>підтримки</contact-support-link>, якщо цю засторогу потрібно змінити або зняти."
@@ -4409,6 +4415,9 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Завантажте версії, перш ніж додавати застороги"
   },
+  "project.settings.editing-generic-project": {
+    "message": "Налаштування проєкту"
+  },
   "project.settings.editing-project": {
     "message": "Редагування проєкту"
   },
@@ -4464,19 +4473,19 @@
     "message": "Дозволити пізніші версії"
   },
   "project.settings.license.custom": {
-    "message": "Власна"
+    "message": "Своя"
   },
   "project.settings.license.custom-name-invalid": {
     "message": "Назви власних ліцензій можуть містити лише букви, цифри, крапки та дефіси."
   },
   "project.settings.license.custom-name-required": {
-    "message": "Уведіть назву власної ліцензії."
+    "message": "Уведіть назву своєї ліцензії."
   },
   "project.settings.license.custom-url-description": {
-    "message": "Розташування повного тексту ліцензії. Ви повинні вказати посилання, оскільки ви вибрали власну ліцензію."
+    "message": "Місце повного тексту ліцензії в мережі. Маєте вказати посилання, бо вибрали свою ліцензію."
   },
   "project.settings.license.intro": {
-    "message": "Важливо вказати правильну ліцензію для: {type}. Ви можете вибрати її з нашого списку або вказати власну ліцензію. Також можна вказати URL для вибраної ліцензії, інакше показуватиметься текст ліцензії. Перегляньте наш <guide>посібник із ліцензування</guide>, щоб дізнатися більше."
+    "message": "Важливо вказати правильну ліцензію для: {type}. Ви можете вибрати її з нашого списку або вказати свою ліцензію. Також можна вказати URL вибраній ліцензії, інакше буде показано текст ліцензії. Перегляньте наш <guide>посібник із ліцензування</guide>, щоб дізнатися більше."
   },
   "project.settings.license.later": {
     "message": "Пізніші версії"
@@ -4485,13 +4494,13 @@
     "message": "Вибрана вами ліцензія містить положення «або пізнішої версії». Якщо встановити цей прапорець, користувачі зможуть використовувати ваш проєкт відповідно до умов пізніших версій ліцензії.\n"
   },
   "project.settings.license.missing-url": {
-    "message": "Уведіть URL або повний текст для власної ліцензії."
+    "message": "Уведіть URL або повний текст для своєї ліцензії."
   },
   "project.settings.license.name": {
     "message": "Назва ліцензії"
   },
   "project.settings.license.name-description": {
-    "message": "Повна назва власної ліцензії."
+    "message": "Повна назва вашої ліцензії."
   },
   "project.settings.license.name-placeholder": {
     "message": "Назва ліцензії"
@@ -5723,18 +5732,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Цей застосунок, попри свою назву, жодним чином не повʼязаний із Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Тут буде наведено перелік усіх попередніх оплат на вашому обліковому записі Modrinth:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Пробний сервер Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
   "settings.billing.charges.title": {
     "message": "Останні списання"
   },
@@ -5757,13 +5754,10 @@
     "message": "Значок Modrinth+ у вашому профілі"
   },
   "settings.billing.midas.benefits.support": {
-    "message": "Пряма підтримка Modrinth і творців"
+    "message": "Безпосередня підтримка Modrinth і творців"
   },
   "settings.billing.midas.benefits.title": {
     "message": "Переваги"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Перейдіть на річну оплату та заощаджуйте {amount}/рік!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Ви скасували передплату."
@@ -5809,9 +5803,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Додати спосіб оплати"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Переглянути останні списання"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Зробити основним"
@@ -5902,15 +5893,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Передплати"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Переходимо на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Перейти на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Щомісячна оплата обійдеться вам у додаткові {amount} на рік"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Змінено на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}} оплату {date}"
@@ -6268,6 +6250,9 @@
   },
   "thread.message.thread-reopened": {
     "message": "відновив гілку."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "відкликав проєкт із розгляду."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Останні новини від Modrinth"

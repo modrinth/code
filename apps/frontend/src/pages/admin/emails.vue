@@ -211,7 +211,7 @@ onMounted(() => {
 				<li
 					v-for="id in filtered"
 					:key="id"
-					class="group flex flex-col justify-between rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4 shadow-sm transition hover:shadow"
+					class="card-surface group flex flex-col justify-between p-4 shadow-sm transition hover:shadow"
 				>
 					<div class="mb-3">
 						<div class="font-mono text-sm font-semibold tracking-tight text-contrast">

@@ -30,6 +30,28 @@ Do not use legacy aliased background variables in new UI. Use explicit `bg-surfa
 
 These utilities show the intended layer in the component.
 
+Unchecked checkboxes use the theme-aware `bg-checkbox-bg` utility (`--color-checkbox-bg`): `surface-4` in light and OLED modes, and `surface-2` in dark and retro modes. Their border remains `border-surface-5` in all modes.
+
+## Card Surfaces
+
+Use `card-surface` for card containers instead of repeating their surface classes. It provides `rounded-2xl`, a 1px solid `border-surface-4`, `bg-surface-3`, and the shared card shadow. Keep padding, spacing, positioning, and layout separate.
+
+The class is defined in Tailwind's components layer, so regular utilities override its defaults. Preserve the intended elevation and styling with explicit overrides:
+
+```vue
+<section class="card-surface bg-surface-2 p-4">
+	<!-- Card content -->
+</section>
+```
+
+Use overrides such as `border-surface-5`, `border-0`, or `rounded-xl` where appropriate. Responsive variants such as `md:card-surface` apply the card treatment only at that breakpoint. `shadow-card` is also available when only a shadow is needed.
+
+Cards directly on a page's `surface-1` background should retain the card shadow. Cards inside modals or nested in an already raised card should generally use `card-surface shadow-none`; keep their borders, backgrounds, and radii as needed.
+
+Choose elevation at the caller when a component is reused in page and modal contexts. If its surface is internal and caller classes cannot reach it, expose a targeted `noShadow` prop rather than removing its default shadow. Do not suppress all shadows with a modal descendant selector: modal frames, popovers, and tooltips keep their own elevation.
+
+Do not apply `card-surface` to ordinary inputs, buttons, avatars, tooltips, or modal frames. Legacy `.base-card`, `.card`, `.universal-card`, and `.navigation-card` classes also provide layout or form styling; they remain supported separately.
+
 ## Text
 
 | Class            | Use                              |

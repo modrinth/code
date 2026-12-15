@@ -48,16 +48,16 @@ onBeforeUnmount(() => {
 	<div aria-hidden="true" class="relative w-full select-none">
 		<div
 			v-if="count > 1"
-			class="absolute inset-x-3 -bottom-2 top-2 rounded-xl border border-solid border-surface-5 bg-surface-2 shadow-md motion-safe:transition-opacity motion-safe:duration-200 motion-safe:delay-100 motion-safe:ease-out"
+			class="card-surface absolute inset-x-3 -bottom-2 top-2 rounded-xl border-surface-5 bg-surface-2 shadow-md motion-safe:transition-opacity motion-safe:duration-200 motion-safe:delay-100 motion-safe:ease-out"
 			:class="showGatheredCount ? 'opacity-60' : 'opacity-0'"
 		/>
 		<div
 			v-if="count > 1"
-			class="absolute inset-x-1.5 -bottom-1 top-1 rounded-xl border border-solid border-surface-4 bg-surface-3 shadow-md motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
+			class="card-surface absolute inset-x-1.5 -bottom-1 top-1 rounded-xl shadow-md motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
 			:class="showGatheredCount ? 'opacity-80' : 'opacity-0'"
 		/>
 		<div
-			class="relative aspect-video w-full overflow-hidden rounded-xl border border-solid border-surface-5 bg-surface-2 opacity-90 shadow-lg"
+			class="card-surface relative aspect-video w-full overflow-hidden rounded-xl border-surface-5 bg-surface-2 opacity-90 shadow-lg"
 		>
 			<img :src="thumbnail" alt="" class="h-full w-full object-cover" />
 			<TagItem

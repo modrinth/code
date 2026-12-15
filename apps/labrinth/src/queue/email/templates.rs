@@ -919,7 +919,7 @@ async fn dynamic_email_body(
         let url = format!("{site_url}/_internal/templates/email/dynamic");
 
         std::str::from_utf8(
-            reqwest::Client::new()
+            HTTP_CLIENT
                 .post(url)
                 .json(&serde_json::json!({
                     "title": title,

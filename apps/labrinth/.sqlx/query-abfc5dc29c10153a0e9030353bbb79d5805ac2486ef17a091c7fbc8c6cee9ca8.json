@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        DELETE FROM project_scheduled_outcomes s\n        USING mods m\n        WHERE m.id = s.project_id\n            AND (NOT m.in_review OR s.queued IS DISTINCT FROM m.queued)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "abfc5dc29c10153a0e9030353bbb79d5805ac2486ef17a091c7fbc8c6cee9ca8"
+}

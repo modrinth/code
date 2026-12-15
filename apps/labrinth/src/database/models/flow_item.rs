@@ -149,24 +149,19 @@ impl DBFlow {
             .context("getting flow from redis")
     }
 
-    /// Gets the flow and removes it from the cache, but only removes if the flow was present and the predicate returned true
-    /// The predicate should validate that the flow being removed is the correct one, as a security measure
-    pub async fn take_if(
-        id: &str,
-        predicate: impl FnOnce(&DBFlow) -> bool,
-        redis: &RedisPool,
-    ) -> Result<Option<DBFlow>> {
-        let flow = Self::get(id, redis)
+    /// Atomically gets and removes the flow, so a single-use flow can be consumed by at most one request.
+    /// The flow is consumed even if the caller then rejects it (e.g. wrong variant or user).
+    pub async fn take(id: &str, redis: &RedisPool) -> Result<Option<DBFlow>> {
+        let mut redis = redis
+            .connect()
             .await
-            .context("getting flow before conditional removal")?;
-        if let Some(flow) = flow.as_ref()
-            && predicate(flow)
-        {
-            Self::remove(id, redis)
-                .await
-                .context("removing flow after predicate matched")?;
-        }
-        Ok(flow)
+            .context("connecting to redis to take flow")?;
+        let key = redis.key().entity(FLOWS_NAMESPACE, id);
+
+        redis
+            .take_deserialized(&key)
+            .await
+            .context("taking flow from redis")
     }
 
     pub async fn remove(id: &str, redis: &RedisPool) -> Result<Option<()>> {

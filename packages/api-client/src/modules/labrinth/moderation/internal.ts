@@ -8,17 +8,15 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 
 	public async cancelProjectAutoApprove(
 		projectId: string,
-	): Promise<Labrinth.Moderation.Internal.AutoApprovalStatus> {
-		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalStatus>(
+	): Promise<Labrinth.Moderation.Internal.OutcomeSchedule> {
+		return this.client.request<Labrinth.Moderation.Internal.OutcomeSchedule>(
 			`/moderation/project-auto-approve/${projectId}/cancel`,
-			{ api: 'labrinth', version: 'internal', method: 'POST', timeout: 65 * 1000, retry: false },
+			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
 		)
 	}
 
-	public async getAutoApproveQueue(): Promise<
-		Labrinth.Moderation.Internal.AutoApprovalQueueEntry[]
-	> {
-		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalQueueEntry[]>(
+	public async getAutoApproveQueue(): Promise<Labrinth.Moderation.Internal.OutcomeSchedule[]> {
+		return this.client.request<Labrinth.Moderation.Internal.OutcomeSchedule[]>(
 			'/moderation/project-auto-approve',
 			{ api: 'labrinth', version: 'internal', method: 'GET' },
 		)

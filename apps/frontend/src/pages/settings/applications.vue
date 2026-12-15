@@ -169,11 +169,7 @@
 		</p>
 		<template v-if="isLoading">
 			<div class="flex flex-col gap-3">
-				<div
-					v-for="i in 2"
-					:key="`application-skeleton-${i}`"
-					class="overflow-hidden rounded-2xl border border-solid border-surface-4 bg-surface-3"
-				>
+				<div v-for="i in 2" :key="`application-skeleton-${i}`" class="card-surface overflow-hidden">
 					<div
 						class="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-surface-4 p-4"
 					>
@@ -209,11 +205,7 @@
 			:description="formatMessage(messages.emptyStateDescription)"
 		/>
 		<div v-else class="flex flex-col gap-3">
-			<div
-				v-for="app in usersApps"
-				:key="app.id"
-				class="rounded-2xl border border-solid border-surface-4 bg-surface-3"
-			>
+			<div v-for="app in usersApps" :key="app.id" class="card-surface">
 				<div
 					class="flex flex-wrap items-start justify-between gap-3 border-0 border-b border-solid border-surface-4 p-4"
 				>

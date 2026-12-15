@@ -104,7 +104,7 @@
 		<div
 			v-for="member in sortedMembers"
 			:key="member.id"
-			class="flex min-w-0 flex-col gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4"
+			class="card-surface flex min-w-0 flex-col gap-3 bg-surface-2 p-4"
 		>
 			<div class="flex min-w-0 items-center justify-between gap-2">
 				<AutoLink
@@ -212,7 +212,7 @@
 		</div>
 	</div>
 
-	<div v-else class="overflow-hidden rounded-2xl border border-solid border-surface-4">
+	<div v-else class="card-surface bg-transparent overflow-hidden">
 		<div
 			class="grid min-h-14 grid-cols-[3.75rem_minmax(0,1fr)_7.25rem_2.75rem] bg-surface-3 sm:h-14 sm:grid-cols-[32%_28%_28%_12%]"
 		>

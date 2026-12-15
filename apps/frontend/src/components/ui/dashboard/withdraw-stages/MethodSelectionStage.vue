@@ -1,6 +1,6 @@
 <template>
 	<div class="flex flex-col gap-4">
-		<Admonition v-if="shouldShowTaxLimitWarning" type="warning">
+		<Admonition v-if="shouldShowTaxLimitWarning" class="shadow-none" type="warning">
 			<IntlFormatted
 				:message-id="messages.taxLimitWarning"
 				:values="{

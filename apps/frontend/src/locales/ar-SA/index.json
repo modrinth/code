@@ -1037,12 +1037,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "الإرسال للمراجعة مع الرد"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "تعيين كمسودة"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "تعيين كمسودة مع الرد"
-  },
   "conversation-thread.action.withhold": {
     "message": "حجب"
   },

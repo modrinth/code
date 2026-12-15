@@ -533,9 +533,6 @@
   "app.home.jump-back-in.title": {
     "message": "Spring erin"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Bekijk instantie"
-  },
   "app.hosting.update-required.description": {
     "message": "Je moet updaten om Modrinth Hosting te gebruiken via de Modrinth App"
   },
@@ -602,17 +599,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Loader-processors aan het uitvoeren"
   },
-  "app.instance.action.add-content": {
-    "message": "Content toevoegen"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Pad kopiëren"
-  },
   "app.instance.action.edit": {
     "message": "Bewerken"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Map openen"
   },
   "app.instance.action.play": {
     "message": "Speel"
@@ -1073,9 +1061,6 @@
   "app.library.actions.label": {
     "message": "Bibliotheek acties"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "Nieuwe instantie"
-  },
   "app.library.filter.add": {
     "message": "Filter toevoegen"
   },
@@ -1247,9 +1232,6 @@
   "app.library.instance-hidden.title": {
     "message": "Verborgen in bibliotheek"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Content toevoegen"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Add to favorites"
   },
@@ -1291,9 +1273,6 @@
   },
   "app.library.instance.action.unpublish-and-leave": {
     "message": "Stoppen met delen en verlaten"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "Bekijk instantie"
   },
   "app.library.instance.actions.label": {
     "message": "Instellingen voor instantie"
@@ -1664,14 +1643,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "Sleep om formaat aan te passen"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "Deze instantie is vergrendeld"
-  },
   "app.quick-instance-switcher.title": {
     "message": "Recente instanties"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "Bekijk instantie"
   },
   "app.restarting": {
     "message": "Opnieuw opstarten..."
@@ -2504,6 +2477,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Vijandige wezens"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Verbeterde mist"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Verbeterde transparantie"
   },
@@ -2677,6 +2653,9 @@
   },
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Snelle acties"
+  },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Herhaal recept/handel"
   },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Zijwaarts naar rechts"
@@ -2954,6 +2933,12 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
   },
+  "app.settings.privacy.telemetry.description": {
+    "message": "Modrinth verzamelt analytics en gebruiksgegevens, zoals welke functies worden gebruikt, om ons te helpen de app te verbeteren. Deze gegevens zijn niet gekoppeld aan je naam, e-mail of Modrinth account. Door deze optie uit te schakelen meldt u zich uit en zullen uw gegevens niet langer worden verzameld."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Schakel telemetrie in"
+  },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetrie"
   },
@@ -3211,9 +3196,6 @@
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "Bewerk spelinstellingen"
-  },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "De laatste spelinstellingen zijn geladen. Controleer je wijzigingen en sla daarna opnieuw op."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Deze instellingen zijn ergens anders gewijzigd"
@@ -3926,9 +3908,6 @@
   "instance.action.more-actions": {
     "message": "Meer acties"
   },
-  "instance.action.open-folder": {
-    "message": "Map openen"
-  },
   "instance.action.repair": {
     "message": "Herstellen"
   },
@@ -4264,9 +4243,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Houd de multiplayer servers van deze instantie gescheiden van gesynchroniseerde servers."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Schakel een override in om een gesynchroniseerde instelling gescheiden te houden voor deze instantie."
   },
   "instance.settings.tabs.syncing": {
     "message": "Syncen"

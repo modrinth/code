@@ -93,6 +93,10 @@ impl From<crate::models::v3::threads::MessageBody> for LegacyMessageBody {
                 new_status,
                 old_status,
             }
+            | crate::models::v3::threads::MessageBody::ReviewWithdrawn {
+                new_status,
+                old_status,
+            }
             | crate::models::v3::threads::MessageBody::AutoApproval {
                 new_status,
                 old_status,

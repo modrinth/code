@@ -20,6 +20,14 @@ VALUES (50, {{user_id::ADMIN}},     'admin-pat',     '{{pat::ADMIN}}',     {{all
        (53, {{user_id::FRIEND}},    'friend-pat',    '{{pat::FRIEND}}',    {{all_scopes}}, '2030-08-18 15:48:58.435729+00'),
        (54, {{user_id::ENEMY}},     'enemy-pat',     '{{pat::ENEMY}}',     {{all_scopes}}, '2030-08-18 15:48:58.435729+00');
 
+-- Sessions for each user, which act as a logged in user (privileged actions only accept sessions)
+INSERT INTO sessions (id, session, user_id, expires, refresh_expires, ip, user_agent)
+VALUES (50, '{{session::ADMIN}}',     {{user_id::ADMIN}},     '2030-08-18 15:48:58.435729+00', '2030-08-18 15:48:58.435729+00', '127.0.0.1', 'labrinth-tests'),
+       (51, '{{session::MODERATOR}}', {{user_id::MODERATOR}}, '2030-08-18 15:48:58.435729+00', '2030-08-18 15:48:58.435729+00', '127.0.0.1', 'labrinth-tests'),
+       (52, '{{session::USER}}',      {{user_id::USER}},      '2030-08-18 15:48:58.435729+00', '2030-08-18 15:48:58.435729+00', '127.0.0.1', 'labrinth-tests'),
+       (53, '{{session::FRIEND}}',    {{user_id::FRIEND}},    '2030-08-18 15:48:58.435729+00', '2030-08-18 15:48:58.435729+00', '127.0.0.1', 'labrinth-tests'),
+       (54, '{{session::ENEMY}}',     {{user_id::ENEMY}},     '2030-08-18 15:48:58.435729+00', '2030-08-18 15:48:58.435729+00', '127.0.0.1', 'labrinth-tests');
+
 INSERT INTO loaders (id, loader) VALUES (5, 'fabric');
 INSERT INTO loaders_project_types (joining_loader_id, joining_project_type_id) VALUES (5, 1);
 

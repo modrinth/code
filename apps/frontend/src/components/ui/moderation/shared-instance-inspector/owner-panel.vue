@@ -246,6 +246,7 @@ async function toggleLock() {
 			</div>
 			<Admonition
 				v-else-if="accountError"
+				class="shadow-none"
 				type="critical"
 				header="Failed to load account"
 				:body="getRequestErrorMessage(accountError, 'The account could not be loaded.')"
@@ -258,7 +259,7 @@ async function toggleLock() {
 			<template v-else-if="account">
 				<section class="flex flex-col gap-3">
 					<h3 class="m-0 text-base font-semibold text-contrast">Moderation status</h3>
-					<div class="flex flex-col rounded-2xl border border-solid border-surface-4 bg-surface-2">
+					<div class="card-surface flex flex-col bg-surface-2 shadow-none">
 						<div class="flex flex-col gap-1 p-4">
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<span class="font-semibold text-contrast">Account lock</span>
@@ -331,7 +332,7 @@ async function toggleLock() {
 
 				<section v-if="moderationNote?.notes" class="flex flex-col gap-3">
 					<h3 class="m-0 text-base font-semibold text-contrast">Moderation note</h3>
-					<div class="flex flex-col gap-1 rounded-2xl bg-surface-2 p-4">
+					<div class="card-surface flex flex-col gap-1 border-0 bg-surface-2 p-4 shadow-none">
 						<span class="whitespace-pre-wrap break-words">{{ moderationNote.notes }}</span>
 						<span class="text-sm text-secondary">
 							{{ attribution(moderationNote.last_author, moderationNote.last_modified) }}

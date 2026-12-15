@@ -349,7 +349,7 @@ defineExpose({ openInspector })
 
 			<div
 				v-if="!instanceQuarantine && !ownerBanned"
-				class="overflow-hidden rounded-2xl border border-solid border-surface-4 bg-surface-3"
+				class="card-surface overflow-hidden shadow-none"
 			>
 				<dl class="m-0 grid grid-cols-2 lg:grid-cols-4">
 					<div class="flex min-w-0 flex-col gap-0.5 px-4 py-3">

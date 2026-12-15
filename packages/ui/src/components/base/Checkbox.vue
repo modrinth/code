@@ -26,7 +26,7 @@
 					: {
 							'w-5 h-5 rounded-md': true,
 							'bg-brand border-button-border text-brand-inverted': modelValue,
-							'bg-surface-2 border-surface-5 text-primary': !modelValue,
+							'bg-checkbox-bg border-surface-5 text-primary': !modelValue,
 							'checkbox-shadow group-active:scale-95': !disabled,
 						},
 			]"

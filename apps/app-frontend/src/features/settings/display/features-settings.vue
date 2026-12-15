@@ -254,7 +254,7 @@ onBeforeUnmount(flushQuickInstanceCount)
 </script>
 
 <template>
-	<section class="border-0 border-b border-solid border-surface-4 pb-6">
+	<section class="border-0 border-b border-solid border-surface-5 pb-6">
 		<div class="flex items-center justify-between gap-4">
 			<div>
 				<h2 id="sync-features-across-devices-label" class="m-0 text-lg font-semibold text-contrast">
@@ -330,7 +330,7 @@ onBeforeUnmount(flushQuickInstanceCount)
 		</div>
 	</section>
 
-	<section class="mt-8 border-0 border-t border-solid border-surface-4 pt-6">
+	<section class="mt-8 border-0 border-t border-solid border-surface-5 pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.sidebarTitle) }}
 		</h2>
@@ -387,7 +387,7 @@ onBeforeUnmount(flushQuickInstanceCount)
 		</div>
 	</section>
 
-	<section class="mt-8 border-0 border-t border-solid border-surface-4 pt-6">
+	<section class="mt-8 border-0 border-t border-solid border-surface-5 pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.playPageTitle) }}
 		</h2>

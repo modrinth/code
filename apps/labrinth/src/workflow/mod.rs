@@ -36,7 +36,6 @@ pub async fn run(
             pool,
             redis,
             file_host,
-            temporal.client,
             kafka,
         )?,
     )

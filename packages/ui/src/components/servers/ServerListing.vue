@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="transition-all"
+		class="rounded-2xl shadow-[shadow:var(--shadow-card)] transition-transform"
 		:class="{
 			pressable: !isDisabled,
 			hoverable: !isDisabled,
@@ -13,7 +13,7 @@
 		@keydown.space.prevent.self="navigateToServer"
 	>
 		<div
-			class="flex flex-row items-center overflow-x-hidden rounded-2xl border-[1px] border-solid border-surface-4 bg-bg-raised p-4 transition-all duration-150"
+			class="card-surface flex flex-row items-center overflow-x-hidden bg-bg-raised p-4 shadow-none transition-all duration-150"
 			:class="{
 				'!rounded-b-none border-b-0': hasNotice,
 				'bg-surface-2': isDisabled,
@@ -566,11 +566,11 @@ async function copyToClipboard(text: string) {
 
 <style scoped>
 .server-listing-notice {
-	@apply relative flex w-full rounded-b-2xl border-[1px] border-solid p-4 flex-col gap-4 border-surface-4 bg-bg-raised text-primary;
+	@apply relative flex w-full rounded-b-2xl border-[1px] border-solid p-4 flex-col gap-4 border-surface-4 bg-bg-raised text-primary transition-[filter] duration-150;
 }
 
-.hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover)) {
-	filter: brightness(1.2);
+.hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover)) > div {
+	filter: brightness(var(--hover-brightness));
 }
 
 .pressable:active:not(:has([data-subdomain-label]:active, [data-server-listing-button]:active)) {

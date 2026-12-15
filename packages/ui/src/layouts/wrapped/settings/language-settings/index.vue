@@ -4,7 +4,7 @@
 			{{ formatMessage(commonSettingsMessages.language) }}
 		</h2>
 
-		<Admonition type="warning" class="mb-4 mt-2">
+		<Admonition type="warning" class="mb-4 mt-2 shadow-none">
 			{{ formatMessage(languageSelectorMessages.languageWarning, { platform }) }}
 		</Admonition>
 

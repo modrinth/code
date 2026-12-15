@@ -24,6 +24,7 @@
 				</p>
 				<Admonition
 					v-else-if="changesError"
+					class="shadow-none"
 					type="critical"
 					:header="formatMessage(messages.changesError)"
 				>
@@ -36,6 +37,7 @@
 				</p>
 				<Admonition
 					v-else-if="filesError"
+					class="shadow-none"
 					type="critical"
 					:header="formatMessage(messages.filesError)"
 				>

@@ -2,6 +2,7 @@
 	<div class="flex flex-col gap-3 sm:gap-4">
 		<Admonition
 			v-if="selectedRail?.warningMessage"
+			class="shadow-none"
 			type="warning"
 			:header="formatMessage(messages.cryptoWarningHeader)"
 		>

@@ -249,7 +249,7 @@
     "defaultMessage": "Виберіть загальнодоступну версію збірки"
   },
   "nags.multiple-resolution-tags.description": {
-    "defaultMessage": "Ви вибрали {count, plural, one {# позначку роздільности} few {# позначки роздільности} other{# позначок родільности}} ({tags}). Пакети ресурсів здебільшого мають мати тільки позначку, що збігається з їхньою роздільністю."
+    "defaultMessage": "Ви вибрали {count, plural, one {# позначку роздільности} few {# позначки роздільности} other {# позначок родільности}} ({tags}). Пакети ресурсів здебільшого мають указувати тільки позначку, яка відповідає їхній основній роздільності."
   },
   "nags.multiple-resolution-tags.title": {
     "defaultMessage": "Виберіть правильну роздільність"
@@ -507,7 +507,7 @@
     "defaultMessage": "Видалити застороги"
   },
   "project-review.issue-target.remove-tags": {
-    "defaultMessage": "Видалити теги"
+    "defaultMessage": "Видалити позначки"
   },
   "project-review.issue-target.version": {
     "defaultMessage": "Змінити версію"

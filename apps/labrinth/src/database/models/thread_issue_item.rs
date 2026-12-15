@@ -4,7 +4,8 @@ use super::ids::{
 };
 use crate::database::PgTransaction;
 use crate::models::thread_issues::{
-    ThreadIssueContext, ThreadIssueFacet, ThreadIssueTarget, ThreadIssueVerdict,
+    NewThreadIssue, ThreadIssueContext, ThreadIssueFacet, ThreadIssueTarget,
+    ThreadIssueVerdict,
 };
 use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
@@ -16,11 +17,21 @@ pub struct ThreadIssueBuilder {
     pub why: serde_json::Value,
 }
 
+impl From<NewThreadIssue> for ThreadIssueBuilder {
+    fn from(issue: NewThreadIssue) -> Self {
+        Self {
+            facets: issue.facets.into_iter().map(|facet| facet.what).collect(),
+            why: issue.why,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 pub struct DBThreadIssue {
     pub id: DBThreadIssueId,
     pub thread_id: DBThreadId,
-    pub created_by: DBUserId,
+    /// `None` for issues applied automatically, such as by project flag rules.
+    pub created_by: Option<DBUserId>,
     pub why: serde_json::Value,
     pub facets: Vec<ThreadIssueFacet>,
     pub verdict: ThreadIssueVerdict,
@@ -75,7 +86,7 @@ impl DBThreadIssue {
                 issues.push(Self {
                     id: DBThreadIssueId(row.id),
                     thread_id: DBThreadId(row.thread_id),
-                    created_by: DBUserId(row.created_by),
+                    created_by: row.created_by.map(DBUserId),
                     why: row.why,
                     facets: Vec::new(),
                     verdict: ThreadIssueVerdict::Open,
@@ -105,7 +116,7 @@ impl DBThreadIssue {
 
     pub async fn insert_many(
         thread_id: DBThreadId,
-        created_by: DBUserId,
+        created_by: Option<DBUserId>,
         issues: Vec<ThreadIssueBuilder>,
         transaction: &mut PgTransaction<'_>,
     ) -> Result<Vec<DBThreadIssueId>> {
@@ -133,7 +144,7 @@ impl DBThreadIssue {
                 "#,
                 id as DBThreadIssueId,
                 thread_id as DBThreadId,
-                created_by as DBUserId,
+                created_by.map(|id| id.0),
                 issue.why,
             )
             .execute(&mut *transaction)
@@ -310,7 +321,7 @@ impl DBThreadIssue {
                 issues.push(Self {
                     id: DBThreadIssueId(row.id),
                     thread_id: DBThreadId(row.thread_id),
-                    created_by: DBUserId(row.created_by),
+                    created_by: row.created_by.map(DBUserId),
                     why: row.why,
                     facets: Vec::new(),
                     verdict: ThreadIssueVerdict::Open,

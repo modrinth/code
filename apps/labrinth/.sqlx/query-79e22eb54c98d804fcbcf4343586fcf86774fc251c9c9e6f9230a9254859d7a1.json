@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO project_flag_rulesets (id, content_hash, rules, modules)\n            VALUES ($1, $2, '[]'::jsonb, '{}'::jsonb)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "79e22eb54c98d804fcbcf4343586fcf86774fc251c9c9e6f9230a9254859d7a1"
+}

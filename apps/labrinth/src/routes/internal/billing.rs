@@ -25,6 +25,8 @@ use crate::util::MinecraftMeta;
 use crate::util::anrok;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
+use crate::util::guards::{is_configured_secret, secret_matches};
+use crate::util::http::HTTP_CLIENT;
 use crate::util::stripe::StripeContext as _;
 use ::stripe_webhook::{EventObject, Webhook, WebhookError};
 use actix_web::{HttpRequest, HttpResponse, delete, get, patch, post, web};
@@ -1643,13 +1645,11 @@ pub async fn active_servers(
     pool: web::Data<PgPool>,
     query: web::Query<ActiveServersQuery>,
 ) -> Result<HttpResponse, ApiError> {
-    let master_key = &ENV.PYRO_API_KEY;
-
     if req
         .head()
         .headers()
         .get("X-Master-Key")
-        .is_none_or(|it| it.as_bytes() != master_key.as_bytes())
+        .is_none_or(|it| !secret_matches(it.as_bytes(), &ENV.PYRO_API_KEY))
     {
         return Err(ApiError::Auth(anyhow!("Invalid master key",)));
     }
@@ -1845,6 +1845,12 @@ pub async fn stripe_webhook(
         .get("Stripe-Signature")
         .and_then(|x| x.to_str().ok())
         .unwrap_or_default();
+
+    if !is_configured_secret(&ENV.STRIPE_WEBHOOK_SECRET) {
+        return Err(ApiError::Internal(anyhow!(
+            "`STRIPE_WEBHOOK_SECRET` must be set"
+        )));
+    }
 
     let result = Webhook::construct_event(
         &payload,
@@ -2252,7 +2258,7 @@ pub async fn stripe_webhook(
                         if let Some(ref mut subscription) =
                             metadata.user_subscription_item
                         {
-                            let client = reqwest::Client::new();
+                            let client = HTTP_CLIENT.clone();
 
                             if let Some(
                                     subscription_metadata @ (

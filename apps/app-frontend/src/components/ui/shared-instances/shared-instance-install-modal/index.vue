@@ -14,7 +14,7 @@
 		:scrollable="reportMode"
 	>
 		<div v-if="preview" class="flex w-full flex-col gap-6" :class="{ 'p-6 pb-2': reportMode }">
-			<Admonition v-if="reportMode" type="info">
+			<Admonition v-if="reportMode" class="shadow-none" type="info">
 				<div class="flex flex-col gap-2">
 					<p class="m-0">
 						<IntlFormatted :message-id="messages.reportDescription">
@@ -140,6 +140,7 @@
 			</Transition>
 			<Admonition
 				v-if="!reportMode && showExternalFilesWarning"
+				class="shadow-none"
 				type="warning"
 				:header="formatMessage(messages.unknownFilesWarning)"
 			>
@@ -158,7 +159,7 @@
 						row-key="id"
 						virtualized
 						:virtual-row-height="48"
-						class="shadow-sm"
+						class="shadow-none"
 					>
 						<template #cell-name="{ value }">
 							<span class="block truncate" :title="String(value)">{{ value }}</span>

@@ -2102,9 +2102,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "Adaugă o metodă de plată"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vezi plățile anterioare"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "Setează ca principală"
   },

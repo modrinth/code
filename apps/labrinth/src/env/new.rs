@@ -7,10 +7,33 @@ use serde::Deserialize;
 use serde_with::{DurationSeconds, serde_as};
 use url::Url;
 
+use super::StringCsv;
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Config {
     #[serde(default)]
     pub project_flags: ProjectFlags,
+    /// Restriction lists that soft-restrict payouts for users logging in
+    /// from a matching location or locale, unless a stricter restriction
+    /// already applies.
+    #[serde(default)]
+    pub payout_restrictions: PayoutRestrictions,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct PayoutRestrictions {
+    /// ISO 3166-1 alpha-2 country codes, comma-separated and case-insensitive.
+    #[serde(default)]
+    pub countries: StringCsv,
+    /// Region codes in ISO 3166-2 form (`<country>-<subdivision code>`),
+    /// built from the Cloudflare `cf-ipcountry`
+    /// and `cf-region-code` headers, comma-separated and case-insensitive.
+    #[serde(default)]
+    pub region_codes: StringCsv,
+    /// Browser locale tags (the preferred `Accept-Language` tag, e.g.
+    /// `en-US`), comma-separated and case-insensitive.
+    #[serde(default)]
+    pub locales: StringCsv,
 }
 
 impl Config {
@@ -27,14 +50,18 @@ impl Config {
 #[serde(default)]
 pub struct ProjectFlags {
     pub archive_scan: ArchiveScan,
-    /// Allow automatic approval after the configured delay and final checks.
-    pub auto_approve_enabled: bool,
-    /// Allow project flag rules to automatically withhold projects.
-    pub auto_withhold_enabled: bool,
+    /// Apply scheduled review outcomes (automatic approvals and withholds) once
+    /// their deadline passes. Outcomes are still scheduled while disabled.
+    pub scheduled_outcome_enabled: bool,
+    /// Minimum delay, in seconds, before a scheduled review outcome is applied.
     #[serde_as(as = "DurationSeconds<u64>")]
-    pub auto_approve_min_delay: Duration,
+    pub scheduled_outcome_min_delay: Duration,
+    /// Maximum delay, in seconds, before a scheduled review outcome is applied.
     #[serde_as(as = "DurationSeconds<u64>")]
-    pub auto_approve_max_delay: Duration,
+    pub scheduled_outcome_max_delay: Duration,
+    /// Start a reconciliation when a project in review is mutated. When
+    /// disabled, projects are only reconciled by project flag runs.
+    pub reconcile_on_mutation: bool,
     pub infer_decisions: Option<DecisionsConfig>,
     pub infer_explicit_prompt: String,
     pub infer_ai_generated: Option<AiDetectConfig>,
@@ -43,21 +70,25 @@ pub struct ProjectFlags {
     /// Per-project inference request window, configured in seconds.
     #[serde_as(as = "DurationSeconds<u64>")]
     pub inference_requests_window: Duration,
+    /// Maximum total bytes of string data in a single rule script value,
+    /// including strings nested in arrays and maps.
+    pub script_max_string_bytes: usize,
 }
 
 impl Default for ProjectFlags {
     fn default() -> Self {
         Self {
             archive_scan: ArchiveScan::default(),
-            auto_approve_enabled: false,
-            auto_withhold_enabled: false,
-            auto_approve_min_delay: Duration::ZERO,
-            auto_approve_max_delay: Duration::ZERO,
+            scheduled_outcome_enabled: false,
+            scheduled_outcome_min_delay: Duration::ZERO,
+            scheduled_outcome_max_delay: Duration::ZERO,
+            reconcile_on_mutation: false,
             infer_decisions: None,
             infer_explicit_prompt: default_explicit_prompt(),
             infer_ai_generated: None,
             inference_requests_limit: NonZero::new(20).unwrap(),
             inference_requests_window: Duration::from_secs(3600),
+            script_max_string_bytes: 16 * 1024 * 1024,
         }
     }
 }

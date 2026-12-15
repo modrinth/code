@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-bind="$attrs"
-		class="group/input min-w-0 touch-manipulation border border-solid font-medium text-primary shadow-none transition-[background-color,border-color,box-shadow,color] focus-within:text-contrast focus-within:ring-4 focus-within:ring-brand-shadow"
+		class="group/input min-w-0 touch-manipulation border border-solid font-medium text-primary transition-[background-color,border-color,box-shadow,color] focus-within:text-contrast focus-within:ring-4 focus-within:ring-brand-shadow"
 		:class="[
 			multiline ? 'flex w-full items-start gap-2 rounded-xl px-3 py-2' : sizeClass,
 			appearanceClass,
@@ -51,10 +51,11 @@ const sizeClass = computed(
 )
 
 const appearanceClass = computed(() => {
-	if (props.invalid) return 'border-red bg-highlight-red'
-	if (props.appearance === 'transparent') return 'border-transparent bg-transparent'
-	if (props.appearance === 'button') return 'border-transparent bg-button-bg'
-	return 'border-surface-5 bg-surface-4'
+	if (props.invalid) return 'border-red bg-highlight-red shadow-none'
+	if (props.appearance === 'transparent') return 'border-transparent bg-transparent shadow-none'
+	if (props.appearance === 'button')
+		return 'border-transparent bg-button-bg shadow-[0_1px_1px_rgba(0,0,0,0.12)]'
+	return 'border-surface-5 bg-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]'
 })
 </script>
 <style scoped>

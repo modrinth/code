@@ -2,6 +2,10 @@ use crate::database::ReadOnlyPgPool;
 use crate::routes::ApiError;
 use crate::util::error::Context as _;
 use actix_web::{HttpResponse, get, web};
+use xredis::RedisPool;
+
+const STATISTICS_CACHE_NAMESPACE: &str = "statistics:v1";
+const STATISTICS_CACHE_TTL_SECONDS: i64 = 10 * 60;
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
     cfg.service(get_stats_route);
@@ -19,13 +23,29 @@ pub struct V3Stats {
 #[get("/statistics")]
 pub async fn get_stats_route(
     ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    get_stats(ro_pool).await
+    get_stats(ro_pool, redis).await
 }
 
 pub async fn get_stats(
     ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
+    let mut redis_connection = redis
+        .connect()
+        .await
+        .internal_context("connecting to redis")?;
+    let cache_key = redis.key().entity(STATISTICS_CACHE_NAMESPACE, "all");
+
+    if let Some(cached) = redis_connection
+        .get_deserialized::<V3Stats>(&cache_key)
+        .await
+        .internal_context("getting cached statistics")?
+    {
+        return Ok(HttpResponse::Ok().json(cached));
+    }
+
     let projects = sqlx::query!(
         "
         SELECT COUNT(id)
@@ -86,6 +106,15 @@ pub async fn get_stats(
         authors: authors.count,
         files: files.count,
     };
+
+    redis_connection
+        .set_serialized(
+            &cache_key,
+            &v3_stats,
+            Some(STATISTICS_CACHE_TTL_SECONDS),
+        )
+        .await
+        .internal_context("caching statistics")?;
 
     Ok(HttpResponse::Ok().json(v3_stats))
 }

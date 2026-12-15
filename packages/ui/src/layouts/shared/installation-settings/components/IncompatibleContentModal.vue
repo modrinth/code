@@ -2,6 +2,7 @@
 	<NewModal ref="modal" :header="formatMessage(messages.header)" :closable="!loading" no-padding>
 		<div class="flex max-w-[500px] flex-col gap-6 p-6">
 			<Admonition
+				class="shadow-none"
 				:type="variant === 'loader-change' ? 'critical' : 'warning'"
 				:header="
 					variant === 'loader-change'

@@ -321,6 +321,7 @@ defineExpose({ show, hide })
 		</div>
 		<div v-else-if="detailsError" class="p-6">
 			<Admonition
+				class="shadow-none"
 				type="critical"
 				header="Failed to load shared instance"
 				:body="getRequestErrorMessage(detailsError, 'The shared instance could not be loaded.')"
@@ -384,6 +385,7 @@ defineExpose({ show, hide })
 						</div>
 						<div v-else-if="contentError" class="p-6">
 							<Admonition
+								class="shadow-none"
 								type="critical"
 								header="Failed to load content"
 								:body="
@@ -441,6 +443,7 @@ defineExpose({ show, hide })
 					class="min-h-0 flex-1 overflow-y-auto p-6"
 					:user-id="details.owner.id"
 					:exclude-instance-id="details.id"
+					no-shadow
 					@inspect="inspectOtherInstance"
 				/>
 				<SharedInstanceOwnerPanel

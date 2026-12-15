@@ -93,7 +93,11 @@ async function addServer(instance) {
 <template>
 	<ModalWrapper ref="modal" :header="formatMessage(messages.title)">
 		<div class="flex flex-col gap-4 min-w-[350px]">
-			<Admonition type="warning" :body="formatMessage(messages.compatibilityWarning)" />
+			<Admonition
+				class="shadow-none"
+				type="warning"
+				:body="formatMessage(messages.compatibilityWarning)"
+			/>
 			<Input
 				v-model="searchFilter"
 				:icon="SearchIcon"

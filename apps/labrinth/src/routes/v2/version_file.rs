@@ -5,11 +5,11 @@ use crate::models::projects::{Project, Version, VersionType};
 use crate::models::v2::projects::{LegacyProject, LegacyVersion};
 use crate::queue::session::AuthQueue;
 use crate::routes::HashAlgorithm;
+use crate::routes::v3::projects::mutation::ProjectMutations;
 use crate::routes::v3::version_file::{DownloadRedirect, HashQuery};
 use crate::routes::{FileHash, v2_reroute, v3};
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
-use crate::util::temporal::TemporalClient;
 use actix_web::{HttpRequest, HttpResponse, delete, get, post, web};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -160,7 +160,7 @@ pub async fn delete_file(
     redis: web::Data<RedisPool>,
     hash_query: web::Query<HashQuery>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<TemporalClient>,
+    mutations: web::Data<ProjectMutations>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert to V2
     v3::version_file::delete_file(
@@ -170,7 +170,7 @@ pub async fn delete_file(
         redis,
         hash_query,
         session_queue,
-        &temporal,
+        &mutations,
     )
     .await
     .or_else(v2_reroute::flatten_404_error)

@@ -1,7 +1,5 @@
 <template>
-	<div
-		class="flex flex-col gap-4 rounded-2xl border-[1px] border-solid border-blue bg-highlight-blue p-4"
-	>
+	<div class="card-surface flex flex-col gap-4 border-blue bg-highlight-blue p-4">
 		<div class="flex flex-row justify-between">
 			<div class="flex flex-col text-contrast">
 				<span class="text-xl font-semibold">Batch scan in progress</span>

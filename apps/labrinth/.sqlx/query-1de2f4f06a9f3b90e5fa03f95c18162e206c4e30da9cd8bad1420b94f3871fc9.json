@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO delphi_tech_review_queue (project_id) VALUES ($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1de2f4f06a9f3b90e5fa03f95c18162e206c4e30da9cd8bad1420b94f3871fc9"
+}

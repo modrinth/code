@@ -2,21 +2,20 @@ use std::{collections::BTreeMap, sync::Arc};
 
 use anyhow::{Context, Result, anyhow};
 
-use super::approve::ApprovalHandle;
 use super::run::RunSnapshot;
 use super::scan_cache::ProjectFlagScanKind;
 use crate::{
     database::{
         PgPool,
         models::{
-            DBProjectFlagRuleId, DBProjectId, ProjectFlagRunId,
+            DBProjectFlagRuleId, DBProjectFlagRunId, DBProjectId,
             project_flag_item::{
                 DBProjectFlagRunResult, PatternName, ProjectFlagRuleResult,
                 project_flag_ruleset_snapshot,
             },
         },
     },
-    models::projects::ProjectReviewOutcome,
+    models::projects::ReviewOutcome,
     queue::moderation::project_flag::{
         FlagContext, ProjectFlagEngine, ProjectRuleCall,
     },
@@ -31,8 +30,7 @@ pub(super) async fn reconcile_rules(
     pool: &PgPool,
     project_id: DBProjectId,
     ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    approval_workflow: Option<ApprovalHandle>,
+    outcome_due: bool,
 ) -> Result<()> {
     if !super::project_in_review(pool, project_id.into()).await? {
         return Ok(());
@@ -50,9 +48,7 @@ pub(super) async fn reconcile_rules(
         vec![project_id],
         snapshot,
         Some(ruleset_id),
-        approval_due,
-        None,
-        approval_workflow.as_ref(),
+        outcome_due,
     )
     .await
 }
@@ -66,40 +62,40 @@ struct PreparedRule {
 pub(super) async fn scan_batch(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    run_id: DBProjectFlagRunId,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
-    temporal: &temporalio_client::Client,
     ctx: &temporalio_sdk::activities::ActivityContext,
 ) -> Result<()> {
     scan_batch_inner(
         engine,
         pool,
-        run_id,
+        Some((run_id, ctx)),
         project_ids,
         snapshot,
         None,
         false,
-        Some((temporal, ctx)),
-        None,
     )
     .await
 }
 
+/// Evaluates rules for a batch of projects and persists the results.
+///
+/// `run` is set when scanning as part of a run, in which case results are only
+/// persisted if the activity has not been cancelled.
 async fn scan_batch_inner(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    run: Option<(
+        DBProjectFlagRunId,
+        &temporalio_sdk::activities::ActivityContext,
+    )>,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
     deployed_ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    guard: Option<(
-        &temporalio_client::Client,
-        &temporalio_sdk::activities::ActivityContext,
-    )>,
-    approval_workflow: Option<&ApprovalHandle>,
+    outcome_due: bool,
 ) -> Result<()> {
+    let run_id = run.map(|(id, _)| id);
     let snapshot_hash = if run_id.is_none() {
         Some(super::scan_cache::rules_input_hash(&snapshot)?)
     } else {
@@ -253,6 +249,7 @@ async fn scan_batch_inner(
                     super::scan_cache::load_scan(
                         pool,
                         ProjectFlagScanKind::Rules,
+                        project_id,
                         hash.as_bytes(),
                         super::scan_cache::RULES_CACHE_VERSION,
                     )
@@ -288,6 +285,7 @@ async fn scan_batch_inner(
                         super::scan_cache::persist_scan(
                             pool,
                             ProjectFlagScanKind::Rules,
+                            project_id,
                             hash.as_bytes(),
                             super::scan_cache::RULES_CACHE_VERSION,
                             &serde_json::to_value(&result)
@@ -304,8 +302,7 @@ async fn scan_batch_inner(
                                 &result,
                                 ruleset_id,
                                 manifest_hash,
-                                approval_due,
-                                approval_workflow,
+                                outcome_due,
                             )
                             .await?;
                     }
@@ -334,7 +331,10 @@ async fn scan_batch_inner(
             }),
     );
     let result_count = results.len();
-    DBProjectFlagRunResult::upsert_many_guarded(results, pool, guard).await?;
+    DBProjectFlagRunResult::upsert_many(results, pool, || {
+        run.is_some_and(|(_, ctx)| ctx.is_cancelled())
+    })
+    .await?;
     tracing::info!(
         ?run_id,
         result_count,
@@ -362,7 +362,7 @@ fn evaluate_rules(
     rules: &[PreparedRule],
     mut context: FlagContext,
     scan_error: Option<String>,
-    run_id: Option<ProjectFlagRunId>,
+    run_id: Option<DBProjectFlagRunId>,
     project_id: DBProjectId,
 ) -> DBProjectFlagRunResult {
     let original_patterns = context
@@ -425,7 +425,7 @@ pub(crate) fn determine_project_review_outcome<'a>(
     in_review: bool,
     rules: impl IntoIterator<Item = &'a ProjectFlagRuleResult>,
     has_error: bool,
-) -> Option<ProjectReviewOutcome> {
+) -> Option<ReviewOutcome> {
     use crate::database::models::project_flag_item::{
         effective_project_flag_outcome, effective_project_flags,
     };
@@ -458,6 +458,7 @@ mod tests {
                     reason: None,
                     flag_outcome: *outcome,
                     retain_when_resolved: false,
+                    apply_issues: Vec::new(),
                     value: serde_json::json!({}),
                 })
                 .collect(),
@@ -471,7 +472,7 @@ mod tests {
         let mut result = DBProjectFlagRunResult {
             run_id: None,
             project_id: DBProjectId(1),
-            proposed_review_outcome: Some(ProjectReviewOutcome::Approved),
+            proposed_review_outcome: Some(ReviewOutcome::Approved),
             rules: BTreeMap::new(),
             error: None,
         };
@@ -487,18 +488,33 @@ mod tests {
 
     #[test]
     fn processing_decisions_and_error_precedence() {
-        use FlagOutcome::{ManualReview, Withheld};
+        use FlagOutcome::{
+            ManualReviewAlways, ManualReviewHigh, ManualReviewLow, Reject,
+            Withhold,
+        };
         for (outcomes, expected) in [
-            (vec![], Some(ProjectReviewOutcome::Approved)),
-            (vec![ManualReview], None),
+            (vec![], Some(ReviewOutcome::Approved)),
+            (vec![ManualReviewLow], None),
+            (vec![ManualReviewHigh], None),
+            (vec![ManualReviewAlways], None),
+            (vec![Withhold], Some(ReviewOutcome::Withheld)),
+            (vec![Reject], Some(ReviewOutcome::Rejected)),
             (
-                vec![Withheld, ManualReview],
-                Some(ProjectReviewOutcome::Withheld),
+                vec![Withhold, ManualReviewLow],
+                Some(ReviewOutcome::Withheld),
             ),
             (
-                vec![ManualReview, Withheld],
-                Some(ProjectReviewOutcome::Withheld),
+                vec![ManualReviewLow, Withhold],
+                Some(ReviewOutcome::Withheld),
             ),
+            (vec![Withhold, ManualReviewHigh], None),
+            (
+                vec![Reject, ManualReviewHigh],
+                Some(ReviewOutcome::Rejected),
+            ),
+            (vec![Reject, Withhold], Some(ReviewOutcome::Rejected)),
+            (vec![Reject, ManualReviewAlways], None),
+            (vec![ManualReviewLow, Reject], Some(ReviewOutcome::Rejected)),
         ] {
             let rules = [rule(&outcomes, false)];
             assert_eq!(
@@ -514,18 +530,41 @@ mod tests {
                 None
             );
         }
-        let rules = [rule(&[Withheld], false), rule(&[], true)];
+        let rules = [rule(&[Withhold], false), rule(&[], true)];
         assert_eq!(determine_project_review_outcome(true, &rules, false), None);
-        let rules = [rule(&[], true), rule(&[Withheld], false)];
+        let rules = [rule(&[], true), rule(&[Reject], false)];
         assert_eq!(determine_project_review_outcome(true, &rules, false), None);
+        let rules =
+            [rule(&[Reject], false), rule(&[ManualReviewAlways], false)];
+        assert_eq!(determine_project_review_outcome(true, &rules, false), None);
+    }
+
+    #[test]
+    fn legacy_flag_outcome_names_deserialize() {
+        for (name, expected) in [
+            ("withheld", FlagOutcome::Withhold),
+            ("manual_review", FlagOutcome::ManualReviewLow),
+            ("manual_review_always", FlagOutcome::ManualReviewAlways),
+            ("reject", FlagOutcome::Reject),
+        ] {
+            assert_eq!(
+                serde_json::from_value::<FlagOutcome>(serde_json::json!(name))
+                    .unwrap(),
+                expected
+            );
+        }
+        let flag: ProjectFlag =
+            serde_json::from_value(serde_json::json!({"key": "k"})).unwrap();
+        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReviewLow);
     }
 
     #[test]
     fn resolved_retained_flags_preserve_evidence_and_block_approval() {
         use crate::database::models::project_flag_item::PersistedProjectFlag;
         for (outcome, expected) in [
-            (FlagOutcome::ManualReview, None),
-            (FlagOutcome::Withheld, Some(ProjectReviewOutcome::Withheld)),
+            (FlagOutcome::ManualReviewLow, None),
+            (FlagOutcome::Withhold, Some(ReviewOutcome::Withheld)),
+            (FlagOutcome::Reject, Some(ReviewOutcome::Rejected)),
         ] {
             let original = serde_json::json!({
                 "key": "retained", "reason": "original reason",
@@ -561,7 +600,7 @@ mod tests {
         .unwrap();
         let mut current = retained.clone();
         current.reason = Some("current".into());
-        current.flag_outcome = FlagOutcome::ManualReview;
+        current.flag_outcome = FlagOutcome::ManualReviewLow;
         current.retain_when_resolved = false;
         current.value =
             serde_json::json!({"evidence": {"file": "current.jar"}});
@@ -583,7 +622,7 @@ mod tests {
         assert_eq!(resolved_original[0].flag.value, retained.value);
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, true),
@@ -601,13 +640,13 @@ mod tests {
         let combined = effective_project_flags([&current], [&retained, &other]);
         assert_eq!(
             effective_project_flag_outcome(true, &combined, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         let expired = effective_project_flags([], [&current]);
         assert!(expired.is_empty());
         assert_eq!(
             effective_project_flag_outcome(true, &expired, false),
-            Some(ProjectReviewOutcome::Approved)
+            Some(ReviewOutcome::Approved)
         );
     }
 
@@ -616,11 +655,45 @@ mod tests {
         let flag: ProjectFlag =
             serde_json::from_value(serde_json::json!({"key": "test"})).unwrap();
         assert_eq!(flag.reason, None);
-        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReview);
+        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReviewLow);
         let flag: ProjectFlag = serde_json::from_value(serde_json::json!({"key": "test", "reason": "explanation", "extra": true})).unwrap();
         assert_eq!(flag.reason.as_deref(), Some("explanation"));
         assert_eq!(flag.value, serde_json::json!({"extra": true}));
         let result: DBProjectFlagRunResult = serde_json::from_value(serde_json::json!({"run_id": null, "project_id": 1, "rule_results": {}, "error": null})).unwrap();
         assert_eq!(result.proposed_review_outcome, None);
+    }
+
+    #[test]
+    fn apply_issues_are_typed_and_omitted_when_empty() {
+        let flag: ProjectFlag =
+            serde_json::from_value(serde_json::json!({"key": "test"})).unwrap();
+        assert!(flag.apply_issues.is_empty());
+        assert!(
+            serde_json::to_value(&flag)
+                .unwrap()
+                .get("apply_issues")
+                .is_none()
+        );
+        let issues = serde_json::json!([{
+            "facets": [{"what": {"type": "modify_title", "value": {"original": "Old", "suggestion": null}}}],
+            "why": {"title": "Rename"},
+        }]);
+        let flag: ProjectFlag = serde_json::from_value(
+            serde_json::json!({"key": "test", "apply_issues": issues}),
+        )
+        .unwrap();
+        assert_eq!(flag.apply_issues.len(), 1);
+        assert_eq!(flag.value, serde_json::json!({}));
+        assert_eq!(
+            serde_json::to_value(&flag).unwrap()["apply_issues"],
+            issues
+        );
+        assert!(
+            serde_json::from_value::<ProjectFlag>(serde_json::json!({
+                "key": "test",
+                "apply_issues": [{"facets": [{"what": {"type": "not_a_target"}}], "why": {}}],
+            }))
+            .is_err()
+        );
     }
 }

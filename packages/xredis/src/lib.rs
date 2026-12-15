@@ -390,6 +390,14 @@ impl RedisConnection {
         commands::get_deserialized(&mut self.inner, key, &self.settings).await
     }
 
+    /// Atomically gets and deletes the value, so only one caller can ever receive it.
+    pub async fn take_deserialized<R>(&mut self, key: &str) -> Result<Option<R>>
+    where
+        R: for<'a> serde::Deserialize<'a>,
+    {
+        commands::take_deserialized(&mut self.inner, key, &self.settings).await
+    }
+
     pub async fn get_many_deserialized<R>(
         &mut self,
         keys: &[String],

@@ -221,8 +221,7 @@ async function refreshRecentConfigs() {
 }
 
 function show() {
-	selectedBackground.value = backgroundOption(props.config?.background)?.id ?? DEFAULT_BACKGROUND_ID
-	selectedSymbol.value = symbolOption(props.config?.symbol ?? '')?.id ?? DEFAULT_SYMBOL_ID
+	applyConfig(props.config)
 	modal.value?.show()
 	void refreshRecentConfigs()
 	nextTick(updateBackgroundScrollShadows)
@@ -250,12 +249,30 @@ async function saveIcon() {
 	}
 }
 
+function applyConfig(config?: IconConfig | null) {
+	selectedBackground.value = backgroundOption(config?.background)?.id ?? DEFAULT_BACKGROUND_ID
+	selectedSymbol.value = symbolOption(config?.symbol ?? '')?.id ?? DEFAULT_SYMBOL_ID
+}
+
 function randomize() {
 	surpriseMe()
 	return { config: selectedConfig.value, symbolAsset: selectedSymbolOption.value.asset }
 }
 
-defineExpose({ show, hide, randomize })
+function randomizeBackground(fromConfig?: IconConfig | null) {
+	const config = fromConfig ?? props.config
+	if (!config || !symbolOption(config.symbol)) return null
+
+	applyConfig(config)
+
+	const alternatives = backgroundOptions.filter((option) => option.id !== selectedBackground.value)
+	if (alternatives.length === 0) return null
+
+	selectedBackground.value = alternatives[Math.floor(Math.random() * alternatives.length)].id
+	return { config: selectedConfig.value, symbolAsset: selectedSymbolOption.value.asset }
+}
+
+defineExpose({ show, hide, randomize, randomizeBackground })
 
 const messages = defineMessages({
 	title: {

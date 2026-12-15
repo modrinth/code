@@ -182,7 +182,11 @@ onBeforeUnmount(() => clearTimeout(copiedResetTimeout))
 <template>
 	<div class="flex flex-col gap-6">
 		<div class="flex flex-col gap-4">
-			<Admonition type="info" class="transition-opacity" :class="{ 'opacity-60': disabled }">
+			<Admonition
+				type="info"
+				class="transition-opacity shadow-none"
+				:class="{ 'opacity-60': disabled }"
+			>
 				<p class="m-0 leading-6">
 					<IntlFormatted :message-id="messages.info">
 						<template #link="{ children }">
@@ -200,6 +204,7 @@ onBeforeUnmount(() => clearTimeout(copiedResetTimeout))
 			</Admonition>
 			<Admonition
 				v-if="unavailableReason && sandboxed"
+				class="shadow-none"
 				type="critical"
 				:body="formatMessage(messages.unavailable, { reason: unavailableReason })"
 			/>

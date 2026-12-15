@@ -62,7 +62,7 @@
 
 		<div
 			v-if="sortedRows.length === 0"
-			class="flex h-64 items-center justify-center gap-2 rounded-2xl border border-solid border-surface-4 bg-surface-2 px-4 text-center text-secondary sm:hidden"
+			class="card-surface flex h-64 items-center justify-center gap-2 bg-surface-2 px-4 text-center text-secondary sm:hidden"
 		>
 			<SpinnerIcon v-if="loading" class="size-6 animate-spin" aria-hidden="true" />
 			{{ emptyStateMessage }}
@@ -71,7 +71,7 @@
 			<div
 				v-for="row in sortedRows"
 				:key="row.id"
-				class="flex min-w-0 flex-col gap-3 rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4"
+				class="card-surface flex min-w-0 flex-col gap-3 bg-surface-2 p-4"
 			>
 				<div class="flex min-w-0 items-center justify-between gap-2">
 					<AutoLink

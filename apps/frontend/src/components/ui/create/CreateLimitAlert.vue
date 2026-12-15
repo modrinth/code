@@ -7,7 +7,7 @@
 				? capitalizeString(formatMessage(messages.limitReached, { type: typeName.singular }))
 				: formatMessage(messages.approachingLimit, { type: typeName.singular, current, max })
 		"
-		class="mb-4"
+		class="mb-4 shadow-none"
 	>
 		<div class="flex w-full flex-col gap-4">
 			<template v-if="hasHitLimit">
