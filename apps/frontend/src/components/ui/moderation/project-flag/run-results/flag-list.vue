@@ -26,44 +26,96 @@
 		<p v-if="!visibleFlags.length" class="m-0 text-sm text-secondary">
 			{{ flags.length ? 'No flags match your search.' : 'No projects were flagged.' }}
 		</p>
-		<ul v-else class="m-0 flex flex-col gap-2 p-0">
-			<ExpandableCard
-				v-for="flag in visibleFlags"
-				:key="flag.id"
-				:open="expanded.has(flag.id)"
-				@toggle="toggle(flag.id)"
+		<div
+			v-else
+			class="grid gap-x-6"
+			:class="
+				labels.size
+					? 'grid-cols-[minmax(0,1fr)_repeat(4,auto)]'
+					: 'grid-cols-[minmax(0,1fr)_auto_auto]'
+			"
+		>
+			<div
+				class="col-span-full mb-1 grid grid-cols-subgrid border border-solid border-transparent px-3 text-sm font-semibold text-secondary"
 			>
-				<template #title>
-					<span class="flex min-w-0 flex-col">
-						<span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
-							<span class="break-words font-medium text-contrast">{{ flag.name }}</span>
-							<code v-if="flag.name !== flag.id" class="break-all text-xs text-secondary">
-								{{ flag.id }}
-							</code>
-						</span>
-						<span v-if="flag.ruleNames.length" class="text-sm text-secondary">
-							Raised by {{ flag.ruleNames.join(', ') }}
-						</span>
+				<span class="pl-6">Flag</span>
+				<span>Outcome</span>
+				<span class="whitespace-nowrap text-right">
+					Flagged (of {{ format(filteredRows.length) }})
+				</span>
+				<template v-if="labels.size">
+					<span
+						v-tooltip="
+							'Share of the flagged projects with known review issues that had an issue the flag targets'
+						"
+						class="w-fit"
+					>
+						Precision
 					</span>
-					<OutcomeBadge
-						v-for="outcome in flag.outcomes"
-						:key="outcome"
-						class="whitespace-nowrap"
-						:outcome="outcome"
+					<span
+						v-tooltip="
+							'Share of the reviewed projects with an issue the flag targets that the flag was raised on'
+						"
+						class="w-fit"
+					>
+						Recall
+					</span>
+				</template>
+			</div>
+			<ul class="col-span-full m-0 grid grid-cols-subgrid gap-y-2 p-0">
+				<ExpandableCard
+					v-for="flag in visibleFlags"
+					:key="flag.id"
+					:open="expanded.has(flag.id)"
+					columns
+					@toggle="toggle(flag.id)"
+				>
+					<template #title>
+						<span class="flex min-w-0 flex-col">
+							<TruncatedText
+								:text="flag.name === flag.id ? flag.name : `${flag.name} · ${flag.id}`"
+							>
+								<span class="font-medium text-contrast">{{ flag.name }}</span>
+								<code v-if="flag.name !== flag.id" class="ml-2 text-xs text-secondary">
+									{{ flag.id }}
+								</code>
+							</TruncatedText>
+							<TruncatedText
+								v-if="flag.ruleNames.length"
+								:text="`Raised by ${flag.ruleNames.join(', ')}`"
+								class="text-sm text-secondary"
+							/>
+						</span>
+					</template>
+					<template #stats>
+						<span class="flex flex-col items-start gap-1">
+							<OutcomeBadge
+								v-for="outcome in flag.outcomes"
+								:key="outcome"
+								class="whitespace-nowrap"
+								:outcome="outcome"
+							/>
+						</span>
+						<span
+							v-tooltip="flaggedTooltip(flag.stats)"
+							class="flex items-baseline justify-end gap-2 whitespace-nowrap tabular-nums"
+						>
+							<span v-if="flag.stats.flagged !== flag.stats.original" class="text-xs">
+								{{ flaggedChange(flag.stats) }}
+							</span>
+							<span class="font-medium text-contrast">{{ format(flag.stats.flagged) }}</span>
+						</span>
+						<DetectionChips v-if="labels.size" :stats="flag.detection" :targets="flag.targets" />
+					</template>
+					<ProjectTable
+						:rows="flag.projects"
+						:detects-issues="flag.targets"
+						:page-size="200"
+						empty-message="No projects have this flag."
 					/>
-				</template>
-				<template #stats>
-					<CardStats :stats="flag.stats" :total="filteredRows.length" />
-					<DetectionChips v-if="labels.size" :stats="flag.detection" :targets="flag.targets" />
-				</template>
-				<ProjectTable
-					:rows="flag.projects"
-					:detects-issues="flag.targets"
-					:page-size="200"
-					empty-message="No projects have this flag."
-				/>
-			</ExpandableCard>
-		</ul>
+				</ExpandableCard>
+			</ul>
+		</div>
 	</div>
 </template>
 
@@ -82,7 +134,6 @@ import {
 } from '../issue-detection'
 import OutcomeBadge from '../outcome-badge.vue'
 import { normalizeFlagOutcome, type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
-import CardStats from './card-stats.vue'
 import {
 	type CardStats as Stats,
 	compareCards,
@@ -99,6 +150,7 @@ import {
 	rowsWithReview,
 } from './project-filters'
 import ProjectTable from './project-table.vue'
+import TruncatedText from './truncated-text.vue'
 
 const props = defineProps<{
 	rows: readonly ProjectFlagRunResult[]
@@ -118,6 +170,20 @@ const filteredOriginalRows = computed(() =>
 type SortKey = 'flagged' | 'name' | 'precision' | 'recall' | 'offTarget'
 const sort = ref<SortKey>('flagged')
 const expanded = ref(new Set<string>())
+
+const format = (value: number) => value.toLocaleString('en-US')
+
+/** How tuning changed the flag's count from the run's own thresholds, such as "+12". */
+function flaggedChange({ flagged, original }: Stats) {
+	return `${flagged > original ? '+' : '−'}${format(Math.abs(flagged - original))}`
+}
+
+function flaggedTooltip(stats: Stats) {
+	const flagged = `${format(stats.flagged)} of ${plural(filteredRows.value.length, 'project')} flagged`
+	return stats.flagged === stats.original
+		? flagged
+		: `${flagged}; ${format(stats.original)} at the run's thresholds`
+}
 
 function toggle(id: string) {
 	const next = new Set(expanded.value)

@@ -193,7 +193,7 @@ import {
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
-import { computed, ref, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 
 import { isProjectId, normalizeProjectId, testProjectDetailsOptions } from './test-projects'
 import type { useTestProjectIds } from './use-test-project-ids'
@@ -342,11 +342,13 @@ async function saveList() {
 	listError.value = ''
 	try {
 		await props.projectLists.saveList(editingListName.value, name, [...draftProjectIds.value])
-		listModal.value?.hide()
 	} catch (error) {
 		listError.value = error instanceof Error ? error.message : 'Could not save the project list.'
+		return
 	} finally {
 		saving.value = false
 	}
+	await nextTick()
+	listModal.value?.hide()
 }
 </script>

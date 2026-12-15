@@ -1,15 +1,22 @@
 <template>
-	<span v-if="!stats" v-tooltip="'No target issue'" :class="[chip, neutral]">—</span>
-	<template v-else>
-		<span v-tooltip="precisionTooltip" :class="[chip, precisionClass]">
-			Detects {{ shareLabel(stats.detected, known) }} ({{ format(stats.detected) }}/{{
-				format(known)
-			}})
-		</span>
-		<span v-tooltip="recallTooltip" :class="[chip, neutral]">
-			Catches {{ shareLabel(stats.detected, stats.withTarget) }} of {{ format(stats.withTarget) }}
-		</span>
-	</template>
+	<span v-tooltip="precisionTooltip" :class="cell">
+		<span v-if="!stats || !known" class="w-10 text-right">—</span>
+		<template v-else>
+			<span class="w-10 text-right font-medium" :class="precisionClass">
+				{{ shareLabel(stats.detected, known) }}
+			</span>
+			<span>{{ format(stats.detected) }}/{{ format(known) }}</span>
+		</template>
+	</span>
+	<span v-tooltip="recallTooltip" :class="cell">
+		<span v-if="!stats?.withTarget" class="w-10 text-right">—</span>
+		<template v-else>
+			<span class="w-10 text-right font-medium text-contrast">
+				{{ shareLabel(stats.detected, stats.withTarget) }}
+			</span>
+			<span>of {{ format(stats.withTarget) }}</span>
+		</template>
+	</span>
 </template>
 
 <script setup lang="ts">
@@ -20,16 +27,14 @@ import { issueTitles } from '../issue-titles'
 import { shareLabel } from './card-stat-labels'
 import { plural } from './context'
 
-/** How well a flag finds the issues it targets: precision and recall against recorded reviews. */
+/** How well a flag finds the issues it targets, as two cells: precision and recall against recorded reviews. */
 const props = defineProps<{
 	/** Null when the flag has no target issue. */
 	stats: DetectionStats | null
 	targets: readonly DetectedIssue[]
 }>()
 
-const chip =
-	'inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-sm font-medium tabular-nums'
-const neutral = 'bg-surface-4 text-primary'
+const cell = 'flex items-center gap-2 whitespace-nowrap tabular-nums'
 
 const format = (value: number) => value.toLocaleString('en-US')
 
@@ -39,10 +44,10 @@ const known = computed(() =>
 
 const precisionClass = computed(() => {
 	const precision = props.stats && detectionPrecision(props.stats)
-	if (precision === null) return neutral
-	if (precision < 0.25) return 'bg-highlight-red text-red'
-	if (precision < 0.6) return 'bg-highlight-orange text-orange'
-	return 'bg-highlight-green text-green'
+	if (precision === null) return 'text-contrast'
+	if (precision < 0.25) return 'text-red'
+	if (precision < 0.6) return 'text-orange'
+	return 'text-green'
 })
 
 /** The flag's targets, each issue with the toggles it needs, if any. */
@@ -57,7 +62,7 @@ const targetList = computed(() =>
 
 const precisionTooltip = computed(() => {
 	const stats = props.stats
-	if (!stats) return undefined
+	if (!stats) return 'No target issue'
 	const unknown = stats.unknown
 		? ` ${plural(stats.unknown, 'flagged project')} with unidentified review issues ${stats.unknown === 1 ? 'is' : 'are'} left out.`
 		: ''
@@ -70,7 +75,7 @@ const precisionTooltip = computed(() => {
 
 const recallTooltip = computed(() => {
 	const stats = props.stats
-	if (!stats) return undefined
+	if (!stats) return 'No target issue'
 	if (!stats.withTarget) return `No reviewed projects have a target issue: ${targetList.value}.`
 	return `Raised on ${format(stats.detected)} of the ${plural(stats.withTarget, 'reviewed project')} with a target issue: ${targetList.value}.`
 })

@@ -26,12 +26,7 @@
 			For the projects with each issue, the top bar shows what moderators did and the bottom bar
 			what the rules would do. <span class="font-medium text-red">Let through</span> counts the
 			projects the rules would treat more leniently than moderators did: rejected or withheld
-			projects they would approve, and rejected projects they would only withhold. Issues come in
-			order of severity, then with the highest share let through first; within a severity, those
-			with fewer than 10 rejected or withheld projects go last. An issue's severity can differ
-			between projects, depending on the toggles picked, so the severity filter keeps only the
-			projects where the issue had that severity. Projects that errored are left out. Filters narrow
-			the projects counted for each issue.
+			projects they would approve, and rejected projects they would only withhold.
 		</p>
 
 		<p v-if="!visibleIssues.length" class="m-0 text-sm text-secondary">
