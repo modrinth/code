@@ -3699,7 +3699,7 @@
     "message": "Upload a skin first!"
   },
   "app.skins.new-skin-button": {
-    "message": "New skin"
+    "message": "Add skin"
   },
   "app.skins.preview.edit-button": {
     "message": "Edit skin"
@@ -3994,9 +3994,6 @@
   },
   "friends.action.add-friend": {
     "message": "Add a friend"
-  },
-  "friends.action.hide-add": {
-    "message": "Hide"
   },
   "friends.add-friend.inline.no-results": {
     "message": "No users found"

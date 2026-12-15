@@ -111,7 +111,7 @@
 						autocomplete="off"
 						:disabled="showServersListLoading"
 						:placeholder="formatMessage(messages.searchPlaceholder, { count: filteredData.length })"
-						wrapper-class="w-full md:w-72"
+						wrapper-class="w-full md:w-72 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
 					/>
 					<Button type="colored" color="brand" @click="openPurchaseModal">
 						<PlusIcon />

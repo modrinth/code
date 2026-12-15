@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Button, IconButton } from '#ui/components/base/buttons'
+import { DropdownIcon } from '@modrinth/assets'
+
+import { Button, ButtonGroup, IconButton } from '#ui/components/base/buttons'
 
 import type { CardAction } from '../../types'
 
@@ -32,17 +34,46 @@ function buttonColor(action: CardAction) {
 			>
 				<component :is="action.icon" :class="action.iconClass" aria-hidden="true" />
 			</IconButton>
-			<Button
-				v-else
-				v-tooltip="action.tooltip"
-				:type="buttonType(action)"
-				:color="buttonColor(action)"
-				:disabled="action.disabled"
-				@click.stop="action.onClick"
-			>
-				<component :is="action.icon" :class="action.iconClass" aria-hidden="true" />
-				{{ action.label }}
-			</Button>
+			<ButtonGroup v-else>
+				<Button
+					v-tooltip="action.tooltip"
+					class="split-transition"
+					:class="{ '!rounded-r-xl': action.dropdown?.hidden }"
+					:type="buttonType(action)"
+					:color="buttonColor(action)"
+					:disabled="action.disabled"
+					animate-width
+					@click.stop="action.onClick"
+				>
+					<component :is="action.icon" :class="action.iconClass" aria-hidden="true" />
+					{{ action.label }}
+				</Button>
+				<IconButton
+					v-if="action.dropdown"
+					v-tooltip="action.disabled || action.dropdown.hidden ? undefined : action.dropdown.label"
+					class="split-transition overflow-hidden"
+					:class="{ 'pointer-events-none !ms-0 !w-0 !opacity-0': action.dropdown.hidden }"
+					:type="buttonType(action)"
+					:color="buttonColor(action)"
+					:label="action.dropdown.label"
+					:circular="false"
+					:disabled="action.disabled || action.dropdown.hidden"
+					:aria-hidden="action.dropdown.hidden || undefined"
+					:tabindex="action.dropdown.hidden ? -1 : undefined"
+					@click.stop="action.dropdown.onClick"
+				>
+					<DropdownIcon aria-hidden="true" />
+				</IconButton>
+			</ButtonGroup>
 		</template>
 	</div>
 </template>
+
+<style scoped>
+.split-transition {
+	transition-property:
+		background-color, color, box-shadow, filter, opacity, transform, border-radius, width, margin;
+	transition-duration: 200ms;
+	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+</style>

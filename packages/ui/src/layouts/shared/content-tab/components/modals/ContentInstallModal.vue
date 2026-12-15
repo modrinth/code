@@ -193,14 +193,14 @@
 				</div>
 			</div>
 
-			<div class="flex flex-col gap-2.5">
+			<div class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">
 					{{ formatMessage(messages.nameLabel) }}
 				</span>
 				<Input v-model="instanceName" :placeholder="formatMessage(messages.namePlaceholder)" />
 			</div>
 
-			<div class="flex flex-col gap-2.5">
+			<div class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">
 					{{ formatMessage(messages.loaderLabel) }}
 				</span>
@@ -213,16 +213,19 @@
 				/>
 			</div>
 
-			<div class="flex flex-col gap-2.5">
+			<div class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">
 					{{ formatMessage(commonMessages.gameVersionLabel) }}
 				</span>
 				<Combobox
 					v-model="selectedGameVersion"
+					class="max-w-72"
 					:options="gameVersionOptions"
+					:no-options-message="formatMessage(messages.noVersionsAvailable)"
 					searchable
 					sync-with-selection
 					:placeholder="formatMessage(messages.gameVersionPlaceholder)"
+					:search-placeholder="formatMessage(messages.gameVersionSearchPlaceholder)"
 				>
 					<template v-if="hasReleaseData" #dropdown-footer>
 						<button
@@ -381,6 +384,14 @@ const messages = defineMessages({
 	gameVersionPlaceholder: {
 		id: 'instances.content-install.game-version-placeholder',
 		defaultMessage: 'Select game version',
+	},
+	gameVersionSearchPlaceholder: {
+		id: 'instances.content-install.game-version-search-placeholder',
+		defaultMessage: 'Search game version...',
+	},
+	noVersionsAvailable: {
+		id: 'instances.content-install.no-versions-available',
+		defaultMessage: 'No versions available',
 	},
 	compatibleCount: {
 		id: 'instances.content-install.compatible-count',

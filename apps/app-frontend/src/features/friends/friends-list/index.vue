@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ChevronUpIcon, SearchIcon, SendIcon, UserIcon, UserPlusIcon } from '@modrinth/assets'
+import { SearchIcon, SendIcon, UserIcon, UserPlusIcon, XIcon } from '@modrinth/assets'
 import {
 	Button,
 	Collapsible,
+	commonMessages,
 	defineMessages,
 	injectNotificationManager,
 	Input,
@@ -189,10 +190,6 @@ const messages = defineMessages({
 		id: 'friends.add-friend.submit',
 		defaultMessage: 'Send friend request',
 	},
-	hideAdd: {
-		id: 'friends.action.hide-add',
-		defaultMessage: 'Hide',
-	},
 	searchFriends: {
 		id: 'friends.search-friends-placeholder',
 		defaultMessage: 'Search friends...',
@@ -281,8 +278,8 @@ const messages = defineMessages({
 			@click="toggleInlineAdd"
 		>
 			<template v-if="inlineAddOpen">
-				<ChevronUpIcon />
-				{{ formatMessage(messages.hideAdd) }}
+				<XIcon />
+				{{ formatMessage(commonMessages.cancelButton) }}
 			</template>
 			<template v-else>
 				<UserPlusIcon />

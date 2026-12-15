@@ -70,6 +70,10 @@ export interface BrowseInstallCapability {
 	run: (hit: BrowseHit) => void | Promise<void>
 	idleLabel?: (hit: BrowseHit) => string
 	idleIcon?: Component
+	chooseVersion?: {
+		available: (hit: BrowseHit) => boolean
+		run: (hit: BrowseHit) => void | Promise<void>
+	}
 }
 
 export interface BrowseToggle {
@@ -98,6 +102,11 @@ export interface CardAction {
 	circular?: boolean
 	tooltip?: string
 	onClick: () => void | Promise<void>
+	dropdown?: {
+		label: string
+		hidden?: boolean
+		onClick: () => void | Promise<void>
+	}
 }
 
 export interface ServerModpackContent {

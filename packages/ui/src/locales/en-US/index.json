@@ -173,6 +173,9 @@
   "browse.install.cancel-reset": {
     "defaultMessage": "Cancel reset"
   },
+  "browse.install.choose-version": {
+    "defaultMessage": "Choose version"
+  },
   "browse.install.error.no-server-world": {
     "defaultMessage": "No server world is available for install."
   },
@@ -3065,6 +3068,9 @@
   "instances.content-install.game-version-placeholder": {
     "defaultMessage": "Select game version"
   },
+  "instances.content-install.game-version-search-placeholder": {
+    "defaultMessage": "Search game version..."
+  },
   "instances.content-install.header": {
     "defaultMessage": "Install project"
   },
@@ -3097,6 +3103,9 @@
   },
   "instances.content-install.no-instances": {
     "defaultMessage": "No compatible instances found"
+  },
+  "instances.content-install.no-versions-available": {
+    "defaultMessage": "No versions available"
   },
   "instances.content-install.search-placeholder": {
     "defaultMessage": "Search instance"
@@ -3175,6 +3184,9 @@
   },
   "instances.updater-modal.install-anyway": {
     "defaultMessage": "Install anyway"
+  },
+  "instances.updater-modal.install-version": {
+    "defaultMessage": "Install {version}"
   },
   "instances.updater-modal.loading-changelog": {
     "defaultMessage": "Loading changelog..."
@@ -5207,8 +5219,8 @@
   "s.bg": {
     "defaultMessage": "Background task running"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Any dependency type"
+  "search.filter.dependency_type.count": {
+    "defaultMessage": "{count} types"
   },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Embedded"
@@ -5216,17 +5228,8 @@
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Optional"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Optional or embedded"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Required"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Required or embedded"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Required or optional"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Clear dependency filter"

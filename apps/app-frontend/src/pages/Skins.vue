@@ -28,6 +28,7 @@ import {
 } from '@modrinth/ui'
 import { arrayBufferToBase64 } from '@modrinth/utils'
 import { useQuery } from '@tanstack/vue-query'
+import { open } from '@tauri-apps/plugin-dialog'
 import { computedAsync } from '@vueuse/core'
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 
@@ -212,7 +213,7 @@ const messages = defineMessages({
 	},
 	newSkinButton: {
 		id: 'app.skins.new-skin-button',
-		defaultMessage: 'New skin',
+		defaultMessage: 'Add skin',
 	},
 	searchPlaceholder: {
 		id: 'app.skins.search-placeholder',
@@ -225,7 +226,6 @@ const messages = defineMessages({
 })
 
 const editSkinModal = useTemplateRef('editSkinModal')
-const addSkinFileInput = useTemplateRef<HTMLInputElement>('addSkinFileInput')
 const skinDropTarget = useTemplateRef<HTMLElement>('skinDropTarget')
 const skinSearch = ref('')
 
@@ -836,26 +836,21 @@ async function login() {
 	minecraftAccounts.value?.setLoginDisabled(false)
 }
 
-function openAddSkinFileBrowser() {
+async function openAddSkinFileBrowser() {
 	if (isSkinManagementReadOnly.value) return
 
-	addSkinFileInput.value?.click()
-}
+	const path = await open({
+		multiple: false,
+		directory: false,
+		filters: [{ name: 'PNG', extensions: ['png'] }],
+	})
 
-async function onAddSkinFileInputChange(e: Event) {
-	if (isSkinManagementReadOnly.value) return
+	if (typeof path !== 'string') return
 
-	const files = (e.target as HTMLInputElement).files
-	const file = files?.[0]
-
-	if (!file) {
-		return
-	}
-
-	await processSkinFileBuffer(await file.arrayBuffer())
-
-	if (addSkinFileInput.value) {
-		addSkinFileInput.value.value = ''
+	try {
+		await processSkinFileBuffer(await get_dragged_skin_data(path))
+	} catch (error) {
+		handleError(error as Error)
 	}
 }
 
@@ -967,13 +962,6 @@ await loadSkins()
 		:demo="!currentUser"
 		@saved="onSkinSaved"
 		@deleted="() => loadSkins()"
-	/>
-	<input
-		ref="addSkinFileInput"
-		type="file"
-		accept="image/png"
-		class="hidden"
-		@change="onAddSkinFileInputChange"
 	/>
 	<ConfirmModal
 		ref="deleteSkinModal"

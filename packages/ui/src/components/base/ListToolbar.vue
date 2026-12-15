@@ -86,7 +86,10 @@ watch(filters, (value) => {
 					@clear="emit('clearSearch')"
 				/>
 			</slot>
-			<div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+			<div
+				v-if="filterCategories.length > 0 || pageCount > 1 || $slots.controls || $slots.actions"
+				class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2"
+			>
 				<div
 					v-if="filterCategories.length > 0"
 					class="flex min-w-0 flex-wrap items-center justify-end gap-1.5 [&_[data-button]]:!h-10"

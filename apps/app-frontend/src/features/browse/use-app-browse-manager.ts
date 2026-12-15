@@ -410,15 +410,17 @@ export function useAppBrowseManager({
 		return plan.versionId
 	}
 
-	async function installToInstance(hit: BrowseHit, type: string) {
+	async function installToInstance(hit: BrowseHit, type: string, chooseVersion = false) {
 		const isModpack = hit.project_types?.includes('modpack')
 		setInstanceInstalling(hit.project_id, true)
 		try {
-			const versionId = instance.value
-				? await chooseInstanceVersion(hit, type)
-				: isModpack
-					? await chooseModpackVersion(hit, type)
-					: null
+			const versionId = chooseVersion
+				? null
+				: instance.value
+					? await chooseInstanceVersion(hit, type)
+					: isModpack
+						? await chooseModpackVersion(hit, type)
+						: null
 			const selected = selectedPreferences(type)
 			await installVersion(
 				hit.project_id,
@@ -437,6 +439,7 @@ export function useAppBrowseManager({
 				{
 					preferredLoader: instance.value?.loader ?? selected.loaders?.[0],
 					preferredGameVersion: instance.value?.game_version ?? selected.gameVersions?.[0],
+					chooseVersion,
 				},
 			)
 		} catch (error) {
@@ -486,6 +489,10 @@ export function useAppBrowseManager({
 			isServerContext.value || instance.value || hit.project_types?.includes('modpack')
 				? formatMessage(commonMessages.installButton)
 				: formatMessage(messages.addToAnInstance),
+		chooseVersion: {
+			available: () => !!instance.value && !installsToServer(projectType.value),
+			run: (hit) => installToInstance(hit, projectType.value, true),
+		},
 	}
 
 	const toggles = computed<BrowseToggle[]>(() => {

@@ -1079,6 +1079,7 @@ function handleAddMenuTriggerKeydown(event: KeyboardEvent) {
 			openAddMenu()
 			break
 		case 'Escape':
+			if (!isAddMenuOpen.value) return
 			event.preventDefault()
 			closeAddMenu()
 			break

@@ -1,10 +1,17 @@
 import { CheckIcon, PlusIcon, SpinnerIcon } from '@modrinth/assets'
 
-import { useVIntl } from '#ui/composables/i18n'
+import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
 import type { BrowseManagerContext } from '../providers/browse-manager'
 import type { BrowseHit, BrowseInstallState, CardAction } from '../types'
+
+const messages = defineMessages({
+	chooseVersion: {
+		id: 'browse.install.choose-version',
+		defaultMessage: 'Choose version',
+	},
+})
 
 export function useResultActions(ctx: BrowseManagerContext) {
 	const { formatMessage } = useVIntl()
@@ -28,6 +35,8 @@ export function useResultActions(ctx: BrowseManagerContext) {
 	function installAction(hit: BrowseHit, state: BrowseInstallState): CardAction {
 		const busy = state === 'installing' || state === 'validating'
 		const selected = state === 'selected' || state === 'selected-dependency'
+		const chooseVersion = ctx.install?.chooseVersion
+		const showDropdown = !!chooseVersion && !selected && chooseVersion.available(hit)
 
 		return {
 			key: 'install',
@@ -46,6 +55,13 @@ export function useResultActions(ctx: BrowseManagerContext) {
 			color: selected ? 'green' : 'brand',
 			type: 'outlined',
 			onClick: () => ctx.install?.run(hit),
+			dropdown: showDropdown
+				? {
+						label: formatMessage(messages.chooseVersion),
+						hidden: state === 'installed',
+						onClick: () => chooseVersion?.run(hit),
+					}
+				: undefined,
 		}
 	}
 

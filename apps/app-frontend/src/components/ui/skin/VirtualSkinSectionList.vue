@@ -359,10 +359,10 @@ function getSectionHeightEstimate(section: SkinSection, index: number) {
 			:class="[
 				index === 0 ? 'pt-1' : 'pt-6',
 				hasSettledInitialLayout
-					? 'transition-transform duration-300 ease-in-out will-change-transform motion-reduce:transition-none'
+					? 'transition-[top] duration-300 ease-in-out motion-reduce:transition-none'
 					: '',
 			]"
-			:style="{ transform: `translateY(${top}px)` }"
+			:style="{ top: `${top}px` }"
 		>
 			<Accordion
 				button-class="group flex w-full items-center gap-[6px] bg-transparent m-0 p-0 border-none cursor-pointer text-left"
@@ -377,10 +377,12 @@ function getSectionHeightEstimate(section: SkinSection, index: number) {
 				</template>
 				<template #button="{ open }">
 					<DropdownIcon
-						class="size-6 shrink-0 text-primary transition-transform duration-300"
+						class="size-6 shrink-0 text-primary transition-[transform,color] duration-300 group-hover:text-contrast"
 						:class="{ 'rotate-180': open }"
 					/>
-					<span class="min-w-0 text-xl font-semibold leading-7 text-primary">
+					<span
+						class="min-w-0 text-xl font-semibold leading-7 text-primary transition-colors duration-300 group-hover:text-contrast"
+					>
 						{{ section.title }}
 					</span>
 					<Tooltip v-if="section.infoTooltip" theme="dismissable-prompt" placement="top">

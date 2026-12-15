@@ -81,7 +81,6 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 			<span class="truncate" :class="excluded && 'line-through'">{{ label }}</span>
 		</button>
 		<button
-			v-tooltip="excludeLabel"
 			type="button"
 			class="grid w-7 shrink-0 cursor-pointer place-items-center border-0 border-l border-inherit bg-transparent p-0 transition-[background-color,color] duration-150"
 			:class="

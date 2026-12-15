@@ -232,6 +232,41 @@ function toggle(optionId: string) {
 			: [...selectedIds.value, optionId],
 	)
 }
+
+const rangeAnchor = ref<string | null>(null)
+
+function selectRange(anchorId: string, targetId: string) {
+	const ids = visibleOptions.value.map((option) => option.id)
+	const anchorIndex = ids.indexOf(anchorId)
+	const targetIndex = ids.indexOf(targetId)
+	if (anchorIndex === -1 || targetIndex === -1) return false
+
+	const range = ids.slice(
+		Math.min(anchorIndex, targetIndex),
+		Math.max(anchorIndex, targetIndex) + 1,
+	)
+	filters.setIncluded(
+		props.type.id,
+		selectedIds.value.includes(targetId)
+			? selectedIds.value.filter((id) => !range.includes(id))
+			: [...selectedIds.value, ...range.filter((id) => !selectedIds.value.includes(id))],
+	)
+	return true
+}
+
+function onOptionClick(optionId: string, event: MouseEvent) {
+	if (
+		grid.value &&
+		event.shiftKey &&
+		rangeAnchor.value &&
+		selectRange(rangeAnchor.value, optionId)
+	) {
+		rangeAnchor.value = null
+		return
+	}
+	toggle(optionId)
+	rangeAnchor.value = optionId
+}
 </script>
 
 <template>
@@ -279,14 +314,14 @@ function toggle(optionId: string) {
 				:style="heightStyle"
 				@transitionend="onScrollAreaTransitionEnd"
 			>
-				<div ref="content" :class="layoutClass">
+				<div ref="content" class="select-none" :class="layoutClass">
 					<button
 						v-for="option in visibleOptions"
 						:key="option.id"
 						type="button"
 						:class="[OPTION_CLASS, optionClass(option)]"
 						:aria-pressed="selectedIds.includes(option.id)"
-						@click="toggle(option.id)"
+						@click="onOptionClick(option.id, $event)"
 					>
 						<CheckIcon
 							v-if="!grid && selectedIds.includes(option.id)"

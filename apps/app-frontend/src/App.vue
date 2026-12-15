@@ -913,6 +913,7 @@ const {
 	handleModpackDuplicateCreateAnyway: handleContentInstallModpackDuplicateCreateAnyway,
 	handleModpackDuplicateGoToInstance: handleContentInstallModpackDuplicateGoToInstance,
 	setIncompatibilityWarningModal: setContentIncompatibilityWarningModal,
+	incompatibilityWarningMode: contentInstallIncompatibilityWarningMode,
 	incompatibilityWarningVersions: contentInstallIncompatibilityWarningVersions,
 	incompatibilityWarningCurrentGameVersion: contentInstallIncompatibilityWarningCurrentGameVersion,
 	incompatibilityWarningCurrentLoader: contentInstallIncompatibilityWarningCurrentLoader,
@@ -1185,7 +1186,20 @@ async function signIn(flow = 'sign-in', addAccount = false) {
 }
 
 async function requestSignIn(flow = 'sign-in', addAccount = false) {
+	const reusableAccount = flow === 'sign-in' && !addAccount ? getReusableStoredAccount() : null
+	if (reusableAccount) {
+		await switchModrinthAccount(reusableAccount)
+		return
+	}
+
 	await modrinthLoginModal.value?.showSigningIn(flow, addAccount)
+}
+
+function getReusableStoredAccount() {
+	if (credentials.value?.session || storedModrinthAccounts.value.length !== 1) return null
+
+	const [account] = storedModrinthAccounts.value
+	return new Date(account.expires).getTime() > Date.now() ? account : null
 }
 
 async function requestModrinthAuth(flow = 'sign-in', addAccount = false) {
@@ -2277,7 +2291,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<AddServerToInstanceModal ref="addServerToInstanceModal" />
 	<ContentUpdaterModal
 		ref="incompatibilityWarningModal"
-		mode="incompatibility-warning"
+		:mode="contentInstallIncompatibilityWarningMode"
 		:versions="contentInstallIncompatibilityWarningVersions"
 		:current-game-version="contentInstallIncompatibilityWarningCurrentGameVersion"
 		:current-loader="contentInstallIncompatibilityWarningCurrentLoader"

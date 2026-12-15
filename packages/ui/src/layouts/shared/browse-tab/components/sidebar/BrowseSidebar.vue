@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { InfoIcon, RefreshCwIcon, TriangleAlertIcon } from '@modrinth/assets'
+import { DropdownIcon, InfoIcon, RefreshCwIcon, TriangleAlertIcon } from '@modrinth/assets'
 import type { Component } from 'vue'
 import { computed, ref } from 'vue'
 
@@ -317,24 +317,41 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 						v-else-if="filterSectionKind(section.type) === 'nested'"
 						:open-by-default="isSectionOpen(section)"
 						class="px-4 py-2"
-						button-class="flex w-full cursor-pointer flex-col border-none bg-transparent p-0 text-left"
+						button-class="group flex w-full cursor-pointer flex-col border-none bg-transparent p-0 text-left"
 						content-class="flex flex-col gap-2 pt-2"
 						@on-open="setSectionOpen(section, true)"
 						@on-close="setSectionOpen(section, false)"
 						@transitionend="revealOpenedSection(section, $event)"
 					>
-						<template #title>
-							<h3
-								class="m-0 flex min-w-0 items-center gap-1.5 text-base font-semibold text-contrast"
-							>
-								<span class="truncate">{{ section.type.formatted_name }}</span>
-								<TagItem
-									v-if="section.selectedCount > 0"
-									class="border-surface-5 bg-surface-4 tabular-nums text-secondary"
+						<template #button="{ open }">
+							<div class="flex w-full items-center gap-1 text-contrast">
+								<h3
+									class="m-0 flex min-w-0 items-center gap-1.5 text-base font-semibold text-contrast"
 								>
-									{{ section.selectedCount }}
-								</TagItem>
-							</h3>
+									<span class="truncate">{{ section.type.formatted_name }}</span>
+									<Transition
+										enter-active-class="transition-opacity duration-200"
+										leave-active-class="transition-opacity duration-200"
+										enter-from-class="opacity-0"
+										leave-to-class="opacity-0"
+									>
+										<TagItem
+											v-if="section.selectedCount > 0 && !open"
+											class="tabular-nums"
+											:style="{
+												'--_bg-color': 'var(--color-red-bg)',
+												'--_color': 'var(--color-red)',
+											}"
+										>
+											{{ section.selectedCount }}
+										</TagItem>
+									</Transition>
+								</h3>
+								<DropdownIcon
+									class="ml-auto size-5 shrink-0 text-primary transition-transform duration-300 group-hover:text-contrast"
+									:class="{ 'rotate-180': open }"
+								/>
+							</div>
 						</template>
 						<div class="flex items-start justify-between gap-2">
 							<AdvancedFiltersPersistenceNote

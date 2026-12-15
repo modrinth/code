@@ -165,13 +165,16 @@ const messages = defineMessages({
 			<li v-for="user in selectedUsers" :key="user.id" class="min-w-0">
 				<button
 					type="button"
-					class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-solid border-surface-5 bg-surface-4 pl-1 pr-1.5 text-sm font-semibold text-contrast transition-colors hover:text-red"
+					class="group inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-solid border-surface-5 bg-surface-4 pl-1 pr-1.5 text-sm font-semibold text-contrast transition-colors duration-150 hover:bg-surface-5"
 					:aria-label="formatMessage(messages.removeUser, { username: user.username })"
 					@click="removeUser(user.id)"
 				>
 					<Avatar :src="user.avatarUrl" :tint-by="user.username" size="1.25rem" circle no-shadow />
 					<span class="min-w-0 truncate">{{ user.username }}</span>
-					<XIcon class="size-4 shrink-0 text-secondary" aria-hidden="true" />
+					<XIcon
+						class="size-4 shrink-0 text-secondary transition-colors duration-150 group-hover:text-contrast"
+						aria-hidden="true"
+					/>
 				</button>
 			</li>
 		</ul>

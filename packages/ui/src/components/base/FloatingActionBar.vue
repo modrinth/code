@@ -76,6 +76,7 @@ function checkCompact() {
 	clone.style.visibility = 'hidden'
 	clone.style.pointerEvents = 'none'
 	clone.style.width = 'max-content'
+	clone.style.minWidth = '0'
 	clone.style.maxWidth = 'none'
 
 	parent.appendChild(clone)
@@ -259,7 +260,7 @@ defineOptions({
 							'bar-compact': compact,
 							'floating-action-bar-attention': attentionRequested,
 						},
-						inline ? 'w-full' : 'mx-auto w-fit max-w-full md:max-w-[75%]',
+						inline ? 'w-full' : 'mx-auto w-fit min-w-[min(560px,100%)] max-w-full md:max-w-[75%]',
 					]"
 					@animationend="attentionRequested = false"
 				>

@@ -241,17 +241,8 @@ function dependencyTypeLabel(projectId: string) {
 	const selectedTypes = new Set(
 		draftDependencyTypes.value[projectId] ?? dependencyTypesFor(projectId),
 	)
-	if (selectedTypes.size === dependencyTypeOptions.value.length) {
-		return formatMessage(messages.anyDependencyType)
-	}
-	if (selectedTypes.has('required') && selectedTypes.has('optional')) {
-		return formatMessage(messages.requiredOrOptional)
-	}
-	if (selectedTypes.has('required') && selectedTypes.has('embedded')) {
-		return formatMessage(messages.requiredOrEmbedded)
-	}
-	if (selectedTypes.has('optional') && selectedTypes.has('embedded')) {
-		return formatMessage(messages.optionalOrEmbedded)
+	if (selectedTypes.size > 1) {
+		return formatMessage(messages.dependencyTypeCount, { count: selectedTypes.size })
 	}
 	return (
 		dependencyTypeOptions.value.find((option) => selectedTypes.has(option.value))?.label ??
@@ -365,21 +356,9 @@ const messages = defineMessages({
 		id: 'search.filter.dependency_type.embedded',
 		defaultMessage: 'Embedded',
 	},
-	anyDependencyType: {
-		id: 'search.filter.dependency_type.any',
-		defaultMessage: 'Any dependency type',
-	},
-	requiredOrOptional: {
-		id: 'search.filter.dependency_type.required_or_optional',
-		defaultMessage: 'Required or optional',
-	},
-	requiredOrEmbedded: {
-		id: 'search.filter.dependency_type.required_or_embedded',
-		defaultMessage: 'Required or embedded',
-	},
-	optionalOrEmbedded: {
-		id: 'search.filter.dependency_type.optional_or_embedded',
-		defaultMessage: 'Optional or embedded',
+	dependencyTypeCount: {
+		id: 'search.filter.dependency_type.count',
+		defaultMessage: '{count} types',
 	},
 })
 </script>

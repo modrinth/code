@@ -164,7 +164,7 @@ const messages = defineMessages({
 				aria-hidden="true"
 			/>
 			{{ heading }}
-			<span class="font-medium tabular-nums opacity-70">{{ friends.length }}</span>
+			<span class="font-medium tabular-nums opacity-70">– {{ friends.length }}</span>
 		</template>
 		<template #default>
 			<ScrollFade class="-mr-1 max-h-[14.625rem] pr-1">

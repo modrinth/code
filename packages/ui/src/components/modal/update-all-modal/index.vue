@@ -332,6 +332,7 @@ defineExpose({ show, hide })
 					role="region"
 					:aria-label="formatMessage(messages.projectList)"
 					:tabindex="!loading && rows.length ? 0 : -1"
+					@click.self="closeChangelog"
 				>
 					<template v-if="!loading && rows.length">
 						<table

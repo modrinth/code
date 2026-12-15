@@ -60,14 +60,11 @@ const showVersionSlot = computed(() => showsVersionAction(props.row, props.actio
 const showToggle = computed(() => showsToggleAction(props.row, props.actions))
 const showRemove = computed(() => showsRemoveAction(props.row, props.actions))
 const toggleDisabled = computed(() => props.disabled || !!props.row.toggleDisabled)
-const toggleTooltip = computed(() => {
-	if (toggleDisabled.value) {
-		return props.row.toggleDisabledTooltip ?? props.row.disabledTooltip ?? undefined
-	}
-	return formatMessage(
-		props.row.enabled === false ? commonMessages.enableButton : commonMessages.disableButton,
-	)
-})
+const toggleTooltip = computed(() =>
+	toggleDisabled.value
+		? (props.row.toggleDisabledTooltip ?? props.row.disabledTooltip ?? undefined)
+		: undefined,
+)
 const syncStatusLabel = computed(() =>
 	formatMessage(props.row.syncUpdatePending ? messages.syncUpdatePending : messages.synced),
 )
