@@ -1743,10 +1743,16 @@ fn apply_grant(
     grant: &Grant,
 ) -> windows::core::Result<()> {
     let path = Path::new(&grant.path);
-    match grant.kind {
+    let result = match grant.kind {
         GrantKind::File => set_acl(app_container, path, grant.permission),
         GrantKind::RegistryKey => set_registry_acl(app_container, path),
+    };
+    if let Err(err) = &result
+        && is_file_not_found_error(err)
+    {
+        return Ok(());
     }
+    result
 }
 
 fn revoke_grant(
