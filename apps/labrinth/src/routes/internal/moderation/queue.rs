@@ -3,8 +3,8 @@ use chrono::{DateTime, Utc};
 use xredis::RedisPool;
 
 use super::{
-    ModerationQueueProject, default_count, listed_version_statuses,
-    row_to_queue_project,
+    ModerationQueueProject, TechReviewFilter, default_count,
+    listed_version_statuses, row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
@@ -29,6 +29,7 @@ pub struct QueryQueue {
     pub project_types: Vec<ProjectType>,
     pub submission_kind: Option<SubmissionKind>,
     pub project_flags: Vec<String>,
+    pub tech_review: TechReviewFilter,
     pub order: QueueOrder,
     /// Number of projects to return; defaults to 100. Zero returns every matching project.
     #[serde(default = "default_count")]
@@ -73,6 +74,7 @@ impl Default for QueryQueue {
             project_types: Vec::new(),
             submission_kind: None,
             project_flags: Vec::new(),
+            tech_review: TechReviewFilter::default(),
             order: QueueOrder::default(),
             limit: default_count(),
             offset: 0,
@@ -132,6 +134,7 @@ async fn query_queue(
         SubmissionKind::New => "new",
         SubmissionKind::Resubmission => "resubmission",
     });
+    let tech_review = query.tech_review.in_tech_review();
     let newest = matches!(query.order, QueueOrder::NewestFirst);
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
@@ -166,6 +169,10 @@ async fn query_queue(
                         AND (f.active OR (f.what->>'retain_when_resolved')::boolean = true)
                         AND f.what->>'key' = ANY($4)
                 ))
+                AND ($10::bool IS NULL OR EXISTS (
+                    SELECT 1 FROM delphi_tech_review_queue queued
+                    WHERE queued.project_id = m.id
+                ) = $10)
         ), filtered AS (
             SELECT *, CASE WHEN $1 THEN scheduled_for ELSE queued END AS sort_time
             FROM candidates
@@ -223,7 +230,7 @@ async fn query_queue(
         "#,
         scheduled, &statuses, submission,
         &query.project_flags, &types, newest,
-        limit, i64::from(query.offset), only_ids,
+        limit, i64::from(query.offset), only_ids, tech_review,
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
     let total = rows.first().map_or(0, |row| row.total_count);
     if only_ids {
