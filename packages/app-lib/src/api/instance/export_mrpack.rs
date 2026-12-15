@@ -201,7 +201,7 @@ pub async fn export_mrpack(
         ));
     }
     let _permit: tokio::sync::SemaphorePermit =
-        state.io_semaphore.0.acquire().await?;
+        state.io_semaphore.acquire().await?;
     let metadata = get(instance_id).await?.context(format!(
         "tried to export a nonexistent instance {instance_id}"
     ))?;

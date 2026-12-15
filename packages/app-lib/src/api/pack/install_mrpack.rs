@@ -233,7 +233,7 @@ impl MrpackZipReader {
         semaphore: &crate::util::fetch::IoSemaphore,
         mut progress: Option<&mut ExtractProgressFn<'_>>,
     ) -> crate::Result<(u64, String)> {
-        let _permit = semaphore.0.acquire().await?;
+        let _permit = semaphore.acquire().await?;
         let archive = Arc::clone(&self.archive);
         let destination = path.to_path_buf();
         let path = destination.clone();
@@ -1607,8 +1607,7 @@ mod zip_reader_tests {
 
             let destination = directory.path().join("output.jar");
             std::fs::write(&destination, b"previous contents").unwrap();
-            let semaphore =
-                crate::util::fetch::IoSemaphore(tokio::sync::Semaphore::new(1));
+            let semaphore = tokio::sync::Semaphore::new(1);
             assert_eq!(
                 reader
                     .extract_entry(0, &destination, &semaphore, None)
@@ -1636,8 +1635,7 @@ mod zip_reader_tests {
         let directory = tempfile::tempdir().unwrap();
         let destination = directory.path().join("output.jar");
         std::fs::write(&destination, b"previous contents").unwrap();
-        let semaphore =
-            crate::util::fetch::IoSemaphore(tokio::sync::Semaphore::new(1));
+        let semaphore = tokio::sync::Semaphore::new(1);
         assert!(
             reader
                 .extract_entry(0, &destination, &semaphore, None)
@@ -1655,8 +1653,7 @@ mod zip_reader_tests {
         let directory = tempfile::tempdir().unwrap();
         let destination = directory.path().join("output.jar");
         std::fs::write(&destination, b"previous contents").unwrap();
-        let semaphore =
-            crate::util::fetch::IoSemaphore(tokio::sync::Semaphore::new(1));
+        let semaphore = tokio::sync::Semaphore::new(1);
         let mut progress: Box<ExtractProgressFn<'_>> = Box::new(|_| {
             Box::pin(async { bail!("progress reporting stopped") })
         });

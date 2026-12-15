@@ -52,8 +52,8 @@ impl DownloadMeta {
     }
 }
 
-#[derive(Debug)]
-pub struct IoSemaphore(pub Semaphore);
+pub type IoSemaphore = Semaphore;
+
 #[derive(Debug)]
 pub struct FetchSemaphore(pub Semaphore);
 
@@ -454,11 +454,11 @@ impl DownloadedFile {
         path: &Path,
         semaphore: &IoSemaphore,
     ) -> crate::Result<()> {
-        let _permit = semaphore.0.acquire().await?;
+        let _permit = semaphore.acquire().await?;
         let parent = path.parent().ok_or(ErrorKind::InputError(
             "download destination has no parent directory".to_string(),
         ))?;
-        io::create_dir_all(parent).await?;
+        tokio::fs::create_dir_all(parent).await?;
         let parent = parent.to_path_buf();
         let temporary = tokio::task::spawn_blocking(move || {
             tempfile::NamedTempFile::new_in(parent)
@@ -1217,7 +1217,7 @@ pub async fn read_json<T>(
 where
     T: DeserializeOwned,
 {
-    let _permit = semaphore.0.acquire().await?;
+    let _permit = semaphore.acquire().await?;
 
     let json = io::read(path).await?;
     let json = serde_json::from_slice::<T>(&json)?;
@@ -1225,79 +1225,30 @@ where
     Ok(json)
 }
 
-#[tracing::instrument(skip(bytes, semaphore))]
 pub async fn write(
     path: &Path,
     bytes: &[u8],
     semaphore: &IoSemaphore,
 ) -> crate::Result<()> {
-    let _permit = semaphore.0.acquire().await?;
-
-    if let Some(parent) = path.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    let mut file = File::create(path)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    file.write_all(bytes)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    tracing::trace!("Done writing file {}", path.display());
-    Ok(())
+    write_atomic(path, bytes, semaphore).await
 }
 
 pub async fn write_atomic(
     path: &Path,
     bytes: &[u8],
-    semaphore: &IoSemaphore,
+    _semaphore: &IoSemaphore,
 ) -> crate::Result<()> {
-    let _permit = semaphore.0.acquire().await?;
-    let parent = path.parent().ok_or(ErrorKind::InputError(
-        "write destination has no parent directory".to_string(),
-    ))?;
-    io::create_dir_all(parent).await?;
+    io::write_atomic(path, bytes.to_owned()).await?;
 
-    let (mut file, temporary) = temporary_file(Some(parent)).await?;
-    file.write_all(bytes)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    file.flush()
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    drop(file);
-
-    let path = path.to_path_buf();
-    tokio::task::spawn_blocking(move || {
-        temporary
-            .persist(&path)
-            .map_err(|error| IOError::with_path(error.error, &path))
-    })
-    .await??;
     Ok(())
 }
 
 pub async fn copy(
     src: impl AsRef<Path>,
     dest: impl AsRef<Path>,
-    semaphore: &IoSemaphore,
+    _semaphore: &IoSemaphore,
 ) -> crate::Result<()> {
-    let src: &Path = src.as_ref();
-    let dest = dest.as_ref();
-
-    let _permit = semaphore.0.acquire().await?;
-
-    if let Some(parent) = dest.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    io::copy(src, dest).await?;
-    tracing::trace!(
-        "Done copying file {} to {}",
-        src.display(),
-        dest.display()
-    );
-    Ok(())
+    io::copy_with_parents(src.as_ref(), dest.as_ref()).await
 }
 
 pub async fn sha1_async(bytes: Bytes) -> crate::Result<String> {
