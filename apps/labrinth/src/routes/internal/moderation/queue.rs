@@ -3,8 +3,8 @@ use chrono::{DateTime, Utc};
 use xredis::RedisPool;
 
 use super::{
-    ModerationProjectsQuery, ModerationQueueProject, QueueKind, QueueOrder,
-    SubmissionKind, listed_version_statuses, row_to_queue_project,
+    ModerationProjectsQuery, ModerationQueueProject, QueueKind, SubmissionKind,
+    listed_version_statuses, row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
@@ -74,7 +74,7 @@ async fn query_queue(
         SubmissionKind::Resubmission => "resubmission",
     });
     let tech_review = query.tech_review.in_tech_review();
-    let newest = matches!(query.order, Some(QueueOrder::NewestFirst));
+    let order = query.order.unwrap_or_default().as_str();
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
@@ -113,15 +113,19 @@ async fn query_queue(
                     WHERE queued.project_id = m.id
                 ) = $10)
         ), filtered AS (
-            SELECT *, CASE WHEN $1 THEN scheduled_for ELSE queued END AS sort_time
+            SELECT *, CASE
+                    WHEN $6 = 'oldest_initial' THEN COALESCE(initial_queued, published)
+                    WHEN $1 THEN scheduled_for
+                    ELSE queued
+                END AS sort_time
             FROM candidates
             WHERE cardinality($5::text[]) = 0 OR project_types && $5
         ), total AS (
             SELECT count(*) AS total_count FROM filtered
         ), page AS (
             SELECT * FROM filtered
-            ORDER BY CASE WHEN $6 THEN sort_time END DESC NULLS LAST,
-                CASE WHEN NOT $6 THEN sort_time END ASC NULLS LAST, id ASC
+            ORDER BY CASE WHEN $6 = 'newest_first' THEN sort_time END DESC NULLS LAST,
+                CASE WHEN $6 <> 'newest_first' THEN sort_time END ASC NULLS LAST, id ASC
             LIMIT $7 OFFSET $8
         ), cards AS (
             SELECT p.*, o.name AS organization_name, o.icon_url AS organization_icon_url,
@@ -164,11 +168,11 @@ async fn query_queue(
         FROM total
         LEFT JOIN page ON true
         LEFT JOIN cards ON cards.id = page.id
-        ORDER BY CASE WHEN $6 THEN page.sort_time END DESC NULLS LAST,
-            CASE WHEN NOT $6 THEN page.sort_time END ASC NULLS LAST, page.id ASC
+        ORDER BY CASE WHEN $6 = 'newest_first' THEN page.sort_time END DESC NULLS LAST,
+            CASE WHEN $6 <> 'newest_first' THEN page.sort_time END ASC NULLS LAST, page.id ASC
         "#,
         scheduled, &statuses, submission,
-        &query.project_flags, &types, newest,
+        &query.project_flags, &types, order,
         limit, i64::from(query.offset), only_ids, tech_review,
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
     let total = rows.first().map_or(0, |row| row.total_count);

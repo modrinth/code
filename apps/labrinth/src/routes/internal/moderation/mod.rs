@@ -294,7 +294,18 @@ pub enum SubmissionKind {
 pub enum QueueOrder {
     #[default]
     OldestFirst,
+    OldestInitial,
     NewestFirst,
+}
+
+impl QueueOrder {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::OldestFirst => "oldest_first",
+            Self::OldestInitial => "oldest_initial",
+            Self::NewestFirst => "newest_first",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, utoipa::ToSchema)]
