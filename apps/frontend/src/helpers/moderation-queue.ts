@@ -22,6 +22,12 @@ export const moderationProjectTypes = [
 	{ value: 'minecraft_java_server', label: 'Servers' },
 ]
 
+export const moderationScheduledOutcomes = [
+	{ value: 'approved', label: 'Approved' },
+	{ value: 'withheld', label: 'Withheld' },
+	{ value: 'rejected', label: 'Rejected' },
+]
+
 export const moderationSubmissionKinds = [
 	{ value: 'new', label: 'New' },
 	{ value: 'resubmission', label: 'Resubmission' },
@@ -73,5 +79,5 @@ export type RecentlyChangedFilters = {
 }
 
 export function defaultRecentlyChangedFilters(): RecentlyChangedFilters {
-	return { outcome: 'approved', changed_within: 3, order: 'newest_first' }
+	return { outcome: 'approved', source: 'auto', changed_within: 3, order: 'newest_first' }
 }

@@ -203,6 +203,7 @@ import {
 	type TableColumn,
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
+import { useLocalStorage } from '@vueuse/core'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import ConfettiExplosion from 'vue-confetti-explosion'
@@ -226,6 +227,7 @@ import {
 	type ModerationQueueSelection,
 	queueOrderOptions,
 	moderationProjectTypes,
+	moderationScheduledOutcomes,
 	moderationSubmissionKinds,
 } from '~/helpers/moderation-queue'
 import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
@@ -286,15 +288,15 @@ if (import.meta.client && history.state?.queueSummary) {
 	}, 1000)
 }
 
-const preferenceCookieOptions = { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', path: '/' } as const
-const preferences = useCookie<QueuePreferences>('moderation-project-review', {
-	...preferenceCookieOptions,
-	default: () => ({
+const preferences = useLocalStorage<QueuePreferences>(
+	'moderation-project-review',
+	{
 		queue: 'in_review',
 		order: 'oldest_first',
 		filters: defaultModerationQueueFilters(),
-	}),
-})
+	},
+	{ initOnMounted: true, mergeDefaults: true },
+)
 const views: ModerationView[] = ['in_review', 'scheduled_for_approval', 'recently_changed']
 const route = useRoute()
 const router = useRouter()
@@ -341,7 +343,12 @@ function linkedRecentFilters(): RecentlyChangedFilters {
 				: outcome === 'approved' || outcome === 'rejected' || outcome === 'withheld'
 					? outcome
 					: defaultRecentFilters.outcome,
-		source: source === 'auto' || source === 'manual' ? source : undefined,
+		source:
+			source === 'any'
+				? undefined
+				: source === 'auto' || source === 'manual'
+					? source
+					: defaultRecentFilters.source,
 		changed_within:
 			recentlyChangedWithinDays.find((option) => option === days) ??
 			defaultRecentFilters.changed_within,
@@ -378,13 +385,17 @@ const sort = computed({
 		preferences.value = { ...preferences.value, order }
 	},
 })
+/** Not sent to the API yet: the queue query has no scheduled outcome filter. */
+const scheduledOutcomes = ref<string[]>([])
 const toolbarFilters = computed<Record<string, string[]>>({
 	get: () => ({
 		project_types: filters.value.project_types,
 		submission_kind: filters.value.submission_kind ? [filters.value.submission_kind] : [],
 		project_flags: filters.value.project_flags,
+		scheduled_outcome: scheduledOutcomes.value,
 	}),
 	set: (values) => {
+		scheduledOutcomes.value = values.scheduled_outcome ?? []
 		const submission = values.submission_kind?.at(-1)
 		applyFilters({
 			project_types: values.project_types ?? [],
@@ -415,6 +426,9 @@ const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
 				: 'No flags yet.',
 		options: moderationFlagOptions(flagKeys.value ?? [], filters.value.project_flags),
 	},
+	...(scheduled.value
+		? [{ key: 'scheduled_outcome', label: 'Outcome', options: moderationScheduledOutcomes }]
+		: []),
 ])
 
 const linkQuery = computed(() => {
@@ -423,7 +437,7 @@ const linkQuery = computed(() => {
 		return {
 			view: view.value,
 			outcome: outcome === defaultRecentFilters.outcome ? undefined : (outcome ?? 'any'),
-			source,
+			source: source === defaultRecentFilters.source ? undefined : (source ?? 'any'),
 			within:
 				changed_within === defaultRecentFilters.changed_within ? undefined : String(changed_within),
 			order: order === defaultRecentFilters.order ? undefined : order,

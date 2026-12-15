@@ -189,7 +189,7 @@ const filterCategories: DropdownFilterBarCategory[] = [
 	},
 	{
 		key: 'changed_within',
-		label: 'Changed within',
+		label: 'Reviewed within',
 		options: recentlyChangedWithinDays.map((days) => ({
 			value: String(days),
 			label: changedWithinLabels[days],
@@ -211,8 +211,7 @@ const toolbarFilters = computed<Record<string, string[]>>({
 		return {
 			outcome: outcome ? [outcome] : [],
 			source: source ? [source] : [],
-			changed_within:
-				changed_within === defaultFilters.changed_within ? [] : [String(changed_within)],
+			changed_within: [String(changed_within)],
 		}
 	},
 	set: (values) => {
