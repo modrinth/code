@@ -20,6 +20,7 @@ pub async fn open_dir(path: PathBuf, select: bool) {
         let result = crate::backend::run_on_spawn_thread(move || unsafe {
             use crate::util::to_wide;
             if select && let Some(parent) = path.parent() {
+                use windows::Win32::Foundation::ERROR_BAD_PATHNAME;
                 use windows::Win32::UI::Shell::{
                     ILCreateFromPathW, ILFree, SHOpenFolderAndSelectItems,
                 };
@@ -30,6 +31,9 @@ pub async fn open_dir(path: PathBuf, select: bool) {
                 let parent_item = ILCreateFromPathW(windows::core::PCWSTR(
                     encoded_parent.as_ptr(),
                 ));
+                if parent_item.is_null() {
+                    return Err(ERROR_BAD_PATHNAME.into());
+                }
                 scopeguard::defer! {
                     ILFree(Some(parent_item));
                 }
@@ -37,6 +41,9 @@ pub async fn open_dir(path: PathBuf, select: bool) {
                 let path_item = ILCreateFromPathW(windows::core::PCWSTR(
                     encoded_path.as_ptr(),
                 ));
+                if path_item.is_null() {
+                    return Err(ERROR_BAD_PATHNAME.into());
+                }
                 scopeguard::defer! {
                     ILFree(Some(path_item));
                 }
