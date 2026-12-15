@@ -14,6 +14,9 @@ export default {
 	'verify-email': () => import('./account/VerifyEmail.vue'),
 	'login-new-device': () => import('./account/LoginNewDevice.vue'),
 	'payout-available': () => import('./account/PayoutAvailable.vue'),
+	'payout-restricted': () => import('./account/PayoutRestricted.vue'),
+	'payout-restricted-hard': () => import('./account/PayoutRestrictedHard.vue'),
+	'payout-restricted-region': () => import('./account/PayoutRestrictedRegion.vue'),
 	'personal-access-token-created': () => import('./account/PATCreated.vue'),
 
 	// Subscriptions

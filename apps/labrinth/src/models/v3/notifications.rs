@@ -7,6 +7,7 @@ use crate::models::ids::{
     NotificationId, ProjectId, ReportId, TeamId, ThreadId, ThreadMessageId,
     VersionId,
 };
+use crate::models::payouts::PayoutRestriction;
 use crate::models::projects::LegacyProjectStatus;
 use crate::routes::ApiError;
 use anyhow::anyhow;
@@ -64,6 +65,9 @@ pub enum NotificationType {
     ProjectTransferred,
     PayoutAvailable,
     DiscordRoleCreatorClub,
+    PayoutRestricted,
+    PayoutRestrictedHard,
+    PayoutRestrictedRegion,
     Custom,
     Unknown,
 }
@@ -110,6 +114,11 @@ impl NotificationType {
             NotificationType::DiscordRoleCreatorClub => {
                 "discord_role_creator_club"
             }
+            NotificationType::PayoutRestricted => "payout_restricted",
+            NotificationType::PayoutRestrictedHard => "payout_restricted_hard",
+            NotificationType::PayoutRestrictedRegion => {
+                "payout_restricted_region"
+            }
             NotificationType::Unknown => "unknown",
         }
     }
@@ -152,6 +161,11 @@ impl NotificationType {
             "project_transferred" => NotificationType::ProjectTransferred,
             "discord_role_creator_club" => {
                 NotificationType::DiscordRoleCreatorClub
+            }
+            "payout_restricted" => NotificationType::PayoutRestricted,
+            "payout_restricted_hard" => NotificationType::PayoutRestrictedHard,
+            "payout_restricted_region" => {
+                NotificationType::PayoutRestrictedRegion
             }
             "custom" => NotificationType::Custom,
             "unknown" => NotificationType::Unknown,
@@ -292,6 +306,11 @@ pub enum NotificationBody {
         amount: u64,
     },
     DiscordRoleCreatorClub,
+    PayoutRestricted {
+        restriction: PayoutRestriction,
+        reason: String,
+    },
+    PayoutRestrictedRegion,
     Custom {
         key: String,
         title: String,
@@ -388,6 +407,17 @@ impl NotificationBody {
             }
             NotificationBody::DiscordRoleCreatorClub => {
                 NotificationType::DiscordRoleCreatorClub
+            }
+            NotificationBody::PayoutRestricted {
+                restriction: PayoutRestriction::Soft,
+                ..
+            } => NotificationType::PayoutRestricted,
+            NotificationBody::PayoutRestricted {
+                restriction: PayoutRestriction::Hard,
+                ..
+            } => NotificationType::PayoutRestrictedHard,
+            NotificationBody::PayoutRestrictedRegion => {
+                NotificationType::PayoutRestrictedRegion
             }
             NotificationBody::Custom { .. } => NotificationType::Custom,
             NotificationBody::Unknown => NotificationType::Unknown,
@@ -703,6 +733,22 @@ impl From<DBNotification> for Notification {
                     "Join the Creator Club".to_string(),
                     "Link your Discord account to claim your creator community role.".to_string(),
                     "/discord/link".to_string(),
+                    vec![],
+                ),
+                NotificationBody::PayoutRestricted { restriction, .. } => (
+                    "Rewards Program unavailable".to_string(),
+                    match restriction {
+                        PayoutRestriction::Soft => "You can no longer withdraw revenue from your account.",
+                        PayoutRestriction::Hard => "Your account can no longer earn or withdraw revenue.",
+                    }
+                    .to_string(),
+                    "/dashboard/revenue".to_string(),
+                    vec![],
+                ),
+                NotificationBody::PayoutRestrictedRegion => (
+                    "Withdrawals unavailable".to_string(),
+                    "Your account was used in a region our payment provider can't send payouts to.".to_string(),
+                    "/dashboard/revenue".to_string(),
                     vec![],
                 ),
 				NotificationBody::ModerationMessageReceived { .. } => (

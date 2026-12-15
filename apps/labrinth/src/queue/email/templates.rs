@@ -95,6 +95,8 @@ const PAYOUTAVAILABLE_PERIOD: &str = "payout.period";
 
 const DISCORD_LINK_URL: &str = "discord.link_url";
 
+const PAYOUTRESTRICTION_REASON: &str = "payoutrestriction.reason";
+
 #[derive(Clone)]
 pub struct MailingIdentity {
     from_name: String,
@@ -725,7 +727,16 @@ async fn collect_template_variables(
         NotificationBody::TwoFactorEnabled
         | NotificationBody::TwoFactorRemoved
         | NotificationBody::PasswordChanged
-        | NotificationBody::PasswordRemoved => Ok(EmailTemplate::Static(map)),
+        | NotificationBody::PasswordRemoved
+        | NotificationBody::PayoutRestrictedRegion => {
+            Ok(EmailTemplate::Static(map))
+        }
+
+        NotificationBody::PayoutRestricted { reason, .. } => {
+            map.insert(PAYOUTRESTRICTION_REASON, reason.clone());
+
+            Ok(EmailTemplate::Static(map))
+        }
 
         NotificationBody::DiscordRoleCreatorClub => {
             map.insert(

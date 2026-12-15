@@ -5,7 +5,8 @@
 		:preloaded-payment-data="preloadedPaymentMethods"
 		@refresh-data="refreshData"
 	/>
-	<div class="mb-20 flex flex-col gap-6 lg:pl-4 lg:pt-1.5">
+	<RevenueRestrictedState v-if="payoutRestriction === 'hard'" class="mb-20" />
+	<div v-else class="mb-20 flex flex-col gap-6 lg:pl-4 lg:pt-1.5">
 		<div class="flex flex-col gap-4 md:gap-5">
 			<div class="flex flex-col gap-1">
 				<span class="text-xl font-semibold text-contrast md:text-2xl">{{
@@ -130,7 +131,7 @@
 			<div class="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
 				<button
 					class="relative flex flex-col overflow-hidden rounded-2xl bg-gradient-to-r from-green to-green-700 p-4 text-inverted shadow-md transition-all duration-200 hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100 md:p-5"
-					:disabled="hasTinMismatch"
+					:disabled="hasTinMismatch || payoutRestriction === 'soft'"
 					@click="openWithdrawModal"
 				>
 					<div class="relative z-10 flex flex-row justify-between">
@@ -174,7 +175,21 @@
 					</svg>
 				</button>
 			</div>
-			<span v-if="hasTinMismatch" class="text-sm font-semibold text-red">
+			<span v-if="payoutRestriction === 'soft'" class="text-sm font-semibold text-red">
+				<IntlFormatted :message-id="messages.withdrawBlockedRestricted">
+					<template #support-link="{ children }">
+						<a
+							href="https://support.modrinth.com"
+							target="_blank"
+							rel="noopener"
+							class="underline underline-offset-2"
+						>
+							<component :is="() => children" />
+						</a>
+					</template>
+				</IntlFormatted>
+			</span>
+			<span v-else-if="hasTinMismatch" class="text-sm font-semibold text-red">
 				{{ formatMessage(messages.withdrawBlockedTinMismatch) }}
 			</span>
 		</div>
@@ -269,6 +284,7 @@ import { ArrowUpRightIcon, InProgressIcon, UnknownIcon } from '@modrinth/assets'
 import {
 	defineMessages,
 	injectModrinthClient,
+	IntlFormatted,
 	Tooltip,
 	useFormatDateTime,
 	useFormatMoney,
@@ -280,6 +296,7 @@ import dayjs from 'dayjs'
 import { useUserCountry } from '@/composables/country.ts'
 import { ensurePrivileged } from '@/composables/reauth.ts'
 import CreatorWithdrawModal from '~/components/ui/dashboard/CreatorWithdrawModal.vue'
+import RevenueRestrictedState from '~/components/ui/dashboard/RevenueRestrictedState.vue'
 import RevenueTransaction from '~/components/ui/dashboard/RevenueTransaction.vue'
 
 const { formatMessage } = useVIntl()
@@ -348,6 +365,11 @@ const messages = defineMessages({
 		id: 'dashboard.revenue.withdraw.card.description',
 		defaultMessage: 'Withdraw from your available balance to any payout method.',
 	},
+	withdrawBlockedRestricted: {
+		id: 'dashboard.revenue.withdraw.blocked-restricted',
+		defaultMessage:
+			"Withdrawals aren't available on your account. This is usually because your account was used from a country or region our payment provider isn't allowed to send payouts to. If you think this is a mistake, <support-link>contact support</support-link>.",
+	},
 	withdrawBlockedTinMismatch: {
 		id: 'dashboard.revenue.withdraw.blocked-tin-mismatch',
 		defaultMessage:
@@ -384,6 +406,13 @@ const { data: userBalance, refetch: refreshUserBalance } = useQuery({
 const { data: payouts, refetch: refreshPayouts } = useQuery({
 	queryKey: ['payout', 'history'],
 	queryFn: () => client.labrinth.payout_v3.getHistory(),
+})
+
+const flags = useFeatureFlags()
+const payoutRestriction = computed(() => {
+	if (flags.value.testHardPayoutRestriction) return 'hard'
+	if (flags.value.testSoftPayoutRestriction) return 'soft'
+	return userBalance.value?.payout_restriction ?? null
 })
 
 const userCountry = useUserCountry()

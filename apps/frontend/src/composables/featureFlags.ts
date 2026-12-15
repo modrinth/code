@@ -25,6 +25,8 @@ export const DEFAULT_FEATURE_FLAGS = validateValues({
 	showVersionEnvironmentColumn: false,
 	showAdsWithPlus: false,
 	testTaxForm: false,
+	testSoftPayoutRestriction: false,
+	testHardPayoutRestriction: false,
 
 	// Feature toggles
 	projectTypesPrimaryNav: false,

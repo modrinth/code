@@ -3,6 +3,7 @@ use crate::auth::validate::{
 };
 use crate::auth::{AuthenticationError, get_user_from_headers};
 use crate::database::models::DBUserId;
+use crate::database::models::notification_item::NotificationBuilder;
 use crate::database::models::payout_restriction_item::DBPayoutRestriction;
 use crate::database::models::session_item::DBSession;
 use crate::database::models::session_item::SessionBuilder;
@@ -10,6 +11,7 @@ use crate::database::models::user_lock_item::DBUserLock;
 use crate::database::{PgPool, PgTransaction};
 use crate::env::ENV;
 use crate::env::StringCsv;
+use crate::models::notifications::NotificationBody;
 use crate::models::pats::Scopes;
 use crate::models::sessions::Session;
 use crate::queue::session::AuthQueue;
@@ -212,11 +214,21 @@ async fn issue_session_with_created(
             login_locale.as_deref(),
         )
     {
-        let applied =
-            DBPayoutRestriction::soft_restrict(user_id, &mut *transaction)
-                .await?;
+        let already_restricted =
+            DBPayoutRestriction::get(user_id, &mut *transaction)
+                .await?
+                .is_some();
 
-        if applied {
+        if !already_restricted
+            && DBPayoutRestriction::soft_restrict(user_id, &mut *transaction)
+                .await?
+        {
+            NotificationBuilder {
+                body: NotificationBody::PayoutRestrictedRegion,
+            }
+            .insert(user_id, transaction, redis)
+            .await?;
+
             tracing::info!(
                 user_id = user_id.0,
                 country = login_country.as_deref().unwrap_or(""),

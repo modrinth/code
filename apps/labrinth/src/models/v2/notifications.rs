@@ -8,6 +8,7 @@ use crate::models::{
         UserSubscriptionId,
     },
     notifications::{Notification, NotificationAction, NotificationBody},
+    payouts::PayoutRestriction,
     projects::LegacyProjectStatus,
 };
 use ariadne::ids::UserId;
@@ -168,6 +169,11 @@ pub enum LegacyNotificationBody {
         date_available: DateTime<Utc>,
     },
     DiscordRoleCreatorClub,
+    PayoutRestricted {
+        restriction: PayoutRestriction,
+        reason: String,
+    },
+    PayoutRestrictedRegion,
     Custom {
         key: String,
         title: String,
@@ -265,6 +271,17 @@ impl LegacyNotification {
             }
             NotificationBody::DiscordRoleCreatorClub => {
                 Some("discord_role_creator_club".to_string())
+            }
+            NotificationBody::PayoutRestricted {
+                restriction: PayoutRestriction::Soft,
+                ..
+            } => Some("payout_restricted".to_string()),
+            NotificationBody::PayoutRestricted {
+                restriction: PayoutRestriction::Hard,
+                ..
+            } => Some("payout_restricted_hard".to_string()),
+            NotificationBody::PayoutRestrictedRegion => {
+                Some("payout_restricted_region".to_string())
             }
             NotificationBody::Custom { .. } => Some("custom".to_string()),
             NotificationBody::LegacyMarkdown {
@@ -398,6 +415,16 @@ impl LegacyNotification {
             },
             NotificationBody::DiscordRoleCreatorClub => {
                 LegacyNotificationBody::DiscordRoleCreatorClub
+            }
+            NotificationBody::PayoutRestricted {
+                restriction,
+                reason,
+            } => LegacyNotificationBody::PayoutRestricted {
+                restriction,
+                reason,
+            },
+            NotificationBody::PayoutRestrictedRegion => {
+                LegacyNotificationBody::PayoutRestrictedRegion
             }
             NotificationBody::LegacyMarkdown {
                 notification_type,

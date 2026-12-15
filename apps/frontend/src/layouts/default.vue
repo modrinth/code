@@ -967,7 +967,7 @@ const { data: payoutBalance } = useQuery({
 const showTaxComplianceBanner = computed(() => {
 	if (flags.value.testTaxForm && auth.value.user) return true
 	const bal = payoutBalance.value
-	if (!bal) return false
+	if (!bal || bal.payout_restriction) return false
 	const threshold = getTaxThreshold(taxComplianceThresholds)
 	const thresholdMet = (bal.withdrawn_ytd ?? 0) >= threshold
 	const status = bal.form_completion_status ?? 'unknown'
@@ -978,7 +978,7 @@ const showTaxComplianceBanner = computed(() => {
 
 const showTinMismatchBanner = computed(() => {
 	const bal = payoutBalance.value
-	if (!bal) return false
+	if (!bal || bal.payout_restriction) return false
 	const status = bal.form_completion_status ?? 'unknown'
 	return !!auth.value.user && status === 'tin-mismatch'
 })
