@@ -27,10 +27,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::cmp::Reverse;
 use std::fs as stdfs;
-use std::io::Cursor;
+use std::io::{
+    Cursor, Error as IoError, ErrorKind as IoErrorKind, Read, Write,
+};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::Instant;
+use tokio::fs::File as AsyncFile;
 use tokio::io::AsyncWriteExt;
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
@@ -406,11 +409,12 @@ async fn read_singleplayer_world_maybe_locked(
         .get::<_, &str>("LevelName")
         .unwrap_or_default()
         .to_string();
+
     let last_played = data.get::<_, i64>("LastPlayed").unwrap_or(0);
     let game_type = data.get::<_, i32>("GameType").unwrap_or(0);
     let hardcore = read_hardcore(data);
 
-    let icon = if tokio::fs::try_exists(world_path.join("icon.png"))
+    let icon = if io::exists(world_path.join("icon.png"))
         .await
         .unwrap_or(false)
     {
@@ -591,50 +595,62 @@ pub async fn reset_world_icon(instance: &Path, world: &str) -> Result<()> {
 pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
     let world_dir = get_world_dir(instance, world);
     let lock = get_world_session_lock(&world_dir).await?;
+
     let backups_dir = instance.join("backups");
     let world = world.to_owned();
     let cancel = CancellationToken::new();
     let _cancel_guard = cancel.clone().drop_guard();
 
-    tokio::task::spawn_blocking(move || -> Result<u64> {
+    io::write_batch(move |fs| {
         let _lock = lock;
-        stdfs::create_dir_all(&backups_dir)?;
+
+        fs.create_dir_all(&backups_dir)?;
+
         let name_base = {
             let now = Local::now();
             let formatted_time = now.format("%Y-%m-%d_%H-%M-%S");
+
             format!("{formatted_time}_{world}")
         };
+
         let output_path = backups_dir.join(find_available_name(
             &backups_dir,
             &name_base,
             ".zip",
         ));
-        let mut temporary = tempfile::NamedTempFile::new_in(&backups_dir)?;
+
+        let mut temporary = fs.temporary_file_in(&backups_dir)?;
         let mut writer = zip::ZipWriter::new(temporary.as_file_mut());
         let options = zip::write::SimpleFileOptions::default()
             .compression_method(zip::CompressionMethod::Deflated)
             .large_file(true);
+
         let mut directories = vec![world_dir.clone()];
         let mut buffer = vec![0; 256 * 1024];
 
         while let Some(directory) = directories.pop() {
             for entry in stdfs::read_dir(&directory)? {
                 if cancel.is_cancelled() {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::Interrupted,
+                    return Err(IoError::new(
+                        IoErrorKind::Interrupted,
                         "world backup cancelled",
                     )
                     .into());
                 }
+
                 let entry = entry?;
                 let file_type = entry.file_type()?;
+
                 if file_type.is_dir() {
                     directories.push(entry.path());
+
                     continue;
                 }
+
                 if !file_type.is_file() || entry.file_name() == "session.lock" {
                     continue;
                 }
+
                 let path = entry.path();
                 let zip_filename = format!(
                     "{world}/{}",
@@ -643,40 +659,50 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
                         .to_string()
                         .replace('\\', "/")
                 );
+
                 writer.start_file(zip_filename, options)?;
+
                 let mut source = stdfs::File::open(&path)?;
+
                 loop {
                     if cancel.is_cancelled() {
-                        return Err(std::io::Error::new(
-                            std::io::ErrorKind::Interrupted,
+                        return Err(IoError::new(
+                            IoErrorKind::Interrupted,
                             "world backup cancelled",
                         )
                         .into());
                     }
-                    let count = std::io::Read::read(&mut source, &mut buffer)?;
+
+                    let count = Read::read(&mut source, &mut buffer)?;
+
                     if count == 0 {
                         break;
                     }
-                    std::io::Write::write_all(&mut writer, &buffer[..count])?;
+
+                    Write::write_all(&mut writer, &buffer[..count])?;
                 }
             }
         }
 
         writer.finish()?;
+
         let size = temporary.as_file().metadata()?.len();
+
         if cancel.is_cancelled() {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::Interrupted,
+            return Err(IoError::new(
+                IoErrorKind::Interrupted,
                 "world backup cancelled",
             )
             .into());
         }
+
         temporary
             .persist_noclobber(output_path)
             .map_err(|error| error.error)?;
+
         Ok(size)
     })
-    .await?
+    .await
 }
 
 fn find_available_name(dir: &Path, file_name: &str, extension: &str) -> String {
@@ -773,9 +799,9 @@ fn get_world_dir(instance: &Path, world: &str) -> PathBuf {
     instance.join("saves").join(world)
 }
 
-async fn get_world_session_lock(world: &Path) -> Result<tokio::fs::File> {
+async fn get_world_session_lock(world: &Path) -> Result<AsyncFile> {
     let lock_path = world.join("session.lock");
-    let mut file = tokio::fs::File::options()
+    let mut file = AsyncFile::options()
         .create(true)
         .write(true)
         .truncate(false)
@@ -783,11 +809,12 @@ async fn get_world_session_lock(world: &Path) -> Result<tokio::fs::File> {
         .await?;
     file.write_all("☃".as_bytes()).await?;
     file.sync_all().await?;
+
     match file.try_lock() {
         Ok(()) => Ok(file),
         Err(fs4::TryLockError::WouldBlock) => Err(io::IOError::IOPathError {
-            source: std::io::Error::new(
-                std::io::ErrorKind::ResourceBusy,
+            source: IoError::new(
+                IoErrorKind::ResourceBusy,
                 "already locked by Minecraft",
             ),
             path: lock_path.to_string_lossy().into_owned(),
@@ -797,16 +824,15 @@ async fn get_world_session_lock(world: &Path) -> Result<tokio::fs::File> {
     }
 }
 
-async fn try_get_world_session_lock(
-    world: &Path,
-) -> Result<Option<tokio::fs::File>> {
-    let file = tokio::fs::File::options()
+async fn try_get_world_session_lock(world: &Path) -> Result<Option<AsyncFile>> {
+    let file = AsyncFile::options()
         .create(true)
         .write(true)
         .truncate(false)
         .open(world.join("session.lock"))
         .await?;
     file.sync_all().await?;
+
     match file.try_lock() {
         Ok(()) => Ok(Some(file)),
         Err(fs4::TryLockError::WouldBlock) => Ok(None),

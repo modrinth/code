@@ -7,13 +7,13 @@ use crate::state::instances::adapters::sqlite::{
     instance_rows::{self, InstanceScreenshotSource},
     screenshot_rows::{self, ScreenshotRow},
 };
-use crate::util::fetch::sha1_file_async;
-use crate::util::io::IOError;
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::Context;
 use chrono::{DateTime, Utc};
 use futures::stream::{self, StreamExt, TryStreamExt};
 use std::collections::HashMap;
+use std::io::ErrorKind as IoErrorKind;
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
 
@@ -106,41 +106,44 @@ pub(super) async fn scan_source_screenshots(
     source: &InstanceScreenshotSource,
 ) -> crate::Result<Vec<ScannedScreenshot>> {
     let instance_dir = directories.instances_dir().join(&source.path);
-    if !tokio::fs::try_exists(&instance_dir)
-        .await
-        .map_err(|error| IOError::with_path(error, &instance_dir))?
-    {
-        return Ok(Vec::new());
-    }
 
-    let screenshots_dir = source_screenshots_dir(directories, source).await?;
-    tokio::task::spawn_blocking(move || scan_screenshots_dir(&screenshots_dir))
-        .await?
+    io::read_batch(move |fs| {
+        if !fs.exists(&instance_dir)? {
+            return Ok(Vec::new());
+        }
+
+        scan_screenshots_dir(&source_screenshots_dir(&instance_dir)?)
+    })
+    .await
 }
 
 fn scan_screenshots_dir(
     screenshots_dir: &Path,
 ) -> crate::Result<Vec<ScannedScreenshot>> {
-    let entries = match std::fs::read_dir(screenshots_dir) {
+    let entries = match io::ReadIo.read_dir(screenshots_dir) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+        Err(error) if error.kind() == IoErrorKind::NotFound => {
             return Ok(Vec::new());
         }
         Err(error) => return Err(error.into()),
     };
+
     let mut screenshots = Vec::new();
 
     for entry in entries {
         let entry = entry
-            .map_err(|error| IOError::with_path(error, screenshots_dir))?;
+            .map_err(|error| io::IOError::with_path(error, screenshots_dir))?;
+
         let file_type = entry
             .file_type()
-            .map_err(|error| IOError::with_path(error, entry.path()))?;
+            .map_err(|error| io::IOError::with_path(error, entry.path()))?;
+
         if !file_type.is_file() {
             continue;
         }
 
         let path = entry.path();
+
         if !has_png_extension(&path) {
             continue;
         }
@@ -149,19 +152,23 @@ fn scan_screenshots_dir(
         else {
             continue;
         };
+
         let metadata = entry
             .metadata()
-            .map_err(|error| IOError::with_path(error, &path))?;
+            .map_err(|error| io::IOError::with_path(error, &path))?;
+
         let created_at = metadata
             .created()
             .or_else(|_| metadata.modified())
             .map(DateTime::<Utc>::from)
-            .map_err(|error| IOError::with_path(error, &path))?;
+            .map_err(|error| io::IOError::with_path(error, &path))?;
+
         let modified_at = metadata
             .modified()
             .map(DateTime::<Utc>::from)
             .map(|value| value.timestamp_millis())
-            .map_err(|error| IOError::with_path(error, &path))?;
+            .map_err(|error| io::IOError::with_path(error, &path))?;
+
         let file_size =
             i64::try_from(metadata.len()).context(ErrorKind::InputError(
                 "screenshot is too large to index".to_string(),
@@ -215,11 +222,13 @@ pub(super) async fn reconcile_source_screenshots(
     let hashed = stream::iter(needs_hash.into_iter().map(
         |(mut scanned, matched)| async move {
             let (file_size, content_hash) =
-                sha1_file_async(&scanned.path).await?;
+                io::sha1_file(&scanned.path).await?;
+
             scanned.file_size =
                 i64::try_from(file_size).context(ErrorKind::InputError(
                     "screenshot is too large to index".to_string(),
                 ))?;
+
             Ok::<_, crate::Error>((scanned, content_hash, matched))
         },
     ))

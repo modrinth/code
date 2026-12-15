@@ -14,7 +14,7 @@ pub(super) use self::files::{
     finish_checkpoint, finish_plain_checkpoint, instance_dir,
     instance_is_running, instance_option_enabled, nbt_from_bytes, nbt_to_bytes,
     option_can_apply_while_running, read_nbt_file, safe_instance_id,
-    sha1_bytes, sha1_file, sync_files_are_protected,
+    sync_files_are_protected,
 };
 pub(super) use self::orchestration::instance_option_supported;
 pub use self::orchestration::{

@@ -13,6 +13,7 @@ use modrinth_skin_rendering::{
 };
 use serde::Serialize;
 use tokio::sync::{OnceCell, Semaphore};
+use tokio::task::spawn_blocking;
 use url::Url;
 
 use super::render_cache::{CacheKey, DirCache};
@@ -190,8 +191,9 @@ pub async fn get_skin_ears(
         UrlOrBlob::Blob(blob) => Bytes::clone(blob),
     };
 
-    tokio::task::spawn_blocking(move || {
+    spawn_blocking(move || {
         let skin = SkinTexture::from_png(&texture)?;
+
         Ok(Ears::build(&skin, slim).map(|ears| SkinEars {
             skin: (&ears.skin).into(),
             displaced_skin: ears.displaced_skin.as_ref().map(Into::into),
@@ -247,8 +249,7 @@ async fn cache() -> crate::Result<Arc<DirCache>> {
     CACHE_PRUNED
         .get_or_init(|| async {
             let cache = Arc::clone(&cache);
-            let _ =
-                tokio::task::spawn_blocking(move || prune_cache(&cache)).await;
+            let _ = spawn_blocking(move || prune_cache(&cache)).await;
         })
         .await;
 
@@ -261,23 +262,33 @@ async fn render_to_cache(
     draw: impl FnOnce() -> crate::Result<Texture> + Send + 'static,
 ) -> crate::Result<PathBuf> {
     let permit = RENDER_WORKERS.acquire().await?;
-    tokio::task::spawn_blocking(move || {
-        let _permit = permit;
-        if let Some(path) = cache.lookup(&key) {
-            return Ok(path);
-        }
-        let png = draw()?.to_png()?;
-        let path = cache.store(&key, &png)?;
-        let written = png.len() as u64;
-        if BYTES_SINCE_PRUNE.fetch_add(written, Ordering::Relaxed) + written
-            >= PRUNE_INTERVAL_BYTES
-        {
-            BYTES_SINCE_PRUNE.store(0, Ordering::Relaxed);
-            prune_cache(&cache);
-        }
-        Ok(path)
+
+    let (cache, _permit, png) = spawn_blocking(move || -> crate::Result<_> {
+        let png = match cache.lookup(&key) {
+            Some(_) => None,
+            None => Some(draw()?.to_png()?),
+        };
+
+        Ok((cache, permit, png))
     })
-    .await?
+    .await??;
+
+    let Some(png) = png else {
+        return Ok(cache.path(&key));
+    };
+
+    let written = png.len() as u64;
+    let path = cache.store(&key, png).await?;
+
+    if BYTES_SINCE_PRUNE.fetch_add(written, Ordering::Relaxed) + written
+        >= PRUNE_INTERVAL_BYTES
+    {
+        BYTES_SINCE_PRUNE.store(0, Ordering::Relaxed);
+
+        spawn_blocking(move || prune_cache(&cache)).await?;
+    }
+
+    Ok(path)
 }
 
 fn prune_cache(cache: &DirCache) {

@@ -4,7 +4,9 @@ use crate::event::emit::{emit_instance, emit_process};
 use crate::event::{InstancePayloadType, ProcessPayloadType};
 #[cfg(feature = "tauri")]
 use crate::event::{LogEvent, LogPayload};
-use crate::util::io::{IOError, OpenMode, open_no_follow};
+#[cfg(windows)]
+use crate::util::blocking_reader::Blocking;
+use crate::util::io;
 use crate::util::rpc::RpcServer;
 use anyhow::Context;
 use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
@@ -20,11 +22,15 @@ use sqlx::SqlitePool;
 use std::collections::VecDeque;
 use std::fmt::Debug;
 use std::fs::File;
-use std::io::Write;
+#[cfg(windows)]
+use std::io::Error as IoError;
+use std::io::{Result as IoResult, Write};
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, BufReader};
+#[cfg(unix)]
+use tokio::net::unix::pipe::Receiver;
 use tokio::process::Command;
 use tracing::info;
 use uuid::Uuid;
@@ -241,30 +247,29 @@ impl ProcessManager {
             "# Minecraft launcher log started at {}\n# Instance: {instance_path} \n\n\n",
             chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
         );
-        let log_file = open_no_follow(
-            &instance_dir,
-            &relative_log_path,
-            OpenMode::Truncate,
-        )
-        .and_then(|mut file| {
-            file.write_all(log_header.as_bytes())?;
-            Ok(Arc::new(file))
-        })
-        .inspect_err(|error| {
-            tracing::warn!(
-                "Unable to write launcher log {}: {error}",
-                log_path.display()
-            );
-        })
-        .ok();
+
+        let log_file =
+            io::open_log(instance_dir, relative_log_path, log_header)
+                .await
+                .map(Arc::new)
+                .inspect_err(|error| {
+                    tracing::warn!(
+                        "Unable to write launcher log {}: {error}",
+                        log_path.display()
+                    );
+                })
+                .ok();
 
         let mut command =
             modrinth_sandbox::minecraft::setup_minecraft_command(mc_command)
                 .await
                 .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
+
         let synced_options_dir = state.directories.synced_options_dir();
+
         command.ensure_dirs_exist.push(synced_options_dir.clone());
         command.read_write_paths.push(synced_options_dir);
+
         if let Some(mut wrapper) = wrapper {
             let wrapper_executable = wrapper.remove(0);
             let java = std::mem::replace(
@@ -278,11 +283,14 @@ impl ProcessManager {
             args.append(&mut command.args);
             command.args = args;
         }
+
         info!("spawning Minecraft process using sandbox {sandbox_env:?}");
+
         let mut mc_proc = sandbox_env
             .spawn(command)
             .await
             .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
+
         let child_pid = mc_proc.id();
 
         let stdout = mc_proc
@@ -291,33 +299,28 @@ impl ProcessManager {
             .map(|reader| {
                 #[cfg(unix)]
                 {
-                    tokio::net::unix::pipe::Receiver::from_owned_fd(
-                        reader.into(),
-                    )
+                    Receiver::from_owned_fd(reader.into())
                 }
+
                 #[cfg(windows)]
                 {
-                    Ok::<_, std::io::Error>(
-                        crate::util::blocking_reader::Blocking::new(reader),
-                    )
+                    Ok::<_, IoError>(Blocking::new(reader))
                 }
             })
             .expect("`stdout` is set to `Pipe` so should be available")?;
+
         let stderr = mc_proc
             .stderr
             .take()
             .map(|reader| {
                 #[cfg(unix)]
                 {
-                    tokio::net::unix::pipe::Receiver::from_owned_fd(
-                        reader.into(),
-                    )
+                    Receiver::from_owned_fd(reader.into())
                 }
+
                 #[cfg(windows)]
                 {
-                    Ok::<_, std::io::Error>(
-                        crate::util::blocking_reader::Blocking::new(reader),
-                    )
+                    Ok::<_, IoError>(Blocking::new(reader))
                 }
             })
             .expect("`stderr` is set to `Pipe` so should be available")?;
@@ -930,10 +933,7 @@ impl Process {
         }
     }
 
-    fn append_to_log_file(
-        log_file: Option<&File>,
-        line: &str,
-    ) -> std::io::Result<()> {
+    fn append_to_log_file(log_file: Option<&File>, line: &str) -> IoResult<()> {
         let Some(mut log_file) = log_file else {
             return Ok(());
         };
@@ -1200,10 +1200,12 @@ impl Process {
 
                 if let Some(command) = cmd.next() {
                     let mut command = Command::new(command);
+
                     command.args(cmd).envs(post_exit_env_vars).current_dir(
                         state.directories.instances_dir().join(&instance_path),
                     );
-                    command.spawn().map_err(IOError::from)?;
+
+                    command.spawn().map_err(io::IOError::from)?;
                 }
             }
         }
