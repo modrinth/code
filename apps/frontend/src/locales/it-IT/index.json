@@ -2030,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "Disponibile ora"
   },
-  "dashboard.revenue.balance": {
-    "message": "Bilancio"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Le entrate stimate potrebbero subire variazioni fino a quando saranno disponibili."
   },

@@ -1877,9 +1877,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tillgängligt nu"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Estimerad inkomst kan ändras tills att den är tillgänglig."
   },

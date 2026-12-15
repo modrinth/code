@@ -2030,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "可用"
   },
-  "dashboard.revenue.balance": {
-    "message": "余额"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "预计收入在公布前可能会有所调整。"
   },

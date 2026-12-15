@@ -2006,9 +2006,6 @@
   "dashboard.revenue.available-now": {
     "message": "Şu anda mevcut"
   },
-  "dashboard.revenue.balance": {
-    "message": "Bakiye"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Tahmini gelir, kullanılabilir hale gelene kadar değişikliğe tabi olabilir."
   },

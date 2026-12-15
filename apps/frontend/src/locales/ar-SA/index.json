@@ -1892,9 +1892,6 @@
   "dashboard.revenue.available-now": {
     "message": "متاح الآن"
   },
-  "dashboard.revenue.balance": {
-    "message": "الرصيد"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "قد تخضع الإيرادات المقدرة للتغيير حتى يتم توفيرها. "
   },

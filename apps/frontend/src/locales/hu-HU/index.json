@@ -1976,9 +1976,6 @@
   "dashboard.revenue.available-now": {
     "message": "Elérhető most"
   },
-  "dashboard.revenue.balance": {
-    "message": "Egyenleg"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "A becsült bevételek a rendelkezésre bocsátásig változhatnak."
   },

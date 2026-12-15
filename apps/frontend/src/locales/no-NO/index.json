@@ -1361,9 +1361,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tilgjengelig nå"
   },
-  "dashboard.revenue.balance": {
-    "message": "Balanse"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Estimerte inntekter kan endre seg etter at det har blitt gjort tilgjengelig."
   },

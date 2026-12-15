@@ -2012,9 +2012,6 @@
   "dashboard.revenue.available-now": {
     "message": "지금 이용 가능"
   },
-  "dashboard.revenue.balance": {
-    "message": "잔액"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "추정 수익은 제공될 때까지 변경될 수 있습니다."
   },

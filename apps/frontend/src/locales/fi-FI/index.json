@@ -770,9 +770,6 @@
   "dashboard.revenue.available-now": {
     "message": "Saatavilla nyt"
   },
-  "dashboard.revenue.balance": {
-    "message": "Summa"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Arvioitu tulosi saattaa muuttua, kunnes se tulee saataville."
   },

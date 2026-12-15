@@ -2024,9 +2024,6 @@
   "dashboard.revenue.available-now": {
     "message": "Доступно"
   },
-  "dashboard.revenue.balance": {
-    "message": "Баланс"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Сумма может измениться, прежде чем станет доступна."
   },

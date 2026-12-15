@@ -2030,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "Disponible maintenant"
   },
-  "dashboard.revenue.balance": {
-    "message": "Solde"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Les revenus estimés peuvent changer jusqu’à leur disponibilité."
   },

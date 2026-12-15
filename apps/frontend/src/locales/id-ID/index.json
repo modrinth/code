@@ -1088,9 +1088,6 @@
   "dashboard.revenue.available-now": {
     "message": "Tersedia sekarang"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Estimasi pendapatan dapat berubah sewaktu-waktu hingga data tersebut tersedia."
   },

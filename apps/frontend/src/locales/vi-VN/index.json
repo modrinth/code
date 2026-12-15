@@ -1976,9 +1976,6 @@
   "dashboard.revenue.available-now": {
     "message": "Khả dụng ngay"
   },
-  "dashboard.revenue.balance": {
-    "message": "Số dư"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Doanh thu ước tính có thể thay đổi cho đến khi được chuyển sang trạng thái khả dụng."
   },

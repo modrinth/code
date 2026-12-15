@@ -40,85 +40,102 @@
 			</div>
 
 			<div class="flex flex-col">
-				<div
-					class="flex flex-row justify-between border-0 !border-b-[2px] border-divider p-1.5 md:p-2"
-				>
-					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
-						><span
-							class="gradient-border my-auto block size-4 rounded-full bg-brand-green md:size-5"
-						></span>
-						{{ formatMessage(messages.availableNow) }}</span
+				<div class="border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2">
+					<div
+						class="flex flex-row justify-between transition-opacity"
+						:class="{ 'opacity-30': hoveredSeg && hoveredSeg !== 'available' }"
 					>
-					<span
-						class="text-base font-semibold text-contrast md:text-lg"
-						:class="{ '!text-green': hoveredSeg === 'available' }"
-						>{{ formatMoney(totalAvailable) }}</span
-					>
+						<span
+							class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
+							:class="{ 'text-contrast': hoveredSeg === 'available' }"
+							><span
+								class="gradient-border my-auto block size-4 rounded-full bg-brand-green md:size-5"
+							></span>
+							{{ formatMessage(messages.availableNow) }}</span
+						>
+						<span class="text-base font-semibold text-contrast md:text-lg">{{
+							formatMoney(totalAvailable)
+						}}</span>
+					</div>
 				</div>
 
 				<div
 					v-for="(date, i) in dateSegments"
 					:key="date.date"
-					class="flex flex-row justify-between border-0 !border-b-[2px] border-divider p-1.5 md:p-2"
+					class="border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2"
 				>
-					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base">
-						<span
-							class="zone--striped zone--striped-small my-auto block size-4 rounded-full md:size-5"
-							:class="[date.stripeClass, date.highlightClass]"
-							:style="{ '--_zone-color': date.stripeColor }"
-						></span>
-						{{
-							formatMessage(messages.estimatedWithDate, {
-								date: date.date ? formatDate(date.date) : '',
-							})
-						}}
-						<Tooltip class="inline-flex shrink-0">
-							<nuxt-link
-								class="inline-flex items-center justify-center text-link hover:underline"
-								to="/legal/cmp-info#pending"
-							>
-								<UnknownIcon class="inline-block size-4 align-middle md:size-5" />
-							</nuxt-link>
-							<template #popper>
-								<div class="w-[250px]">
-									<p class="mb-2 mt-0">
-										{{ formatMessage(messages.estimatedTooltip1) }}
-									</p>
-									<p class="m-0">
-										{{ formatMessage(messages.estimatedTooltip2) }}
-									</p>
-								</div>
-							</template>
-						</Tooltip>
-					</span>
-					<span
-						class="text-base font-semibold text-contrast md:text-lg"
-						:class="{ [date.textClass]: hoveredSeg === `upcoming-${date.date}-${i}` }"
-						>{{ formatMoney(date?.amount ?? 0) }}</span
+					<div
+						class="flex flex-row justify-between transition-opacity"
+						:class="{
+							'opacity-30': hoveredSeg && hoveredSeg !== `upcoming-${date.date}-${i}`,
+						}"
 					>
+						<span
+							class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
+							:class="{ 'text-contrast': hoveredSeg === `upcoming-${date.date}-${i}` }"
+						>
+							<span
+								class="zone--striped zone--striped-small my-auto block size-4 rounded-full md:size-5"
+								:class="[date.stripeClass, date.highlightClass]"
+								:style="{ '--_zone-color': date.stripeColor }"
+							></span>
+							{{
+								formatMessage(messages.estimatedWithDate, {
+									date: date.date ? formatDate(date.date) : '',
+								})
+							}}
+							<Tooltip class="inline-flex shrink-0">
+								<nuxt-link
+									class="inline-flex items-center justify-center text-link hover:underline"
+									to="/legal/cmp-info#pending"
+								>
+									<UnknownIcon class="inline-block size-4 align-middle md:size-5" />
+								</nuxt-link>
+								<template #popper>
+									<div class="w-[250px]">
+										<p class="mb-2 mt-0">
+											{{ formatMessage(messages.estimatedTooltip1) }}
+										</p>
+										<p class="m-0">
+											{{ formatMessage(messages.estimatedTooltip2) }}
+										</p>
+									</div>
+								</template>
+							</Tooltip>
+						</span>
+						<span class="text-base font-semibold text-contrast md:text-lg">{{
+							formatMoney(date?.amount ?? 0)
+						}}</span>
+					</div>
 				</div>
 
-				<div class="flex flex-row justify-between p-1.5 md:p-2">
-					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base">
-						<span
-							class="zone--striped zone--striped-small my-auto block size-4 rounded-full bg-button-bg opacity-90 md:size-5"
-							style="--_zone-color: var(--color-divider-dark)"
-						></span>
-						{{ formatMessage(messages.processing) }}
-						<Tooltip class="inline-flex shrink-0">
-							<InProgressIcon class="inline-block size-4 align-middle md:size-5" />
-							<template #popper>
-								<div class="w-[250px]">
-									{{ formatMessage(messages.processingTooltip) }}
-								</div>
-							</template>
-						</Tooltip>
-					</span>
-					<span
-						class="text-base font-semibold text-contrast md:text-lg"
-						:class="{ '!text-gray': hoveredSeg === 'processing' }"
-						>{{ formatMoney(processingDate?.amount ?? 0) }}</span
+				<div class="p-1.5 md:p-2">
+					<div
+						class="flex flex-row justify-between transition-opacity"
+						:class="{ 'opacity-30': hoveredSeg && hoveredSeg !== 'processing' }"
 					>
+						<span
+							class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
+							:class="{ 'text-contrast': hoveredSeg === 'processing' }"
+						>
+							<span
+								class="zone--striped zone--striped-small my-auto block size-4 rounded-full bg-button-bg opacity-90 md:size-5"
+								style="--_zone-color: var(--color-divider-dark)"
+							></span>
+							{{ formatMessage(messages.processing) }}
+							<Tooltip class="inline-flex shrink-0">
+								<InProgressIcon class="inline-block size-4 align-middle md:size-5" />
+								<template #popper>
+									<div class="w-[250px]">
+										{{ formatMessage(messages.processingTooltip) }}
+									</div>
+								</template>
+							</Tooltip>
+						</span>
+						<span class="text-base font-semibold text-contrast md:text-lg">{{
+							formatMoney(processingDate?.amount ?? 0)
+						}}</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -308,8 +325,8 @@ async function openWithdrawModal() {
 
 const messages = defineMessages({
 	balanceLabel: {
-		id: 'dashboard.revenue.balance',
-		defaultMessage: 'Balance',
+		id: 'dashboard.revenue.title',
+		defaultMessage: 'Revenue',
 	},
 	availableNow: {
 		id: 'dashboard.revenue.available-now',
@@ -493,8 +510,6 @@ const dateHighlightClasses = [
 	'bg-highlight-red',
 ] as const
 
-const dateTextClasses = ['!text-brand-blue', '!text-purple', '!text-orange', '!text-red'] as const
-
 const dateSegments = computed(() => {
 	const dates = nextDate.value
 	if (!dates?.length)
@@ -504,7 +519,6 @@ const dateSegments = computed(() => {
 			stripeClass: string
 			stripeColor: string
 			highlightClass: string
-			textClass: string
 		}>
 
 	const processing = processingDate.value
@@ -520,7 +534,6 @@ const dateSegments = computed(() => {
 			stripeClass: theme.class,
 			stripeColor: theme.color,
 			highlightClass: dateHighlightClasses[i % dateHighlightClasses.length],
-			textClass: dateTextClasses[i % dateTextClasses.length],
 		}
 	})
 })

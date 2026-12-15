@@ -953,9 +953,6 @@
   "dashboard.revenue.available-now": {
     "message": "Magagamit ngayon"
   },
-  "dashboard.revenue.balance": {
-    "message": "Balanse"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Ang tinanatayang revenu ay maaari pang magbagi hanggang lamang na ito ay magiging available na."
   },
