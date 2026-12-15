@@ -596,7 +596,7 @@ fn windows_file_filters(
     let mut grouped: Vec<(&str, Vec<String>)> = Vec::new();
     for filter in filters {
         let extension = filter.extension.trim().trim_start_matches('.');
-        if !is_valid_windows_extension(&extension) {
+        if !is_valid_windows_extension(extension) {
             continue;
         }
         let pattern = format!("*.{extension}");

@@ -26,7 +26,7 @@ pub fn try_link_from_real_to_sandbox(
     let Some(relative_parent) = relative.parent() else {
         return Ok(());
     };
-    if sandbox_root.starts_with(&target) {
+    if sandbox_root.starts_with(target) {
         return Ok(()); // This would be an infinite loop
     }
     if !target.is_dir() {
@@ -55,9 +55,7 @@ pub fn try_link_from_real_to_sandbox(
         directory.canonicalize().context("canonicalizing parent")?;
     if canonicalized_directory != directory {
         bail!(
-            "refusing to link, canonicalized directory {:?} didn't match expected directory {:?}",
-            canonicalized_directory,
-            directory
+            "refusing to link, canonicalized directory {canonicalized_directory:?} didn't match expected directory {directory:?}"
         );
     }
 
@@ -74,7 +72,7 @@ pub fn try_link_from_real_to_sandbox(
         }
     }
 
-    junction::create(&strip_verbatim_prefix(&target), &link)
+    junction::create(strip_verbatim_prefix(target), &link)
         .inspect_err(|_| {
             _ = junction::delete(&link);
         })

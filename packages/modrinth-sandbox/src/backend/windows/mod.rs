@@ -88,10 +88,10 @@ pub(crate) fn spawn(
         .context("resolving working directory path")?;
     let application_name = to_wide(&program);
     let mut command_arguments = Vec::with_capacity(arguments.len() + 1);
-    command_arguments.push(program.clone().into());
+    command_arguments.push(program.into());
     command_arguments.extend(arguments);
-    let mut command_line = to_wide(&join_windows_shell_arg(&command_arguments));
-    let current_directory = working_directory.map(|dir| to_wide(dir));
+    let mut command_line = to_wide(join_windows_shell_arg(&command_arguments));
+    let current_directory = working_directory.map(to_wide);
 
     // Create env
     let mut env = Vec::new();
@@ -258,7 +258,7 @@ pub(crate) fn spawn(
             None,
             attribute_count,
             None,
-            &mut lpsize,
+            &raw mut lpsize,
         )
     };
 
@@ -280,7 +280,7 @@ pub(crate) fn spawn(
             Some(lpproc_thread_attribute_list),
             attribute_count,
             None,
-            &mut lpsize,
+            &raw mut lpsize,
         )?
     };
     scopeguard::defer! {
@@ -322,8 +322,8 @@ pub(crate) fn spawn(
                 .as_ref()
                 .map(|dir| windows::core::PCWSTR(dir.as_ptr()))
                 .unwrap_or_default(),
-            &si_ex.StartupInfo,
-            &mut pi,
+            &raw const si_ex.StartupInfo,
+            &raw mut pi,
         )?
     }
 
@@ -337,7 +337,7 @@ pub(crate) fn spawn(
 
     drop(handles_to_close);
 
-    return Ok((
+    Ok((
         Pipes {
             stdin: stdin_write,
             stdout: stdout_read,
@@ -347,7 +347,7 @@ pub(crate) fn spawn(
             process_handle: pi.hProcess,
             exit_status: None,
         },
-    ));
+    ))
 }
 
 #[derive(Debug)]
@@ -375,9 +375,9 @@ impl SandboxChildOp for WindowsChild {
         if self.exit_status.is_some() {
             return None;
         }
-        return Some(unsafe {
+        Some(unsafe {
             windows::Win32::System::Threading::GetProcessId(self.process_handle)
-        });
+        })
     }
 
     fn try_wait(&mut self) -> Result<Option<SandboxExitStatus>> {
@@ -399,12 +399,12 @@ impl SandboxChildOp for WindowsChild {
             let mut code = 0;
             windows::Win32::System::Threading::GetExitCodeProcess(
                 self.process_handle,
-                &mut code,
+                &raw mut code,
             )?;
             self.exit_status = Some(SandboxExitStatus {
                 imp: WindowsSandboxExitStatus(code),
             });
-            return Ok(self.exit_status);
+            Ok(self.exit_status)
         }
     }
 
@@ -428,7 +428,7 @@ impl SandboxChildOp for WindowsChild {
             let mut code = 0;
             windows::Win32::System::Threading::GetExitCodeProcess(
                 process_handle,
-                &mut code,
+                &raw mut code,
             )?;
             Ok(code)
         })
@@ -481,14 +481,14 @@ impl WindowsChild {
             let mut code = 0;
             windows::Win32::System::Threading::GetExitCodeProcess(
                 self.process_handle,
-                &mut code,
+                &raw mut code,
             )?;
             self.exit_status = Some(SandboxExitStatus {
                 imp: WindowsSandboxExitStatus(code),
             });
-            return Ok(SandboxExitStatus {
+            Ok(SandboxExitStatus {
                 imp: WindowsSandboxExitStatus(code),
-            });
+            })
         }
     }
 }
@@ -591,7 +591,7 @@ pub fn create_job_object() -> Result<HANDLE> {
         SetInformationJobObject(
             job_handle,
             JobObjectExtendedLimitInformation,
-            &info as *const JOBOBJECT_EXTENDED_LIMIT_INFORMATION as _,
+            &raw const info as _,
             size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
         )?
     }
@@ -609,7 +609,7 @@ pub fn open_null_device() -> Result<HANDLE> {
             windows::core::w!(r"\\.\NUL"),
             (GENERIC_READ | GENERIC_WRITE).0,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-            Some(&sa),
+            Some(&raw const sa),
             OPEN_EXISTING,
             Default::default(),
             None,
@@ -633,7 +633,7 @@ fn duplicate_handle(handle: HANDLE, inheritable: bool) -> Result<HANDLE> {
             cur_proc,
             handle,
             cur_proc,
-            &mut duplicated,
+            &raw mut duplicated,
             0,
             inheritable,
             DUPLICATE_SAME_ACCESS,

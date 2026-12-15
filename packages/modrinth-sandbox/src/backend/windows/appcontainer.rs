@@ -239,10 +239,10 @@ fn spawn(
             windows::core::w!(
                 "modrinth.grantWinstaWriteAttributesCapability_ikU1gY09aHdb3PsX"
             ),
-            &mut group_sids,
-            &mut group_sid_count,
-            &mut capability_sids,
-            &mut capability_sid_count,
+            &raw mut group_sids,
+            &raw mut group_sid_count,
+            &raw mut capability_sids,
+            &raw mut capability_sid_count,
         )?
     };
 
@@ -292,8 +292,7 @@ fn spawn(
     let mut attribute_list = Vec::new();
     attribute_list.push(super::ProcThreadAttribute {
         attribute: PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES as usize,
-        value: &security_capabilities as *const SECURITY_CAPABILITIES
-            as *const _,
+        value: &raw const security_capabilities as *const _,
         size: size_of::<SECURITY_CAPABILITIES>(),
     });
 
@@ -302,7 +301,7 @@ fn spawn(
             .with_context(|| anyhow!("creating directory {path:?}"))?;
     }
     if let Some(working_directory) = &command.working_directory {
-        _ = std::fs::create_dir_all(&working_directory);
+        _ = std::fs::create_dir_all(working_directory);
     }
 
     {
@@ -320,7 +319,7 @@ fn spawn(
             .and_then(|path| path.canonicalize().ok());
         let canonicalized_paths = path_set
             .iter_both()
-            .flat_map(|path| path.canonicalize().ok())
+            .filter_map(|path| path.canonicalize().ok())
             .collect::<Vec<_>>();
 
         if let Some(real_home) = &real_home
@@ -354,7 +353,7 @@ fn spawn(
                 }
 
                 if let Err(err) = try_link_from_real_to_sandbox(
-                    &path,
+                    path,
                     &real_home,
                     &sandbox_home,
                 ) {
@@ -379,7 +378,7 @@ fn spawn(
                 }
 
                 if let Err(err) = try_link_from_real_to_sandbox(
-                    &path,
+                    path,
                     &real_local_appdata,
                     &app_container_folder,
                 ) {
@@ -393,7 +392,7 @@ fn spawn(
 
     let mut parents_to_add: HashSet<std::path::PathBuf> = HashSet::default();
     for path in path_set.iter_both() {
-        if is_named_pipe_path(&path) {
+        if is_named_pipe_path(path) {
             continue;
         }
         if let Some(parent) = path.parent() {
@@ -553,27 +552,24 @@ fn spawn(
                     } else if inherit_flags & !INHERIT_ALL == NO_INHERITANCE.0 {
                         missing_permissions_self &= !ace.mask;
                     }
-                } else if ace.ace_type == ACCESS_DENIED_ACE_TYPE {
-                    if (ace.mask & desired_access) != 0 {
-                        let read_access_rights = access_rights(
-                            &path,
-                            grant.kind,
-                            PermissionType::Read,
-                        );
-                        if grant.permission == PermissionType::Write
-                            && (ace.mask & read_access_rights) == 0
-                        {
-                            // Write is blocked for ALL_APPLICATION_PACKAGES, but read isn't. Downgrade
-                            grant.permission = PermissionType::Read;
-                            desired_access = read_access_rights;
-                            missing_permissions_self &= desired_access;
-                            missing_permissions_children &= desired_access;
-                        } else {
-                            // If a permission we want has been explicitly denied for ALL_APPLICATION_PACKAGES,
-                            // we skip applying the ACL (even if the deny is inherited and our acl would override it)
-                            blocked = true;
-                            break;
-                        }
+                } else if ace.ace_type == ACCESS_DENIED_ACE_TYPE
+                    && (ace.mask & desired_access) != 0
+                {
+                    let read_access_rights =
+                        access_rights(&path, grant.kind, PermissionType::Read);
+                    if grant.permission == PermissionType::Write
+                        && (ace.mask & read_access_rights) == 0
+                    {
+                        // Write is blocked for ALL_APPLICATION_PACKAGES, but read isn't. Downgrade
+                        grant.permission = PermissionType::Read;
+                        desired_access = read_access_rights;
+                        missing_permissions_self &= desired_access;
+                        missing_permissions_children &= desired_access;
+                    } else {
+                        // If a permission we want has been explicitly denied for ALL_APPLICATION_PACKAGES,
+                        // we skip applying the ACL (even if the deny is inherited and our acl would override it)
+                        blocked = true;
+                        break;
                     }
                 }
             }
@@ -664,17 +660,15 @@ fn spawn(
     }
 
     let mut need_set_network_isolation_elevated = false;
-    if command.allow_network {
-        if let Err(err) = try_set_network_isolation(&app_container_sid) {
-            if is_access_denied(&err) {
-                info!(
-                    "lacking permission to allow localhost access, elevating"
-                );
-                need_set_network_isolation_elevated = true;
-            } else {
-                return Err(err)
-                    .context("configuring AppContainer network isolation");
-            }
+    if command.allow_network
+        && let Err(err) = try_set_network_isolation(&app_container_sid)
+    {
+        if is_access_denied(&err) {
+            info!("lacking permission to allow localhost access, elevating");
+            need_set_network_isolation_elevated = true;
+        } else {
+            return Err(err)
+                .context("configuring AppContainer network isolation");
         }
     }
 
@@ -714,15 +708,15 @@ fn spawn(
         .context("finalizing AppContainer ACL pruning")?;
 
     let (pipes, child) = super::spawn(
-        command.executable.clone().into(),
+        command.executable.clone(),
         std::mem::take(&mut command.args),
         environment,
         command.stdin,
         command.stdout,
         command.stderr,
         command.working_directory,
-        env.job_handle.clone(),
-        env.null_device.clone(),
+        env.job_handle,
+        env.null_device,
         attribute_list,
     )
     .context("spawning child")?;
@@ -905,7 +899,7 @@ impl SandboxHandleOp for WindowsSandboxHandle {
         unsafe {
             ConvertStringSidToSidW(
                 PCWSTR(sid.as_ptr()),
-                &mut app_container_sid,
+                &raw mut app_container_sid,
             )?
         };
         ensure!(
@@ -969,7 +963,7 @@ impl OwnedCapability {
     pub fn new(known: WELL_KNOWN_SID_TYPE) -> Result<Self> {
         let mut size = 0;
         let result =
-            unsafe { CreateWellKnownSid(known, None, None, &mut size) };
+            unsafe { CreateWellKnownSid(known, None, None, &raw mut size) };
         if result
             != Err(windows::core::Error::from_hresult(HRESULT::from_win32(
                 ERROR_INSUFFICIENT_BUFFER.0,
@@ -983,7 +977,7 @@ impl OwnedCapability {
                 known,
                 None,
                 Some(PSID(sid_alloc.as_mut_ptr() as *mut _)),
-                &mut size,
+                &raw mut size,
             )?
         };
         Ok(Self { sid_alloc })
@@ -996,7 +990,7 @@ impl OwnedCapability {
 
 fn app_container_sid_to_string(app_container_sid: &PSID) -> Result<OsString> {
     let mut string_sid = PWSTR::default();
-    unsafe { ConvertSidToStringSidW(*app_container_sid, &mut string_sid)? };
+    unsafe { ConvertSidToStringSidW(*app_container_sid, &raw mut string_sid)? };
     if string_sid.is_null() {
         return Err(anyhow!("ConvertSidToStringSidW returned a null SID"));
     }
@@ -1066,8 +1060,8 @@ fn try_set_network_isolation(
 
     let result = unsafe {
         NetworkIsolationGetAppContainerConfig(
-            &mut current_count,
-            &mut current_containers,
+            &raw mut current_count,
+            &raw mut current_containers,
         )
     };
     scopeguard::defer! {
@@ -1134,7 +1128,7 @@ fn add_writeattributes_to_winsta(
             DACL_SECURITY_INFORMATION,
             None,
             None,
-            Some(&mut old_acl),
+            Some(&raw mut old_acl),
             None,
             None,
         )
@@ -1152,12 +1146,13 @@ fn add_writeattributes_to_winsta(
     ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
 
     let mut new_acl = std::ptr::null_mut();
-    let err =
-        unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    let err = unsafe {
+        SetEntriesInAclW(Some(&[ea]), Some(old_acl), &raw mut new_acl)
+    };
     win32_to_result(err)?;
 
     if new_acl.is_null() {
-        return Err(Error::new(ErrorKind::Other, "new acl was null").into());
+        return Err(Error::other("new acl was null").into());
     }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl as *mut _))) };
@@ -1317,9 +1312,9 @@ fn find_aces(
                 DACL_SECURITY_INFORMATION,
                 None,
                 None,
-                Some(&mut acl),
+                Some(&raw mut acl),
                 None,
-                Some(&mut descriptor),
+                Some(&raw mut descriptor),
             )
         }
     } else {
@@ -1397,7 +1392,7 @@ fn find_aces_for_acl(
         if unsafe { EqualSid(PSID(sid.cast()), *app_container) }.is_ok() {
             if let Some(generic_mapping) = generic_mapping {
                 unsafe {
-                    MapGenericMask(&mut mask, &generic_mapping);
+                    MapGenericMask(&raw mut mask, &raw const generic_mapping);
                 }
             }
             aces.push(GrantedAce {
@@ -1501,9 +1496,9 @@ fn set_acl(
             DACL_SECURITY_INFORMATION,
             None,
             None,
-            Some(&mut old_acl),
+            Some(&raw mut old_acl),
             None,
-            Some(&mut old_descriptor),
+            Some(&raw mut old_descriptor),
         )
     };
     win32_to_result(err)?;
@@ -1528,12 +1523,13 @@ fn set_acl(
     ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
 
     let mut new_acl = std::ptr::null_mut();
-    let err =
-        unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    let err = unsafe {
+        SetEntriesInAclW(Some(&[ea]), Some(old_acl), &raw mut new_acl)
+    };
     win32_to_result(err)?;
 
     if new_acl.is_null() {
-        return Err(Error::new(ErrorKind::Other, "new acl was null").into());
+        return Err(Error::other("new acl was null").into());
     }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl as *mut _))) };
@@ -1617,8 +1613,8 @@ fn apply_new_acl_to_path_non_recursive(
     unsafe {
         GetSecurityDescriptorControl(
             old_descriptor,
-            &mut old_control,
-            &mut revision,
+            &raw mut old_control,
+            &raw mut revision,
         )?;
     }
     let preserved = SE_DACL_AUTO_INHERITED | SE_DACL_PROTECTED;
@@ -1827,9 +1823,9 @@ fn remove_from_acl_file_inner(
             DACL_SECURITY_INFORMATION,
             None,
             None,
-            Some(&mut old_acl),
+            Some(&raw mut old_acl),
             None,
-            Some(&mut old_descriptor),
+            Some(&raw mut old_descriptor),
         )
     };
     win32_to_result(err)?;
@@ -1847,12 +1843,13 @@ fn remove_from_acl_file_inner(
     ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
 
     let mut new_acl = std::ptr::null_mut();
-    let err =
-        unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    let err = unsafe {
+        SetEntriesInAclW(Some(&[ea]), Some(old_acl), &raw mut new_acl)
+    };
     win32_to_result(err)?;
 
     if new_acl.is_null() {
-        return Err(Error::new(ErrorKind::Other, "new acl was null").into());
+        return Err(Error::other("new acl was null").into());
     }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl.cast()))) };
@@ -1897,9 +1894,9 @@ fn remove_from_acl_registry_inner(
             DACL_SECURITY_INFORMATION,
             None,
             None,
-            Some(&mut old_acl),
+            Some(&raw mut old_acl),
             None,
-            &mut old_descriptor,
+            &raw mut old_descriptor,
         )
     };
     win32_to_result(err)?;
@@ -1917,12 +1914,13 @@ fn remove_from_acl_registry_inner(
     ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
 
     let mut new_acl = std::ptr::null_mut();
-    let err =
-        unsafe { SetEntriesInAclW(Some(&[ea]), Some(old_acl), &mut new_acl) };
+    let err = unsafe {
+        SetEntriesInAclW(Some(&[ea]), Some(old_acl), &raw mut new_acl)
+    };
     win32_to_result(err)?;
 
     if new_acl.is_null() {
-        return Err(Error::new(ErrorKind::Other, "new acl was null").into());
+        return Err(Error::other("new acl was null").into());
     }
     scopeguard::defer! {
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(new_acl.cast()))) };
@@ -1964,8 +1962,8 @@ fn acl_eq(
     for i in 0..first.AceCount {
         let mut first_ace_ptr = std::ptr::null_mut();
         let mut second_ace_ptr = std::ptr::null_mut();
-        unsafe { GetAce(first, i as u32, &mut first_ace_ptr)? };
-        unsafe { GetAce(second, i as u32, &mut second_ace_ptr)? };
+        unsafe { GetAce(first, i as u32, &raw mut first_ace_ptr)? };
+        unsafe { GetAce(second, i as u32, &raw mut second_ace_ptr)? };
 
         if first_ace_ptr.is_null() && second_ace_ptr.is_null() {
             continue;
@@ -2053,14 +2051,13 @@ pub fn run_helper(
     }
 
     for path in std::env::split_paths(remove_paths.as_os_str()) {
-        if !path.as_os_str().is_empty() {
-            if let Err(err) =
+        if !path.as_os_str().is_empty()
+            && let Err(err) =
                 remove_from_acl(&psid, &path, SE_FILE_OBJECT, true)
-            {
-                tracing::warn!(
-                    "unable to revoke sandbox access from {path:?}: {err:#}"
-                );
-            }
+        {
+            tracing::warn!(
+                "unable to revoke sandbox access from {path:?}: {err:#}"
+            );
         }
     }
     apply_acl_paths(

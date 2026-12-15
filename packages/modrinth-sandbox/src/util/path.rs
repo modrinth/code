@@ -15,7 +15,7 @@ pub fn resolve_path(path: &Path) -> Result<PathBuf> {
         let encoded_bytes = path.as_os_str().as_encoded_bytes();
         if let Some(rest) = encoded_bytes.strip_prefix(b"\\\\?\\") {
             return Ok(PathBuf::from(unsafe {
-                std::ffi::OsStr::from_encoded_bytes_unchecked(&rest)
+                std::ffi::OsStr::from_encoded_bytes_unchecked(rest)
             }));
         }
     }

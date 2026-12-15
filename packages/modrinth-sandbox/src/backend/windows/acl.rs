@@ -235,7 +235,7 @@ impl AppliedAclLedger {
         let (key, _) =
             RegKey::predef(HKEY_CURRENT_USER).create_subkey(key_path)?;
         let mutex_name =
-            to_wide(&format!(r"Global\MinecraftSandboxAclLedger-{sid}"));
+            to_wide(format!(r"Global\MinecraftSandboxAclLedger-{sid}"));
         Ok(Self { key, mutex_name })
     }
 
@@ -507,18 +507,18 @@ fn process_creation_time(handle: HANDLE) -> Result<u64> {
     unsafe {
         GetProcessTimes(
             handle,
-            &mut creation,
-            &mut exit,
-            &mut kernel,
-            &mut user,
+            &raw mut creation,
+            &raw mut exit,
+            &raw mut kernel,
+            &raw mut user,
         )?;
     }
     Ok((u64::from(creation.dwHighDateTime) << 32)
         | u64::from(creation.dwLowDateTime))
 }
 
-fn effective_union<'a>(
-    state: &'a RegistryState,
+fn effective_union(
+    state: &RegistryState,
     include_instance: impl Fn(&Instance) -> bool,
 ) -> Vec<Grant> {
     normalize_grants(

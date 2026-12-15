@@ -949,11 +949,7 @@ fn create_drop_data(files: &[PathBuf], point: POINT) -> Result<HGLOBAL> {
 }
 
 fn encode_path_list(paths: &[PathBuf]) -> Vec<u16> {
-    paths
-        .iter()
-        .flat_map(|path| to_wide(path))
-        .chain([0])
-        .collect()
+    paths.iter().flat_map(to_wide).chain([0]).collect()
 }
 
 fn ensure_process_medium_integrity(process_id: u32) -> Result<()> {

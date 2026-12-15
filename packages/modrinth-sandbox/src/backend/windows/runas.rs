@@ -27,7 +27,7 @@ pub fn spawn(
     sei.nShow = windows::Win32::UI::WindowsAndMessaging::SW_HIDE.0;
 
     unsafe {
-        windows::Win32::UI::Shell::ShellExecuteExW(&mut sei)?;
+        windows::Win32::UI::Shell::ShellExecuteExW(&raw mut sei)?;
     }
 
     if sei.hProcess.is_invalid() {

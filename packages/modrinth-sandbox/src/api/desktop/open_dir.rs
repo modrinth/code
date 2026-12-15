@@ -63,7 +63,7 @@ pub async fn open_dir(path: PathBuf, select: bool) {
                 sei.nShow =
                     windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL.0;
 
-                windows::Win32::UI::Shell::ShellExecuteExW(&mut sei)
+                windows::Win32::UI::Shell::ShellExecuteExW(&raw mut sei)
             }
         })
         .await;
