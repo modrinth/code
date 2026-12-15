@@ -3,6 +3,7 @@
 		class="project-review-columns"
 		:orientation="Orientation.HORIZONTAL"
 		:proportional-layout="false"
+		:components="components"
 		@ready="onColumnsReady"
 	/>
 </template>
@@ -14,7 +15,10 @@ import ProjectReviewCenter from './center.vue'
 import { injectProjectReviewContext } from './context'
 import ProjectReviewPanel from './panel.vue'
 
-defineOptions({ components: { ProjectReviewCenter, ProjectReviewPanel } })
+const components = {
+	ProjectReviewCenter,
+	ProjectReviewPanel,
+}
 
 const { onColumnsReady } = injectProjectReviewContext()
 </script>

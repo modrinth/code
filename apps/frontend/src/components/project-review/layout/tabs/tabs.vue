@@ -6,10 +6,12 @@
 			dnd-strategy="html5"
 			disable-tabs-overflow-list
 			disable-floating-groups
-			default-tab-component="ProjectReviewTab"
-			watermark-component="ProjectReviewEmptyPopout"
-			prefix-header-actions-component="ProjectReviewLeftControl"
-			right-header-actions-component="ProjectReviewRightControl"
+			:components="components"
+			:tab-components="tabComponents"
+			:default-tab-component="ProjectReviewTab"
+			:watermark-component="ProjectReviewEmptyPopout"
+			:prefix-header-actions-component="ProjectReviewLeftControl"
+			:right-header-actions-component="ProjectReviewRightControl"
 			@ready="onTabsReady"
 		/>
 	</div>
@@ -25,16 +27,10 @@ import ProjectReviewEmptyPopout from '../empty-popout.vue'
 import ProjectReviewPanel from '../panel.vue'
 import ProjectReviewTab from './tab.vue'
 
-defineOptions({
-	components: {
-		ProjectReviewEmptyPopout,
-		ProjectReviewLeftControl,
-		ProjectReviewPanel,
-		ProjectReviewRightControl,
-		ProjectReviewTab,
-	},
-	inheritAttrs: false,
-})
+defineOptions({ inheritAttrs: false })
+
+const components = { ProjectReviewPanel }
+const tabComponents = { ProjectReviewTab }
 
 const { onTabsReady } = injectProjectReviewContext()
 const theme: DockviewTheme = {
