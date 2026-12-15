@@ -153,7 +153,7 @@ const messages = defineMessages({
 		margin: 0;
 	}
 
-	* + p {
+	& * + p {
 		margin-top: 0.5rem;
 	}
 
@@ -161,11 +161,11 @@ const messages = defineMessages({
 		margin-top: 0.5rem;
 	}
 
-	* + h3 {
+	& * + h3 {
 		margin-top: 0.75rem;
 	}
 
-	* + li {
+	& * + li {
 		margin-top: 0.5rem;
 	}
 

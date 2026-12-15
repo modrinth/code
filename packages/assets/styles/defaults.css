@@ -14,6 +14,11 @@ img {
 	border-style: solid;
 }
 
+hr {
+	border-top-width: 1px;
+	border-color: var(--color-divider);
+}
+
 body {
 	/* Defaults */
 	background-color: var(--color-bg);

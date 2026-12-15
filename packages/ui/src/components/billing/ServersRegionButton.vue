@@ -57,7 +57,7 @@ function setRegion() {
 	>
 		<img
 			v-if="flag"
-			class="aspect-[16/10] max-w-16 w-full object-cover rounded-md border-1"
+			class="aspect-[16/10] max-w-16 w-full object-cover rounded-md border-[3px]"
 			:class="[
 				isCurrentRegion ? 'border-brand' : 'border-button-border',
 				{ 'saturate-[0.25]': outOfStock },

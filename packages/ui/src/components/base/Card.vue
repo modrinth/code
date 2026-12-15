@@ -46,7 +46,7 @@ function toggleCollapsed() {
 .header {
 	display: flex;
 
-	:deep(h1, h2, h3, h4) {
+	& :deep(h1, h2, h3, h4) {
 		margin-block: 0;
 	}
 

@@ -189,8 +189,8 @@ onMounted(() => {
 
 <style scoped>
 .page {
-	> *:not(.full-width-bg),
-	> .full-width-bg > * {
+	& > *:not(.full-width-bg),
+	& > .full-width-bg > * {
 		max-width: 56rem;
 		margin-inline: auto;
 	}

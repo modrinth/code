@@ -1168,7 +1168,7 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 	width: 1rem;
 	margin-right: -1rem;
 
-	:deep(svg) {
+	& :deep(svg) {
 		color: var(--color-contrast);
 	}
 }

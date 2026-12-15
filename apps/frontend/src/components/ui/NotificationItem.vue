@@ -617,7 +617,7 @@ function getLoaderCategories(ver) {
 	h2,
 	h3,
 	h4,
-	:deep(p) {
+	& :deep(p) {
 		margin: 0 !important;
 	}
 
@@ -667,7 +667,7 @@ function getLoaderCategories(ver) {
 				.version-info {
 					display: contents;
 
-					:deep(span) {
+					& :deep(span) {
 						color: var(--color-text);
 					}
 

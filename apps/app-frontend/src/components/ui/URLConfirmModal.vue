@@ -105,7 +105,7 @@ async function install() {
 	background-color: var(--color-bg);
 	width: 100%;
 
-	:deep(.badge) {
+	& :deep(.badge) {
 		border: 1px solid var(--color-raised-bg);
 		background-color: var(--color-accent-contrast);
 	}

@@ -2325,7 +2325,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	position: relative;
 	z-index: 2;
 
-	> :deep(*) {
+	& > :deep(*) {
 		flex-shrink: 0;
 	}
 }
@@ -2364,8 +2364,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		box-shadow: none;
 	}
 
-	*,
-	:deep(*) {
+	& *,
+	& :deep(*) {
 		box-shadow: none !important;
 		--tw-drop-shadow:;
 	}

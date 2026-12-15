@@ -27,7 +27,7 @@ defineProps<{
 	flex-wrap: wrap;
 	gap: var(--gap-sm);
 
-	:deep(span) {
+	& :deep(span) {
 		display: flex;
 		flex-direction: row;
 		align-items: center;

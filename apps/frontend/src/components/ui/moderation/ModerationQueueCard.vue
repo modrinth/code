@@ -6,7 +6,7 @@
 					<Avatar
 						:src="queueEntry.project.icon_url"
 						size="4rem"
-						class="rounded-2xl border border-surface-5 bg-surface-4 !shadow-none"
+						class="rounded-2xl bg-surface-4 !shadow-none"
 					/>
 				</NuxtLink>
 				<div class="flex flex-col gap-1.5">
@@ -70,7 +70,7 @@
 								:src="queueEntry.ownership.icon_url"
 								size="1.5rem"
 								:circle="queueEntry.ownership.kind === 'user'"
-								class="border border-surface-5 bg-surface-4 !shadow-none"
+								class="bg-surface-4 !shadow-none"
 							/>
 							{{ queueEntry.ownership.name }}
 						</NuxtLink>

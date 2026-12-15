@@ -382,7 +382,7 @@ function hash(str: string): number {
 		align-items: center;
 		justify-content: center;
 
-		:deep(svg) {
+		& :deep(svg) {
 			width: calc(0.6 * var(--_override-size, var(--_size)));
 			height: calc(0.6 * var(--_override-size, var(--_size)));
 		}

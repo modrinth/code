@@ -986,7 +986,7 @@ const creatorFeatureMessages = defineMessages({
 						margin-bottom: 1rem;
 						gap: 0.5rem;
 
-						:deep(.selected) {
+						& :deep(.selected) {
 							border: 1px solid var(--surface-5);
 							box-shadow: none;
 						}
@@ -1003,7 +1003,7 @@ const creatorFeatureMessages = defineMessages({
 						flex-direction: column;
 						gap: 1rem;
 
-						:deep(.grid-project-card-list) {
+						& :deep(.grid-project-card-list) {
 							position: relative;
 							isolation: isolate;
 							background-color: var(--landing-card-bg);
@@ -1033,13 +1033,13 @@ const creatorFeatureMessages = defineMessages({
 						}
 
 						@media screen and (max-width: 450px) {
-							> :nth-child(n + 2) {
+							& > :nth-child(n + 2) {
 								display: none;
 							}
 						}
 
 						@media screen and (max-width: 500px) {
-							> :nth-child(n + 3) {
+							& > :nth-child(n + 3) {
 								display: none;
 							}
 						}

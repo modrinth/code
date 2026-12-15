@@ -2677,7 +2677,7 @@ provideProjectPageContext({
 		width: fit-content;
 		height: fit-content;
 
-		> * {
+		& > * {
 			position: absolute;
 			scale: 1;
 			transition: all 0.2s ease-out;

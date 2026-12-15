@@ -198,7 +198,7 @@ function setInterval(newInterval: ServerBillingInterval) {
 		>
 			<img
 				v-if="flag"
-				class="aspect-[16/10] max-w-12 w-full object-cover rounded-md border-1 border-button-border"
+				class="aspect-[16/10] max-w-12 w-full object-cover rounded-md border-[3px] border-button-border"
 				:src="flag"
 				alt=""
 				aria-hidden="true"

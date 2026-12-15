@@ -239,7 +239,7 @@ function buildProjectHref(path) {
 }
 
 .filter-checkbox {
-	:deep(.checkbox) {
+	& :deep(.checkbox) {
 		border: none;
 	}
 }

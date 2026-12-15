@@ -1611,12 +1611,12 @@ useSeoMeta({
 						height: 2rem;
 						z-index: 0;
 
-						:deep(svg) {
+						& :deep(svg) {
 							width: 2rem;
 							height: 2rem;
 						}
 
-						:deep(path) {
+						& :deep(path) {
 							fill: var(--color-accent-contrast) !important;
 						}
 					}
@@ -2136,7 +2136,7 @@ useSeoMeta({
 				}
 			}
 
-			:deep(.animated-dropdown) {
+			& :deep(.animated-dropdown) {
 				color: var(--color-brand);
 				width: 16rem;
 				white-space: nowrap;
@@ -2190,12 +2190,12 @@ useSeoMeta({
 		margin: auto;
 		height: 3.5rem;
 
-		:deep(svg) {
+		& :deep(svg) {
 			width: 3.5rem;
 			height: 3.5rem;
 		}
 
-		:deep(.rotate) {
+		& :deep(.rotate) {
 			animation: none !important;
 		}
 	}
@@ -2384,7 +2384,10 @@ useSeoMeta({
 		background-size: cover;
 	}
 
-	.base-circle {
+	.base-circle,
+	.first-circle,
+	.second-circle,
+	.third-circle {
 		border: 1px solid rgba(168, 177, 221, 0.25) !important;
 	}
 

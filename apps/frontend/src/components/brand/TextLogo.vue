@@ -81,12 +81,14 @@ const api = computed(() => {
 		transform-box: fill-box;
 		animation-fill-mode: forwards;
 		transition: transform 2s ease-in-out;
-		&--large {
-			animation: spin 1s ease-in-out infinite forwards;
-		}
-		&--small {
-			animation: spin 2s ease-in-out infinite reverse;
-		}
+	}
+
+	.ring--large {
+		animation: spin 1s ease-in-out infinite forwards;
+	}
+
+	.ring--small {
+		animation: spin 2s ease-in-out infinite reverse;
 	}
 }
 

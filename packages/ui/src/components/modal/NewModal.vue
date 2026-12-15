@@ -952,7 +952,7 @@ defineOptions({
 		&.changing-stage {
 			transition: none;
 
-			> * {
+			& > * {
 				opacity: 0;
 			}
 		}
