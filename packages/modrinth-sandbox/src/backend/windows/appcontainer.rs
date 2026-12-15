@@ -296,6 +296,9 @@ fn spawn(
         std::fs::create_dir_all(path)
             .with_context(|| anyhow!("creating directory {path:?}"))?;
     }
+    if let Some(working_directory) = &command.working_directory {
+        _ = std::fs::create_dir_all(&working_directory);
+    }
 
     {
         // This code attempts to links files from $HOME and $LOCALAPPDATA.
@@ -308,7 +311,8 @@ fn spawn(
         let working_directory = command
             .working_directory
             .clone()
-            .or_else(|| std::env::current_dir().ok());
+            .or_else(|| std::env::current_dir().ok())
+            .and_then(|path| path.canonicalize().ok());
         let canonicalized_paths = path_set
             .iter_both()
             .flat_map(|path| path.canonicalize().ok())
