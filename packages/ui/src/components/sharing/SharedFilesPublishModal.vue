@@ -55,7 +55,7 @@
 		<div v-show="activeTab === 'files'">
 			<div
 				ref="fileTreeContainer"
-				class="max-h-[clamp(120px,calc(100vh-470px),336px)] overflow-y-auto border-0 border-y border-solid border-surface-5"
+				class="max-h-[clamp(120px,calc(100vh-470px),336px)] overflow-y-auto border-0 border-y border-surface-5"
 				:inert="disabled"
 			>
 				<FileTreeSelect

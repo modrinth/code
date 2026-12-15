@@ -310,7 +310,7 @@ const visibleDependents = ref<ContentDependencyWarningDependent[]>(props.depende
 const visibleItemType = ref(props.itemType)
 const disableDependentsAfterDeleting = ref(false)
 const buttonsDisabled = ref(false)
-const modalContentCardClasses = 'rounded-xl border border-solid border-surface-5 p-4 !bg-surface-2'
+const modalContentCardClasses = 'rounded-xl border border-surface-5 p-4 !bg-surface-2'
 const {
 	showTopFade: showDeletingTopFade,
 	showBottomFade: showDeletingBottomFade,

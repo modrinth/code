@@ -36,7 +36,7 @@
 						}}</span>
 						<span
 							v-if="memberStatusLabel"
-							class="inline-flex h-6 shrink-0 items-center rounded-full border border-solid px-2 py-1 text-sm font-medium leading-none"
+							class="inline-flex h-6 shrink-0 items-center rounded-full border px-2 py-1 text-sm font-medium leading-none"
 							:class="memberStatusClasses"
 						>
 							{{ memberStatusLabel }}

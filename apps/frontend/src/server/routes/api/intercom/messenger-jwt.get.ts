@@ -1,5 +1,14 @@
 import { type Labrinth, ModrinthApiError } from '@modrinth/api-client'
+import {
+	createError,
+	defineEventHandler,
+	getCookie,
+	getQuery,
+	getRequestHeader,
+	setHeader,
+} from 'h3'
 import { SignJWT } from 'jose'
+import { useRuntimeConfig } from 'nitropack/runtime'
 
 import { readEnv } from '~/helpers/env'
 import { useServerModrinthClient } from '~/server/utils/api-client'

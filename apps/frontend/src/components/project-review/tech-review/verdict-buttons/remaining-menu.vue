@@ -179,7 +179,7 @@ function select(fileKey: string) {
 		<template #popper>
 			<section
 				aria-label="Remaining traces"
-				class="review-scrollbars flex w-[500px] max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-xl border border-solid border-surface-5 bg-surface-2 p-1.5 shadow-2xl"
+				class="review-scrollbars flex w-[500px] max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-xl border border-surface-5 bg-surface-2 p-1.5 shadow-2xl"
 			>
 				<Input
 					v-model="search"

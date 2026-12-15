@@ -89,7 +89,7 @@ const messages = defineMessages({
 
 <template>
 	<div
-		class="app-sidebar mt-px relative flex h-[calc(100vh-var(--top-bar-height))] w-[300px] shrink-0 flex-col overflow-visible border-0 border-l-[1px] border-solid border-[--brand-gradient-border] before:pointer-events-none before:absolute before:inset-y-0 before:-left-8 before:w-8 before:content-['']"
+		class="app-sidebar mt-px relative flex h-[calc(100vh-var(--top-bar-height))] w-[300px] shrink-0 flex-col overflow-visible border-0 border-l border-[--brand-gradient-border] before:pointer-events-none before:absolute before:inset-y-0 before:-left-8 before:w-8 before:content-['']"
 		:class="{
 			'before:shadow-[-15px_0_15px_-15px_rgba(0,0,0,0.1)_inset]': appTheme.advancedRendering,
 		}"
@@ -114,7 +114,7 @@ const messages = defineMessages({
 				<div class="sidebar-default-content hidden" :class="{ 'sidebar-enabled': visible }">
 					<div
 						v-show="hasLoggedIntoMinecraft"
-						class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid"
+						class="p-4 border-0 border-b border-[--brand-gradient-border]"
 					>
 						<h3 class="text-base text-primary font-medium m-0">
 							{{ formatMessage(messages.playingAs) }}
@@ -125,7 +125,7 @@ const messages = defineMessages({
 					</div>
 					<div
 						v-show="showFriendsList"
-						class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid"
+						class="p-4 border-0 border-b border-[--brand-gradient-border]"
 					>
 						<Suspense>
 							<FriendsList
@@ -135,9 +135,7 @@ const messages = defineMessages({
 							/>
 						</Suspense>
 					</div>
-					<PrideFundraiserBanner
-						class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid"
-					/>
+					<PrideFundraiserBanner class="p-4 border-0 border-b border-[--brand-gradient-border]" />
 					<NewsSidebar :style="promotionPaddingStyle" />
 				</div>
 			</div>

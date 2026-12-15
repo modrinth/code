@@ -232,7 +232,7 @@ onBeforeUnmount(() => clearTimeout(copiedResetTimeout))
 				/>
 			</div>
 		</div>
-		<div class="border-0 border-t border-solid border-surface-5 pt-6">
+		<div class="border-0 border-t border-surface-5 pt-6">
 			<div
 				class="transition-opacity"
 				:class="{ 'opacity-60': disabled || !sandboxed }"

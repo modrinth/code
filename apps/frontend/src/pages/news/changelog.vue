@@ -21,7 +21,7 @@ useSeoMeta({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .page {
 	padding: 1rem;
 	margin-left: auto;

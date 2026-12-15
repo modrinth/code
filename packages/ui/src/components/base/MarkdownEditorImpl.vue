@@ -39,11 +39,7 @@
 				<span class="label__description"></span>
 			</span>
 			<div class="markdown-body-wrapper">
-				<div
-					style="width: 100%"
-					class="markdown-body"
-					v-html="renderHighlightedString(linkMarkdown)"
-				/>
+				<MarkdownBody style="width: 100%" :markdown="linkMarkdown" />
 			</div>
 			<div class="flex gap-2 justify-end mt-4">
 				<Button type="outlined" @click="() => linkModal?.hide()">
@@ -135,11 +131,7 @@
 				<span class="label__description"></span>
 			</span>
 			<div class="markdown-body-wrapper">
-				<div
-					style="width: 100%"
-					class="markdown-body"
-					v-html="renderHighlightedString(imageMarkdown)"
-				/>
+				<MarkdownBody style="width: 100%" :markdown="imageMarkdown" />
 			</div>
 			<div class="flex gap-2 justify-end mt-4">
 				<Button type="outlined" @click="() => imageModal?.hide()">
@@ -193,11 +185,7 @@
 			</span>
 
 			<div class="markdown-body-wrapper">
-				<div
-					style="width: 100%"
-					class="markdown-body"
-					v-html="renderHighlightedString(videoMarkdown)"
-				/>
+				<MarkdownBody style="width: 100%" :markdown="videoMarkdown" />
 			</div>
 			<div class="flex gap-2 justify-end mt-4">
 				<Button type="outlined" @click="() => videoModal?.hide()">
@@ -290,18 +278,25 @@
 		<div v-if="previewMode">
 			<div class="markdown-body-wrapper">
 				<slot v-if="!currentValue?.trim()" name="empty-preview" />
-				<div
+				<MarkdownBody
+					v-else-if="!$slots.preview"
 					style="width: 100%"
 					:style="{
 						maxHeight: props.maxHeight ? `${props.maxHeight}px` : 'unset',
 						overflowY: 'auto',
 					}"
-					class="markdown-body"
+					:markdown="currentValue ?? ''"
+				/>
+				<MarkdownBody
+					v-else
+					style="width: 100%"
+					:style="{
+						maxHeight: props.maxHeight ? `${props.maxHeight}px` : 'unset',
+						overflowY: 'auto',
+					}"
 				>
-					<slot name="preview" :value="currentValue ?? ''">
-						<div v-html="renderHighlightedString(currentValue ?? '')" />
-					</slot>
-				</div>
+					<slot name="preview" :value="currentValue ?? ''" />
+				</MarkdownBody>
 			</div>
 		</div>
 	</div>
@@ -335,7 +330,6 @@ import {
 	YouTubeIcon,
 } from '@modrinth/assets'
 import { markdownCommands, modrinthMarkdownEditorKeymap } from '@modrinth/utils/codemirror'
-import { renderHighlightedString } from '@modrinth/utils/highlightjs/index'
 import {
 	type Component,
 	computed,
@@ -360,6 +354,7 @@ import FileInput from './FileInput.vue'
 import Input from './inputs/Input.vue'
 import InputFrame from './inputs/InputFrame.vue'
 import IntlFormatted from './IntlFormatted.vue'
+import MarkdownBody from './MarkdownBody.vue'
 import Toggle from './Toggle.vue'
 
 const { formatMessage } = useVIntl()
@@ -1135,7 +1130,7 @@ function openVideoModal() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .file-input {
 	width: 100%;
 	padding: 1.5rem;
@@ -1286,15 +1281,6 @@ function openVideoModal() {
 	justify-content: space-between;
 	gap: var(--gap-xs);
 	padding-bottom: var(--gap-xs);
-
-	.btn {
-		width: 100%;
-		padding-left: 2.5rem;
-		min-height: 4rem;
-		display: flex;
-		align-items: center;
-		justify-content: start;
-	}
 }
 
 .cm-disabled {

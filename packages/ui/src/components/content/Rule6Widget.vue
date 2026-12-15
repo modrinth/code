@@ -1,5 +1,5 @@
 <template>
-	<div id="rule-6" class="card-surface markdown-body p-4">
+	<MarkdownBody id="rule-6" class="card-surface p-4">
 		<nuxt-link to="/legal/rules#generative-ai" target="_blank">
 			<h2 class="!mt-0">6. Usage of Generative "AI"</h2>
 		</nuxt-link>
@@ -36,8 +36,13 @@
 				of AI output.
 			</li>
 		</ol>
-	</div>
+	</MarkdownBody>
 </template>
+
+<script setup lang="ts">
+import MarkdownBody from '../base/MarkdownBody.vue'
+</script>
+
 <style scoped>
 .markdown-body h2 {
 	@apply mb-3 mt-5 pb-1 pt-0 text-xl font-semibold text-contrast;

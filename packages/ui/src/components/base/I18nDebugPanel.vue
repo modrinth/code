@@ -246,7 +246,7 @@ const listMaxHeight = computed(() => `${panelHeight.value - 120}px`)
 			<div
 				v-if="debugContext?.panelOpen.value"
 				tabindex="-1"
-				class="i18n-debug-panel fixed z-[9998] flex flex-col overflow-hidden rounded-xl border-2 border-solid border-surface-5 bg-surface-2 shadow-2xl outline-none"
+				class="i18n-debug-panel fixed z-[9998] flex flex-col overflow-hidden rounded-xl border-2 border-surface-5 bg-surface-2 shadow-2xl outline-none"
 				:class="{
 					'cursor-grabbing': isDragging,
 					'select-none': isDragging || isResizing,

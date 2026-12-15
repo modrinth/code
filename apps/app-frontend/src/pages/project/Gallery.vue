@@ -69,7 +69,7 @@ const expandImage = (index) => {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .gallery {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));

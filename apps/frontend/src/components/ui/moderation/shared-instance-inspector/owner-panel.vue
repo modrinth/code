@@ -275,7 +275,7 @@ async function toggleLock() {
 							</template>
 						</div>
 
-						<div class="flex flex-col gap-1 border-0 border-t border-solid border-surface-4 p-4">
+						<div class="flex flex-col gap-1 border-0 border-t border-surface-4 p-4">
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<span class="font-semibold text-contrast">Restrictions</span>
 								<span
@@ -301,7 +301,7 @@ async function toggleLock() {
 							</template>
 						</div>
 
-						<div class="flex flex-col gap-1 border-0 border-t border-solid border-surface-4 p-4">
+						<div class="flex flex-col gap-1 border-0 border-t border-surface-4 p-4">
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<span class="font-semibold text-contrast">Shared instances</span>
 								<span

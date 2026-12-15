@@ -18,9 +18,7 @@
 			class="inline-flex shrink-0 items-center justify-center"
 			:class="[
 				stackSecondary ? 'row-span-2 self-center' : 'mr-1',
-				entity.icon
-					? 'size-7 rounded-lg border border-solid border-surface-5 bg-surface-4 text-secondary'
-					: '',
+				entity.icon ? 'size-7 rounded-lg border border-surface-5 bg-surface-4 text-secondary' : '',
 			]"
 		>
 			<Avatar
@@ -32,7 +30,7 @@
 				raised
 				:tint-by="entity.label || entity.id"
 				:circle="entity.iconShape === 'circle'"
-				class="inline-flex shrink-0 border border-solid border-surface-5"
+				class="inline-flex shrink-0 border border-surface-5"
 				:class="entity.iconShape === 'circle' ? '!rounded-full' : '!rounded-lg'"
 			/>
 			<component :is="entity.icon" v-else class="size-4" />

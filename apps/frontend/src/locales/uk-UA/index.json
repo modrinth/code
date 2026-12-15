@@ -4421,51 +4421,6 @@
   "project.settings.editing-project": {
     "message": "Редагування проєкту"
   },
-  "project.settings.general.name.description": {
-    "message": "Уникайте префіксів, суфіксів, вставних речень або додаткових описів — вписуйте лише ім’я проєкту."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "наприклад, Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "наприклад, Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "наприклад, «Better than Caving»"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "наприклад, Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "наприклад, Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Назва"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Підсумуйте свій проєкт одним реченням."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "наприклад, «Змінено ігровий процес, щоб він був зациклений навколо Незеру.»"
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "наприклад, «Додає будівельне спорядження, що можна носити.»"
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "наприклад, «Додає реалістичність до механік будування шахт.»"
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "наприклад, «Покращує зв’язок порталів Нижнього світу між собою.»"
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "Наприклад, «Adds powerful boss versions of the normal mobs to encounter in the night»."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Слоган"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Усі права захищено/Без ліцензії"
   },

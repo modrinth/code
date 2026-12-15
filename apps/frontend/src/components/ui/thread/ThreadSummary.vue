@@ -93,7 +93,7 @@ const displayMessages = computed(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .thread-summary {
 	display: flex;
 	flex-direction: column;

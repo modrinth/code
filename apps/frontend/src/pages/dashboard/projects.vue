@@ -273,7 +273,7 @@
 						v-for="(project, index) in visibleSelectedProjects"
 						:key="project.id"
 						v-tooltip="project.title"
-						class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4"
+						class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-surface-3 bg-surface-4"
 						:style="{
 							left: `${index * SELECTED_PROJECT_ICON_STACK_OFFSET}px`,
 							zIndex: visibleSelectedProjects.length - index,
@@ -289,7 +289,7 @@
 					</div>
 					<div
 						v-if="selectedProjectOverflowCount > 0"
-						class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
+						class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
 						:style="{
 							left: `${visibleSelectedProjects.length * SELECTED_PROJECT_ICON_STACK_OFFSET}px`,
 							zIndex: 0,
@@ -754,7 +754,7 @@ if (user.value?.projects) {
 	})
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .project-name-cell {
 	display: flex;
 	min-width: 0;

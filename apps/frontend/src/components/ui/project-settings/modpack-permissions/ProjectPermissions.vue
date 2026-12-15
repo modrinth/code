@@ -525,7 +525,11 @@ function dismissInfoBanner() {
 	>
 		<IntlFormatted :message-id="messages.infoBannerDescription">
 			<template #link="{ children }">
-				<nuxt-link class="text-link" to="/news/article/modpack-permissions/" target="_blank">
+				<nuxt-link
+					class="text-link hover:underline"
+					to="/news/article/modpack-permissions/"
+					target="_blank"
+				>
 					<component :is="() => children" />
 				</nuxt-link>
 			</template>

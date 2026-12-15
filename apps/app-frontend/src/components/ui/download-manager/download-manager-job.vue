@@ -113,11 +113,11 @@ const instanceLink = computed(() =>
 					:src="displayIcon"
 					size="36px"
 					no-shadow
-					class="!rounded-xl border border-solid border-surface-5"
+					class="!rounded-xl border border-surface-5"
 				/>
 				<div
 					v-else
-					class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-purple/10"
+					class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-surface-5 bg-purple/10"
 				>
 					<component
 						:is="

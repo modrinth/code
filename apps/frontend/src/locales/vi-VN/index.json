@@ -4079,51 +4079,6 @@
   "project.settings.editing-project": {
     "message": "Đang chỉnh sửa dự án {projectType}"
   },
-  "project.settings.general.name.description": {
-    "message": "Tránh dùng tiền tố, hậu tố, nội dung trong ngoặc hoặc mô tả bổ sung — chỉ sử dụng đúng tên thực của dự án."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "vd: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "vd: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "vd: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "vd: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "vd: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Tên"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Tóm tắt dự án của bạn trong không quá một câu."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "vd: Overhauls game progression to revolve around the Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "vd: Adds wearable construction gear."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "vd: Adds realistic mineshaft-building mechanics."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "vd: Improves how Nether portals link to each other."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "vd: Adds powerful boss versions of the normal mobs to encounter in the night."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Khẩu hiệu"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Bảo lưu mọi quyền/Không có giấy phép"
   },

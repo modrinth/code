@@ -62,7 +62,7 @@ const LEGACY_PRESETS: Record<string, string> = {
 const cssSize = computed(() => LEGACY_PRESETS[props.size] ?? props.size)
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .user-avatar {
 	--user-avatar-badge-size: calc(var(--_size) * 11 / 32);
 	--user-avatar-badge-gap: max(2px, calc(var(--_size) * 3 / 32));

@@ -4118,51 +4118,6 @@
   "project.settings.editing-project": {
     "message": "{projectType} project bewerken"
   },
-  "project.settings.general.name.description": {
-    "message": "Probeer voorvoegsels, achtervoegsels, tussenvoegsels en omschrijvingen te vermijden, alleen de echte naam."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "bijv. Nether Revisie 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "bijv. Bouwmachines"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "bijv. Beter dan grotten verkennen"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "bijv. Betere Portalen"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "bijv. Gevaarlijke Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Naam"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Vat jouw project samen in één zin."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "bijv. Herziening van de spelprogressie rondom de Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "bijv. Voegt draagbare bouwvakkers kleding toe."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "bijv. Voegt realistische mijnschacht-bouw mechanismes toe."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "bijv. Verbetert hoe Nether portalen naar elkaar linken."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "bijv. Voegt sterke boss versies toe van normale mobs die je in de nacht tegenkomt."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slagzin"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.monetization.description": {
     "message": "Projecten op Modrinth worden automatisch ingeschreven in het <rewards-program-link>Beloningen Programma</rewards-program-link>. Als je geen inkomsten wilt (of niet kunt verdienen om juridische redenen) van dit project, kun je het hier uitschakelen."
   },

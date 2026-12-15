@@ -25,7 +25,7 @@
 		<div
 			v-if="showInput"
 			ref="inputRef"
-			class="shrink-0 border-t border-solid border-b-0 border-x-0 border-surface-4 bg-surface-3 p-4"
+			class="shrink-0 border-t border-b-0 border-x-0 border-surface-4 bg-surface-3 p-4"
 		>
 			<Input
 				v-model="commandInput"

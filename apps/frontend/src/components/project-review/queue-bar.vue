@@ -1,5 +1,5 @@
 <template>
-	<footer class="shrink-0 border-0 border-t border-solid border-divider text-sm">
+	<footer class="shrink-0 border-0 border-t border-divider text-sm">
 		<div v-if="navigationError" role="alert" class="px-3 py-2 text-red">
 			Could not change projects. Please try again
 		</div>
@@ -201,7 +201,7 @@
 				<span v-if="config.public.hash === 'unknown'">unknown</span>
 				<AutoLink
 					v-else
-					class="text-link"
+					class="text-link hover:underline"
 					target="_blank"
 					:to="`https://github.com/${config.public.owner}/code/commit/${config.public.hash}`"
 				>
@@ -237,7 +237,7 @@ import {
 	type TabbedModalTab,
 	Tooltip,
 } from '@modrinth/ui'
-import { useNow } from '@vueuse/core'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import ModerationAppearance from '~/components/ui/moderation/settings/ModerationAppearance.vue'
@@ -354,7 +354,7 @@ const queueColumns = computed(() => {
 		},
 	]
 })
-const now = useNow({ interval: 1000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 1000) })
 const secondsSinceLastUpdate = computed(() =>
 	Math.ceil((now.value.getTime() - queue.currentQueue.lastUpdated.getTime()) / 1000),
 )

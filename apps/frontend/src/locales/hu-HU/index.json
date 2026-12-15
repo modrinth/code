@@ -4085,51 +4085,6 @@
   "project.settings.editing-project": {
     "message": "Projekt szerkesztése"
   },
-  "project.settings.general.name.description": {
-    "message": "Kerüld az előtagokat, utótagokat, zárójeleket vagy hozzáadott leírásokat – csak a projekt tényleges nevét használd."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "pl. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "pl. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "pl. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "pl. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "pl. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Név"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Összegezd projektedet legfeljebb egy mondatban."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "pl. Átalakítja a játék menetét, hogy az az Alvilág körül forogjon."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "pl. Hordható építőipari felszerelést ad hozzá."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "pl. Valósághű bányajárat-építő mehanikákat ad hozzá."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "pl. Javítja az alvilágportálok egymáshoz való kapcsolódását."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "pl. Hozzáadja a normál mobok erőteljes főellenségváltozatát, akikkel éjszaka találkozhatunk."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Címke sor"
-  },
-  "project.settings.general.url.title": {
-    "message": "Link"
-  },
   "project.settings.license.all-rights": {
     "message": "Minden jog fenntartva/Nincs licenc"
   },

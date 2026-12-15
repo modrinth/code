@@ -391,7 +391,7 @@ const routeMessages = [
 ]
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .main {
 	margin: var(--spacing-card-lg) auto;
 	width: calc(100% - 4rem);
@@ -447,7 +447,7 @@ const routeMessages = [
 		}
 	}
 
-	&__sad-bot {
+	.error-box__sad-bot {
 		--_bot-height: 112px;
 		position: absolute;
 		top: calc(-1 * var(--_bot-height));
@@ -461,7 +461,7 @@ const routeMessages = [
 		}
 	}
 
-	&__top-glow {
+	.error-box__top-glow {
 		width: 100%;
 		height: 1px;
 		background: linear-gradient(
@@ -477,18 +477,18 @@ const routeMessages = [
 		opacity: 0.4;
 	}
 
-	&__title {
+	.error-box__title {
 		font-size: 1.5rem;
 		font-weight: 600;
 		margin: 0;
 	}
 
-	&__subtitle {
+	.error-box__subtitle {
 		font-size: 1rem;
 		font-weight: 400;
 	}
 
-	&__body {
+	.error-box__body {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
@@ -498,11 +498,11 @@ const routeMessages = [
 		}
 	}
 
-	&__list-title {
+	.error-box__list-title {
 		font-weight: 600;
 	}
 
-	&__list {
+	.error-box__list {
 		margin: 0;
 		display: flex;
 		flex-direction: column;
@@ -514,7 +514,7 @@ const routeMessages = [
 		line-height: 1.5;
 	}
 
-	&__details {
+	.error-box__details {
 		display: flex;
 		flex-direction: column;
 		color: var(--color-secondary);
