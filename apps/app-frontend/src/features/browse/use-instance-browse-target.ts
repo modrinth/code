@@ -1,18 +1,18 @@
 import type { BrowseTarget, FilterValue, MessageDescriptor } from '@modrinth/ui'
 import { commonMessages, defineMessages, injectNotificationManager, useVIntl } from '@modrinth/ui'
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { useAppSettingsPatch } from '@/composables/use-app-settings-patch'
 import {
 	instanceDetailQueryOptions,
 	instanceLinkedProjectQueryOptions,
 } from '@/features/instances/queries'
 import { getInstanceIconUrl } from '@/helpers/instance'
-import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
 
 import { installedProjectIdsQueryOptions, settleQuery } from './queries'
 
@@ -59,6 +59,8 @@ export function useInstanceBrowseTarget({
 	const { handleError } = injectNotificationManager()
 	const route = useRoute()
 	const appSettings = useAppSettings()
+	const queryClient = useQueryClient()
+	const patchSettings = useAppSettingsPatch()
 
 	const instanceId = computed(() => String(route.query.i ?? ''))
 
@@ -90,26 +92,24 @@ export function useInstanceBrowseTarget({
 		if (error) handleError(error)
 	})
 
-	const newlyInstalled = ref<string[]>([])
-	const installedIds = computed(
-		() => new Set([...newlyInstalled.value, ...(installedIdsQuery.data.value ?? [])]),
-	)
+	const installedIds = computed(() => new Set(installedIdsQuery.data.value ?? []))
 
 	function markInstalled(projectIds: string[]) {
-		newlyInstalled.value = Array.from(new Set([...newlyInstalled.value, ...projectIds]))
+		queryClient.setQueryData<string[]>(
+			installedProjectIdsQueryOptions(instanceId.value, isFromWorlds.value).queryKey,
+			(ids) => Array.from(new Set([...(ids ?? []), ...projectIds])),
+		)
 	}
 
 	const hideInstalled = ref(route.query.ai === 'true')
 	const hideInstalledModpacks = computed({
 		get: () => appSettings.hideInstalledModpacks,
 		set: (value: boolean) => {
+			const previous = appSettings.hideInstalledModpacks
 			appSettings.hideInstalledModpacks = value
-			getSettings()
-				.then((settings) => {
-					settings.hide_installed_modpacks = value
-					return setSettings(settings)
-				})
-				.catch(handleError)
+			patchSettings({ hide_installed_modpacks: value }, () => {
+				appSettings.hideInstalledModpacks = previous
+			})
 		},
 	})
 
@@ -122,7 +122,6 @@ export function useInstanceBrowseTarget({
 	}
 
 	watch(instanceId, () => {
-		newlyInstalled.value = []
 		hiddenIdsInitialized.value = false
 		hideInstalled.value = route.query.ai === 'true'
 	})

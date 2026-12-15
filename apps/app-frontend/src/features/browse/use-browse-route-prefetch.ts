@@ -1,5 +1,9 @@
 import type { AbstractModrinthClient } from '@modrinth/api-client'
-import { serverDetailQueryOptions, serverDetailV1QueryOptions } from '@modrinth/ui'
+import {
+	serverDetailQueryOptions,
+	serverDetailV1QueryOptions,
+	serverInstalledContentQueryOptions,
+} from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'
 import { onScopeDispose } from 'vue'
 import { type RouteLocationNormalized, useRouter } from 'vue-router'
@@ -9,11 +13,7 @@ import {
 	instanceLinkedProjectQueryOptions,
 } from '@/features/instances/queries'
 
-import {
-	browseServerContentQueryOptions,
-	browseTagsQueryOptions,
-	installedProjectIdsQueryOptions,
-} from './queries'
+import { browseTagsQueryOptions, installedProjectIdsQueryOptions } from './queries'
 import { readQueryString } from './server-install-content'
 
 export function useBrowseRoutePrefetch(client: AbstractModrinthClient) {
@@ -45,7 +45,7 @@ export function useBrowseRoutePrefetch(client: AbstractModrinthClient) {
 		const worlds = server?.worlds ?? []
 		const worldId =
 			worldIdFromRoute ?? (worlds.find((world) => world.is_active) ?? worlds[0])?.id ?? null
-		if (worldId) await quietly(ensure(browseServerContentQueryOptions(client, serverId, worldId)))
+		if (worldId) await quietly(ensure(serverInstalledContentQueryOptions(client, serverId, worldId)))
 	}
 
 	async function prefetch(to: RouteLocationNormalized) {

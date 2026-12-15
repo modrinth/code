@@ -67,7 +67,7 @@ export function useManagedModpack({
 	const { addNotification } = injectNotificationManager()
 	const { openServerSettings } = injectServerSettingsModal()
 	const { worldId, beginInstallation } = injectModrinthServerContext()
-	const { contentQuery, modpackContentQuery, modpackAddons, prefetchModpackContent } = queries
+	const { contentQuery, modpackContentQuery, prefetchModpackContent } = queries
 	const { actionDisabled, isInstallingContent, setupBusyMessage } = busy
 
 	const modpackContentModal = ref<InstanceType<typeof ManagedContentModal>>()
@@ -193,7 +193,6 @@ export function useManagedModpack({
 	})
 
 	function showModpackContent(addons: Archon.Content.v1.Addon[]) {
-		modpackAddons.value = addons
 		modpackContentModal.value?.show(addons.map(toContentItem))
 	}
 
@@ -220,7 +219,6 @@ export function useManagedModpack({
 		() => modpackContentQuery.data.value?.addons,
 		(addons) => {
 			if (!isModpackContentModalOpen.value || !addons) return
-			modpackAddons.value = addons
 			modpackContentModal.value?.setItems(addons.map(toContentItem))
 		},
 	)

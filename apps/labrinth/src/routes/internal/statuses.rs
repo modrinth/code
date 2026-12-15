@@ -103,7 +103,7 @@ pub async fn ws_init(
             .await
             .internal_context("fetching friends from database")?;
 
-    let preferences = DBUserPreferences::get(user.id.into(), &***ro_pool)
+    let preferences = DBUserPreferences::get(user.id.into(), &**pool)
         .await
         .internal_context("fetching user preferences")?;
     let activity_hidden = UserPreferences::resolve(preferences)
@@ -541,8 +541,6 @@ pub async fn send_notification_to_user(
     Ok(())
 }
 
-/// Applies a change to a user's activity privacy to their sockets on this instance,
-/// publishing or withdrawing their status for friends
 pub async fn apply_activity_privacy(
     user_id: UserId,
     hidden: bool,

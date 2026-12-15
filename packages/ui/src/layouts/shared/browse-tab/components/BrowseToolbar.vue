@@ -276,7 +276,7 @@ const searchPlaceholder = computed(() =>
 				<IconButton
 					v-if="ctx.display"
 					v-tooltip="formatMessage(messages.changeDisplayMode)"
-					type="base"
+					type="outlined"
 					size="lg"
 					:label="formatMessage(messages.changeDisplayMode)"
 					@click="ctx.display.cycle()"

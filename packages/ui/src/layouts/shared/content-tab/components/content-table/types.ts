@@ -1,4 +1,4 @@
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 
 export type ContentTableAction = 'update' | 'switchVersion' | 'toggle' | 'remove'
 
@@ -15,7 +15,7 @@ export interface ContentTableSection {
 	collapsed?: boolean
 	droppable?: boolean
 	emptyLabel?: string
-	items: ContentCardTableItem[]
+	items: ContentTableItem[]
 }
 
 export type ContentTableLayout = 'wide' | 'compact' | 'stacked' | 'narrow'

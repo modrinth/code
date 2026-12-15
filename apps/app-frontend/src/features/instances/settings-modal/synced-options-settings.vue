@@ -239,7 +239,7 @@ const availableRows = rows.filter((row) => isSyncedOptionAvailable(row.option))
 const overviewQuery = useQuery(
 	computed(() => ({
 		networkMode: 'always' as const,
-		queryKey: ['instance-synced-options', instance.value.id],
+		queryKey: syncedOptionsKeys.instance(instance.value.id),
 		queryFn: () => get_synced_options_overview(instance.value.id),
 	})),
 )
@@ -359,7 +359,7 @@ function openGameSettings(): void {
 async function handleGameSettingsSaved(): Promise<void> {
 	await Promise.all([
 		queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-		queryClient.invalidateQueries({ queryKey: ['instance-synced-options'] }),
+		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instanceAll }),
 		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.initialized }),
 		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.gameSources }),
 	])
@@ -371,7 +371,7 @@ type SyncedOptionMutationVariables = {
 	resolution?: SyncedOptionJoinResolution
 }
 
-const mutationKey = ['instance-synced-options', 'set', instance.value.id] as const
+const mutationKey = syncedOptionsKeys.instanceSet(instance.value.id)
 const mutation = useMutation({
 	networkMode: 'always' as const,
 	mutationKey,
@@ -448,7 +448,7 @@ const mutation = useMutation({
 				queryClient.invalidateQueries({ queryKey: instanceKeys.detail(instance.value.id) }),
 				queryClient.invalidateQueries({ queryKey: instanceKeys.list() }),
 				queryClient.invalidateQueries({
-					queryKey: ['instance-synced-options', instance.value.id],
+					queryKey: syncedOptionsKeys.instance(instance.value.id),
 				}),
 			])
 		}

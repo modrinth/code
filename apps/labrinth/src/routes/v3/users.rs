@@ -533,8 +533,8 @@ pub async fn edit_user_preferences(
         .await
         .internal_context("committing database transaction")?;
 
-    if activity_privacy != previous_activity_privacy {
-        broadcast_friends_message(
+    if activity_privacy != previous_activity_privacy
+        && let Err(err) = broadcast_friends_message(
             &redis,
             RedisFriendsMessage::ActivityPrivacyChanged {
                 user: target.id.into(),
@@ -542,7 +542,8 @@ pub async fn edit_user_preferences(
             },
         )
         .await
-        .internal_context("broadcasting activity privacy change")?;
+    {
+        tracing::warn!("failed to broadcast activity privacy change: {err:#}");
     }
 
     let preferences = UserPreferences::resolve(Some(overrides));

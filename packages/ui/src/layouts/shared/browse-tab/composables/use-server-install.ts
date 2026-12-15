@@ -12,7 +12,7 @@ import {
 	waitForServerContextRuntimeReady,
 } from '#ui/composables/server-context-runtime'
 import { useServerPanelSync } from '#ui/composables/server-panel-sync'
-import { serverKeys } from '#ui/composables/server-queries'
+import { serverDetailV1QueryOptions } from '#ui/composables/server-queries'
 import { injectModrinthClient, injectNotificationManager } from '#ui/providers'
 import { commonMessages } from '#ui/utils/common-messages'
 import type { ServerPlatform } from '#ui/utils/loaders'
@@ -178,11 +178,7 @@ export function useServerInstall(options: UseServerInstallOptions) {
 		const serverId = options.serverId.value
 		if (!serverId) return undefined
 
-		const server = await queryClient.fetchQuery({
-			queryKey: serverKeys.detailV1(serverId),
-			queryFn: () => client.archon.servers_v1.get(serverId),
-			staleTime: 30_000,
-		})
+		const server = await queryClient.fetchQuery(serverDetailV1QueryOptions(client, serverId))
 		const world =
 			server.worlds.find((candidate) => candidate.id === options.worldId.value) ??
 			server.worlds.find((candidate) => candidate.is_active) ??

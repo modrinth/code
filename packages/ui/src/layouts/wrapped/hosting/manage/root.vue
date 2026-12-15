@@ -170,7 +170,7 @@
 								:icon="SettingsIcon"
 								class="font-semibold"
 							>
-								Configuring server...
+								{{ formatMessage(panelMessages.configuringServer) }}
 							</PageHeaderMetadataItem>
 
 							<ServerHeaderMetadataItems
@@ -193,9 +193,9 @@
 						>
 							<PanelServerActionButton />
 							<IconButton
-								v-tooltip="'Server settings'"
+								v-tooltip="formatMessage(panelMessages.serverSettings)"
 								size="xl"
-								label="Server settings"
+								:label="formatMessage(panelMessages.serverSettings)"
 								native-type="button"
 								@click="openServerSettingsModal()"
 							>
@@ -205,7 +205,7 @@
 								v-if="isNuxt"
 								type="quiet"
 								size="xl"
-								label="More server options"
+								:label="formatMessage(panelMessages.moreServerOptions)"
 								:options="serverMenuOptions"
 							>
 								<MoreVerticalIcon aria-hidden="true" />
@@ -225,7 +225,7 @@
 				<div class="server-stagger-item -mb-4" :class="fillLayout ? 'shrink-0' : ''">
 					<Collapsible
 						:collapsed="browseTransition.active"
-						:duration-ms="200"
+						:duration-ms="ROUTE_TRANSITION_MS"
 						overflow-visible
 						fade
 					>
@@ -253,7 +253,7 @@
 							class="mb-4 flex w-full flex-row items-center gap-4 rounded-2xl bg-bg-red p-4 text-contrast"
 						>
 							<IssuesIcon class="size-5 text-red" />
-							Something went wrong...
+							{{ formatMessage(panelMessages.connectionError) }}
 						</div>
 
 						<div
@@ -262,7 +262,7 @@
 							class="mb-4 flex w-full flex-row items-center gap-4 rounded-2xl bg-bg-orange p-4 text-sm text-contrast"
 						>
 							<LoaderCircleIcon class="h-5 w-5 animate-spin" />
-							Hang on, we're reconnecting to your server.
+							{{ formatMessage(panelMessages.reconnecting) }}
 						</div>
 
 						<Admonition
@@ -412,7 +412,7 @@ import {
 	useServerProject,
 } from '#ui/composables'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { useRouteLinkTransition, useRouteScope } from '#ui/composables/route-transitions'
+import { ROUTE_TRANSITION_MS } from '#ui/composables/route-transitions'
 import { useServerBackupsQueue } from '#ui/composables/server-backups-queue'
 import type {
 	ServerInstallationKey,
@@ -421,11 +421,11 @@ import type {
 import { useServerManageCoreRuntime } from '#ui/composables/server-manage-core-runtime'
 import { useServerPanelSync } from '#ui/composables/server-panel-sync'
 import { useHideSupportFeatures } from '#ui/composables/server-preferences'
-import { serverKeys } from '#ui/composables/server-queries'
+import { serverDetailV1QueryOptions, serverKeys } from '#ui/composables/server-queries'
 import { formatServerUptime } from '#ui/composables/server-uptime'
 import { serverInstallHeadingMessage } from '#ui/layouts/shared/browse-tab/composables/use-server-install'
 import type { LogLine } from '#ui/layouts/shared/console'
-import { provideContentHeaderTarget } from '#ui/layouts/shared/content-tab/providers/content-header'
+import { useContentHeaderHost } from '#ui/layouts/shared/content-tab/providers/content-header'
 import type { ServerSettingsTabId } from '#ui/layouts/shared/server-settings'
 import {
 	type BrowseServerContentArgs,
@@ -433,7 +433,6 @@ import {
 	injectNotificationManager,
 	provideServerSettingsModal,
 } from '#ui/providers'
-import { injectRouteScope, provideRouteScope } from '#ui/providers/route-scope'
 import type { ServerStats } from '#ui/providers/server-context'
 import { commonMessages } from '#ui/utils/common-messages'
 import { formatLoaderLabel, resolveServerPlatform } from '#ui/utils/loaders'
@@ -513,13 +512,8 @@ const client = injectModrinthClient()
 const constrainWidth = computed(() => props.constrainWidth)
 const fillLayout = computed(() => props.layoutMode === 'fill')
 const isNuxt = computed(() => client instanceof NuxtModrinthClient)
-const routeScope = injectRouteScope(null) ?? useRouteScope()
-provideRouteScope(routeScope)
-const contentHeaderTarget = ref<HTMLElement | null>(null)
-provideContentHeaderTarget(contentHeaderTarget)
-const browseTransition = useRouteLinkTransition(
+const { target: contentHeaderTarget, browseTransition } = useContentHeaderHost(
 	(route) => route.query.sid === props.serverId,
-	routeScope,
 )
 const browseHeading = computed(() =>
 	formatMessage(
@@ -553,6 +547,29 @@ function resolveViewerOnce() {
 }
 const confirmLeaveModal = ref<InstanceType<typeof ConfirmLeaveModal>>()
 const formatDateTime = useFormatDateTime({ dateStyle: 'long', timeStyle: 'short' })
+
+const panelMessages = defineMessages({
+	configuringServer: {
+		id: 'servers.manage.header.configuring',
+		defaultMessage: 'Configuring server...',
+	},
+	serverSettings: {
+		id: 'servers.manage.header.server-settings',
+		defaultMessage: 'Server settings',
+	},
+	moreServerOptions: {
+		id: 'servers.manage.header.more-options',
+		defaultMessage: 'More server options',
+	},
+	connectionError: {
+		id: 'servers.manage.connection.error',
+		defaultMessage: 'Something went wrong...',
+	},
+	reconnecting: {
+		id: 'servers.manage.connection.reconnecting',
+		defaultMessage: "Hang on, we're reconnecting to your server.",
+	},
+})
 
 const suspensionMessages = defineMessages({
 	liftSuspension: {
@@ -611,8 +628,8 @@ const serverError = computed(() => {
 })
 
 const { data: serverFull } = useQuery({
-	queryKey: serverKeys.detailV1(props.serverId),
-	queryFn: () => client.archon.servers_v1.get(props.serverId),
+	...serverDetailV1QueryOptions(client, props.serverId),
+	staleTime: 0,
 })
 
 const worldId = computed(() => {

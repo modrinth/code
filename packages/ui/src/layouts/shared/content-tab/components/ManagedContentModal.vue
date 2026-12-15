@@ -37,7 +37,7 @@ import {
 import { contentTypeOf, contentTypeOrder } from '../composables/use-content-view-state'
 import type {
 	ContentCardProject,
-	ContentCardTableItem,
+	ContentTableItem,
 	ContentItem,
 	ContentSide,
 	ContentType,
@@ -257,7 +257,7 @@ function isExternalItem(item: ContentItem) {
 	return item.external ?? (props.overrideFiles && !item.project)
 }
 
-const tableItems = computed<ContentCardTableItem[]>(() =>
+const tableItems = computed<ContentTableItem[]>(() =>
 	filteredItems.value.map((item) => ({
 		id: item.id,
 		projectType: item.project_type,

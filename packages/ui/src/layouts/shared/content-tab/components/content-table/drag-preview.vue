@@ -3,13 +3,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import TagItem from '#ui/components/base/TagItem.vue'
 
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 import ContentItemSummary from '../ContentItemSummary.vue'
 import { ROW_GATHER_DURATION } from './use-row-drag-gather'
 
 const props = withDefaults(
 	defineProps<{
-		row: ContentCardTableItem
+		row: ContentTableItem
 		count?: number
 	}>(),
 	{ count: 1 },

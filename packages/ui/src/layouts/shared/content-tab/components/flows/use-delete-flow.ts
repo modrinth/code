@@ -1,13 +1,13 @@
 import { computed, nextTick, ref } from 'vue'
 
 import type { ContentManagerContext } from '../../providers/content-manager'
-import type { ContentActionWarning, ContentCardTableItem, ContentItem } from '../../types'
+import type { ContentActionWarning, ContentTableItem, ContentItem } from '../../types'
 import type ConfirmDeletionModal from '../modals/ConfirmDeletionModal.vue'
 import type ContentDependencyWarningModal from '../modals/ContentDependencyWarningModal.vue'
 import type { ContentFlowState } from './types'
 
 export interface DeleteFlowOptions {
-	toDisplayRow: (item: ContentItem) => ContentCardTableItem
+	toDisplayRow: (item: ContentItem) => ContentTableItem
 	disableItems: (items: ContentItem[]) => Promise<void>
 }
 
@@ -24,9 +24,9 @@ export function useDeleteFlow(
 	const dependencyWarningModal = ref<InstanceType<typeof ContentDependencyWarningModal>>()
 	const pendingItems = ref<ContentItem[]>([])
 	const pendingWarning = ref<ContentActionWarning | null>(null)
-	const dependencyItems = ref<ContentCardTableItem[]>([])
+	const dependencyItems = ref<ContentTableItem[]>([])
 	const dependencyDependents = ref<
-		Array<{ item: ContentCardTableItem; dependencies: ContentCardTableItem[] }>
+		Array<{ item: ContentTableItem; dependencies: ContentTableItem[] }>
 	>([])
 	const dependentsToDisable = ref<ContentItem[]>([])
 

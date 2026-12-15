@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ChevronsUpDownIcon, ListTreeIcon, SquarePlusIcon } from '@modrinth/assets'
+import { SquarePlusIcon } from '@modrinth/assets'
 import {
 	Button,
-	type ButtonMenuOption,
 	defineMessages,
+	GroupMenu,
+	type GroupOption,
 	ListToolbar,
 	type SortField,
 	SortMenu,
 	type SortMode,
-	TeleportOverflowMenu,
 	useVIntl,
 } from '@modrinth/ui'
 import { computed } from 'vue'
@@ -37,7 +37,6 @@ const messages = defineMessages({
 		defaultMessage: 'Search {count, plural, one {# screenshot} other {# screenshots}}...',
 	},
 	newGroup: { id: 'app.screenshots.group.new', defaultMessage: 'New group' },
-	groupBy: { id: 'app.screenshots.group-by', defaultMessage: 'Group by' },
 	sortDate: { id: 'app.screenshots.sort.date', defaultMessage: 'Date taken' },
 	sortName: { id: 'app.screenshots.sort.name', defaultMessage: 'Name' },
 	groupCustom: { id: 'app.screenshots.group.custom', defaultMessage: 'Custom group' },
@@ -58,17 +57,10 @@ const sortFields = computed<SortField<ScreenshotSortField>[]>(() => [
 	{ value: 'name', label: formatMessage(messages.sortName), kind: 'alphabetical' },
 ])
 
-const groupOptions = computed<ButtonMenuOption[]>(() =>
+const groupOptions = computed<GroupOption<ScreenshotGroupBy>[]>(() =>
 	(Object.keys(groupLabels) as ScreenshotGroupBy[])
 		.filter((option) => option !== 'instance' || props.showInstanceGrouping)
-		.map((option) => ({
-			id: option,
-			label: formatMessage(groupLabels[option]),
-			selected: option === group.value,
-			action: () => {
-				group.value = option
-			},
-		})),
+		.map((option) => ({ value: option, label: formatMessage(groupLabels[option]) })),
 )
 
 const searchPlaceholder = computed(() =>
@@ -100,18 +92,7 @@ const searchPlaceholder = computed(() =>
 		>
 			<template #controls>
 				<SortMenu v-model="sort" :fields="sortFields" />
-				<TeleportOverflowMenu
-					type="base"
-					size="lg"
-					:label="formatMessage(messages.groupBy)"
-					:options="groupOptions"
-					:icon-only="false"
-					animate-width
-				>
-					<ListTreeIcon aria-hidden="true" />
-					{{ formatMessage(groupLabels[group]) }}
-					<ChevronsUpDownIcon aria-hidden="true" />
-				</TeleportOverflowMenu>
+				<GroupMenu v-model="group" :options="groupOptions" />
 			</template>
 		</ListToolbar>
 	</div>

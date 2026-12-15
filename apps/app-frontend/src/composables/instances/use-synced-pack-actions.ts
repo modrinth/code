@@ -12,7 +12,7 @@ import { type Ref, watch } from 'vue'
 import type SyncedContentModal from '@/components/ui/instance/SyncedContentModal.vue'
 import { instanceKeys } from '@/features/instances/queries'
 import { set_synced_option } from '@/helpers/instance'
-import { globalSyncedOptionsQueryOptions } from '@/helpers/synced-options'
+import { globalSyncedOptionsQueryOptions, syncedOptionsKeys } from '@/helpers/synced-options'
 import {
 	desync_pack,
 	isSyncedPackTypeAvailable,
@@ -141,7 +141,7 @@ export function useSyncedPackActions(
 		} finally {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-				queryClient.invalidateQueries({ queryKey: ['instance-synced-options'] }),
+				queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instanceAll }),
 			])
 			await refresh()
 		}

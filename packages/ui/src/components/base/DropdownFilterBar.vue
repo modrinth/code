@@ -28,7 +28,7 @@
 			{{ quickFilter.label }}
 		</ButtonFrame>
 
-		<template v-for="preview in showPreviews ? appliedFilterPreviews : []" :key="preview.key">
+		<template v-for="preview in appliedFilterPreviews" :key="preview.key">
 			<div v-if="preview.category.direct" class="relative inline-block w-auto min-w-0 max-w-full">
 				<ButtonFrame
 					as="div"
@@ -567,7 +567,6 @@ type MenuPositionOptions = {
 	dropdownRect: DOMRect
 	dropdownHeight: number
 	viewport: ViewportRect
-	alignEnd: boolean
 }
 
 type SubmenuPositionOptions = {
@@ -584,7 +583,6 @@ type SubmenuOpenDirectionOptions = {
 	menuRect: DOMRect
 	widestSubmenuWidth: number
 	viewport: ViewportRect
-	preferLeft: boolean
 }
 
 const ADD_MENU_WIDTH = 250
@@ -647,14 +645,11 @@ const props = withDefaults(
 		emptyOptionsLabel?: string
 		emptySearchLabel?: string
 		checkboxPosition?: 'left' | 'right'
-		menuAlign?: 'start' | 'end'
-		showPreviews?: boolean
 		showAddButton?: boolean
 		showClearButton?: boolean
 		compact?: boolean
 	}>(),
 	{
-		showPreviews: true,
 		showAddButton: true,
 		showClearButton: true,
 		compact: false,
@@ -666,7 +661,6 @@ const props = withDefaults(
 		applyImmediately: false,
 		showPreviewFilterIcon: false,
 		checkboxPosition: 'left',
-		menuAlign: 'start',
 	},
 )
 
@@ -1735,14 +1729,12 @@ function getAddMenuPosition({
 	dropdownRect,
 	dropdownHeight,
 	viewport,
-	alignEnd,
 }: MenuPositionOptions) {
 	const dropdownWidth = Math.max(ADD_MENU_WIDTH, triggerRect.width)
 	const positionedDropdownWidth = Math.max(dropdownRect.width, dropdownWidth)
 	const triggerTop = triggerRect.top + viewport.offsetTop
 	const triggerBottom = triggerRect.bottom + viewport.offsetTop
 	const triggerLeft = triggerRect.left + viewport.offsetLeft
-	const triggerRight = triggerRect.right + viewport.offsetLeft
 	const viewportTop = viewport.offsetTop
 	const viewportBottom = viewport.offsetTop + viewport.height
 	const viewportLeft = viewport.offsetLeft
@@ -1765,8 +1757,7 @@ function getAddMenuPosition({
 	const top = opensUp
 		? triggerTop - positionedDropdownHeight - DROPDOWN_GAP
 		: triggerBottom + DROPDOWN_GAP
-	const preferredLeft = alignEnd ? triggerRight - positionedDropdownWidth : triggerLeft
-	const left = Math.min(Math.max(minLeft, preferredLeft), maxLeft)
+	const left = Math.min(Math.max(minLeft, triggerLeft), maxLeft)
 
 	return {
 		left: `${left}px`,
@@ -1814,7 +1805,6 @@ function getSubmenuOpenDirection({
 	menuRect,
 	widestSubmenuWidth,
 	viewport,
-	preferLeft,
 }: SubmenuOpenDirectionOptions): SubmenuOpenDirection {
 	const menuLeft = menuRect.left + viewport.offsetLeft
 	const menuRight = menuRect.right + viewport.offsetLeft
@@ -1822,10 +1812,6 @@ function getSubmenuOpenDirection({
 	const viewportRight = viewport.offsetLeft + viewport.width
 	const rightSpace = viewportRight - menuRight - DROPDOWN_GAP - DROPDOWN_VIEWPORT_MARGIN
 	const leftSpace = menuLeft - viewportLeft - DROPDOWN_GAP - DROPDOWN_VIEWPORT_MARGIN
-
-	if (preferLeft && leftSpace >= widestSubmenuWidth) {
-		return 'left'
-	}
 
 	if (rightSpace >= widestSubmenuWidth) {
 		return 'right'
@@ -1904,7 +1890,6 @@ function updateAddMenuPosition(): boolean {
 		dropdownRect,
 		dropdownHeight: positioningElement.scrollHeight,
 		viewport,
-		alignEnd: props.menuAlign === 'end',
 	})
 	return true
 }
@@ -1935,7 +1920,6 @@ function updateSubmenuOpenDirection(): boolean {
 		menuRect: getMenuLayoutRect(menuContainer.value),
 		widestSubmenuWidth: getWidestSubmenuWidthInPixels(filterCategories.value),
 		viewport: getViewportRect(),
-		preferLeft: props.menuAlign === 'end',
 	})
 	return true
 }

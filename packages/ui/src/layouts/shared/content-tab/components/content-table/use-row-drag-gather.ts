@@ -1,19 +1,19 @@
 import type { Ref } from 'vue'
 import { onBeforeUnmount, ref } from 'vue'
 
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 
 type Point = { x: number; y: number }
 
 export const ROW_GATHER_DURATION = 350
 
 export interface RowDragGatherItem {
-	row: ContentCardTableItem
+	row: ContentTableItem
 	rect: { left: number; top: number; width: number; height: number }
 }
 
 export function useRowDragGather(
-	rows: Ref<ContentCardTableItem[]>,
+	rows: Ref<ContentTableItem[]>,
 	root: Ref<HTMLElement | null>,
 	preview: Ref<HTMLElement | null>,
 ) {

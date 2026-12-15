@@ -64,7 +64,6 @@ pub struct ActiveSocket {
     pub status: UserStatus,
     pub socket: Session,
     pub owned_tunnel_sockets: DashSet<Uuid>,
-    /// Whether the user has hidden their activity from friends
     pub activity_hidden: bool,
 }
 

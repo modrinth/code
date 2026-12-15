@@ -255,7 +255,7 @@ static CONFIG_PATTERNS: LazyLock<Vec<(Regex, PatternReplacement)>> =
                 |_, _| Some(b"{DISCORD_WEBHOOK}".to_vec()),
             ),
             (
-                r#"(?i)([\w.-]*(?:token|secret|password|passwd|api[_-]?key|webhook|credential)[\w.-]*["']?\s*[:=]\s*["']?)([^"'\r\n,}\]#]*[^"'\s,}\]#])"#,
+                r#"(?i)([\w.-]*(?:token|secret|password|passwd|api[_-]?key|webhook|credential)[\w.-]*["']?\s*[:=]\s*)(?:"([^"\r\n]*)"|'([^'\r\n]*)'|([^"'\r\n,}\]#]*[^"'\s,}\]#]))"#,
                 censor_config_secret,
             ),
         ];
@@ -271,6 +271,13 @@ static CONFIG_PATTERNS: LazyLock<Vec<(Regex, PatternReplacement)>> =
             .collect()
     });
 
+static STRUCTURED_CONFIG_SECRET: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r#"(?i)[\w.-]*(?:token|secret|password|passwd|api[_-]?key|webhook|credential)[\w.-]*["']?[ \t]*[:=][ \t]*[{\[][ \t]*[^\s}\]]"#,
+    )
+    .expect("valid structured config secret pattern")
+});
+
 static MULTILINE_CONFIG_SECRET: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r#"(?im)[\w.-]*(?:token|secret|password|passwd|api[_-]?key|webhook|credential)[\w.-]*["']?[ \t]*[:=][ \t]*(?:"""|'''|[|>][-+0-9]*[ \t]*(?:#[^\n]*)?\r?$)"#,
@@ -280,17 +287,22 @@ static MULTILINE_CONFIG_SECRET: LazyLock<Regex> = LazyLock::new(|| {
 
 fn censor_config_secret(_: &[u8], captures: &Captures<'_>) -> Option<Vec<u8>> {
     let prefix = &captures[1];
-    let value = &captures[2];
-    let quoted = prefix.ends_with(b"\"") || prefix.ends_with(b"'");
-    let keep = value.eq_ignore_ascii_case(b"true")
+    let (quote, value): (&[u8], &[u8]) = if let Some(value) = captures.get(2) {
+        (b"\"", value.as_bytes())
+    } else if let Some(value) = captures.get(3) {
+        (b"'", value.as_bytes())
+    } else {
+        (b"", captures.get(4)?.as_bytes())
+    };
+    let keep = value.is_empty()
+        || value.eq_ignore_ascii_case(b"true")
         || value.eq_ignore_ascii_case(b"false")
         || value.eq_ignore_ascii_case(b"null")
-        || value.starts_with(b"{")
-        || !quoted
+        || quote.is_empty()
             && value.iter().all(|byte| {
                 byte.is_ascii_digit() || matches!(byte, b'.' | b'-' | b'+')
             });
-    (!keep).then(|| [prefix, b"{REDACTED}".as_slice()].concat())
+    (!keep).then(|| [prefix, quote, b"{REDACTED}".as_slice(), quote].concat())
 }
 
 fn is_word_byte(byte: u8) -> bool {
@@ -363,14 +375,10 @@ pub(crate) fn censor_log_patterns(data: Vec<u8>) -> Vec<u8> {
     apply_patterns(data, &LOG_PATTERNS)
 }
 
-/// Censors values that look like credentials in a mod config file: Discord webhook URLs and
-/// values of keys whose names mention tokens, secrets, passwords, API keys, webhooks or
-/// credentials. Booleans, empty values and unquoted numbers are kept since they carry no secret.
-///
-/// Returns `None` when a secret-named key has a multiline value (YAML block scalars, TOML
-/// multiline strings), which can't be censored reliably, so the file should be left out.
 fn censor_config_patterns(data: Vec<u8>) -> Option<Vec<u8>> {
-    if MULTILINE_CONFIG_SECRET.is_match(&data) {
+    if MULTILINE_CONFIG_SECRET.is_match(&data)
+        || STRUCTURED_CONFIG_SECRET.is_match(&data)
+    {
         return None;
     }
     Some(apply_patterns(data, &CONFIG_PATTERNS))
@@ -433,6 +441,9 @@ mod tests {
             ),
             ("password = \"1234567890\"", "password = \"{REDACTED}\""),
             ("rcon.password='1234'", "rcon.password='{REDACTED}'"),
+            ("password = \"ab#cd\"", "password = \"{REDACTED}\""),
+            ("secret: 'x,y'", "secret: '{REDACTED}'"),
+            ("token = \"true\"", "token = \"true\""),
         ] {
             assert_eq!(censor_config(text).as_deref(), Some(censored));
         }
@@ -445,6 +456,8 @@ mod tests {
             "auth:\n  password: >- # comment\r\n    abc\r\n",
             "secret = \"\"\"\nabc\ndef\"\"\"",
             "apiKey = '''\nabc'''",
+            r#"{"token": {"access": "abc"}}"#,
+            "tokens = [\"abc\", \"def\"]",
         ] {
             assert_eq!(censor_config(text), None);
         }

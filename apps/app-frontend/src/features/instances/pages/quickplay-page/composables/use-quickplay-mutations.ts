@@ -6,6 +6,7 @@ import { instanceKeys } from '@/features/instances/queries'
 import { worldKeys } from '@/features/worlds/queries'
 import { sortWorlds } from '@/features/worlds/world-utils'
 import { set_synced_option } from '@/helpers/instance'
+import { syncedOptionsKeys } from '@/helpers/synced-options'
 import {
 	addServerToInstance,
 	deleteWorld,
@@ -180,8 +181,9 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 		onSettled: async (_data, _error, { world }, context) => {
 			if (world.type === 'server') {
 				await Promise.all([
-					queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-					queryClient.invalidateQueries({ queryKey: ['instance-synced-options'] }),
+					queryClient.invalidateQueries({ queryKey: instanceKeys.detail(instanceId.value) }),
+					queryClient.invalidateQueries({ queryKey: instanceKeys.list() }),
+					queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instance(instanceId.value) }),
 				])
 			}
 			await invalidateWorlds(context)

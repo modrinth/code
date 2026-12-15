@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import {
-	ChevronsUpDownIcon,
 	DownloadIcon,
-	ListTreeIcon,
 	PlusIcon,
 	RefreshCwIcon,
 	SquarePlusIcon,
@@ -15,12 +13,12 @@ import {
 	type ButtonMenuOption,
 	IconButton,
 	SplitButton,
-	TeleportOverflowMenu,
 } from '#ui/components/base/buttons'
 import type {
 	DropdownFilterBarCategory,
 	DropdownFilterBarQuickFilter,
 } from '#ui/components/base/DropdownFilterBar.vue'
+import GroupMenu, { type GroupOption } from '#ui/components/base/GroupMenu.vue'
 import ListToolbar from '#ui/components/base/ListToolbar.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
@@ -89,10 +87,6 @@ const messages = defineMessages({
 		id: 'content.page-layout.refreshing',
 		defaultMessage: 'Refreshing...',
 	},
-	groupBy: {
-		id: 'content.page-layout.group-by',
-		defaultMessage: 'Group by',
-	},
 	customGroups: {
 		id: 'content.page-layout.group-by.custom',
 		defaultMessage: 'Custom groups',
@@ -117,14 +111,10 @@ const groupByLabels: Record<ContentGroupBy, (typeof messages)[keyof typeof messa
 	none: messages.noGrouping,
 }
 
-const groupByOptions = computed<ButtonMenuOption[]>(() =>
+const groupOptions = computed<GroupOption<ContentGroupBy>[]>(() =>
 	props.groupByOptions.map((option) => ({
-		id: option,
+		value: option,
 		label: formatMessage(groupByLabels[option]),
-		selected: groupBy.value === option,
-		action: () => {
-			groupBy.value = option
-		},
 	})),
 )
 
@@ -201,18 +191,7 @@ const addOptions = computed<ButtonMenuOption[]>(() => [
 				<ContentSortMenu v-model="sort" :fields="sortFields" />
 				<Transition name="toolbar-item">
 					<div v-if="showGrouping" class="flex shrink-0">
-						<TeleportOverflowMenu
-							type="base"
-							size="lg"
-							:label="formatMessage(messages.groupBy)"
-							:options="groupByOptions"
-							:icon-only="false"
-							animate-width
-						>
-							<ListTreeIcon aria-hidden="true" />
-							{{ formatMessage(groupByLabels[groupBy]) }}
-							<ChevronsUpDownIcon aria-hidden="true" />
-						</TeleportOverflowMenu>
+						<GroupMenu v-model="groupBy" :options="groupOptions" />
 					</div>
 				</Transition>
 			</template>

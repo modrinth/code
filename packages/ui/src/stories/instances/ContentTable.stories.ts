@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 
 import ContentTable from '../../layouts/shared/content-tab/components/content-table/index.vue'
 import type { ContentTableColumns } from '../../layouts/shared/content-tab/components/content-table/types'
-import type { ContentCardTableItem } from '../../layouts/shared/content-tab/types'
+import type { ContentTableItem } from '../../layouts/shared/content-tab/types'
 
-const sodiumItem: ContentCardTableItem = {
+const sodiumItem: ContentTableItem = {
 	id: 'AANobbMI',
 	project: {
 		id: 'AANobbMI',
@@ -28,7 +28,7 @@ const sodiumItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const modMenuItem: ContentCardTableItem = {
+const modMenuItem: ContentTableItem = {
 	id: 'mOgUt4GM',
 	project: {
 		id: 'mOgUt4GM',
@@ -49,7 +49,7 @@ const modMenuItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const fabricApiItem: ContentCardTableItem = {
+const fabricApiItem: ContentTableItem = {
 	id: 'P7dR8mSH',
 	project: {
 		id: 'P7dR8mSH',
@@ -71,7 +71,7 @@ const fabricApiItem: ContentCardTableItem = {
 	enabled: false,
 }
 
-const emfItem: ContentCardTableItem = {
+const emfItem: ContentTableItem = {
 	id: 'emf123',
 	project: {
 		id: 'emf123',
@@ -93,7 +93,7 @@ const emfItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const etfItem: ContentCardTableItem = {
+const etfItem: ContentTableItem = {
 	id: 'etf456',
 	project: {
 		id: 'etf456',
@@ -114,7 +114,7 @@ const etfItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const importedModItem: ContentCardTableItem = {
+const importedModItem: ContentTableItem = {
 	id: 'imported123',
 	external: true,
 	project: {
@@ -131,7 +131,7 @@ const importedModItem: ContentCardTableItem = {
 	enabled: false,
 }
 
-const longNameItem: ContentCardTableItem = {
+const longNameItem: ContentTableItem = {
 	id: 'long-name',
 	project: {
 		id: 'long-name',
@@ -152,7 +152,7 @@ const longNameItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const noOwnerAvatarItem: ContentCardTableItem = {
+const noOwnerAvatarItem: ContentTableItem = {
 	id: 'no-avatar',
 	project: {
 		id: 'no-avatar',
@@ -174,7 +174,7 @@ const noOwnerAvatarItem: ContentCardTableItem = {
 	enabled: true,
 }
 
-const updateAvailableItem: ContentCardTableItem = {
+const updateAvailableItem: ContentTableItem = {
 	id: 'update-available',
 	project: {
 		id: 'update-available',
@@ -192,9 +192,9 @@ const updateAvailableItem: ContentCardTableItem = {
 	hasUpdate: true,
 }
 
-const sampleItems: ContentCardTableItem[] = [sodiumItem, modMenuItem, fabricApiItem]
+const sampleItems: ContentTableItem[] = [sodiumItem, modMenuItem, fabricApiItem]
 
-const allStatesItems: ContentCardTableItem[] = [
+const allStatesItems: ContentTableItem[] = [
 	{ ...sodiumItem, enabled: true, hasUpdate: false },
 	{ ...modMenuItem, enabled: true, hasUpdate: true },
 	{ ...fabricApiItem, enabled: false },
@@ -270,7 +270,7 @@ export const EnabledForColumn: Story = {
 	render: () => ({
 		components: { ContentTable },
 		setup() {
-			const items = ref<ContentCardTableItem[]>(
+			const items = ref<ContentTableItem[]>(
 				[sodiumItem, modMenuItem, fabricApiItem, emfItem].map((item, index) => ({
 					...item,
 					enabledFor: {

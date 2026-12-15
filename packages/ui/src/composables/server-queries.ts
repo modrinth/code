@@ -47,6 +47,18 @@ export function serverDetailV1QueryOptions(client: AbstractModrinthClient, serve
 	}
 }
 
+export function serverInstalledContentQueryOptions(
+	client: AbstractModrinthClient,
+	serverId: string,
+	worldId: string,
+) {
+	return {
+		queryKey: [...serverKeys.content(serverId), 'installed', worldId] as const,
+		queryFn: () => client.archon.content_v1.getAddons(serverId, worldId),
+		staleTime: 30_000,
+	}
+}
+
 export function serverListQueryOptions(client: AbstractModrinthClient) {
 	return {
 		queryKey: serverKeys.list(),

@@ -7,14 +7,14 @@ import Checkbox from '#ui/components/base/Checkbox.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { truncatedTooltip } from '#ui/utils/truncate'
 
-import type { ContentCardTableItem, ContentSide } from '../../types'
+import type { ContentTableItem, ContentSide } from '../../types'
 import ContentEnabledFor from '../ContentEnabledFor.vue'
 import ContentItemSummary from '../ContentItemSummary.vue'
 import RowActions from './row-actions.vue'
 import type { ContentTableAction, ContentTableLayout } from './types'
 
 const props = defineProps<{
-	row: ContentCardTableItem
+	row: ContentTableItem
 	layout: ContentTableLayout
 	actions: Set<ContentTableAction>
 	selection: boolean

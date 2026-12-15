@@ -4,7 +4,7 @@ import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
 import type { ContentManagerContext } from '../providers/content-manager'
-import type { ContentCardTableItem, ContentItem } from '../types'
+import type { ContentTableItem, ContentItem } from '../types'
 import { getClientWarningType } from './content-filtering'
 
 const messages = defineMessages({
@@ -23,7 +23,7 @@ export interface ContentRowsOptions {
 export function useContentRows({ ctx, isServer, isPending }: ContentRowsOptions) {
 	const { formatMessage } = useVIntl()
 
-	function toDisplayRow(item: ContentItem): ContentCardTableItem {
+	function toDisplayRow(item: ContentItem): ContentTableItem {
 		const projectLink = ctx.links.project(item)
 		const versionLink = ctx.links.version(item)
 		return {
@@ -50,7 +50,7 @@ export function useContentRows({ ctx, isServer, isPending }: ContentRowsOptions)
 		}
 	}
 
-	function toRow(item: ContentItem): ContentCardTableItem {
+	function toRow(item: ContentItem): ContentTableItem {
 		const base = toDisplayRow(item)
 		const permissions = ctx.permissions(item)
 		const busyMessage = ctx.busy.value ? (ctx.busy.value.message ?? null) : null

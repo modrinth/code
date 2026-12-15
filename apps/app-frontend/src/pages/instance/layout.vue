@@ -56,7 +56,12 @@
 			/>
 		</div>
 		<div class="px-6">
-			<Collapsible :collapsed="searchTransitionActive" :duration-ms="200" overflow-visible fade>
+			<Collapsible
+				:collapsed="browseTransition.active"
+				:duration-ms="ROUTE_TRANSITION_MS"
+				overflow-visible
+				fade
+			>
 				<div class="pb-4">
 					<NavTabs :links="tabs" />
 				</div>
@@ -113,9 +118,9 @@ import {
 	defineMessages,
 	injectNotificationManager,
 	NavTabs,
-	provideContentHeaderTarget,
+	ROUTE_TRANSITION_MS,
+	useContentHeaderHost,
 	useLoadingBarToken,
-	useRouteLinkTransition,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -249,12 +254,9 @@ useQuery(
 	})),
 )
 const instance = computed(() => instanceQuery.data.value)
-const browseTransition = useRouteLinkTransition((route) => route.query.i === instanceId.value)
-const searchTransitionActive = computed(
-	() => browseTransition.value.active && !!browseTransition.value.route?.path.startsWith('/browse'),
+const { target: contentHeaderTarget, browseTransition } = useContentHeaderHost(
+	(route) => route.path.startsWith('/browse') && route.query.i === instanceId.value,
 )
-const contentHeaderTarget = ref<HTMLElement | null>(null)
-provideContentHeaderTarget(contentHeaderTarget)
 
 async function invalidateContent(targetInstanceId: string) {
 	await Promise.all([

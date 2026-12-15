@@ -9,7 +9,7 @@
 		>
 			<nav
 				ref="scrollContainer"
-				class="relative flex w-fit gap-2 rounded-full bg-bg-raised p-[3px] text-xs font-semibold sm:text-base sm:leading-5"
+				class="relative flex w-fit gap-2 rounded-full bg-surface-3 p-[3px] text-xs font-semibold sm:text-base sm:leading-5"
 				:class="{
 					'shadow-card border border-surface-4': mode === 'navigation',
 					'tab-color-delayed': colorChangeDelayed,

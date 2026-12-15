@@ -1,5 +1,4 @@
 import type { AbstractModrinthClient, Labrinth } from '@modrinth/api-client'
-import { serverKeys } from '@modrinth/ui'
 import { queryOptions, type UseQueryReturnType } from '@tanstack/vue-query'
 
 import { instanceKeys } from '@/features/instances/queries'
@@ -47,17 +46,6 @@ export function installedProjectIdsQueryOptions(instanceId: string, fromWorlds: 
 			return await getInstalledProjectIds(instanceId)
 		},
 		staleTime: 0,
-	})
-}
-
-export function browseServerContentQueryOptions(
-	client: AbstractModrinthClient,
-	serverId: string,
-	worldId: string,
-) {
-	return queryOptions({
-		queryKey: [...serverKeys.content(serverId), 'installed', worldId] as const,
-		queryFn: () => client.archon.content_v1.getAddons(serverId, worldId),
 	})
 }
 

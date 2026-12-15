@@ -1,4 +1,3 @@
-import { useSessionStorage } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed, ref } from 'vue'
 
@@ -63,15 +62,8 @@ export function getAvailableContentSortFields(items: ContentItem[]) {
 	)
 }
 
-/**
- * Sorts content items by the selected mode, defaulting to name A-Z. When `persistKey` is provided
- * the mode is kept in session storage.
- */
-export function useContentSort(items: Ref<ContentItem[]>, persistKey?: string) {
-	const sortMode = persistKey
-		? useSessionStorage<ContentSortMode>(`content-sort:${persistKey}`, defaultContentSortMode)
-		: ref<ContentSortMode>(defaultContentSortMode)
-	if (!isContentSortMode(sortMode.value)) sortMode.value = defaultContentSortMode
+export function useContentSort(items: Ref<ContentItem[]>) {
+	const sortMode = ref<ContentSortMode>(defaultContentSortMode)
 
 	const sortFields = computed(() => getAvailableContentSortFields(items.value))
 	const sortedItems = computed(() => sortContentItems(items.value, sortMode.value))

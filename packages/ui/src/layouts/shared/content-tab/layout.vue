@@ -14,8 +14,7 @@ import { Button } from '#ui/components/base/buttons'
 import Collapsible from '#ui/components/base/Collapsible.vue'
 import EmptyState from '#ui/components/base/EmptyState.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { useRouteLinkTransition } from '#ui/composables/route-transitions'
-import { injectRouteScope } from '#ui/providers/route-scope'
+import { ROUTE_TRANSITION_MS } from '#ui/composables/route-transitions'
 import { getProjectTypeIcon } from '#ui/utils/auto-icons'
 import { commonMessages, formatContentTypeSentence } from '#ui/utils/common-messages'
 
@@ -41,10 +40,10 @@ import {
 	useContentSelection,
 	useContentViewState,
 } from './composables'
-import { injectContentHeaderTarget } from './providers/content-header'
+import { injectContentHeader } from './providers/content-header'
 import { injectContentManager } from './providers/content-manager'
 import { getUpdateCandidates } from './queries'
-import type { ContentCardTableItem, ContentItem, ContentSide } from './types'
+import type { ContentTableItem, ContentItem, ContentSide } from './types'
 import { UNGROUPED_CONTENT_SECTION_ID } from './utils/content-groups'
 
 const props = withDefaults(
@@ -127,11 +126,9 @@ const messages = defineMessages({
 
 const ctx = injectContentManager()
 const isServer = computed(() => ctx.target.value.kind === 'server')
-const browseTransition =
-	ctx.isBrowseRoute && injectRouteScope(null) ? useRouteLinkTransition(ctx.isBrowseRoute) : null
-const collapsedForBrowse = computed(() => !!browseTransition?.value.active)
-const headerTargetRef = injectContentHeaderTarget(null)
-const headerTarget = computed(() => headerTargetRef?.value ?? null)
+const contentHeader = injectContentHeader(null)
+const collapsedForBrowse = computed(() => !!contentHeader?.browseTransition.value.active)
+const headerTarget = computed(() => contentHeader?.target.value ?? null)
 
 const {
 	types,
@@ -207,7 +204,7 @@ const tableSections = computed<ContentTableSection[]>(() => {
 		emptyLabel: section.groupId ? formatMessage(messages.emptyGroup) : undefined,
 		items: section.items
 			.map((item) => rowsById.get(item.id))
-			.filter((row): row is ContentCardTableItem => !!row),
+			.filter((row): row is ContentTableItem => !!row),
 	}))
 })
 
@@ -422,7 +419,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 				<Teleport v-if="ctx.managed.value" :to="headerTarget ?? 'body'" :disabled="!headerTarget">
 					<Collapsible
 						:collapsed="!headerTarget && collapsedForBrowse"
-						:duration-ms="200"
+						:duration-ms="ROUTE_TRANSITION_MS"
 						:base-class="headerTarget ? undefined : '-mb-4'"
 						class="flex flex-col gap-4 pb-4"
 						overflow-visible

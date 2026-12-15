@@ -3,9 +3,9 @@ import type { ServerSetupModalHandle } from '@modrinth/ui'
 import {
 	BrowseInstallHeader,
 	BrowsePageLayout,
-	CreationFlowModal,
 	defineMessages,
 	formatProjectTypeSentence,
+	ServerInstallSetupModal,
 	ToolbarTabs,
 	useStickyObserver,
 	useVIntl,
@@ -138,17 +138,7 @@ const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, u
 		</template>
 	</BrowsePageLayout>
 
-	<CreationFlowModal
-		v-if="serverId && serverInstall.from.value !== 'onboarding'"
-		ref="setupModal"
-		:type="serverInstall.from.value === 'reset-server' ? 'reset-server' : 'server-onboarding'"
-		:available-loaders="['vanilla', 'fabric', 'neoforge', 'forge', 'quilt', 'paper', 'purpur']"
-		:show-snapshot-toggle="true"
-		:on-back="serverInstall.onFlowBack"
-		@hide="serverInstall.onFlowHide"
-		@browse-modpacks="() => {}"
-		@create="serverInstall.onFlowCreate"
-	/>
+	<ServerInstallSetupModal v-if="serverId" ref="setupModal" :server-install="serverInstall" />
 </template>
 <style scoped>
 .search-background {

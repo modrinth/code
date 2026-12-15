@@ -65,7 +65,7 @@ import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { addonToggleKey } from '#ui/composables/server-content-toggle-state'
 import ContentTable from '#ui/layouts/shared/content-tab/components/content-table/index.vue'
-import type { ContentCardTableItem, ContentSide } from '#ui/layouts/shared/content-tab/types'
+import type { ContentTableItem, ContentSide } from '#ui/layouts/shared/content-tab/types'
 import {
 	injectModrinthClient,
 	injectModrinthServerContext,
@@ -122,7 +122,7 @@ function addonTitle(addon: Archon.Content.v1.Addon) {
 	return extension === -1 ? addon.filename : addon.filename.substring(0, extension)
 }
 
-const tableItems = computed<ContentCardTableItem[]>(() =>
+const tableItems = computed<ContentTableItem[]>(() =>
 	addons.value.map((addon) => {
 		const id = addonToggleKey(addon)
 		const sides = draft.value.get(id) ?? currentSides(addon)

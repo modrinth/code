@@ -341,7 +341,7 @@ const baseInstances = computed(() =>
 async function invalidateSyncedOptions() {
 	await Promise.all([
 		queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-		queryClient.invalidateQueries({ queryKey: ['instance-synced-options'] }),
+		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instanceAll }),
 		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.global }),
 		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.initialized }),
 		queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.gameSources }),
@@ -445,7 +445,7 @@ const globalOptionMutation = useMutation({
 			if (option === 'resource_packs' || option === 'data_packs') {
 				void Promise.all([
 					queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-					queryClient.invalidateQueries({ queryKey: ['instance-synced-options'] }),
+					queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instanceAll }),
 					queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.global }),
 					queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.initialized }),
 					queryClient.invalidateQueries({ queryKey: syncedPackKeys.all }),

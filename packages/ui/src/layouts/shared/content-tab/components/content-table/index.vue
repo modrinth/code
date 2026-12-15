@@ -15,7 +15,7 @@ import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { useVirtualScroll } from '#ui/composables/virtual-scroll'
 import { commonMessages } from '#ui/utils/common-messages'
 
-import type { ContentCardTableItem, ContentSide } from '../../types'
+import type { ContentTableItem, ContentSide } from '../../types'
 import ContentEnabledFor from '../ContentEnabledFor.vue'
 import DragGather from './drag-gather.vue'
 import DragPreview from './drag-preview.vue'
@@ -43,8 +43,8 @@ const props = withDefaults(
 		flat?: boolean
 		draggable?: boolean
 		dragDisabled?: boolean
-		extraActionWidths?: (row: ContentCardTableItem) => number[]
-		layoutRows?: ContentCardTableItem[]
+		extraActionWidths?: (row: ContentTableItem) => number[]
+		layoutRows?: ContentTableItem[]
 	}>(),
 	{
 		columns: () => ({}),
@@ -283,13 +283,13 @@ function toggleSection(section: ContentTableSection) {
 	emit('setSectionCollapsed', section.id, !section.collapsed)
 }
 
-function rowBackground(row: ContentCardTableItem, index: number, sectionId?: string) {
+function rowBackground(row: ContentTableItem, index: number, sectionId?: string) {
 	if (sectionId && dropSectionId.value === sectionId) return 'bg-surface-3'
 	if (selectedIds.value.includes(row.id)) return 'bg-surface-2.5'
 	return index % 2 === 1 ? 'bg-surface-1.5' : 'bg-surface-2'
 }
 
-function rowClass(row: ContentCardTableItem, index: number, isLast: boolean, sectionId?: string) {
+function rowClass(row: ContentTableItem, index: number, isLast: boolean, sectionId?: string) {
 	return [
 		rowBackground(row, index, sectionId),
 		'border-0 border-t border-solid border-surface-4 transition-[background-color,opacity,filter] duration-150',

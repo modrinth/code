@@ -10,7 +10,7 @@ import { commonMessages } from '#ui/utils/common-messages'
 import type { FilterOption, FilterType } from '#ui/utils/search'
 
 import { injectBrowseFilters } from '../../providers/browse-filters'
-import { isVersionFilterType } from './filter-kinds'
+import { filterOptionLabel, isVersionFilterType } from './filter-kinds'
 
 const QUICK_COUNT = 7
 const EXPAND_DURATION_MS = 200
@@ -207,12 +207,8 @@ const searchOptions = computed<ComboboxOption<string>[]>(() =>
 				!selectedIds.value.includes(option.id) &&
 				(showAllSearchOptions.value || !option.toggle_group),
 		)
-		.map((option) => ({ value: option.id, label: optionLabel(option) })),
+		.map((option) => ({ value: option.id, label: filterOptionLabel(option) })),
 )
-
-function optionLabel(option: FilterOption) {
-	return option.formatted_name ?? option.id
-}
 
 function optionClass(option: FilterOption) {
 	return [
@@ -329,7 +325,7 @@ function onOptionClick(optionId: string, event: MouseEvent) {
 							:stroke-width="3"
 							aria-hidden="true"
 						/>
-						<span class="truncate">{{ optionLabel(option) }}</span>
+						<span class="truncate">{{ filterOptionLabel(option) }}</span>
 					</button>
 					<Transition
 						enter-from-class="opacity-0"
@@ -367,11 +363,11 @@ function onOptionClick(optionId: string, event: MouseEvent) {
 			<li v-for="option in selectedExtraOptions" :key="option.id">
 				<button
 					type="button"
-					class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-brand bg-brand-highlight pl-2 pr-1.5 text-sm font-semibold text-brand"
-					:aria-label="formatMessage(messages.remove, { option: optionLabel(option) })"
+					class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-solid border-brand bg-brand-highlight pl-2 pr-1.5 text-sm font-semibold text-brand"
+					:aria-label="formatMessage(messages.remove, { option: filterOptionLabel(option) })"
 					@click="toggle(option.id)"
 				>
-					{{ optionLabel(option) }}
+					{{ filterOptionLabel(option) }}
 					<XIcon class="size-4" aria-hidden="true" />
 				</button>
 			</li>

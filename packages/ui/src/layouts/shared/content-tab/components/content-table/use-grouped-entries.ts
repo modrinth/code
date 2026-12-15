@@ -3,7 +3,7 @@ import { computed, watch } from 'vue'
 
 import { useScrollViewport } from '#ui/composables/virtual-scroll'
 
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 import type { ContentTableSection } from './types'
 
 export const SECTION_HEADER_HEIGHT = 48
@@ -25,7 +25,7 @@ export type GroupedTableEntry =
 	| {
 			kind: 'row'
 			key: string
-			row: ContentCardTableItem
+			row: ContentTableItem
 			section: ContentTableSection
 			indexInSection: number
 			rowIndex: number
@@ -52,7 +52,7 @@ export function useGroupedEntries(options: GroupedEntriesOptions) {
 
 	const layout = computed(() => {
 		const entries: GroupedTableEntry[] = []
-		const rows: ContentCardTableItem[] = []
+		const rows: ContentTableItem[] = []
 		let top = 0
 		for (const section of options.sections.value) {
 			entries.push({ kind: 'header', key: `header:${section.id}`, section, top })

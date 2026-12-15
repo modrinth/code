@@ -197,8 +197,6 @@ pub async fn export_debug_info(
     .await
 }
 
-/// Exports the logs, crash reports, configs, game options, content list and settings of one
-/// instance, with credentials, IP addresses, computer usernames and config secrets removed.
 pub async fn export_instance_debug_info(
     instance_id: &str,
     export_path: PathBuf,
@@ -321,8 +319,6 @@ pub async fn export_instance_debug_info(
     .await
 }
 
-/// Masks the free-form launch settings that can hold credentials: environment variable values,
-/// hook commands, and launch arguments other than `-X` JVM options and `-D` property names.
 fn redact_launch_overrides(overrides: &mut InstanceLaunchOverrides) {
     for (_, value) in overrides.custom_env_vars.iter_mut().flatten() {
         *value = REDACTED.to_string();

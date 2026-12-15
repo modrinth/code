@@ -201,18 +201,18 @@ import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useScrollIndicator } from '#ui/composables/scroll-indicator'
 import { commonMessages, formatContentTypeSentence } from '#ui/utils/common-messages'
 
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 import ContentItemSummary from '../ContentItemSummary.vue'
 import InlineBackupCreator from './InlineBackupCreator.vue'
 
 export interface ContentDependencyWarningDependent {
-	item: ContentCardTableItem
-	dependencies: ContentCardTableItem[]
+	item: ContentTableItem
+	dependencies: ContentTableItem[]
 }
 
 const props = withDefaults(
 	defineProps<{
-		items?: ContentCardTableItem[]
+		items?: ContentTableItem[]
 		dependents?: ContentDependencyWarningDependent[]
 		itemType: string
 		variant?: 'instance' | 'server'
@@ -301,7 +301,7 @@ const modal = ref<InstanceType<typeof NewModal>>()
 const backupCreator = ref<InstanceType<typeof InlineBackupCreator>>()
 const deletingListRef = ref<HTMLElement | null>(null)
 const dependentListRef = ref<HTMLElement | null>(null)
-const visibleItems = ref<ContentCardTableItem[]>(props.items)
+const visibleItems = ref<ContentTableItem[]>(props.items)
 const visibleDependents = ref<ContentDependencyWarningDependent[]>(props.dependents)
 const visibleItemType = ref(props.itemType)
 const disableDependentsAfterDeleting = ref(false)

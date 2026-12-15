@@ -16,6 +16,9 @@ export const syncedOptionsKeys = {
 	set: ['global-synced-options', 'set'] as const,
 	servers: ['synced-servers', 'list'] as const,
 	commandHistory: ['synced-options', 'command-history'] as const,
+	instanceAll: ['instance-synced-options'] as const,
+	instance: (instanceId: string) => ['instance-synced-options', instanceId] as const,
+	instanceSet: (instanceId: string) => ['instance-synced-options', 'set', instanceId] as const,
 }
 
 export function globalSyncedOptionsQueryOptions() {

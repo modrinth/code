@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { injectContentManager } from '../../providers/content-manager'
-import type { ContentCardTableItem, ContentItem } from '../../types'
+import type { ContentTableItem, ContentItem } from '../../types'
 import ConfirmDeletionModal from '../modals/ConfirmDeletionModal.vue'
 import ContentDependencyWarningModal from '../modals/ContentDependencyWarningModal.vue'
 import type { ContentFlowState } from './types'
@@ -10,7 +10,7 @@ import { useDeleteFlow } from './use-delete-flow'
 
 const props = defineProps<{
 	state: ContentFlowState
-	toDisplayRow: (item: ContentItem) => ContentCardTableItem
+	toDisplayRow: (item: ContentItem) => ContentTableItem
 	disableItems: (items: ContentItem[]) => Promise<void>
 }>()
 

@@ -878,10 +878,6 @@ export function createContentInstall(opts: {
 		currentCallback?.()
 	}
 
-	/**
-	 * Installs a version and its dependencies into an instance, replacing any existing copy of the project.
-	 * Resolves with the installed project ids once the background install finishes, or null if it failed.
-	 */
 	async function installWithDependencies(
 		instanceId: string,
 		project: Labrinth.Projects.v2.Project,

@@ -60,13 +60,7 @@ export function useUpdateAllFlow(
 		const batches = await Promise.all(
 			getRecommendedVersionBatches(items).map(async (batch) => {
 				try {
-					const versions = await queryClient.fetchQuery(
-						contentVersionQueryOptions.versionBatch(batch, client),
-					)
-					for (const version of versions) {
-						queryClient.setQueryData(['labrinth', 'version', 'v2', 'summary', version.id], version)
-					}
-					return versions
+					return await queryClient.fetchQuery(contentVersionQueryOptions.versionBatch(batch, client))
 				} catch {
 					return []
 				}

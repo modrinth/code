@@ -16,12 +16,12 @@ import Toggle from '#ui/components/base/Toggle.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 import type { ContentTableAction } from './types'
 import { showsRemoveAction, showsToggleAction, showsVersionAction } from './use-table-layout'
 
 const props = defineProps<{
-	row: ContentCardTableItem
+	row: ContentTableItem
 	actions: Set<ContentTableAction>
 	title: string
 	disabled: boolean

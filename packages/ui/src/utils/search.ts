@@ -1052,10 +1052,7 @@ export function useSearch(
 
 		for (const key of Object.keys(route.query).filter((key) => !readParams.has(key))) {
 			const types = filters.value.filter((type) => type.query_param === key)
-			if (types.length === 0) {
-				console.error(`Unknown filter type: ${key}`)
-				continue
-			}
+			if (types.length === 0) continue
 
 			const values = getParamValuesAsArray(route.query[key])
 

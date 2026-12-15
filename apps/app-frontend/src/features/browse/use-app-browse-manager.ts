@@ -30,8 +30,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { useAppSettingsPatch } from '@/composables/use-app-settings-patch'
 import { get_project, get_search_results_v3, get_version_many } from '@/helpers/cache.js'
-import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
 import { injectContentInstall } from '@/providers/content-install'
 import { injectServerInstall } from '@/providers/server-install'
 
@@ -168,6 +168,7 @@ export function useAppBrowseManager({
 	const route = useRoute()
 	const router = useRouter()
 	const appSettings = useAppSettings()
+	const patchSettings = useAppSettingsPatch()
 
 	const { active, projectType, server, instanceTarget, serverFilters, providedFilters, target } =
 		targets
@@ -554,13 +555,11 @@ export function useAppBrowseManager({
 		return computed({
 			get: () => appSettings[key],
 			set: (value: boolean) => {
+				const previous = appSettings[key]
 				appSettings[key] = value
-				getSettings()
-					.then((settings) => {
-						settings[settingsKey] = value
-						return setSettings(settings)
-					})
-					.catch(handleError)
+				patchSettings({ [settingsKey]: value }, () => {
+					appSettings[key] = previous
+				})
 			},
 		})
 	}

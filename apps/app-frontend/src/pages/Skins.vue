@@ -1177,7 +1177,7 @@ await loadSkins()
 			/>
 			<div
 				v-if="isDraggingSkinFile"
-				class="pointer-events-none absolute -inset-3 z-10 flex items-center justify-center rounded-[20px] border-2 border-dashed border-brand bg-bg/80"
+				class="pointer-events-none absolute -inset-3 z-10 flex items-center justify-center rounded-[20px] border-2 border-dashed border-brand bg-surface-1/80"
 			>
 				<div class="flex flex-col items-center gap-2 text-contrast">
 					<UploadIcon class="size-12" />

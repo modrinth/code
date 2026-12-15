@@ -335,7 +335,6 @@ const props = withDefaults(
 		triggerSize?: ButtonSize
 		triggerInteraction?: ButtonInteraction
 		dropdownClass?: string
-		/** `menu` renders the darker, compact panel used by overflow menus. */
 		dropdownVariant?: 'default' | 'menu'
 		animateDropdown?: boolean
 		/** Additional selectors to ignore when detecting outside clicks */

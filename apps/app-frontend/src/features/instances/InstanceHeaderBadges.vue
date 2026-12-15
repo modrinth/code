@@ -2,18 +2,18 @@
 	<PageHeaderBadgeItem
 		v-if="instance.launch_blocked"
 		:icon="LockIcon"
-		aria-label="Locked instance information"
+		:aria-label="formatMessage(messages.lockedLabel)"
 		class="!border-orange !bg-highlight-orange !text-orange"
 	>
-		Locked
+		{{ formatMessage(messages.locked) }}
 	</PageHeaderBadgeItem>
 	<PageHeaderBadgeItem
 		v-else-if="instance.shared_instance && !instance.quarantined"
 		:tooltip="sharedInstanceTooltip"
-		aria-label="Shared instance information"
+		:aria-label="formatMessage(messages.sharedLabel)"
 		class="!border-blue !bg-highlight-blue !text-blue"
 	>
-		Shared
+		{{ formatMessage(messages.shared) }}
 		<UnknownIcon class="block size-4 shrink-0 text-current" aria-hidden="true" />
 	</PageHeaderBadgeItem>
 </template>
@@ -32,6 +32,22 @@ const props = defineProps<{
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
+	locked: {
+		id: 'instance.header-badge.locked',
+		defaultMessage: 'Locked',
+	},
+	lockedLabel: {
+		id: 'instance.header-badge.locked-label',
+		defaultMessage: 'Locked instance information',
+	},
+	shared: {
+		id: 'instance.header-badge.shared',
+		defaultMessage: 'Shared',
+	},
+	sharedLabel: {
+		id: 'instance.header-badge.shared-label',
+		defaultMessage: 'Shared instance information',
+	},
 	sharedInstanceTooltip: {
 		id: 'instance.shared-instance.tooltip',
 		defaultMessage: "This instance's content is being managed by someone else.",

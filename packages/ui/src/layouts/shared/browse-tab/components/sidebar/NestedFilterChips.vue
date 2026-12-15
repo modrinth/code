@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BanIcon, CheckIcon, ChevronDownIcon } from '@modrinth/assets'
 import { useMediaQuery } from '@vueuse/core'
-import type { Component, ComponentPublicInstance } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 import { computed, nextTick, ref } from 'vue'
 
 import Collapsible from '#ui/components/base/Collapsible.vue'
@@ -9,6 +9,7 @@ import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import type { FilterOption, FilterType } from '#ui/utils/search'
 
 import { injectBrowseFilters } from '../../providers/browse-filters'
+import { filterOptionIcon, filterOptionLabel } from './filter-kinds'
 
 const props = defineProps<{
 	type: FilterType
@@ -109,14 +110,6 @@ async function onPanelTransitionEnd(event: TransitionEvent) {
 const negative = computed(() => !props.type.supports.includes('include'))
 const activeState = computed(() => (negative.value ? 'excluded' : 'included'))
 
-function optionLabel(option: FilterOption) {
-	return option.formatted_name ?? option.id
-}
-
-function optionIcon(option: FilterOption): Component | undefined {
-	return option.icon && typeof option.icon !== 'string' ? option.icon : undefined
-}
-
 function isActive(option: FilterOption) {
 	return filters.optionState(props.type, option) === activeState.value
 }
@@ -201,13 +194,13 @@ function hoverClass(active: boolean) {
 							aria-hidden="true"
 						/>
 						<component
-							:is="optionIcon(option)"
-							v-else-if="optionIcon(option)"
+							:is="filterOptionIcon(option)"
+							v-else-if="filterOptionIcon(option)"
 							class="size-4 shrink-0 text-secondary"
 							aria-hidden="true"
 						/>
 						<span class="truncate" :class="negative && isActive(option) && 'line-through'">
-							{{ optionLabel(option) }}
+							{{ filterOptionLabel(option) }}
 						</span>
 						<span
 							v-if="!isActive(option) && activeSubOptionCount(option) > 0"
@@ -229,7 +222,7 @@ function hoverClass(active: boolean) {
 							formatMessage(
 								expandedId === option.id ? messages.hideOptions : messages.showOptions,
 								{
-									option: optionLabel(option),
+									option: filterOptionLabel(option),
 								},
 							)
 						"
@@ -275,7 +268,7 @@ function hoverClass(active: boolean) {
 								class="truncate"
 								:class="negative && (isActive(option) || isActive(subOption)) && 'line-through'"
 							>
-								{{ optionLabel(subOption) }}
+								{{ filterOptionLabel(subOption) }}
 							</span>
 						</button>
 					</div>
@@ -297,13 +290,13 @@ function hoverClass(active: boolean) {
 					aria-hidden="true"
 				/>
 				<component
-					:is="optionIcon(option)"
-					v-else-if="optionIcon(option)"
+					:is="filterOptionIcon(option)"
+					v-else-if="filterOptionIcon(option)"
 					class="size-4 shrink-0 text-secondary"
 					aria-hidden="true"
 				/>
 				<span class="truncate" :class="negative && isActive(option) && 'line-through'">
-					{{ optionLabel(option) }}
+					{{ filterOptionLabel(option) }}
 				</span>
 			</button>
 		</template>

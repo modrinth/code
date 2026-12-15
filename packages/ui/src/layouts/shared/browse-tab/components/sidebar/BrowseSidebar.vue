@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { DropdownIcon, InfoIcon, RefreshCwIcon, TriangleAlertIcon } from '@modrinth/assets'
-import type { Component } from 'vue'
 import { computed, ref } from 'vue'
 
 import Accordion from '#ui/components/base/Accordion.vue'
@@ -16,6 +15,8 @@ import type { FilterOption, FilterType, FilterValue } from '#ui/utils/search'
 import { type BrowseFilterSection, injectBrowseFilters } from '../../providers/browse-filters'
 import AdvancedFiltersPersistenceNote from '../AdvancedFiltersPersistenceNote.vue'
 import {
+	filterOptionIcon,
+	filterOptionLabel,
 	filterPriority,
 	filterSectionKind,
 	isCategoryFilterType,
@@ -153,7 +154,7 @@ function lockedLabels(type: FilterType) {
 		.filter((filter) => filter.type === type.id && !filter.negative)
 		.map((filter) => {
 			const option = type.options.find((candidate) => candidate.id === filter.option)
-			return option ? optionLabel(option) : filter.option
+			return option ? filterOptionLabel(option) : filter.option
 		})
 }
 
@@ -186,14 +187,6 @@ function pinnedOptions(type: FilterType) {
 
 function extraOptions(type: FilterType) {
 	return type.options.filter((option, index) => !isPinnedOption(type, option, index))
-}
-
-function optionLabel(option: FilterOption) {
-	return option.formatted_name ?? option.id
-}
-
-function optionIcon(option: FilterOption): Component | undefined {
-	return option.icon && typeof option.icon !== 'string' ? option.icon : undefined
 }
 
 function optionIconColor(type: FilterType, option: FilterOption) {
@@ -273,8 +266,8 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 								:key="option.id"
 								role="radio"
 								:aria-checked="isServerEnvironmentSelected(option)"
-								:label="optionLabel(option)"
-								:icon="optionIcon(option)"
+								:label="filterOptionLabel(option)"
+								:icon="filterOptionIcon(option)"
 								:state="isServerEnvironmentSelected(option) ? 'included' : 'off'"
 								@toggle="selectServerEnvironment(option)"
 							/>
@@ -433,8 +426,8 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 								:key="option.id"
 								role="radio"
 								:aria-checked="chipState(section.type, option) === 'included'"
-								:label="optionLabel(option)"
-								:icon="optionIcon(option)"
+								:label="filterOptionLabel(option)"
+								:icon="filterOptionIcon(option)"
 								:state="chipState(section.type, option)"
 								@toggle="selectRadio(section, option)"
 							/>
@@ -445,8 +438,8 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 								<FilterChip
 									v-for="option in pinnedOptions(section.type)"
 									:key="option.id"
-									:label="optionLabel(option)"
-									:icon="isCategoryFilterType(section.type) ? undefined : optionIcon(option)"
+									:label="filterOptionLabel(option)"
+									:icon="isCategoryFilterType(section.type) ? undefined : filterOptionIcon(option)"
 									:icon-color="optionIconColor(section.type, option)"
 									:state="chipState(section.type, option)"
 									:excludable="section.type.supports.includes('exclude')"
@@ -474,8 +467,8 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 								<FilterChip
 									v-for="option in extraOptions(section.type)"
 									:key="option.id"
-									:label="optionLabel(option)"
-									:icon="isCategoryFilterType(section.type) ? undefined : optionIcon(option)"
+									:label="filterOptionLabel(option)"
+									:icon="isCategoryFilterType(section.type) ? undefined : filterOptionIcon(option)"
 									:icon-color="optionIconColor(section.type, option)"
 									:state="chipState(section.type, option)"
 									:excludable="section.type.supports.includes('exclude')"
