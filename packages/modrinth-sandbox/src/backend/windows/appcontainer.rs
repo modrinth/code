@@ -3,7 +3,11 @@ use std::{
     ffi::{OsStr, OsString},
     fs::OpenOptions,
     io::{Error, ErrorKind},
-    os::windows::{ffi::OsStringExt, fs::OpenOptionsExt},
+    os::windows::{
+        ffi::OsStringExt,
+        fs::OpenOptionsExt,
+        io::{AsRawHandle, FromRawHandle, OwnedHandle},
+    },
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -12,10 +16,9 @@ use tracing::info;
 use windows::{
     Win32::{
         Foundation::{
-            CloseHandle, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS,
-            ERROR_FILE_NOT_FOUND, ERROR_INSUFFICIENT_BUFFER,
-            ERROR_PATH_NOT_FOUND, ERROR_SUCCESS, GetLastError, HANDLE,
-            LocalFree, WIN32_ERROR,
+            ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, ERROR_FILE_NOT_FOUND,
+            ERROR_INSUFFICIENT_BUFFER, ERROR_PATH_NOT_FOUND, ERROR_PIPE_BUSY,
+            ERROR_SUCCESS, GetLastError, HANDLE, LocalFree, WIN32_ERROR,
         },
         NetworkManagement::WindowsFirewall::{
             NetworkIsolationGetAppContainerConfig,
@@ -54,17 +57,19 @@ use windows::{
             WinCapabilityPrivateNetworkClientServerSid,
         },
         Storage::FileSystem::{
-            CreateFileW, DELETE, FILE_ALL_ACCESS, FILE_CREATE_PIPE_INSTANCE,
-            FILE_FLAG_BACKUP_SEMANTICS, FILE_GENERIC_EXECUTE,
-            FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_SHARE_DELETE,
-            FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_TRAVERSE, OPEN_EXISTING,
-            READ_CONTROL, WRITE_DAC,
+            CreateFileW, DELETE, FILE_ACCESS_RIGHTS, FILE_ALL_ACCESS,
+            FILE_CREATE_PIPE_INSTANCE, FILE_FLAG_BACKUP_SEMANTICS,
+            FILE_GENERIC_EXECUTE, FILE_GENERIC_READ, FILE_GENERIC_WRITE,
+            FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE,
+            FILE_TRAVERSE, OPEN_EXISTING, READ_CONTROL, WRITE_DAC,
         },
         System::{
             Com::CoTaskMemFree,
             Memory::{GetProcessHeap, HEAP_FLAGS, HeapFree},
+            Pipes::WaitNamedPipeW,
             Registry::{KEY_ALL_ACCESS, KEY_EXECUTE, KEY_READ, KEY_WRITE},
             StationsAndDesktops::OpenWindowStationW,
+            SystemInformation::GetTickCount64,
             SystemServices::{
                 ACCESS_ALLOWED_ACE_TYPE, ACCESS_DENIED_ACE_TYPE,
                 SE_GROUP_ENABLED, SECURITY_DESCRIPTOR_REVISION,
@@ -1103,12 +1108,12 @@ fn try_set_network_isolation(
 }
 
 pub(super) fn is_access_denied(err: &windows::core::Error) -> bool {
-    err.code() == HRESULT::from_win32(ERROR_ACCESS_DENIED.0)
+    err.code() == ERROR_ACCESS_DENIED.to_hresult()
 }
 
 fn is_file_not_found_error(err: &windows::core::Error) -> bool {
-    err.code() == HRESULT::from_win32(ERROR_FILE_NOT_FOUND.0)
-        || err.code() == HRESULT::from_win32(ERROR_PATH_NOT_FOUND.0)
+    err.code() == ERROR_FILE_NOT_FOUND.to_hresult()
+        || err.code() == ERROR_PATH_NOT_FOUND.to_hresult()
 }
 
 fn add_writeattributes_to_winsta(
@@ -1222,6 +1227,49 @@ fn access_rights(
     }
 }
 
+fn open_path(
+    encoded_path: &[u16],
+    rights: FILE_ACCESS_RIGHTS,
+) -> windows::core::Result<OwnedHandle> {
+    let deadline = unsafe { GetTickCount64() } + 1000;
+
+    loop {
+        let result = unsafe {
+            CreateFileW(
+                PCWSTR(encoded_path.as_ptr()),
+                rights.0,
+                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                None,
+                OPEN_EXISTING,
+                FILE_FLAG_BACKUP_SEMANTICS,
+                None,
+            )
+        };
+
+        if let Err(err) = &result
+            && err.code() == ERROR_PIPE_BUSY.to_hresult()
+        {
+            let now = unsafe { GetTickCount64() };
+            if now < deadline {
+                let available = unsafe {
+                    WaitNamedPipeW(
+                        PCWSTR(encoded_path.as_ptr()),
+                        (deadline - now) as u32,
+                    )
+                };
+                if available.as_bool() {
+                    continue;
+                }
+            }
+        }
+
+        return match result {
+            Ok(handle) => Ok(unsafe { OwnedHandle::from_raw_handle(handle.0) }),
+            Err(err) => Err(err),
+        };
+    }
+}
+
 /// Prevents elevation from giving the sandbox access to something that the user
 /// can't normally access.
 fn can_access_ourselves(path: &Path, permission: PermissionType) -> bool {
@@ -1260,24 +1308,11 @@ fn find_aces(
     let encoded_path = to_wide(path);
 
     let err = if object_type == SE_FILE_OBJECT && is_named_pipe_path(path) {
-        let handle = unsafe {
-            CreateFileW(
-                PCWSTR(encoded_path.as_ptr()),
-                READ_CONTROL.0,
-                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                None,
-                OPEN_EXISTING,
-                FILE_FLAG_BACKUP_SEMANTICS,
-                None,
-            )?
-        };
-        scopeguard::defer! {
-            _ = unsafe { CloseHandle(handle) };
-        }
+        let handle = open_path(&encoded_path, READ_CONTROL)?;
 
         unsafe {
             GetSecurityInfo(
-                handle,
+                HANDLE(handle.as_raw_handle()),
                 SE_KERNEL_OBJECT,
                 DACL_SECURITY_INFORMATION,
                 None,
@@ -1455,26 +1490,13 @@ fn set_acl(
 
     let encoded_path = to_wide(path);
 
-    let handle = unsafe {
-        CreateFileW(
-            PCWSTR(encoded_path.as_ptr()),
-            (READ_CONTROL | WRITE_DAC).0,
-            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-            None,
-            OPEN_EXISTING,
-            FILE_FLAG_BACKUP_SEMANTICS,
-            None,
-        )?
-    };
-    scopeguard::defer! {
-        _ = unsafe { CloseHandle(handle) };
-    }
+    let handle = open_path(&encoded_path, READ_CONTROL | WRITE_DAC)?;
 
     let mut old_acl = std::ptr::null_mut();
     let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
     let err = unsafe {
         GetSecurityInfo(
-            handle,
+            HANDLE(handle.as_raw_handle()),
             object_type,
             DACL_SECURITY_INFORMATION,
             None,
@@ -1549,7 +1571,11 @@ fn set_acl(
             new_acl,
         )
     } else {
-        apply_new_acl_to_handle(handle, object_type, new_acl)
+        apply_new_acl_to_handle(
+            HANDLE(handle.as_raw_handle()),
+            object_type,
+            new_acl,
+        )
     }
 }
 
@@ -1790,26 +1816,13 @@ fn remove_from_acl_file_inner(
 
     let encoded_path = to_wide(path);
 
-    let handle = unsafe {
-        CreateFileW(
-            PCWSTR(encoded_path.as_ptr()),
-            (READ_CONTROL | WRITE_DAC).0,
-            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-            None,
-            OPEN_EXISTING,
-            FILE_FLAG_BACKUP_SEMANTICS,
-            None,
-        )?
-    };
-    scopeguard::defer! {
-        _ = unsafe { CloseHandle(handle) };
-    }
+    let handle = open_path(&encoded_path, READ_CONTROL | WRITE_DAC)?;
 
     let mut old_acl = std::ptr::null_mut();
     let mut old_descriptor = PSECURITY_DESCRIPTOR::default();
     let err = unsafe {
         GetSecurityInfo(
-            handle,
+            HANDLE(handle.as_raw_handle()),
             object_type,
             DACL_SECURITY_INFORMATION,
             None,
@@ -1861,7 +1874,11 @@ fn remove_from_acl_file_inner(
             new_acl,
         )
     } else {
-        apply_new_acl_to_handle(handle, object_type, new_acl)
+        apply_new_acl_to_handle(
+            HANDLE(handle.as_raw_handle()),
+            object_type,
+            new_acl,
+        )
     }
 }
 
