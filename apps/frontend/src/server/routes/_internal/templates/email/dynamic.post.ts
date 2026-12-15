@@ -1,4 +1,5 @@
 import { render } from '@vue-email/render'
+import { createError, defineEventHandler, readBody } from 'h3'
 
 import MarkdownDynamicEmail from '~/templates/emails/dynamic/MarkdownDynamicEmail.vue'
 

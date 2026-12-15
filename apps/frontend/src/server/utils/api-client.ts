@@ -6,6 +6,7 @@ import {
 	NuxtModrinthClient,
 } from '@modrinth/api-client'
 import { getRequestHeader, type H3Event } from 'h3'
+import { useRuntimeConfig } from 'nitropack/runtime'
 
 import { readEnv } from '~/helpers/env'
 import { getFrontendUserAgent, VISITOR_USER_AGENT_HEADER } from '~/helpers/user-agent'

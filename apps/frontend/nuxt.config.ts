@@ -288,6 +288,11 @@ export default defineNuxtConfig({
 	future: {
 		compatibilityVersion: 5,
 	},
+	router: {
+		options: {
+			sensitive: false,
+		},
+	},
 	telemetry: false,
 	experimental: {
 		asyncContext: true,

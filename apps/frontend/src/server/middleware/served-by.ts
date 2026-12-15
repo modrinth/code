@@ -1,3 +1,5 @@
+import { defineEventHandler, setResponseHeader } from 'h3'
+
 import { readEnv } from '~/helpers/env'
 
 const servedBy = Promise.all([readEnv('BUNNYNET_MC_PODID'), readEnv('BUNNYNET_MC_REGION')])
