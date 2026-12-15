@@ -85,7 +85,6 @@ where
     W: Write + 'static,
 {
     tokio::task::spawn_blocking(move || {
-        dbg!();
         let mut output = make_output();
         let mut reader = BufReader::new(pipe);
         let mut line = String::new();
