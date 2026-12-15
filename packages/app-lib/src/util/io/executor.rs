@@ -54,15 +54,13 @@ pub async fn write_batch_labelled<
 }
 
 async fn acquire_write() -> Result<WriteIo, IOError> {
-    let permit = match State::get_if_initialized() {
-        Some(state) => Some(
-            state
-                .io_semaphore
-                .clone()
-                .acquire_owned()
-                .await
-                .map_err(Error::other)?,
-        ),
+    let semaphore =
+        State::get_if_initialized().map(|state| state.io_semaphore.clone());
+
+    let permit = match semaphore {
+        Some(semaphore) => {
+            Some(semaphore.acquire_owned().await.map_err(Error::other)?)
+        }
         None => None,
     };
 
