@@ -3092,9 +3092,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Nessun file generato dall'IA trovato."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Escludi RT"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Attiva per modificare l'associazione."
   },
@@ -3202,9 +3199,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Le scorciatoie superano lo spazio disponibile nelle impostazioni salvate. Riduci il numero di associazioni personalizzate e riprova."
-  },
-  "moderation.moderate": {
-    "message": "Modera"
   },
   "moderation.page.delphi-rules": {
     "message": "Oracolo di Delfi"

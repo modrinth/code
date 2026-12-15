@@ -123,6 +123,7 @@ import {
 	moderationQueueLabels,
 	type ModerationQueueSelection,
 	moderationSubmissionKinds,
+	moderationTechReviewOptions,
 	queueOrderOptions,
 } from '~/helpers/moderation-queue'
 import type { ModerationQueue } from '~/services/moderation/queue'
@@ -184,8 +185,11 @@ const filterDetails = computed(() => {
 	const projectTypes = selection.project_types.map(
 		(type) => moderationProjectTypes.find((option) => option.value === type)?.label ?? type,
 	)
-	const submission = moderationSubmissionKinds.find(
-		(option) => option.value === selection.submission_kind,
+	const submissions = moderationSubmissionKinds
+		.filter((option) => selection.submission_kinds.includes(option.value))
+		.map((option) => option.label)
+	const techReview = moderationTechReviewOptions.find(
+		(option) => option.value === selection.tech_review,
 	)?.label
 	const order = queueOrderOptions(selection.queue_kind).find(
 		(option) => option.value === selection.order,
@@ -194,8 +198,9 @@ const filterDetails = computed(() => {
 	return [
 		{ label: 'Queue', value: moderationQueueLabels[selection.queue_kind] },
 		{ label: 'Project type', value: projectTypes.join(', ') || 'All' },
-		{ label: 'Submission', value: submission ?? 'All' },
+		{ label: 'Submission', value: submissions.join(', ') || 'All' },
 		{ label: 'Review flags', value: selection.project_flags.join(', ') || 'All' },
+		{ label: 'Tech review', value: techReview ?? 'Include tech review' },
 		{ label: 'Order', value: order ?? selection.order },
 	]
 })

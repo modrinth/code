@@ -2462,9 +2462,6 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Atualiza para o Modrinth+"
   },
-  "moderation.moderate": {
-    "message": "Moderar"
-  },
   "moderation.page.projects": {
     "message": "Projetos"
   },

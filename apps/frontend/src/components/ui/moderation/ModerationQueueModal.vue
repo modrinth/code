@@ -49,20 +49,30 @@
 				<legend class="mb-2 px-0 text-lg font-semibold text-contrast">Submission</legend>
 				<div class="flex flex-wrap gap-2 gap-x-1.5">
 					<Button
-						v-bind="filterButtonProps(!draft.submission_kind)"
-						@click="draft.submission_kind = undefined"
+						v-bind="filterButtonProps(!draft.submission_kinds.length)"
+						@click="draft.submission_kinds = []"
 					>
 						All
 					</Button>
 					<Button
 						v-for="kind in moderationSubmissionKinds"
 						:key="kind.value"
-						v-bind="filterButtonProps(draft.submission_kind === kind.value)"
-						@click="draft.submission_kind = kind.value"
+						v-bind="filterButtonProps(draft.submission_kinds.includes(kind.value))"
+						@click="toggleSubmissionKind(kind.value)"
 					>
 						{{ kind.label }}
 					</Button>
 				</div>
+			</fieldset>
+
+			<fieldset class="m-0 min-w-0 border-0 p-0">
+				<legend class="mb-2 px-0 text-lg font-semibold text-contrast">Tech review</legend>
+				<SegmentedControl
+					v-model="draft.tech_review"
+					:items="moderationTechReviewOptions.map((option) => option.value)"
+					:format-label="(value) => techReviewShortLabel(value) ?? value"
+					:disabled="busy"
+				/>
 			</fieldset>
 
 			<fieldset class="m-0 min-w-0 border-0 p-0">
@@ -75,7 +85,11 @@
 					searchable
 					search-placeholder="Search flags"
 					:no-options-message="
-						flagKeysError ? 'Couldn’t load flags.' : flagKeysPending ? 'Loading flags…' : 'No flags yet.'
+						flagKeysError
+							? 'Couldn’t load flags.'
+							: flagKeysPending
+								? 'Loading flags…'
+								: 'No flags yet.'
 					"
 				/>
 			</fieldset>
@@ -154,18 +168,22 @@ import {
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 
-import ModerationProjectIdsInput from './ModerationProjectIdsInput.vue'
-
 import { projectFlagKeysQueryOptions } from '~/composables/queries/project-flag'
 import {
 	defaultModerationQueueFilters,
 	moderationFlagOptions,
-	type ModerationQueueFilters,
 	moderationProjectTypes,
-	moderationSubmissionKinds,
-	queueOrderOptions,
+	type ModerationQueueFilters,
+	moderationQueueRequest,
 	type ModerationQueueSelection,
+	moderationSubmissionKinds,
+	moderationTechReviewOptions,
+	queueOrderOptions,
+	techReviewShortLabel,
+	tickedValues,
 } from '~/helpers/moderation-queue'
+
+import ModerationProjectIdsInput from './ModerationProjectIdsInput.vue'
 
 const props = defineProps<{
 	filters: ModerationQueueFilters
@@ -202,12 +220,15 @@ const selected = computed<ModerationQueueSelection>(() => ({
 }))
 const totalRequest = computed(() => ({ queue_kind: props.queue, limit: 1 }))
 const previewRequest = computed(() => {
-	const { project_types, submission_kind, project_flags } = draft.value
+	const { project_types, submission_kind, project_flags, tech_review } = moderationQueueRequest(
+		selected.value,
+	)
 	return {
 		...totalRequest.value,
-		project_types: project_types.length ? project_types : undefined,
+		project_types: project_types?.length ? project_types : undefined,
 		submission_kind,
-		project_flags: project_flags.length ? [...project_flags].sort() : undefined,
+		project_flags: project_flags?.length ? [...project_flags].sort() : undefined,
+		tech_review,
 	}
 })
 
@@ -253,10 +274,18 @@ function filterButtonProps(selected: boolean) {
 		type: 'base',
 		class: [
 			'!py-1.5',
-			selected &&
-				'!bg-brand-highlight !text-brand !shadow-[inset_0_0_0_1px_var(--color-brand)]',
+			selected && '!bg-brand-highlight !text-brand !shadow-[inset_0_0_0_1px_var(--color-brand)]',
 		],
 	} as const
+}
+
+function toggleSubmissionKind(kind: Labrinth.Moderation.Internal.QueueSubmissionKind) {
+	draft.value.submission_kinds = tickedValues(
+		moderationSubmissionKinds,
+		draft.value.submission_kinds.includes(kind)
+			? draft.value.submission_kinds.filter((selected) => selected !== kind)
+			: [...draft.value.submission_kinds, kind],
+	)
 }
 
 function toggleProjectType(type: string) {
@@ -277,6 +306,7 @@ function show() {
 	draft.value = {
 		...props.filters,
 		project_types: [...props.filters.project_types],
+		submission_kinds: [...props.filters.submission_kinds],
 		project_flags: [...props.filters.project_flags],
 	}
 	open.value = true

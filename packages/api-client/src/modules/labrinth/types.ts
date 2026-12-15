@@ -2799,12 +2799,20 @@ export namespace Labrinth {
 			export type QueueKind = 'in_review' | 'scheduled_for_approval'
 			export type QueueSubmissionKind = 'new' | 'resubmission'
 			export type QueueOrder = 'oldest_first' | 'newest_first'
+			/** `only` keeps projects in the tech review queue, `exclude` drops them, `including` ignores it. */
+			export type TechReviewFilter = 'only' | 'exclude' | 'including'
 
-			export type QueueRequest = {
-				queue_kind?: QueueKind
+			/** Filters shared by the queue and recently changed queries. */
+			export type ModerationProjectFilters = {
 				project_types?: string[]
 				submission_kind?: QueueSubmissionKind
 				project_flags?: string[]
+				/** Defaults to `including`. */
+				tech_review?: TechReviewFilter
+			}
+
+			export type QueueRequest = ModerationProjectFilters & {
+				queue_kind?: QueueKind
 				order?: QueueOrder
 				/** Number of projects to return; defaults to 100. Zero returns every matching project. */
 				limit?: number
@@ -2827,7 +2835,7 @@ export namespace Labrinth {
 			export type ReviewOutcome = QueueProject['review_outcome']
 			export type ChangeSource = 'auto' | 'manual'
 
-			export type RecentlyChangedRequest = {
+			export type RecentlyChangedRequest = ModerationProjectFilters & {
 				source?: ChangeSource
 				/** Only changes to this review outcome. */
 				outcome?: ReviewOutcome
@@ -2852,6 +2860,8 @@ export namespace Labrinth {
 			export type RecentlyChangedResponse = {
 				total: number
 				projects: RecentlyChangedProject[]
+				/** Users referenced by `changed_by`, keyed by user ID. */
+				users: Record<string, Users.v3.User>
 			}
 
 			export type ProjectIdsResponse = {

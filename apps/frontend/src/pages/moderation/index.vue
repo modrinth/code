@@ -51,12 +51,21 @@
 						</template>
 					</Combobox>
 				</div>
+				<div role="group" aria-label="Tech review">
+					<Combobox
+						v-model="techReview"
+						:options="[...moderationTechReviewOptions]"
+						dropdown-min-width="13rem"
+						listbox
+					>
+						<template #selected>{{ techReviewShortLabel(techReview) }}</template>
+					</Combobox>
+				</div>
 				<DropdownFilterBar
 					v-model="toolbarFilters"
 					:categories="filterCategories"
 					add-label="Filters"
 					:show-label="false"
-					apply-immediately
 					clear-label="Clear"
 				/>
 				<Pagination
@@ -191,7 +200,6 @@ import {
 	CopyCode,
 	CopyLinkButton,
 	DropdownFilterBar,
-	type DropdownFilterBarCategory,
 	getProjectTypeIcon,
 	IconButton,
 	injectLoadingState,
@@ -214,23 +222,29 @@ import ModerationQueueModal from '~/components/ui/moderation/ModerationQueueModa
 import ModerationQueueProjectCell from '~/components/ui/moderation/ModerationQueueProjectCell.vue'
 import ModerationRecentlyChangedTable from '~/components/ui/moderation/ModerationRecentlyChangedTable.vue'
 import QueueSummaryModal from '~/components/ui/moderation/QueueSummaryModal.vue'
-import { projectFlagKeysQueryOptions } from '~/composables/queries/project-flag'
+import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
+import { useModerationFilterCategories } from '~/composables/moderation-filter-categories'
 import {
 	defaultModerationQueueFilters,
-	moderationFlagOptions,
-	type ModerationQueueFilters,
 	defaultRecentlyChangedFilters,
+	defaultTechReview,
+	moderationChangeSources,
+	type ModerationQueueFilters,
+	moderationQueueRequest,
+	type ModerationQueueSelection,
+	moderationReviewOutcomes,
+	moderationTechReviewOptions,
 	type ModerationView,
+	moderationViewLabels,
+	parseModerationQueueFilters,
+	parseRecentlyChangedFilters,
+	queueOrderOptions,
 	type RecentlyChangedFilters,
 	recentlyChangedWithinDays,
-	moderationViewLabels,
-	type ModerationQueueSelection,
-	queueOrderOptions,
-	moderationProjectTypes,
-	moderationScheduledOutcomes,
-	moderationSubmissionKinds,
+	singleTicked,
+	techReviewShortLabel,
+	tickedValues,
 } from '~/helpers/moderation-queue'
-import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
 import { useModerationQueue } from '~/services/moderation/queue'
 import { findNextEligibleQueueProject } from '~/services/moderation/queue-eligibility'
 
@@ -312,43 +326,61 @@ function linkedOrder(): QueueOrder | undefined {
 }
 
 const linkedView = linkedValues('view')[0] as ModerationView | undefined
-if (linkedView && views.includes(linkedView) && linkedView !== 'recently_changed') {
-	const submission = linkedValues('submission')[0]
-	preferences.value = {
-		queue: linkedView,
-		order: linkedOrder() ?? 'oldest_first',
-		filters: {
-			project_types: linkedValues('type'),
-			project_flags: linkedValues('flag'),
-			submission_kind:
-				submission === 'new' || submission === 'resubmission' ? submission : undefined,
-		},
-	}
-} else if (linkedView === 'recently_changed') {
-	preferences.value = { ...preferences.value, queue: linkedView }
-}
 
 const defaultRecentFilters = defaultRecentlyChangedFilters()
-const recentFilters = ref<RecentlyChangedFilters>(
-	linkedView === 'recently_changed' ? linkedRecentFilters() : defaultRecentFilters,
+const recentFilters = useLocalStorage<RecentlyChangedFilters>(
+	'moderation-recently-reviewed',
+	defaultRecentlyChangedFilters(),
+	{
+		initOnMounted: true,
+		serializer: { read: parseRecentlyChangedFilters, write: (value) => JSON.stringify(value) },
+	},
 )
+/** Applies filters from a shared link over the saved ones. */
+function applyLinkedState() {
+	if (linkedView && views.includes(linkedView) && linkedView !== 'recently_changed') {
+		preferences.value = {
+			queue: linkedView,
+			order: linkedOrder() ?? 'oldest_first',
+			filters: linkedQueueFilters(),
+		}
+	} else if (linkedView === 'recently_changed') {
+		preferences.value = { ...preferences.value, queue: linkedView }
+		recentFilters.value = linkedRecentFilters()
+	}
+}
+applyLinkedState()
+onMounted(applyLinkedState)
+function linkedQueueFilters() {
+	return parseModerationQueueFilters({
+		project_types: linkedValues('type'),
+		project_flags: linkedValues('flag'),
+		submission_kinds: linkedValues('submission'),
+		tech_review: linkedValues('tech_review')[0],
+	})
+}
+/** Link parameters for queue filters, the reverse of {@link linkedQueueFilters}. */
+function queueFilterLink(queueFilters: ModerationQueueFilters) {
+	return {
+		type: queueFilters.project_types,
+		submission: queueFilters.submission_kinds,
+		flag: queueFilters.project_flags,
+		tech_review:
+			queueFilters.tech_review === defaultTechReview ? undefined : queueFilters.tech_review,
+	}
+}
 function linkedRecentFilters(): RecentlyChangedFilters {
-	const outcome = linkedValues('outcome')[0]
-	const source = linkedValues('source')[0]
+	const outcomes = linkedValues('outcome')
+	const sources = linkedValues('source')
 	const days = Number(linkedValues('within')[0])
 	return {
-		outcome:
-			outcome === 'any'
-				? undefined
-				: outcome === 'approved' || outcome === 'rejected' || outcome === 'withheld'
-					? outcome
-					: defaultRecentFilters.outcome,
-		source:
-			source === 'any'
-				? undefined
-				: source === 'auto' || source === 'manual'
-					? source
-					: defaultRecentFilters.source,
+		...linkedQueueFilters(),
+		outcomes: tickedValues(moderationReviewOutcomes, outcomes).slice(0, 1),
+		sources: sources.includes('any')
+			? []
+			: sources.length
+				? tickedValues(moderationChangeSources, sources)
+				: defaultRecentFilters.sources,
 		changed_within:
 			recentlyChangedWithinDays.find((option) => option === days) ??
 			defaultRecentFilters.changed_within,
@@ -356,17 +388,12 @@ function linkedRecentFilters(): RecentlyChangedFilters {
 	}
 }
 
-const filters = computed<ModerationQueueFilters>(() => {
-	const saved = preferences.value.filters
-	return {
-		project_types: saved.project_types.filter((type) =>
-			moderationProjectTypes.some((option) => option.value === type),
-		),
-		project_flags: saved.project_flags,
-		submission_kind: saved.submission_kind,
-	}
-})
-const view = computed(() => preferences.value.queue)
+const filters = computed(() =>
+	parseModerationQueueFilters(preferences.value.filters),
+)
+const view = computed(() =>
+	views.includes(preferences.value.queue) ? preferences.value.queue : 'in_review',
+)
 const recent = computed(() => view.value === 'recently_changed')
 const queueKind = computed<QueueKind>(() =>
 	view.value === 'recently_changed' ? 'in_review' : view.value,
@@ -385,71 +412,50 @@ const sort = computed({
 		preferences.value = { ...preferences.value, order }
 	},
 })
-/** Not sent to the API yet: the queue query has no scheduled outcome filter. */
-const scheduledOutcomes = ref<string[]>([])
 const toolbarFilters = computed<Record<string, string[]>>({
 	get: () => ({
 		project_types: filters.value.project_types,
-		submission_kind: filters.value.submission_kind ? [filters.value.submission_kind] : [],
+		submission_kinds: filters.value.submission_kinds,
 		project_flags: filters.value.project_flags,
-		scheduled_outcome: scheduledOutcomes.value,
 	}),
 	set: (values) => {
-		scheduledOutcomes.value = values.scheduled_outcome ?? []
-		const submission = values.submission_kind?.at(-1)
 		applyFilters({
-			project_types: values.project_types ?? [],
-			submission_kind:
-				submission === 'new' || submission === 'resubmission' ? submission : undefined,
-			project_flags: values.project_flags ?? [],
+			...parseModerationQueueFilters(values),
+			tech_review: filters.value.tech_review,
 		})
 	},
 })
-
-const {
-	data: flagKeys,
-	isPending: flagKeysPending,
-	isError: flagKeysError,
-} = useQuery(projectFlagKeysQueryOptions(client))
-const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
-	{ key: 'project_types', label: 'Project type', options: moderationProjectTypes },
-	{ key: 'submission_kind', label: 'Submission', options: [...moderationSubmissionKinds] },
-	{
-		key: 'project_flags',
-		label: 'Review flags',
-		searchable: true,
-		searchPlaceholder: 'Search flags',
-		emptyOptionsLabel: flagKeysError.value
-			? 'Couldn’t load flags.'
-			: flagKeysPending.value
-				? 'Loading flags…'
-				: 'No flags yet.',
-		options: moderationFlagOptions(flagKeys.value ?? [], filters.value.project_flags),
+const techReview = computed({
+	get: () => filters.value.tech_review,
+	set: (tech_review: ModerationQueueFilters['tech_review']) => {
+		applyFilters({ ...filters.value, tech_review })
 	},
-	...(scheduled.value
-		? [{ key: 'scheduled_outcome', label: 'Outcome', options: moderationScheduledOutcomes }]
-		: []),
-])
+})
+
+const filterCategories = useModerationFilterCategories(() => filters.value.project_flags)
 
 const linkQuery = computed(() => {
 	if (recent.value) {
-		const { outcome, source, changed_within, order } = recentFilters.value
+		const { outcomes, sources, changed_within, order } = recentFilters.value
 		return {
 			view: view.value,
-			outcome: outcome === defaultRecentFilters.outcome ? undefined : (outcome ?? 'any'),
-			source: source === defaultRecentFilters.source ? undefined : (source ?? 'any'),
+			...queueFilterLink(recentFilters.value),
+			outcome: outcomes,
+			source:
+				sources.join() === defaultRecentFilters.sources.join()
+					? undefined
+					: sources.length
+						? sources
+						: 'any',
 			within:
 				changed_within === defaultRecentFilters.changed_within ? undefined : String(changed_within),
 			order: order === defaultRecentFilters.order ? undefined : order,
 		}
 	}
-	const { project_types, project_flags, submission_kind } = filters.value
 	return {
 		view: view.value,
 		order: sort.value === 'oldest_first' ? undefined : sort.value,
-		type: project_types,
-		submission: submission_kind,
-		flag: project_flags,
+		...queueFilterLink(filters.value),
 	}
 })
 onMounted(() => {
@@ -459,7 +465,7 @@ onMounted(() => {
 const itemsPerPage = 100
 const currentPage = ref(1)
 const pageOffset = computed(() => (currentPage.value - 1) * itemsPerPage)
-const selection = computed(() => ({
+const selection = computed<ModerationQueueSelection>(() => ({
 	...filters.value,
 	queue_kind: queueKind.value,
 	order: sort.value,
@@ -473,7 +479,7 @@ watch(
 )
 
 const pageRequest = computed(() => ({
-	...selection.value,
+	...moderationQueueRequest(selection.value),
 	limit: itemsPerPage,
 	offset: pageOffset.value,
 }))
@@ -547,20 +553,18 @@ function applyFilters(filters: ModerationQueueFilters) {
 
 function switchQueue(queue: ModerationView) {
 	if (queue === view.value) return
-	preferences.value = { ...preferences.value, queue, order: 'oldest_first' }
+	preferences.value = {
+		queue,
+		order: 'oldest_first',
+		filters: filters.value,
+	}
 }
 
-function viewTable({
-	queue_kind,
-	order,
-	project_types,
-	project_flags,
-	submission_kind,
-}: ModerationQueueSelection) {
+function viewTable(selection: ModerationQueueSelection) {
 	preferences.value = {
-		queue: queue_kind,
-		order,
-		filters: { project_types, project_flags, submission_kind },
+		queue: selection.queue_kind,
+		order: selection.order,
+		filters: parseModerationQueueFilters(selection),
 	}
 	currentPage.value = 1
 }
@@ -609,8 +613,8 @@ async function prepareQueue(
 	projectId?: string,
 ) {
 	const start = projectId ? ids.indexOf(projectId) : 0
-	if (start < 0 || !ids.length) return null
-	const candidates = ids.slice(start)
+	const candidates = start < 0 && projectId ? [projectId] : ids.slice(start)
+	if (!candidates.length) return null
 	const next = await findNextEligibleQueueProject(
 		client,
 		moderationQueue,
@@ -630,12 +634,24 @@ function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean) {
 	)
 }
 
+/**
+ * Temporary fallback until `/moderation/queue` supports `only_ids`: fetches queue IDs from the old
+ * `/moderation/projects/ids` route instead. That route only covers the in review queue, a single
+ * project type and excluding tech review, so the other filters are ignored. Remove this once the
+ * backend route is implemented and go back to `queryQueueIds` with `limit: 0`.
+ */
+async function fallbackQueueIds(request: ModerationQueueSelection) {
+	const { ids } = await client.labrinth.moderation_internal.getProjectIds({
+		project_type: singleTicked(request.project_types),
+		exclude_technical_review: request.tech_review === 'exclude',
+		sort: request.order === 'newest_first' ? 'newest' : 'oldest',
+	})
+	return ids
+}
+
 function startFilteredQueue(request: ModerationQueueSelection, projectId?: string) {
 	return runReview(async () => {
-		const { ids } = await client.labrinth.moderation_internal.queryQueueIds({
-			...request,
-			limit: 0,
-		})
+		const ids = await fallbackQueueIds(request)
 		return prepareQueue(
 			ids,
 			!modSettings.value.get(moderationSettings.General.IncludeNonProcessingProjects),

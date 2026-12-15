@@ -3086,9 +3086,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Nie znaleziono żadnych plików wygenerowanych przez AI."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Wyklucz RT"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Aktywuj, aby zmienić przypisanie."
   },
@@ -3196,9 +3193,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Te skróty wykraczają poza miejsce dostępne w Twoich zapisanych ustawieniach moderacji. Usuń kilka niestandardowych powiązań i spróbuj ponownie."
-  },
-  "moderation.moderate": {
-    "message": "Moderuj"
   },
   "moderation.page.delphi-rules": {
     "message": "Reguły Delphi"

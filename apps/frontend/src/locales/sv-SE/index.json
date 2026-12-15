@@ -2894,9 +2894,6 @@
   "moderation.keybinds.transfer.file-error": {
     "message": "Kunde inte läsa filen. Välj en JSON-fil mindre än 64 KB."
   },
-  "moderation.moderate": {
-    "message": "Moderera"
-  },
   "moderation.page.external-projects": {
     "message": "Externa projekt"
   },

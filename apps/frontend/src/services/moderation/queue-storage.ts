@@ -1,5 +1,4 @@
 import type { ModerationQueueSelection } from '../../helpers/moderation-queue'
-
 import { dbDelete, dbGet, dbPut } from './db.ts'
 
 export interface PersistedModerationQueueState {

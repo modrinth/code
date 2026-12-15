@@ -8,12 +8,28 @@
 					</template>
 				</Combobox>
 			</div>
+			<div role="group" aria-label="Reviewed within">
+				<Combobox v-model="changedWithin" :options="changedWithinOptions" listbox>
+					<template #prefix>
+						<CalendarIcon class="size-5 shrink-0" aria-hidden="true" />
+					</template>
+				</Combobox>
+			</div>
+			<div role="group" aria-label="Tech review">
+				<Combobox
+					v-model="techReview"
+					:options="[...moderationTechReviewOptions]"
+					dropdown-min-width="13rem"
+					listbox
+				>
+					<template #selected>{{ techReviewShortLabel(techReview) }}</template>
+				</Combobox>
+			</div>
 			<DropdownFilterBar
 				v-model="toolbarFilters"
 				:categories="filterCategories"
 				add-label="Filters"
 				:show-label="false"
-				apply-immediately
 				clear-label="Clear"
 			/>
 			<Pagination
@@ -64,6 +80,10 @@
 			<template #cell-source="{ row }">
 				{{ row.source === 'auto' ? 'Automatic' : 'Manual' }}
 			</template>
+			<template #cell-changed_by="{ row }">
+				<ModerationOwnerLink v-if="row.reviewer" :owner="row.reviewer" />
+				<span v-else class="text-secondary">—</span>
+			</template>
 			<template #cell-changed_at="{ row }">
 				<time :datetime="row.changed_at" :title="formatDateTime.format(new Date(row.changed_at))">
 					{{ formatRelativeTime(row.changed_at) }}
@@ -111,7 +131,7 @@
 
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
-import { ArrowUpDownIcon, LoaderCircleIcon, ChevronRightIcon } from '@modrinth/assets'
+import { ArrowUpDownIcon, CalendarIcon, ChevronRightIcon, LoaderCircleIcon } from '@modrinth/assets'
 import {
 	Badge,
 	Button,
@@ -130,15 +150,23 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { computed, ref, watch } from 'vue'
 
-import ModerationQueueProjectCell from './ModerationQueueProjectCell.vue'
-
 import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
-
+import { useModerationFilterCategories } from '~/composables/moderation-filter-categories'
 import {
-	defaultRecentlyChangedFilters,
+	moderationChangeSources,
+	moderationFilterRequest,
+	moderationReviewOutcomes,
+	moderationTechReviewOptions,
+	parseModerationQueueFilters,
 	type RecentlyChangedFilters,
 	recentlyChangedWithinDays,
+	singleTicked,
+	techReviewShortLabel,
+	tickedValues,
 } from '~/helpers/moderation-queue'
+
+import ModerationOwnerLink, { type ModerationOwner } from './ModerationOwnerLink.vue'
+import ModerationQueueProjectCell from './ModerationQueueProjectCell.vue'
 
 type ReviewOutcome = Labrinth.Moderation.Internal.ReviewOutcome
 type QueueOrder = Labrinth.Moderation.Internal.QueueOrder
@@ -164,40 +192,24 @@ const changedWithinLabels: Record<RecentlyChangedFilters['changed_within'], stri
 	3: 'Last 3 days',
 	7: 'Last 7 days',
 	30: 'Last 30 days',
+	90: 'Last 90 days',
+	365: 'Last year',
 }
-const defaultFilters = defaultRecentlyChangedFilters()
+const changedWithinOptions = recentlyChangedWithinDays.map((days) => ({
+	value: days,
+	label: changedWithinLabels[days],
+}))
 const orderOptions: { value: QueueOrder; label: string }[] = [
 	{ value: 'newest_first', label: 'Newest first' },
 	{ value: 'oldest_first', label: 'Oldest first' },
 ]
-const filterCategories: DropdownFilterBarCategory[] = [
-	{
-		key: 'outcome',
-		label: 'Outcome',
-		options: (['approved', 'rejected', 'withheld'] as const).map((value) => ({
-			value,
-			label: outcomeLabels[value],
-		})),
-	},
-	{
-		key: 'source',
-		label: 'Review type',
-		options: [
-			{ value: 'auto', label: 'Automatic' },
-			{ value: 'manual', label: 'Manual' },
-		],
-	},
-	{
-		key: 'changed_within',
-		label: 'Reviewed within',
-		options: recentlyChangedWithinDays.map((days) => ({
-			value: String(days),
-			label: changedWithinLabels[days],
-		})),
-	},
-]
-
 const filters = defineModel<RecentlyChangedFilters>('filters', { required: true })
+const queueFilterCategories = useModerationFilterCategories(() => filters.value.project_flags)
+const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
+	{ key: 'outcome', label: 'Outcome', options: [...moderationReviewOutcomes] },
+	{ key: 'source', label: 'Review type', options: [...moderationChangeSources] },
+	...queueFilterCategories.value,
+])
 const order = computed({
 	get: () => filters.value.order,
 	set: (order: QueueOrder) => {
@@ -205,36 +217,53 @@ const order = computed({
 	},
 })
 
+const techReview = computed({
+	get: () => filters.value.tech_review,
+	set: (tech_review: RecentlyChangedFilters['tech_review']) => {
+		filters.value = { ...filters.value, tech_review }
+	},
+})
+
+const changedWithin = computed({
+	get: () => filters.value.changed_within,
+	set: (changed_within: RecentlyChangedFilters['changed_within']) => {
+		filters.value = { ...filters.value, changed_within }
+	},
+})
+
 const toolbarFilters = computed<Record<string, string[]>>({
 	get: () => {
-		const { outcome, source, changed_within } = filters.value
-		return {
-			outcome: outcome ? [outcome] : [],
-			source: source ? [source] : [],
-			changed_within: [String(changed_within)],
-		}
+		const { outcomes, sources, project_types, submission_kinds, project_flags } = filters.value
+		return { outcome: outcomes, source: sources, project_types, submission_kinds, project_flags }
 	},
 	set: (values) => {
-		const outcome = values.outcome?.at(-1)
-		const source = values.source?.at(-1)
-		const days = Number(values.changed_within?.at(-1))
 		filters.value = {
-			outcome: outcome && outcome in outcomeLabels ? (outcome as ReviewOutcome) : undefined,
-			source: source === 'auto' || source === 'manual' ? source : undefined,
-			changed_within:
-				recentlyChangedWithinDays.find((option) => option === days) ??
-				defaultFilters.changed_within,
-			order: filters.value.order,
+			...filters.value,
+			...parseModerationQueueFilters(values),
+			tech_review: filters.value.tech_review,
+			outcomes: latestTicked(
+				tickedValues(moderationReviewOutcomes, values.outcome),
+				filters.value.outcomes,
+			),
+			sources: tickedValues(moderationChangeSources, values.source),
 		}
 	},
 })
+
+/** Keeps the filter single-valued, as the API takes one outcome: a new tick replaces the old one. */
+function latestTicked<T>(ticked: T[], previous: readonly T[]): T[] {
+	if (ticked.length <= 1) return ticked
+	const added = ticked.filter((value) => !previous.includes(value))
+	return (added.length ? added : ticked).slice(-1)
+}
 
 const itemsPerPage = 100
 const currentPage = ref(1)
 const pageOffset = computed(() => (currentPage.value - 1) * itemsPerPage)
 const selection = computed<Labrinth.Moderation.Internal.RecentlyChangedRequest>(() => ({
-	outcome: filters.value.outcome,
-	source: filters.value.source,
+	...moderationFilterRequest(filters.value),
+	outcome: filters.value.outcomes[0],
+	source: singleTicked(filters.value.sources),
 	changed_since: dayjs()
 		.subtract(filters.value.changed_within, 'day')
 		.startOf('minute')
@@ -267,7 +296,16 @@ const {
 		client.labrinth.moderation_internal.queryRecentlyChanged(queryKey[2], signal),
 	placeholderData: (previous) => previous,
 })
-const projects = computed(() => data.value?.projects ?? [])
+const projects = computed(() =>
+	(data.value?.projects ?? []).map((project) => ({
+		...project,
+		reviewer: reviewerOwner(project.changed_by),
+	})),
+)
+function reviewerOwner(userId: string | null): ModerationOwner | undefined {
+	const user = userId ? data.value?.users?.[userId] : undefined
+	return user && { kind: 'user', id: user.id, name: user.username, icon_url: user.avatar_url }
+}
 const totalProjects = computed(() => data.value?.total ?? 0)
 const totalPages = computed(() => Math.ceil(totalProjects.value / itemsPerPage))
 const pageRange = computed(() => {
@@ -279,6 +317,7 @@ const columns: TableColumn[] = [
 	{ key: 'name', label: 'Project' },
 	{ key: 'change', label: 'Outcome change', headerClass: 'pl-4', cellClass: 'pl-4' },
 	{ key: 'source', label: 'Review type', headerClass: 'pl-4', cellClass: 'pl-4' },
+	{ key: 'changed_by', label: 'Reviewer', headerClass: 'pl-4', cellClass: 'pl-4' },
 	{ key: 'changed_at', label: 'Changed', headerClass: 'pl-4', cellClass: 'whitespace-nowrap pl-4' },
 	{ key: 'actions', align: 'right', cellClass: 'pl-4' },
 ]

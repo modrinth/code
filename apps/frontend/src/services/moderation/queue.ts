@@ -2,8 +2,10 @@ import type { AbstractModrinthClient, Labrinth } from '@modrinth/api-client'
 import { injectModrinthClient } from '@modrinth/ui'
 import { computed, proxyRefs, ref } from 'vue'
 
-import type { ModerationQueueSelection } from '../../helpers/moderation-queue'
-
+import {
+	type ModerationQueueSelection,
+	parseModerationQueueFilters,
+} from '../../helpers/moderation-queue'
 import {
 	loadQueueState,
 	type PersistedModerationQueueState,
@@ -85,19 +87,13 @@ function savedSelection(
 	if (
 		!selection ||
 		!['in_review', 'scheduled_for_approval'].includes(selection.queue_kind) ||
-		!['oldest_first', 'newest_first'].includes(selection.order) ||
-		!Array.isArray(selection.project_types) ||
-		!selection.project_types.every((type) => typeof type === 'string') ||
-		!Array.isArray(selection.project_flags) ||
-		!selection.project_flags.every((flag) => typeof flag === 'string') ||
-		(selection.submission_kind !== undefined &&
-			!['new', 'resubmission'].includes(selection.submission_kind))
+		!['oldest_first', 'newest_first'].includes(selection.order)
 	)
 		return undefined
 	return {
-		...selection,
-		project_types: [...selection.project_types],
-		project_flags: [...selection.project_flags],
+		queue_kind: selection.queue_kind,
+		order: selection.order,
+		...parseModerationQueueFilters(selection),
 	}
 }
 

@@ -3092,9 +3092,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "No AI-generated files found."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Exclude TR"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Activate to change the binding."
   },
@@ -3202,9 +3199,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "These keybinds exceed the space available in your saved moderation settings. Reduce the number of custom bindings and try again."
-  },
-  "moderation.moderate": {
-    "message": "Moderate"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi rules"

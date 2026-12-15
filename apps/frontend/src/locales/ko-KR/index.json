@@ -3068,9 +3068,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "AI 생성 파일을 찾을 수 없습니다."
   },
-  "moderation.exclude-technical-review": {
-    "message": "기술 검토 제외"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. 활성화하여 키 바인딩을 변경하세요."
   },
@@ -3175,9 +3172,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "이러한 키 할당은 저장된 검토 설정에서 사용할 수 있는 공간을 초과합니다. 맞춤 키 할당의 수를 줄이고 다시 시도해 보세요."
-  },
-  "moderation.moderate": {
-    "message": "관리"
   },
   "moderation.page.delphi-rules": {
     "message": "델파이 규칙"
