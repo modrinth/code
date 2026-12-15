@@ -86,8 +86,55 @@ test('renames legacy flag outcomes when a run file is read', () => {
 	)
 	assert.throws(
 		() => parseLocalRun(json.replace('"manual_review_high"', '"approved"')),
-		/Invalid project result at row 1/,
+		{
+			message:
+				'Invalid project result at row 1 (project AABBCCDD): rules.rule.flags[1].flag_outcome is ' +
+				'"approved", expected one of manual_review_always, reject, manual_review_high, withhold, ' +
+				'manual_review_low.',
+		},
 	)
+})
+
+test('names the project, field and value when a result is invalid', () => {
+	const run = (row: Record<string, unknown>) =>
+		JSON.stringify({
+			id: 'ME1TASWL',
+			results: [
+				{
+					project: { id: 'AABBCCDD', title: 'Example' },
+					error: null,
+					num_flags: 0,
+					effective_flags: [],
+					rules: {},
+					...row,
+				},
+			],
+		})
+	const flagWhen = (op: string) => ({
+		key: 'title',
+		flag_outcome: 'withhold',
+		reason: null,
+		retain_when_resolved: false,
+		flag_when: { all: [{ name: 'title.min_confidence', op, project_value: 0.4, rule_value: 0.8 }] },
+	})
+
+	assert.throws(() => parseLocalRun(run({ num_flags: undefined })), {
+		message:
+			'Invalid project result at row 1 (project AABBCCDD): num_flags is missing, expected a number.',
+	})
+	assert.throws(() => parseLocalRun(run({ effective_flags: [flagWhen('~')] })), {
+		message:
+			'Invalid project result at row 1 (project AABBCCDD): effective_flags[0].flag_when.all[0].op ' +
+			'is "~", expected one of > >= < <= == !=.',
+	})
+	assert.throws(() => parseLocalRun(run({ project: { title: 'Example' } })), {
+		message: 'Invalid project result at row 1: project.id is missing, expected non-empty text.',
+	})
+	assert.throws(() => parseLocalRun(run({ review_outcome: 'maybe', issue_ids: null })), {
+		message:
+			'Invalid review label for project AABBCCDD: review_outcome is "maybe", expected ' +
+			'"approved", "rejected" or "withheld".',
+	})
 })
 
 test('reads flags whose evidence is a plain value', () => {

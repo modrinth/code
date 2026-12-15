@@ -54,9 +54,11 @@
 				</template>
 				<template #stats>
 					<CardStats :stats="flag.stats" :total="filteredRows.length" />
+					<DetectionChips v-if="labels.size" :stats="flag.detection" :targets="flag.targets" />
 				</template>
 				<ProjectTable
 					:rows="flag.projects"
+					:detects-issues="flag.targets"
 					:page-size="200"
 					empty-message="No projects have this flag."
 				/>
@@ -66,10 +68,18 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagRunResult } from '@modrinth/api-client'
+import type { DetectedIssue, ProjectFlagRunResult } from '@modrinth/api-client'
 import { SearchIcon } from '@modrinth/assets'
 import { Combobox, type ComboboxOption, Input } from '@modrinth/ui'
 
+import {
+	detectionPrecision,
+	detectionRecall,
+	type DetectionStats,
+	detectionStats,
+	flagTargets,
+	reviewsByIssue,
+} from '../issue-detection'
 import OutcomeBadge from '../outcome-badge.vue'
 import { normalizeFlagOutcome, type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
 import CardStats from './card-stats.vue'
@@ -80,6 +90,7 @@ import {
 	injectRunResults,
 	plural,
 } from './context'
+import DetectionChips from './detection-chips.vue'
 import ExpandableCard from './expandable-card.vue'
 import {
 	type ProjectFilters,
@@ -104,7 +115,7 @@ const filteredRows = computed(() => rowsWithReview(props.rows, labels.value, rev
 const filteredOriginalRows = computed(() =>
 	rowsWithReview(props.originalRows, labels.value, review.value),
 )
-type SortKey = 'flagged' | 'name'
+type SortKey = 'flagged' | 'name' | 'precision' | 'recall' | 'offTarget'
 const sort = ref<SortKey>('flagged')
 const expanded = ref(new Set<string>())
 
@@ -121,8 +132,22 @@ type FlagRow = {
 	outcomes: TuningOutcome[]
 	projects: ProjectFlagRunResult[]
 	stats: Stats
+	/** Issues the flag is meant to detect; empty when it targets none. */
+	targets: DetectedIssue[]
+	/** Null when the run has no reviews or the flag targets no issue. */
+	detection: DetectionStats | null
 	searchText: string
 }
+
+/** The issues each flag targets, as this run recorded them. */
+const targetsByFlag = computed(() => flagTargets(props.rows))
+/** Reviewed projects in view by issue, to count the projects each flag should have caught. */
+const reviewsInView = computed(() =>
+	reviewsByIssue(
+		filteredRows.value.map((row) => row.project.id),
+		labels.value,
+	),
+)
 
 const flags = computed<FlagRow[]>(() => {
 	const byKey = new Map<
@@ -165,9 +190,20 @@ const flags = computed<FlagRow[]>(() => {
 	}
 	return [...byKey.values()].map(({ rules, outcomeSet, ...entry }) => {
 		const ruleNames = [...rules].sort((a, b) => a.localeCompare(b, 'en'))
+		const targets = targetsByFlag.value.get(entry.id) ?? []
 		return {
 			...entry,
 			ruleNames,
+			targets,
+			detection:
+				labels.value.size && targets.length
+					? detectionStats(
+							entry.projects.map((row) => row.project.id),
+							targets,
+							labels.value,
+							reviewsInView.value,
+						)
+					: null,
 			outcomes: tuningOutcomes.filter((outcome) => outcomeSet.has(outcome)),
 			searchText: [entry.id, entry.name, ...ruleNames].join('\n').toLowerCase(),
 		}
@@ -176,18 +212,41 @@ const flags = computed<FlagRow[]>(() => {
 
 const sortOptions = computed<ComboboxOption<SortKey>[]>(() => [
 	{ value: 'flagged', label: 'Most flagged' },
+	...(labels.value.size
+		? [
+				{ value: 'precision' as const, label: 'Lowest precision' },
+				{ value: 'recall' as const, label: 'Lowest recall' },
+				{ value: 'offTarget' as const, label: 'Most off-target' },
+			]
+		: []),
 	{ value: 'name', label: 'Name (A–Z)' },
 ])
+
+/** Orders flags by a detection measure, lowest first; then flags with nothing to measure, and flags with no target issue last. */
+function compareDetection(
+	a: FlagRow,
+	b: FlagRow,
+	measure: (stats: DetectionStats) => number | null,
+) {
+	const measured = (flag: FlagRow) => (flag.detection ? measure(flag.detection) : undefined)
+	const rank = (value: number | null | undefined) =>
+		value === undefined ? 2 : value === null ? 1 : 0
+	const [x, y] = [measured(a), measured(b)]
+	return rank(x) - rank(y) || (x ?? 0) - (y ?? 0) || compareCards('flagged', a, b)
+}
+
+const compare: Record<SortKey, (a: FlagRow, b: FlagRow) => number> = {
+	flagged: (a, b) => compareCards('flagged', a, b),
+	name: (a, b) => a.name.localeCompare(b.name, 'en'),
+	precision: (a, b) => compareDetection(a, b, detectionPrecision),
+	recall: (a, b) => compareDetection(a, b, detectionRecall),
+	offTarget: (a, b) => compareDetection(a, b, (stats) => -stats.offTarget),
+}
 
 const visibleFlags = computed(() => {
 	const term = search.value.trim().toLowerCase()
 	return flags.value
 		.filter((flag) => !term || flag.searchText.includes(term))
-		.sort(
-			(a, b) =>
-				compareCards(sort.value, a, b) ||
-				(sort.value === 'name' ? a.name.localeCompare(b.name, 'en') : 0) ||
-				a.id.localeCompare(b.id, 'en'),
-		)
+		.sort((a, b) => compare[sort.value](a, b) || a.id.localeCompare(b.id, 'en'))
 })
 </script>

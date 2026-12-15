@@ -28,81 +28,183 @@ function renameLegacyOutcomes(row: ProjectFlagRunResult) {
 
 export interface ReviewLabel {
 	review_outcome: 'approved' | 'rejected' | 'withheld'
+	/** Null when the review's issues couldn't all be identified. */
 	issue_ids: string[] | null
+	/**
+	 * Toggles moderators picked for each issue, by issue ID, read from the label's `issues` list. Missing for
+	 * labels recorded without that list, and for issues whose toggles it doesn't give.
+	 */
+	issue_toggle_ids?: ReadonlyMap<string, readonly string[]>
 }
 
 function record(value: unknown): value is Record<string, unknown> {
 	return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
+function strings(value: unknown): value is string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
 function scalar(value: unknown) {
 	return ['string', 'number', 'boolean'].includes(typeof value)
 }
 
-function condition(value: unknown): boolean {
-	if (!record(value)) return false
-	if ('all' in value) return Array.isArray(value.all) && value.all.every(condition)
-	if ('any' in value) return Array.isArray(value.any) && value.any.every(condition)
-	if ('kind' in value)
-		return (
-			(value.kind === 'all' || value.kind === 'any') &&
-			Array.isArray(value.conditions) &&
-			value.conditions.every(condition)
-		)
-	const legacy = 'param' in value
-	const observed = legacy ? value.value : value.project_value
+const comparisons = ['>', '>=', '<', '<=', '==', '!=']
+
+/** A value as an error message shows it: missing, a list, an object, or its JSON. */
+function describe(value: unknown) {
+	if (value === undefined) return 'missing'
+	if (Array.isArray(value)) return 'a list'
+	if (record(value)) return 'an object'
+	const json = JSON.stringify(value)
+	return json.length > 60 ? `${json.slice(0, 59)}…` : json
+}
+
+/** Says which field of a run file is wrong, what it holds and what it should hold. */
+function invalid(path: string, value: unknown, expected: string) {
+	return `${path} is ${describe(value)}, expected ${expected}`
+}
+
+/** The first problem among a list's items, each checked at its own index. */
+function listProblem(
+	value: unknown,
+	path: string,
+	item: (value: unknown, path: string) => string | null,
+) {
+	if (!Array.isArray(value)) return invalid(path, value, 'a list')
+	for (const [index, entry] of value.entries()) {
+		const problem = item(entry, `${path}[${index}]`)
+		if (problem) return problem
+	}
+	return null
+}
+
+function conditionProblem(value: unknown, path: string): string | null {
+	if (!record(value)) return invalid(path, value, 'a condition object')
+	if ('all' in value) return listProblem(value.all, `${path}.all`, conditionProblem)
+	if ('any' in value) return listProblem(value.any, `${path}.any`, conditionProblem)
+	if ('kind' in value) {
+		if (value.kind !== 'all' && value.kind !== 'any') {
+			return invalid(`${path}.kind`, value.kind, '"all" or "any"')
+		}
+		return listProblem(value.conditions, `${path}.conditions`, conditionProblem)
+	}
+	const [name, observed, threshold] =
+		'param' in value
+			? (['param', 'value', 'threshold'] as const)
+			: (['name', 'project_value', 'rule_value'] as const)
+	if (typeof value[name] !== 'string') return invalid(`${path}.${name}`, value[name], 'text')
+	if (!comparisons.includes(String(value.op))) {
+		return invalid(`${path}.op`, value.op, `one of ${comparisons.join(' ')}`)
+	}
+	if (value[observed] !== null && !scalar(value[observed])) {
+		return invalid(`${path}.${observed}`, value[observed], 'null, a number, text or a boolean')
+	}
+	if (!scalar(value[threshold])) {
+		return invalid(`${path}.${threshold}`, value[threshold], 'a number, text or a boolean')
+	}
+	return null
+}
+
+function detectedIssueProblem(value: unknown, path: string) {
+	if (!record(value)) return invalid(path, value, 'an issue object')
+	if (typeof value.issue_id !== 'string') return invalid(`${path}.issue_id`, value.issue_id, 'text')
+	if (!strings(value.toggle_ids)) {
+		return invalid(`${path}.toggle_ids`, value.toggle_ids, 'a list of text')
+	}
+	return null
+}
+
+function flagProblem(value: unknown, path: string): string | null {
+	if (!record(value)) return invalid(path, value, 'a flag object')
+	if (typeof value.key !== 'string') return invalid(`${path}.key`, value.key, 'text')
+	if (!knownFlagOutcome(value.flag_outcome)) {
+		const outcomes = [...flagOutcomes].join(', ')
+		return invalid(`${path}.flag_outcome`, value.flag_outcome, `one of ${outcomes}`)
+	}
 	return (
-		typeof (legacy ? value.param : value.name) === 'string' &&
-		['>', '>=', '<', '<=', '==', '!='].includes(String(value.op)) &&
-		(observed === null || scalar(observed)) &&
-		scalar(legacy ? value.threshold : value.rule_value)
+		(value.flag_when == null ? null : conditionProblem(value.flag_when, `${path}.flag_when`)) ??
+		(value.checks == null ? null : listProblem(value.checks, `${path}.checks`, conditionProblem)) ??
+		(value.detects_issues == null
+			? null
+			: listProblem(value.detects_issues, `${path}.detects_issues`, detectedIssueProblem))
 	)
 }
 
-function flag(value: unknown) {
-	return (
-		record(value) &&
-		typeof value.key === 'string' &&
-		knownFlagOutcome(value.flag_outcome) &&
-		(value.flag_when == null || condition(value.flag_when)) &&
-		(value.checks == null || (Array.isArray(value.checks) && value.checks.every(condition)))
-	)
+function ruleProblem(rule: unknown, path: string) {
+	if (!record(rule)) return invalid(path, rule, 'a rule object')
+	if (rule.name !== null && typeof rule.name !== 'string') {
+		return invalid(`${path}.name`, rule.name, 'null or text')
+	}
+	if (rule.error !== null && typeof rule.error !== 'string') {
+		return invalid(`${path}.error`, rule.error, 'null or text')
+	}
+	if (!Array.isArray(rule.log)) return invalid(`${path}.log`, rule.log, 'a list')
+	return listProblem(rule.flags, `${path}.flags`, flagProblem)
 }
 
-function result(row: unknown): row is ProjectFlagRunResult {
-	return (
-		record(row) &&
-		record(row.project) &&
-		typeof row.project.id === 'string' &&
-		row.project.id.length > 0 &&
-		typeof row.project.title === 'string' &&
-		(row.error === null || typeof row.error === 'string') &&
-		typeof row.num_flags === 'number' &&
-		Array.isArray(row.effective_flags) &&
-		row.effective_flags.every(flag) &&
-		record(row.rules) &&
-		Object.values(row.rules).every(
-			(rule) =>
-				record(rule) &&
-				(rule.name === null || typeof rule.name === 'string') &&
-				(rule.error === null || typeof rule.error === 'string') &&
-				Array.isArray(rule.log) &&
-				Array.isArray(rule.flags) &&
-				rule.flags.every(flag),
-		)
-	)
+/** The first field that keeps a run row from being a project result, or null when it is one. */
+function resultProblem(row: unknown) {
+	if (!record(row)) return invalid('the row', row, 'an object')
+	const project = row.project
+	if (!record(project)) return invalid('project', project, 'an object')
+	if (typeof project.id !== 'string' || !project.id) {
+		return invalid('project.id', project.id, 'non-empty text')
+	}
+	if (typeof project.title !== 'string') return invalid('project.title', project.title, 'text')
+	if (row.error !== null && typeof row.error !== 'string') {
+		return invalid('error', row.error, 'null or text')
+	}
+	if (typeof row.num_flags !== 'number') return invalid('num_flags', row.num_flags, 'a number')
+	const effective = listProblem(row.effective_flags, 'effective_flags', flagProblem)
+	if (effective) return effective
+	if (!record(row.rules)) return invalid('rules', row.rules, 'an object')
+	for (const [id, rule] of Object.entries(row.rules)) {
+		const problem = ruleProblem(rule, `rules.${id}`)
+		if (problem) return problem
+	}
+	return null
+}
+
+/** Throws an error naming the row, its project and the first invalid field. */
+function assertResult(row: unknown, index: number): asserts row is ProjectFlagRunResult {
+	const problem = resultProblem(row)
+	if (!problem) return
+	const id = record(row) && record(row.project) ? row.project.id : null
+	const project = typeof id === 'string' && id ? ` (project ${id})` : ''
+	throw new Error(`Invalid project result at row ${index + 1}${project}: ${problem}.`)
 }
 
 function label(row: Record<string, unknown>, id: string): ReviewLabel {
 	const outcome = row.review_outcome
 	const issues = row.issue_ids
-	if (
-		(outcome !== 'approved' && outcome !== 'rejected' && outcome !== 'withheld') ||
-		(issues !== null && !(Array.isArray(issues) && issues.every((id) => typeof id === 'string')))
-	) {
-		throw new Error(`Invalid review label for project ${id}.`)
+	const fail = (problem: string) => new Error(`Invalid review label for project ${id}: ${problem}.`)
+	if (outcome !== 'approved' && outcome !== 'rejected' && outcome !== 'withheld') {
+		throw fail(invalid('review_outcome', outcome, '"approved", "rejected" or "withheld"'))
 	}
-	return { review_outcome: outcome, issue_ids: issues }
+	if (issues !== null && !strings(issues)) {
+		throw fail(invalid('issue_ids', issues, 'null or a list of text'))
+	}
+	const toggles = issueToggleIds(row.issues)
+	return {
+		review_outcome: outcome,
+		issue_ids: issues,
+		...(toggles && { issue_toggle_ids: toggles }),
+	}
+}
+
+/**
+ * Toggles per issue from a label's `issues` list of `{ id, toggleIds }`, merging repeats of an issue. Entries
+ * without a list of toggles are skipped, so their issue's toggles stay unknown.
+ */
+function issueToggleIds(issues: unknown) {
+	if (!Array.isArray(issues)) return undefined
+	const toggles = new Map<string, string[]>()
+	for (const issue of issues) {
+		if (!record(issue) || typeof issue.id !== 'string' || !strings(issue.toggleIds)) continue
+		toggles.set(issue.id, [...new Set([...(toggles.get(issue.id) ?? []), ...issue.toggleIds])])
+	}
+	return toggles
 }
 
 export function parseLocalRun(json: string) {
@@ -122,7 +224,7 @@ export function parseLocalRun(json: string) {
 		if (record(row) && record(row.project) && row.project.title === null) {
 			row.project.title = row.project.id
 		}
-		if (!result(row)) throw new Error(`Invalid project result at row ${index + 1}.`)
+		assertResult(row, index)
 		const id = row.project.id
 		if (ids.has(id)) throw new Error(`Duplicate result for project ${id}.`)
 		ids.add(id)

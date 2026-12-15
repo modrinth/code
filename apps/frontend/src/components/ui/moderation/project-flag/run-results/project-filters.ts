@@ -1,9 +1,10 @@
-import type { ProjectFlagRunResult } from '@modrinth/api-client'
+import type { DetectedIssue, ProjectFlagRunResult } from '@modrinth/api-client'
 import { CheckIcon, XIcon } from '@modrinth/assets'
 import type { ComboboxOption, DropdownFilterBarCategory } from '@modrinth/ui'
 import type { Component, Ref } from 'vue'
 import type { LocationQuery } from 'vue-router'
 
+import { type Detection, detection } from '../issue-detection'
 import { issueTitles } from '../issue-titles'
 import type { ReviewLabel } from '../local-run'
 import { type ReviewMatch, reviewMatch } from '../review-correctness'
@@ -60,6 +61,37 @@ export const matchStyles: Record<ReviewMatch, { label: string; icon: Component; 
 }
 export const matchOrder = Object.keys(matchStyles) as ReviewMatch[]
 
+export const detectionLabels: Record<Detection, string> = {
+	detected: 'Detected',
+	off_target: 'Missed (other issues)',
+	clean: 'False positive (approved)',
+	unknown: 'Unknown',
+}
+export const detectionOrder = Object.keys(detectionLabels) as Detection[]
+export const detectionStyles: Record<
+	Detection,
+	{ tooltip: string; icon?: Component; text?: string; class: string }
+> = {
+	detected: {
+		tooltip: 'The review has an issue this flag targets',
+		icon: CheckIcon,
+		class: 'text-green',
+	},
+	off_target: {
+		tooltip: 'The review has other issues, but none this flag targets',
+		icon: XIcon,
+		class: 'text-red',
+	},
+	clean: { tooltip: 'Approved with no issues', text: '—', class: 'text-secondary' },
+	unknown: {
+		tooltip: "The review's issues couldn't all be identified",
+		text: '?',
+		class: 'text-secondary',
+	},
+}
+/** Detections the project filters offer; unknown reviews are left out, as they are of precision and recall. */
+const detectionFilters = detectionOrder.filter((value) => value !== 'unknown')
+
 /** A project result with everything the project filters match on. */
 export type FilterableProject = {
 	id: string
@@ -68,6 +100,8 @@ export type FilterableProject = {
 	outcome: TuningOutcome | null
 	original: TuningOutcome | null | undefined
 	match: ReviewMatch | null
+	/** How the review compares with the issues the flag in view targets; null without a review or targets. */
+	detection: Detection | null
 	flagKeys: Set<string>
 	ruleResult: RuleResult | undefined
 }
@@ -120,7 +154,7 @@ export function filterableProject(
 		outcomes,
 		originalOutcomes,
 	}: Pick<RunResultsContext, 'labels' | 'outcomes' | 'originalOutcomes'>,
-	ruleId?: string,
+	{ ruleId, targets }: { ruleId?: string; targets?: readonly DetectedIssue[] } = {},
 ): FilterableProject {
 	const id = result.project.id
 	const label = labels.value.get(id)
@@ -132,6 +166,7 @@ export function filterableProject(
 		outcome,
 		original: originalOutcomes.value?.get(id),
 		match: label ? reviewMatch(label.review_outcome, outcome) : null,
+		detection: label && targets?.length ? detection(label, targets) : null,
 		flagKeys: new Set(result.effective_flags.map((flag) => flag.key)),
 		ruleResult: ruleId ? ruleResult(result, ruleId) : undefined,
 	}
@@ -234,6 +269,15 @@ export function projectFilterCategories(
 				searchPlaceholder: 'Search issues…',
 				submenuClass: 'w-[500px]',
 			},
+			{
+				key: 'detected',
+				label: 'Detected',
+				options: orderedOptions(
+					detectionFilters,
+					detectionLabels,
+					(value) => rows.filter((row) => row.detection === value).length,
+				),
+			},
 		)
 	}
 	if (ruleFilter) {
@@ -280,6 +324,7 @@ const matchers: Record<string, (row: FilterableProject, value: string) => boolea
 	outcome: (row, value) => row.outcome === value,
 	review: (row, value) => row.label?.review_outcome === value,
 	issue: (row, value) => row.label?.issue_ids?.includes(value) ?? false,
+	detected: (row, value) => row.detection === value,
 	compare: (row, value) => {
 		if (value === 'changed') return row.original !== undefined && row.original !== row.outcome
 		return row.match === value

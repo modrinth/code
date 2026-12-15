@@ -76,6 +76,24 @@
 				/>
 				<span v-else>—</span>
 			</template>
+			<template #cell-detected="{ row }">
+				<span
+					v-if="row.detection"
+					v-tooltip="detectionStyles[row.detection].tooltip"
+					class="inline-flex items-center text-sm font-medium"
+					:class="detectionStyles[row.detection].class"
+				>
+					<component
+						:is="detectionStyles[row.detection].icon"
+						v-if="detectionStyles[row.detection].icon"
+						class="size-4 shrink-0"
+						aria-hidden="true"
+					/>
+					<span v-else aria-hidden="true">{{ detectionStyles[row.detection].text }}</span>
+					<span class="sr-only">{{ detectionLabels[row.detection] }}</span>
+				</span>
+				<span v-else>—</span>
+			</template>
 			<template #cell-outcome="{ row }">
 				<span class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
 					<template v-if="row.outcome">
@@ -108,8 +126,15 @@
 				<span v-else>—</span>
 			</template>
 			<template #cell-issues="{ row }">
-				<ul v-if="row.issueTitles.length" class="m-0 list-disc pl-4 text-sm">
-					<li v-for="title in row.issueTitles" :key="title">{{ title }}</li>
+				<ul v-if="row.issues.length" class="m-0 list-disc pl-4 text-sm">
+					<li
+						v-for="issue in row.issues"
+						:key="issue.id"
+						v-tooltip="issue.target ? 'This flag targets this issue' : undefined"
+						:class="{ 'font-semibold text-green': issue.target }"
+					>
+						{{ issue.title }}
+					</li>
 				</ul>
 				<span v-else>—</span>
 			</template>
@@ -158,7 +183,7 @@
 						<strong class="text-contrast">Recorded review</strong>
 						<OutcomeBadge :outcome="row.label.review_outcome" />
 						<span class="text-secondary">
-							Issues · {{ row.issueTitles.join(', ') || 'None recorded' }}
+							Issues · {{ row.issues.map((issue) => issue.title).join(', ') || 'None recorded' }}
 						</span>
 					</div>
 					<ProjectDetail
@@ -193,7 +218,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagRunResult } from '@modrinth/api-client'
+import type { DetectedIssue, ProjectFlagRunResult } from '@modrinth/api-client'
 import { ChevronRightIcon, CopyIcon, ExternalIcon, ScaleIcon, SearchIcon } from '@modrinth/assets'
 import {
 	Avatar,
@@ -210,6 +235,7 @@ import {
 } from '@modrinth/ui'
 import type { Directive } from 'vue'
 
+import { isTargetIssue } from '../issue-detection'
 import { issueTitles } from '../issue-titles'
 import OutcomeBadge from '../outcome-badge.vue'
 import { tuningOutcomes } from '../tuning/resolve-checks'
@@ -218,6 +244,9 @@ import ColumnHeader from './column-header.vue'
 import { injectRunResults, plural, spacedColumns } from './context'
 import ProjectDetail from './project-detail.vue'
 import {
+	detectionLabels,
+	detectionOrder,
+	detectionStyles,
 	type FilterableProject,
 	filterableProject,
 	matchesProjectFilters,
@@ -234,6 +263,8 @@ const props = withDefaults(
 		rows: readonly ProjectFlagRunResult[]
 		/** Rule whose result on each project can be filtered by. */
 		ruleId?: string
+		/** Issues the flag in view targets, to show and filter by whether each review has one. */
+		detectsIssues?: readonly DetectedIssue[]
 		showError?: boolean
 		emptyMessage?: string
 		/** Projects per page. */
@@ -241,6 +272,7 @@ const props = withDefaults(
 	}>(),
 	{
 		ruleId: undefined,
+		detectsIssues: undefined,
 		emptyMessage: 'No projects.',
 		pageSize: 50,
 	},
@@ -251,6 +283,7 @@ const { labels, tuningRun, readOnly } = context
 const { addNotification } = injectNotificationManager()
 
 const labelled = computed(() => labels.value.size > 0)
+const showDetection = computed(() => labelled.value && !!props.detectsIssues?.length)
 const search = ref('')
 const selectedFilters = defineModel<ProjectFilters>('filters', { default: () => ({}) })
 const sortColumn = ref<string>()
@@ -347,16 +380,23 @@ function rowClass(row: Row) {
 
 type Row = FilterableProject & {
 	flagNames: string[]
-	issueTitles: string[]
+	/** Review issues, marking those the flag in view targets. */
+	issues: { id: string; title: string; target: boolean }[]
 }
 
 const allRows = computed<Row[]>(() =>
 	props.rows.map((result) => {
-		const row = filterableProject(result, context, props.ruleId)
+		const targets = props.detectsIssues
+		const row = filterableProject(result, context, { ruleId: props.ruleId, targets })
+		const label = row.label
 		return {
 			...row,
 			flagNames: [...new Set(result.effective_flags.map((flag) => flag.name ?? flag.key))],
-			issueTitles: (row.label?.issue_ids ?? []).map((issue) => issueTitles.get(issue) ?? issue),
+			issues: (label?.issue_ids ?? []).map((id) => ({
+				id,
+				title: issueTitles.get(id) ?? id,
+				target: !!label && !!targets && isTargetIssue(label, id, targets),
+			})),
 		}
 	}),
 )
@@ -365,6 +405,7 @@ const columns = computed<TableColumn[]>(() =>
 	spacedColumns([
 		{ key: 'project', label: 'Project', enableSorting: true },
 		...(labelled.value ? [{ key: 'review', label: 'Review outcome', enableSorting: true }] : []),
+		...(showDetection.value ? [{ key: 'detected', label: 'Detected', enableSorting: true }] : []),
 		{ key: 'outcome', label: 'Rules outcome', enableSorting: true },
 		...(labelled.value
 			? [{ key: 'match', label: 'Review matches rule outcome', enableSorting: true }]
@@ -424,6 +465,8 @@ function sortValue(row: Row, column: string): SortValue {
 			return row.label?.issue_ids?.length
 		case 'match':
 			return row.match ? matchOrder.indexOf(row.match) : undefined
+		case 'detected':
+			return row.detection ? detectionOrder.indexOf(row.detection) : undefined
 		default:
 			return undefined
 	}
