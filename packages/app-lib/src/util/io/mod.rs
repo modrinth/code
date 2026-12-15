@@ -176,7 +176,7 @@ pub(crate) async fn open_log(
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum OpenMode {
+enum OpenMode {
     Read,
     /// Clears the file before appending.
     Truncate,
@@ -187,7 +187,7 @@ pub enum OpenMode {
 /// `folder` must be trusted and may be a symlink.
 /// Writes create missing parent directories.
 #[cfg(unix)]
-pub fn open_no_follow(
+fn open_no_follow(
     folder: &Path,
     path: &Path,
     mode: OpenMode,
@@ -321,7 +321,7 @@ fn try_openat2(
 
 /// Relies on the Windows sandbox to restrict symlink creation.
 #[cfg(not(unix))]
-pub fn open_no_follow(
+fn open_no_follow(
     folder: &Path,
     path: &Path,
     mode: OpenMode,
@@ -546,55 +546,4 @@ pub fn format_bytes(bytes: u64) -> String {
     } else {
         format!("{value:.1} {unit}")
     }
-}
-
-pub async fn read_no_follow(
-    folder: &Path,
-    path: &Path,
-) -> Result<Vec<u8>, IOError> {
-    let folder = folder.to_owned();
-    let path = path.to_owned();
-
-    read_batch(move |fs| fs.read_no_follow(&folder, &path)).await
-}
-
-/// Gets a resource file from the executable. Returns `theseus::Result<(TempDir, PathBuf)>`.
-#[macro_export]
-macro_rules! get_resource_file {
-    (directory: $relative_dir:expr, file: $file_name:expr) => {
-        'get_resource_file: {
-            let dir = match tempfile::tempdir() {
-                Ok(dir) => dir,
-                Err(e) => {
-                    break 'get_resource_file $crate::Result::Err(
-                        $crate::util::io::IOError::from(e).into(),
-                    );
-                }
-            };
-            let path = dir.path().join($file_name);
-            if let Err(e) = $crate::util::io::write(
-                &path,
-                include_bytes!(concat!($relative_dir, "/", $file_name)),
-            )
-            .await
-            {
-                break 'get_resource_file $crate::Result::Err(e.into());
-            }
-            let path = match $crate::util::io::canonicalize(path) {
-                Ok(path) => path,
-                Err(e) => {
-                    break 'get_resource_file $crate::Result::Err(e.into());
-                }
-            };
-            $crate::Result::Ok((dir, path))
-        }
-    };
-
-    ($relative_dir:literal / $file_name:literal) => {
-        get_resource_file!(directory: $relative_dir, file: $file_name)
-    };
-
-    (env $dir_env_name:literal / $file_name:literal) => {
-        get_resource_file!(directory: env!($dir_env_name), file: $file_name)
-    };
 }

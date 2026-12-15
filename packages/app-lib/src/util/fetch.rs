@@ -1,5 +1,5 @@
 //! Functions for fetching information from the Internet
-use super::io::{self, IOError};
+use super::io;
 use crate::event::LoadingBarId;
 use crate::event::emit::emit_loading;
 use crate::state::content_store::ContentStore;
@@ -22,7 +22,6 @@ use std::pin::Pin;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant, SystemTime};
 use tokio::sync::Semaphore;
-use tokio::{fs::File, io::AsyncReadExt};
 use tracing::{debug, info, warn};
 
 pub const DOWNLOAD_META_HEADER: &str = "modrinth-download-meta";
@@ -50,8 +49,6 @@ impl DownloadMeta {
         serde_json::to_string(self).unwrap_or_default()
     }
 }
-
-pub type IoSemaphore = Semaphore;
 
 #[derive(Debug)]
 pub struct FetchSemaphore(pub Semaphore);
@@ -1202,97 +1199,6 @@ pub async fn post_json(
 
     req.send().await?.error_for_status()?;
     Ok(())
-}
-
-pub async fn read_json<T>(
-    path: &Path,
-    semaphore: &IoSemaphore,
-) -> crate::Result<T>
-where
-    T: DeserializeOwned,
-{
-    let _permit = semaphore.acquire().await?;
-
-    let json = io::read(path).await?;
-    let json = serde_json::from_slice::<T>(&json)?;
-
-    Ok(json)
-}
-
-pub async fn write(
-    path: &Path,
-    bytes: &[u8],
-    semaphore: &IoSemaphore,
-) -> crate::Result<()> {
-    write_atomic(path, bytes, semaphore).await
-}
-
-pub async fn write_atomic(
-    path: &Path,
-    bytes: &[u8],
-    _semaphore: &IoSemaphore,
-) -> crate::Result<()> {
-    io::write_atomic(path, bytes.to_owned()).await?;
-
-    Ok(())
-}
-
-pub async fn copy(
-    src: impl AsRef<Path>,
-    dest: impl AsRef<Path>,
-    _semaphore: &IoSemaphore,
-) -> crate::Result<()> {
-    io::copy_with_parents(src.as_ref(), dest.as_ref()).await
-}
-
-pub async fn sha1_async(bytes: Bytes) -> crate::Result<String> {
-    let hash = tokio::task::spawn_blocking(move || {
-        sha1_smol::Sha1::from(bytes).hexdigest()
-    })
-    .await?;
-
-    Ok(hash)
-}
-
-pub async fn sha1_file_async(
-    path: impl AsRef<Path>,
-) -> crate::Result<(u64, String)> {
-    sha1_file_async_with_progress(path, |_, _| Ok(())).await
-}
-
-pub async fn sha1_file_async_with_progress(
-    path: impl AsRef<Path>,
-    mut progress: impl FnMut(u64, u64) -> crate::Result<()>,
-) -> crate::Result<(u64, String)> {
-    let path = path.as_ref();
-    // Local files can be multi-gigabyte .mrpacks, so hash them without materializing bytes.
-    let mut file = File::open(path)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    let total = file
-        .metadata()
-        .await
-        .map_err(|e| IOError::with_path(e, path))?
-        .len();
-    let mut hasher = sha1_smol::Sha1::new();
-    let mut size = 0;
-    let mut buffer = vec![0; 262144];
-
-    loop {
-        let bytes_read = file
-            .read(&mut buffer)
-            .await
-            .map_err(|e| IOError::with_path(e, path))?;
-        if bytes_read == 0 {
-            break;
-        }
-
-        hasher.update(&buffer[..bytes_read]);
-        size += bytes_read as u64;
-        progress(size, total)?;
-    }
-
-    Ok((size, hasher.digest().to_string()))
 }
 
 #[cfg(test)]
