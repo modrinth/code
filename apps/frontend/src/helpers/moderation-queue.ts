@@ -2,7 +2,7 @@ import type { Labrinth } from '@modrinth/api-client'
 
 export const moderationQueueLabels: Record<Labrinth.Moderation.Internal.QueueKind, string> = {
 	in_review: 'In review',
-	scheduled_for_approval: 'Scheduled to publish',
+	scheduled_for_approval: 'Scheduled',
 }
 
 export type ModerationView = Labrinth.Moderation.Internal.QueueKind | 'recently_changed'
