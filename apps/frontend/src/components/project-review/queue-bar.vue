@@ -237,7 +237,7 @@ import {
 	type TabbedModalTab,
 	Tooltip,
 } from '@modrinth/ui'
-import { useNow } from '@vueuse/core'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import ModerationAppearance from '~/components/ui/moderation/settings/ModerationAppearance.vue'
@@ -354,7 +354,7 @@ const queueColumns = computed(() => {
 		},
 	]
 })
-const now = useNow({ interval: 1000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 1000) })
 const secondsSinceLastUpdate = computed(() =>
 	Math.ceil((now.value.getTime() - queue.currentQueue.lastUpdated.getTime()) / 1000),
 )
