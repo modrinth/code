@@ -80,7 +80,6 @@
 		"vue-confetti-explosion": "^1.0.2",
 		"vue-router": "^5.5.3",
 		"vue-typed-virtual-list": "^1.0.10",
-		"vue3-ace-editor": "^2.2.4",
 		"xss": "^1.0.14"
 	},
 	"web-types": "../../web-types.json",

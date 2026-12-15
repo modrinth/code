@@ -58,15 +58,13 @@
 					:is="editorComponent"
 					v-if="editorComponent"
 					id="rule-expression"
-					:value="form.rule"
+					:model-value="form.rule"
 					lang="javascript"
-					theme="modrinth"
-					:print-margin="false"
 					:options="RULE_EDITOR_OPTIONS"
 					:style="{ height: '16rem', fontSize: '0.875rem' }"
 					class="ace-modrinth rounded-[20px]"
 					@init="onRuleEditorInit"
-					@update:value="handleRuleInput"
+					@update:model-value="handleRuleInput"
 				/>
 				<div v-else class="flex h-64 items-center justify-center bg-bg-raised">
 					<LoaderCircleIcon class="size-8 animate-spin text-secondary" />
@@ -816,12 +814,9 @@ let ruleTestRequestId = 0
 let scanAbortController: AbortController | null = null
 
 onMounted(async () => {
-	const [{ VAceEditor }] = await Promise.all([
-		import('vue3-ace-editor'),
-		import('@modrinth/ui/src/utils/ace-theme.ts'),
-	])
+	const { default: AceEditor } = await import('@modrinth/ui/src/components/base/AceEditor.vue')
 	await import('ace-builds/src-noconflict/ext-language_tools')
-	editorComponent.value = VAceEditor
+	editorComponent.value = AceEditor
 })
 
 const modalTitle = computed(() => (editingRuleId.value === null ? 'Create rule' : 'Edit rule'))

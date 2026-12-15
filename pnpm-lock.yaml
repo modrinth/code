@@ -192,6 +192,7 @@ packageExtensionsChecksum: sha256-GmICvIni5Nch5wyrJ+6StQ+BPUkvMjJcmw6K5FzXkg0=
 patchedDependencies:
   '@vue-email/markdown@0.0.7': 74b9a61c29070865eb56aae15f58d6974cf081e4239a6fce97d7085544381666
   '@vue-email/tailwind@0.2.0': 2041a0234c35df17aa8af3c870f60638349e9b7be5f239a6ab15fe096858613c
+  obscenity@0.4.6: 65d6f751bd410afab31fb638ea814c664c92fd5e7ce35f9b8f34c2391543fef1
   readable-stream@2.3.8: 3045f7adf989b4e668a4a13819b7285b0de186b79bbf22408acaf2a41c6eaa86
 
 importers:
@@ -355,9 +356,6 @@ importers:
       vue-virtual-scroller:
         specifier: v2.0.0-beta.8
         version: 2.0.0-beta.8(vue@3.5.47(typescript@5.9.3))
-      vue3-ace-editor:
-        specifier: ^2.2.4
-        version: 2.2.4(ace-builds@1.45.2)(vue@3.5.47(typescript@5.9.3))
       vuedraggable:
         specifier: ^4.1.0
         version: 4.1.0(vue@3.5.47(typescript@5.9.3))
@@ -569,9 +567,6 @@ importers:
       vue-typed-virtual-list:
         specifier: ^1.0.10
         version: 1.0.10(vue@3.5.47(typescript@5.9.3))
-      vue3-ace-editor:
-        specifier: ^2.2.4
-        version: 2.2.4(ace-builds@1.45.2)(vue@3.5.47(typescript@5.9.3))
       xss:
         specifier: ^1.0.14
         version: 1.0.15
@@ -909,7 +904,7 @@ importers:
         version: 2.2.1(@vueuse/core@15.1.0(vue@3.5.47(typescript@5.9.3)))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vue@3.5.47(typescript@5.9.3))
       obscenity:
         specifier: ^0.4.6
-        version: 0.4.6
+        version: 0.4.6(patch_hash=65d6f751bd410afab31fb638ea814c664c92fd5e7ce35f9b8f34c2391543fef1)
       overlayscrollbars:
         specifier: ^2.15.1
         version: 2.15.1
@@ -928,9 +923,6 @@ importers:
       vue-typed-virtual-list:
         specifier: ^1.0.10
         version: 1.0.10(vue@3.5.47(typescript@5.9.3))
-      vue3-ace-editor:
-        specifier: ^2.2.4
-        version: 2.2.4(ace-builds@1.45.2)(vue@3.5.47(typescript@5.9.3))
       xss:
         specifier: ^1.0.14
         version: 1.0.15
@@ -9057,9 +9049,6 @@ packages:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
 
-  resize-observer-polyfill@1.5.1:
-    resolution: {integrity: sha512-LwZrotdHOo12nQuZlHEmtuXdqGoOD0OhaxopaNFxWzInpEgaLWoVuAMbTzixuosCx2nEG58ngzW3vxdWoxIgdg==}
-
   resolve-from@4.0.0:
     resolution: {integrity: sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==}
     engines: {node: '>=4'}
@@ -10622,12 +10611,6 @@ packages:
     resolution: {integrity: sha512-b8/f5NQ5nIEBRTNi6GcPItE4s7kxNHw2AIHLtDp+2QvqdTjVN0FgONwX9cr53jWRgnu+HRLPaWDOR2JPI5MTfQ==}
     peerDependencies:
       vue: ^3.2.0
-
-  vue3-ace-editor@2.2.4:
-    resolution: {integrity: sha512-FZkEyfpbH068BwjhMyNROxfEI8135Sc+x8ouxkMdCNkuj/Tuw83VP/gStFQqZHqljyX9/VfMTCdTqtOnJZGN8g==}
-    peerDependencies:
-      ace-builds: '*'
-      vue: ^3
 
   vue@3.5.43:
     resolution: {integrity: sha512-o5qZoksdnjIKvW1srZ3ab7pcDNYAerBjRe54D0LBLfRdCYFrSgBHVXokMas35czQc0//lmx4/tuY4ZNQ+Rf2Ng==}
@@ -19067,7 +19050,7 @@ snapshots:
 
   object-inspect@1.13.4: {}
 
-  obscenity@0.4.6: {}
+  obscenity@0.4.6(patch_hash=65d6f751bd410afab31fb638ea814c664c92fd5e7ce35f9b8f34c2391543fef1): {}
 
   obug@2.1.1: {}
 
@@ -19860,8 +19843,6 @@ snapshots:
   require-directory@2.1.1: {}
 
   require-from-string@2.0.2: {}
-
-  resize-observer-polyfill@1.5.1: {}
 
   resolve-from@4.0.0: {}
 
@@ -21655,12 +21636,6 @@ snapshots:
       vue: 3.5.47(typescript@5.9.3)
       vue-observe-visibility: 2.0.0-alpha.1(vue@3.5.47(typescript@5.9.3))
       vue-resize: 2.0.0-alpha.1(vue@3.5.47(typescript@5.9.3))
-
-  vue3-ace-editor@2.2.4(ace-builds@1.45.2)(vue@3.5.47(typescript@5.9.3)):
-    dependencies:
-      ace-builds: 1.45.2
-      resize-observer-polyfill: 1.5.1
-      vue: 3.5.47(typescript@5.9.3)
 
   vue@3.5.43(typescript@5.9.3):
     dependencies:

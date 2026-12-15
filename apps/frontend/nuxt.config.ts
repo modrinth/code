@@ -285,6 +285,14 @@ export default defineNuxtConfig({
 		},
 	},
 	compatibilityDate: '2025-01-01',
+	future: {
+		compatibilityVersion: 5,
+	},
+	router: {
+		options: {
+			sensitive: false,
+		},
+	},
 	telemetry: false,
 	experimental: {
 		asyncContext: true,
