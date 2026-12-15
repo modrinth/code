@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="notification-toast relative overflow-hidden rounded-[20px] border border-solid border-surface-5 bg-surface-3 p-4 shadow-[0px_4px_8px_0px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.2)]"
+		class="notification-toast relative overflow-hidden rounded-[20px] border border-surface-5 bg-surface-3 p-4 shadow-[0px_4px_8px_0px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.2)]"
 	>
 		<div v-if="isInviteNotification" class="flex w-full items-start gap-3">
 			<Avatar
@@ -10,7 +10,7 @@
 				size="44px"
 				:circle="inviteAvatarCircle"
 				no-shadow
-				class="border border-solid border-surface-5"
+				class="border border-surface-5"
 			/>
 			<div class="flex min-w-0 flex-1 flex-col gap-2.5">
 				<div class="flex w-full items-start gap-1">
@@ -114,7 +114,7 @@
 				size="44px"
 				no-shadow
 				raised
-				class="!rounded-xl border border-solid border-surface-5"
+				class="!rounded-xl border border-surface-5"
 			/>
 			<div class="flex min-w-0 flex-1 flex-col gap-2">
 				<div class="flex w-full items-start gap-1">
@@ -177,7 +177,7 @@
 				no-shadow
 				raised
 				:tint-by="entityLabel"
-				class="!rounded-xl border border-solid border-surface-5"
+				class="!rounded-xl border border-surface-5"
 			/>
 			<div class="notification-toast-main-grid min-w-0 flex-1 text-base leading-5">
 				<p

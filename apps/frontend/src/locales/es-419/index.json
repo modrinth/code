@@ -4421,51 +4421,6 @@
   "project.settings.editing-project": {
     "message": "Editando un proyecto {projectType}"
   },
-  "project.settings.general.name.description": {
-    "message": "Evita prefijos, sufijos, explicaciones entre paréntesis o descripciones añadidas—solo utiliza el nombre real del proyecto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ej. El Nether Reimaginado 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ej. Equipamento de Construcción"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ej. Mejor que Cavar"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "eg. Portales Mejorados"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ej. Mobs Peligrosos"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nombre"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resume tu proyecto en una oración o menos."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ej. Cambia por completo la progresión del juego alrededor del Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ej. Añade vestimenta de construcción."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ej. Añade mecánicas realistas de construcción de túneles mineros."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ej. Mejora cómo los portales del Nether se enlazan entre sí."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ej. Añade versiones jefe poderosas de las criaturas normales para encontrarlas de noche."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Eslogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Todos los derechos reservados/Sin licencia"
   },

@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="messageBox"
-		class="relative flex min-h-0 shrink-0 flex-col gap-1.5 border-0 border-t border-solid border-divider py-2.5 pb-px"
+		class="relative flex min-h-0 shrink-0 flex-col gap-1.5 border-0 border-t border-divider py-2.5 pb-px"
 		:style="{
 			height: `${height ?? (techReviewMode ? 200 : 300)}px`,
 		}"

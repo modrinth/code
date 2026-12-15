@@ -395,9 +395,6 @@ importers:
       prettier:
         specifier: ^3.2.5
         version: 3.8.1
-      sass:
-        specifier: ^1.74.1
-        version: 1.97.3
       tailwindcss:
         specifier: ^3.4.4
         version: 3.4.19(yaml@2.8.2)
@@ -615,9 +612,6 @@ importers:
       prettier-plugin-tailwindcss:
         specifier: ^0.6.5
         version: 0.6.14(prettier@3.8.1)
-      sass:
-        specifier: ^1.58.0
-        version: 1.97.3
       tailwindcss:
         specifier: ^3.4.4
         version: 3.4.19(yaml@2.8.2)
@@ -16721,7 +16715,8 @@ snapshots:
 
   immediate@3.0.6: {}
 
-  immutable@5.1.4: {}
+  immutable@5.1.4:
+    optional: true
 
   import-fresh@3.3.1:
     dependencies:
@@ -19358,6 +19353,7 @@ snapshots:
       source-map-js: 1.2.1
     optionalDependencies:
       '@parcel/watcher': 2.5.6
+    optional: true
 
   sax@1.4.4: {}
 

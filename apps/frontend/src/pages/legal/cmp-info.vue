@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Rewards Program Information</h1>
 		<p><em>Last modified: Feb 20, 2025</em></p>
 		<p>
@@ -163,11 +163,17 @@
 			aforementioned
 			<a href="https://api.modrinth.com/v3/payout/platform_revenue">API route</a>.</small
 		>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script lang="ts" setup>
-import { DatePicker, injectModrinthClient, useFormatDateTime, useFormatMoney } from '@modrinth/ui'
+import {
+	DatePicker,
+	injectModrinthClient,
+	MarkdownBody,
+	useFormatDateTime,
+	useFormatMoney,
+} from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'

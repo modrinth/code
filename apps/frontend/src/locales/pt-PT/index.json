@@ -2963,51 +2963,6 @@
   "project.settings.delete-project.description.2": {
     "message": "Ficheiros carregados para este projeto que são usados ativamente em Modpacks hospedados no Modrinth podem continuar a existir."
   },
-  "project.settings.general.name.description": {
-    "message": "Evita prefixos, sufixos, parênteses ou descrições adicionais—usa apenas o nome real do projeto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ex. Reformulação do Nether 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ex. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ex. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ex. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ex. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nome"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resuma o teu projeto em, no máximo, uma frase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ex. Overhauls game progression to revolve around the Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ex. Adds wearable construction gear."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ex. Adds realistic mineshaft-building mechanics."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ex. Improves how Nether portals link to each other."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ex. Adds powerful boss versions of the normal mobs to encounter in the night."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.tags.title": {
     "message": "Marcadores"
   },

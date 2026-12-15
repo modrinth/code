@@ -41,11 +41,11 @@
 						v-if="isModrinthAppSession(session)"
 						src="https://cdn.modrinth.com/mr-social-icon.jpg"
 						alt=""
-						class="mb-auto size-12 shrink-0 rounded-xl border border-solid border-white/10"
+						class="mb-auto size-12 shrink-0 rounded-xl border border-white/10"
 					/>
 					<div
 						v-else
-						class="mb-auto flex size-12 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-surface-4 text-contrast"
+						class="mb-auto flex size-12 shrink-0 items-center justify-center rounded-xl border border-surface-5 bg-surface-4 text-contrast"
 					>
 						<component :is="sessionOsIcon(session.os)" class="size-6" />
 					</div>

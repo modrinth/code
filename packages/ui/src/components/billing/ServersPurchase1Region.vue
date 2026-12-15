@@ -250,7 +250,7 @@ onMounted(async () => {
 				<IntlFormatted :message-id="messages.regionUnsupported">
 					<template #link="{ children }">
 						<a
-							class="text-link"
+							class="text-link hover:underline"
 							target="_blank"
 							rel="noopener noreferrer"
 							href="https://surveys.modrinth.com/servers-region-waitlist"

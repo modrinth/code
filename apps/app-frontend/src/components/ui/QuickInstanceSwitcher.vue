@@ -389,7 +389,7 @@ function handleInstanceKeydown(event, instance) {
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .top-divider {
 	height: calc(1rem + 1px);
 }
@@ -457,7 +457,7 @@ function handleInstanceKeydown(event, instance) {
 }
 </style>
 
-<style lang="scss">
+<style>
 body.quick-instance-dragging,
 body.quick-instance-dragging * {
 	cursor: ns-resize !important;

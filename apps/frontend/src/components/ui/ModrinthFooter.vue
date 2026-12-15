@@ -261,7 +261,7 @@ function developerModeIncrement() {
 </script>
 
 <template>
-	<footer class="footer-brand-background border-0 border-t-[1px] border-solid">
+	<footer class="footer-brand-background border-0 border-t">
 		<div class="mx-auto flex max-w-screen-xl flex-col gap-6 p-6 pb-20 sm:px-12 md:py-12">
 			<div
 				class="grid grid-cols-1 gap-4 text-primary md:grid-cols-[1fr_2fr] lg:grid-cols-[auto_auto_auto_auto_auto]"
@@ -370,7 +370,7 @@ function developerModeIncrement() {
 				}}</span>
 				<AutoLink
 					v-else
-					class="text-link"
+					class="text-link hover:underline"
 					target="_blank"
 					:to="`https://github.com/${config.public.owner}/code/commit/${config.public.hash}`"
 				>
@@ -383,7 +383,7 @@ function developerModeIncrement() {
 		</div>
 	</footer>
 </template>
-<style scoped lang="scss">
+<style scoped>
 .footer-brand-background {
 	background: var(--brand-gradient-strong-bg);
 	border-color: var(--brand-gradient-border);

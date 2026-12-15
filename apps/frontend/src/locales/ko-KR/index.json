@@ -4379,51 +4379,6 @@
   "project.settings.editing-project": {
     "message": "{projectType} 프로젝트 수정 중"
   },
-  "project.settings.general.name.description": {
-    "message": "접두사, 접미사, 괄호 속 설명 또는 추가 설명은 피하세요—프로젝트의 실제 이름만 기재하세요."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "예시: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "예시: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "예시: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "예시: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "예시: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "이름"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "프로젝트를 한 문장으로 요약하세요."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "예시: 게임 진행을 네더를 중심으로 재구성합니다."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "예시: 착용 가능한 건설 장비 추가."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "예시: 현실적인 갱도 건설 메커니즘을 추가합니다."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "예시: 네더 포탈 간의 연결 방식을 개선합니다."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "예시: 밤에 마주칠 수 있는 일반 몬스터들의 강력한 보스 버전을 추가합니다."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "요약"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "모든 권리 보유/라이선스 없음"
   },

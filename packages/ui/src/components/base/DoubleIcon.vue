@@ -7,7 +7,7 @@
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .double-icon {
 	position: relative;
 	height: fit-content;

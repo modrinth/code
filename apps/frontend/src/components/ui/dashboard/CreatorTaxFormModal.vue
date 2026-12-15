@@ -20,7 +20,7 @@
 						<template #security-link="{ children }">
 							<a
 								href="https://www.track1099.com/info/security"
-								class="flex w-fit flex-row gap-1 align-middle text-link"
+								class="flex w-fit flex-row gap-1 align-middle text-link hover:underline"
 								target="_blank"
 								rel="noopener noreferrer"
 							>
@@ -125,7 +125,7 @@
 							<template #support-link="{ children }">
 								<nuxt-link
 									to="https://support.modrinth.com"
-									class="text-link"
+									class="text-link hover:underline"
 									target="_blank"
 									rel="noopener noreferrer"
 								>

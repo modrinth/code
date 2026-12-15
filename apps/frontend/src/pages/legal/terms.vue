@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Terms of Use</h1>
 		<p><em>Last modified: August 13, 2026</em></p>
 		<h2>Acceptance of the Terms of Use</h2>
@@ -550,10 +550,12 @@
 			to the Service should be directed to:
 			<a href="mailto:support@modrinth.com">support@modrinth.com</a>.
 		</p>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script setup>
+import { MarkdownBody } from '@modrinth/ui'
+
 const description =
 	'The Terms of Use of Modrinth, an open source modding platform focused on Minecraft.'
 

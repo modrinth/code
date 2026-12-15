@@ -108,7 +108,7 @@
 		</template>
 
 		<template #row-below="{ row: version }">
-			<div class="tag-list px-4 pb-3 -mt-0.5">
+			<div class="flex flex-wrap gap-1 px-4 pb-3 -mt-0.5">
 				<div
 					v-for="(file, fileIdx) in version.files"
 					:key="`file-tag-${fileIdx}`"
@@ -165,7 +165,7 @@
 		<template #cell-platforms="{ row: version }">
 			<div class="flex min-w-0 w-full max-w-[12rem] flex-wrap gap-1">
 				<template v-if="version.noModLoader">
-					<TagItem class="w-fit max-w-full truncate border !border-solid border-surface-5">
+					<TagItem class="w-fit max-w-full truncate border border-surface-5">
 						<span class="min-w-0 truncate">No mod loader</span>
 					</TagItem>
 				</template>
@@ -363,7 +363,7 @@
 								</template>
 							</FloatingMenu>
 							<template v-if="version.noModLoader">
-								<TagItem class="border !border-solid border-surface-5"> No mod loader </TagItem>
+								<TagItem class="border border-surface-5"> No mod loader </TagItem>
 							</template>
 							<template v-else>
 								<TagItem
@@ -429,7 +429,7 @@
 					<div class="smart-clickable:allow-pointer-events">
 						<slot name="version-issue" :version="version" />
 					</div>
-					<div v-if="showFiles" class="tag-list">
+					<div v-if="showFiles" class="flex flex-wrap gap-1">
 						<div
 							v-for="(file, fileIdx) in version.files"
 							:key="`file-tag-${fileIdx}`"

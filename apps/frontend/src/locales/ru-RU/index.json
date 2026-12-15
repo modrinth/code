@@ -4412,51 +4412,6 @@
   "project.settings.editing-project": {
     "message": "Редактирование проекта {projectType}"
   },
-  "project.settings.general.name.description": {
-    "message": "Не используйте лишние приписки, скобки и описания — введите только название проекта."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "Например: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "Например: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "Например: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "Например: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "Например: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Название"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Опишите проект одним предложением."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "Например: Overhauls game progression to revolve around the Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "Например: Adds wearable construction gear."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "Например: Adds realistic mineshaft-building mechanics."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "Например: Improves how Nether portals link to each other."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "Например: Adds powerful boss versions of the normal mobs to encounter in the night."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Слоган"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Все права защищены/Без лицензии"
   },

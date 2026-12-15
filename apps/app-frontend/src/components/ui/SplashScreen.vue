@@ -166,7 +166,7 @@ useAppEvent('loading', (e) => {
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .splash-screen {
 	position: fixed;
 	inset: 0;

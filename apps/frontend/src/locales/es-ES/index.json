@@ -4415,51 +4415,6 @@
   "project.settings.editing-project": {
     "message": "Editando un proyecto de {projectType}"
   },
-  "project.settings.general.name.description": {
-    "message": "Evite prefijos, sufijos, paréntesis o descripciones añadidas; utilice solo el nombre real del proyecto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "p. ej. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "p. ej. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "p. ej. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "p. ej. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "p. ej. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nombre"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resuma su proyecto en una sola frase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "p. ej. Renueva la progresión del juego para que gire en torno al Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "p. ej. Añade equipo de construcción vestible."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "p. ej. Añade mecánicas realistas de construcción."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "p. ej. Mejora la forma en que los portales del Nether se vinculan entre sí."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "p. ej. Agrega versiones poderosas de jefes de los mobs normales para enfrentar en la noche."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Eslogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Todos los derechos reservados/Sin Licencia"
   },

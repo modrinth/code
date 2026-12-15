@@ -32,34 +32,51 @@ const colors = {
 	brand: {
 		fg: 'bg-brand',
 		bg: 'bg-brand-highlight',
+		stripe: 'var(--color-brand)',
 	},
 	green: {
 		fg: 'bg-green',
 		bg: 'bg-bg-green',
+		stripe: 'var(--color-green)',
 	},
 	red: {
 		fg: 'bg-red',
 		bg: 'bg-bg-red',
+		stripe: 'var(--color-red)',
 	},
 	orange: {
 		fg: 'bg-orange',
 		bg: 'bg-bg-orange',
+		stripe: 'var(--color-orange)',
 	},
 	blue: {
 		fg: 'bg-blue',
 		bg: 'bg-bg-blue',
+		stripe: 'var(--color-blue)',
 	},
 	purple: {
 		fg: 'bg-purple',
 		bg: 'bg-bg-purple',
+		stripe: 'var(--color-purple)',
 	},
 	gray: {
 		fg: 'bg-gray',
 		bg: 'bg-bg-gray',
+		stripe: 'var(--color-divider-dark)',
 	},
-}
+} as const
 
 const percent = computed(() => props.progress / props.max)
+
+const barStyle = computed(() => {
+	const style: Record<string, string> = {
+		'--_progress-color': colors[props.color].stripe,
+	}
+	if (!props.waiting) {
+		style.width = `${percent.value * 100}%`
+	}
+	return style
+})
 </script>
 <template>
 	<div class="flex w-full flex-col gap-2" :class="fullWidth ? '' : 'max-w-[15rem]'">
@@ -88,14 +105,14 @@ const percent = computed(() => props.progress / props.max)
 					{ 'progress-bar--animated': animated },
 					{ 'progress-bar--waiting': waiting },
 					{ 'progress-bar--gradient-border': gradientBorder },
-					striped ? `progress-bar--striped--${color}` : '',
+					{ 'progress-bar--striped': striped },
 				]"
-				:style="!waiting ? { width: `${percent * 100}%` } : {}"
+				:style="barStyle"
 			></div>
 		</div>
 	</div>
 </template>
-<style scoped lang="scss">
+<style scoped>
 .progress-bar--animated {
 	transition: width 0.2s ease-in-out;
 }
@@ -137,57 +154,19 @@ const percent = computed(() => props.progress / props.max)
 	}
 }
 
-%progress-bar--striped-common {
+.progress-bar--striped {
 	background-attachment: scroll;
 	background-position: 0 0;
 	background-size: 9.38px 9.38px;
-}
-
-@mixin striped-background($color-variable) {
 	background-image: linear-gradient(
 		135deg,
-		$color-variable 11.54%,
+		var(--_progress-color) 11.54%,
 		transparent 11.54%,
 		transparent 50%,
-		$color-variable 50%,
-		$color-variable 61.54%,
+		var(--_progress-color) 50%,
+		var(--_progress-color) 61.54%,
 		transparent 61.54%,
 		transparent 100%
 	);
-}
-
-.progress-bar--striped--brand {
-	@include striped-background(var(--color-brand));
-	@extend %progress-bar--striped-common;
-}
-
-.progress-bar--striped--green {
-	@include striped-background(var(--color-green));
-	@extend %progress-bar--striped-common;
-}
-
-.progress-bar--striped--red {
-	@include striped-background(var(--color-red));
-	@extend %progress-bar--striped-common;
-}
-
-.progress-bar--striped--orange {
-	@include striped-background(var(--color-orange));
-	@extend %progress-bar--striped-common;
-}
-
-.progress-bar--striped--blue {
-	@include striped-background(var(--color-blue));
-	@extend %progress-bar--striped-common;
-}
-
-.progress-bar--striped--purple {
-	@include striped-background(var(--color-purple));
-	@extend %progress-bar--striped-common;
-}
-
-.progress-bar--striped--gray {
-	@include striped-background(var(--color-divider-dark));
-	@extend %progress-bar--striped-common;
 }
 </style>

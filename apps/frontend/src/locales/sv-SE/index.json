@@ -3746,51 +3746,6 @@
   "project.settings.editing-project": {
     "message": "Ändrar {projectType}projekt"
   },
-  "project.settings.general.name.description": {
-    "message": "Undvik prefix, suffix, parenteser och beskrivningar — endast projektets riktiga namn."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "t.ex. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ex. Bygg föremål"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ex. Bättre än att gräva"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ex. Förbättrade portaler"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ex. Farliga varelser"
-  },
-  "project.settings.general.name.title": {
-    "message": "Namn"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Sammanfatta ditt projekt i bara en mening."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "t.ex. Gör helt om spelframsteg till att handla om nethern."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "t.ex. Lägger till användbar byggarbetsutrustning."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "t.ex. Lägger till realistiska byggtekniker för gruvschakt."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "t.ex. Förbättrar hur netherportaler länkar till varandra."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "t.ex. Lägger till kraftfulla bossvarianter av normala varelser att stöta på under natten."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Tagline"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Alla rättigheter förbehållna/Ingen licens"
   },

@@ -325,7 +325,7 @@ const { style: floatingPanelStyle } = useFloatingReviewPanelAppearance()
 					</div>
 					<div
 						v-if="setting.id === general.FloatingReviewPanelBorderWidth.id"
-						class="mt-4 box-border flex w-full flex-col gap-2 rounded-xl border-solid p-2.5 pb-3 text-sm text-primary"
+						class="mt-4 box-border flex w-full flex-col gap-2 rounded-xl p-2.5 pb-3 text-sm text-primary"
 						:style="floatingPanelStyle"
 					>
 						<div class="flex items-center justify-between gap-3">

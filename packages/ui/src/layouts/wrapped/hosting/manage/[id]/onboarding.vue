@@ -19,7 +19,7 @@
 					<div v-for="(step, i) in steps" :key="i" class="flex gap-3">
 						<div class="flex w-10 shrink-0 flex-col items-center">
 							<div
-								class="flex size-10 items-center justify-center rounded-full border border-solid border-surface-5 bg-surface-4"
+								class="flex size-10 items-center justify-center rounded-full border border-surface-5 bg-surface-4"
 							>
 								<component :is="step.icon" class="size-6" />
 							</div>

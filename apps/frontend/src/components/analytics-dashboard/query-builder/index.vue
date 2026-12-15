@@ -118,7 +118,7 @@
 				</template>
 				<template v-if="hasProjectOptions" #bottom>
 					<DownloadsThresholdInput
-						class="border-0 border-t border-solid border-surface-4 px-6 py-2.5"
+						class="border-0 border-t border-surface-4 px-6 py-2.5"
 						:label="formatMessage(analyticsMessages.projectsAbove)"
 						:input-aria-label="formatMessage(analyticsMessages.projectDownloadsThresholdAria)"
 						:threshold="projectDownloadsThreshold"
@@ -342,7 +342,7 @@
 						</template>
 						<template v-if="hasProjectOptions" #bottom>
 							<DownloadsThresholdInput
-								class="border-0 border-t border-solid border-surface-4 px-6 py-2.5"
+								class="border-0 border-t border-surface-4 px-6 py-2.5"
 								:label="formatMessage(analyticsMessages.projectsAbove)"
 								:input-aria-label="formatMessage(analyticsMessages.projectDownloadsThresholdAria)"
 								:threshold="projectDownloadsThreshold"
@@ -1401,7 +1401,7 @@ defineExpose({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .checkbox-shadow {
 	box-shadow: 1px 1px 2px 0 rgba(0, 0, 0, 0.08);
 }

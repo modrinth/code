@@ -4424,51 +4424,6 @@
   "project.settings.editing-project": {
     "message": "Editando projeto {projectType}"
   },
-  "project.settings.general.name.description": {
-    "message": "Evite prefixos, sufixos, parênteses ou descrições. Use apenas o nome do projeto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ex.: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ex.: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ex.: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ex.: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ex.: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nome"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resuma seu projeto em uma frase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ex.: Reformula a progressão do jogo para girar em torno do Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ex.: Adiciona equipamentos de construção."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ex.: Adiciona mecânicas realistas de construção de minas."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ex.: Melhora a forma como os portais do Nether se conectam entre si."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ex.: Adiciona chefes poderosos baseados nas criaturas normais que podem ser encontrados à noite."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "Todos os direitos reservados/Sem licença"
   },

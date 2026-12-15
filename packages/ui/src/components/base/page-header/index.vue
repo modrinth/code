@@ -57,7 +57,7 @@ const props = withDefaults(defineProps<PageHeaderProps>(), {
 const slots = useSlots()
 
 const rootClass = computed(() => [
-	props.divider ? 'border-0 border-b border-solid border-divider' : '',
+	props.divider ? 'border-0 border-b border-divider' : '',
 	props.bottomPadding ? 'pb-4' : '',
 	props.headerClass,
 ])

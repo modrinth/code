@@ -8,7 +8,7 @@
 
 			<template v-else>
 				<li v-for="(item, idx) in filteredItems" :key="getKey(item, idx)" class="contents">
-					<hr v-if="isSeparator(item)" class="my-1 w-full border-t border-solid" />
+					<hr v-if="isSeparator(item)" class="my-1 w-full border-t" />
 
 					<div
 						v-else-if="isHeading(item)"
@@ -167,7 +167,7 @@ function isActive(item: NavStackLinkItem): boolean {
 const filteredItems = computed(() => props.items?.filter((x) => x.shown === undefined || x.shown))
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 li {
 	text-align: unset;
 }

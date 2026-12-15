@@ -641,7 +641,7 @@
 				>
 					<div class="flex min-w-0 items-center gap-3">
 						<div
-							class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-surface-4 text-contrast"
+							class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-surface-5 bg-surface-4 text-contrast"
 						>
 							<component :is="getPaymentMethodIcon(method.type)" class="size-6" />
 						</div>

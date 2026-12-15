@@ -161,7 +161,7 @@ const chartOptions = ref({
         ${props.suffix}
         </div>`
 						: ``
-				}</div><hr class="card-divider" />${series
+				}</div><hr class="my-1 h-px border-none bg-button-bg" />${series
 					.map((value, index) =>
 						value[dataPointIndex] > 0
 							? `<div class="list-entry">
@@ -266,7 +266,7 @@ defineExpose({
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .chart {
 	width: 100%;
 	height: 100%;
@@ -364,10 +364,6 @@ svg {
 		flex-direction: column;
 		gap: var(--gap-xs);
 		padding: var(--gap-sm);
-
-		.card-divider {
-			margin: var(--gap-xs) 0;
-		}
 
 		.seperated-entry {
 			display: flex;

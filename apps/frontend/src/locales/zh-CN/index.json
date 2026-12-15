@@ -4424,51 +4424,6 @@
   "project.settings.editing-project": {
     "message": "编辑 {projectType} 项目"
   },
-  "project.settings.general.name.description": {
-    "message": "请勿添加前缀、后缀、括号内容或附加说明——仅填写项目实际名称。"
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "例：Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "例：Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "例：Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "例：Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "例：Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "名称"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "一句话总结你的项目。"
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "例：Overhauls game progression to revolve around the Nether。"
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "例：Adds wearable construction gear。"
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "例：Adds realistic mineshaft-building mechanics。"
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "例：Improves how Nether portals link to each other。"
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "例：Adds powerful boss versions of the normal mobs to encounter in the night。"
-  },
-  "project.settings.general.tagline.title": {
-    "message": "概要"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.license.all-rights": {
     "message": "保留所有权利/无许可证"
   },

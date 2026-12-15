@@ -482,8 +482,8 @@ const earnedBadges = computed(() => {
 </script>
 
 <template>
-	<div v-if="earnedBadges.length > 0 || !!downloadsBadge" class="flex flex-col">
-		<h2 class="text-lg font-semibold text-contrast m-0 mb-2">
+	<div v-if="earnedBadges.length > 0 || !!downloadsBadge" class="flex flex-col gap-3">
+		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
 			{{ formatMessage(messages.title) }}
 		</h2>
 		<div class="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2">

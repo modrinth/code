@@ -1,0 +1,12 @@
+body {
+	overflow-y: scroll;
+	overflow-x: hidden;
+}
+
+.text-container p {
+	line-height: 1.3;
+}
+
+.preserve-lines {
+	white-space: pre-line;
+}
