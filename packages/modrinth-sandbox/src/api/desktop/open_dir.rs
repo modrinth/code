@@ -82,6 +82,7 @@ pub async fn open_dir(path: PathBuf, select: bool) {
     }
     #[cfg(target_os = "linux")]
     {
+        _ = select; // unsupported
         let Ok(directory) = std::fs::File::open(path) else {
             return;
         };
