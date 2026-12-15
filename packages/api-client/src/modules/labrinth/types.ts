@@ -2806,13 +2806,52 @@ export namespace Labrinth {
 				submission_kind?: QueueSubmissionKind
 				project_flags?: string[]
 				order?: QueueOrder
+				/** Number of projects to return; defaults to 100. Zero returns every matching project. */
 				limit?: number
 				offset?: number
 			}
 
 			export type QueueResponse = {
 				total: number
-				projects: (QueueProject & { scheduled_for: string | null })[]
+				projects: (QueueProject & {
+					scheduled_for: string | null
+					scheduled_outcome: NonNullable<OutcomeSchedule['outcome']> | null
+				})[]
+			}
+
+			export type QueueIdsResponse = {
+				total: number
+				ids: string[]
+			}
+
+			export type ReviewOutcome = QueueProject['review_outcome']
+			export type ChangeSource = 'auto' | 'manual'
+
+			export type RecentlyChangedRequest = {
+				source?: ChangeSource
+				/** Only changes to this review outcome. */
+				outcome?: ReviewOutcome
+				/** Only changes at or after this time; defaults to 3 days ago. */
+				changed_since?: string
+				/** Sorted by change time; defaults to newest first. */
+				order?: QueueOrder
+				/** Number of projects to return; defaults to 100. Zero returns every matching project. */
+				limit?: number
+				offset?: number
+			}
+
+			export type RecentlyChangedProject = QueueProject & {
+				changed_at: string
+				from: ReviewOutcome
+				to: ReviewOutcome
+				source: ChangeSource
+				/** Moderator who made the change, if it was manual. */
+				changed_by: string | null
+			}
+
+			export type RecentlyChangedResponse = {
+				total: number
+				projects: RecentlyChangedProject[]
 			}
 
 			export type ProjectIdsResponse = {

@@ -65,11 +65,20 @@
 				</div>
 			</fieldset>
 
-			<label class="flex flex-col gap-2">
-				<span class="text-lg font-semibold text-contrast">Review flags</span>
-				<Input v-model="flagKeysInput" placeholder="All flags" aria-label="Review flag keys" />
-				<span class="text-sm text-secondary">Enter flag keys separated by commas.</span>
-			</label>
+			<fieldset class="m-0 min-w-0 border-0 p-0">
+				<legend class="mb-2 px-0 text-lg font-semibold text-contrast">Review flags</legend>
+				<MultiSelect
+					v-model="draft.project_flags"
+					:options="flagOptions"
+					:disabled="busy"
+					placeholder="All flags"
+					searchable
+					search-placeholder="Search flags"
+					:no-options-message="
+						flagKeysError ? 'Couldn’t load flags.' : flagKeysPending ? 'Loading flags…' : 'No flags yet.'
+					"
+				/>
+			</fieldset>
 			<fieldset class="m-0 min-w-0 border-0 p-0">
 				<legend class="mb-2 text-lg font-semibold text-contrast">Order</legend>
 				<SegmentedControl
@@ -98,11 +107,11 @@
 		<template #actions>
 			<div v-if="mode === 'filters'" class="flex flex-wrap items-center justify-between gap-3">
 				<p class="m-0 text-sm text-secondary" aria-live="polite">
-					<template v-if="busy">{{ progress || 'Preparing queue…' }}</template>
+					<template v-if="busy">Preparing queue…</template>
 					<template v-else-if="previewError || totalError">
 						Couldn’t count projects. <Button size="sm" @click="retryCounts">Retry</Button>
 					</template>
-					<template v-else-if="previewPending || !preview || !total">Counting matches…</template>
+					<template v-else-if="!preview || !total">Counting matches…</template>
 					<template v-else>
 						<strong class="text-contrast">{{ formatNumber.format(preview.total) }}</strong>
 						/ {{ formatNumber.format(total.total) }} projects
@@ -113,9 +122,7 @@
 					<Button
 						type="colored"
 						color="brand"
-						:disabled="
-							busy || previewPending || previewError || totalError || !total || !preview?.total
-						"
+						:disabled="busy || previewError || totalError || !total || !preview?.total"
 						@click="emit('start', selected)"
 						>Start queue</Button
 					>
@@ -137,14 +144,22 @@
 
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
-import { Button, injectModrinthClient, Input, NewModal, SegmentedControl, Tabs } from '@modrinth/ui'
+import {
+	Button,
+	injectModrinthClient,
+	MultiSelect,
+	NewModal,
+	SegmentedControl,
+	Tabs,
+} from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
-import { refDebounced } from '@vueuse/core'
 
 import ModerationProjectIdsInput from './ModerationProjectIdsInput.vue'
 
+import { projectFlagKeysQueryOptions } from '~/composables/queries/project-flag'
 import {
 	defaultModerationQueueFilters,
+	moderationFlagOptions,
 	type ModerationQueueFilters,
 	moderationProjectTypes,
 	moderationSubmissionKinds,
@@ -156,7 +171,6 @@ const props = defineProps<{
 	filters: ModerationQueueFilters
 	skipProcessedIds: boolean
 	busy: boolean
-	progress: string
 	order: ModerationQueueSelection['order']
 	queue: Labrinth.Moderation.Internal.QueueKind
 }>()
@@ -180,27 +194,31 @@ const filtersVisible = computed(() => open.value && mode.value === 'filters')
 const draft = ref(defaultModerationQueueFilters())
 const orderOptions = computed(() => queueOrderOptions(props.queue))
 const draftOrder = ref(props.order)
-const flagKeysInput = ref('')
-const debouncedFlagKeysInput = refDebounced(flagKeysInput, 200)
 const formatNumber = new Intl.NumberFormat('en')
 const selected = computed<ModerationQueueSelection>(() => ({
 	...draft.value,
 	queue_kind: props.queue,
-	project_flags: parseFlagKeys(flagKeysInput.value),
 	order: draftOrder.value,
 }))
-const totalRequest = computed(() => ({ queue_kind: props.queue, limit: 0 }))
+const totalRequest = computed(() => ({ queue_kind: props.queue, limit: 1 }))
 const previewRequest = computed(() => {
-	const { project_types, submission_kind } = draft.value
-	const projectFlags = parseFlagKeys(debouncedFlagKeysInput.value)
+	const { project_types, submission_kind, project_flags } = draft.value
 	return {
 		...totalRequest.value,
 		project_types: project_types.length ? project_types : undefined,
 		submission_kind,
-		project_flags: projectFlags.length ? projectFlags : undefined,
+		project_flags: project_flags.length ? [...project_flags].sort() : undefined,
 	}
 })
-const previewPending = computed(() => flagKeysInput.value !== debouncedFlagKeysInput.value)
+
+const {
+	data: flagKeys,
+	isPending: flagKeysPending,
+	isError: flagKeysError,
+} = useQuery({ ...projectFlagKeysQueryOptions(client), enabled: filtersVisible })
+const flagOptions = computed(() =>
+	moderationFlagOptions(flagKeys.value ?? [], draft.value.project_flags),
+)
 
 const {
 	data: preview,
@@ -209,8 +227,8 @@ const {
 } = useQuery({
 	queryKey: computed(() => ['moderation-projects', 'count', previewRequest.value] as const),
 	queryFn: ({ queryKey, signal }) =>
-		client.labrinth.moderation_internal.queryQueue(queryKey[2], signal),
-	enabled: computed(() => filtersVisible.value && !previewPending.value),
+		client.labrinth.moderation_internal.queryQueueIds(queryKey[2], signal),
+	enabled: filtersVisible,
 })
 
 const {
@@ -220,13 +238,9 @@ const {
 } = useQuery({
 	queryKey: computed(() => ['moderation-projects', 'count', totalRequest.value] as const),
 	queryFn: ({ queryKey, signal }) =>
-		client.labrinth.moderation_internal.queryQueue(queryKey[2], signal),
+		client.labrinth.moderation_internal.queryQueueIds(queryKey[2], signal),
 	enabled: filtersVisible,
 })
-
-function parseFlagKeys(input: string) {
-	return [...new Set(input.split(',').map((key) => key.trim()).filter(Boolean))].sort()
-}
 
 function retryCounts() {
 	if (previewError.value) void retryPreview()
@@ -260,7 +274,6 @@ function startIds() {
 function show() {
 	mode.value = 'filters'
 	draftOrder.value = props.order
-	flagKeysInput.value = props.filters.project_flags.join(', ')
 	draft.value = {
 		...props.filters,
 		project_types: [...props.filters.project_types],

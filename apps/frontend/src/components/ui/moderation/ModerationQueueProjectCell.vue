@@ -50,7 +50,7 @@ import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 import CreatorStatusStats from '~/components/CreatorStatusStats.vue'
 
 defineProps<{
-	project: Labrinth.Moderation.Internal.QueueResponse['projects'][number]
+	project: Labrinth.Moderation.Internal.QueueProject
 	showExternalDependencies: boolean
 }>()
 

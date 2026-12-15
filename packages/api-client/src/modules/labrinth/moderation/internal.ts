@@ -74,22 +74,55 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 		})
 	}
 
-	public async getAllQueueProjectIds(
-		selection: Omit<Labrinth.Moderation.Internal.QueueRequest, 'limit' | 'offset'>,
-		onProgress?: (loaded: number, total: number) => void,
-	): Promise<string[]> {
-		const ids = new Set<string>()
-		let offset = 0
-		while (true) {
-			const { projects, total } = await this.queryQueue({ ...selection, limit: 200, offset })
-			for (const project of projects) ids.add(project.id)
-			offset += projects.length
-			onProgress?.(ids.size, total)
-			if (offset >= total) return [...ids]
-			if (!projects.length) {
-				throw new Error('The moderation queue returned an empty page before its end.')
-			}
-		}
+	/** Queries the moderation queue for matching project IDs instead of full project cards. */
+	public async queryQueueIds(
+		body: Labrinth.Moderation.Internal.QueueRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>('/moderation/queue', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'QUERY',
+			body: { ...body, only_ids: true },
+			signal,
+			timeout: 20 * 1000,
+		})
+	}
+
+	/** Queries projects whose review outcome changed recently, newest first by default. */
+	public async queryRecentlyChanged(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.RecentlyChangedResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.RecentlyChangedResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body,
+				signal,
+				timeout: 20 * 1000,
+			},
+		)
+	}
+
+	/** Queries recently changed projects for matching project IDs instead of full project cards. */
+	public async queryRecentlyChangedIds(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body: { ...body, only_ids: true },
+				signal,
+				timeout: 20 * 1000,
+			},
+		)
 	}
 
 	public async acquireLock(

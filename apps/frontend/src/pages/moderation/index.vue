@@ -2,15 +2,15 @@
 	<div class="flex flex-col gap-4">
 		<SegmentedControl
 			class="self-start"
-			:model-value="queueKind"
-			:items="queueViews"
-			:format-label="(value) => moderationQueueLabels[value]"
+			:model-value="view"
+			:items="views"
+			:format-label="(value) => moderationViewLabels[value]"
 			aria-label="Moderation queue"
 			@update:model-value="switchQueue"
 		/>
 
 		<ModerationQueueBanner
-			v-if="!scheduled"
+			v-if="view === 'in_review'"
 			:queue="moderationQueue.currentQueue"
 			:hydrated="mounted && moderationQueue.hydrated"
 			:busy="startingQueue"
@@ -26,7 +26,6 @@
 			:queue="queueKind"
 			:order="sort"
 			:busy="startingQueue"
-			:progress="queueProgress"
 			:skip-processed-ids="
 				!modSettings.get(moderationSettings.General.IncludeNonProcessingProjects)
 			"
@@ -42,7 +41,8 @@
 			@review-skipped="reviewSkippedQueue"
 		/>
 
-		<div class="flex flex-col gap-2.5">
+		<ModerationRecentlyChangedTable v-if="recent" v-model:filters="recentFilters" />
+		<div v-else class="flex flex-col gap-2.5">
 			<div class="flex flex-wrap items-center gap-2">
 				<div role="group" aria-label="Sort order">
 					<Combobox v-model="sort" :options="sortOptions" listbox>
@@ -59,19 +59,8 @@
 					apply-immediately
 					clear-label="Clear"
 				/>
-			</div>
-
-			<div v-if="!loadError" class="flex flex-wrap items-center justify-between gap-2">
-				<p class="m-0 text-sm text-secondary" aria-live="polite">
-					<template v-if="pending">Loading projects…</template>
-					<template v-else-if="totalPages > 1">{{ pageRange }}</template>
-					<template v-else>
-						{{ formatNumber.format(totalProjects) }}
-						matching {{ totalProjects === 1 ? 'project' : 'projects' }}
-					</template>
-				</p>
 				<Pagination
-					v-if="totalPages > 1"
+					v-if="totalPages > 1 && !loadError"
 					class="ml-auto"
 					role="group"
 					aria-label="Pagination above the project table"
@@ -81,7 +70,20 @@
 				/>
 			</div>
 
+			<p v-if="!isPending && !loadError" class="m-0 text-sm text-secondary" aria-live="polite">
+				<template v-if="totalPages > 1">{{ pageRange }}</template>
+				<template v-else>
+					{{ formatNumber.format(totalProjects) }}
+					matching {{ totalProjects === 1 ? 'project' : 'projects' }}
+				</template>
+			</p>
+
+			<div v-if="isPending" role="status" class="flex justify-center py-12 text-secondary">
+				<LoaderCircleIcon class="size-6 animate-spin" aria-hidden="true" />
+				<span class="sr-only">Loading projects…</span>
+			</div>
 			<Table
+				v-else
 				:columns="columns"
 				:data="tableRows"
 				row-key="id"
@@ -89,7 +91,8 @@
 				table-min-width="65rem"
 				role="region"
 				aria-label="Projects in the moderation queue"
-				:aria-busy="pending"
+				:aria-busy="isFetching"
+				:class="{ 'opacity-60 transition-opacity': isPlaceholderData }"
 			>
 				<template #cell-name="{ row }">
 					<ModerationQueueProjectCell :project="row" :show-external-dependencies="modpacksOnly" />
@@ -147,12 +150,11 @@
 					</div>
 				</template>
 				<template #empty-state>
-					<div class="px-4 py-8 text-center text-secondary">
-						<template v-if="pending">Loading projects…</template>
-						<template v-else-if="loadError">
-							<p class="mt-0">Couldn’t load projects.</p>
+					<div class="flex h-48 items-center justify-center gap-2 text-secondary">
+						<div v-if="loadError" class="flex flex-col items-center gap-2">
+							<p class="m-0">Couldn’t load projects.</p>
 							<Button @click="refetch()">Retry</Button>
-						</template>
+						</div>
 						<template v-else>No projects match this queue and filters.</template>
 					</div>
 				</template>
@@ -162,7 +164,7 @@
 				v-if="totalPages > 1 && !loadError"
 				class="flex flex-wrap items-center justify-between gap-2"
 			>
-				<p v-if="!pending" class="m-0 text-sm text-secondary">
+				<p class="m-0 text-sm text-secondary">
 					{{ pageRange }}
 				</p>
 				<Pagination
@@ -180,7 +182,7 @@
 
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
-import { ArrowUpDownIcon, ScaleIcon, ServerIcon } from '@modrinth/assets'
+import { ArrowUpDownIcon, LoaderCircleIcon, ScaleIcon, ServerIcon } from '@modrinth/assets'
 import { moderationSettings } from '@modrinth/moderation'
 import {
 	Badge,
@@ -209,17 +211,24 @@ import { projectTypeLabels } from '~/components/project-review/project-info/type
 import ModerationQueueBanner from '~/components/ui/moderation/ModerationQueueBanner.vue'
 import ModerationQueueModal from '~/components/ui/moderation/ModerationQueueModal.vue'
 import ModerationQueueProjectCell from '~/components/ui/moderation/ModerationQueueProjectCell.vue'
+import ModerationRecentlyChangedTable from '~/components/ui/moderation/ModerationRecentlyChangedTable.vue'
 import QueueSummaryModal from '~/components/ui/moderation/QueueSummaryModal.vue'
+import { projectFlagKeysQueryOptions } from '~/composables/queries/project-flag'
 import {
 	defaultModerationQueueFilters,
-	formatModerationFlag,
+	moderationFlagOptions,
 	type ModerationQueueFilters,
-	moderationQueueLabels,
+	defaultRecentlyChangedFilters,
+	type ModerationView,
+	type RecentlyChangedFilters,
+	recentlyChangedWithinDays,
+	moderationViewLabels,
 	type ModerationQueueSelection,
 	queueOrderOptions,
 	moderationProjectTypes,
 	moderationSubmissionKinds,
 } from '~/helpers/moderation-queue'
+import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
 import { useModerationQueue } from '~/services/moderation/queue'
 import { findNextEligibleQueueProject } from '~/services/moderation/queue-eligibility'
 
@@ -227,7 +236,11 @@ useHead({ title: 'Project review - Modrinth' })
 
 type QueueKind = Labrinth.Moderation.Internal.QueueKind
 type QueueOrder = Labrinth.Moderation.Internal.QueueOrder
-type QueuePreferences = { queue: QueueKind; order: QueueOrder; filters: ModerationQueueFilters }
+type QueuePreferences = {
+	queue: ModerationView
+	order: QueueOrder
+	filters: ModerationQueueFilters
+}
 
 const { addNotification } = injectNotificationManager()
 dayjs.extend(relativeTime)
@@ -246,10 +259,8 @@ const loadingState = injectLoadingState()
 
 const queueSummaryModal =
 	useTemplateRef<InstanceType<typeof QueueSummaryModal>>('queueSummaryModal')
-const queueModal =
-	useTemplateRef<InstanceType<typeof ModerationQueueModal>>('queueModal')
+const queueModal = useTemplateRef<InstanceType<typeof ModerationQueueModal>>('queueModal')
 const startingQueue = ref(false)
-const queueProgress = ref('')
 const mounted = ref(false)
 onMounted(() => {
 	mounted.value = true
@@ -284,7 +295,60 @@ const preferences = useCookie<QueuePreferences>('moderation-project-review', {
 		filters: defaultModerationQueueFilters(),
 	}),
 })
-const queueViews: QueueKind[] = ['in_review', 'scheduled_for_approval']
+const views: ModerationView[] = ['in_review', 'scheduled_for_approval', 'recently_changed']
+const route = useRoute()
+const router = useRouter()
+function linkedValues(key: string) {
+	const value = route.query[key]
+	return (Array.isArray(value) ? value : [value]).filter(
+		(entry): entry is string => typeof entry === 'string' && entry.length > 0,
+	)
+}
+function linkedOrder(): QueueOrder | undefined {
+	const order = linkedValues('order')[0]
+	return order === 'oldest_first' || order === 'newest_first' ? order : undefined
+}
+
+const linkedView = linkedValues('view')[0] as ModerationView | undefined
+if (linkedView && views.includes(linkedView) && linkedView !== 'recently_changed') {
+	const submission = linkedValues('submission')[0]
+	preferences.value = {
+		queue: linkedView,
+		order: linkedOrder() ?? 'oldest_first',
+		filters: {
+			project_types: linkedValues('type'),
+			project_flags: linkedValues('flag'),
+			submission_kind:
+				submission === 'new' || submission === 'resubmission' ? submission : undefined,
+		},
+	}
+} else if (linkedView === 'recently_changed') {
+	preferences.value = { ...preferences.value, queue: linkedView }
+}
+
+const defaultRecentFilters = defaultRecentlyChangedFilters()
+const recentFilters = ref<RecentlyChangedFilters>(
+	linkedView === 'recently_changed' ? linkedRecentFilters() : defaultRecentFilters,
+)
+function linkedRecentFilters(): RecentlyChangedFilters {
+	const outcome = linkedValues('outcome')[0]
+	const source = linkedValues('source')[0]
+	const days = Number(linkedValues('within')[0])
+	return {
+		outcome:
+			outcome === 'any'
+				? undefined
+				: outcome === 'approved' || outcome === 'rejected' || outcome === 'withheld'
+					? outcome
+					: defaultRecentFilters.outcome,
+		source: source === 'auto' || source === 'manual' ? source : undefined,
+		changed_within:
+			recentlyChangedWithinDays.find((option) => option === days) ??
+			defaultRecentFilters.changed_within,
+		order: linkedOrder() ?? defaultRecentFilters.order,
+	}
+}
+
 const filters = computed<ModerationQueueFilters>(() => {
 	const saved = preferences.value.filters
 	return {
@@ -295,7 +359,11 @@ const filters = computed<ModerationQueueFilters>(() => {
 		submission_kind: saved.submission_kind,
 	}
 })
-const queueKind = computed(() => preferences.value.queue)
+const view = computed(() => preferences.value.queue)
+const recent = computed(() => view.value === 'recently_changed')
+const queueKind = computed<QueueKind>(() =>
+	view.value === 'recently_changed' ? 'in_review' : view.value,
+)
 const scheduled = computed(() => queueKind.value === 'scheduled_for_approval')
 const modpacksOnly = computed(
 	() => filters.value.project_types.length === 1 && filters.value.project_types[0] === 'modpack',
@@ -327,7 +395,11 @@ const toolbarFilters = computed<Record<string, string[]>>({
 	},
 })
 
-const flagSearch = ref('')
+const {
+	data: flagKeys,
+	isPending: flagKeysPending,
+	isError: flagKeysError,
+} = useQuery(projectFlagKeysQueryOptions(client))
 const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
 	{ key: 'project_types', label: 'Project type', options: moderationProjectTypes },
 	{ key: 'submission_kind', label: 'Submission', options: [...moderationSubmissionKinds] },
@@ -335,16 +407,40 @@ const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
 		key: 'project_flags',
 		label: 'Review flags',
 		searchable: true,
-		searchPlaceholder: 'Enter a flag key',
-		emptyOptionsLabel: 'Enter a flag key to add it.',
-		onSearchQueryChange: (query) => {
-			flagSearch.value = query.trim()
-		},
-		options: [...new Set([...filters.value.project_flags, flagSearch.value].filter(Boolean))].map(
-			(value) => ({ value, label: formatModerationFlag(value), searchTerms: [value] }),
-		),
+		searchPlaceholder: 'Search flags',
+		emptyOptionsLabel: flagKeysError.value
+			? 'Couldn’t load flags.'
+			: flagKeysPending.value
+				? 'Loading flags…'
+				: 'No flags yet.',
+		options: moderationFlagOptions(flagKeys.value ?? [], filters.value.project_flags),
 	},
 ])
+
+const linkQuery = computed(() => {
+	if (recent.value) {
+		const { outcome, source, changed_within, order } = recentFilters.value
+		return {
+			view: view.value,
+			outcome: outcome === defaultRecentFilters.outcome ? undefined : (outcome ?? 'any'),
+			source,
+			within:
+				changed_within === defaultRecentFilters.changed_within ? undefined : String(changed_within),
+			order: order === defaultRecentFilters.order ? undefined : order,
+		}
+	}
+	const { project_types, project_flags, submission_kind } = filters.value
+	return {
+		view: view.value,
+		order: sort.value === 'oldest_first' ? undefined : sort.value,
+		type: project_types,
+		submission: submission_kind,
+		flag: project_flags,
+	}
+})
+onMounted(() => {
+	watch(linkQuery, (query) => router.replace({ query }), { immediate: true, deep: true })
+})
 
 const itemsPerPage = 100
 const currentPage = ref(1)
@@ -371,12 +467,14 @@ const {
 	data,
 	isPending,
 	isPlaceholderData,
+	isFetching,
 	error: loadError,
 	refetch,
 } = useQuery({
 	queryKey: computed(() => ['moderation-projects', 'page', pageRequest.value] as const),
 	queryFn: ({ queryKey, signal }) =>
 		client.labrinth.moderation_internal.queryQueue(queryKey[2], signal),
+	enabled: computed(() => !recent.value),
 	placeholderData: (previous) => previous,
 })
 const projects = computed(() => data.value?.projects ?? [])
@@ -387,7 +485,6 @@ const pageRange = computed(() => {
 	const last = formatNumber.format(pageOffset.value + projects.value.length)
 	return `Showing ${first}–${last} of ${formatNumber.format(totalProjects.value)}`
 })
-const pending = computed(() => isPending.value || isPlaceholderData.value)
 const columns = computed<TableColumn[]>(() => [
 	{ key: 'name', label: 'Project' },
 	{ key: 'project_types', label: 'Project type', headerClass: 'pl-4', cellClass: 'pl-4' },
@@ -402,7 +499,7 @@ const columns = computed<TableColumn[]>(() => [
 	{ key: 'actions', align: 'right', cellClass: 'pl-4' },
 ])
 const tableRows = computed(() => {
-	if (pending.value || loadError.value) return []
+	if (loadError.value) return []
 	return projects.value.map((project) => ({
 		...project,
 		submission: submissionLabel(project),
@@ -422,7 +519,9 @@ function submissionLabel({ queued, initial_queued }: Labrinth.Moderation.Interna
 	return queued > initial_queued ? 'Resubmission' : '—'
 }
 
-watch([totalPages, pending], ([pages, loading]) => {
+useFetchingLoadingBar(isFetching)
+
+watch([totalPages, isFetching], ([pages, loading]) => {
 	if (!loading && currentPage.value > Math.max(1, pages)) currentPage.value = Math.max(1, pages)
 })
 
@@ -432,8 +531,8 @@ function applyFilters(filters: ModerationQueueFilters) {
 		preferences.value = { ...preferences.value, order: sort.value }
 }
 
-function switchQueue(queue: QueueKind) {
-	if (queue === queueKind.value) return
+function switchQueue(queue: ModerationView) {
+	if (queue === view.value) return
 	preferences.value = { ...preferences.value, queue, order: 'oldest_first' }
 }
 
@@ -485,7 +584,6 @@ async function runReview(prepare: () => Promise<string | null>, unavailableText:
 		})
 	} finally {
 		startingQueue.value = false
-		queueProgress.value = ''
 		loadingState.end(token)
 	}
 }
@@ -520,12 +618,10 @@ function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean) {
 
 function startFilteredQueue(request: ModerationQueueSelection, projectId?: string) {
 	return runReview(async () => {
-		const ids = await client.labrinth.moderation_internal.getAllQueueProjectIds(
-			request,
-			(loaded, total) => {
-				queueProgress.value = `Loading ${formatNumber.format(loaded)} of ${formatNumber.format(total)} projects…`
-			},
-		)
+		const { ids } = await client.labrinth.moderation_internal.queryQueueIds({
+			...request,
+			limit: 0,
+		})
 		return prepareQueue(
 			ids,
 			!modSettings.value.get(moderationSettings.General.IncludeNonProcessingProjects),
