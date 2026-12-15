@@ -73,7 +73,9 @@ async fn spawn(mut command: SandboxCommand) -> Result<crate::SandboxChild> {
         stderr: stderr_reader,
         on_finish: command.on_finish,
         handle: SandboxHandle::Noop(NoopSandboxHandle),
-        imp: super::SandboxChild::Noop(StdChild { child }),
+        imp: super::SandboxChild::Noop(StdChild {
+            child: Box::new(child),
+        }),
     };
 
     for on_start in command.on_start {
@@ -109,7 +111,7 @@ fn output_stdio(mode: SandboxStdio) -> Result<(Stdio, Option<PipeReader>)> {
 
 #[derive(Debug)]
 pub struct StdChild {
-    child: tokio::process::Child,
+    child: Box<tokio::process::Child>,
 }
 
 #[async_trait]

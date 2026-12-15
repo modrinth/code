@@ -19,8 +19,8 @@ use windows::{
         },
         Security::SECURITY_ATTRIBUTES,
         Storage::FileSystem::{
-            CreateFileW, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE,
-            OPEN_EXISTING,
+            CreateFileW, FILE_FLAGS_AND_ATTRIBUTES, FILE_SHARE_DELETE,
+            FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
         },
         System::{
             Console::{
@@ -215,8 +215,10 @@ pub(crate) fn spawn(
     let mut process_creation_flags = PROCESS_CREATION_FLAGS::default();
     process_creation_flags |= CREATE_UNICODE_ENVIRONMENT;
 
-    let mut si: STARTUPINFOW = Default::default();
-    si.cb = size_of::<STARTUPINFOW>() as u32;
+    let mut si: STARTUPINFOW = STARTUPINFOW {
+        cb: size_of::<STARTUPINFOW>() as u32,
+        ..Default::default()
+    };
 
     let mut handle_list = Vec::new();
     if let Some(stdin_read) = stdin_read {
@@ -308,7 +310,7 @@ pub(crate) fn spawn(
         lpAttributeList: lpproc_thread_attribute_list,
     };
 
-    let mut pi: PROCESS_INFORMATION = Default::default();
+    let mut pi: PROCESS_INFORMATION = PROCESS_INFORMATION::default();
     unsafe {
         CreateProcessW(
             windows::core::PCWSTR(application_name.as_ptr()),
@@ -546,30 +548,22 @@ pub fn join_windows_shell_arg(args: &[SandboxArg]) -> OsString {
             if *byte == b'\\' {
                 backslashes += 1;
             } else if *byte == b'"' {
-                for _ in 0..backslashes * 2 {
-                    string.push(b'\\');
-                }
+                string.extend(std::iter::repeat_n(b'\\', backslashes * 2));
                 string.push(b'\\');
                 string.push(b'"');
                 backslashes = 0;
             } else {
-                for _ in 0..backslashes {
-                    string.push(b'\\');
-                }
+                string.extend(std::iter::repeat_n(b'\\', backslashes));
                 backslashes = 0;
                 string.push(*byte);
             }
         }
 
         if quoted {
-            for _ in 0..backslashes * 2 {
-                string.push(b'\\');
-            }
+            string.extend(std::iter::repeat_n(b'\\', backslashes * 2));
         } else {
-            for _ in 0..backslashes {
-                string.push(b'\\');
-            }
-        }
+            string.extend(std::iter::repeat_n(b'\\', backslashes));
+        };
 
         if quoted {
             string.push(b'"');
@@ -611,7 +605,7 @@ pub fn open_null_device() -> Result<HANDLE> {
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
             Some(&raw const sa),
             OPEN_EXISTING,
-            Default::default(),
+            FILE_FLAGS_AND_ATTRIBUTES::default(),
             None,
         )?
     };

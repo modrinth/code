@@ -284,17 +284,18 @@ fn spawn(
         }
     }
 
-    let mut security_capabilities = SECURITY_CAPABILITIES::default();
-    security_capabilities.CapabilityCount = capabilities.len() as u32;
-    security_capabilities.Capabilities = capabilities.as_mut_ptr();
-    security_capabilities.AppContainerSid = app_container_sid;
+    let security_capabilities = SECURITY_CAPABILITIES {
+        AppContainerSid: app_container_sid,
+        Capabilities: capabilities.as_mut_ptr(),
+        CapabilityCount: capabilities.len() as u32,
+        ..Default::default()
+    };
 
-    let mut attribute_list = Vec::new();
-    attribute_list.push(super::ProcThreadAttribute {
+    let attribute_list = vec![super::ProcThreadAttribute {
         attribute: PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES as usize,
         value: &raw const security_capabilities as *const _,
         size: size_of::<SECURITY_CAPABILITIES>(),
-    });
+    }];
 
     for path in &command.ensure_dirs_exist {
         std::fs::create_dir_all(path)
@@ -1135,15 +1136,18 @@ fn add_writeattributes_to_winsta(
     };
     win32_to_result(err)?;
 
-    let mut ea = EXPLICIT_ACCESS_W::default();
-    ea.grfAccessMode = GRANT_ACCESS;
-    ea.grfAccessPermissions = WINSTA_WRITEATTRIBUTES as u32; // Allows use of ClipCursor / SetCursorPos / etc.
-    ea.grfInheritance = NO_INHERITANCE;
-    ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
-    ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
-    ea.Trustee.ptstrName = windows::core::PWSTR(app_container.0 as *mut u16);
-    ea.Trustee.TrusteeForm = TRUSTEE_IS_SID;
-    ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
+    let ea = EXPLICIT_ACCESS_W {
+        grfAccessMode: GRANT_ACCESS,
+        grfAccessPermissions: WINSTA_WRITEATTRIBUTES as u32, // Allows use of ClipCursor / SetCursorPos / etc.
+        grfInheritance: NO_INHERITANCE,
+        Trustee: TRUSTEE_W {
+            pMultipleTrustee: std::ptr::null_mut(),
+            MultipleTrusteeOperation: NO_MULTIPLE_TRUSTEE,
+            TrusteeForm: TRUSTEE_IS_SID,
+            TrusteeType: TRUSTEE_IS_GROUP,
+            ptstrName: windows::core::PWSTR(app_container.0 as *mut u16),
+        },
+    };
 
     let mut new_acl = std::ptr::null_mut();
     let err = unsafe {
@@ -1507,20 +1511,25 @@ fn set_acl(
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
     }
 
-    let mut ea = EXPLICIT_ACCESS_W::default();
-    ea.grfAccessMode = SET_ACCESS;
-    ea.grfAccessPermissions = access_rights(path, GrantKind::File, perms);
-    ea.grfInheritance =
-        if object_type == SE_FILE_OBJECT && perms.inherit() && path.is_dir() {
+    let ea = EXPLICIT_ACCESS_W {
+        grfAccessMode: SET_ACCESS,
+        grfAccessPermissions: access_rights(path, GrantKind::File, perms),
+        grfInheritance: if object_type == SE_FILE_OBJECT
+            && perms.inherit()
+            && path.is_dir()
+        {
             OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE
         } else {
             NO_INHERITANCE
-        };
-    ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
-    ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
-    ea.Trustee.ptstrName = windows::core::PWSTR(app_container.0 as *mut u16);
-    ea.Trustee.TrusteeForm = TRUSTEE_IS_SID;
-    ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
+        },
+        Trustee: TRUSTEE_W {
+            pMultipleTrustee: std::ptr::null_mut(),
+            MultipleTrusteeOperation: NO_MULTIPLE_TRUSTEE,
+            TrusteeForm: TRUSTEE_IS_SID,
+            TrusteeType: TRUSTEE_IS_GROUP,
+            ptstrName: PWSTR(app_container.0 as *mut u16),
+        },
+    };
 
     let mut new_acl = std::ptr::null_mut();
     let err = unsafe {
@@ -1840,13 +1849,17 @@ fn remove_from_acl_file_inner(
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
     }
 
-    let mut ea = EXPLICIT_ACCESS_W::default();
-    ea.grfAccessMode = REVOKE_ACCESS;
-    ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
-    ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
-    ea.Trustee.ptstrName = PWSTR(app_container.0 as *mut u16);
-    ea.Trustee.TrusteeForm = TRUSTEE_IS_SID;
-    ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
+    let ea = EXPLICIT_ACCESS_W {
+        grfAccessMode: REVOKE_ACCESS,
+        Trustee: TRUSTEE_W {
+            pMultipleTrustee: std::ptr::null_mut(),
+            MultipleTrusteeOperation: NO_MULTIPLE_TRUSTEE,
+            TrusteeForm: TRUSTEE_IS_SID,
+            TrusteeType: TRUSTEE_IS_GROUP,
+            ptstrName: PWSTR(app_container.0 as *mut u16),
+        },
+        ..Default::default()
+    };
 
     let mut new_acl = std::ptr::null_mut();
     let err = unsafe {
@@ -1911,13 +1924,17 @@ fn remove_from_acl_registry_inner(
         unsafe { LocalFree(Some(windows::Win32::Foundation::HLOCAL(old_descriptor.0))) };
     }
 
-    let mut ea = EXPLICIT_ACCESS_W::default();
-    ea.grfAccessMode = REVOKE_ACCESS;
-    ea.Trustee.MultipleTrusteeOperation = NO_MULTIPLE_TRUSTEE;
-    ea.Trustee.pMultipleTrustee = std::ptr::null_mut();
-    ea.Trustee.ptstrName = PWSTR(app_container.0 as *mut u16);
-    ea.Trustee.TrusteeForm = TRUSTEE_IS_SID;
-    ea.Trustee.TrusteeType = TRUSTEE_IS_GROUP;
+    let ea = EXPLICIT_ACCESS_W {
+        grfAccessMode: REVOKE_ACCESS,
+        Trustee: TRUSTEE_W {
+            pMultipleTrustee: std::ptr::null_mut(),
+            MultipleTrusteeOperation: NO_MULTIPLE_TRUSTEE,
+            TrusteeForm: TRUSTEE_IS_SID,
+            TrusteeType: TRUSTEE_IS_GROUP,
+            ptstrName: PWSTR(app_container.0 as *mut u16),
+        },
+        ..Default::default()
+    };
 
     let mut new_acl = std::ptr::null_mut();
     let err = unsafe {

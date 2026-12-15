@@ -55,13 +55,15 @@ pub async fn open_dir(path: PathBuf, select: bool) {
 
                 let folder = to_wide(path);
 
-                let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW::default();
-                sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as _;
-                sei.fMask = windows::Win32::UI::Shell::SEE_MASK_DEFAULT;
-                sei.lpVerb = windows::core::w!("explore");
-                sei.lpFile = windows::core::PCWSTR(folder.as_ptr());
-                sei.nShow =
-                    windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL.0;
+                let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW {
+                    cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as _,
+                    fMask: windows::Win32::UI::Shell::SEE_MASK_DEFAULT,
+                    lpVerb: windows::core::w!("explore"),
+                    lpFile: windows::core::PCWSTR(folder.as_ptr()),
+                    nShow:
+                        windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL.0,
+                    ..Default::default()
+                };
 
                 windows::Win32::UI::Shell::ShellExecuteExW(&raw mut sei)
             }

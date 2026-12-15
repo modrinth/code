@@ -17,14 +17,16 @@ pub fn spawn(
     let command_line =
         to_wide(super::join_windows_shell_arg(arguments.as_slice()));
 
-    let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW::default();
-    sei.fMask = windows::Win32::UI::Shell::SEE_MASK_NOASYNC
-        | windows::Win32::UI::Shell::SEE_MASK_NOCLOSEPROCESS;
-    sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as _;
-    sei.lpVerb = windows::core::w!("runas");
-    sei.lpFile = windows::core::PCWSTR(application_name.as_ptr());
-    sei.lpParameters = windows::core::PCWSTR::from_raw(command_line.as_ptr());
-    sei.nShow = windows::Win32::UI::WindowsAndMessaging::SW_HIDE.0;
+    let mut sei: SHELLEXECUTEINFOW = SHELLEXECUTEINFOW {
+        cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as _,
+        fMask: windows::Win32::UI::Shell::SEE_MASK_NOASYNC
+            | windows::Win32::UI::Shell::SEE_MASK_NOCLOSEPROCESS,
+        lpVerb: windows::core::w!("runas"),
+        lpFile: windows::core::PCWSTR(application_name.as_ptr()),
+        lpParameters: windows::core::PCWSTR::from_raw(command_line.as_ptr()),
+        nShow: windows::Win32::UI::WindowsAndMessaging::SW_HIDE.0,
+        ..Default::default()
+    };
 
     unsafe {
         windows::Win32::UI::Shell::ShellExecuteExW(&raw mut sei)?;
