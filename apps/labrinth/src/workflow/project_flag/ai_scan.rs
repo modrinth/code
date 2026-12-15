@@ -76,6 +76,22 @@ pub async fn scan(temporal: &TemporalClient, input: AiScanInput) -> Result<()> {
         .context("waiting for project flag AI scan workflow")
 }
 
+pub(super) async fn scan_project_questions<W>(
+    ctx: &WorkflowContext<W>,
+    project_id: ProjectId,
+    questions: &[DecisionQuestion],
+    maximum_attempts: u32,
+) -> WorkflowResult<()> {
+    let input = AiScanInput::new(project_id, questions);
+    ctx.execute_activity(
+        ProjectFlagActivities::scan_questions,
+        input,
+        activity_options(ACTIVITY_TIMEOUT, maximum_attempts),
+    )
+    .await?;
+    Ok(())
+}
+
 #[workflow]
 #[derive(Default)]
 pub struct ProjectFlagAiScanWorkflow;
@@ -93,10 +109,11 @@ impl ProjectFlagAiScanWorkflow {
                 input.project_id,
                 ACTIVITY_ATTEMPTS,
             ),
-            ctx.execute_activity(
-                ProjectFlagActivities::scan_questions,
-                input.clone(),
-                activity_options(ACTIVITY_TIMEOUT, ACTIVITY_ATTEMPTS),
+            scan_project_questions(
+                ctx,
+                input.project_id,
+                &input.questions,
+                ACTIVITY_ATTEMPTS,
             ),
         );
         images?;
