@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
 	ArrowUpDownIcon,
+	ChevronsUpDownIcon,
 	FilterIcon,
 	GridIcon,
 	ImageIcon,
@@ -247,7 +248,7 @@ const searchPlaceholder = computed(() =>
 
 				<TeleportOverflowMenu
 					:tooltip="formatMessage(messages.resultsPerPage)"
-					type="quiet"
+					type="base"
 					size="lg"
 					:label="formatMessage(messages.resultsPerPageCurrent, { count: view.maxResults.value })"
 					:options="maxResultsOptions"
@@ -256,6 +257,7 @@ const searchPlaceholder = computed(() =>
 				>
 					<SlidersVerticalIcon aria-hidden="true" />
 					{{ view.maxResults.value }}
+					<ChevronsUpDownIcon aria-hidden="true" />
 				</TeleportOverflowMenu>
 
 				<IconButton
@@ -270,7 +272,7 @@ const searchPlaceholder = computed(() =>
 				</IconButton>
 
 				<TeleportOverflowMenu
-					type="quiet"
+					type="base"
 					size="lg"
 					:label="formatMessage(messages.sortCurrent, { mode: view.sort.value.display })"
 					:options="sortOptions"
@@ -279,6 +281,7 @@ const searchPlaceholder = computed(() =>
 				>
 					<ArrowUpDownIcon aria-hidden="true" />
 					{{ view.sort.value.display }}
+					<ChevronsUpDownIcon aria-hidden="true" />
 				</TeleportOverflowMenu>
 			</template>
 		</ListToolbar>

@@ -4,6 +4,7 @@ import {
 	ArrowDownWideNarrowIcon,
 	ArrowUpNarrowWideIcon,
 	ArrowUpZAIcon,
+	ChevronsUpDownIcon,
 	ClockArrowDownIcon,
 	ClockArrowUpIcon,
 } from '@modrinth/assets'
@@ -134,7 +135,7 @@ const sortOptions = computed<ButtonMenuOption[]>(() =>
 
 <template>
 	<TeleportOverflowMenu
-		type="quiet"
+		type="base"
 		size="lg"
 		:label="label"
 		:options="sortOptions"
@@ -143,6 +144,7 @@ const sortOptions = computed<ButtonMenuOption[]>(() =>
 	>
 		<component :is="triggerIcon" aria-hidden="true" />
 		{{ activeField?.label }}
+		<ChevronsUpDownIcon aria-hidden="true" />
 		<template #footer>
 			<div role="separator" class="mb-2 mt-1 h-px bg-surface-5" />
 			<div class="grid">

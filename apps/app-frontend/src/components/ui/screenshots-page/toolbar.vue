@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutGridIcon, SquarePlusIcon } from '@modrinth/assets'
+import { ChevronsUpDownIcon, ListTreeIcon, SquarePlusIcon } from '@modrinth/assets'
 import {
 	Button,
 	type ButtonMenuOption,
@@ -99,18 +99,19 @@ const searchPlaceholder = computed(() =>
 			:search-placeholder="searchPlaceholder"
 		>
 			<template #controls>
+				<SortMenu v-model="sort" :fields="sortFields" />
 				<TeleportOverflowMenu
-					type="quiet"
+					type="base"
 					size="lg"
 					:label="formatMessage(messages.groupBy)"
 					:options="groupOptions"
 					:icon-only="false"
 					animate-width
 				>
-					<LayoutGridIcon aria-hidden="true" />
+					<ListTreeIcon aria-hidden="true" />
 					{{ formatMessage(groupLabels[group]) }}
+					<ChevronsUpDownIcon aria-hidden="true" />
 				</TeleportOverflowMenu>
-				<SortMenu v-model="sort" :fields="sortFields" />
 			</template>
 		</ListToolbar>
 	</div>

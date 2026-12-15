@@ -1,9 +1,11 @@
+import { DownloadIcon, HistoryIcon } from '@modrinth/assets'
 import type { Ref } from 'vue'
 import { computed, watch } from 'vue'
 
 import type {
 	DropdownFilterBarCategory,
 	DropdownFilterBarOption,
+	DropdownFilterBarQuickFilter,
 } from '#ui/components/base/DropdownFilterBar.vue'
 import {
 	type EnvironmentFilterValue,
@@ -115,6 +117,10 @@ const messages = defineMessages({
 	updateAvailable: {
 		id: 'content.metadata-filter.update.available',
 		defaultMessage: 'Update available',
+	},
+	updates: {
+		id: 'content.metadata-filter.quick.updates',
+		defaultMessage: 'Updates',
 	},
 	clientRetained: {
 		id: 'content.metadata-filter.warning.client-only-dependency-on-server',
@@ -344,6 +350,25 @@ export function useContentMetadataFilters(
 			.filter((category) => category.options.some((option) => !('type' in option))),
 	)
 
+	const quickFilters = computed<DropdownFilterBarQuickFilter[]>(() => [
+		...(config?.showUpdates === false
+			? []
+			: [
+					{
+						key: 'updates',
+						value: 'available',
+						label: formatMessage(messages.updates),
+						icon: DownloadIcon,
+					},
+				]),
+		{
+			key: 'state',
+			value: 'disabled',
+			label: formatMessage(messages.disabled),
+			icon: HistoryIcon,
+		},
+	])
+
 	watch(
 		metadataFilterCategories,
 		(categories) => {
@@ -358,6 +383,11 @@ export function useContentMetadataFilters(
 					),
 				]),
 			)
+			for (const quickFilter of quickFilters.value) {
+				const values = availableValues.get(quickFilter.key) ?? new Set<string>()
+				values.add(quickFilter.value)
+				availableValues.set(quickFilter.key, values)
+			}
 			const nextFilters: ContentMetadataFilterValue = {}
 			for (const [key, values] of Object.entries(selectedMetadataFilters.value)) {
 				const validValues = values.filter((value) => availableValues.get(key)?.has(value))
@@ -392,6 +422,7 @@ export function useContentMetadataFilters(
 	return {
 		selectedMetadataFilters,
 		metadataFilterCategories,
+		quickFilters,
 		applyMetadataFilters,
 	}
 }

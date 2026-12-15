@@ -9,6 +9,8 @@ import { computed } from 'vue'
 import { isSharedLibraryInstance } from '@/features/library/library-instance'
 import { libraryInstanceTypeMessages } from '@/features/library/messages'
 
+import type { LibraryInstanceType } from '../../types'
+
 import { injectLibraryView } from '../../library-context'
 
 const messages = defineMessages({
@@ -24,7 +26,7 @@ const messages = defineMessages({
 })
 
 export function useLibraryFilterCategories() {
-	const { filters, tabInstances } = injectLibraryView()
+	const { filters, tabInstances, activeTab, getInstanceType } = injectLibraryView()
 	const { formatMessage } = useVIntl()
 
 	const hasSharedInstances = computed(() => tabInstances.value.some(isSharedLibraryInstance))
@@ -32,19 +34,31 @@ export function useLibraryFilterCategories() {
 		tabInstances.value.some((instance) => !isSharedLibraryInstance(instance)),
 	)
 
+	const instanceTypeOptions = computed(() => {
+		if (activeTab.value === 'available') return []
+		const presentTypes = new Set<string>([
+			...tabInstances.value.map(getInstanceType),
+			...filters.value.instanceType,
+		])
+		if (presentTypes.size < 2 && filters.value.instanceType.length === 0) return []
+		return (['modpack', 'server', 'custom'] satisfies LibraryInstanceType[])
+			.filter((type) => presentTypes.has(type))
+			.map((type) => ({ value: type, label: formatMessage(libraryInstanceTypeMessages[type]) }))
+	})
+
 	return computed<DropdownFilterBarCategory[]>(() => {
 		const gameVersions = [...new Set(tabInstances.value.map((instance) => instance.game_version))]
 
 		return [
-			{
-				key: 'instanceType',
-				label: formatMessage(messages.instanceType),
-				options: [
-					{ value: 'modpack', label: formatMessage(libraryInstanceTypeMessages.modpack) },
-					{ value: 'server', label: formatMessage(libraryInstanceTypeMessages.server) },
-					{ value: 'custom', label: formatMessage(libraryInstanceTypeMessages.custom) },
-				],
-			},
+			...(instanceTypeOptions.value.length > 0
+				? [
+						{
+							key: 'instanceType',
+							label: formatMessage(messages.instanceType),
+							options: instanceTypeOptions.value,
+						},
+					]
+				: []),
 			{
 				key: 'gameVersion',
 				label: formatMessage(messages.gameVersion),

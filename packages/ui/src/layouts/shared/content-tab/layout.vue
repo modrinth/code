@@ -133,6 +133,7 @@ const {
 	searchQuery,
 	filters,
 	metadataFilterCategories,
+	quickFilters,
 	visibleItems,
 	retain,
 	clearRetained,
@@ -168,6 +169,7 @@ const { toRow, toDisplayRow } = useContentRows({
 		(isChanging(item.id) || (isBulkOperating.value && !isBulkToggling.value)),
 })
 const rows = computed(() => visibleItems.value.map(toRow))
+const layoutRows = computed(() => typeItems.value.map(toRow))
 
 const grouping = useContentGrouping({
 	manager: ctx.groups,
@@ -272,13 +274,20 @@ const supportsUpdateAll = computed(() => !!ctx.applyUpdates)
 const rowActions: ContentTableAction[] = ctx.installVersion
 	? ['update', 'switchVersion', 'toggle', 'remove']
 	: ['toggle', 'remove']
-const hasOutdatedItems = computed(() => getUpdateCandidates(typeItems.value).length > 0)
+const hasOutdatedItems = computed(() => getUpdateCandidates(ctx.items.value).length > 0)
 const toggleableSelectedItems = computed(() =>
 	selectedItems.value.filter((item) => ctx.permissions(item).toggle),
 )
 const removableSelectedItems = computed(() =>
 	selectedItems.value.filter((item) => ctx.permissions(item).remove),
 )
+const selectionBarTypeLabel = computed(() => {
+	if (bulkOperation.value !== 'update') return activeType.value
+	const updateTypes = new Set(
+		(updateAllFlow.value?.bulkUpdateItems ?? []).map((item) => item.project_type),
+	)
+	return updateTypes.size === 1 ? [...updateTypes][0] : undefined
+})
 const searchPlaceholder = computed(() =>
 	formatMessage(messages.searchPlaceholder, {
 		count: typeItems.value.length,
@@ -437,14 +446,15 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 						:refresh-disabled="isContentOperating"
 						:busy-tooltip="busyMessage"
 						:filter-categories="metadataFilterCategories"
+						:quick-filters="quickFilters"
 						:sort-fields="sortFields"
 						:show-grouping="grouping.supported.value"
 						:group-by-options="grouping.groupByOptions.value"
 						:new-group-disabled="grouping.creating.value || typeItems.length === 0"
 						@add="ctx.browse(activeType)"
 						@upload="ctx.upload()"
-						@update-all="updateAllFlow?.promptUpdate(typeItems)"
-						@prefetch-update-all="prefetchUpdates(typeItems)"
+						@update-all="updateAllFlow?.promptUpdate(ctx.items.value)"
+						@prefetch-update-all="prefetchUpdates(ctx.items.value)"
 						@refresh="refresh"
 						@new-group="createGroupFromSelection"
 					/>
@@ -484,6 +494,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 						v-else
 						v-model:selected-ids="selectedIds"
 						:sections="tableSections"
+						:layout-rows="layoutRows"
 						:draggable="grouping.customGrouped.value"
 						:drag-disabled="isBulkOperating"
 						:columns="{
@@ -567,7 +578,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 			:selected-items="
 				bulkOperation === 'update' ? (updateAllFlow?.bulkUpdateItems ?? []) : selectedItems
 			"
-			:content-type-label="activeType"
+			:content-type-label="selectionBarTypeLabel"
 			:is-busy="isBusy"
 			:busy-tooltip="busyMessage"
 			:is-bulk-operating="isBulkOperating"

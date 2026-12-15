@@ -44,6 +44,7 @@ const props = withDefaults(
 		draggable?: boolean
 		dragDisabled?: boolean
 		extraActionWidths?: (row: ContentCardTableItem) => number[]
+		layoutRows?: ContentCardTableItem[]
 	}>(),
 	{
 		columns: () => ({}),
@@ -54,6 +55,7 @@ const props = withDefaults(
 		draggable: false,
 		dragDisabled: false,
 		extraActionWidths: () => [],
+		layoutRows: undefined,
 	},
 )
 
@@ -112,7 +114,7 @@ const showEnabledFor = computed(() => !!props.columns.enabledFor)
 
 const { layout, stacked, separateVersion, hasActionsColumn, actionSet, rowHeight, columnStyles } =
 	useContentTableLayout({
-		rows,
+		rows: computed(() => props.layoutRows ?? rows.value),
 		actions: computed(() => props.columns.actions),
 		showVersion,
 		showEnabledFor,

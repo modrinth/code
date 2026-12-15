@@ -49,7 +49,11 @@ export { default as CopyCode } from './CopyCode.vue'
 export { default as CopyLinkButton } from './CopyLinkButton.vue'
 export { default as DoubleIcon } from './DoubleIcon.vue'
 export { default as DropArea } from './DropArea.vue'
-export type { DropdownFilterBarCategory, DropdownFilterBarOption } from './DropdownFilterBar.vue'
+export type {
+	DropdownFilterBarCategory,
+	DropdownFilterBarOption,
+	DropdownFilterBarQuickFilter,
+} from './DropdownFilterBar.vue'
 export { default as DropdownFilterBar } from './DropdownFilterBar.vue'
 export { default as DropdownSelect } from './DropdownSelect.vue'
 export { default as DropzoneFileInput } from './DropzoneFileInput.vue'

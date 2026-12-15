@@ -8,181 +8,206 @@
 		<template v-else>{{ effectiveLabel }}</template>
 	</span>
 
-	<template v-for="preview in showPreviews ? appliedFilterPreviews : []" :key="preview.key">
-		<div v-if="preview.category.direct" class="relative inline-block w-auto min-w-0 max-w-full">
-			<ButtonFrame
-				as="div"
-				type="base"
-				:size="compact ? 'sm' : 'lg'"
-				class="w-auto max-w-full cursor-default overflow-hidden text-left"
-				:class="effectivePreviewTriggerClass"
-			>
-				<div
-					class="flex min-w-0 max-w-full items-center gap-2 sm:max-w-80"
-					:class="compact ? 'min-h-6' : 'min-h-8'"
-				>
-					<FilterIcon
-						v-if="showPreviewFilterIcon"
-						class="size-5 shrink-0 text-primary"
-						aria-hidden="true"
-					/>
-					<span class="min-w-0 flex-1 truncate font-semibold text-contrast">
-						{{ preview.label }}
-					</span>
-					<div class="flex shrink-0 items-center gap-1.5">
-						<button
-							type="button"
-							class="flex cursor-pointer items-center justify-center rounded border-none bg-transparent p-0.5 text-secondary transition-colors hover:text-contrast"
-							:aria-label="formatMessage(messages.clearNamedFilter, { name: preview.label })"
-							@click.stop="clearFilterCategory(preview.key)"
-						>
-							<XIcon class="size-4 text-primary" />
-						</button>
-					</div>
-				</div>
-			</ButtonFrame>
-		</div>
-		<MultiSelect
-			v-else
-			class="min-w-0 max-w-full"
-			:model-value="getPreviewSelectedValues(preview.key)"
-			:options="preview.options"
-			:max-height="500"
-			:clearable="false"
-			:show-chevron="false"
-			:fit-content="true"
-			:searchable="preview.category.searchable"
-			:search-placeholder="preview.category.searchPlaceholder"
-			trigger-type="base"
-			:trigger-size="compact ? 'sm' : 'lg'"
-			:trigger-class="effectivePreviewTriggerClass"
-			:dropdown-width="getPreviewDropdownWidth(preview.category)"
-			:dropdown-min-width="getPreviewDropdownMinWidth(preview.category)"
-			:checkbox-position="checkboxPosition"
-			show-selection-actions
-			@update:model-value="(nextValue) => setPreviewSelectedValues(preview.key, nextValue)"
-			@open="openPreviewFilterDraft(preview.key)"
-			@close="commitPreviewFilterDraft(preview.key)"
+	<TransitionGroup :css="false" @enter="animateChipIn" @leave="animateChipOut">
+		<ButtonFrame
+			v-for="quickFilter in quickFilters"
+			:key="`${quickFilter.key}:${quickFilter.value}`"
+			as="button"
+			native-type="button"
+			:type="isQuickFilterSelected(quickFilter) ? 'base' : 'outlined'"
+			:size="compact ? 'sm' : 'lg'"
+			class="shrink-0 !gap-1.5 !font-medium"
+			:class="[
+				effectivePreviewTriggerClass,
+				isQuickFilterSelected(quickFilter) ? undefined : '!text-primary',
+			]"
+			:aria-pressed="isQuickFilterSelected(quickFilter)"
+			@click="toggleQuickFilter(quickFilter)"
 		>
-			<template v-if="$slots['preview-top'] && preview.category.syntheticOptions?.length" #top>
-				<slot
-					name="preview-top"
-					:category="preview.category"
-					:selected-values="getPreviewSelectedValues(preview.key)"
-					:set-selected-values="(values) => setPreviewSelectedValues(preview.key, values)"
-					:close-menu="(event) => closePreviewFilterMenu(preview.key, event)"
-				></slot>
-			</template>
-			<template v-if="$slots['search-actions']" #search-actions>
-				<slot
-					name="search-actions"
-					:category="preview.category"
-					:selected-values="getPreviewSelectedValues(preview.key)"
-					:set-selected-values="(values) => setPreviewSelectedValues(preview.key, values)"
-					:close-menu="(event) => closePreviewFilterMenu(preview.key, event)"
-				></slot>
-			</template>
-			<template #input-content="{ isOpen, openDirection }">
-				<div
-					class="flex min-w-0 max-w-full items-center gap-2 sm:max-w-80"
-					:class="compact ? 'min-h-6' : 'min-h-8'"
+			<component :is="quickFilter.icon" v-if="quickFilter.icon" aria-hidden="true" />
+			{{ quickFilter.label }}
+		</ButtonFrame>
+
+		<template v-for="preview in showPreviews ? appliedFilterPreviews : []" :key="preview.key">
+			<div v-if="preview.category.direct" class="relative inline-block w-auto min-w-0 max-w-full">
+				<ButtonFrame
+					as="div"
+					type="base"
+					:size="compact ? 'sm' : 'lg'"
+					class="w-auto max-w-full cursor-default overflow-hidden text-left"
+					:class="effectivePreviewTriggerClass"
 				>
-					<FilterIcon
-						v-if="showPreviewFilterIcon"
-						class="size-5 shrink-0 text-primary"
-						aria-hidden="true"
-					/>
+					<div
+						class="flex min-w-0 max-w-full items-center gap-2 sm:max-w-80"
+						:class="compact ? 'min-h-6' : 'min-h-8'"
+					>
+						<FilterIcon
+							v-if="showPreviewFilterIcon"
+							class="size-5 shrink-0 text-primary"
+							aria-hidden="true"
+						/>
+						<span class="min-w-0 flex-1 truncate font-semibold text-contrast">
+							{{ preview.label }}
+						</span>
+						<div class="flex shrink-0 items-center gap-1.5">
+							<button
+								type="button"
+								class="flex cursor-pointer items-center justify-center rounded border-none bg-transparent p-0.5 text-secondary transition-colors hover:text-contrast"
+								:aria-label="formatMessage(messages.clearNamedFilter, { name: preview.label })"
+								@click.stop="clearFilterCategory(preview.key)"
+							>
+								<XIcon class="size-4 text-primary" />
+							</button>
+						</div>
+					</div>
+				</ButtonFrame>
+			</div>
+			<MultiSelect
+				v-else
+				class="min-w-0 max-w-full"
+				:model-value="getPreviewSelectedValues(preview.key)"
+				:options="preview.options"
+				:max-height="500"
+				:clearable="false"
+				:show-chevron="false"
+				:fit-content="true"
+				:searchable="preview.category.searchable"
+				:search-placeholder="preview.category.searchPlaceholder"
+				trigger-type="base"
+				:trigger-size="compact ? 'sm' : 'lg'"
+				:trigger-class="effectivePreviewTriggerClass"
+				:dropdown-width="getPreviewDropdownWidth(preview.category)"
+				:dropdown-min-width="getPreviewDropdownMinWidth(preview.category)"
+				:checkbox-position="checkboxPosition"
+				show-selection-actions
+				@update:model-value="(nextValue) => setPreviewSelectedValues(preview.key, nextValue)"
+				@open="openPreviewFilterDraft(preview.key)"
+				@close="commitPreviewFilterDraft(preview.key)"
+			>
+				<template v-if="$slots['preview-top'] && preview.category.syntheticOptions?.length" #top>
 					<slot
-						name="preview-content"
+						name="preview-top"
 						:category="preview.category"
 						:selected-values="getPreviewSelectedValues(preview.key)"
-						:label="preview.label"
-						:summary="preview.summary"
+						:set-selected-values="(values) => setPreviewSelectedValues(preview.key, values)"
+						:close-menu="(event) => closePreviewFilterMenu(preview.key, event)"
+					></slot>
+				</template>
+				<template v-if="$slots['search-actions']" #search-actions>
+					<slot
+						name="search-actions"
+						:category="preview.category"
+						:selected-values="getPreviewSelectedValues(preview.key)"
+						:set-selected-values="(values) => setPreviewSelectedValues(preview.key, values)"
+						:close-menu="(event) => closePreviewFilterMenu(preview.key, event)"
+					></slot>
+				</template>
+				<template #input-content="{ isOpen, openDirection }">
+					<div
+						class="flex min-w-0 max-w-full items-center gap-2 sm:max-w-80"
+						:class="compact ? 'min-h-6' : 'min-h-8'"
 					>
-						<span class="min-w-0 flex-1 truncate">
-							<span class="font-medium">{{ preview.label }}:</span>
-							<span class="ml-1 font-semibold text-contrast">{{ preview.summary }}</span>
-						</span>
-					</slot>
-					<div class="flex shrink-0 items-center gap-1.5">
-						<button
-							type="button"
-							class="flex cursor-pointer items-center justify-center rounded border-none bg-transparent p-0.5 text-secondary transition-colors hover:text-contrast"
-							:aria-label="formatMessage(messages.clearNamedFilter, { name: preview.label })"
-							@click.stop="clearFilterCategory(preview.key)"
-						>
-							<XIcon class="size-4 text-primary" />
-						</button>
-						<div class="h-5 w-[1px] shrink-0 bg-surface-5"></div>
-						<ChevronLeftIcon
-							class="size-5 shrink-0 text-secondary transition-transform duration-150"
-							:class="
-								isOpen ? (openDirection === 'down' ? 'rotate-90' : '-rotate-90') : '-rotate-90'
-							"
+						<FilterIcon
+							v-if="showPreviewFilterIcon"
+							class="size-5 shrink-0 text-primary"
+							aria-hidden="true"
 						/>
+						<slot
+							name="preview-content"
+							:category="preview.category"
+							:selected-values="getPreviewSelectedValues(preview.key)"
+							:label="preview.label"
+							:summary="preview.summary"
+						>
+							<span class="min-w-0 flex-1 truncate">
+								<span class="font-medium">{{ preview.label }}:</span>
+								<span class="ml-1 font-semibold text-contrast">{{ preview.summary }}</span>
+							</span>
+						</slot>
+						<div class="flex shrink-0 items-center gap-1.5">
+							<button
+								type="button"
+								class="flex cursor-pointer items-center justify-center rounded border-none bg-transparent p-0.5 text-secondary transition-colors hover:text-contrast"
+								:aria-label="formatMessage(messages.clearNamedFilter, { name: preview.label })"
+								@click.stop="clearFilterCategory(preview.key)"
+							>
+								<XIcon class="size-4 text-primary" />
+							</button>
+							<div class="h-5 w-[1px] shrink-0 bg-surface-5"></div>
+							<ChevronLeftIcon
+								class="size-5 shrink-0 text-secondary transition-transform duration-150"
+								:class="
+									isOpen ? (openDirection === 'down' ? 'rotate-90' : '-rotate-90') : '-rotate-90'
+								"
+							/>
+						</div>
 					</div>
-				</div>
-			</template>
-			<template v-if="$slots['preview-footer']" #bottom>
-				<slot
-					name="preview-footer"
-					:category="preview.category"
-					:selected-values="getPreviewSelectedValues(preview.key)"
-					:set-selected-values="(values) => setPreviewSelectedValues(preview.key, values)"
-					:close-menu="(event) => closePreviewFilterMenu(preview.key, event)"
-				></slot>
-			</template>
-			<template v-if="$slots.option" #option="{ item, selected, index }">
-				<slot
-					name="option"
-					:category="preview.category"
-					:option="item"
-					:selected="selected"
-					:index="index"
-				></slot>
-			</template>
-			<template v-else-if="$slots['option-right']" #option-right="{ item, selected, index }">
-				<slot
-					name="option-right"
-					:category="preview.category"
-					:option="item"
-					:selected="selected"
-					:index="index"
-				></slot>
-			</template>
-		</MultiSelect>
-	</template>
+				</template>
+				<template v-if="$slots['preview-footer']" #bottom>
+					<slot
+						name="preview-footer"
+						:category="preview.category"
+						:selected-values="getPreviewSelectedValues(preview.key)"
+						:set-selected-values="(values) => setPreviewSelectedValues(preview.key, values)"
+						:close-menu="(event) => closePreviewFilterMenu(preview.key, event)"
+					></slot>
+				</template>
+				<template v-if="$slots.option" #option="{ item, selected, index }">
+					<slot
+						name="option"
+						:category="preview.category"
+						:option="item"
+						:selected="selected"
+						:index="index"
+					></slot>
+				</template>
+				<template v-else-if="$slots['option-right']" #option-right="{ item, selected, index }">
+					<slot
+						name="option-right"
+						:category="preview.category"
+						:option="item"
+						:selected="selected"
+						:index="index"
+					></slot>
+				</template>
+			</MultiSelect>
+		</template>
 
-	<div class="flex min-w-0 max-w-full items-center gap-2" :class="compact ? 'h-8' : 'h-10'">
-		<Button
-			v-if="showAddButton"
-			ref="addMenuTrigger"
-			v-tooltip="$slots['add-button'] && !isAddMenuOpen ? effectiveAddLabel : undefined"
-			type="outlined"
-			native-type="button"
-			:size="addButtonSize"
-			:class="addButtonClass ?? '!border'"
-			:aria-label="$slots['add-button'] ? effectiveAddLabel : undefined"
-			:aria-expanded="isAddMenuOpen"
-			aria-haspopup="menu"
-			@click="handleAddMenuTriggerClick"
-			@keydown="handleAddMenuTriggerKeydown"
+		<div
+			key="add-button"
+			class="flex min-w-0 max-w-full items-center gap-2"
+			:class="compact ? 'h-8' : 'h-10'"
 		>
-			<slot name="add-button">
-				<PlusIcon />
-				{{ effectiveAddLabel }}
-			</slot>
-		</Button>
+			<Button
+				v-if="showAddButton && addMenuCategories.length > 0"
+				ref="addMenuTrigger"
+				v-tooltip="$slots['add-button'] && !isAddMenuOpen ? effectiveAddLabel : undefined"
+				type="outlined"
+				native-type="button"
+				:size="addButtonSize"
+				:class="addButtonClass ?? '!border'"
+				:aria-label="$slots['add-button'] ? effectiveAddLabel : undefined"
+				:aria-expanded="isAddMenuOpen"
+				aria-haspopup="menu"
+				@click="handleAddMenuTriggerClick"
+				@keydown="handleAddMenuTriggerKeydown"
+			>
+				<slot name="add-button">
+					<component :is="addButtonIcon ?? PlusIcon" aria-hidden="true" />
+					{{ effectiveAddLabel }}
+				</slot>
+			</Button>
 
-		<Button
-			v-if="shouldShowClear"
-			type="quiet"
-			native-type="button"
-			:size="compact ? 'sm' : 'md'"
-			@click="clearAllFilters"
-			>{{ effectiveClearLabel }}</Button
-		>
-	</div>
+			<Button
+				v-if="shouldShowClear"
+				type="quiet"
+				native-type="button"
+				:size="compact ? 'sm' : 'md'"
+				@click="clearAllFilters"
+				>{{ effectiveClearLabel }}</Button
+			>
+		</div>
+	</TransitionGroup>
 
 	<Teleport v-if="isClient" to="#teleports">
 		<Transition name="floating-expand" :css="!isMobileAddMenuLayout">
@@ -198,7 +223,7 @@
 				@mousemove="(event) => handleMenuMouseMove(event, 'menu')"
 			>
 				<button
-					v-for="category in filterCategories"
+					v-for="category in addMenuCategories"
 					:key="category.key"
 					:ref="(element) => setCategoryButtonRef(category.key, element)"
 					type="button"
@@ -484,6 +509,13 @@ export type DropdownFilterBarSectionHeader = {
 
 export type DropdownFilterBarItem = DropdownFilterBarOption | DropdownFilterBarSectionHeader
 
+export type DropdownFilterBarQuickFilter = {
+	key: string
+	value: string
+	label: string
+	icon?: Component
+}
+
 export type DropdownFilterBarCategory = {
 	key: string
 	label: string
@@ -610,6 +642,8 @@ const props = withDefaults(
 		previewTriggerClass?: string
 		addButtonClass?: string
 		addButtonSize?: ButtonSize
+		addButtonIcon?: Component
+		quickFilters?: DropdownFilterBarQuickFilter[]
 		emptyOptionsLabel?: string
 		emptySearchLabel?: string
 		checkboxPosition?: 'left' | 'right'
@@ -628,6 +662,7 @@ const props = withDefaults(
 		showLabel: true,
 		useFilterIcon: false,
 		addButtonSize: 'md',
+		quickFilters: () => [],
 		applyImmediately: false,
 		showPreviewFilterIcon: false,
 		checkboxPosition: 'left',
@@ -838,11 +873,102 @@ const addMenuTriggerElement = computed(() => addMenuTrigger.value?.element ?? nu
 const addMenuOutsideClickTarget = computed(() => menuContainer.value ?? submenu.value)
 const addMenuOutsideClickIgnore = computed(() => [addMenuTriggerElement, menuContainer, submenu])
 
+const quickFilterValuesByKey = computed(() => {
+	const values = new Map<string, Set<string>>()
+	for (const quickFilter of props.quickFilters) {
+		const keyValues = values.get(quickFilter.key) ?? new Set<string>()
+		keyValues.add(quickFilter.value)
+		values.set(quickFilter.key, keyValues)
+	}
+	return values
+})
+
+function isCoveredByQuickFilters(categoryKey: string, values: string[]) {
+	const quickValues = quickFilterValuesByKey.value.get(categoryKey)
+	return !!quickValues && values.every((value) => quickValues.has(value))
+}
+
+const addMenuCategories = computed(() =>
+	filterCategories.value.filter(
+		(category) =>
+			!isCoveredByQuickFilters(
+				category.key,
+				category.options.filter(isDropdownFilterOption).map((option) => option.value),
+			),
+	),
+)
+
+const CHIP_TRANSITION_DURATION = 200
+const CHIP_TRANSITION_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
+
+function animateChip(element: Element, entering: boolean, done: () => void) {
+	if (
+		!(element instanceof HTMLElement) ||
+		window.matchMedia('(prefers-reduced-motion: reduce)').matches
+	) {
+		done()
+		return
+	}
+
+	const gap = parseFloat(getComputedStyle(element.parentElement ?? element).columnGap) || 0
+	const width = element.getBoundingClientRect().width
+	const shown = { width: `${width}px`, marginRight: '0px', opacity: 1, transform: 'translateX(0)' }
+	const hidden = {
+		width: '0px',
+		marginRight: `${-gap}px`,
+		opacity: 0,
+		transform: 'translateX(0.5rem)',
+	}
+
+	element.style.overflow = 'hidden'
+	element.style.flexShrink = '0'
+	element.style.whiteSpace = 'nowrap'
+	const animation = element.animate(entering ? [hidden, shown] : [shown, hidden], {
+		duration: CHIP_TRANSITION_DURATION,
+		easing: CHIP_TRANSITION_EASING,
+		fill: entering ? 'none' : 'forwards',
+	})
+	animation.onfinish = () => {
+		element.style.overflow = ''
+		element.style.flexShrink = ''
+		element.style.whiteSpace = ''
+		done()
+	}
+	animation.oncancel = animation.onfinish
+}
+
+function animateChipIn(element: Element, done: () => void) {
+	animateChip(element, true, done)
+}
+
+function animateChipOut(element: Element, done: () => void) {
+	animateChip(element, false, done)
+}
+
+function isQuickFilterSelected(quickFilter: DropdownFilterBarQuickFilter) {
+	return getSelectedValues(quickFilter.key).includes(quickFilter.value)
+}
+
+function toggleQuickFilter(quickFilter: DropdownFilterBarQuickFilter) {
+	commitPreviewFilterDrafts()
+	const current = getSelectedValues(quickFilter.key)
+	setSelectedValues(
+		quickFilter.key,
+		current.includes(quickFilter.value)
+			? current.filter((value) => value !== quickFilter.value)
+			: [...current, quickFilter.value],
+	)
+}
+
 const appliedFilterPreviews = computed(() =>
 	Object.entries(props.modelValue)
 		.map(([categoryKey, selectedValues]) => {
 			const category = filterCategoriesByKey.value.get(categoryKey)
-			if (!category || selectedValues.length === 0) {
+			if (
+				!category ||
+				selectedValues.length === 0 ||
+				isCoveredByQuickFilters(categoryKey, selectedValues)
+			) {
 				return undefined
 			}
 

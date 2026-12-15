@@ -878,6 +878,9 @@
   "content.metadata-filter.open-source": {
     "defaultMessage": "Open source"
   },
+  "content.metadata-filter.quick.updates": {
+    "defaultMessage": "Updates"
+  },
   "content.metadata-filter.shared-content": {
     "defaultMessage": "Shared content"
   },
@@ -953,8 +956,8 @@
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Failed to load available updates"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filter"
+  "content.page-layout.filter.add-filter": {
+    "defaultMessage": "Add filter"
   },
   "content.page-layout.group-by": {
     "defaultMessage": "Group by"

@@ -145,7 +145,7 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		{ queryParam: options.searchQueryParam },
 	)
 
-	const { metadataFilterCategories, applyMetadataFilters } = useContentMetadataFilters(
+	const { metadataFilterCategories, quickFilters, applyMetadataFilters } = useContentMetadataFilters(
 		typeItems,
 		filters,
 		{
@@ -190,6 +190,7 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		searchQuery,
 		filters,
 		metadataFilterCategories,
+		quickFilters,
 		visibleItems,
 		retain,
 		clearRetained,

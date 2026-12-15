@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutGridIcon } from '@modrinth/assets'
+import { ChevronsUpDownIcon, ListTreeIcon } from '@modrinth/assets'
 import { type ButtonMenuOption, defineMessages, TeleportOverflowMenu, useVIntl } from '@modrinth/ui'
 import { computed } from 'vue'
 
@@ -42,14 +42,15 @@ const groupOptions = computed<ButtonMenuOption[]>(() =>
 
 <template>
 	<TeleportOverflowMenu
-		type="quiet"
+		type="base"
 		size="lg"
 		:label="formatMessage(messages.groupBy)"
 		:options="groupOptions"
 		:icon-only="false"
 		animate-width
 	>
-		<LayoutGridIcon aria-hidden="true" />
+		<ListTreeIcon aria-hidden="true" />
 		{{ activeLabel }}
+		<ChevronsUpDownIcon aria-hidden="true" />
 	</TeleportOverflowMenu>
 </template>

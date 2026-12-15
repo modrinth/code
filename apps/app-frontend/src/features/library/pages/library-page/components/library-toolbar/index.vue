@@ -93,8 +93,8 @@ function openNewGroup(event: MouseEvent) {
 			:filter-categories="filterCategories"
 		>
 			<template #controls>
-				<GroupMenu />
 				<SortMenu />
+				<GroupMenu />
 			</template>
 		</ListToolbar>
 	</div>

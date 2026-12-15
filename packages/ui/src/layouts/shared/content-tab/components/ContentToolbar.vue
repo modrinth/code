@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {
+	ChevronsUpDownIcon,
 	DownloadIcon,
-	LayoutGridIcon,
+	ListTreeIcon,
 	PlusIcon,
 	RefreshCwIcon,
 	SquarePlusIcon,
@@ -10,12 +11,16 @@ import {
 import { computed } from 'vue'
 
 import {
+	Button,
 	type ButtonMenuOption,
 	IconButton,
 	SplitButton,
 	TeleportOverflowMenu,
 } from '#ui/components/base/buttons'
-import type { DropdownFilterBarCategory } from '#ui/components/base/DropdownFilterBar.vue'
+import type {
+	DropdownFilterBarCategory,
+	DropdownFilterBarQuickFilter,
+} from '#ui/components/base/DropdownFilterBar.vue'
 import ListToolbar from '#ui/components/base/ListToolbar.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
@@ -38,6 +43,7 @@ const props = defineProps<{
 	refreshDisabled: boolean
 	busyTooltip?: string
 	filterCategories: DropdownFilterBarCategory[]
+	quickFilters: DropdownFilterBarQuickFilter[]
 	sortFields: ContentSortField[]
 	showGrouping: boolean
 	groupByOptions: ContentGroupBy[]
@@ -144,20 +150,39 @@ const addOptions = computed<ButtonMenuOption[]>(() => [
 	<div class="flex flex-col gap-4">
 		<div class="flex min-h-[42px] items-center justify-between gap-2">
 			<ContentTypeTabs v-if="types.length > 1" v-model="type" :types="types" />
-			<SplitButton
-				v-tooltip="addTooltip"
-				type="colored"
-				color="brand"
-				size="lg"
-				class="ml-auto"
-				:options="addOptions"
-				:menu-label="formatMessage(messages.moreAddOptions)"
-				:disabled="addDisabled"
-				@click="emit('add')"
-			>
-				<PlusIcon aria-hidden="true" />
-				{{ formatMessage(messages.addContent) }}
-			</SplitButton>
+			<div class="ml-auto flex items-center gap-2">
+				<Transition name="toolbar-item">
+					<div v-if="showUpdateAll" class="flex shrink-0">
+						<Button
+							v-tooltip="updateAllDisabled ? busyTooltip : undefined"
+							type="quiet"
+							color="brand"
+							size="lg"
+							:disabled="updateAllDisabled"
+							interaction="filled"
+							@click="emit('updateAll')"
+							@mouseenter="emit('prefetchUpdateAll')"
+							@focus="emit('prefetchUpdateAll')"
+						>
+							<DownloadIcon aria-hidden="true" />
+							{{ updateAllLabel }}
+						</Button>
+					</div>
+				</Transition>
+				<SplitButton
+					v-tooltip="addTooltip"
+					type="colored"
+					color="brand"
+					size="lg"
+					:options="addOptions"
+					:menu-label="formatMessage(messages.moreAddOptions)"
+					:disabled="addDisabled"
+					@click="emit('add')"
+				>
+					<PlusIcon aria-hidden="true" />
+					{{ formatMessage(messages.addContent) }}
+				</SplitButton>
+			</div>
 		</div>
 
 		<ListToolbar
@@ -165,59 +190,33 @@ const addOptions = computed<ButtonMenuOption[]>(() => [
 			v-model:filters="filters"
 			:search-placeholder="searchPlaceholder"
 			:filter-categories="filterCategories"
+			:quick-filters="quickFilters"
 		>
 			<template #controls>
+				<ContentSortMenu v-model="sort" :fields="sortFields" />
 				<Transition name="toolbar-item">
 					<div v-if="showGrouping" class="flex shrink-0">
 						<TeleportOverflowMenu
-							type="quiet"
+							type="base"
 							size="lg"
 							:label="formatMessage(messages.groupBy)"
 							:options="groupByOptions"
 							:icon-only="false"
 							animate-width
 						>
-							<LayoutGridIcon aria-hidden="true" />
+							<ListTreeIcon aria-hidden="true" />
 							{{ formatMessage(groupByLabels[groupBy]) }}
+							<ChevronsUpDownIcon aria-hidden="true" />
 						</TeleportOverflowMenu>
 					</div>
 				</Transition>
-				<ContentSortMenu v-model="sort" :fields="sortFields" />
 			</template>
 			<template #actions>
-				<Transition name="toolbar-item">
-					<div v-if="showUpdateAll" class="flex shrink-0">
-						<IconButton
-							v-tooltip="updateAllDisabled ? busyTooltip : updateAllLabel"
-							type="quiet"
-							color="green"
-							size="lg"
-							:label="updateAllLabel"
-							:disabled="updateAllDisabled"
-							interaction="filled"
-							@click="emit('updateAll')"
-							@mouseenter="emit('prefetchUpdateAll')"
-							@focus="emit('prefetchUpdateAll')"
-						>
-							<DownloadIcon />
-						</IconButton>
-					</div>
-				</Transition>
-				<IconButton
-					v-tooltip="refreshDisabled ? (busyTooltip ?? refreshLabel) : refreshLabel"
-					type="quiet"
-					size="lg"
-					:label="refreshLabel"
-					:disabled="refreshing || refreshDisabled"
-					@click="emit('refresh')"
-				>
-					<RefreshCwIcon :class="refreshing ? 'animate-spin' : ''" />
-				</IconButton>
 				<Transition name="toolbar-item">
 					<div v-if="showGrouping" class="flex shrink-0">
 						<IconButton
 							v-tooltip="newGroupLabel"
-							type="quiet"
+							type="outlined"
 							size="lg"
 							:label="newGroupLabel"
 							:disabled="newGroupDisabled"
@@ -227,6 +226,16 @@ const addOptions = computed<ButtonMenuOption[]>(() => [
 						</IconButton>
 					</div>
 				</Transition>
+				<IconButton
+					v-tooltip="refreshDisabled ? (busyTooltip ?? refreshLabel) : refreshLabel"
+					type="outlined"
+					size="lg"
+					:label="refreshLabel"
+					:disabled="refreshing || refreshDisabled"
+					@click="emit('refresh')"
+				>
+					<RefreshCwIcon :class="refreshing ? 'animate-spin' : ''" />
+				</IconButton>
 			</template>
 		</ListToolbar>
 	</div>
