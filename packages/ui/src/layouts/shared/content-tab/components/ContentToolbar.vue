@@ -48,6 +48,7 @@ const props = defineProps<{
 	showGrouping: boolean
 	groupByOptions: ContentGroupBy[]
 	newGroupDisabled: boolean
+	actionsHidden?: boolean
 }>()
 
 const search = defineModel<string>('search', { required: true })
@@ -150,7 +151,11 @@ const addOptions = computed<ButtonMenuOption[]>(() => [
 	<div class="flex flex-col gap-4">
 		<div class="flex min-h-[42px] items-center justify-between gap-2">
 			<ContentTypeTabs v-if="types.length > 1" v-model="type" :types="types" />
-			<div class="ml-auto flex items-center gap-2">
+			<div
+				class="ml-auto flex items-center gap-2 transition-opacity duration-200"
+				:class="{ 'pointer-events-none opacity-0': actionsHidden }"
+				:inert="actionsHidden"
+			>
 				<Transition name="toolbar-item">
 					<div v-if="showUpdateAll" class="flex shrink-0">
 						<Button

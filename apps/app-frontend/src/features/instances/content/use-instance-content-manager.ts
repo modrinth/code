@@ -374,6 +374,8 @@ export function useInstanceContentManager() {
 			if (!instance.value || instance.value.content_locked) return
 			void instancePage.browseContent(type ?? contentTypes.value[0])
 		},
+		isBrowseRoute: (route) =>
+			route.path.startsWith('/browse') && route.query.i === instancePage.instanceId.value,
 		upload: () => void upload.upload(),
 		managed: managedState.managed,
 		links: {

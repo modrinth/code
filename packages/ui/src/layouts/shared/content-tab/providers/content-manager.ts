@@ -5,6 +5,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import type { ButtonMenuOption } from '#ui/components/base/buttons'
 import type { UpdateAllSelection } from '#ui/components/modal/update-all-modal/update-all-modal-types'
 import { createContext } from '#ui/providers/create-context'
+import type { RouteExitPredicate } from '#ui/providers/route-scope'
 
 import type {
 	ContentActionWarning,
@@ -78,6 +79,7 @@ export interface ContentManagerContext {
 	updatesRunInBackground?: boolean
 
 	browse: (type?: ContentType) => void
+	isBrowseRoute?: RouteExitPredicate
 	upload: () => void
 
 	managed: Readonly<Ref<ManagedContent | null>>

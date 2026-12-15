@@ -11,8 +11,11 @@ import {
 import { computed, ref, watch } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import Collapsible from '#ui/components/base/Collapsible.vue'
 import EmptyState from '#ui/components/base/EmptyState.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { useRouteLinkTransition } from '#ui/composables/route-transitions'
+import { injectRouteScope } from '#ui/providers/route-scope'
 import { getProjectTypeIcon } from '#ui/utils/auto-icons'
 import { commonMessages, formatContentTypeSentence } from '#ui/utils/common-messages'
 
@@ -123,6 +126,9 @@ const messages = defineMessages({
 
 const ctx = injectContentManager()
 const isServer = computed(() => ctx.target.value.kind === 'server')
+const browseTransition =
+	ctx.isBrowseRoute && injectRouteScope(null) ? useRouteLinkTransition(ctx.isBrowseRoute) : null
+const collapsedForBrowse = computed(() => !!browseTransition?.value.active)
 
 const {
 	types,
@@ -410,26 +416,37 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 			</div>
 
 			<template v-else>
-				<ManagedContentCard
+				<Collapsible
 					v-if="ctx.managed.value"
-					:data="ctx.managed.value.card"
-					:disabled="!!ctx.managed.value.disabledReason"
-					:disabled-text="ctx.managed.value.disabledReason"
-					:show-view-content="!!ctx.managed.value.view"
-					:show-settings="!!ctx.managed.value.openSettings"
-					:show-primary-action="!!(ctx.managed.value.update || ctx.managed.value.primaryAction)"
-					@view-content="ctx.managed.value?.view?.()"
-					@settings="ctx.managed.value?.openSettings?.()"
-					@primary-action="managedPrimaryAction"
-					@prefetch-view-content="ctx.managed.value?.prefetchView?.()"
-					@prefetch-primary-action="ctx.managed.value?.prefetchPrimaryAction?.()"
-				/>
-
-				<div v-if="ctx.items.value.length > 0" class="flex flex-col gap-4">
-					<span v-if="ctx.managed.value" class="text-2xl font-semibold leading-8 text-contrast">
+					:collapsed="collapsedForBrowse"
+					:duration-ms="200"
+					base-class="-mb-4"
+					class="flex flex-col gap-4 pb-4"
+					overflow-visible
+					fade
+				>
+					<ManagedContentCard
+						:data="ctx.managed.value.card"
+						:disabled="!!ctx.managed.value.disabledReason"
+						:disabled-text="ctx.managed.value.disabledReason"
+						:show-view-content="!!ctx.managed.value.view"
+						:show-settings="!!ctx.managed.value.openSettings"
+						:show-primary-action="!!(ctx.managed.value.update || ctx.managed.value.primaryAction)"
+						@view-content="ctx.managed.value?.view?.()"
+						@settings="ctx.managed.value?.openSettings?.()"
+						@primary-action="managedPrimaryAction"
+						@prefetch-view-content="ctx.managed.value?.prefetchView?.()"
+						@prefetch-primary-action="ctx.managed.value?.prefetchPrimaryAction?.()"
+					/>
+					<span
+						v-if="ctx.items.value.length > 0"
+						class="text-2xl font-semibold leading-8 text-contrast"
+					>
 						{{ formatMessage(messages.additionalContent) }}
 					</span>
+				</Collapsible>
 
+				<div v-if="ctx.items.value.length > 0" class="flex flex-col gap-4">
 					<ContentToolbar
 						v-model:search="searchQuery"
 						v-model:type="activeType"
@@ -447,6 +464,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 						:busy-tooltip="busyMessage"
 						:filter-categories="metadataFilterCategories"
 						:quick-filters="quickFilters"
+						:actions-hidden="collapsedForBrowse"
 						:sort-fields="sortFields"
 						:show-grouping="grouping.supported.value"
 						:group-by-options="grouping.groupByOptions.value"

@@ -140,6 +140,7 @@ export function useServerContentManager() {
 		installVersion: mutations.installVersion,
 		applyUpdates: mutations.applyUpdates,
 		browse,
+		isBrowseRoute: (route) => route.query.sid === serverId,
 		upload: upload.upload,
 		managed: modpack.managedContent,
 		links: {
