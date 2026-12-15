@@ -1,5 +1,6 @@
 export { default as ContentTable } from './components/content-table/index.vue'
 export * from './components/content-table/types'
+export * from './composables/use-content-group-mutations'
 export { default as ContentItemSummary } from './components/ContentItemSummary.vue'
 export { default as ManagedContentCard } from './components/managed-content-card/index.vue'
 export type { ManagedContentModalState } from './components/ManagedContentModal.vue'
