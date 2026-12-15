@@ -152,7 +152,7 @@ const messages = defineMessages({
 					/>
 				</div>
 			</div>
-			<p v-if="friend.bio" class="m-0 mt-3 line-clamp-2 break-words text-primary">
+			<p v-if="friend.bio" class="m-0 mt-3 whitespace-pre-line break-words text-primary">
 				{{ friend.bio }}
 			</p>
 			<div

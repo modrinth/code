@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-	CheckIcon,
-	ChevronRightIcon,
-	MoreVerticalIcon,
-	UserIcon,
-	UserMinusIcon,
-	XIcon,
-} from '@modrinth/assets'
+import { CheckIcon, ChevronRightIcon, UserIcon, UserMinusIcon, XIcon } from '@modrinth/assets'
 import type { ButtonMenuOption } from '@modrinth/ui'
 import {
 	Accordion,
@@ -15,7 +8,6 @@ import {
 	defineMessages,
 	IconButton,
 	ScrollFade,
-	TeleportOverflowMenu,
 	UserAvatar,
 	useVIntl,
 } from '@modrinth/ui'
@@ -169,18 +161,19 @@ const messages = defineMessages({
 			<span class="font-medium tabular-nums opacity-70">– {{ friends.length }}</span>
 		</template>
 		<template #default>
-			<ScrollFade class="-mr-1 max-h-[14.625rem] pr-1">
+			<ScrollFade class="-mx-4 max-h-[14.625rem]">
 				<div
 					v-for="friend in friends"
 					:key="friend.username"
-					class="group/friend flex select-none items-center gap-2.5 py-1"
+					class="group/friend flex select-none items-center gap-2.5 px-4 py-1 transition-colors duration-100 hover:bg-surface-4"
+					:class="{ 'bg-surface-4': profileCard.activeKey.value === friendKey(friend) }"
 					@contextmenu.prevent.stop="
 						(event) => friendOptions?.open(event, createContextMenuOptions(friend))
 					"
 				>
 					<RouterLink
 						:to="`/user/${encodeURIComponent(friend.username)}`"
-						class="group/link no-click-animation flex min-w-0 flex-1 items-center gap-2.5 text-inherit no-underline"
+						class="no-click-animation flex min-w-0 flex-1 items-center gap-2.5 text-inherit no-underline"
 						:data-friend-row="friendKey(friend)"
 						@mouseenter="profileCard.rowEnter(friendKey(friend))"
 						@mouseleave="profileCard.rowLeave()"
@@ -195,7 +188,7 @@ const messages = defineMessages({
 						/>
 						<span class="flex min-w-0 flex-col">
 							<span
-								class="truncate text-sm font-medium group-hover/link:underline"
+								class="truncate text-sm font-medium"
 								:class="friend.online || acceptFriend ? 'text-contrast' : 'text-secondary'"
 							>
 								{{ friend.username }}
@@ -207,7 +200,7 @@ const messages = defineMessages({
 							/>
 						</span>
 					</RouterLink>
-					<div class="-mr-1 flex shrink-0 items-center">
+					<div v-if="acceptFriend || !friend.accepted" class="-mr-1 flex shrink-0 items-center">
 						<template v-if="acceptFriend">
 							<IconButton
 								v-tooltip="formatMessage(commonMessages.acceptButton)"
@@ -229,27 +222,6 @@ const messages = defineMessages({
 								<XIcon />
 							</IconButton>
 						</template>
-						<TeleportOverflowMenu
-							v-else-if="friend.accepted"
-							type="quiet"
-							size="xs"
-							label="More options"
-							class="opacity-0 transition-opacity focus-visible:opacity-100 group-hover/friend:opacity-100 aria-expanded:opacity-100"
-							:options="[
-								{
-									id: 'remove-friend',
-									label: formatMessage(messages.removeFriend),
-									action: () => removeFriend(friend),
-									tone: 'red',
-								},
-							]"
-						>
-							<MoreVerticalIcon />
-							<template #remove-friend>
-								<UserMinusIcon />
-								{{ formatMessage(messages.removeFriend) }}
-							</template>
-						</TeleportOverflowMenu>
 						<IconButton
 							v-else
 							v-tooltip="formatMessage(messages.cancelRequest)"

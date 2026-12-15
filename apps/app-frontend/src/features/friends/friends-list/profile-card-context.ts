@@ -1,4 +1,5 @@
 import { createContext } from '@modrinth/ui'
+import { useEventListener } from '@vueuse/core'
 import { onBeforeUnmount, type Ref, ref } from 'vue'
 
 const OPEN_DELAY = 400
@@ -61,6 +62,7 @@ export function setupFriendProfileCard(): FriendProfileCardContext {
 		scheduleClose()
 	}
 
+	useEventListener(window, 'scroll', close, { capture: true, passive: true })
 	onBeforeUnmount(clearTimers)
 
 	return provideFriendProfileCard({

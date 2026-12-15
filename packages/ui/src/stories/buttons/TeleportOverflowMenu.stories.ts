@@ -102,6 +102,25 @@ export const QuietTrigger: Story = {
 	},
 }
 
+export const MatchTriggerWidth: Story = {
+	args: {
+		matchTriggerWidth: true,
+		iconOnly: false,
+		placement: 'bottom',
+	},
+	render: (args) => ({
+		components: { TeleportOverflowMenu },
+		setup() {
+			return { args }
+		},
+		template: /*html*/ `
+			<TeleportOverflowMenu v-bind="args" class="w-80 !justify-start">
+				Wide trigger
+			</TeleportOverflowMenu>
+		`,
+	}),
+}
+
 export const Hoverable: Story = {
 	args: {
 		hoverable: true,

@@ -4841,6 +4841,9 @@
   "minecraft-account.sign-in": {
     "message": "Sign in to Minecraft"
   },
+  "minecraft-account.switch-account": {
+    "message": "Switch account"
+  },
   "minecraft-required.description": {
     "message": "You need a Microsoft account that owns Minecraft before you can launch and play."
   },

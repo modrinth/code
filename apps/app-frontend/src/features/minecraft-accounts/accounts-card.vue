@@ -10,97 +10,48 @@
 			{{ formatMessage(messages.signInToMinecraft) }}
 		</Button>
 	</div>
-	<Accordion
+	<TeleportOverflowMenu
 		v-else
-		class="card-surface w-full bg-button-bg border-surface-5 rounded-xl overflow-clip [box-shadow:var(--shadow-button)]"
-		button-class="w-full cursor-pointer border-0 bg-transparent px-3 py-2 transition-[filter,transform] hover:brightness-[--hover-brightness] focus-visible:brightness-[--hover-brightness] active:scale-95"
-		:open-by-default="false"
+		:label="formatMessage(messages.switchAccount)"
+		:options="menuOptions"
+		:icon-only="false"
+		type="quiet"
+		placement="bottom"
+		match-trigger-width
+		class="card-surface !h-auto w-full !justify-start gap-2 rounded-xl border border-solid border-surface-5 !bg-button-bg !px-3 !py-2 text-left [box-shadow:var(--shadow-button)]"
+		@open="open = true"
+		@close="open = false"
 	>
-		<template #title>
-			<div class="flex gap-2 w-full min-w-0">
-				<Avatar
-					size="36px"
-					:src="
-						selectedAccount
-							? avatarUrl
-							: 'https://launcher-files.modrinth.com/assets/steve_head.png'
-					"
-				/>
-				<div class="flex flex-col items-start w-full min-w-0">
-					<span class="truncate w-full text-left">{{
-						selectedAccount ? selectedAccount.profile.name : formatMessage(messages.selectAccount)
-					}}</span>
-					<span class="text-secondary text-xs">{{ formatMessage(messages.minecraftAccount) }}</span>
-				</div>
-			</div>
+		<Avatar size="36px" :src="selectedAccount ? avatarUrl : STEVE_HEAD" />
+		<span class="flex w-full min-w-0 flex-col items-start">
+			<span class="w-full truncate text-left">{{
+				selectedAccount ? selectedAccount.profile.name : formatMessage(messages.selectAccount)
+			}}</span>
+			<span class="text-xs font-normal text-secondary">{{
+				formatMessage(messages.minecraftAccount)
+			}}</span>
+		</span>
+		<ChevronDownIcon
+			class="ml-auto shrink-0 text-secondary transition-transform duration-150"
+			:class="{ 'rotate-180': open }"
+			aria-hidden="true"
+		/>
+		<template v-for="account in accounts" :key="account.profile.id" #[accountOptionId(account)]>
+			<Avatar :src="getAccountAvatarUrl(account)" size="24px" />
+			<span class="truncate">{{ account.profile.name }}</span>
 		</template>
-		<div class="bg-button-bg pt-1 pb-2 border-0 border-t border-surface-5">
-			<template v-if="accounts.length > 0">
-				<div v-for="account in accounts" :key="account.profile.id" class="flex gap-1 items-center">
-					<button
-						class="flex min-w-0 flex-shrink flex-grow cursor-pointer items-center gap-2 overflow-clip border-0 bg-transparent p-2 transition-[filter,transform] hover:brightness-[--hover-brightness] focus-visible:brightness-[--hover-brightness] active:scale-95"
-						@click="setAccount(account)"
-					>
-						<RadioButtonCheckedIcon
-							v-if="selectedAccount && selectedAccount.profile.id === account.profile.id"
-							class="w-5 h-5 text-brand shrink-0"
-						/>
-						<RadioButtonIcon v-else class="w-5 h-5 text-secondary shrink-0" />
-						<Avatar :src="getAccountAvatarUrl(account)" size="24px" />
-						<p
-							class="m-0 truncate min-w-0"
-							:class="
-								selectedAccount && selectedAccount.profile.id === account.profile.id
-									? 'text-contrast font-semibold'
-									: 'text-primary'
-							"
-						>
-							{{ account.profile.name }}
-						</p>
-					</button>
-					<IconButton
-						v-tooltip="formatMessage(messages.removeAccount)"
-						type="quiet"
-						color="red"
-						:label="formatMessage(messages.removeAccount)"
-						class="mr-2 !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)] hover:!bg-red focus-visible:!bg-red hover:!text-[var(--color-accent-contrast)] focus-visible:!text-[var(--color-accent-contrast)]"
-						@click="logout(account.profile.id)"
-					>
-						<TrashIcon />
-					</IconButton>
-				</div>
-			</template>
-			<div class="flex flex-col gap-2 px-2 pt-2">
-				<Button
-					v-if="accounts.length > 0"
-					class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
-					:disabled="loginDisabled"
-					@click="login()"
-				>
-					<PlusIcon />
-					{{ formatMessage(messages.addAccount) }}
-				</Button>
-			</div>
-		</div>
-	</Accordion>
+	</TeleportOverflowMenu>
 </template>
 
 <script setup lang="ts">
+import { ChevronDownIcon, LogInIcon, PlusIcon, SpinnerIcon, TrashIcon } from '@modrinth/assets'
 import {
-	LogInIcon,
-	PlusIcon,
-	RadioButtonCheckedIcon,
-	RadioButtonIcon,
-	SpinnerIcon,
-	TrashIcon,
-} from '@modrinth/assets'
-import {
-	Accordion,
 	Avatar,
 	Button,
+	type ButtonMenuOption,
 	defineMessages,
-	IconButton,
 	injectNotificationManager,
+	TeleportOverflowMenu,
 	useVIntl,
 } from '@modrinth/ui'
 import type { Ref } from 'vue'
@@ -133,7 +84,11 @@ type MinecraftCredential = {
 	}
 }
 
+const STEVE_HEAD = 'https://launcher-files.modrinth.com/assets/steve_head.png'
+
 const accounts: Ref<MinecraftCredential[]> = ref([])
+const open = ref(false)
+
 const loginDisabled = ref(false)
 const defaultUser = ref<string | undefined>()
 const equippedSkin = ref<Skin | null>(null)
@@ -208,8 +163,41 @@ const avatarUrl = computed(() => {
 	if (selectedAccount.value?.profile?.id) {
 		return `https://mc-heads.net/avatar/${selectedAccount.value.profile.id}/128`
 	}
-	return 'https://launcher-files.modrinth.com/assets/steve_head.png'
+	return STEVE_HEAD
 })
+
+function isSelected(account: MinecraftCredential) {
+	return selectedAccount.value?.profile.id === account.profile.id
+}
+
+function accountOptionId(account: MinecraftCredential) {
+	return `account-${account.profile.id}`
+}
+
+const menuOptions = computed<ButtonMenuOption[]>(() => [
+	...accounts.value.map((account) => ({
+		id: accountOptionId(account),
+		label: account.profile.name,
+		selected: isSelected(account),
+		action: () => {
+			if (!isSelected(account)) void setAccount(account)
+		},
+		trailingAction: {
+			label: formatMessage(messages.removeAccount),
+			icon: TrashIcon,
+			color: 'red' as const,
+			action: () => void logout(account.profile.id),
+		},
+	})),
+	{ type: 'divider' },
+	{
+		id: 'add-account',
+		label: formatMessage(messages.addAccount),
+		icon: PlusIcon,
+		disabled: loginDisabled.value,
+		action: () => void login(),
+	},
+])
 
 function getAccountAvatarUrl(account: MinecraftCredential) {
 	if (
@@ -270,6 +258,10 @@ const messages = defineMessages({
 	removeAccount: {
 		id: 'minecraft-account.remove-account',
 		defaultMessage: 'Remove account',
+	},
+	switchAccount: {
+		id: 'minecraft-account.switch-account',
+		defaultMessage: 'Switch account',
 	},
 	selectAccount: {
 		id: 'minecraft-account.select-account',
