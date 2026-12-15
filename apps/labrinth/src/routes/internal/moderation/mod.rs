@@ -264,12 +264,27 @@ impl TechReviewFilter {
 #[serde(transparent)]
 pub struct ProjectType(pub String);
 
-#[derive(Debug, Default, Deserialize, Serialize, utoipa::ToSchema)]
+#[derive(
+    Clone, Copy, Debug, Default, Deserialize, Serialize, utoipa::ToSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum QueueKind {
     #[default]
     InReview,
     ScheduledForApproval,
+    ScheduledForWithholding,
+    ScheduledForRejection,
+}
+
+impl QueueKind {
+    pub fn scheduled_outcome(self) -> Option<&'static str> {
+        match self {
+            Self::InReview => None,
+            Self::ScheduledForApproval => Some("approved"),
+            Self::ScheduledForWithholding => Some("withheld"),
+            Self::ScheduledForRejection => Some("rejected"),
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]

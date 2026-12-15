@@ -3,7 +3,7 @@ use chrono::{DateTime, Utc};
 use xredis::RedisPool;
 
 use super::{
-    ModerationProjectsQuery, ModerationQueueProject, QueueKind, SubmissionKind,
+    ModerationProjectsQuery, ModerationQueueProject, SubmissionKind,
     listed_version_statuses, row_to_queue_project,
 };
 use crate::{
@@ -44,8 +44,8 @@ pub struct QueueResponse {
 }
 
 /// Query moderation cards. Empty filter lists select all; entries within each list are ORed.
-/// Scheduled outcomes and deadlines come from the current review's outcome schedule; the
-/// scheduled-for-approval queue only lists reviews scheduled to be approved.
+/// Scheduled outcomes and deadlines come from the current review's outcome schedule; each
+/// scheduled-for queue only lists reviews scheduled for that outcome.
 #[query("/queue")]
 async fn query_queue(
     req: HttpRequest,
@@ -66,7 +66,7 @@ async fn query_queue(
     let query = query.into_inner();
     let only_ids = query.only_ids;
     let limit = (query.limit != 0).then(|| i64::from(query.limit));
-    let scheduled = matches!(query.queue_kind, QueueKind::ScheduledForApproval);
+    let scheduled_outcome = query.queue_kind.scheduled_outcome();
     let types: Vec<String> =
         query.project_types.into_iter().map(|t| t.0).collect();
     let submission = query.submission_kind.map(|kind| match kind {
@@ -99,7 +99,7 @@ async fn query_queue(
                 JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                 WHERE v.mod_id = m.id AND v.status = ANY($2)
             ) t ON true
-            WHERE m.in_review AND (NOT $1::boolean OR s.scheduled_outcome = 'approved')
+            WHERE m.in_review AND ($1::text IS NULL OR s.scheduled_outcome = $1)
                 AND ($3::text IS NULL
                     OR ($3 = 'new' AND m.queued = m.initial_queued)
                     OR ($3 = 'resubmission' AND m.queued > m.initial_queued))
@@ -115,7 +115,7 @@ async fn query_queue(
         ), filtered AS (
             SELECT *, CASE
                     WHEN $6 = 'oldest_initial' THEN COALESCE(initial_queued, published)
-                    WHEN $1 THEN scheduled_for
+                    WHEN $1::text IS NOT NULL THEN scheduled_for
                     ELSE queued
                 END AS sort_time
             FROM candidates
@@ -171,7 +171,7 @@ async fn query_queue(
         ORDER BY CASE WHEN $6 = 'newest_first' THEN page.sort_time END DESC NULLS LAST,
             CASE WHEN $6 <> 'newest_first' THEN page.sort_time END ASC NULLS LAST, page.id ASC
         "#,
-        scheduled, &statuses, submission,
+        scheduled_outcome, &statuses, submission,
         &query.project_flags, &types, order,
         limit, i64::from(query.offset), only_ids, tech_review,
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
