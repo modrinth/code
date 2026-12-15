@@ -74,7 +74,6 @@ pub fn try_link_from_real_to_sandbox(
         }
     }
 
-    dbg!(&target, &link);
     junction::create(&strip_verbatim_prefix(&target), &link)
         .inspect_err(|_| {
             _ = junction::delete(&link);
