@@ -1,3 +1,6 @@
+import { defineEventHandler } from 'h3'
+import { useRuntimeConfig } from 'nitropack/runtime'
+
 import { readEnv } from '~/helpers/env'
 
 export default defineEventHandler(async (event) => {

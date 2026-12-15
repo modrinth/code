@@ -204,7 +204,7 @@ defineExpose({ show, hide })
 			/>
 		</div>
 		<div
-			class="flex flex-col gap-2 bg-surface-2 overflow-y-auto overflow-x-hidden border-0 border-y border-solid border-surface-5 max-h-[calc(max(50vh,600px))]"
+			class="flex flex-col gap-2 bg-surface-2 overflow-y-auto overflow-x-hidden border-0 border-y border-surface-5 max-h-[calc(max(50vh,600px))]"
 		>
 			<div v-if="assignableEntries.length === 0" class="text-secondary text-sm p-4 m-0">
 				{{ formatMessage(messages.addFilesModalEmpty) }}
@@ -231,7 +231,7 @@ defineExpose({ show, hide })
 					>
 						<span class="flex gap-2 font-medium">
 							<span
-								class="size-4 shrink-0 rounded flex items-center justify-center border-[1px] border-solid"
+								class="size-4 shrink-0 rounded flex items-center justify-center border"
 								:class="
 									isFileSelected(entry.sha1)
 										? 'bg-brand border-button-border text-brand-inverted'

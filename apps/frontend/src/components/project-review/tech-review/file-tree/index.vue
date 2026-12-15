@@ -786,7 +786,7 @@ watch(
 									<template #popper>
 										<div
 											v-if="node.classItem"
-											class="review-scrollbars w-max max-w-[calc(100vw-2rem)] rounded-lg border border-solid border-surface-4 bg-surface-2 p-3 text-sm shadow-lg"
+											class="review-scrollbars w-max max-w-[calc(100vw-2rem)] rounded-lg border border-surface-4 bg-surface-2 p-3 text-sm shadow-lg"
 										>
 											<ul
 												class="m-0 flex max-h-[min(60vh,24rem)] list-none flex-col gap-2 overflow-y-auto p-0"
@@ -818,7 +818,7 @@ watch(
 						<template v-if="!node.classItem" #popper>
 							<section
 								:aria-label="`Trace actions for ${node.name}`"
-								class="review-scrollbars flex max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-xl border border-solid border-surface-5 bg-surface-2 p-3 shadow-2xl"
+								class="review-scrollbars flex max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-xl border border-surface-5 bg-surface-2 p-3 shadow-2xl"
 							>
 								<div class="flex min-w-0 items-end justify-between gap-3">
 									<h4 class="m-0 min-w-0 truncate text-sm font-semibold text-contrast">

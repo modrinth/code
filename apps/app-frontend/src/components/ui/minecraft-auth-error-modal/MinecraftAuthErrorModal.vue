@@ -106,7 +106,7 @@ async function inspectDebugInfo(text: string) {
 								class="flex items-baseline gap-2"
 							>
 								<span
-									class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-surface-4 border border-solid border-surface-5 text-xs font-medium"
+									class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-surface-4 border border-surface-5 text-xs font-medium"
 								>
 									{{ index + 1 }}
 								</span>

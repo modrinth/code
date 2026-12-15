@@ -1,7 +1,7 @@
 <template>
 	<nav
 		ref="scrollContainer"
-		class="card-shadow relative flex w-fit overflow-x-auto rounded-full bg-bg-raised p-1 text-sm font-bold"
+		class="shadow-card relative flex w-fit overflow-x-auto rounded-full bg-bg-raised p-1 text-sm font-bold"
 	>
 		<Button
 			v-for="(option, index) in options"
@@ -124,9 +124,5 @@ onMounted(() => {
 	transition:
 		all 150ms cubic-bezier(0.4, 0, 0.2, 1),
 		opacity 250ms cubic-bezier(0.5, 0, 0.2, 1) 50ms;
-}
-
-.card-shadow {
-	box-shadow: var(--shadow-card);
 }
 </style>

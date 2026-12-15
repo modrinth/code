@@ -84,7 +84,7 @@ function installWithApp() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 @media (hover: none) and (max-width: 767px) {
 	.modrinth-app-section {
 		display: none;

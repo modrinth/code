@@ -28,7 +28,7 @@
 					:target="{ kind: 'gallery-image', key: imageReviewKey(item) ?? '' }"
 					:disabled="imageReviewKey(item) === undefined"
 					as="article"
-					class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-surface-4"
+					class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-surface-4"
 				>
 					<button
 						type="button"

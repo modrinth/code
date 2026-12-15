@@ -47,7 +47,7 @@ const pingClass = computed(() => {
 <template>
 	<TagItem
 		v-if="ping !== undefined || statusOnline"
-		class="border !border-solid !font-medium w-max"
+		class="border !font-medium w-max"
 		:class="pingClass"
 	>
 		<template v-if="ping !== undefined">
@@ -61,7 +61,7 @@ const pingClass = computed(() => {
 	<TagItem
 		v-else
 		v-tooltip="formatMessage(messages.offlineTooltip)"
-		class="border !border-solid border-red bg-highlight-red text-red smart-clickable:allow-pointer-events w-max"
+		class="border border-red bg-highlight-red text-red smart-clickable:allow-pointer-events w-max"
 	>
 		<SignalIcon />
 		{{ formatMessage(messages.offline) }}

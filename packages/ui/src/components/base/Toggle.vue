@@ -5,7 +5,7 @@
 		:role="indeterminate ? 'checkbox' : 'switch'"
 		:aria-checked="indeterminate ? 'mixed' : modelValue"
 		:disabled="disabled"
-		class="group inline-flex shrink-0 touch-manipulation items-center rounded-full m-0 p-1 transition-[background-color,border-color,opacity] duration-200 cursor-pointer border border-solid border-surface-5"
+		class="group inline-flex shrink-0 touch-manipulation items-center rounded-full m-0 p-1 transition-[background-color,border-color,opacity] duration-200 cursor-pointer border border-surface-5"
 		:class="[
 			small ? 'h-5 !w-[40px]' : 'h-6 !w-[48px]',
 			indeterminate || modelValue ? 'bg-brand' : 'bg-button-bg',

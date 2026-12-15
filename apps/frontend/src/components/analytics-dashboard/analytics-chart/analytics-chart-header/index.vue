@@ -1,7 +1,7 @@
 <template>
 	<div class="flex w-full flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
 		<div
-			class="flex min-h-[84px] w-full flex-col items-start justify-between gap-3 rounded-t-2xl border-0 border-b border-solid border-surface-4 bg-surface-3 p-4 sm:flex-row sm:items-center"
+			class="flex min-h-[84px] w-full flex-col items-start justify-between gap-3 rounded-t-2xl border-0 border-b border-surface-4 bg-surface-3 p-4 sm:flex-row sm:items-center"
 		>
 			<div class="flex flex-col gap-0.5">
 				<div class="w-max text-xl font-semibold text-contrast">

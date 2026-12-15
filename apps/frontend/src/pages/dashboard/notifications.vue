@@ -11,12 +11,12 @@
 					},
 				]"
 			/>
-			<div class="header__row">
-				<div class="header__title">
-					<h2 v-if="history" class="text-2xl">
+			<div class="mb-3 flex flex-row flex-wrap items-center gap-2 [&>*]:shrink-0">
+				<div class="m-0 grow">
+					<h2 v-if="history" class="m-0 text-2xl">
 						{{ formatMessage(messages.notificationHistoryTitle) }}
 					</h2>
-					<h2 v-else class="text-2xl">
+					<h2 v-else class="m-0 text-2xl">
 						{{ formatMessage(commonMessages.notificationsLabel) }}
 					</h2>
 				</div>
@@ -207,7 +207,7 @@ function changePage(newPage) {
 	if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .read-toggle-input {
 	display: flex;
 	align-items: center;
@@ -215,12 +215,6 @@ function changePage(newPage) {
 
 	.label__title {
 		margin: 0;
-	}
-}
-
-.header__title {
-	h2 {
-		margin: 0 auto 0 0;
 	}
 }
 </style>

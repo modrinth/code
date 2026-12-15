@@ -309,9 +309,7 @@ defineExpose({ show })
 		width="min(928px, calc(95vw - 10rem))"
 	>
 		<div class="flex max-h-[min(600px,calc(95vh-10rem))] flex-col">
-			<div
-				class="flex shrink-0 flex-col gap-4 border-0 border-b border-solid border-surface-4 px-6 py-4"
-			>
+			<div class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4">
 				<Input
 					v-model="serverSearch"
 					:icon="SearchIcon"
@@ -429,9 +427,7 @@ defineExpose({ show })
 				</div>
 			</div>
 
-			<div
-				class="flex shrink-0 items-center border-0 border-t border-solid border-surface-4 px-6 py-4"
-			>
+			<div class="flex shrink-0 items-center border-0 border-t border-surface-4 px-6 py-4">
 				<span class="font-medium text-primary">
 					{{ formatMessage(messages.serverCount, { count: syncedServers.length }) }}
 				</span>

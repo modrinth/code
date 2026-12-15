@@ -20,7 +20,7 @@
 				{{ versionNumber }}
 			</span>
 
-			<TagItem class="shrink-0 border !border-solid border-surface-5 capitalize">
+			<TagItem class="shrink-0 border border-surface-5 capitalize">
 				{{ dependencyType }}
 			</TagItem>
 		</div>

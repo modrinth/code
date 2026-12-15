@@ -1,5 +1,7 @@
 import { format } from 'node:util'
 
+import { defineNitroPlugin } from 'nitropack/runtime'
+
 const levels = ['debug', 'info', 'log', 'warn', 'error'] as const
 
 export default defineNitroPlugin(() => {

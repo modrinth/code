@@ -3712,9 +3712,10 @@ pub async fn project_delete_internal(
         "#,
         project.inner.id as db_ids::DBProjectId,
     )
-    .fetch_one(&mut transaction)
+    .fetch_optional(&mut transaction)
     .await
-    .internal_context("locking project for deletion")?;
+    .internal_context("locking project for deletion")?
+    .auth_context("the specified project does not exist")?;
     let original_review_outcome =
         ReviewOutcome::from_string(&locked_project.review_outcome);
     let original_in_review = locked_project.in_review;

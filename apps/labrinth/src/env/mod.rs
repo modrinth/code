@@ -6,7 +6,8 @@ use std::{any::type_name, convert::Infallible, str::FromStr, sync::LazyLock};
 
 use anyhow::{Context, anyhow};
 use derive_more::{Deref, DerefMut};
-use serde::de::DeserializeOwned;
+use serde::de::{DeserializeOwned, Visitor};
+use serde::{Deserialize, Deserializer};
 use url::Url;
 
 use xredis::{
@@ -113,20 +114,67 @@ impl<T: DeserializeOwned> FromStr for Json<T> {
 }
 
 #[derive(
-    Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Deref, DerefMut,
+    Debug, Clone, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Deref, DerefMut,
 )]
 pub struct StringCsv(pub Vec<String>);
+
+impl StringCsv {
+    fn parse(s: &str) -> Self {
+        Self(
+            s.split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+                .collect(),
+        )
+    }
+}
 
 impl FromStr for StringCsv {
     type Err = Infallible;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let v = s
-            .split(',')
-            .filter(|s| !s.trim().is_empty())
-            .map(|s| s.to_string())
-            .collect::<Vec<_>>();
-        Ok(Self(v))
+        Ok(Self::parse(s))
+    }
+}
+
+impl<'de> Deserialize<'de> for StringCsv {
+    fn deserialize<D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        struct StringCsvVisitor;
+
+        impl<'de> Visitor<'de> for StringCsvVisitor {
+            type Value = StringCsv;
+
+            fn expecting(
+                &self,
+                formatter: &mut std::fmt::Formatter,
+            ) -> std::fmt::Result {
+                formatter
+                    .write_str("a comma-separated string or a list of strings")
+            }
+
+            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                Ok(StringCsv::parse(value))
+            }
+
+            fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+            where
+                A: serde::de::SeqAccess<'de>,
+            {
+                let mut list = Vec::new();
+                while let Some(item) = seq.next_element::<String>()? {
+                    list.push(item);
+                }
+                Ok(StringCsv(list))
+            }
+        }
+
+        deserializer.deserialize_any(StringCsvVisitor)
     }
 }
 

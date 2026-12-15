@@ -21,7 +21,7 @@ withDefaults(
 		<slot />
 	</div>
 </template>
-<style lang="scss" scoped>
+<style scoped>
 .timeline-indicator {
 	background-image: linear-gradient(
 		to bottom,

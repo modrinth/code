@@ -1270,27 +1270,17 @@ pub async fn submit_report(
     if verdict == DelphiVerdict::Unsafe {
         let record = sqlx::query!(
             r#"
-            WITH old AS (
-              SELECT id, visibility, in_review, review_outcome
-              FROM mods
-              WHERE id = $2
-            ),
-            updated AS (
-              UPDATE mods
-              SET review_outcome = $1, in_review = FALSE
-              FROM threads t
-              WHERE
-                mods.id = $2
-                AND t.mod_id = mods.id
-              RETURNING mods.id, t.id AS thread_id
-            )
-            SELECT
-              updated.thread_id AS "thread_id: DBThreadId",
+            UPDATE mods
+            SET review_outcome = $1, in_review = FALSE
+            FROM threads t
+            WHERE
+              mods.id = $2
+              AND t.mod_id = mods.id
+            RETURNING
+              t.id AS "thread_id: DBThreadId",
               old.visibility AS "old_visibility!",
               old.in_review AS "old_in_review!",
               old.review_outcome AS "old_review_outcome!"
-            FROM updated
-            INNER JOIN old ON old.id = updated.id
             "#,
             ReviewOutcome::Rejected.as_str(),
             project_id as _,

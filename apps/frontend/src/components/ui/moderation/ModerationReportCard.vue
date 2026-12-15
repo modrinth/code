@@ -4,7 +4,7 @@
 		class="card-surface relative overflow-hidden bg-transparent transition-[transform,opacity] duration-[400ms] ease-in"
 		:class="{ 'pointer-events-none translate-x-[120%] opacity-0': isSwipingAway }"
 	>
-		<div class="border-0 border-b border-solid border-surface-4 bg-bg-raised p-4">
+		<div class="border-0 border-b border-surface-4 bg-bg-raised p-4">
 			<div
 				class="flex w-full flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-0"
 			>
@@ -73,7 +73,7 @@
 				<template #badges>
 					<div
 						v-if="report.project?.project_type"
-						class="flex items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1"
+						class="flex items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1"
 					>
 						<component
 							:is="getProjectTypeIcon(report.project.project_type as any)"
@@ -87,7 +87,7 @@
 
 					<div
 						v-if="report.project?.status"
-						class="flex items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1"
+						class="flex items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1"
 					>
 						<Badge :type="report.project?.status" class="text-sm" />
 					</div>
@@ -110,7 +110,7 @@
 					<CopyCode v-if="report.item_type === 'shared-instance'" :text="report.item_id" />
 					<span
 						v-if="report.item_type === 'shared-instance' && sharedInstanceQuarantined"
-						class="bg-orange-highlight inline-flex items-center gap-1 rounded-full border border-solid border-orange px-2.5 py-1 text-sm font-semibold text-orange"
+						class="bg-orange-highlight inline-flex items-center gap-1 rounded-full border border-orange px-2.5 py-1 text-sm font-semibold text-orange"
 					>
 						<LockIcon class="size-4" />
 						Quarantined
@@ -163,14 +163,14 @@
 						<template v-if="report.item_type === 'shared-instance'">
 							<div
 								v-if="sharedInstanceLoading"
-								class="flex items-center gap-2 border-0 border-t border-solid border-surface-4 px-4 py-6 text-secondary"
+								class="flex items-center gap-2 border-0 border-t border-surface-4 px-4 py-6 text-secondary"
 							>
 								<LoaderCircleIcon class="size-5 animate-spin" />
 								Loading shared instance details…
 							</div>
 							<div
 								v-else-if="sharedInstanceError"
-								class="flex flex-col items-start gap-3 border-0 border-t border-solid border-surface-4 px-4 py-6"
+								class="flex flex-col items-start gap-3 border-0 border-t border-surface-4 px-4 py-6"
 							>
 								<div class="flex flex-col gap-1">
 									<span class="font-semibold text-contrast">

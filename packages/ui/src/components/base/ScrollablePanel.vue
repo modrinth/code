@@ -63,7 +63,7 @@ function onScroll({ target: { scrollTop, offsetHeight, scrollHeight } }) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 @property --_top-fade-height {
 	syntax: '<length-percentage>';
 	inherits: false;

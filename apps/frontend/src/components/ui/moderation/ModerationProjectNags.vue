@@ -88,7 +88,7 @@
 							:to="`/${project.project_type}/${project.slug ? project.slug : project.id}/${
 								nag.link.path
 							}`"
-							class="goto-link mt-auto"
+							class="mt-auto inline-flex items-center gap-1 text-blue hover:underline focus-visible:underline"
 						>
 							{{ getFormattedMessage(nag.link.title) }}
 							<ChevronRightIcon aria-hidden="true" class="featured-header-chevron" />
@@ -542,7 +542,7 @@ function getFormattedMessage(message: string | MessageDescriptor, values?: Nag['
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .is-dragging,
 .is-dragging * {
 	cursor: grabbing !important;

@@ -32,17 +32,20 @@
 						}"
 					>
 						<template #rules-link="{ children }">
-							<nuxt-link to="/legal/rules" class="text-link" target="_blank">
+							<nuxt-link to="/legal/rules" class="text-link hover:underline" target="_blank">
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
 						</template>
 						<template #terms-link="{ children }">
-							<nuxt-link to="/legal/terms" class="text-link" target="_blank">
+							<nuxt-link to="/legal/terms" class="text-link hover:underline" target="_blank">
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
 						</template>
 						<template #visibility-settings-link="{ children }">
-							<router-link :to="`${getProjectLink(project)}/settings#visibility`" class="text-link">
+							<router-link
+								:to="`${getProjectLink(project)}/settings#visibility`"
+								class="text-link hover:underline"
+							>
 								<component :is="() => normalizeChildren(children)" />
 							</router-link>
 						</template>
@@ -63,12 +66,12 @@
 					>
 						<IntlFormatted :message-id="message">
 							<template #rules-link="{ children }">
-								<nuxt-link to="/legal/rules" class="text-link" target="_blank">
+								<nuxt-link to="/legal/rules" class="text-link hover:underline" target="_blank">
 									<component :is="() => normalizeChildren(children)" />
 								</nuxt-link>
 							</template>
 							<template #terms-link="{ children }">
-								<nuxt-link to="/legal/terms" class="text-link" target="_blank">
+								<nuxt-link to="/legal/terms" class="text-link hover:underline" target="_blank">
 									<component :is="() => normalizeChildren(children)" />
 								</nuxt-link>
 							</template>
@@ -102,7 +105,11 @@
 					<p class="mb-0 mt-3 leading-tight">
 						<IntlFormatted :message-id="messages.threadHelpCenterNote1">
 							<template #help-center-link="{ children }">
-								<a class="text-link" href="https://support.modrinth.com" target="_blank">
+								<a
+									class="text-link hover:underline"
+									href="https://support.modrinth.com"
+									target="_blank"
+								>
 									<component :is="() => normalizeChildren(children)" />
 								</a>
 							</template>
@@ -111,7 +118,11 @@
 					<p class="mb-0 mt-2 leading-tight">
 						<IntlFormatted :message-id="messages.threadHelpCenterNote2">
 							<template #help-center-link="{ children }">
-								<a class="text-link" href="https://support.modrinth.com" target="_blank">
+								<a
+									class="text-link hover:underline"
+									href="https://support.modrinth.com"
+									target="_blank"
+								>
 									<component :is="() => normalizeChildren(children)" />
 								</a>
 							</template>
@@ -135,7 +146,7 @@
 				:review-submission-disabled="reviewSubmissionDisabled"
 				:current-member="currentMember ?? undefined"
 				:auth="auth"
-				class="overflow-clip rounded-b-2xl border-0 border-t border-solid border-surface-4 bg-surface-2"
+				class="overflow-clip rounded-b-2xl border-0 border-t border-surface-4 bg-surface-2"
 				@update-thread="updateThread"
 			>
 				<template #actions="{ isLoading }">
@@ -151,7 +162,7 @@
 			</ConversationThread>
 			<div
 				v-else
-				class="flex items-center justify-center gap-2 rounded-b-2xl border-0 border-t border-solid border-surface-4 bg-surface-2 py-12"
+				class="flex items-center justify-center gap-2 rounded-b-2xl border-0 border-t border-surface-4 bg-surface-2 py-12"
 			>
 				<template v-if="pending">
 					<SpinnerIcon class="size-5 animate-spin" /> Loading messages

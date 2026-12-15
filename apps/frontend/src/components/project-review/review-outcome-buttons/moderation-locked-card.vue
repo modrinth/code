@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-if="heldBy"
-		class="flex shrink-0 items-center gap-1 rounded-xl border border-solid border-orange bg-highlight-orange p-2.5"
+		class="flex shrink-0 items-center gap-1 rounded-xl border border-orange bg-highlight-orange p-2.5"
 		role="status"
 	>
 		<Avatar :src="heldBy.avatar_url" :alt="heldBy.username" size="1.75rem" circle no-shadow />

@@ -53,7 +53,7 @@ const format = computed(() => {
 		<template #popper>
 			<section
 				aria-label="Image information"
-				class="w-64 max-w-[calc(100vw_-_2rem)] rounded-xl border border-solid border-surface-5 bg-surface-3 p-4 text-sm text-primary shadow-2xl"
+				class="w-64 max-w-[calc(100vw_-_2rem)] rounded-xl border border-surface-5 bg-surface-3 p-4 text-sm text-primary shadow-2xl"
 				@keydown.escape.stop="menu?.hide()"
 			>
 				<dl v-if="metadata" class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">

@@ -127,7 +127,7 @@ onBeforeUnmount(clearTimers)
 	/>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .modrinth-loading-bar {
 	z-index: 999999;
 

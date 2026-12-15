@@ -51,9 +51,7 @@ function showDefaultSettings() {
 </script>
 
 <template>
-	<div
-		class="flex items-center justify-between gap-4 border-0 border-b border-solid border-surface-5 pb-6"
-	>
+	<div class="flex items-center justify-between gap-4 border-0 border-b border-surface-5 pb-6">
 		<div class="flex min-w-0 flex-col gap-1">
 			<h2 class="m-0 text-lg font-semibold text-contrast">
 				{{ title }}

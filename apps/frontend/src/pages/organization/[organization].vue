@@ -495,7 +495,7 @@ async function copyPermalink() {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .page-header__settings {
 	display: flex;
 	flex-direction: row;
@@ -640,7 +640,7 @@ async function copyPermalink() {
 		background-color: transparent;
 		box-shadow: none;
 
-		:deep(.title) {
+		& :deep(.title) {
 			font-size: var(--font-size-nm) !important;
 		}
 	}
