@@ -4,6 +4,7 @@ use dashmap::DashMap;
 use path_util::SafeRelativeUtf8UnixPathBuf;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
+use std::io::Error as IoError;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_fs::FsExt;
@@ -738,7 +739,8 @@ pub async fn instance_list_screenshots<R: Runtime>(
     instance_id: &str,
 ) -> Result<Vec<InstanceScreenshot>> {
     let screenshots = theseus::instance::list_screenshots(instance_id).await?;
-    serialize_screenshots(&app_handle, screenshots)
+
+    serialize_screenshots(&app_handle, screenshots).await
 }
 
 #[tauri::command]
@@ -746,7 +748,8 @@ pub async fn instance_list_all_screenshots<R: Runtime>(
     app_handle: AppHandle<R>,
 ) -> Result<Vec<InstanceScreenshot>> {
     let screenshots = theseus::instance::list_all_screenshots().await?;
-    serialize_screenshots(&app_handle, screenshots)
+
+    serialize_screenshots(&app_handle, screenshots).await
 }
 
 #[tauri::command]
@@ -754,7 +757,8 @@ pub async fn instance_list_synced_screenshots<R: Runtime>(
     app_handle: AppHandle<R>,
 ) -> Result<Vec<InstanceScreenshot>> {
     let screenshots = theseus::instance::list_synced_screenshots().await?;
-    serialize_screenshots(&app_handle, screenshots)
+
+    serialize_screenshots(&app_handle, screenshots).await
 }
 
 #[tauri::command]
@@ -842,10 +846,12 @@ pub async fn instance_open_screenshot<R: Runtime>(
     key: theseus::instance::ScreenshotKey,
 ) -> Result<()> {
     let path = theseus::instance::get_screenshot_path(&key).await?;
+
     app_handle
         .opener()
         .reveal_item_in_dir(path)
-        .map_err(|error| std::io::Error::other(error.to_string()))?;
+        .map_err(|error| IoError::other(error.to_string()))?;
+
     Ok(())
 }
 
@@ -998,10 +1004,12 @@ pub async fn instance_open_synced_options_folder<R: Runtime>(
     app_handle: AppHandle<R>,
 ) -> Result<()> {
     let path = theseus::instance::get_synced_options_folder().await?;
+
     app_handle
         .opener()
         .open_path(path.to_string_lossy(), None::<&str>)
-        .map_err(|error| std::io::Error::other(error.to_string()))?;
+        .map_err(|error| IoError::other(error.to_string()))?;
+
     Ok(())
 }
 
@@ -1100,7 +1108,7 @@ pub async fn instance_rebuild_synced_options(
     Ok(())
 }
 
-fn serialize_screenshots<R: Runtime>(
+async fn serialize_screenshots<R: Runtime>(
     app_handle: &AppHandle<R>,
     screenshots: Vec<theseus::instance::InstanceScreenshot>,
 ) -> Result<Vec<InstanceScreenshot>> {
@@ -1108,21 +1116,26 @@ fn serialize_screenshots<R: Runtime>(
         .iter()
         .filter_map(|screenshot| screenshot.path.parent())
         .collect::<HashSet<_>>();
+
     for directory in screenshot_directories {
         app_handle
             .asset_protocol_scope()
             .allow_directory(directory, false)
-            .map_err(|error| std::io::Error::other(error.to_string()))?;
+            .map_err(|error| IoError::other(error.to_string()))?;
+
         app_handle
             .fs_scope()
             .allow_directory(directory, false)
-            .map_err(|error| std::io::Error::other(error.to_string()))?;
+            .map_err(|error| IoError::other(error.to_string()))?;
     }
 
-    screenshots
-        .into_iter()
-        .map(serialize_screenshot_data)
-        .collect()
+    io::read_batch(move |_| {
+        screenshots
+            .into_iter()
+            .map(serialize_screenshot_data)
+            .collect()
+    })
+    .await
 }
 
 fn serialize_screenshot<R: Runtime>(
@@ -1132,11 +1145,13 @@ fn serialize_screenshot<R: Runtime>(
     app_handle
         .asset_protocol_scope()
         .allow_file(&screenshot.path)
-        .map_err(|error| std::io::Error::other(error.to_string()))?;
+        .map_err(|error| IoError::other(error.to_string()))?;
+
     app_handle
         .fs_scope()
         .allow_file(&screenshot.path)
-        .map_err(|error| std::io::Error::other(error.to_string()))?;
+        .map_err(|error| IoError::other(error.to_string()))?;
+
     serialize_screenshot_data(screenshot)
 }
 

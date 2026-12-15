@@ -11,8 +11,9 @@ use crate::api::oauth_utils::auth_code_reply::{
     normalize_deep_link_command, parse_auth_deeplink, submit_deeplink,
 };
 use dashmap::DashMap;
+use std::io::Error as IoError;
 use std::path::{Path, PathBuf};
-use theseus::prelude::canonicalize;
+use theseus::prelude::io;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
@@ -177,17 +178,18 @@ pub async fn export_debug_info<R: Runtime>(
 ) -> Result<bool> {
     let key = (window.label().to_string(), id);
     let cancel = CancellationToken::new();
+
     match state.0.entry(key.clone()) {
         dashmap::mapref::entry::Entry::Vacant(entry) => {
             entry.insert(cancel.clone());
         }
         dashmap::mapref::entry::Entry::Occupied(_) => {
-            return Err(std::io::Error::other(
-                "Debug info export is already running",
-            )
-            .into());
+            return Err(
+                IoError::other("Debug info export is already running").into()
+            );
         }
     }
+
     let result =
         theseus::debug_info::export_debug_info(path, cancel, move |progress| {
             let _ = on_progress.send(progress);
@@ -288,7 +290,7 @@ pub(crate) fn tauri_convert_file_src(path: &Path) -> Result<Url> {
     #[cfg(not(any(windows, target_os = "android")))]
     const BASE: &str = "asset://localhost/";
 
-    let path = canonicalize(path)?;
+    let path = io::canonicalize(path)?;
     let path = path.to_string_lossy();
     let encoded = urlencoding::encode(&path);
 
