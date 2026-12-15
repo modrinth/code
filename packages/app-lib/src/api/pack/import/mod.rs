@@ -1,16 +1,19 @@
 use std::{
+    collections::HashSet,
     fmt,
     future::Future,
     path::{Path, PathBuf},
 };
 
 use crate::ErrorKind;
-use crate::state::content_store::{FileContent, content_file_path};
+use crate::state::content_store::{
+    FileContent, content_file_path, is_managed_content_path,
+};
+use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::instances::commands::{
     ContentOrigin, InstallContent, install_stored_file,
 };
 use anyhow::{Context, bail};
-use io::IOError;
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -19,10 +22,7 @@ use crate::{
         InstallPhaseDetails, InstallPhaseId, InstallProgress,
         InstallProgressReporter,
     },
-    util::{
-        fetch::{self, IoSemaphore},
-        io,
-    },
+    util::io,
 };
 
 pub mod atlauncher;
@@ -98,16 +98,19 @@ pub async fn get_importable_instances(
     let mut dir = io::read_dir(&instances_folder).await.context(ErrorKind::InputError(format!(
         "invalid {launcher_type} launcher path, could not find '{instances_subfolder}' subfolder"
     )))?;
+
     while let Some(entry) = dir
         .next_entry()
         .await
-        .map_err(|e| IOError::with_path(e, &instances_folder))?
+        .map_err(|e| io::IOError::with_path(e, &instances_folder))?
     {
         let path = entry.path();
+
         if path.is_dir() {
             // Check instance is valid of this launcher type
             if is_valid_importable_instance(path.clone(), launcher_type).await {
                 let name = path.file_name();
+
                 if let Some(name) = name {
                     instances.push(name.to_string_lossy().to_string());
                 }
@@ -380,7 +383,7 @@ pub async fn recache_icon(
 ) -> crate::Result<Option<PathBuf>> {
     let state = crate::State::get().await?;
 
-    if tokio::fs::try_exists(&icon_path).await.unwrap_or(false) {
+    if io::exists(&icon_path).await.unwrap_or(false) {
         Ok(Some(
             crate::api::instance::cache_icon_from_path(&icon_path, &state)
                 .await?,
@@ -394,14 +397,12 @@ pub async fn recache_icon(
 pub(crate) fn copy_dotminecraft_with_reporter<'a>(
     instance_id: &'a str,
     dotminecraft: PathBuf,
-    io_semaphore: &'a IoSemaphore,
     reporter: InstallProgressReporter,
     details: InstallPhaseDetails,
 ) -> impl Future<Output = crate::Result<()>> + Send + 'a {
     Box::pin(copy_dotminecraft_with_reporter_inner(
         instance_id,
         dotminecraft,
-        io_semaphore,
         reporter,
         details,
     ))
@@ -410,16 +411,27 @@ pub(crate) fn copy_dotminecraft_with_reporter<'a>(
 async fn copy_dotminecraft_with_reporter_inner(
     instance_id: &str,
     dotminecraft: PathBuf,
-    io_semaphore: &IoSemaphore,
     reporter: InstallProgressReporter,
     details: InstallPhaseDetails,
 ) -> crate::Result<()> {
     let state = crate::State::get().await?;
     let _lease = state.content_store.lease().await;
-    let dotminecraft = tokio::fs::canonicalize(&dotminecraft).await?;
-    let subfiles = get_all_subfiles(&dotminecraft, false).await?;
-    let mut content_paths = std::collections::HashSet::new();
-    let mut duplicate_content_paths = std::collections::HashSet::new();
+
+    let profiles = state.directories.instances_dir();
+
+    let (dotminecraft, profiles, subfiles) =
+        io::read_batch(move |fs| -> crate::Result<_> {
+            let source = io::canonicalize(dotminecraft)?;
+            let profiles = io::canonicalize(profiles)?;
+            let subfiles = collect_subfiles(fs, &source, false)?;
+
+            Ok((source, profiles, subfiles))
+        })
+        .await?;
+
+    let mut content_paths = HashSet::new();
+    let mut duplicate_content_paths = HashSet::new();
+
     for source in &subfiles {
         let relative = source
             .strip_prefix(&dotminecraft)?
@@ -427,22 +439,29 @@ async fn copy_dotminecraft_with_reporter_inner(
             .map(|part| part.as_os_str().to_string_lossy())
             .collect::<Vec<_>>()
             .join("/");
-        if crate::state::content_store::is_managed_content_path(&relative) {
+
+        if is_managed_content_path(&relative) {
             let canonical = relative.trim_end_matches(".disabled").to_string();
+
             if !content_paths.insert(canonical.clone()) {
                 duplicate_content_paths.insert(canonical);
             }
         }
     }
-    let profiles =
-        tokio::fs::canonicalize(state.directories.instances_dir()).await?;
+
     let source_instance = if let Ok(path) = dotminecraft.strip_prefix(&profiles)
     {
-        crate::state::instances::adapters::sqlite::instance_rows::get_instance_by_path(&path.to_string_lossy(), &state.pool).await?
+        instance_rows::get_instance_by_path(
+            &path.to_string_lossy(),
+            &state.pool,
+        )
+        .await?
     } else {
         None
     };
-    let mut managed_paths = std::collections::HashSet::new();
+
+    let mut managed_paths = HashSet::new();
+
     if let Some(source) = &source_instance {
         if crate::state::instance_has_running_process(&source.id, &state)
             .await?
@@ -451,20 +470,24 @@ async fn copy_dotminecraft_with_reporter_inner(
                 "stop the source instance before duplicating it".to_string(),
             ));
         }
+
         let files = crate::state::instances::commands::sync_content_files(
             &source.id, &state,
         )
         .await?;
+
         let entries = if let Some(content_set) = &source.applied_content_set_id
         {
             crate::state::instances::adapters::sqlite::content_rows::get_content_entries(content_set, &state.pool).await?
         } else {
             Vec::new()
         };
+
         for file in files {
             if file.missing {
                 continue;
             }
+
             let stored_file =
                 match state.content_store.file_content(&file).await? {
                     FileContent::Stored { stored_file, .. } => stored_file,
@@ -476,7 +499,9 @@ async fn copy_dotminecraft_with_reporter_inner(
                         )));
                     }
                 };
+
             managed_paths.insert(content_file_path(&file));
+
             let project_type =
                 crate::state::ProjectType::get_from_parent_folder(
                     &file.relative_path,
@@ -484,6 +509,7 @@ async fn copy_dotminecraft_with_reporter_inner(
                 .ok_or(ErrorKind::InputError(
                     "invalid content path".to_string(),
                 ))?;
+
             let entry = entries.iter().find(|entry| {
                 entry.file_id.as_deref() == Some(file.id.as_str())
             });
@@ -514,6 +540,7 @@ async fn copy_dotminecraft_with_reporter_inner(
                 &state,
             )
             .await?;
+
             if crate::state::instances::commands::is_project_locked(
                 &source.id,
                 &file.relative_path,
@@ -531,7 +558,9 @@ async fn copy_dotminecraft_with_reporter_inner(
             }
         }
     }
+
     let total = subfiles.len() as u64;
+
     for (index, source) in subfiles.into_iter().enumerate() {
         let relative = source
             .strip_prefix(&dotminecraft)?
@@ -539,27 +568,33 @@ async fn copy_dotminecraft_with_reporter_inner(
             .map(|part| part.as_os_str().to_string_lossy())
             .collect::<Vec<_>>()
             .join("/");
+
         if managed_paths.contains(&relative) {
             continue;
         }
-        if tokio::fs::symlink_metadata(&source)
+
+        if io::symlink_metadata(&source)
             .await?
             .file_type()
             .is_symlink()
         {
             tracing::warn!(path = %source.display(), "Skipping an unmanaged symlink while importing an instance");
+
             continue;
         }
-        if crate::state::content_store::is_managed_content_path(&relative)
+
+        if is_managed_content_path(&relative)
             && !duplicate_content_paths
                 .contains(relative.trim_end_matches(".disabled"))
         {
             let stored_file = state.content_store.store_file(&source).await?;
+
             let project_type =
                 crate::state::ProjectType::get_from_parent_folder(&relative)
                     .ok_or(ErrorKind::InputError(
                         "invalid imported content path".to_string(),
                     ))?;
+
             install_stored_file(
                 instance_id,
                 InstallContent {
@@ -575,26 +610,41 @@ async fn copy_dotminecraft_with_reporter_inner(
             )
             .await?;
         } else {
-            let target_instance = crate::state::instances::adapters::sqlite::instance_rows::get_instance_by_id(instance_id, &state.pool).await?
-				.ok_or(ErrorKind::InputError("unknown destination instance".to_string()))?;
+            let target_instance =
+                instance_rows::get_instance_by_id(instance_id, &state.pool)
+                    .await?
+                    .ok_or(ErrorKind::InputError(
+                        "unknown destination instance".to_string(),
+                    ))?;
+
             let target = state
                 .content_store
                 .instance_path(&target_instance.path, &relative)
                 .await?;
-            if tokio::fs::symlink_metadata(&target)
-                .await
-                .is_ok_and(|metadata| metadata.file_type().is_symlink())
-            {
-                bail!(ErrorKind::InputError(
-                    "import cannot overwrite a symbolic link".to_string(),
-                ));
-            }
-            let same_file = tokio::fs::try_exists(&target).await?
-                && same_file::is_same_file(&source, &target)?;
-            if !same_file {
-                fetch::copy(&source, &target, io_semaphore).await?;
-            }
+
+            io::write_batch(move |fs| -> crate::Result<()> {
+                if fs
+                    .symlink_metadata(&target)
+                    .is_ok_and(|metadata| metadata.is_symlink())
+                {
+                    bail!(ErrorKind::InputError(
+                        "import cannot overwrite a symbolic link".to_string(),
+                    ));
+                }
+
+                if fs.exists(&target)?
+                    && same_file::is_same_file(&source, &target)?
+                {
+                    return Ok(());
+                }
+
+                fs.copy_with_parents(&source, &target)?;
+
+                Ok(())
+            })
+            .await?;
         }
+
         reporter
             .update(
                 InstallPhaseId::PreparingInstance,
@@ -607,6 +657,7 @@ async fn copy_dotminecraft_with_reporter_inner(
             )
             .await?;
     }
+
     reporter
         .update(
             InstallPhaseId::PreparingInstance,
@@ -618,6 +669,7 @@ async fn copy_dotminecraft_with_reporter_inner(
             details,
         )
         .await?;
+
     Ok(())
 }
 
@@ -631,7 +683,6 @@ pub(crate) async fn finish_import(
     copy_dotminecraft_with_reporter(
         instance_id,
         dotminecraft,
-        &state.io_semaphore,
         reporter.clone(),
         details,
     )
@@ -654,27 +705,41 @@ pub async fn get_all_subfiles(
     src: &Path,
     include_empty_dirs: bool,
 ) -> crate::Result<Vec<PathBuf>> {
+    let src = src.to_owned();
+
+    io::read_batch(move |fs| collect_subfiles(fs, &src, include_empty_dirs))
+        .await
+}
+
+fn collect_subfiles(
+    fs: &io::ReadIo,
+    src: &Path,
+    include_empty_dirs: bool,
+) -> crate::Result<Vec<PathBuf>> {
     let mut files = Vec::new();
     let mut pending = vec![src.to_path_buf()];
+
     while let Some(path) = pending.pop() {
-        let metadata = tokio::fs::symlink_metadata(&path).await?;
-        if !metadata.is_dir() || metadata.file_type().is_symlink() {
+        if !fs.symlink_metadata(&path)?.is_dir() {
             files.push(path);
+
             continue;
         }
 
-        let mut dir = io::read_dir(&path).await?;
         let children_start = pending.len();
-        while let Some(child) = dir
-            .next_entry()
-            .await
-            .map_err(|error| IOError::with_path(error, &path))?
-        {
-            pending.push(child.path());
+
+        for child in fs.read_dir(&path)? {
+            pending.push(
+                child
+                    .map_err(|error| io::IOError::with_path(error, &path))?
+                    .path(),
+            );
         }
+
         if pending.len() == children_start && include_empty_dirs {
             files.push(path);
         }
+
         pending[children_start..].reverse();
     }
 

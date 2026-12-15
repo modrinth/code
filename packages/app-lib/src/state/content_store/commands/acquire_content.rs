@@ -6,14 +6,12 @@ use crate::state::content_store::{
     ContentStore, GetFileResult, StoredFileHandle, StoredFileMetadata,
     StoredFileStatus, validate_digest,
 };
-use crate::util::content_hash::temporary_file;
 use crate::util::fetch::{DownloadMeta, FetchProgressFn, FetchSemaphore};
 use crate::util::io;
 use anyhow::{Context, bail};
 use bytes::Bytes;
 use std::path::Path;
 use tempfile::NamedTempFile;
-use tokio::fs::File;
 use tokio::sync::OnceCell;
 
 impl ContentStore {
@@ -237,12 +235,6 @@ impl ContentStore {
             .sync()
         })
         .await
-    }
-
-    pub(crate) async fn temporary(
-        &self,
-    ) -> crate::Result<(File, tempfile::TempPath)> {
-        temporary_file(Some(&self.staging)).await
     }
 
     pub(crate) fn require_staging_space(&self, size: u64) -> crate::Result<()> {

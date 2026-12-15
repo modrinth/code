@@ -444,11 +444,7 @@ impl DownloadedFile {
         }
     }
 
-    pub async fn copy_to(
-        &self,
-        path: &Path,
-        _semaphore: &IoSemaphore,
-    ) -> crate::Result<()> {
+    pub async fn copy_to(&self, path: &Path) -> crate::Result<()> {
         let source = self.clone();
         let path = path.to_owned();
 

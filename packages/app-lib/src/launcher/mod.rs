@@ -8,7 +8,6 @@ use crate::install::{
 };
 use crate::instance::QuickPlayType;
 use crate::launcher::download::download_log_config;
-use crate::launcher::io::IOError;
 use crate::launcher::profile::ResolvedVersion as VersionInfo;
 use crate::launcher::quick_play_version::{
     QuickPlayServerVersion, QuickPlayVersion,
@@ -152,8 +151,7 @@ pub async fn get_java_version_from_launch_context(
     pool: &SqlitePool,
 ) -> crate::Result<Option<JavaVersion>> {
     if let Some(java) = context.launch_overrides.java_path.as_ref() {
-        let java =
-            crate::api::jre::check_jre(std::path::PathBuf::from(java)).await;
+        let java = crate::api::jre::check_jre(PathBuf::from(java)).await;
 
         if let Ok(java) = java {
             return Ok(Some(java));
@@ -558,7 +556,7 @@ async fn install_minecraft_inner(
 			)
 			.await?
 		{
-			(std::path::PathBuf::from(java_version.path), false)
+			(PathBuf::from(java_version.path), false)
 		} else {
 			let path = if let Some(reporter) = &reporter {
 				crate::api::jre::auto_install_java_with_reporter(
@@ -724,7 +722,7 @@ async fn install_minecraft_inner(
 						)?)
 						.output()
 						.await
-						.map_err(|e| IOError::with_path(e, &java_version.path))
+						.map_err(|e| io::IOError::with_path(e, &java_version.path))
 						.context(ErrorKind::LauncherError(
 							"error running processor".to_string(),
 						))?;
@@ -924,31 +922,7 @@ pub(crate) struct GameVersionMetadata {
 pub(crate) async fn read_game_version_metadata_from_jar(
     path: &Path,
 ) -> crate::Result<Option<GameVersionMetadata>> {
-    let path = path.to_path_buf();
-    tokio::task::spawn_blocking(move || -> crate::Result<_> {
-        use std::io::{BufReader, Read};
-
-        let mut zip =
-            zip::ZipArchive::new(BufReader::new(std::fs::File::open(path)?))?;
-        let mut selected = None;
-        for index in 0..zip.len() {
-            if zip
-                .by_index_raw(index)?
-                .name()
-                .is_ok_and(|name| name == "version.json")
-            {
-                selected = Some(index);
-                break;
-            }
-        }
-        let Some(index) = selected else {
-            return Ok(None);
-        };
-        let mut data = Vec::new();
-        zip.by_index(index)?.read_to_end(&mut data)?;
-        Ok(Some(serde_json::from_slice(&data)?))
-    })
-    .await?
+    Ok(io::read_zip_json(path, "version.json", u64::MAX).await?.0)
 }
 
 fn link_project_and_version(

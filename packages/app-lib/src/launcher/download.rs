@@ -30,6 +30,7 @@ use minecraft_meta_manifest::{
 use reqwest::Method;
 use std::{
     future::Future,
+    path::{MAIN_SEPARATOR, PathBuf},
     pin::Pin,
     sync::{
         Arc,
@@ -231,11 +232,12 @@ pub(super) fn missing_runtime_file(
     version: &GameVersionInfo,
     java_arch: &str,
     minecraft_updated: bool,
-) -> crate::Result<Option<std::path::PathBuf>> {
+) -> crate::Result<Option<PathBuf>> {
     let client_path = st
         .directories
         .version_dir(&version.id)
         .join(format!("{}.jar", version.id));
+
     if !client_path.try_exists()? {
         return Ok(Some(client_path));
     }
@@ -297,18 +299,14 @@ fn missing_client_bytes(
     })
 }
 
-fn assets_index_path(
-    st: &State,
-    version: &GameVersionInfo,
-) -> std::path::PathBuf {
+fn assets_index_path(st: &State, version: &GameVersionInfo) -> PathBuf {
     st.directories
         .assets_index_dir()
         .join(format!("{}.json", &version.asset_index.id))
 }
 
 fn assets_index_matches(bytes: &[u8], version: &GameVersionInfo) -> bool {
-    sha1_smol::Sha1::from(bytes).hexdigest()
-        == version.asset_index.sha1.to_string()
+    io::sha1_bytes(bytes) == version.asset_index.sha1.to_string()
 }
 
 pub(super) async fn assets_index_is_current(
@@ -368,9 +366,10 @@ fn missing_asset_bytes(
         .filter_map(|(name, asset)| {
             let hash = asset.hash.to_string();
             let object_path = st.directories.object_dir(&hash);
-            let legacy_path = st.directories.legacy_assets_dir().join(
-                name.replace('/', &String::from(std::path::MAIN_SEPARATOR)),
-            );
+            let legacy_path = st
+                .directories
+                .legacy_assets_dir()
+                .join(name.replace('/', &String::from(MAIN_SEPARATOR)));
             let should_fetch_object =
                 should_download(object_path.exists(), force);
             let should_fetch_legacy =
@@ -642,14 +641,16 @@ pub async fn download_version_info(
             )
             .await
             .context(format!("fetching loader {} version info", loader.id))?;
+
             info = merge_partial_version(partial, info);
         }
 
         info.id.0.clone_from(&version_id);
 
-        write_atomic(&path, &serde_json::to_vec(&info)?, &st.io_semaphore)
+        io::write_atomic(&path, serde_json::to_vec(&info)?)
             .await
             .context(format!("writing version info to {}", path.display()))?;
+
         Ok(info)
     }?;
 
@@ -658,6 +659,7 @@ pub async fn download_version_info(
     }
 
     tracing::debug!("Loaded version info for Minecraft {version_id}");
+
     Ok(res)
 }
 
@@ -697,17 +699,21 @@ pub async fn download_client(
                 .build(),
         )
         .await?;
+
         bytes
-            .copy_to(&path, &st.io_semaphore)
+            .copy_to(&path)
             .await
             .context(format!("writing client jar to {}", path.display()))?;
+
         tracing::trace!("Fetched client version {version}");
     }
+
     if let Some(loading_bar) = loading_bar {
         emit_loading(loading_bar, 9.0, None)?;
     }
 
     tracing::debug!("Client loaded for version {version}!");
+
     Ok(())
 }
 
@@ -749,21 +755,27 @@ pub async fn download_assets_index(
                 .build(),
         )
         .await?;
-        let parsed: AssetsIndex = read_json(index.path(), &st.io_semaphore)
+
+        let parsed: AssetsIndex = io::read_json(index.path())
             .await
             .context("parsing downloaded assets index")?;
+
         index
-            .copy_to(&path, &st.io_semaphore)
+            .copy_to(&path)
             .await
             .context(format!("writing assets index to {}", path.display()))?;
+
         tracing::info!("Fetched assets index");
+
         Ok(parsed)
     }?;
 
     if let Some(loading_bar) = loading_bar {
         emit_loading(loading_bar, 5.0, None)?;
     }
+
     tracing::debug!("Assets index successfully loaded!");
+
     Ok(res)
 }
 
@@ -779,40 +791,45 @@ pub async fn download_assets(
     progress: Option<MinecraftDownloadProgress>,
 ) -> crate::Result<()> {
     tracing::debug!("Loading assets");
+
     let num_futs = index.objects.len();
     let assets = stream::iter(index.objects.iter())
         .map(Ok::<(&String, &Asset), crate::Error>);
 
-    loading_try_for_each_concurrent(assets,
-			Some(MINECRAFT_DOWNLOAD_CONCURRENCY),
-            loading_bar,
-            loading_amount,
-            num_futs,
-            None,
-            |(name, asset)| {
-                let progress = progress.clone();
-                async move {
-				let hash = asset.hash.to_string();
-				let resource_path = st.directories.object_dir(&hash);
-				let legacy_resource_path =
-					st.directories.legacy_assets_dir().join(name.replace(
-						'/',
-						&String::from(std::path::MAIN_SEPARATOR),
-					));
+    loading_try_for_each_concurrent(
+        assets,
+        Some(MINECRAFT_DOWNLOAD_CONCURRENCY),
+        loading_bar,
+        loading_amount,
+        num_futs,
+        None,
+        |(name, asset)| {
+            let progress = progress.clone();
+
+            async move {
+                let hash = asset.hash.to_string();
+                let resource_path = st.directories.object_dir(&hash);
+                let legacy_resource_path = st
+                    .directories
+                    .legacy_assets_dir()
+                    .join(name.replace('/', &String::from(MAIN_SEPARATOR)));
+
                 let should_fetch_object = !resource_path.exists() || force;
-                let should_fetch_legacy =
-                    (with_legacy && !legacy_resource_path.exists()) || force;
+                let should_fetch_legacy = (with_legacy && !legacy_resource_path.exists()) || force;
+
                 let fetch_progress = if should_fetch_object || should_fetch_legacy {
                     progress.clone()
                 } else {
                     None
                 };
+
                 let url = format!(
                     "https://resources.download.minecraft.net/{sub_hash}/{hash}",
                     sub_hash = &hash[..2]
                 );
 
-				let fetch_cell = OnceCell::<DownloadedFile>::new();
+                let fetch_cell = OnceCell::<DownloadedFile>::new();
+
                 tokio::try_join! {
                     async {
                         if should_fetch_object {
@@ -820,7 +837,7 @@ pub async fn download_assets(
                                 .get_or_try_init(|| fetch_minecraft_file(
                                     st,
                                     &url,
-									Some(&hash),
+                                    Some(&hash),
                                     Some(asset.size as u64),
                                     fetch_progress.clone(),
                                     InstallErrorContext::new("download Minecraft asset")
@@ -829,9 +846,12 @@ pub async fn download_assets(
                                         .build(),
                                 ))
                                 .await?;
-                            resource.copy_to(&resource_path, &st.io_semaphore).await?;
+
+                            resource.copy_to(&resource_path).await?;
+
                             tracing::trace!("Fetched asset with hash {hash}");
                         }
+
                         Ok::<_, crate::Error>(())
                     },
                     async {
@@ -840,7 +860,7 @@ pub async fn download_assets(
                                 .get_or_try_init(|| fetch_minecraft_file(
                                     st,
                                     &url,
-									Some(&hash),
+                                    Some(&hash),
                                     Some(asset.size as u64),
                                     fetch_progress.clone(),
                                     InstallErrorContext::new("download Minecraft asset")
@@ -849,18 +869,26 @@ pub async fn download_assets(
                                         .build(),
                                 ))
                                 .await?;
-                            resource.copy_to(&legacy_resource_path, &st.io_semaphore).await?;
+
+                            resource.copy_to(&legacy_resource_path).await?;
+
                             tracing::trace!("Fetched legacy asset with hash {hash}");
                         }
+
                         Ok::<_, crate::Error>(())
                     },
                 }?;
 
                 tracing::trace!("Loaded asset with hash {hash}");
+
                 Ok(())
-                }
-            }).await?;
+            }
+        },
+    )
+    .await?;
+
     tracing::debug!("Done loading assets!");
+
     Ok(())
 }
 
@@ -883,55 +911,46 @@ pub async fn download_libraries(
         io::create_dir_all(st.directories.libraries_dir()),
         io::create_dir_all(st.directories.version_natives_dir(version))
     }?;
+
     let num_files = libraries.len();
+
     loading_try_for_each_concurrent(
         stream::iter(libraries.iter()).map(Ok::<&Library, crate::Error>),
-		Some(MINECRAFT_DOWNLOAD_CONCURRENCY),
+        Some(MINECRAFT_DOWNLOAD_CONCURRENCY),
         loading_bar,
         loading_amount,
         num_files,
         None,
         |library| {
             let progress = progress.clone();
+
             async move {
-            if let Some(rules) = &library.rules
-                && !parse_rules(
-                    rules,
-                    java_arch,
-                    &QuickPlayType::None,
-                    minecraft_updated,
-                )
-            {
-                tracing::trace!("Skipped library {}", &library.name);
-                return Ok(());
-            }
+                if let Some(rules) = &library.rules
+                    && !parse_rules(rules, java_arch, &QuickPlayType::None, minecraft_updated)
+                {
+                    tracing::trace!("Skipped library {}", &library.name);
 
-            if !library.downloadable {
-                tracing::trace!(
-                    "Skipped non-downloadable library {}",
-                    &library.name
-                );
-                return Ok(());
-            }
+                    return Ok(());
+                }
 
-			if library.is_native()
-				&& library.native_classifier(java_arch).is_none()
-			{
-				tracing::trace!(
-					"Skipped incompatible native library {}",
-					&library.name
-				);
-				return Ok(());
-			}
+                if !library.downloadable {
+                    tracing::trace!("Skipped non-downloadable library {}", &library.name);
 
-				if let Some((url, sha1, size)) =
-					library.native_download(java_arch)?
-            {
+                    return Ok(());
+                }
+
+                if library.is_native() && library.native_classifier(java_arch).is_none() {
+                    tracing::trace!("Skipped incompatible native library {}", &library.name);
+
+                    return Ok(());
+                }
+
+                if let Some((url, sha1, size)) = library.native_download(java_arch)? {
                     let data = fetch_minecraft_file(
                         st,
-						url.as_str(),
-						sha1.as_ref().map(ToString::to_string).as_deref(),
-						size.map(u64::from),
+                        url.as_str(),
+                        sha1.as_ref().map(ToString::to_string).as_deref(),
+                        size.map(u64::from),
                         progress.clone(),
                         InstallErrorContext::new("download Minecraft native library")
                             .minecraft_version(version.to_string())
@@ -946,135 +965,118 @@ pub async fn download_libraries(
                     )
                     .await?;
 
-                    if let Ok(mut archive) =
-                        zip::ZipArchive::new(std::fs::File::open(data.path())?)
-                    {
-                        match archive.extract(
-                            st.directories.version_natives_dir(version),
-                        ) {
-                            Ok(_) => tracing::debug!(
-                                "Fetched native {}",
-                                &library.name
-                            ),
-                            Err(err) => tracing::error!(
-                                "Failed extracting native {}. err: {err}",
-                                &library.name
-                            ),
-                        }
-                    } else {
-                        tracing::error!(
-                            "Failed extracting native {}",
-                            &library.name
-                        );
-                    }
-            } else {
-					let artifact_path =
-						d::util::get_path_from_artifact(&library.name)?;
-					let path =
-						st.directories.libraries_dir().join(&artifact_path);
-
-                if path.exists() && !force {
-                    return Ok(());
-                }
-
-                if let Some(d::minecraft::LibraryDownloads {
-                    artifact: Some(ref artifact),
-                    ..
-                }) = library.downloads
-						&& artifact.url.is_some()
-                {
-                    let bytes = fetch_minecraft_file(
-                        st,
-							artifact
-								.url
-								.as_ref()
-								.expect("artifact URL checked")
-								.as_str(),
-							Some(&artifact.sha1.to_string()),
-                        Some(artifact.size as u64),
-                        progress.clone(),
-                        InstallErrorContext::new("download Minecraft library")
-                            .minecraft_version(version.to_string())
-                            .file_path(library.name.clone())
-                            .target_path(path.display().to_string())
-                            .build(),
-                    )
-                    .await?;
-                    bytes
-                        .copy_to(&path, &st.io_semaphore)
+                    match io::extract_zip(data.path(), &st.directories.version_natives_dir(version))
                         .await
-                        .context(format!("writing library to {}", path.display()))?;
-
-                    tracing::trace!(
-                        "Fetched library {} to path {:?}",
-                        &library.name,
-                        &path
-                    );
-                } else {
-                    // We lack an artifact URL, so fall back to constructing one ourselves.
-                    // PrismLauncher just ignores the library if this is the case, so it's
-                    // probably not needed, but previous code revisions of the Modrinth App
-                    // intended to do this, so we keep that behavior for compatibility.
-
-                    let url = format!(
-                        "{}{artifact_path}",
-                        library
-                            .url
-                            .as_deref()
-                            .unwrap_or("https://libraries.minecraft.net/")
-                    );
-
-                    tracing::trace!(
-                        "Attempting to fetch {} from {url}",
-                        library.name,
-                    );
-
-                    // It's OK for this fetch to fail, since the URL might not even be valid.
-                    // We're constructing a download URL basically out of thin air, and hoping
-                    // that it's valid. Since PrismLauncher ignores the library (see above), a
-                    // failed download here is not a fatal condition.
-                    //
-                    // See DEV-479.
-                    match fetch_file(
-                        &url,
-                        None,
-                        None,
-                        None,
-                        &st.fetch_semaphore,
-                        &st.pool,
-                        None,
-                        &st.directories.store_staging_dir(),
-                    )
-                    .await
                     {
-                        Ok(bytes) => {
-                            bytes.copy_to(&path, &st.io_semaphore).await?;
-
-                            tracing::debug!(
-                                "Fetched library {} to path {:?}",
-                                &library.name,
-                                &path
-                            );
-                        }
+                        Ok(()) => tracing::debug!("Fetched native {}", &library.name),
+                        Err(err) if err.is::<io::IOError>() => return Err(err),
                         Err(err) => {
-                            tracing::debug!(
-                                "Failed to download library {} from {url} - \
+                            tracing::error!("Failed extracting native {}: {err}", &library.name)
+                        }
+                    }
+                } else {
+                    let artifact_path = d::util::get_path_from_artifact(&library.name)?;
+
+                    let path = st.directories.libraries_dir().join(&artifact_path);
+
+                    if path.exists() && !force {
+                        return Ok(());
+                    }
+
+                    if let Some(d::minecraft::LibraryDownloads {
+                        artifact: Some(ref artifact),
+                        ..
+                    }) = library.downloads
+                        && artifact.url.is_some()
+                    {
+                        let bytes = fetch_minecraft_file(
+                            st,
+                            artifact
+                                .url
+                                .as_ref()
+                                .expect("artifact URL checked")
+                                .as_str(),
+                            Some(&artifact.sha1.to_string()),
+                            Some(artifact.size as u64),
+                            progress.clone(),
+                            InstallErrorContext::new("download Minecraft library")
+                                .minecraft_version(version.to_string())
+                                .file_path(library.name.clone())
+                                .target_path(path.display().to_string())
+                                .build(),
+                        )
+                        .await?;
+
+                        bytes
+                            .copy_to(&path)
+                            .await
+                            .context(format!("writing library to {}", path.display()))?;
+
+                        tracing::trace!("Fetched library {} to path {:?}", &library.name, &path);
+                    } else {
+                        // We lack an artifact URL, so fall back to constructing one ourselves.
+                        // PrismLauncher just ignores the library if this is the case, so it's
+                        // probably not needed, but previous code revisions of the Modrinth App
+                        // intended to do this, so we keep that behavior for compatibility.
+
+                        let url = format!(
+                            "{}{artifact_path}",
+                            library
+                                .url
+                                .as_deref()
+                                .unwrap_or("https://libraries.minecraft.net/")
+                        );
+
+                        tracing::trace!("Attempting to fetch {} from {url}", library.name,);
+
+                        // It's OK for this fetch to fail, since the URL might not even be valid.
+                        // We're constructing a download URL basically out of thin air, and hoping
+                        // that it's valid. Since PrismLauncher ignores the library (see above), a
+                        // failed download here is not a fatal condition.
+                        //
+                        // See DEV-479.
+                        match fetch_file(
+                            &url,
+                            None,
+                            None,
+                            None,
+                            &st.fetch_semaphore,
+                            &st.pool,
+                            None,
+                            &st.directories.store_staging_dir(),
+                        )
+                        .await
+                        {
+                            Ok(bytes) => {
+                                bytes.copy_to(&path).await?;
+
+                                tracing::debug!(
+                                    "Fetched library {} to path {:?}",
+                                    &library.name,
+                                    &path
+                                );
+                            }
+                            Err(err) => {
+                                tracing::debug!(
+                                    "Failed to download library {} from {url} - \
                                 this is not necessarily an error: {err:#?}",
-                                &library.name
-                            );
+                                    &library.name
+                                );
+                            }
                         }
                     }
                 }
-            }
 
-            tracing::debug!("Loaded library {}", library.name);
-            Ok(())
+                tracing::debug!("Loaded library {}", library.name);
+
+                Ok(())
             }
         },
     )
     .await?;
 
     tracing::debug!("Done loading libraries!");
+
     Ok(())
 }
 
@@ -1116,16 +1118,20 @@ pub async fn download_log_config(
                 .build(),
         )
         .await?;
+
         bytes
-            .copy_to(&path, &st.io_semaphore)
+            .copy_to(&path)
             .await
             .context(format!("writing log config to {}", path.display()))?;
+
         tracing::trace!("Fetched log config {}", log_download.id);
     }
+
     if let Some(loading_bar) = loading_bar {
         emit_loading(loading_bar, 1.0, None)?;
     }
 
     tracing::debug!("Log config {} loaded", log_download.id);
+
     Ok(true)
 }

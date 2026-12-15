@@ -3,13 +3,13 @@ use crate::state::content_store::{
     ReadableContent, content_file_path, validate_relative,
 };
 use crate::state::instances::adapters::sqlite::{content_rows, instance_rows};
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::bail;
 use serde::Serialize;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
-use tokio::fs;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -50,12 +50,14 @@ async fn resolve(
                     .to_string(),
             ));
         }
-        if fs::symlink_metadata(&base).await?.file_type().is_symlink() {
+
+        if io::symlink_metadata(&base).await?.file_type().is_symlink() {
             bail!(ErrorKind::InputError(
                 "the instance directory must not be a symbolic link"
                     .to_string(),
             ));
         }
+
         return Ok(ReadableContent::Local(base));
     }
     validate_relative(path)?;
@@ -78,13 +80,15 @@ async fn local_destination(
         .content_store
         .instance_path(instance_path, path)
         .await?;
-    if let Ok(metadata) = fs::symlink_metadata(&destination).await
+
+    if let Ok(metadata) = io::symlink_metadata(&destination).await
         && metadata.file_type().is_symlink()
     {
         bail!(ErrorKind::InputError(
             "Files cannot access a symbolic link or its target".to_string()
         ));
     }
+
     Ok(destination)
 }
 
@@ -204,36 +208,33 @@ impl InstanceFileWriter {
         use tokio::io::AsyncReadExt;
 
         let destination = self.destination(state, path).await?;
+
         let parent = destination.parent().ok_or(ErrorKind::InputError(
             "invalid file destination".to_string(),
         ))?;
-        fs::create_dir_all(parent).await?;
-        let parent = parent.to_path_buf();
-        let temporary = tokio::task::spawn_blocking(move || {
-            tempfile::NamedTempFile::new_in(parent)
-                .map(|file| file.into_temp_path())
-        })
-        .await??;
-        let mut file = fs::File::options().write(true).open(&temporary).await?;
-        let written = tokio::io::copy(
-            &mut reader.take(expected_size.saturating_add(1)),
-            &mut file,
-        )
-        .await?;
+
+        io::create_dir_all(parent).await?;
+
+        let (file, written) = io::TempWriter::new(Some(parent))
+            .await?
+            .copy_from(reader.take(expected_size.saturating_add(1)))
+            .await?;
+
         if written != expected_size {
             bail!("{path} has an unexpected size");
         }
-        file.sync_all().await?;
-        drop(file);
+
+        let temporary = file.finish().await?;
 
         let _instance =
             state.instance_locks.lock_content(&self.instance_id).await;
+
         let _files = state.content_store.files_lock.lock().await;
+
         self.destination(state, path).await?;
-        tokio::task::spawn_blocking(move || {
-            temporary.persist(destination).map_err(|error| error.error)
-        })
-        .await??;
+
+        io::persist(temporary, &destination, false).await?;
+
         Ok(())
     }
 }
@@ -244,8 +245,11 @@ pub async fn list_instance_files(
 ) -> crate::Result<Vec<InstanceFileItem>> {
     let state = State::get().await?;
     let directory = resolve(&state, instance_id, path, false).await?;
-    let mut entries = fs::read_dir(directory.path()).await?;
+
+    let mut entries = io::read_dir(directory.path()).await?;
+
     let mut output = Vec::new();
+
     while let Some(entry) = entries.next_entry().await? {
         let name = entry.file_name().to_string_lossy().into_owned();
 
@@ -259,20 +263,27 @@ pub async fn list_instance_files(
         } else {
             format!("{}/{name}", normalized(path))
         };
+
         let file_type = entry.file_type().await?;
         let resolved = resolve(&state, instance_id, &relative, false).await;
+
         let metadata = match &resolved {
-            Ok(content) => fs::metadata(content.path()).await.ok(),
+            Ok(content) => io::metadata(content.path()).await.ok(),
             Err(_) => None,
         };
+
         let read_only =
             resolve(&state, instance_id, &relative, true).await.is_err();
+
         let count = if file_type.is_dir() && !file_type.is_symlink() {
-            let mut children = fs::read_dir(entry.path()).await?;
+            let mut children = io::read_dir(entry.path()).await?;
+
             let mut count = 0;
+
             while children.next_entry().await?.is_some() {
                 count += 1;
             }
+
             Some(count)
         } else {
             None
@@ -315,7 +326,8 @@ pub async fn read_instance_file(
 ) -> crate::Result<Vec<u8>> {
     let state = State::get().await?;
     let content = resolve(&state, instance_id, path, false).await?;
-    Ok(fs::read(content.path()).await?)
+
+    Ok(io::read(content.path()).await?)
 }
 
 pub async fn validate_instance_file_write(
@@ -346,42 +358,35 @@ pub async fn write_instance_file(
     let state = State::get().await?;
     let _instance = state.instance_locks.lock_content(instance_id).await;
     let _files = state.content_store.files_lock.lock().await;
+
     let destination = resolve(&state, instance_id, path, true)
         .await?
         .path()
         .to_path_buf();
-    if create_only && fs::symlink_metadata(&destination).await.is_ok() {
+
+    if create_only && io::symlink_metadata(&destination).await.is_ok() {
         bail!(ErrorKind::InputError(
             "a file already exists at this path".to_string()
         ));
     }
+
     let parent = destination.parent().ok_or(ErrorKind::InputError(
         "invalid file destination".to_string(),
     ))?;
-    fs::create_dir_all(parent).await?;
-    let parent = parent.to_path_buf();
-    let temporary = tokio::task::spawn_blocking(move || {
-        tempfile::NamedTempFile::new_in(parent)
-            .map(|file| file.into_temp_path())
-    })
-    .await??;
-    fs::write(&temporary, bytes).await?;
-    fs::File::options()
-        .write(true)
-        .open(&temporary)
+
+    io::create_dir_all(parent).await?;
+
+    let temporary = io::TempWriter::new(Some(parent))
         .await?
-        .sync_all()
+        .write(bytes)
+        .await?
+        .finish()
         .await?;
+
     resolve(&state, instance_id, path, true).await?;
-    tokio::task::spawn_blocking(move || {
-        if create_only {
-            temporary.persist_noclobber(destination)
-        } else {
-            temporary.persist(destination)
-        }
-        .map_err(|error| error.error)
-    })
-    .await??;
+
+    io::persist(temporary, &destination, create_only).await?;
+
     Ok(())
 }
 
@@ -393,7 +398,9 @@ pub async fn create_instance_directory(
     let _instance = state.instance_locks.lock_content(instance_id).await;
     let _files = state.content_store.files_lock.lock().await;
     let destination = resolve(&state, instance_id, path, true).await?;
-    fs::create_dir(destination.path()).await?;
+
+    io::create_dir(destination.path()).await?;
+
     Ok(())
 }
 
@@ -407,12 +414,15 @@ pub async fn rename_instance_file(
     let _files = state.content_store.files_lock.lock().await;
     let source = resolve(&state, instance_id, source, true).await?;
     let destination = resolve(&state, instance_id, destination, true).await?;
-    if fs::symlink_metadata(destination.path()).await.is_ok() {
+
+    if io::symlink_metadata(destination.path()).await.is_ok() {
         bail!(ErrorKind::InputError(
             "the destination already exists".to_string()
         ));
     }
-    fs::rename(source.path(), destination.path()).await?;
+
+    io::rename(source.path(), destination.path()).await?;
+
     Ok(())
 }
 
@@ -425,15 +435,17 @@ pub async fn delete_instance_file(
     let _instance = state.instance_locks.lock_content(instance_id).await;
     let _files = state.content_store.files_lock.lock().await;
     let path = resolve(&state, instance_id, path, true).await?;
-    if fs::symlink_metadata(path.path()).await?.is_dir() {
+
+    if io::symlink_metadata(path.path()).await?.is_dir() {
         if recursive {
-            fs::remove_dir_all(path.path()).await?;
+            io::remove_dir_all(path.path()).await?;
         } else {
-            fs::remove_dir(path.path()).await?;
+            io::remove_dir(path.path()).await?;
         }
     } else {
-        fs::remove_file(path.path()).await?;
+        io::remove_file(path.path()).await?;
     }
+
     Ok(())
 }
 
@@ -444,29 +456,55 @@ pub async fn save_instance_file_as(
 ) -> crate::Result<()> {
     let state = State::get().await?;
     let _files = state.content_store.files_lock.lock().await;
+
     let parent = destination.parent().ok_or(ErrorKind::InputError(
         "invalid save destination".to_string(),
     ))?;
-    let canonical_parent = fs::canonicalize(parent).await?;
-    let store = fs::canonicalize(state.directories.store_dir()).await?;
-    let profiles = fs::canonicalize(state.directories.instances_dir()).await?;
-    if canonical_parent.starts_with(&store)
-        || canonical_parent.starts_with(&profiles)
-    {
+
+    let (managed, symlink) =
+        check_export_destination(&state, parent, destination).await?;
+
+    if managed {
         bail!(ErrorKind::InputError(
             "save a copy outside the store and instance directories"
                 .to_string(),
         ));
     }
-    if fs::symlink_metadata(destination)
-        .await
-        .is_ok_and(|metadata| metadata.file_type().is_symlink())
-    {
+
+    if symlink {
         bail!(ErrorKind::InputError(
             "cannot save over a symbolic link".to_string()
         ));
     }
+
     let content = resolve(&state, instance_id, source, false).await?;
-    fs::copy(content.path(), destination).await?;
+
+    io::copy(content.path(), destination).await?;
+
     Ok(())
+}
+
+pub(super) async fn check_export_destination(
+    state: &State,
+    parent: &Path,
+    destination: &Path,
+) -> crate::Result<(bool, bool)> {
+    let parent = parent.to_owned();
+    let destination = destination.to_owned();
+    let store = state.directories.store_dir();
+    let profiles = state.directories.instances_dir();
+
+    io::read_batch(move |fs| {
+        let parent = io::canonicalize(parent)?;
+        let store = io::canonicalize(store)?;
+        let profiles = io::canonicalize(profiles)?;
+
+        let managed = parent.starts_with(store) || parent.starts_with(profiles);
+        let symlink = fs
+            .symlink_metadata(&destination)
+            .is_ok_and(|m| m.is_symlink());
+
+        Ok((managed, symlink))
+    })
+    .await
 }
