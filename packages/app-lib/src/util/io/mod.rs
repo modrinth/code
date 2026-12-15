@@ -1,14 +1,30 @@
 //! Async filesystem helpers and synchronous batch operations.
+mod archive;
 mod batch;
 mod executor;
+mod hash;
+mod stream;
 
-use anyhow::{Context, Result};
+pub(crate) use archive::{
+    ExtractProgressFn, ZipReader, extract_zip, read_zip_json,
+};
 pub use batch::{ReadIo, WriteIo};
-use bytes::Bytes;
 pub(crate) use executor::persist;
 pub use executor::{
     read_batch, read_batch_labelled, write_batch, write_batch_labelled,
 };
+#[cfg(test)]
+pub(crate) use hash::sha512_bytes;
+pub(crate) use hash::{
+    FileHashes, StagedFile, StagedHasher, copy_and_hash, copy_sha512,
+    encode_hex, hash_file, hash_file_with_progress, sha1, sha1_async,
+    sha1_bytes, sha1_file, sha1_file_with_progress, sha1_reader,
+};
+pub(crate) use stream::BUFFER_SIZE;
+pub use stream::TempWriter;
+
+use anyhow::{Context, Result};
+use bytes::Bytes;
 use serde::de::DeserializeOwned;
 use std::env::temp_dir;
 use std::fs::{self, File, Metadata};
