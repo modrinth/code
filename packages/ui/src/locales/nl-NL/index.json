@@ -812,9 +812,6 @@
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Fout bij het laden van beschikbare updates"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filter"
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Geen inhoud gevonden."
   },

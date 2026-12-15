@@ -632,9 +632,6 @@
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Saatavilla olevien päivitysten lataus epäonnistui"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Suodatin"
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Sisältöä ei löytynyt."
   },

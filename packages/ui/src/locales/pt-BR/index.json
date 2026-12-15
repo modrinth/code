@@ -812,9 +812,6 @@
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Falha ao carregar as atualizações disponíveis"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filtros"
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nenhum conteúdo encontrado."
   },

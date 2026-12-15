@@ -623,9 +623,6 @@
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "فشل تحميل التحديثات المتاحة"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "تصفية"
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "لم يتم العثور على محتوى."
   },

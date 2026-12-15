@@ -145,15 +145,12 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		{ queryParam: options.searchQueryParam },
 	)
 
-	const { metadataFilterCategories, quickFilters, applyMetadataFilters } = useContentMetadataFilters(
-		typeItems,
-		filters,
-		{
+	const { metadataFilterCategories, quickFilters, applyMetadataFilters } =
+		useContentMetadataFilters(typeItems, filters, {
 			showSharedContent: options.showSharedContentFilter,
 			showEnabledFor: options.showEnabledFor,
 			showEnvironmentWarnings: options.showEnvironmentWarnings.value,
-		},
-	)
+		})
 
 	const retainedIds = ref(new Set<string>())
 

@@ -9,9 +9,8 @@ import { computed } from 'vue'
 import { isSharedLibraryInstance } from '@/features/library/library-instance'
 import { libraryInstanceTypeMessages } from '@/features/library/messages'
 
-import type { LibraryInstanceType } from '../../types'
-
 import { injectLibraryView } from '../../library-context'
+import type { LibraryInstanceType } from '../../types'
 
 const messages = defineMessages({
 	instanceType: { id: 'app.library.filter.instance-type', defaultMessage: 'Instance type' },

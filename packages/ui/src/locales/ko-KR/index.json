@@ -812,9 +812,6 @@
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "사용 가능한 업데이트 불러오기 실패"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "필터"
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "콘텐츠를 찾을 수 없습니다."
   },

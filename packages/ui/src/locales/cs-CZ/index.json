@@ -791,9 +791,6 @@
   "content.page-layout.failed-to-load-changelog": {
     "defaultMessage": "Nepodařilo se načíst seznam změn"
   },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Třídit podle"
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nebyl nalezen obsah."
   },
