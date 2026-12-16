@@ -1,5 +1,5 @@
 <template>
-	<span v-if="scalar" :class="scalarClass">
+	<span v-if="scalar" :class="[scalarClass, { 'col-span-full': subgrid }]">
 		<a
 			v-if="scalar.kind === 'link'"
 			:href="scalar.href"
@@ -10,10 +10,15 @@
 		>
 		<template v-else>{{ scalar.text }}</template>
 	</span>
-	<div v-else-if="scalarEntries.length || nestedBlocks.length" class="flex min-w-0 flex-col gap-1">
+	<div
+		v-else-if="scalarEntries.length || nestedBlocks.length"
+		class="min-w-0"
+		:class="subgrid ? 'col-span-full grid grid-cols-subgrid' : 'flex flex-col gap-1'"
+	>
 		<dl
 			v-if="scalarEntries.length"
-			class="m-0 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1"
+			class="m-0 min-w-0"
+			:class="subgrid ? 'contents' : 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1'"
 		>
 			<template v-for="[key, entry] in scalarEntries" :key="key">
 				<dt class="text-secondary">{{ evidenceLabel(key) }}</dt>
@@ -23,7 +28,12 @@
 				</dd>
 			</template>
 		</dl>
-		<section v-for="block in nestedBlocks" :key="block.key" class="flex min-w-0 flex-col gap-1.5">
+		<section
+			v-for="block in nestedBlocks"
+			:key="block.key"
+			class="flex min-w-0 flex-col gap-1.5"
+			:class="{ 'col-span-full': subgrid }"
+		>
 			<h5 class="m-0 text-xs font-normal text-secondary">{{ evidenceLabel(block.key) }}</h5>
 			<div
 				class="relative min-w-0 overflow-hidden rounded-lg bg-surface-3 p-2"
@@ -59,7 +69,7 @@
 			</div>
 		</section>
 	</div>
-	<span v-else class="text-secondary">None</span>
+	<span v-else class="text-secondary" :class="{ 'col-span-full': subgrid }">None</span>
 </template>
 
 <script setup lang="ts">
@@ -72,7 +82,12 @@ defineOptions({ name: 'EvidenceValue' })
 
 const PREVIEW_LINES = 5
 
-const props = defineProps<{ value: ProjectFlagValue; name?: string }>()
+const props = defineProps<{
+	value: ProjectFlagValue
+	name?: string
+	/** Lays the entries out on the parent grid's two columns, so labels align with sibling rows. */
+	subgrid?: boolean
+}>()
 
 const scalar = computed(() =>
 	isScalar(props.value) ? displayScalar(props.value, props.name) : undefined,
