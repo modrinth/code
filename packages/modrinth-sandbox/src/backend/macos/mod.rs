@@ -493,16 +493,18 @@ static NETWORK: &str = r#"
 (allow network-outbound (remote ip))
 (allow network-inbound (local ip))
 (allow mach-lookup
-       (global-name
-         "com.apple.NetworkDiagnostic.agent"
-         "com.apple.WebKit.PluginAgent"
-         "com.apple.airportd"
-         "com.apple.cfnetwork.AuthBrokerAgent"
-         "com.apple.cfnetwork.cfnetworkagent"
-         "com.apple.corewlan-xpc"
-         "com.apple.nesessionmanager.content-filter"
-         "com.apple.networkserviceproxy.fetch-token"
-         "com.apple.nsurlsessiond"))
+  (global-name
+    "com.apple.NetworkDiagnostic.agent"
+    "com.apple.WebKit.PluginAgent"
+    "com.apple.airportd"
+    "com.apple.cfnetwork.AuthBrokerAgent"
+    "com.apple.cfnetwork.cfnetworkagent"
+    "com.apple.corewlan-xpc"
+    "com.apple.nesessionmanager.content-filter"
+    "com.apple.networkserviceproxy.fetch-token"
+    "com.apple.nsurlsessiond"
+    "com.apple.SystemConfiguration.DNSConfiguration"
+    "com.apple.SystemConfiguration.NetworkInformation"))
 "#;
 
 // static ALLOWED_ENV_VARS: Lazy<FxHashSet<&'static OsStr>> = Lazy::new(|| {
