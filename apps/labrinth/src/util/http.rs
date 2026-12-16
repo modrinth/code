@@ -1,4 +1,4 @@
-use std::sync::LazyLock;
+use std::{future::Future, sync::LazyLock};
 
 use anyhow::{Result, anyhow};
 use reqwest::Response;
@@ -30,7 +30,7 @@ pub static AI_HTTP_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
 
 pub trait ResponseExt: Sized {
     /// Turns an error status into an error which includes the response body.
-    async fn error_for_status_ext(self) -> Result<Self>;
+    fn error_for_status_ext(self) -> impl Future<Output = Result<Self>> + Send;
 }
 
 impl ResponseExt for Response {
