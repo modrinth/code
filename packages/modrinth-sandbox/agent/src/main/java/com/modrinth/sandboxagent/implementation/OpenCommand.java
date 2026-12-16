@@ -1,5 +1,7 @@
 package com.modrinth.sandboxagent.implementation;
 
+import com.modrinth.sandboxagent.SandboxApi;
+
 import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -9,20 +11,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.concurrent.CompletableFuture;
 
-/**
- * Detects commands which open a URI or file using the desktop's default application
- */
 public class OpenCommand {
 
     // At least two characters, so that drive letters aren't detected as a scheme
     private static final Pattern HAS_SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]+:.*", Pattern.DOTALL);
     private static final Pattern RUNDLL32 = Pattern.compile("^\"?([^\",]+)\"?\\s*,\\s*(\\w+)\\s+(.+)$", Pattern.DOTALL);
 
-    // Returns null if the command isn't recognized
-    public static URI parse(List<String> command, File directory) {
+    // Returns true if the command was successfully parsed and run
+    public static boolean run(List<String> command, File directory) {
         if (command.isEmpty()) {
-            return null;
+            return false;
         }
 
         List<String> args = command.subList(1, command.size());
@@ -39,44 +39,46 @@ public class OpenCommand {
             case "x-www-browser":
             case "www-browser":
             case "wslview":
-                return parseSingle(args, directory);
+                return runSingle(args, directory);
             case "gio":
-                return parseSubcommand(args, directory, "open");
+                return runSubcommand(args, directory, "open");
             case "kfmclient":
-                return parseSubcommand(args, directory, "exec", "openurl");
+                return runSubcommand(args, directory, "exec", "openurl");
             case "rundll32":
-                return parseRundll32(args, directory);
+                return runRundll32(args, directory);
+            case "explorer":
+                return runExplorer(args, directory);
             default:
-                return null;
+                return false;
         }
     }
 
-    private static URI parseSingle(List<String> args, File directory) {
+    private static boolean runSingle(List<String> args, File directory) {
         if (!args.isEmpty() && args.get(0).equals("--")) {
             args = args.subList(1, args.size());
         }
         if (args.size() != 1 || args.get(0).startsWith("-")) {
-            return null;
+            return false;
         }
-        return parseTarget(args.get(0), directory);
+        return runTarget(args.get(0), directory);
     }
 
-    private static URI parseSubcommand(List<String> args, File directory, String... subcommands) {
+    private static boolean runSubcommand(List<String> args, File directory, String... subcommands) {
         if (args.isEmpty()) {
-            return null;
+            return false;
         }
         for (String subcommand : subcommands) {
             if (args.get(0).equalsIgnoreCase(subcommand)) {
-                return parseSingle(args.subList(1, args.size()), directory);
+                return runSingle(args.subList(1, args.size()), directory);
             }
         }
-        return null;
+        return false;
     }
 
-    private static URI parseRundll32(List<String> args, File directory) {
+    private static boolean runRundll32(List<String> args, File directory) {
         Matcher matcher = RUNDLL32.matcher(String.join(" ", args).trim());
         if (!matcher.matches()) {
-            return null;
+            return false;
         }
 
         String library = baseName(matcher.group(1).trim());
@@ -95,7 +97,53 @@ public class OpenCommand {
         } else {
             opens = false;
         }
-        return opens ? parseTarget(matcher.group(3), directory) : null;
+        return opens && runTarget(matcher.group(3), directory);
+    }
+
+    private static boolean runExplorer(List<String> args, File directory) {
+        String joined = String.join(" ", args).trim();
+        boolean select = false;
+
+        String[] split = joined.split(",", 2);
+        if (split.length >= 2 && split[0].startsWith("/")) {
+            if (split[0].equalsIgnoreCase("/select")) {
+                select = true;
+            }
+            joined = split[1];
+        }
+
+        joined = joined.trim();
+
+        if (!joined.isEmpty()) {
+            URI target = parseTarget(joined, directory);
+            if (target != null) {
+                return openUri(target, select);
+            } else {
+                return false;
+            }
+        }
+
+        if (directory == null) {
+            return false;
+        }
+        return openUri(directory.getAbsoluteFile().toURI(), false);
+    }
+
+    private static boolean runTarget(String target, File directory) {
+        return openUri(parseTarget(target, directory), false);
+    }
+
+    public static boolean openUri(URI uri, boolean selectFileInFolder) {
+        if (uri == null) {
+             return false;
+         }
+        String scheme = uri.getScheme();
+        if ("http".equals(scheme) || "https".equals(scheme) || "file".equals(scheme) || "steam".equals(scheme)
+                || "signalrgb".equals(scheme)) {
+            CompletableFuture.runAsync(() -> SandboxApi.getOrInit().openUri(uri, selectFileInFolder));
+            return true;
+        }
+        return false;
     }
 
     private static URI parseTarget(String target, File directory) {
