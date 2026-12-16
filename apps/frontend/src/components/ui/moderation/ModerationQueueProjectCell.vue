@@ -1,15 +1,17 @@
 <template>
 	<div class="flex items-center gap-3 py-2">
 		<Avatar :src="project.icon_url" size="2.5rem" class="shrink-0 !shadow-none" />
-		<div class="min-w-0">
-			<NuxtLink
-				:to="`/project/${project.slug || project.id}`"
-				target="_blank"
-				class="font-semibold text-contrast hover:underline"
-			>
-				{{ project.name }}
-			</NuxtLink>
-			<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-secondary">
+		<div class="flex min-w-0 flex-col gap-1">
+			<div ref="nameEl" v-tooltip="truncatedTooltip(nameEl, project.name)" class="truncate">
+				<NuxtLink
+					:to="`/project/${project.slug || project.id}`"
+					target="_blank"
+					class="font-semibold text-contrast hover:underline"
+				>
+					{{ project.name }}
+				</NuxtLink>
+			</div>
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary">
 				<div v-if="project.ownership" ref="ownerRow" class="flex flex-wrap items-center gap-2">
 					<NuxtLink
 						:to="`/${project.ownership.kind}/${project.ownership.id}`"
@@ -18,7 +20,7 @@
 					>
 						<Avatar
 							:src="project.ownership.icon_url"
-							size="1.5rem"
+							size="1.25rem"
 							:circle="project.ownership.kind === 'user'"
 							class="border border-surface-5 bg-surface-4 !shadow-none"
 						/>
@@ -43,7 +45,7 @@
 
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
-import { Avatar } from '@modrinth/ui'
+import { Avatar, truncatedTooltip } from '@modrinth/ui'
 import { useIntersectionObserver } from '@vueuse/core'
 import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 
@@ -54,6 +56,7 @@ defineProps<{
 	showExternalDependencies: boolean
 }>()
 
+const nameEl = useTemplateRef<HTMLDivElement>('nameEl')
 const ownerRow = useTemplateRef<HTMLDivElement>('ownerRow')
 const ownerStatsRequested = ref(false)
 const visibleOwnerRow = shallowRef<Element | null>(null)

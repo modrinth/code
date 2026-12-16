@@ -96,7 +96,7 @@
 				:columns="columns"
 				:data="tableRows"
 				row-key="id"
-				table-layout="auto"
+				table-layout="fixed"
 				table-min-width="65rem"
 				role="region"
 				aria-label="Projects in the moderation queue"
@@ -111,7 +111,7 @@
 						<div
 							v-for="type in row.project_types"
 							:key="type"
-							class="flex items-center gap-1 font-semibold text-secondary"
+							class="flex items-center gap-1 font-medium text-secondary"
 						>
 							<component :is="projectTypeIcon(type)" class="size-4 shrink-0" aria-hidden="true" />
 							<span>{{ projectTypeLabels[type] ?? 'Project' }}</span>
@@ -120,7 +120,10 @@
 					<span v-else>Unknown type</span>
 				</template>
 				<template #cell-visibility="{ row }">
-					<Badge :type="row.visibility === 'public' ? 'approved' : row.visibility" />
+					<Badge
+						class="!font-medium"
+						:type="row.visibility === 'public' ? 'approved' : row.visibility"
+					/>
 				</template>
 				<template #cell-date="{ row: project }">
 					<time
@@ -212,10 +215,9 @@ import {
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { useLocalStorage } from '@vueuse/core'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import ConfettiExplosion from 'vue-confetti-explosion'
 
+import { createRelativeTimeFormatter } from '~/components/project-review/format'
 import { projectTypeLabels } from '~/components/project-review/project-info/type-labels'
 import ModerationQueueBanner from '~/components/ui/moderation/ModerationQueueBanner.vue'
 import ModerationQueueModal from '~/components/ui/moderation/ModerationQueueModal.vue'
@@ -258,8 +260,7 @@ type QueuePreferences = {
 }
 
 const { addNotification } = injectNotificationManager()
-dayjs.extend(relativeTime)
-const formatRelativeTime = (date: string) => dayjs(date).locale('en').fromNow()
+const formatRelativeTime = createRelativeTimeFormatter({ style: 'narrow' })
 const formatDateTime = new Intl.DateTimeFormat('en', {
 	dateStyle: 'medium',
 	timeStyle: 'short',
@@ -504,16 +505,35 @@ const pageRange = computed(() => {
 })
 const columns = computed<TableColumn[]>(() => [
 	{ key: 'name', label: 'Project' },
-	{ key: 'project_types', label: 'Project type', headerClass: 'pl-4', cellClass: 'pl-4' },
-	{ key: 'visibility', label: 'Requested status', headerClass: 'pl-4', cellClass: 'pl-4' },
-	{ key: 'submission', label: 'Submission', headerClass: 'pl-4', cellClass: 'pl-4' },
+	{
+		key: 'project_types',
+		label: 'Project type',
+		width: '9.5rem',
+		headerClass: 'pl-4',
+		cellClass: 'pl-4',
+	},
+	{
+		key: 'visibility',
+		label: 'Requested status',
+		width: '10.5rem',
+		headerClass: 'pl-4',
+		cellClass: 'pl-4',
+	},
+	{
+		key: 'submission',
+		label: 'Submission',
+		width: '8.5rem',
+		headerClass: 'pl-4',
+		cellClass: 'pl-4',
+	},
 	{
 		key: 'date',
 		label: scheduled.value ? 'Scheduled approval' : 'Queued',
+		width: '11rem',
 		headerClass: 'pl-4',
 		cellClass: 'whitespace-nowrap pl-4',
 	},
-	{ key: 'actions', align: 'right', cellClass: 'pl-4' },
+	{ key: 'actions', align: 'right', width: '13rem', cellClass: 'pl-4' },
 ])
 const tableRows = computed(() => {
 	if (loadError.value) return []
@@ -666,10 +686,9 @@ function reviewSkippedQueue() {
 		const skippedIds = new Set(skipped)
 		const candidates = projectOrder.filter((id) => skippedIds.has(id))
 		const next = await findNextEligibleQueueProject(client, moderationQueue, candidates, true)
-		if (!next) return null
 		await moderationQueue.startSkippedReview()
-		await moderationQueue.excludeProjects(next.excluded)
-		return next.project
+		await moderationQueue.excludeProjects(next?.excluded ?? candidates)
+		return next?.project ?? null
 	}, 'All previously skipped projects are already moderated or locked by others.')
 }
 </script>

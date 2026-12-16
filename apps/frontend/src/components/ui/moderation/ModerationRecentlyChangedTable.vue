@@ -60,7 +60,7 @@
 			:columns="columns"
 			:data="tableRows"
 			row-key="id"
-			table-layout="auto"
+			table-layout="fixed"
 			table-min-width="60rem"
 			role="region"
 			aria-label="Recently reviewed projects"
@@ -71,17 +71,19 @@
 				<ModerationQueueProjectCell :project="row" :show-external-dependencies="false" />
 			</template>
 			<template #cell-change="{ row }">
-				<div class="flex items-center gap-2">
-					<span class="text-secondary">{{ outcomeLabels[row.from] }}</span>
-					<ChevronRightIcon class="size-4 shrink-0 text-secondary" aria-label="to" />
-					<Badge :type="row.to" />
-				</div>
+				<span
+					class="inline-flex items-center gap-1 font-medium"
+					:style="{ color: `var(--color-${outcomeTags[row.to].color})` }"
+				>
+					<component :is="outcomeTags[row.to].icon" class="size-4 shrink-0" aria-hidden="true" />
+					{{ outcomeLabels[row.to] }}
+				</span>
 			</template>
 			<template #cell-source="{ row }">
 				{{ row.source === 'auto' ? 'Automatic' : 'Manual' }}
 			</template>
 			<template #cell-changed_by="{ row }">
-				<ModerationOwnerLink v-if="row.reviewer" :owner="row.reviewer" />
+				<ModerationOwnerLink v-if="row.reviewer" :owner="row.reviewer" :copy-id="false" />
 				<span v-else class="text-secondary">—</span>
 			</template>
 			<template #cell-changed_at="{ row }">
@@ -97,6 +99,13 @@
 						copy-label="Copy project link"
 						:url="`https://modrinth.com/project/${row.id}`"
 					/>
+					<IconButton
+						v-tooltip="'Open in Modview'"
+						label="Open in Modview"
+						@click="openInModview(row.id)"
+					>
+						<ScaleIcon aria-hidden="true" />
+					</IconButton>
 				</div>
 			</template>
 			<template #empty-state>
@@ -131,15 +140,24 @@
 
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
-import { ArrowUpDownIcon, CalendarIcon, ChevronRightIcon, LoaderCircleIcon } from '@modrinth/assets'
 import {
-	Badge,
+	ArrowUpDownIcon,
+	CalendarIcon,
+	CheckCircleIcon,
+	EyeOffIcon,
+	LoaderCircleIcon,
+	ScaleIcon,
+	UpdatedIcon,
+	XCircleIcon,
+} from '@modrinth/assets'
+import {
 	Button,
 	Combobox,
 	CopyCode,
 	CopyLinkButton,
 	DropdownFilterBar,
 	type DropdownFilterBarCategory,
+	IconButton,
 	injectModrinthClient,
 	Pagination,
 	Table,
@@ -147,9 +165,9 @@ import {
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import { computed, ref, watch } from 'vue'
+import { type Component, computed, ref, watch } from 'vue'
 
+import { createRelativeTimeFormatter } from '~/components/project-review/format'
 import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
 import { useModerationFilterCategories } from '~/composables/moderation-filter-categories'
 import {
@@ -171,8 +189,7 @@ import ModerationQueueProjectCell from './ModerationQueueProjectCell.vue'
 type ReviewOutcome = Labrinth.Moderation.Internal.ReviewOutcome
 type QueueOrder = Labrinth.Moderation.Internal.QueueOrder
 
-dayjs.extend(relativeTime)
-const formatRelativeTime = (date: string) => dayjs(date).locale('en').fromNow()
+const formatRelativeTime = createRelativeTimeFormatter({ style: 'narrow' })
 const formatDateTime = new Intl.DateTimeFormat('en', {
 	dateStyle: 'medium',
 	timeStyle: 'short',
@@ -187,6 +204,18 @@ const outcomeLabels: Record<ReviewOutcome, string> = {
 	rejected: 'Rejected',
 	withheld: 'Withheld',
 }
+
+function openInModview(projectId: string) {
+	return navigateTo({ path: '/moderation/project-review', query: { project: projectId } })
+}
+
+const outcomeTags: Record<ReviewOutcome, { color: string; icon: Component }> = {
+	never_reviewed: { color: 'orange', icon: UpdatedIcon },
+	approved: { color: 'green', icon: CheckCircleIcon },
+	withheld: { color: 'orange', icon: EyeOffIcon },
+	rejected: { color: 'red', icon: XCircleIcon },
+}
+
 const changedWithinLabels: Record<RecentlyChangedFilters['changed_within'], string> = {
 	1: 'Last 24 hours',
 	3: 'Last 3 days',
@@ -315,11 +344,23 @@ const pageRange = computed(() => {
 })
 const columns: TableColumn[] = [
 	{ key: 'name', label: 'Project' },
-	{ key: 'change', label: 'Outcome change', headerClass: 'pl-4', cellClass: 'pl-4' },
-	{ key: 'source', label: 'Review type', headerClass: 'pl-4', cellClass: 'pl-4' },
-	{ key: 'changed_by', label: 'Reviewer', headerClass: 'pl-4', cellClass: 'pl-4' },
-	{ key: 'changed_at', label: 'Changed', headerClass: 'pl-4', cellClass: 'whitespace-nowrap pl-4' },
-	{ key: 'actions', align: 'right', cellClass: 'pl-4' },
+	{ key: 'change', label: 'Outcome', width: '9rem', headerClass: 'pl-4', cellClass: 'pl-4' },
+	{ key: 'source', label: 'Review type', width: '8.5rem', headerClass: 'pl-4', cellClass: 'pl-4' },
+	{
+		key: 'changed_by',
+		label: 'Reviewer',
+		width: '11rem',
+		headerClass: 'pl-4',
+		cellClass: 'min-w-0 pl-4',
+	},
+	{
+		key: 'changed_at',
+		label: 'Changed',
+		width: '7rem',
+		headerClass: 'pl-4',
+		cellClass: 'whitespace-nowrap pl-4',
+	},
+	{ key: 'actions', align: 'right', width: '13rem', cellClass: 'pl-4' },
 ]
 const tableRows = computed(() => (loadError.value ? [] : projects.value))
 
