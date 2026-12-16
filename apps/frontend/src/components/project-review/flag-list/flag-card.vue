@@ -124,7 +124,7 @@
 <script setup lang="ts">
 import type { PersistedProjectFlag } from '@modrinth/api-client'
 import { CheckIcon, ClipboardCopyIcon, PanelTopIcon, TagCategoryFlagIcon } from '@modrinth/assets'
-import { Button, CopyCode, IconButton } from '@modrinth/ui'
+import { Button, CopyCode, IconButton, injectNotificationManager } from '@modrinth/ui'
 import { computed, ref, useId } from 'vue'
 
 import { outcomeStyles } from '~/components/ui/moderation/project-flag/tuning/outcome-styles'
@@ -134,6 +134,7 @@ import EvidenceValue from './evidence-value.vue'
 
 const props = defineProps<{ flag: PersistedProjectFlag; locationTitle?: string }>()
 const emit = defineEmits<{ reveal: [key: string] }>()
+const { addNotification } = injectNotificationManager()
 
 const outcome = computed(() => {
 	const style = outcomeStyles[props.flag.flag_outcome]
@@ -148,8 +149,17 @@ const copied = ref(false)
 
 async function copyFlagJson() {
 	const clipboard = jsonBlock.value?.ownerDocument.defaultView?.navigator.clipboard
-	if (!clipboard) return
-	await clipboard.writeText(flagJson.value)
+	try {
+		if (!clipboard) throw new Error('Clipboard access is unavailable in this window.')
+		await clipboard.writeText(flagJson.value)
+	} catch (error) {
+		addNotification({
+			type: 'error',
+			title: 'Could not copy flag JSON',
+			text: error instanceof Error ? error.message : String(error),
+		})
+		return
+	}
 	copied.value = true
 	setTimeout(() => {
 		copied.value = false
