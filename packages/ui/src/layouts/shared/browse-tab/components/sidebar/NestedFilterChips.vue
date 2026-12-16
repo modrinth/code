@@ -99,7 +99,7 @@ function hoverClass(active: boolean) {
 		<template v-for="option in type.options" :key="option.id">
 			<template v-if="option.sub_options?.length">
 				<span
-					class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border border-solid text-sm font-semibold transition-colors duration-150"
+					class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border text-sm font-semibold transition-colors duration-150"
 					:class="chipClass(activeSubOptionCount(option) > 0)"
 				>
 					<button
@@ -135,7 +135,7 @@ function hoverClass(active: boolean) {
 					</button>
 					<button
 						type="button"
-						class="grid w-7 shrink-0 cursor-pointer place-items-center border-0 border-l border-solid border-inherit bg-transparent p-0 text-inherit transition-[background-color] duration-150"
+						class="grid w-7 shrink-0 cursor-pointer place-items-center border-0 border-l border-inherit bg-transparent p-0 text-inherit transition-[background-color] duration-150"
 						:class="
 							activeSubOptionCount(option) > 0
 								? hoverClass(true)
@@ -168,13 +168,13 @@ function hoverClass(active: boolean) {
 				>
 					<div
 						role="group"
-						class="flex flex-wrap gap-1.5 border-0 border-l-2 border-solid border-surface-5 py-0.5 pl-3"
+						class="flex flex-wrap gap-1.5 border-0 border-l-2 border-surface-5 py-0.5 pl-3"
 					>
 						<button
 							v-for="subOption in option.sub_options"
 							:key="subOption.id"
 							type="button"
-							class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-solid px-2 text-sm font-semibold transition-colors duration-150"
+							class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-sm font-semibold transition-colors duration-150"
 							:class="[
 								chipClass(isActive(option) || isActive(subOption)),
 								!(isActive(option) || isActive(subOption)) && hoverClass(false),
@@ -201,7 +201,7 @@ function hoverClass(active: boolean) {
 			<button
 				v-else
 				type="button"
-				class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-solid px-2 text-sm font-semibold transition-colors duration-150"
+				class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-sm font-semibold transition-colors duration-150"
 				:class="[chipClass(isActive(option)), !isActive(option) && hoverClass(false)]"
 				:aria-pressed="isActive(option)"
 				@click="toggleOption(option)"

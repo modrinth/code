@@ -29,8 +29,7 @@ import SearchableOptions from './SearchableOptions.vue'
 const CHIP_QUICK_COUNT = 8
 const TOGGLE_CLASS =
 	'inline-flex h-7 cursor-pointer items-center whitespace-nowrap rounded-lg border-none bg-transparent px-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-4 hover:text-contrast'
-const CARD_CLASS =
-	'card-shadow flex flex-col rounded-2xl border border-solid border-surface-4 bg-surface-3 py-2'
+const CARD_CLASS = 'shadow-card flex flex-col rounded-2xl border border-surface-4 bg-surface-3 py-2'
 const ADVANCED_FILTER_ID = 'advanced'
 const GAME_VERSION_FILTER_ID = 'game_version'
 
@@ -245,10 +244,7 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 		</h2>
 
 		<template v-for="(group, groupIndex) in groups" :key="group.key">
-			<div
-				v-if="!cards && groupIndex > 0"
-				class="mx-4 my-2 border-0 border-t border-solid border-surface-5"
-			/>
+			<div v-if="!cards && groupIndex > 0" class="mx-4 my-2 border-0 border-t border-surface-5" />
 			<div :class="cards ? CARD_CLASS : 'contents'">
 				<template v-if="group.lead">
 					<div v-if="toggles.length" class="flex flex-col gap-2 px-4 py-2">
@@ -301,7 +297,7 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 						button-class="flex w-full cursor-pointer flex-col gap-1 border-none bg-transparent px-4 py-2"
 						content-class="mb-2"
 						inner-panel-class="mx-4"
-						selected-project-class="bg-surface-3 border border-solid border-surface-5"
+						selected-project-class="bg-surface-3 border border-surface-5"
 						open-by-default
 						overflow-visible
 					>

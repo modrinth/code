@@ -14,7 +14,7 @@ const QUICK_COUNT = 7
 const EXPAND_DURATION_MS = 200
 const EXPANDED_MAX_HEIGHT = 'calc(100vh - var(--top-bar-height) - 16rem)'
 const OPTION_CLASS =
-	'inline-flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg border border-solid text-sm font-semibold transition-colors'
+	'inline-flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg border text-sm font-semibold transition-colors'
 const TOGGLE_CLASS =
 	'inline-flex h-7 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border-none bg-transparent px-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-4 hover:text-contrast'
 
@@ -223,7 +223,7 @@ function toggle(optionId: string) {
 			<li v-for="option in selectedExtraOptions" :key="option.id">
 				<button
 					type="button"
-					class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-solid border-brand bg-brand-highlight pl-2 pr-1.5 text-sm font-semibold text-brand"
+					class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-brand bg-brand-highlight pl-2 pr-1.5 text-sm font-semibold text-brand"
 					:aria-label="formatMessage(messages.remove, { option: optionLabel(option) })"
 					@click="toggle(option.id)"
 				>

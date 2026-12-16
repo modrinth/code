@@ -60,7 +60,7 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 <template>
 	<span
 		v-if="excludable"
-		class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border border-solid text-sm font-semibold transition-colors duration-150"
+		class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border text-sm font-semibold transition-colors duration-150"
 		:class="splitToneClass"
 	>
 		<button
@@ -83,7 +83,7 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 		<button
 			v-tooltip="excludeLabel"
 			type="button"
-			class="grid w-7 shrink-0 cursor-pointer place-items-center border-0 border-l border-solid border-inherit bg-transparent p-0 transition-[background-color,color] duration-150"
+			class="grid w-7 shrink-0 cursor-pointer place-items-center border-0 border-l border-inherit bg-transparent p-0 transition-[background-color,color] duration-150"
 			:class="
 				excluded
 					? 'text-inherit hover:bg-highlight-red'
@@ -99,7 +99,7 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 	<button
 		v-else
 		type="button"
-		class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-solid px-2 text-sm font-semibold transition-colors duration-150"
+		class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-sm font-semibold transition-colors duration-150"
 		:class="toneClass"
 		:aria-pressed="included"
 		@click="emit('toggle')"

@@ -30,7 +30,7 @@ function closeFiltersMenu(event: MouseEvent) {
 	>
 		<div
 			v-if="menuOpen"
-			class="sticky top-0 z-10 mx-1 flex items-center justify-between gap-3 border-0 border-b-[1px] border-solid border-divider bg-surface-3 px-6 py-4"
+			class="sticky top-0 z-10 mx-1 flex items-center justify-between gap-3 border-0 border-b border-divider bg-surface-3 px-6 py-4"
 		>
 			<h3 class="m-0 text-lg text-contrast">{{ formatMessage(commonMessages.filtersLabel) }}</h3>
 			<IconButton :label="formatMessage(commonMessages.closeButton)" @click="closeFiltersMenu">

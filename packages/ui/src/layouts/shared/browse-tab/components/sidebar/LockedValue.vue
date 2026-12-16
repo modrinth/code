@@ -28,7 +28,7 @@ const messages = defineMessages({
 			v-for="label in labels"
 			:key="label"
 			v-tooltip="lockedText"
-			class="inline-flex h-7 max-w-full items-center gap-1.5 rounded-lg border border-solid border-brand bg-brand-highlight px-2 text-sm font-semibold text-brand"
+			class="inline-flex h-7 max-w-full items-center gap-1.5 rounded-lg border border-brand bg-brand-highlight px-2 text-sm font-semibold text-brand"
 		>
 			<LockIcon class="size-4 shrink-0" aria-hidden="true" />
 			<span class="truncate">{{ label }}</span>
