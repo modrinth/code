@@ -19,7 +19,7 @@
 		<template #filter-footer="{ category }">
 			<div
 				v-if="category?.key === 'gameVersion' && hasAnyNonReleaseGameVersions"
-				class="border-0 border-t border-solid border-t-surface-5 px-3 py-3"
+				class="border-0 border-t border-t-surface-5 px-3 py-3"
 			>
 				<Checkbox
 					:model-value="showSnapshots"

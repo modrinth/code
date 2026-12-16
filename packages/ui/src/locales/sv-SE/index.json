@@ -398,9 +398,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Radera {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Inaktivera {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Det här innehållet kan vara inkompatibelt"
   },

@@ -446,9 +446,6 @@
   "content.confirm-deletion.delete-button": {
     "defaultMessage": "{count, number} {itemType} törlése"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "{itemType} kikapcsolása"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Lehet, hogy a tartalom nem kompatibilis"
   },
