@@ -437,23 +437,32 @@ static BASE_PROFILE: &str = r#"
 
 ; USB Devices
 (allow iokit-open-user-client
-    (iokit-user-client-class
-        "IOHIDLibUserClient"
-        "IOUSBDeviceUserClientV2"
-        "IOUSBInterfaceUserClientV3")))
+  (iokit-user-client-class
+    "IOHIDLibUserClient"
+    "IOUSBDeviceUserClientV2"
+    "IOUSBInterfaceUserClientV3")))
+
+; Camera
+(allow device-camera)
+(allow mach-lookup
+  (global-name
+    "com.apple.applecamerad"
+    "com.apple.appleh13camerad"
+    "com.apple.cmio.registerassistantservice"
+    "com.apple.cmio.registerassistantservice.system-extensions")))
 
 ; Controllers
 (allow mach-lookup
-       (global-name
-         "com.apple.GameController.gamecontrolleragentd"
-         "com.apple.GameController.gamecontrollerd.app"
-         "com.apple.GameController.gamecontrollerd.haptics"
-         "com.apple.GameController.gamecontrollerd"))
+  (global-name
+    "com.apple.GameController.gamecontrolleragentd"
+    "com.apple.GameController.gamecontrollerd.app"
+    "com.apple.GameController.gamecontrollerd.haptics"
+    "com.apple.GameController.gamecontrollerd"))
 (allow user-preference-read
-       (preference-domain "com.apple.GameController"))
+  (preference-domain "com.apple.GameController"))
 (allow iokit-open-user-client
-       iokit-set-properties
-       (iokit-user-client-class "AppleGCSyntheticDeviceUserClient")))
+  iokit-set-properties
+    (iokit-user-client-class "AppleGCSyntheticDeviceUserClient")))
 
 ; Audio Input/Output
 (allow device-microphone)
