@@ -436,6 +436,7 @@ dialog[open] > iframe[src*='form_embed'] {
 @media (max-width: 640px) {
 	dialog[open]:has(> iframe[src*='form_embed']) {
 		width: calc(100vw - 1rem) !important;
+		max-width: calc(100vw - 1rem) !important;
 		height: 95vh !important;
 		border-radius: var(--radius-md) !important;
 	}
