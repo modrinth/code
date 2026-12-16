@@ -164,10 +164,16 @@ fn parser<'src>()
             .repeated()
             .collect::<Vec<_>>()
             .then(atom)
-            .map(|(operators, expression)| {
-                operators.into_iter().fold(expression, |expression, ()| {
+            .try_map(|(operators, expression), span| {
+                if operators.len() + depth(&expression) > MAX_EXPRESSION_DEPTH {
+                    return Err(Rich::custom(
+                        span,
+                        "filter is nested too deeply",
+                    ));
+                }
+                Ok(operators.into_iter().fold(expression, |expression, ()| {
                     FilterExpr::Not(Box::new(expression))
-                })
+                }))
             });
         let and = unary
             .clone()
@@ -198,6 +204,21 @@ fn parser<'src>()
     })
     .padded()
     .then_ignore(end())
+}
+
+/// Every subexpression passes through the unary check before it can be nested
+/// further, so the walk in `depth` is bounded and later recursive passes
+/// (normalize, drop) cannot overflow the stack.
+const MAX_EXPRESSION_DEPTH: usize = 128;
+
+fn depth(expression: &FilterExpr) -> usize {
+    match expression {
+        FilterExpr::Predicate(_) => 1,
+        FilterExpr::Not(expression) => depth(expression) + 1,
+        FilterExpr::And(expressions) | FilterExpr::Or(expressions) => {
+            expressions.iter().map(depth).max().unwrap_or(0) + 1
+        }
+    }
 }
 
 pub fn parse_expression(input: &str) -> Result<FilterExpr, FilterParseError> {
@@ -317,5 +338,25 @@ mod tests {
             panic!("expected an outer NOT expression");
         };
         assert!(matches!(*expression, FilterExpr::Not(_)));
+    }
+
+    #[test]
+    fn rejects_deeply_nested_expressions() {
+        let not_chain = format!("{}x = 1", "NOT ".repeat(200_000));
+        assert!(parse_expression(&not_chain).is_err());
+
+        let nested_not =
+            format!("{}x = 1{}", "NOT (".repeat(100_000), ")".repeat(100_000));
+        assert!(parse_expression(&nested_not).is_err());
+
+        let nested_or = format!(
+            "{}x = 1{}",
+            "x = 1 OR (".repeat(100_000),
+            ")".repeat(100_000)
+        );
+        assert!(parse_expression(&nested_or).is_err());
+
+        let shallow = format!("{}x = 1", "NOT ".repeat(100));
+        assert!(parse_expression(&shallow).is_ok());
     }
 }
