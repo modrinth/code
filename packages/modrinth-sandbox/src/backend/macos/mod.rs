@@ -1,4 +1,5 @@
 use std::{
+    collections::HashMap,
     ffi::{CString, OsString},
     os::unix::ffi::OsStringExt,
     path::{Path, PathBuf},
@@ -100,9 +101,7 @@ fn spawn(
             .canonicalize()
             .context("resolving macOS user cache directory")?;
         sandbox_profile.push("(allow file-write* file-read* file-map-executable process-exec (subpath ");
-        sandbox_profile.push_path(
-            cache_root.join("net.java.openjdk.java").into_os_string(),
-        );
+        sandbox_profile.push_path(&cache_root.join("net.java.openjdk.java"));
         sandbox_profile.push("))\n");
     }
 
@@ -231,6 +230,7 @@ fn confstr(name: libc::c_int) -> Option<Vec<u8>> {
 struct SandboxProfile {
     profile: OsString,
     params: Vec<(OsString, OsString)>,
+    path_params: HashMap<PathBuf, usize>,
 }
 
 impl SandboxProfile {
@@ -238,6 +238,7 @@ impl SandboxProfile {
         Self {
             profile: OsString::from(BASE_PROFILE),
             params: vec![("HOME".into(), home)],
+            path_params: HashMap::default(),
         }
     }
 
@@ -245,12 +246,21 @@ impl SandboxProfile {
         self.profile.push(text);
     }
 
-    fn push_path(&mut self, path: OsString) {
-        let name = format!("PATH_{}", self.params.len());
-        self.profile.push("(param \"");
-        self.profile.push(&name);
+    fn push_path(&mut self, path: &Path) {
+        let index =
+            self.path_params
+                .entry(path.to_path_buf())
+                .or_insert_with(|| {
+                    let next = self.params.len();
+                    let name = format!("PATH_{}", next);
+                    self.params
+                        .push((name.into(), path.as_os_str().to_os_string()));
+                    next
+                });
+
+        self.profile.push("(param \"PATH_");
+        self.profile.push(&format!("{index}"));
         self.profile.push("\")");
-        self.params.push((name.into(), path));
     }
 
     fn allow_read(&mut self, path: &Path) {
@@ -262,7 +272,7 @@ impl SandboxProfile {
         } else {
             self.push("(allow file-read* file-map-executable process-exec file-issue-extension (literal ");
         }
-        self.push_path(path.into_os_string());
+        self.push_path(&path);
         self.push("))\n");
     }
 
@@ -275,7 +285,17 @@ impl SandboxProfile {
         } else {
             self.push("(allow file-write* file-read* file-map-executable process-exec file-issue-extension (literal ");
         }
-        self.push_path(path.into_os_string());
+        self.push_path(&path);
+        self.push("))\n");
+
+        // Prevent sandbox from creating symlink at path pointing elsewhere
+        self.push("(deny file-write-create (require-all (literal ");
+        self.push_path(&path);
+        self.push(") (vnode-type SYMLINK)))\n");
+
+        // Prevent sandbox from deleting path, which would allow it to move a symlink in
+        self.push("(deny file-write-unlink (literal ");
+        self.push_path(&path);
         self.push("))\n");
     }
 
