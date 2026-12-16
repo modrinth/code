@@ -1,5 +1,6 @@
 use actix_web::{HttpRequest, delete, get, post, web};
 use anyhow::anyhow;
+use ariadne::ids::UserId;
 use serde::Deserialize;
 use xredis::RedisPool;
 
@@ -8,7 +9,7 @@ use crate::database::PgPool;
 use crate::database::models::DBUser;
 use crate::database::models::payout_restriction_item::DBPayoutRestriction;
 use crate::models::pats::Scopes;
-use crate::models::payouts::PayoutRestriction;
+use crate::models::payouts::{PayoutRestriction, PayoutRestrictionReason};
 use crate::queue::session::AuthQueue;
 use crate::routes::ApiError;
 use crate::util::error::Context as _;
@@ -22,6 +23,8 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 #[derive(Deserialize, utoipa::ToSchema)]
 pub struct SetPayoutRestrictionRequest {
     pub restriction: PayoutRestriction,
+    /// Why the restriction is being applied; recorded in the audit trail.
+    pub reason: String,
 }
 
 async fn authenticate_admin(
@@ -29,7 +32,7 @@ async fn authenticate_admin(
     pool: &PgPool,
     redis: &RedisPool,
     session_queue: &AuthQueue,
-) -> Result<(), ApiError> {
+) -> Result<UserId, ApiError> {
     let user = get_user_from_headers(
         req,
         pool,
@@ -46,7 +49,7 @@ async fn authenticate_admin(
         )));
     }
 
-    Ok(())
+    Ok(user.user.id)
 }
 
 async fn get_target(
@@ -102,13 +105,33 @@ pub async fn set_payout_restriction(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<(), ApiError> {
-    authenticate_admin(&req, &pool, &redis, &session_queue).await?;
+    let admin = authenticate_admin(&req, &pool, &redis, &session_queue).await?;
 
     let target = get_target(&path.into_inner().0, &pool, &redis).await?;
 
-    DBPayoutRestriction::upsert(target.id, body.restriction, &**pool)
-        .await
-        .internal_context("setting payout restriction")?;
+    let SetPayoutRestrictionRequest {
+        restriction,
+        reason,
+    } = body.into_inner();
+
+    let because = reason.trim().to_string();
+    if because.is_empty() {
+        return Err(ApiError::Request(anyhow!(
+            "a reason is required to restrict payouts"
+        )));
+    }
+
+    DBPayoutRestriction::upsert(
+        target.id,
+        restriction,
+        PayoutRestrictionReason::Manual {
+            who: admin,
+            because,
+        },
+        &**pool,
+    )
+    .await
+    .internal_context("setting payout restriction")?;
 
     Ok(())
 }
