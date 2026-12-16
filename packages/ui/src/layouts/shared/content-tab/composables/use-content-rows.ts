@@ -4,7 +4,7 @@ import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
 import type { ContentManagerContext } from '../providers/content-manager'
-import type { ContentTableItem, ContentItem } from '../types'
+import type { ContentItem, ContentTableItem } from '../types'
 import { getClientWarningType } from './content-filtering'
 
 const messages = defineMessages({

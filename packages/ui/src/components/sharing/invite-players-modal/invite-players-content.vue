@@ -60,8 +60,8 @@
 			</div>
 		</div>
 
-		<div class="relative flex min-h-0 flex-col bg-surface-2">
-			<div ref="friendsScrollContainer" class="max-h-[25rem] min-h-0 overflow-y-auto px-6 py-4">
+		<div class="flex min-h-0 flex-col bg-surface-2">
+			<ScrollFade class="max-h-[25rem] min-h-0 px-6 py-4">
 				<div class="mb-2 text-base font-semibold text-primary">
 					{{ friendsHeading }}
 				</div>
@@ -88,17 +88,7 @@
 						@cancel="cancelInvite"
 					/>
 				</div>
-			</div>
-			<div
-				v-if="showTopFade"
-				aria-hidden="true"
-				class="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-surface-2 to-transparent"
-			/>
-			<div
-				v-if="showBottomFade"
-				aria-hidden="true"
-				class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-surface-2 to-transparent"
-			/>
+			</ScrollFade>
 		</div>
 
 		<div v-if="link" class="shrink-0 border-0 border-t border-surface-5 p-6">
@@ -149,11 +139,11 @@ import { computed, ref } from 'vue'
 import { Button } from '#ui/components/base/buttons'
 
 import { defineMessages, useVIntl } from '../../../composables/i18n'
-import { useScrollIndicator } from '../../../composables/scroll-indicator'
 import { injectNotificationManager } from '../../../providers'
 import { commonMessages } from '../../../utils/common-messages'
 import Avatar from '../../base/Avatar.vue'
 import Combobox from '../../base/Combobox.vue'
+import ScrollFade from '../../base/ScrollFade.vue'
 import InvitePlayersModalInviteLinkEditor from './invite-players-modal-invite-link-editor.vue'
 import InvitePlayersModalUserRow from './invite-players-modal-user-row.vue'
 import type {
@@ -179,8 +169,6 @@ const emit = defineEmits<{
 
 const { formatMessage } = useVIntl()
 const notificationManager = injectNotificationManager(null)
-const friendsScrollContainer = ref<HTMLElement | null>(null)
-const { showTopFade, showBottomFade } = useScrollIndicator(friendsScrollContainer)
 const inviteLinkEditor = ref<InstanceType<typeof InvitePlayersModalInviteLinkEditor> | null>(null)
 
 const messages = defineMessages({
@@ -219,10 +207,6 @@ const messages = defineMessages({
 	noSearchResults: {
 		id: 'sharing.invite-players-modal.no-search-results',
 		defaultMessage: 'No matching users found.',
-	},
-	searching: {
-		id: 'sharing.invite-players-modal.searching',
-		defaultMessage: 'Searching...',
 	},
 	alreadyInvited: {
 		id: 'sharing.invite-players-modal.already-invited',
@@ -322,7 +306,7 @@ const {
 	canInvite: () => props.canInvite,
 	inviteDisabledMessage,
 	alreadyInvitedMessage: () => formatMessage(messages.alreadyInvited),
-	searchingMessage: () => formatMessage(messages.searching),
+	searchingMessage: () => formatMessage(commonMessages.searchingLabel),
 	noResultsMessage: () => formatMessage(messages.noSearchResults),
 	onInvite: (payload) => emit('invite', payload),
 })

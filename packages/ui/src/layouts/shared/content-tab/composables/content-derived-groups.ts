@@ -1,9 +1,11 @@
 import {
 	ENVIRONMENT_FILTER_VALUES,
+	environmentFilterMessages,
 	type EnvironmentFilterValue,
+	ENVIRONMENTS_COPY,
 	getEnvironmentFilterValue,
 } from '#ui/components/project/settings/environment/environments'
-import { defineMessages, type VIntlFormatters } from '#ui/composables/i18n'
+import type { VIntlFormatters } from '#ui/composables/i18n'
 
 import type { ContentItem } from '../types'
 
@@ -14,32 +16,6 @@ export interface ContentDerivedSection {
 	name: string
 	items: ContentItem[]
 }
-
-export const environmentMessages = defineMessages({
-	client: {
-		id: 'project.settings.environment.client_only.title',
-		defaultMessage: 'Client-side only',
-	},
-	server: {
-		id: 'project.settings.environment.server_only.title',
-		defaultMessage: 'Server-side only',
-	},
-	client_and_server: {
-		id: 'project.settings.environment.client_and_server.title',
-		defaultMessage: 'Client and server',
-	},
-	singleplayer: {
-		id: 'project.settings.environment.singleplayer.title',
-		defaultMessage: 'Singleplayer only',
-	},
-})
-
-const messages = defineMessages({
-	unknownEnvironment: {
-		id: 'content.groups.derived.unknown-environment',
-		defaultMessage: 'Unknown environment',
-	},
-})
 
 export interface DerivedGroupFormatters {
 	formatMessage: VIntlFormatters['formatMessage']
@@ -74,7 +50,7 @@ export function buildDerivedSections(
 		.filter((key) => itemsByKey.has(key))
 		.map((key) => ({
 			id: sectionId(groupBy, key),
-			name: formatMessage(key ? environmentMessages[key] : messages.unknownEnvironment),
+			name: formatMessage(key ? environmentFilterMessages[key] : ENVIRONMENTS_COPY.unknown.title),
 			items: itemsByKey.get(key) ?? [],
 		}))
 }

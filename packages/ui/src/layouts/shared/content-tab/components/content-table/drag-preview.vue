@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 
-import TagItem from '#ui/components/base/TagItem.vue'
+import DragPreviewStack from '#ui/components/base/DragPreviewStack.vue'
 
 import type { ContentTableItem } from '../../types'
 import ContentItemSummary from '../ContentItemSummary.vue'
-import { ROW_GATHER_DURATION } from './use-row-drag-gather'
+import { ROW_GATHER_DURATION } from './types'
 
 const props = withDefaults(
 	defineProps<{
@@ -21,37 +21,14 @@ const owner = computed(() =>
 const source = computed(() =>
 	props.row.source ? { ...props.row.source, link: undefined } : undefined,
 )
-const showGatheredCount = ref(false)
-let countTimer: number | undefined
-
-onMounted(() => {
-	if (props.count <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		showGatheredCount.value = true
-		return
-	}
-	countTimer = window.setTimeout(() => {
-		showGatheredCount.value = true
-		countTimer = undefined
-	}, ROW_GATHER_DURATION - 150)
-})
-
-onBeforeUnmount(() => {
-	if (countTimer !== undefined) clearTimeout(countTimer)
-})
 </script>
 
 <template>
-	<div aria-hidden="true" class="relative w-[34rem] max-w-[calc(100vw-2rem)] select-none">
-		<div
-			v-if="count > 1"
-			class="absolute inset-x-3 -bottom-2 top-2 rounded-2xl border border-surface-5 bg-surface-2 shadow-md motion-safe:transition-opacity motion-safe:delay-100 motion-safe:duration-200 motion-safe:ease-out"
-			:class="showGatheredCount ? 'opacity-60' : 'opacity-0'"
-		/>
-		<div
-			v-if="count > 1"
-			class="absolute inset-x-1.5 -bottom-1 top-1 rounded-2xl border border-surface-4 bg-surface-3 shadow-md motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
-			:class="showGatheredCount ? 'opacity-80' : 'opacity-0'"
-		/>
+	<DragPreviewStack
+		:count="count"
+		:duration="ROW_GATHER_DURATION"
+		class="w-[34rem] max-w-[calc(100vw-2rem)]"
+	>
 		<div
 			class="relative grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-x-4 rounded-2xl border border-surface-5 bg-surface-2 px-3 py-3 opacity-95 shadow-lg"
 		>
@@ -85,12 +62,5 @@ onBeforeUnmount(() => {
 				</template>
 			</div>
 		</div>
-		<TagItem
-			v-if="count > 1"
-			class="!absolute -right-2 -top-2 z-10 border-surface-5 bg-surface-4 tabular-nums text-secondary motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
-			:class="showGatheredCount ? 'opacity-100' : 'opacity-0'"
-		>
-			{{ count }}
-		</TagItem>
-	</div>
+	</DragPreviewStack>
 </template>

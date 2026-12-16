@@ -182,10 +182,10 @@ pub async fn ws_init(
 
     let db = db.clone();
     let socket_id = db.next_socket_id.fetch_add(1, Ordering::Relaxed);
-    db.sockets.insert(
-        socket_id,
-        ActiveSocket::new(status.clone(), session, activity_hidden),
-    );
+    let socket = ActiveSocket::new(status.clone(), session, activity_hidden);
+    let status_lock = socket.status_lock.clone();
+    let status_guard = status_lock.lock().await;
+    db.sockets.insert(socket_id, socket);
     db.sockets_by_user_id
         .entry(user.id)
         .or_default()
@@ -208,6 +208,7 @@ pub async fn ws_init(
         .await
         .internal_context("reading HTTP response body")?;
     }
+    drop(status_guard);
 
     let (shutdown_sender, mut shutdown_receiver) =
         tokio::sync::oneshot::channel::<()>();
@@ -218,10 +219,17 @@ pub async fn ws_init(
         actix_web::rt::spawn(async move {
             while shutdown_receiver.try_recv() == Err(TryRecvError::Empty) {
                 sleep(Duration::from_secs(30)).await;
-                if let Some(socket) = db.sockets.get(&socket_id) {
-                    let _ = socket.socket.clone().ping(&[]).await;
+                let Some((mut session, activity_hidden)) =
+                    db.sockets.get(&socket_id).map(|socket| {
+                        (socket.socket.clone(), socket.activity_hidden)
+                    })
+                else {
+                    continue;
+                };
+                let _ = session.ping(&[]).await;
+                if !activity_hidden {
+                    let _ = push_back_user_expiry(user_id, &redis).await;
                 }
-                let _ = push_back_user_expiry(user_id, &redis).await;
             }
         });
     }
@@ -273,6 +281,14 @@ pub async fn ws_init(
 
             match message {
                 ClientToServerMessage::StatusUpdate { profile_name } => {
+                    let Some(status_lock) = db
+                        .sockets
+                        .get(&socket_id)
+                        .map(|socket| socket.status_lock.clone())
+                    else {
+                        continue;
+                    };
+                    let _status_guard = status_lock.lock().await;
                     if let Some(mut pair) = db.sockets.get_mut(&socket_id) {
                         let ActiveSocket {
                             status,
@@ -555,34 +571,34 @@ pub async fn apply_activity_privacy(
         return Ok(());
     };
 
-    let mut changed_statuses = Vec::new();
+    let mut any_changed = false;
     for socket_id in socket_ids {
-        if let Some(mut socket) = sockets.sockets.get_mut(&socket_id)
-            && socket.activity_hidden != hidden
-        {
-            socket.activity_hidden = hidden;
-            changed_statuses.push(socket.status.clone());
-        }
-    }
+        let Some(status_lock) = sockets
+            .sockets
+            .get(&socket_id)
+            .map(|socket| socket.status_lock.clone())
+        else {
+            continue;
+        };
+        let _status_guard = status_lock.lock().await;
 
-    if changed_statuses.is_empty() {
-        return Ok(());
-    }
+        let Some(status) =
+            sockets.sockets.get_mut(&socket_id).and_then(|mut socket| {
+                (socket.activity_hidden != hidden).then(|| {
+                    socket.activity_hidden = hidden;
+                    socket.status.clone()
+                })
+            })
+        else {
+            continue;
+        };
+        any_changed = true;
 
-    if hidden {
-        for status in &changed_statuses {
-            replace_user_status(Some(status), None, redis)
+        if hidden {
+            replace_user_status(Some(&status), None, redis)
                 .await
                 .context("removing user status from redis")?;
-        }
-        broadcast_friends_message(
-            redis,
-            RedisFriendsMessage::UserOffline { user: user_id },
-        )
-        .await
-        .context("broadcasting user offline status")?;
-    } else {
-        for status in changed_statuses {
+        } else {
             replace_user_status(None, Some(&status), redis)
                 .await
                 .context("adding user status to redis")?;
@@ -593,6 +609,15 @@ pub async fn apply_activity_privacy(
             .await
             .context("broadcasting user status")?;
         }
+    }
+
+    if hidden && any_changed {
+        broadcast_friends_message(
+            redis,
+            RedisFriendsMessage::UserOffline { user: user_id },
+        )
+        .await
+        .context("broadcasting user offline status")?;
     }
 
     Ok(())

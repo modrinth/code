@@ -10,27 +10,28 @@ import {
 import { InfoIcon } from '@modrinth/assets'
 import { computed, ref, watch } from 'vue'
 
+import DragGather from '#ui/components/base/DragGather.vue'
+import { useDragGather } from '#ui/composables/drag-gather'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { useVirtualScroll } from '#ui/composables/virtual-scroll'
+import { contentTabMessages } from '#ui/layouts/shared/content-tab/messages'
 import { commonMessages } from '#ui/utils/common-messages'
 
-import type { ContentTableItem, ContentSide } from '../../types'
+import type { ContentSide, ContentTableItem } from '../../types'
 import ContentEnabledFor from '../ContentEnabledFor.vue'
-import DragGather from './drag-gather.vue'
 import DragPreview from './drag-preview.vue'
 import DragRow from './drag-row.vue'
 import TableHeader from './header.vue'
 import TableRow from './row.vue'
 import SectionEmpty from './section-empty.vue'
 import SectionHeader from './section-header.vue'
-import type { ContentTableColumns, ContentTableSection } from './types'
+import { type ContentTableColumns, type ContentTableSection, ROW_GATHER_DURATION } from './types'
 import {
 	SECTION_EMPTY_HEIGHT,
 	SECTION_HEADER_HEIGHT,
 	useGroupedEntries,
 } from './use-grouped-entries'
-import { useRowDragGather } from './use-row-drag-gather'
 import { useContentTableLayout } from './use-table-layout'
 
 const props = withDefaults(
@@ -75,10 +76,6 @@ const emit = defineEmits<{
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	enabledFor: {
-		id: 'content.enabled-for.label',
-		defaultMessage: 'Enabled for',
-	},
 	enabledForDescription: {
 		id: 'content.enabled-for.description',
 		defaultMessage:
@@ -226,7 +223,10 @@ const activeDragRow = computed(() =>
 	activeDragIds.value.length > 0 ? rowsById.value.get(activeDragIds.value[0]) : undefined,
 )
 const dragPreviewRef = ref<HTMLElement | null>(null)
-const gather = useRowDragGather(rows, tableRef, dragPreviewRef)
+const gather = useDragGather<ContentTableItem>({
+	ownerWindow: () => tableRef.value?.ownerDocument.defaultView ?? window,
+	preview: dragPreviewRef,
+})
 const overlayTarget = computed(() => tableRef.value?.ownerDocument.body ?? 'body')
 
 function canDropOnSection(sectionId: string | null) {
@@ -255,7 +255,27 @@ function handleDragStart(event: DragStartEvent) {
 				),
 			]
 		: [rowId]
-	gather.start(activeDragIds.value, event.operation.position.current)
+	startGather(activeDragIds.value, event.operation.position.current)
+}
+
+function rowElement(rowId: string) {
+	const ownerDocument = tableRef.value?.ownerDocument ?? document
+	return Array.from(ownerDocument.querySelectorAll<HTMLElement>('[data-content-card-item]')).find(
+		(element) => element.dataset.contentCardItem === rowId,
+	)
+}
+
+function startGather(rowIds: string[], pointer: { x: number; y: number }) {
+	gather.start(pointer, () => {
+		if (rowIds.length < 2) return null
+		return {
+			source: rowElement(rowIds[0]),
+			entries: rowIds.slice(1).flatMap((rowId) => {
+				const row = rowsById.value.get(rowId)
+				return row ? [{ key: rowId, data: row, element: rowElement(rowId) }] : []
+			}),
+		}
+	})
 }
 
 function handleDragMove(event: DragMoveEvent) {
@@ -316,7 +336,7 @@ function rowClass(row: ContentTableItem, index: number, isLast: boolean, section
 		<div aria-hidden="true" inert class="pointer-events-none invisible absolute left-0 top-0 w-max">
 			<div v-if="showEnabledFor" ref="enabledForMeasureRef" class="flex w-max flex-col items-start">
 				<span class="flex items-center gap-1.5 whitespace-nowrap font-semibold">
-					{{ formatMessage(messages.enabledFor) }}
+					{{ formatMessage(contentTabMessages.enabledFor) }}
 					<InfoIcon class="size-4 shrink-0" />
 				</span>
 				<ContentEnabledFor
@@ -344,7 +364,7 @@ function rowClass(row: ContentTableItem, index: number, isLast: boolean, section
 			:show-version="separateVersion"
 			:show-actions="hasActionsColumn"
 			:drag-handle="canDrag"
-			:enabled-for-label="formatMessage(messages.enabledFor)"
+			:enabled-for-label="formatMessage(contentTabMessages.enabledFor)"
 			:enabled-for-description="formatMessage(messages.enabledForDescription)"
 			@toggle-all="toggleSelectAll"
 		/>
@@ -477,8 +497,14 @@ function rowClass(row: ContentTableItem, index: number, isLast: boolean, section
 				:items="gather.items.value"
 				:target="gather.target.value"
 				:teleport-to="overlayTarget"
+				:duration="ROW_GATHER_DURATION"
+				:fade-lead="150"
 				@complete="gather.finish()"
-			/>
+			>
+				<template #default="{ item }">
+					<DragPreview :row="item.data" />
+				</template>
+			</DragGather>
 		</DragDropProvider>
 
 		<div

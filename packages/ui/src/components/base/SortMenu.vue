@@ -4,13 +4,12 @@ import {
 	ArrowDownWideNarrowIcon,
 	ArrowUpNarrowWideIcon,
 	ArrowUpZAIcon,
-	ChevronsUpDownIcon,
 	ClockArrowDownIcon,
 	ClockArrowUpIcon,
 } from '@modrinth/assets'
 import { computed } from 'vue'
 
-import { type ButtonMenuOption, TeleportOverflowMenu } from '#ui/components/base/buttons'
+import SelectMenu, { type SelectMenuOption } from '#ui/components/base/SelectMenu.vue'
 import ToolbarTabs, { type ToolbarTab } from '#ui/components/base/tabs/ToolbarTabs.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
@@ -119,32 +118,29 @@ const label = computed(() =>
 	}),
 )
 
-const sortOptions = computed<ButtonMenuOption[]>(() =>
-	props.fields.map((field) => ({
-		id: field.value,
-		label: field.label,
-		selected: field.value === sortMode.value.field,
-		remainOpen: true,
-		action: () => {
-			if (field.value === sortMode.value.field) return
-			sortMode.value = { field: field.value, direction: defaultDirection(field.kind) }
-		},
-	})),
+const fieldOptions = computed<SelectMenuOption<T>[]>(() =>
+	props.fields.map((field) => ({ value: field.value, label: field.label })),
 )
+
+const selectedField = computed<T>({
+	get: () => activeField.value?.value ?? sortMode.value.field,
+	set: (value) => {
+		if (value === sortMode.value.field) return
+		const field = props.fields.find((candidate) => candidate.value === value)
+		if (!field) return
+		sortMode.value = { field: field.value, direction: defaultDirection(field.kind) }
+	},
+})
 </script>
 
 <template>
-	<TeleportOverflowMenu
-		type="base"
-		size="lg"
+	<SelectMenu
+		v-model="selectedField"
+		:options="fieldOptions"
+		:icon="triggerIcon"
 		:label="label"
-		:options="sortOptions"
-		:icon-only="false"
-		animate-width
+		remain-open
 	>
-		<component :is="triggerIcon" aria-hidden="true" />
-		{{ activeField?.label }}
-		<ChevronsUpDownIcon aria-hidden="true" />
 		<template #footer>
 			<div role="separator" class="mb-2 mt-1 h-px bg-surface-5" />
 			<div class="grid">
@@ -168,5 +164,5 @@ const sortOptions = computed<ButtonMenuOption[]>(() =>
 				/>
 			</div>
 		</template>
-	</TeleportOverflowMenu>
+	</SelectMenu>
 </template>

@@ -4,6 +4,7 @@ import {
 	Avatar,
 	Combobox,
 	type ComboboxOption,
+	commonMessages,
 	defineMessages,
 	IconButton,
 	useVIntl,
@@ -33,6 +34,7 @@ const root = ref<HTMLElement | null>(null)
 const query = ref('')
 const debouncedQuery = refDebounced(query, SEARCH_DEBOUNCE_MS)
 const selectedUsers = ref<FriendCacheUser[]>([])
+const comboboxKey = ref(0)
 
 const { data: searchResults, isFetching } = useQuery(
 	computed(() => userSearchQueryOptions(debouncedQuery.value)),
@@ -76,6 +78,7 @@ function send() {
 function reset() {
 	selectedUsers.value = []
 	query.value = ''
+	comboboxKey.value++
 }
 
 function focus() {
@@ -88,10 +91,6 @@ const messages = defineMessages({
 	placeholder: {
 		id: 'friends.add-friend.inline.placeholder',
 		defaultMessage: 'Modrinth username',
-	},
-	searching: {
-		id: 'friends.add-friend.inline.searching',
-		defaultMessage: 'Searching...',
 	},
 	noResults: {
 		id: 'friends.add-friend.inline.no-results',
@@ -112,6 +111,7 @@ const messages = defineMessages({
 	<div ref="root" class="flex flex-col gap-1.5">
 		<div class="flex items-center gap-1.5">
 			<Combobox
+				:key="comboboxKey"
 				class="min-w-0 flex-1"
 				:model-value="undefined"
 				:options="options"
@@ -122,7 +122,9 @@ const messages = defineMessages({
 				:min-search-length-to-open="1"
 				:placeholder="formatMessage(messages.placeholder)"
 				:search-placeholder="formatMessage(messages.placeholder)"
-				:no-options-message="formatMessage(searchSettled ? messages.noResults : messages.searching)"
+				:no-options-message="
+					formatMessage(searchSettled ? messages.noResults : commonMessages.searchingLabel)
+				"
 				:search-spellcheck="false"
 				search-input-size="small"
 				search-input-variant="transparent"

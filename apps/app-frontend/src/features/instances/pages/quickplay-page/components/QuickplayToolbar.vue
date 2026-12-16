@@ -14,6 +14,7 @@ import {
 } from '@modrinth/ui'
 import { computed } from 'vue'
 
+import { quickplayMessages } from '../messages'
 import type { QuickplayTab } from '../types'
 
 const props = defineProps<{
@@ -40,10 +41,6 @@ const messages = defineMessages({
 		id: 'app.instance.worlds.tabs-label',
 		defaultMessage: 'Quickplay types',
 	},
-	serversTab: {
-		id: 'app.instance.worlds.tab.servers',
-		defaultMessage: 'Servers',
-	},
 	worldsTab: {
 		id: 'app.instance.worlds.tab.worlds',
 		defaultMessage: 'Worlds',
@@ -64,22 +61,10 @@ const messages = defineMessages({
 		id: 'app.instance.worlds.search-worlds-placeholder',
 		defaultMessage: 'Search {count, number} worlds...',
 	},
-	addServer: {
-		id: 'app.instance.worlds.add-server',
-		defaultMessage: 'Add server',
-	},
-	browseServers: {
-		id: 'app.instance.worlds.browse-servers',
-		defaultMessage: 'Browse servers',
-	},
-	refreshing: {
-		id: 'app.instance.worlds.refreshing',
-		defaultMessage: 'Refreshing...',
-	},
 })
 
 const tabs = computed<ToolbarTab<QuickplayTab>[]>(() => [
-	{ value: 'servers', label: formatMessage(messages.serversTab) },
+	{ value: 'servers', label: formatMessage(commonMessages.serversLabel) },
 	{ value: 'worlds', label: formatMessage(messages.worldsTab) },
 ])
 
@@ -99,7 +84,7 @@ const searchPlaceholder = computed(() =>
 )
 
 const refreshLabel = computed(() =>
-	formatMessage(props.refreshing ? messages.refreshing : commonMessages.refreshButton),
+	formatMessage(props.refreshing ? commonMessages.refreshingLabel : commonMessages.refreshButton),
 )
 </script>
 
@@ -110,11 +95,11 @@ const refreshLabel = computed(() =>
 			<div v-if="isServersTab && showServerActions" class="ml-auto flex gap-2">
 				<Button type="outlined" size="lg" @click="emit('browseServers')">
 					<CompassIcon aria-hidden="true" />
-					{{ formatMessage(messages.browseServers) }}
+					{{ formatMessage(quickplayMessages.browseServers) }}
 				</Button>
 				<Button type="colored" color="brand" size="lg" @click="emit('addServer', $event)">
 					<PlusIcon aria-hidden="true" />
-					{{ formatMessage(messages.addServer) }}
+					{{ formatMessage(quickplayMessages.addServer) }}
 				</Button>
 			</div>
 		</div>

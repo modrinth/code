@@ -1,8 +1,9 @@
+import { durationMessages } from '@modrinth/ui'
+
 import type { AnalyticsGroupByPreset } from '~/providers/analytics/analytics'
 
 import {
 	analyticsStatCardMessages,
-	analyticsTableMessages,
 	formatAnalyticsGroupByLabel,
 	type FormatMessage,
 } from '../analytics-messages'
@@ -60,8 +61,8 @@ export function formatAnalyticsTableFullPlaytime(
 	const minutes = totalMinutes % 60
 
 	return [
-		formatMessage(analyticsTableMessages.durationDays, { count: days }),
-		formatMessage(analyticsTableMessages.durationHours, { count: hours }),
-		formatMessage(analyticsTableMessages.durationMinutes, { count: minutes }),
+		formatMessage(durationMessages.days, { count: days }),
+		formatMessage(durationMessages.hours, { count: hours }),
+		formatMessage(durationMessages.minutes, { count: minutes }),
 	].join(', ')
 }

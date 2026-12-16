@@ -1,5 +1,5 @@
 <template>
-	<NewModal ref="modal" :header="formatMessage(messages.header)" max-width="500px">
+	<NewModal ref="modal" :header="formatMessage(groupingMessages.deleteGroup)" max-width="500px">
 		<p class="m-0 max-w-[35rem]">
 			{{ formatMessage(messages.description, { name: groupName }) }}
 		</p>
@@ -12,7 +12,7 @@
 				</Button>
 				<Button type="colored" color="red" @click="confirm">
 					<TrashIcon />
-					{{ formatMessage(messages.header) }}
+					{{ formatMessage(groupingMessages.deleteGroup) }}
 				</Button>
 			</div>
 		</template>
@@ -26,7 +26,7 @@ import { ref } from 'vue'
 import { Button } from '#ui/components/base/buttons'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { commonMessages } from '#ui/utils/common-messages'
+import { commonMessages, groupingMessages } from '#ui/utils/common-messages'
 
 const emit = defineEmits<{
 	delete: [groupId: string]
@@ -35,10 +35,6 @@ const emit = defineEmits<{
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	header: {
-		id: 'content.groups.delete-modal.header',
-		defaultMessage: 'Delete group',
-	},
 	description: {
 		id: 'content.groups.delete-description',
 		defaultMessage:

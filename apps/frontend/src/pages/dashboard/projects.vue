@@ -262,57 +262,15 @@
 			:shown="selectedProjects.length > 0"
 			:aria-label="formatMessage(messages.selectionActionBarAriaLabel)"
 			hide-when-modal-open
+			:selected-count="selectedProjects.length"
+			:selected-label="
+				formatMessage(messages.selectedProjectsCount, { count: selectedProjects.length })
+			"
+			@clear="clearProjectSelection()"
 		>
-			<div class="flex items-center gap-0.5">
-				<div
-					class="relative h-8 shrink-0"
-					:style="{ width: `${selectedProjectIconStackWidth}px` }"
-					aria-hidden="true"
-				>
-					<div
-						v-for="(project, index) in visibleSelectedProjects"
-						:key="project.id"
-						v-tooltip="project.title"
-						class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-surface-3 bg-surface-4"
-						:style="{
-							left: `${index * SELECTED_PROJECT_ICON_STACK_OFFSET}px`,
-							zIndex: visibleSelectedProjects.length - index,
-						}"
-					>
-						<img
-							v-if="project.icon_url"
-							:src="project.icon_url"
-							:alt="formatMessage(messages.projectIconAlt, { title: project.title })"
-							class="h-full w-full rounded-lg object-cover"
-						/>
-						<BoxIcon v-else class="h-full w-full text-primary" />
-					</div>
-					<div
-						v-if="selectedProjectOverflowCount > 0"
-						class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
-						:style="{
-							left: `${visibleSelectedProjects.length * SELECTED_PROJECT_ICON_STACK_OFFSET}px`,
-							zIndex: 0,
-						}"
-					>
-						+{{ selectedProjectOverflowCount }}
-					</div>
-				</div>
-
-				<span class="px-3 py-2 text-base font-semibold tabular-nums text-contrast">
-					{{ formatMessage(messages.selectedProjectsCount, { count: selectedProjects.length }) }}
-				</span>
-				<div class="mx-0.5 h-6 w-px bg-surface-5" />
-				<Button
-					v-tooltip="formatMessage(commonMessages.clearButton)"
-					type="quiet"
-					class="!text-primary"
-					@click="clearProjectSelection()"
-				>
-					<XIcon class="cq-show-icon hidden" />
-					<span class="bar-label">{{ formatMessage(commonMessages.clearButton) }}</span>
-				</Button>
-			</div>
+			<template #selection-prefix>
+				<AvatarStack :items="selectedProjectStackItems" />
+			</template>
 
 			<div class="ml-auto flex items-center gap-0.5">
 				<Button
@@ -343,6 +301,7 @@ import {
 	XIcon,
 } from '@modrinth/assets'
 import {
+	AvatarStack,
 	Button,
 	ButtonLink,
 	Checkbox,
@@ -527,7 +486,6 @@ const editLinks = reactive({
 
 const editLinksModal = ref(null)
 const sortCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-const SELECTED_PROJECT_ICON_STACK_OFFSET = 24
 
 const projectTableColumns = computed(() => [
 	{
@@ -607,17 +565,13 @@ const bulkEditableProjects = computed(() =>
 const selectedProjects = computed(() =>
 	projects.value.filter((project) => selectedProjectIds.value.includes(project.id)),
 )
-const visibleSelectedProjects = computed(() => selectedProjects.value.slice(0, 3))
-const selectedProjectOverflowCount = computed(() => Math.max(0, selectedProjects.value.length - 3))
-const selectedProjectIconStackWidth = computed(() => {
-	if (selectedProjects.value.length === 0) return 0
-
-	return (
-		32 +
-		(visibleSelectedProjects.value.length - 1 + (selectedProjectOverflowCount.value > 0 ? 1 : 0)) *
-			SELECTED_PROJECT_ICON_STACK_OFFSET
-	)
-})
+const selectedProjectStackItems = computed(() =>
+	selectedProjects.value.map((project) => ({
+		id: project.id,
+		name: project.title,
+		iconUrl: project.icon_url,
+	})),
+)
 
 const allBulkEditableProjectsSelected = computed(
 	() =>

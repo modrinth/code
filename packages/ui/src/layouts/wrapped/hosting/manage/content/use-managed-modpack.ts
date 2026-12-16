@@ -21,6 +21,7 @@ import {
 } from '#ui/providers'
 import { commonMessages } from '#ui/utils/common-messages'
 
+import { hostingContentMessages } from './messages'
 import type { ContentBusyState } from './use-content-busy-state'
 import type { ContentQueries } from './use-content-queries'
 import { useCurseForgeModpackFiles } from './use-curseforge-modpack-files'
@@ -33,10 +34,6 @@ const messages = defineMessages({
 	failedToLoadModpackContent: {
 		id: 'hosting.content.failed-to-load-modpack-content',
 		defaultMessage: 'Failed to load modpack content',
-	},
-	failedToUpdate: {
-		id: 'hosting.content.failed-to-update',
-		defaultMessage: 'Failed to update',
 	},
 })
 
@@ -165,7 +162,7 @@ export function useManagedModpack({
 				})
 			}
 		} catch (err) {
-			notifyError(formatMessage(messages.failedToUpdate), err)
+			notifyError(formatMessage(hostingContentMessages.failedToUpdate), err)
 		}
 	}
 

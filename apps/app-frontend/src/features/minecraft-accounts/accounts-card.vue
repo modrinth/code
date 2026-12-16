@@ -12,7 +12,7 @@
 	</div>
 	<TeleportOverflowMenu
 		v-else
-		:label="formatMessage(messages.switchAccount)"
+		:label="formatMessage(commonMessages.switchAccountButton)"
 		:options="menuOptions"
 		:icon-only="false"
 		type="quiet"
@@ -49,6 +49,7 @@ import {
 	Avatar,
 	Button,
 	type ButtonMenuOption,
+	commonMessages,
 	defineMessages,
 	injectNotificationManager,
 	TeleportOverflowMenu,
@@ -258,10 +259,6 @@ const messages = defineMessages({
 	removeAccount: {
 		id: 'minecraft-account.remove-account',
 		defaultMessage: 'Remove account',
-	},
-	switchAccount: {
-		id: 'minecraft-account.switch-account',
-		defaultMessage: 'Switch account',
 	},
 	selectAccount: {
 		id: 'minecraft-account.select-account',

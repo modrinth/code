@@ -10,7 +10,7 @@
 		<PageHeaderMetadataItem
 			v-if="serverAddress && !serverPreferences.hideSubdomainLabel"
 			:icon="LinkIcon"
-			:tooltip="formatMessage(messages.copyAddress)"
+			:tooltip="formatMessage(serverAddressMessages.copy)"
 			:action="copyServerAddress"
 		>
 			{{ serverAddress }}
@@ -38,6 +38,7 @@ import Avatar from '#ui/components/base/Avatar.vue'
 import IntlFormatted from '#ui/components/base/IntlFormatted.vue'
 import PageHeaderMetadataItem from '#ui/components/base/page-header/metadata/page-header-metadata-item.vue'
 import TagIcon from '#ui/components/base/TagIcon.vue'
+import { serverAddressMessages } from '#ui/components/servers/messages'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useServerPreferences } from '#ui/composables/server-preferences'
 import { serverDetailQueryOptions } from '#ui/composables/server-queries'
@@ -53,14 +54,6 @@ const props = defineProps<{
 }>()
 
 const messages = defineMessages({
-	copyAddress: {
-		id: 'servers.header.copy-address',
-		defaultMessage: 'Copy server address',
-	},
-	addressCopiedTitle: {
-		id: 'servers.header.address-copied.title',
-		defaultMessage: 'Server address copied',
-	},
 	addressCopiedText: {
 		id: 'servers.header.address-copied.text',
 		defaultMessage: "Your server's address has been copied to your clipboard.",
@@ -92,7 +85,7 @@ function copyServerAddress() {
 
 	void navigator.clipboard.writeText(serverAddress.value)
 	addNotification({
-		title: formatMessage(messages.addressCopiedTitle),
+		title: formatMessage(serverAddressMessages.copied),
 		text: formatMessage(messages.addressCopiedText),
 		type: 'success',
 	})

@@ -2,6 +2,7 @@
 import type { ServerSetupModalHandle } from '@modrinth/ui'
 import {
 	BrowseInstallHeader,
+	browseMessages,
 	BrowsePageLayout,
 	defineMessages,
 	formatProjectTypeSentence,
@@ -32,10 +33,6 @@ const messages = defineMessages({
 	seoTitleWithQuery: {
 		id: 'discover.seo.title-with-query',
 		defaultMessage: 'Search {projectType} | {query}',
-	},
-	projectTypes: {
-		id: 'discover.project-types',
-		defaultMessage: 'Project types',
 	},
 	seoDescription: {
 		id: 'discover.seo.description',
@@ -118,7 +115,7 @@ const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, u
 		v-if="isServerContext"
 		:model-value="String(route.params.type)"
 		:tabs="projectTypeTabs"
-		:label="formatMessage(messages.projectTypes)"
+		:label="formatMessage(browseMessages.projectTypes)"
 		replace
 		class="mt-1 w-fit max-w-full"
 	/>

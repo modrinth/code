@@ -21,6 +21,7 @@ import { computed } from 'vue'
 import type { FriendWithUserData } from '@/helpers/friends.ts'
 
 import FriendStatus from './friend-status.vue'
+import { friendActionMessages } from './messages'
 import { injectFriendProfileCard } from './profile-card-context'
 
 const props = defineProps<{
@@ -41,22 +42,6 @@ const profileLink = computed(() => `/user/${encodeURIComponent(props.friend.user
 const isOnline = computed(() => props.friend.online && props.friend.accepted)
 
 const messages = defineMessages({
-	viewProfile: {
-		id: 'friends.friend.view-profile',
-		defaultMessage: 'View profile',
-	},
-	removeFriend: {
-		id: 'friends.friend.remove-friend',
-		defaultMessage: 'Remove friend',
-	},
-	ignoreRequest: {
-		id: 'friends.friend.ignore-request',
-		defaultMessage: 'Ignore',
-	},
-	cancelRequest: {
-		id: 'friends.friend.cancel-request',
-		defaultMessage: 'Cancel request',
-	},
 	friendsSince: {
 		id: 'friends.profile-card.friends-since',
 		defaultMessage: 'Friends since {date}',
@@ -84,12 +69,7 @@ const messages = defineMessages({
 			<UserAvatar :src="friend.avatar" :alt="friend.username" size="44px" :badge="isOnline" />
 			<div class="flex min-w-0 flex-col gap-0.5">
 				<span class="truncate text-lg font-bold text-contrast">{{ friend.username }}</span>
-				<FriendStatus
-					class="text-secondary"
-					:friend="friend"
-					:incoming="incoming"
-					show-last-seen
-				/>
+				<FriendStatus class="text-secondary" :friend="friend" :incoming="incoming" show-last-seen />
 			</div>
 		</div>
 		<p v-if="friend.bio" class="m-0 mt-3 whitespace-pre-line break-words text-primary">
@@ -117,7 +97,7 @@ const messages = defineMessages({
 				@click="card.close()"
 			>
 				<UserIcon />
-				{{ formatMessage(messages.viewProfile) }}
+				{{ formatMessage(friendActionMessages.viewProfile) }}
 			</ButtonLink>
 			<template v-if="incoming">
 				<IconButton
@@ -130,8 +110,8 @@ const messages = defineMessages({
 					<CheckIcon />
 				</IconButton>
 				<IconButton
-					v-tooltip="formatMessage(messages.ignoreRequest)"
-					:label="formatMessage(messages.ignoreRequest)"
+					v-tooltip="formatMessage(friendActionMessages.ignoreRequest)"
+					:label="formatMessage(friendActionMessages.ignoreRequest)"
 					@click="emit('remove')"
 				>
 					<XIcon />
@@ -139,8 +119,8 @@ const messages = defineMessages({
 			</template>
 			<IconButton
 				v-else-if="friend.accepted"
-				v-tooltip="formatMessage(messages.removeFriend)"
-				:label="formatMessage(messages.removeFriend)"
+				v-tooltip="formatMessage(friendActionMessages.removeFriend)"
+				:label="formatMessage(friendActionMessages.removeFriend)"
 				color="red"
 				type="outlined"
 				@click="emit('remove')"
@@ -149,8 +129,8 @@ const messages = defineMessages({
 			</IconButton>
 			<IconButton
 				v-else
-				v-tooltip="formatMessage(messages.cancelRequest)"
-				:label="formatMessage(messages.cancelRequest)"
+				v-tooltip="formatMessage(friendActionMessages.cancelRequest)"
+				:label="formatMessage(friendActionMessages.cancelRequest)"
 				@click="emit('remove')"
 			>
 				<XIcon />

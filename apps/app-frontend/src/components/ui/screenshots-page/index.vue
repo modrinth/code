@@ -19,7 +19,6 @@ import {
 	MinusIcon,
 	SquarePlusIcon,
 	TrashIcon,
-	XIcon,
 } from '@modrinth/assets'
 import {
 	Avatar,
@@ -29,8 +28,11 @@ import {
 	ConfirmModal,
 	ContextMenu,
 	defineMessages,
+	DragGather,
 	EmptyState,
 	FloatingActionBar,
+	FloatingActionBarDivider,
+	groupingMessages,
 	IconButton,
 	ImageViewerEditor,
 	type ImageViewerEditorSavePayload,
@@ -38,6 +40,7 @@ import {
 	ReadyTransition,
 	type SortMode,
 	useDebugLogger,
+	useDragGather,
 	useFormatDateTime,
 	useReadyState,
 	useScrollViewport,
@@ -79,12 +82,10 @@ import {
 } from '@/helpers/instance'
 import { MAX_INSTANCE_GROUP_NAME_LENGTH } from '@/platform/app-lib/instance-groups/types'
 
-import ScreenshotDragGather from './drag-gather.vue'
 import ScreenshotDragPreview from './drag-preview.vue'
 import ScreenshotGroupSection from './group.vue'
 import ScreenshotToolbar from './toolbar.vue'
-import type { ScreenshotGroupBy, ScreenshotSortField } from './types'
-import { type ActiveScreenshotDrag, useScreenshotDragGather } from './use-screenshot-drag-gather'
+import type { ActiveScreenshotDrag, ScreenshotGroupBy, ScreenshotSortField } from './types'
 
 type LegacyCustomScreenshotGrouping = {
 	groups: ScreenshotGroup[]
@@ -262,9 +263,7 @@ const messages = defineMessages({
 		id: 'app.screenshots.group.all-screenshots',
 		defaultMessage: 'All screenshots',
 	},
-	ungrouped: { id: 'app.screenshots.group.ungrouped', defaultMessage: 'Ungrouped' },
 	editGroup: { id: 'app.screenshots.group.edit', defaultMessage: 'Edit group name' },
-	deleteGroup: { id: 'app.screenshots.group.delete', defaultMessage: 'Delete group' },
 	deleteGroupDescription: {
 		id: 'app.screenshots.group.delete-description',
 		defaultMessage: 'Screenshots in this group will become ungrouped.',
@@ -288,16 +287,7 @@ const messages = defineMessages({
 		id: 'app.screenshots.selection.aria-label',
 		defaultMessage: 'Selected screenshots',
 	},
-	selectedCount: {
-		id: 'app.screenshots.selection.selected-count',
-		defaultMessage: '{count} selected',
-	},
 	exportZip: { id: 'app.screenshots.selection.export-zip', defaultMessage: 'Export ZIP' },
-	newGroup: { id: 'app.screenshots.selection.group', defaultMessage: 'Group' },
-	removeFromGroup: {
-		id: 'app.screenshots.selection.remove-from-group',
-		defaultMessage: 'Ungroup',
-	},
 	zipArchive: { id: 'app.screenshots.selection.zip-archive', defaultMessage: 'ZIP archive' },
 	globalExportFilename: {
 		id: 'app.screenshots.selection.global-export-filename',
@@ -392,7 +382,7 @@ const {
 	updateTarget: updateGatherTarget,
 	clear: clearGather,
 	finish: finishGather,
-} = useScreenshotDragGather(screenshots)
+} = useDragGather<InstanceScreenshot>()
 const isNarrowingResults = computed(() => search.value.trim().length > 0)
 
 const sortSign = computed(() => (sort.value.direction === 'asc' ? 1 : -1))
@@ -488,7 +478,7 @@ const groupedScreenshots = computed((): ScreenshotGroupData[] => {
 		}))
 		groups.push({
 			id: 'custom:ungrouped',
-			title: formatMessage(messages.ungrouped),
+			title: formatMessage(groupingMessages.ungrouped),
 			screenshots: ungroupedScreenshots,
 			customGroupId: null,
 		})
@@ -1290,7 +1280,35 @@ function handleDragStart(event: DragStartEvent) {
 		primarySelectionKey: source.selectionKey,
 		selectionKeys,
 	}
-	startGather(activeDrag.value, event.operation.position.current)
+	startScreenshotGather(activeDrag.value, event.operation.position.current)
+}
+
+function startScreenshotGather(drag: ActiveScreenshotDrag, pointer: { x: number; y: number }) {
+	startGather(pointer, () => {
+		if (drag.selectionKeys.length < 2) return null
+
+		const screenshotCards = Array.from(
+			document.querySelectorAll<HTMLElement>('[data-screenshot-card]'),
+		)
+		const screenshotsByKey = new Map(
+			screenshots.value.map((screenshot) => [getSelectionKey(screenshot), screenshot]),
+		)
+		return {
+			source: screenshotCards.find(
+				(card) => card.dataset.selectionKey === drag.primarySelectionKey,
+			),
+			entries: drag.selectionKeys.flatMap((selectionKey) => {
+				const screenshot = screenshotsByKey.get(selectionKey)
+				if (!screenshot) return []
+				const element = screenshotCards.find(
+					(candidate) =>
+						candidate.dataset.selectionKey === selectionKey &&
+						candidate.getClientRects().length > 0,
+				)
+				return [{ key: selectionKey, data: screenshot, element }]
+			}),
+		}
+	})
 }
 
 function handleDragMove(event: DragMoveEvent) {
@@ -1420,7 +1438,7 @@ onBeforeUnmount(() => {
 	/>
 	<ConfirmModal
 		ref="deleteGroupModal"
-		:title="formatMessage(messages.deleteGroup)"
+		:title="formatMessage(groupingMessages.deleteGroup)"
 		:description="formatMessage(messages.deleteGroupDescription)"
 		:proceed-label="formatMessage(commonMessages.deleteLabel)"
 		:markdown="false"
@@ -1584,28 +1602,24 @@ onBeforeUnmount(() => {
 							@more="showScreenshotOptions"
 						>
 							<template v-if="group.customGroupId" #actions="{ startEditing }">
-								<div
-									class="flex shrink-0 items-center opacity-0 transition-opacity duration-250 group-hover/header:opacity-100 focus-within:opacity-100"
+								<IconButton
+									v-tooltip="formatMessage(messages.editGroup)"
+									:label="formatMessage(messages.editGroup)"
+									type="quiet"
+									size="sm"
+									@click.stop="startEditing"
 								>
-									<IconButton
-										v-tooltip="formatMessage(messages.editGroup)"
-										:label="formatMessage(messages.editGroup)"
-										type="quiet"
-										size="sm"
-										@click.stop="startEditing"
-									>
-										<EditIcon />
-									</IconButton>
-									<IconButton
-										v-tooltip="formatMessage(messages.deleteGroup)"
-										:label="formatMessage(messages.deleteGroup)"
-										type="quiet"
-										size="sm"
-										@click.stop="requestCustomGroupDeletion(group.customGroupId)"
-									>
-										<TrashIcon />
-									</IconButton>
-								</div>
+									<EditIcon />
+								</IconButton>
+								<IconButton
+									v-tooltip="formatMessage(groupingMessages.deleteGroup)"
+									:label="formatMessage(groupingMessages.deleteGroup)"
+									type="quiet"
+									size="sm"
+									@click.stop="requestCustomGroupDeletion(group.customGroupId)"
+								>
+									<TrashIcon />
+								</IconButton>
 							</template>
 						</ScreenshotGroupSection>
 					</div>
@@ -1627,12 +1641,17 @@ onBeforeUnmount(() => {
 					</div>
 				</Teleport>
 			</DragDropProvider>
-			<ScreenshotDragGather
+			<DragGather
 				v-if="gatherItems.length > 0"
 				:items="gatherItems"
 				:target="gatherTarget"
+				match-source-size
 				@complete="finishGather"
-			/>
+			>
+				<template #default="{ item }">
+					<ScreenshotDragPreview :screenshot="item.data" />
+				</template>
+			</DragGather>
 		</ReadyTransition>
 	</div>
 
@@ -1640,41 +1659,29 @@ onBeforeUnmount(() => {
 		:shown="selectionActive"
 		:aria-label="formatMessage(messages.selectionAriaLabel)"
 		hide-when-modal-open
+		:selected-count="selectedKeys.size"
+		:clear-disabled="bulkBusy"
+		@clear="clearSelection()"
 	>
-		<div class="flex items-center gap-0.5">
-			<span class="px-4 py-2.5 text-base font-semibold tabular-nums text-contrast">
-				{{ formatMessage(messages.selectedCount, { count: selectedKeys.size }) }}
-			</span>
-			<div class="mx-1 h-6 w-px bg-surface-5" />
-			<Button
-				v-tooltip="formatMessage(commonMessages.clearButton)"
-				type="quiet"
-				:disabled="bulkBusy"
-				@click="clearSelection"
-			>
-				<XIcon class="hidden cq-show-icon" />
-				<span class="bar-label">{{ formatMessage(commonMessages.clearButton) }}</span>
-			</Button>
-		</div>
 		<div class="ml-auto flex items-center gap-0.5">
 			<Button
-				v-tooltip="formatMessage(messages.newGroup)"
+				v-tooltip="formatMessage(groupingMessages.group)"
 				type="quiet"
 				:disabled="bulkBusy"
 				@click="createCustomGroup"
 			>
 				<SquarePlusIcon />
-				<span class="bar-label">{{ formatMessage(messages.newGroup) }}</span>
+				<span class="bar-label">{{ formatMessage(groupingMessages.group) }}</span>
 			</Button>
 			<Button
 				v-if="selectedGroupedScreenshots.length > 0"
-				v-tooltip="formatMessage(messages.removeFromGroup)"
+				v-tooltip="formatMessage(groupingMessages.ungroup)"
 				type="quiet"
 				:disabled="bulkBusy"
 				@click="removeSelectedScreenshotsFromGroups"
 			>
 				<MinusIcon />
-				<span class="bar-label">{{ formatMessage(messages.removeFromGroup) }}</span>
+				<span class="bar-label">{{ formatMessage(groupingMessages.ungroup) }}</span>
 			</Button>
 			<Button
 				v-tooltip="formatMessage(messages.exportZip)"
@@ -1685,7 +1692,7 @@ onBeforeUnmount(() => {
 				<FileArchiveIcon />
 				<span class="bar-label">{{ formatMessage(messages.exportZip) }}</span>
 			</Button>
-			<div class="mx-1 h-6 w-px bg-surface-5" />
+			<FloatingActionBarDivider />
 			<Button
 				v-tooltip="formatMessage(commonMessages.deleteLabel)"
 				type="quiet"

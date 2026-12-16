@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { LibraryIcon, PlusIcon, StarIcon, UserPlusIcon } from '@modrinth/assets'
-import { Button, ContextMenu, defineMessages, EmptyState, useVIntl } from '@modrinth/ui'
+import {
+	Button,
+	commonMessages,
+	ContextMenu,
+	defineMessages,
+	EmptyState,
+	useVIntl,
+} from '@modrinth/ui'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
 
@@ -69,10 +76,6 @@ const messages = defineMessages({
 	emptyAvailableDescription: {
 		id: 'app.library.empty.available.description',
 		defaultMessage: "Any shared instances that aren't installed on this device will appear here.",
-	},
-	newInstance: {
-		id: 'app.library.context-menu.create-instance',
-		defaultMessage: 'New instance',
 	},
 })
 
@@ -287,7 +290,7 @@ function handleToggleInstance(groupId: string, instanceId: string, shiftKey: boo
 							@click="instanceCreation.showCreationModal()"
 						>
 							<PlusIcon aria-hidden="true" />
-							{{ formatMessage(messages.newInstance) }}
+							{{ formatMessage(commonMessages.newInstanceButton) }}
 						</Button>
 					</template>
 				</EmptyState>

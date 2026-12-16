@@ -896,15 +896,17 @@ const CHIP_TRANSITION_DURATION = 200
 const CHIP_TRANSITION_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
 
 function animateChip(element: Element, entering: boolean, done: () => void) {
+	const view = element.ownerDocument.defaultView
 	if (
-		!(element instanceof HTMLElement) ||
-		window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		!view ||
+		!(element instanceof view.HTMLElement) ||
+		view.matchMedia('(prefers-reduced-motion: reduce)').matches
 	) {
 		done()
 		return
 	}
 
-	const gap = parseFloat(getComputedStyle(element.parentElement ?? element).columnGap) || 0
+	const gap = parseFloat(view.getComputedStyle(element.parentElement ?? element).columnGap) || 0
 	const width = element.getBoundingClientRect().width
 	const shown = { width: `${width}px`, marginRight: '0px', opacity: 1, transform: 'translateX(0)' }
 	const hidden = {

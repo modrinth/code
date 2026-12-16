@@ -76,8 +76,15 @@ export function useContentGroupMutations<G extends ContentGroupRecord>(
 	const create = useMutation({
 		mutationKey,
 		networkMode,
-		mutationFn: ({ type, name, itemKeys }: { type: ContentType; name: string; itemKeys: string[] }) =>
-			api.create(type, name, itemKeys),
+		mutationFn: ({
+			type,
+			name,
+			itemKeys,
+		}: {
+			type: ContentType
+			name: string
+			itemKeys: string[]
+		}) => api.create(type, name, itemKeys),
 		onSuccess: (group, { itemKeys }) => options.onCreated(cache, group, itemKeys),
 		onError: (error) => fail(error),
 		onSettled: settle,
@@ -86,8 +93,7 @@ export function useContentGroupMutations<G extends ContentGroupRecord>(
 	const rename = useMutation({
 		mutationKey,
 		networkMode,
-		mutationFn: ({ groupId, name }: { groupId: string; name: string }) =>
-			api.rename(groupId, name),
+		mutationFn: ({ groupId, name }: { groupId: string; name: string }) => api.rename(groupId, name),
 		onMutate: async ({ groupId, name }) => {
 			const rollback = await cache.snapshot()
 			cache.update((groups) =>

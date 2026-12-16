@@ -13,6 +13,7 @@
 				:project="data"
 				:tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
 				:project-v3="projectV3"
+				variant="browse"
 				class="project-sidebar-section"
 			/>
 			<ProjectSidebarServerInfo
@@ -31,9 +32,10 @@
 				link-target="_blank"
 				:project="data"
 				:project-v3="projectV3"
+				variant="browse"
 				class="project-sidebar-section"
 			/>
-			<ProjectSidebarTags :project="data" class="project-sidebar-section" />
+			<ProjectSidebarTags :project="data" variant="browse" class="project-sidebar-section" />
 			<ProjectSidebarCreators
 				:organization="organization"
 				:members="members"
@@ -41,6 +43,7 @@
 				:user-link="(username) => `/user/${encodeURIComponent(username)}`"
 				link-target="_blank"
 				:user-link-target="null"
+				variant="browse"
 				class="project-sidebar-section"
 			/>
 			<ProjectSidebarDetails
@@ -49,6 +52,7 @@
 				:link-target="`_blank`"
 				:hide-license="isServerProject"
 				:show-followers="isServerProject"
+				variant="browse"
 				class="project-sidebar-section"
 			/>
 		</Teleport>
@@ -1149,6 +1153,10 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 }
 
 .project-sidebar-section {
-	@apply p-4 flex flex-col gap-2 border-0 border-b border-[--brand-gradient-border];
+	@apply mx-4 py-4;
+}
+
+.project-sidebar-section + .project-sidebar-section {
+	@apply border-0 border-t border-surface-5;
 }
 </style>

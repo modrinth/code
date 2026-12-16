@@ -8,14 +8,15 @@ import type {
 	DropdownFilterBarQuickFilter,
 } from '#ui/components/base/DropdownFilterBar.vue'
 import {
+	environmentFilterMessages,
 	type EnvironmentFilterValue,
 	getEnvironmentFilterValue,
 } from '#ui/components/project/settings/environment/environments'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { contentTabMessages } from '#ui/layouts/shared/content-tab/messages'
 import { formatCategory, loaderMessages } from '#ui/utils/tag-messages'
 
 import type { ContentItem } from '../types'
-import { environmentMessages } from './content-derived-groups'
 import { getContentWarningType } from './content-filtering'
 
 export type ContentMetadataFilterValue = Record<string, string[]>
@@ -77,10 +78,6 @@ const messages = defineMessages({
 	environment: {
 		id: 'content.metadata-filter.environment',
 		defaultMessage: 'Environment',
-	},
-	enabledFor: {
-		id: 'content.enabled-for.label',
-		defaultMessage: 'Enabled for',
 	},
 	serverOnly: {
 		id: 'content.enabled-for.server-only-filter',
@@ -184,7 +181,7 @@ export function useContentMetadataFilters(
 	}
 
 	function getEnvironmentFilterLabel(value: EnvironmentFilterValue) {
-		return formatMessage(environmentMessages[value])
+		return formatMessage(environmentFilterMessages[value])
 	}
 
 	function categoriesOf(item: ContentItem) {
@@ -201,7 +198,7 @@ export function useContentMetadataFilters(
 		config?.showEnabledFor
 			? {
 					key: 'enabled_for',
-					label: formatMessage(messages.enabledFor),
+					label: formatMessage(contentTabMessages.enabledFor),
 					options: [
 						option('server_only', formatMessage(messages.serverOnly)),
 						option('player_only', formatMessage(messages.playerOnly)),

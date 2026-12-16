@@ -221,26 +221,14 @@
 					v-model="selectedGameVersion"
 					class="max-w-72"
 					:options="gameVersionOptions"
-					:no-options-message="formatMessage(messages.noVersionsAvailable)"
+					:no-options-message="formatMessage(commonMessages.noVersionsAvailableLabel)"
 					searchable
 					sync-with-selection
 					:placeholder="formatMessage(messages.gameVersionPlaceholder)"
-					:search-placeholder="formatMessage(messages.gameVersionSearchPlaceholder)"
+					:search-placeholder="formatMessage(commonMessages.searchGameVersionPlaceholder)"
 				>
 					<template v-if="hasReleaseData" #dropdown-footer>
-						<button
-							class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
-							@mousedown.prevent
-							@click="showSnapshots = !showSnapshots"
-						>
-							<EyeOffIcon v-if="showSnapshots" class="size-4" />
-							<EyeIcon v-else class="size-4" />
-							{{
-								showSnapshots
-									? formatMessage(commonMessages.hideSnapshotsButton)
-									: formatMessage(commonMessages.showAllVersionsButton)
-							}}
-						</button>
+						<ComboboxSnapshotToggle v-model="showSnapshots" />
 					</template>
 				</Combobox>
 			</div>
@@ -300,6 +288,7 @@ import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
+import ComboboxSnapshotToggle from '#ui/components/base/ComboboxSnapshotToggle.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
 import LoadingIndicator from '#ui/components/base/LoadingIndicator.vue'
 import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
@@ -384,14 +373,6 @@ const messages = defineMessages({
 	gameVersionPlaceholder: {
 		id: 'instances.content-install.game-version-placeholder',
 		defaultMessage: 'Select game version',
-	},
-	gameVersionSearchPlaceholder: {
-		id: 'instances.content-install.game-version-search-placeholder',
-		defaultMessage: 'Search game version...',
-	},
-	noVersionsAvailable: {
-		id: 'instances.content-install.no-versions-available',
-		defaultMessage: 'No versions available',
 	},
 	compatibleCount: {
 		id: 'instances.content-install.compatible-count',

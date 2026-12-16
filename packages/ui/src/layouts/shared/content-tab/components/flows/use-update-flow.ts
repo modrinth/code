@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref, shallowRef } from 'vue'
 
 import { useDebugLogger } from '#ui/composables/debug-logger'
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { useVIntl } from '#ui/composables/i18n'
 import { injectModrinthClient } from '#ui/providers/api-client'
 import { injectNotificationManager } from '#ui/providers/web-notifications'
 import { commonMessages } from '#ui/utils/common-messages'
@@ -20,17 +20,6 @@ type Version = Labrinth.Versions.v2.Version
 type UpdateTarget =
 	| { kind: 'item'; item: ContentItem }
 	| { kind: 'modpack'; update: ManagedContentUpdate }
-
-const messages = defineMessages({
-	failedToLoadVersions: {
-		id: 'content.update-flow.failed-to-load-versions',
-		defaultMessage: 'Failed to load versions',
-	},
-	failedToLoadChangelog: {
-		id: 'content.update-flow.failed-to-load-changelog',
-		defaultMessage: 'Failed to load changelog',
-	},
-})
 
 function sortByPublished(versions: Version[]) {
 	return [...versions].sort((a, b) => Date.parse(b.date_published) - Date.parse(a.date_published))
@@ -142,7 +131,8 @@ export function useUpdateFlow(ctx: ContentManagerContext) {
 		try {
 			loaded = sortByPublished(await loadVersions())
 		} catch (error) {
-			if (isActive(requestId)) notifyError(formatMessage(messages.failedToLoadVersions), error)
+			if (isActive(requestId))
+				notifyError(formatMessage(commonMessages.failedToLoadVersionsLabel), error)
 		}
 		if (
 			initialVersionId &&
@@ -208,7 +198,7 @@ export function useUpdateFlow(ctx: ContentManagerContext) {
 			if (isActive(requestId)) versions.value = mergeVersion(versions.value, fullVersion)
 		} catch (error) {
 			if (showLoading && isActive(requestId)) {
-				notifyError(formatMessage(messages.failedToLoadChangelog), error)
+				notifyError(formatMessage(commonMessages.failedToLoadChangelogLabel), error)
 			}
 		} finally {
 			if (showLoading && isActive(requestId)) loadingChangelog.value = false

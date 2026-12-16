@@ -27,10 +27,6 @@ const messages = defineMessages({
 		id: 'content.page-layout.failed-to-load-updates',
 		defaultMessage: 'Failed to load available updates',
 	},
-	failedToLoadChangelog: {
-		id: 'content.page-layout.failed-to-load-changelog',
-		defaultMessage: 'Failed to load changelog',
-	},
 })
 
 export function useUpdateAllFlow(
@@ -60,7 +56,9 @@ export function useUpdateAllFlow(
 		const batches = await Promise.all(
 			getRecommendedVersionBatches(items).map(async (batch) => {
 				try {
-					return await queryClient.fetchQuery(contentVersionQueryOptions.versionBatch(batch, client))
+					return await queryClient.fetchQuery(
+						contentVersionQueryOptions.versionBatch(batch, client),
+					)
 				} catch {
 					return []
 				}
@@ -181,7 +179,7 @@ export function useUpdateAllFlow(
 		} catch (error) {
 			addNotification({
 				type: 'error',
-				title: formatMessage(messages.failedToLoadChangelog),
+				title: formatMessage(commonMessages.failedToLoadChangelogLabel),
 				text: error instanceof Error ? error.message : undefined,
 			})
 		} finally {

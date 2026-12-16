@@ -34,6 +34,7 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vu
 
 import EarsModIcon from '@/assets/skins/ears-mod.png'
 import EditSkinModal from '@/components/ui/skin/EditSkinModal.vue'
+import { skinMessages } from '@/components/ui/skin/messages'
 import VirtualSkinSectionList from '@/components/ui/skin/VirtualSkinSectionList.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
@@ -210,10 +211,6 @@ const messages = defineMessages({
 	signInButton: {
 		id: 'app.skins.sign-in.button',
 		defaultMessage: 'Sign in to Microsoft',
-	},
-	newSkinButton: {
-		id: 'app.skins.new-skin-button',
-		defaultMessage: 'Add skin',
 	},
 	searchPlaceholder: {
 		id: 'app.skins.search-placeholder',
@@ -1159,7 +1156,7 @@ await loadSkins()
 					@click="openAddSkinFileBrowser"
 				>
 					<PlusIcon aria-hidden="true" />
-					{{ formatMessage(messages.newSkinButton) }}
+					{{ formatMessage(skinMessages.addSkin) }}
 				</Button>
 			</div>
 			<VirtualSkinSectionList

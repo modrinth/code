@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { CheckIcon, EyeIcon, EyeOffIcon, XIcon } from '@modrinth/assets'
+import { CheckIcon, XIcon } from '@modrinth/assets'
 import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
+import ComboboxSnapshotToggle from '#ui/components/base/ComboboxSnapshotToggle.vue'
 import ScrollFade from '#ui/components/base/ScrollFade.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
@@ -34,18 +35,6 @@ const messages = defineMessages({
 	more: {
 		id: 'browse.filters.more',
 		defaultMessage: 'More',
-	},
-	less: {
-		id: 'browse.filters.less',
-		defaultMessage: 'Less',
-	},
-	searchPlaceholder: {
-		id: 'browse.filters.search-placeholder',
-		defaultMessage: 'Search...',
-	},
-	noResults: {
-		id: 'browse.filters.no-results',
-		defaultMessage: 'No results found',
 	},
 	remove: {
 		id: 'browse.filters.remove',
@@ -295,31 +284,16 @@ function onOptionClick(optionId: string, event: MouseEvent) {
 			:show-chevron="false"
 			search-input-size="small"
 			:min-search-length-to-open="1"
-			:placeholder="formatMessage(messages.searchPlaceholder)"
-			:search-placeholder="formatMessage(messages.searchPlaceholder)"
-			:no-options-message="formatMessage(messages.noResults)"
+			:placeholder="formatMessage(commonMessages.searchPlaceholder)"
+			:search-placeholder="formatMessage(commonMessages.searchPlaceholder)"
+			:no-options-message="formatMessage(commonMessages.noResultsFoundLabel)"
 			:search-input-attrs="{ 'aria-label': type.formatted_name }"
 			searchable
 			show-search-icon
 			@select="toggle($event.value)"
 		>
 			<template v-if="hasExtraOptions" #dropdown-footer>
-				<button
-					type="button"
-					class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-solid border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
-					@mousedown.prevent
-					@click="showAllSearchOptions = !showAllSearchOptions"
-				>
-					<EyeOffIcon v-if="showAllSearchOptions" class="size-4" aria-hidden="true" />
-					<EyeIcon v-else class="size-4" aria-hidden="true" />
-					{{
-						formatMessage(
-							showAllSearchOptions
-								? commonMessages.hideSnapshotsButton
-								: commonMessages.showAllVersionsButton,
-						)
-					}}
-				</button>
+				<ComboboxSnapshotToggle v-model="showAllSearchOptions" />
 			</template>
 		</Combobox>
 
@@ -373,7 +347,7 @@ function onOptionClick(optionId: string, event: MouseEvent) {
 				<div class="-mx-1 -mb-1 min-h-0 overflow-hidden px-1 pb-1">
 					<div class="pt-2">
 						<button type="button" :class="TOGGLE_CLASS" aria-expanded="true" @click="collapse">
-							{{ formatMessage(messages.less) }}
+							{{ formatMessage(commonMessages.showLessButton) }}
 						</button>
 					</div>
 				</div>

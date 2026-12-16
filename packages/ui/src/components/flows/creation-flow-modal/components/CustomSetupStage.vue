@@ -125,28 +125,16 @@
 				:no-options-message="
 					gameVersionsLoading
 						? formatMessage(commonMessages.loadingLabel)
-						: formatMessage(messages.noVersionsAvailable)
+						: formatMessage(commonMessages.noVersionsAvailableLabel)
 				"
 				searchable
 				sync-with-selection
 				:placeholder="formatMessage(messages.selectGameVersion)"
-				:search-placeholder="formatMessage(messages.searchGameVersion)"
+				:search-placeholder="formatMessage(commonMessages.searchGameVersionPlaceholder)"
 				@option-hover="handleGameVersionHover"
 			>
 				<template v-if="ctx.showSnapshotToggle" #dropdown-footer>
-					<button
-						class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
-						@mousedown.prevent
-						@click="ctx.showSnapshots.value = !ctx.showSnapshots.value"
-					>
-						<EyeOffIcon v-if="ctx.showSnapshots.value" class="size-4" />
-						<EyeIcon v-else class="size-4" />
-						{{
-							ctx.showSnapshots.value
-								? formatMessage(commonMessages.hideSnapshotsButton)
-								: formatMessage(commonMessages.showAllVersionsButton)
-						}}
-					</button>
+					<ComboboxSnapshotToggle v-model="ctx.showSnapshots.value" />
 				</template>
 			</Combobox>
 		</div>
@@ -176,7 +164,7 @@
 							:no-options-message="
 								loaderVersionsLoading
 									? formatMessage(commonMessages.loadingLabel)
-									: formatMessage(messages.noVersionsAvailable)
+									: formatMessage(commonMessages.noVersionsAvailableLabel)
 							"
 							searchable
 							sync-with-selection
@@ -221,7 +209,7 @@
 
 <script setup lang="ts">
 import type { Paper } from '@modrinth/api-client'
-import { EyeIcon, EyeOffIcon, LockIcon } from '@modrinth/assets'
+import { LockIcon } from '@modrinth/assets'
 import { commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 
@@ -233,6 +221,7 @@ import Avatar from '../../../base/Avatar.vue'
 import BulletDivider from '../../../base/BulletDivider.vue'
 import Collapsible from '../../../base/Collapsible.vue'
 import Combobox, { type ComboboxOption } from '../../../base/Combobox.vue'
+import ComboboxSnapshotToggle from '../../../base/ComboboxSnapshotToggle.vue'
 import Input from '../../../base/inputs/Input.vue'
 import InstanceIconPicker from '../../../base/InstanceIconPicker.vue'
 import PaperChannelBadge from '../../../base/PaperChannelBadge.vue'
@@ -275,17 +264,9 @@ const messages = defineMessages({
 		id: 'creation-flow.modal.custom-setup.content-loader.locked',
 		defaultMessage: 'This {projectType} is only available for {loader}',
 	},
-	noVersionsAvailable: {
-		id: 'creation-flow.modal.custom-setup.options.no-versions-available',
-		defaultMessage: 'No versions available',
-	},
 	selectGameVersion: {
 		id: 'creation-flow.modal.custom-setup.game-version.placeholder',
 		defaultMessage: 'Select game version',
-	},
-	searchGameVersion: {
-		id: 'creation-flow.modal.custom-setup.game-version.search-placeholder',
-		defaultMessage: 'Search game version...',
 	},
 	buildNumberLabel: {
 		id: 'creation-flow.modal.custom-setup.build-number.label',

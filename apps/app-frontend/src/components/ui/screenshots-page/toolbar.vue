@@ -3,6 +3,7 @@ import { SquarePlusIcon } from '@modrinth/assets'
 import {
 	Button,
 	defineMessages,
+	groupingMessages,
 	GroupMenu,
 	type GroupOption,
 	ListToolbar,
@@ -36,17 +37,15 @@ const messages = defineMessages({
 		id: 'app.screenshots.search.placeholder',
 		defaultMessage: 'Search {count, plural, one {# screenshot} other {# screenshots}}...',
 	},
-	newGroup: { id: 'app.screenshots.group.new', defaultMessage: 'New group' },
 	sortDate: { id: 'app.screenshots.sort.date', defaultMessage: 'Date taken' },
 	sortName: { id: 'app.screenshots.sort.name', defaultMessage: 'Name' },
 	groupCustom: { id: 'app.screenshots.group.custom', defaultMessage: 'Custom group' },
 	groupInstance: { id: 'app.screenshots.group.instance', defaultMessage: 'Instance' },
 	groupDate: { id: 'app.screenshots.group.date', defaultMessage: 'Date' },
-	groupNone: { id: 'app.screenshots.group.none', defaultMessage: 'No grouping' },
 })
 
 const groupLabels = {
-	none: messages.groupNone,
+	none: groupingMessages.noGrouping,
 	custom: messages.groupCustom,
 	instance: messages.groupInstance,
 	date: messages.groupDate,
@@ -82,7 +81,7 @@ const searchPlaceholder = computed(() =>
 				@click="emit('newGroup')"
 			>
 				<SquarePlusIcon aria-hidden="true" />
-				{{ formatMessage(messages.newGroup) }}
+				{{ formatMessage(groupingMessages.newGroup) }}
 			</Button>
 		</div>
 		<ListToolbar

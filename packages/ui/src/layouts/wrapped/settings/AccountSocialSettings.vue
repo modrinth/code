@@ -103,26 +103,8 @@
 				</ul>
 			</div>
 
-			<div class="card-surface relative overflow-hidden bg-transparent shadow-none">
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-3"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-3"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showTopFade"
-						class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-3 bg-gradient-to-b from-bg-raised to-transparent"
-					/>
-				</Transition>
-
-				<div
-					ref="blockedUsersTable"
-					class="max-h-[20.5rem] overflow-y-auto"
-					@scroll="checkScrollState"
-				>
+			<div class="card-surface overflow-hidden bg-transparent shadow-none">
+				<ScrollFade class="max-h-[20.5rem]" size="0.75rem">
 					<Table
 						class="!rounded-none !border-0 shadow-none"
 						:columns="columns"
@@ -189,21 +171,7 @@
 							</div>
 						</template>
 					</Table>
-				</div>
-
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-3"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-3"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showBottomFade"
-						class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-3 bg-gradient-to-t from-bg-raised to-transparent"
-					/>
-				</Transition>
+				</ScrollFade>
 			</div>
 		</section>
 	</div>
@@ -219,9 +187,10 @@ import { computed, type Ref, ref, watch } from 'vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button } from '#ui/components/base/buttons'
 import EmptyState from '#ui/components/base/EmptyState.vue'
+import ScrollFade from '#ui/components/base/ScrollFade.vue'
 import Table, { type TableColumn } from '#ui/components/base/Table.vue'
 import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
-import { defineMessages, useScrollIndicator, useVIntl } from '#ui/composables'
+import { defineMessages, useVIntl } from '#ui/composables'
 import { injectAuth, injectNotificationManager, injectUserPreferences } from '#ui/providers'
 import { commonMessages } from '#ui/utils'
 
@@ -250,7 +219,6 @@ const {
 } = injectUserPreferences()
 const queryClient = useQueryClient()
 const { formatMessage } = useVIntl()
-const blockedUsersTable = ref<HTMLElement | null>(null)
 const unblockingUserId = ref<string | null>(null)
 const saving = ref(false)
 const friendPrivacy = ref<FriendPrivacy>('everyone')
@@ -268,7 +236,6 @@ const preferenceControlsTooltip = computed(() => {
 	if (saving.value || preferencesUpdating.value) return formatMessage(messages.savingPreferences)
 	return formatMessage(messages.preferencesUnavailable)
 })
-const { showTopFade, showBottomFade, checkScrollState } = useScrollIndicator(blockedUsersTable)
 
 function formatInteractionSource(source: FriendPrivacy | InvitePrivacy | ActivityPrivacy): string {
 	switch (source) {

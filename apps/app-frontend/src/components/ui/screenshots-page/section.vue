@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import { DropdownIcon } from '@modrinth/assets'
-import {
-	Accordion,
-	commonMessages,
-	defineMessages,
-	InlineEditableText,
-	TagItem,
-	useDebugLogger,
-	useVIntl,
-} from '@modrinth/ui'
+import { Accordion, CollapsibleGroupHeader, useDebugLogger } from '@modrinth/ui'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = withDefaults(
@@ -37,15 +28,9 @@ const emit = defineEmits<{
 	(e: 'update:collapsed', collapsed: boolean): void
 }>()
 
-const { formatMessage } = useVIntl()
 const debugLayout = useDebugLogger('Screenshots:Section')
 const accordion = ref<InstanceType<typeof Accordion>>()
-const titleInput = ref<InstanceType<typeof InlineEditableText>>()
-const titleModel = ref(props.title)
-const messages = defineMessages({
-	collapse: { id: 'app.screenshots.group.collapse', defaultMessage: 'Collapse group' },
-	expand: { id: 'app.screenshots.group.expand', defaultMessage: 'Expand group' },
-})
+const header = ref<InstanceType<typeof CollapsibleGroupHeader>>()
 
 function toggle() {
 	debugLayout('toggle requested', {
@@ -86,15 +71,8 @@ onBeforeUnmount(() => {
 
 async function startTitleEditing() {
 	if (!props.editable) return
-	await titleInput.value?.startEditing()
+	await header.value?.startEditing()
 }
-
-watch(
-	() => props.title,
-	(title) => {
-		titleModel.value = title
-	},
-)
 
 watch(
 	() => props.startEditing,
@@ -109,49 +87,22 @@ watch(
 
 <template>
 	<section class="flex w-full flex-col">
-		<div
+		<CollapsibleGroupHeader
 			v-if="!hideHeader"
-			class="group/header flex h-10 w-full items-center gap-2 border-0 border-b border-b-surface-5"
+			ref="header"
+			:title="title"
+			:count="count"
+			:open="accordion?.isOpen"
+			:editable="editable"
+			:max-title-length="maxTitleLength"
+			:validate-title="validateTitle"
+			:on-title-change="onTitleChange"
+			@toggle="toggle"
 		>
-			<div class="group/open-target flex min-w-0 cursor-pointer items-center gap-2" @click="toggle">
-				<button
-					type="button"
-					class="flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0"
-					:aria-expanded="accordion?.isOpen"
-					:aria-label="formatMessage(accordion?.isOpen ? messages.collapse : messages.expand)"
-					@click.stop="toggle"
-				>
-					<DropdownIcon
-						class="size-5 shrink-0 text-secondary transition-all duration-300 group-hover/open-target:text-primary"
-						:class="{ 'rotate-180': accordion?.isOpen }"
-					/>
-				</button>
-				<InlineEditableText
-					v-if="editable"
-					ref="titleInput"
-					v-model="titleModel"
-					activation-mode="manual"
-					class="!h-10 select-none text-base font-semibold text-primary group-hover/open-target:text-contrast"
-					:edit-label="formatMessage(commonMessages.renameButton)"
-					max-width="24rem"
-					icon-text-class="select-none"
-					:max-length="maxTitleLength"
-					:validate="validateTitle"
-					:on-change="onTitleChange"
-				/>
-				<span
-					v-else
-					class="select-none truncate text-base font-semibold text-primary group-hover/open-target:text-contrast"
-				>
-					{{ title }}
-				</span>
-				<TagItem v-if="count" class="shrink-0 border-surface-3 bg-surface-2">
-					{{ count }}
-				</TagItem>
-			</div>
-			<div class="min-w-0 flex-1" />
-			<slot name="actions" :start-editing="startTitleEditing" />
-		</div>
+			<template v-if="$slots.actions" #actions="{ startEditing: startHeaderEditing }">
+				<slot name="actions" :start-editing="startHeaderEditing" />
+			</template>
+		</CollapsibleGroupHeader>
 		<Accordion
 			ref="accordion"
 			:open-by-default="hideHeader || !props.collapsed"

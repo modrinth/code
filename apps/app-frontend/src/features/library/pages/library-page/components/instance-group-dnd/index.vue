@@ -7,12 +7,13 @@ import {
 	DragOverlay,
 	type DragStartEvent,
 } from '@dnd-kit/vue'
+import { DragGather, DragPreviewStack, useDragGather } from '@modrinth/ui'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
+import type { GameInstance } from '@/helpers/types'
+
 import { injectInstanceGroupDrag, injectLibraryView } from '../../library-context'
-import DragGather from './drag-gather.vue'
-import DragPreview from './drag-preview.vue'
-import { useInstanceDragGather } from './use-instance-drag-gather'
+import InstanceCardView from '../InstanceCardView.vue'
 
 type InstanceDragData = {
 	instanceId: string
@@ -60,7 +61,7 @@ const {
 	updateTarget: updateGatherTarget,
 	clear: clearGather,
 	finish: finishGather,
-} = useInstanceDragGather(instances)
+} = useDragGather<GameInstance>()
 
 const instanceGroupDragStatusPopover = ref<HTMLElement>()
 let statusPopoverFrame: number | undefined
@@ -153,7 +154,36 @@ function handleDragStart(event: DragStartEvent) {
 		pointer,
 		isAltKeyPressed(event.nativeEvent),
 	)
-	startGather(activeInstanceGroupDrag.value, sourceData, pointer)
+	startInstanceGather(sourceData, pointer)
+}
+
+function startInstanceGather(source: InstanceDragData, pointer: { x: number; y: number }) {
+	startGather(pointer, () => {
+		const drag = activeInstanceGroupDrag.value
+		if (!drag || drag.instances.length < 2) return null
+
+		const instanceCards = Array.from(
+			document.querySelectorAll<HTMLElement>('[data-library-instance-card]'),
+		)
+		return {
+			source: instanceCards.find(
+				(card) =>
+					card.dataset.instanceId === source.instanceId &&
+					card.dataset.instanceGroup === source.fromGroup,
+			),
+			entries: drag.instances.flatMap(({ instanceId, groupId }) => {
+				const instance = instances.value.find((candidate) => candidate.id === instanceId)
+				if (!instance) return []
+				const matchingCards = instanceCards.filter(
+					(card) => card.dataset.instanceId === instanceId && card.getClientRects().length > 0,
+				)
+				const element =
+					matchingCards.find((candidate) => candidate.dataset.instanceGroup === groupId) ??
+					matchingCards[0]
+				return [{ key: instance.id, data: instance, element }]
+			}),
+		}
+	})
 }
 
 function handleDragMove(event: DragMoveEvent) {
@@ -205,7 +235,13 @@ async function handleDragEnd(event: DragEndEvent) {
 						class="w-full transition-all duration-150 ease-out"
 						:class="isGathering ? 'scale-[0.975]' : 'scale-100'"
 					>
-						<DragPreview :instance="draggedInstance" :count="draggedInstances.length" />
+						<DragPreviewStack
+							:count="draggedInstances.length"
+							rounded="rounded-[20px]"
+							class="w-full"
+						>
+							<InstanceCardView :instance="draggedInstance" class="opacity-90 shadow-lg" />
+						</DragPreviewStack>
 					</div>
 				</DragOverlay>
 			</div>
@@ -215,8 +251,15 @@ async function handleDragEnd(event: DragEndEvent) {
 		v-if="gatherItems.length > 0"
 		:items="gatherItems"
 		:target="gatherTarget"
+		match-source-size
 		@complete="finishGather"
-	/>
+	>
+		<template #default="{ item }">
+			<DragPreviewStack rounded="rounded-[20px]" class="w-full">
+				<InstanceCardView :instance="item.data" class="opacity-90 shadow-lg" />
+			</DragPreviewStack>
+		</template>
+	</DragGather>
 	<Teleport to="body">
 		<div
 			ref="instanceGroupDragStatusPopover"

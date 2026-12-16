@@ -7,7 +7,7 @@ import Checkbox from '#ui/components/base/Checkbox.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { truncatedTooltip } from '#ui/utils/truncate'
 
-import type { ContentTableItem, ContentSide } from '../../types'
+import type { ContentSide, ContentTableItem } from '../../types'
 import ContentEnabledFor from '../ContentEnabledFor.vue'
 import ContentItemSummary from '../ContentItemSummary.vue'
 import RowActions from './row-actions.vue'

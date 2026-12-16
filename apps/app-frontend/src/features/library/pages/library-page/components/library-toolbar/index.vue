@@ -2,7 +2,9 @@
 import { PlusIcon, SquarePlusIcon } from '@modrinth/assets'
 import {
 	Button,
+	commonMessages,
 	defineMessages,
+	groupingMessages,
 	ListToolbar,
 	type ToolbarTab,
 	ToolbarTabs,
@@ -11,7 +13,6 @@ import {
 import { computed } from 'vue'
 
 import { injectInstanceCreation } from '@/features/instances/instance-creation-context'
-import { libraryActionMessages } from '@/features/library/messages'
 
 import {
 	injectLibraryActions,
@@ -35,7 +36,6 @@ const filterCategories = useLibraryFilterCategories()
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	tabsLabel: { id: 'app.library.tabs.label', defaultMessage: 'Library sections' },
-	installedTab: { id: 'app.library.tabs.installed', defaultMessage: 'Installed' },
 	availableTab: { id: 'app.library.tabs.cloud', defaultMessage: 'Cloud' },
 	searchLabel: { id: 'app.library.search.label', defaultMessage: 'Search instances' },
 	searchPlaceholder: {
@@ -45,7 +45,7 @@ const messages = defineMessages({
 })
 
 const tabs = computed<ToolbarTab<LibraryTab>[]>(() => [
-	{ value: 'installed', label: formatMessage(messages.installedTab) },
+	{ value: 'installed', label: formatMessage(commonMessages.installedLabel) },
 	{ value: 'available', label: formatMessage(messages.availableTab) },
 ])
 
@@ -70,7 +70,7 @@ function openNewGroup(event: MouseEvent) {
 					@click="openNewGroup"
 				>
 					<SquarePlusIcon aria-hidden="true" />
-					{{ formatMessage(libraryActionMessages.newGroup) }}
+					{{ formatMessage(groupingMessages.newGroup) }}
 				</Button>
 				<Button
 					v-if="!showingEmptyStateCta"
@@ -80,7 +80,7 @@ function openNewGroup(event: MouseEvent) {
 					@click="instanceCreation.showCreationModal()"
 				>
 					<PlusIcon aria-hidden="true" />
-					{{ formatMessage(libraryActionMessages.newInstance) }}
+					{{ formatMessage(commonMessages.newInstanceButton) }}
 				</Button>
 			</div>
 		</div>

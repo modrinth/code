@@ -107,7 +107,7 @@
 					@click="$emit('upload')"
 				>
 					<UploadIcon aria-hidden="true" />
-					{{ formatMessage(messages.uploadFiles) }}
+					{{ formatMessage(commonMessages.uploadFilesButton) }}
 				</SplitButton>
 
 				<div v-else-if="isEditing && !isEditingImage" class="flex gap-2">
@@ -213,10 +213,6 @@ const messages = defineMessages({
 		id: 'files.navbar.new-folder',
 		defaultMessage: 'New folder',
 	},
-	uploadFiles: {
-		id: 'files.navbar.upload-files',
-		defaultMessage: 'Upload files',
-	},
 	uploadFromZipUrl: {
 		id: 'files.navbar.upload-from-zip-url',
 		defaultMessage: 'Upload from .zip URL',
@@ -228,10 +224,6 @@ const messages = defineMessages({
 	findInFile: {
 		id: 'files.navbar.find-in-file',
 		defaultMessage: 'Find in file',
-	},
-	refreshing: {
-		id: 'files.navbar.refreshing',
-		defaultMessage: 'Refreshing...',
 	},
 })
 
@@ -267,7 +259,7 @@ const emit = defineEmits<{
 const refreshing = ref(false)
 
 const refreshLabel = computed(() =>
-	formatMessage(refreshing.value ? messages.refreshing : commonMessages.refreshButton),
+	formatMessage(refreshing.value ? commonMessages.refreshingLabel : commonMessages.refreshButton),
 )
 
 const createOptions = computed<ButtonMenuOption[]>(() => [

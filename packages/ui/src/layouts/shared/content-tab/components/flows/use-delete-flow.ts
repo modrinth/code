@@ -1,7 +1,7 @@
 import { computed, nextTick, ref } from 'vue'
 
 import type { ContentManagerContext } from '../../providers/content-manager'
-import type { ContentActionWarning, ContentTableItem, ContentItem } from '../../types'
+import type { ContentActionWarning, ContentItem, ContentTableItem } from '../../types'
 import type ConfirmDeletionModal from '../modals/ConfirmDeletionModal.vue'
 import type ContentDependencyWarningModal from '../modals/ContentDependencyWarningModal.vue'
 import type { ContentFlowState } from './types'

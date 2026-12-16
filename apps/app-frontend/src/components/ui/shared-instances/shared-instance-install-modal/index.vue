@@ -149,52 +149,24 @@
 				{{ formatMessage(messages.unknownFilesDescription) }}
 			</Admonition>
 
-			<div v-if="!reportMode && showExternalFilesWarning" class="relative w-full">
-				<div
-					ref="externalFileTable"
-					class="max-h-[242px] overflow-y-auto rounded-2xl"
-					@scroll="checkTableScrollState"
+			<ScrollFade
+				v-if="!reportMode && showExternalFilesWarning"
+				class="max-h-[242px] w-full rounded-2xl"
+				size="0.5rem"
+			>
+				<Table
+					:columns="externalFileColumns"
+					:data="externalFileRows"
+					row-key="id"
+					virtualized
+					:virtual-row-height="48"
+					class="shadow-none"
 				>
-					<Table
-						:columns="externalFileColumns"
-						:data="externalFileRows"
-						row-key="id"
-						virtualized
-						:virtual-row-height="48"
-						class="shadow-none"
-					>
-						<template #cell-name="{ value }">
-							<span class="block truncate" :title="String(value)">{{ value }}</span>
-						</template>
-					</Table>
-				</div>
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-2"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-2"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showTableTopFade"
-						class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-2 bg-gradient-to-b from-bg-raised to-transparent"
-					/>
-				</Transition>
-				<Transition
-					enter-active-class="transition-all duration-200 ease-out"
-					enter-from-class="opacity-0 max-h-0"
-					enter-to-class="opacity-100 max-h-2"
-					leave-active-class="transition-all duration-200 ease-in"
-					leave-from-class="opacity-100 max-h-2"
-					leave-to-class="opacity-0 max-h-0"
-				>
-					<div
-						v-if="showTableBottomFade"
-						class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-2 bg-gradient-to-t from-bg-raised to-transparent"
-					/>
-				</Transition>
-			</div>
+					<template #cell-name="{ value }">
+						<span class="block truncate" :title="String(value)">{{ value }}</span>
+					</template>
+				</Table>
+			</ScrollFade>
 
 			<template v-if="!reportMode && showExternalFilesWarning">
 				<UnknownFileSandboxNotice v-if="offerSandbox" />
@@ -342,15 +314,15 @@ import {
 	ManagedContentModal,
 	MarkdownEditor,
 	NewModal,
+	ScrollFade,
 	Table,
 	type TableColumn,
 	UnknownFileSandboxNotice,
-	useScrollIndicator,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { computed, nextTick, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { config } from '@/config'
 import type { InstallSandboxChoice } from '@/features/sandbox/enable-instance-sandbox'
@@ -386,7 +358,6 @@ type SharedInstanceInstallQueue = {
 
 const modal = ref<InstanceType<typeof NewModal>>()
 const contentModal = ref<InstanceType<typeof ManagedContentModal>>()
-const externalFileTable = ref<HTMLElement | null>(null)
 const preview = ref<SharedInstanceInstallPreview | null>(null)
 const creator = ref<SharedInstanceCreator | null>(null)
 const install = ref<(choice: InstallSandboxChoice) => void | Promise<void>>(() => {})
@@ -418,12 +389,6 @@ const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const { addNotification, handleError } = injectNotificationManager()
 const { load } = useSharedInstancePreviewContent()
-const {
-	showTopFade: showTableTopFade,
-	showBottomFade: showTableBottomFade,
-	checkScrollState: checkTableScrollState,
-	forceCheck: forceCheckTableScroll,
-} = useScrollIndicator(externalFileTable)
 const showExternalFilesWarning = computed(
 	() => !isOwner.value && Boolean(preview.value?.externalFiles.length),
 )
@@ -551,7 +516,6 @@ async function onImageUpload(file: File) {
 function handleCancel() {
 	if (reportMode.value && !reportOnly.value) {
 		reportMode.value = false
-		void nextTick(() => forceCheckTableScroll())
 		return
 	}
 	hide()
@@ -646,7 +610,6 @@ function showReport(
 function showPreview(previewValue: SharedInstanceInstallPreview, event?: MouseEvent) {
 	preview.value = previewValue
 	modal.value?.show(event)
-	void nextTick(() => forceCheckTableScroll())
 }
 function hide() {
 	modal.value?.hide()

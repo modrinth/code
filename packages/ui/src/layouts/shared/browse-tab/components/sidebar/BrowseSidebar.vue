@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 
 import Accordion from '#ui/components/base/Accordion.vue'
 import IconButton from '#ui/components/base/buttons/IconButton.vue'
-import Collapsible from '#ui/components/base/Collapsible.vue'
+import ChipOverflowList from '#ui/components/base/ChipOverflowList.vue'
 import TagItem from '#ui/components/base/TagItem.vue'
 import Toggle from '#ui/components/base/Toggle.vue'
 import SearchSidebarFilter from '#ui/components/search/SearchSidebarFilter.vue'
@@ -30,9 +30,8 @@ import SearchableOptions from './SearchableOptions.vue'
 
 const CHIP_QUICK_COUNT = 8
 const CHIP_MIN_HIDDEN_COUNT = 3
-const TOGGLE_CLASS =
-	'inline-flex h-7 cursor-pointer items-center whitespace-nowrap rounded-lg border-none bg-transparent px-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-4 hover:text-contrast'
-const CARD_CLASS = 'shadow-card flex flex-col rounded-2xl border border-surface-4 bg-surface-3 py-2'
+const CARD_CLASS =
+	'card-shadow flex flex-col rounded-2xl border border-solid border-surface-4 bg-surface-3 py-2'
 const ADVANCED_FILTER_ID = 'advanced'
 const GAME_VERSION_FILTER_ID = 'game_version'
 
@@ -61,14 +60,6 @@ const messages = defineMessages({
 	mayNotRun: {
 		id: 'browse.filters.may-not-run',
 		defaultMessage: 'Results may not run in {name}',
-	},
-	showMore: {
-		id: 'browse.filters.show-more',
-		defaultMessage: '{count} more',
-	},
-	showFewer: {
-		id: 'browse.filters.show-fewer',
-		defaultMessage: 'Less',
 	},
 })
 
@@ -161,10 +152,10 @@ function isExpanded(type: FilterType) {
 	return expandedTypes.value.includes(type.id)
 }
 
-function toggleExpanded(type: FilterType) {
-	expandedTypes.value = isExpanded(type)
-		? expandedTypes.value.filter((id) => id !== type.id)
-		: [...expandedTypes.value, type.id]
+function setExpanded(type: FilterType, expanded: boolean) {
+	expandedTypes.value = expanded
+		? [...expandedTypes.value.filter((id) => id !== type.id), type.id]
+		: expandedTypes.value.filter((id) => id !== type.id)
 }
 
 function isQuickOption(type: FilterType, option: FilterOption, index: number) {
@@ -435,38 +426,30 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 							/>
 						</div>
 
-						<div v-else class="flex flex-col">
-							<div class="flex flex-wrap gap-1.5">
-								<FilterChip
-									v-for="option in pinnedOptions(section.type)"
-									:key="option.id"
-									:label="filterOptionLabel(option)"
-									:icon="isCategoryFilterType(section.type) ? undefined : filterOptionIcon(option)"
-									:icon-color="optionIconColor(section.type, option)"
-									:state="chipState(section.type, option)"
-									:excludable="section.type.supports.includes('exclude')"
-									@toggle="filters.toggleOption(section.type, option)"
-									@exclude="filters.toggleExcluded(section.type, option)"
-								/>
-								<button
-									v-if="!isExpanded(section.type) && extraOptions(section.type).length > 0"
-									type="button"
-									:class="TOGGLE_CLASS"
-									aria-expanded="false"
-									@click="toggleExpanded(section.type)"
-								>
-									{{
-										formatMessage(messages.showMore, { count: extraOptions(section.type).length })
-									}}
-								</button>
-							</div>
-							<Collapsible
-								v-if="isCollapsible(section.type)"
-								:collapsed="!isExpanded(section.type)"
-								:duration-ms="200"
-								fade
-								class="flex flex-wrap gap-1.5 pt-1.5"
-							>
+						<ChipOverflowList
+							v-else
+							:expanded="isExpanded(section.type)"
+							:hidden-count="extraOptions(section.type).length"
+							:more-label="
+								formatMessage(commonMessages.showMoreCountButton, {
+									count: extraOptions(section.type).length,
+								})
+							"
+							:less-label="formatMessage(commonMessages.showLessButton)"
+							@update:expanded="setExpanded(section.type, $event)"
+						>
+							<FilterChip
+								v-for="option in pinnedOptions(section.type)"
+								:key="option.id"
+								:label="filterOptionLabel(option)"
+								:icon="isCategoryFilterType(section.type) ? undefined : filterOptionIcon(option)"
+								:icon-color="optionIconColor(section.type, option)"
+								:state="chipState(section.type, option)"
+								:excludable="section.type.supports.includes('exclude')"
+								@toggle="filters.toggleOption(section.type, option)"
+								@exclude="filters.toggleExcluded(section.type, option)"
+							/>
+							<template #extra>
 								<FilterChip
 									v-for="option in extraOptions(section.type)"
 									:key="option.id"
@@ -478,16 +461,8 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 									@toggle="filters.toggleOption(section.type, option)"
 									@exclude="filters.toggleExcluded(section.type, option)"
 								/>
-								<button
-									type="button"
-									:class="TOGGLE_CLASS"
-									aria-expanded="true"
-									@click="toggleExpanded(section.type)"
-								>
-									{{ formatMessage(messages.showFewer) }}
-								</button>
-							</Collapsible>
-						</div>
+							</template>
+						</ChipOverflowList>
 					</FilterSection>
 				</template>
 			</div>

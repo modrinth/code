@@ -21,6 +21,7 @@ import { useMutation } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 
 import { injectDebugInfoExports } from '@/features/debug-info/context'
+import { troubleshootingMessages } from '@/features/debug-info/messages'
 import { type ContentListFormat, getContentList } from '@/platform/app-lib/instances/commands'
 import { useCopyAsPaste } from '@/shared/composables/use-copy-as-paste'
 
@@ -78,17 +79,9 @@ const messages = defineMessages({
 		id: 'instance.settings.tabs.troubleshooting.content-list.text-copied.text',
 		defaultMessage: "Couldn't create a link, so the list was copied as text instead.",
 	},
-	debugInfoTitle: {
-		id: 'instance.settings.tabs.troubleshooting.debug-info.title',
-		defaultMessage: 'Debug info',
-	},
 	debugInfoDescription: {
 		id: 'instance.settings.tabs.troubleshooting.debug-info.description',
 		defaultMessage: "Export this instance's logs and diagnostic data to a ZIP file to share.",
-	},
-	exportDebugInfo: {
-		id: 'instance.settings.tabs.troubleshooting.debug-info.export',
-		defaultMessage: 'Export debug info',
 	},
 })
 
@@ -152,7 +145,7 @@ const exportingDebugInfo = computed(() => debugInfoExports.isExporting(instance.
 
 async function handleExportDebugInfo() {
 	await debugInfoExports
-		.exportDebugInfo(formatMessage(messages.exportDebugInfo), {
+		.exportDebugInfo(formatMessage(troubleshootingMessages.exportDebugInfo), {
 			id: instance.value.id,
 			name: instance.value.name,
 			iconPath: instance.value.icon_path ?? null,
@@ -189,7 +182,7 @@ async function handleExportDebugInfo() {
 		</div>
 		<div class="flex flex-col gap-2.5">
 			<h2 class="m-0 text-lg font-semibold text-contrast">
-				{{ formatMessage(messages.debugInfoTitle) }}
+				{{ formatMessage(troubleshootingMessages.debugInfoTitle) }}
 			</h2>
 			<Button
 				class="w-fit"
@@ -203,7 +196,7 @@ async function handleExportDebugInfo() {
 					aria-hidden="true"
 				/>
 				<DownloadIcon v-else aria-hidden="true" />
-				{{ formatMessage(messages.exportDebugInfo) }}
+				{{ formatMessage(troubleshootingMessages.exportDebugInfo) }}
 			</Button>
 			<p class="m-0 leading-tight text-secondary">
 				{{ formatMessage(messages.debugInfoDescription) }}

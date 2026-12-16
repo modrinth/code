@@ -1,5 +1,6 @@
 export * from './animated-width'
 export * from './debug-logger'
+export * from './drag-gather'
 export * from './dynamic-font-size'
 export * from './file-drop'
 export * from './format-bytes'

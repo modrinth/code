@@ -1,8 +1,6 @@
 import {
 	BoxIcon,
 	DownloadIcon,
-	EyeIcon,
-	EyeOffIcon,
 	HeartIcon,
 	SettingsIcon,
 	ShareIcon,
@@ -12,6 +10,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 import Combobox from '../../components/base/Combobox.vue'
+import ComboboxSnapshotToggle from '../../components/base/ComboboxSnapshotToggle.vue'
 
 const meta = {
 	title: 'Base/Combobox',
@@ -305,7 +304,7 @@ export const SearchableModpacks: Story = {
 
 export const WithDropdownFooter: StoryObj = {
 	render: () => ({
-		components: { Combobox, EyeIcon, EyeOffIcon },
+		components: { Combobox, ComboboxSnapshotToggle },
 		data: () => ({
 			selected: '1.20.4',
 			showAll: false,
@@ -336,15 +335,7 @@ export const WithDropdownFooter: StoryObj = {
 				search-placeholder="Search game versions"
 			>
 				<template #dropdown-footer>
-					<button
-						style="width: 100%; cursor: pointer; border: none; border-top: 1px solid var(--color-surface-5); background: transparent; padding: 0.75rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--color-secondary); transition: color 0.15s; display: flex; align-items: center; justify-content: center; gap: 0.375rem;"
-						@mousedown.prevent
-						@click="showAll = !showAll"
-					>
-						<EyeOffIcon v-if="showAll" style="width: 1rem; height: 1rem;" />
-						<EyeIcon v-else style="width: 1rem; height: 1rem;" />
-						{{ showAll ? 'Hide snapshots' : 'Show all versions' }}
-					</button>
+					<ComboboxSnapshotToggle v-model="showAll" />
 				</template>
 			</Combobox>
 		`,

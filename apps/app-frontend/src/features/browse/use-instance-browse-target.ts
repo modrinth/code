@@ -7,11 +7,11 @@ import { useRoute } from 'vue-router'
 
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { useAppSettingsPatch } from '@/composables/use-app-settings-patch'
 import {
 	instanceDetailQueryOptions,
 	instanceLinkedProjectQueryOptions,
 } from '@/features/instances/queries'
+import { useAppSettingsPatch } from '@/features/settings/use-app-settings-patch'
 import { getInstanceIconUrl } from '@/helpers/instance'
 
 import { installedProjectIdsQueryOptions, settleQuery } from './queries'

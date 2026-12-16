@@ -220,10 +220,6 @@ const messages = defineMessages({
 		id: 'friends.action.add-friend',
 		defaultMessage: 'Add a friend',
 	},
-	add: {
-		id: 'friends.action.add',
-		defaultMessage: 'Add',
-	},
 	addingAFriend: {
 		id: 'friends.add-friend.title',
 		defaultMessage: 'Adding a friend',
@@ -337,7 +333,7 @@ const messages = defineMessages({
 			</template>
 			<template v-else>
 				<UserPlusIcon />
-				{{ formatMessage(messages.add) }}
+				{{ formatMessage(commonMessages.addButton) }}
 			</template>
 		</Button>
 	</div>

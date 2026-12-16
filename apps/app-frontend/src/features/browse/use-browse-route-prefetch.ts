@@ -45,7 +45,8 @@ export function useBrowseRoutePrefetch(client: AbstractModrinthClient) {
 		const worlds = server?.worlds ?? []
 		const worldId =
 			worldIdFromRoute ?? (worlds.find((world) => world.is_active) ?? worlds[0])?.id ?? null
-		if (worldId) await quietly(ensure(serverInstalledContentQueryOptions(client, serverId, worldId)))
+		if (worldId)
+			await quietly(ensure(serverInstalledContentQueryOptions(client, serverId, worldId)))
 	}
 
 	async function prefetch(to: RouteLocationNormalized) {

@@ -1,12 +1,17 @@
 <script setup lang="ts">
+import { XIcon } from '@modrinth/assets'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { defineMessages, useVIntl } from '../../composables/i18n'
 import {
 	getModalStackZBase,
 	MODAL_CONTAINER_Z_OFFSET,
 	useModalStack,
 } from '../../composables/modal-stack'
 import { injectPageContext } from '../../providers'
+import { commonMessages } from '../../utils/common-messages'
+import { Button } from './buttons'
+import FloatingActionBarDivider from './FloatingActionBarDivider.vue'
 
 const visibleFloatingActionBars = new Set<symbol>()
 
@@ -23,11 +28,38 @@ const props = withDefaults(
 		belowModal?: boolean
 		hideWhenModalOpen?: boolean
 		inline?: boolean
+		selectedCount?: number
+		selectedLabel?: string
+		clearDisabled?: boolean
 	}>(),
 	{
 		belowModal: true,
+		selectedCount: undefined,
+		selectedLabel: undefined,
 	},
 )
+
+const emit = defineEmits<{
+	clear: []
+}>()
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+	selectedCount: {
+		id: 'content.selection-bar.selected-count-simple',
+		defaultMessage: '{count, number} selected',
+	},
+})
+
+const hasSelection = computed(
+	() => props.selectedCount !== undefined || props.selectedLabel !== undefined,
+)
+const selectionText = computed(
+	() =>
+		props.selectedLabel ?? formatMessage(messages.selectedCount, { count: props.selectedCount }),
+)
+const clearLabel = computed(() => formatMessage(commonMessages.clearButton))
 
 const INTERCOM_BUBBLE_GAP = 8
 
@@ -264,6 +296,23 @@ defineOptions({
 					]"
 					@animationend="attentionRequested = false"
 				>
+					<div v-if="hasSelection" class="flex min-w-0 items-center gap-0.5">
+						<slot name="selection-prefix" />
+						<span class="px-4 py-2.5 text-base font-semibold tabular-nums text-contrast">
+							{{ selectionText }}
+						</span>
+						<FloatingActionBarDivider />
+						<Button
+							v-tooltip="compact ? clearLabel : undefined"
+							:aria-label="clearLabel"
+							type="quiet"
+							:disabled="clearDisabled"
+							@click="emit('clear')"
+						>
+							<XIcon class="hidden cq-show-icon" aria-hidden="true" />
+							<span class="bar-label">{{ clearLabel }}</span>
+						</Button>
+					</div>
 					<slot />
 				</div>
 			</div>

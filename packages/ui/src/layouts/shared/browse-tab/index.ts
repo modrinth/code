@@ -6,5 +6,6 @@ export { default as BrowseSidebar } from './components/sidebar/BrowseSidebar.vue
 export * from './composables'
 export * from './install'
 export { default as BrowsePageLayout } from './layout.vue'
+export * from './messages'
 export * from './providers'
 export * from './types'

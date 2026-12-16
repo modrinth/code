@@ -70,6 +70,7 @@ import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
+import { getReusableStoredAccount } from '@/app/runtime/reusable-stored-account'
 import { useAppZoom } from '@/app/runtime/use-app-zoom'
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
 import { useSharedInstanceLockSync } from '@/app/runtime/use-shared-instance-lock-sync'
@@ -634,10 +635,6 @@ const messages = defineMessages({
 		id: 'app.nav.loading-profile',
 		defaultMessage: 'Loading profile...',
 	},
-	switchAccount: {
-		id: 'app.nav.switch-account',
-		defaultMessage: 'Switch account',
-	},
 	addAccount: {
 		id: 'app.nav.add-account',
 		defaultMessage: 'Add account',
@@ -1188,20 +1185,16 @@ async function signIn(flow = 'sign-in', addAccount = false) {
 }
 
 async function requestSignIn(flow = 'sign-in', addAccount = false) {
-	const reusableAccount = flow === 'sign-in' && !addAccount ? getReusableStoredAccount() : null
+	const reusableAccount = getReusableStoredAccount(
+		{ flow, addAccount, hasSession: !!credentials.value?.session },
+		storedModrinthAccounts.value,
+	)
 	if (reusableAccount) {
 		await switchModrinthAccount(reusableAccount)
 		return
 	}
 
 	await modrinthLoginModal.value?.showSigningIn(flow, addAccount)
-}
-
-function getReusableStoredAccount() {
-	if (credentials.value?.session || storedModrinthAccounts.value.length !== 1) return null
-
-	const [account] = storedModrinthAccounts.value
-	return new Date(account.expires).getTime() > Date.now() ? account : null
 }
 
 async function requestModrinthAuth(flow = 'sign-in', addAccount = false) {
@@ -1363,7 +1356,7 @@ const modrinthAccountMenuOptions = computed(() => [
 	},
 	{
 		id: 'switch-account',
-		label: formatMessage(messages.switchAccount),
+		label: formatMessage(commonMessages.switchAccountButton),
 		icon: ArrowLeftRightIcon,
 		type: 'submenu',
 		options: accountSwitcherOptions.value,

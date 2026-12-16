@@ -117,10 +117,6 @@ const { addNotification } = injectNotificationManager()
 const ctx = injectFileManager()
 
 const messages = defineMessages({
-	itemCount: {
-		id: 'files.row.item-count',
-		defaultMessage: '{count, plural, one {# item} other {# items}}',
-	},
 	createZip: {
 		id: 'files.row.create-zip',
 		defaultMessage: 'Create ZIP',
@@ -322,7 +318,7 @@ const isEditableFile = computed(() => {
 
 const formattedSize = computed(() => {
 	if (props.type === 'directory') {
-		return formatMessage(messages.itemCount, { count: props.count ?? 0 })
+		return formatMessage(commonMessages.itemCountLabel, { count: props.count ?? 0 })
 	}
 
 	if (props.size == null) return ''

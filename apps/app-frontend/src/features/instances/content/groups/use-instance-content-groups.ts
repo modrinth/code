@@ -34,7 +34,11 @@ function toContentGroup(group: InstanceContentGroup): ContentGroup {
 	}
 }
 
-function withoutItemKeys(groups: InstanceContentGroup[], contentType: string, itemKeys: Set<string>) {
+function withoutItemKeys(
+	groups: InstanceContentGroup[],
+	contentType: string,
+	itemKeys: Set<string>,
+) {
 	return groups.map((group) =>
 		group.content_type === contentType
 			? { ...group, item_keys: group.item_keys.filter((key) => !itemKeys.has(key)) }

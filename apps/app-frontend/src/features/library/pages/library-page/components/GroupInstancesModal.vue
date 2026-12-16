@@ -47,7 +47,7 @@
 					<Button
 						:type="selectedIds.has(instance.id) ? 'outlined' : 'base'"
 						:aria-pressed="selectedIds.has(instance.id)"
-						:aria-label="formatMessage(messages.addWithName, { name: instance.name })"
+						:aria-label="formatMessage(libraryGroupMessages.addWithName, { name: instance.name })"
 						:disabled="isUngrouped && selectedIds.has(instance.id)"
 						@click="toggleInstance(instance.id)"
 					>
@@ -86,6 +86,7 @@ import {
 } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
+import { libraryGroupMessages } from '@/features/library/messages'
 import { getInstanceIconUrl } from '@/helpers/instance'
 
 import { injectLibraryGroups, injectLibrarySelection, injectLibraryView } from '../library-context'
@@ -120,10 +121,6 @@ const messages = defineMessages({
 	added: {
 		id: 'app.library.group.instances-modal.added',
 		defaultMessage: 'Added',
-	},
-	addWithName: {
-		id: 'app.library.group.instances-modal.add-with-name',
-		defaultMessage: 'Add {name}',
 	},
 })
 

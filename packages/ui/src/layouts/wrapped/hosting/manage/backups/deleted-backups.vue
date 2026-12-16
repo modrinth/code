@@ -19,7 +19,7 @@
 			<DropdownFilterBar
 				v-model="filters"
 				:categories="filterCategories"
-				:add-label="formatMessage(messages.addFilter)"
+				:add-label="formatMessage(commonMessages.addFilterButton)"
 				:clear-label="formatMessage(messages.clearFilters)"
 				apply-immediately
 				use-filter-icon
@@ -117,15 +117,12 @@
 
 		<FloatingActionBar
 			:shown="selectedBackups.length > 0"
-			:aria-label="formatMessage(messages.selectedCount, { count: selectedBackups.length })"
+			:aria-label="selectedCountText"
+			:selected-count="selectedBackups.length"
+			:selected-label="selectedCountText"
+			:clear-disabled="undeleteMutation.isPending.value"
+			@clear="selectedIds = []"
 		>
-			<span class="px-4 py-2.5 font-semibold tabular-nums text-contrast">
-				{{ formatMessage(messages.selectedCount, { count: selectedBackups.length }) }}
-			</span>
-			<div class="mx-1 h-6 w-px bg-surface-5" />
-			<Button type="quiet" :disabled="undeleteMutation.isPending.value" @click="selectedIds = []">
-				{{ formatMessage(commonMessages.clearButton) }}
-			</Button>
 			<Button
 				v-tooltip="bulkUndeleteTooltip"
 				type="quiet"
@@ -201,10 +198,6 @@ const messages = defineMessages({
 	searchLabel: {
 		id: 'servers.backups.deleted.search-label',
 		defaultMessage: 'Search deleted backups',
-	},
-	addFilter: {
-		id: 'servers.backups.deleted.filter.add',
-		defaultMessage: 'Add filter',
 	},
 	clearFilters: {
 		id: 'servers.backups.deleted.filter.clear',
@@ -419,6 +412,9 @@ const sortedBackups = computed(() => {
 
 const selectedBackups = computed(() =>
 	props.backups.filter((backup) => selectedIds.value.includes(backup.id)),
+)
+const selectedCountText = computed(() =>
+	formatMessage(messages.selectedCount, { count: selectedBackups.value.length }),
 )
 const selectedRecoverableBackups = computed(() =>
 	selectedBackups.value.filter((backup) => backup.can_undelete),

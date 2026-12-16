@@ -23,11 +23,11 @@ import {
 	injectModrinthClient,
 	Input,
 	NewModal,
+	ScrollFade,
 	SplitButton,
 	Tabs,
 	type TabsTab,
 	type TabsValue,
-	useScrollIndicator,
 } from '@modrinth/ui'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
@@ -86,8 +86,6 @@ const tabs: TabsTab[] = [
 	{ value: 'owner', label: 'Owner info' },
 ]
 const isVersionTab = computed(() => activeTab.value === 'content' || activeTab.value === 'files')
-const tableScroll = ref<HTMLElement | null>(null)
-const { showTopFade, showBottomFade } = useScrollIndicator(tableScroll)
 
 const {
 	data: details,
@@ -397,26 +395,14 @@ defineExpose({ show, hide })
 						<div v-else-if="!visibleRows.length" class="p-8 text-center text-secondary">
 							No content matches your search.
 						</div>
-						<div v-else class="relative min-h-0 flex-1">
-							<div ref="tableScroll" class="h-full overflow-y-auto px-6 pb-6 @container">
-								<ContentTable
-									class="mt-4"
-									:sections="[{ id: 'content', items: tableItems }]"
-									:columns="{ actions: ['remove'] }"
-									@remove="handleDelete"
-								/>
-							</div>
-							<div
-								v-if="showTopFade"
-								aria-hidden="true"
-								class="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-surface-3 to-transparent"
+						<ScrollFade v-else class="min-h-0 flex-1 px-6 pb-6 @container">
+							<ContentTable
+								class="mt-4"
+								:sections="[{ id: 'content', items: tableItems }]"
+								:columns="{ actions: ['remove'] }"
+								@remove="handleDelete"
 							/>
-							<div
-								v-if="showBottomFade"
-								aria-hidden="true"
-								class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-surface-3 to-transparent"
-							/>
-						</div>
+						</ScrollFade>
 					</template>
 					<SharedInstanceFilesPanel
 						v-if="openedTabs.has('files')"

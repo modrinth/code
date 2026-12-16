@@ -1,25 +1,17 @@
 <script setup lang="ts">
 import { useDroppable } from '@dnd-kit/vue'
-import {
-	DropdownIcon,
-	EditIcon,
-	PlusIcon,
-	SquarePlusIcon,
-	TrashIcon,
-	XIcon,
-} from '@modrinth/assets'
+import { EditIcon, PlusIcon, SquarePlusIcon, TrashIcon, XIcon } from '@modrinth/assets'
 import {
 	Accordion,
 	Button,
+	CollapsibleGroupHeader,
 	commonMessages,
 	ContextMenu,
 	contextMenuEventForElement,
 	defineMessages,
-	IconButton,
+	groupingMessages,
 	injectNotificationManager,
-	InlineEditableText,
 	NewModal,
-	TagItem,
 	useDebugLogger,
 	useScrollViewport,
 	useVIntl,
@@ -30,7 +22,7 @@ import { computed, nextTick, onErrorCaptured, onMounted, onUnmounted, ref, watch
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { injectInstanceCreation } from '@/features/instances/instance-creation-context'
 import { isUninstalledSharedInstance } from '@/features/library/library-instance'
-import { libraryActionMessages } from '@/features/library/messages'
+import { libraryGroupMessages } from '@/features/library/messages'
 import {
 	FAVORITES_GROUP_ID,
 	MAX_INSTANCE_GROUP_NAME_LENGTH,
@@ -87,7 +79,8 @@ const instanceCreation = injectInstanceCreation()
 const groupDropTarget = ref<HTMLElement>()
 const groupAccordion = ref<InstanceType<typeof Accordion>>()
 const groupOptions = ref<InstanceType<typeof ContextMenu>>()
-const groupNameInput = ref<InstanceType<typeof InlineEditableText>>()
+const groupHeader = ref<InstanceType<typeof CollapsibleGroupHeader>>()
+const groupNameInput = computed(() => groupHeader.value?.titleInput)
 const confirmDeleteGroupModal = ref<InstanceType<typeof NewModal>>()
 const {
 	listContainer: instanceGridContent,
@@ -218,7 +211,6 @@ function handleCardBlur(event: FocusEvent, instanceId: string) {
 
 const instanceGridHeight = ref<number>()
 const deletingGroup = ref(false)
-const groupName = ref(props.instanceGroup.key)
 const isUngrouped = computed(() => props.instanceGroup.id === UNGROUPED_GROUP_ID)
 const isFavorites = computed(() => props.instanceGroup.id === FAVORITES_GROUP_ID)
 const isCustomGroup = computed(
@@ -251,23 +243,9 @@ useDroppable({
 })
 
 const messages = defineMessages({
-	ungrouped: {
-		id: 'app.library.group.ungrouped',
-		defaultMessage: 'Ungrouped',
-	},
 	favorites: {
 		id: 'app.library.group.favorites',
 		defaultMessage: 'Favorites',
-	},
-	collapseGroup: { id: 'app.library.group.collapse', defaultMessage: 'Collapse group' },
-	expandGroup: { id: 'app.library.group.expand', defaultMessage: 'Expand group' },
-	deleteGroup: {
-		id: 'app.library.group.delete',
-		defaultMessage: 'Delete group',
-	},
-	editGroupName: {
-		id: 'app.library.group.edit-name',
-		defaultMessage: 'Edit group name',
 	},
 	renameGroupFailed: {
 		id: 'app.library.group.rename-failed',
@@ -288,10 +266,6 @@ const messages = defineMessages({
 	deleteGroupDescription: {
 		id: 'app.library.group.delete-description',
 		defaultMessage: 'Instances in this group will be ungrouped.',
-	},
-	addToGroup: {
-		id: 'app.library.group.context-menu.add-to-group',
-		defaultMessage: 'Add to group',
 	},
 	emptyGroup: {
 		id: 'app.library.group.empty',
@@ -343,26 +317,26 @@ function openGroupContextMenu(event: MouseEvent) {
 	groupOptions.value?.open(event, [
 		{
 			id: 'new_instance',
-			label: formatMessage(libraryActionMessages.newInstance),
+			label: formatMessage(commonMessages.newInstanceButton),
 			icon: PlusIcon,
 			action: () => instanceCreation.showCreationModal(),
 		},
 		{
 			id: 'new_group',
-			label: formatMessage(libraryActionMessages.newGroup),
+			label: formatMessage(groupingMessages.newGroup),
 			icon: SquarePlusIcon,
 			action: () => openNewGroupModal(),
 		},
 		{
 			id: 'add_instances',
-			label: formatMessage(messages.addToGroup),
+			label: formatMessage(libraryGroupMessages.addToGroup),
 			icon: SquarePlusIcon,
 			shown: isCustomGroup.value,
 			action: () => openGroupInstancesModal(props.instanceGroup.id),
 		},
 		{
 			id: 'edit_name',
-			label: formatMessage(messages.editGroupName),
+			label: formatMessage(libraryGroupMessages.editName),
 			icon: EditIcon,
 			shown: isCustomGroup.value,
 			action: () => void groupNameInput.value?.startEditing(),
@@ -370,7 +344,7 @@ function openGroupContextMenu(event: MouseEvent) {
 		{ type: 'divider', shown: isCustomGroup.value },
 		{
 			id: 'delete_group',
-			label: formatMessage(messages.deleteGroup),
+			label: formatMessage(groupingMessages.deleteGroup),
 			icon: TrashIcon,
 			shown: isCustomGroup.value,
 			tone: 'red',
@@ -441,13 +415,6 @@ function validateGroupName(value: string) {
 async function updateGroupName(value: string) {
 	return await renameGroup(props.instanceGroup.id, value)
 }
-
-watch(
-	() => props.instanceGroup.key,
-	(value) => {
-		groupName.value = value
-	},
-)
 
 watch(
 	[() => props.instanceGroup.id, groupIdPendingNameEdit],
@@ -544,56 +511,31 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 				class="pointer-events-none absolute -inset-2 inset-y-0 z-20 rounded-xl border-2 opacity-40 border-dashed border-contrast bg-transparent"
 			/>
 		</Transition>
-		<div
+		<CollapsibleGroupHeader
 			v-if="!hideHeader"
-			class="group/header h-10 flex w-full items-center gap-2 border-0 border-b border-b-surface-5"
+			ref="groupHeader"
 			:class="{
 				'instance-group-reorder-handle': isReorderableGroup && canDragReorder,
 			}"
+			:title="instanceGroup.key"
+			:count="instanceGroup.instances.length"
+			:open="groupAccordion?.isOpen"
+			:editable="!isUngrouped && !isFavorites"
+			:max-title-length="MAX_INSTANCE_GROUP_NAME_LENGTH"
+			:validate-title="validateGroupName"
+			:on-title-change="updateGroupName"
+			:toggle-disabled="isGroupToggleBlocked"
+			toggle-variant="icon-button"
+			@toggle="toggleGroup"
+			@target-click="captureGroupClick"
+			@target-pointerdown="prepareGroupToggle"
 		>
-			<div
-				class="group/open-target flex min-w-0 items-center gap-2"
-				:class="isGroupToggleBlocked ? 'cursor-default' : 'cursor-pointer'"
-				@click="toggleGroup"
-				@click.capture="captureGroupClick"
-				@pointerdown.capture="prepareGroupToggle"
-			>
-				<IconButton
-					type="quiet"
-					size="xs"
-					interaction="none"
-					class="shrink-0"
-					:class="isGroupToggleBlocked ? 'cursor-default' : 'cursor-pointer'"
-					:aria-expanded="groupAccordion?.isOpen"
-					:label="
-						formatMessage(groupAccordion?.isOpen ? messages.collapseGroup : messages.expandGroup)
-					"
-					@click.stop="toggleGroup"
-				>
-					<DropdownIcon
-						aria-hidden="true"
-						class="text-secondary transition-all duration-300 group-hover/open-target:text-primary"
-						:class="{ 'rotate-180': groupAccordion?.isOpen }"
-					/>
-				</IconButton>
-				<InlineEditableText
-					v-if="!isUngrouped && !isFavorites"
-					ref="groupNameInput"
-					v-model="groupName"
-					activation-mode="manual"
-					class="text-base font-semibold !h-10 text-primary select-none group-hover/open-target:text-contrast"
-					:edit-label="formatMessage(commonMessages.renameButton)"
-					max-width="24rem"
-					icon-text-class="select-none"
-					:max-length="MAX_INSTANCE_GROUP_NAME_LENGTH"
-					:on-change="updateGroupName"
-					:validate="validateGroupName"
-				/>
+			<template v-if="isUngrouped || isFavorites" #title>
 				<span
-					v-else-if="isUngrouped"
+					v-if="isUngrouped"
 					class="text-base font-semibold text-primary select-none group-hover/open-target:text-contrast"
 				>
-					{{ formatMessage(messages.ungrouped) }}
+					{{ formatMessage(groupingMessages.ungrouped) }}
 				</span>
 				<span
 					v-else
@@ -601,28 +543,22 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 				>
 					{{ formatMessage(messages.favorites) }}
 				</span>
-				<TagItem
-					v-if="instanceGroup.instances.length"
-					class="shrink-0 border-surface-3 bg-surface-2"
-				>
-					{{ instanceGroup.instances.length }}
-				</TagItem>
-			</div>
-			<div class="min-w-0 flex-1" />
-			<GroupActionButtons
-				v-if="isCustomGroup || isUngrouped"
-				:can-move-down="canMoveGroupDown(instanceGroup.id)"
-				:can-move-up="canMoveGroupUp(instanceGroup.id)"
-				:deleting="deletingGroup"
-				:on-add-to-group="() => openGroupInstancesModal(instanceGroup.id)"
-				:on-delete-group="requestGroupDeletion"
-				:on-edit-group-name="() => groupNameInput?.startEditing()"
-				:on-move-down="() => moveGroup(instanceGroup.id, 1)"
-				:on-move-up="() => moveGroup(instanceGroup.id, -1)"
-				:show-delete="!isUngrouped"
-				:show-edit="!isUngrouped"
-			/>
-		</div>
+			</template>
+			<template v-if="isCustomGroup || isUngrouped" #actions>
+				<GroupActionButtons
+					:can-move-down="canMoveGroupDown(instanceGroup.id)"
+					:can-move-up="canMoveGroupUp(instanceGroup.id)"
+					:deleting="deletingGroup"
+					:on-add-to-group="() => openGroupInstancesModal(instanceGroup.id)"
+					:on-delete-group="requestGroupDeletion"
+					:on-edit-group-name="() => groupNameInput?.startEditing()"
+					:on-move-down="() => moveGroup(instanceGroup.id, 1)"
+					:on-move-up="() => moveGroup(instanceGroup.id, -1)"
+					:show-delete="!isUngrouped"
+					:show-edit="!isUngrouped"
+				/>
+			</template>
+		</CollapsibleGroupHeader>
 		<Accordion
 			ref="groupAccordion"
 			:open-by-default="hideHeader || !isSectionCollapsed(instanceGroup.id)"
@@ -710,7 +646,7 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 
 	<NewModal
 		ref="confirmDeleteGroupModal"
-		:header="formatMessage(messages.deleteGroup)"
+		:header="formatMessage(groupingMessages.deleteGroup)"
 		fade="danger"
 		width="500px"
 	>
@@ -726,7 +662,7 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 				</Button>
 				<Button type="colored" color="red" :loading="deletingGroup" @click="removeGroup">
 					<TrashIcon aria-hidden="true" />
-					{{ formatMessage(messages.deleteGroup) }}
+					{{ formatMessage(groupingMessages.deleteGroup) }}
 				</Button>
 			</div>
 		</template>

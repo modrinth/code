@@ -4388,6 +4388,9 @@
   "project.about.compatibility.environments": {
     "defaultMessage": "Supported environments"
   },
+  "project.about.compatibility.environments-title": {
+    "defaultMessage": "Environments"
+  },
   "project.about.compatibility.environments.client-and-server": {
     "defaultMessage": "Client and server"
   },
@@ -4406,8 +4409,17 @@
   "project.about.compatibility.environments.singleplayer-only": {
     "defaultMessage": "Singleplayer only"
   },
+  "project.about.compatibility.game-versions": {
+    "defaultMessage": "Game versions"
+  },
   "project.about.compatibility.game.minecraftJava": {
     "defaultMessage": "Minecraft: Java Edition"
+  },
+  "project.about.compatibility.loaders": {
+    "defaultMessage": "Loaders"
+  },
+  "project.about.compatibility.no-mod-loader": {
+    "defaultMessage": "No mod loader"
   },
   "project.about.compatibility.platforms": {
     "defaultMessage": "Platforms"
@@ -4417,6 +4429,12 @@
   },
   "project.about.compatibility.title": {
     "defaultMessage": "Compatibility"
+  },
+  "project.about.compatibility.versions.show-fewer": {
+    "defaultMessage": "Less"
+  },
+  "project.about.compatibility.versions.show-more": {
+    "defaultMessage": "{count} more"
   },
   "project.about.creators.organization": {
     "defaultMessage": "Organization"

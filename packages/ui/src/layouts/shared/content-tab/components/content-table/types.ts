@@ -19,3 +19,5 @@ export interface ContentTableSection {
 }
 
 export type ContentTableLayout = 'wide' | 'compact' | 'stacked' | 'narrow'
+
+export const ROW_GATHER_DURATION = 350

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { PlayIcon, PlusIcon, SquarePlusIcon } from '@modrinth/assets'
 import {
+	commonMessages,
 	ContextMenu,
 	defineMessages,
+	groupingMessages,
 	injectAuth,
 	injectModrinthClient,
 	injectNotificationManager,
@@ -18,7 +20,6 @@ import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { injectInstanceCreation } from '@/features/instances/instance-creation-context'
 import { instanceListQueryOptions } from '@/features/instances/queries'
 import { useHiddenInstances } from '@/features/library/hidden-instances/use-hidden-instances'
-import { libraryActionMessages } from '@/features/library/messages'
 import { prefetchSharedInstanceLibrary } from '@/features/library/shared-instances/queries'
 import { useSharedInstanceLibrarySync } from '@/features/library/shared-instances/use-shared-instance-library-sync'
 import { useUninstalledSharedInstances } from '@/features/library/shared-instances/use-uninstalled-shared-instances'
@@ -125,13 +126,13 @@ function openPageContextMenu(event: MouseEvent) {
 	pageOptions.value?.open(event, [
 		{
 			id: 'new_instance',
-			label: formatMessage(libraryActionMessages.newInstance),
+			label: formatMessage(commonMessages.newInstanceButton),
 			icon: PlusIcon,
 			action: () => instanceCreation.showCreationModal(),
 		},
 		{
 			id: 'new_group',
-			label: formatMessage(libraryActionMessages.newGroup),
+			label: formatMessage(groupingMessages.newGroup),
 			icon: SquarePlusIcon,
 			action: () => librarySection.value?.openNewGroupModal(),
 		},

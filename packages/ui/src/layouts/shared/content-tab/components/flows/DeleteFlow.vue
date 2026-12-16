@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { injectContentManager } from '../../providers/content-manager'
-import type { ContentTableItem, ContentItem } from '../../types'
+import type { ContentItem, ContentTableItem } from '../../types'
 import ConfirmDeletionModal from '../modals/ConfirmDeletionModal.vue'
 import ContentDependencyWarningModal from '../modals/ContentDependencyWarningModal.vue'
 import type { ContentFlowState } from './types'

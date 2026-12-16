@@ -43,6 +43,7 @@ import type { DropdownFilterBarCategory } from '#ui/components/base/DropdownFilt
 import ListToolbar, { type ListToolbarValue } from '#ui/components/base/ListToolbar.vue'
 import {
 	ENVIRONMENT_FILTER_VALUES,
+	environmentFilterMessages,
 	type EnvironmentFilterValue,
 	getEnvironmentFilterValue,
 } from '#ui/components/project/settings/environment/environments'
@@ -83,22 +84,6 @@ const messages = defineMessages({
 	channel: {
 		id: 'project.versions.filter.channel',
 		defaultMessage: 'Channel',
-	},
-	clientSideOnly: {
-		id: 'project.settings.environment.client_only.title',
-		defaultMessage: 'Client-side only',
-	},
-	serverSideOnly: {
-		id: 'project.settings.environment.server_only.title',
-		defaultMessage: 'Server-side only',
-	},
-	clientAndServer: {
-		id: 'project.settings.environment.client_and_server.title',
-		defaultMessage: 'Client and server',
-	},
-	singleplayerOnly: {
-		id: 'project.settings.environment.singleplayer.title',
-		defaultMessage: 'Singleplayer only',
 	},
 })
 
@@ -357,13 +342,13 @@ function getChannelLabel(channel: string) {
 function getEnvironmentFilterLabel(environment: EnvironmentFilterValue) {
 	switch (environment) {
 		case 'client':
-			return formatMessage(messages.clientSideOnly)
+			return formatMessage(environmentFilterMessages.client)
 		case 'server':
-			return formatMessage(messages.serverSideOnly)
+			return formatMessage(environmentFilterMessages.server)
 		case 'client_and_server':
-			return formatMessage(messages.clientAndServer)
+			return formatMessage(environmentFilterMessages.client_and_server)
 		case 'singleplayer':
-			return formatMessage(messages.singleplayerOnly)
+			return formatMessage(environmentFilterMessages.singleplayer)
 	}
 }
 

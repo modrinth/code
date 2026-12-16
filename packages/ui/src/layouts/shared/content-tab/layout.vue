@@ -13,10 +13,15 @@ import { computed, ref, watch } from 'vue'
 import { Button } from '#ui/components/base/buttons'
 import Collapsible from '#ui/components/base/Collapsible.vue'
 import EmptyState from '#ui/components/base/EmptyState.vue'
+import FloatingActionBarDivider from '#ui/components/base/FloatingActionBarDivider.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { ROUTE_TRANSITION_MS } from '#ui/composables/route-transitions'
 import { getProjectTypeIcon } from '#ui/utils/auto-icons'
-import { commonMessages, formatContentTypeSentence } from '#ui/utils/common-messages'
+import {
+	commonMessages,
+	formatContentTypeSentence,
+	groupingMessages,
+} from '#ui/utils/common-messages'
 
 import ContentTable from './components/content-table/index.vue'
 import type { ContentTableAction, ContentTableSection } from './components/content-table/types'
@@ -43,7 +48,7 @@ import {
 import { injectContentHeader } from './providers/content-header'
 import { injectContentManager } from './providers/content-manager'
 import { getUpdateCandidates } from './queries'
-import type { ContentTableItem, ContentItem, ContentSide } from './types'
+import type { ContentItem, ContentSide, ContentTableItem } from './types'
 import { UNGROUPED_CONTENT_SECTION_ID } from './utils/content-groups'
 
 const props = withDefaults(
@@ -59,10 +64,6 @@ const props = withDefaults(
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	uploadFiles: {
-		id: 'content.page-layout.upload-files',
-		defaultMessage: 'Upload files',
-	},
 	failedToLoad: {
 		id: 'content.page-layout.failed-to-load',
 		defaultMessage: 'Failed to load content',
@@ -113,14 +114,6 @@ const messages = defineMessages({
 	emptyGroup: {
 		id: 'content.page-layout.groups.empty',
 		defaultMessage: 'Drag content here to add it to this group',
-	},
-	removeFromGroup: {
-		id: 'content.page-layout.groups.remove-from-group',
-		defaultMessage: 'Ungroup',
-	},
-	newGroup: {
-		id: 'content.page-layout.groups.new-group',
-		defaultMessage: 'Group',
 	},
 })
 
@@ -493,7 +486,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 								@click="ctx.upload()"
 							>
 								<FolderOpenIcon />
-								{{ formatMessage(messages.uploadFiles) }}
+								{{ formatMessage(commonMessages.uploadFilesButton) }}
 							</Button>
 							<Button
 								v-tooltip="addTooltip"
@@ -574,7 +567,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 							@click="ctx.upload()"
 						>
 							<FolderOpenIcon />
-							{{ formatMessage(messages.uploadFiles) }}
+							{{ formatMessage(commonMessages.uploadFilesButton) }}
 						</Button>
 						<Button
 							v-tooltip="addTooltip"
@@ -615,25 +608,25 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 			<template #actions>
 				<Button
 					v-if="grouping.supported.value"
-					v-tooltip="formatMessage(messages.newGroup)"
+					v-tooltip="formatMessage(groupingMessages.group)"
 					type="quiet"
 					:disabled="removingFromGroup"
 					:loading="grouping.creating.value"
 					@click="createGroupFromSelection"
 				>
 					<SquarePlusIcon />
-					<span class="bar-label">{{ formatMessage(messages.newGroup) }}</span>
+					<span class="bar-label">{{ formatMessage(groupingMessages.group) }}</span>
 				</Button>
 				<Button
 					v-if="grouping.supported.value && groupedSelectedItems.length > 0"
-					v-tooltip="formatMessage(messages.removeFromGroup)"
+					v-tooltip="formatMessage(groupingMessages.ungroup)"
 					type="quiet"
 					:disabled="grouping.creating.value"
 					:loading="removingFromGroup"
 					@click="removeSelectionFromGroups"
 				>
 					<MinusIcon />
-					<span class="bar-label">{{ formatMessage(messages.removeFromGroup) }}</span>
+					<span class="bar-label">{{ formatMessage(groupingMessages.ungroup) }}</span>
 				</Button>
 			</template>
 
@@ -653,7 +646,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					<DownloadIcon />
 				</Button>
 
-				<div v-if="removableSelectedItems.length > 0" class="mx-1 h-6 w-px bg-surface-5" />
+				<FloatingActionBarDivider v-if="removableSelectedItems.length > 0" />
 
 				<Button
 					v-if="removableSelectedItems.length > 0"

@@ -1,5 +1,5 @@
 <template>
-	<div class="flex flex-col gap-3">
+	<div class="flex flex-col" :class="browse ? 'gap-2' : 'gap-3'">
 		<NewModal
 			ref="modalLicense"
 			:header="project.license.name ? project.license.name : formatMessage(messages.licenseTitle)"
@@ -19,11 +19,15 @@
 			</template>
 			<MarkdownBody :html="licenseHtml" />
 		</NewModal>
-		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
+		<h3 v-if="browse" :class="SIDEBAR_HEADING_CLASS">
+			{{ formatMessage(commonMessages.detailsLabel) }}
+		</h3>
+		<h2 v-else class="m-0 text-lg font-semibold leading-none text-contrast">
 			{{ formatMessage(commonMessages.detailsLabel) }}
 		</h2>
 		<div
-			class="flex flex-col gap-3 [&>div>svg]:shrink-0 [&>div>svg]:mt-[1px] [&>div]:flex [&>div]:gap-2 [&>div]:items-start [&>div>div]:min-w-0"
+			class="flex flex-col gap-3 [&>div>svg]:shrink-0 [&>div]:flex [&>div]:gap-2 [&>div]:items-start [&>div>div]:min-w-0"
+			:class="browse ? 'text-sm [&>div>svg]:size-4 [&>div>svg]:mt-0.5' : '[&>div>svg]:mt-[1px]'"
 		>
 			<div v-if="photosensitivityDisclosure" class="text-orange">
 				<EyeIcon aria-hidden="true" />
@@ -272,6 +276,7 @@ import { commonMessages } from '../../utils/common-messages'
 import { getActiveDisclosures } from '../../utils/disclosures'
 import { Avatar, BasicMarkdownText, IntlFormatted, MarkdownBody } from '../base'
 import { NewModal } from '../modal'
+import { type ProjectSidebarVariant, SIDEBAR_HEADING_CLASS } from './sidebar-variant'
 
 const LICENSE_STALE_TIME = 1000 * 60 * 10
 const DISCLOSURE_STALE_TIME = 1000 * 60 * 5
@@ -291,7 +296,10 @@ const props = defineProps<{
 	linkTarget: string
 	hideLicense?: boolean
 	showFollowers?: boolean
+	variant?: ProjectSidebarVariant
 }>()
+
+const browse = computed(() => props.variant === 'browse')
 
 const modalLicense = useTemplateRef('modalLicense')
 const licenseFetchEnabled = ref(false)

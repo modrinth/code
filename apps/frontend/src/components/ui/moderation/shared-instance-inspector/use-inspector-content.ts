@@ -2,8 +2,8 @@ import type { SharedInstances } from '@modrinth/api-client'
 import { CopyIcon, DownloadIcon, SearchIcon } from '@modrinth/assets'
 import {
 	type ComboboxOption,
-	type ContentTableItem,
 	type ContentItem,
+	type ContentTableItem,
 	useFormatBytes,
 } from '@modrinth/ui'
 import { computed, type Ref, ref } from 'vue'

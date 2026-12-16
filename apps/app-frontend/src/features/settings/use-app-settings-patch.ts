@@ -15,6 +15,7 @@ export function useAppSettingsPatch() {
 	const mutation = useMutation({
 		mutationKey: appSettingsKeys.update,
 		scope: { id: 'app-settings' },
+		networkMode: 'always',
 		mutationFn: async ({ patch }: AppSettingsPatch) => set({ ...(await get()), ...patch }),
 		onMutate: async ({ patch }) => {
 			await queryClient.cancelQueries({ queryKey: appSettingsKeys.all })

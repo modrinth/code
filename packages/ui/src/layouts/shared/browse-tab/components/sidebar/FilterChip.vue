@@ -3,6 +3,7 @@ import { BanIcon, CheckIcon } from '@modrinth/assets'
 import type { Component } from 'vue'
 import { computed } from 'vue'
 
+import { CHIP_CLASS } from '#ui/components/base/chip'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
 const props = defineProps<{
@@ -98,8 +99,7 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 	<button
 		v-else
 		type="button"
-		class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-sm font-semibold transition-colors duration-150"
-		:class="toneClass"
+		:class="[CHIP_CLASS, 'cursor-pointer transition-colors duration-150', toneClass]"
 		:aria-pressed="included"
 		@click="emit('toggle')"
 	>

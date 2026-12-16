@@ -109,15 +109,12 @@
 
 		<FloatingActionBar
 			:shown="selectedBackups.length > 0"
-			:aria-label="formatMessage(messages.selectedCount, { count: selectedBackups.length })"
+			:aria-label="selectedCountText"
+			:selected-count="selectedBackups.length"
+			:selected-label="selectedCountText"
+			:clear-disabled="deleteMutation.isPending.value"
+			@clear="selectedIds = []"
 		>
-			<span class="px-4 py-2.5 font-semibold tabular-nums text-contrast">
-				{{ formatMessage(messages.selectedCount, { count: selectedBackups.length }) }}
-			</span>
-			<div class="mx-1 h-6 w-px bg-surface-5" />
-			<Button type="quiet" :disabled="deleteMutation.isPending.value" @click="selectedIds = []">
-				{{ formatMessage(commonMessages.clearButton) }}
-			</Button>
 			<Button
 				v-tooltip="canManageBackups ? undefined : permissionDeniedMessage"
 				type="quiet"
@@ -369,6 +366,9 @@ watch(selectedDeletedIds, (ids) => {
 })
 const selectedBackups = computed(() =>
 	completedBackups.value.filter((backup) => selectedIds.value.includes(backup.id)),
+)
+const selectedCountText = computed(() =>
+	formatMessage(messages.selectedCount, { count: selectedBackups.value.length }),
 )
 
 const { highlightedBackupId } = useFocusedBackup(

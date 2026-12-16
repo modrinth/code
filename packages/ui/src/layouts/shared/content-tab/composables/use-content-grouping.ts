@@ -2,7 +2,8 @@ import { useLocalStorage } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { useVIntl } from '#ui/composables/i18n'
+import { groupingMessages } from '#ui/utils/common-messages'
 
 import type { ContentGroupsManager } from '../providers/content-manager'
 import type { ContentItem, ContentType } from '../types'
@@ -33,17 +34,6 @@ export interface ContentGroupingOptions {
 	filtering: Ref<boolean>
 	persistKey?: string
 }
-
-const messages = defineMessages({
-	defaultGroupName: {
-		id: 'content.groups.default-name',
-		defaultMessage: 'Group {number}',
-	},
-	ungrouped: {
-		id: 'content.groups.ungrouped',
-		defaultMessage: 'Ungrouped',
-	},
-})
 
 function persistedRecord<T>(key: string | undefined, prefix: string) {
 	return key
@@ -125,7 +115,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 		const ungrouped: ContentGroupSection = {
 			id: UNGROUPED_CONTENT_SECTION_ID,
 			groupId: null,
-			name: formatMessage(messages.ungrouped),
+			name: formatMessage(groupingMessages.ungrouped),
 			items: itemsByGroup.get(null) ?? [],
 		}
 
@@ -160,8 +150,9 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 	function defaultGroupName() {
 		const names = new Set(typeGroups.value.map((group) => group.name.trim().toLowerCase()))
 		let number = typeGroups.value.length + 1
-		while (names.has(formatMessage(messages.defaultGroupName, { number }).toLowerCase())) number++
-		return formatMessage(messages.defaultGroupName, { number })
+		while (names.has(formatMessage(groupingMessages.defaultName, { number }).toLowerCase()))
+			number++
+		return formatMessage(groupingMessages.defaultName, { number })
 	}
 
 	const creating = ref(false)

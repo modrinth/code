@@ -1,19 +1,8 @@
 <script setup lang="ts">
-import {
-	DownloadIcon,
-	PlusIcon,
-	RefreshCwIcon,
-	SquarePlusIcon,
-	UploadIcon,
-} from '@modrinth/assets'
+import { DownloadIcon, PlusIcon, RefreshCwIcon, SquarePlusIcon, UploadIcon } from '@modrinth/assets'
 import { computed } from 'vue'
 
-import {
-	Button,
-	type ButtonMenuOption,
-	IconButton,
-	SplitButton,
-} from '#ui/components/base/buttons'
+import { Button, type ButtonMenuOption, IconButton, SplitButton } from '#ui/components/base/buttons'
 import type {
 	DropdownFilterBarCategory,
 	DropdownFilterBarQuickFilter,
@@ -21,7 +10,7 @@ import type {
 import GroupMenu, { type GroupOption } from '#ui/components/base/GroupMenu.vue'
 import ListToolbar from '#ui/components/base/ListToolbar.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { commonMessages } from '#ui/utils/common-messages'
+import { commonMessages, groupingMessages } from '#ui/utils/common-messages'
 
 import type { ContentSortField, ContentSortMode } from '../composables/content-sort'
 import type { ContentGroupBy } from '../composables/use-content-grouping'
@@ -75,17 +64,9 @@ const messages = defineMessages({
 		id: 'content.page-layout.more-add-options',
 		defaultMessage: 'More ways to add content',
 	},
-	uploadFiles: {
-		id: 'content.page-layout.upload-files',
-		defaultMessage: 'Upload files',
-	},
 	updateAll: {
 		id: 'content.page-layout.update-all',
 		defaultMessage: 'Update all',
-	},
-	refreshing: {
-		id: 'content.page-layout.refreshing',
-		defaultMessage: 'Refreshing...',
 	},
 	customGroups: {
 		id: 'content.page-layout.group-by.custom',
@@ -95,20 +76,12 @@ const messages = defineMessages({
 		id: 'content.page-layout.group-by.environment',
 		defaultMessage: 'Environment',
 	},
-	noGrouping: {
-		id: 'content.page-layout.group-by.none',
-		defaultMessage: 'No grouping',
-	},
-	newGroup: {
-		id: 'content.page-layout.new-group',
-		defaultMessage: 'New group',
-	},
 })
 
 const groupByLabels: Record<ContentGroupBy, (typeof messages)[keyof typeof messages]> = {
 	custom: messages.customGroups,
 	environment: messages.environment,
-	none: messages.noGrouping,
+	none: groupingMessages.noGrouping,
 }
 
 const groupOptions = computed<GroupOption<ContentGroupBy>[]>(() =>
@@ -118,18 +91,18 @@ const groupOptions = computed<GroupOption<ContentGroupBy>[]>(() =>
 	})),
 )
 
-const newGroupLabel = computed(() => formatMessage(messages.newGroup))
+const newGroupLabel = computed(() => formatMessage(groupingMessages.newGroup))
 
 const updateAllLabel = computed(() => formatMessage(messages.updateAll))
 
 const refreshLabel = computed(() =>
-	formatMessage(props.refreshing ? messages.refreshing : commonMessages.refreshButton),
+	formatMessage(props.refreshing ? commonMessages.refreshingLabel : commonMessages.refreshButton),
 )
 
 const addOptions = computed<ButtonMenuOption[]>(() => [
 	{
 		id: 'upload-files',
-		label: formatMessage(messages.uploadFiles),
+		label: formatMessage(commonMessages.uploadFilesButton),
 		icon: UploadIcon,
 		disabled: props.addDisabled,
 		action: () => emit('upload'),

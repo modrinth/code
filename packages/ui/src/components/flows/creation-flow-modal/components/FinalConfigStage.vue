@@ -21,19 +21,7 @@
 				:placeholder="formatMessage(messages.gameVersionPlaceholder)"
 			>
 				<template v-if="ctx.showSnapshotToggle" #dropdown-footer>
-					<button
-						class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
-						@mousedown.prevent
-						@click="ctx.showSnapshots.value = !ctx.showSnapshots.value"
-					>
-						<EyeOffIcon v-if="ctx.showSnapshots.value" class="size-4" />
-						<EyeIcon v-else class="size-4" />
-						{{
-							ctx.showSnapshots.value
-								? formatMessage(commonMessages.hideSnapshotsButton)
-								: formatMessage(commonMessages.showAllVersionsButton)
-						}}
-					</button>
+					<ComboboxSnapshotToggle v-model="ctx.showSnapshots.value" />
 				</template>
 			</Combobox>
 		</div>
@@ -137,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import { EyeIcon, EyeOffIcon, SettingsIcon } from '@modrinth/assets'
+import { SettingsIcon } from '@modrinth/assets'
 import { commonMessages, defineMessages, IntlFormatted, useVIntl } from '@modrinth/ui'
 import { computed, ref, watch } from 'vue'
 
@@ -147,6 +135,7 @@ import InlineBackupCreator from '../../../../layouts/shared/content-tab/componen
 import { injectTags } from '../../../../providers'
 import Accordion from '../../../base/Accordion.vue'
 import Combobox, { type ComboboxOption } from '../../../base/Combobox.vue'
+import ComboboxSnapshotToggle from '../../../base/ComboboxSnapshotToggle.vue'
 import Input from '../../../base/inputs/Input.vue'
 import Textarea from '../../../base/inputs/Textarea.vue'
 import SegmentedControl from '../../../base/tabs/SegmentedControl.vue'

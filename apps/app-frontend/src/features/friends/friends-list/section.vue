@@ -17,6 +17,7 @@ import { useRouter } from 'vue-router'
 import { type FriendWithUserData, normalizeFriendKey } from '@/helpers/friends.ts'
 
 import FriendStatus from './friend-status.vue'
+import { friendActionMessages } from './messages'
 import { injectFriendProfileCard } from './profile-card-context'
 
 const { formatMessage } = useVIntl()
@@ -45,7 +46,7 @@ const emit = defineEmits<{
 function createContextMenuOptions(friend: FriendWithUserData): ButtonMenuOption[] {
 	const viewProfile: ButtonMenuOption = {
 		id: 'view-profile',
-		label: formatMessage(messages.viewProfile),
+		label: formatMessage(friendActionMessages.viewProfile),
 		icon: UserIcon,
 		action: () => openProfile(friend.username),
 	}
@@ -61,7 +62,7 @@ function createContextMenuOptions(friend: FriendWithUserData): ButtonMenuOption[
 			},
 			{
 				id: 'ignore-request',
-				label: formatMessage(messages.ignoreRequest),
+				label: formatMessage(friendActionMessages.ignoreRequest),
 				icon: XIcon,
 				action: () => void props.removeFriend(friend),
 			},
@@ -73,7 +74,7 @@ function createContextMenuOptions(friend: FriendWithUserData): ButtonMenuOption[
 		friend.accepted
 			? {
 					id: 'remove-friend',
-					label: formatMessage(messages.removeFriend),
+					label: formatMessage(friendActionMessages.removeFriend),
 					icon: UserMinusIcon,
 					tone: 'red',
 					hoverFilledOnly: true,
@@ -81,7 +82,7 @@ function createContextMenuOptions(friend: FriendWithUserData): ButtonMenuOption[
 				}
 			: {
 					id: 'cancel-request',
-					label: formatMessage(messages.cancelRequest),
+					label: formatMessage(friendActionMessages.cancelRequest),
 					icon: XIcon,
 					action: () => void props.removeFriend(friend),
 				},
@@ -100,22 +101,6 @@ function friendKey(friend: FriendWithUserData) {
 }
 
 const messages = defineMessages({
-	removeFriend: {
-		id: 'friends.friend.remove-friend',
-		defaultMessage: 'Remove friend',
-	},
-	ignoreRequest: {
-		id: 'friends.friend.ignore-request',
-		defaultMessage: 'Ignore',
-	},
-	cancelRequest: {
-		id: 'friends.friend.cancel-request',
-		defaultMessage: 'Cancel request',
-	},
-	viewProfile: {
-		id: 'friends.friend.view-profile',
-		defaultMessage: 'View profile',
-	},
 	friendActionsLabel: {
 		id: 'friends.friend.actions.label',
 		defaultMessage: 'Friend actions',
@@ -198,10 +183,10 @@ const messages = defineMessages({
 								<CheckIcon />
 							</IconButton>
 							<IconButton
-								v-tooltip="formatMessage(messages.ignoreRequest)"
+								v-tooltip="formatMessage(friendActionMessages.ignoreRequest)"
 								type="quiet"
 								size="xs"
-								:label="formatMessage(messages.ignoreRequest)"
+								:label="formatMessage(friendActionMessages.ignoreRequest)"
 								@click="removeFriend(friend)"
 							>
 								<XIcon />
@@ -209,10 +194,10 @@ const messages = defineMessages({
 						</template>
 						<IconButton
 							v-else
-							v-tooltip="formatMessage(messages.cancelRequest)"
+							v-tooltip="formatMessage(friendActionMessages.cancelRequest)"
 							type="quiet"
 							size="xs"
-							:label="formatMessage(messages.cancelRequest)"
+							:label="formatMessage(friendActionMessages.cancelRequest)"
 							@click="removeFriend(friend)"
 						>
 							<XIcon />

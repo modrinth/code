@@ -65,7 +65,7 @@ import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { addonToggleKey } from '#ui/composables/server-content-toggle-state'
 import ContentTable from '#ui/layouts/shared/content-tab/components/content-table/index.vue'
-import type { ContentTableItem, ContentSide } from '#ui/layouts/shared/content-tab/types'
+import type { ContentSide, ContentTableItem } from '#ui/layouts/shared/content-tab/types'
 import {
 	injectModrinthClient,
 	injectModrinthServerContext,

@@ -23,6 +23,7 @@ import {
 	parseServerContentEnvironment,
 	PROJECT_DEP_MARKER_QUERY,
 	provideBrowseManager,
+	serverLockedFilterMessages,
 	useBrowseViewState,
 	useVIntl,
 } from '@modrinth/ui'
@@ -74,22 +75,6 @@ const maxResultsForView: Record<DisplayMode, number[]> = {
 }
 
 const messages = defineMessages({
-	gameVersionProvidedByServer: {
-		id: 'search.filter.locked.server-game-version.title',
-		defaultMessage: 'Game version is provided by the server',
-	},
-	modLoaderProvidedByServer: {
-		id: 'search.filter.locked.server-loader.title',
-		defaultMessage: 'Loader is provided by the server',
-	},
-	providedByServer: {
-		id: 'search.filter.locked.server',
-		defaultMessage: 'Provided by the server',
-	},
-	syncFilterButton: {
-		id: 'search.filter.locked.server.sync',
-		defaultMessage: 'Sync with server',
-	},
 	gameVersionShaderMessage: {
 		id: 'search.filter.game-version-shader-message',
 		defaultMessage:
@@ -487,10 +472,10 @@ export function useDiscoverBrowse({
 		providedFilters,
 		hiddenFilterTypes: computed(() => (showServerEnvironmentFilter.value ? ['environment'] : [])),
 		lockedFilterMessages: {
-			gameVersion: formatMessage(messages.gameVersionProvidedByServer),
-			modLoader: formatMessage(messages.modLoaderProvidedByServer),
-			syncButton: formatMessage(messages.syncFilterButton),
-			providedBy: formatMessage(messages.providedByServer),
+			gameVersion: formatMessage(serverLockedFilterMessages.gameVersionProvidedByServer),
+			modLoader: formatMessage(serverLockedFilterMessages.loaderProvidedByServer),
+			syncButton: formatMessage(serverLockedFilterMessages.syncWithServer),
+			providedBy: formatMessage(serverLockedFilterMessages.providedByServer),
 			gameVersionShaderMessage: formatMessage(messages.gameVersionShaderMessage),
 		},
 		toggles,

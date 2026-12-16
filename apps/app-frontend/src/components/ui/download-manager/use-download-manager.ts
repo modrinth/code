@@ -10,6 +10,7 @@ import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings'
 import { type DebugInfoExportTask, injectDebugInfoExports } from '@/features/debug-info/context'
+import { troubleshootingMessages } from '@/features/debug-info/messages'
 import { toError } from '@/helpers/errors'
 import {
 	install_job_cancel,
@@ -83,10 +84,6 @@ const fileMessages = defineMessages({
 
 const debugExportMessages = defineMessages({
 	canceled: { id: 'app.action-bar.install.summary.canceled', defaultMessage: 'Canceled' },
-	title: {
-		id: 'app.settings.resource-management.debug-info.export',
-		defaultMessage: 'Export debug info',
-	},
 	preparing: { id: 'app.debug-export.preparing', defaultMessage: 'Preparing files…' },
 	exporting: { id: 'app.debug-export.exporting', defaultMessage: 'Exporting…' },
 	finishing: { id: 'app.debug-export.finishing', defaultMessage: 'Finishing…' },
@@ -252,7 +249,7 @@ export function useDownloadManager() {
 			canceling: task.canceling,
 			canPause: false,
 			canCancel: task.status === 'running' && task.started && task.stage !== 'finishing',
-			title: task.instance?.name ?? formatMessage(debugExportMessages.title),
+			title: task.instance?.name ?? formatMessage(troubleshootingMessages.exportDebugInfo),
 			iconUrl: getIconUrl(task.instance?.iconPath),
 			revealPath: task.status === 'succeeded' ? task.path : undefined,
 			text:

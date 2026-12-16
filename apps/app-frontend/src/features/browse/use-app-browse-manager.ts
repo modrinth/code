@@ -20,6 +20,7 @@ import {
 	preferencesDiffer,
 	provideBrowseManager,
 	resolveInstallPlan,
+	serverLockedFilterMessages,
 	useBrowseViewState,
 	useVIntl,
 } from '@modrinth/ui'
@@ -30,7 +31,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { useAppSettingsPatch } from '@/composables/use-app-settings-patch'
+import { useAppSettingsPatch } from '@/features/settings/use-app-settings-patch'
 import { get_project, get_search_results_v3, get_version_many } from '@/helpers/cache.js'
 import { injectContentInstall } from '@/providers/content-install'
 import { injectServerInstall } from '@/providers/server-install'
@@ -62,22 +63,6 @@ const messages = defineMessages({
 	environmentProvidedByServer: {
 		id: 'search.filter.locked.server-environment.title',
 		defaultMessage: 'Only client-side mods can be added to the server instance',
-	},
-	gameVersionProvidedByServer: {
-		id: 'search.filter.locked.server-game-version.title',
-		defaultMessage: 'Game version is provided by the server',
-	},
-	modLoaderProvidedByServer: {
-		id: 'search.filter.locked.server-loader.title',
-		defaultMessage: 'Loader is provided by the server',
-	},
-	providedByServer: {
-		id: 'search.filter.locked.server',
-		defaultMessage: 'Provided by the server',
-	},
-	syncWithServer: {
-		id: 'search.filter.locked.server.sync',
-		defaultMessage: 'Sync with server',
 	},
 	gameVersionProvidedByInstance: {
 		id: 'search.filter.locked.instance-game-version.title',
@@ -533,15 +518,21 @@ export function useAppBrowseManager({
 		const fromServer = isServerContext.value
 		return {
 			gameVersion: formatMessage(
-				fromServer ? messages.gameVersionProvidedByServer : messages.gameVersionProvidedByInstance,
+				fromServer
+					? serverLockedFilterMessages.gameVersionProvidedByServer
+					: messages.gameVersionProvidedByInstance,
 			),
 			modLoader: formatMessage(
-				fromServer ? messages.modLoaderProvidedByServer : messages.modLoaderProvidedByInstance,
+				fromServer
+					? serverLockedFilterMessages.loaderProvidedByServer
+					: messages.modLoaderProvidedByInstance,
 			),
 			environment: formatMessage(messages.environmentProvidedByServer),
-			syncButton: formatMessage(fromServer ? messages.syncWithServer : messages.syncFilterButton),
+			syncButton: formatMessage(
+				fromServer ? serverLockedFilterMessages.syncWithServer : messages.syncFilterButton,
+			),
 			providedBy: formatMessage(
-				fromServer ? messages.providedByServer : messages.providedByInstance,
+				fromServer ? serverLockedFilterMessages.providedByServer : messages.providedByInstance,
 			),
 		}
 	})

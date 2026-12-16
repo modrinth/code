@@ -510,17 +510,9 @@ const messages = defineMessages({
 		id: 'project.versions.sort.downloads',
 		defaultMessage: 'Downloads',
 	},
-	sortVersion: {
-		id: 'project.versions.sort.version',
-		defaultMessage: 'Version number',
-	},
 	searchPlaceholder: {
 		id: 'project.versions.search-placeholder',
 		defaultMessage: 'Search {count, number} versions...',
-	},
-	refreshing: {
-		id: 'project.versions.refreshing',
-		defaultMessage: 'Refreshing...',
 	},
 })
 const formatRelativeTime = useRelativeTime({ style: 'narrow' })
@@ -761,7 +753,11 @@ type VersionSortField = 'version' | 'published' | 'downloads'
 const sortFields = computed<SortField<VersionSortField>[]>(() => [
 	{ value: 'published', label: formatMessage(messages.sortPublished), kind: 'date' },
 	{ value: 'downloads', label: formatMessage(messages.sortDownloads), kind: 'numeric' },
-	{ value: 'version', label: formatMessage(messages.sortVersion), kind: 'alphabetical' },
+	{
+		value: 'version',
+		label: formatMessage(commonMessages.versionNumberLabel),
+		kind: 'alphabetical',
+	},
 ])
 
 const defaultSortMode: SortMode<VersionSortField> = { field: 'published', direction: 'desc' }
@@ -812,7 +808,7 @@ const pageCount = computed(() => Math.ceil(filteredVersions.value.length / pageS
 
 const refreshing = ref(false)
 const refreshLabel = computed(() =>
-	formatMessage(refreshing.value ? messages.refreshing : commonMessages.refreshButton),
+	formatMessage(refreshing.value ? commonMessages.refreshingLabel : commonMessages.refreshButton),
 )
 
 async function runRefresh() {

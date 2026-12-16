@@ -9,7 +9,7 @@ import DropdownFilterBar, {
 } from '#ui/components/base/DropdownFilterBar.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
 import Pagination from '#ui/components/base/Pagination.vue'
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
 export type ListToolbarValue = Record<string, string[]>
@@ -47,13 +47,6 @@ const emit = defineEmits<{
 
 const slots = useSlots()
 const { formatMessage } = useVIntl()
-
-const messages = defineMessages({
-	addFilter: {
-		id: 'content.page-layout.filter.add-filter',
-		defaultMessage: 'Add filter',
-	},
-})
 
 const addFilterButtonClass =
 	'!h-8 !gap-1.5 !rounded-xl !px-3 !font-medium !text-primary [&>svg]:!size-4'
@@ -110,7 +103,7 @@ const showFilterRow = computed(
 						:categories="filterCategories"
 						:quick-filters="quickFilters"
 						:show-label="false"
-						:add-label="formatMessage(messages.addFilter)"
+						:add-label="formatMessage(commonMessages.addFilterButton)"
 						:add-button-class="addFilterButtonClass"
 						:add-button-icon="FunnelPlusIcon"
 						:show-clear-button="false"

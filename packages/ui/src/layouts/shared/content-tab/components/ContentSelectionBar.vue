@@ -13,10 +13,6 @@ import type { ContentItem } from '../types'
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	selectedCountSimple: {
-		id: 'content.selection-bar.selected-count-simple',
-		defaultMessage: '{count, number} selected',
-	},
 	bulkEnabling: {
 		id: 'content.selection-bar.bulk.enabling',
 		defaultMessage: 'Enabling {progress}/{total} {contentType}...',
@@ -120,24 +116,28 @@ const hasToggleActions = computed(() => toggleActionItems.value.length > 0)
 const allDisabled = computed(() => toggleActionItems.value.every((m) => !m.enabled))
 const allEnabled = computed(() => toggleActionItems.value.every((m) => m.enabled))
 
-const selectedCountText = computed(() => {
-	const count = props.isBulkOperating
+const selectedCount = computed(() =>
+	props.isBulkOperating
 		? props.bulkItemCount || props.bulkTotal || props.selectedItems.length
-		: props.selectedItems.length || props.bulkTotal
-	if (props.isBulkOperating && props.bulkOperation) {
-		const messageMap = {
-			enable: messages.bulkEnablingCount,
-			disable: messages.bulkDisablingCount,
-			update: messages.bulkUpdatingCount,
-			delete: messages.bulkDeletingCount,
-		}
-		return formatMessage(messageMap[props.bulkOperation], {
-			count,
-			contentType: formatContentTypeSentence(formatMessage, props.contentTypeLabel, count),
-		})
-	}
+		: props.selectedItems.length || props.bulkTotal,
+)
 
-	return formatMessage(messages.selectedCountSimple, { count })
+const bulkCountText = computed(() => {
+	if (!props.isBulkOperating || !props.bulkOperation) return undefined
+	const messageMap = {
+		enable: messages.bulkEnablingCount,
+		disable: messages.bulkDisablingCount,
+		update: messages.bulkUpdatingCount,
+		delete: messages.bulkDeletingCount,
+	}
+	return formatMessage(messageMap[props.bulkOperation], {
+		count: selectedCount.value,
+		contentType: formatContentTypeSentence(
+			formatMessage,
+			props.contentTypeLabel,
+			selectedCount.value,
+		),
+	})
 })
 
 const bulkProgressMessage = computed(() => {
@@ -163,23 +163,11 @@ const bulkProgressMessage = computed(() => {
 		:aria-label="ariaLabel"
 		:hide-when-modal-open="hideWhenModalOpen"
 		:below-modal="hideWhenModalOpen"
+		:selected-count="selectedCount"
+		:selected-label="bulkCountText"
+		:clear-disabled="isBulkOperating"
+		@clear="emit('clear')"
 	>
-		<div class="flex items-center gap-0.5">
-			<span class="px-3 py-2 text-base font-semibold text-contrast tabular-nums">
-				{{ selectedCountText }}
-			</span>
-			<div class="mx-0.5 h-6 w-px bg-surface-5" />
-			<Button
-				type="quiet"
-				class="!text-primary"
-				:disabled="isBulkOperating"
-				:class="{ 'opacity-60 pointer-events-none': isBulkOperating }"
-				@click="emit('clear')"
-			>
-				{{ formatMessage(commonMessages.clearButton) }}
-			</Button>
-		</div>
-
 		<div v-if="!isBulkOperating" class="ml-auto flex items-center gap-0.5 pl-8">
 			<slot name="actions" />
 

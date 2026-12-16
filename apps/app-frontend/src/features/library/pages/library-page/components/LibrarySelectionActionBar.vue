@@ -3,16 +3,10 @@
 		:shown="selectedInstanceCount > 0"
 		:aria-label="formatMessage(messages.ariaLabel)"
 		hide-when-modal-open
+		:selected-count="selectedInstanceCount"
+		:clear-disabled="busy"
+		@clear="clearLibraryInstanceSelection"
 	>
-		<div class="flex items-center gap-0.5">
-			<span class="px-4 py-2.5 text-base font-semibold text-contrast tabular-nums">
-				{{ formatMessage(messages.selectedCount, { count: selectedLibraryInstances.size }) }}
-			</span>
-			<div class="mx-1 h-6 w-px bg-surface-5" />
-			<Button type="quiet" :disabled="busy" @click="clearLibraryInstanceSelection">
-				<span class="bar-label">{{ formatMessage(commonMessages.clearButton) }}</span>
-			</Button>
-		</div>
 		<div class="ml-auto flex items-center gap-0.5">
 			<Button
 				v-if="displayState.group === 'Group' && !hasUninstalledSelection"
@@ -22,7 +16,7 @@
 				@click="createGroupFromSelection"
 			>
 				<SquarePlusIcon aria-hidden="true" />
-				<span class="bar-label">{{ formatMessage(messages.newGroup) }}</span>
+				<span class="bar-label">{{ formatMessage(groupingMessages.group) }}</span>
 			</Button>
 			<Button
 				v-if="selectedGroupedInstances.length > 0 && !hasUninstalledSelection"
@@ -32,10 +26,10 @@
 				@click="removeSelectedInstancesFromGroups"
 			>
 				<MinusIcon aria-hidden="true" />
-				<span class="bar-label">{{ formatMessage(messages.removeFromGroup) }}</span>
+				<span class="bar-label">{{ formatMessage(groupingMessages.ungroup) }}</span>
 			</Button>
 			<template v-if="!hasUninstalledSelection">
-				<div class="mx-1 h-6 w-px bg-surface-5" />
+				<FloatingActionBarDivider />
 				<Button
 					v-tooltip="deleting ? formatMessage(messages.deleting) : undefined"
 					type="quiet"
@@ -56,9 +50,9 @@
 					@click="installSharedInstances(selectedUninstalledInstances, $event)"
 				>
 					<DownloadIcon aria-hidden="true" />
-					<span class="bar-label">{{ formatMessage(messages.install) }}</span>
+					<span class="bar-label">{{ formatMessage(commonMessages.installButton) }}</span>
 				</Button>
-				<div class="mx-1 h-6 w-px bg-surface-5" />
+				<FloatingActionBarDivider />
 				<Button
 					v-tooltip="removingSharedInstances ? formatMessage(messages.removing) : undefined"
 					type="quiet"
@@ -98,6 +92,8 @@ import {
 	commonMessages,
 	defineMessages,
 	FloatingActionBar,
+	FloatingActionBarDivider,
+	groupingMessages,
 	injectNotificationManager,
 	useVIntl,
 } from '@modrinth/ui'
@@ -195,25 +191,9 @@ const messages = defineMessages({
 		id: 'app.library.selection.aria-label',
 		defaultMessage: 'Selected instances',
 	},
-	selectedCount: {
-		id: 'app.library.selection.selected-count',
-		defaultMessage: '{count} selected',
-	},
 	deleting: {
 		id: 'app.library.selection.deleting',
 		defaultMessage: 'Deleting selected instances',
-	},
-	newGroup: {
-		id: 'app.library.selection.new-group',
-		defaultMessage: 'Group',
-	},
-	removeFromGroup: {
-		id: 'app.library.selection.remove-from-group',
-		defaultMessage: 'Ungroup',
-	},
-	install: {
-		id: 'app.library.selection.install',
-		defaultMessage: 'Install',
 	},
 	removing: {
 		id: 'app.library.selection.removing-shared-instances',

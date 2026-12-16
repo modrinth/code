@@ -37,9 +37,9 @@ import {
 import { contentTypeOf, contentTypeOrder } from '../composables/use-content-view-state'
 import type {
 	ContentCardProject,
-	ContentTableItem,
 	ContentItem,
 	ContentSide,
+	ContentTableItem,
 	ContentType,
 } from '../types'
 import ContentTable from './content-table/index.vue'

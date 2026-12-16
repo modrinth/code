@@ -29,10 +29,6 @@ const messages = defineMessages({
 		id: 'discover.filters.show-results-uncounted',
 		defaultMessage: 'Show results',
 	},
-	clearAll: {
-		id: 'discover.filters.clear-all',
-		defaultMessage: 'Clear all',
-	},
 })
 
 const filtersModal = useTemplateRef('filtersModal')
@@ -87,7 +83,7 @@ function onFiltersModalHide() {
 			<div class="flex gap-2">
 				<Button :disabled="filters.activeCount.value === 0" @click="filters.clearAll()">
 					<FilterXIcon aria-hidden="true" />
-					{{ formatMessage(messages.clearAll) }}
+					{{ formatMessage(commonMessages.clearAllButton) }}
 				</Button>
 				<Button type="colored" color="brand" class="flex-1" @click="filtersModal?.hide()">
 					<SearchIcon aria-hidden="true" />

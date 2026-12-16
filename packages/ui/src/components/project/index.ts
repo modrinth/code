@@ -21,4 +21,5 @@ export { default as ProjectSidebarServerInfo } from './ProjectSidebarServerInfo.
 export { default as ProjectSidebarTags } from './ProjectSidebarTags.vue'
 export { default as ProjectStatusBadge } from './ProjectStatusBadge.vue'
 export { default as ProjectStatusLink } from './ProjectStatusLink.vue'
+export type { ProjectSidebarVariant } from './sidebar-variant'
 export { default as TagsOverflow } from './TagsOverflow.vue'

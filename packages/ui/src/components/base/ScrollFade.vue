@@ -3,18 +3,20 @@ import { computed, ref } from 'vue'
 
 import { useScrollIndicator } from '#ui/composables/scroll-indicator'
 
-const FADE_SIZE = '1.5rem'
-
-const props = defineProps<{
-	disabled?: boolean
-}>()
+const props = withDefaults(
+	defineProps<{
+		disabled?: boolean
+		size?: string
+	}>(),
+	{ size: '1.5rem' },
+)
 
 const container = ref<HTMLElement | null>(null)
 const { showTopFade, showBottomFade } = useScrollIndicator(container)
 
 const fadeStyle = computed(() => ({
-	'--scroll-fade-top': !props.disabled && showTopFade.value ? FADE_SIZE : '0px',
-	'--scroll-fade-bottom': !props.disabled && showBottomFade.value ? FADE_SIZE : '0px',
+	'--scroll-fade-top': !props.disabled && showTopFade.value ? props.size : '0px',
+	'--scroll-fade-bottom': !props.disabled && showBottomFade.value ? props.size : '0px',
 }))
 </script>
 

@@ -1,9 +1,10 @@
 <template>
-	<div class="flex flex-col gap-3">
-		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
+	<div class="flex flex-col" :class="browse ? 'gap-2' : 'gap-3'">
+		<h3 v-if="browse" :class="SIDEBAR_HEADING_CLASS">{{ formatMessage(messages.title) }}</h3>
+		<h2 v-else class="m-0 text-lg font-semibold leading-none text-contrast">
 			{{ formatMessage(messages.title) }}
 		</h2>
-		<div class="flex flex-col gap-3 font-semibold">
+		<div class="flex flex-col gap-3 font-semibold" :class="browse && 'text-sm'">
 			<template v-if="loading">
 				<div v-for="i in 2" :key="`creator-skeleton-${i}`" class="flex gap-2 items-center">
 					<div class="size-[32px] rounded-full bg-surface-4 animate-pulse"></div>
@@ -25,7 +26,7 @@
 					>
 						<Avatar :src="organization.icon_url" :alt="organization.name" size="32px" />
 						<div class="flex flex-col flex-nowrap justify-center">
-							<span class="group-hover:underline font-medium">
+							<span class="group-hover:underline" :class="browse ? 'font-semibold' : 'font-medium'">
 								{{ organization.name }}
 							</span>
 							<span class="text-sm font-normal text-secondary flex items-center gap-1"
@@ -34,7 +35,11 @@
 							<slot name="organization-details" :organization="organization" />
 						</div>
 					</AutoLink>
-					<hr v-if="sortedMembers.length > 0" class="w-full border-button-border my-0.5" />
+					<hr
+						v-if="sortedMembers.length > 0"
+						class="w-full my-0.5"
+						:class="browse ? 'border-surface-5' : 'border-button-border'"
+					/>
 				</template>
 				<AutoLink
 					v-for="member in sortedMembers"
@@ -69,6 +74,7 @@ import { computed } from 'vue'
 import { defineMessages, useVIntl } from '../../composables/i18n'
 import AutoLink from '../base/AutoLink.vue'
 import Avatar from '../base/Avatar.vue'
+import { type ProjectSidebarVariant, SIDEBAR_HEADING_CLASS } from './sidebar-variant'
 
 const { formatMessage } = useVIntl()
 
@@ -99,7 +105,10 @@ const props = defineProps<{
 	linkTarget?: string
 	userLinkTarget?: string | null
 	loading?: boolean
+	variant?: ProjectSidebarVariant
 }>()
+
+const browse = computed(() => props.variant === 'browse')
 
 function resolveLinkTarget(target: string | null | undefined): string | null {
 	return target === undefined ? (props.linkTarget ?? null) : target

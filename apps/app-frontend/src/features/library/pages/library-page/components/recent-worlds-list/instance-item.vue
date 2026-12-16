@@ -61,10 +61,6 @@ const props = defineProps<{
 }>()
 
 const messages = defineMessages({
-	newInstance: {
-		id: 'app.home.jump-back-in.new-instance',
-		defaultMessage: 'New instance',
-	},
 	neverPlayed: {
 		id: 'app.home.jump-back-in.never-played',
 		defaultMessage: 'Never played',
@@ -226,7 +222,7 @@ function handleKeydown(event: KeyboardEvent) {
 							class="!border-green !bg-bg-green !px-2 !font-medium !text-green"
 						>
 							<SparklesIcon aria-hidden="true" />
-							{{ formatMessage(messages.newInstance) }}
+							{{ formatMessage(commonMessages.newInstanceButton) }}
 						</TagItem>
 					</div>
 					<div class="flex items-center gap-1.5 text-base text-secondary">
