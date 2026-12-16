@@ -63,7 +63,7 @@ defineExpose({ show })
 </script>
 
 <template>
-	<NewModal ref="modal" max-width="600px" width="calc(100vw - 2rem)">
+	<NewModal ref="modal" max-width="600px" width="600px">
 		<template #title>
 			<div class="flex min-w-0 items-center gap-3">
 				<Avatar

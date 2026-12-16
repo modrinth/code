@@ -187,7 +187,7 @@ defineExpose({ onContextMenu })
 		ref="modal"
 		:header="isString ? 'String contents' : 'Selected text'"
 		width="60rem"
-		max-width="calc(100vw - 2rem)"
+		max-width="60rem"
 		:animate-resize="false"
 	>
 		<div class="flex min-w-0 flex-col gap-3">

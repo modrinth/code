@@ -4283,9 +4283,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Seleccionar icono"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "Icono"
-  },
   "instance.settings.tabs.general.name": {
     "message": "Nombre"
   },

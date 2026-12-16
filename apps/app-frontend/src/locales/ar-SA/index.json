@@ -3734,9 +3734,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "اختر الأيقونة"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "أيقونة"
-  },
   "instance.settings.tabs.general.name": {
     "message": "الاسم"
   },

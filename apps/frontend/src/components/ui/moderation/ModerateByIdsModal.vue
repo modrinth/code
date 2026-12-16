@@ -168,7 +168,7 @@ watch(output, (parsed, _) => {
 </script>
 
 <template>
-	<NewModal ref="modalRef" header="Moderate by IDs" width="36rem" max-width="calc(100vw - 2rem)">
+	<NewModal ref="modalRef" header="Moderate by IDs" width="36rem" max-width="36rem">
 		<div class="flex flex-col gap-4">
 			<div class="flex flex-col gap-4">
 				<div class="flex flex-col gap-2">

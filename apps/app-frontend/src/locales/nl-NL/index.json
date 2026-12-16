@@ -4082,9 +4082,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Selecteer pictogram"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "Pictogram"
-  },
   "instance.settings.tabs.general.name": {
     "message": "Naam"
   },
