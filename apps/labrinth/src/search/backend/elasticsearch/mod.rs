@@ -279,9 +279,32 @@ async fn response_json(response: Response, operation: &str) -> Result<Value> {
         })
     });
     if !status.is_success() {
-        return Err(anyhow!("{operation} failed ({status}): {json}"));
+        warn!(%status, response = %json, "{operation} failed");
+        let error_type = json["error"]["type"].as_str().unwrap_or("unknown");
+        return Err(anyhow!("{operation} failed ({status}): {error_type}"));
     }
     Ok(json)
+}
+
+/// Elasticsearch rejects searches with 400 when filter values don't match
+/// the field mapping, e.g. `date_modified > 2026-13-45`.
+async fn search_response_json(
+    response: Response,
+    operation: &str,
+) -> Result<Value, ApiError> {
+    if response.status() != StatusCode::BAD_REQUEST {
+        return response_json(response, operation)
+            .await
+            .map_err(ApiError::Internal);
+    }
+    let body = response
+        .json::<Value>()
+        .await
+        .internal_context("reading Elasticsearch search error")?;
+    let reason = body["error"]["root_cause"][0]["reason"]
+        .as_str()
+        .unwrap_or("unknown reason");
+    Err(ApiError::Request(anyhow!("invalid search query: {reason}")))
 }
 
 pub struct Elasticsearch {
@@ -387,9 +410,10 @@ impl Elasticsearch {
             .send()
             .await
             .internal_context("failed to execute Elasticsearch search")?;
-        let mut body = response_json(response, "execute Elasticsearch search")
-            .await
-            .internal_context("parsing Elasticsearch search response")?;
+        let mut body =
+            search_response_json(response, "execute Elasticsearch search")
+                .await
+                .api_context("parsing Elasticsearch search response")?;
         if sort_only && !body["hits"]["hits"].is_array() {
             body["hits"]["hits"] = Value::Array(Vec::new());
         }
@@ -450,12 +474,12 @@ impl Elasticsearch {
             .internal_context(
                 "failed to execute Elasticsearch point in time search",
             )?;
-        let mut body = response_json(
+        let mut body = search_response_json(
             response,
             "execute Elasticsearch point in time search",
         )
         .await
-        .internal_context(
+        .api_context(
             "parsing Elasticsearch point-in-time search response",
         )?;
         if sort_only && !body["hits"]["hits"].is_array() {
