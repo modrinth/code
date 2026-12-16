@@ -282,7 +282,7 @@ function rowBackground(row: ContentCardTableItem, index: number, sectionId?: str
 function rowClass(row: ContentCardTableItem, index: number, isLast: boolean, sectionId?: string) {
 	return [
 		rowBackground(row, index, sectionId),
-		'border-0 border-t border-solid border-surface-4 transition-[background-color,opacity,filter] duration-150 hover:brightness-[1.15]',
+		'border-0 border-t border-surface-4 transition-[background-color,opacity,filter] duration-150 hover:brightness-[1.15]',
 		props.highlightedItemId && row.id === props.highlightedItemId
 			? 'outline outline-2 -outline-offset-2 outline-brand'
 			: '',

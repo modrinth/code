@@ -42,7 +42,7 @@ function toggle() {
 	<div
 		ref="element"
 		role="row"
-		class="group/section-header flex h-12 items-center gap-1.5 border-0 border-t border-solid border-surface-4 px-4 transition-colors duration-150"
+		class="group/section-header flex h-12 items-center gap-1.5 border-0 border-t border-surface-4 px-4 transition-colors duration-150"
 		:class="dropActive ? 'bg-surface-3' : ''"
 	>
 		<slot :toggle="toggle" :collapsed="!!section.collapsed">

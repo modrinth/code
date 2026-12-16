@@ -24,7 +24,7 @@ useDroppable({
 	<div
 		ref="element"
 		role="row"
-		class="flex items-center border-0 border-t border-solid border-surface-4 px-4 text-secondary transition-colors duration-150"
+		class="flex items-center border-0 border-t border-surface-4 px-4 text-secondary transition-colors duration-150"
 		:class="dropActive ? 'bg-surface-3' : 'bg-surface-2'"
 	>
 		{{ section.emptyLabel }}
