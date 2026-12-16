@@ -38,6 +38,9 @@ mod filter;
 const DELETE_FILTER_ID_BATCH_SIZE: usize = 1024;
 const MAX_RESULT_WINDOW: usize = 10_000;
 const MAX_CACHED_HITS: usize = 250;
+// Point-in-time searches pin the concrete index for their 1m keep_alive.
+const OLD_INDEX_DELETE_DELAY: std::time::Duration =
+    std::time::Duration::from_secs(90);
 
 #[derive(Debug, Clone)]
 pub struct ElasticsearchConfig {
@@ -1055,6 +1058,10 @@ impl SearchBackend for Elasticsearch {
             .swap_alias(&alias, current.as_deref(), &next)
             .await?;
         if let Some(old) = current {
+            info!(
+                "waiting {OLD_INDEX_DELETE_DELAY:?} for point-in-time searches to drain before deleting {old}"
+            );
+            tokio::time::sleep(OLD_INDEX_DELETE_DELAY).await;
             self.client.delete_index_if_exists(&old).await?;
         }
         info!("Elasticsearch indexing complete");
