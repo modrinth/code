@@ -195,8 +195,8 @@ import { useQuery } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 
-import { isProjectId, normalizeProjectId, testProjectDetailsOptions } from './test-projects'
-import type { useTestProjectIds } from './use-test-project-ids'
+import { isProjectId, normalizeProjectId, testProjectDetailsOptions } from './projects'
+import type { useTestProjectIds } from './use-ids'
 
 const props = defineProps<{
 	projectLists: ReturnType<typeof useTestProjectIds>

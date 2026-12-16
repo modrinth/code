@@ -89,13 +89,11 @@ import {
 	projectFlagRunResultsProgressOptions,
 } from '~/composables/queries/project-flag-run'
 
-import { techReviewIssueIds } from '../issue-titles'
+import RecordedIssues from '../issues/recorded-issues.vue'
+import { techReviewIssueIds } from '../issues/titles'
 import { type ReviewLabel, withoutIssues } from '../local-run'
-import RecordedIssues from '../recorded-issues.vue'
-import TuningPanel from '../tuning/panel.vue'
-import { projectOutcome } from '../tuning/resolve-checks'
-import { isTuningRun } from '../tuning/run-preview'
-import { useRunTuning } from '../tuning/use-run-tuning'
+import { projectOutcome } from '../resolve-checks'
+import { isTuningRun } from '../run-preview'
 import { provideRunResults, type RunResultsTab } from './context'
 import FlagList from './flag-list.vue'
 import {
@@ -107,6 +105,8 @@ import {
 } from './project-filters'
 import ProjectTable from './project-table.vue'
 import RuleList from './rule-list.vue'
+import TuningPanel from './tuning/panel.vue'
+import { useRunTuning } from './tuning/use-run-tuning'
 
 const props = defineProps<{
 	resultFilters?: { tech_review?: TechReviewFilter }

@@ -149,16 +149,16 @@ import { computed, ref, watch } from 'vue'
 import PanelDivider from '~/components/project-review/tech-review/panel-divider.vue'
 import { projectFlagProjectContextQueryKey } from '~/composables/queries/project-flag'
 
+import { candidateResult, wouldFlag } from '../../resolve-checks'
 import RuleResultTabs from '../../rule-result-tabs.vue'
-import TestProjectListPicker from '../../test-project-list-picker.vue'
+import TestProjectListPicker from '../../test-projects/list-picker.vue'
 import {
 	evaluateTestProjects,
 	formatRequestError,
 	isEvaluationTimeout,
 	testProjectDetailsOptions,
-} from '../../test-projects'
-import { candidateResult, wouldFlag } from '../../tuning/resolve-checks'
-import { useTestProjectIds } from '../../use-test-project-ids'
+} from '../../test-projects/projects'
+import { useTestProjectIds } from '../../test-projects/use-ids'
 
 const setRuleContextLabel = 'Set rule context with this project'
 const clearScanCacheLabel = 'Clear AI scan cache for this project'

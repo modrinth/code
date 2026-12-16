@@ -19,8 +19,8 @@ import {
 	resolveFlagCondition,
 } from './resolve-checks.ts'
 import { previewResult } from './run-preview.ts'
-import { parseThresholdJson, thresholdJsonKeys } from './threshold-json.ts'
-import { updateThresholdSource } from './threshold-source.ts'
+import { parseThresholdJson, thresholdJsonKeys } from './run-results/tuning/threshold-json.ts'
+import { updateThresholdSource } from './run-results/tuning/threshold-source.ts'
 import { collectTuningParameters, countMatching, type Parameter } from './tuning-parameters.ts'
 
 const score: Check = {

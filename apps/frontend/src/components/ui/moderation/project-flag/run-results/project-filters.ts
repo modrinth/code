@@ -4,18 +4,18 @@ import type { ComboboxOption, DropdownFilterBarCategory } from '@modrinth/ui'
 import type { Component, Ref } from 'vue'
 import type { LocationQuery } from 'vue-router'
 
-import { type Detection, detection } from '../issue-detection'
+import { type Detection, detection } from '../issues/detection'
 import {
 	reviewIssueSeverities,
 	type Severity,
 	severityLabels,
 	severityOrder,
-} from '../issue-severity'
-import { issueTitles } from '../issue-titles'
+} from '../issues/severity'
+import { issueTitles } from '../issues/titles'
 import type { ReviewLabel } from '../local-run'
+import { tuningOutcomeLabels } from '../outcomes'
+import { type TuningOutcome, tuningOutcomes } from '../resolve-checks'
 import { type ReviewMatch, reviewMatch } from '../review-correctness'
-import { type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
-import { tuningOutcomeLabels } from '../tuning/run-preview'
 import {
 	type RuleResult,
 	ruleResult,

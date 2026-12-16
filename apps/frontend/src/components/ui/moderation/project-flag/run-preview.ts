@@ -7,18 +7,8 @@ import {
 	projectOutcome,
 	resolveFlagCondition,
 	type RuleThresholds,
-	type TuningOutcome,
 	wouldFlag,
 } from './resolve-checks.ts'
-
-export const tuningOutcomeLabels: Record<TuningOutcome, string> = {
-	manual_review_always: 'Manual review (always)',
-	reject: 'Rejected',
-	manual_review_high: 'Manual review (high)',
-	withhold: 'Withheld',
-	manual_review_low: 'Manual review (low)',
-	approved: 'Approved',
-}
 
 export function isTuningRun(rows: ProjectFlagRunResult[]) {
 	return rows.some(

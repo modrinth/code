@@ -127,8 +127,10 @@ import { CheckIcon, ClipboardCopyIcon, PanelTopIcon, TagCategoryFlagIcon } from 
 import { Button, CopyCode, IconButton, injectNotificationManager } from '@modrinth/ui'
 import { computed, ref, useId } from 'vue'
 
-import { outcomeStyles } from '~/components/ui/moderation/project-flag/tuning/outcome-styles'
-import { tuningOutcomeLabels } from '~/components/ui/moderation/project-flag/tuning/run-preview'
+import {
+	outcomeStyles,
+	tuningOutcomeLabels,
+} from '~/components/ui/moderation/project-flag/outcomes'
 
 import EvidenceValue from './evidence-value.vue'
 

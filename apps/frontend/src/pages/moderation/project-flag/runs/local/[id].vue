@@ -124,7 +124,7 @@ import {
 	localRunsOptions,
 	localRunStore,
 } from '~/components/ui/moderation/project-flag/local-run-queries'
-import ReviewAccuracy from '~/components/ui/moderation/project-flag/review-accuracy.vue'
+import ReviewAccuracy from '~/components/ui/moderation/project-flag/review-accuracy/index.vue'
 import {
 	plural,
 	type RunResultsTab,

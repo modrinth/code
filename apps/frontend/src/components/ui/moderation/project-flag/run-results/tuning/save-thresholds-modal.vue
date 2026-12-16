@@ -52,7 +52,7 @@ import {
 	projectFlagRuleQueryOptions,
 } from '~/composables/queries/project-flag'
 
-import type { RuleThresholds } from './resolve-checks'
+import type { RuleThresholds } from '../../resolve-checks'
 import { updateThresholdSource } from './threshold-source'
 
 type RuleChange = { id: string; name: string; before: string; after: string; updatedAt: string }

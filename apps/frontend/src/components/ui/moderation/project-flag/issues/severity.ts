@@ -1,4 +1,4 @@
-import type { ReviewLabel } from './local-run'
+import type { ReviewLabel } from '../local-run'
 
 /** How much a review issue matters, most important first. Unrated issues have no listed severity. */
 export type Severity = 'critical' | 'high' | 'low' | 'unrated'

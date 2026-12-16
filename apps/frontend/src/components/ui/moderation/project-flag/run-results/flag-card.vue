@@ -21,7 +21,7 @@
 				>{{ JSON.stringify(flagEvidence(flag), null, 2) }}</pre
 			>
 		</Accordion>
-		<ProjectFlagAppliedIssues v-if="flag.apply_issues?.length" :issues="flag.apply_issues" />
+		<AppliedIssues v-if="flag.apply_issues?.length" :issues="flag.apply_issues" />
 	</div>
 </template>
 
@@ -30,8 +30,8 @@ import type { ProjectFlag } from '@modrinth/api-client'
 import { PanelTopIcon } from '@modrinth/assets'
 import { Accordion } from '@modrinth/ui'
 
-import { flagEvidence } from '../flag-evidence'
-import ProjectFlagAppliedIssues from '../ProjectFlagAppliedIssues.vue'
+import AppliedIssues from '../issues/applied-issues.vue'
+import { flagEvidence } from './flag-evidence'
 
 defineProps<{ flag: ProjectFlag }>()
 </script>

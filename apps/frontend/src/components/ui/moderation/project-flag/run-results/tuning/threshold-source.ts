@@ -1,4 +1,4 @@
-import type { Thresholds } from './resolve-checks'
+import type { Thresholds } from '../../resolve-checks'
 
 export function updateThresholdSource(source: string, thresholds: Thresholds) {
 	const skip = String.raw`(?:\s|//[^\n]*|/\*[\s\S]*?\*/)*`

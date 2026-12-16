@@ -1,6 +1,6 @@
 import type { FlagOutcome, ProjectFlagRunResult } from '@modrinth/api-client'
 
-import { tuningOutcomes } from './tuning/resolve-checks.ts'
+import { tuningOutcomes } from './resolve-checks.ts'
 
 const flagOutcomes = new Set<string>(tuningOutcomes.filter((value) => value !== 'approved'))
 

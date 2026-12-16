@@ -1,5 +1,5 @@
-import type { ReviewLabel } from './local-run'
-import type { TuningOutcome } from './tuning/resolve-checks'
+import type { ReviewLabel } from '../local-run'
+import type { TuningOutcome } from '../resolve-checks'
 
 export type Review = ReviewLabel['review_outcome']
 export type AutoAction = Extract<TuningOutcome, 'reject' | 'withhold' | 'approved'>

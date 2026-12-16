@@ -19,7 +19,7 @@ import {
 } from '@modrinth/assets'
 import type { Component } from 'vue'
 
-import { type Severity, severityLabels } from './issue-severity'
+import { type Severity, severityLabels } from './severity'
 
 const props = defineProps<{
 	severity: Severity

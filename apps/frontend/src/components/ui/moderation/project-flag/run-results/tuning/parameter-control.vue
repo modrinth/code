@@ -100,9 +100,9 @@ import type { FlagComparison } from '@modrinth/api-client'
 import { RotateCounterClockwiseIcon } from '@modrinth/assets'
 import { Combobox, IconButton, Input, Toggle } from '@modrinth/ui'
 
+import { countMatching, formatThreshold, type Parameter } from '../../tuning-parameters'
 import DeltaBadge from './delta-badge.vue'
 import DistributionChart from './distribution-chart.client.vue'
-import { countMatching, formatThreshold, type Parameter } from './tuning-parameters'
 
 const props = defineProps<{
 	parameter: Parameter

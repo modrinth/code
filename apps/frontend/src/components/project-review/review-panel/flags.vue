@@ -32,7 +32,7 @@ import { computed, onBeforeUnmount } from 'vue'
 import { injectReviewFlags } from '~/providers/project-review/review-flags'
 import { injectReviewPanels } from '~/providers/project-review/review-panels'
 
-import FlagCard from '../flag-list/flag-card.vue'
+import FlagCard from '../flag-card/index.vue'
 import { injectReviewContext } from './context'
 
 const props = defineProps<{ panelKey?: string; panelId: string }>()

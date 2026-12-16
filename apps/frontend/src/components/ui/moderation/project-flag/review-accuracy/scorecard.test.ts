@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { cellSeverity, precision, type Review, scoreReviews } from './review-scorecard.ts'
-import type { TuningOutcome } from './tuning/resolve-checks.ts'
+import type { TuningOutcome } from '../resolve-checks.ts'
+import { cellSeverity, precision, type Review, scoreReviews } from './scorecard.ts'
 
 function build(counts: [Review, TuningOutcome | null, number][]) {
 	const labels = new Map<string, { review_outcome: Review }>()

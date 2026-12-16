@@ -53,7 +53,7 @@ import { Tabs, type TabsValue } from '@modrinth/ui'
 
 import ProjectFlagRules from '~/components/ui/moderation/project-flag/rules/index.vue'
 import ProjectFlagRuleEditor from '~/components/ui/moderation/project-flag/rules/rule-editor/overlay.vue'
-import ProjectFlagRunHistory from '~/components/ui/moderation/project-flag/run-history.vue'
+import ProjectFlagRunHistory from '~/components/ui/moderation/project-flag/run-history/index.vue'
 
 useHead({ title: 'Project flag rules - Modrinth' })
 

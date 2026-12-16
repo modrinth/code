@@ -104,7 +104,7 @@ import {
 } from '~/composables/queries/project-flag-run'
 import { deleteCachedRunResults } from '~/composables/queries/project-flag-run-results-cache'
 
-import { useRunDataOptions } from './run-data-option'
+import { useRunDataOptions } from './data-option'
 
 const emit = defineEmits<{ deleted: [id: string] }>()
 defineSlots<{

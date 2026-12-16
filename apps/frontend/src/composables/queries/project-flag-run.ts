@@ -7,7 +7,7 @@ import type {
 } from '@modrinth/api-client'
 import { type QueryFunctionContext, queryOptions, skipToken } from '@tanstack/vue-query'
 
-import { isTuningRun } from '~/components/ui/moderation/project-flag/tuning/run-preview'
+import { isTuningRun } from '~/components/ui/moderation/project-flag/run-preview'
 
 import { getCachedRunResults, setCachedRunResults } from './project-flag-run-results-cache'
 

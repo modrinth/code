@@ -69,7 +69,7 @@ import { ref, useId, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 import RuleResultTabs from '../rule-result-tabs.vue'
-import { isEvaluationTimeout } from '../test-projects'
+import { isEvaluationTimeout } from '../test-projects/projects'
 
 const props = defineProps<{
 	rule: ProjectFlagRunResult['rules'][string]

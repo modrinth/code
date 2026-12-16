@@ -10,6 +10,16 @@ import type { Component } from 'vue'
 
 import type { TuningOutcome } from './resolve-checks'
 
+/** Display label for each project outcome. */
+export const tuningOutcomeLabels: Record<TuningOutcome, string> = {
+	manual_review_always: 'Manual review (always)',
+	reject: 'Rejected',
+	manual_review_high: 'Manual review (high)',
+	withhold: 'Withheld',
+	manual_review_low: 'Manual review (low)',
+	approved: 'Approved',
+}
+
 /** Display style for each project outcome: icon, CSS color, chart fill, badge classes and a phrase for "N projects …". Manual review levels share purple; their chart fills fade with priority. */
 export const outcomeStyles: Record<
 	TuningOutcome,

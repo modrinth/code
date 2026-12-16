@@ -184,7 +184,9 @@
 import { CheckIcon, CircleAlertIcon, TagCategoryFlagIcon, XIcon } from '@modrinth/assets'
 import type { Component } from 'vue'
 
-import type { ReviewLabel } from './local-run'
+import type { ReviewLabel } from '../local-run'
+import { outcomeStyles } from '../outcomes'
+import type { TuningOutcome as Outcome } from '../resolve-checks'
 import {
 	actionReview,
 	type ActionScore,
@@ -198,10 +200,8 @@ import {
 	type Review,
 	reviewOrder,
 	scoreReviews,
-} from './review-scorecard'
+} from './scorecard'
 import SegmentLabels from './segment-labels.vue'
-import { outcomeStyles } from './tuning/outcome-styles'
-import type { TuningOutcome as Outcome } from './tuning/resolve-checks'
 
 const props = defineProps<{
 	labels: ReadonlyMap<string, ReviewLabel>

@@ -9,10 +9,10 @@ import {
 	type TuningOutcome,
 	tuningOutcomes,
 	wouldFlag,
-} from './resolve-checks'
-import { previewResult } from './run-preview'
+} from '../../resolve-checks'
+import { previewResult } from '../../run-preview'
+import { collectTuningParameters, type Parameter } from '../../tuning-parameters'
 import type { ThresholdEntry } from './threshold-json'
-import { collectTuningParameters, type Parameter } from './tuning-parameters'
 
 export type OutcomeCounts = Record<TuningOutcome, number>
 export type FlagCounts = { original: number; tuned: number }

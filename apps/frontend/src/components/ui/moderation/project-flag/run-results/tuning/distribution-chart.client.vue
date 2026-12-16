@@ -35,7 +35,7 @@ import {
 	Tooltip,
 } from 'chart.js'
 
-import { countMatching, formatThreshold, type NumericParameter } from './tuning-parameters'
+import { countMatching, formatThreshold, type NumericParameter } from '../../tuning-parameters'
 
 const props = defineProps<{
 	parameter: NumericParameter

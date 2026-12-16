@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { highestSeverity, issueSeverity, reviewIssueSeverities } from './issue-severity.ts'
+import { highestSeverity, issueSeverity, reviewIssueSeverities } from './severity.ts'
 
 function review(issues: Record<string, string[] | undefined>) {
 	return {

@@ -17,8 +17,8 @@
 import { injectReviewFlags } from '~/providers/project-review/review-flags'
 import { injectReviewPanels } from '~/providers/project-review/review-panels'
 
-import { injectReviewContext } from '../review-panel/context'
-import FlagCard from './flag-card.vue'
+import FlagCard from './flag-card/index.vue'
+import { injectReviewContext } from './review-panel/context'
 
 const { flags, isPending, isError } = injectReviewFlags()
 const panels = injectReviewPanels()

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import type { DetectedIssue, ProjectFlagRunResult } from '@modrinth/api-client'
 
+import { parseLocalRun, type ReviewLabel } from '../local-run.ts'
 import {
 	detection,
 	detectionPrecision,
@@ -11,8 +12,7 @@ import {
 	flagTargets,
 	isTargetIssue,
 	reviewsByIssue,
-} from './issue-detection.ts'
-import { parseLocalRun, type ReviewLabel } from './local-run.ts'
+} from './detection.ts'
 
 function review(
 	review_outcome: ReviewLabel['review_outcome'],

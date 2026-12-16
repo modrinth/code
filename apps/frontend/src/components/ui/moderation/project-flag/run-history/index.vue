@@ -321,13 +321,13 @@ import {
 	projectFlagRunHistoryOptions,
 } from '~/composables/queries/project-flag-run'
 
-import ProjectIdsInput from '../ProjectIdsInput.vue'
-import ProjectFlagRunActions from './run-actions.vue'
-import ProjectFlagRunCountBadges from './run-count-badges.vue'
-import { formatDate, formatRunStatus } from './run-format'
-import RunHistoryCard from './run-history-card.vue'
-import { plural } from './run-results/context'
-import ProjectFlagScanBadge from './scan-badge.vue'
+import ProjectIdsInput from '../../ProjectIdsInput.vue'
+import ProjectFlagRunActions from '../run-actions/index.vue'
+import ProjectFlagRunCountBadges from '../run-count-badges.vue'
+import { formatDate, formatRunStatus } from '../run-format'
+import { plural } from '../run-results/context'
+import ProjectFlagScanBadge from '../scan-badge.vue'
+import RunHistoryCard from './card.vue'
 
 const client = injectModrinthClient()
 const api = client.labrinth.project_flags_internal

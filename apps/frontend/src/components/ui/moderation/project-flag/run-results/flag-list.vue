@@ -131,9 +131,9 @@ import {
 	detectionStats,
 	flagTargets,
 	reviewsByIssue,
-} from '../issue-detection'
+} from '../issues/detection'
 import OutcomeBadge from '../outcome-badge.vue'
-import { normalizeFlagOutcome, type TuningOutcome, tuningOutcomes } from '../tuning/resolve-checks'
+import { normalizeFlagOutcome, type TuningOutcome, tuningOutcomes } from '../resolve-checks'
 import {
 	type CardStats as Stats,
 	compareCards,

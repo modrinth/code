@@ -22,8 +22,8 @@
 <script setup lang="ts">
 import type { DetectedIssue } from '@modrinth/api-client'
 
-import { detectionPrecision, type DetectionStats } from '../issue-detection'
-import { issueTitles } from '../issue-titles'
+import { detectionPrecision, type DetectionStats } from '../issues/detection'
+import { issueTitles } from '../issues/titles'
 import { shareLabel } from './card-stat-labels'
 import { plural } from './context'
 

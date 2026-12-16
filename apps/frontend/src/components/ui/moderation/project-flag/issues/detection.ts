@@ -1,6 +1,6 @@
 import type { DetectedIssue, ProjectFlagRunResult } from '@modrinth/api-client'
 
-import type { ReviewLabel } from './local-run'
+import type { ReviewLabel } from '../local-run'
 
 /**
  * How a project's recorded review compares with the issues a flag is meant to detect:

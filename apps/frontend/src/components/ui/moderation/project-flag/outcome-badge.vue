@@ -13,9 +13,8 @@
 import { computed } from 'vue'
 
 import type { ReviewLabel } from './local-run'
-import { outcomeStyles } from './tuning/outcome-styles'
-import type { TuningOutcome } from './tuning/resolve-checks'
-import { tuningOutcomeLabels } from './tuning/run-preview'
+import { outcomeStyles, tuningOutcomeLabels } from './outcomes'
+import type { TuningOutcome } from './resolve-checks'
 
 const props = defineProps<{ outcome: TuningOutcome | ReviewLabel['review_outcome'] }>()
 

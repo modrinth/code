@@ -120,7 +120,7 @@
 					<span v-if="flag.reason" class="min-w-0 whitespace-pre-wrap break-words">{{
 						flag.reason
 					}}</span>
-					<ProjectFlagAppliedIssues v-if="flag.apply_issues?.length" :issues="flag.apply_issues" />
+					<AppliedIssues v-if="flag.apply_issues?.length" :issues="flag.apply_issues" />
 				</li>
 			</ul>
 		</div>
@@ -133,15 +133,10 @@ import { CheckIcon, TagCategoryFlagIcon, XIcon } from '@modrinth/assets'
 import { Tabs, type TabsValue } from '@modrinth/ui'
 import { computed } from 'vue'
 
-import ProjectFlagAppliedIssues from './ProjectFlagAppliedIssues.vue'
-import { isEvaluationTimeout } from './test-projects'
-import {
-	candidateResult,
-	conditionMatches,
-	flagCondition,
-	wouldFlag,
-} from './tuning/resolve-checks'
-import { comparisons } from './tuning/tuning-parameters'
+import AppliedIssues from './issues/applied-issues.vue'
+import { candidateResult, conditionMatches, flagCondition, wouldFlag } from './resolve-checks'
+import { isEvaluationTimeout } from './test-projects/projects'
+import { comparisons } from './tuning-parameters'
 
 const props = defineProps<{
 	result?: ProjectFlagRuleResult

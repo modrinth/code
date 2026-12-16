@@ -1,4 +1,4 @@
-import type { Parameter } from './tuning-parameters.ts'
+import type { Parameter } from '../../tuning-parameters.ts'
 
 export type ThresholdEntry = readonly [Parameter, Parameter['initial']]
 

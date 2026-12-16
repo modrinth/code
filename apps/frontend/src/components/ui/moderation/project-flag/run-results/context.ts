@@ -3,8 +3,8 @@ import type { TableColumn } from '@modrinth/ui'
 import { type ComputedRef, inject, type InjectionKey, provide } from 'vue'
 
 import type { ReviewLabel } from '../local-run'
-import { type TuningOutcome, wouldFlag } from '../tuning/resolve-checks'
-import type { RunTuning } from '../tuning/use-run-tuning'
+import { type TuningOutcome, wouldFlag } from '../resolve-checks'
+import type { RunTuning } from './tuning/use-run-tuning'
 
 export type RunResultsTab = 'projects' | 'rules' | 'flags' | 'issues' | 'errors'
 

@@ -104,28 +104,28 @@ import type { ProjectFlagRunResult } from '@modrinth/api-client'
 import { SearchIcon } from '@modrinth/assets'
 import { Combobox, type ComboboxOption, DropdownFilterBar, Input } from '@modrinth/ui'
 
+import type { ReviewLabel } from '../local-run'
+import { outcomeStyles } from '../outcomes'
+import { type TuningOutcome, tuningOutcomes } from '../resolve-checks'
+import { isLetThrough } from '../review-correctness'
+import { injectRunResults, plural } from '../run-results/context'
+import ExpandableCard from '../run-results/expandable-card.vue'
+import {
+	filterableProject,
+	matchesProjectFilters,
+	projectFilterCategories,
+	type ProjectFilters,
+} from '../run-results/project-filters'
+import ProjectTable from '../run-results/project-table.vue'
 import {
 	highestSeverity,
 	issueSeverity,
 	type Severity,
 	severityLabels,
 	severityOrder,
-} from './issue-severity'
-import { issueTitles } from './issue-titles'
-import type { ReviewLabel } from './local-run'
-import { isLetThrough } from './review-correctness'
-import { injectRunResults, plural } from './run-results/context'
-import ExpandableCard from './run-results/expandable-card.vue'
-import {
-	filterableProject,
-	matchesProjectFilters,
-	projectFilterCategories,
-	type ProjectFilters,
-} from './run-results/project-filters'
-import ProjectTable from './run-results/project-table.vue'
+} from './severity'
 import SeverityIcon from './severity-icon.vue'
-import { outcomeStyles } from './tuning/outcome-styles'
-import { type TuningOutcome, tuningOutcomes } from './tuning/resolve-checks'
+import { issueTitles } from './titles'
 
 type Review = ReviewLabel['review_outcome']
 

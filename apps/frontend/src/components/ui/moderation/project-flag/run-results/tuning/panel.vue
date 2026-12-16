@@ -94,9 +94,8 @@
 import { CopyIcon, RotateCounterClockwiseIcon, UploadIcon } from '@modrinth/assets'
 import { Button, injectNotificationManager, NewModal, TagItem, Textarea } from '@modrinth/ui'
 
-import { outcomeStyles } from './outcome-styles'
-import { tuningOutcomes } from './resolve-checks'
-import { tuningOutcomeLabels } from './run-preview'
+import { outcomeStyles, tuningOutcomeLabels } from '../../outcomes'
+import { tuningOutcomes } from '../../resolve-checks'
 import { parseThresholdJson, thresholdJsonKeys } from './threshold-json'
 import type { RunTuning } from './use-run-tuning'
 

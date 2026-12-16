@@ -150,7 +150,7 @@ import {
 import { useQuery } from '@tanstack/vue-query'
 
 import ProjectFlagRuleEditor from '~/components/ui/moderation/project-flag/rules/rule-editor/overlay.vue'
-import ProjectFlagRunActions from '~/components/ui/moderation/project-flag/run-actions.vue'
+import ProjectFlagRunActions from '~/components/ui/moderation/project-flag/run-actions/index.vue'
 import ProjectFlagRunCountBadges from '~/components/ui/moderation/project-flag/run-count-badges.vue'
 import { formatDate } from '~/components/ui/moderation/project-flag/run-format'
 import type { RunResultsTab } from '~/components/ui/moderation/project-flag/run-results/context'

@@ -30,9 +30,9 @@
 import { RotateCounterClockwiseIcon } from '@modrinth/assets'
 import { Button } from '@modrinth/ui'
 
+import type { Parameter, TuningFlag, TuningRule } from '../../tuning-parameters'
 import FlagCountChange from './flag-count-change.vue'
 import ParameterControl from './parameter-control.vue'
-import type { Parameter, TuningFlag, TuningRule } from './tuning-parameters'
 import { flagCountKey, type FlagCounts, type RunTuning } from './use-run-tuning'
 
 const props = defineProps<{ tuning: RunTuning; rule: TuningRule }>()

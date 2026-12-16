@@ -2,7 +2,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { requestToPromise } from '~/services/moderation/db'
 
-import { withTestProjectListStores } from './test-project-ids-db'
+import { withTestProjectListStores } from './ids-db'
 
 export function useTestProjectIds(initialProjectId?: string) {
 	const auth = useAuthState()

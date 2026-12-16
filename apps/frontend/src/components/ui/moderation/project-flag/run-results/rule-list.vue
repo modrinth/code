@@ -87,9 +87,8 @@ import {
 	type TuningOutcome,
 	tuningOutcomes,
 	wouldFlag,
-} from '../tuning/resolve-checks'
-import RuleTuning from '../tuning/rule-tuning.vue'
-import type { TuningRule } from '../tuning/tuning-parameters'
+} from '../resolve-checks'
+import type { TuningRule } from '../tuning-parameters'
 import CardStats from './card-stats.vue'
 import {
 	type CardStats as Stats,
@@ -108,6 +107,7 @@ import {
 	rowsWithReview,
 } from './project-filters'
 import ProjectTable from './project-table.vue'
+import RuleTuning from './tuning/rule-tuning.vue'
 
 const props = defineProps<{
 	rows: readonly ProjectFlagRunResult[]

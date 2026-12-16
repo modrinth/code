@@ -1,5 +1,5 @@
 import type { ReviewLabel } from './local-run'
-import type { TuningOutcome } from './tuning/resolve-checks'
+import type { TuningOutcome } from './resolve-checks'
 
 const manualReview: TuningOutcome[] = [
 	'manual_review_always',
