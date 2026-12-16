@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Tu link de {linkField, select, issues {registro de errores} source {código fuente} wiki {wiki} discord {invitación de Discord} site {sitio web} store {tienda} license {licencia} description {descripción} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {patrocinadores de GitHub} kofi {Ko-fi} other {donaciones}} no se pudo verificar. Verifica si está online o accesible."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "No se pudo verificar el enlace de tu rastreador de errores. Comprueba que sea accesible y que los usuarios puedan crear incidencias."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Comprobar la disponibilidad del link"
   },

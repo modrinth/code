@@ -731,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Paylaşılan içerik"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Çoğalt"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Çoğalt"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Özelleştir"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Rastgele seç"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Yükle"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Ad"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Bu mod paketi zaten <bold>{instanceName}</bold> kurulumunda yüklü. Kopyalamak istediğinizden emin misiniz?"
   },
@@ -1242,7 +1260,7 @@
     "message": "Kaldır"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Kurulumu çoğalt"
+    "message": "Çoğalt"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Kütüphaneden gizle"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Gruptan çıkar"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Ayarlar"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Kütüphanede göster"
@@ -2993,8 +3014,80 @@
   "app.settings.resource-management.app-directory.change-to-default": {
     "message": "Varsayılana dön"
   },
+  "app.settings.resource-management.app-directory.description": {
+    "message": "Modrinth App'in örnekleri ve diğer dosyaları sakladığı yer."
+  },
+  "app.settings.resource-management.app-directory.modal.admonition-body": {
+    "message": "Verilerinizi taşıdığımız sırada Modrinth Uygulaması'nı kullanamayacaksınız. Bu işlem biraz zaman alabilir."
+  },
+  "app.settings.resource-management.app-directory.modal.admonition-header": {
+    "message": "Tüm dosyalarınız taşınacak"
+  },
+  "app.settings.resource-management.app-directory.modal.choose": {
+    "message": "Bir klasör seçin"
+  },
+  "app.settings.resource-management.app-directory.modal.current": {
+    "message": "Mevcut"
+  },
+  "app.settings.resource-management.app-directory.modal.drive-root": {
+    "message": "Dosyalarınızın sürücüdeki diğer dosyalarla karışmaması için sürücünün en üst kısmını değil, bir klasörü seçin."
+  },
+  "app.settings.resource-management.app-directory.modal.header": {
+    "message": "Uygulama dizinini değiştir"
+  },
+  "app.settings.resource-management.app-directory.modal.instances-running": {
+    "message": "Uygulama dizinini değiştirmeden önce çalışan tüm örnekleri kapatın."
+  },
+  "app.settings.resource-management.app-directory.modal.more-options": {
+    "message": "Daha fazla taşıma seçeneği"
+  },
+  "app.settings.resource-management.app-directory.modal.move-and-restart": {
+    "message": "Taşı ve yeniden başlat"
+  },
+  "app.settings.resource-management.app-directory.modal.move-later": {
+    "message": "Sonraki başlatmada taşı"
+  },
+  "app.settings.resource-management.app-directory.modal.nested": {
+    "message": "Yeni klasör, mevcut uygulama dizininizin içinde yer alamaz veya onu kapsayamaz."
+  },
+  "app.settings.resource-management.app-directory.modal.new": {
+    "message": "Yeni"
+  },
+  "app.settings.resource-management.app-directory.modal.picker-title": {
+    "message": "Yeni bir uygulama dizini seçin"
+  },
+  "app.settings.resource-management.app-directory.more-change-options": {
+    "message": "Daha fazla dizin seçeneği"
+  },
+  "app.settings.resource-management.app-directory.move-now": {
+    "message": "Taşı ve yeniden başlat"
+  },
+  "app.settings.resource-management.app-directory.open-folder": {
+    "message": "Klasörü aç"
+  },
+  "app.settings.resource-management.app-directory.open-in-explorer": {
+    "message": "Dosya Gezgini'nde Aç"
+  },
+  "app.settings.resource-management.app-directory.open-in-finder": {
+    "message": "Finder'da Aç"
+  },
+  "app.settings.resource-management.app-directory.path-copied-text": {
+    "message": "Uygulama dizini yolu panonuza kopyalandı."
+  },
+  "app.settings.resource-management.app-directory.path-copied-title": {
+    "message": "Yol kopyalandı"
+  },
+  "app.settings.resource-management.app-directory.path-copy-failed-title": {
+    "message": "Yol kopyalanamadı"
+  },
+  "app.settings.resource-management.app-directory.pending": {
+    "message": "Uygulama dizininiz, Modrinth App bir sonraki açılışında {path} konumuna taşınacaktır."
+  },
   "app.settings.resource-management.app-directory.title": {
     "message": "Uygulama dizini"
+  },
+  "app.settings.resource-management.debug-info.description": {
+    "message": "Uygulama günlüklerini ve teşhis verilerini Modrinth destek ekibiyle paylaşmak üzere bir ZIP dosyası olarak dışa aktarın."
   },
   "app.settings.resource-management.debug-info.export": {
     "message": "Hata Ayıklama Bilgilerini Dışa Aktar"
@@ -3014,6 +3107,12 @@
   "app.settings.resource-management.maximum-concurrent-writes.title": {
     "message": "Maksimum eşzamanlı yazım"
   },
+  "app.settings.resource-management.store.cache-limit.description": {
+    "message": "Gelecekteki kurulumlar için bu miktarda kullanılmamış içeriği saklayın. Daha fazlasını tutmak, indirme süresinden tasarruf etmenizi sağlayabilir."
+  },
+  "app.settings.resource-management.store.cache-limit.label": {
+    "message": "Kullanılmayan indirmeleri sakla"
+  },
   "app.settings.resource-management.store.cache-limit.unit": {
     "message": "GiB"
   },
@@ -3032,17 +3131,86 @@
   "app.settings.resource-management.store.clearing": {
     "message": "Temizleniyor..."
   },
+  "app.settings.resource-management.store.description": {
+    "message": "Oyun kurulumlarını, modları ve paketleri sunucularınız arasında yeniden kullanarak yer tasarrufu sağlayın."
+  },
   "app.settings.resource-management.store.nothing-to-clear": {
     "message": "Temizlenecek kullanılmayan içerik yok"
   },
   "app.settings.resource-management.store.shared.label": {
     "message": "Paylaşılan"
   },
+  "app.settings.resource-management.store.title": {
+    "message": "İçerik depolama"
+  },
+  "app.settings.resource-management.store.total": {
+    "message": "{size} depolandı"
+  },
   "app.settings.resource-management.store.unique.label": {
     "message": "Benzersiz"
   },
   "app.settings.resource-management.store.unused.label": {
     "message": "Yetim"
+  },
+  "app.settings.sandbox.description": {
+    "message": "Modların nelere erişebileceğini sınırlamak için korumalı bir alanda başlatın."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Korumalı alanı devre dışı bırak"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "İnternet ortamında birisi veya bir moderatör sizden korumalı alanı devre dışı bırakmanızı isterse, bu kişiler kişisel verilerinize erişmeye çalışıyor olabilirler. Bunu devre dışı bırakmadan önce, aşağıda belirtilen riskleri anladığınızdan emin olun."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Korumalı alanı devre dışı bırak?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Herhangi bir sorunuz varsa, devam etmeden önce <support>destek ekibiyle iletişime geçin</support> veya <article>yardım makalemizi</article> okuyun."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Birisi hesabınıza erişim sağlayabilir, sizin yerinize geçebilir ya da sizi hesabınızın dışında bırakabilir."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Minecraft hesabını ele geçirme"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Belgeleriniz, fotoğraflarınız ve diğer dosyalarınız çalınabilir ya da silinebilir."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Dosyalarınızı okuyun, değiştirin veya silin"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Discord ve tarayıcı şifreleriniz ile bankacılık bilgileriniz çalınabilir."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Parolalarınızı ve giriş bilgilerinizi çalabilir"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Kötü niyetli bir mod şunları yapabilir:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Belgeler klasörüne salt okunur erişim"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Modların, Belgeler klasörünüzdeki dosyaları okumasına olanak tanır."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "İndirilenler klasörüne salt okunur erişim"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Modların, İndirilenler klasörünüzdeki dosyaları okumasına olanak tanır."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Diğer klasörlere erişin"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Ekle"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Bir klasöre göz atın"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Modların, seçtiğiniz dosyaları okumasına veya değiştirmesine olanak tanır. Yalnızca erişim izni vermekte sakınca görmediğiniz klasörleri ekleyin."
   },
   "app.settings.sandbox.folders.placeholder": {
     "message": "Klasör yolu..."
@@ -3077,8 +3245,29 @@
   "app.settings.sidebar.label.system": {
     "message": "Sistem"
   },
+  "app.settings.synced-options.choose-sync-source.command-history-description": {
+    "message": "Komut geçmişinizi kopyalayacağınız örneği seçin. Bu geçmiş yalnızca ilk eşitleme için kullanılır; sonrasında ise dilediğiniz örnek üzerinden üzerinde düzenleme yapabilirsiniz."
+  },
+  "app.settings.synced-options.choose-sync-source.command-history-title": {
+    "message": "Komut geçmişi kaynağını seçin"
+  },
+  "app.settings.synced-options.choose-sync-source.creative-hotbars-description": {
+    "message": "Komut geçmişinizi kopyalayacağınız örneği seçin. Bu geçmiş yalnızca ilk eşitleme için kullanılır; sonrasında ise dilediğiniz örnek üzerinden üzerinde düzenleme yapabilirsiniz."
+  },
+  "app.settings.synced-options.choose-sync-source.creative-hotbars-title": {
+    "message": "Yaratıcı mod hızlı erişim çubuklarını seçin"
+  },
+  "app.settings.synced-options.choose-sync-source.multiplayer-servers-description": {
+    "message": "Komut geçmişinizi kopyalayacağınız örneği seçin. Bu geçmiş yalnızca ilk eşitleme için kullanılır; sonrasında ise dilediğiniz örnek üzerinden üzerinde düzenleme yapabilirsiniz."
+  },
   "app.settings.synced-options.choose-sync-source.no-instances-found": {
     "message": "Hiçbir örnek bulunamadı"
+  },
+  "app.settings.synced-options.choose-sync-source.resource-packs-title": {
+    "message": "Kaynak paketi klasörünü seçin"
+  },
+  "app.settings.synced-options.choose-sync-source.retry": {
+    "message": "Tekrar dene"
   },
   "app.settings.synced-options.choose-sync-source.search-placeholder": {
     "message": "Örnek ara"
@@ -3101,11 +3290,83 @@
   "app.settings.synced-options.creative-hotbars.description": {
     "message": "Kaydedilmiş aynı kreatif hızlı erişim çubuklarını farklı oturumlarınızda kullanın."
   },
+  "app.settings.synced-options.data-packs": {
+    "message": "Veri paketlerini senkronize et"
+  },
+  "app.settings.synced-options.data-packs.description": {
+    "message": "Tüm örneklerinizde aynı veri paketlerini kullanın."
+  },
+  "app.settings.synced-options.data-packs.none-synced-yet": {
+    "message": "Henüz hiçbir veri paketini senkronize etmediniz"
+  },
+  "app.settings.synced-options.edit.no-instances": {
+    "message": "Senkronize edilmiş verileri düzenlemeden önce bir örnek ekleyin."
+  },
+  "app.settings.synced-options.edit.no-synced-data": {
+    "message": "Bu ayarı düzenlemeden önce bir senkronizasyon kaynağı seçin."
+  },
+  "app.settings.synced-options.game-settings": {
+    "message": "Oyun seçeneklerini sekronize et"
+  },
+  "app.settings.synced-options.game-settings.button": {
+    "message": "Oyun ayarlarını düzenle"
+  },
+  "app.settings.synced-options.game-settings.conflict-text": {
+    "message": "En son ayarları yükledik. Değişikliklerinizi kontrol edin ve tekrar deneyin."
+  },
+  "app.settings.synced-options.game-settings.conflict-title": {
+    "message": "Bu ayarlar başka yerde değiştirildi"
+  },
+  "app.settings.synced-options.game-settings.disable-all": {
+    "message": "Tümünün eşitlemesini kaldır"
+  },
+  "app.settings.synced-options.game-settings.enable-all": {
+    "message": "Tümünü eşitle"
+  },
+  "app.settings.synced-options.game-settings.load-failed": {
+    "message": "Oyun ayarlarınızı yükleyemedik."
+  },
+  "app.settings.synced-options.game-settings.loading": {
+    "message": "Ayalar yükleniyor..."
+  },
+  "app.settings.synced-options.game-settings.no-options-to-edit": {
+    "message": "Henüz düzenleme seçeneğiniz yok"
+  },
+  "app.settings.synced-options.game-settings.not-being-synced": {
+    "message": "Eşitlenmiyor"
+  },
+  "app.settings.synced-options.game-settings.retry": {
+    "message": "Yeniden dene"
+  },
+  "app.settings.synced-options.game-settings.search": {
+    "message": "Ayarlarda ara..."
+  },
+  "app.settings.synced-options.game-settings.title": {
+    "message": "Oyun ayarları"
+  },
+  "app.settings.synced-options.game-settings.unsync-setting": {
+    "message": "{setting} öğesinin örnekler arasında eşitlenmesini durdur"
+  },
+  "app.settings.synced-options.game-settings.value-mixed": {
+    "message": "Profillere göre farklılık gösterir"
+  },
+  "app.settings.synced-options.game-settings.value-off": {
+    "message": "Kapalı"
+  },
+  "app.settings.synced-options.game-settings.value-on": {
+    "message": "Açık"
+  },
+  "app.settings.synced-options.game-settings.value-unset": {
+    "message": "Bir değer seçin"
+  },
   "app.settings.synced-options.multiplayer-servers": {
     "message": "Çok oyunculu sunucuları senkronize et"
   },
   "app.settings.synced-options.multiplayer-servers.address": {
     "message": "Sunucu adresi"
+  },
+  "app.settings.synced-options.multiplayer-servers.copy-address": {
+    "message": "Adresi kopyala"
   },
   "app.settings.synced-options.multiplayer-servers.description": {
     "message": "Örneklerinizde aynı çok oyunculu sunucuları kullanın."
@@ -3116,8 +3377,26 @@
   "app.settings.synced-options.multiplayer-servers.empty": {
     "message": "Şu anda kullanıcı ekli sunucular senkronize edilmedi."
   },
+  "app.settings.synced-options.multiplayer-servers.filter-offline": {
+    "message": "Çevrimdışı"
+  },
+  "app.settings.synced-options.multiplayer-servers.filter-online": {
+    "message": "Çevrimiçi"
+  },
+  "app.settings.synced-options.multiplayer-servers.more-options": {
+    "message": "Daha fazla sunucu seçeneği"
+  },
   "app.settings.synced-options.multiplayer-servers.name": {
     "message": "Sunucu adı"
+  },
+  "app.settings.synced-options.multiplayer-servers.players-online": {
+    "message": "{count, number} çevrim içi"
+  },
+  "app.settings.synced-options.multiplayer-servers.status": {
+    "message": "Durum"
+  },
+  "app.settings.synced-options.resource-packs": {
+    "message": "Kaynak paketlerini eşitle"
   },
   "app.settings.tabs.appearance": {
     "message": "Görünüm"
@@ -3125,14 +3404,53 @@
   "app.settings.tabs.behavior": {
     "message": "Davranış"
   },
+  "app.settings.tabs.features": {
+    "message": "Öne Çıkanlar"
+  },
+  "app.settings.tabs.java-and-memory": {
+    "message": "Java ve bellek"
+  },
   "app.settings.tabs.java-installations": {
     "message": "Java kurulumları"
   },
   "app.settings.tabs.language": {
     "message": "Dil"
   },
+  "app.settings.tabs.launch-hooks": {
+    "message": "Başlatma kancaları"
+  },
   "app.settings.tabs.privacy": {
     "message": "Gizlilik"
+  },
+  "app.settings.tabs.resources": {
+    "message": "Kaynaklar"
+  },
+  "app.settings.tabs.syncing": {
+    "message": "Eşitleniyor"
+  },
+  "app.settings.tabs.troubleshooting": {
+    "message": "Sorun giderme"
+  },
+  "app.settings.tabs.window": {
+    "message": "Pencere"
+  },
+  "app.settings.troubleshooting.clear-cache": {
+    "message": "Önbelleği temizle"
+  },
+  "app.settings.troubleshooting.clear-cache.confirm.title": {
+    "message": "Uygulama önbelleğini temizle?"
+  },
+  "app.settings.troubleshooting.report-ad.copied": {
+    "message": "Kopyalandı"
+  },
+  "app.settings.troubleshooting.report-ad.copy": {
+    "message": "Detayları kopyala"
+  },
+  "app.shared-instance-publish.preparing": {
+    "message": "Güncellemeye hazırlanıyor…"
+  },
+  "app.shared-instance.lock-notice.reason": {
+    "message": "Neden"
   },
   "app.sidebar.playing-as": {
     "message": "Şu olarak oynuyor"
@@ -3639,7 +3957,7 @@
     "message": "Kurulurken çoğaltılamaz."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Kurulumu çoğalt"
+    "message": "Çoğalt"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Bu profilin dünyalarını, yapılandırmalarını, modlarını vb. içeren bir kopyasını oluşturur."

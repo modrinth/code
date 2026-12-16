@@ -731,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "共用內容"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "複製"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "複製"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "自訂"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "隨機產生"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "上傳"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "名稱"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "這個模組包已經安裝在實例「<bold>{instanceName}</bold>」中了，確定要再次安裝嗎？"
   },
@@ -1242,7 +1260,7 @@
     "message": "刪除"
   },
   "app.library.instance.action.duplicate": {
-    "message": "複製實例"
+    "message": "複製"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "從遊戲庫中隱藏"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "從群組中移除"
+  },
+  "app.library.instance.action.settings": {
+    "message": "設定"
   },
   "app.library.instance.action.show-in-library": {
     "message": "在遊戲庫中顯示"
@@ -1325,6 +1346,15 @@
   "app.library.instance.stop": {
     "message": "停止"
   },
+  "app.library.leave-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, one {你將失去此共用實例的存取權限，且該實例將從你的收藏庫中移除。你需要新的邀請才能再次加入。} other {你將失去這些共用實例的存取權限，且它們將從你的收藏庫中移除。你需要新的邀請才能再次加入。}}"
+  },
+  "app.library.leave-shared-instance.modal.admonition-header": {
+    "message": "{count, plural, one {正在離開共用實例} other {正在離開 # 個共用實例}}"
+  },
+  "app.library.leave-shared-instance.modal.header": {
+    "message": "{count, plural, one {離開共用實例} other {離開 # 個共用實例}}"
+  },
   "app.library.search.no-results.title": {
     "message": "沒有實例符合你的搜尋字詞。"
   },
@@ -1375,6 +1405,9 @@
   },
   "app.library.title": {
     "message": "遊戲庫"
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.admonition-body": {
+    "message": "{unpublishCount, plural, one {你擁有的 # 個共用實例將從 Modrinth 的伺服器中刪除，使用它的人} other {你擁有的 # 個共用實例將從 Modrinth 的伺服器中刪除，使用它們的人}}將停止接收更新。{leaveCount, plural, one {你將失去另一個共用實例的存取權限，需要新的邀請才能重新加入。} other {你將失去其他 # 個共用實例的存取權限，需要新的邀請才能重新加入。}}所有這些實例都將從你的收藏庫中移除。"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "取消發布並離開共用實例"
@@ -3000,7 +3033,7 @@
     "message": "目前資料夾"
   },
   "app.settings.resource-management.app-directory.modal.drive-root": {
-    "message": "建議選擇某個資料夾，而不是直接選在硬碟的最上層 (根目錄)，這樣你的檔案才不會跟硬碟裡的其他東西混在一起。"
+    "message": "請選擇一個資料夾，而非直接選擇硬碟的根目錄，以免你的檔案與硬碟根目錄中的其他檔案混在一起。"
   },
   "app.settings.resource-management.app-directory.modal.header": {
     "message": "變更應用程式資料夾"
@@ -3993,7 +4026,7 @@
     "message": "重新連結共用實例"
   },
   "installation-settings.relink-shared-instance.description": {
-    "message": "使用邀請連結或 ID，將此實例重新連結至先前解除關聯的共用實例"
+    "message": "使用邀請連結或 ID，將這個實例重新連結至先前已取消連結的共用實例。"
   },
   "installation-settings.relink-shared-instance.modal.already-linked": {
     "message": "你的實例「{name}」已連結至這個共用實例。"
@@ -4002,7 +4035,7 @@
     "message": "這個實例無法重新連結"
   },
   "installation-settings.relink-shared-instance.modal.confirm-body": {
-    "message": "此實例將再次成為共用實例的來源。當你發布更新時，成員將會收到你的變更。"
+    "message": "這個實例將再次成為共用實例的來源。當你發布更新時，成員將會收到你的變更。"
   },
   "installation-settings.relink-shared-instance.modal.description": {
     "message": "將這個實例重新連結到你擁有的共用實例。"
@@ -4248,7 +4281,7 @@
     "message": "無法複製已鎖定的實例。"
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "複製實例"
+    "message": "複製"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "建立這個實例的複本，包含世界、設定、模組等。"
@@ -4533,7 +4566,7 @@
     "message": "你對共用實例的存取權已被撤銷。這個實例仍可正常使用，但已不再與共用實例連結，且不再接收更新。"
   },
   "instance.shared-instance.unavailable.locked-owner-text": {
-    "message": "此共用實例已被內容審核團隊鎖定。你已無法再推送更新或重新分享此實例。"
+    "message": "這個共用實例已被內容審核團隊鎖定。你已無法再推送更新或重新分享這個實例。"
   },
   "instance.shared-instance.unavailable.locked-owner-title": {
     "message": "實例不再能共用"

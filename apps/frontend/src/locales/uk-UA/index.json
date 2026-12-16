@@ -155,6 +155,9 @@
   "analytics.chart.render-limit.description": {
     "message": "Зображення всіх вибраних рядів таблиці може знизити продуктивність."
   },
+  "analytics.chart.render-limit.header": {
+    "message": "Зобразити лінії ({count}) на графіку?"
+  },
   "analytics.chart.table-selection.all": {
     "message": "Показано всі {itemType, select, project {{count, plural, one {проєкт} few {проєкти} many {проєктів} other {проєкту}}} country {{count, plural, one {країна} few {країни} many {країн} other {країни}}} monetization {{count, plural, one {значення монетизації} few {значення монетизації} many {значень монетизації} other {значення монетизації}}} downloadSource {{count, plural, one {джерело завантаження} few {джерела завантаження} many {джерел завантаження} other {джерела завантаження}}} downloadReason {{count, plural, one {причина завантаження} few {причини завантаження} many {причин завантаження} other {причини завантаження}}} member {{count, plural, one {член} few {члени} many {членів} other {члена}}} projectVersion {{count, plural, one {версія проєкту} few {версії проєкту} many {версій проєкту} other {версій проєкту}}} loader {{count, plural, one {завантажувач} few {завантажувачі} many {завантажувачів} other {завантажувача}}} gameVersion {{count, plural, one {версія гри} few {версії гри} many {версій гри} other {версії гри}}} other {{count, plural, one {предмет} few {предмети} many {предметів} other {предмета}}}} з таблиці"
   },
@@ -1173,7 +1176,7 @@
     "message": "Ця відповідь надає наступні запитувані пояснення:"
   },
   "conversation-thread.reply.changed-thread": {
-    "message": "Обрана гілка змінилася. Відкрийте її знову, перш ніж відповісти."
+    "message": "Вибрана гілка змінилася. Відкрийте її знову, перш ніж відповідати."
   },
   "conversation-thread.reply.facet": {
     "message": "Пояснення щодо: {issue}"
@@ -1851,7 +1854,7 @@
     "message": "Ви використали свій ліміт зняття коштів <b>{withdrawLimit}</b>. Щоб зняти більше, вам потрібно заповнити податкову форму."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Ви маєте право на ролі {roles}. Привʼяжіть свій обліковий запис Discord, а ми синхронізуємо їх автоматично."
+    "message": "Ви можете отримати {count, plural, one {роль} other {ролі}} на Discord: {roles}. Привʼяжіть свій обліковий запис Discord через Modrinth, а ми синхронізуємо {count, plural, one {її} other {їх}} автоматично."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Привʼязати Discord"
@@ -3677,6 +3680,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Ця організація ще не має проєктів. Бажаєте <create-link>створити новий</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Повернутися до сторінки організації"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Редагування організації"
+  },
+  "organization.settings.organization-page": {
+    "message": "Сторінка організації"
+  },
   "project-member-header.error-decline": {
     "message": "Не вдалося відхилити запрошення до команди"
   },
@@ -4383,7 +4395,7 @@
     "message": "Наприклад: Додає файл на стільницю з назвою wake_up.txt"
   },
   "project.settings.disclosures.system-interactions.title": {
-    "message": "Взаємодія із зовнішніми системами"
+    "message": "Взаємодія із системою"
   },
   "project.settings.disclosures.telemetry.consent-description": {
     "message": "Яка модель згоди вашої телеметрії?"
@@ -4743,7 +4755,7 @@
     "message": "Ви повинні виділити хоча б одну позначку."
   },
   "project.settings.tags.featured-tags-select-description": {
-    "message": "Виберіть підхожі позначки. Їх буде показано першими."
+    "message": "Виберіть найдоречніші позначки. Їх буде показано першими."
   },
   "project.settings.tags.features-description": {
     "message": "Оберіть увесь функціонал, який присутній у {type}."
@@ -4855,6 +4867,12 @@
   },
   "report.body.title": {
     "message": "Надайте більше деталей щодо вашої скарги"
+  },
+  "report.checking": {
+    "message": "Перевіряємо…"
+  },
+  "report.could-not-find": {
+    "message": "Не знайдено"
   },
   "report.for.violation": {
     "message": "Порушення <rules-link>Правил</rules-link> або <terms-link>Умов використання</terms-link> Modrinth"
@@ -5321,6 +5339,12 @@
   "settings.account.email.action.save": {
     "message": "Зберегти електронну пошту"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Ми надіслали підтверджувальне посилання на {email}. Після переходу за ним, адреса електронної пошти вашого облікового запису зміниться."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Перевірте теку «Вхідні»"
+  },
   "settings.account.email.field.label": {
     "message": "Електронна пошта"
   },
@@ -5678,8 +5702,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Цей застосунок, попри свою назву, жодним чином не повʼязаний із Modrinth."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Повернутися до налаштувань оплати"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Не вдалося завантажити ваші платежі."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Завантаження платежів…"
+  },
+  "settings.billing.charges.none": {
+    "message": "Немає платежів"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Ваші платежі за вибраний рік будуть тут."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Минулого місяця"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Цього місяця"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Спробувати ще раз"
+  },
   "settings.billing.charges.title": {
-    "message": "Останні списання"
+    "message": "Списання"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Переглянути останні списання"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Усі роки"
   },
   "settings.billing.expires": {
     "message": "Сплине {date}"
@@ -5692,6 +5746,9 @@
   },
   "settings.billing.interval.year": {
     "message": "рік"
+  },
+  "settings.billing.load-error": {
+    "message": "Не вдалося завантажити частину платіжної інформації."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Перегляд сторінок modrinth.com і Modrinth App без реклами"
@@ -5777,6 +5834,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} спільних ЦП (з можливістю посилення до {bursts} ЦП)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Неактивно"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Не вдалося знайти сервер, прив’язаний до цієї передплати. Причин може бути кілька. Якщо ви тільки-но придбали його — це нормально: налаштування сервера може тривати до години. Коли ж ви придбали цей сервер раніше, імовірно, його було призупинено. Якщо жодна з причин не стосується вашого випадку, зверніться до підтримки Modrinth, надавши наступні відомості:"
   },
@@ -5828,6 +5888,9 @@
   "settings.billing.resubscribe": {
     "message": "Поновити передплату"
   },
+  "settings.billing.retry": {
+    "message": "Спробувати ще раз"
+  },
   "settings.billing.since": {
     "message": "З {date}"
   },
@@ -5842,6 +5905,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Змінено на {interval, select, monthly {щомісячну} yearly {щорічну} other {{interval}}} оплату {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Списань не заплановано."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Майбутні списання"
   },
   "settings.billing.update-method": {
     "message": "Оновити спосіб"

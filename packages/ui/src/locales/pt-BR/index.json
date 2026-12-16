@@ -4269,7 +4269,7 @@
     "defaultMessage": "Atualizado {date}"
   },
   "project.about.links.discord": {
-    "defaultMessage": "Entrar no servidor de Discord"
+    "defaultMessage": "Entrar no servidor do Discord"
   },
   "project.about.links.donate.bmac": {
     "defaultMessage": "Buy Me a Coffee"
@@ -7391,14 +7391,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Aplicações autorizadas"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {Teste de 5 dias} monthly {Mensal} quarterly {Trimestral} yearly {Anual} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Gratuíto"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ impostos"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Teste do servidor Medal"
+    "defaultMessage": "Modrinth Hosting - Teste do Medal"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Compra do Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Cancelado"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Falhou"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Teste grátis"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Pago"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Processando"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Reembolsado"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Em breve"
   },
   "settings.billing.title": {
     "defaultMessage": "Cobranças e assinaturas"

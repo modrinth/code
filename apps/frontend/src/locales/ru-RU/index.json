@@ -1848,7 +1848,7 @@
     "message": "Достигнут лимит вывода в <b>{withdrawLimit}</b>. Для снятия лимита заполните налоговую форму."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Вам доступны роли за {roles}. Привяжите Discord к аккаунту Modrinth, чтобы синхронизировать роли."
+    "message": "Вам {count, plural, one {доступна роль} other {доступны роли}} за {roles}. Привяжите Discord к аккаунту Modrinth, чтобы синхронизировать {count, plural, one {её} other {их}}."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Привязать Discord"
@@ -2047,6 +2047,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Выведено"
+  },
+  "dashboard.revenue.title": {
+    "message": "Доход"
   },
   "dashboard.revenue.tos": {
     "message": "Загружая проекты на Modrinth и выводя деньги со своего счёта, вы соглашаетесь с нашими <terms-link>Условиями программы вознаграждений</terms-link>. Узнайте больше о <info-link>программе вознаграждений</info-link>."
@@ -3668,6 +3671,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "У этой организации ещё нет проектов. Хотите <create-link>создать новый</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Вернуться к странице организации"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Настройка организации"
+  },
+  "organization.settings.organization-page": {
+    "message": "Страница организации"
+  },
   "project-member-header.error-decline": {
     "message": "Не удалось отклонить приглашение в команду"
   },
@@ -4233,7 +4245,7 @@
     "message": "Есть функциональность на ИИ"
   },
   "project.settings.disclosures.ai.description": {
-    "message": "Включите в случае содержания ресурсов или текста от ИИ, или если значительную часть кода написана ИИ."
+    "message": "Включите в случае содержания ресурсов или текста от ИИ, или если значительная часть кода написана ИИ."
   },
   "project.settings.disclosures.ai.description.2": {
     "message": "Будьте честны касательно роли ИИ в создании или публикации проекта. Если вы считаете ИИ соавтором, укажите это здесь."
@@ -5303,6 +5315,12 @@
   "settings.account.email.action.save": {
     "message": "Сохранить почту"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Ссылка для подтверждения отправлена на {email}. После открытия почта аккаунта сменится."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Проверьте почту"
+  },
   "settings.account.email.field.label": {
     "message": "Адрес электронной почты"
   },
@@ -5660,8 +5678,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Это приложение никак не связано с Modrinth."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Вернуться к настройкам платежей"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Не удалось загрузить платежи."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Загрузка платежей..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Нет платежей"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Платежи за выбранный год появятся здесь."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "В прошлом месяце"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "В этом месяце"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Повторить"
+  },
   "settings.billing.charges.title": {
-    "message": "История списаний"
+    "message": "Платежи"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Все плетежи"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Все годы"
   },
   "settings.billing.expires": {
     "message": "Истекает {date}"
@@ -5674,6 +5722,9 @@
   },
   "settings.billing.interval.year": {
     "message": "год"
+  },
+  "settings.billing.load-error": {
+    "message": "Не удалось загрузить часть платёжной информации."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Отсутствие рекламы на сайте и в приложении"
@@ -5756,6 +5807,9 @@
   "settings.billing.price.per-interval": {
     "message": "{price} в {interval}"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Неактивно"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Привязанный сервер не найден. Настройка нового сервера занимает до часа. Если сервер куплен давно, он мог быть приостановлен. По вопросам обращайтесь в поддержку, указав следующие данные:"
   },
@@ -5807,6 +5861,9 @@
   "settings.billing.resubscribe": {
     "message": "Возобновить подписку"
   },
+  "settings.billing.retry": {
+    "message": "Повторить"
+  },
   "settings.billing.since": {
     "message": "Действует с {date}"
   },
@@ -5818,6 +5875,12 @@
   },
   "settings.billing.subscription.title": {
     "message": "Подписки"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "У вас нет предстоящих платежей."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Предстоящие платежи"
   },
   "settings.billing.update-method": {
     "message": "Обновить способ"
@@ -6129,7 +6192,7 @@
     "message": "вернул этот проект обратно к <status>.</status>"
   },
   "thread.message.review": {
-    "message": "пересмотрел проект и установил его статус на <status>статус</status>."
+    "message": "проверил проект и установил его статус на <status>статус</status>."
   },
   "thread.message.review-with-issues": {
     "message": "оценил проект и задал его статус <status>статус</status> с помощью {count, plural, one {# задачи} few {# проблемы} many {# проблемы} other {# проблемы}}."

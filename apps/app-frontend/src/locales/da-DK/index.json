@@ -1004,9 +1004,6 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Kan ikke kopiere under installation."
   },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Kopiér instans"
-  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Opret en kopi af denne instans, inkluderer verdener, konfigurationer, mods, osv."
   },
