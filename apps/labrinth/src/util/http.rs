@@ -1,5 +1,8 @@
 use std::sync::LazyLock;
 
+use anyhow::{Result, anyhow};
+use reqwest::Response;
+
 fn client_builder() -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .default_headers(reqwest::header::HeaderMap::from_iter([(
@@ -24,3 +27,28 @@ pub static AI_HTTP_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
         .build()
         .unwrap()
 });
+
+pub trait ResponseExt: Sized {
+    /// Turns an error status into an error which includes the response body.
+    async fn error_for_status_ext(self) -> Result<Self>;
+}
+
+impl ResponseExt for Response {
+    async fn error_for_status_ext(self) -> Result<Self> {
+        let status = self.status();
+        if !status.is_client_error() && !status.is_server_error() {
+            return Ok(self);
+        }
+
+        let status_error = self.error_for_status_ref().err();
+        let body = self
+            .text()
+            .await
+            .unwrap_or_else(|_| "(non-UTF-8 response body)".to_owned());
+        let message = format!("http status {status}: {body}");
+        match status_error {
+            Some(error) => Err(anyhow::Error::new(error).context(message)),
+            None => Err(anyhow!(message)),
+        }
+    }
+}
