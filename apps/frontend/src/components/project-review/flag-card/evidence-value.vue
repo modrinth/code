@@ -13,7 +13,9 @@
 	<div
 		v-else-if="scalarEntries.length || nestedBlocks.length"
 		class="min-w-0"
-		:class="subgrid ? 'col-span-full grid grid-cols-subgrid' : 'flex flex-col gap-1'"
+		:class="
+			subgrid ? 'col-span-full grid grid-cols-subgrid [row-gap:inherit]' : 'flex flex-col gap-1'
+		"
 	>
 		<dl
 			v-if="scalarEntries.length"

@@ -39,7 +39,7 @@
 					<div
 						class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 pt-1 text-xs"
 					>
-						<section v-if="hasEvidence" class="contents" aria-label="Evidence">
+						<section v-if="hasEvidence" class="contents [row-gap:inherit]" aria-label="Evidence">
 							<EvidenceValue :value="flag.evidence ?? null" name="evidence" subgrid />
 						</section>
 						<dl class="contents">
