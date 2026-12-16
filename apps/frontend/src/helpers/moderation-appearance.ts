@@ -9,6 +9,7 @@ export const appearanceFields = {
 	panelOpacity: general.FloatingReviewPanelBackgroundOpacity,
 	panelBorderWidth: general.FloatingReviewPanelBorderWidth,
 	issueColor: general.IssueToggleColor,
+	techReviewBooleanColor: general.TechReviewBooleanColor,
 }
 export type AppearanceValues = {
 	[K in keyof typeof appearanceFields]: (typeof appearanceFields)[K]['default']
@@ -59,11 +60,14 @@ export function parseAppearance(source: string): AppearanceValues {
 		Array.isArray(data.values)
 	)
 		throw new Error('format')
-	if (Object.keys(data.values).length !== Object.keys(appearanceFields).length)
-		throw new Error('fields')
+	if (Object.keys(data.values).some((key) => !(key in appearanceFields))) throw new Error('fields')
 	const values: Record<string, string | number> = {}
 	for (const [key, definition] of Object.entries(appearanceFields)) {
-		const value = data.values[key] === null && definition.type === 'color' ? '' : data.values[key]
+		const value = !(key in data.values)
+			? definition.default
+			: data.values[key] === null && definition.type === 'color'
+				? ''
+				: data.values[key]
 		if (!isValidFor(definition, value)) throw new Error('value')
 		values[key] = typeof value === 'string' ? value.toLowerCase() : value
 	}
