@@ -117,7 +117,7 @@ watch(
 		ref="tablist"
 		role="tablist"
 		:aria-label="formatMessage(messages.label)"
-		class="relative flex min-w-0 items-center gap-1 overflow-x-auto rounded-[14px] border border-solid border-surface-5 p-[3px] shadow-[0_24px_48px_rgba(0,0,0,0.03),0_10px_18px_rgba(0,0,0,0.03),0_5px_8px_rgba(0,0,0,0.04),0_2px_4px_rgba(0,0,0,0.04)]"
+		class="relative flex min-w-0 items-center gap-1 overflow-x-auto rounded-[14px] border border-surface-5 p-[3px] shadow-[0_24px_48px_rgba(0,0,0,0.03),0_10px_18px_rgba(0,0,0,0.03),0_5px_8px_rgba(0,0,0,0.04),0_2px_4px_rgba(0,0,0,0.04)]"
 		:class="{ 'type-tab-color-delayed': transitionsEnabled }"
 	>
 		<button
@@ -126,7 +126,7 @@ watch(
 			role="tab"
 			type="button"
 			:aria-selected="active === type"
-			class="type-tab-color flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-xl border border-solid border-transparent px-3 text-base font-semibold leading-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
+			class="type-tab-color flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-xl border border-transparent px-3 text-base font-semibold leading-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
 			:class="[
 				active === type ? 'text-brand' : 'type-tab-hover text-primary',
 				{ 'type-tab-active': active === type && !sliderReady },
@@ -139,7 +139,7 @@ watch(
 		</button>
 		<div
 			v-if="sliderReady && activeIndex !== -1"
-			class="type-tab-active pointer-events-none absolute rounded-xl border border-solid"
+			class="type-tab-active pointer-events-none absolute rounded-xl border"
 			:class="{ 'type-tab-slider-transition': transitionsEnabled }"
 			:style="sliderStyle"
 			aria-hidden="true"

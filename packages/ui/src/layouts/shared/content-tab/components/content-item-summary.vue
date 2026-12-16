@@ -183,7 +183,7 @@ function linkTarget(link: unknown) {
 					v-tooltip="syncStatusLabel"
 					role="img"
 					:aria-label="syncStatusLabel"
-					class="inline-flex shrink-0 cursor-help items-center justify-center rounded-full border border-solid border-brand-blue bg-highlight-blue px-2.5 py-1 text-brand-blue"
+					class="inline-flex shrink-0 cursor-help items-center justify-center rounded-full border border-brand-blue bg-highlight-blue px-2.5 py-1 text-brand-blue"
 					tabindex="0"
 				>
 					<Link2Icon class="size-5" aria-hidden="true" />

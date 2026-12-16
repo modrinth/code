@@ -43,7 +43,7 @@ defineExpose({ element })
 			stacked ? 'gap-y-2 py-2' : 'h-12',
 			flat || stuck ? 'rounded-none' : 'rounded-t-[20px]',
 			stuck
-				? 'transition-[border-radius] duration-100 border-0 border-y border-solid border-surface-4 shadow-md before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-5 before:bg-surface-3'
+				? 'transition-[border-radius] duration-100 border-0 border-y border-surface-4 shadow-md before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-5 before:bg-surface-3'
 				: '',
 		]"
 	>

@@ -533,18 +533,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Instalează acest conținut pe serverul tău."
   },
-  "content.filter.disabled": {
-    "defaultMessage": "Dezactivat"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "Activat"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "Actualizări"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "Avertismente"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Se creează o copie de rezervă..."
   },
@@ -662,17 +650,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Conținut suplimentar"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Răsfoiește conținutul"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Vă rugăm să așteptați finalizarea operațiunii înainte de a edita conținutul."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Răsfoiește sau încarcă {contentType} pentru a începe"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Adaugă conținut suplimentar peste acest pachet de moduri"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Niciun conținut instalat"
@@ -691,9 +670,6 @@
   },
   "content.page-layout.filter.add": {
     "defaultMessage": "Filtru"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "Conținutul se încarcă..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nu a fost găsit niciun conținut."

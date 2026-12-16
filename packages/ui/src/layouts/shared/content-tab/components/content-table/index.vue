@@ -161,7 +161,7 @@ function rowClass(row: ContentCardTableItem, index: number) {
 	const selected = selectedIds.value.includes(row.id)
 	return [
 		selected ? 'bg-surface-2.5' : index % 2 === 1 ? 'bg-surface-1.5' : 'bg-surface-2',
-		'border-0 border-t border-solid border-surface-4',
+		'border-0 border-t border-surface-4',
 		props.highlightedItemId && row.id === props.highlightedItemId
 			? 'outline outline-2 -outline-offset-2 outline-brand'
 			: '',
@@ -174,7 +174,7 @@ function rowClass(row: ContentCardTableItem, index: number) {
 	<div
 		ref="tableRef"
 		role="table"
-		class="@container relative overflow-clip border border-solid border-surface-4 shadow-sm"
+		class="@container relative overflow-clip border border-surface-4 shadow-sm"
 		:class="[flat ? 'border-x-0' : 'rounded-[20px]', isStuck || hideHeader ? 'border-t-0' : '']"
 		:style="columnStyles"
 	>
@@ -232,7 +232,7 @@ function rowClass(row: ContentCardTableItem, index: number) {
 			<template v-for="(section, sectionIndex) in sections" :key="section.id">
 				<div
 					v-if="section.label"
-					class="flex h-11 items-center border-0 border-t border-solid border-surface-4 bg-surface-2 px-4 font-semibold text-secondary"
+					class="flex h-11 items-center border-0 border-t border-surface-4 bg-surface-2 px-4 font-semibold text-secondary"
 				>
 					{{ section.label }}
 				</div>

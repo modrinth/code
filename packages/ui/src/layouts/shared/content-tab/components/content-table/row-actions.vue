@@ -96,7 +96,7 @@ const deleteLabel = computed(() =>
 			role="img"
 			:aria-label="syncStatusLabel"
 			tabindex="0"
-			class="inline-flex shrink-0 cursor-help items-center justify-center rounded-full border border-solid border-brand-blue bg-highlight-blue px-2.5 py-1 text-brand-blue focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
+			class="inline-flex shrink-0 cursor-help items-center justify-center rounded-full border border-brand-blue bg-highlight-blue px-2.5 py-1 text-brand-blue focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
 		>
 			<Link2Icon class="size-5" aria-hidden="true" />
 		</span>
