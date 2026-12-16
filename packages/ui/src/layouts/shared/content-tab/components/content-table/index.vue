@@ -312,7 +312,7 @@ function rowBackground(row: ContentTableItem, index: number, sectionId?: string)
 function rowClass(row: ContentTableItem, index: number, isLast: boolean, sectionId?: string) {
 	return [
 		rowBackground(row, index, sectionId),
-		'border-0 border-t border-solid border-surface-4 transition-[background-color,opacity,filter] duration-150',
+		'border-0 border-t border-surface-4 transition-[background-color,opacity,filter] duration-150',
 		sectionId && canDrag.value && !props.dragDisabled && !row.disabled
 			? 'hover:brightness-[1.15]'
 			: '',

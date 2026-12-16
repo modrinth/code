@@ -43,7 +43,7 @@ export const Default: StoryObj = {
 						v-for="label in cards"
 						:key="label"
 						ref="cardElements"
-						class="w-40 rounded-2xl border border-solid border-surface-5 bg-surface-2 p-4"
+						class="w-40 rounded-2xl border border-surface-5 bg-surface-2 p-4"
 					>
 						{{ label }}
 					</div>
@@ -60,7 +60,7 @@ export const Default: StoryObj = {
 				>
 					<template #default="{ item }">
 						<DragPreviewStack class="w-full">
-							<div class="rounded-2xl border border-solid border-surface-5 bg-surface-2 p-4 shadow-lg">
+							<div class="rounded-2xl border border-surface-5 bg-surface-2 p-4 shadow-lg">
 								{{ item.data }}
 							</div>
 						</DragPreviewStack>

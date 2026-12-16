@@ -806,9 +806,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Не вдалося завантажити вміст"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Не вдалося завантажити список змін"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Не вдалося завантажити доступні оновлення"
   },
@@ -823,9 +820,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Оновити все"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Вивантажити файли"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Увесь вибраний уміст уже вимкнено"
@@ -868,9 +862,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Оновлення…"
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "Вибрано {count, number} {contentType}"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "Вибрано {count, number}"
@@ -977,9 +968,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Вибрати версію гри"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Знайти версію гри…"
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Змінити"
   },
@@ -1015,9 +1003,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Уведіть назву для примірника"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Нема доступних версій"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Додаткові налаштування"
@@ -1145,9 +1130,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Пошук за назвою примірника"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Очистити всі"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Переглянути збірки"
   },
@@ -1156,9 +1138,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Уже знаєте яку збірку хочете встановити?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Результатів не знайдено"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Пошук збірок"
@@ -1171,9 +1150,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Установити збірку"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Результатів не знайдено"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Пошук модів, збірок тощо..."
@@ -1724,9 +1700,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Видобування почато"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} вибрано"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Ви маєте незбережені зміни."
   },
@@ -1810,9 +1783,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Створити ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# елемент} few {# елементи} other {# елементів}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Батьківська тека"
@@ -2101,9 +2071,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Не вдалося змінити версію збірки"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Не вдалося завантажити версії"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Не вдалося перевстановити збірку"
@@ -2437,9 +2404,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Збереження…"
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Пошук версій гри…"
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "Скасувати публікацію примірника"
@@ -4958,26 +4922,14 @@
   "s.bg": {
     "defaultMessage": "Запуск завдання в тлі"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Будь-який тип залежности"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Убудована"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Необовʼязково"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Необовʼязково чи вбудовано"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Необхідно"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Обовʼязкова чи вбудована"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Необхідно чи необовʼязково"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Скинути фільтр залежностей"
@@ -5020,9 +4972,6 @@
   },
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Очистити пошук"
-  },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "Результатів не знайдено"
   },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Пошук…"
@@ -5356,9 +5305,6 @@
   },
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "Скинуто дані світу"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Додати фільтр"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Очистити фільтри"
@@ -5969,9 +5915,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "Можна відновити до"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Додати фільтр"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Очистити фільтри"
   },
@@ -6260,9 +6203,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Уведіть ім’я користувача Modrinth"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Пошук…"
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Застосування змін встановлення..."
   },
@@ -6319,15 +6259,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Власна"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# година} few {# години} many {# годин} other {# години}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "Сервер знову буде призупинено {date}."
@@ -7714,9 +7645,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Уведіть ім’я користувача"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Шукаємо…"
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Не вдалося оновити посилання"

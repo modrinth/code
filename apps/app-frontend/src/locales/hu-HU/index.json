@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Telepítés megszakítása..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Összes törlése"
-  },
   "app.download-manager.clear-completed": {
     "message": "Az összes befejezett feladat törlése"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Modcsomag telepítés"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Új példány"
   },
   "app.download-manager.no-tasks": {
     "message": "Nincsenek feladatok"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "A modcsomag neve"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Verziószám"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Még nem játszott"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Új példány"
   },
   "app.home.jump-back-in.resize": {
     "message": "Átméretezés húzással"
@@ -806,9 +794,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Nem vagy bejelentkezve"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Fiókváltás"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Helytelen fiók"
   },
@@ -940,9 +925,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Még nincs hozzáadva szerver vagy világ"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Újratöltés..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Szerver eltávolítása"
@@ -1085,20 +1067,11 @@
   "app.library.group-by.instance-type": {
     "message": "Példánytípus"
   },
-  "app.library.group-by.label": {
-    "message": "Csoportosítás"
-  },
   "app.library.group-by.loader": {
     "message": "Betöltő"
   },
-  "app.library.group-by.none": {
-    "message": "Nincs csoportosítás"
-  },
   "app.library.group.actions.label": {
     "message": "Csoportműveletek"
-  },
-  "app.library.group.collapse": {
-    "message": "Csoport összecsukása"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Hozzáadás a csoporthoz"
@@ -1109,9 +1082,6 @@
   "app.library.group.create.cancel": {
     "message": "Mégse"
   },
-  "app.library.group.delete": {
-    "message": "Csoport törlése"
-  },
   "app.library.group.delete-description": {
     "message": "A csoportba tartozó példányok csoportosítatlanok lesznek."
   },
@@ -1120,9 +1090,6 @@
   },
   "app.library.group.empty": {
     "message": "Húzz ide példányokat a hozzáadáshoz."
-  },
-  "app.library.group.expand": {
-    "message": "Csoport kibontása"
   },
   "app.library.group.favorites": {
     "message": "Kedvencek"
@@ -1148,12 +1115,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Példányok hozzáadása a „{groupName}” csoporthoz"
   },
-  "app.library.group.move-down": {
-    "message": "Csoport mozgatása lefelé"
-  },
-  "app.library.group.move-up": {
-    "message": "Csoport mozgatása felfelé"
-  },
   "app.library.group.name": {
     "message": "Csoport neve"
   },
@@ -1169,9 +1130,6 @@
   "app.library.group.name-too-long": {
     "message": "A csoportnevek nem lehetnek hosszabbak {maxLength} karakternél."
   },
-  "app.library.group.new": {
-    "message": "Új csoport"
-  },
   "app.library.group.no-instances-found": {
     "message": "Nem található példány"
   },
@@ -1180,9 +1138,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Példány keresése"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Csoportosítatlan"
   },
   "app.library.group.unknown": {
     "message": "Ismeretlen csoport"
@@ -1250,9 +1205,6 @@
   "app.library.instance.loading": {
     "message": "A példány betöltődik..."
   },
-  "app.library.instance.new": {
-    "message": "Új példány"
-  },
   "app.library.instance.open-with-name": {
     "message": "{name} megnyitása"
   },
@@ -1288,15 +1240,6 @@
   },
   "app.library.selection.deleting": {
     "message": "A kiválasztott példányok törlés alatt vannak"
-  },
-  "app.library.selection.new-group": {
-    "message": "Új csoport"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Eltávolítás a csoportból"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} darab kijelölve"
   },
   "app.library.sort.date-created": {
     "message": "Létrehozási dátum"
@@ -1469,9 +1412,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Bejelentkezés a Modrinthba"
   },
-  "app.nav.switch-account": {
-    "message": "Fiókváltás"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Frissíts a Modrinth+-ra"
   },
@@ -1592,23 +1532,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Ugrás a példányhoz"
   },
-  "app.screenshots.group-by": {
-    "message": "Csoportosítás"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Összes képernyőkép"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Csoport összecsukása"
   },
   "app.screenshots.group.custom": {
     "message": "Egyéni csoport"
   },
   "app.screenshots.group.date": {
     "message": "Dátum"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Csoport törlése"
   },
   "app.screenshots.group.delete-description": {
     "message": "A csoportba tartozó képernyőképek csoportosítatlanok lesznek."
@@ -1619,17 +1550,8 @@
   "app.screenshots.group.empty": {
     "message": "Húzz ide a képernyőképeket a hozzáadáshoz."
   },
-  "app.screenshots.group.expand": {
-    "message": "Csoport kibontása"
-  },
   "app.screenshots.group.instance": {
     "message": "Példány"
-  },
-  "app.screenshots.group.new": {
-    "message": "Új csoport"
-  },
-  "app.screenshots.group.none": {
-    "message": "Nincs csoportosítás"
   },
   "app.screenshots.group.this-month": {
     "message": "Ebben a hónapban"
@@ -1639,9 +1561,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Ma"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Csoportosítatlan"
   },
   "app.screenshots.group.yesterday": {
     "message": "Tegnap"
@@ -1684,12 +1603,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} képernyőképek.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Eltávolítás a csoportból"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} darab kijelölve"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP fájl"

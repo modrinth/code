@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Cancelando a instalação…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Limpar tudo"
-  },
   "app.download-manager.clear-completed": {
     "message": "Limpar todas as tarefas concluídas"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Instalação do modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Nova instância"
   },
   "app.download-manager.no-tasks": {
     "message": "Sem tarefas"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Nome do Modpack"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Número da versão"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Nunca joguei"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Nova instância"
   },
   "app.home.jump-back-in.resize": {
     "message": "Arraste para redimensionar"
@@ -824,9 +812,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Não conectado"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Alterar conta"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Conta errada"
   },
@@ -958,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Sem servidores ou mundos adicionados"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "A atualizar..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Remover servidor"
@@ -1103,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "Tipo de instância"
   },
-  "app.library.group-by.label": {
-    "message": "Agrupar por"
-  },
   "app.library.group-by.loader": {
     "message": "Carregador"
   },
-  "app.library.group-by.none": {
-    "message": "Sem agrupamento"
-  },
   "app.library.group.actions.label": {
     "message": "Ações de grupo"
-  },
-  "app.library.group.collapse": {
-    "message": "Recolher grupo"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Adicionar ao grupo"
@@ -1127,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "Cancelar"
   },
-  "app.library.group.delete": {
-    "message": "Eliminar grupo"
-  },
   "app.library.group.delete-description": {
     "message": "As instâncias deste grupo deixarão de estar agrupadas."
   },
@@ -1138,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "Arrasta e larga para adicionar instâncias."
-  },
-  "app.library.group.expand": {
-    "message": "Expandir grupo"
   },
   "app.library.group.favorites": {
     "message": "Favoritos"
@@ -1166,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Adicionar instâncias a \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Mover grupo para baixo"
-  },
-  "app.library.group.move-up": {
-    "message": "Mover grupo para cima"
-  },
   "app.library.group.name": {
     "message": "Nome do grupo"
   },
@@ -1187,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "Os nomes de grupos não podem ter mais de {maxLength} caracteres."
   },
-  "app.library.group.new": {
-    "message": "Novo grupo"
-  },
   "app.library.group.no-instances-found": {
     "message": "Nenhuma instância encontrada"
   },
@@ -1198,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Pesquisar instância"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Sem grupo"
   },
   "app.library.group.unknown": {
     "message": "Grupo desconhecido"
@@ -1277,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "Instância está a carregar..."
   },
-  "app.library.instance.new": {
-    "message": "Nova instância"
-  },
   "app.library.instance.open-with-name": {
     "message": "Abrir {name}"
   },
@@ -1325,17 +1277,8 @@
   "app.library.selection.deleting": {
     "message": "Excluindo instâncias selecionadas"
   },
-  "app.library.selection.new-group": {
-    "message": "Novo grupo"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Remover do grupo"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Removendo instâncias compartilhadas selecionadas"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} selecionados"
   },
   "app.library.sort.date-created": {
     "message": "Data de criação"
@@ -1499,17 +1442,8 @@
   "app.screenshots.group.custom": {
     "message": "Grupo personalizado"
   },
-  "app.screenshots.group.new": {
-    "message": "Novo grupo"
-  },
-  "app.screenshots.group.none": {
-    "message": "Sem agrupamento"
-  },
   "app.screenshots.heading": {
     "message": "Capturas de ecrã"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} selecionados"
   },
   "app.screenshots.sort.name": {
     "message": "Nome"

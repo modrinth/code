@@ -329,9 +329,6 @@
   "content.page-layout.update-all": {
     "defaultMessage": "Opdater alle"
   },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Upload filer"
-  },
   "content.selection-bar.bulk.deleting-waiting": {
     "defaultMessage": "Sletter {contentType}..."
   },
@@ -418,12 +415,6 @@
   },
   "creation-flow.modal.import-instance.action.add": {
     "defaultMessage": "Tilføj"
-  },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Ryd alle"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Ingen resultater fundet"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Søg efter modpack"
@@ -1837,9 +1828,6 @@
   },
   "servers.grant-access-modal.invite": {
     "defaultMessage": "Inviter"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Søger..."
   },
   "servers.installing-banner.error.header": {
     "defaultMessage": "Installering fejlede"

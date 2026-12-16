@@ -788,9 +788,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Nepodařilo se načíst obsah"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Nepodařilo se načíst seznam změn"
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nebyl nalezen obsah."
   },
@@ -802,9 +799,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Aktualizovat vše"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Nahrát soubory"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Všechen vybraný obsah je již vypnutý"
@@ -908,9 +902,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Vybrat verzi hry"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Hledat verzi hry..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Přizpůsobit"
   },
@@ -946,9 +937,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Zadej název instance"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Žádné dostupné verze"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Další nastavení"
@@ -1076,9 +1064,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Najít název instance"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Zrušit vše"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Procházet modpacky"
   },
@@ -1087,9 +1072,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Už víš modpack, který chceš nainstalovat?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Nenalezeny žádné výsledky"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Hledat modpack"
@@ -1102,9 +1084,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Nainstalovat modpack"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Nenalezeny žádné výsledky"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Hledat mody, modpacky a další..."
@@ -1601,9 +1580,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extrakce zahájena"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} vybráno"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Máte neuložené změny."
   },
@@ -1687,9 +1663,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Vytvořit ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# předmět} few {# předměty} other {# předmětů}}"
   },
   "files.table-header.created": {
     "defaultMessage": "Vytvořeno"
@@ -1952,9 +1925,6 @@
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Nepodařilo se změnit verzi modpacku"
   },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Nepodařilo se načíst verze"
-  },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Nepodařilo se přeinstalovat modpack"
   },
@@ -2191,9 +2161,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Ukládání..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Hledat verzi hry..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "instance"
@@ -4181,9 +4148,6 @@
   "servers.access-page.activity-log-filter.action.startup-command-modified": {
     "defaultMessage": "Změnil/a spouštěcí příkaz"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Přidat filtr"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Vymazat filtry"
   },
@@ -4486,9 +4450,6 @@
   },
   "servers.grant-access-modal.suggestion-avatar-alt": {
     "defaultMessage": "Avatar uživatele {username}"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Vyhledávání..."
   },
   "servers.list-empty.already-have-server-label": {
     "defaultMessage": "Už máte server?"

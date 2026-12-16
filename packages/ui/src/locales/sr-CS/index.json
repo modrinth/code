@@ -617,9 +617,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Greška sa pokazivanjem sadržaja"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Učitavanje evidencije promena nije uspelo."
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nema pronađenog sadržaja."
   },
@@ -631,9 +628,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Ažuiraj sve"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Postavi datoteke"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Sav izabrani sadržaj je već onemogućen"
@@ -713,9 +707,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Izaberi verziju igre"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Traži verziju igre..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Prilagodite"
   },
@@ -751,9 +742,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Ukucaj ime instance"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Nijedna verzija nije dostupna"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Dodatna podešavanja"
@@ -881,9 +869,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Traži ime instance"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Obriši sve"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Pregledaj modpakove"
   },
@@ -892,9 +877,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Već znaš koji modpak želiš da instaliraš?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Nema pronađenih rezultata"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Potraži modpack"
@@ -907,9 +889,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Instaliraj modpack"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Nema pronađenih rezultata"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Pretražite modove. modpack-ove i još mnoštvo toga..."
@@ -1448,9 +1427,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Raspakovanje započelo"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} izabrano"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Imaš nesačuvane promene."
   },
@@ -1534,9 +1510,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Kreiraj ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Nadređeni folder"
@@ -1798,9 +1771,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Promena verzije modpacka nije uspela"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Greška sa učitavanjem verzija"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Greška sa ponovnom instalacijom modpacka"
@@ -2077,9 +2047,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Sačuvavanje..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Traži verziju igre..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "instanca"
@@ -4271,9 +4238,6 @@
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Opozvao/la dostup"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Dodaj filter"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Očisti filtere"
   },
@@ -4843,9 +4807,6 @@
   },
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Ukucaj ime na Modrinthu"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Traženje..."
   },
   "servers.installing-banner.error.header": {
     "defaultMessage": "Neuspešna instalacija"

@@ -617,9 +617,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Không thể tải nội dung"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Không thể tải nhật ký thay đổi"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Không thể tải các bản cập nhật hiện có"
   },
@@ -634,9 +631,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Cập nhật tất cả"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Tải tệp lên"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Tất cả nội dung đã chọn đều đã được tắt"
@@ -716,9 +710,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Chọn phiên bản game"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Tìm phiên bản Game..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Tùy chỉnh"
   },
@@ -754,9 +745,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Nhập tên cấu hình"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Không có phiên bản khả dụng"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Lựa chọn khác"
@@ -884,9 +872,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Tìm tên cấu hình"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Xóa hết"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Duyệt modpack"
   },
@@ -895,9 +880,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Biết modpack bạn định cài là gì rồi?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Không tìm thấy"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Tìm modpack"
@@ -910,9 +892,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Cài modpack"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Không tìm thấy kết quả"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Tìm mod, modpack và nhiều nội dung khác..."
@@ -1457,9 +1436,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Quá trình giải nén bắt đầu"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "đã chọn {count}"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Bạn có thay đổi chưa được lưu."
   },
@@ -1543,9 +1519,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Tạo ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, other {# mục}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Thư mục cha"
@@ -1807,9 +1780,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Không thể thay đổi phiên bản modpack"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Không thể truy cập được phiên bản"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Không thể cài lại modpack"
@@ -2095,9 +2065,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Đang lưu..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Tìm kiếm phiên bản trò chơi..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "hồ sơ cấu hình"
@@ -4493,9 +4460,6 @@
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Quyền truy cập bị thu hồi"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Thêm bộ lọc"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Xoá bộ lọc"
   },
@@ -5071,9 +5035,6 @@
   },
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Nhập tên người dùng Modrinth"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Đang tìm kiếm..."
   },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Đang áp dụng thay đổi cài đặt..."
@@ -6028,9 +5989,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Nhập tên người dùng Modrinth"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Đang tìm kiếm..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Không thể cập nhật liên kết mời"

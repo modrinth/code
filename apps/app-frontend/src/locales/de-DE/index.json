@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Installation wird abgebrochen..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Alle entfernen"
-  },
   "app.download-manager.clear-completed": {
     "message": "Alle erledigten Aufgaben löschen"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Installation eines Modpacks"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Neue Instanz"
   },
   "app.download-manager.no-tasks": {
     "message": "Keine Aufgaben"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Name des Modpacks"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Versionsnummer"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Nie gespielt"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Neue Instanz"
   },
   "app.home.jump-back-in.resize": {
     "message": "Ziehen, um die Größe zu ändern"
@@ -824,9 +812,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Nicht angemeldet"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Konto wechseln"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Falsches Konto"
   },
@@ -958,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Keine Server oder Welten hinzugefügt"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Wird aktualisiert..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Server entfernen"
@@ -1103,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "Instanztyp"
   },
-  "app.library.group-by.label": {
-    "message": "Gruppieren nach"
-  },
   "app.library.group-by.loader": {
     "message": "Loader"
   },
-  "app.library.group-by.none": {
-    "message": "Keine Gruppierung"
-  },
   "app.library.group.actions.label": {
     "message": "Gruppenaktionen"
-  },
-  "app.library.group.collapse": {
-    "message": "Gruppe einklappen"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Zur Gruppe hinzufügen"
@@ -1127,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "Abbrechen"
   },
-  "app.library.group.delete": {
-    "message": "Gruppe löschen"
-  },
   "app.library.group.delete-description": {
     "message": "Instanzen in dieser Gruppe werden aus der Gruppe entfernt."
   },
@@ -1138,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "Ziehen und Ablegen, um Instanzen hinzuzufügen."
-  },
-  "app.library.group.expand": {
-    "message": "Gruppe ausklappen"
   },
   "app.library.group.favorites": {
     "message": "Favoriten"
@@ -1166,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Instanzen zu „{groupName}“ hinzufügen"
   },
-  "app.library.group.move-down": {
-    "message": "Gruppe nach unten verschieben"
-  },
-  "app.library.group.move-up": {
-    "message": "Gruppe nach oben verschieben"
-  },
   "app.library.group.name": {
     "message": "Gruppenname"
   },
@@ -1187,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "Gruppennamen dürfen nicht länger als {maxLength} Zeichen sein."
   },
-  "app.library.group.new": {
-    "message": "Neue Gruppe"
-  },
   "app.library.group.no-instances-found": {
     "message": "Keine Instanzen gefunden"
   },
@@ -1198,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Instanz suchen"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Nicht gruppiert"
   },
   "app.library.group.unknown": {
     "message": "Unbekannte Gruppe"
@@ -1277,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "Instanz wird geladen..."
   },
-  "app.library.instance.new": {
-    "message": "Neue Instanz"
-  },
   "app.library.instance.open-with-name": {
     "message": "{name} öffnen"
   },
@@ -1325,17 +1277,8 @@
   "app.library.selection.deleting": {
     "message": "Ausgewählte Instanzen werden gelöscht"
   },
-  "app.library.selection.new-group": {
-    "message": "Neue Gruppe"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Aus Gruppe entfernen"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Ausgewählte geteilte Instanzen werden entfernt"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} ausgewählt"
   },
   "app.library.sort.date-created": {
     "message": "Erstellungsdatum"
@@ -1541,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Bei Modrinth anmelden"
   },
-  "app.nav.switch-account": {
-    "message": "Konto wechseln"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Auf Modrinth+ upgraden"
   },
@@ -1664,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Zur Instanz gehen"
   },
-  "app.screenshots.group-by": {
-    "message": "Gruppieren nach"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Alle Screenshots"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Gruppe einklappen"
   },
   "app.screenshots.group.custom": {
     "message": "Benutzerdefinierte Gruppe"
   },
   "app.screenshots.group.date": {
     "message": "Datum"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Gruppe löschen"
   },
   "app.screenshots.group.delete-description": {
     "message": "Screenshots in dieser Gruppe werden aus der Gruppe entfernt."
@@ -1691,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "Ziehen und Ablegen, um Screenshots hinzuzufügen."
   },
-  "app.screenshots.group.expand": {
-    "message": "Gruppe ausklappen"
-  },
   "app.screenshots.group.instance": {
     "message": "Instanz"
-  },
-  "app.screenshots.group.new": {
-    "message": "Neue Gruppe"
-  },
-  "app.screenshots.group.none": {
-    "message": "Keine Gruppierung"
   },
   "app.screenshots.group.this-month": {
     "message": "Diesen Monat"
@@ -1711,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Heute"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Nicht gruppiert"
   },
   "app.screenshots.group.yesterday": {
     "message": "Gestern"
@@ -1756,12 +1675,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "Screenshots aus {instance}.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Aus Gruppe entfernen"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} ausgewählt"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP-Archiv"
@@ -4682,20 +4595,8 @@
   "search.filter.locked.instance.sync": {
     "message": "Mit Instanz synchronisieren"
   },
-  "search.filter.locked.server": {
-    "message": "Vom Server vorgegeben"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "Nur clientseitige Mods können der Serverinstanz hinzugefügt werden"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Spielversion wird vom Server vorgegeben"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader wird vom Server vorgegeben"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Mit Server synchronisieren"
   },
   "settings.sidebar.label.account": {
     "message": "Konto"

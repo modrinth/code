@@ -389,9 +389,6 @@
   "content.page-layout.update-all": {
     "defaultMessage": "Kemas kini semua"
   },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Muat naik fail"
-  },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Semua kandungan yang dipilih sudah pun dinyahdayakan"
   },
@@ -458,9 +455,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Pilih versi permainan"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Cari versi permainan..."
-  },
   "creation-flow.modal.custom-setup.loader-version-type.latest": {
     "defaultMessage": "Terkini"
   },
@@ -487,9 +481,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Masukkan nama pemasangan"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Tiada versi tersedia"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Tetapan tambahan"
@@ -611,9 +602,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Cari nama pemasangan"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Kosongkan semua"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Layari pek mod"
   },
@@ -622,9 +610,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Sudah tahu pek mod yang ingin anda pasang?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Tiada hasil dijumpai"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Cari pek mod"
@@ -890,9 +875,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Pengekstrakan dimulakan"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} dipilih"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Anda mempunyai perubahan yang belum disimpan."
   },
@@ -961,9 +943,6 @@
   },
   "files.rename-modal.new-name-label": {
     "defaultMessage": "Nama baharu"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, other {# item}}"
   },
   "files.table-header.created": {
     "defaultMessage": "Dicipta"
@@ -1196,9 +1175,6 @@
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Gagal menukar versi pek mod"
   },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Gagal memuat versi"
-  },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Gagal memasang semula pek mod"
   },
@@ -1372,9 +1348,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Sedang menyimpan..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Cari versi permainan..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "pemasangan"
@@ -3179,9 +3152,6 @@
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Pembatalan akses"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Tambah tapisan"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Kosongkan tapisan"
   },
@@ -3628,9 +3598,6 @@
   },
   "servers.grant-access-modal.suggestion-avatar-alt": {
     "defaultMessage": "Avatar {username}"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Sedang mencari..."
   },
   "servers.installing-banner.error.header": {
     "defaultMessage": "Pemasangan gagal"

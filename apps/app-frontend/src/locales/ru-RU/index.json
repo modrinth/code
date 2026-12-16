@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Отмена установки..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Очистить"
-  },
   "app.download-manager.clear-completed": {
     "message": "Удалить все выполненные задачи"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Установка готовой сборки"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Новая сборка"
   },
   "app.download-manager.no-tasks": {
     "message": "Нет задач"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Название сборки"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Номер версии"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Не запускалась"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Новая сборка"
   },
   "app.home.jump-back-in.resize": {
     "message": "Потяните для изменения размера"
@@ -818,9 +806,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Вход не выполнен"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Сменить аккаунт"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Не тот аккаунт"
   },
@@ -952,9 +937,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Нет серверов и миров"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Перезагрузка..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Удалить сервер"
@@ -1094,20 +1076,11 @@
   "app.library.group-by.instance-type": {
     "message": "Тип сборки"
   },
-  "app.library.group-by.label": {
-    "message": "Группировка:"
-  },
   "app.library.group-by.loader": {
     "message": "Загрузчик"
   },
-  "app.library.group-by.none": {
-    "message": "Без группировки"
-  },
   "app.library.group.actions.label": {
     "message": "Действия с группой"
-  },
-  "app.library.group.collapse": {
-    "message": "Свернуть группу"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Добавить в группу"
@@ -1118,9 +1091,6 @@
   "app.library.group.create.cancel": {
     "message": "Отмена"
   },
-  "app.library.group.delete": {
-    "message": "Удалить группу"
-  },
   "app.library.group.delete-description": {
     "message": "Сборки в этой группе будут разгруппированы."
   },
@@ -1129,9 +1099,6 @@
   },
   "app.library.group.empty": {
     "message": "Перетащите сборку для добавления."
-  },
-  "app.library.group.expand": {
-    "message": "Развернуть группу"
   },
   "app.library.group.favorites": {
     "message": "Избранные"
@@ -1157,12 +1124,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Добавление сборки в «{groupName}»"
   },
-  "app.library.group.move-down": {
-    "message": "Опустить группу"
-  },
-  "app.library.group.move-up": {
-    "message": "Поднять группу"
-  },
   "app.library.group.name": {
     "message": "Название группы"
   },
@@ -1178,9 +1139,6 @@
   "app.library.group.name-too-long": {
     "message": "Названия групп не могут быть длиннее {maxLength} символов."
   },
-  "app.library.group.new": {
-    "message": "Новая группа"
-  },
   "app.library.group.no-instances-found": {
     "message": "Сборки не найдены"
   },
@@ -1189,9 +1147,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Поиск сборки"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Без группы"
   },
   "app.library.group.unknown": {
     "message": "Неизвестная группа"
@@ -1268,9 +1223,6 @@
   "app.library.instance.loading": {
     "message": "Загрузка сборки..."
   },
-  "app.library.instance.new": {
-    "message": "Новая сборка"
-  },
   "app.library.instance.open-with-name": {
     "message": "Открыть {name}"
   },
@@ -1315,12 +1267,6 @@
   },
   "app.library.selection.deleting": {
     "message": "Удаление выбранных сборок"
-  },
-  "app.library.selection.new-group": {
-    "message": "Новая группа"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Удалить из группы"
   },
   "app.library.selection.removing-shared-instances": {
     "message": "Удаление выбранных совместных сборок"
@@ -1529,9 +1475,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Вход в Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Сменить аккаунт"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Перейти на Modrinth+"
   },
@@ -1652,23 +1595,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Перейти в сборку"
   },
-  "app.screenshots.group-by": {
-    "message": "Группировка:"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Все скриншоты"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Свернуть группу"
   },
   "app.screenshots.group.custom": {
     "message": "Своя группа"
   },
   "app.screenshots.group.date": {
     "message": "Дата"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Удалить группу"
   },
   "app.screenshots.group.delete-description": {
     "message": "Скриншоты из этой группы останутся без группы."
@@ -1679,17 +1613,8 @@
   "app.screenshots.group.empty": {
     "message": "Перетащите скриншот для добавления."
   },
-  "app.screenshots.group.expand": {
-    "message": "Развернуть группу"
-  },
   "app.screenshots.group.instance": {
     "message": "Сборка"
-  },
-  "app.screenshots.group.new": {
-    "message": "Новая группа"
-  },
-  "app.screenshots.group.none": {
-    "message": "Без группировки"
   },
   "app.screenshots.group.this-month": {
     "message": "В этом месяце"
@@ -1699,9 +1624,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Сегодня"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Без группы"
   },
   "app.screenshots.group.yesterday": {
     "message": "Вчера"
@@ -1744,9 +1666,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "Скриншоты {instance}.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Удалить из группы"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "Архив ZIP"
@@ -4664,20 +4583,8 @@
   "search.filter.locked.instance.sync": {
     "message": "Использовать из сборки"
   },
-  "search.filter.locked.server": {
-    "message": "Управляется сервером"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "В серверной сборке доступны только клиентские моды"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Версия игры управляется сервером"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Загрузчик управляется сервером"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Использовать с сервера"
   },
   "settings.sidebar.label.account": {
     "message": "Аккаунт"

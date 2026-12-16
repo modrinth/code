@@ -656,14 +656,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Încărcarea conținutului a eșuat"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Încărcarea jurnalului de modificări a eșuat"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Încărcarea actualizărilor disponibile a eșuat"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filtru"
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nu a fost găsit niciun conținut."
@@ -676,9 +670,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Actualizează tot"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Postează fișiere"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Tot conținutul selectat este deja dezactivat"
@@ -778,9 +769,6 @@
   },
   "creation-flow.modal.custom-setup.name.label": {
     "defaultMessage": "Nume"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Nu exista versiuni disponibile"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Setări adiționale"
@@ -883,9 +871,6 @@
   },
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extracția a început"
-  },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} selectate"
   },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Ai modificări nesalvate."
@@ -1087,9 +1072,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Nu s-a putut schimba versiunea pachetului de moduri"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Nu s-a putut încărca versiunile"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Nu s-a putut reinstala pachetul de moduri"
@@ -2773,9 +2755,6 @@
   },
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Acces anulat"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Adaugă filtru"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Elimină filtrele"

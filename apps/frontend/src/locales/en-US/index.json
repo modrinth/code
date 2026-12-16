@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} dependent on {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# day} other {# days}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# hour} other {# hours}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Hide {name} in graph"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Your projects"
   },
-  "analytics.query.filter.add": {
-    "message": "Add filter"
-  },
   "analytics.query.label.breakdown": {
     "message": "Breakdown:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Selected Range"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# day} other {# days}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# hour} other {# hours}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "No matching analytics rows"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Version changelog"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Version number"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "The version number differentiates this specific version from others."
@@ -2228,9 +2204,6 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Please complete tax form"
   },
-  "discover.filters.clear-all": {
-    "message": "Clear all"
-  },
   "discover.filters.show-results": {
     "message": "Show {count, plural, one {# result} other {# results}}"
   },
@@ -2239,9 +2212,6 @@
   },
   "discover.install.error.unsupported-content-type": {
     "message": "This content type cannot be installed to a server from Discover."
-  },
-  "discover.project-types": {
-    "message": "Project types"
   },
   "discover.seo.description": {
     "message": "Search and browse thousands of Minecraft {projectType} on Modrinth with instant, accurate search results. Our filters help you quickly find the best Minecraft {projectType}."
@@ -2998,9 +2968,6 @@
   },
   "layout.nav.search": {
     "message": "Search"
-  },
-  "layout.nav.switch-account": {
-    "message": "Switch account"
   },
   "layout.nav.switch-account-failed": {
     "message": "Couldn't switch accounts. Please try again."
@@ -5230,18 +5197,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Shader packs for older versions most likely work on newer versions with only minor issues."
-  },
-  "search.filter.locked.server": {
-    "message": "Provided by the server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Game version is provided by the server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader is provided by the server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sync with server"
   },
   "servers.manage.content.title": {
     "message": "Content - {serverName} - Modrinth"

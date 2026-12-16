@@ -617,9 +617,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "تعذّر تحميل المحتوى"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "فشل تحميل سجل التغييرات"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "فشل تحميل التحديثات المتاحة"
   },
@@ -634,9 +631,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "حدّث الكلّ"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "تحميل الملفّات"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "المحتوي المحدد مغلق"
@@ -716,9 +710,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "حدد نسخة اللعبة"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "حدد نسخة اللعبة..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "تخصيص"
   },
@@ -754,9 +745,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "ادخل اسم النسخة"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "لا توجد اصدارات متاحة"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "اعدادات اضافية"
@@ -884,9 +872,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "البحث عن اسم النسخة"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "مسح الكل"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "تصفح المودباكات"
   },
@@ -895,9 +880,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "هل تعرف بالفعل المودباك الذي تريد تثبيته؟"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "لم يتم العثور على نتائج"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "البحث عن المودباك"
@@ -910,9 +892,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "تثبيت المودباك"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "لم يتم العثور على نتائج"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "البحث عن المود، حزم المودات والمزيد..."
@@ -1211,9 +1190,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "بدأ الاستخراج"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "تم تحديد {count}"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "لديك تغييرات غير محفوظة."
   },
@@ -1282,9 +1258,6 @@
   },
   "files.rename-modal.new-name-label": {
     "defaultMessage": "الاسم الجديد"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "المجلد الأصل"

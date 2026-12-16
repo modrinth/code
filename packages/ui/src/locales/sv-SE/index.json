@@ -716,9 +716,6 @@
   "content.page-layout.update-all": {
     "defaultMessage": "Uppdatera alla"
   },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Ladda upp filer"
-  },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Allt markerat innehåll är redan inaktiverat"
   },
@@ -815,9 +812,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Välj spelversion"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Sök spelversion..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Anpassa"
   },
@@ -853,9 +847,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Ange instansnamn"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Ingen version tillgänglig"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Ytterligare inställningar"
@@ -965,9 +956,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Sök instansnamn"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Rensa allt"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Bläddra bland modpaket"
   },
@@ -976,9 +964,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Vet du redan modpaketet du vill installera?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Inga resultat hittades"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Sök efter modpaket"
@@ -991,9 +976,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Installera modpaket"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Inga resultat hittades"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Sök moddar, modpaket och mer..."
@@ -1523,9 +1505,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extrahering påbörjad"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} markerade"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Du har osparade ändringar."
   },
@@ -1606,9 +1585,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Skapa ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count} objekt"
   },
   "files.table-header.created": {
     "defaultMessage": "Skapad"
@@ -1871,9 +1847,6 @@
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Kunde inte ändra modpaketsversion"
   },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Kunde inte läsa in versioner"
-  },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Kunde inte ominstallera modpaketet"
   },
@@ -2110,9 +2083,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Sparar..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Sök efter spelversion..."
   },
   "installation-settings.shared-instance.unpublish-button": {
     "defaultMessage": "Avpublisera delad instans"
@@ -4430,9 +4400,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Rensa"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "Inga resultat hittades"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Sök..."
   },
@@ -4699,9 +4666,6 @@
   },
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Återkallade åtkomst"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Lägg till filter"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Rensa filter"
@@ -5201,9 +5165,6 @@
   "servers.backups.deleted.column.reason": {
     "defaultMessage": "Anledning"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Lägg till filter"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Rensa filter"
   },
@@ -5396,9 +5357,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Ange Modrinth-användarnamn"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Söker..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Tillämpar dina installationsändringar..."
   },
@@ -5452,15 +5410,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Anpassad"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# dag} other {# dagar}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# timme} other {# timmar}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# minut} other {# minuter}}"
   },
   "servers.lift-suspension.minutes": {
     "defaultMessage": "Minuter"
@@ -6400,9 +6349,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Ange Modrinth-användarnamn"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Söker..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Kunde inte uppdatera inbjudningslänken"

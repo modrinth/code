@@ -806,9 +806,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Impossible de charger le contenu"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Échec du chargement du journal des modifications"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Impossible de charger les mises à jour disponibles"
   },
@@ -823,9 +820,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Tout mettre à jour"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Importer des fichiers"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Tout le contenu sélectionné est déjà désactivé"
@@ -974,9 +968,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Sélectionner la version du jeu"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Rechercher une version de jeu..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Personnaliser"
   },
@@ -1012,9 +1003,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Saisir le nom de l'instance"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Aucune version disponible"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Paramètres supplémentaires"
@@ -1142,9 +1130,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Rechercher le nom de l'instance"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Effacer tout"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Rechercher un modpack"
   },
@@ -1153,9 +1138,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Vous avez déjà le modpack en tête ?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Aucun résultat"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Rechercher un modpack"
@@ -1168,9 +1150,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Installer le modpack"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Aucun résultat trouvé"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Rechercher des mods, modpacks, et plus encore..."
@@ -1721,9 +1700,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "L'extraction a commencé"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} sélectionné(s)"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Vous avez des changements non sauvegardés."
   },
@@ -1807,9 +1783,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Créer un ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# objet} other {# objets}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Dossier parent"
@@ -2098,9 +2071,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Impossible de changer la version du modpack"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Impossible de charger les versions"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Impossible de réinstaller le modpack"
@@ -2434,9 +2404,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Sauvegarde en cours..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Recherchez une version du jeu..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "Dépublier l'instance"
@@ -5006,9 +4973,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Effacer la recherche"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "Aucun résultat trouvé"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Rechercher..."
   },
@@ -5341,9 +5305,6 @@
   },
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "Réinitialise les données du monde"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Ajouter un filtre"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Effacer les filtres"
@@ -5954,9 +5915,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "Récupérable jusqu'au"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Ajouter un filtre"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Effacer les filtres"
   },
@@ -6245,9 +6203,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Saisissez le nom d'utilisateur Modrinth"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Recherche en cours..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Application des modifications de l'installation..."
   },
@@ -6304,15 +6259,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Personnalisé"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# jour} other {# jours}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# heure} other {# heures}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# minute} other {# minutes}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "Le serveur sera à nouveau suspendu autour de {date}."
@@ -7696,9 +7642,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Entrer le nom d'utilisateur Modrinth"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Recherche..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Impossible de mettre à jour le lien d'invitation"

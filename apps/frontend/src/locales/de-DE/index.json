@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} abhängig von {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# Tag} other {# Tage}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# Stunde} other {# Stunden}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# Minute} other {# Minuten}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "{name} im Diagramm ausblenden"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Deine Projekte"
   },
-  "analytics.query.filter.add": {
-    "message": "Filter hinzufügen"
-  },
   "analytics.query.label.breakdown": {
     "message": "Auswertung:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Ausgewählter Bereich"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# Tag} other {# Tage}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# Stunde} other {# Stunden}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# Minute} other {# Minuten}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Keine übereinstimmenden Analysezeilen"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Änderungen der Version"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Versionsnummer"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Die Versionsnummer unterscheidet diese bestimmte Version von anderen."
@@ -2986,9 +2962,6 @@
   },
   "layout.nav.search": {
     "message": "Suche"
-  },
-  "layout.nav.switch-account": {
-    "message": "Konto wechseln"
   },
   "layout.nav.switch-account-failed": {
     "message": "Konto konnte nicht gewechselt werden. Bitte versuche es erneut."
@@ -5212,18 +5185,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Shaderpakete für ältere Versionen funktionieren meistens auch auf neueren Versionen, mit nur kleinen Problemen."
-  },
-  "search.filter.locked.server": {
-    "message": "Vom Server vorgegeben"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Die Spielversion wird vom Server vorgegeben"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader wird vom Server vorgegeben"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Mit Server synchronisieren"
   },
   "servers.manage.content.title": {
     "message": "Inhalt - {serverName} - Modrinth"

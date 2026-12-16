@@ -100,7 +100,7 @@
 						loader: formatLoaderLabel(lockedLoader),
 					})
 				"
-				class="inline-flex h-9 w-fit cursor-default items-center gap-1.5 rounded-xl border border-solid border-brand bg-brand-highlight px-[13px] text-sm font-medium text-brand"
+				class="inline-flex h-9 w-fit cursor-default items-center gap-1.5 rounded-xl border border-brand bg-brand-highlight px-[13px] text-sm font-medium text-brand"
 			>
 				<LockIcon class="size-4 shrink-0" aria-hidden="true" />
 				{{ formatLoaderLabel(lockedLoader) }}

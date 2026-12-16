@@ -260,9 +260,6 @@
   "analytics.project.your": {
     "message": "הפרויקטים שלך"
   },
-  "analytics.query.filter.add": {
-    "message": "הוסף פילטר"
-  },
   "analytics.query.label.breakdown": {
     "message": "פירוט:"
   },
@@ -2818,18 +2815,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "חבילות שיידרים לגרסאות ישנות לרוב עובדות גם על גרסאות חדשות, עם בעיות מינוריות בלבד."
-  },
-  "search.filter.locked.server": {
-    "message": "מסופק על ידי השרת"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "גרסת המשחק מסופקת על ידי השרת"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "הטוען מסופק על ידי השרת"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "סנכרון מול השרת"
   },
   "servers.notice.actions": {
     "message": "פעולות"

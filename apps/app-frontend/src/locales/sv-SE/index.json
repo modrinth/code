@@ -338,9 +338,6 @@
   "app.download-manager.canceling": {
     "message": "Avbryter installation…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Rensa alla"
-  },
   "app.download-manager.clear-completed": {
     "message": "Rensa alla slutförda uppgifter"
   },
@@ -370,9 +367,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Modpack installation"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Ny instans"
   },
   "app.download-manager.no-tasks": {
     "message": "Inga arbetsuppgifter"
@@ -430,9 +424,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modpaketets namn"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Versionsnummer"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -508,9 +499,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Aldrig spelat"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Ny instans"
   },
   "app.home.jump-back-in.resize": {
     "message": "Dra för att ändra storlek"
@@ -785,9 +773,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Inte inloggad"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Byt konto"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Fel konto"
   },
@@ -919,9 +904,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Inga servrar eller världar tillagda"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Uppdaterar..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Ta bort server"
@@ -1064,20 +1046,11 @@
   "app.library.group-by.instance-type": {
     "message": "Instanstyp"
   },
-  "app.library.group-by.label": {
-    "message": "Gruppera efter"
-  },
   "app.library.group-by.loader": {
     "message": "Läsare"
   },
-  "app.library.group-by.none": {
-    "message": "Ingen gruppering"
-  },
   "app.library.group.actions.label": {
     "message": "Gruppåtgärder"
-  },
-  "app.library.group.collapse": {
-    "message": "Fäll ihop grupp"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Lägg till i grupp"
@@ -1088,9 +1061,6 @@
   "app.library.group.create.cancel": {
     "message": "Avbryt"
   },
-  "app.library.group.delete": {
-    "message": "Radera grupp"
-  },
   "app.library.group.delete-description": {
     "message": "Instanser i denna grupp kommer att vara ogrupperade."
   },
@@ -1099,9 +1069,6 @@
   },
   "app.library.group.empty": {
     "message": "Dra och släpp för att lägga till instanser."
-  },
-  "app.library.group.expand": {
-    "message": "Utöka grupp"
   },
   "app.library.group.favorites": {
     "message": "Favoriter"
@@ -1127,12 +1094,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Lägg till instanser i \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Flytta ner grupp"
-  },
-  "app.library.group.move-up": {
-    "message": "Flytta upp grupp"
-  },
   "app.library.group.name": {
     "message": "Gruppnamn"
   },
@@ -1148,9 +1109,6 @@
   "app.library.group.name-too-long": {
     "message": "Gruppnamn kan inte vara längre än {maxLength} tecken."
   },
-  "app.library.group.new": {
-    "message": "Ny grupp"
-  },
   "app.library.group.no-instances-found": {
     "message": "Inga instanser hittades"
   },
@@ -1159,9 +1117,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Sök instans"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Ogrupperad"
   },
   "app.library.group.unknown": {
     "message": "Okänd grupp"
@@ -1232,9 +1187,6 @@
   "app.library.instance.loading": {
     "message": "Instans läser in..."
   },
-  "app.library.instance.new": {
-    "message": "Ny instans"
-  },
   "app.library.instance.open-with-name": {
     "message": "Öppna {name}"
   },
@@ -1276,12 +1228,6 @@
   },
   "app.library.selection.deleting": {
     "message": "Radera markerade instanser"
-  },
-  "app.library.selection.new-group": {
-    "message": "Ny grupp"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Ta bort från grupp"
   },
   "app.library.selection.removing-shared-instances": {
     "message": "Tar bort valda delade instanser"
@@ -1460,9 +1406,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Logga in på Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Byt konto"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Uppgradera till Modrinth+"
   },
@@ -1583,23 +1526,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Gå till instanser"
   },
-  "app.screenshots.group-by": {
-    "message": "Gruppera efter"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Alla skärmdumpar"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Fäll ihop grupp"
   },
   "app.screenshots.group.custom": {
     "message": "Anpassad grupp"
   },
   "app.screenshots.group.date": {
     "message": "Datum"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Radera grupp"
   },
   "app.screenshots.group.delete-description": {
     "message": "Skärmbilder i den här gruppen kommer att tas bort från gruppen."
@@ -1610,17 +1544,8 @@
   "app.screenshots.group.empty": {
     "message": "Dra och släpp för att lägga till skärmdumpar."
   },
-  "app.screenshots.group.expand": {
-    "message": "Utöka grupp"
-  },
   "app.screenshots.group.instance": {
     "message": "Instans"
-  },
-  "app.screenshots.group.new": {
-    "message": "Ny grupp"
-  },
-  "app.screenshots.group.none": {
-    "message": "Ingen gruppering"
   },
   "app.screenshots.group.this-month": {
     "message": "Den här månaden"
@@ -1630,9 +1555,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Idag"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Ogrupperat"
   },
   "app.screenshots.group.yesterday": {
     "message": "Igår"
@@ -1675,9 +1597,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance}-skärmdumpar.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Ta bort från grupp"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP-arkiv"
@@ -3970,9 +3889,6 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "Endast klient-sido moddar kan läggas till i serverinstansen"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synkronisera med server"
   },
   "settings.sidebar.label.account": {
     "message": "Konto"

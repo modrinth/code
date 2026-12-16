@@ -124,7 +124,7 @@
 					:class="[
 						menuDropdown
 							? 'bg-surface-3 shadow-lg ring-1 ring-surface-5'
-							: 'border border-solid border-surface-5 bg-surface-4',
+							: 'border border-surface-5 bg-surface-4',
 						props.dropdownClass,
 						menuDropdown
 							? ''

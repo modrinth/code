@@ -18,7 +18,7 @@
 		type="quiet"
 		placement="bottom"
 		match-trigger-width
-		class="card-surface !h-auto w-full !justify-start gap-2 rounded-xl !border border-solid border-surface-5 !bg-button-bg !px-3 !py-2 text-left shadow-none"
+		class="card-surface !h-auto w-full !justify-start gap-2 rounded-xl !border border-surface-5 !bg-button-bg !px-3 !py-2 text-left shadow-none"
 		@open="open = true"
 		@close="open = false"
 	>

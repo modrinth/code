@@ -809,9 +809,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "コンテンツの読み込みに失敗しました"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "更新履歴の読み込みに失敗しました"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "利用可能なアップデートを読み込めませんでした"
   },
@@ -826,9 +823,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "すべて更新"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "ファイルをアップロード"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "選択されたすべてのコンテンツは、既に無効化されています"
@@ -977,9 +971,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "ゲームバージョンを選択"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "ゲームバージョンを検索…"
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "カスタマイズ"
   },
@@ -1015,9 +1006,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "インスタンス名を入力"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "利用可能なバージョンがありません"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "追加の設定"
@@ -1145,9 +1133,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "インスタンス名を検索"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "全ての選択を解除"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Modパックを探す"
   },
@@ -1156,9 +1141,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "インストールしたいModパックは既に決まっていますか？"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "見つかりません"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Modパックを検索"
@@ -1171,9 +1153,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Modpackをインストール"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "一致する結果が見つかりませんでした"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Mod、Modパックなどを検索…"
@@ -1724,9 +1703,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "展開を開始"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} 件 選択済"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "保存されていない変更があります。"
   },
@@ -1810,9 +1786,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "ZIPファイルを作成"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# 個} other {# 個}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "親フォルダー"
@@ -2101,9 +2074,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Modパックのバージョンを変更できませんでした"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "バージョンの読み込みに失敗しました"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Modパックを再インストールできませんでした"
@@ -2437,9 +2407,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "保存中…"
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "ゲームバージョンを検索…"
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "インスタンスを非公開にする"
@@ -5009,9 +4976,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "検索をクリア"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "結果が見つかりませんでした"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "検索…"
   },
@@ -5344,9 +5308,6 @@
   },
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "ワールドデータをリセットする"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "フィルターを追加"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "フィルターを除く"
@@ -5957,9 +5918,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "復元期限"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "フィルターを追加"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "フィルターを除く"
   },
@@ -6248,9 +6206,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Modrinthのユーザーネームを入力する"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "検索中…"
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "インストールの変更を適用しています…"
   },
@@ -6307,15 +6262,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "カスタム"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, other {#日}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, other {#時間}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, other {#分}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "{date}頃にサーバーが再び利用停止になります。"
@@ -7702,9 +7648,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Modrinthのユーザーネームを入力する"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "検索中…"
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "招待リンクを更新できませんでした"

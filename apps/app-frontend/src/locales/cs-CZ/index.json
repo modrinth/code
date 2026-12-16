@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Rušení instalace..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Odstranit vše"
-  },
   "app.download-manager.clear-completed": {
     "message": "Odstranit všechny hotové úkoly"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Instalace Modpacku"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Nová instance"
   },
   "app.download-manager.no-tasks": {
     "message": "Žádné úkoly"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Název modpacku"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Číslo verze"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Nehráno"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Nová instance"
   },
   "app.home.jump-back-in.resize": {
     "message": "Přetažením změnte velikost"
@@ -821,9 +809,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Nejste přihlášeni"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Přepnout účet"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Špatný účet"
   },
@@ -955,9 +940,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Nejsou přidané žádné servery nebo světy"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Načítá se..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Odebrat server"
@@ -1100,20 +1082,11 @@
   "app.library.group-by.instance-type": {
     "message": "Typ instance"
   },
-  "app.library.group-by.label": {
-    "message": "Seskupit podle"
-  },
   "app.library.group-by.loader": {
     "message": "Loader"
   },
-  "app.library.group-by.none": {
-    "message": "Bez seskupení"
-  },
   "app.library.group.actions.label": {
     "message": "Akce skupiny"
-  },
-  "app.library.group.collapse": {
-    "message": "Sbalit skupinu"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Přidat do skupiny"
@@ -1124,9 +1097,6 @@
   "app.library.group.create.cancel": {
     "message": "Zrušit"
   },
-  "app.library.group.delete": {
-    "message": "Smazat skupinu"
-  },
   "app.library.group.delete-description": {
     "message": "Instance v této skupině budou odděleny."
   },
@@ -1135,9 +1105,6 @@
   },
   "app.library.group.empty": {
     "message": "Táhněte a pusťte pro přidání instancí."
-  },
-  "app.library.group.expand": {
-    "message": "Rozbalit skupinu"
   },
   "app.library.group.favorites": {
     "message": "Oblíbené"
@@ -1163,12 +1130,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Přidat instance do \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Posunout skupinu dolů"
-  },
-  "app.library.group.move-up": {
-    "message": "Posunout skupinu nahoru"
-  },
   "app.library.group.name": {
     "message": "Název skupiny"
   },
@@ -1184,9 +1145,6 @@
   "app.library.group.name-too-long": {
     "message": "Názvy skupin nemůžou být delší než {maxLength} znaků."
   },
-  "app.library.group.new": {
-    "message": "Nová skupina"
-  },
   "app.library.group.no-instances-found": {
     "message": "Nebyly nalezeny žádné instance"
   },
@@ -1195,9 +1153,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Hledat instanci"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Bez skupiny"
   },
   "app.library.group.unknown": {
     "message": "Neznámá skupina"
@@ -1274,9 +1229,6 @@
   "app.library.instance.loading": {
     "message": "Načítání instance..."
   },
-  "app.library.instance.new": {
-    "message": "Nová instance"
-  },
   "app.library.instance.open-with-name": {
     "message": "Otevřít {name}"
   },
@@ -1322,17 +1274,8 @@
   "app.library.selection.deleting": {
     "message": "Mazání vybraných instancí"
   },
-  "app.library.selection.new-group": {
-    "message": "Nová skupina"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Odebrat ze skupiny"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Odstranění vybraných sdílených instancí"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} vybráno"
   },
   "app.library.sort.date-created": {
     "message": "Datum vytvoření"
@@ -1538,9 +1481,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Přihlásit se do Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Změnit účet"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Upgradovat na Modrinth+"
   },
@@ -1661,23 +1601,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Přidat do instance"
   },
-  "app.screenshots.group-by": {
-    "message": "Seskupit podle"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Všechny snímky obrazovky"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Sbalit skupinu"
   },
   "app.screenshots.group.custom": {
     "message": "Vlastní skupina"
   },
   "app.screenshots.group.date": {
     "message": "Datum"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Odstranit skupinu"
   },
   "app.screenshots.group.delete-description": {
     "message": "Screenshoty v této skupině nebudou seskupeny."
@@ -1688,17 +1619,8 @@
   "app.screenshots.group.empty": {
     "message": "Přetažením přidáte snímky obrazovky."
   },
-  "app.screenshots.group.expand": {
-    "message": "Rozbalit skupinu"
-  },
   "app.screenshots.group.instance": {
     "message": "Instance"
-  },
-  "app.screenshots.group.new": {
-    "message": "Nová skupina"
-  },
-  "app.screenshots.group.none": {
-    "message": "Žádné seskupování"
   },
   "app.screenshots.group.this-month": {
     "message": "Tento měsíc"
@@ -1708,9 +1630,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Dnes"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Bez skupiny"
   },
   "app.screenshots.group.yesterday": {
     "message": "Včera"
@@ -1753,12 +1672,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Odebrat ze skupiny"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} vybráno"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP archiv"

@@ -806,9 +806,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "콘텐츠 불러오기 실패"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "변경사항 불러오기 실패"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "사용 가능한 업데이트 불러오기 실패"
   },
@@ -823,9 +820,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "모두 업데이트"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "파일 업로드"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "선택한 모든 콘텐츠가 이미 비활성화 됨"
@@ -974,9 +968,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "게임 버전 선택"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "게임 버전 검색..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "커스터마이징"
   },
@@ -1012,9 +1003,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "인스턴스 이름 입력"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "사용 가능한 버전 없음"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "추가 설정"
@@ -1142,9 +1130,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "인스턴스 이름 검색"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "모두 해제"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "모드팩 둘러보기"
   },
@@ -1153,9 +1138,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "설치하고 싶은 모드팩을 이미 알고 계신가요?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "결과 없음"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "모드팩 검색"
@@ -1168,9 +1150,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "모드팩 설치"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "검색 결과 없음"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "모드, 모드팩, 또는 기타 검색..."
@@ -1721,9 +1700,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "내보내기 시작됨"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count}개 선택됨"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "저장하지 않은 번경 사항이 있습니다."
   },
@@ -1807,9 +1783,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "ZIP 생성"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "항목 {count}개"
   },
   "files.row.parent-folder": {
     "defaultMessage": "상위 폴더"
@@ -2098,9 +2071,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "모드팩 버전 변경 실패"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "버전 불러오기 실패"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "모드팩 재설치 실패"
@@ -2434,9 +2404,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "저장 중..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "게임 버전 검색..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "인스턴스 게시 취소"
@@ -5006,9 +4973,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "검색 초기화"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "검색 결과 없음"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "검색..."
   },
@@ -5341,9 +5305,6 @@
   },
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "세계 데이터 재설정"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "필터 추가"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "필터 초기화"
@@ -5954,9 +5915,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "복구 가능 기간"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "필터 추가"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "필터 비우기"
   },
@@ -6245,9 +6203,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Modrinth 사용자명 입력"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "검색 중..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "설치 변경 사항을 적용하고 있어요..."
   },
@@ -6304,15 +6259,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "사용자 지정"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, other {#}}일"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, other {#}}시간"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, other {#}}분"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "{date}쯤에 서버가 다시 정지됩니다."
@@ -7699,9 +7645,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Modrinth 사용자 이름 입력"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "검색 중..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "초대 링크 업데이트 실패"

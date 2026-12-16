@@ -167,7 +167,7 @@ const messages = defineMessages({
 			<li v-for="user in selectedUsers" :key="user.id" class="min-w-0">
 				<button
 					type="button"
-					class="group inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-solid border-surface-5 bg-surface-4 pl-1 pr-1.5 text-sm font-semibold text-contrast transition-colors duration-150 hover:bg-surface-5"
+					class="group inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-surface-5 bg-surface-4 pl-1 pr-1.5 text-sm font-semibold text-contrast transition-colors duration-150 hover:bg-surface-5"
 					:aria-label="formatMessage(messages.removeUser, { username: user.username })"
 					@click="removeUser(user.id)"
 				>

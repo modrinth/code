@@ -470,9 +470,6 @@
   "content.page-layout.update-all": {
     "defaultMessage": "Atualizar tudo"
   },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Enviar arquivos"
-  },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Todo conteúdo selecionado já está desabilitado"
   },
@@ -652,9 +649,6 @@
   },
   "files.rename-modal.new-name-label": {
     "defaultMessage": "Novo nome"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# item} other {# itens}}"
   },
   "files.table-header.created": {
     "defaultMessage": "Criado"

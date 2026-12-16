@@ -9,7 +9,7 @@
 			v-for="(item, index) in visibleItems"
 			:key="item.id"
 			v-tooltip="item.name"
-			class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4"
+			class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-surface-3 bg-surface-4"
 			:style="{ left: `${index * ITEM_OFFSET}px`, zIndex: visibleItems.length - index }"
 		>
 			<Avatar
@@ -23,7 +23,7 @@
 		</div>
 		<div
 			v-if="overflowCount > 0"
-			class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
+			class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
 			:style="{ left: `${visibleItems.length * ITEM_OFFSET}px`, zIndex: 0 }"
 		>
 			+{{ overflowCount }}

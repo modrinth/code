@@ -779,9 +779,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Не удалось загрузить контент"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Не удалось загрузить изменения"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Не удалось загрузить обновления"
   },
@@ -793,9 +790,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Обновить всё"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Добавить файлы"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Все выбранные проекты уже отключены"
@@ -920,9 +914,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Выберите версию игры"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Поиск версии игры..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Изменить"
   },
@@ -958,9 +949,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Введите название сборки"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Нет доступных версий"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Дополнительные настройки"
@@ -1088,9 +1076,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Поиск сборки по названию"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Очистить всë"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Найти сборки"
   },
@@ -1099,9 +1084,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Уже знаете, какую сборку хотите скачать?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Ничего не найдено"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Поиск сборки"
@@ -1114,9 +1096,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Установить сборку"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Ничего не найдено"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Поиск модов, сборок, и многого другого..."
@@ -1736,9 +1715,6 @@
   "files.row.create-zip": {
     "defaultMessage": "Создать архив"
   },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# элемент} few {# элемента} other {# элементов}}"
-  },
   "files.row.parent-folder": {
     "defaultMessage": "Родительская папка"
   },
@@ -2026,9 +2002,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Не удалось изменить версию сборки"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Не удалось загрузить версии"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Не удалось переустановить сборку"
@@ -2359,9 +2332,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Сохранение..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Поиск версии игры..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "Закрытие доступа"
@@ -4922,9 +4892,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Очистить поиск"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "Ничего не найдено"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Поиск..."
   },
@@ -5257,9 +5224,6 @@
   },
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "Сбросить данные мира"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Добавить фильтр"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Очистить фильтры"
@@ -5870,9 +5834,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "Доступно для восстановления до"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Добавить фильтр"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Очистить фильтры"
   },
@@ -6161,9 +6122,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Введите имя пользователя Modrinth"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Поиск..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Применение изменений..."
   },
@@ -6220,15 +6178,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Своя"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# день} few {# дня} other {# дней}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# час} few {# часа} other {# часов}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# минута} few {# минуты} other {# минут}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "Сервер снова будет приостановлен приблизительно {date}."
@@ -7609,9 +7558,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Введите имя пользователя Modrinth"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Поиск..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Не удалось обновить ссылку"

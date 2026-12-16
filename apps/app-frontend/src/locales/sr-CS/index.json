@@ -257,14 +257,8 @@
   "app.download-manager.attention": {
     "message": "Potrebna je pažnja"
   },
-  "app.download-manager.clear-all": {
-    "message": "Obriši sve"
-  },
   "app.download-manager.modpack": {
     "message": "Modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Nova instanca"
   },
   "app.download-manager.paused": {
     "message": "Pauzirano"
@@ -295,9 +289,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Ime modpacka"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Broj verzije"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -497,9 +488,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Nisi prijavljen"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Promeni nalog"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Krivi nalog"
   },
@@ -629,20 +617,11 @@
   "app.library.group-by.instance-type": {
     "message": "Vrsti instance"
   },
-  "app.library.group-by.label": {
-    "message": "Grupiši prema"
-  },
   "app.library.group-by.loader": {
     "message": "Učitavaču"
   },
-  "app.library.group-by.none": {
-    "message": "Bez grupisanja"
-  },
   "app.library.group.actions.label": {
     "message": "Grupne akcije"
-  },
-  "app.library.group.collapse": {
-    "message": "Sakrij grupu"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Dodaj u grupu"
@@ -653,9 +632,6 @@
   "app.library.group.create.cancel": {
     "message": "Otkaži"
   },
-  "app.library.group.delete": {
-    "message": "Ukloni grupu"
-  },
   "app.library.group.delete-description": {
     "message": "Instance iz ove grupe će biti razdružene."
   },
@@ -664,9 +640,6 @@
   },
   "app.library.group.empty": {
     "message": "Privuci ovde i otpusti za dodavanje instanci."
-  },
-  "app.library.group.expand": {
-    "message": "Proširi grupu"
   },
   "app.library.group.favorites": {
     "message": "Omiljeno"
@@ -692,12 +665,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Dodaj instance u \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Pomeri grupu ispod"
-  },
-  "app.library.group.move-up": {
-    "message": "Pomeri grupu iznad"
-  },
   "app.library.group.name": {
     "message": "Ime grupe"
   },
@@ -713,9 +680,6 @@
   "app.library.group.name-too-long": {
     "message": "Imena grupa ne mogu biti duža od {maxLength} karaktera."
   },
-  "app.library.group.new": {
-    "message": "Nova grupa"
-  },
   "app.library.group.no-instances-found": {
     "message": "Nema pronađenih instanci"
   },
@@ -724,9 +688,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Pretraga instance"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Negrupisano"
   },
   "app.library.group.unknown": {
     "message": "Nepoznata grupa"
@@ -797,9 +758,6 @@
   "app.library.instance.loading": {
     "message": "Instanca se učitava..."
   },
-  "app.library.instance.new": {
-    "message": "Nova instanca"
-  },
   "app.library.instance.open-with-name": {
     "message": "Otvori {name}"
   },
@@ -845,17 +803,8 @@
   "app.library.selection.deleting": {
     "message": "Uklanjanje odabranih instanci"
   },
-  "app.library.selection.new-group": {
-    "message": "Nova grupa"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Ukloni iz grupe"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Uklanjanje odabranih deljenih instanci"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} odabrano"
   },
   "app.library.sort.date-created": {
     "message": "Datum kreiranja"

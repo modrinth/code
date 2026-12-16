@@ -65,7 +65,7 @@ const messages = friendProfileCardMessages
 		</p>
 		<div
 			v-if="friend.accepted || friend.joined"
-			class="mt-3 flex flex-col gap-1.5 border-0 border-t border-solid border-surface-5 pt-3 text-secondary"
+			class="mt-3 flex flex-col gap-1.5 border-0 border-t border-surface-5 pt-3 text-secondary"
 		>
 			<span v-if="friend.accepted" class="flex items-center gap-2">
 				<UsersIcon class="size-4 shrink-0" aria-hidden="true" />

@@ -395,9 +395,6 @@
   "content.page-layout.update-all": {
     "defaultMessage": "Oppdater alle"
   },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Last opp filer"
-  },
   "creation-flow.button.create-instance": {
     "defaultMessage": "Opprett instans"
   },
@@ -413,9 +410,6 @@
   "creation-flow.button.import-instances": {
     "defaultMessage": "Importer {count, plural, one {# instans} other {# instanser}}"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Søk etter spillversjon..."
-  },
   "creation-flow.modal.custom-setup.loader-version-type.latest": {
     "defaultMessage": "Nyeste"
   },
@@ -428,14 +422,8 @@
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Skriv inn instansnavn"
   },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Ingen versjoner tilgjengelig"
-  },
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Søk etter instansnavn"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Ingen resultater funnet"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Søk etter modpakke"
@@ -730,9 +718,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Lagrer..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Søk opp spillversjon..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "instans"
@@ -1954,9 +1939,6 @@
   },
   "servers.access-page.activity-log-filter.action.server-repaired": {
     "defaultMessage": "Reparerte server"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Legg til filter"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Tøm filtre"

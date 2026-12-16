@@ -335,9 +335,6 @@
   "app.download-manager.canceling": {
     "message": "Se anulează instalarea..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Șterge tot"
-  },
   "app.download-manager.clear-completed": {
     "message": "Șterge toate sarcinile finalizate"
   },
@@ -364,9 +361,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Instalarea unui modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Instanță nouă"
   },
   "app.download-manager.pause": {
     "message": "Întrerupe instalarea"
@@ -415,9 +409,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Numele modpack-ului"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Numărul versiunii"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -484,9 +475,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Niciodată jucat"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Instanță nouă"
   },
   "app.home.jump-back-in.resize": {
     "message": "Trageți pentru a modifica dimensiunea"
@@ -763,9 +751,6 @@
   },
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Se reîmprospătează..."
   },
   "app.instance.worlds.remove-server-modal.synced-description": {
     "message": "Îl puteți elimina doar din această instanță sau din toate cazurile sincronizate. Eliminarea acesteia doar din această instanță va permite suprascrieri, iar această instanță nu va mai primi modificări de server sincronizate."

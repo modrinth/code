@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} phụ thuộc vào {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# ngày}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {# giờ}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {# phút}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Che {name} trong biểu đồ"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Dự án của bạn"
   },
-  "analytics.query.filter.add": {
-    "message": "Thêm bộ lọc"
-  },
   "analytics.query.label.breakdown": {
     "message": "Phân tích:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Phạm Vi Được Chọn"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {# ngày}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {# giờ}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, other {# phút}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Không mục thống kê nào giống với mục tìm kiếm"
@@ -1243,9 +1222,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Nhật ký thay đổi phiên bản"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Số phiên bản"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Số phiên bản giúp phân biệt phiên bản cụ thể này với các phiên bản khác."
@@ -2950,9 +2926,6 @@
   },
   "layout.nav.search": {
     "message": "Tìm kiếm"
-  },
-  "layout.nav.switch-account": {
-    "message": "Chuyển tài khoản"
   },
   "layout.nav.switch-account-failed": {
     "message": "Không thể chuyển tài khoản. Vui lòng thử lại."
@@ -4840,18 +4813,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Các shader pack dành cho các phiên bản cũ nhiều khả năng vẫn sẽ hoạt động trên các phiên bản mới hơn và chỉ gặp một vài lỗi nhỏ."
-  },
-  "search.filter.locked.server": {
-    "message": "Provided by the server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Phiên bản trò chơi do máy chủ cung cấp"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader do máy chủ cung cấp"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Đồng bộ với máy chủ"
   },
   "servers.manage.content.title": {
     "message": "{serverName} - Nội dung Modrinth"

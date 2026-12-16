@@ -173,15 +173,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} ต้องใช้ร่วมกับ {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# วัน} other {# วัน}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# ชั่วโมง} other {# ชั่วโมง}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# นาที} other {# นาที}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "ซ่อน {name} ในกราฟ"
   },
@@ -316,9 +307,6 @@
   },
   "analytics.project.your": {
     "message": "โปรเจกต์ของคุณ"
-  },
-  "analytics.query.filter.add": {
-    "message": "เพิ่มตัวกรอง"
   },
   "analytics.query.label.breakdown": {
     "message": "รายละเอียดจำแนก:"

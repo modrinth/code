@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Đang hủy cài đặt…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Xóa tất cả"
-  },
   "app.download-manager.clear-completed": {
     "message": "Xóa tất cả tác vụ đã hoàn tất"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Cài đặt modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Bản cài đặt mới"
   },
   "app.download-manager.no-tasks": {
     "message": "Không có tác vụ"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Tên modpack"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Số phiên bản"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Chưa từng chơi"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Bản cài đặt mới"
   },
   "app.home.jump-back-in.resize": {
     "message": "Kéo để thay đổi kích thước"
@@ -824,9 +812,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Chưa đăng nhập"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Chuyển tài khoản"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Sai tài khoản"
   },
@@ -958,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Chưa thêm máy chủ hoặc thế giới nào"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Đang làm mới..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Bỏ khỏi danh sách"
@@ -1103,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "Loại bản cài đặt"
   },
-  "app.library.group-by.label": {
-    "message": "Nhóm theo"
-  },
   "app.library.group-by.loader": {
     "message": "Bộ nạp"
   },
-  "app.library.group-by.none": {
-    "message": "Không nhóm"
-  },
   "app.library.group.actions.label": {
     "message": "Thao tác nhóm"
-  },
-  "app.library.group.collapse": {
-    "message": "Thu gọn nhóm"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Thêm vào nhóm"
@@ -1127,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "Hủy"
   },
-  "app.library.group.delete": {
-    "message": "Xóa nhóm"
-  },
   "app.library.group.delete-description": {
     "message": "Các bản cài đặt trong nhóm này sẽ không còn thuộc nhóm nào."
   },
@@ -1138,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "Kéo và thả để thêm bản cài đặt."
-  },
-  "app.library.group.expand": {
-    "message": "Mở rộng nhóm"
   },
   "app.library.group.favorites": {
     "message": "Yêu thích"
@@ -1166,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Thêm bản cài đặt vào \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Di chuyển nhóm xuống"
-  },
-  "app.library.group.move-up": {
-    "message": "Di chuyển nhóm lên"
-  },
   "app.library.group.name": {
     "message": "Tên nhóm"
   },
@@ -1187,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "Tên nhóm không được dài quá {maxLength} ký tự."
   },
-  "app.library.group.new": {
-    "message": "Nhóm mới"
-  },
   "app.library.group.no-instances-found": {
     "message": "Không tìm thấy bản cài đặt nào"
   },
@@ -1198,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Tìm bản cài đặt"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Chưa nhóm"
   },
   "app.library.group.unknown": {
     "message": "Nhóm không xác định"
@@ -1247,9 +1202,6 @@
   "app.library.instance.loading": {
     "message": "Bản cài đặt đang tải..."
   },
-  "app.library.instance.new": {
-    "message": "Bản cài đặt mới"
-  },
   "app.library.instance.open-with-name": {
     "message": "Mở {name}"
   },
@@ -1276,15 +1228,6 @@
   },
   "app.library.selection.deleting": {
     "message": "Đang xóa các bản cài đặt đã chọn"
-  },
-  "app.library.selection.new-group": {
-    "message": "Nhóm mới"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Xóa khỏi nhóm"
-  },
-  "app.library.selection.selected-count": {
-    "message": "Đã chọn {count}"
   },
   "app.library.sort.date-created": {
     "message": "Ngày tạo"
@@ -1451,9 +1394,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Đăng nhập vào Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Chuyển tài khoản"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Nâng cấp lên Modrinth+"
   },
@@ -1574,23 +1514,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Đi tới bản cài đặt"
   },
-  "app.screenshots.group-by": {
-    "message": "Nhóm theo"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Tất cả ảnh chụp màn hình"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Thu gọn nhóm"
   },
   "app.screenshots.group.custom": {
     "message": "Nhóm tùy chỉnh"
   },
   "app.screenshots.group.date": {
     "message": "Ngày"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Xóa nhóm"
   },
   "app.screenshots.group.delete-description": {
     "message": "Các ảnh chụp màn hình trong nhóm này sẽ không còn thuộc nhóm nào."
@@ -1601,17 +1532,8 @@
   "app.screenshots.group.empty": {
     "message": "Kéo và thả để thêm ảnh chụp màn hình."
   },
-  "app.screenshots.group.expand": {
-    "message": "Mở rộng nhóm"
-  },
   "app.screenshots.group.instance": {
     "message": "Bản cài đặt"
-  },
-  "app.screenshots.group.new": {
-    "message": "Nhóm mới"
-  },
-  "app.screenshots.group.none": {
-    "message": "Không nhóm"
   },
   "app.screenshots.group.this-month": {
     "message": "Tháng này"
@@ -1621,9 +1543,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Hôm nay"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Chưa nhóm"
   },
   "app.screenshots.group.yesterday": {
     "message": "Hôm qua"
@@ -1666,12 +1585,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Xóa khỏi nhóm"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "Đã chọn {count}"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "Tệp lưu trữ ZIP"

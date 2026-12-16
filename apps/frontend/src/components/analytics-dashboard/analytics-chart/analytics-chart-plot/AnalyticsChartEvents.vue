@@ -83,7 +83,7 @@
 						<div
 							v-for="event in activeGroup.events"
 							:key="getEventKey(event)"
-							class="border-0 border-b border-solid border-surface-4 px-3 pb-2.5 last:border-b-0 last:pb-0"
+							class="border-0 border-b border-surface-4 px-3 pb-2.5 last:border-b-0 last:pb-0"
 						>
 							<div
 								:class="

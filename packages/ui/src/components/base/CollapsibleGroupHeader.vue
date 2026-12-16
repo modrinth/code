@@ -67,7 +67,7 @@ defineExpose({ titleInput, startEditing })
 
 <template>
 	<div
-		class="group/header flex h-10 w-full items-center gap-2 border-0 border-b border-solid border-b-surface-5"
+		class="group/header flex h-10 w-full items-center gap-2 border-0 border-b border-b-surface-5"
 	>
 		<div
 			class="group/open-target flex min-w-0 items-center gap-2"

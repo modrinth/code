@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "正在取消安装……"
   },
-  "app.download-manager.clear-all": {
-    "message": "全部清空"
-  },
   "app.download-manager.clear-completed": {
     "message": "清除全部已完成的任务"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "安装的整合包"
-  },
-  "app.download-manager.new-instance": {
-    "message": "新建实例"
   },
   "app.download-manager.no-tasks": {
     "message": "无任务"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "整合包名称"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "版本号"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "从未游玩过"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "新实例"
   },
   "app.home.jump-back-in.resize": {
     "message": "拖拽以调整大小"
@@ -824,9 +812,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "未登录"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "切换账号"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "账号错误"
   },
@@ -958,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "未添加服务器或世界"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "正在刷新……"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "删除服务器"
@@ -1103,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "实例类型"
   },
-  "app.library.group-by.label": {
-    "message": "分组方式"
-  },
   "app.library.group-by.loader": {
     "message": "加载器"
   },
-  "app.library.group-by.none": {
-    "message": "不分类"
-  },
   "app.library.group.actions.label": {
     "message": "分组操作"
-  },
-  "app.library.group.collapse": {
-    "message": "折叠分组"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "添加实例至分组"
@@ -1127,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "取消"
   },
-  "app.library.group.delete": {
-    "message": "删除分组"
-  },
   "app.library.group.delete-description": {
     "message": "此分组内的实例将被取消分组。"
   },
@@ -1138,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "拖拽以添加实例。"
-  },
-  "app.library.group.expand": {
-    "message": "展开分组"
   },
   "app.library.group.favorites": {
     "message": "收藏夹"
@@ -1166,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "将实例添加到 \"{groupName}\" 分组"
   },
-  "app.library.group.move-down": {
-    "message": "下移分组"
-  },
-  "app.library.group.move-up": {
-    "message": "上移分组"
-  },
   "app.library.group.name": {
     "message": "分组名称"
   },
@@ -1187,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "分组名称不能超过 {maxLength} 个字符。"
   },
-  "app.library.group.new": {
-    "message": "新建分组"
-  },
   "app.library.group.no-instances-found": {
     "message": "未找到实例"
   },
@@ -1198,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "搜索实例"
-  },
-  "app.library.group.ungrouped": {
-    "message": "未分组的"
   },
   "app.library.group.unknown": {
     "message": "未知分组"
@@ -1277,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "实例加载中……"
   },
-  "app.library.instance.new": {
-    "message": "新建实例"
-  },
   "app.library.instance.open-with-name": {
     "message": "打开 {name}"
   },
@@ -1325,17 +1277,8 @@
   "app.library.selection.deleting": {
     "message": "删除选中的实例"
   },
-  "app.library.selection.new-group": {
-    "message": "新建分组"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "移出分组"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "正在删除所选的共享实例"
-  },
-  "app.library.selection.selected-count": {
-    "message": "已选 {count} 项"
   },
   "app.library.sort.date-created": {
     "message": "创建日期"
@@ -1541,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "登录到 Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "切换账户"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "升级至Modrinth+"
   },
@@ -1664,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "跳转至实例"
   },
-  "app.screenshots.group-by": {
-    "message": "分组方式"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "全部截图"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "折叠分组"
   },
   "app.screenshots.group.custom": {
     "message": "自定义分组"
   },
   "app.screenshots.group.date": {
     "message": "按日期"
-  },
-  "app.screenshots.group.delete": {
-    "message": "删除分组"
   },
   "app.screenshots.group.delete-description": {
     "message": "此组中的截图将被解散分组。"
@@ -1691,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "拖放文件到此处以添加截图。"
   },
-  "app.screenshots.group.expand": {
-    "message": "展开分组"
-  },
   "app.screenshots.group.instance": {
     "message": "实例"
-  },
-  "app.screenshots.group.new": {
-    "message": "新建分组"
-  },
-  "app.screenshots.group.none": {
-    "message": "不分组"
   },
   "app.screenshots.group.this-month": {
     "message": "本月"
@@ -1711,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "今天"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "未分组"
   },
   "app.screenshots.group.yesterday": {
     "message": "昨天"
@@ -1756,12 +1675,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} 截图.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "将其移出分组"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "已选 {count} 项"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP 文件"
@@ -4682,20 +4595,8 @@
   "search.filter.locked.instance.sync": {
     "message": "与实例同步"
   },
-  "search.filter.locked.server": {
-    "message": "由服务器提供"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "只能将客户端模组添加到服务器实例中"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "游戏版本由服务器提供"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "启动器由服务器提供"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "与服务器同步"
   },
   "settings.sidebar.label.account": {
     "message": "账户"

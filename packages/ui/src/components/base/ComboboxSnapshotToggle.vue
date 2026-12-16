@@ -1,7 +1,7 @@
 <template>
 	<button
 		type="button"
-		class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-solid border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
+		class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
 		:disabled="disabled"
 		@mousedown.prevent
 		@click="showAll = !showAll"

@@ -806,9 +806,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Falha ao carregar o conteúdo"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Falha ao carregar o registro de mudanças"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Falha ao carregar as atualizações disponíveis"
   },
@@ -823,9 +820,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Atualizar tudo"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Adicionar arquivos"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Todo o conteúdo selecionado já está desativado"
@@ -974,9 +968,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Selecionar versão de jogo"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Procurar versão de jogo..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Personalizar"
   },
@@ -1012,9 +1003,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Insira nome da instância"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Sem versões disponíveis"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Configurações adicionais"
@@ -1142,9 +1130,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Buscar nome da instância"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Limpar tudo"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Navegue pelos pacotes de mods"
   },
@@ -1153,9 +1138,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Já sabe qual pacote de mods deseja instalar?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Nenhum resultado encontrado"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Buscar pacotes de mods"
@@ -1168,9 +1150,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Instalar pacote de mods"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Nenhum resultado encontrado"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Busque mods, pacotes de mods e muito mais..."
@@ -1721,9 +1700,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extração iniciada"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} selecionado(s)"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Você tem alterações não salvas."
   },
@@ -1807,9 +1783,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Criar ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, =0 {Nenhum item} one {# item} other {# itens}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Pasta parente"
@@ -2098,9 +2071,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Falha ao alterar a versão do pacote de mods"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Falha ao carregar as versões"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Falha ao reinstalar o pacote de mods"
@@ -2434,9 +2404,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Salvando..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Buscar versão do jogo..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "Remover instância"
@@ -5006,9 +4973,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Limpar busca"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "Nenhum resultado encontrado"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Buscar..."
   },
@@ -5341,9 +5305,6 @@
   },
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "Redefinir dados do mundo"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Adicionar filtro"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Limpar filtros"
@@ -5954,9 +5915,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "Recuperável até"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Adicionar filtro"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Limpar filtros"
   },
@@ -6242,9 +6200,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Insira o nome de usuário do Modrinth"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Buscando..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Aplicando suas alterações na instalação..."
   },
@@ -6301,15 +6256,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Personalizado"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# dia} other {# dias}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# hora} other {# horas}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# minuto} other {# minutos}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "O servidor será suspenso novamente por volta de {date}."
@@ -7696,9 +7642,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Insira o nome de usuário do Modrinth"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Buscando..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Falha ao atualizar o link de convite"

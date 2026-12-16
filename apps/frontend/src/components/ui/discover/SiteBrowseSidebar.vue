@@ -9,12 +9,7 @@ import {
 	NewModal,
 	useVIntl,
 } from '@modrinth/ui'
-import {
-	useEventListener,
-	useMediaQuery,
-	useResizeObserver,
-	useScroll,
-} from '@vueuse/core'
+import { useEventListener, useMediaQuery, useResizeObserver, useScroll } from '@vueuse/core'
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 defineProps<{
@@ -49,9 +44,7 @@ const RESERVED_HEIGHT_RATIO = 0.25
 
 const isDesktop = useMediaQuery('(min-width: 1024px)')
 const isTallViewport = useMediaQuery('(min-height: 800px)')
-const activeScroller = computed(() =>
-	isTallViewport.value ? filtersScroller.value : column.value,
-)
+const activeScroller = computed(() => (isTallViewport.value ? filtersScroller.value : column.value))
 
 const { arrivedState, measure } = useScroll(activeScroller)
 useResizeObserver([column, filtersScroller, filtersList], () => measure())

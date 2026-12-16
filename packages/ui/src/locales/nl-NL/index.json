@@ -806,9 +806,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Laden van inhoud is mislukt"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Fout bij het laden van de changelog"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Fout bij het laden van beschikbare updates"
   },
@@ -823,9 +820,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Werk alles bij"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Upload bestanden"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Alle geselecteerde inhoud is al uitgeschakeld"
@@ -971,9 +965,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Selecteer game versie"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Spelversie zoeken..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Aanpassen"
   },
@@ -1009,9 +1000,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Naam van instantie invoeren"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Geen versies beschikbaar"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Extra instellingen"
@@ -1139,9 +1127,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Op naam van instantie zoeken"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Alles wissen"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Modpacks bekijken"
   },
@@ -1150,9 +1135,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Weet je al welk modpack je wilt installeren?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Geen resultaten gevonden"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Modpack zoeken"
@@ -1165,9 +1147,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Modpack installeren"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Geen resultaten gevonden"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Zoek naar mods, modpacks, en meer..."
@@ -1718,9 +1697,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Begonnen met uitpakken"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} Geselecteerd"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Er zijn wijzigingen die nog niet zijn opgeslagen."
   },
@@ -1801,9 +1777,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "ZIP maken"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# item} other {# items}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Bovenliggende map"
@@ -2092,9 +2065,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Het is niet gelukt om de versie van het modpack te wijzigen"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Kan versies niet laden"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Het opnieuw installeren van het modpack is mislukt"
@@ -2428,9 +2398,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Aan het opslaan..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Zoek de spelversie..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "Instantie terugtrekken"
@@ -4904,9 +4871,6 @@
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Toegang ingetrokken"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Filter toevoegen"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Filters verwijderen"
   },
@@ -5476,9 +5440,6 @@
   },
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Voer Modrinth-gebruikersnaam in"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Bezig met zoeken..."
   },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Je installatiewijzigingen toepassen..."
@@ -6349,9 +6310,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Voer Modrinth-gebruikersnaam in"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Bezig met zoeken..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Het bijwerken van de uitnodigingslink is mislukt"

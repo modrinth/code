@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "İndirme iptal ediliyor..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Hepsini sil"
-  },
   "app.download-manager.clear-completed": {
     "message": "Tamamlanmış işlemlerin hepsini sil"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Mod paketi indirmesi"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Yeni kurulum"
   },
   "app.download-manager.no-tasks": {
     "message": "Görev yok"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Mod paketi adı"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Sürüm numarası"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Hiç oynanmadı"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Yeni kurulum"
   },
   "app.home.jump-back-in.resize": {
     "message": "Boyutunu değiştirmek için sürükle"
@@ -824,9 +812,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Giriş yapılmadı"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Hesap değiştir"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Hatalı hesap"
   },
@@ -958,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Eklenmiş sunucu veya dünya yok"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Yenileniyor bunu biliyormuydunuz çevirmen BayOrdek_TR..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Sunucuyu kaldır"
@@ -1103,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "Kurulum türü"
   },
-  "app.library.group-by.label": {
-    "message": "Gruplandır"
-  },
   "app.library.group-by.loader": {
     "message": "Yükleyici"
   },
-  "app.library.group-by.none": {
-    "message": "Guruplandırılmamışlar"
-  },
   "app.library.group.actions.label": {
     "message": "Grup eylemleri"
-  },
-  "app.library.group.collapse": {
-    "message": "Grubu daralt"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Gruba ekle"
@@ -1127,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "İptal et"
   },
-  "app.library.group.delete": {
-    "message": "Grubu kaldır"
-  },
   "app.library.group.delete-description": {
     "message": "Bu gruptaki kurulumların grubu kaldırılacak."
   },
@@ -1138,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "Kurulum eklemek için sürükleyin ve bırakın."
-  },
-  "app.library.group.expand": {
-    "message": "Grubu genişlet"
   },
   "app.library.group.favorites": {
     "message": "Favoriler"
@@ -1166,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Kurulumu \"{groupName}\" grubuna ekle"
   },
-  "app.library.group.move-down": {
-    "message": "Grubu aşağı indir"
-  },
-  "app.library.group.move-up": {
-    "message": "Grubu yukarı çıkar"
-  },
   "app.library.group.name": {
     "message": "Grup adı"
   },
@@ -1187,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "Grup isimleri {maxLength} karakterden uzun olamaz."
   },
-  "app.library.group.new": {
-    "message": "Yeni grup"
-  },
   "app.library.group.no-instances-found": {
     "message": "Herhangi bir kurulum bulunamadı"
   },
@@ -1198,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Kurulum ara"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Gruplandırılmamış"
   },
   "app.library.group.unknown": {
     "message": "Bilinmeyen grup"
@@ -1277,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "Kurulum yükleniyor..."
   },
-  "app.library.instance.new": {
-    "message": "Yeni kurulum"
-  },
   "app.library.instance.open-with-name": {
     "message": "{name} Aç"
   },
@@ -1325,17 +1277,8 @@
   "app.library.selection.deleting": {
     "message": "Seçilen kurulumlar siliniyor"
   },
-  "app.library.selection.new-group": {
-    "message": "Yeni grup"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Gruptan çıkar"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Seçili paylaşılan oturumlar kaldırılıyor"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} adet seçildi"
   },
   "app.library.sort.date-created": {
     "message": "Oluşturulma tarihi"
@@ -1541,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Modrinth'e giriş yapın"
   },
-  "app.nav.switch-account": {
-    "message": "Hesap değiştir"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Modrinth+'a yükselt"
   },
@@ -1664,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Kuruluma git"
   },
-  "app.screenshots.group-by": {
-    "message": "Şuna göre grupla"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Tüm ekran görüntüleri"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Grubu daralt"
   },
   "app.screenshots.group.custom": {
     "message": "Özel grup"
   },
   "app.screenshots.group.date": {
     "message": "Tarih"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Grubu kaldır"
   },
   "app.screenshots.group.delete-description": {
     "message": "Bu gruptaki ekran görüntüleri gruptan çıkarılacak."
@@ -1691,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "Ekran görüntüsü eklemek için sürükleyin ve bırakın."
   },
-  "app.screenshots.group.expand": {
-    "message": "Grubu genişlet"
-  },
   "app.screenshots.group.instance": {
     "message": "Kurulum"
-  },
-  "app.screenshots.group.new": {
-    "message": "Yeni grup"
-  },
-  "app.screenshots.group.none": {
-    "message": "Gruplandırma yok"
   },
   "app.screenshots.group.this-month": {
     "message": "Bu ay"
@@ -1711,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Bugün"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Gruplandırılmamış"
   },
   "app.screenshots.group.yesterday": {
     "message": "Dün"
@@ -1756,12 +1675,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} ekran görüntüleri.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Gruptan çıkar"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} seçildi"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP arşivi"

@@ -626,9 +626,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Sisällön lataus epäonnistui"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Muutosluettelon lataus epäonnistui"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Saatavilla olevien päivitysten lataus epäonnistui"
   },
@@ -643,9 +640,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Päivitä kaikki"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Lisää tiedostoja"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Kaikki valittu sisältö on jo pois käytöstä"

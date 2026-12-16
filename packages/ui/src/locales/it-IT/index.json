@@ -806,9 +806,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Errore nel caricamento dei contenuti"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Impossibile caricare le novità"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Impossibile caricare gli aggiornamenti disponibili"
   },
@@ -823,9 +820,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Aggiorna tutto"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Carica file"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Tutti i contenuti selezionati sono già disattivati"
@@ -974,9 +968,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Versione del gioco"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Cerca versione del gioco..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Personalizza"
   },
@@ -1012,9 +1003,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Inserisci il nome dell'istanza"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Nessuna versione trovata"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Impostazioni aggiuntive"
@@ -1142,9 +1130,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Cerca nome istanza"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Deseleziona"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Sfoglia i pacchetti"
   },
@@ -1153,9 +1138,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Sai già quale pacchetto di mod installare?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Nessun risultato trovato"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Cerca un pacchetto"
@@ -1168,9 +1150,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Installa pacchetto"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Nessun risultato trovato"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Cerca una mod, un pacchetto o altro..."
@@ -1721,9 +1700,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Estrazione iniziata"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "Selezionati: {count}"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Hai modifiche non salvate."
   },
@@ -1807,9 +1783,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Crea ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# elemento} other {# elementi}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Indietro"
@@ -2098,9 +2071,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Impossibile cambiare la versione del pacchetto"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Impossibile caricare le versioni"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Impossibile reinstallare il pacchetto"
@@ -2434,9 +2404,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Salvataggio..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Cerca versione del gioco..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "Ritira l'istanza"
@@ -5006,9 +4973,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Cancella ricerca"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "Nessun risultato trovato"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Cerca..."
   },
@@ -5341,9 +5305,6 @@
   },
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "Dati del mondo reimpostati"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Aggiungi filtro"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Rimuovi filtri"
@@ -5954,9 +5915,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "Recuperabile fino"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Aggiungi filtro"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Rimuovi filtri"
   },
@@ -6245,9 +6203,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Inserisci il nome utente di Modrinth"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Ricerca..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Applicazione delle modifiche..."
   },
@@ -6304,15 +6259,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Personalizzata"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# giorno} other {# giorni}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# ora} other {# ore}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# minuto} other {# minuti}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "Il server sarà nuovamente sospeso intorno al {date}."
@@ -7699,9 +7645,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Inserisci il nome utente di Modrinth"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Ricerca..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Errore nell'aggiornamento del link d'invito"

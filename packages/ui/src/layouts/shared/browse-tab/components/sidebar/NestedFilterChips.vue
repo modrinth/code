@@ -175,7 +175,7 @@ function hoverClass(active: boolean) {
 			<template v-if="option.sub_options?.length">
 				<span
 					:ref="(el) => setChipElement(option.id, el)"
-					class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border border-solid text-sm font-semibold transition-colors duration-150"
+					class="inline-flex h-7 max-w-full items-stretch overflow-hidden rounded-lg border text-sm font-semibold transition-colors duration-150"
 					:class="chipClass(activeSubOptionCount(option) > 0)"
 				>
 					<button

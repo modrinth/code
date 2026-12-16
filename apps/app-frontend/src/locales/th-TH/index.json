@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "กำลังยกเลิกการติดตั้ง…"
   },
-  "app.download-manager.clear-all": {
-    "message": "ล้างทั้งหมด"
-  },
   "app.download-manager.clear-completed": {
     "message": "ล้างงานเสร็จสมบูรณ์ทั้งหมด"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "การติดตั้ง Modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "รายการใหม่"
   },
   "app.download-manager.no-tasks": {
     "message": "ไม่มีการทำงานขณะนี้"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "ชื่อแพ็กม็อด"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "หมายเลขเวอร์ชัน"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "ไม่เคยเข้าเล่น"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "โปรไฟล์เกมใหม่"
   },
   "app.home.jump-back-in.resize": {
     "message": "ลากเพิ่มปรับไซส์"
