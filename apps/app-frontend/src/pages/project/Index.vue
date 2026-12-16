@@ -33,10 +33,11 @@
 				:project="data"
 				:project-v3="projectV3"
 				variant="browse"
+				hide-donation-divider
 				class="project-sidebar-section"
 			/>
 			<ProjectSidebarTags :project="data" variant="browse" class="project-sidebar-section" />
-			<ProjectSidebarCreators
+			<ProjectCreators
 				:organization="organization"
 				:members="members"
 				:org-link="(slug) => `https://modrinth.com/organization/${slug}`"
@@ -296,7 +297,6 @@ import {
 	ProjectBackgroundGradient,
 	ProjectPageHeader,
 	ProjectSidebarCompatibility,
-	ProjectSidebarCreators,
 	ProjectSidebarDetails,
 	ProjectSidebarLinks,
 	ProjectSidebarServerInfo,
@@ -321,6 +321,7 @@ import { useServerInstallContent } from '@/features/browse/server-install-conten
 import StickyBrowseHeader from '@/features/browse/StickyBrowseHeader.vue'
 import InstanceHeaderBadges from '@/features/instances/InstanceHeaderBadges.vue'
 import InstanceMetadataItems from '@/features/instances/InstanceMetadataItems.vue'
+import ProjectCreators from '@/features/project-creators/index.vue'
 import { getServerAddress } from '@/features/servers/address'
 import { fetchCachedServerStatus, getFreshCachedServerStatus } from '@/features/servers/queries'
 import {

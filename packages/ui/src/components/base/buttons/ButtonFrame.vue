@@ -58,7 +58,7 @@ const interactionClasses: Record<ButtonInteraction, string> = {
 	surface:
 		'[&:not(:disabled):not([aria-disabled=true]):hover]:bg-surface-4 [&:not(:disabled):not([aria-disabled=true]):focus-visible]:bg-surface-4',
 	filled:
-		'[&:not(:disabled):not([aria-disabled=true]):hover]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):hover]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!text-[var(--color-accent-contrast)]',
+		'[&:not(:disabled):not([aria-disabled=true]):hover]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):hover]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):hover>svg]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):focus-visible>svg]:!text-[var(--color-accent-contrast)]',
 	none: '[&:not(:disabled):not([aria-disabled=true]):hover]:!brightness-100 [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!brightness-100',
 }
 
@@ -97,7 +97,7 @@ const props = withDefaults(
 	{
 		type: 'base',
 		size: 'md',
-		interaction: 'surface',
+		interaction: undefined,
 		iconOnly: false,
 		circular: false,
 		nativeType: undefined,
@@ -107,10 +107,15 @@ const props = withDefaults(
 
 const element = ref<HTMLElement | null>(null)
 useAnimatedWidth(element, { enabled: () => props.animateWidth })
+const interactionClass = computed(() => {
+	if (props.type === 'quiet') return interactionClasses[props.interaction ?? 'surface']
+	if (props.type === 'outlined' && props.interaction) return interactionClasses[props.interaction]
+	return ''
+})
 const classes = computed(() => [
 	baseClasses,
 	typeClasses[props.type],
-	props.type === 'quiet' ? interactionClasses[props.interaction] : '',
+	interactionClass.value,
 	sizeClasses[props.size],
 	props.iconOnly ? iconOnlySizeClasses[props.size] : '',
 	props.circular ? '!rounded-full' : '',

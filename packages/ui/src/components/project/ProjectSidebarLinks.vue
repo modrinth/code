@@ -82,6 +82,7 @@
 			</a>
 			<hr
 				v-if="
+					!hideDonationDivider &&
 					(project.issues_url ||
 						project.source_url ||
 						project.wiki_url ||
@@ -161,6 +162,7 @@ const props = defineProps<{
 	projectV3?: Labrinth.Projects.v3.Project
 	linkTarget: string
 	variant?: ProjectSidebarVariant
+	hideDonationDivider?: boolean
 }>()
 
 const browse = computed(() => props.variant === 'browse')

@@ -4,8 +4,8 @@ import {
 	Button,
 	commonMessages,
 	defineMessages,
+	type DropdownFilterBarQuickFilter,
 	type FilterPillOption,
-	FilterPills,
 	IconButton,
 	ListToolbar,
 	type ToolbarTab,
@@ -70,7 +70,26 @@ const tabs = computed<ToolbarTab<QuickplayTab>[]>(() => [
 
 const isServersTab = computed(() => activeTab.value === 'servers')
 
-const showFilterPills = computed(() => isServersTab.value && props.filterOptions.length > 0)
+const showQuickFilters = computed(() => isServersTab.value && props.filterOptions.length > 0)
+
+const FILTER_KEY = 'type'
+
+const quickFilters = computed<DropdownFilterBarQuickFilter[]>(() =>
+	showQuickFilters.value
+		? props.filterOptions.map((option) => ({
+				key: FILTER_KEY,
+				value: option.id,
+				label: option.label,
+			}))
+		: [],
+)
+
+const toolbarFilters = computed<Record<string, string[]>>({
+	get: () => (filters.value.length > 0 ? { [FILTER_KEY]: filters.value } : {}),
+	set: (value) => {
+		filters.value = value[FILTER_KEY] ?? []
+	},
+})
 
 const searchLabel = computed(() =>
 	formatMessage(isServersTab.value ? messages.searchServersLabel : messages.searchWorldsLabel),
@@ -106,9 +125,10 @@ const refreshLabel = computed(() =>
 		<ListToolbar
 			v-if="worldCount > 0"
 			v-model:search="search"
+			v-model:filters="toolbarFilters"
 			:search-label="searchLabel"
 			:search-placeholder="searchPlaceholder"
-			:filters-shown="showFilterPills"
+			:quick-filters="quickFilters"
 		>
 			<template #actions>
 				<IconButton
@@ -121,13 +141,6 @@ const refreshLabel = computed(() =>
 				>
 					<RefreshCwIcon :class="{ 'animate-spin': refreshing }" aria-hidden="true" />
 				</IconButton>
-			</template>
-			<template #filters>
-				<FilterPills v-model="filters" :options="filterOptions">
-					<template #all>
-						{{ formatMessage(commonMessages.allProjectType) }}
-					</template>
-				</FilterPills>
 			</template>
 		</ListToolbar>
 	</div>

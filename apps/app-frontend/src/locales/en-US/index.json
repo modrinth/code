@@ -344,9 +344,6 @@
   "app.download-manager.canceling": {
     "message": "Canceling installation…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Clear all"
-  },
   "app.download-manager.clear-completed": {
     "message": "Clear all completed tasks"
   },
@@ -376,9 +373,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Modpack installation"
-  },
-  "app.download-manager.new-instance": {
-    "message": "New instance"
   },
   "app.download-manager.no-tasks": {
     "message": "No tasks"
@@ -445,9 +439,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modpack name"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Version number"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -526,9 +517,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Never played"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "New instance"
   },
   "app.home.jump-back-in.resize": {
     "message": "Drag to resize"
@@ -836,9 +824,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Not signed in"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Switch account"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Wrong account"
   },
@@ -980,9 +965,6 @@
   "app.instance.worlds.no-worlds-heading": {
     "message": "No worlds yet"
   },
-  "app.instance.worlds.refreshing": {
-    "message": "Refreshing..."
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Remove server"
   },
@@ -1018,9 +1000,6 @@
   },
   "app.instance.worlds.search-worlds-placeholder": {
     "message": "Search {count, number} worlds..."
-  },
-  "app.instance.worlds.tab.servers": {
-    "message": "Servers"
   },
   "app.instance.worlds.tab.worlds": {
     "message": "Worlds"
@@ -1097,9 +1076,6 @@
   "app.library.actions.label": {
     "message": "Library actions"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "New instance"
-  },
   "app.library.drag.already-in-group": {
     "message": "Already in this group"
   },
@@ -1166,20 +1142,11 @@
   "app.library.group-by.instance-type": {
     "message": "Instance type"
   },
-  "app.library.group-by.label": {
-    "message": "Group by"
-  },
   "app.library.group-by.loader": {
     "message": "Loader"
   },
-  "app.library.group-by.none": {
-    "message": "No grouping"
-  },
   "app.library.group.actions.label": {
     "message": "Group actions"
-  },
-  "app.library.group.collapse": {
-    "message": "Collapse group"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Add to group"
@@ -1190,12 +1157,6 @@
   "app.library.group.create.cancel": {
     "message": "Cancel"
   },
-  "app.library.group.default-name": {
-    "message": "Group {number}"
-  },
-  "app.library.group.delete": {
-    "message": "Delete group"
-  },
   "app.library.group.delete-description": {
     "message": "Instances in this group will be ungrouped."
   },
@@ -1204,9 +1165,6 @@
   },
   "app.library.group.empty": {
     "message": "Drag and drop to add instances."
-  },
-  "app.library.group.expand": {
-    "message": "Expand group"
   },
   "app.library.group.favorites": {
     "message": "Favorites"
@@ -1223,9 +1181,6 @@
   "app.library.group.instances-modal.add": {
     "message": "Add"
   },
-  "app.library.group.instances-modal.add-with-name": {
-    "message": "Add {name}"
-  },
   "app.library.group.instances-modal.added": {
     "message": "Added"
   },
@@ -1240,12 +1195,6 @@
   },
   "app.library.group.instances-modal.title-ungrouped": {
     "message": "Add instances to \"Ungrouped\""
-  },
-  "app.library.group.move-down": {
-    "message": "Move group down"
-  },
-  "app.library.group.move-up": {
-    "message": "Move group up"
   },
   "app.library.group.name": {
     "message": "Group name"
@@ -1262,9 +1211,6 @@
   "app.library.group.name-too-long": {
     "message": "Group names cannot be longer than {maxLength} characters."
   },
-  "app.library.group.new": {
-    "message": "New group"
-  },
   "app.library.group.no-instances-found": {
     "message": "No instances found"
   },
@@ -1273,9 +1219,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Search instance"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Ungrouped"
   },
   "app.library.group.unknown": {
     "message": "Unknown group"
@@ -1352,9 +1295,6 @@
   "app.library.instance.loading": {
     "message": "Instance is loading..."
   },
-  "app.library.instance.new": {
-    "message": "New instance"
-  },
   "app.library.instance.open-with-name": {
     "message": "Open {name}"
   },
@@ -1409,20 +1349,8 @@
   "app.library.selection.deleting": {
     "message": "Deleting selected instances"
   },
-  "app.library.selection.install": {
-    "message": "Install"
-  },
-  "app.library.selection.new-group": {
-    "message": "Group"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Ungroup"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Removing selected shared instances"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} selected"
   },
   "app.library.sort.date-created": {
     "message": "Date created"
@@ -1447,9 +1375,6 @@
   },
   "app.library.tabs.cloud": {
     "message": "Cloud"
-  },
-  "app.library.tabs.installed": {
-    "message": "Installed"
   },
   "app.library.tabs.label": {
     "message": "Library sections"
@@ -1646,9 +1571,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Sign into Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Switch account"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Upgrade to Modrinth+"
   },
@@ -1769,23 +1691,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Go to instance"
   },
-  "app.screenshots.group-by": {
-    "message": "Group by"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "All screenshots"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Collapse group"
   },
   "app.screenshots.group.custom": {
     "message": "Custom group"
   },
   "app.screenshots.group.date": {
     "message": "Date"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Delete group"
   },
   "app.screenshots.group.delete-description": {
     "message": "Screenshots in this group will become ungrouped."
@@ -1796,17 +1709,8 @@
   "app.screenshots.group.empty": {
     "message": "Drag and drop to add screenshots."
   },
-  "app.screenshots.group.expand": {
-    "message": "Expand group"
-  },
   "app.screenshots.group.instance": {
     "message": "Instance"
-  },
-  "app.screenshots.group.new": {
-    "message": "New group"
-  },
-  "app.screenshots.group.none": {
-    "message": "No grouping"
   },
   "app.screenshots.group.this-month": {
     "message": "This month"
@@ -1816,9 +1720,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Today"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Ungrouped"
   },
   "app.screenshots.group.yesterday": {
     "message": "Yesterday"
@@ -1865,17 +1766,8 @@
   "app.screenshots.selection.global-export-filename": {
     "message": "Modrinth screenshots.zip"
   },
-  "app.screenshots.selection.group": {
-    "message": "Group"
-  },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Ungroup"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} selected"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP archive"
@@ -3698,9 +3590,6 @@
   "app.skins.modal.upload-skin-first-tooltip": {
     "message": "Upload a skin first!"
   },
-  "app.skins.new-skin-button": {
-    "message": "Add skin"
-  },
   "app.skins.preview.edit-button": {
     "message": "Edit skin"
   },
@@ -3989,9 +3878,6 @@
   "content.shared-instance.warning-header": {
     "message": "This is part of the shared instance"
   },
-  "friends.action.add": {
-    "message": "Add"
-  },
   "friends.action.add-friend": {
     "message": "Add a friend"
   },
@@ -4003,9 +3889,6 @@
   },
   "friends.add-friend.inline.remove-user": {
     "message": "Remove {username}"
-  },
-  "friends.add-friend.inline.searching": {
-    "message": "Searching..."
   },
   "friends.add-friend.inline.send": {
     "message": "Send friend {count, plural, one {request} other {requests}}"
@@ -4262,6 +4145,18 @@
   "instance.files.save-as": {
     "message": "Save as..."
   },
+  "instance.header-badge.locked": {
+    "message": "Locked"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "Locked instance information"
+  },
+  "instance.header-badge.shared": {
+    "message": "Shared"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "Shared instance information"
+  },
   "instance.last-played": {
     "message": "Last played"
   },
@@ -4277,17 +4172,8 @@
   "instance.metadata.playtime-tooltip": {
     "message": "Total playtime"
   },
-  "instance.playtime.hours": {
-    "message": "{count, plural, one {# hour} other {# hours}}"
-  },
-  "instance.playtime.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
-  },
   "instance.playtime.never-played": {
     "message": "Never played"
-  },
-  "instance.playtime.seconds": {
-    "message": "{count, plural, one {# second} other {# seconds}}"
   },
   "instance.server-modal.address": {
     "message": "Address"
@@ -4607,9 +4493,6 @@
   "instance.settings.tabs.syncing": {
     "message": "Syncing"
   },
-  "instance.settings.tabs.troubleshooting": {
-    "message": "Troubleshooting"
-  },
   "instance.settings.tabs.troubleshooting.content-list.copy": {
     "message": "Copy content list"
   },
@@ -4645,12 +4528,6 @@
   },
   "instance.settings.tabs.troubleshooting.debug-info.description": {
     "message": "Export this instance's logs and diagnostic data to a ZIP file to share."
-  },
-  "instance.settings.tabs.troubleshooting.debug-info.export": {
-    "message": "Export debug info"
-  },
-  "instance.settings.tabs.troubleshooting.debug-info.title": {
-    "message": "Debug info"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Fullscreen"
@@ -4841,9 +4718,6 @@
   "minecraft-account.sign-in": {
     "message": "Sign in to Minecraft"
   },
-  "minecraft-account.switch-account": {
-    "message": "Switch account"
-  },
   "minecraft-required.description": {
     "message": "You need a Microsoft account that owns Minecraft before you can launch and play."
   },
@@ -4910,6 +4784,18 @@
   "onboarding-checklist.title": {
     "message": "Getting started"
   },
+  "project.creators.card.add-friend": {
+    "message": "Add friend"
+  },
+  "project.creators.card.organization": {
+    "message": "Organization"
+  },
+  "project.creators.card.organization-label": {
+    "message": "{name} organization"
+  },
+  "project.creators.card.view-organization": {
+    "message": "View organization"
+  },
   "project.server.status.offline": {
     "message": "Offline"
   },
@@ -4928,20 +4814,8 @@
   "search.filter.locked.instance.sync": {
     "message": "Sync with instance"
   },
-  "search.filter.locked.server": {
-    "message": "Provided by the server"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "Only client-side mods can be added to the server instance"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Game version is provided by the server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader is provided by the server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sync with server"
   },
   "settings.sidebar.label.account": {
     "message": "Account"

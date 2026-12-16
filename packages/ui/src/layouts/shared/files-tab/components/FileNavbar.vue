@@ -144,7 +144,7 @@
 				<template v-if="showRefreshButton" #actions>
 					<IconButton
 						v-tooltip="refreshLabel"
-						type="quiet"
+						type="outlined"
 						size="lg"
 						:label="refreshLabel"
 						:disabled="refreshing"

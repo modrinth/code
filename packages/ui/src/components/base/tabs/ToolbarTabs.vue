@@ -28,7 +28,7 @@ const activeIndex = computed(() => props.tabs.findIndex((tab) => tab.value === a
 		:aria-label="label"
 		:active-index="activeIndex"
 		:full-width="fullWidth"
-		class="shadow-[0_5px_8px_rgba(0,0,0,0.03),0_2px_4px_rgba(0,0,0,0.03)] [.light-mode_&]:bg-bg-raised [.light_&]:bg-bg-raised"
+		class="shadow-[0_5px_8px_rgba(0,0,0,0.03),0_2px_4px_rgba(0,0,0,0.03)] [.light-mode_&]:shadow-none [.light_&]:shadow-none"
 	>
 		<template #default="{ tabClass }">
 			<component

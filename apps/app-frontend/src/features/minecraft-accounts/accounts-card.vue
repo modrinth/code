@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-if="accounts.length === 0"
-		class="card-surface flex flex-col gap-3 bg-button-bg border-surface-5 rounded-xl p-3 [box-shadow:var(--shadow-button)]"
+		class="card-surface flex flex-col gap-3 bg-button-bg border-surface-5 rounded-xl p-3 shadow-none"
 	>
 		<span>{{ formatMessage(messages.notSignedIn) }}</span>
 		<Button type="colored" color="brand" :disabled="loginDisabled" @click="login()">
@@ -18,13 +18,13 @@
 		type="quiet"
 		placement="bottom"
 		match-trigger-width
-		class="card-surface !h-auto w-full !justify-start gap-2 rounded-xl border border-solid border-surface-5 !bg-button-bg !px-3 !py-2 text-left [box-shadow:var(--shadow-button)]"
+		class="card-surface !h-auto w-full !justify-start gap-2 rounded-xl !border border-solid border-surface-5 !bg-button-bg !px-3 !py-2 text-left shadow-none"
 		@open="open = true"
 		@close="open = false"
 	>
 		<Avatar size="36px" :src="selectedAccount ? avatarUrl : STEVE_HEAD" />
 		<span class="flex w-full min-w-0 flex-col items-start">
-			<span class="w-full truncate text-left">{{
+			<span class="w-full truncate text-left text-contrast">{{
 				selectedAccount ? selectedAccount.profile.name : formatMessage(messages.selectAccount)
 			}}</span>
 			<span class="text-xs font-normal text-secondary">{{

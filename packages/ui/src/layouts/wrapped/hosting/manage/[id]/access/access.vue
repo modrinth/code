@@ -60,7 +60,7 @@
 					<DropdownFilterBar
 						v-model="auditLogFilters"
 						:categories="auditLogFilterCategories"
-						:add-label="formatMessage(messages.addFilter)"
+						:add-label="formatMessage(commonMessages.addFilterButton)"
 						:clear-label="formatMessage(messages.clearFilters)"
 						:empty-options-label="formatMessage(messages.emptyFilterOptions)"
 						:empty-search-label="formatMessage(messages.emptyFilterSearch)"
@@ -125,6 +125,7 @@ import {
 	injectModrinthServerContext,
 	injectNotificationManager,
 } from '#ui/providers'
+import { commonMessages } from '#ui/utils/common-messages'
 
 import { useAccessAuditLog } from './audit-log'
 import { accessMessages } from './messages'

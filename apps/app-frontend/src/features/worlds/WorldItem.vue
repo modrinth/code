@@ -284,14 +284,13 @@ const messages = defineMessages({
 	},
 })
 
-const incompatibleVersionTooltip = computed(() => ({
-	content: `<span class="font-minecraft font-normal leading-5">${autoToHTML(
+const incompatibleVersionHtml = computed(() =>
+	autoToHTML(
 		formatMessage(messages.incompatibleVersion, {
 			version: props.serverStatus?.version?.name ?? '',
 		}),
-	)}</span>`,
-	html: true,
-}))
+	),
+)
 
 const cardOptions = useTemplateRef('cardOptions')
 const showStop = computed(
@@ -522,12 +521,18 @@ function openContextMenu(event: MouseEvent) {
 								{{ formatMessage(commonMessages.loadingLabel) }}
 							</template>
 							<template v-else-if="serverStatus">
-								<IssuesIcon
+								<Tooltip
 									v-if="serverIncompatible"
-									v-tooltip="incompatibleVersionTooltip"
-									class="shrink-0 text-orange cursor-help smart-clickable:allow-pointer-events"
-									aria-hidden="true"
-								/>
+									class="flex shrink-0 cursor-help smart-clickable:allow-pointer-events"
+								>
+									<IssuesIcon class="text-orange" aria-hidden="true" />
+									<template #popper>
+										<span
+											class="font-minecraft font-normal leading-5"
+											v-html="incompatibleVersionHtml"
+										/>
+									</template>
+								</Tooltip>
 								<template v-else>
 									<SignalIcon
 										v-tooltip="`${serverStatus.ping}ms`"

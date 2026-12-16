@@ -10,7 +10,6 @@ import {
 import {
 	ButtonLink,
 	commonMessages,
-	defineMessages,
 	IconButton,
 	useFormatDateTime,
 	UserAvatar,
@@ -21,7 +20,7 @@ import { computed } from 'vue'
 import type { FriendWithUserData } from '@/helpers/friends.ts'
 
 import FriendStatus from './friend-status.vue'
-import { friendActionMessages } from './messages'
+import { friendActionMessages, friendProfileCardMessages } from './messages'
 import { injectFriendProfileCard } from './profile-card-context'
 
 const props = defineProps<{
@@ -41,20 +40,7 @@ const card = injectFriendProfileCard()
 const profileLink = computed(() => `/user/${encodeURIComponent(props.friend.username)}`)
 const isOnline = computed(() => props.friend.online && props.friend.accepted)
 
-const messages = defineMessages({
-	friendsSince: {
-		id: 'friends.profile-card.friends-since',
-		defaultMessage: 'Friends since {date}',
-	},
-	joined: {
-		id: 'friends.profile-card.joined',
-		defaultMessage: 'Joined Modrinth {date}',
-	},
-	cardLabel: {
-		id: 'friends.profile-card.label',
-		defaultMessage: "{username}'s profile",
-	},
-})
+const messages = friendProfileCardMessages
 </script>
 
 <template>
@@ -67,8 +53,10 @@ const messages = defineMessages({
 	>
 		<div class="flex items-center gap-3">
 			<UserAvatar :src="friend.avatar" :alt="friend.username" size="44px" :badge="isOnline" />
-			<div class="flex min-w-0 flex-col gap-0.5">
-				<span class="truncate text-lg font-bold text-contrast">{{ friend.username }}</span>
+			<div class="flex min-w-0 flex-col">
+				<span class="truncate text-lg font-bold leading-tight text-contrast">{{
+					friend.username
+				}}</span>
 				<FriendStatus class="text-secondary" :friend="friend" :incoming="incoming" show-last-seen />
 			</div>
 		</div>
@@ -123,6 +111,7 @@ const messages = defineMessages({
 				:label="formatMessage(friendActionMessages.removeFriend)"
 				color="red"
 				type="outlined"
+				interaction="filled"
 				@click="emit('remove')"
 			>
 				<UserMinusIcon />

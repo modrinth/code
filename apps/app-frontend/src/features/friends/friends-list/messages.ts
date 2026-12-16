@@ -18,3 +18,18 @@ export const friendActionMessages = defineMessages({
 		defaultMessage: 'Ignore',
 	},
 })
+
+export const friendProfileCardMessages = defineMessages({
+	friendsSince: {
+		id: 'friends.profile-card.friends-since',
+		defaultMessage: 'Friends since {date}',
+	},
+	joined: {
+		id: 'friends.profile-card.joined',
+		defaultMessage: 'Joined Modrinth {date}',
+	},
+	cardLabel: {
+		id: 'friends.profile-card.label',
+		defaultMessage: "{username}'s profile",
+	},
+})

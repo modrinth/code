@@ -37,12 +37,12 @@ const tabSizeClasses: Record<TabFrameSize, string> = {
 
 const inactiveTextClasses: Record<TabFrameSize, string> = {
 	sm: 'text-contrast',
-	md: 'text-primary [.light-mode_&]:text-secondary [.light_&]:text-secondary',
+	md: 'text-primary [.light-mode_&]:text-[#474c54] [.light_&]:text-[#474c54]',
 }
 
 const activeTextClasses: Record<TabFrameColor, string> = {
-	brand: 'text-brand [.light-mode_&]:text-green-700 [.light_&]:text-green-700',
-	green: 'text-green [.light-mode_&]:text-green-700 [.light_&]:text-green-700',
+	brand: 'text-brand [.light-mode_&]:text-[#118741] [.light_&]:text-[#118741]',
+	green: 'text-green [.light-mode_&]:text-[#118741] [.light_&]:text-[#118741]',
 	neutral: 'text-contrast',
 }
 
@@ -208,7 +208,7 @@ watch(
 }
 
 :is(.light-mode, .light) .tab-frame .tab-frame-active {
-	background-color: color-mix(in srgb, var(--color-green-500) 20%, var(--surface-4));
+	background-color: #d1f7e1;
 }
 
 .tab-frame[data-color='neutral'] .tab-frame-active {
