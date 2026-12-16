@@ -2805,7 +2805,7 @@ export namespace Labrinth {
 				| 'scheduled_for_withholding'
 				| 'scheduled_for_rejection'
 			export type QueueSubmissionKind = 'new' | 'resubmission'
-			export type QueueOrder = 'oldest_first' | 'newest_first'
+			export type QueueOrder = 'oldest_first' | 'oldest_initial' | 'newest_first'
 
 			/** Filters shared by the queue and recently changed queries. */
 			export type ModerationProjectFilters = {
