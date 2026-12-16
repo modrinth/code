@@ -7,7 +7,12 @@
 				<TagCategoryFlagIcon class="size-4 shrink-0 text-purple" aria-hidden="true" />
 				<span class="min-w-0 break-words">{{ flag.name || flag.key }}</span>
 			</h3>
-			<span v-if="!flag.active" class="shrink-0 text-xs text-secondary">Resolved · Retained</span>
+			<span
+				v-if="!flag.active"
+				v-tooltip="'Resolved but flag retained'"
+				class="shrink-0 text-xs text-secondary"
+				>Resolved</span
+			>
 			<ButtonLink
 				v-tooltip="'View flag rule'"
 				type="quiet"
