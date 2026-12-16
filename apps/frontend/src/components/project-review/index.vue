@@ -2,7 +2,7 @@
 	<ClientOnly>
 		<DefineReviewConversation>
 			<section class="flex min-h-0 min-w-0 flex-1 flex-col [&_.cm-editor]:text-xs">
-				<div class="flex shrink-0 flex-wrap items-center gap-2 pb-2.5">
+				<div class="flex shrink-0 flex-wrap items-center gap-2 pb-2.5 @container">
 					<Tabs v-model:value="activeReviewTab" wrap :tabs="rightPanelTabs" />
 					<div class="ml-auto flex items-center gap-1">
 						<Tooltip v-if="!pending && project" text="Reset issues">
