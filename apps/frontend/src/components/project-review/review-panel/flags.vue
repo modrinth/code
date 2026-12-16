@@ -13,7 +13,7 @@
 			<template #popper>
 				<FlagCard
 					:flag="flag"
-					:location-title="locationTitle(flag.location?.review_panel_key)"
+					:locations="locations(flag)"
 					@reveal="reviewContext.revealPanel"
 					@pointerenter="setPreviewHovered(true)"
 					@pointerleave="setPreviewHovered(false)"
@@ -25,10 +25,12 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjectFlag } from '@modrinth/api-client'
 import { TagCategoryFlagIcon } from '@modrinth/assets'
 import { Tooltip } from '@modrinth/ui'
 import { computed, onBeforeUnmount } from 'vue'
 
+import { flagLocations } from '~/helpers/project-flag-locations'
 import { injectReviewFlags } from '~/providers/project-review/review-flags'
 import { injectReviewPanels } from '~/providers/project-review/review-panels'
 
@@ -42,8 +44,8 @@ const reviewContext = injectReviewContext()
 const flags = computed(() => (props.panelKey ? (reviewFlags?.forPanel(props.panelKey) ?? []) : []))
 let previewHovered = false
 
-function locationTitle(key: string | undefined) {
-	return key ? panels.resolve({ kind: 'panel', key })?.panel.title : undefined
+function locations(flag: ProjectFlag) {
+	return flagLocations(flag, (key) => panels.resolve({ kind: 'panel', key })?.panel.title)
 }
 
 function setPreviewHovered(hovered: boolean) {

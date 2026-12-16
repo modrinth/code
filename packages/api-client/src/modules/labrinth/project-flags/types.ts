@@ -130,6 +130,9 @@ type SuggestedIssue = { issue_id: string; issue_toggle_ids?: string[] }
 /** An issue this flag is meant to detect. A review matches when it has `issue_id` and, if `toggle_ids` is non-empty, any one of them. */
 export type DetectedIssue = { issue_id: string; toggle_ids: string[] }
 
+/** A review panel a flag is shown in, with a button that reveals it. */
+export type ProjectFlagLocation = { review_panel_key: string }
+
 export interface ProjectFlag {
 	key: string
 	flag_outcome: FlagOutcome
@@ -140,7 +143,8 @@ export interface ProjectFlag {
 	reason: string | null
 	retain_when_resolved: boolean
 	name?: string
-	location?: { review_panel_key: string }
+	/** One location, or a list when the flag belongs in several review panels. */
+	location?: ProjectFlagLocation | ProjectFlagLocation[]
 	suggest_issue?: SuggestedIssue
 	/**
 	 * Issues this flag is meant to detect, for measuring precision and recall against review issues. Analysis

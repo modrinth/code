@@ -4,7 +4,7 @@
 			v-for="flag in flags"
 			:key="flag.key"
 			:flag="flag"
-			:location-title="locationTitle(flag.location?.review_panel_key)"
+			:locations="locations(flag)"
 			@reveal="revealPanel"
 		/>
 		<p v-if="isPending" class="m-0 text-sm text-secondary">Loading flags...</p>
@@ -14,6 +14,9 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjectFlag } from '@modrinth/api-client'
+
+import { flagLocations } from '~/helpers/project-flag-locations'
 import { injectReviewFlags } from '~/providers/project-review/review-flags'
 import { injectReviewPanels } from '~/providers/project-review/review-panels'
 
@@ -23,7 +26,7 @@ import { injectReviewContext } from './review-panel/context'
 const { flags, isPending, isError } = injectReviewFlags()
 const panels = injectReviewPanels()
 const { revealPanel } = injectReviewContext()
-function locationTitle(key: string | undefined) {
-	return key ? panels.resolve({ kind: 'panel', key })?.panel.title : undefined
+function locations(flag: ProjectFlag) {
+	return flagLocations(flag, (key) => panels.resolve({ kind: 'panel', key })?.panel.title)
 }
 </script>

@@ -2,6 +2,8 @@ import { createContext, injectModrinthClient } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
+import { flagPanelKeys } from '~/helpers/project-flag-locations'
+
 export const [injectReviewFlags, provideReviewFlags] =
 	createContext<ReturnType<typeof createReviewFlags>>('ProjectReviewFlags')
 
@@ -16,7 +18,7 @@ export function createReviewFlags(projectId: Ref<string | undefined>) {
 	const flags = computed(() =>
 		[...(data.value ?? [])].sort(
 			(a, b) =>
-				Number(!!a.location) - Number(!!b.location) ||
+				Number(flagPanelKeys(a).length > 0) - Number(flagPanelKeys(b).length > 0) ||
 				(a.name || a.key).localeCompare(b.name || b.key, 'en'),
 		),
 	)
@@ -24,7 +26,6 @@ export function createReviewFlags(projectId: Ref<string | undefined>) {
 		flags,
 		isPending,
 		isError,
-		forPanel: (key: string) =>
-			flags.value.filter((flag) => flag.location?.review_panel_key === key),
+		forPanel: (key: string) => flags.value.filter((flag) => flagPanelKeys(flag).includes(key)),
 	}
 }

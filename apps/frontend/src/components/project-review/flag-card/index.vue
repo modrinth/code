@@ -126,15 +126,17 @@
 			</div>
 		</Transition>
 
-		<div v-if="flag.location" class="flex">
+		<div v-if="locations?.length" class="flex flex-wrap gap-1">
 			<Button
+				v-for="location in locations"
+				:key="location.key"
 				size="xs"
 				type="quiet"
 				class="!h-auto !min-h-0 !rounded-full !bg-surface-3 !px-2.5 !py-1 !text-xs !font-medium hover:!bg-surface-4"
-				@click="emit('reveal', flag.location.review_panel_key)"
+				@click="emit('reveal', location.key)"
 			>
 				<PanelTopIcon class="!size-3.5 shrink-0" aria-hidden="true" />
-				{{ locationTitle || flag.location.review_panel_key }}
+				{{ location.title || location.key }}
 			</Button>
 		</div>
 	</article>
@@ -159,7 +161,11 @@ import {
 
 import EvidenceValue from './evidence-value.vue'
 
-const props = defineProps<{ flag: PersistedProjectFlag; locationTitle?: string }>()
+const props = defineProps<{
+	flag: PersistedProjectFlag
+	/** The review panels the flag points at, each with a button that reveals it. */
+	locations?: { key: string; title?: string }[]
+}>()
 const emit = defineEmits<{ reveal: [key: string] }>()
 const { addNotification } = injectNotificationManager()
 
