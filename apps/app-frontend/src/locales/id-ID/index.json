@@ -854,9 +854,6 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Tidak dapat menggandakan saat memasang."
   },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Gandakan instans"
-  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Membuat salinan dari instans ini, termasuk dunia, konfigurasi, mod, dsb."
   },

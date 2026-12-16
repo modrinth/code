@@ -1,4 +1,7 @@
 {
+  "nags.add-description.description": {
+    "defaultMessage": "É necessária uma descrição que explique claramente o conteúdo, o propósito e o atrativo do teu projeto."
+  },
   "nags.add-description.title": {
     "defaultMessage": "Adiciona uma descrição"
   },
@@ -20,20 +23,71 @@
   "nags.add-license-details.title": {
     "defaultMessage": "Adicionar detalhes da licença"
   },
+  "nags.add-links-server.description": {
+    "defaultMessage": "Adiciona quaisquer ligações relevantes a recursos externos, como um site, uma loja ou um convite permanente do Discord."
+  },
   "nags.add-links-server.title": {
     "defaultMessage": "Adicionar links externos"
+  },
+  "nags.add-links.description": {
+    "defaultMessage": "Adiciona quaisquer ligações relevantes a recursos externos, como código-fonte, um rastreador de problemas ou um convite permanente do Discord."
   },
   "nags.add-links.title": {
     "defaultMessage": "Adiciona links externos"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Adiciona um resumo curto que apresente o teu projeto de forma apelativa."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Adicionar um resumo"
+  },
+  "nags.adjacent-headers.description": {
+    "defaultMessage": "Cabeçalhos do mesmo nível não devem ser colocados lado a lado."
+  },
+  "nags.adjacent-headers.title": {
+    "defaultMessage": "Remover cabeçalhos adjacentes"
+  },
+  "nags.all-languages.description": {
+    "defaultMessage": "Selecionaste todas as opções de idioma disponíveis. Indica apenas os idiomas que o teu servidor suporta ativamente."
+  },
+  "nags.all-languages.title": {
+    "defaultMessage": "Selecionar idiomas corretos"
+  },
+  "nags.all-tags-selected.description": {
+    "defaultMessage": "Selecionaste todas as {totalAvailableTags, plural, one {# etiqueta disponível} other {# etiquetas disponíveis}}. As etiquetas devem ser usadas para ajudar os utilizadores a encontrar projetos relevantes. Seleciona apenas etiquetas relevantes."
+  },
   "nags.all-tags-selected.title": {
     "defaultMessage": "Seleciona etiquetas adequadas"
+  },
+  "nags.check-disclosures.description": {
+    "defaultMessage": "Certifica-te de que os utilizadores estão cientes de quaisquer detalhes importantes, preenchendo as divulgações de conteúdo aplicáveis ao teu {type}."
+  },
+  "nags.check-disclosures.title": {
+    "defaultMessage": "Rever divulgações"
+  },
+  "nags.description-ends-with-header.description": {
+    "defaultMessage": "A descrição do teu projeto não deve terminar com um cabeçalho que não seja seguido de texto."
+  },
+  "nags.description-ends-with-header.title": {
+    "defaultMessage": "Remover cabeçalho final"
+  },
+  "nags.description-too-short.description": {
+    "defaultMessage": "A descrição do teu projeto é demasiado breve. Adiciona mais detalhes para descrever claramente o conteúdo, o propósito e o atrativo do projeto."
   },
   "nags.description-too-short.title": {
     "defaultMessage": "Expande a descrição"
   },
+  "nags.disclosures-special-formatting.description": {
+    "defaultMessage": "As divulgações de conteúdo não devem conter HTML, uma vez que só podem apresentar Markdown em linha e texto simples."
+  },
+  "nags.disclosures-special-formatting.title": {
+    "defaultMessage": "Corrigir formatação das divulgações"
+  },
   "nags.edit-description.title": {
     "defaultMessage": "Edita a descrição"
+  },
+  "nags.edit-gallery.title": {
+    "defaultMessage": "Editar galeria"
   },
   "nags.edit-summary.title": {
     "defaultMessage": "Edita o sumário"
@@ -41,23 +95,128 @@
   "nags.edit-tags.title": {
     "defaultMessage": "Edita as etiquetas"
   },
+  "nags.edit-title.title": {
+    "defaultMessage": "Editar nome"
+  },
   "nags.feature-gallery-image.description": {
     "defaultMessage": "A imagem destacada da galeria é frequentemente a primeira impressão que o teu projeto causa."
   },
   "nags.feature-gallery-image.title": {
     "defaultMessage": "Destaca uma imagem da galeria"
   },
+  "nags.gallery-text-non-standard.description": {
+    "defaultMessage": "Caracteres de texto fora do padrão, como “Fancy text” ou “Zalgo”, não são permitidos nos títulos ou nas descrições das imagens da galeria."
+  },
+  "nags.gallery-text-profanity.description": {
+    "defaultMessage": "Os títulos e as descrições das imagens da tua galeria não podem conter profanidade excessiva. Detetado: “{value}”."
+  },
+  "nags.gallery-text-slur.description": {
+    "defaultMessage": "Os títulos e as descrições das imagens da tua galeria não podem conter termos ofensivos. Detetado: “{value}”."
+  },
   "nags.gallery.title": {
     "defaultMessage": "Vê a página da galeria"
   },
+  "nags.gpl-license-source-required.description": {
+    "defaultMessage": "A licença do teu {type} exige que o código-fonte seja publicado. Indica uma ligação para o código-fonte, adiciona ficheiros de código-fonte ou altera a licença selecionada."
+  },
   "nags.gpl-license-source-required.title": {
     "defaultMessage": "Fornece o código-fonte"
+  },
+  "nags.invalid-gallery-text.title": {
+    "defaultMessage": "Modificar o texto das imagens da galeria"
   },
   "nags.invalid-license-url.description.malformed": {
     "defaultMessage": "O teu URL de licença parece estar incorreto. Por favor, fornece um URL válido para o teu texto de licença."
   },
   "nags.invalid-license-url.title": {
     "defaultMessage": "Adiciona um link de licença válido"
+  },
+  "nags.invalid-project-description.title": {
+    "defaultMessage": "Modificar a descrição"
+  },
+  "nags.invalid-project-name.title": {
+    "defaultMessage": "Modificar o nome do projeto"
+  },
+  "nags.invalid-project-summary.title": {
+    "defaultMessage": "Modificar o resumo"
+  },
+  "nags.license-url.not-in-allowlist.description": {
+    "defaultMessage": "O URL da tua licença não é uma ligação de licença reconhecida. Garante que leva diretamente ao texto da tua licença."
+  },
+  "nags.license-url.not-in-allowlist.title": {
+    "defaultMessage": "Verifica a ligação da tua licença"
+  },
+  "nags.link-validation.discord-invite": {
+    "defaultMessage": "O teu convite do Discord é inválido, expirou ou não leva os utilizadores a nenhum servidor. Substitui-o por um convite de servidor ativo."
+  },
+  "nags.link-validation.discord-invite.title": {
+    "defaultMessage": "Substituir convites do Discord inválidos"
+  },
+  "nags.link-validation.download": {
+    "defaultMessage": "Não são permitidas ligações que iniciem uma transferência. Remove todas as ligações desse tipo da tua descrição."
+  },
+  "nags.link-validation.download.title": {
+    "defaultMessage": "Remover ligações de transferência"
+  },
+  "nags.link-validation.duplicate": {
+    "defaultMessage": "A tua ligação de {linkField, select, issues {rastreador de problemas} source {código-fonte} wiki {wiki} discord {convite do Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donativo}} também é usada em {otherLinkField, select, issues {Rastreador de problemas} source {Código-fonte} wiki {Wiki} discord {Convite do Discord} site {Site} store {Loja} license {Licença} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {outro campo}}. Cada ligação deve ser indicada apenas uma vez."
+  },
+  "nags.link-validation.duplicate.title": {
+    "defaultMessage": "Remover ligações duplicadas"
+  },
+  "nags.link-validation.external-blocklist-match": {
+    "defaultMessage": "A tua ligação {linkField} não é permitida. Remove esta ligação ou substitui-a por algo adequado ao tipo de ligação {linkField}."
+  },
+  "nags.link-validation.external-blocklist-match.title": {
+    "defaultMessage": "Substituir ligações incorretas"
+  },
+  "nags.link-validation.global-blocklist-match": {
+    "defaultMessage": "A tua ligação de {linkField, select, issues {rastreador de problemas} source {código-fonte} wiki {wiki} discord {convite do Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donativo}} usa um domínio proibido. Remove ou substitui esta ligação."
+  },
+  "nags.link-validation.global-blocklist-match.title": {
+    "defaultMessage": "Remover ligações proibidas"
+  },
+  "nags.link-validation.ip-address": {
+    "defaultMessage": "A tua ligação de {linkField, select, issues {rastreador de problemas} source {código-fonte} wiki {wiki} discord {convite do Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donativo}} usa um endereço IP. Usa um URL com um nome de domínio."
+  },
+  "nags.link-validation.ip-address.title": {
+    "defaultMessage": "Remover ligação com endereço IP"
+  },
+  "nags.link-validation.malformed": {
+    "defaultMessage": "A tua ligação de {linkField, select, issues {rastreador de problemas} source {código-fonte} wiki {wiki} discord {convite do Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donativo}} é inválida. Introduz um URL HTTPS completo."
+  },
+  "nags.link-validation.malformed.title": {
+    "defaultMessage": "Corrigir ligações inválidas"
+  },
+  "nags.link-validation.not-in-allowlist": {
+    "defaultMessage": "A tua ligação de {linkField, select, issues {rastreador de problemas} source {código-fonte} wiki {wiki} discord {convite do Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donativo}} pode não ser adequada ao tipo de ligação. Garante que é adequada à finalidade a que se destina."
+  },
+  "nags.link-validation.not-in-allowlist.title": {
+    "defaultMessage": "Verificar a precisão da ligação"
+  },
+  "nags.link-validation.source-repository": {
+    "defaultMessage": "A tua ligação de código-fonte tem de levar a um repositório numa plataforma de alojamento suportada ou a um serviço Gitea/Forgejo autoalojado."
+  },
+  "nags.link-validation.source-repository.title": {
+    "defaultMessage": "Ligar a um repositório de código-fonte"
+  },
+  "nags.link-validation.title": {
+    "defaultMessage": "Rever esta ligação"
+  },
+  "nags.link-validation.unverifiable": {
+    "defaultMessage": "Não foi possível verificar a tua ligação de {linkField, select, issues {rastreador de problemas} source {código-fonte} wiki {wiki} discord {convite do Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donativo}}. Confirma que está online e acessível."
+  },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Não foi possível verificar a ligação para o seu sistema de gestão de problemas. Verifique se está acessível e se os utilizadores conseguem criar problemas."
+  },
+  "nags.link-validation.unverifiable.title": {
+    "defaultMessage": "Verificar a disponibilidade da ligação"
+  },
+  "nags.link-validation.wrong-field": {
+    "defaultMessage": "O seu {linkField, select, issues {sistema de acompanhamento de problemas} source {código-fonte} wiki {wiki} discord {Convite para o Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Paga-me um café} paypal {PayPal} github {Patrocinadores do GitHub} kofi {Ko-fi} other {doação}} O link não está correto para {linkField, select, issues {sistema de acompanhamento de problemas} source {código-fonte} wiki {wiki} discord {Convite para o Discord} site {site} store {loja} license {licença} description {descrição} patreon {Patreon} bmac {Paga-me um café} paypal {PayPal} github {Patrocinadores do GitHub} kofi {Ko-fi} other {doação}} links. Remova-o ou substitua-o pelo link correto."
+  },
+  "nags.link-validation.wrong-field.title": {
+    "defaultMessage": "Corrigir links incorretos"
   },
   "nags.long-headers.description": {
     "defaultMessage": "{count, plural, one {# cabeçalho} other {# cabeçalhos}} na tua descrição {count, plural, one {é demasiado longo} other {são demasiado longos}}. Os cabeçalhos devem ser concisos e funcionar como títulos de secção, não como frases completas."
@@ -86,8 +245,89 @@
   "nags.moderator-feedback.title": {
     "defaultMessage": "Analisar feedback"
   },
+  "nags.modpack-version-not-public.description": {
+    "defaultMessage": "A versão do modpack selecionada não está disponível ao público. Escolha uma versão à qual todos os jogadores tenham acesso."
+  },
+  "nags.modpack-version-not-public.title": {
+    "defaultMessage": "Selecione uma versão do modpack disponível ao público"
+  },
+  "nags.multiple-resolution-tags.description": {
+    "defaultMessage": "Selecionou {count, plural, one {# etiqueta de resolução} other {# etiquetas de resolução}} ({tags}). Normalmente, os pacotes de recursos devem ter apenas a etiqueta que corresponde à resolução principal."
+  },
   "nags.multiple-resolution-tags.title": {
     "defaultMessage": "Seleciona a resolução correta"
+  },
+  "nags.project-description-content.title": {
+    "defaultMessage": "Revisar a descrição"
+  },
+  "nags.project-description-non-english.description": {
+    "defaultMessage": "A descrição do seu projeto deve ser redigida em inglês ou incluir uma tradução para inglês."
+  },
+  "nags.project-description-non-english.title": {
+    "defaultMessage": "Traduzir a descrição"
+  },
+  "nags.project-description-non-standard-text.description": {
+    "defaultMessage": "Não é permitido o uso excessivo de caracteres de texto não padrão, tais como “Texto decorativo” ou “Zalgo”, na descrição do seu projeto."
+  },
+  "nags.project-description-profanity.description": {
+    "defaultMessage": "A descrição do seu projeto não pode conter linguagem obscena em excesso. Detetado: “{value}”."
+  },
+  "nags.project-description-slur.description": {
+    "defaultMessage": "A descrição do seu projeto não deve conter termos ofensivos. Detetado: “{value}”."
+  },
+  "nags.project-description-spam.description": {
+    "defaultMessage": "Não é permitido utilizar caracteres, palavras ou frases repetidas para aumentar o número de palavras na descrição do seu projeto."
+  },
+  "nags.project-description-spam.title": {
+    "defaultMessage": "Remover spam nas descrições"
+  },
+  "nags.project-name-non-standard-text.description": {
+    "defaultMessage": "Não são permitidos caracteres de texto não padrão, como «Texto decorativo» ou «Zalgo», no nome do projeto."
+  },
+  "nags.project-name-profanity.description": {
+    "defaultMessage": "O nome do seu projeto não pode conter palavrões. Detetado: “{value}”."
+  },
+  "nags.project-name-slur.description": {
+    "defaultMessage": "O nome do seu projeto não pode conter termos ofensivos. Detetado: “{value}”."
+  },
+  "nags.project-name-version.title": {
+    "defaultMessage": "Alterar o nome do projeto"
+  },
+  "nags.project-summary-content.title": {
+    "defaultMessage": "Revisar o resumo"
+  },
+  "nags.project-summary-links.description": {
+    "defaultMessage": "Não devem ser incluídos links, URLs nem endereços IP no resumo. Detetado: \"{value}\""
+  },
+  "nags.project-summary-links.title": {
+    "defaultMessage": "Remover links de resumo"
+  },
+  "nags.project-summary-non-english.description": {
+    "defaultMessage": "O resumo do seu projeto deve ser redigido em inglês ou incluir uma tradução para inglês."
+  },
+  "nags.project-summary-non-english.title": {
+    "defaultMessage": "Traduzir o resumo"
+  },
+  "nags.project-summary-non-standard-text.description": {
+    "defaultMessage": "Não são permitidos caracteres de texto não padrão, como “Texto decorativo” ou “Zalgo”, no resumo."
+  },
+  "nags.project-summary-profanity.description": {
+    "defaultMessage": "O resumo do seu projeto não pode conter palavrões. Detetado: “{value}”."
+  },
+  "nags.project-summary-slur.description": {
+    "defaultMessage": "O resumo do seu projeto não deve conter termos ofensivos. Detetado: “{value}”."
+  },
+  "nags.project-summary-spam.description": {
+    "defaultMessage": "Não é permitido utilizar caracteres, palavras ou frases repetidas para aumentar o tamanho do resumo do seu projeto."
+  },
+  "nags.project-summary-spam.title": {
+    "defaultMessage": "Remover spam do resumo"
+  },
+  "nags.review-permissions.description": {
+    "defaultMessage": "Certifique-se de que apresentou comprovativos da sua autorização para distribuir qualquer conteúdo externo no seu Modpack."
+  },
+  "nags.review-permissions.title": {
+    "defaultMessage": "Verificar autorizações de conteúdo"
   },
   "nags.select-compatibility.description": {
     "defaultMessage": "Seleciona as versões que o teu servidor suporta, escolhe um Modpack ou carrega o teu próprio."
@@ -101,8 +341,17 @@
   "nags.select-country.title": {
     "defaultMessage": "Selecionar uma região"
   },
+  "nags.select-environment.description": {
+    "defaultMessage": "Especifique o ambiente em que o seu projeto pode ser executado."
+  },
+  "nags.select-environment.title": {
+    "defaultMessage": "Selecione um ambiente"
+  },
   "nags.select-language.description": {
     "defaultMessage": "Lista o idioma ou os idiomas suportados pelo teu servidor."
+  },
+  "nags.select-language.title": {
+    "defaultMessage": "Selecione um idioma"
   },
   "nags.select-license.description": {
     "defaultMessage": "Seleciona a licença sob a qual o teu {type} é distribuído."
@@ -119,11 +368,17 @@
   "nags.server.title": {
     "defaultMessage": "Visitar as definições do servidor"
   },
+  "nags.settings.disclosures.title": {
+    "defaultMessage": "Aceder às definições de divulgação"
+  },
   "nags.settings.license.title": {
     "defaultMessage": "Vê as definições de licença"
   },
   "nags.settings.links.title": {
     "defaultMessage": "Vê as definições de links"
+  },
+  "nags.settings.permissions.title": {
+    "defaultMessage": "Ver as definições de permissões de visita"
   },
   "nags.settings.tags.title": {
     "defaultMessage": "Vê as definições de etiquetas"
@@ -131,17 +386,44 @@
   "nags.settings.title": {
     "defaultMessage": "Vê as definições gerais"
   },
+  "nags.settings.versions.title": {
+    "defaultMessage": "Aceder às definições das versões"
+  },
+  "nags.summary-special-formatting.description": {
+    "defaultMessage": "O seu resumo não deve conter Markdown nem HTML, uma vez que só é possível apresentar texto simples."
+  },
+  "nags.summary-special-formatting.title": {
+    "defaultMessage": "Corrigir a formatação do resumo"
+  },
   "nags.summary-too-short.title": {
     "defaultMessage": "Expande o sumário"
   },
+  "nags.too-many-languages.description": {
+    "defaultMessage": "Selecionou {languageCount, plural, one {# language} other {# languages}}. Indique apenas as línguas que o seu servidor suporta efetivamente."
+  },
+  "nags.too-many-languages.title": {
+    "defaultMessage": "Selecione os idiomas corretos"
+  },
+  "nags.too-many-tags-server.description": {
+    "defaultMessage": "Selecionou {tagCount, plural, one{# tag} other {# tags}}. Por favor, reduza para {maxTagCount} ou menos, para garantir que o seu projeto apareça nos resultados de pesquisa relevantes."
+  },
   "nags.too-many-tags-server.title": {
     "defaultMessage": "Seleciona etiquetas precisas"
+  },
+  "nags.too-many-tags.description": {
+    "defaultMessage": "Selecionou {tagCount, plural, one{# tag} other {# tags}}. Por favor, reduza para {maxTagCount} ou menos, para garantir que o seu projeto apareça nos resultados de pesquisa relevantes."
   },
   "nags.too-many-tags.title": {
     "defaultMessage": "Seleciona etiquetas precisas"
   },
   "nags.upload-gallery-image.description": {
     "defaultMessage": "É necessária pelo menos uma imagem na galeria para mostrar o conteúdo do teu {type}."
+  },
+  "nags.upload-gallery-image.description-resourcepack": {
+    "defaultMessage": "É necessária, pelo menos, uma imagem de galeria para apresentar o conteúdo do seu pacote de recursos, exceto no caso de pacotes de áudio ou de localização. Se este for o caso do seu pacote, selecione a etiqueta adequada."
+  },
+  "nags.upload-gallery-image.description-shader": {
+    "defaultMessage": "São necessárias, pelo menos, três imagens da galeria para apresentar o conteúdo do seu shader numa variedade de situações e condições."
   },
   "nags.upload-gallery-image.title": {
     "defaultMessage": "Adiciona uma imagem à galeria"
@@ -154,6 +436,96 @@
   },
   "nags.visit-links-settings.title": {
     "defaultMessage": "Vê as definições de links"
+  },
+  "project-review.issue-location.disclosures": {
+    "defaultMessage": "Editar informações de divulgação"
+  },
+  "project-review.issue-location.gallery": {
+    "defaultMessage": "Editar imagens da galeria"
+  },
+  "project-review.issue-location.permissions": {
+    "defaultMessage": "Verificar permissões"
+  },
+  "project-review.issue-location.versions": {
+    "defaultMessage": "Gerir versões"
+  },
+  "project-review.issue-target.acknowledge": {
+    "defaultMessage": "Agradecer"
+  },
+  "project-review.issue-target.add-gallery-images": {
+    "defaultMessage": "Adicionar imagens à galeria"
+  },
+  "project-review.issue-target.add-project-disclosures": {
+    "defaultMessage": "Adicionar informações de divulgação"
+  },
+  "project-review.issue-target.mark-addressed": {
+    "defaultMessage": "O Mark dirigiu-se a"
+  },
+  "project-review.issue-target.modify-description": {
+    "defaultMessage": "Alterar descrição"
+  },
+  "project-review.issue-target.modify-gallery-image": {
+    "defaultMessage": "Alterar a imagem da galeria"
+  },
+  "project-review.issue-target.modify-icon": {
+    "defaultMessage": "Alterar ícone"
+  },
+  "project-review.issue-target.modify-license": {
+    "defaultMessage": "Alterar licença"
+  },
+  "project-review.issue-target.modify-links": {
+    "defaultMessage": "Alterar ligações"
+  },
+  "project-review.issue-target.modify-project-disclosure": {
+    "defaultMessage": "Alteração da divulgação"
+  },
+  "project-review.issue-target.modify-project-disclosure-note": {
+    "defaultMessage": "Alterar nota explicativa"
+  },
+  "project-review.issue-target.modify-server-address": {
+    "defaultMessage": "Alterar o endereço do servidor"
+  },
+  "project-review.issue-target.modify-server-languages": {
+    "defaultMessage": "Alterar os idiomas do servidor"
+  },
+  "project-review.issue-target.modify-slug": {
+    "defaultMessage": "Alterar o slug do URL"
+  },
+  "project-review.issue-target.modify-summary": {
+    "defaultMessage": "Resumo das alterações"
+  },
+  "project-review.issue-target.modify-team-member-role": {
+    "defaultMessage": "Alterar a função de um membro da equipa"
+  },
+  "project-review.issue-target.modify-title": {
+    "defaultMessage": "Alterar título"
+  },
+  "project-review.issue-target.remove-gallery-images": {
+    "defaultMessage": "Remover imagens da galeria"
+  },
+  "project-review.issue-target.remove-icon": {
+    "defaultMessage": "Remover ícone"
+  },
+  "project-review.issue-target.remove-project-disclosures": {
+    "defaultMessage": "Remover as declarações"
+  },
+  "project-review.issue-target.remove-tags": {
+    "defaultMessage": "Remover etiquetas"
+  },
+  "project-review.issue-target.version": {
+    "defaultMessage": "Alterar versão"
+  },
+  "project.text-validation.description-matches-summary": {
+    "defaultMessage": "A descrição do seu projeto deve fornecer informações específicas e não repetir o resumo do projeto."
+  },
+  "project.text-validation.summary-matches-title": {
+    "defaultMessage": "O resumo do seu projeto deve fornecer informações específicas e não repetir o nome do projeto."
+  },
+  "project.text-validation.summary-too-short": {
+    "defaultMessage": "O teu resumo é demasiado breve. Acrescenta uma ou duas frases que descrevam o teu projeto."
+  },
+  "project.text-validation.title-version-number": {
+    "defaultMessage": "Os nomes dos projetos não devem incluir números de versão."
   }
 }
 

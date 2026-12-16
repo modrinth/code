@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "あなたの{linkField, select, issues {イシュートラッカー} source {ソースコード} wiki {wiki} discord {Discord招待} site {ウェブサイト} store {ストア} license {ライセンス} description {説明文} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {寄付先}}のリンクは確認できませんでした。このリンクが利用可能か確認してください。"
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "問題の報告と追跡のためのリンクを確認できませんでした。アクセス可能か、ユーザーが問題を報告できるかを確認してください。"
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "リンクが利用可能か確認する"
   },

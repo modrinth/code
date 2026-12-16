@@ -7394,14 +7394,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autorisierte Apps"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5-tägige Testversion} monthly {Monatlich} quarterly {Vierteljährlich} yearly {Jährlich} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Kostenlos"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "zzgl. Steuern"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal Server-Testversion"
+    "defaultMessage": "Modrinth Hosting - Medal-Testversion"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Kauf bei Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Gekündigt"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Fehlgeschlagen"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Kostenlose Testversion"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Bezahlt"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Bezahlt"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Erstattet"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Anstehend"
   },
   "settings.billing.title": {
     "defaultMessage": "Abrechnung und Abonnements"

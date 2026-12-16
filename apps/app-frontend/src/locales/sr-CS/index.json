@@ -782,9 +782,6 @@
   "app.library.instance.action.delete": {
     "message": "Obriši"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "Dupliraj instancu"
-  },
   "app.library.instance.action.hide-from-library": {
     "message": "Ukloni iz biblioteke"
   },
@@ -1345,9 +1342,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Nije moguće napraviti kopiju tokom instalacije."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Dupliciraj instancu"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Pravi kopiju ove instance, uključujući svetove, konfiguracije, modove itd."

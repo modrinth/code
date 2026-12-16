@@ -1772,9 +1772,6 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Tidak boleh mencipta salinan semasa memasang."
   },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Cipta salinan pemasangan"
-  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Mencipta salinan pemasangan ini, termasuk dunia, konfigurasi, mod, dsb."
   },

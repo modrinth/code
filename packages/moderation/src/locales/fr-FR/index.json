@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Votre {linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} le lien n'a pas pu être vérifié. Vérifiez qu'il est en ligne et accessible."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Votre lien de suivi de tickets n'a pas pu être vérifié. Vérifiez qu'il est accessible et que les utilisateurs peuvent créer des tickets."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Vérifier la disponibilité du lien"
   },

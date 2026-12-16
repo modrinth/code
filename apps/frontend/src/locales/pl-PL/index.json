@@ -1851,7 +1851,7 @@
     "message": "Przekroczono limit wypłat (<b>{withdrawLimit}</b>). Musisz wypełnić formularz podatkowy, by wypłacić więcej."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Możesz otrzymać role: {roles}. Połącz swoje konto Discord poprzez Modrinth, a my automatycznie Ci je damy."
+    "message": "Kwalifikujesz się do {count, plural, one {roli} other {ról}} {roles} na Discordzie. Połącz swoje konto Discord przez Modrinth, a my połączymy {count, plural, one{ją} other{je}} automatycznie."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Połącz z Discord"
@@ -3680,6 +3680,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Ta organizacja nie ma jeszcze żadnych projektów. Czy chcesz <create-link>utworzyć nowy</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Powrót do strony organizacji"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Edytowanie organizacji"
+  },
+  "organization.settings.organization-page": {
+    "message": "Strona organizacji"
+  },
   "project-member-header.error-decline": {
     "message": "Odrzucenie zaproszenia do zespołu nie powiodło się"
   },
@@ -5327,6 +5336,12 @@
   "settings.account.email.action.save": {
     "message": "Zapisz e-mail"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Wysłaliśmy link potwierdzający na {email}. Twój adres e-mail zostanie zmieniony po jego otwarciu."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Sprawdź swoją skrzynkę pocztową"
+  },
   "settings.account.email.field.label": {
     "message": "Adres e-mail"
   },
@@ -5684,8 +5699,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ta aplikacja nie jest powiązana w żaden sposób z Modrinth, mimo jej nazwy."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Wróć do ustawień rozliczeń"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Nie udało się załadować twoich opłat."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Ładowanie opłat..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Brak opłat"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Twoje opłaty z wybranego roku pojawią się tutaj."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Poprzedni miesiąc"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Ten miesiąc"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Spróbuj ponownie"
+  },
   "settings.billing.charges.title": {
-    "message": "Pobrane opłaty"
+    "message": "Opłaty"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Zobacz wszystkie opłaty"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Wszystkie lata"
   },
   "settings.billing.expires": {
     "message": "Wygasa {date}"
@@ -5698,6 +5743,9 @@
   },
   "settings.billing.interval.year": {
     "message": "rok"
+  },
+  "settings.billing.load-error": {
+    "message": "Nie można załadować niektórych informacji rozliczeniowych."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Brak reklam na modrinth.com i w Modrinth App"
@@ -5783,6 +5831,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} współdzielonych CPU (może osiągać do {bursts} CPU)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Nieaktywny"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Nie znaleziono serwera powiązanego z tą subskrypcją. Mogło się to stać z kilku przyczyn. Jeżeli dopiero kupiłeś/aś serwer, jest to normalne. Przydzielenie serwera może trwać około godziny. Jeżeli kupiłeś/aś serwer chwilę temu, mógł on być zawieszony. Jeżeli nie spodziewałeś/aś się tego, skontaktuj się z obsługą Modrinth i podaj następujące informacje:"
   },
@@ -5834,6 +5885,9 @@
   "settings.billing.resubscribe": {
     "message": "Zasubskrybuj ponownie"
   },
+  "settings.billing.retry": {
+    "message": "Spróbuj ponownie"
+  },
   "settings.billing.since": {
     "message": "Od {date}"
   },
@@ -5848,6 +5902,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Zmieni się na rozliczanie {interval, select, monthly {miesięczne} yearly {roczne} other {{interval}}} dnia {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Nie masz nadchodzących opłat."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Nadchodzące opłaty"
   },
   "settings.billing.update-method": {
     "message": "Zaktualizuj metodę"
@@ -5904,7 +5964,7 @@
     "message": "Unieważnij klucz"
   },
   "settings.pats.modal.revoke.description": {
-    "message": "Ten klucz zostanie natychmiastowo unieważnioni i wszystko, co z niego korzysta, przestanie działać. Tej akcji nie można cofnąć."
+    "message": "Ten klucz zostanie natychmiastowo unieważniony i wszystko, co z niego korzysta, przestanie działać. Tej akcji nie można cofnąć."
   },
   "settings.pats.modal.revoke.title": {
     "message": "Czy na pewno chcesz unieważnić ten klucz?"
@@ -6020,6 +6080,12 @@
   "thread-issues.addressed": {
     "message": "Oznaczone jako adresowane"
   },
+  "thread-issues.addressed-progress": {
+    "message": "Ukończono {completed, number} z {total, number} adresowanych"
+  },
+  "thread-issues.addressed-progress-tooltip": {
+    "message": "{completed, number}/{total, number} zostało adresowanych do tego problemu"
+  },
   "thread-issues.change-facet-first": {
     "message": "Proszę wprowadzić żądane zmiany przed oznaczeniem ich jako adresowane."
   },
@@ -6106,6 +6172,9 @@
   },
   "thread-issues.unresolve-failed": {
     "message": "Nie udało się oznaczyć problemu jako nierozwiązany"
+  },
+  "thread.issue-history.flagged": {
+    "message": "oznaczono {count, plural, one {# problem} few {# problemy} many {# problemy} other {# problemy}}"
   },
   "thread.issue-history.private-note": {
     "message": "Widoczne tylko dla moderatorów"

@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "외부 링크 추가"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "프로젝트를 매력적으로 소개할 수 있도록 간단한 요약을 추가하세요."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "요약 추가"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "같은 수준의 헤더는 서로 나란히 있지 않아야 합니다."
   },
@@ -141,7 +147,7 @@
     "defaultMessage": "라이선스 링크 확인"
   },
   "nags.link-validation.discord-invite": {
-    "defaultMessage": "Discord 초대가 잘못되었거나, 만료되었거나, 사용자를 서버로 초대하지 않습니다. 활성 서버 초대로 교체해 주세요."
+    "defaultMessage": "Discord 초대가 잘못되었거나, 만료되었거나, 사용자를 서버로 초대하지 않습니다. 유효한 서버 초대 링크로 변경하세요."
   },
   "nags.link-validation.discord-invite.title": {
     "defaultMessage": "잘못된 Discord 초대 교체"
@@ -156,7 +162,7 @@
     "defaultMessage": "{linkField, select, issues {이슈 추적기} source {소스 코드} wiki {위키} discord {Discord 초대} site {웹사이트} store {상점} license {라이선스} description {설명} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {후원}} 링크가 {otherLinkField, select, issues {이슈 추적기} source {소스 코드} wiki {위키} discord {Discord 초대} site {웹사이트} store {상점} license {라이선스} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {다른 분야}}에서 이미 사용 중입니다. 각 링크는 한 번만 기재되어야 합니다."
   },
   "nags.link-validation.duplicate.title": {
-    "defaultMessage": "중복 링크 제거"
+    "defaultMessage": "중복된 링크 제거"
   },
   "nags.link-validation.external-blocklist-match": {
     "defaultMessage": "{linkField} 링크는 허용되지 않습니다. 이 링크를 제거하거나 {linkField} 링크의 유형과 적절한 대체제로 교체해 주세요."
@@ -200,8 +206,11 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "{linkField, select, issues {이슈 추적기} source {소스 코드} wiki {위키} discord {Discord 초대} site {웹사이트} store {상점} license {라이선스} description {설명} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {후원}} 링크가 검증되지 않았습니다. 링크가 온라인이고 접근 가능한지 확인해 주세요."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "이슈 추적기 링크를 확인할 수 없습니다. 링크에 접근할 수 있는지, 사용자가 이슈를 생성할 수 있는지 확인해 주세요."
+  },
   "nags.link-validation.unverifiable.title": {
-    "defaultMessage": "링크 활성 확인"
+    "defaultMessage": "링크 접속 가능 여부 확인"
   },
   "nags.link-validation.wrong-field": {
     "defaultMessage": "{linkField, select, issues {이슈 추적기} source {소스 코드} wiki {위키} discord {Discord 초대} site {웹사이트} store {상점} license {라이선스} description {설명} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {후원}} 링크가 {linkField, select, issues {이슈 추적기} source {소스 코드} wiki {위키} discord {Discord 초대} site {웹사이트} store {상점} license {라이선스} description {설명} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {후원}} 링크로 적합하지 않습니다. 제거하거나 올바른 링크로 교체해 주세요."

@@ -446,6 +446,9 @@
   "content.confirm-deletion.admonition-header": {
     "defaultMessage": "Попередження щодо видалення"
   },
+  "content.confirm-deletion.delete-button": {
+    "defaultMessage": "Видалити проєкт ({count, number})"
+  },
   "content.confirm-deletion.header": {
     "defaultMessage": "Видалити {itemType}"
   },
@@ -815,6 +818,9 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Дочекайтеся завершення операції, перш ніж редагувати вміст."
   },
+  "content.page-layout.empty.hint": {
+    "defaultMessage": "Знайдіть проєкти або вивантажте файли, щоб розпочати"
+  },
   "content.page-layout.empty.modpack-hint": {
     "defaultMessage": "Додайте додатковий уміст до цієї збірки"
   },
@@ -844,6 +850,9 @@
   },
   "content.page-layout.please-wait": {
     "defaultMessage": "Зачекайте"
+  },
+  "content.page-layout.search-placeholder": {
+    "defaultMessage": "Пошук ({count, number} {contentType})…"
   },
   "content.page-layout.share.file-names": {
     "defaultMessage": "Назви файлів"
@@ -886,6 +895,45 @@
   },
   "content.selection-bar.all-already-enabled": {
     "defaultMessage": "Увесь вибраний уміст уже ввімкнено"
+  },
+  "content.selection-bar.bulk.deleting": {
+    "defaultMessage": "Видалення ({progress}/{total})…"
+  },
+  "content.selection-bar.bulk.deleting-count": {
+    "defaultMessage": "Видалення: {count, number} {contentType}"
+  },
+  "content.selection-bar.bulk.deleting-waiting": {
+    "defaultMessage": "Видалення…"
+  },
+  "content.selection-bar.bulk.disabling": {
+    "defaultMessage": "Вимкнення ({progress}/{total})…"
+  },
+  "content.selection-bar.bulk.disabling-count": {
+    "defaultMessage": "Вимкнення: {count, number} {contentType}"
+  },
+  "content.selection-bar.bulk.disabling-waiting": {
+    "defaultMessage": "Вимкнення…"
+  },
+  "content.selection-bar.bulk.enabling": {
+    "defaultMessage": "Увімкнення ({progress}/{total})…"
+  },
+  "content.selection-bar.bulk.enabling-count": {
+    "defaultMessage": "Увімкнення: {count, number} {contentType}"
+  },
+  "content.selection-bar.bulk.enabling-waiting": {
+    "defaultMessage": "Увімкнення…"
+  },
+  "content.selection-bar.bulk.updating": {
+    "defaultMessage": "Оновлення ({progress}/{total})…"
+  },
+  "content.selection-bar.bulk.updating-count": {
+    "defaultMessage": "Оновлення: {count, number} {contentType}"
+  },
+  "content.selection-bar.bulk.updating-waiting": {
+    "defaultMessage": "Оновлення…"
+  },
+  "content.selection-bar.selected-count": {
+    "defaultMessage": "Вибрано {count, number} {contentType}"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "Вибрано {count, number}"
@@ -1005,22 +1053,22 @@
     "defaultMessage": "Вивантажити"
   },
   "creation-flow.modal.custom-setup.loader-version-type.latest": {
-    "defaultMessage": "Останнє"
+    "defaultMessage": "Остання"
   },
   "creation-flow.modal.custom-setup.loader-version-type.other": {
-    "defaultMessage": "Інше"
+    "defaultMessage": "Інша"
   },
   "creation-flow.modal.custom-setup.loader-version-type.stable": {
-    "defaultMessage": "Стабільно"
+    "defaultMessage": "Стабільна"
   },
   "creation-flow.modal.custom-setup.loader-version.label": {
-    "defaultMessage": "Завантажувач версій"
+    "defaultMessage": "Версія завантажувача"
   },
   "creation-flow.modal.custom-setup.loader-version.placeholder": {
-    "defaultMessage": "Вибрати завантажувач версій"
+    "defaultMessage": "Вибрати версію завантажувача"
   },
   "creation-flow.modal.custom-setup.loader-version.search-placeholder": {
-    "defaultMessage": "Знайти завантажувач версій…"
+    "defaultMessage": "Знайти версію завантажувача…"
   },
   "creation-flow.modal.custom-setup.loader.label": {
     "defaultMessage": "Завантажувач"
@@ -2217,7 +2265,7 @@
     "defaultMessage": "Оновленнями будуть лише випуски."
   },
   "hosting.settings.update-channel.select": {
-    "defaultMessage": "Оберіть канал оновлень"
+    "defaultMessage": "Виберіть канал оновлень"
   },
   "hosting.settings.warn-environment-changes.description": {
     "defaultMessage": "Просити підтвердження, перш ніж умикати вміст на непідтримуваному боці або вимикати його там, де він обовʼязковий."
@@ -3555,7 +3603,7 @@
     "defaultMessage": "<actor>{actor}</actor> надсилає вам запит на дружбу."
   },
   "notifications.instance-invite.body": {
-    "defaultMessage": "<actor>{actor}</actor> запрошує Вас до примірника <entity>{entity}</entity>."
+    "defaultMessage": "<actor>{actor}</actor> запрошує вас до примірника <entity>{entity}</entity>."
   },
   "notifications.instance-quarantined-member.body": {
     "defaultMessage": "Спільний примірник «<entity>{entity}</entity>» заблоковано модерацією Modrinth."
@@ -3582,7 +3630,7 @@
     "defaultMessage": "Огляд"
   },
   "notifications.server-invite.body": {
-    "defaultMessage": "<actor>{actor}</actor> запрошує Вас до керування сервером <entity>{entity}</entity>."
+    "defaultMessage": "<actor>{actor}</actor> запрошує вас до керування сервером <entity>{entity}</entity>."
   },
   "omorphia.component.badge.label.accepted": {
     "defaultMessage": "Прийнято"
@@ -4167,7 +4215,7 @@
     "defaultMessage": "Підтримувані середовища"
   },
   "project.about.compatibility.environments.client-and-server": {
-    "defaultMessage": "Клієнт та сервер"
+    "defaultMessage": "Клієнт і сервер"
   },
   "project.about.compatibility.environments.client-side": {
     "defaultMessage": "Клієнт"
@@ -4338,13 +4386,13 @@
     "defaultMessage": "Необхідно й на клієнті й на сервері."
   },
   "project.environment.client-and-server.title": {
-    "defaultMessage": "Сервер та клієнт, потрібно обидва"
+    "defaultMessage": "Клієнт і сервер, потрібно обидва"
   },
   "project.environment.client-only-server-optional.description": {
     "defaultMessage": "Більшість функцій працює на стороні клієнта, але встановлення на сервер покращує функціональність."
   },
   "project.environment.client-only-server-optional.title": {
-    "defaultMessage": "Сервер та клієнт, необов’язково на сервері"
+    "defaultMessage": "Клієнт і сервер, необов’язково на сервері"
   },
   "project.environment.client-only.description": {
     "defaultMessage": "Уся функціональність виконана на клієнтському боці, та сумісна зі стандартними серверами."
@@ -4731,7 +4779,7 @@
     "defaultMessage": "Текст"
   },
   "project.settings.disclosures.telemetry.consent-always-active": {
-    "defaultMessage": "Завжди активно"
+    "defaultMessage": "Завжди активна"
   },
   "project.settings.disclosures.telemetry.consent-opt-in": {
     "defaultMessage": "За згодою"
@@ -4902,7 +4950,7 @@
     "defaultMessage": "Канал"
   },
   "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} обрано"
+    "defaultMessage": "Вибрано {count, number}"
   },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Перемкнути фільтр на {filter}"
@@ -4995,10 +5043,10 @@
     "defaultMessage": "Убудована"
   },
   "search.filter.dependency_type.optional": {
-    "defaultMessage": "Опціонально"
+    "defaultMessage": "Необовʼязково"
   },
   "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Необовʼязкова чи вбудована"
+    "defaultMessage": "Необовʼязково чи вбудовано"
   },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Необхідно"
@@ -5007,7 +5055,7 @@
     "defaultMessage": "Обовʼязкова чи вбудована"
   },
   "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Необхідно чи опціонально"
+    "defaultMessage": "Необхідно чи необовʼязково"
   },
   "search.filter.dependent_project": {
     "defaultMessage": "Залежить від: {project}"
@@ -5106,7 +5154,7 @@
     "defaultMessage": "Платні функції"
   },
   "search.filter_type.advanced.disclosure.system_interactions": {
-    "defaultMessage": "Взаємодія із зовнішніми системами"
+    "defaultMessage": "Взаємодія із системою"
   },
   "search.filter_type.advanced.disclosure.telemetry": {
     "defaultMessage": "Телеметрія"
@@ -5998,6 +6046,9 @@
   },
   "servers.backups.deleted.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {Вибрано # резервну копію} few {Вибрано # резервні копії} many {Вибрано # резервних копій} other {Вибрано # резервної копії}}"
+  },
+  "servers.backups.deleted.bulk-bar.some-unrecoverable": {
+    "defaultMessage": "Лише {recoverable} з {count, plural, one {# вибраної резервної копії} few {# вибраних резервних копій} many {# вибраних резервних копій} other {# вибраної резервної копії}} можна відновити"
   },
   "servers.backups.deleted.column.created": {
     "defaultMessage": "Створено"
@@ -7119,7 +7170,7 @@
     "defaultMessage": "Інтервал резервного копіювання"
   },
   "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Оберіть, скільки комірок резервної копії з {limit} використовувати для ручних та автоматичних резервних копій."
+    "defaultMessage": "Виберіть, скільки комірок резервної копії з {limit} використовувати для ручних та автоматичних резервних копій."
   },
   "servers.settings.backups.manual-slots.title": {
     "defaultMessage": "Ручні комірки резервної копії"
@@ -7343,14 +7394,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Авторизовані застосунки"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5-денний пробний період} monthly {щомісяця} quarterly {щоквартально} yearly {щорічно} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Безплатно"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ податок"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Пробний сервер Medal"
+    "defaultMessage": "Modrinth Hosting — пробний період Medal"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Покупка на Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Скасовано"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Невдало"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Пробний період"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Сплачено"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "В обробці"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Повернення коштів"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Заплановано"
   },
   "settings.billing.title": {
     "defaultMessage": "Оплата й передплати"
@@ -7419,7 +7503,7 @@
     "defaultMessage": "Темна"
   },
   "settings.display.theme.description": {
-    "defaultMessage": "Оберіть бажану колірну тему для Modrinth App."
+    "defaultMessage": "Виберіть бажану колірну тему для Modrinth App."
   },
   "settings.display.theme.light": {
     "defaultMessage": "Світла"
@@ -7452,7 +7536,7 @@
     "defaultMessage": "Колірна тема"
   },
   "settings.feature-flags.title": {
-    "defaultMessage": "Спеціальні функції"
+    "defaultMessage": "Прапорці функцій"
   },
   "settings.form.group.optional": {
     "defaultMessage": "(необовʼязково)"
@@ -8667,3 +8751,4 @@
     "defaultMessage": "Тип"
   }
 }
+

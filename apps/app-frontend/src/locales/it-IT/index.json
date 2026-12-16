@@ -333,7 +333,7 @@
     "message": "Preparazione file…"
   },
   "app.download-manager.active": {
-    "message": "Attivi"
+    "message": "Attive"
   },
   "app.download-manager.attention": {
     "message": "Richiede attenzione"
@@ -348,13 +348,13 @@
     "message": "Annullamento installazione…"
   },
   "app.download-manager.clear-all": {
-    "message": "Rimuovi tutto"
+    "message": "Svuota"
   },
   "app.download-manager.clear-completed": {
-    "message": "Rimuovi i download completati"
+    "message": "Rimuovi le attività completate"
   },
   "app.download-manager.complete": {
-    "message": "Completati"
+    "message": "Completate"
   },
   "app.download-manager.duplicated-instance": {
     "message": "Istanza duplicata"
@@ -366,7 +366,7 @@
     "message": "Tempo residuo stimato per il download"
   },
   "app.download-manager.hide-tasks": {
-    "message": "Nascondi operazioni"
+    "message": "Nascondi attività"
   },
   "app.download-manager.imported-instance": {
     "message": "Istanza importata"
@@ -384,7 +384,7 @@
     "message": "Nuova istanza"
   },
   "app.download-manager.no-tasks": {
-    "message": "Nessuna operazione"
+    "message": "Nessuna attività"
   },
   "app.download-manager.pause": {
     "message": "Pausa installazione"
@@ -405,13 +405,13 @@
     "message": "Aggiornamento istanza condivisa"
   },
   "app.download-manager.show-tasks": {
-    "message": "Mostra operazioni"
+    "message": "Mostra attività"
   },
   "app.download-manager.tasks": {
-    "message": "Operazioni"
+    "message": "Attività"
   },
   "app.download-manager.title": {
-    "message": "Gestore di download"
+    "message": "Gestione download"
   },
   "app.error.copied-debug-info": {
     "message": "Copiati"
@@ -730,6 +730,24 @@
   },
   "app.instance.content.managed-content.shared-header": {
     "message": "Contenuti condivisi"
+  },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplica"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplica"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Personalizza"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Casuale"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Carica"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Nome"
   },
   "app.instance.modpack-already-installed.body": {
     "message": "Questo pacchetto di mod è già installato nell'istanza <bold>{instanceName}</bold>. Vuoi davvero duplicarlo?"
@@ -1242,7 +1260,7 @@
     "message": "Elimina"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Duplica istanza"
+    "message": "Duplica"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Nascondi dalla libreria"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Rimuovi dal gruppo"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Impostazioni"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Mostra nella libreria"
@@ -4257,7 +4278,7 @@
     "message": "Le istanze bloccate non possono essere duplicate."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplica istanza"
+    "message": "Duplica"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Crea una copia di questa istanza, compresi mondi, file di configurazione, mod, ecc."

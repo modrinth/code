@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Modrinth에 게시되지 않은 파일은 검증되지 않았습니다."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "샌드박스에서 실행 및 설치"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "서버의 일부 콘텐츠를 분석할 수 없었으며, 이번 변경 사항의 영향을 받을 수 있습니다."
   },
@@ -2227,6 +2230,12 @@
   },
   "hosting.save-banner.saved": {
     "defaultMessage": "저장됨"
+  },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "서버 시작 후 충돌이 발생하면 자동으로 다시 시작합니다."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "충돌 시 다시 시작"
   },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "Minecraft 사용 방침에 따라 서버 MOTD에는 욕설을 포함할 수 없습니다. 감지됨: \"{value}\"."
@@ -4442,6 +4451,33 @@
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} {count, plural, one {팔로워} other {팔로워}}"
   },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} 프로젝트가 다섯 개의 후보 중 하나로 선정되었습니다. 지금 여러분의 투표가 필요합니다!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "최고의 사용자 창작물"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, other {#일 남음}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "더 게임 어워드 {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "투표 세부 정보 숨기기"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "{category} 부문 후보"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "공식 후보"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "더 게임 어워드에서 투표하기"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "지금 투표하기"
+  },
   "project.license.error": {
     "defaultMessage": "라이선스 텍스트를 가져올 수 없습니다."
   },
@@ -5072,6 +5108,9 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "검색 초기화"
   },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "검색 결과 없음"
+  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "검색..."
   },
@@ -5335,6 +5374,9 @@
   },
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "포트 할당 삭제"
+  },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "충돌 후 서버가 자동으로 다시 시작됨"
   },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "서버 생성"
@@ -5731,6 +5773,9 @@
   },
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "포트 할당 <port></port> 제거함"
+  },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "충돌 후 서버가 자동으로 다시 시작됨"
   },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "서버를 생성했습니다"
@@ -7349,14 +7394,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "승인된 앱"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5일 무료 체험} monthly {월간} quarterly {분기별} yearly {연간} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "무료"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ 세금"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal 서버 체험"
+    "defaultMessage": "Modrinth Hosting - Medal 무료 체험"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth 구매"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "취소됨"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "실패"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "무료 체험"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "결제 완료"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "처리 중"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "환불"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "예정됨"
   },
   "settings.billing.title": {
     "defaultMessage": "결제 및 구독"
@@ -8306,6 +8384,18 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "모두 닫기"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "샌드박스는 Minecraft를 격리하여 모드의 접근을 시스템 파일, .minecraft 및 아래에서 허용된 항목으로 제한합니다. 모드에 필요한 접근을 샌드박스가 차단하면 일부 모드가 작동하지 않을 수 있습니다."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "자세히 알아보기"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "샌드박스로 모드 접근 제한"
+  },
+  "unknown-file-warning-modal.dont-install": {
+    "defaultMessage": "설치 안 함"
+  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "이 경고를 다시 표시하지 않음"
   },
@@ -8332,6 +8422,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Modrinth에 게시되지 않은 파일은 검증되지 않았습니다."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "샌드박스에서 실행 및 설치"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "인식되지 않는 파일"
