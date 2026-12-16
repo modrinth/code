@@ -76,6 +76,7 @@ import { useRouteLoading } from '@/app/runtime/use-route-loading'
 import { useSharedInstanceLockSync } from '@/app/runtime/use-shared-instance-lock-sync'
 import RouteScope from '@/app/shell/RouteScope.vue'
 import AppSidebar from '@/app/shell/sidebar/index.vue'
+import { useSidebarSize } from '@/app/shell/sidebar/sidebar-size'
 import AppTitleBar from '@/app/shell/title-bar/index.vue'
 import { trackExternalFileDownload } from '@/components/ui/download-manager/external-file-downloads'
 import ErrorModal from '@/components/ui/ErrorModal.vue'
@@ -239,7 +240,8 @@ async function handleFullscreenChange() {
 }
 
 const APP_LEFT_NAV_WIDTH = '4rem'
-const APP_SIDEBAR_WIDTH = 300
+const { width: sidebarWidth, animatedWidth: animatedSidebarWidth } = useSidebarSize()
+const sidebarWidthPx = computed(() => `${animatedSidebarWidth.value}px`)
 const INTERCOM_BUBBLE_DEFAULT_PADDING = 20
 const credentials = ref()
 const storedModrinthAccounts = ref([])
@@ -280,7 +282,7 @@ const hostingIntercom = useHostingIntercom({
 	identityKey: hostingIntercomIdentityKey,
 	horizontalPadding: computed(() =>
 		sidebarVisible.value
-			? APP_SIDEBAR_WIDTH + INTERCOM_BUBBLE_DEFAULT_PADDING
+			? sidebarWidth.value + INTERCOM_BUBBLE_DEFAULT_PADDING
 			: INTERCOM_BUBBLE_DEFAULT_PADDING,
 	),
 })
@@ -356,7 +358,7 @@ providePageContext({
 	adConsentAvailable,
 	floatingActionBarOffsets: {
 		left: ref(APP_LEFT_NAV_WIDTH),
-		right: computed(() => (sidebarVisible.value ? `${APP_SIDEBAR_WIDTH}px` : '0px')),
+		right: computed(() => (sidebarVisible.value ? sidebarWidthPx.value : '0px')),
 	},
 	intercomBubble: hostingIntercom.intercomBubble,
 	featureFlags: {
@@ -1997,6 +1999,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		v-if="stateInitialized"
 		class="app-grid-layout relative"
 		:class="{ 'disable-advanced-rendering': !appTheme.advancedRendering }"
+		:style="{ '--right-bar-width': sidebarWidthPx }"
 	>
 		<Transition name="fade">
 			<div
@@ -2189,6 +2192,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			'sidebar-enabled': sidebarVisible,
 			'disable-advanced-rendering': !appTheme.advancedRendering,
 		}"
+		:style="{ '--right-bar-width': sidebarWidthPx }"
 	>
 		<div class="app-viewport flex-grow router-view">
 			<SurveyPopup />
@@ -2317,7 +2321,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 .app-contents {
 	--top-bar-height: 3rem;
 	--left-bar-width: 4rem;
-	--right-bar-width: 300px;
 }
 
 .app-grid-layout {
@@ -2362,7 +2365,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	/* transition: grid-template-columns 0.4s ease-in-out; */
 
 	&.sidebar-enabled {
-		grid-template-columns: 1fr 300px;
+		grid-template-columns: 1fr var(--right-bar-width);
 	}
 }
 

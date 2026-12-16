@@ -1,30 +1,32 @@
 <template>
 	<div class="wrapper relative mb-3 flex w-full justify-center rounded-2xl">
 		<AutoLink
+			ref="placeholder"
 			:to="currentAd.link"
 			:aria-label="currentAd.description"
-			class="card-surface flex max-h-[250px] min-h-[250px] min-w-[300px] max-w-[300px] flex-col gap-4 rounded-[inherit]"
+			class="card-surface flex max-h-[var(--ad-slot-height,250px)] min-h-[var(--ad-slot-height,250px)] min-w-[var(--ad-slot-width,300px)] max-w-[var(--ad-slot-width,300px)] flex-col gap-4 overflow-hidden rounded-[inherit] transition-[min-width,max-width,min-height,max-height] duration-200 ease-in-out motion-reduce:transition-none"
 		>
 			<img
 				:src="currentAd.light"
 				aria-hidden="true"
 				:alt="currentAd.description"
-				class="light-image hidden rounded-[inherit]"
+				class="light-image hidden h-full w-full object-cover"
 			/>
 			<img
 				:src="currentAd.dark"
 				aria-hidden="true"
 				:alt="currentAd.description"
-				class="dark-image rounded-[inherit]"
+				class="dark-image h-full w-full object-cover"
 			/>
 		</AutoLink>
 		<div class="card-surface absolute top-0 flex items-center justify-center overflow-hidden">
-			<div id="modrinth-rail-1" />
+			<div :id="AD_DIV_ID" />
 		</div>
 	</div>
 </template>
 <script setup>
 import { AutoLink } from '@modrinth/ui'
+import { useDebounceFn, useElementSize } from '@vueuse/core'
 
 useHead({
 	script: [
@@ -66,6 +68,48 @@ const AD_PRESETS = {
 
 const currentAd = computed(() => AD_PRESETS['modrinth-hosting'])
 
+const AD_DIV_ID = 'modrinth-rail-1'
+const AD_SLOT = 'pb-slot-square-2'
+const LARGE_AD_SLOT = 'pb-slot-square-large'
+const LARGE_AD_WIDTH = 336
+
+const placeholder = ref(null)
+const { width: placeholderWidth } = useElementSize(placeholder, undefined, { box: 'border-box' })
+const adSlot = computed(() => {
+	if (placeholderWidth.value === 0) return null
+	return placeholderWidth.value >= LARGE_AD_WIDTH ? LARGE_AD_SLOT : AD_SLOT
+})
+
+let loadedAdSlot = null
+
+function loadAdSlot() {
+	const slot = adSlot.value
+	if (!slot || slot === loadedAdSlot) return
+
+	const previousSlot = loadedAdSlot
+	loadedAdSlot = slot
+
+	window.tude.cmd.push(function () {
+		if (previousSlot) {
+			window.tude.destroyAds([AD_DIV_ID], false)
+		}
+
+		window.tude.refreshAdsViaDivMappings([
+			{
+				divId: AD_DIV_ID,
+				baseDivId: slot,
+				targeting: {
+					location: 'web',
+				},
+			},
+		])
+	})
+}
+
+const loadAdSlotDebounced = useDebounceFn(loadAdSlot, 1000)
+
+watch(adSlot, () => (loadedAdSlot ? loadAdSlotDebounced() : loadAdSlot()))
+
 onMounted(() => {
 	window.tude = window.tude || { cmd: [] }
 	window.Raven = window.Raven || { cmd: [] }
@@ -76,17 +120,7 @@ onMounted(() => {
 		})
 	})
 
-	tude.cmd.push(function () {
-		tude.refreshAdsViaDivMappings([
-			{
-				divId: 'modrinth-rail-1',
-				baseDivId: 'pb-slot-square-2',
-				targeting: {
-					location: 'web',
-				},
-			},
-		])
-	})
+	loadAdSlot()
 })
 </script>
 <style>

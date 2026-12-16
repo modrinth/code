@@ -2,8 +2,9 @@
 import { ArrowBigUpDashIcon } from '@modrinth/assets'
 import { defineMessages, useVIntl } from '@modrinth/ui'
 import { useResizeObserver } from '@vueuse/core'
-import { onMounted, onScopeDispose, ref } from 'vue'
+import { onMounted, onScopeDispose, ref, watch } from 'vue'
 
+import { useSidebarSize } from '@/app/shell/sidebar/sidebar-size'
 import { init_ads_window } from '@/helpers/ads.js'
 
 const { formatMessage } = useVIntl()
@@ -13,6 +14,7 @@ const messages = defineMessages({
 		defaultMessage: 'Upgrade to Modrinth+',
 	},
 })
+const { adSize } = useSidebarSize()
 const adsWrapper = ref<HTMLElement | null>(null)
 const upgradeLink = ref<HTMLElement | null>(null)
 const emit = defineEmits<{
@@ -46,6 +48,8 @@ onScopeDispose(() => {
 	devicePixelRatioWatcher?.removeEventListener('change', updateAdPosition)
 })
 
+watch(adSize, updateAdPosition)
+
 function updateAdPosition() {
 	if (adsWrapper.value) {
 		init_ads_window()
@@ -58,7 +62,7 @@ function updateAdPosition() {
 	<a
 		ref="upgradeLink"
 		href="https://modrinth.plus?app"
-		class="absolute bottom-[250px] w-full flex justify-center items-center gap-1 px-4 py-3 text-purple font-medium hover:underline z-10"
+		class="absolute bottom-[calc(var(--right-bar-width)*5/6)] w-full flex justify-center items-center gap-1 px-4 py-3 text-purple font-medium hover:underline z-10"
 		target="_blank"
 	>
 		<ArrowBigUpDashIcon class="text-2xl" />
@@ -71,7 +75,7 @@ function updateAdPosition() {
 		<a
 			href="https://modrinth.com/hosting?from=app-placeholder"
 			target="_blank"
-			class="flex max-h-[250px] min-h-[250px] min-w-[300px] max-w-[300px] flex-col gap-4 rounded-[inherit]"
+			class="flex aspect-[6/5] w-[--right-bar-width] shrink-0 flex-col gap-4 rounded-[inherit]"
 		>
 			<img
 				src="https://cdn.modrinth.com/hosting-oct-26-light.webp"

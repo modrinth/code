@@ -254,6 +254,13 @@ export function tooltipPanelLeave() {
 	}
 }
 
+export function tooltipReferenceHidden(el: HTMLElement) {
+	if (activeTooltip.value.reference !== el || sources.get(el)?.pinned) {
+		return
+	}
+	dismissTooltip()
+}
+
 export function dismissTooltip() {
 	stopShow()
 	stopHide()

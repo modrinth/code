@@ -117,6 +117,7 @@ pub enum FeatureFlag {
     LocalhostSignIn,
     AppZoom,
     UseLocalYoutubeEmbeds,
+    LargeAdSlot,
 }
 
 impl Settings {

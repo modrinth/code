@@ -18,11 +18,32 @@ pub struct AdsState {
     pub last_click: Option<Instant>,
     pub malicious_origins: HashSet<String>,
     pub pending_debug_state: Option<oneshot::Sender<serde_json::Value>>,
+    pub size: AdSize,
+    pub size_reload_generation: u64,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AdSize {
+    #[default]
+    Small,
+    Large,
+}
+
+impl AdSize {
+    fn dimensions(self) -> (f32, f32) {
+        match self {
+            AdSize::Small => (300.0, 250.0),
+            AdSize::Large => (336.0, 280.0),
+        }
+    }
 }
 
 const AD_LINK: &str = "https://modrinth.com/wrapper/app-ads-cookie";
 const APP_TITLE_BAR_HEIGHT: f32 = 48.0;
 const ADS_DEBUG_STATE_TIMEOUT: Duration = Duration::from_secs(3);
+#[cfg(not(target_os = "linux"))]
+const ADS_SIZE_RELOAD_DELAY: Duration = Duration::from_secs(1);
 #[cfg(any(windows, target_os = "macos"))]
 pub(super) const OCCLUDED_AREA_THRESHOLD: f64 = 0.5;
 
@@ -282,6 +303,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                 last_click: None,
                 malicious_origins: HashSet::new(),
                 pending_debug_state: None,
+                size: AdSize::default(),
+                size_reload_generation: 0,
             }));
 
             // We refresh the ads window periodically to mitigate memory leak issues.
@@ -379,11 +402,13 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 fn get_webview_position<R: Runtime>(
     app: &tauri::AppHandle<R>,
     dpr: f32,
+    ad_size: AdSize,
 ) -> crate::api::Result<(PhysicalPosition<f32>, PhysicalSize<f32>)> {
     let main_window = app.get_window("main").unwrap();
 
-    let width = 300.0 * dpr;
-    let height = 250.0 * dpr;
+    let (ad_width, ad_height) = ad_size.dimensions();
+    let width = ad_width * dpr;
+    let height = ad_height * dpr;
 
     let main_window_size = main_window.outer_size()?;
     let x = (main_window_size.width as f32) - width;
@@ -445,7 +470,7 @@ fn sync_ads_webview_visibility<R: Runtime>(
         let (position, size) = if state.consent_overlay_shown {
             get_overlay_webview_position(app)?
         } else {
-            get_webview_position(app, dpr)?
+            get_webview_position(app, dpr, state.size)?
         };
 
         let is_minimized = app
@@ -477,6 +502,7 @@ pub async fn init_ads_window<R: Runtime>(
     app: tauri::AppHandle<R>,
     dpr: f32,
     override_shown: bool,
+    size: AdSize,
 ) -> crate::api::Result<()> {
     use tauri::WebviewUrl;
 
@@ -487,10 +513,17 @@ pub async fn init_ads_window<R: Runtime>(
         state.shown = true;
     }
 
+    let size_changed = state.size != size;
+    state.size = size;
+
+    if size_changed && app.webviews().contains_key("ads-window") {
+        schedule_ads_size_reload(&app, &mut state);
+    }
+
     let layout = if state.consent_overlay_shown {
         get_overlay_webview_position(&app)
     } else {
-        get_webview_position(&app, dpr)
+        get_webview_position(&app, dpr, size)
     };
 
     if let Ok((position, size)) = layout {
@@ -687,6 +720,33 @@ pub async fn init_ads_window<R: Runtime>(
 #[tauri::command]
 #[cfg(target_os = "linux")]
 pub async fn init_ads_window() {}
+
+#[cfg(not(target_os = "linux"))]
+fn schedule_ads_size_reload<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &mut AdsState,
+) {
+    state.size_reload_generation = state.size_reload_generation.wrapping_add(1);
+    let generation = state.size_reload_generation;
+    let app = app.clone();
+
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(ADS_SIZE_RELOAD_DELAY).await;
+
+        let should_reload = {
+            let state = app.state::<RwLock<AdsState>>();
+            let state = state.read().await;
+            state.size_reload_generation == generation
+                && !state.consent_required
+                && !state.consent_overlay_shown
+        };
+
+        if should_reload && let Some(webview) = app.webviews().get("ads-window")
+        {
+            webview.navigate(AD_LINK.parse().unwrap()).ok();
+        }
+    });
+}
 
 #[tauri::command]
 pub async fn update_ads_window_hold<R: Runtime>(

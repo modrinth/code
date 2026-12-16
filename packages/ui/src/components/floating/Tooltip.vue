@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { arrow, autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue'
+import { arrow, autoUpdate, flip, hide, offset, shift, useFloating } from '@floating-ui/vue'
 import {
 	computed,
 	defineComponent,
@@ -21,6 +21,7 @@ import {
 	tooltipPanelEnter,
 	tooltipPanelLeave,
 	type TooltipPlacement,
+	tooltipReferenceHidden,
 	unbindTooltipSource,
 } from '../../providers/tooltip'
 
@@ -90,7 +91,15 @@ const { floatingStyles, middlewareData, placement, update } = useFloating(refere
 	transform: false,
 	whileElementsMounted: autoUpdate,
 	open: isOpen,
-	middleware: [offset(8), flip(), shift({ padding: 8 }), arrow({ element: arrowEl })],
+	middleware: [offset(8), flip(), shift({ padding: 8 }), arrow({ element: arrowEl }), hide()],
+})
+
+const referenceHidden = computed(() => !!middlewareData.value.hide?.referenceHidden)
+
+watch(referenceHidden, (hidden) => {
+	if (hidden && isOpen.value && referenceEl.value) {
+		tooltipReferenceHidden(referenceEl.value)
+	}
 })
 
 watch(
@@ -275,7 +284,7 @@ function onFocusOut(event: FocusEvent) {
 					!interactive && 'pointer-events-none',
 					panelClass,
 				]"
-				:style="[floatingStyles, { transformOrigin }]"
+				:style="[floatingStyles, { transformOrigin }, referenceHidden && { visibility: 'hidden' }]"
 				@mouseenter="tooltipPanelEnter"
 				@mouseleave="tooltipPanelLeave"
 			>

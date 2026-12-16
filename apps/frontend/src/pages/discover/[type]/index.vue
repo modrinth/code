@@ -86,6 +86,7 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, undefined, {
 	box: 'border-box',
 })
+const sidebarReservedHeight = ref(0)
 </script>
 <template>
 	<Teleport v-if="flags.searchBackground" to="#absolute-background-teleport">
@@ -123,15 +124,31 @@ const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, u
 	<BrowsePageLayout
 		:stacked="!isServerContext"
 		:sidebar-side="cosmetics.rightSearchLayout ? 'right' : 'left'"
-		:class="{ 'mt-6 sm:mt-0': !target }"
+		class="lg:gap-x-6"
+		:class="{
+			'mt-6 sm:mt-0': !target,
+			'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--browse-sidebar-width:21rem]':
+				flags.largeAdSlot && !auth.user && !target,
+		}"
 		:style="{ '--browse-sidebar-top': `${installHeaderHeight}px` }"
 	>
 		<template #sidebar>
-			<SiteBrowseSidebar v-model:menu-open="filtersMenuOpen" :locked-by="target?.name">
+			<SiteBrowseSidebar
+				v-model:menu-open="filtersMenuOpen"
+				v-model:reserved-height="sidebarReservedHeight"
+				:locked-by="target?.name"
+			>
 				<template #prepend>
 					<AdPlaceholder v-if="!auth.user && !target" />
 				</template>
 			</SiteBrowseSidebar>
+		</template>
+		<template #after>
+			<div
+				aria-hidden="true"
+				class="hidden shrink-0 lg:block"
+				:style="{ height: `${sidebarReservedHeight}px` }"
+			/>
 		</template>
 	</BrowsePageLayout>
 
