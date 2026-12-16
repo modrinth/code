@@ -615,7 +615,7 @@ async function prepareQueue(
 	const next = await findNextEligibleQueueProject(
 		client,
 		moderationQueue,
-		projectId ? [projectId] : candidates,
+		candidates,
 		true,
 		skipProcessed,
 	)
