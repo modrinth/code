@@ -479,8 +479,14 @@
   "content.confirm-environment.required-admonition-title": {
     "defaultMessage": "這裡需要此內容"
   },
+  "content.confirm-environment.server-body": {
+    "defaultMessage": "{project} 並非設計用於在伺服器上執行。啟用它可能會導致錯誤或使你的伺服器無法啟動。"
+  },
   "content.confirm-environment.server-title": {
     "defaultMessage": "要啟用你的伺服器嗎？"
+  },
+  "content.confirm-environment.singleplayer-body": {
+    "defaultMessage": "{project} 僅適用於單人遊戲。在你的伺服器上啟用它可能會導致錯誤或使你的伺服器無法啟動。"
   },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {降級} other {更新}}可能會導致相容性問題。你額外新增至模組包的模組或內容將保留，但可能與新版本不相容。"
@@ -635,8 +641,14 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "已更新 {count} 個"
   },
+  "content.enabled-for.description": {
+    "defaultMessage": "選擇要啟用此內容的位置。使用「操作」切換開關以完全啟用或停用它。"
+  },
   "content.enabled-for.label": {
     "defaultMessage": "啟用對象"
+  },
+  "content.enabled-for.not-supported-here": {
+    "defaultMessage": "此內容並非設計為在此處啟用。"
   },
   "content.enabled-for.player": {
     "defaultMessage": "玩家"
@@ -644,8 +656,14 @@
   "content.enabled-for.player-only-filter": {
     "defaultMessage": "僅玩家"
   },
+  "content.enabled-for.player-tooltip": {
+    "defaultMessage": "將此內容包含在玩家下載的共用實例或 .mrpack 中。"
+  },
   "content.enabled-for.please-wait": {
     "defaultMessage": "請稍候"
+  },
+  "content.enabled-for.required-here": {
+    "defaultMessage": "此內容需要在此處啟用才能正常運作。"
   },
   "content.enabled-for.server": {
     "defaultMessage": "伺服器"
@@ -941,11 +959,20 @@
   "creation-flow.curseforge.description": {
     "defaultMessage": "使用 Modrinth 上未提供的模組包。"
   },
+  "creation-flow.curseforge.file-description": {
+    "defaultMessage": "你需要一般的模組包檔案；如果我們找不到伺服器包，你也可以在之後選擇性新增。"
+  },
   "creation-flow.curseforge.file-label": {
     "defaultMessage": "CurseForge 模組包檔案"
   },
+  "creation-flow.curseforge.ftb-installer": {
+    "defaultMessage": "此版本隨附 FTB 的伺服器安裝程式，我們將使用它來設定伺服器。"
+  },
   "creation-flow.curseforge.invalid-link": {
     "defaultMessage": "請輸入 CurseForge Minecraft 模組包或模組包版本連結。"
+  },
+  "creation-flow.curseforge.link-description": {
+    "defaultMessage": "你可以使用指向模組包或特定模組包版本的連結。"
   },
   "creation-flow.curseforge.link-label": {
     "defaultMessage": "CurseForge 模組包連結"
@@ -970,6 +997,21 @@
   },
   "creation-flow.curseforge.selected-file-label": {
     "defaultMessage": "模組包檔案"
+  },
+  "creation-flow.curseforge.server-pack-available": {
+    "defaultMessage": "此版本有可用的伺服器包。我們將在伺服器上安裝 {filename}。"
+  },
+  "creation-flow.curseforge.server-pack-closest": {
+    "defaultMessage": "此版本沒有可用的伺服器包。最接近且附有伺服器包的版本為 <link>{version}</link>。"
+  },
+  "creation-flow.curseforge.server-pack-description": {
+    "defaultMessage": "你可以選擇性新增伺服器包，以便更輕鬆地確定需要在伺服器上安裝哪些內容。"
+  },
+  "creation-flow.curseforge.server-pack-label": {
+    "defaultMessage": "伺服器包 <optional>（選填）</optional>"
+  },
+  "creation-flow.curseforge.server-pack-none": {
+    "defaultMessage": "我們找不到此專案任何版本的伺服器包。建議選擇其他模組包或手動上傳伺服器包。"
   },
   "creation-flow.curseforge.title": {
     "defaultMessage": "上傳 CurseForge 模組包"
@@ -1907,6 +1949,9 @@
   "files.validation.name-required": {
     "defaultMessage": "名稱為必填項目"
   },
+  "files.zip-url-modal.backup-name": {
+    "defaultMessage": "透過 .zip 網址上傳前"
+  },
   "files.zip-url-modal.error-url-invalid": {
     "defaultMessage": "網址必須有效"
   },
@@ -2069,11 +2114,23 @@
   "header.category.resolutions": {
     "defaultMessage": "解析度"
   },
+  "hosting.content.enabled-for.client-only-on-server-warning": {
+    "defaultMessage": "此僅限用戶端的內容已在伺服器上啟用，可能會導致伺服器無法啟動。"
+  },
+  "hosting.content.enabled-for.compatibility-unknown-warning": {
+    "defaultMessage": "我們無法確定此內容是適用於伺服器、玩家，還是兩者皆適用。"
+  },
   "hosting.content.enabled-for.resource-pack-lock": {
     "defaultMessage": "資源包只能由玩家啟用。"
   },
+  "hosting.content.enabled-for.server-only-for-players-warning": {
+    "defaultMessage": "此僅限伺服器的內容已包含在玩家端中，可能會在玩家啟動遊戲時造成問題。"
+  },
   "hosting.content.enabled-for.shader-lock": {
     "defaultMessage": "光影包只能由玩家啟用。"
+  },
+  "hosting.content.enabled-for.singleplayer-only-on-server-warning": {
+    "defaultMessage": "此僅限單人遊戲的內容已在伺服器上啟用，可能會導致伺服器無法啟動。"
   },
   "hosting.content.failed-to-bulk-delete": {
     "defaultMessage": "無法刪除內容"
@@ -2092,6 +2149,9 @@
   },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "無法移除內容"
+  },
+  "hosting.content.failed-to-set-enabled-for": {
+    "defaultMessage": "無法變更 {name} 的啟用位置"
   },
   "hosting.content.failed-to-toggle": {
     "defaultMessage": "無法啟用或停用 {name}"
@@ -2140,6 +2200,9 @@
   },
   "hosting.loader.reset-server": {
     "defaultMessage": "重設伺服器"
+  },
+  "hosting.loader.reset-server-description": {
+    "defaultMessage": "移除伺服器上的所有資料，包括你的世界、模組和設定檔。備份將會保留且可還原。受邀玩家仍會保留其存取權限。"
   },
   "hosting.loader.reset-to-onboarding-button": {
     "defaultMessage": "重設為初始設定"
@@ -2197,6 +2260,12 @@
   },
   "hosting.settings.update-channel.select": {
     "defaultMessage": "選擇更新通道"
+  },
+  "hosting.settings.warn-environment-changes.description": {
+    "defaultMessage": "在不受支援的一端啟用內容，或在必要的一端停用內容前要求確認。"
+  },
+  "hosting.settings.warn-environment-changes.title": {
+    "defaultMessage": "針對不相容或必要的內容發出警告"
   },
   "hosting.specs.burst": {
     "defaultMessage": "最高可爆發至 {cpus} 個 CPU"
@@ -2410,6 +2479,9 @@
   },
   "installation-settings.platform-lock-tooltip": {
     "defaultMessage": "你需要重設伺服器才能切換載入器。"
+  },
+  "installation-settings.reinstall-modpack.description": {
+    "defaultMessage": "重新安裝模組包會將 {type} 內容重設為原始狀態，並移除你新增的任何模組或內容。"
   },
   "installation-settings.reinstall-modpack.title": {
     "defaultMessage": "重新安裝模組包"
@@ -2741,6 +2813,9 @@
   "instance.settings.sharing.active-invites.uses": {
     "defaultMessage": "使用次數"
   },
+  "instance.settings.sharing.revoke-invite.admonition-body": {
+    "defaultMessage": "邀請連結 <monospace>{code}</monospace> 將立即失效。已經加入的人仍會保留存取權限。"
+  },
   "instance.settings.sharing.revoke-invite.admonition-header": {
     "defaultMessage": "這項動作無法復原"
   },
@@ -2762,6 +2837,12 @@
   "instance.shared-instance.publish-review.file-type-not-allowed": {
     "defaultMessage": "不允許推送這個檔案類型。"
   },
+  "instance.shared-instance.publish-review.files-description": {
+    "defaultMessage": "除了偵測到的變更之外，你也可以一併包含個別檔案。請選取你想要發布的任何其他檔案。"
+  },
+  "instance.shared-instance.publish-review.files-error": {
+    "defaultMessage": "無法載入可共用的檔案。"
+  },
   "instance.shared-instance.publish-review.files-tab": {
     "defaultMessage": "檔案"
   },
@@ -2780,8 +2861,14 @@
   "instance.shared-instance.publish-review.push-and-restart-button": {
     "defaultMessage": "推送並重新啟動"
   },
+  "instance.shared-instance.publish-review.push-only-button": {
+    "defaultMessage": "僅推送更新"
+  },
   "instance.shared-instance.publish-review.removed-label": {
     "defaultMessage": "已移除"
+  },
+  "instance.shared-instance.publish-review.restart-warning": {
+    "defaultMessage": "這些變更需要重新啟動伺服器才能生效。"
   },
   "instance.shared-instance.publish-review.storage-over-limit": {
     "defaultMessage": "檔案大小超出限制 {size}。請取消選取部分檔案以推送更新。"
@@ -2969,6 +3056,12 @@
   "label.changes-saved": {
     "defaultMessage": "變更已儲存"
   },
+  "label.client-only-dependency-on-server-warning": {
+    "defaultMessage": "此僅限用戶端的模組已作為相依性安裝在伺服器上，可能會導致伺服器無法啟動。"
+  },
+  "label.client-only-mod-on-server-warning": {
+    "defaultMessage": "此僅限用戶端的模組已安裝在伺服器上，可能會導致伺服器無法啟動。"
+  },
   "label.collections": {
     "defaultMessage": "收藏"
   },
@@ -3127,6 +3220,9 @@
   },
   "label.rename-failed": {
     "defaultMessage": "重新命名失敗"
+  },
+  "label.requires-client-only-dependency-warning": {
+    "defaultMessage": "此模組需要僅限用戶端的相依性，可能會導致伺服器無法啟動。"
   },
   "label.rewards-program-terms-agreement": {
     "defaultMessage": "我同意《<terms-link>獎勵計畫條款</terms-link>》"
@@ -5144,8 +5240,20 @@
   "search.server_content_type.vanilla": {
     "defaultMessage": "原版"
   },
+  "server.settings.sharing.invites-error": {
+    "defaultMessage": "無法載入有效的邀請"
+  },
+  "server.settings.sharing.not-shared": {
+    "defaultMessage": "此世界尚未共用。請在「遊玩」頁面使用「遊玩伺服器」或「邀請玩家」來發布其內容。"
+  },
   "server.settings.sharing.retry": {
     "defaultMessage": "重試"
+  },
+  "server.settings.sharing.unpublish-confirmation": {
+    "defaultMessage": "這將會刪除共用實例並停用其邀請連結。玩家將停止接收共用內容更新。你的伺服器及其內容仍會保留。"
+  },
+  "server.settings.sharing.unpublish-description": {
+    "defaultMessage": "從 Modrinth 移除此伺服器的共用實例，並停止向玩家發送內容更新。你的伺服器及其內容不會受到影響。"
   },
   "servers.access-page.activity-log-filter.action-group.backups": {
     "defaultMessage": "備份"
@@ -5185,6 +5293,15 @@
   },
   "servers.access-page.activity-log-filter.action.addon-enabled": {
     "defaultMessage": "已啟用內容"
+  },
+  "servers.access-page.activity-log-filter.action.addon-player-enabled": {
+    "defaultMessage": "已變更玩家內容啟用狀態"
+  },
+  "servers.access-page.activity-log-filter.action.addon-server-enabled": {
+    "defaultMessage": "已變更伺服器內容啟用狀態"
+  },
+  "servers.access-page.activity-log-filter.action.addon-side-toggle-locked": {
+    "defaultMessage": "已變更內容端切換鎖定狀態"
   },
   "servers.access-page.activity-log-filter.action.addon-updated": {
     "defaultMessage": "已更新內容"
@@ -5471,8 +5588,14 @@
   "servers.admonitions.background-task-running": {
     "defaultMessage": "背景工作執行中"
   },
+  "servers.admonitions.curseforge-files.body": {
+    "defaultMessage": "我們無法確定模組包中的 {count, plural, one {# 個檔案} other {# 個檔案}} 應該安裝在何處，因此我們已同時為伺服器和玩家啟用它們。請檢查這些檔案，因為不屬於伺服器的檔案可能會導致伺服器無法啟動。"
+  },
   "servers.admonitions.curseforge-files.review": {
     "defaultMessage": "檢視檔案"
+  },
+  "servers.admonitions.curseforge-files.title": {
+    "defaultMessage": "檢查這些檔案應安裝的位置"
   },
   "servers.audit-log.actor.support": {
     "defaultMessage": "客服"
@@ -5518,6 +5641,24 @@
   },
   "servers.audit-log.event.addon-enabled": {
     "defaultMessage": "已啟用內容 <content></content>"
+  },
+  "servers.audit-log.event.addon-player-disabled": {
+    "defaultMessage": "已為玩家停用 <files></files>"
+  },
+  "servers.audit-log.event.addon-player-enabled": {
+    "defaultMessage": "已為玩家啟用 <files></files>"
+  },
+  "servers.audit-log.event.addon-server-disabled": {
+    "defaultMessage": "已在伺服器上停用 <files></files>"
+  },
+  "servers.audit-log.event.addon-server-enabled": {
+    "defaultMessage": "已在伺服器上啟用 <files></files>"
+  },
+  "servers.audit-log.event.addon-side-locked": {
+    "defaultMessage": "已鎖定 <files></files> 的端點切換"
+  },
+  "servers.audit-log.event.addon-side-unlocked": {
+    "defaultMessage": "已解鎖 <files></files> 的端點切換"
   },
   "servers.audit-log.event.addon-updated": {
     "defaultMessage": "已更新內容 <content></content>"
@@ -5681,6 +5822,12 @@
   "servers.audit-log.event.server-restarted": {
     "defaultMessage": "已重新啟動伺服器"
   },
+  "servers.audit-log.event.server-resuspended": {
+    "defaultMessage": "已提前結束解除停權，伺服器再次被停權"
+  },
+  "servers.audit-log.event.server-resuspended-expired": {
+    "defaultMessage": "解除停權已過期，伺服器再次被停權"
+  },
   "servers.audit-log.event.server-started": {
     "defaultMessage": "已啟動伺服器"
   },
@@ -5735,6 +5882,9 @@
   "servers.audit-log.event.user-removed": {
     "defaultMessage": "已撤銷 <target-user></target-user> 的存取權"
   },
+  "servers.audit-log.event.world-data-reset": {
+    "defaultMessage": "重設世界資料"
+  },
   "servers.audit-log.scope.server": {
     "defaultMessage": "伺服器"
   },
@@ -5780,8 +5930,44 @@
   "servers.backups.admonition.fallback-name": {
     "defaultMessage": "你的備份"
   },
+  "servers.backups.admonition.migration-backing-up.description": {
+    "defaultMessage": "正在建立伺服器備份以確保你的資料安全。"
+  },
+  "servers.backups.admonition.migration-backing-up.title": {
+    "defaultMessage": "正在備份你的伺服器"
+  },
+  "servers.backups.admonition.migration-backup-failed.description": {
+    "defaultMessage": "建立 {backupName} 時發生錯誤，因此你的內容未被更動。請從「遊玩」分頁再試一次。"
+  },
+  "servers.backups.admonition.migration-cancelled.description": {
+    "defaultMessage": "你的伺服器內容未被更動。"
+  },
+  "servers.backups.admonition.migration-cancelled.title": {
+    "defaultMessage": "已取消伺服器更新"
+  },
+  "servers.backups.admonition.migration-completed.description": {
+    "defaultMessage": "你的伺服器已準備好與朋友分享。"
+  },
+  "servers.backups.admonition.migration-completed.title": {
+    "defaultMessage": "伺服器內容已更新"
+  },
+  "servers.backups.admonition.migration-failed.description": {
+    "defaultMessage": "更新內容時發生錯誤。你可以從備份還原 {backupName} 或聯絡客服支援。"
+  },
   "servers.backups.admonition.migration-failed.title": {
     "defaultMessage": "無法更新伺服器"
+  },
+  "servers.backups.admonition.migration-queued.description": {
+    "defaultMessage": "即將備份你的伺服器並更新其內容。"
+  },
+  "servers.backups.admonition.migration-queued.title": {
+    "defaultMessage": "伺服器更新已排入佇列"
+  },
+  "servers.backups.admonition.migration-updating.description": {
+    "defaultMessage": "正在重新安裝你的內容並為伺服器、玩家或兩者進行設定。這可能需要幾分鐘的時間。"
+  },
+  "servers.backups.admonition.migration-updating.title": {
+    "defaultMessage": "正在更新伺服器內容"
   },
   "servers.backups.admonition.restore-cancelled.description": {
     "defaultMessage": "已取消從「{backupName}」還原。"
@@ -6032,11 +6218,20 @@
   "servers.backups.slots.auto.off-description": {
     "defaultMessage": "自動備份可在設定中開啟"
   },
+  "servers.backups.slots.auto.replaces-oldest": {
+    "defaultMessage": "將在 {time} 後取代最舊的備份"
+  },
+  "servers.backups.slots.auto.replaces-oldest-soon": {
+    "defaultMessage": "即將取代最舊的備份"
+  },
   "servers.backups.slots.auto.title": {
     "defaultMessage": "自動備份"
   },
   "servers.backups.slots.limit": {
     "defaultMessage": "/ {limit, plural, other {# 個欄位}}"
+  },
+  "servers.backups.slots.manual.kept-until-deleted": {
+    "defaultMessage": "保留直到你將其刪除"
   },
   "servers.backups.slots.manual.title": {
     "defaultMessage": "手動備份"
@@ -6055,6 +6250,9 @@
   },
   "servers.busy.installing": {
     "defaultMessage": "正在安裝伺服器"
+  },
+  "servers.busy.migrating": {
+    "defaultMessage": "正在更新伺服器內容"
   },
   "servers.curseforge-files-review.body": {
     "defaultMessage": "這個模組包中有 {count, plural, other {# 個檔案}}未在 Modrinth 上發布，或者我們無法確定{count, plural, =1 {這個} other {這些}}檔案應安裝在伺服器上、供玩家使用，還是兩者皆是。請在<bold>啟用對象</bold>欄位中檢視並完成設定。"
@@ -6085,6 +6283,12 @@
   },
   "servers.files.config-push.later": {
     "defaultMessage": "之後再說"
+  },
+  "servers.files.config-push.other-changes-body": {
+    "defaultMessage": "你的其他未共用內容變更也將一併包含在內。"
+  },
+  "servers.files.config-push.restart-body": {
+    "defaultMessage": "推送更新將會重新啟動你的伺服器，線上的玩家將會斷線。"
   },
   "servers.files.server-locked": {
     "defaultMessage": "這個伺服器已鎖定，其中的檔案為唯讀狀態。"
@@ -6212,6 +6416,9 @@
   "servers.lift-suspension.duration.minutes": {
     "defaultMessage": "{count, plural, other {# 分鐘}}"
   },
+  "servers.lift-suspension.ends-at": {
+    "defaultMessage": "伺服器將於 {date} 左右再次被停權。"
+  },
   "servers.lift-suspension.error.title": {
     "defaultMessage": "無法解除停權"
   },
@@ -6230,8 +6437,26 @@
   "servers.lift-suspension.minutes.placeholder": {
     "defaultMessage": "輸入分鐘數"
   },
+  "servers.lift-suspension.restrict-power.description": {
+    "defaultMessage": "伺服器無法啟動，因此可以在不遊玩伺服器的情況下使用其面板和檔案。"
+  },
+  "servers.lift-suspension.restrict-power.label": {
+    "defaultMessage": "解除停權期間封鎖電源操作"
+  },
   "servers.lift-suspension.success.text": {
     "defaultMessage": "{name} 已解除停權，期限至{date}。"
+  },
+  "servers.lift-suspension.success.text-restricted": {
+    "defaultMessage": "{name} 已解除停權直到 {date}，且已封鎖電源操作。"
+  },
+  "servers.lift-suspension.success.title": {
+    "defaultMessage": "已解除停權"
+  },
+  "servers.lift-suspension.temporary.body": {
+    "defaultMessage": "解除停權結束後，伺服器將自動再次被停權。解除停權期間，其子網域將保持未指派狀態。"
+  },
+  "servers.lift-suspension.temporary.header": {
+    "defaultMessage": "此為暫時解除停權"
   },
   "servers.list-empty.already-have-server-label": {
     "defaultMessage": "已經有伺服器了嗎？"
@@ -6557,32 +6782,197 @@
   "servers.notice.undismissable": {
     "defaultMessage": "不可撤銷"
   },
+  "servers.play-migration.acknowledge": {
+    "defaultMessage": "我瞭解我的伺服器將會重新安裝並重新啟動。"
+  },
+  "servers.play-migration.backup.description": {
+    "defaultMessage": "我們將建立一個名為「{name}」的備份，若發生任何問題，你可以透過它進行還原。"
+  },
+  "servers.play-migration.backup.name": {
+    "defaultMessage": "重新安裝伺服器內容前"
+  },
+  "servers.play-migration.backup.title": {
+    "defaultMessage": "備份你的伺服器"
+  },
+  "servers.play-migration.confirm": {
+    "defaultMessage": "備份並重新安裝"
+  },
+  "servers.play-migration.content-locked": {
+    "defaultMessage": "在「遊玩」分頁共用你的伺服器，以選擇要啟用內容的位置。"
+  },
+  "servers.play-migration.curseforge.warning": {
+    "defaultMessage": "你的伺服器似乎是使用 CurseForge 模組包設定的。你需要再次上傳<exact>完全相同</exact>的模組包，以免損毀你的世界。"
+  },
+  "servers.play-migration.description": {
+    "defaultMessage": "我們需要對你的伺服器內容進行一些變更，讓它準備好與朋友分享！"
+  },
+  "servers.play-migration.mrpack.file-description": {
+    "defaultMessage": "此模組包可以包含用戶端內容，例如模組和資源包，以便我們將其分享給你的玩家。"
+  },
   "servers.play-migration.mrpack.file-label": {
     "defaultMessage": ".mrpack 檔案"
+  },
+  "servers.play-migration.mrpack.warning": {
+    "defaultMessage": "你的伺服器似乎是使用外部 .mrpack 設定的。你需要上傳<exact>完全相同</exact>的模組包，以免損毀你的世界。"
+  },
+  "servers.play-migration.reinstall.custom-description": {
+    "defaultMessage": "我們將重新安裝你的伺服器內容，並根據每個專案的執行環境，為伺服器、玩家或兩者啟用該專案。"
+  },
+  "servers.play-migration.reinstall.modpack-description": {
+    "defaultMessage": "我們將重新安裝 {modpack} 及任何其他內容，並根據每個專案的執行環境，為伺服器、玩家或兩者啟用該專案。"
+  },
+  "servers.play-migration.reinstall.title": {
+    "defaultMessage": "重新安裝你的內容"
+  },
+  "servers.play-migration.restart.description": {
+    "defaultMessage": "我們將重新啟動你的伺服器，這可能需要幾分鐘的時間。"
+  },
+  "servers.play-migration.restart.title": {
+    "defaultMessage": "重新啟動你的伺服器"
+  },
+  "servers.play-migration.title": {
+    "defaultMessage": "讓你的伺服器準備就緒"
+  },
+  "servers.play-migration.what-will-happen": {
+    "defaultMessage": "將會發生什麼事"
+  },
+  "servers.play.busy": {
+    "defaultMessage": "請等待目前的伺服器操作完成。"
+  },
+  "servers.play.card.address.copied": {
+    "defaultMessage": "已複製伺服器位址"
   },
   "servers.play.card.address.copy": {
     "defaultMessage": "複製伺服器位址"
   },
+  "servers.play.card.app.description": {
+    "defaultMessage": "最簡單的遊玩方式是使用 Modrinth 應用程式，它會為你和伺服器上的玩家自動安裝所有必要的內容。"
+  },
   "servers.play.card.app.invite-button": {
     "defaultMessage": "邀請玩家"
+  },
+  "servers.play.card.app.play-button": {
+    "defaultMessage": "遊玩伺服器"
   },
   "servers.play.card.app.title": {
     "defaultMessage": "使用 Modrinth App 遊玩"
   },
+  "servers.play.card.launcher.description": {
+    "defaultMessage": "使用你偏好的啟動器安裝必要內容，然後在遊戲內新增伺服器位址即可加入。"
+  },
+  "servers.play.card.launcher.download-button": {
+    "defaultMessage": "下載模組包"
+  },
+  "servers.play.card.launcher.title": {
+    "defaultMessage": "正在使用其他啟動器？"
+  },
+  "servers.play.invite-header": {
+    "defaultMessage": "邀請玩家加入 {name}"
+  },
+  "servers.play.invites-unavailable": {
+    "defaultMessage": "當操作正在進行或達到玩家限制時，邀請不可用。"
+  },
+  "servers.play.not-ready": {
+    "defaultMessage": "共用內容尚未準備就緒。請稍後再試。"
+  },
+  "servers.play.not-shared": {
+    "defaultMessage": "擁有者或編輯者需要先共用此世界。"
+  },
+  "servers.play.permission": {
+    "defaultMessage": "你無權分享這個世界。"
+  },
+  "servers.play.players-error": {
+    "defaultMessage": "無法載入受邀玩家"
+  },
+  "servers.play.players.actions": {
+    "defaultMessage": "動作"
+  },
+  "servers.play.players.all": {
+    "defaultMessage": "全部"
+  },
   "servers.play.players.avatar-alt": {
     "defaultMessage": "{username} 的顯示圖片"
+  },
+  "servers.play.players.joined": {
+    "defaultMessage": "加入時間"
+  },
+  "servers.play.players.last-played": {
+    "defaultMessage": "最後遊玩"
+  },
+  "servers.play.players.loading": {
+    "defaultMessage": "正在載入使用者..."
+  },
+  "servers.play.players.method.direct": {
+    "defaultMessage": "直接邀請"
+  },
+  "servers.play.players.method.link": {
+    "defaultMessage": "分享連結"
+  },
+  "servers.play.players.never": {
+    "defaultMessage": "從未"
+  },
+  "servers.play.players.pending": {
+    "defaultMessage": "待回應"
+  },
+  "servers.play.players.revoke-access": {
+    "defaultMessage": "撤銷存取權"
+  },
+  "servers.play.players.revoke-access-for": {
+    "defaultMessage": "撤銷 {username} 的存取權"
   },
   "servers.play.players.search-users": {
     "defaultMessage": "搜尋 {count} 位使用者..."
   },
+  "servers.play.players.title": {
+    "defaultMessage": "受邀玩家"
+  },
   "servers.play.players.username": {
     "defaultMessage": "使用者名稱"
+  },
+  "servers.play.preview-error": {
+    "defaultMessage": "無法重新整理變更，請在發布前再試一次。"
+  },
+  "servers.play.push-and-play": {
+    "defaultMessage": "推送更新並遊玩"
+  },
+  "servers.play.push-restart-and-play": {
+    "defaultMessage": "推送、重新啟動並遊玩"
+  },
+  "servers.play.refreshing-preview": {
+    "defaultMessage": "正在重新整理變更…"
+  },
+  "servers.play.remove-description": {
+    "defaultMessage": "從這個共用實例中刪除 {username}？ 這並不禁止它們進入 Minecraft 伺服器。"
   },
   "servers.play.remove-player": {
     "defaultMessage": "移除玩家"
   },
   "servers.play.retry": {
     "defaultMessage": "重試"
+  },
+  "servers.play.share-changes-play-body": {
+    "defaultMessage": "啟動伺服器將向所有受邀玩家推送這些更改。 他們將被要求在下次播放時更新他們的實例。"
+  },
+  "servers.play.start-failed": {
+    "defaultMessage": "伺服器在準備好之前就停止了。 在再次嘗試之前檢查控制台。"
+  },
+  "servers.play.start-timeout": {
+    "defaultMessage": "伺服器啟動時間太長。 在再次嘗試之前檢查控制台。"
+  },
+  "servers.play.unpublished-body": {
+    "defaultMessage": "推送更新以與玩家分享伺服器的內容變更。"
+  },
+  "servers.power.push-and-restart": {
+    "defaultMessage": "推送更新並重新啟動"
+  },
+  "servers.power.push-and-start": {
+    "defaultMessage": "推送更新並開始"
+  },
+  "servers.power.share-changes-restart-body": {
+    "defaultMessage": "重新啟動伺服器將向所有受邀玩家推送這些更改。 他們將被要求在下次播放時更新他們的實例。"
+  },
+  "servers.power.share-changes-start-body": {
+    "defaultMessage": "啟動伺服器將向所有受邀玩家推送這些更改。 他們將被要求在下次播放時更新他們的實例。"
   },
   "servers.purchase.notification.success.text": {
     "defaultMessage": "你已成功完成 Modrinth Hosting 的購買程序。"
@@ -6812,6 +7202,9 @@
   "servers.settings.support.resuspend.button": {
     "defaultMessage": "立即取消解除"
   },
+  "servers.settings.support.resuspend.description": {
+    "defaultMessage": "這將提前終止對 {name} 的暫時解除停權。這個伺服器將立即被再次停權。"
+  },
   "servers.settings.support.resuspend.error-title": {
     "defaultMessage": "無法取消解除停權"
   },
@@ -6827,6 +7220,12 @@
   "servers.settings.support.suspend-server": {
     "defaultMessage": "將伺服器停權"
   },
+  "servers.settings.support.suspension-lifted.power-allowed": {
+    "defaultMessage": "在解除停權期間，允許執行電源動作。"
+  },
+  "servers.settings.support.suspension-lifted.power-blocked": {
+    "defaultMessage": "在解除停權期間，禁止執行電源動作。"
+  },
   "servers.settings.support.suspension-lifted.suspended-again": {
     "defaultMessage": "將在{time}再次停權"
   },
@@ -6839,8 +7238,14 @@
   "servers.setup.onboarding.invite.copy-failed": {
     "defaultMessage": "無法複製連結"
   },
+  "servers.setup.onboarding.invite.description": {
+    "defaultMessage": "分享此連結，他們可以使用他們需要播放的所有內容建立共享實例，直接從您的伺服器管理！"
+  },
   "servers.setup.onboarding.invite.done": {
     "defaultMessage": "完成"
+  },
+  "servers.setup.onboarding.invite.invite-later": {
+    "defaultMessage": "隨時從伺服器的「遊玩」頁面邀請更多玩家。"
   },
   "servers.setup.onboarding.invite.preparing": {
     "defaultMessage": "正在準備邀請連結..."
@@ -6850,6 +7255,9 @@
   },
   "servers.setup.onboarding.invite.title": {
     "defaultMessage": "邀請好友加入"
+  },
+  "servers.setup.onboarding.invite.unavailable": {
+    "defaultMessage": "邀請連結無法使用"
   },
   "servers.setup.onboarding.setup-server.button": {
     "defaultMessage": "設定伺服器"
@@ -6865,6 +7273,9 @@
   },
   "servers.setup.onboarding.step.configure-world.title": {
     "defaultMessage": "設定你的世界"
+  },
+  "servers.setup.onboarding.step.invite-friends.description": {
+    "defaultMessage": "使用連結邀請好友加入你的伺服器，讓他們可從 Modrinth App 中一鍵加入。"
   },
   "servers.setup.onboarding.step.invite-friends.title": {
     "defaultMessage": "邀請好友"
@@ -6896,6 +7307,18 @@
   "servers.setup.uploading-modpack.header": {
     "defaultMessage": "正在上傳模組包"
   },
+  "servers.sharing-update.badge": {
+    "defaultMessage": "新更新"
+  },
+  "servers.sharing-update.blog": {
+    "defaultMessage": "在部落格了解關於<link>伺服器分享</link>的更多資訊。"
+  },
+  "servers.sharing-update.continue": {
+    "defaultMessage": "繼續"
+  },
+  "servers.sharing-update.description": {
+    "defaultMessage": "你現在可以直接在應用程式中與好友分享你的伺服器。當他們接受邀請後，我們會為他們建立一個由你的伺服器管理的實例。"
+  },
   "servers.sharing-update.get-server": {
     "defaultMessage": "取得伺服器"
   },
@@ -6905,11 +7328,23 @@
   "servers.sharing-update.pause": {
     "defaultMessage": "暫停影片"
   },
+  "servers.sharing-update.purchase-description": {
+    "defaultMessage": "取得伺服器並直接與好友分享。當他們在 Modrinth App 中接受邀請後，我們會為他們建立一個由你的伺服器管理的實例。"
+  },
+  "servers.sharing-update.resume": {
+    "defaultMessage": "繼續"
+  },
   "servers.sharing-update.skip": {
     "defaultMessage": "跳過"
   },
+  "servers.sharing-update.title": {
+    "defaultMessage": "與好友共遊伺服器"
+  },
   "servers.sharing-update.unmute": {
     "defaultMessage": "取消靜音影片"
+  },
+  "servers.sharing-update.watch": {
+    "defaultMessage": "查看"
   },
   "servers.suspend.modal.error-title": {
     "defaultMessage": "無法將伺服器停權"
@@ -6932,6 +7367,15 @@
   "servers.suspend.modal.success-title": {
     "defaultMessage": "伺服器已停權"
   },
+  "servers.suspend.modal.suspend-button": {
+    "defaultMessage": "將伺服器停權"
+  },
+  "servers.suspend.modal.warning-body": {
+    "defaultMessage": "{name} 將停止，其子域將被取消分配。 它的備份將在 60 天內刪除，除非它未暫停。"
+  },
+  "servers.suspend.modal.warning-header": {
+    "defaultMessage": "這個伺服器將停止運作"
+  },
   "settings.account.title": {
     "defaultMessage": "帳號和安全性"
   },
@@ -6944,14 +7388,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "已授權的應用程式"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5 天試用} monthly {月} quarterly {季} yearly {年} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "免費"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ 稅"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal 伺服器試用方案"
+    "defaultMessage": "Modrinth Hosting - Medal 試用"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth 交易"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "已取消"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "失敗"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "免費試用"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "已付款"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "處理中"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "退款"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "即將產生"
   },
   "settings.billing.title": {
     "defaultMessage": "帳單及訂閱方案"
@@ -7791,13 +8268,13 @@
     "defaultMessage": "清除"
   },
   "time-frame-picker.custom-range": {
-    "defaultMessage": "自訂日期範圍..."
+    "defaultMessage": "自訂日期區間..."
   },
   "time-frame-picker.decrease-amount": {
     "defaultMessage": "減少時間範圍時長"
   },
   "time-frame-picker.empty-range": {
-    "defaultMessage": "未選取日期範圍。"
+    "defaultMessage": "未選取日期區間。"
   },
   "time-frame-picker.end-date": {
     "defaultMessage": "結束日期"

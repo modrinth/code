@@ -2,7 +2,21 @@ import type { Labrinth } from '@modrinth/api-client'
 
 export const moderationQueueLabels: Record<Labrinth.Moderation.Internal.QueueKind, string> = {
 	in_review: 'In review',
-	scheduled_for_approval: 'Scheduled',
+	scheduled_for_approval: 'Scheduled approval',
+	scheduled_for_withholding: 'Scheduled withhold',
+	scheduled_for_rejection: 'Scheduled rejection',
+}
+
+export const scheduledQueueKinds = [
+	{ value: 'scheduled_for_approval', label: 'Approval' },
+	{ value: 'scheduled_for_withholding', label: 'Withhold' },
+	{ value: 'scheduled_for_rejection', label: 'Rejection' },
+] as const
+
+export type ScheduledQueueKind = (typeof scheduledQueueKinds)[number]['value']
+
+export function isScheduledQueueKind(kind: string): kind is ScheduledQueueKind {
+	return scheduledQueueKinds.some((option) => option.value === kind)
 }
 
 export type ModerationView = Labrinth.Moderation.Internal.QueueKind | 'recently_changed'
@@ -148,10 +162,10 @@ export function moderationQueueRequest(
 }
 
 export function queueOrderOptions(kind: ModerationQueueSelection['queue_kind']) {
-	const scheduled = kind === 'scheduled_for_approval'
+	const scheduled = isScheduledQueueKind(kind)
 	return [
-		{ value: 'oldest_first', label: scheduled ? 'Earliest approval first' : 'Oldest first' },
-		{ value: 'newest_first', label: scheduled ? 'Latest approval first' : 'Newest first' },
+		{ value: 'oldest_first', label: scheduled ? 'Applies first' : 'Oldest first' },
+		{ value: 'newest_first', label: scheduled ? 'Applies last' : 'Newest first' },
 	] as const
 }
 

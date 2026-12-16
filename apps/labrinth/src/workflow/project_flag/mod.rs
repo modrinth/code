@@ -181,7 +181,7 @@ impl ReconcileProjectFlagsWorkflow {
                 ruleset_id,
                 outcome_due: false,
             };
-            let (images, text) = futures::join!(
+            let (images, text) = temporalio_sdk::workflows::join!(
                 image_scan::scan_project_images(
                     ctx,
                     project_id,

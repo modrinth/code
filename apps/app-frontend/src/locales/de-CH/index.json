@@ -731,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Geteilte Inhalte"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplizieren"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplizieren"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Anpassen"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Randomisieren"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Hochladen"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Name"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Dieses Modpack ist bereits in der Instanz <bold>{instanceName}</bold> installiert. Möchtest du es wirklich duplizieren?"
   },
@@ -1242,7 +1260,7 @@
     "message": "Löschen"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Instanz duplizieren"
+    "message": "Duplizieren"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Aus Bibliothek ausblenden"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Aus Gruppe entfernen"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Einstellungen"
   },
   "app.library.instance.action.show-in-library": {
     "message": "In Bibliothek anzeigen"
@@ -4260,7 +4281,7 @@
     "message": "Gesperrte Instanzen können nicht dupliziert werden."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Instanz duplizieren"
+    "message": "Duplizieren"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Erstellt eine Kopie dieser Instanz, inklusive aller Welten, Einstellungen, Modifikationen, etc."

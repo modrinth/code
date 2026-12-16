@@ -1238,9 +1238,6 @@
   "app.library.instance.action.delete": {
     "message": "Törlés"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "Példány megkettőzése"
-  },
   "app.library.instance.action.hide-from-library": {
     "message": "Elrejtés a könyvtárból"
   },
@@ -3952,9 +3949,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Telepítés közben nem lehet duplikálni."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Példány megkettőzése"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Készít egy másolatot erről a példányról, beleértve a világokat, beállításokat, modokat stb."

@@ -731,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Contenido compartido"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplicar"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplicar"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Personalizar"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Duplicar"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Subir"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Nombre"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "El modpack ya está instalado en la instancia <bold>{instanceName}</bold>. ¿Estás seguro de querer duplicarlo?"
   },
@@ -1242,7 +1260,7 @@
     "message": "Eliminar"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Duplicar la instancia"
+    "message": "Duplicar"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Ocultar de la libreria"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Eliminar del grupo"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Configuración"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Ver en la libreria"
@@ -4260,7 +4281,7 @@
     "message": "Las instancias bloqueadas no pueden ser duplicadas."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplicar la instancia"
+    "message": "Duplicar"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Crea una copia de esta instancia, incluyendo mundos, configuración, mods, etc."

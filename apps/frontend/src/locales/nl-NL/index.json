@@ -1835,9 +1835,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Je hebt je opnamelimiet <b>{withdrawLimit}</b> bereikt. Je moet een belastingformulier invullen om meer geld op te nemen."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Je komt in aanmerking voor {roles}. Koppel je Discord-account via Modrinth en wij zorgen ervoor dat ze automatisch worden gesynchroniseerd."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Verbind Discord"
   },
@@ -5149,9 +5146,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Deze app heeft, ondanks de naam, op geen enkele manier verband met Modrinth."
-  },
-  "settings.billing.charges.title": {
-    "message": "Eerdere aanklachten"
   },
   "settings.billing.expires": {
     "message": "Verloopt op {date}"

@@ -725,6 +725,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Udostępniona zawartość"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplikuj"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplikuj"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Personalizuj"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Losuj"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Prześlij"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Nazwa"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Ta paczka modów jest już zainstalowana w instancji <bold>{instanceName}</bold>. Czy na pewno chcesz utworzyć duplikat?"
   },
@@ -1230,7 +1248,7 @@
     "message": "Usuń"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Duplikuj instancję"
+    "message": "Duplikuj"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Ukryj z biblioteki"
@@ -1249,6 +1267,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Usuń z grupy"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Ustawienia"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Pokaż w bibliotece"
@@ -4248,7 +4269,7 @@
     "message": "Zablokowane instancje nie mogą być duplikowane."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplikuj instancję"
+    "message": "Duplikuj"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Tworzy kopię tej instancji, w tym światy, konfiguracje, mody, itp."

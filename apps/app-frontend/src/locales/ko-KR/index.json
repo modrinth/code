@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "무시"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "상세 정보 보기"
+  },
   "app.action-bar.install.open-instance": {
     "message": "인스턴스 열기"
   },
@@ -410,6 +413,12 @@
   "app.download-manager.title": {
     "message": "다운로드 관리자"
   },
+  "app.error.copied-debug-info": {
+    "message": "복사됨"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "디버그 정보 보기"
+  },
   "app.error.state-init.open-backups-folder": {
     "message": "백업 폴더 열기"
   },
@@ -721,6 +730,24 @@
   },
   "app.instance.content.managed-content.shared-header": {
     "message": "공유된 콘텐츠"
+  },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "복제"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "복제"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "사용자 지정"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "무작위"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "업로드"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "이름"
   },
   "app.instance.modpack-already-installed.body": {
     "message": "이 모드팩은 이미 <bold>{instanceName}</bold> 인스턴스에 설치되어 있습니다. 정말로 복제할까요?"
@@ -1233,7 +1260,7 @@
     "message": "삭제"
   },
   "app.library.instance.action.duplicate": {
-    "message": "인스턴스 복제"
+    "message": "복제"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "라이브러리에서 숨기기"
@@ -1252,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "그룹에서 제거"
+  },
+  "app.library.instance.action.settings": {
+    "message": "설정"
   },
   "app.library.instance.action.show-in-library": {
     "message": "라이브러리에 표시"
@@ -1463,6 +1493,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Modrinth에 게시되지 않은 파일은 검증되지 않았습니다."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "샌드박스에서 실행 및 설치"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "인스턴스 공유됨"
   },
@@ -1522,6 +1555,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "업데이트 필요"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "<name>{name}</name>을 플레이 하려면 업데이트가 필요합니다. 게임을 실행하려면 최신 버전으로 업데이트 하세요."
   },
   "app.nav.add-account": {
     "message": "계정 추가"
@@ -2468,6 +2504,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "적대적 생명체"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "안개 향상"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "개선된 투명성"
   },
@@ -2642,6 +2681,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "빠른 동작"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "레시피/거래 반복"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "오른쪽으로 이동"
   },
@@ -2764,6 +2806,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "플레이어"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "DXGI Present 우선 사용"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "청크 업데이트 우선순위"
@@ -2918,8 +2963,32 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord 활동 상태"
   },
+  "app.settings.privacy.telemetry.description": {
+    "message": "Modrinth는 앱 개선을 위해 어떤 기능이 사용되는지와 같은 분석 및 사용 데이터를 수집합니다. 이 데이터는 이름, 이메일 또는 Modrinth 계정과 연결되지 않습니다. 이 옵션을 비활성화하면 수집이 거부되며 데이터가 더 이상 수집되지 않습니다."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "원격 분석 활성화"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "설치 ID는 이 Modrinth 앱 사본에 대해 무작위로 생성된 식별자입니다. 이름, 이메일 또는 계정과 연결되지 않습니다."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "설치 ID"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "설치 ID 초기화"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "설치 ID 초기화"
+  },
   "app.settings.privacy.telemetry.title": {
     "message": "원격 분석"
+  },
+  "app.settings.resource-management.always-show-copy-details.description": {
+    "message": "설치가 대기 중이거나 실행 중일 때 세부 정보 검사 작업을 표시합니다. 실패했거나 중단된 설치에서는 항상 사용할 수 있습니다."
+  },
+  "app.settings.resource-management.always-show-copy-details.title": {
+    "message": "항상 상세 정보 표시"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "캐시가 재구축될 때까지 앱 불러오기가 느려질 수 있습니다."
@@ -3086,6 +3155,93 @@
   "app.settings.resource-management.store.unused.label": {
     "message": "미사용됨"
   },
+  "app.settings.sandbox.description": {
+    "message": "샌드박스 환경으로 인스턴스를 실행하며 모드의 접근 항목을 제한."
+  },
+  "app.settings.sandbox.disable.confirm": {
+    "message": "샌드박스 비활성화"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "온라인의 누군가 또는 모드가 샌드박스를 비활성화하도록 요청하는 경우 개인 데이터에 접근하려는 시도일 수 있습니다. 비활성화하기 전에 아래의 위험을 이해했는지 확인하세요."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "샌드박스를 비활성화하시겠습니까?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "질문이 있는 경우 계속하기 전에 <support>고객 지원에 문의</support>하거나 <article>도움말 문서</article>를 읽어보세요."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "누군가 계정에 접근하거나 사칭하거나 계정을 잠글 수 있습니다."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Minecraft 계정 가져오기"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "문서, 사진 및 기타 파일이 도난당하거나 삭제될 수 있습니다."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "파일 읽기, 변경 또는 삭제"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Discord, 브라우저 비밀번호 및 금융 자격 증명이 도난당할 수 있습니다."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "비밀번호 및 로그인 정보 탈취"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "악성 모드가 다음을 수행할 수 있습니다:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "문서 폴더에 대한 읽기 전용 접근"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "모드가 문서 폴더의 파일을 읽을 수 있도록 허용합니다."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "다운로드 폴더에 대한 읽기 전용 접근"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "모드가 다운로드 폴더의 파일을 읽을 수 있도록 허용합니다."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "기타 폴더 접근"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "추가"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "폴더 찾아보기"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "모드가 선택한 파일을 읽거나 수정할 수 있도록 허용합니다. 접근을 허용해도 괜찮은 폴더만 추가하세요."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "폴더 경로..."
+  },
+  "app.settings.sandbox.info": {
+    "message": "샌드박스는 Minecraft를 격리하여 모드의 접근을 시스템 파일, .minecraft 및 아래에서 허용된 항목으로 제한합니다. 모드에 필요한 접근을 샌드박스가 차단하면 일부 모드가 작동하지 않을 수 있습니다. <link>자세히 알아보기</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "모드가 접근할 수 있는 항목을 제한하려면 샌드박스에서 이 인스턴스를 실행하세요."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "샌드박스 인스턴스"
+  },
+  "app.settings.sandbox.network": {
+    "message": "네트워크 접근"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "인터넷, 멀티플레이어 서버 및 온라인 서비스로의 연결을 허용합니다."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "샌드박스 설정"
+  },
+  "app.settings.sandbox.title": {
+    "message": "샌드박스 인스턴스"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "이 시스템에서는 샌드박싱을 사용할 수 없으므로 샌드박스가 필요한 인스턴스가 실행되지 않습니다: {reason}"
+  },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "인스턴스 기본 설정"
   },
@@ -3175,6 +3331,9 @@
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "게임 설정 편집"
+  },
+  "app.settings.synced-options.game-settings.conflict-text": {
+    "message": "최신 설정을 불러왔습니다. 변경 사항을 확인 후 다시 저장하세요."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "이 설정은 어딘가에서 변경되었습니다"
@@ -3331,6 +3490,9 @@
   },
   "app.settings.tabs.resources": {
     "message": "리소스"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "샌드박싱"
   },
   "app.settings.tabs.syncing": {
     "message": "동기화"
@@ -4037,6 +4199,21 @@
   "instance.settings.sidebar.label.instance": {
     "message": "인스턴스"
   },
+  "instance.settings.source.app-settings": {
+    "message": "앱 설정"
+  },
+  "instance.settings.source.customize": {
+    "message": "사용자 설정"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "기본값으로 재설정"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "앱 설정의 기본값을 사용 중입니다."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "이 인스턴스의 사용자 지정 설정을 사용 중입니다"
+  },
   "instance.settings.synced-options.data-override": {
     "message": "이 재정의를 꺼서 동기화된 데이터를 편집합니다."
   },
@@ -4104,7 +4281,7 @@
     "message": "잠긴 인스턴스는 복제할 수 없습니다."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "인스턴스 복제"
+    "message": "복제"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "인스턴스의 복사본을 생성합니다. 세계, 설정, 모드, 기타 등등도 함께 복사됩니다."
@@ -4178,6 +4355,9 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "실행 전 명령어 입력..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "실행 후크 설정"
+  },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "훅은 인스턴스의 작업 디렉터리에서 실행되며, 다음 환경 변수를 따릅니다:"
   },
@@ -4247,8 +4427,20 @@
   "instance.settings.tabs.java.recommended-java-version": {
     "message": "해당 인스턴스의 마인크래프트 버전에서는 Java {version} 사용을 권장합니다."
   },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Java 및 메모리 설정"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "샌드박싱"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "샌드박싱 설정"
+  },
   "instance.settings.tabs.sharing": {
     "message": "공유"
+  },
+  "instance.settings.tabs.synced-options.app-settings": {
+    "message": "앱 설정"
   },
   "instance.settings.tabs.synced-options.command-history": {
     "message": "명령어 기록 동기화 해제"
@@ -4277,6 +4469,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "앱 설정에서 게임 설정 동기화가 꺼져 있습니다."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "동기화된 설정"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "교체되는 버전은 변경 전에 백업됩니다."
   },
@@ -4301,6 +4496,9 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "이 인스턴스의 멀티플레이 서버를 동기화된 서버로부터 분리하여 유지합니다."
   },
+  "instance.settings.tabs.synced-options.shared-settings.description": {
+    "message": "이 인스턴스의 동기화를 중지하려면 재정의를 활성화하세요."
+  },
   "instance.settings.tabs.syncing": {
     "message": "동기화"
   },
@@ -4321,6 +4519,9 @@
   },
   "instance.settings.tabs.window.label": {
     "message": "창"
+  },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "창 설정"
   },
   "instance.settings.tabs.window.width": {
     "message": "너비"

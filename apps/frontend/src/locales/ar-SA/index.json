@@ -1715,9 +1715,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "لقد استنفدت رصيدك <b>{withdrawLimit}</b> حد السحب. يجب عليك تعبئة نموذج ضريبي لسحب مبلغ أكبر."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "أنت مؤهل للحصول على {roles}. اربط حساب Discord الخاص بك عبر Modrinth وسنزامنها تلقائيًا."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "ربط Discord"
   },

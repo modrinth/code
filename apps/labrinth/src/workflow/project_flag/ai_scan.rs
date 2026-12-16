@@ -103,7 +103,7 @@ impl ProjectFlagAiScanWorkflow {
         ctx: &mut WorkflowContext<Self>,
         input: AiScanInput,
     ) -> WorkflowResult<()> {
-        let (images, text) = futures::join!(
+        let (images, text) = temporalio_sdk::workflows::join!(
             image_scan::scan_project_images(
                 ctx,
                 input.project_id,

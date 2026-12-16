@@ -1241,9 +1241,6 @@
   "app.library.instance.action.delete": {
     "message": "Verwijderen"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "Instantie dupliceren"
-  },
   "app.library.instance.action.hide-from-library": {
     "message": "Verbergen in bibliotheek"
   },
@@ -4057,9 +4054,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Kan niet dupliceren tijdens installatie."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Instantie dupliceren"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Creëert een kopie van deze instantie, inclusief werelden, instellingen, mods, etc."

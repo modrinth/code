@@ -77,6 +77,9 @@
   "billing.resubscribe-modal.no-payment-method": {
     "defaultMessage": "Nie wybrano metody płatności"
   },
+  "billing.resubscribe-modal.period": {
+    "defaultMessage": "{interval, select, fiveDays {5 dni} monthly {miesięcznie} quarterly {kwartalnie} yearly {rocznie} other {{interval}}}"
+  },
   "billing.resubscribe-modal.plan-item": {
     "defaultMessage": "Modrinth Hosting ({plan})"
   },
@@ -6005,6 +6008,9 @@
   "servers.backups.create.in-progress": {
     "defaultMessage": "Wykonywanie kopii zapasowej jest już w kolejce lub w toku"
   },
+  "servers.backups.create.slots-full": {
+    "defaultMessage": "{limit, plural, one {Jedyne miejsce na ręczne kopie zapasowe jest w użyciu} other {Wszystkie z # miejsc na ręczne kopie zapasowe są w użyciu}}"
+  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Po usunięciu nie będzie można odzyskać {count, plural, one {tej kopii zapasowej} other {tych kopii zapasowych}}. Usuwanie jest trwałe."
   },
@@ -6176,6 +6182,9 @@
   "servers.backups.restore.server-running": {
     "defaultMessage": "Zatrzymaj serwer przed przywróceniem kopii zapasowej"
   },
+  "servers.backups.rotation-modal.admonition-body": {
+    "defaultMessage": "Mniej miejsc na automatyczne kopie zapasowe oznacza, że {count, plural, one {twoja # najstarsza automatyczna kopia zapasowa zostanie trwale usunięta} few {twoje # najstarsze kopie zapasowe zostaną trwale usunięte} many {twoje # najstarsze kopie zapasowe zostaną trwale usunięte} other {twoje # najstarsze kopie zapasowe zostaną trwale usunięte}}. Tej akcji nie można cofnąć."
+  },
   "servers.backups.rotation-modal.admonition-header": {
     "defaultMessage": "Ostrzeżenie o usuwaniu"
   },
@@ -6241,6 +6250,9 @@
   },
   "servers.busy.migrating": {
     "defaultMessage": "Trwa aktualizacja zawartości serwera"
+  },
+  "servers.curseforge-files-review.body": {
+    "defaultMessage": "{count, plural, one {# plik} few {# pliki} other {# plików}} w tej paczce modów {count, plural, one {nie został znaleziony} few {nie zostały znalezione} other {nie zostało znalezionych}} na Modrinth lub nie możemy ustalić czy {count, plural, one {powinien on być zainstalowany na serwerze, dostępny} other {powinny one być zainstalowane na serwerze, dostępne}} dla graczy czy obie z tych opcji. Przejrzyj i oznacz {count, plural, one {go} other {je}} w kolumnie <bold>Włączone dla</bold>."
   },
   "servers.curseforge-files-review.header": {
     "defaultMessage": "Przejrzyj pliki paczki modów"
@@ -7178,6 +7190,9 @@
   "servers.settings.support.clear-action-log-title": {
     "defaultMessage": "Wyczyść dziennik zdarzeń?"
   },
+  "servers.settings.support.hide-support-features.description": {
+    "defaultMessage": "Zobacz panel serwera jako zwykły użytkownik, ukrywając dodatki wsparcia, takie jak usunięte kopie zapasowe i rozliczanie administratora. Ta zakładka pomocy technicznej pozostaje widoczna. Dotyczy wszystkich serwerów na tym urządzeniu."
+  },
   "servers.settings.support.hide-support-features.title": {
     "defaultMessage": "Ukryj funkcje wsparcia"
   },
@@ -7225,6 +7240,9 @@
   },
   "servers.setup.onboarding.invite.done": {
     "defaultMessage": "Gotowe"
+  },
+  "servers.setup.onboarding.invite.invite-later": {
+    "defaultMessage": "Zaproś więcej graczy w dowolnym momencie ze strony twojego serwera Graj."
   },
   "servers.setup.onboarding.invite.preparing": {
     "defaultMessage": "Przygotowywanie linku zaproszenia..."
@@ -7367,14 +7385,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Autoryzowane aplikacje"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5-dniowy okres próbny} monthly {Miesięcznie} quarterly {Kwartalnie} yearly {Rocznie} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Darmowe"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ podatek"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Okres próbny Medal"
+    "defaultMessage": "Hosting Modrinth - Okres próbny Medal"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Zakup Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Anulowany"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Coś się nie powiodło"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Darmowy okres próbny"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Zapłacone"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Przetwarzanie"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Zwrot"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Nadchodzące"
   },
   "settings.billing.title": {
     "defaultMessage": "Fakturowanie i subskrypcje"
@@ -7497,7 +7548,7 @@
     "defaultMessage": "Około {percentage}% strony jest dostępne w tym języku."
   },
   "settings.language.description": {
-    "defaultMessage": "Wybierz język, w którym ma być {platform}. Tłumaczenia są tworzone przez chętnych <crowdin-link>na stronie Crowdin</crowdin-link>."
+    "defaultMessage": "Wybierz język używany dla {platform}. Tłumaczenia są tworzone przez chętnych <crowdin-link>na stronie Crowdin</crowdin-link>."
   },
   "settings.language.languages.search-field.placeholder": {
     "defaultMessage": "Szukaj języka..."
@@ -7509,16 +7560,16 @@
     "defaultMessage": "Nie znaleziono żadnego języka pasującego do Twojego wyszukiwania."
   },
   "settings.language.platform.app": {
-    "defaultMessage": "aplikacja"
+    "defaultMessage": "aplikacji"
   },
   "settings.language.platform.site": {
-    "defaultMessage": "strona"
+    "defaultMessage": "strony"
   },
   "settings.language.title": {
     "defaultMessage": "Język"
   },
   "settings.language.warning": {
-    "defaultMessage": "Zmiana języka {platform} może spowodować, że niektóre treści będą wyświetlane w języku angielskim, jeśli tłumaczenie nie będzie dostępne. Tłumaczenie {platform} jest niekompletne, więc niektóre treści mogą pozostać w języku angielskim w przypadku niektórych języków."
+    "defaultMessage": "Nawet po zmianie języka {platform} niektóre treści mogą pojawiać się w języku angielskim, jeżeli nie zostały jeszcze przetłumaczone. Nadal trwają prace nad tłumaczeniami {platform}, więc niektóre treści mogą pojawiać się w języku angielskim."
   },
   "settings.pats.title": {
     "defaultMessage": "Klucze dostępu osobistego"

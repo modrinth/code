@@ -731,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "共有されたコンテンツ"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "複製"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "複製"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "カスタマイズ"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "ランダム化"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "アップロード"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "名前"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "このModパックは既に <bold>{instanceName}</bold> インスタンスにインストール済みです。本当に複製しますか？"
   },
@@ -1242,7 +1260,7 @@
     "message": "削除"
   },
   "app.library.instance.action.duplicate": {
-    "message": "インスタンスを複製"
+    "message": "複製"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "ライブラリから隠す"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "グループから削除"
+  },
+  "app.library.instance.action.settings": {
+    "message": "設定"
   },
   "app.library.instance.action.show-in-library": {
     "message": "ライブラリに表示"
@@ -4260,7 +4281,7 @@
     "message": "ロックされたインスタンスは複製できません。"
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "インスタンスを複製"
+    "message": "複製"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "ワールド、設定、Mod等を含めたインスタンスのコピーを作成します。"

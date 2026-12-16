@@ -48,7 +48,7 @@ use crate::{
     routes::internal::moderation::tech_review::{
         FlaggedProject, user_flagged_projects,
     },
-    util::http::HTTP_CLIENT,
+    util::http::{HTTP_CLIENT, ResponseExt as _},
     util::{error::Context, rhai::regex as rhai_regex},
     workflow::project_flag::{
         image_scan::ProjectImageSource, scan_cache::ProjectFlagScanKind,
@@ -347,7 +347,9 @@ async fn fetch_shared_instances_blacklist(
         .bearer_auth(&ENV.SHARED_INSTANCES_KEY)
         .send()
         .await
-        .and_then(reqwest::Response::error_for_status)
+        .context("fetching shared instances blacklist status")?
+        .error_for_status_ext()
+        .await
         .context("fetching shared instances blacklist status")?
         .json::<SharedInstancesBlacklist>()
         .await

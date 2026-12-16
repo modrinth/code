@@ -1799,9 +1799,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Elérted a(z) <b>{withdrawLimit}</b> kifizetési limitet. További kifizetésekhez ki kell töltened egy adózási űrlapot."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Jogosult vagy a következő rangokra: {roles}. Kapcsold össze a Discord fiókodat a Modrinthon keresztül, és automatikusan szinkronizáljuk őket."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Link a Discordra"
   },
@@ -5263,9 +5260,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ez az alkalmazás semmilyen kapcsolatban nem áll a Modrinthtal, a neve ellenére."
-  },
-  "settings.billing.charges.title": {
-    "message": "Korábbi költségek"
   },
   "settings.billing.expires": {
     "message": "Lejár: {date}"
