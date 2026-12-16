@@ -1061,15 +1061,6 @@
   "app.library.filter.game-version": {
     "message": "Phiên bản trò chơi"
   },
-  "app.library.filter.install-state": {
-    "message": "Trạng thái cài đặt"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Đã cài đặt"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Chưa cài đặt"
-  },
   "app.library.filter.instance-type": {
     "message": "Loại bản cài đặt"
   },

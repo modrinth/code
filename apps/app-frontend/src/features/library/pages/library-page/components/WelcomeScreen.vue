@@ -93,7 +93,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 						<IntlFormatted :message-id="messages.quickCreateHint">
 							<template #shortcut="{ children }">
 								<kbd
-									class="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-solid border-surface-5 bg-surface-4 px-1 text-xs font-normal leading-4 text-primary"
+									class="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-surface-5 bg-surface-4 px-1 text-xs font-normal leading-4 text-primary"
 								>
 									<component :is="() => children" />
 								</kbd>

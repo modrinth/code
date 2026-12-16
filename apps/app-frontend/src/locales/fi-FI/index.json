@@ -893,9 +893,6 @@
   "app.java-selector.invalid": {
     "message": "Epäkelpo"
   },
-  "app.library.filter.add": {
-    "message": "Lisää suodatin"
-  },
   "app.library.filter.game-version": {
     "message": "Peliversio"
   },

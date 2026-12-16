@@ -1061,15 +1061,6 @@
   "app.library.filter.game-version": {
     "message": "Versão do jogo"
   },
-  "app.library.filter.install-state": {
-    "message": "Estado de instalação"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Instalado"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Não instalado"
-  },
   "app.library.filter.instance-type": {
     "message": "Tipo de instância"
   },
@@ -1328,9 +1319,6 @@
   "app.library.search.no-results.title": {
     "message": "Nenhuma instância corresponde à sua pesquisa."
   },
-  "app.library.search.placeholder": {
-    "message": "Pesquisar"
-  },
   "app.library.selection.aria-label": {
     "message": "Instâncias selecionadas"
   },
@@ -1360,9 +1348,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "Horas jogadas"
-  },
-  "app.library.sort.label": {
-    "message": "Ordenar por"
   },
   "app.library.sort.last-played": {
     "message": "Último jogo disputado"
