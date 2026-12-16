@@ -400,6 +400,7 @@ pub async fn open_file_dialog_windows(
 fn show_windows_file_dialog(
     args: &OpenFileDialogArgs,
 ) -> anyhow::Result<Vec<PathBuf>> {
+    use crate::util::to_wide;
     use windows::{
         Win32::{
             Foundation::ERROR_CANCELLED,
@@ -590,10 +591,12 @@ fn windows_shell_item_path(
 fn windows_file_filters(
     filters: &[OpenFileDialogFilter],
 ) -> Vec<(Vec<u16>, Vec<u16>)> {
+    use crate::util::to_wide;
+
     let mut grouped: Vec<(&str, Vec<String>)> = Vec::new();
     for filter in filters {
         let extension = filter.extension.trim().trim_start_matches('.');
-        if !is_valid_windows_extension(&extension) {
+        if !is_valid_windows_extension(extension) {
             continue;
         }
         let pattern = format!("*.{extension}");
@@ -618,10 +621,4 @@ fn windows_file_filters(
         .collect::<Vec<_>>();
     specs.push((to_wide("All files"), to_wide("*.*")));
     specs
-}
-
-#[cfg(target_os = "windows")]
-fn to_wide(value: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
-    use std::os::windows::ffi::OsStrExt;
-    value.as_ref().encode_wide().chain([0]).collect()
 }

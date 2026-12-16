@@ -11,5 +11,7 @@ mod raw_string_vec;
 
 pub use argument::SandboxArg;
 pub use path::resolve_path;
+#[cfg(windows)]
+pub use path::to_wide;
 #[cfg(unix)]
 pub use raw_string_vec::RawStringVec;
