@@ -109,7 +109,7 @@ watch(
 		if (!el || !prev || !isOpen.value) {
 			return
 		}
-		const from = (floating.value ?? prev).getBoundingClientRect()
+		const from = (prev.isConnected ? prev : (floating.value ?? prev)).getBoundingClientRect()
 		const to = el.getBoundingClientRect()
 		const dx = from.left + from.width / 2 - (to.left + to.width / 2)
 		const dy = from.top + from.height / 2 - (to.top + to.height / 2)

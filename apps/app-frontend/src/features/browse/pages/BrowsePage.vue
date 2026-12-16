@@ -64,7 +64,7 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 		</StickyBrowseHeader>
 		<BrowsePageLayout dense sidebar-to="#sidebar-teleport-target">
 			<template v-if="active" #sidebar>
-				<BrowseSidebar :locked-by="target?.name" show-title />
+				<BrowseSidebar :locked-by="target?.name" />
 			</template>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" :label="formatMessage(messages.projectActionsLabel)">

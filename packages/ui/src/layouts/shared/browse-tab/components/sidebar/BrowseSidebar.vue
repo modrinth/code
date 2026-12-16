@@ -29,6 +29,7 @@ import NestedFilterChips from './NestedFilterChips.vue'
 import SearchableOptions from './SearchableOptions.vue'
 
 const CHIP_QUICK_COUNT = 8
+const CHIP_MIN_HIDDEN_COUNT = 3
 const TOGGLE_CLASS =
 	'inline-flex h-7 cursor-pointer items-center whitespace-nowrap rounded-lg border-none bg-transparent px-2 text-sm font-semibold text-secondary transition-colors hover:bg-surface-4 hover:text-contrast'
 const CARD_CLASS = 'shadow-card flex flex-col rounded-2xl border border-surface-4 bg-surface-3 py-2'
@@ -41,12 +42,10 @@ const props = withDefaults(
 	defineProps<{
 		lockedBy?: string | null
 		variant?: 'flat' | 'cards'
-		showTitle?: boolean
 	}>(),
 	{
 		lockedBy: null,
 		variant: 'flat',
-		showTitle: false,
 	},
 )
 
@@ -174,8 +173,18 @@ function isQuickOption(type: FilterType, option: FilterOption, index: number) {
 		: index < CHIP_QUICK_COUNT
 }
 
+function isCollapsible(type: FilterType) {
+	return (
+		type.options.filter(
+			(option, index) =>
+				!isQuickOption(type, option, index) && filters.optionState(type, option) === 'off',
+		).length >= CHIP_MIN_HIDDEN_COUNT
+	)
+}
+
 function isPinnedOption(type: FilterType, option: FilterOption, index: number) {
 	return (
+		!isCollapsible(type) ||
 		isQuickOption(type, option, index) ||
 		(!isExpanded(type) && filters.optionState(type, option) !== 'off')
 	)
@@ -230,13 +239,6 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 
 <template>
 	<div :class="cards ? 'flex flex-col gap-3' : 'flex flex-col pb-2 pt-1'">
-		<h2
-			v-if="showTitle"
-			class="m-0 box-content flex h-7 items-center px-4 pt-2 text-lg font-semibold text-contrast"
-		>
-			{{ formatMessage(commonMessages.filtersLabel) }}
-		</h2>
-
 		<template v-for="(group, groupIndex) in groups" :key="group.key">
 			<div v-if="!cards && groupIndex > 0" class="mx-4 my-2 border-0 border-t border-surface-5" />
 			<div :class="cards ? CARD_CLASS : 'contents'">
@@ -459,6 +461,7 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 								</button>
 							</div>
 							<Collapsible
+								v-if="isCollapsible(section.type)"
 								:collapsed="!isExpanded(section.type)"
 								:duration-ms="200"
 								fade

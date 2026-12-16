@@ -63,6 +63,9 @@ export function setupFriendProfileCard(): FriendProfileCardContext {
 	}
 
 	useEventListener(window, 'scroll', close, { capture: true, passive: true })
+	useEventListener(document, 'keydown', (event: KeyboardEvent) => {
+		if (event.key === 'Escape' && activeKey.value) close()
+	})
 	onBeforeUnmount(clearTimers)
 
 	return provideFriendProfileCard({

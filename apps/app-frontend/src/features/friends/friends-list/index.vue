@@ -8,9 +8,10 @@ import {
 	injectNotificationManager,
 	Input,
 	IntlFormatted,
+	Tooltip,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, h, nextTick, ref, shallowRef, watch } from 'vue'
 
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
@@ -24,6 +25,7 @@ import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
 
 import { useFriends } from '../use-friends'
 import AddFriendsRow from './add-friends-row.vue'
+import ProfileCard from './profile-card.vue'
 import { setupFriendProfileCard } from './profile-card-context'
 import FriendsSection from './section.vue'
 
@@ -43,12 +45,14 @@ type FriendsSectionCollapsedSetting =
 	| 'friends_online_collapsed'
 	| 'friends_offline_collapsed'
 	| 'friends_pending_collapsed'
+	| 'friends_requests_collapsed'
 
 const friendsSectionSettings = {
 	friends_active_collapsed: 'friendsActiveCollapsed',
 	friends_online_collapsed: 'friendsOnlineCollapsed',
 	friends_offline_collapsed: 'friendsOfflineCollapsed',
 	friends_pending_collapsed: 'friendsPendingCollapsed',
+	friends_requests_collapsed: 'friendsRequestsCollapsed',
 } as const
 
 function isFriendsSectionCollapsed(setting: FriendsSectionCollapsedSetting) {
@@ -171,6 +175,43 @@ function addFriend(friend: FriendWithUserData) {
 function removeFriend(friend: FriendWithUserData) {
 	removeFriendRecord(friend)
 }
+
+const profileCardFriend = computed(() => {
+	const key = profileCard.activeKey.value
+	return key
+		? filteredFriends.value.find((friend) => normalizeFriendKey(friend.username) === key)
+		: undefined
+})
+
+const profileCardReference = shallowRef<HTMLElement | null>(null)
+
+watch(
+	() => profileCard.activeKey.value,
+	(key) => {
+		profileCardReference.value = key
+			? document.querySelector<HTMLElement>(`[data-friend-row="${CSS.escape(key)}"]`)
+			: null
+	},
+	{ flush: 'post' },
+)
+
+const profileCardContent = computed(() => {
+	const friend = profileCardFriend.value
+	if (!friend) return null
+	return () =>
+		h(ProfileCard, {
+			friend,
+			incoming: incomingRequests.value.includes(friend),
+			onAccept: () => {
+				profileCard.close()
+				addFriend(friend)
+			},
+			onRemove: () => {
+				profileCard.close()
+				removeFriend(friend)
+			},
+		})
+})
 
 defineExpose({ showAddFriendModal })
 
@@ -356,11 +397,13 @@ const messages = defineMessages({
 			<FriendsSection
 				v-if="incomingRequests.length > 0"
 				:is-searching="!!search"
-				open-by-default
+				:open-by-default="!isFriendsSectionCollapsed('friends_requests_collapsed')"
 				:friends="incomingRequests"
 				:heading="formatMessage(messages.requests)"
 				:accept-friend="addFriend"
 				:remove-friend="removeFriend"
+				@on-open="setFriendsSectionCollapsed('friends_requests_collapsed', false)"
+				@on-close="setFriendsSectionCollapsed('friends_requests_collapsed', true)"
 			/>
 			<FriendsSection
 				v-if="activeFriends.length > 0"
@@ -407,4 +450,12 @@ const messages = defineMessages({
 			</p>
 		</template>
 	</div>
+	<Tooltip
+		:reference="profileCardReference"
+		:content="profileCardContent"
+		placement="left"
+		theme="profile-card"
+		interactive
+		panel-class="w-72 !rounded-xl !p-0 ![color:inherit] ![font-weight:inherit] !z-[100]"
+	/>
 </template>

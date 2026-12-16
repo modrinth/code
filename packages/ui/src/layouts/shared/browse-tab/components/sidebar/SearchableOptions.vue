@@ -15,7 +15,9 @@ import { filterOptionLabel, isVersionFilterType } from './filter-kinds'
 const QUICK_COUNT = 7
 const EXPAND_DURATION_MS = 200
 const COLLAPSE_FALLBACK_MS = EXPAND_DURATION_MS + 100
-const EXPANDED_MAX_HEIGHT = 'min(calc(100vh - var(--top-bar-height, 0px) - 16rem), 30rem)'
+const EXPANDED_MAX_HEIGHT_REM = 30
+const EXPANDED_VIEWPORT_FRACTION = 0.5
+const EXPANDED_MIN_ROWS = 3
 const OPTION_CLASS =
 	'inline-flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg border border-solid text-sm font-semibold transition-[color,background-color,border-color,opacity] duration-200 ease-out motion-reduce:transition-none'
 const TOGGLE_CLASS =
@@ -63,6 +65,7 @@ const rowGap = ref(0)
 let collapseTimer: number | undefined
 let scrollFrame: number | undefined
 let resizeObserver: ResizeObserver | undefined
+let scrollContainer: HTMLElement | null = null
 const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
 const grid = computed(() => isVersionFilterType(props.type))
@@ -96,7 +99,8 @@ const expandedMaxHeight = computed(() => {
 	if (limit === undefined || full <= limit || rowHeight.value === 0) return full
 	const pitch = rowHeight.value + rowGap.value
 	const halfRow = rowHeight.value / 2
-	return Math.max(0, Math.floor((limit - halfRow) / pitch)) * pitch + halfRow
+	const rows = Math.max(EXPANDED_MIN_ROWS, Math.floor((limit - halfRow) / pitch))
+	return Math.min(full, rows * pitch + halfRow)
 })
 
 const heightStyle = computed(() => {
@@ -104,16 +108,33 @@ const heightStyle = computed(() => {
 	return collapsedHeight.value === undefined ? {} : { maxHeight: `${collapsedHeight.value}px` }
 })
 
+function findScrollContainer(element: HTMLElement) {
+	for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+		const { overflowY } = getComputedStyle(parent)
+		if (overflowY === 'auto' || overflowY === 'scroll') return parent
+	}
+	return document.scrollingElement as HTMLElement | null
+}
+
+function observeScrollContainer(container: HTMLElement | null) {
+	if (container === scrollContainer) return
+	if (scrollContainer) resizeObserver?.unobserve(scrollContainer)
+	scrollContainer = container
+	if (container) resizeObserver?.observe(container)
+}
+
 function measureExpanded() {
 	const scrollEl = scrollArea.value?.$el
 	const contentEl = content.value
 	if (!scrollEl || !contentEl) return
-	const probe = document.createElement('div')
-	probe.style.position = 'absolute'
-	probe.style.height = EXPANDED_MAX_HEIGHT
-	scrollEl.appendChild(probe)
-	expandedLimit.value = probe.offsetHeight
-	probe.remove()
+	const container = findScrollContainer(scrollEl)
+	observeScrollContainer(container)
+	const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+	const visibleHeight = container?.clientHeight ?? window.innerHeight
+	expandedLimit.value = Math.min(
+		EXPANDED_MAX_HEIGHT_REM * remPx,
+		visibleHeight * EXPANDED_VIEWPORT_FRACTION,
+	)
 	expandedHeight.value = contentEl.offsetHeight
 	rowHeight.value = (contentEl.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0
 	rowGap.value = parseFloat(getComputedStyle(contentEl).rowGap) || 0

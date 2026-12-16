@@ -738,6 +738,7 @@ async function setupApp() {
 		friends_online_collapsed,
 		friends_offline_collapsed,
 		friends_pending_collapsed,
+		friends_requests_collapsed,
 		developer_mode,
 		feature_flags,
 		pending_update_toast_for_version,
@@ -792,6 +793,7 @@ async function setupApp() {
 	appSettings.friendsOnlineCollapsed = friends_online_collapsed
 	appSettings.friendsOfflineCollapsed = friends_offline_collapsed
 	appSettings.friendsPendingCollapsed = friends_pending_collapsed
+	appSettings.friendsRequestsCollapsed = friends_requests_collapsed
 	appSettings.devMode = developer_mode
 	stateInitialized.value = true
 	debugStartup('App state initialized')

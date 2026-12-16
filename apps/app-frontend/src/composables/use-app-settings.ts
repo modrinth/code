@@ -44,6 +44,7 @@ const appSettings = reactive({
 	friendsOnlineCollapsed: false,
 	friendsOfflineCollapsed: true,
 	friendsPendingCollapsed: true,
+	friendsRequestsCollapsed: false,
 	refocusOnGameClose: false,
 	compactInstanceCards: false,
 	showPlayTime: true,

@@ -11,13 +11,12 @@ import {
 	UserAvatar,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { type FriendWithUserData, normalizeFriendKey } from '@/helpers/friends.ts'
 
 import FriendStatus from './friend-status.vue'
-import ProfileCard from './profile-card.vue'
 import { injectFriendProfileCard } from './profile-card-context'
 
 const { formatMessage } = useVIntl()
@@ -96,22 +95,8 @@ function openProfile(username: string) {
 const friendOptions = useTemplateRef('friendOptions')
 const profileCard = injectFriendProfileCard()
 
-const activeFriend = computed(() =>
-	props.friends.find((friend) => friendKey(friend) === profileCard.activeKey.value),
-)
-
 function friendKey(friend: FriendWithUserData) {
 	return normalizeFriendKey(friend.username)
-}
-
-function acceptActiveFriend(friend: FriendWithUserData) {
-	profileCard.close()
-	props.acceptFriend?.(friend)
-}
-
-function removeActiveFriend(friend: FriendWithUserData) {
-	profileCard.close()
-	void props.removeFriend(friend)
 }
 
 const messages = defineMessages({
@@ -237,13 +222,4 @@ const messages = defineMessages({
 			</ScrollFade>
 		</template>
 	</Accordion>
-	<ProfileCard
-		v-if="activeFriend"
-		:key="friendKey(activeFriend)"
-		:friend="activeFriend"
-		:friend-key="friendKey(activeFriend)"
-		:incoming="!!acceptFriend"
-		@accept="acceptActiveFriend(activeFriend)"
-		@remove="removeActiveFriend(activeFriend)"
-	/>
 </template>

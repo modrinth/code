@@ -6,9 +6,9 @@ import {
 	GridIcon,
 	ImageIcon,
 	ListIcon,
+	ListOrderedIcon,
 	RotateCounterClockwiseIcon,
 	SearchIcon,
-	SlidersVerticalIcon,
 } from '@modrinth/assets'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -112,15 +112,14 @@ const sortOptions = computed<ButtonMenuOption[]>(() =>
 	})),
 )
 
-const maxResultsOptions = computed<ButtonMenuOption[]>(() => [
-	{ type: 'heading', label: formatMessage(messages.resultsPerPage) },
-	...view.maxResultsOptions.value.map((count) => ({
+const maxResultsOptions = computed<ButtonMenuOption[]>(() =>
+	view.maxResultsOptions.value.map((count) => ({
 		id: String(count),
 		label: String(count),
 		selected: count === view.maxResults.value,
 		action: () => (view.maxResults.value = count),
 	})),
-])
+)
 
 const sortComboboxOptions = computed<ComboboxOption<SortType>[]>(() =>
 	view.sortTypes.value.map((sortType) => ({ value: sortType, label: sortType.display })),
@@ -255,7 +254,7 @@ const searchPlaceholder = computed(() =>
 					:icon-only="false"
 					animate-width
 				>
-					<SlidersVerticalIcon aria-hidden="true" />
+					<ListOrderedIcon aria-hidden="true" />
 					{{ view.maxResults.value }}
 					<ChevronsUpDownIcon aria-hidden="true" />
 				</TeleportOverflowMenu>

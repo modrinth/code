@@ -64,7 +64,9 @@ function onFiltersModalHide() {
 </script>
 
 <template>
-	<div class="hidden flex-col lg:sticky lg:top-[calc(var(--browse-sidebar-top,0px)+1rem)] lg:flex">
+	<div
+		class="hidden flex-col lg:sticky lg:top-[calc(var(--browse-sidebar-top,0px)+1rem)] lg:flex lg:max-h-[calc(100vh-var(--browse-sidebar-top,0px)-2rem)] lg:overflow-y-auto"
+	>
 		<slot name="prepend" />
 		<BrowseSidebar :locked-by="lockedBy" variant="cards" />
 	</div>
