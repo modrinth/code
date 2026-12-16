@@ -909,7 +909,7 @@
     "defaultMessage": "Используйте сборку не с Modrinth."
   },
   "creation-flow.curseforge.file-description": {
-    "defaultMessage": "Вам понадобится обычный файл модпака, а если мы не сможем найти подходящий, то по желанию можно будет добавить серверный пакет позже."
+    "defaultMessage": "Вам понадобится обычный файл сборки, а также можно добавить серверный набор, если он не найден."
   },
   "creation-flow.curseforge.file-label": {
     "defaultMessage": "Файл сборки из CurseForge"
@@ -987,7 +987,7 @@
     "defaultMessage": "Поиск версии игры..."
   },
   "creation-flow.modal.custom-setup.icon.customize": {
-    "defaultMessage": "Украсить"
+    "defaultMessage": "Изменить"
   },
   "creation-flow.modal.custom-setup.icon.randomize": {
     "defaultMessage": "Случайная"
@@ -1200,7 +1200,7 @@
     "defaultMessage": "Выберите проект и мы будем использовать его последнюю версию."
   },
   "creation-flow.modal.setup-type.option.modpack-base.title": {
-    "defaultMessage": "Начните с мода или сборки"
+    "defaultMessage": "Начать с мода или сборки"
   },
   "creation-flow.modal.setup-type.option.upload-modpack.description": {
     "defaultMessage": "Установить сборку из файла .mrpack на вашем устройстве."
@@ -5172,7 +5172,7 @@
     "defaultMessage": "Совместная сборка будет удалена, а ссылки отключены. Игроки перестанут получать изменения. Ваш сервер и его контент останутся доступны."
   },
   "server.settings.sharing.unpublish-description": {
-    "defaultMessage": "Удалите общий экземпляр этого сервера из Modrinth и прекратите отправлять обновления контента игрокам. Это не повлияет на ваш сервер и его контент."
+    "defaultMessage": "Удалить совместную сборку этого сервера с Modrinth и прекратить отправлять изменения игрокам. Сервер и его контент не будут затронуты."
   },
   "servers.access-page.activity-log-filter.action-group.backups": {
     "defaultMessage": "Резервные копии"
@@ -6765,7 +6765,7 @@
     "defaultMessage": "Копировать адрес сервера"
   },
   "servers.play.card.app.description": {
-    "defaultMessage": "Простейший способ игры — Modrinth App. Нужный контент сразу будет установлен для вас игроков сервера."
+    "defaultMessage": "Простейший способ игры — Modrinth App. Нужный контент сразу будет установлен для вас и игроков сервера."
   },
   "servers.play.card.app.invite-button": {
     "defaultMessage": "Пригласить игроков"
@@ -7304,14 +7304,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Связанные приложения"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5-дневный период} monthly {Monthly} quarterly {Quarterly} yearly {Yearly} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Бесплатно"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ налог"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Пробный сервер от Medal"
+    "defaultMessage": "Modrinth Hosting — пробный период Medal"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Покупка в Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Отменено"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Не удалось"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Пробный период"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Оплачено"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "В обработке"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Возвращено"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Предстоит"
   },
   "settings.billing.title": {
     "defaultMessage": "Платежи и подписки"

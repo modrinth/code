@@ -731,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "共享内容"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "复制"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "复制"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "自定义"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "随机生成"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "上传"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "名称"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "该整合包已经被安装到实例<bold>{instanceName}</bold>中了。你确定要重复安装吗？"
   },
@@ -1242,7 +1260,7 @@
     "message": "删除"
   },
   "app.library.instance.action.duplicate": {
-    "message": "复制实例"
+    "message": "复制"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "从库中隐藏"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "移出分组"
+  },
+  "app.library.instance.action.settings": {
+    "message": "设置"
   },
   "app.library.instance.action.show-in-library": {
     "message": "在库中显示"
@@ -4260,7 +4281,7 @@
     "message": "无法复制已锁定的实例。"
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "复制实例"
+    "message": "复制"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "创建此实例的副本，包含世界、配置、模组等所有内容。"

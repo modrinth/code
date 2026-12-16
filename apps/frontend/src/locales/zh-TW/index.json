@@ -1854,7 +1854,7 @@
     "message": "你已用盡你的提領額度：<b>{withdrawLimit}</b>。你必須填寫一份稅務表單才能提領更多金額。"
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "你符合以下身分組的領取資格：{roles}。透過 Modrinth 連結你的 Discord 帳號，我們將自動為你同步。"
+    "message": "你符合以下 Discord {count, plural, other {身分組}}的領取資格：{roles}。透過 Modrinth 連結你的 Discord 帳號，我們將自動為你同步{count, plural, other {}}。"
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "連結 Discord 帳號"
@@ -3686,6 +3686,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "這個組織還沒有任何專案。你想要<create-link>建立一個</create-link>嗎？"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "回到組織頁面"
+  },
+  "organization.settings.editing-organization": {
+    "message": "編輯組織"
+  },
+  "organization.settings.organization-page": {
+    "message": "組織頁面"
+  },
   "project-member-header.error-decline": {
     "message": "拒絕團隊邀請失敗"
   },
@@ -5336,6 +5345,12 @@
   "settings.account.email.action.save": {
     "message": "儲存電子郵件"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "我們已將確認連結傳送至 {email}。一旦你點開該連結，你帳號的電子郵件地址將立即變更。"
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "檢查你的電子郵件收件匣"
+  },
   "settings.account.email.field.label": {
     "message": "電子郵件地址"
   },
@@ -5693,8 +5708,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "儘管名稱如此，這個應用程式與 Modrinth 沒有任何關聯。"
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "回到帳單設定"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "無法載入你的應付款項。"
+  },
+  "settings.billing.charges.loading": {
+    "message": "正在載入應付款項..."
+  },
+  "settings.billing.charges.none": {
+    "message": "沒有應付款項"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "所選年份的應付款項將顯示在這裡。"
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "上個月"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "這個月"
+  },
+  "settings.billing.charges.retry": {
+    "message": "再試一次"
+  },
   "settings.billing.charges.title": {
-    "message": "過往支付紀錄"
+    "message": "應付款項"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "查看所有支付紀錄"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "所有年份"
   },
   "settings.billing.expires": {
     "message": "到期日：{date}"
@@ -5707,6 +5752,9 @@
   },
   "settings.billing.interval.year": {
     "message": "年"
+  },
+  "settings.billing.load-error": {
+    "message": "無法載入部分帳單資訊。"
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "在 modrinth.com 與 Modrinth App 上享受無廣告的瀏覽體驗"
@@ -5792,6 +5840,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} 個共用 CPU（最高可爆發至 {bursts} 個 CPU）"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "未啟用"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "找不到與這個訂閱相關聯的伺服器。這可能有幾種原因：如果你才剛購買伺服器，這屬於正常現象，伺服器的佈署過程最多可能需要一小時。若你已購買一段時間，則伺服器可能已被停用。如果這與你的預期不符，請將以下資訊提供給 Modrinth 客服團隊："
   },
@@ -5843,6 +5894,9 @@
   "settings.billing.resubscribe": {
     "message": "重新訂閱"
   },
+  "settings.billing.retry": {
+    "message": "再試一次"
+  },
   "settings.billing.since": {
     "message": "自{date}起"
   },
@@ -5857,6 +5911,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "將於{date}切換為按{interval, select, monthly {月} yearly {年} other {{interval}}}計費"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "你沒有即將產生的應付款項。"
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "即將產生的應付款項"
   },
   "settings.billing.update-method": {
     "message": "更新方式"

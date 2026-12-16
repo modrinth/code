@@ -728,6 +728,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Sdílený obsah"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplikovat"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplikovat"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Přizpůsobit"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Náhodné"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Nahrát"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Název"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Tento modpack je již nainstalovaný v instanci <bold>{instanceName}</bold>. Opravdu ho chceš duplikovat?"
   },
@@ -1239,7 +1257,7 @@
     "message": "Smazat"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Duplikovat instanci"
+    "message": "Duplikovat"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Skrýt z knihovny"
@@ -1258,6 +1276,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Odebrat ze skupiny"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Nastavení"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Zobrazit v knihovně"
@@ -1469,6 +1490,9 @@
   "app.modal.install-to-play.reviewed-files": {
     "message": "Soubory, které nejsou publikovány na Modrinthu, nejsou kontrolovány."
   },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Sandbox a instalace"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "Sdílená instance"
   },
@@ -1528,6 +1552,9 @@
   },
   "app.modal.update-to-play.update-required": {
     "message": "Je vyžadována aktualizace"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "Pro hraní <name>{name}</name> je vyžadována aktualizace. Prosím aktualizujte na nejnovější verzy pro spuštění hry."
   },
   "app.nav.add-account": {
     "message": "Přidat účet"
@@ -3065,6 +3092,24 @@
   "app.settings.resource-management.debug-info.export": {
     "message": "Exportovat informace o ladění"
   },
+  "app.settings.resource-management.debug-info.title": {
+    "message": "Ladící informace"
+  },
+  "app.settings.resource-management.maximum-concurrent-downloads.description": {
+    "message": "Počet souborů, které může aplikace stahovat současně. Pokud je stahování na vašem připojení nespolehlivé, tuto hodnotu snižte. Vyžaduje restartování aplikace."
+  },
+  "app.settings.resource-management.maximum-concurrent-downloads.title": {
+    "message": "Maximální počet souběžných stahování"
+  },
+  "app.settings.resource-management.maximum-concurrent-writes.description": {
+    "message": "Počet souborů, které může aplikace stahovat současně. Pokud je stahování na vašem připojení nespolehlivé, tuto hodnotu snižte. Vyžaduje restartování aplikace."
+  },
+  "app.settings.resource-management.maximum-concurrent-writes.title": {
+    "message": "Maximum souběžných zápisů na disk"
+  },
+  "app.settings.resource-management.store.cache-limit.unit": {
+    "message": "GiB"
+  },
   "app.settings.resource-management.store.calculating": {
     "message": "Vypočítávám"
   },
@@ -3098,8 +3143,20 @@
   "app.settings.resource-management.store.unique.label": {
     "message": "Speciální"
   },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Škodlivý mod by mohl:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Přístup ke složce dokumentů pouze pro čtení"
+  },
   "app.settings.sandbox.folders.add": {
     "message": "Přidat"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Vyhledat složku"
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Cesta ke složce..."
   },
   "app.settings.sidebar.label.system": {
     "message": "Systém"
@@ -3616,9 +3673,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Nelze duplikovat během instalace."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplikace instance"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Vytvoří kopii této instance, včetně světů, konfigurací, modů, atd."

@@ -2133,7 +2133,7 @@
     "defaultMessage": "Il contenuto lato server è incluso per i giocatori e potrebbe creare problemi quando avviano il gioco."
   },
   "hosting.content.enabled-for.shader-lock": {
-    "defaultMessage": "Le shader possono essere abilitate solo per i giocatori."
+    "defaultMessage": "Gli shader possono essere abilitati solo per i giocatori."
   },
   "hosting.content.enabled-for.singleplayer-only-on-server-warning": {
     "defaultMessage": "Il contenuto per giocatore singolo è abilitato sul server e potrebbe impedirgli di avviarsi."
@@ -2316,7 +2316,7 @@
     "defaultMessage": "Reimposta"
   },
   "image-viewer.editor.delete-selection": {
-    "defaultMessage": "Elimina annotazione selezionata"
+    "defaultMessage": "Elimina l'annotazione selezionata"
   },
   "image-viewer.editor.eraser.area": {
     "defaultMessage": "Area"
@@ -2325,7 +2325,7 @@
     "defaultMessage": "Elemento"
   },
   "image-viewer.editor.eraser.mode": {
-    "defaultMessage": "Modalità gomma"
+    "defaultMessage": "Modalità della gomma"
   },
   "image-viewer.editor.image-editing-tools": {
     "defaultMessage": "Strumenti di modifica immagini"
@@ -5034,7 +5034,7 @@
     "defaultMessage": "Spam"
   },
   "s.bg": {
-    "defaultMessage": "Attività in esecuzione in background"
+    "defaultMessage": "Attività in esecuzione in sottofondo"
   },
   "search.filter.dependency_type.any": {
     "defaultMessage": "Tutti i tipi"
@@ -5592,7 +5592,7 @@
     "defaultMessage": "Foto profilo di {username}"
   },
   "servers.admonitions.background-task-running": {
-    "defaultMessage": "Attività in esecuzione in background"
+    "defaultMessage": "Attività in esecuzione in sottofondo"
   },
   "servers.admonitions.curseforge-files.body": {
     "defaultMessage": "Non è possibile determinare dove {count, plural, one {deve essere installato il file dal pacchetto, quindi l'abbiamo abilitato per il server e per i giocatori. Controllalo} other {devono essere installati i # file dal pacchetto, quindi l'abbiamo abilitati per il server e per i giocatori. Controllali}}, in quanto i file che non appartengono al server possono impedirgli di avviarsi."
@@ -7394,14 +7394,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "App autorizzate"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {Prova di 5 giorni} monthly {Mensile} quarterly {Trimestrale} yearly {Annuale} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Gratis"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ tassa"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Prova del server Medal"
+    "defaultMessage": "Modrinth Hosting - Prova Medal"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Acquisto su Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Annullato"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Errore"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Prova gratuita"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Pagato"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Elaborazione"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Rimborsato"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Prossimo"
   },
   "settings.billing.title": {
     "defaultMessage": "Fatturazione e abbonamenti"
@@ -7434,7 +7467,7 @@
     "defaultMessage": "Pagina dei server"
   },
   "settings.display.project-list-layouts.shader": {
-    "defaultMessage": "Pagina delle shader"
+    "defaultMessage": "Pagina degli shader"
   },
   "settings.display.project-list-layouts.title": {
     "defaultMessage": "Disposizione degli elenchi"
@@ -8577,10 +8610,10 @@
     "defaultMessage": "Precursore dei Server"
   },
   "user.profile.badge.early-shader-adopter.about.1": {
-    "defaultMessage": "L'utente ha contribuito a testare le shader su Modrinth prima del loro rilascio a gennaio 2023."
+    "defaultMessage": "L'utente ha contribuito a testare gli shader su Modrinth prima del loro rilascio a gennaio 2023."
   },
   "user.profile.badge.early-shader-adopter.name": {
-    "defaultMessage": "Precursore delle Shader"
+    "defaultMessage": "Precursore degli Shader"
   },
   "user.profile.badge.hosting-alpha.about.1": {
     "defaultMessage": "L'utente ha partecipato al test alpha chiuso di Modrinth Hosting prima del rilascio della beta a novembre 2024."

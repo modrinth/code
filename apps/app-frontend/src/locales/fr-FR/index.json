@@ -731,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Contenu partagé"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Dupliquer"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Dupliquer"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Personnaliser"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Au hasard"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Importer"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Nom"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Ce modpack est déjà installé sur l'instance <bold>{instanceName}</bold>. Êtes-vous sûr·e de vouloir le dupliquer ?"
   },
@@ -1242,7 +1260,7 @@
     "message": "Supprimer"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Dupliquer l'instance"
+    "message": "Dupliquer"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Masquer de la bibliothèque"
@@ -1261,6 +1279,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Retirer du groupe"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Paramètres"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Afficher dans la bibliothèque"
@@ -1788,7 +1809,7 @@
     "message": "{count} sélectionné"
   },
   "app.screenshots.selection.zip-archive": {
-    "message": "archive ZIP"
+    "message": "Archive ZIP"
   },
   "app.screenshots.show-in-folder": {
     "message": "Afficher dans le dossier"
@@ -2733,7 +2754,7 @@
     "message": "Flou de l'arrière-plan des menus"
   },
   "app.settings.game-options.setting.mipmap-levels.description": {
-    "message": "Lissage de texture à distance"
+    "message": "Lissage de texture à distance."
   },
   "app.settings.game-options.setting.mipmap-levels.label": {
     "message": "Niveaux de détails"
@@ -2862,7 +2883,7 @@
     "message": "Basculer « attaquer »"
   },
   "app.settings.game-options.setting.toggle-crouch.description": {
-    "message": "Appuyer une fois pour continuer à être accroupi.e."
+    "message": "Appuyer une fois pour maintenir la position accroupie."
   },
   "app.settings.game-options.setting.toggle-crouch.label": {
     "message": "Basculer « s'accroupir »"
@@ -3420,7 +3441,7 @@
     "message": "Vous n'avez pas encore synchronisé de serveurs"
   },
   "app.settings.synced-options.multiplayer-servers.players-online": {
-    "message": "{count, plural, one {# est en ligne} other {# sont en ligne}}"
+    "message": "{count, number} en ligne"
   },
   "app.settings.synced-options.multiplayer-servers.search": {
     "message": "Rechercher dans {count, number} {count, plural, one {serveur synchronisé} other {serveurs synchronisés}}..."
@@ -3594,7 +3615,7 @@
     "message": "Modification du skin"
   },
   "app.skins.modal.make-edit-first-tooltip": {
-    "message": "Faites une modification au skin d'abord !"
+    "message": "Modifiez d'abord le skin !"
   },
   "app.skins.modal.no-cape-tooltip": {
     "message": "Aucune cape"
@@ -4146,7 +4167,7 @@
     "message": "Sauvegarder en tant que..."
   },
   "instance.last-played": {
-    "message": "Dernière fois joué :"
+    "message": "Dernière partie"
   },
   "instance.locked.delete-button": {
     "message": "Supprimer l'instance"
@@ -4257,7 +4278,7 @@
     "message": "Les instances verrouillées ne peuvent pas être dupliquées."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Dupliquer l'instance"
+    "message": "Dupliquer"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Crée une copie de cette instance, y compris les mondes, paramètres, mods etc."

@@ -1208,9 +1208,6 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "ไม่สามารถทำซ้ำได้ขณะติดตั้ง"
   },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "สร้างสำเนาโปรไฟล์เกม"
-  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "สร้างสำเนาของโปรไฟล์เกมนี้ รวมถึงโลก การตั้งค่า ม็อด และอื่น ๆ"
   },

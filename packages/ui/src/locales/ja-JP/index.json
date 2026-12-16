@@ -7394,14 +7394,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "連携済アプリケーション"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5日間トライアル} monthly {毎月} quarterly {3か月ごと} yearly {毎年} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "無料"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ 税"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal Server トライアル"
+    "defaultMessage": "Modrinth Hosting - Medal トライアル"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth での購入"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "キャンセル済み"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "失敗"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "無料トライアル"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "支払い済み"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "処理中"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "返金済み"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "予定"
   },
   "settings.billing.title": {
     "defaultMessage": "請求とサブスクリプション"
@@ -8354,6 +8387,15 @@
   "unknown-file-sandbox-notice.description": {
     "defaultMessage": "サンドボックスは Minecraft を隔離し、Mod の適用範囲を あなたの システムファイル、.minecraft フォルダ、および以下で当社または あなた が許可したものに限定します。サンドボックスが Mod に必要なアクセスをブロックした場合、一部の Mod は動作しない可能性があります。"
   },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "さらに詳しく"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "サンドボックスでModアクセスを制限する"
+  },
+  "unknown-file-warning-modal.dont-install": {
+    "defaultMessage": "インストールしない"
+  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "この警告を今後表示しない"
   },
@@ -8380,6 +8422,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Modrinth で公開されていないファイルは審査を受けていません。"
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "サンドボックス化してインストール"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "認識されないファイル"

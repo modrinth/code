@@ -1854,7 +1854,7 @@
     "message": "Du hast dein Auszahlungslimit von <b>{withdrawLimit}</b> aufgebraucht. Du musst ein Steuerformular ausfüllen, um merh abzuheben."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Du bist berechtigt für {roles}. Verknüpfe dein Discord-Konto über Modrinth und wir synchronisieren sie automatisch."
+    "message": "Du kannst auf Discord die {count, plural, one {Rolle} other {Rollen}} {roles} erhalten. Verknüpfe dein Discord-Konto über Modrinth und wir synchronisieren sie automatisch."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discord verknüpfen"
@@ -2053,6 +2053,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Ausgezahlt"
+  },
+  "dashboard.revenue.title": {
+    "message": "Einnahmen"
   },
   "dashboard.revenue.tos": {
     "message": "Durch das hochladen von Projekten auf Modrinth, und das abheben von Geld von deinem Konto, stimmst du den <terms-link>Bedingungen des Rewards-Programm</terms-link> zu. Erfahre mehr über das <info-link>Reward-Programm</info-link>."
@@ -3685,6 +3688,15 @@
   },
   "organization.projects.none-with-create-prompt": {
     "message": "Diese Organisation hat noch keine Projekte. Möchtest du <create-link>eins erstellen</create-link>?"
+  },
+  "organization.settings.back-to-organization-page": {
+    "message": "Zurück zur Organisationsseite"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Organisation bearbeiten"
+  },
+  "organization.settings.organization-page": {
+    "message": "Organisationsseite"
   },
   "project-member-header.error-decline": {
     "message": "Ablehnen der Team-Einladung fehlgeschlagen"
@@ -5336,6 +5348,12 @@
   "settings.account.email.action.save": {
     "message": "E-Mail speichern"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Wir haben einen Bestätigungslink an {email} gesendet. Deine E-Mail-Adresse wird geändert, sobald du ihn öffnest."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Überprüfe dein Postfach"
+  },
   "settings.account.email.field.label": {
     "message": "E-Mail-Adresse"
   },
@@ -5693,8 +5711,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Diese App steht in keiner Verbindung zu Modrinth, trotz ihres Namens."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Zurück zu den Abrechnungseinstellungen"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Deine Abbuchungen konnten nicht geladen werden."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Abbuchungen werden geladen..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Keine Abbuchungen"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Hier erscheinen deine Abbuchungen für das ausgewählte Jahr."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Letzter Monat"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Dieser Monat"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Erneut versuchen"
+  },
   "settings.billing.charges.title": {
-    "message": "Vergangene Abbuchungen"
+    "message": "Abbuchungen"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Alle Abbuchungen ansehen"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Alle Jahre"
   },
   "settings.billing.expires": {
     "message": "Läuft ab am {date}"
@@ -5707,6 +5755,9 @@
   },
   "settings.billing.interval.year": {
     "message": "Jahr"
+  },
+  "settings.billing.load-error": {
+    "message": "Einige Abrechnungsinformationen konnten nicht geladen werden."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Werbefreies Surfen auf modrinth.com und der Modrinth App"
@@ -5792,6 +5843,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} Geteilte CPUs (Spitzenlasten von bis zu {bursts} CPUs)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inaktiv"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Für dieses Abonnoment konnte kein verknüpfter Server gefunden werden. Dafür kann es verschiedene Gründe geben. Wenn du deinen Server gerade erst gekauft hast, ist dies normal. Es kann bis zu einer Stunde dauern, bist dein Server bereitgestellt ist. Falls du diesen Server bereits vor einiger Zeit erworben hast, wurde er wahrscheinlich inzwischen gesperrt. Sollte dies nicht das sein, was du erwartet hast, wende dich bitte an den Modrinth Support mit den folgenden Informationen:"
   },
@@ -5843,6 +5897,9 @@
   "settings.billing.resubscribe": {
     "message": "Erneut abonnieren"
   },
+  "settings.billing.retry": {
+    "message": "Erneut versuchen"
+  },
   "settings.billing.since": {
     "message": "Seit dem {date}"
   },
@@ -5857,6 +5914,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Wechselt am {date} zur {interval, select, monthly {monthly} yearly {yearly} other {{interval}}} Abrechnung"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Du hast keine anstehenden Abbuchungen."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Anstehende Abbuchungen"
   },
   "settings.billing.update-method": {
     "message": "Methode aktualisieren"
