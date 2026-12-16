@@ -114,7 +114,7 @@
 						</div>
 						<div
 							v-else-if="items.length === 0 && !ctx.error.value"
-							class="border-0 border-t border-solid border-surface-4 bg-surface-2"
+							class="border-0 border-t border-surface-4 bg-surface-2"
 						>
 							<EmptyState
 								:icon="FolderOpenIcon"
@@ -125,7 +125,7 @@
 						</div>
 						<FileManagerError
 							v-else-if="ctx.error.value"
-							class="border-0 border-t border-solid border-surface-4 bg-surface-2"
+							class="border-0 border-t border-surface-4 bg-surface-2"
 							:title="formatMessage(messages.errorTitle)"
 							:message="formatMessage(messages.errorMessage)"
 							@refetch="ctx.refresh"
