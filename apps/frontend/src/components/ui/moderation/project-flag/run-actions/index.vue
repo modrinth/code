@@ -28,11 +28,15 @@
 			<p v-else-if="deployResultsError" role="alert" class="m-0 text-red">
 				Could not check the tested results.
 			</p>
-			<p v-else-if="deployTuningRun" role="alert" class="m-0 text-red">
-				Tuning is on in this revision. Live reviews will flag every candidate these rules emit,
-				including candidates that fail a threshold. Flags configured to withhold can still trigger
-				automatic withholding when enabled.
-			</p>
+			<Admonition
+				v-else-if="deployTuningRun"
+				role="alert"
+				class="shadow-none"
+				type="critical"
+				header="Tuning is on"
+			>
+				This revision can't be deployed while tuning is on.
+			</Admonition>
 			<div class="flex justify-end gap-2">
 				<Button :disabled="isDeploying" @click="deployModal?.hide()">Cancel</Button>
 				<Button
@@ -42,7 +46,7 @@
 					:disabled="!canDeploy"
 					@click="deployRules(runToDeploy.id)"
 				>
-					{{ deployTuningRun ? 'Deploy with tuning on' : 'Deploy rules' }}
+					Deploy rules
 				</Button>
 			</div>
 		</div>
@@ -84,6 +88,7 @@
 import type { ProjectFlagRun, TechReviewFilter } from '@modrinth/api-client'
 import { CheckIcon, CopyIcon, LoaderCircleIcon, TrashIcon } from '@modrinth/assets'
 import {
+	Admonition,
 	Button,
 	type ButtonMenuOption,
 	injectModrinthClient,
@@ -178,6 +183,7 @@ const canDeploy = computed(
 		!deployRunError.value &&
 		!deployResultsPending.value &&
 		!deployResultsError.value &&
+		!deployTuningRun.value &&
 		!deploymentPending.value &&
 		!deploymentError.value &&
 		!isDeploying.value &&

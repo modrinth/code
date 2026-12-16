@@ -9,6 +9,7 @@ import type {
 	ProjectFlagRunResult,
 } from '@modrinth/api-client'
 
+import { isTuningEnabled } from './flag-builder.ts'
 import {
 	candidateResult,
 	conditionMatches,
@@ -474,4 +475,13 @@ test('partitions histogram observations at exact bin boundaries', () => {
 	assert.equal(countMatching(observed, '==', 1, bins[1].start, bins[1].end), 2)
 	assert.equal(bins.at(-1)?.end, observed.length)
 	assert.ok(step <= (parameter.max - parameter.min) / 2000)
+})
+
+test('detects a top-level tuning flag in FlagBuilder', () => {
+	assert.equal(isTuningEnabled('const tuning = true;\nfn x() {}'), true)
+	assert.equal(isTuningEnabled('export let tuning = true;'), true)
+	assert.equal(isTuningEnabled('const tuning = false;'), false)
+	assert.equal(isTuningEnabled('// const tuning = true;\nconst tuning = false;'), false)
+	assert.equal(isTuningEnabled('/*\nconst tuning = true;\n*/'), false)
+	assert.equal(isTuningEnabled('const note = "\nconst tuning = true;";'), false)
 })

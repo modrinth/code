@@ -38,12 +38,31 @@
 				</ButtonLink>
 			</div>
 		</div>
-		<NewModal ref="deployModal" header="Deploy current staging rules" :disable-close="isDeploying">
+		<NewModal
+			ref="deployModal"
+			header="Deploy current staging rules"
+			:disable-close="isDeploying"
+			:on-hide="() => (deployOpen = false)"
+		>
 			<div class="flex w-[32rem] max-w-full flex-col gap-4">
 				<p class="m-0 text-secondary">
 					Make all saved, enabled staging rules and shared modules live for project reviews? This
 					deploys without running a test scan.
 				</p>
+				<p v-if="modulesPending" class="m-0 text-secondary">Checking shared modules…</p>
+				<p v-else-if="modulesError" role="alert" class="m-0 text-red">
+					Could not check shared modules for tuning.
+				</p>
+				<Admonition
+					v-else-if="stagingTuning"
+					role="alert"
+					class="shadow-none"
+					type="critical"
+					header="Tuning is on"
+				>
+					Staging rules can't be deployed while tuning is on in the
+					{{ FLAG_BUILDER_MODULE }} module.
+				</Admonition>
 				<p v-if="deployError" role="alert" class="m-0 text-red">
 					Could not deploy staging rules. {{ deployError.message }}
 				</p>
@@ -53,7 +72,7 @@
 						type="colored"
 						color="brand"
 						:loading="isDeploying"
-						:disabled="isDeploying"
+						:disabled="!canDeployStaging"
 						@click="deployStaging()"
 					>
 						Deploy rules
@@ -205,6 +224,7 @@ import {
 	XCircleIcon,
 } from '@modrinth/assets'
 import {
+	Admonition,
 	Button,
 	ButtonLink,
 	type ButtonMenuOption,
@@ -226,8 +246,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import Fuse from 'fuse.js'
 
 import { useFlagErrorNotification } from '~/components/ui/moderation/project-flag/use-flag-error-notification'
-import { projectFlagDeploymentQueryOptions } from '~/composables/queries/project-flag'
+import {
+	projectFlagDeploymentQueryOptions,
+	projectFlagModulesQueryOptions,
+} from '~/composables/queries/project-flag'
 
+import { FLAG_BUILDER_MODULE, isTuningEnabled } from '../flag-builder'
 import { formatDate } from '../run-format'
 import RhaiCodePreviewPopover from './rhai-code-preview-popover.vue'
 import RuleTimestamp from './rule-timestamp.vue'
@@ -298,8 +322,23 @@ watch(
 	{ flush: 'post' },
 )
 
+const deployOpen = ref(false)
+const {
+	data: modules,
+	isPending: modulesPending,
+	error: modulesError,
+} = useQuery({ ...projectFlagModulesQueryOptions(client), enabled: deployOpen })
+const stagingTuning = computed(() => {
+	const flagBuilder = modules.value?.find((module) => module.name === FLAG_BUILDER_MODULE)
+	return !!flagBuilder && isTuningEnabled(flagBuilder.script)
+})
+const canDeployStaging = computed(
+	() => !isDeploying.value && !modulesPending.value && !modulesError.value && !stagingTuning.value,
+)
+
 function openDeploy() {
 	resetDeploy()
+	deployOpen.value = true
 	deployModal.value?.show()
 }
 
