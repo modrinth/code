@@ -2762,6 +2762,7 @@ export namespace Labrinth {
 				| 'most_external_deps'
 				| 'least_external_deps'
 
+			/** `only` keeps projects in the tech review queue, `exclude` drops them, `including` ignores it. */
 			export type TechReviewFilter = 'only' | 'exclude' | 'including'
 
 			export type ProjectsRequest = {
@@ -2801,8 +2802,6 @@ export namespace Labrinth {
 			export type QueueKind = 'in_review' | 'scheduled_for_approval'
 			export type QueueSubmissionKind = 'new' | 'resubmission'
 			export type QueueOrder = 'oldest_first' | 'newest_first'
-			/** `only` keeps projects in the tech review queue, `exclude` drops them, `including` ignores it. */
-			export type TechReviewFilter = 'only' | 'exclude' | 'including'
 
 			/** Filters shared by the queue and recently changed queries. */
 			export type ModerationProjectFilters = {

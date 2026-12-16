@@ -241,7 +241,6 @@ import {
 	queueOrderOptions,
 	type RecentlyChangedFilters,
 	recentlyChangedWithinDays,
-	singleTicked,
 	techReviewShortLabel,
 	tickedValues,
 } from '~/helpers/moderation-queue'
@@ -632,24 +631,12 @@ function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean) {
 	)
 }
 
-/**
- * Temporary fallback until `/moderation/queue` supports `only_ids`: fetches queue IDs from the old
- * `/moderation/projects/ids` route instead. That route only covers the in review queue, a single
- * project type and excluding tech review, so the other filters are ignored. Remove this once the
- * backend route is implemented and go back to `queryQueueIds` with `limit: 0`.
- */
-async function fallbackQueueIds(request: ModerationQueueSelection) {
-	const { ids } = await client.labrinth.moderation_internal.getProjectIds({
-		project_type: singleTicked(request.project_types),
-		tech_review: request.tech_review,
-		sort: request.order === 'newest_first' ? 'newest' : 'oldest',
-	})
-	return ids
-}
-
 function startFilteredQueue(request: ModerationQueueSelection, projectId?: string) {
 	return runReview(async () => {
-		const ids = await fallbackQueueIds(request)
+		const { ids } = await client.labrinth.moderation_internal.queryQueueIds({
+			...moderationQueueRequest(request),
+			limit: 0,
+		})
 		return prepareQueue(
 			ids,
 			!modSettings.value.get(moderationSettings.General.IncludeNonProcessingProjects),
