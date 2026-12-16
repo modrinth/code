@@ -5,7 +5,6 @@ use std::{
 };
 
 use anyhow::{Context, Result, anyhow};
-use futures::future::join_all;
 use serde::{Deserialize, Serialize};
 use temporalio_client::{
     WorkflowIdConflictPolicy, WorkflowIdReusePolicy, WorkflowStartOptions,
@@ -349,9 +348,11 @@ impl ProjectFlagRunBatchWorkflow {
         for chunk in plan.projects.chunks(BATCH_AI_SCAN_CONCURRENCY) {
             let results = {
                 let ctx_ref: &WorkflowContext<Self> = ctx;
-                join_all(chunk.iter().copied().map(|project_id| {
-                    scan_project_ai(ctx_ref, project_id, &plan.questions)
-                }))
+                temporalio_sdk::workflows::join_all(chunk.iter().copied().map(
+                    |project_id| {
+                        scan_project_ai(ctx_ref, project_id, &plan.questions)
+                    },
+                ))
                 .await
             };
             for (project_id, result) in chunk.iter().copied().zip(results) {
@@ -379,7 +380,7 @@ async fn scan_project_ai(
     project_id: ProjectId,
     questions: &[DecisionQuestion],
 ) -> WorkflowResult<Option<String>> {
-    let (images, text) = futures::join!(
+    let (images, text) = temporalio_sdk::workflows::join!(
         image_scan::scan_project_images(
             ctx,
             project_id,
