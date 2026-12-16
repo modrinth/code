@@ -1008,6 +1008,7 @@ pub async fn eval_rule(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::routes::internal::moderation::TechReviewFilter;
     use serde_json::json;
 
     #[test]
@@ -1021,6 +1022,10 @@ mod tests {
         assert!(defaults.filters.rule_id.is_none());
         assert!(defaults.filters.flag_key.is_none());
         assert!(defaults.filters.project_type.is_none());
+        assert!(matches!(
+            defaults.filters.tech_review,
+            TechReviewFilter::Including
+        ));
 
         let rule_id = ProjectFlagRuleId(123);
         let body: ListRunResults = serde_json::from_value(json!({
@@ -1030,6 +1035,7 @@ mod tests {
             "rule_id": rule_id,
             "flag_key": "test_flag",
             "project_type": "mod",
+            "tech_review": "only",
             "sort": "flag_count"
         }))
         .unwrap();
@@ -1040,10 +1046,12 @@ mod tests {
         assert_eq!(body.filters.rule_id, Some(rule_id));
         assert_eq!(body.filters.flag_key.as_deref(), Some("test_flag"));
         assert_eq!(body.filters.project_type.as_deref(), Some("mod"));
+        assert!(matches!(body.filters.tech_review, TechReviewFilter::Only));
         for body in [
             json!({"limit": -1}),
             json!({"offset": -1}),
             json!({"status": "invalid"}),
+            json!({"tech_review": "invalid"}),
             json!({"sort": "invalid"}),
         ] {
             assert!(serde_json::from_value::<ListRunResults>(body).is_err());

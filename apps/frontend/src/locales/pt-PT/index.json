@@ -1625,9 +1625,6 @@
   "dashboard.revenue.available-now": {
     "message": "Disponível agora"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "A receita estimada pode estar sujeita a alterações até ser disponibilizada."
   },

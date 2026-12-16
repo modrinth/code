@@ -388,9 +388,7 @@ function linkedRecentFilters(): RecentlyChangedFilters {
 	}
 }
 
-const filters = computed(() =>
-	parseModerationQueueFilters(preferences.value.filters),
-)
+const filters = computed(() => parseModerationQueueFilters(preferences.value.filters))
 const view = computed(() =>
 	views.includes(preferences.value.queue) ? preferences.value.queue : 'in_review',
 )
@@ -643,7 +641,7 @@ function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean) {
 async function fallbackQueueIds(request: ModerationQueueSelection) {
 	const { ids } = await client.labrinth.moderation_internal.getProjectIds({
 		project_type: singleTicked(request.project_types),
-		exclude_technical_review: request.tech_review === 'exclude',
+		tech_review: request.tech_review,
 		sort: request.order === 'newest_first' ? 'newest' : 'oldest',
 	})
 	return ids

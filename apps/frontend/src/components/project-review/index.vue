@@ -386,7 +386,10 @@ const rightPanelTabs = computed(() => [
 watch(
 	[projectId, hasPreviousStructuredIssues],
 	([, hasIssues]) => {
-		activeReviewTab.value = hasIssues ? 're-review' : 'thread'
+		activeReviewTab.value =
+			hasIssues && !settings.value.get(moderationSettings.General.TechReviewMode)
+				? 're-review'
+				: 'thread'
 	},
 	{ immediate: true },
 )

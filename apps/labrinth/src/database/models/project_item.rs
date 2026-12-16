@@ -189,7 +189,11 @@ impl DBModCategory {
         sqlx::query!(
             "
             INSERT INTO mods_categories (joining_mod_id, joining_category_id, is_additional)
-            SELECT * FROM UNNEST ($1::bigint[], $2::int[], $3::bool[])
+            SELECT DISTINCT ON (mod_id, category_id) mod_id, category_id, is_additional
+            FROM UNNEST ($1::bigint[], $2::int[], $3::bool[]) AS t(mod_id, category_id, is_additional)
+            ORDER BY mod_id, category_id, is_additional
+            ON CONFLICT (joining_mod_id, joining_category_id)
+            DO UPDATE SET is_additional = EXCLUDED.is_additional
             ",
             &project_ids[..],
             &category_ids[..],

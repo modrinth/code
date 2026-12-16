@@ -2012,9 +2012,6 @@
   "dashboard.revenue.available-now": {
     "message": "Nu beschikbaar"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Geschatte winst kan worden gewijzigd totdat het beschikbaar wordt gesteld."
   },

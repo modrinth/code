@@ -651,6 +651,15 @@ async fn build_search_documents(
                     server_side.as_str().to_owned(),
                 )],
             );
+            fields.insert(
+                "file_types".to_owned(),
+                search_strings(
+                    version
+                        .file_types
+                        .iter()
+                        .map(|file_type| file_type.as_str()),
+                ),
+            );
             fields.retain(|field, _| {
                 matches!(
                     field.as_str(),
@@ -658,6 +667,7 @@ async fn build_search_documents(
                         | "game_versions"
                         | "client_side"
                         | "server_side"
+                        | "file_types"
                 )
             });
 
@@ -816,6 +826,7 @@ struct PartialVersion {
     id: DBVersionId,
     loaders: Vec<String>,
     project_types: Vec<String>,
+    file_types: Vec<String>,
     components: exp::version::VersionSerial,
     date_published: DateTime<Utc>,
 }
@@ -897,6 +908,29 @@ async fn load_project_versions(
     .await
     .context("failed to fetch loaders and project types")?;
 
+    let file_types: DashMap<DBVersionId, Vec<String>> = sqlx::query!(
+        "
+        SELECT DISTINCT version_id, file_type
+        FROM files
+        WHERE version_id = ANY($1) AND file_type IS NOT NULL
+        ",
+        &all_version_ids
+    )
+    .fetch(pool)
+    .try_fold(
+        DashMap::new(),
+        |acc: DashMap<DBVersionId, Vec<String>>, m| {
+            if let Some(file_type) = m.file_type {
+                acc.entry(DBVersionId(m.version_id))
+                    .or_default()
+                    .push(file_type);
+            }
+            async move { Ok(acc) }
+        },
+    )
+    .await
+    .context("failed to fetch version file types")?;
+
     // Convert to partial versions
     let mut res_versions: HashMap<DBProjectId, Vec<PartialVersion>> =
         HashMap::new();
@@ -908,6 +942,10 @@ async fn load_project_versions(
                 .remove(version_id)
                 .map(|(_, version_loader_data)| version_loader_data)
                 .unwrap_or_default();
+            let version_file_types = file_types
+                .remove(version_id)
+                .map(|(_, file_types)| file_types)
+                .unwrap_or_default();
 
             res_versions
                 .entry(*project_id)
@@ -916,6 +954,7 @@ async fn load_project_versions(
                     id: *version_id,
                     loaders: version_loader_data.loaders,
                     project_types: version_loader_data.project_types,
+                    file_types: version_file_types,
                     components: components.clone(),
                     date_published: *date_published,
                 });

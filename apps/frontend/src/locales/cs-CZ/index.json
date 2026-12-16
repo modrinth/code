@@ -1700,9 +1700,6 @@
   "dashboard.revenue.available-now": {
     "message": "Nyní k dispozici"
   },
-  "dashboard.revenue.balance": {
-    "message": "Zůstatek"
-  },
   "dashboard.revenue.estimated-with-date": {
     "message": "Odhadováno {date}"
   },

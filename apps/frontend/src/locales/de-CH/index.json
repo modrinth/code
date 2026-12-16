@@ -2030,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "Jetzt verfügbar"
   },
-  "dashboard.revenue.balance": {
-    "message": "Guthaben"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Geschätzte Einnahmen können sich bis zur verfügbarmachung ändern."
   },
