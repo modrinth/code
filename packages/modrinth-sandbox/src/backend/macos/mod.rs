@@ -391,6 +391,9 @@ static BASE_PROFILE: &str = r#"
     "com.apple.speech.voice.prefs"))
 
 (allow mach-lookup
+  ; Locals
+  (local-name "com.apple.CFPasteboardClient")
+  (local-name "com.apple.coredrag")
   ; Core
   (global-name "com.apple.CoreServices.coreservicesd")
   (global-name "com.apple.coreservices.appleevents")
@@ -413,9 +416,10 @@ static BASE_PROFILE: &str = r#"
   ; Input
   (global-name "com.apple.tsm.uiserver")
   (global-name "com.apple.inputanalyticsd")
+  (global-name "com.apple.inputmethodkit.getxpcendpoint")
   (global-name "com.apple.inputmethodkit.launchagent")
   (global-name "com.apple.inputmethodkit.launcher")
-  (global-name "com.apple.inputmethodkit.getxpcendpoint")
+  (global-name "com.apple.inputmethodkit.setxpcendpoint")
   (global-name "com.apple.iohideventsystem")
   (global-name "com.apple.touchbarserver.mig")
   ; Windowing
@@ -428,6 +432,7 @@ static BASE_PROFILE: &str = r#"
   (global-name "com.apple.fonts")
   (global-name "com.apple.FontObjectsServer")
   ; Audio
+  (global-name "com.apple.accessibility.voices")
   (global-name "com.apple.audio.AudioComponentPrefs")
   (global-name "com.apple.audio.AudioComponentRegistrar")
   (global-name "com.apple.audio.AudioSession")
@@ -438,6 +443,7 @@ static BASE_PROFILE: &str = r#"
 ; USB Devices
 (allow iokit-open-user-client
   (iokit-user-client-class
+    "IOHIDParamUserClient"
     "IOHIDLibUserClient"
     "IOUSBDeviceUserClientV2"
     "IOUSBInterfaceUserClientV3")))
@@ -503,6 +509,7 @@ static NETWORK: &str = r#"
     "com.apple.nesessionmanager.content-filter"
     "com.apple.networkserviceproxy.fetch-token"
     "com.apple.nsurlsessiond"
+    "com.apple.SecurityServer" ; HTTPS certificates
     "com.apple.SystemConfiguration.DNSConfiguration"
     "com.apple.SystemConfiguration.NetworkInformation"))
 "#;
