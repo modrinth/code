@@ -2,9 +2,11 @@
 	<div class="flex flex-col gap-4">
 		<SegmentedControl
 			class="self-start"
-			:model-value="view"
+			:model-value="tabView"
 			:items="views"
-			:format-label="(value) => moderationViewLabels[value]"
+			:format-label="
+				(value) => (isScheduledQueueKind(value) ? 'Scheduled' : moderationViewLabels[value])
+			"
 			aria-label="Moderation queue"
 			@update:model-value="switchQueue"
 		/>
@@ -33,6 +35,7 @@
 			@view="viewTable"
 			@start="startFilteredQueue($event)"
 		/>
+		<CancelScheduledOutcomeModal ref="cancelModal" />
 		<ConfettiExplosion v-if="visible" />
 		<QueueSummaryModal
 			ref="queueSummaryModal"
@@ -48,6 +51,13 @@
 					<Combobox v-model="sort" :options="sortOptions" listbox>
 						<template #prefix>
 							<ArrowUpDownIcon class="size-5 shrink-0" aria-hidden="true" />
+						</template>
+					</Combobox>
+				</div>
+				<div v-if="scheduled" role="group" aria-label="Scheduled outcome">
+					<Combobox v-model="scheduledKind" :options="[...scheduledQueueKinds]" listbox>
+						<template #prefix>
+							<TimerIcon class="size-5 shrink-0" aria-hidden="true" />
 						</template>
 					</Combobox>
 				</div>
@@ -125,6 +135,21 @@
 						:type="row.visibility === 'public' ? 'approved' : row.visibility"
 					/>
 				</template>
+				<template #cell-outcome="{ row: project }">
+					<span
+						v-if="project.scheduled_outcome"
+						class="inline-flex items-center gap-1 font-medium"
+						:style="{ color: `var(--color-${outcomeTags[project.scheduled_outcome].color})` }"
+					>
+						<component
+							:is="outcomeTags[project.scheduled_outcome].icon"
+							class="size-4 shrink-0"
+							aria-hidden="true"
+						/>
+						{{ outcomeTags[project.scheduled_outcome].label }}
+					</span>
+					<span v-else>—</span>
+				</template>
 				<template #cell-date="{ row: project }">
 					<time
 						v-if="project.date"
@@ -151,13 +176,43 @@
 							copy-label="Copy project link"
 							:url="`https://modrinth.com/project/${project.id}`"
 						/>
-						<IconButton
+						<ButtonLink
 							v-tooltip="'Open in Modview'"
-							label="Open in Modview"
+							:href="modviewLink(project.id)"
+							aria-label="Open in Modview"
 							:disabled="startingQueue"
-							@click="startFilteredQueue(selection, project.id)"
+							circular
+							icon-only
+							@click.exact.prevent="startFilteredQueue(selection, project.id)"
 						>
 							<ScaleIcon aria-hidden="true" />
+						</ButtonLink>
+						<IconButton
+							v-if="scheduled && project.scheduled_outcome"
+							v-tooltip="cancelScheduledOutcomeLabel(project.scheduled_outcome)"
+							type="colored"
+							color="orange"
+							:label="cancelScheduledOutcomeLabel(project.scheduled_outcome)"
+							:disabled="cancelModal?.pending"
+							@click="
+								cancelModal?.prompt(
+									{
+										id: project.id,
+										name: project.name,
+										icon_url: project.icon_url,
+										outcome: project.scheduled_outcome,
+										deadline: project.scheduled_for,
+									},
+									$event,
+								)
+							"
+						>
+							<SpinnerIcon
+								v-if="cancelModal?.pending && cancelModal?.pendingProjectId === project.id"
+								class="animate-spin"
+								aria-hidden="true"
+							/>
+							<TimerOffIcon v-else aria-hidden="true" />
 						</IconButton>
 					</div>
 				</template>
@@ -194,11 +249,23 @@
 
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
-import { ArrowUpDownIcon, LoaderCircleIcon, ScaleIcon, ServerIcon } from '@modrinth/assets'
+import {
+	ArrowUpDownIcon,
+	CheckCircleIcon,
+	EyeOffIcon,
+	LoaderCircleIcon,
+	ScaleIcon,
+	ServerIcon,
+	SpinnerIcon,
+	TimerIcon,
+	TimerOffIcon,
+	XCircleIcon,
+} from '@modrinth/assets'
 import { moderationSettings } from '@modrinth/moderation'
 import {
 	Badge,
 	Button,
+	ButtonLink,
 	Combobox,
 	CopyCode,
 	CopyLinkButton,
@@ -215,10 +282,12 @@ import {
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { useLocalStorage } from '@vueuse/core'
+import type { Component } from 'vue'
 import ConfettiExplosion from 'vue-confetti-explosion'
 
 import { createRelativeTimeFormatter } from '~/components/project-review/format'
 import { projectTypeLabels } from '~/components/project-review/project-info/type-labels'
+import CancelScheduledOutcomeModal from '~/components/ui/moderation/CancelScheduledOutcomeModal.vue'
 import ModerationQueueBanner from '~/components/ui/moderation/ModerationQueueBanner.vue'
 import ModerationQueueModal from '~/components/ui/moderation/ModerationQueueModal.vue'
 import ModerationQueueProjectCell from '~/components/ui/moderation/ModerationQueueProjectCell.vue'
@@ -227,9 +296,14 @@ import QueueSummaryModal from '~/components/ui/moderation/QueueSummaryModal.vue'
 import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
 import { useModerationFilterCategories } from '~/composables/moderation-filter-categories'
 import {
+	cancelScheduledOutcomeLabel,
+	type ScheduledOutcome,
+} from '~/composables/moderation-outcome-schedule'
+import {
 	defaultModerationQueueFilters,
 	defaultRecentlyChangedFilters,
 	defaultTechReview,
+	isScheduledQueueKind,
 	moderationChangeSources,
 	type ModerationQueueFilters,
 	moderationQueueRequest,
@@ -243,6 +317,8 @@ import {
 	queueOrderOptions,
 	type RecentlyChangedFilters,
 	recentlyChangedWithinDays,
+	type ScheduledQueueKind,
+	scheduledQueueKinds,
 	techReviewShortLabel,
 	tickedValues,
 } from '~/helpers/moderation-queue'
@@ -272,6 +348,7 @@ const moderationQueue = useModerationQueue()
 const modSettings = useModerationSettings()
 const client = injectModrinthClient()
 const loadingState = injectLoadingState()
+const cancelModal = useTemplateRef('cancelModal')
 
 const queueSummaryModal =
 	useTemplateRef<InstanceType<typeof QueueSummaryModal>>('queueSummaryModal')
@@ -312,6 +389,11 @@ const preferences = useLocalStorage<QueuePreferences>(
 	{ initOnMounted: true, mergeDefaults: true },
 )
 const views: ModerationView[] = ['in_review', 'scheduled_for_approval', 'recently_changed']
+const validViews: ModerationView[] = [
+	...views,
+	'scheduled_for_withholding',
+	'scheduled_for_rejection',
+]
 const route = useRoute()
 const router = useRouter()
 function linkedValues(key: string) {
@@ -338,7 +420,7 @@ const recentFilters = useLocalStorage<RecentlyChangedFilters>(
 )
 /** Applies filters from a shared link over the saved ones. */
 function applyLinkedState() {
-	if (linkedView && views.includes(linkedView) && linkedView !== 'recently_changed') {
+	if (linkedView && validViews.includes(linkedView) && linkedView !== 'recently_changed') {
 		preferences.value = {
 			queue: linkedView,
 			order: linkedOrder() ?? 'oldest_first',
@@ -390,13 +472,23 @@ function linkedRecentFilters(): RecentlyChangedFilters {
 
 const filters = computed(() => parseModerationQueueFilters(preferences.value.filters))
 const view = computed(() =>
-	views.includes(preferences.value.queue) ? preferences.value.queue : 'in_review',
+	validViews.includes(preferences.value.queue) ? preferences.value.queue : 'in_review',
+)
+/** Every scheduled outcome shares one tab; the outcome is picked in the toolbar. */
+const tabView = computed<ModerationView>(() =>
+	isScheduledQueueKind(view.value) ? 'scheduled_for_approval' : view.value,
 )
 const recent = computed(() => view.value === 'recently_changed')
 const queueKind = computed<QueueKind>(() =>
 	view.value === 'recently_changed' ? 'in_review' : view.value,
 )
-const scheduled = computed(() => queueKind.value === 'scheduled_for_approval')
+const scheduled = computed(() => isScheduledQueueKind(queueKind.value))
+const scheduledKind = computed({
+	get: () => (isScheduledQueueKind(view.value) ? view.value : 'scheduled_for_approval'),
+	set: (queue: ScheduledQueueKind) => {
+		preferences.value = { ...preferences.value, queue }
+	},
+})
 const modpacksOnly = computed(
 	() => filters.value.project_types.length === 1 && filters.value.project_types[0] === 'modpack',
 )
@@ -429,6 +521,12 @@ const techReview = computed({
 		applyFilters({ ...filters.value, tech_review })
 	},
 })
+
+const outcomeTags: Record<ScheduledOutcome, { label: string; color: string; icon: Component }> = {
+	approved: { label: 'Approved', color: 'green', icon: CheckCircleIcon },
+	withheld: { label: 'Withheld', color: 'orange', icon: EyeOffIcon },
+	rejected: { label: 'Rejected', color: 'red', icon: XCircleIcon },
+}
 
 const filterCategories = useModerationFilterCategories(() => filters.value.project_flags)
 
@@ -493,7 +591,13 @@ const {
 	queryFn: ({ queryKey, signal }) =>
 		client.labrinth.moderation_internal.queryQueue(queryKey[2], signal),
 	enabled: computed(() => !recent.value),
-	placeholderData: (previous) => previous,
+	/** Keeps the previous page while filters change, but not when switching to another tab's projects. */
+	placeholderData: (previous, previousQuery) => {
+		const previousKind = previousQuery?.queryKey[2].queue_kind
+		return previousKind && isScheduledQueueKind(previousKind) === scheduled.value
+			? previous
+			: undefined
+	},
 })
 const projects = computed(() => data.value?.projects ?? [])
 const totalProjects = computed(() => data.value?.total ?? 0)
@@ -508,32 +612,40 @@ const columns = computed<TableColumn[]>(() => [
 	{
 		key: 'project_types',
 		label: 'Project type',
-		width: '9.5rem',
+		width: '8.5rem',
 		headerClass: 'pl-4',
 		cellClass: 'pl-4',
 	},
 	{
 		key: 'visibility',
 		label: 'Requested status',
-		width: '10.5rem',
+		width: '9.5rem',
 		headerClass: 'pl-4',
 		cellClass: 'pl-4',
 	},
 	{
 		key: 'submission',
 		label: 'Submission',
-		width: '8.5rem',
+		width: '7.5rem',
 		headerClass: 'pl-4',
 		cellClass: 'pl-4',
 	},
+	...(scheduled.value
+		? [{ key: 'outcome', label: 'Outcome', width: '8rem', headerClass: 'pl-4', cellClass: 'pl-4' }]
+		: []),
 	{
 		key: 'date',
-		label: scheduled.value ? 'Scheduled approval' : 'Queued',
-		width: '11rem',
+		label: scheduled.value ? 'Applies' : 'Queued',
+		width: scheduled.value ? '6rem' : '11rem',
 		headerClass: 'pl-4',
 		cellClass: 'whitespace-nowrap pl-4',
 	},
-	{ key: 'actions', align: 'right', width: '13rem', cellClass: 'pl-4' },
+	{
+		key: 'actions',
+		align: 'right',
+		width: scheduled.value ? '15.5rem' : '13rem',
+		cellClass: 'pl-4',
+	},
 ])
 const tableRows = computed(() => {
 	if (loadError.value) return []
@@ -569,7 +681,7 @@ function applyFilters(filters: ModerationQueueFilters) {
 }
 
 function switchQueue(queue: ModerationView) {
-	if (queue === view.value) return
+	if (queue === tabView.value) return
 	preferences.value = {
 		queue,
 		order: 'oldest_first',
@@ -649,6 +761,10 @@ function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean) {
 		() => prepareQueue(projectIds, skipProcessedIds),
 		'None of the provided projects are available to review.',
 	)
+}
+
+function modviewLink(projectId: string) {
+	return `/moderation/project-review?project=${encodeURIComponent(projectId)}`
 }
 
 function startFilteredQueue(request: ModerationQueueSelection, projectId?: string) {

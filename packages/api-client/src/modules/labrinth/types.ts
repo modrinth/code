@@ -2799,7 +2799,11 @@ export namespace Labrinth {
 				projects: QueueProject[]
 			}
 
-			export type QueueKind = 'in_review' | 'scheduled_for_approval'
+			export type QueueKind =
+				| 'in_review'
+				| 'scheduled_for_approval'
+				| 'scheduled_for_withholding'
+				| 'scheduled_for_rejection'
 			export type QueueSubmissionKind = 'new' | 'resubmission'
 			export type QueueOrder = 'oldest_first' | 'newest_first'
 

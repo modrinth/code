@@ -3,6 +3,7 @@ import { injectModrinthClient } from '@modrinth/ui'
 import { computed, proxyRefs, ref } from 'vue'
 
 import {
+	isScheduledQueueKind,
 	type ModerationQueueSelection,
 	parseModerationQueueFilters,
 } from '../../helpers/moderation-queue'
@@ -86,7 +87,7 @@ function savedSelection(
 ): ModerationQueueSelection | undefined {
 	if (
 		!selection ||
-		!['in_review', 'scheduled_for_approval'].includes(selection.queue_kind) ||
+		(selection.queue_kind !== 'in_review' && !isScheduledQueueKind(selection.queue_kind)) ||
 		!['oldest_first', 'newest_first'].includes(selection.order)
 	)
 		return undefined

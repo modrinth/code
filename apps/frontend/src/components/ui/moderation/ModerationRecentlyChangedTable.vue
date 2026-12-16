@@ -99,13 +99,16 @@
 						copy-label="Copy project link"
 						:url="`https://modrinth.com/project/${row.id}`"
 					/>
-					<IconButton
+					<ButtonLink
 						v-tooltip="'Open in Modview'"
-						label="Open in Modview"
-						@click="openInModview(row.id)"
+						:href="modviewLink(row.id)"
+						aria-label="Open in Modview"
+						circular
+						icon-only
+						@click.exact.prevent="openInModview(row.id)"
 					>
 						<ScaleIcon aria-hidden="true" />
-					</IconButton>
+					</ButtonLink>
 				</div>
 			</template>
 			<template #empty-state>
@@ -152,12 +155,12 @@ import {
 } from '@modrinth/assets'
 import {
 	Button,
+	ButtonLink,
 	Combobox,
 	CopyCode,
 	CopyLinkButton,
 	DropdownFilterBar,
 	type DropdownFilterBarCategory,
-	IconButton,
 	injectModrinthClient,
 	Pagination,
 	Table,
@@ -205,8 +208,12 @@ const outcomeLabels: Record<ReviewOutcome, string> = {
 	withheld: 'Withheld',
 }
 
+function modviewLink(projectId: string) {
+	return `/moderation/project-review?project=${encodeURIComponent(projectId)}`
+}
+
 function openInModview(projectId: string) {
-	return navigateTo({ path: '/moderation/project-review', query: { project: projectId } })
+	return navigateTo(modviewLink(projectId))
 }
 
 const outcomeTags: Record<ReviewOutcome, { color: string; icon: Component }> = {
