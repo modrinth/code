@@ -315,6 +315,10 @@ impl SandboxProfile {
     }
 }
 
+// todo: we might want to use extensions in order to support expose_path on macos if we ever want
+// to implement a 'bookmark' system to allow mods to persist access to folders they have been
+// granted access to. We'd probably need to spawn a helper subprocess to handle the consume
+
 // View debug logs with `log stream --style compact --predicate 'eventMessage CONTAINS "Sandbox: "`
 
 static BASE_PROFILE: &str = r#"
@@ -430,6 +434,26 @@ static BASE_PROFILE: &str = r#"
   (global-name "com.apple.audio.audiohald")
   (global-name "com.apple.audio.coreaudiod")
   (global-name "com.apple.audioanalyticsd"))
+
+; USB Devices
+(allow iokit-open-user-client
+    (iokit-user-client-class
+        "IOHIDLibUserClient"
+        "IOUSBDeviceUserClientV2"
+        "IOUSBInterfaceUserClientV3")))
+
+; Controllers
+(allow mach-lookup
+       (global-name
+         "com.apple.GameController.gamecontrolleragentd"
+         "com.apple.GameController.gamecontrollerd.app"
+         "com.apple.GameController.gamecontrollerd.haptics"
+         "com.apple.GameController.gamecontrollerd"))
+(allow user-preference-read
+       (preference-domain "com.apple.GameController"))
+(allow iokit-open-user-client
+       iokit-set-properties
+       (iokit-user-client-class "AppleGCSyntheticDeviceUserClient")))
 
 ; Audio Input/Output
 (allow device-microphone)
