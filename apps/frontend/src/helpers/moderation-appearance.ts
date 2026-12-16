@@ -9,6 +9,7 @@ export const appearanceFields = {
 	panelOpacity: general.FloatingReviewPanelBackgroundOpacity,
 	panelBorderWidth: general.FloatingReviewPanelBorderWidth,
 	issueColor: general.IssueToggleColor,
+	techReviewBooleanColor: general.TechReviewBooleanColor,
 }
 export type AppearanceValues = {
 	[K in keyof typeof appearanceFields]: (typeof appearanceFields)[K]['default']

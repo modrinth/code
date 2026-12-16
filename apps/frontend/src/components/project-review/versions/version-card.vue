@@ -618,7 +618,9 @@ function fileActions(file: VersionFile): ButtonMenuOption[] {
 			label: 'Copy file ID',
 			icon: ClipboardCopyIcon,
 			disabled: !file.id,
-			action: () => navigator.clipboard.writeText(file.id),
+			action: () => {
+				if (file.id) navigator.clipboard.writeText(file.id)
+			},
 		},
 	]
 	for (const algorithm of ['sha1', 'sha512'] as const) {
