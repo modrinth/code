@@ -38,9 +38,12 @@ mod filter;
 const DELETE_FILTER_ID_BATCH_SIZE: usize = 1024;
 const MAX_RESULT_WINDOW: usize = 10_000;
 const MAX_CACHED_HITS: usize = 250;
-// Point-in-time searches pin the concrete index for their 1m keep_alive.
+// Point-in-time searches pin the concrete index they opened on, so the old
+// index must outlive the longest deep search after an alias swap.
+const DEEP_SEARCH_TIMEOUT: std::time::Duration =
+    std::time::Duration::from_secs(30);
 const OLD_INDEX_DELETE_DELAY: std::time::Duration =
-    std::time::Duration::from_secs(90);
+    std::time::Duration::from_secs(60);
 
 #[derive(Debug, Clone)]
 pub struct ElasticsearchConfig {
@@ -482,9 +485,7 @@ impl Elasticsearch {
             "execute Elasticsearch point in time search",
         )
         .await
-        .api_context(
-            "parsing Elasticsearch point-in-time search response",
-        )?;
+        .api_context("parsing Elasticsearch point-in-time search response")?;
         if sort_only && !body["hits"]["hits"].is_array() {
             body["hits"]["hits"] = Value::Array(Vec::new());
         }
@@ -504,15 +505,22 @@ impl Elasticsearch {
             .open_point_in_time(alias)
             .await
             .api_context("executing `open_point_in_time`")?;
-        let result = self
-            .execute_deep_search_with_point_in_time(
+        let result = tokio::time::timeout(
+            DEEP_SEARCH_TIMEOUT,
+            self.execute_deep_search_with_point_in_time(
                 query,
                 sort,
                 offset,
                 size,
                 &mut point_in_time_id,
-            )
-            .await;
+            ),
+        )
+        .await
+        .unwrap_or_else(|_| {
+            Err(ApiError::FailedDependency(anyhow!(
+                "Elasticsearch deep search exceeded {DEEP_SEARCH_TIMEOUT:?}"
+            )))
+        });
         if let Err(error) = self.close_point_in_time(&point_in_time_id).await {
             warn!(
                 ?error,
