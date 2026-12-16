@@ -2873,12 +2873,6 @@
   "modal.shared-instance.open-in-app.why-use": {
     "message": "لماذا تستخدم Modrinth App"
   },
-  "moderation.exclude-technical-review": {
-    "message": "استثناء TR"
-  },
-  "moderation.moderate": {
-    "message": "الإشراف"
-  },
   "moderation.page.external-projects": {
     "message": "المشاريع الخارجية"
   },

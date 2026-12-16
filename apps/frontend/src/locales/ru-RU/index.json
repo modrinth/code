@@ -3083,9 +3083,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "ИИ-файлы не найдены."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Исключать ТП"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Нажмите, чтобы изменить клавишу."
   },
@@ -3193,9 +3190,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Эти комбинации клавиш превышают место, доступное в ваших сохраненных настройках модерации. Уменьшите количество пользовательских комбинаций и попробуйте заново."
-  },
-  "moderation.moderate": {
-    "message": "Модерировать"
   },
   "moderation.page.delphi-rules": {
     "message": "Правила Delphi"

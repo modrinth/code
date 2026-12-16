@@ -3005,17 +3005,11 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Không có tệp được tạo bởi Trí tuệ nhân tạo."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Loại trừ TR"
-  },
   "moderation.keybinds.listen": {
     "message": "Nhấn một phím..."
   },
   "moderation.keybinds.reset-default": {
     "message": "Đặt lại về mặc định"
-  },
-  "moderation.moderate": {
-    "message": "Kiểm duyệt"
   },
   "moderation.page.delphi-rules": {
     "message": "Quy tắc Delphi"

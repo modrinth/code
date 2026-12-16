@@ -2762,6 +2762,7 @@ export namespace Labrinth {
 				| 'most_external_deps'
 				| 'least_external_deps'
 
+			/** `only` keeps projects in the tech review queue, `exclude` drops them, `including` ignores it. */
 			export type TechReviewFilter = 'only' | 'exclude' | 'including'
 
 			export type ProjectsRequest = {
@@ -2796,6 +2797,72 @@ export namespace Labrinth {
 			export type ProjectsResponse = {
 				total: number
 				projects: QueueProject[]
+			}
+
+			export type QueueKind = 'in_review' | 'scheduled_for_approval'
+			export type QueueSubmissionKind = 'new' | 'resubmission'
+			export type QueueOrder = 'oldest_first' | 'newest_first'
+
+			/** Filters shared by the queue and recently changed queries. */
+			export type ModerationProjectFilters = {
+				project_types?: string[]
+				submission_kind?: QueueSubmissionKind
+				project_flags?: string[]
+				/** Defaults to `including`. */
+				tech_review?: TechReviewFilter
+			}
+
+			export type QueueRequest = ModerationProjectFilters & {
+				queue_kind?: QueueKind
+				order?: QueueOrder
+				/** Number of projects to return; defaults to 100. Zero returns every matching project. */
+				limit?: number
+				offset?: number
+			}
+
+			export type QueueResponse = {
+				total: number
+				projects: (QueueProject & {
+					scheduled_for: string | null
+					scheduled_outcome: NonNullable<OutcomeSchedule['outcome']> | null
+				})[]
+			}
+
+			export type QueueIdsResponse = {
+				total: number
+				ids: string[]
+			}
+
+			export type ReviewOutcome = QueueProject['review_outcome']
+			export type ChangeSource = 'auto' | 'manual'
+
+			export type RecentlyChangedRequest = ModerationProjectFilters & {
+				source?: ChangeSource
+				/** Only changes to this review outcome. */
+				outcome?: ReviewOutcome
+				/** Only changes at or after this time; defaults to 3 days ago. */
+				changed_since?: string
+				/** Sorted by change time; defaults to newest first. */
+				order?: QueueOrder
+				/** Number of projects to return; defaults to 100. Zero returns every matching project. */
+				limit?: number
+				offset?: number
+			}
+
+			export type RecentlyChangedProject = QueueProject & {
+				changed_at: string
+				from: ReviewOutcome
+				to: ReviewOutcome
+				source: ChangeSource
+				/** Moderator who made the change, if it was manual. */
+				changed_by: string | null
+			}
+
+			export type RecentlyChangedResponse = {
+				total: number
+				projects: RecentlyChangedProject[]
+				/** Users referenced by `changed_by`, keyed by user ID. */
+				users: Record<string, Users.v3.User>
 			}
 
 			export type ProjectIdsResponse = {
