@@ -51,7 +51,7 @@
 					matching {{ totalProjects === 1 ? 'project' : 'projects' }}
 				</template>
 			</p>
-			<CopyIdsLink :ids="tableRows.map((row) => row.id)" />
+			<CopyIdsLink :fetch-ids="fetchMatchingIds" :disabled="!totalProjects" />
 		</div>
 
 		<div v-if="isPending" role="status" class="flex justify-center py-12 text-secondary">
@@ -353,6 +353,15 @@ const pageRange = computed(() => {
 	const last = formatNumber.format(pageOffset.value + projects.value.length)
 	return `Showing ${first}–${last} of ${formatNumber.format(totalProjects.value)}`
 })
+/** Fetches every matching ID, refetching the table when its total has gone stale. */
+async function fetchMatchingIds() {
+	const { ids, total } = await client.labrinth.moderation_internal.queryRecentlyChangedIds({
+		...selection.value,
+		limit: 0,
+	})
+	if (total !== totalProjects.value) void refetch()
+	return ids
+}
 const columns: TableColumn[] = [
 	{ key: 'name', label: 'Project' },
 	{ key: 'change', label: 'Outcome', width: '9rem', headerClass: 'pl-4', cellClass: 'pl-4' },
