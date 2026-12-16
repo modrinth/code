@@ -831,7 +831,7 @@
     "message": "请输入验证器应用生成的 6 位验证码，或使用backup code。"
   },
   "auth.reauthenticate.2fa.label": {
-    "message": "双重身份验证"
+    "message": "双因素验证"
   },
   "auth.reauthenticate.continue-with-passkey": {
     "message": "使用通行密钥登录"
@@ -885,7 +885,7 @@
     "message": "重置你的密码"
   },
   "auth.sign-in.2fa.description": {
-    "message": "请输入你从验证器应用获取的 6 位验证码，或输入任意一条备用码。"
+    "message": "请输入你从验证器应用获取的 6 位验证码，或输入任意一条恢复码。"
   },
   "auth.sign-in.2fa.label": {
     "message": "双因素验证"
@@ -918,7 +918,7 @@
     "message": "最近使用"
   },
   "auth.sign-in.launcher.callback.title": {
-    "message": "Modrinth应用登录回调"
+    "message": "Modrinth 应用登录回调"
   },
   "auth.sign-in.launcher.complete.go-to-website": {
     "message": "前往 Modrinth.com"
@@ -975,7 +975,7 @@
     "message": "创建账户"
   },
   "auth.two-factor.incorrect-code": {
-    "message": "两步验证码不正确。请重试或使用备份代码。"
+    "message": "双因素验证码不正确。请重试或使用恢复码。"
   },
   "auth.verify-email.action.account-settings": {
     "message": "账户设置"
@@ -1854,7 +1854,7 @@
     "message": "你已用尽<b>{withdrawLimit}</b>的提现额度。若需继续提现，请先完成税务表格填写。"
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "你符合获取 {roles} 的条件。通过 Modrinth 关联你的 Discord 账户，我们将自动同步相关身份组。"
+    "message": "您可以在 Discord 上获得 {roles} {count, plural, one {角色} other {角色}}。将您的 Discord 账户连接至 Modrinth，我们将自动同步 {count, plural, one {角色} other {角色}}。"
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "关联 Discord 账户"
@@ -3686,6 +3686,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "该组织还没有项目。想要<create-link>创建一个</create-link>吗？"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "返回组织页面"
+  },
+  "organization.settings.editing-organization": {
+    "message": "编辑组织"
+  },
+  "organization.settings.organization-page": {
+    "message": "组织页面"
+  },
   "project-member-header.error-decline": {
     "message": "拒绝团队邀请时失败"
   },
@@ -5336,6 +5345,12 @@
   "settings.account.email.action.save": {
     "message": "保存电子邮箱"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "我们已向 {email} 发送了一封确认链接。打开链接后，您的账户邮箱将会更改。"
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "请检查您的收件箱"
+  },
   "settings.account.email.field.label": {
     "message": "电子邮箱地址"
   },
@@ -5502,19 +5517,19 @@
     "message": "账户安全"
   },
   "settings.account.security.two-factor.action.remove": {
-    "message": "移除2次验证"
+    "message": "移除双因素验证"
   },
   "settings.account.security.two-factor.action.setup": {
-    "message": "设置2次验证"
+    "message": "设置双因素验证"
   },
   "settings.account.security.two-factor.description": {
     "message": "在登录时为你的账户增加一层额外的安全保障。"
   },
   "settings.account.security.two-factor.modal.remove.header": {
-    "message": "移除2次验证"
+    "message": "移除双因素验证"
   },
   "settings.account.security.two-factor.modal.setup.header": {
-    "message": "设置2次验证"
+    "message": "设置双因素验证"
   },
   "settings.account.security.two-factor.title": {
     "message": "双因素验证"
@@ -5535,7 +5550,7 @@
     "message": "账号状态"
   },
   "settings.account.two-factor.backup.intro": {
-    "message": "下载这些备用码，然后将其保存在安全的地方。如果你无法访问设备，就可以用备用码代替2次验证验证码！请你务必像保护密码一样保护备用码。"
+    "message": "下载这些恢复码，然后将其保存在安全的地方。如果你无法访问验证器设备，就可以使用恢复码代替双因素验证码！请你务必像保护密码一样保护恢复码。"
   },
   "settings.account.two-factor.backup.single-use": {
     "message": "备用码只能使用一次。"
@@ -5693,8 +5708,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "尽管名字如此，这个应用与Modrinth没有任何关联。"
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "返回账单设置"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "无法加载您的费用。"
+  },
+  "settings.billing.charges.loading": {
+    "message": "加载费用中……"
+  },
+  "settings.billing.charges.none": {
+    "message": "无费用"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "您所选年份的费用将在这里显示。"
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "上一个月"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "本月"
+  },
+  "settings.billing.charges.retry": {
+    "message": "重试"
+  },
   "settings.billing.charges.title": {
-    "message": "过去费用"
+    "message": "费用"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "查看所有费用"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "全年"
   },
   "settings.billing.expires": {
     "message": "有效期至{date}"
@@ -5707,6 +5752,9 @@
   },
   "settings.billing.interval.year": {
     "message": "年"
+  },
+  "settings.billing.load-error": {
+    "message": "无法加载一些账单信息。"
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "在 modrinth.com 和 Modrinth 应用上无广告浏览"
@@ -5792,6 +5840,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} 个共享 CPU（爆发时最多 {bursts} CPU）"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "非活跃"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "我们未能找到与此订阅关联的服务器。可能存在以下几种情况：若你刚刚购买服务器，此为正常现象，服务器配置可能需要一小时左右；若你已购买一段时间，服务器可能已被停用。如有不符预期的情况，请提供以下信息联系 Modrinth 支持团队："
   },
@@ -5843,6 +5894,9 @@
   "settings.billing.resubscribe": {
     "message": "重新订阅"
   },
+  "settings.billing.retry": {
+    "message": "重试"
+  },
   "settings.billing.since": {
     "message": "开通于 {date}"
   },
@@ -5857,6 +5911,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "将于{date}切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}计费周期"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "你没有即将扣款的费用。"
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "即将扣款的费用"
   },
   "settings.billing.update-method": {
     "message": "更新付款方式"

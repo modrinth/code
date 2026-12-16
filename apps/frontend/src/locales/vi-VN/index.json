@@ -548,14 +548,23 @@
   "app-marketing.download.download-appimage": {
     "message": "Tải xuống AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "Tải xuống AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "Tải bản beta"
   },
   "app-marketing.download.download-deb": {
     "message": "Tải bản DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Tải xuống DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "Tải bản RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "Tải xuống RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "Tải về trên Flathub"
@@ -812,6 +821,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Nhập tên người dùng"
   },
+  "auth.oauth.opening.description": {
+    "message": "Hoàn thành đăng nhập trên {provider}"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Đang mở {provider}..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Nhập mã 6 chữ số từ ứng dụng xác thực hoặc một trong các mã dự phòng của bạn."
   },
@@ -821,6 +836,9 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Tiếp tục bằng khóa truy cập"
   },
+  "auth.reauthenticate.last-signed-in-with": {
+    "message": "Lần đăng nhập gần nhất của bạn là bằng {method, select, password {mật khẩu} passkey {khóa truy cập} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+  },
   "auth.reauthenticate.page-title": {
     "message": "Xác thực lại"
   },
@@ -829,6 +847,9 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Đăng nhập bằng {provider}"
+  },
+  "auth.reauthenticate.title": {
+    "message": "Đăng nhập lại bằng tên {name} để tiếp tục"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Gửi email khôi phục"
@@ -877,6 +898,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Dùng tài khoản hiện có"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Đường dẫn đăng nhập này không hợp lệ hoặc đã hết hạn. Hãy thử lại"
   },
   "auth.sign-in.continue-with-email": {
     "message": "Tiếp tục bằng email"
@@ -1798,9 +1822,6 @@
   },
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Bạn đã sử dụng hết giới hạn rút tiền <b>{withdrawLimit}</b>. Bạn cần hoàn thành biểu mẫu thuế để rút thêm."
-  },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Bạn đủ điều kiện cho vai trò {roles}. Hãy liên kết tài khoản Discord với Modrinth và chúng tôi sẽ đồng bộ chúng tự động."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Liên kết với Discord"
@@ -3013,6 +3034,9 @@
   },
   "moderation.keybinds.reset-default": {
     "message": "Đặt lại về mặc định"
+  },
+  "moderation.keybinds.transfer.copied": {
+    "message": "Đã sao chép!"
   },
   "moderation.moderate": {
     "message": "Kiểm duyệt"
@@ -5263,9 +5287,6 @@
   },
   "settings.authorizations.unofficial-disclosure": {
     "message": "Ứng dụng này không liên kết với Modrinth dưới bất kỳ hình thức nào, bất kể tên gọi của nó."
-  },
-  "settings.billing.charges.title": {
-    "message": "Khoản phí trước đây"
   },
   "settings.billing.expires": {
     "message": "Hết hạn {date}"

@@ -1854,7 +1854,7 @@
     "message": "Hai consumato l'intero tuo limite di <b>{withdrawLimit}</b>. Dovrai compilare un modulo fiscale per prelevare di più."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Puoi rivendicare i seguenti ruoli: {roles}. Collega il tuo account Discord a Modrinth per sincronizzarli."
+    "message": "Puoi rivendicare {count, plural, one {il ruolo} other {i ruoli}} {roles} su Discord. Collega il tuo account a Modrinth per sincronizzarlo automaticamente."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Collega Discord"
@@ -2053,6 +2053,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Prelevati"
+  },
+  "dashboard.revenue.title": {
+    "message": "Guadagni"
   },
   "dashboard.revenue.tos": {
     "message": "Caricando progetti su Modrinth e prelevando denaro dal tuo account, accetti i <terms-link>termini del Programma Premi</terms-link>. Scopri di più sul <info-link>Programma Premi</info-link>."
@@ -3686,6 +3689,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Questa organizzazione non ha alcun progetto. Vorresti <create-link>crearne uno</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Torna alla pagina dell'organizzazione"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Modifica organizzazione"
+  },
+  "organization.settings.organization-page": {
+    "message": "Pagina dell'organizzazione"
+  },
   "project-member-header.error-decline": {
     "message": "Errore nel rifiutare l'invito al team"
   },
@@ -4742,6 +4754,9 @@
   "project.settings.tags.all-tags-selected-warning": {
     "message": "Hai selezionato tutti i {count} tag disponibili. Seleziona solo quelli che si applicano al tuo progetto."
   },
+  "project.settings.tags.categories-description": {
+    "message": "Seleziona tutte le categorie che riflettano i temi o le funzioni del progetto."
+  },
   "project.settings.tags.featured-tags": {
     "message": "Tag in evidenza"
   },
@@ -5333,6 +5348,12 @@
   "settings.account.email.action.save": {
     "message": "Salva"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Abbiamo inviato un link di conferma a {email}. L'email dell'account cambierà una volta aperto."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Controlla la posta in arrivo"
+  },
   "settings.account.email.field.label": {
     "message": "Indirizzo email"
   },
@@ -5690,8 +5711,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Questa app non è affiliata con Modrinth, nonostante il suo nome."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Torna alle impostazioni di fatturazione"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Impossibile caricare gli addebiti."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Caricamento addebiti..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Nessun addebito"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Gli addebiti dell'anno selezionato appariranno qui."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Mese scorso"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Questo mese"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Riprova"
+  },
   "settings.billing.charges.title": {
-    "message": "Addebiti precedenti"
+    "message": "Addebiti"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Vedi tutti gli addebiti"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Tutti gli anni"
   },
   "settings.billing.expires": {
     "message": "Scade: {date}"
@@ -5704,6 +5755,9 @@
   },
   "settings.billing.interval.year": {
     "message": "anno"
+  },
+  "settings.billing.load-error": {
+    "message": "Alcune informazioni non sono state caricate."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Niente pubblicità su modrinth.com e nella Modrinth App"
@@ -5789,6 +5843,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} CPU condivise (Supercarica fino a {bursts} CPU)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inattivo"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Non è stato trovato un server collegato a questo abbonamento. Ci sono alcune possibili spiegazioni: se lo hai appena acquistato, è normale, potrebbe volerci fino a un'ora prima che sia pronto all'uso. Altrimenti, il server potrebbe essere stato sospeso. Se questo non è ciò che ti aspettavi, contatta il supporto di Modrinth fornendo le seguenti informazioni:"
   },
@@ -5840,6 +5897,9 @@
   "settings.billing.resubscribe": {
     "message": "Riabbonati"
   },
+  "settings.billing.retry": {
+    "message": "Riprova"
+  },
   "settings.billing.since": {
     "message": "Dal: {date}"
   },
@@ -5854,6 +5914,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Passerà al piano {interval, select, monthly {mensile} yearly {annuale} other {{interval}}} il {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Non hai prossimi addebiti."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Prossimi addebiti"
   },
   "settings.billing.update-method": {
     "message": "Aggiorna metodo"
@@ -6198,7 +6264,7 @@
     "message": "Il progetto è uscito dalla coda di revisione tecnica in quanto tutte le tracce in attesa sono state risolte."
   },
   "thread.message.tech-review-failed": {
-    "message": "ha completato la revisione tecnica e segnato il progetto come bocciato con {safe} e {unsafe} problemi sicuri e non sicuri revisionati."
+    "message": "ha completato la revisione tecnica e segnato il progetto come bocciato con problemi sicuri: {safe}; non sicuri: {unsafe} revisionati."
   },
   "thread.message.tech-review-passed": {
     "message": "ha completato la revisione tecnica e segnato il progetto come promosso con {safe, plural, one {# problema sicuro revisionato} other {# problemi sicuri revisionati}}."

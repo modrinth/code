@@ -572,6 +572,9 @@
   "external-files.permissions-card.editor.input-optional": {
     "defaultMessage": "(opcional)"
   },
+  "external-files.permissions-card.editor.modrinth-link-to-work": {
+    "defaultMessage": "Parece que se trata de um link do Modrinth. Se este conteúdo estiver disponível no Modrinth, é provável que o teu pacote tenha sido exportado incorretamente. Se o descarregaste de outro site, tenta descarregar a versão do Modrinth; por vezes, não são ficheiros idênticos."
+  },
   "external-files.permissions-card.editor.notes-label": {
     "defaultMessage": "Notas"
   },
@@ -848,6 +851,9 @@
   "hosting.content.failed-to-bulk-delete": {
     "defaultMessage": "Falha ao excluir conteúdo"
   },
+  "hosting.loader.reset-server-description": {
+    "defaultMessage": "Elimina todos os dados do teu servidor, incluindo os teus mundos, mods e ficheiros de configuração. As cópias de segurança permanecerão e poderão ser restauradas. Os jogadores convidados manterão o seu acesso."
+  },
   "hosting.specs.burst": {
     "defaultMessage": "Turbo até {cpus} CPUs"
   },
@@ -886,6 +892,15 @@
   },
   "input.view.list": {
     "defaultMessage": "Vista de linhas"
+  },
+  "installation-settings.unlink.description": {
+    "defaultMessage": "Ao desligar a ligação, este {type} é desligado permanentemente do projeto {projectType}, permitindo-lhe alterar o carregador e a versão do Minecraft, mas não receberá atualizações futuras."
+  },
+  "instance.confirm-reinstall.admonition-body": {
+    "defaultMessage": "A reinstalação irá repor todo o conteúdo instalado ou modificado para o estado em que se encontrava no modpack, removendo quaisquer mods ou conteúdos que tenha adicionado à instalação original."
+  },
+  "instance.confirm-repair.body.instance": {
+    "defaultMessage": "A reparação reinstala o carregador e as dependências do Minecraft sem eliminar o seu conteúdo. Isto poderá resolver problemas caso o jogo não inicie devido a erros relacionados com o lançador."
   },
   "instance.worlds.game_mode.adventure": {
     "defaultMessage": "Modo aventura"
@@ -975,7 +990,7 @@
     "defaultMessage": "Detalhes"
   },
   "label.discover-content": {
-    "defaultMessage": "Descubra o conteúdo"
+    "defaultMessage": "Descobrir conteúdo"
   },
   "label.done": {
     "defaultMessage": "Concluído"
@@ -1393,6 +1408,9 @@
   },
   "profile.button.block": {
     "defaultMessage": "Bloquear"
+  },
+  "profile.force-password-reset.admonition-body": {
+    "defaultMessage": "A palavra-passe de {username} será removida imediatamente, a sessão será encerrada em todos os dispositivos e será enviado um link para definir uma nova palavra-passe para o endereço de e-mail abaixo. Se alterar o endereço de e-mail, este substituirá o que consta na conta. O link expira ao fim de 24 horas e pode ser utilizado mesmo enquanto a conta estiver bloqueada."
   },
   "profile.label.no-projects": {
     "defaultMessage": "Este utilizador não tem projetos!"
@@ -2186,11 +2204,17 @@
   "search.filter_type.shader_loader": {
     "defaultMessage": "Carregador"
   },
+  "search.photosensitivity-warning-modal.body.2": {
+    "defaultMessage": "As etiquetas de conteúdo relativas a fatores desencadeantes de fotos sensibilidade são atribuídas pelos próprios criadores que publicam o seu conteúdo no Modrinth. Estes projetos não foram submetidos a quaisquer testes de segurança."
+  },
   "search.server_content_type.modpack": {
     "defaultMessage": "Com mods"
   },
   "search.server_content_type.vanilla": {
     "defaultMessage": "Vanilla"
+  },
+  "server.settings.sharing.unpublish-confirmation": {
+    "defaultMessage": "Isto elimina a instância partilhada e desativa os seus links de convite. Os jogadores deixarão de receber atualizações do conteúdo partilhado. O seu servidor e o seu conteúdo permanecerão disponíveis."
   },
   "servers.access-page.activity-log-filter.action-types": {
     "defaultMessage": "Ações"
@@ -2231,6 +2255,9 @@
   "servers.access-table.unknown-joined-date": {
     "defaultMessage": "—"
   },
+  "servers.admonitions.curseforge-files.body": {
+    "defaultMessage": "Não conseguimos determinar onde {count, plural, one {# ficheiro} other {# ficheiros}} do teu modpack deveriam ser instalados, pelo que os ativámos tanto para o servidor como para os jogadores. Verifica-os, pois os ficheiros que não pertencem ao servidor podem impedir que este arranque."
+  },
   "servers.audit-log.column.event": {
     "defaultMessage": "Ações"
   },
@@ -2246,11 +2273,17 @@
   "servers.backups.item.auto": {
     "defaultMessage": "Automático"
   },
+  "servers.curseforge-files-review.body": {
+    "defaultMessage": "{count, plural, one {# ficheiro} other {# ficheiros}} neste modpack {count, plural, one {não é} other {não são}} publicado no Modrinth, ou não conseguimos determinar se {count, plural, one {ele} other {eles}} devem ser instalados no servidor, disponibilizados aos jogadores, ou ambos. Revise e preencha {count, plural, one {it} other {these}} na coluna <bold>Ativado para</bold>."
+  },
   "servers.listing.new-label": {
     "defaultMessage": "Novo"
   },
   "servers.manage.confirm-leave.body": {
     "defaultMessage": "Um envio de ficheiro está em progresso. Sair desta página cancelará o envio."
+  },
+  "servers.manage.error.queue-notice": {
+    "defaultMessage": "Se adquiriu recentemente o seu servidor Modrinth Hosting, este encontra-se atualmente numa fila e aparecerá aqui assim que estiver pronto. <warning>Não tente adquirir um novo servidor.</warning>"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural,one {dia} other {dias}} <hours-count>{hours}</hours-count> {hours, plural, one {hora} other {horas}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minuto} other {minutos}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {segundo} other {segundos}} restantes..."
@@ -2339,6 +2372,9 @@
   "servers.region.region-unsupported": {
     "defaultMessage": "Região não listada? <link>Deixa-nos saber onde gostarias de ver Modrinth Hosting a seguir!</link>"
   },
+  "servers.settings.support.hide-support-features.description": {
+    "defaultMessage": "Visualize o painel do servidor como um utilizador normal, ocultando elementos de suporte como cópias de segurança eliminadas e faturação de administrador. Este separador Suporte permanece visível. Aplica-se a todos os servidores neste dispositivo."
+  },
   "settings.account.title": {
     "defaultMessage": "Conta e segurança"
   },
@@ -2351,15 +2387,6 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Aplicações autorizadas"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Teste de Servidor por Medal"
-  },
-  "settings.billing.charges.product.midas": {
-    "defaultMessage": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "defaultMessage": "Modrinth Hosting"
-  },
   "settings.billing.title": {
     "defaultMessage": "Faturação e subscrições"
   },
@@ -2368,6 +2395,9 @@
   },
   "settings.display.sidebar.advanced-rendering.title": {
     "defaultMessage": "Renderização avançada"
+  },
+  "settings.display.sidebar.external-links-new-tab.description": {
+    "defaultMessage": "Fazer com que os links que levam para fora do Modrinth se abram num novo separador. Independentemente desta configuração, os links no mesmo domínio e nas descrições em Markdown abrir-se-ão no mesmo separador, e os links em anúncios e nas páginas de edição abrir-se-ão num novo separador."
   },
   "settings.display.theme.dark": {
     "defaultMessage": "Escuro"
@@ -2447,6 +2477,12 @@
   "settings.profile.public-information.description": {
     "defaultMessage": "Imagem de perfil: As informações do seu perfil estão publicamente <profile-link>visíveis no Modrinth</profile-link> e através da <docs-link>API do Modrinth</docs-link>."
   },
+  "settings.profile.refresh": {
+    "defaultMessage": "Atualizar perfil"
+  },
+  "settings.profile.username.change": {
+    "defaultMessage": "Alterar nome de utilizador"
+  },
   "settings.profile.username.description": {
     "defaultMessage": "Um nome único sem distinção de maiúsculas ou minúsculas para identificar o teu perfil."
   },
@@ -2471,8 +2507,14 @@
   "settings.social.blocked-users.restriction.shared-instances": {
     "defaultMessage": "Convidá-lo para instâncias partilhadas"
   },
+  "settings.social.blocked-users.title": {
+    "defaultMessage": "Utilizadores bloqueados"
+  },
   "settings.social.friend-requests.description": {
     "defaultMessage": "Controla quem te pode enviar pedidos de amizade no Modrinth."
+  },
+  "settings.social.friend-requests.title": {
+    "defaultMessage": "Pedidos de amizade"
   },
   "settings.social.hosting-access.description": {
     "defaultMessage": "Controle quem pode convidá-lo para gerir um servidor da Modrinth Alojamento."
@@ -2488,6 +2530,9 @@
   },
   "settings.social.interaction-source.friends-of-friends": {
     "defaultMessage": "Amigos de amigos"
+  },
+  "settings.social.interaction-source.no-one": {
+    "defaultMessage": "Ninguém"
   },
   "settings.social.shared-instance-invites.description": {
     "defaultMessage": "Controle quem pode enviar-lhe convites para instâncias partilhadas."
@@ -2918,6 +2963,9 @@
   "time-frame-picker.clear-range": {
     "defaultMessage": "Limpar"
   },
+  "time-frame-picker.last-timeframe": {
+    "defaultMessage": "Nos últimos {amount} {unit, select, hours {{amount, plural, one {hora} other {horas}}} days {{amount, plural, one {dia} other {dias}}} weeks {{amount, plural, one {semana} other {semanas}}} months {{amount, plural, one {mês} other {meses}}} other {dias}}"
+  },
   "time-frame-picker.option.today": {
     "defaultMessage": "Hoje"
   },
@@ -2932,6 +2980,9 @@
   },
   "ui.component.unsaved-changes-popup.body": {
     "defaultMessage": "Tens alterações por guardar."
+  },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "A sandbox isola o Minecraft, limitando os mods aos ficheiros do sistema, à pasta .minecraft e a tudo o que nós ou tu autorizarmos a seguir. Alguns mods podem não funcionar se a sandbox bloquear o acesso de que necessitam."
   },
   "unknown-file-warning-modal.mod-warning-body": {
     "defaultMessage": " não está publicado no Modrinth. Recomendamos fortemente que apenas instales ficheiros de fontes que confies."

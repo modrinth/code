@@ -41,6 +41,15 @@
   "billing.resubscribe-modal.failed-load": {
     "defaultMessage": "Tilaustietojen lataus epäonnistui."
   },
+  "billing.resubscribe-modal.plan.large": {
+    "defaultMessage": "Suuri"
+  },
+  "billing.resubscribe-modal.plan.medium": {
+    "defaultMessage": "Keskikokoinen"
+  },
+  "billing.resubscribe-modal.plan.small": {
+    "defaultMessage": "Pieni"
+  },
   "billing.resubscribe-modal.resubscribe": {
     "defaultMessage": "Uudelleentilaa"
   },

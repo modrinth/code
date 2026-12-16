@@ -3767,9 +3767,6 @@
   "settings.authorizations.revoke.confirm.title": {
     "message": "Adakah anda pasti mahu membatalkan aplikasi ini?"
   },
-  "settings.billing.charges.title": {
-    "message": "Caj sebelum ini"
-  },
   "settings.billing.expires": {
     "message": "Akan tamat tempoh {date}"
   },

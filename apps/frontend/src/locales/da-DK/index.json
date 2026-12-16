@@ -3002,9 +3002,6 @@
   "settings.authorizations.about-this-app": {
     "message": "Omkring denne app"
   },
-  "settings.billing.charges.title": {
-    "message": "Tidligere opkrævninger"
-  },
   "settings.billing.expires": {
     "message": "Udløber {date}"
   },
