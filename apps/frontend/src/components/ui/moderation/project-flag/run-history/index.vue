@@ -239,7 +239,7 @@
 				>
 					Start a run on current queue, {{ reviewQueueCountLabel }}
 				</Admonition>
-				<ProjectIdsInput
+				<ModerationProjectIdsInput
 					v-show="startMode === 'selected'"
 					v-model="selectedProjectIds"
 					v-model:input="projectIdsInput"
@@ -321,7 +321,7 @@ import {
 	projectFlagRunHistoryOptions,
 } from '~/composables/queries/project-flag-run'
 
-import ProjectIdsInput from '../../ProjectIdsInput.vue'
+import ModerationProjectIdsInput from '../../ModerationProjectIdsInput.vue'
 import ProjectFlagRunActions from '../run-actions/index.vue'
 import ProjectFlagRunCountBadges from '../run-count-badges.vue'
 import { formatDate, formatRunStatus } from '../run-format'

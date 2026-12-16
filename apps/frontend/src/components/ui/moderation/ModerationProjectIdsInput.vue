@@ -1,209 +1,210 @@
 <script setup lang="ts">
 import { RightArrowIcon, UploadIcon } from '@modrinth/assets'
-import { Button, Checkbox, Combobox, Textarea } from '@modrinth/ui'
-import Accordion from '@modrinth/ui/src/components/base/Accordion.vue'
+import { Accordion, Combobox, FileInput, Textarea } from '@modrinth/ui'
 import ButtonFrame from '@modrinth/ui/src/components/base/buttons/ButtonFrame.vue'
-import FileInput from '@modrinth/ui/src/components/base/FileInput.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 
 const props = defineProps<{
-	skipProcessedIds?: boolean
+	disabled?: boolean
+	previewDescription: string
 }>()
 
-const input = ref('')
-const error = ref('')
-const skipProcessedIds = ref(props.skipProcessedIds ?? true)
+const ids = defineModel<string[]>({ required: true })
+const input = defineModel<string>('input', { required: true })
+const inputId = useId()
+const textareaRef = useTemplateRef<InstanceType<typeof Textarea>>('textareaRef')
+const inputError = ref('')
 const selectedColumn = ref('')
-const output = computed<(string | null)[] | { [column: string]: (string | null)[] }>(() =>
-	parseProjectIds(input.value),
+let fileRead = 0
+
+const parsed = computed(() => parseProjectIds(input.value))
+const columns = computed(() => (Array.isArray(parsed.value) ? null : parsed.value))
+const error = computed(() =>
+	parsed.value === null
+		? 'All items in the array must be of the same type, strings or objects.'
+		: inputError.value,
 )
-const projectIds = computed<string[]>(() => {
-	let set: Set<string | null> = new Set()
-	if (Array.isArray(output.value)) {
-		set = new Set(output.value)
-	} else if (typeof output.value === 'object' && output.value[selectedColumn.value]) {
-		set = new Set(output.value[selectedColumn.value])
-	} else if (typeof output.value === 'object') {
-		set = new Set(Object.keys(output.value).concat(...Object.values(output.value)))
-	}
-	return [...set].filter(Boolean)
+const projectIds = computed(() => {
+	const output = parsed.value
+	if (!output) return []
+	const values = Array.isArray(output)
+		? output
+		: (output[selectedColumn.value] ?? [...Object.keys(output), ...Object.values(output).flat()])
+	return [...new Set(values.filter(Boolean))]
 })
 
-function parseProjectIds(
-	input: string,
-): (string | null)[] | { [column: string]: (string | null)[] } {
+watch(
+	columns,
+	(mapped) => {
+		if (!mapped || !Object.hasOwn(mapped, selectedColumn.value)) {
+			selectedColumn.value = mapped ? (Object.keys(mapped)[0] ?? '') : ''
+		}
+	},
+	{ immediate: true },
+)
+watch(
+	projectIds,
+	(value) => {
+		ids.value = value
+	},
+	{ immediate: true },
+)
+
+function parseProjectIds(input: string): string[] | Record<string, string[]> | null {
+	let json: unknown
 	try {
-		const parsed = JSON.parse(input)
-		if (Array.isArray(parsed) && parsed.length) {
-			if (
-				!parsed.every(
-					(item) =>
-						typeof item === typeof parsed[0] &&
-						!Array.isArray(item) &&
-						(typeof item === 'string' || typeof item === 'object'),
-				)
-			) {
-				error.value = 'All items in the array must be of the same type, strings or objects.'
-				return []
-			} else if (typeof parsed[0] === 'string') {
-				return parsed.map(normalizeId)
-			} else {
-				const output = {} as any
-				let index = 0
+		json = JSON.parse(input)
+	} catch {
+		// Plain text and delimited files are handled below.
+	}
+	if (Array.isArray(json)) {
+		if (json.every((item) => typeof item === 'string')) return json.map(normalizeId)
+		if (!json.every((item) => item && typeof item === 'object' && !Array.isArray(item))) {
+			return null
+		}
 
-				for (const item of parsed) {
-					for (const key in item) {
-						if (!output[key]) {
-							output[key] = []
-							output[key].fill(null, 0, index)
-						}
-						output[key].push(normalizeId(item[key]))
-					}
-					index++
-				}
-
-				return output
+		const output: Record<string, string[]> = Object.create(null)
+		for (const item of json) {
+			for (const [key, value] of Object.entries(item)) {
+				const column = (output[key] ??= [])
+				column.push(normalizeId(value))
 			}
+		}
+		return output
+	}
+
+	const trimmed = input.trim()
+	const text = trimmed.startsWith('[') && trimmed.endsWith(']') ? trimmed.slice(1, -1) : trimmed
+	const lines = text.split(/\r?\n/).filter(Boolean)
+	const firstLine = lines[0] ?? ''
+	const delimiter = firstLine.includes('\t') ? '\t' : ','
+	const headers = firstLine.split(delimiter).map((header) => header.trim())
+	if (headers.filter(Boolean).length < 2 || lines.length < 2) {
+		return text.split(/[,\s]+/).map(normalizeId)
+	}
+
+	const output: Record<string, string[]> = Object.create(null)
+	for (const line of lines.slice(1)) {
+		const values = line.split(delimiter)
+		for (const [index, header] of headers.entries()) {
+			if (header) (output[header] ??= []).push(normalizeId(values[index]))
+		}
+	}
+	return output
+}
+
+function normalizeId(value: unknown): string {
+	if (typeof value !== 'string') return ''
+	const text = value.trim()
+	const url = URL.parse(text)
+	if (!url) return text
+	return (
+		url.searchParams.get('project') ??
+		url.pathname.split('/').filter(Boolean).pop() ??
+		''
+	).trim()
+}
+
+function onInput() {
+	fileRead++
+	inputError.value = ''
+}
+
+async function onFileChange([file]: File[]) {
+	if (!file || props.disabled) return
+	const read = ++fileRead
+	try {
+		const text = await file.text()
+		if (read !== fileRead || props.disabled) return
+		if (text && !text.includes('\0')) {
+			input.value = text
+			inputError.value = ''
+		} else {
+			inputError.value = 'Upload a text file containing project IDs.'
 		}
 	} catch {
-		// Ignore JSON errors fallback to parsing as text as other formats
-	}
-
-	input = input.trim()
-	input =
-		input.startsWith('[') && input.endsWith(']') ? input.substring(1, input.length - 1) : input
-
-	const lines = input.split(/\r?\n/).filter(Boolean)
-	if (lines.length) {
-		if (lines[0].includes(',') || lines[0].includes('\t')) {
-			const delimiter = lines[0].includes('\t') ? '\t' : ','
-			const headers = lines[0]
-				.split(delimiter)
-				.map((header) => header.trim())
-				.filter(Boolean)
-
-			if (headers.length < 2 || lines.length < 2) {
-				return lines.map((line) => line.split(/[,\t]/).map(normalizeId)).flat()
-			}
-
-			const output = {} as any
-			for (const header of headers) {
-				output[header] = []
-			}
-			for (let i = 1; i < lines.length; i++) {
-				const values = lines[i].split(delimiter).map((value) => value.trim())
-				for (let j = 0; j < headers.length; j++) {
-					output[headers[j]].push(normalizeId(values[j] || ''))
-				}
-			}
-			return output
-		} else {
-			return lines.map(normalizeId)
-		}
-	}
-
-	return []
-}
-
-function normalizeId(item: string): string {
-	const url = URL.parse(item)
-	if (url && url.searchParams.has('project')) {
-		return url.searchParams.get('project').trim()
-	} else if (url && url.pathname) {
-		return url.pathname.split('/').filter(Boolean).pop().trim()
-	}
-	return item.trim()
-}
-
-async function onFileChange(files: File[]) {
-	const file = files[0]
-	if (!file) {
-		return
-	}
-	const text = await file.text()
-	if (text && !text.includes('\0')) {
-		input.value = text
+		if (read === fileRead && !props.disabled) inputError.value = 'Could not read the file.'
 	}
 }
 
-defineExpose({ projectIds, skipProcessedIds })
+function validate() {
+	if (projectIds.value.length) return true
+	inputError.value = 'Enter at least one project ID.'
+	return false
+}
 
-watch(output, (parsed) => {
-	if (typeof parsed === 'object' && !Array.isArray(parsed)) {
-		if (!selectedColumn.value || !parsed[selectedColumn.value]) {
-			selectedColumn.value = Object.keys(parsed)[0]
-		}
-	} else {
-		selectedColumn.value = ''
-	}
+onBeforeUnmount(() => {
+	fileRead++
 })
+
+defineExpose({ focus: () => textareaRef.value?.focus(), validate })
 </script>
 
 <template>
-	<div class="flex flex-col gap-4">
+	<div class="flex min-w-0 flex-col gap-4">
 		<div class="flex flex-col gap-2">
-			<div class="flex items-center justify-between">
+			<div class="flex items-center justify-between gap-2">
 				<div class="flex flex-col content-start gap-1">
-					<span class="text-left font-semibold text-contrast">Input IDs</span>
-					<span class="text-sm text-secondary"> Enter IDs or upload a file containing IDs. </span>
+					<label :for="inputId" class="text-left font-semibold text-contrast">Input IDs</label>
+					<span class="text-sm text-secondary">Enter IDs or upload a file containing IDs.</span>
 				</div>
-				<Button size="sm">
-					<FileInput
-						accept="text/csv,text/plain,.csv,.tsv,.json"
-						:prompt="'Upload File'"
-						should-always-reset
-						clear-on-change
-						class="flex cursor-pointer items-center gap-1"
-						@change="onFileChange"
-					>
-						<UploadIcon />
-					</FileInput>
-				</Button>
+				<ButtonFrame
+					:as="FileInput"
+					size="sm"
+					accept="text/csv,text/plain,.csv,.tsv,.json"
+					prompt="Upload File"
+					:disabled="disabled"
+					:aria-disabled="disabled || undefined"
+					should-always-reset
+					clear-on-change
+					class="shrink-0 !gap-1"
+					@change="onFileChange"
+				>
+					<UploadIcon aria-hidden="true" />
+				</ButtonFrame>
 			</div>
 
 			<Textarea
-				id="moderation-project-ids"
+				:id="inputId"
+				ref="textareaRef"
 				v-model="input"
 				:rows="3"
 				:error="!!error"
+				:disabled="disabled"
 				resize="vertical"
 				placeholder="Enter IDs or links, or paste JSON, CSV, or TSV"
-				wrapper-class="min-h-48 flex flex-col !px-0"
-				input-class="px-3 border-b border-surface-5"
-				@input="error = ''"
+				wrapper-class="min-h-48 flex-col !px-0"
+				:input-class="$slots.footer ? 'px-3 border-solid border-b border-surface-5' : 'px-3'"
+				@input="onInput"
 			>
-				<template #right>
-					<div class="flex items-center gap-2 px-3">
-						<Checkbox id="moderation-skip-processed-ids" v-model="skipProcessedIds" />
-						<label class="text-xs text-secondary" for="moderation-skip-processed-ids">
-							Skip IDs that have already been processed
-						</label>
-					</div>
+				<template v-if="$slots.footer" #right>
+					<slot name="footer" />
 				</template>
 			</Textarea>
 
-			<span v-if="error" class="text-sm font-semibold text-red">{{ error }}</span>
+			<span v-if="error" role="alert" class="text-sm font-semibold text-red">{{ error }}</span>
 		</div>
 
-		<div v-if="!Array.isArray(output) && typeof output === 'object'" class="flex flex-col gap-2">
+		<div v-if="columns" class="flex flex-col gap-2">
 			<div class="flex flex-col content-start gap-1">
 				<span class="text-left font-semibold text-contrast">Column Mapping</span>
 				<span class="text-sm text-secondary">Select columns to use for IDs.</span>
 			</div>
 
 			<div
-				class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-surface-5 bg-surface-4 px-3 py-3"
+				class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-solid border-surface-5 bg-surface-4 px-3 py-3"
 			>
-				<ButtonFrame as="test" interaction="none" disabled="true" aria-disabled="true">
+				<ButtonFrame as="span" interaction="none" aria-disabled="true">
 					<span class="w-full text-left">id</span>
 				</ButtonFrame>
 				<RightArrowIcon class="size-5 shrink-0 text-secondary" aria-hidden="true" />
 				<Combobox
 					v-model="selectedColumn"
 					trigger-type="outlined"
+					:disabled="disabled"
 					:options="[
 						{ label: 'Unset', value: '' },
-						...Object.keys(output).map((item) => ({ label: item, value: item })),
+						...Object.keys(columns).map((item) => ({ label: item, value: item })),
 					]"
 				/>
 			</div>
@@ -215,13 +216,13 @@ watch(output, (parsed) => {
 					<span class="text-left font-semibold text-contrast"
 						>Preview ({{ projectIds.length }} IDs)</span
 					>
-					<span class="text-sm text-secondary">Preview the IDs that will be moderated.</span>
+					<span class="text-sm text-secondary">{{ previewDescription }}</span>
 				</div>
 			</template>
 
-			<div class="rounded-xl border border-surface-5 bg-surface-4 pb-3">
+			<div class="rounded-xl border border-solid border-surface-5 bg-surface-4 pb-3">
 				<div
-					class="flex flex-row gap-4 rounded-t-xl border-0 border-b border-surface-5 bg-surface-4 px-3 py-2"
+					class="flex flex-row gap-4 rounded-t-xl border-0 border-b border-solid border-surface-5 bg-surface-4 px-3 py-2"
 				>
 					<span class="text-sm font-semibold text-contrast">#</span>
 					<span class="text-sm font-semibold text-contrast">ID</span>
@@ -233,7 +234,7 @@ watch(output, (parsed) => {
 					<div
 						v-for="(id, index) in projectIds"
 						:key="id"
-						class="flex flex-row gap-4 border-0 border-b border-surface-5 bg-surface-4 px-3 py-1"
+						class="flex flex-row gap-4 border-0 border-b border-solid border-surface-5 bg-surface-4 px-3 py-1"
 					>
 						<span class="text-sm text-secondary">{{ index + 1 }}</span>
 						<span class="break-all text-sm text-contrast">{{ id }}</span>
