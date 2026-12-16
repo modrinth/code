@@ -1,3 +1,5 @@
+import { createError, defineEventHandler, getQuery, getRouterParam, setResponseHeaders } from 'h3'
+
 const VIDEO_ID = /^[a-zA-Z0-9_-]{11}$/
 const TIME_PARAMS = ['start', 'end'] as const
 const FRAME_ANCESTORS = [

@@ -44,16 +44,16 @@ onBeforeUnmount(() => {
 	<div aria-hidden="true" class="relative w-[34rem] max-w-[calc(100vw-2rem)] select-none">
 		<div
 			v-if="count > 1"
-			class="absolute inset-x-3 -bottom-2 top-2 rounded-2xl border border-solid border-surface-5 bg-surface-2 shadow-md motion-safe:transition-opacity motion-safe:delay-100 motion-safe:duration-200 motion-safe:ease-out"
+			class="absolute inset-x-3 -bottom-2 top-2 rounded-2xl border border-surface-5 bg-surface-2 shadow-md motion-safe:transition-opacity motion-safe:delay-100 motion-safe:duration-200 motion-safe:ease-out"
 			:class="showGatheredCount ? 'opacity-60' : 'opacity-0'"
 		/>
 		<div
 			v-if="count > 1"
-			class="absolute inset-x-1.5 -bottom-1 top-1 rounded-2xl border border-solid border-surface-4 bg-surface-3 shadow-md motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
+			class="absolute inset-x-1.5 -bottom-1 top-1 rounded-2xl border border-surface-4 bg-surface-3 shadow-md motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out"
 			:class="showGatheredCount ? 'opacity-80' : 'opacity-0'"
 		/>
 		<div
-			class="relative grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-x-4 rounded-2xl border border-solid border-surface-5 bg-surface-2 px-3 py-3 opacity-95 shadow-lg"
+			class="relative grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-x-4 rounded-2xl border border-surface-5 bg-surface-2 px-3 py-3 opacity-95 shadow-lg"
 		>
 			<ContentItemSummary
 				:project="row.project"

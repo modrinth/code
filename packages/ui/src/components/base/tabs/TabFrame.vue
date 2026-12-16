@@ -73,7 +73,7 @@ const sliderStyle = computed(() => ({
 function tabClass(index: number) {
 	const active = index === props.activeIndex
 	return [
-		'tab-frame-tab relative z-[1] flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap border border-solid border-transparent bg-transparent leading-5 no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow disabled:cursor-not-allowed',
+		'tab-frame-tab relative z-[1] flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap border border-transparent bg-transparent leading-5 no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow disabled:cursor-not-allowed',
 		tabSizeClasses[props.size],
 		props.disabled ? '' : 'disabled:opacity-50',
 		{ 'flex-1': props.fullWidth },
@@ -178,7 +178,7 @@ watch(
 <template>
 	<div
 		ref="container"
-		class="tab-frame relative min-w-0 items-center overflow-x-auto border border-solid border-surface-5"
+		class="tab-frame relative min-w-0 items-center overflow-x-auto border border-surface-5"
 		:class="[
 			containerSizeClasses[size],
 			layoutClass,
@@ -189,7 +189,7 @@ watch(
 		<slot :tab-class="tabClass" />
 		<div
 			v-if="sliderReady && activeIndex !== -1"
-			class="tab-frame-active pointer-events-none absolute rounded-[10px] border border-solid"
+			class="tab-frame-active pointer-events-none absolute rounded-[10px] border"
 			:class="{ 'tab-frame-slider-transition': transitionsEnabled }"
 			:style="sliderStyle"
 			aria-hidden="true"
