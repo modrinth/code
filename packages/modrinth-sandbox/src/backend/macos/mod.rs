@@ -1,17 +1,17 @@
 use std::{
-    collections::{HashMap, HashSet},
-    ffi::{CString, OsString},
-    os::unix::ffi::OsStringExt,
+    collections::{BTreeMap, HashMap, HashSet},
+    ffi::{CString, OsStr, OsString},
+    os::unix::ffi::{OsStrExt, OsStringExt},
     path::{Path, PathBuf},
     sync::Arc,
 };
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use async_trait::async_trait;
 use derive_more::Debug;
 
 use crate::{
-    ExposedPath, SandboxCommand, SandboxExitStatus,
+    ExposedPath, SandboxArg, SandboxCommand, SandboxExitStatus,
     backend::{
         Backend, SandboxChild, SandboxChildOp, SandboxEnv, SandboxHandleOp,
         pathset::ReadWritePathSet,
@@ -61,48 +61,15 @@ fn spawn(
 ) -> Result<crate::SandboxChild> {
     let resolved_executable = resolve_path(&command.executable)?;
 
-    let temp_root = confstr(libc::_CS_DARWIN_USER_TEMP_DIR)
-        .map(OsString::from_vec)
-        .map(PathBuf::from)
-        .context("macOS user temporary directory is unavailable")?
-        .canonicalize()
-        .context("resolving macOS user temporary directory")?;
-    let temp_dir = tempfile::Builder::new()
-        .prefix("modrinth-sandbox-")
-        .tempdir_in(&temp_root)
-        .context("creating sandbox temporary directory")?;
+    let mut environment = command.take_environment();
+    setup_user_dirs(&mut command, &mut environment)?;
 
-    let temp_path = temp_dir.path().to_path_buf();
-    command.read_write_paths.push(temp_path.clone());
-
-    command
-        .extra_environment
-        .insert("TMPDIR".into(), temp_path.clone().into());
-    if command.is_jvm {
-        let mut java_temp_argument = OsString::from("-Djava.io.tmpdir=");
-        java_temp_argument.push(&temp_path);
-        command.args.insert(0, java_temp_argument.into());
-    }
-
-    let environment = command.take_environment();
     let home =
         std::env::var_os("HOME").context("`HOME` not set in environment")?;
     let mut sandbox_profile = SandboxProfile::new(home);
 
     if command.allow_network {
         sandbox_profile.push(NETWORK);
-    }
-
-    if command.is_jvm {
-        let cache_root = confstr(libc::_CS_DARWIN_USER_CACHE_DIR)
-            .map(OsString::from_vec)
-            .map(PathBuf::from)
-            .context("macOS user cache directory is unavailable")?
-            .canonicalize()
-            .context("resolving macOS user cache directory")?;
-        sandbox_profile.push("(allow-read-write-directory ");
-        sandbox_profile.push_path(&cache_root.join("net.java.openjdk.java"));
-        sandbox_profile.push(")\n");
     }
 
     for path in &command.ensure_dirs_exist {
@@ -148,10 +115,7 @@ fn spawn(
             path_set: Arc::new(path_set),
             path_rules: Arc::new(path_rules),
         }),
-        imp: SandboxChild::Macos(MacosChild {
-            child,
-            _temp_dir: temp_dir,
-        }),
+        imp: SandboxChild::Macos(MacosChild { child }),
     };
 
     for on_start in command.on_start {
@@ -159,6 +123,82 @@ fn spawn(
     }
 
     Ok(child)
+}
+
+/// The DIRHELPER_USER_DIR_SUFFIX environment variable changes what the
+/// confstr(_CS_DARWIN_USER_*_DIR)s resolve to. This allows us to give
+/// the sandboxed application isolated temp/cache directories and then
+/// grant read-write access to them.
+/// This environment variable is undocumented, but used by Chromium/Firefox
+/// https://chromiumdash.appspot.com/commit/c2706c3317723e987f85322a25ed475bdfe3a719
+fn setup_user_dirs(
+    command: &mut SandboxCommand,
+    environment: &mut BTreeMap<SandboxArg, SandboxArg>,
+) -> anyhow::Result<()> {
+    let mut user_dir = confstr(libc::_CS_DARWIN_USER_DIR)
+        .map(OsString::from_vec)
+        .map(PathBuf::from)
+        .context("macOS user directory is unavailable")?
+        .canonicalize()
+        .context("resolving macOS user directory")?;
+    let mut cache_dir = confstr(libc::_CS_DARWIN_USER_CACHE_DIR)
+        .map(OsString::from_vec)
+        .map(PathBuf::from)
+        .context("macOS user cache directory is unavailable")?
+        .canonicalize()
+        .context("resolving macOS user cache directory")?;
+    let mut temp_dir = confstr(libc::_CS_DARWIN_USER_TEMP_DIR)
+        .map(OsString::from_vec)
+        .map(PathBuf::from)
+        .context("macOS user temp directory is unavailable")?
+        .canonicalize()
+        .context("resolving macOS user temp directory")?;
+
+    if let Some(current_suffix) = std::env::var_os("DIRHELPER_USER_DIR_SUFFIX")
+        && !current_suffix.is_empty()
+    {
+        if user_dir.file_name() == Some(&current_suffix) {
+            user_dir.pop();
+        }
+        if cache_dir.file_name() == Some(&current_suffix) {
+            cache_dir.pop();
+        }
+        if temp_dir.file_name() == Some(&current_suffix) {
+            temp_dir.pop();
+        }
+    }
+
+    let suffix = command.sandbox_name.as_os_str();
+    if suffix.is_empty()
+        || suffix == OsStr::new(".")
+        || suffix == OsStr::new("..")
+        || suffix.as_bytes().contains(&b'/')
+    {
+        bail!(
+            "app container name was invalid and couldn't be used for temp/cache directory"
+        );
+    }
+
+    user_dir.push(suffix);
+    cache_dir.push(suffix);
+    temp_dir.push(suffix);
+
+    std::fs::create_dir_all(&user_dir).context("creating isolated user dir")?;
+    std::fs::create_dir_all(&cache_dir)
+        .context("creating isolated cache dir")?;
+    std::fs::create_dir_all(&temp_dir).context("creating isolated temp dir")?;
+
+    environment.insert(
+        "DIRHELPER_USER_DIR_SUFFIX".into(),
+        suffix.to_os_string().into(),
+    );
+    environment.insert("TMPDIR".into(), temp_dir.clone().into());
+
+    command
+        .read_write_paths
+        .extend([user_dir, cache_dir, temp_dir]);
+
+    Ok(())
 }
 
 fn prevent_symlinking_targets(
@@ -169,7 +209,7 @@ fn prevent_symlinking_targets(
 
     let mut protect_with_ancestors = |path: &Path| {
         for ancestor in path.ancestors() {
-            if symlink_protected.insert(ancestor.to_path_buf()) {
+            if !symlink_protected.insert(ancestor.to_path_buf()) {
                 break;
             }
         }
@@ -194,7 +234,6 @@ fn prevent_symlinking_targets(
 #[derive(Debug)]
 pub struct MacosChild {
     child: UnixChild,
-    _temp_dir: tempfile::TempDir,
 }
 
 #[async_trait]

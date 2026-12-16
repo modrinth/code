@@ -24,8 +24,8 @@ pub struct ModrinthSandboxCommandView {
     pub child_stdin: u32,
     pub child_stdout: u32,
     pub child_stderr: u32,
-    pub app_container_name: ModrinthSandboxString,
-    pub app_container_description: ModrinthSandboxString,
+    pub sandbox_name: ModrinthSandboxString,
+    pub sandbox_description: ModrinthSandboxString,
 }
 
 pub struct ModrinthSandboxCommand {
@@ -97,14 +97,14 @@ pub unsafe extern "C" fn modrinth_sandbox_prepare_command(
                 .extra_environment
                 .try_to_owned()
                 .context("converting `extra_environment`")?;
-            let app_container_name = command_view
-                .app_container_name
+            let sandbox_name = command_view
+                .sandbox_name
                 .try_to_owned()
-                .context("converting `app_container_name`")?;
-            let app_container_description = command_view
-                .app_container_description
+                .context("converting `sandbox_name`")?;
+            let sandbox_description = command_view
+                .sandbox_description
                 .try_to_owned()
-                .context("converting `app_container_description`")?;
+                .context("converting `sandbox_description`")?;
 
             let stdin = stdio(command_view.child_stdin)
                 .context("converting `child_stdin`")?;
@@ -151,11 +151,8 @@ pub unsafe extern "C" fn modrinth_sandbox_prepare_command(
                 stdin,
                 stdout,
                 stderr,
-                app_container_name: String::from(app_container_name).into(),
-                app_container_description: String::from(
-                    app_container_description,
-                )
-                .into(),
+                sandbox_name: String::from(sandbox_name).into(),
+                sandbox_description: String::from(sandbox_description).into(),
                 on_start: Vec::new(),
                 on_finish: Vec::new(),
             };

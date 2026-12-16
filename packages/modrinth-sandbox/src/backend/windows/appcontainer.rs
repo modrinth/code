@@ -151,8 +151,8 @@ fn spawn(
     mut command: SandboxCommand,
 ) -> Result<crate::SandboxChild> {
     let app_container_sid = create_app_container(
-        command.app_container_name.as_os_str(),
-        command.app_container_description.as_os_str(),
+        command.sandbox_name.as_os_str(),
+        command.sandbox_description.as_os_str(),
     )
     .context("creating app container profile")?;
     scopeguard::defer! {
@@ -694,7 +694,7 @@ fn spawn(
         || need_set_network_isolation_elevated
     {
         let mut arguments = Vec::<SandboxArg>::new();
-        arguments.push(command.app_container_name.clone());
+        arguments.push(command.sandbox_name.clone());
         arguments.push(if need_set_network_isolation_elevated {
             "true".into()
         } else {
@@ -769,7 +769,7 @@ fn spawn(
     };
     let drag_intercept = start_drag_intercept(
         &child,
-        &command.app_container_name.as_os_str().to_string_lossy(),
+        &command.sandbox_name.as_os_str().to_string_lossy(),
         handle.clone(),
     );
 

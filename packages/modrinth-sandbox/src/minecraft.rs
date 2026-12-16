@@ -555,8 +555,8 @@ pub async fn setup_minecraft_command(
         stdin: minecraft.stdin,
         stdout: minecraft.stdout,
         stderr: minecraft.stderr,
-        app_container_name: "ModrinthMinecraftSandbox".into(),
-        app_container_description:
+        sandbox_name: "ModrinthMinecraftSandbox".into(),
+        sandbox_description:
             "Sandbox for Minecraft instances created by `modrinth-sandbox`"
                 .into(),
         on_start,

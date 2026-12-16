@@ -221,8 +221,8 @@ mod tests {
             stdin: SandboxStdio::Pipe,
             stdout: SandboxStdio::Pipe,
             stderr: SandboxStdio::Pipe,
-            app_container_name: "test".into(),
-            app_container_description: "test".into(),
+            sandbox_name: "test".into(),
+            sandbox_description: "test".into(),
             on_start: Vec::new(),
             on_finish: Vec::new(),
         }
