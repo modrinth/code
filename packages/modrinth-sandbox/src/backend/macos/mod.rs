@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     ffi::{CString, OsString},
     os::unix::ffi::OsStringExt,
     path::{Path, PathBuf},
@@ -100,9 +100,9 @@ fn spawn(
             .context("macOS user cache directory is unavailable")?
             .canonicalize()
             .context("resolving macOS user cache directory")?;
-        sandbox_profile.push("(allow file-write* file-read* file-map-executable process-exec (subpath ");
+        sandbox_profile.push("(allow-read-write-directory ");
         sandbox_profile.push_path(&cache_root.join("net.java.openjdk.java"));
-        sandbox_profile.push("))\n");
+        sandbox_profile.push(")\n");
     }
 
     for path in &command.ensure_dirs_exist {
@@ -118,6 +118,7 @@ fn spawn(
         sandbox_profile.allow_read_write(path);
     }
 
+    prevent_symlinking_targets(&mut sandbox_profile, &path_set);
     sandbox_profile.push(PROTECT);
 
     let (sandbox_profile, sandbox_params) = sandbox_profile.finish()?;
@@ -158,6 +159,36 @@ fn spawn(
     }
 
     Ok(child)
+}
+
+fn prevent_symlinking_targets(
+    sandbox_profile: &mut SandboxProfile,
+    path_set: &ReadWritePathSet,
+) {
+    let mut symlink_protected = HashSet::new();
+
+    let mut protect_with_ancestors = |path: &Path| {
+        for ancestor in path.ancestors() {
+            if symlink_protected.insert(ancestor.to_path_buf()) {
+                break;
+            }
+        }
+    };
+
+    for path in path_set.iter_read_only().chain(path_set.iter_read_write()) {
+        let result =
+            crate::util::resolve_and_process_link(path, &mut |link, _| {
+                (protect_with_ancestors)(link);
+            });
+
+        if let Ok(path) = result {
+            (protect_with_ancestors)(&path);
+        }
+    }
+
+    for protect in symlink_protected {
+        sandbox_profile.prevent_symlinking(&protect);
+    }
 }
 
 #[derive(Debug)]
@@ -246,20 +277,26 @@ impl SandboxProfile {
         self.profile.push(text);
     }
 
+    fn prevent_symlinking(&mut self, path: &Path) {
+        self.push("(prevent-symlinking ");
+        self.push_path(path);
+        self.push(")\n");
+    }
+
     fn push_path(&mut self, path: &Path) {
         let index =
             self.path_params
                 .entry(path.to_path_buf())
                 .or_insert_with(|| {
                     let next = self.params.len();
-                    let name = format!("PATH_{}", next);
+                    let name = format!("PATH_{next}");
                     self.params
                         .push((name.into(), path.as_os_str().to_os_string()));
                     next
                 });
 
         self.profile.push("(param \"PATH_");
-        self.profile.push(&format!("{index}"));
+        self.profile.push(format!("{index}"));
         self.profile.push("\")");
     }
 
@@ -268,12 +305,12 @@ impl SandboxProfile {
             return;
         };
         if path.is_dir() {
-            self.push("(allow file-read* file-map-executable process-exec file-issue-extension (subpath ");
+            self.push("(allow-read-only-directory ");
         } else {
-            self.push("(allow file-read* file-map-executable process-exec file-issue-extension (literal ");
+            self.push("(allow-read-only-file ");
         }
         self.push_path(&path);
-        self.push("))\n");
+        self.push(")\n");
     }
 
     fn allow_read_write(&mut self, path: &Path) {
@@ -281,22 +318,12 @@ impl SandboxProfile {
             return;
         };
         if path.is_dir() {
-            self.push("(allow file-write* file-link file-read* file-map-executable process-exec file-issue-extension (subpath ");
+            self.push("(allow-read-write-directory ");
         } else {
-            self.push("(allow file-write* file-read* file-map-executable process-exec file-issue-extension (literal ");
+            self.push("(allow-read-write-file ");
         }
         self.push_path(&path);
-        self.push("))\n");
-
-        // Prevent sandbox from creating symlink at path pointing elsewhere
-        self.push("(deny file-write-create (require-all (literal ");
-        self.push_path(&path);
-        self.push(") (vnode-type SYMLINK)))\n");
-
-        // Prevent sandbox from deleting path, which would allow it to move a symlink in
-        self.push("(deny file-write-unlink (literal ");
-        self.push_path(&path);
-        self.push("))\n");
+        self.push(")\n");
     }
 
     fn finish(self) -> Result<(CString, RawStringVec)> {
@@ -332,6 +359,36 @@ static BASE_PROFILE: &str = r#"
 ; Defines
 (define (home path)
   (string-append (param "HOME") path))
+(define (apply-read-and-issue-extension path-filter)
+  (allow file-read* file-clone file-map-executable process-exec path-filter)
+  (allow file-issue-extension
+    (require-all path-filter
+      (extension-class
+        "com.apple.aned.read-only"
+        "com.apple.app-sandbox.read"
+        "com.apple.cfprefsd.read"))))
+(define (apply-write-and-issue-extension path-filter)
+  (allow file-write* file-link path-filter)
+  (allow file-issue-extension
+    (require-all
+      path-filter
+      (extension-class
+        "com.apple.app-sandbox.read-write"
+        "com.apple.cfprefsd.read-write"))))
+(define (prevent-symlinking path)
+  (deny file-write-create (require-all (literal path) (vnode-type SYMLINK)))
+  (deny file-write-unlink (literal path))) ; Needed because RENAME_SWAP bypasses file-write-create
+(define (allow-read-only-file path)
+  (apply-read-and-issue-extension (literal path)))
+(define (allow-read-write-file path)
+  (apply-read-and-issue-extension (literal path))
+  (apply-write-and-issue-extension (literal path)))
+(define (allow-read-only-directory path)
+  (apply-read-and-issue-extension (subpath path)))
+(define (allow-read-write-directory path)
+  (apply-read-and-issue-extension (subpath path))
+  (apply-write-and-issue-extension (regex (string-append "^" (regex-quote path) "/")))
+  (allow file-write-create file-write-data (require-all (vnode-type DIRECTORY) (literal path))))
 
 ; Basic rules
 (deny nvram*)
@@ -446,7 +503,7 @@ static BASE_PROFILE: &str = r#"
     "IOHIDParamUserClient"
     "IOHIDLibUserClient"
     "IOUSBDeviceUserClientV2"
-    "IOUSBInterfaceUserClientV3")))
+    "IOUSBInterfaceUserClientV3"))
 
 ; Camera
 (allow device-camera)
@@ -455,7 +512,7 @@ static BASE_PROFILE: &str = r#"
     "com.apple.applecamerad"
     "com.apple.appleh13camerad"
     "com.apple.cmio.registerassistantservice"
-    "com.apple.cmio.registerassistantservice.system-extensions")))
+    "com.apple.cmio.registerassistantservice.system-extensions"))
 
 ; Controllers
 (allow mach-lookup
@@ -468,7 +525,7 @@ static BASE_PROFILE: &str = r#"
   (preference-domain "com.apple.GameController"))
 (allow iokit-open-user-client
   iokit-set-properties
-    (iokit-user-client-class "AppleGCSyntheticDeviceUserClient")))
+    (iokit-user-client-class "AppleGCSyntheticDeviceUserClient"))
 
 ; Audio Input/Output
 (allow device-microphone)

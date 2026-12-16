@@ -96,7 +96,7 @@ impl ReadWritePathSet {
     }
 
     #[cfg_attr(not(windows), allow(unused))]
-    pub fn iter_both(&self) -> impl Iterator<Item = &PathBuf> {
+    pub fn iter_topmost_read_or_write(&self) -> impl Iterator<Item = &PathBuf> {
         self.readable.paths.iter()
     }
 
@@ -170,7 +170,10 @@ mod tests {
         assert!(set.can_write("/inst/saves".into()));
         assert_eq!(paths(set.iter_read_only()), Vec::<PathBuf>::new());
         assert_eq!(paths(set.iter_read_write()), [PathBuf::from("/inst")]);
-        assert_eq!(paths(set.iter_both()), [PathBuf::from("/inst")]);
+        assert_eq!(
+            paths(set.iter_topmost_read_or_write()),
+            [PathBuf::from("/inst")]
+        );
     }
 
     #[test]

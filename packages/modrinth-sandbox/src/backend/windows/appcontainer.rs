@@ -332,7 +332,7 @@ fn spawn(
             .or_else(|| std::env::current_dir().ok())
             .and_then(|path| path.canonicalize().ok());
         let canonicalized_paths = path_set
-            .iter_both()
+            .iter_topmost_read_or_write()
             .filter_map(|path| path.canonicalize().ok())
             .collect::<Vec<_>>();
 
@@ -405,7 +405,7 @@ fn spawn(
     }
 
     let mut parents_to_add: HashSet<std::path::PathBuf> = HashSet::default();
-    for path in path_set.iter_both() {
+    for path in path_set.iter_topmost_read_or_write() {
         if is_named_pipe_path(path) {
             continue;
         }
