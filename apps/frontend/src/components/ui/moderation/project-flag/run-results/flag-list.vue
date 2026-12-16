@@ -150,7 +150,7 @@ import {
 	rowsWithReview,
 } from './project-filters'
 import ProjectTable from './project-table.vue'
-import TruncatedText from './truncated-text.vue'
+import TruncatedText from '~/components/ui/moderation/TruncatedText.vue'
 
 const props = defineProps<{
 	rows: readonly ProjectFlagRunResult[]

@@ -260,7 +260,7 @@ import {
 	type ProjectFilters,
 	reviewOrder,
 } from './project-filters'
-import TruncatedText from './truncated-text.vue'
+import TruncatedText from '~/components/ui/moderation/TruncatedText.vue'
 
 const props = withDefaults(
 	defineProps<{
