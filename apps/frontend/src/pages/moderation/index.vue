@@ -150,6 +150,16 @@
 					</span>
 					<span v-else>—</span>
 				</template>
+				<template #cell-submitted="{ row: project }">
+					<time
+						v-if="project.queued"
+						:datetime="project.queued"
+						:title="formatDateTime.format(new Date(project.queued))"
+					>
+						{{ formatRelativeTime(project.queued) }}
+					</time>
+					<span v-else>—</span>
+				</template>
 				<template #cell-date="{ row: project }">
 					<time
 						v-if="project.date"
@@ -402,9 +412,15 @@ function linkedValues(key: string) {
 		(entry): entry is string => typeof entry === 'string' && entry.length > 0,
 	)
 }
+/** Recently reviewed projects only sort by change time. */
+function recentOrder(order: QueueOrder | undefined) {
+	return order === 'oldest_initial' ? undefined : order
+}
 function linkedOrder(): QueueOrder | undefined {
 	const order = linkedValues('order')[0]
-	return order === 'oldest_first' || order === 'newest_first' ? order : undefined
+	return order === 'oldest_first' || order === 'oldest_initial' || order === 'newest_first'
+		? order
+		: undefined
 }
 
 const linkedView = linkedValues('view')[0] as ModerationView | undefined
@@ -466,7 +482,7 @@ function linkedRecentFilters(): RecentlyChangedFilters {
 		changed_within:
 			recentlyChangedWithinDays.find((option) => option === days) ??
 			defaultRecentFilters.changed_within,
-		order: linkedOrder() ?? defaultRecentFilters.order,
+		order: recentOrder(linkedOrder()) ?? defaultRecentFilters.order,
 	}
 }
 
@@ -631,7 +647,16 @@ const columns = computed<TableColumn[]>(() => [
 		cellClass: 'pl-4',
 	},
 	...(scheduled.value
-		? [{ key: 'outcome', label: 'Outcome', width: '8rem', headerClass: 'pl-4', cellClass: 'pl-4' }]
+		? [
+				{
+					key: 'submitted',
+					label: 'Submitted',
+					width: '7rem',
+					headerClass: 'pl-4',
+					cellClass: 'whitespace-nowrap pl-4',
+				},
+				{ key: 'outcome', label: 'Outcome', width: '8rem', headerClass: 'pl-4', cellClass: 'pl-4' },
+			]
 		: []),
 	{
 		key: 'date',

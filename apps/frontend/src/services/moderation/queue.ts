@@ -88,7 +88,7 @@ function savedSelection(
 	if (
 		!selection ||
 		(selection.queue_kind !== 'in_review' && !isScheduledQueueKind(selection.queue_kind)) ||
-		!['oldest_first', 'newest_first'].includes(selection.order)
+		!['oldest_first', 'oldest_initial', 'newest_first'].includes(selection.order)
 	)
 		return undefined
 	return {

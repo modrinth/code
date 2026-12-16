@@ -26,6 +26,8 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { useLocalStorage } from '@vueuse/core'
 import { computed, ref, useTemplateRef } from 'vue'
 
+import TruncatedText from './TruncatedText.vue'
+
 const messages = defineMessages({
 	title: {
 		id: 'modpack-scan-modal.title',
@@ -429,7 +431,7 @@ defineExpose({ show, hide })
 				<template #cell-filename="{ row }">
 					<div class="flex min-w-0 items-center gap-1 text-contrast">
 						<StarIcon v-if="row.primary" class="size-4 shrink-0" aria-hidden="true" />
-						<span class="min-w-0 truncate">{{ row.filename }}</span>
+						<TruncatedText :text="row.filename" />
 					</div>
 				</template>
 				<template #cell-newFiles="{ row }">

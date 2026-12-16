@@ -165,6 +165,7 @@ export function queueOrderOptions(kind: ModerationQueueSelection['queue_kind']) 
 	const scheduled = isScheduledQueueKind(kind)
 	return [
 		{ value: 'oldest_first', label: scheduled ? 'Applies first' : 'Oldest first' },
+		{ value: 'oldest_initial', label: 'Oldest by first submission' },
 		{ value: 'newest_first', label: scheduled ? 'Applies last' : 'Newest first' },
 	] as const
 }
