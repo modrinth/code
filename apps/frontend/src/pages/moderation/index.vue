@@ -89,13 +89,16 @@
 				/>
 			</div>
 
-			<p v-if="!isPending && !loadError" class="m-0 text-sm text-secondary" aria-live="polite">
-				<template v-if="totalPages > 1">{{ pageRange }}</template>
-				<template v-else>
-					{{ formatNumber.format(totalProjects) }}
-					matching {{ totalProjects === 1 ? 'project' : 'projects' }}
-				</template>
-			</p>
+			<div v-if="!isPending && !loadError" class="flex items-center gap-3">
+				<p class="m-0 text-sm text-secondary" aria-live="polite">
+					<template v-if="totalPages > 1">{{ pageRange }}</template>
+					<template v-else>
+						{{ formatNumber.format(totalProjects) }}
+						matching {{ totalProjects === 1 ? 'project' : 'projects' }}
+					</template>
+				</p>
+				<CopyIdsLink :ids="tableRows.map((row) => row.id)" />
+			</div>
 
 			<div v-if="isPending" role="status" class="flex justify-center py-12 text-secondary">
 				<LoaderCircleIcon class="size-6 animate-spin" aria-hidden="true" />
@@ -298,6 +301,7 @@ import ConfettiExplosion from 'vue-confetti-explosion'
 import { createRelativeTimeFormatter } from '~/components/project-review/format'
 import { projectTypeLabels } from '~/components/project-review/project-info/type-labels'
 import CancelScheduledOutcomeModal from '~/components/ui/moderation/CancelScheduledOutcomeModal.vue'
+import CopyIdsLink from '~/components/ui/moderation/CopyIdsLink.vue'
 import ModerationQueueBanner from '~/components/ui/moderation/ModerationQueueBanner.vue'
 import ModerationQueueModal from '~/components/ui/moderation/ModerationQueueModal.vue'
 import ModerationQueueProjectCell from '~/components/ui/moderation/ModerationQueueProjectCell.vue'
