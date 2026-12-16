@@ -1,12 +1,13 @@
 use anyhow::{Context, Result};
 
 use crate::database::models::DBUserId;
-use crate::models::payouts::PayoutRestriction;
+use crate::models::payouts::{PayoutRestriction, PayoutRestrictionReason};
 
 #[derive(Debug, Clone)]
 pub struct DBPayoutRestriction {
     pub user_id: DBUserId,
     pub restriction: PayoutRestriction,
+    pub why: Option<PayoutRestrictionReason>,
 }
 
 impl DBPayoutRestriction {
@@ -49,9 +50,9 @@ impl DBPayoutRestriction {
         Ok(result.rows_affected() > 0)
     }
 
-    /// Soft-restricts payouts for a user, leaving an existing hard
-    /// restriction untouched. Returns `true` if the soft restriction was
-    /// applied.
+    /// Soft-restricts payouts for a user. If the user already has any payout
+    /// restriction, the write does nothing. Returns `true` if the soft
+    /// restriction was applied.
     pub async fn soft_restrict<'a, E>(
         user_id: DBUserId,
         exec: E,
@@ -59,16 +60,18 @@ impl DBPayoutRestriction {
     where
         E: crate::database::Executor<'a, Database = sqlx::Postgres>,
     {
+        let why = PayoutRestrictionReason::RestrictedCountry;
+
         let result = sqlx::query!(
             r#"
-            INSERT INTO payout_restrictions (user_id, restriction)
-            VALUES ($1, $2)
-            ON CONFLICT (user_id) DO UPDATE
-            SET restriction = EXCLUDED.restriction
-            WHERE payout_restrictions.restriction <> 'hard'
+            INSERT INTO payout_restrictions (user_id, restriction, why)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (user_id) DO NOTHING
             "#,
             user_id as DBUserId,
             PayoutRestriction::Soft.as_str(),
+            sqlx::types::Json(&why)
+                as sqlx::types::Json<&PayoutRestrictionReason>,
         )
         .execute(exec)
         .await
@@ -80,6 +83,7 @@ impl DBPayoutRestriction {
     pub async fn upsert<'a, E>(
         user_id: DBUserId,
         restriction: PayoutRestriction,
+        why: PayoutRestrictionReason,
         exec: E,
     ) -> Result<()>
     where
@@ -87,13 +91,16 @@ impl DBPayoutRestriction {
     {
         sqlx::query!(
             r#"
-            INSERT INTO payout_restrictions (user_id, restriction)
-            VALUES ($1, $2)
+            INSERT INTO payout_restrictions (user_id, restriction, why)
+            VALUES ($1, $2, $3)
             ON CONFLICT (user_id) DO UPDATE
-            SET restriction = EXCLUDED.restriction
+            SET restriction = EXCLUDED.restriction,
+                why = EXCLUDED.why
             "#,
             user_id as DBUserId,
             restriction.as_str(),
+            sqlx::types::Json(&why)
+                as sqlx::types::Json<&PayoutRestrictionReason>,
         )
         .execute(exec)
         .await
