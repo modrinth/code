@@ -290,9 +290,13 @@ const {
 		void queryClient.invalidateQueries({ queryKey: ['moderation', 'project-flag', 'rule'] })
 	},
 })
-watch(deploySuccess, (success) => {
-	if (success) deployModal.value?.hide()
-})
+watch(
+	deploySuccess,
+	(success) => {
+		if (success) deployModal.value?.hide()
+	},
+	{ flush: 'post' },
+)
 
 function openDeploy() {
 	resetDeploy()
