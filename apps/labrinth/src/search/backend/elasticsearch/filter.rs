@@ -289,6 +289,7 @@ fn is_version_filter_field(field: &str) -> bool {
             | "game_versions"
             | "client_side"
             | "server_side"
+            | "file_types"
     )
 }
 
@@ -389,5 +390,15 @@ mod tests {
             "(license = MIT OR categories = fabric) AND game_versions = 1.21",
         );
         assert_eq!(query.to_string().matches("has_child").count(), 2);
+    }
+
+    #[test]
+    fn file_types_are_a_version_filter() {
+        let query = serialize("file_types = sources-jar");
+        assert_eq!(query.to_string().matches("has_child").count(), 1);
+        assert_eq!(
+            query["has_child"]["query"]["term"]["file_types"]["value"],
+            "sources-jar"
+        );
     }
 }
