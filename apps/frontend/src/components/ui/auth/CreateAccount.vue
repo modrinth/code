@@ -27,7 +27,7 @@
 							{{ formatMessage(messages.infoPanelText) }}
 						</div>
 						<a
-							class="w-fit text-link underline"
+							class="w-fit text-link underline hover:underline"
 							:href="SOURCE_CODE_URL"
 							target="_blank"
 							rel="noopener noreferrer"
@@ -60,7 +60,7 @@
 		</section>
 
 		<div
-			class="flex gap-2.5 rounded-2xl border border-solid border-surface-5 bg-surface-3 transition-all hover:brightness-110"
+			class="flex gap-2.5 rounded-2xl border border-surface-5 bg-surface-3 transition-all hover:brightness-110"
 		>
 			<Checkbox
 				v-model="subscribeModel"

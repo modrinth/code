@@ -1,4 +1,5 @@
 import { type Labrinth, ModrinthApiError } from '@modrinth/api-client'
+import { createError, defineEventHandler, getRouterParam, sendRedirect, setHeader } from 'h3'
 
 import { useServerModrinthClient } from '~/server/utils/api-client'
 

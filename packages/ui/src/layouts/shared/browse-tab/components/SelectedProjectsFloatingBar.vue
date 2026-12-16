@@ -15,7 +15,7 @@
 					v-for="(project, index) in visibleProjects"
 					:key="project.id"
 					v-tooltip="project.name"
-					class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4"
+					class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-surface-3 bg-surface-4"
 					:style="{ left: `${index * iconStackOffset}px`, zIndex: visibleProjects.length - index }"
 				>
 					<Avatar
@@ -29,7 +29,7 @@
 				</div>
 				<div
 					v-if="overflowCount > 0"
-					class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
+					class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
 					:style="{ left: `${visibleProjects.length * iconStackOffset}px`, zIndex: 0 }"
 				>
 					+{{ overflowCount }}

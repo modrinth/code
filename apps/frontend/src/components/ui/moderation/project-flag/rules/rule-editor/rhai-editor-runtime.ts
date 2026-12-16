@@ -1,11 +1,10 @@
 export async function loadRhaiEditor() {
-	await import('@modrinth/ui/src/utils/ace-theme')
-	const [{ VAceEditor }, { createRhaiEditorOptions, tokenizeRhai }] = await Promise.all([
-		import('vue3-ace-editor'),
+	const [{ default: AceEditor }, { createRhaiEditorOptions, tokenizeRhai }] = await Promise.all([
+		import('@modrinth/ui/src/components/base/AceEditor.vue'),
 		import('../ace-rhai'),
 		import('ace-builds/src-noconflict/ext-language_tools'),
 	])
-	return { component: VAceEditor, createOptions: createRhaiEditorOptions, tokenize: tokenizeRhai }
+	return { component: AceEditor, createOptions: createRhaiEditorOptions, tokenize: tokenizeRhai }
 }
 
 export type RhaiEditorRuntime = Awaited<ReturnType<typeof loadRhaiEditor>>

@@ -290,7 +290,7 @@ function handleSort(column: ContentCardTableSortColumn) {
 	<div
 		ref="tableRef"
 		role="table"
-		class="@container relative border border-solid border-surface-4 shadow-sm overflow-clip"
+		class="@container relative border border-surface-4 shadow-sm overflow-clip"
 		:class="[flat ? 'border-x-0' : 'rounded-[20px]', isStuck || hideHeader ? 'border-t-0' : '']"
 		:style="contentColumnStyles"
 	>
@@ -322,7 +322,7 @@ function handleSort(column: ContentCardTableSortColumn) {
 				stacked ? 'gap-y-2 py-2' : 'h-12',
 				flat || isStuck ? 'rounded-none' : 'rounded-t-[20px]',
 				isStuck
-					? 'transition-[border-radius] duration-100 border-0 border-y border-solid border-surface-4 shadow-md before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-5 before:bg-surface-3'
+					? 'transition-[border-radius] duration-100 border-0 border-y border-surface-4 shadow-md before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-5 before:bg-surface-3'
 					: '',
 			]"
 		>
@@ -461,7 +461,7 @@ function handleSort(column: ContentCardTableSortColumn) {
 							: (visibleRange.start + idx) % 2 === 1
 								? 'bg-surface-1.5'
 								: 'bg-surface-2',
-						'border-0 border-t border-solid border-surface-4',
+						'border-0 border-t border-surface-4',
 						highlightedItemId && item.id === highlightedItemId
 							? 'outline outline-2 -outline-offset-2 outline-brand'
 							: '',
@@ -539,7 +539,7 @@ function handleSort(column: ContentCardTableSortColumn) {
 						: index % 2 === 1
 							? 'bg-surface-1.5'
 							: 'bg-surface-2',
-					'border-0 border-t border-solid border-surface-4',
+					'border-0 border-t border-surface-4',
 					highlightedItemId && item.id === highlightedItemId
 						? 'outline outline-2 -outline-offset-2 outline-brand'
 						: '',

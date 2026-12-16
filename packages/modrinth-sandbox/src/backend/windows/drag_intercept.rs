@@ -7,7 +7,7 @@
 
 use std::{
     ffi::OsString,
-    os::windows::ffi::{OsStrExt, OsStringExt},
+    os::windows::ffi::OsStringExt,
     path::PathBuf,
     sync::{
         Arc,
@@ -94,6 +94,7 @@ use super::WindowsSandboxHandle;
 use crate::{
     backend::{ExposedPath, SandboxHandleOp},
     path_access::PathPermission,
+    util::to_wide,
 };
 
 const DRAG_IMAGE_CLASS: &str = "SysDragImage";
@@ -948,11 +949,7 @@ fn create_drop_data(files: &[PathBuf], point: POINT) -> Result<HGLOBAL> {
 }
 
 fn encode_path_list(paths: &[PathBuf]) -> Vec<u16> {
-    paths
-        .iter()
-        .flat_map(|path| path.as_os_str().encode_wide().chain([0]))
-        .chain([0])
-        .collect()
+    paths.iter().flat_map(to_wide).chain([0]).collect()
 }
 
 fn ensure_process_medium_integrity(process_id: u32) -> Result<()> {

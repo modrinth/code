@@ -34,7 +34,7 @@ defineExpose({ element })
 		:native-type="nativeType"
 		role="radio"
 		:aria-checked="checked"
-		class="w-full !justify-between !gap-4 !whitespace-normal !border !border-solid !px-2 !text-left !transition-colors"
+		class="w-full !justify-between !gap-4 !whitespace-normal !border !px-2 !text-left !transition-colors"
 		:class="
 			checked
 				? '!border-brand !bg-brand-highlight !text-contrast'
@@ -50,6 +50,6 @@ defineExpose({ element })
 		>
 			<CheckIcon class="size-4" aria-hidden="true" />
 		</span>
-		<span v-else class="size-6 shrink-0 rounded-full border border-solid border-surface-5" />
+		<span v-else class="size-6 shrink-0 rounded-full border border-surface-5" />
 	</ButtonFrame>
 </template>

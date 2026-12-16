@@ -7,7 +7,7 @@
 			<template #permission-label="{ children }">
 				<span
 					v-if="permissionRole"
-					class="inline-flex h-7 items-center rounded-full border border-solid px-2.5 py-1 text-sm font-semibold leading-none align-middle"
+					class="inline-flex h-7 items-center rounded-full border px-2.5 py-1 text-sm font-semibold leading-none align-middle"
 					:class="roleClasses(permissionRole)"
 				>
 					<component :is="() => children" />

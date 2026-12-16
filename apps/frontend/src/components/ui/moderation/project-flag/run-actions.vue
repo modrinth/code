@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagRun } from '@modrinth/api-client'
+import type { ProjectFlagRun, TechReviewFilter } from '@modrinth/api-client'
 import { CheckIcon, CopyIcon, LoaderCircleIcon, TrashIcon } from '@modrinth/assets'
 import {
 	Button,
@@ -112,7 +112,7 @@ defineSlots<{
 		runOptions: (
 			run: ProjectFlagRun,
 			tuningRun?: boolean,
-			inTechReview?: boolean,
+			techReview?: TechReviewFilter,
 		) => ButtonMenuOption[]
 		busy: boolean
 	}): unknown
@@ -243,7 +243,7 @@ const { mutate: deleteRun, isPending: isDeleting } = useMutation({
 function runOptions(
 	run: ProjectFlagRun,
 	tuningRun = false,
-	inTechReview?: boolean,
+	techReview?: TechReviewFilter,
 ): ButtonMenuOption[] {
 	const alreadyDeployed = !!run.ruleset_id && deployment.value?.ruleset_id === run.ruleset_id
 	const runJson = () => api.exportRun(run.id)
@@ -263,7 +263,7 @@ function runOptions(
 		},
 		runProjectIdsOption(() =>
 			queryClient
-				.fetchQuery(projectFlagRunResultsOptions(client, run, { in_tech_review: inTechReview }))
+				.fetchQuery(projectFlagRunResultsOptions(client, run, { tech_review: techReview }))
 				.then(({ results }) => results.map(({ project }) => project.id).join(', ')),
 		),
 		runDataOption(`project-flag-run-${run.id}.json`, runJson),

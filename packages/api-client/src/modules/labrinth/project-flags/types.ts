@@ -281,6 +281,8 @@ export interface ProjectFlagRunExport {
 	results: ProjectFlagRunExportResult[]
 }
 
+export type TechReviewFilter = Labrinth.Moderation.Internal.TechReviewFilter
+
 export type ProjectFlagRunResultSort =
 	| 'project_name'
 	| 'flag_count'
@@ -306,8 +308,8 @@ export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesPar
 	flag_key?: string
 	/** Current canonical project type, derived from version loaders. */
 	project_type?: string
-	/** `true` keeps only projects in technical review, `false` only projects outside it. */
-	in_tech_review?: boolean
+	/** Filter by technical review queue membership. Defaults to `including`. */
+	tech_review?: Labrinth.Moderation.Internal.TechReviewFilter
 }
 
 export type ProjectFlagValue =

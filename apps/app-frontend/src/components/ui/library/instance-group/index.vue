@@ -581,7 +581,7 @@ watch([gridHeight, () => props.instanceGroup.instances], () => {
 		</Transition>
 		<div
 			v-if="!hideHeader"
-			class="group/header h-10 flex w-full items-center gap-2 border-0 border-b border-solid border-b-surface-5"
+			class="group/header h-10 flex w-full items-center gap-2 border-0 border-b border-b-surface-5"
 			:class="{
 				'instance-group-reorder-handle': isReorderableGroup && canDragReorder,
 			}"

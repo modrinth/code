@@ -22,11 +22,10 @@ const commandHistory = ref('')
 const historyQuery = useQuery({ ...commandHistoryQueryOptions(), enabled: false })
 const CommandHistoryEditor = defineAsyncComponent(async () => {
 	const [editor] = await Promise.all([
-		import('vue3-ace-editor'),
-		import('@modrinth/ui/src/utils/ace-theme'),
+		import('@modrinth/ui/src/components/base/AceEditor.vue'),
 		import('@modrinth/ui/src/utils/ace-mode-mcfunction'),
 	])
-	return editor.VAceEditor
+	return editor.default
 })
 const saveMutation = useMutation({
 	networkMode: 'always',
@@ -80,10 +79,8 @@ defineExpose({ show })
 		width="700px"
 	>
 		<CommandHistoryEditor
-			v-model:value="commandHistory"
+			v-model="commandHistory"
 			lang="mcfunction"
-			theme="modrinth"
-			:print-margin="false"
 			class="command-history-editor ace-modrinth"
 			style="height: 420px; font-size: 0.875rem"
 		/>

@@ -303,7 +303,7 @@
 				<span>
 					<IntlFormatted :message-id="financialMessages.rewardsProgramTermsAgreement">
 						<template #terms-link="{ children }">
-							<nuxt-link to="/legal/cmp" class="text-link">
+							<nuxt-link to="/legal/cmp" class="text-link hover:underline">
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
 						</template>

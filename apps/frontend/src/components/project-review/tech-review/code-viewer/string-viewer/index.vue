@@ -227,7 +227,7 @@ defineExpose({ onContextMenu })
 					<div v-for="(line, index) in lines" :key="index" class="flex items-stretch">
 						<span
 							aria-hidden="true"
-							class="w-12 shrink-0 select-none border-0 border-r border-solid border-surface-5 pr-3 text-right text-secondary"
+							class="w-12 shrink-0 select-none border-0 border-r border-surface-5 pr-3 text-right text-secondary"
 							>{{ index + 1 }}</span
 						>
 						<div

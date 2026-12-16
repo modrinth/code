@@ -1892,9 +1892,6 @@
   "dashboard.revenue.available-now": {
     "message": "متاح الآن"
   },
-  "dashboard.revenue.balance": {
-    "message": "الرصيد"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "قد تخضع الإيرادات المقدرة للتغيير حتى يتم توفيرها. "
   },
@@ -3472,12 +3469,6 @@
   },
   "project.settings.editing-project": {
     "message": "تحرير مشروع {projectType}"
-  },
-  "project.settings.general.name.title": {
-    "message": "إسم"
-  },
-  "project.settings.general.url.title": {
-    "message": "رابط"
   },
   "project.settings.monetization.title": {
     "message": "تمويل"

@@ -20,6 +20,9 @@ pub struct Session {
 
     pub city: Option<String>,
     pub country: Option<String>,
+    pub region: Option<String>,
+    pub region_code: Option<String>,
+    pub locale: Option<String>,
     pub ip: String,
 
     pub current: bool,
@@ -49,6 +52,9 @@ impl Session {
             user_agent: data.user_agent,
             city: data.city,
             country: data.country,
+            region: data.region,
+            region_code: data.region_code,
+            locale: data.locale,
             ip: data.ip,
         }
     }

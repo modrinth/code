@@ -134,6 +134,25 @@ pub enum CreateAccountError {
 }
 
 impl CreateAccountError {
+    /// Maps unique violations from a concurrent signup to user errors, since the
+    /// existence checks before the insert can't see uncommitted rows.
+    fn from_user_insert(err: sqlx::Error) -> Self {
+        if let sqlx::Error::Database(database_error) = &err {
+            match database_error.constraint() {
+                Some("username_unique" | "users_username_key") => {
+                    return Self::UsernameTaken;
+                }
+                Some("email_unique" | "users_email_key") => {
+                    return Self::DuplicateEmail;
+                }
+                _ => {}
+            }
+        }
+
+        ApiError::Internal(anyhow!("inserting user into database: {err}"))
+            .into()
+    }
+
     fn as_api_error(&self) -> ApiErrorResponse<'_> {
         match self {
             Self::UsernameTaken => ApiErrorResponse {
@@ -339,7 +358,7 @@ impl TempUser {
         }
         .insert(transaction)
         .await
-        .internal_context("inserting user into database")?;
+        .map_err(CreateAccountError::from_user_insert)?;
 
         Ok(user_id)
     }
@@ -1312,7 +1331,7 @@ pub async fn auth_callback(
         let flow = DBFlow::take(&state, &redis)
             .await
             .context("failed to take flow state")?
-            .context("no flow for state")?;
+            .ok_or(AuthenticationError::InvalidCredentials)?;
 
         // Extract cookie header from request
         let DBFlow::OAuth {
@@ -1323,9 +1342,7 @@ pub async fn auth_callback(
             session_id,
         } = flow
         else {
-            return Err(AuthenticationError::Internal(anyhow!(
-                "invalid flow kind"
-            )));
+            return Err(AuthenticationError::InvalidCredentials);
         };
 
         let linking_user_id = if provider == AuthProvider::PayPal {
@@ -1350,10 +1367,7 @@ pub async fn auth_callback(
             .await?;
         }
 
-        let token = provider
-            .get_token(query)
-            .await
-            .context("failed to get token from provider")?;
+        let token = provider.get_token(query).await?;
         let oauth_user = provider
             .get_user(&token)
             .await
@@ -2392,7 +2406,7 @@ impl ReadyAccountRegisterFlow {
             .internal_context("hashing password")?
             .to_string();
 
-        let insert_result = crate::database::models::DBUser {
+        crate::database::models::DBUser {
             id: user_id,
             github_id: None,
             discord_id: None,
@@ -2424,28 +2438,8 @@ impl ReadyAccountRegisterFlow {
             restriction: None,
         }
         .insert(transaction)
-        .await;
-        match insert_result {
-            Ok(()) => {}
-            Err(err) => {
-                if let sqlx::Error::Database(database_error) = &err {
-                    match database_error.constraint() {
-                        Some("username_unique" | "users_username_key") => {
-                            return Err(CreateAccountError::UsernameTaken);
-                        }
-                        Some("email_unique" | "users_email_key") => {
-                            return Err(CreateAccountError::DuplicateEmail);
-                        }
-                        _ => {}
-                    }
-                }
-
-                return Err(ApiError::Internal(anyhow!(
-                    "inserting registered user: {err}"
-                ))
-                .into());
-            }
-        }
+        .await
+        .map_err(CreateAccountError::from_user_insert)?;
 
         let res = issue_auth_sessions(
             req,

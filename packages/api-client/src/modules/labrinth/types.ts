@@ -2762,11 +2762,13 @@ export namespace Labrinth {
 				| 'most_external_deps'
 				| 'least_external_deps'
 
+			export type TechReviewFilter = 'only' | 'exclude' | 'including'
+
 			export type ProjectsRequest = {
 				count?: number
 				offset?: number
 				has_external_dependencies?: boolean
-				exclude_technical_review?: boolean
+				tech_review?: TechReviewFilter
 				query?: string
 				project_type?: string
 				sort?: ProjectsSort

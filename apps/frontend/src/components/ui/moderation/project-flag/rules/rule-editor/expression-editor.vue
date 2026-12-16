@@ -11,15 +11,12 @@
 		<component
 			:is="resolvedRuntime.component"
 			v-if="resolvedRuntime"
-			:value="model"
+			v-model="model"
 			lang="rhai"
-			theme="modrinth"
-			:print-margin="false"
 			:options="editorOptions"
 			:style="{ fontSize: variant === 'source' ? '13px' : '0.875rem' }"
 			class="ace-modrinth h-full"
 			@init="onEditorInit"
-			@update:value="model = $event"
 		/>
 		<div
 			v-else-if="loadFailed"

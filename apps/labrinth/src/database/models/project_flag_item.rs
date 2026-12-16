@@ -7,6 +7,7 @@ use chrono::{DateTime, Utc};
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::projects::ReviewOutcome;
 use crate::models::thread_issues::NewThreadIssue;
+use crate::routes::internal::moderation::TechReviewFilter;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_with::{DisplayFromStr, serde_as};
@@ -992,9 +993,9 @@ pub struct ProjectFlagRunResultFilters {
     pub rule_id: Option<crate::models::ids::ProjectFlagRuleId>,
     pub flag_key: Option<String>,
     pub project_type: Option<String>,
-    /// `true` keeps only projects in the technical review queue, `false`
-    /// keeps only projects outside it.
-    pub in_tech_review: Option<bool>,
+    /// Filter by technical review queue membership. Defaults to `including`.
+    #[serde(default)]
+    pub tech_review: TechReviewFilter,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -1248,7 +1249,7 @@ impl DBProjectFlagRunResult {
             status,
             filters.flag_key,
             filters.project_type,
-            filters.in_tech_review,
+            filters.tech_review.in_tech_review(),
         )
         .fetch_one(&**pool)
         .await
@@ -1303,7 +1304,7 @@ impl DBProjectFlagRunResult {
             status,
             filters.flag_key,
             filters.project_type,
-            filters.in_tech_review,
+            filters.tech_review.in_tech_review(),
             sort.as_str(),
         )
         .fetch_all(&**pool)
@@ -1643,7 +1644,8 @@ mod skipped_result_tests {
             ] {
                 let filters = ProjectFlagRunResultFilters {
                     rule_id: rule.then_some(crate::models::ids::ProjectFlagRuleId(123)),
-                    status, flag_key: key.map(str::to_owned), project_type: None, in_tech_review: None,
+                    status, flag_key: key.map(str::to_owned), project_type: None,
+                    tech_review: TechReviewFilter::Including,
                 };
                 for offset in [0, 1, 100] {
                     let page = DBProjectFlagRunResult::list(run_id, 1, offset, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
@@ -1671,8 +1673,12 @@ mod skipped_result_tests {
                 .execute(pool).await.unwrap();
             sqlx::query!(r#"INSERT INTO delphi_tech_review_queue (project_id) VALUES ($1)"#, projects[0])
                 .execute(pool).await.unwrap();
-            for (in_tech_review, expected) in [(None, 4), (Some(true), 1), (Some(false), 3)] {
-                let filters = ProjectFlagRunResultFilters { in_tech_review, ..Default::default() };
+            for (tech_review, expected) in [
+                (TechReviewFilter::Including, 4),
+                (TechReviewFilter::Only, 1),
+                (TechReviewFilter::Exclude, 3),
+            ] {
+                let filters = ProjectFlagRunResultFilters { tech_review, ..Default::default() };
                 let page = DBProjectFlagRunResult::list(run_id, 100, 0, &filters, &ProjectFlagRunResultSort::default(), &ro_pool).await.unwrap();
                 assert_eq!(page.total, expected);
                 assert_eq!(page.results.len() as i64, expected);
@@ -1868,23 +1874,13 @@ pub(crate) async fn freeze_project_flag_ruleset(
     };
     let hash = snapshot.content_hash()?.to_hex().to_string();
 
-    let inserted = sqlx::query_scalar!(r#"
+    sqlx::query_scalar!(r#"
         INSERT INTO project_flag_rulesets (id, content_hash, rules, modules, created_by)
         VALUES ($1, $2, $3, $4, $5)
-        ON CONFLICT (content_hash) DO NOTHING
+        ON CONFLICT (content_hash) DO SELECT
         RETURNING id
     "#, uuid::Uuid::now_v7(), hash, row.rules, row.modules, user_id.0)
-        .fetch_optional(&mut *transaction).await.context("persisting immutable project flag ruleset")?;
-    if let Some(id) = inserted {
-        return Ok(id);
-    }
-    sqlx::query_scalar!(
-        r#"SELECT id FROM project_flag_rulesets WHERE content_hash = $1"#,
-        hash,
-    )
-    .fetch_one(&mut *transaction)
-    .await
-    .context("loading existing immutable project flag ruleset")
+        .fetch_one(&mut *transaction).await.context("persisting immutable project flag ruleset")
 }
 
 #[cfg(test)]

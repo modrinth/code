@@ -33,7 +33,7 @@
 				:key="resultRun.id"
 				:run="resultRun"
 				:tab="tab"
-				:result-filters="{ in_tech_review: inTechReview }"
+				:result-filters="{ tech_review: techReviewFilter }"
 				@change-tab="showTab"
 			>
 				<template #default="{ approvedCount, flaggedCount, withheldCount, tuningRun }">
@@ -80,7 +80,7 @@
 									type="quiet"
 									label="Run options"
 									tooltip="Run options"
-									:options="runOptions(run, tuningRun, inTechReview)"
+									:options="runOptions(run, tuningRun, techReviewFilter)"
 									:disabled="busy"
 								>
 									<MoreHorizontalIcon aria-hidden="true" />
@@ -130,6 +130,7 @@
 </template>
 
 <script setup lang="ts">
+import type { TechReviewFilter } from '@modrinth/api-client'
 import {
 	ChevronLeftIcon,
 	LoaderCircleIcon,
@@ -168,15 +169,14 @@ useHead({ title: 'Project flag run - Modrinth' })
 const route = useRoute()
 const router = useRouter()
 const runId = computed(() => String(route.params.run))
-type TechReviewFilter = 'any' | 'in' | 'out'
-const techReview = ref<TechReviewFilter>('any')
+const techReview = ref<TechReviewFilter>('including')
 const techReviewOptions: ComboboxOption<TechReviewFilter>[] = [
-	{ value: 'any', label: 'All projects' },
-	{ value: 'in', label: 'In tech review' },
-	{ value: 'out', label: 'Not in tech review' },
+	{ value: 'including', label: 'All projects' },
+	{ value: 'only', label: 'In tech review' },
+	{ value: 'exclude', label: 'Not in tech review' },
 ]
-const inTechReview = computed(() =>
-	techReview.value === 'any' ? undefined : techReview.value === 'in',
+const techReviewFilter = computed(() =>
+	techReview.value === 'including' ? undefined : techReview.value,
 )
 const resultTabs: RunResultsTab[] = ['projects', 'rules', 'flags', 'issues', 'errors']
 const runsList = { path: '/moderation/project-flag', query: { tab: 'runs' } }

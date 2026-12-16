@@ -39,7 +39,7 @@ const percent = computed(() => props.progress / props.max)
 	</span>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 @property --_progress {
 	syntax: '<percentage>';
 	inherits: false;

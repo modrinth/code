@@ -18,7 +18,7 @@
 			v-if="open"
 			ref="popup"
 			:style="floatingStyles"
-			class="z-[100] w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-solid border-surface-5 bg-surface-3 p-2 shadow-lg"
+			class="z-[100] w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-surface-5 bg-surface-3 p-2 shadow-lg"
 			@keydown="handleKeydown"
 		>
 			<form v-if="selected" class="flex flex-col gap-2" @submit.prevent="insertSelected">
@@ -84,12 +84,9 @@
 			ref="tooltip"
 			role="tooltip"
 			:style="tooltipStyles"
-			class="z-[101] max-h-[min(32rem,80vh)] w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-solid border-surface-5 bg-surface-4 p-2 shadow-lg"
+			class="z-[101] max-h-[min(32rem,80vh)] w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-surface-5 bg-surface-4 p-2 shadow-lg"
 		>
-			<div
-				class="markdown-body text-[12px]"
-				v-html="renderHighlightedString(activeTemplate.body)"
-			/>
+			<MarkdownBody class="text-[12px]" :markdown="activeTemplate.body" />
 		</div>
 	</Teleport>
 </template>
@@ -97,8 +94,7 @@
 <script setup lang="ts">
 import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue'
 import { LibraryIcon } from '@modrinth/assets'
-import { Button, Input } from '@modrinth/ui'
-import { renderHighlightedString } from '@modrinth/utils/highlightjs/index'
+import { Button, Input, MarkdownBody } from '@modrinth/ui'
 import Fuse from 'fuse.js'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 

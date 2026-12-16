@@ -61,7 +61,7 @@ const highlighted = computed(() => props.selected ?? props.isEquipped)
 		</span>
 	</button>
 </template>
-<style lang="scss" scoped>
+<style scoped>
 .magical-cape-transform {
 	aspect-ratio: 10 / 16;
 	position: relative;
@@ -76,15 +76,15 @@ const highlighted = computed(() => props.selected ?? props.isEquipped)
 	object-fit: cover;
 	image-rendering: pixelated;
 
-	// scales image up so that the target area of the texture (10x16) is 100% of the container
+	/* scales image up so that the target area of the texture (10x16) is 100% of the container */
 	width: calc(64 / 10 * 100%);
 	height: calc(32 / 16 * 100%);
 
-	// offsets the image so that the target area is in the container
+	/* offsets the image so that the target area is in the container */
 	left: calc(1 / 10 * -100%);
 	top: calc(1 / 16 * -100%);
 
-	// scale the image up a little bit to avoid edges from the surrounding texture due to rounding
+	/* scale the image up a little bit to avoid edges from the surrounding texture due to rounding */
 	scale: 1.01;
 	transform-origin: calc(10 / 2 / 64 * 100%) calc(16 / 2 / 32 * 100%);
 }

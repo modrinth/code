@@ -18,12 +18,9 @@ const options: Partial<Ace.EditorOptions> = {
 
 onMounted(async () => {
 	try {
-		const [{ VAceEditor }] = await Promise.all([
-			import('vue3-ace-editor'),
-			import('@modrinth/ui/src/utils/ace-theme'),
-		])
+		const { default: AceEditor } = await import('@modrinth/ui/src/components/base/AceEditor.vue')
 		await import('ace-builds/src-noconflict/mode-json')
-		editorComponent.value = VAceEditor
+		editorComponent.value = AceEditor
 	} catch {
 		loadFailed.value = true
 		addNotification({
@@ -36,19 +33,14 @@ onMounted(async () => {
 </script>
 
 <template>
-	<div
-		class="overflow-hidden rounded-xl border border-solid border-surface-4"
-		:class="{ '!border-red': error }"
-	>
+	<div class="overflow-hidden rounded-xl border border-surface-4" :class="{ '!border-red': error }">
 		<component
 			:is="editorComponent"
 			v-if="editorComponent"
-			v-model:value="json"
+			v-model="json"
 			lang="json"
-			theme="modrinth"
 			:aria-label="label"
 			:readonly="disabled"
-			:print-margin="false"
 			:options="options"
 			:style="{ height: height ?? 'min(28rem, 55vh)', fontSize: '0.875rem' }"
 			class="ace-modrinth"

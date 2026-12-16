@@ -46,7 +46,7 @@
 				</span>
 				<span
 					v-else-if="backup.automated"
-					class="inline-flex h-7 items-center rounded-full border border-solid border-blue bg-highlight-blue px-2.5 text-sm font-semibold text-blue"
+					class="inline-flex h-7 items-center rounded-full border border-blue bg-highlight-blue px-2.5 text-sm font-semibold text-blue"
 				>
 					{{ formatMessage(messages.autoBadge) }}
 				</span>

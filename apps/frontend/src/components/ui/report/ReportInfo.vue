@@ -32,9 +32,9 @@
 				</div>
 			</nuxt-link>
 			<div v-else class="item-info">
-				<div class="backed-svg" :class="{ raised: raised }">
+				<Avatar size="xs" no-shadow :raised="raised">
 					<UnknownIcon />
-				</div>
+				</Avatar>
 				<span>Reported user not found: <CopyCode :text="report.item_id" /> </span>
 			</div>
 		</div>
@@ -44,9 +44,9 @@
 					:to="`/project/${report.project.slug}/version/${report.version.id}`"
 					class="iconified-link"
 				>
-					<div class="backed-svg" :class="{ raised: raised }">
+					<Avatar size="xs" no-shadow :raised="raised">
 						<VersionIcon />
-					</div>
+					</Avatar>
 					<span class="title">{{ report.version.name }}</span>
 				</nuxt-link>
 				of
@@ -72,9 +72,9 @@
 				:raised="raised"
 				pad-transparent-corners
 			/>
-			<div v-else class="backed-svg" :class="{ raised: raised }">
+			<Avatar v-else size="xs" no-shadow :raised="raised">
 				<BoxesIcon />
-			</div>
+			</Avatar>
 			<div class="stacked">
 				<span class="title">{{ report.shared_instance?.name ?? 'Shared instance' }}</span>
 				<span>
@@ -84,9 +84,9 @@
 			</div>
 		</div>
 		<div v-else class="item-info">
-			<div class="backed-svg" :class="{ raised: raised }">
+			<Avatar size="xs" no-shadow :raised="raised">
 				<UnknownIcon />
-			</div>
+			</Avatar>
 			<span>Unknown report type: {{ report.item_type }}</span>
 		</div>
 		<div class="report-type">
@@ -100,7 +100,7 @@
 				color="orange"
 			/>
 		</div>
-		<div v-if="showMessage" class="markdown-body" v-html="renderHighlightedString(report.body)" />
+		<MarkdownBody v-if="showMessage" :markdown="report.body" />
 		<ThreadSummary
 			v-if="thread"
 			:thread="thread"
@@ -109,7 +109,7 @@
 			:auth="auth"
 		/>
 		<div v-if="report.reporterUser" class="reporter-info">
-			<ReportIcon class="inline-svg" />
+			<ReportIcon class="size-[1em] shrink-0" />
 			Reported by
 			<span v-if="auth.user.id === report.reporterUser.id">you</span>
 			<nuxt-link v-else :to="`/user/${report.reporterUser.username}`" class="iconified-link">
@@ -139,11 +139,12 @@ import {
 	CopyCode,
 	defineMessages,
 	formatReportType,
+	MarkdownBody,
 	useFormatDateTime,
 	useRelativeTime,
 	useVIntl,
 } from '@modrinth/ui'
-import { formatProjectType, renderHighlightedString } from '@modrinth/utils'
+import { formatProjectType } from '@modrinth/utils'
 
 import ThreadSummary from '~/components/ui/thread/ThreadSummary.vue'
 import { getProjectTypeForUrl } from '~/helpers/projects.js'
@@ -192,7 +193,34 @@ const messages = defineMessages({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+a.iconified-stacked-link {
+	display: contents;
+
+	.space {
+		opacity: 0;
+	}
+
+	.title {
+		font-weight: bold;
+	}
+
+	.stacked {
+		display: inline-flex;
+		flex-direction: column;
+	}
+
+	&:focus-visible .title,
+	&:hover .title {
+		text-decoration: underline;
+		filter: var(--hover-filter);
+	}
+
+	&:active .title {
+		filter: var(--active-filter);
+	}
+}
+
 .report {
 	display: flex;
 	flex-direction: column;
@@ -215,7 +243,7 @@ const messages = defineMessages({
 		grid-area: title;
 
 		img,
-		.backed-svg {
+		.avatar {
 			margin-right: var(--spacing-card-xs);
 		}
 	}
@@ -227,17 +255,19 @@ const messages = defineMessages({
 
 	.reporter-info {
 		grid-area: reporter;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		gap: var(--spacing-card-xs);
 		color: var(--color-text-secondary);
 
 		img {
-			vertical-align: middle;
-			position: relative;
-			top: -1px;
 			margin-right: var(--spacing-card-xs);
 		}
 
 		a {
+			display: inline-flex;
+			align-items: center;
 			gap: var(--spacing-card-xs);
 		}
 	}

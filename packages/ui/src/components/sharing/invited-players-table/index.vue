@@ -108,7 +108,7 @@
 						</span>
 						<span
 							v-if="row.pending"
-							class="inline-flex h-7 w-fit items-center rounded-full border border-surface-5 border-solid bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
+							class="inline-flex h-7 w-fit items-center rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
 							>{{ formatMessage(messages.pending) }}</span
 						>
 						<span v-else-if="row.joinedAt" v-tooltip="formatDateTime(row.joinedAt)">{{
@@ -169,7 +169,7 @@
 			<template #cell-joined="{ row }">
 				<span
 					v-if="row.pending"
-					class="inline-flex h-7 items-center rounded-full border border-surface-5 border-solid bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
+					class="inline-flex h-7 items-center rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1 text-sm font-semibold text-secondary"
 					>{{ formatMessage(messages.pending) }}</span
 				>
 				<span v-else-if="row.joinedAt" v-tooltip="formatDateTime(row.joinedAt)">{{
@@ -359,7 +359,7 @@ const columns = computed<TableColumn<InvitedPlayerColumn>[]>(() => {
 
 function filterClass(active: boolean) {
 	return [
-		'cursor-pointer rounded-full border border-solid px-3 py-1.5 text-base font-semibold leading-5 transition-all duration-100 active:scale-[0.97]',
+		'cursor-pointer rounded-full border px-3 py-1.5 text-base font-semibold leading-5 transition-all duration-100 active:scale-[0.97]',
 		active
 			? 'border-brand bg-brand-highlight text-brand'
 			: 'border-surface-5 bg-surface-4 text-primary hover:bg-surface-5',

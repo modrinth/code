@@ -34,88 +34,108 @@
 							index === 0 ? 'rounded-l-full' : '',
 							index === segments.length - 1 ? 'rounded-r-full' : '',
 						]"
+						:style="seg.style"
 					></span>
 				</div>
 			</div>
 
 			<div class="flex flex-col">
-				<div
-					class="flex flex-row justify-between border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2"
-				>
-					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
-						><span
-							class="gradient-border my-auto block size-4 rounded-full bg-brand-green md:size-5"
-						></span>
-						{{ formatMessage(messages.availableNow) }}</span
+				<div class="border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2">
+					<div
+						class="flex flex-row justify-between transition-opacity"
+						:class="{ 'opacity-30': hoveredSeg && hoveredSeg !== 'available' }"
 					>
-					<span
-						class="text-base font-semibold text-contrast md:text-lg"
-						:class="{ '!text-green': hoveredSeg === 'available' }"
-						>{{ formatMoney(totalAvailable) }}</span
-					>
+						<span
+							class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
+							:class="{ 'text-contrast': hoveredSeg === 'available' }"
+							><span
+								class="gradient-border my-auto block size-4 rounded-full bg-brand-green md:size-5"
+							></span>
+							{{ formatMessage(messages.availableNow) }}</span
+						>
+						<span class="text-base font-semibold text-contrast md:text-lg">{{
+							formatMoney(totalAvailable)
+						}}</span>
+					</div>
 				</div>
 
 				<div
 					v-for="(date, i) in dateSegments"
 					:key="date.date"
-					class="flex flex-row justify-between border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2"
+					class="border-0 !border-b-[2px] border-solid border-divider p-1.5 md:p-2"
 				>
-					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base">
-						<span
-							class="zone--striped-small my-auto block size-4 rounded-full md:size-5"
-							:class="[date.stripeClass, date.highlightClass]"
-						></span>
-						{{
-							formatMessage(messages.estimatedWithDate, {
-								date: date.date ? formatDate(date.date) : '',
-							})
-						}}
-						<Tooltip class="inline-flex shrink-0">
-							<nuxt-link
-								class="inline-flex items-center justify-center text-link"
-								to="/legal/cmp-info#pending"
-							>
-								<UnknownIcon class="inline-block size-4 align-middle md:size-5" />
-							</nuxt-link>
-							<template #popper>
-								<div class="w-[250px]">
-									<p class="mb-2 mt-0">
-										{{ formatMessage(messages.estimatedTooltip1) }}
-									</p>
-									<p class="m-0">
-										{{ formatMessage(messages.estimatedTooltip2) }}
-									</p>
-								</div>
-							</template>
-						</Tooltip>
-					</span>
-					<span
-						class="text-base font-semibold text-contrast md:text-lg"
-						:class="{ [date.textClass]: hoveredSeg === `upcoming-${date.date}-${i}` }"
-						>{{ formatMoney(date?.amount ?? 0) }}</span
+					<div
+						class="flex flex-row justify-between transition-opacity"
+						:class="{
+							'opacity-30': hoveredSeg && hoveredSeg !== `upcoming-${date.date}-${i}`,
+						}"
 					>
+						<span
+							class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
+							:class="{ 'text-contrast': hoveredSeg === `upcoming-${date.date}-${i}` }"
+						>
+							<span
+								class="zone--striped zone--striped-small my-auto block size-4 rounded-full md:size-5"
+								:class="[date.stripeClass, date.highlightClass]"
+								:style="{ '--_zone-color': date.stripeColor }"
+							></span>
+							{{
+								formatMessage(messages.estimatedWithDate, {
+									date: date.date ? formatDate(date.date) : '',
+								})
+							}}
+							<Tooltip class="inline-flex shrink-0">
+								<nuxt-link
+									class="inline-flex items-center justify-center text-link hover:underline"
+									to="/legal/cmp-info#pending"
+								>
+									<UnknownIcon class="inline-block size-4 align-middle md:size-5" />
+								</nuxt-link>
+								<template #popper>
+									<div class="w-[250px]">
+										<p class="mb-2 mt-0">
+											{{ formatMessage(messages.estimatedTooltip1) }}
+										</p>
+										<p class="m-0">
+											{{ formatMessage(messages.estimatedTooltip2) }}
+										</p>
+									</div>
+								</template>
+							</Tooltip>
+						</span>
+						<span class="text-base font-semibold text-contrast md:text-lg">{{
+							formatMoney(date?.amount ?? 0)
+						}}</span>
+					</div>
 				</div>
 
-				<div class="flex flex-row justify-between p-1.5 md:p-2">
-					<span class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base">
-						<span
-							class="zone--striped-small zone--striped--gray my-auto block size-4 rounded-full bg-button-bg opacity-90 md:size-5"
-						></span>
-						{{ formatMessage(messages.processing) }}
-						<Tooltip class="inline-flex shrink-0">
-							<InProgressIcon class="inline-block size-4 align-middle md:size-5" />
-							<template #popper>
-								<div class="w-[250px]">
-									{{ formatMessage(messages.processingTooltip) }}
-								</div>
-							</template>
-						</Tooltip>
-					</span>
-					<span
-						class="text-base font-semibold text-contrast md:text-lg"
-						:class="{ '!text-gray': hoveredSeg === 'processing' }"
-						>{{ formatMoney(processingDate?.amount ?? 0) }}</span
+				<div class="p-1.5 md:p-2">
+					<div
+						class="flex flex-row justify-between transition-opacity"
+						:class="{ 'opacity-30': hoveredSeg && hoveredSeg !== 'processing' }"
 					>
+						<span
+							class="my-auto flex flex-row items-center gap-2 text-sm leading-none md:text-base"
+							:class="{ 'text-contrast': hoveredSeg === 'processing' }"
+						>
+							<span
+								class="zone--striped zone--striped-small my-auto block size-4 rounded-full bg-button-bg opacity-90 md:size-5"
+								style="--_zone-color: var(--color-divider-dark)"
+							></span>
+							{{ formatMessage(messages.processing) }}
+							<Tooltip class="inline-flex shrink-0">
+								<InProgressIcon class="inline-block size-4 align-middle md:size-5" />
+								<template #popper>
+									<div class="w-[250px]">
+										{{ formatMessage(messages.processingTooltip) }}
+									</div>
+								</template>
+							</Tooltip>
+						</span>
+						<span class="text-base font-semibold text-contrast md:text-lg">{{
+							formatMoney(processingDate?.amount ?? 0)
+						}}</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -292,6 +312,7 @@ type RevenueBarSegment = {
 	class: string
 	widthPct: string
 	amount: number
+	style?: Record<string, string>
 }
 
 const hoveredSeg = ref<string | null>(null)
@@ -304,8 +325,8 @@ async function openWithdrawModal() {
 
 const messages = defineMessages({
 	balanceLabel: {
-		id: 'dashboard.revenue.balance',
-		defaultMessage: 'Balance',
+		id: 'dashboard.revenue.title',
+		defaultMessage: 'Revenue',
 	},
 	availableNow: {
 		id: 'dashboard.revenue.available-now',
@@ -463,11 +484,23 @@ async function refreshData() {
 	}
 }
 
-const dateStripeClasses = [
-	'zone--striped--blue bg-gradient-to-b from-[#4E9CFF] to-[#4181D3]',
-	'zone--striped--purple bg-gradient-to-b from-[#c084fc] to-[#a855f7]',
-	'zone--striped--orange bg-gradient-to-b from-[#fb923c] to-[#f97316]',
-	'zone--striped--red bg-gradient-to-b from-[#f87171] to-[#ef4444]',
+const dateStripeThemes = [
+	{
+		class: 'zone--striped bg-gradient-to-b from-[#4E9CFF] to-[#4181D3]',
+		color: 'var(--color-blue)',
+	},
+	{
+		class: 'zone--striped bg-gradient-to-b from-[#c084fc] to-[#a855f7]',
+		color: 'var(--color-purple)',
+	},
+	{
+		class: 'zone--striped bg-gradient-to-b from-[#fb923c] to-[#f97316]',
+		color: 'var(--color-orange)',
+	},
+	{
+		class: 'zone--striped bg-gradient-to-b from-[#f87171] to-[#ef4444]',
+		color: 'var(--color-red)',
+	},
 ] as const
 
 const dateHighlightClasses = [
@@ -477,8 +510,6 @@ const dateHighlightClasses = [
 	'bg-highlight-red',
 ] as const
 
-const dateTextClasses = ['!text-brand-blue', '!text-purple', '!text-orange', '!text-red'] as const
-
 const dateSegments = computed(() => {
 	const dates = nextDate.value
 	if (!dates?.length)
@@ -486,8 +517,8 @@ const dateSegments = computed(() => {
 			date: string
 			amount: number
 			stripeClass: string
+			stripeColor: string
 			highlightClass: string
-			textClass: string
 		}>
 
 	const processing = processingDate.value
@@ -496,12 +527,15 @@ const dateSegments = computed(() => {
 	// Show only finalized pending dates as "Estimated"
 	const estimatedDates = processing.date ? dates.filter((d) => d.date !== processing.date) : dates
 
-	return estimatedDates.map((d, i) => ({
-		...d,
-		stripeClass: dateStripeClasses[i % dateStripeClasses.length],
-		highlightClass: dateHighlightClasses[i % dateHighlightClasses.length],
-		textClass: dateTextClasses[i % dateTextClasses.length],
-	}))
+	return estimatedDates.map((d, i) => {
+		const theme = dateStripeThemes[i % dateStripeThemes.length]
+		return {
+			...d,
+			stripeClass: theme.class,
+			stripeColor: theme.color,
+			highlightClass: dateHighlightClasses[i % dateHighlightClasses.length],
+		}
+	})
 })
 
 const segments = computed<RevenueBarSegment[]>(() => {
@@ -517,7 +551,13 @@ const segments = computed<RevenueBarSegment[]>(() => {
 
 	if (total <= 0) return [] as RevenueBarSegment[]
 
-	const segs: Array<{ key: string; class: string; width: number; amount: number }> = []
+	const segs: Array<{
+		key: string
+		class: string
+		width: number
+		amount: number
+		style?: Record<string, string>
+	}> = []
 
 	if (available > 0) {
 		segs.push({
@@ -531,13 +571,14 @@ const segments = computed<RevenueBarSegment[]>(() => {
 	upcoming.forEach((d, i) => {
 		const amt = Number(d.amount) || 0
 		if (amt <= 0) return
-		const stripe = dateStripeClasses[i % dateStripeClasses.length]
+		const theme = dateStripeThemes[i % dateStripeThemes.length]
 		const hi = dateHighlightClasses[i % dateHighlightClasses.length]
 		segs.push({
 			key: `upcoming-${d.date}-${i}`,
-			class: `${stripe} ${hi}`,
+			class: `${theme.class} ${hi}`,
 			width: amt / total,
 			amount: amt,
+			style: { '--_zone-color': theme.color },
 		})
 	})
 
@@ -545,9 +586,10 @@ const segments = computed<RevenueBarSegment[]>(() => {
 	const processingAmt = Number(processing.amount) || 0
 	segs.push({
 		key: 'processing',
-		class: 'zone--striped--gray bg-button-bg',
+		class: 'zone--striped bg-button-bg',
 		width: processingAmt / total,
 		amount: processingAmt,
+		style: { '--_zone-color': 'var(--color-divider-dark)' },
 	})
 
 	let acc = 0
@@ -557,7 +599,7 @@ const segments = computed<RevenueBarSegment[]>(() => {
 			pct = Math.max(0, 100 - acc)
 		}
 		acc += pct
-		return { key: s.key, class: s.class, pct, amount: s.amount }
+		return { key: s.key, class: s.class, pct, amount: s.amount, style: s.style }
 	})
 
 	const filtered = normalized.filter((s) => s.pct >= 1)
@@ -571,49 +613,24 @@ const segments = computed<RevenueBarSegment[]>(() => {
 		class: s.class,
 		widthPct: `${s.pct}%`,
 		amount: s.amount,
+		style: s.style,
 	})) as RevenueBarSegment[]
 })
 </script>
 
-<style scoped lang="scss">
-%zone--striped-common {
+<style scoped>
+.zone--striped {
 	/* Use scroll so stripes remain static relative to element when page scrolls */
 	background-attachment: scroll;
 	background-position: 0 0;
 	background-size: 9.38px 9.38px;
-}
-
-@mixin striped-background($color-variable) {
 	background-image: linear-gradient(
 		135deg,
-		$color-variable 11.54%,
+		var(--_zone-color) 11.54%,
 		transparent 11.54%,
 		transparent 50%,
-		$color-variable 50%,
-		$color-variable 61.54%,
-		transparent 61.54%,
-		transparent 100%
-	);
-}
-
-$striped-colors: 'green', 'blue', 'purple', 'orange', 'red';
-
-@each $color in $striped-colors {
-	.zone--striped--#{$color} {
-		@include striped-background(var(--color-#{$color}));
-		@extend %zone--striped-common;
-	}
-}
-
-.zone--striped--gray {
-	@extend %zone--striped-common;
-	background-image: linear-gradient(
-		135deg,
-		var(--color-divider-dark) 11.54%,
-		transparent 11.54%,
-		transparent 50%,
-		var(--color-divider-dark) 50%,
-		var(--color-divider-dark) 61.54%,
+		var(--_zone-color) 50%,
+		var(--_zone-color) 61.54%,
 		transparent 61.54%,
 		transparent 100%
 	);
@@ -623,29 +640,6 @@ $striped-colors: 'green', 'blue', 'purple', 'orange', 'red';
 	background-size: 6.19px 6.19px !important;
 	background-position: unset !important;
 	background-attachment: unset !important;
-}
-
-$flash-colors: 'green', 'blue', 'purple', 'orange', 'red', 'gray';
-
-@each $color in $flash-colors {
-	@keyframes flash-#{$color} {
-		0%,
-		100% {
-			color: var(--color-contrast);
-		}
-
-		50% {
-			color: var(--color-#{$color});
-		}
-	}
-
-	.animate-flash-#{$color} {
-		animation: flash-#{$color} 1.5s ease-in-out infinite;
-	}
-
-	.text-#{$color}.animate-flash-color {
-		animation: flash-#{$color} 1.5s ease-in-out infinite;
-	}
 }
 
 .gradient-border {

@@ -73,7 +73,12 @@
 </template>
 
 <script setup lang="ts">
-import type { Labrinth, ProjectFlagRun, ProjectFlagRunResult } from '@modrinth/api-client'
+import type {
+	Labrinth,
+	ProjectFlagRun,
+	ProjectFlagRunResult,
+	TechReviewFilter,
+} from '@modrinth/api-client'
 import { LoaderCircleIcon } from '@modrinth/assets'
 import { Button, injectModrinthClient, Tabs, useLoadingBarToken } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
@@ -104,7 +109,7 @@ import ProjectTable from './project-table.vue'
 import RuleList from './rule-list.vue'
 
 const props = defineProps<{
-	resultFilters?: { in_tech_review?: boolean }
+	resultFilters?: { tech_review?: TechReviewFilter }
 	run: Pick<ProjectFlagRun, 'id' | 'status'> & Partial<ProjectFlagRun>
 	tab: RunResultsTab
 	imported?: boolean

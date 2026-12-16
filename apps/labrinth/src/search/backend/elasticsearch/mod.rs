@@ -677,6 +677,7 @@ impl Elasticsearch {
                     "game_versions": {"type": "keyword"},
                     "client_side": {"type": "keyword"},
                     "server_side": {"type": "keyword"},
+                    "file_types": {"type": "keyword"},
                     "dependency_project_ids": {"type": "keyword"},
                     "compatible_dependency_project_ids": {
                         "type": "keyword"

@@ -80,7 +80,7 @@
 			</template>
 			<dd v-else-if="isPublishedModpack" class="col-span-2 m-0 min-w-0">
 				<div
-					class="flex min-w-0 items-center gap-2 rounded-lg border border-solid border-surface-4 bg-surface-2 p-2"
+					class="flex min-w-0 items-center gap-2 rounded-lg border border-surface-4 bg-surface-2 p-2"
 				>
 					<Avatar
 						:src="content?.project_icon"

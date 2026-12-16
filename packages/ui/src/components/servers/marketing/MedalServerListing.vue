@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="rounded-2xl shadow-[shadow:var(--shadow-card)] transition-transform"
+		class="rounded-2xl shadow-card transition-transform"
 		:class="{
 			pressable: !isDisabled,
 			hoverable: !isDisabled,
@@ -24,7 +24,7 @@
 			<MedalBackgroundImage />
 			<div
 				v-if="isDisabled"
-				class="relative z-10 flex size-16 items-center justify-center rounded-xl border-[1px] border-solid border-button-border bg-button-bg shadow-sm"
+				class="relative z-10 flex size-16 items-center justify-center rounded-xl border border-button-border bg-button-bg shadow-sm"
 			>
 				<Avatar src="https://cdn.modrinth.com/medal_icon.webp" size="64px" class="opacity-50" />
 				<SpinnerIcon
@@ -46,7 +46,7 @@
 					<div
 						v-if="owner"
 						v-tooltip="formatMessage(messages.ownerTooltip, { username: owner.username })"
-						class="flex min-w-0 items-center gap-1.5 rounded-full bg-surface-4/80 px-2 py-1 text-sm font-medium text-primary !border !border-surface-5 border-solid"
+						class="flex min-w-0 items-center gap-1.5 rounded-full bg-surface-4/80 px-2 py-1 text-sm font-medium text-primary !border !border-surface-5"
 						:class="{ 'opacity-50': isDisabled }"
 					>
 						<Avatar
@@ -356,11 +356,11 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .medal-promotion {
 	position: relative;
 	border: 1px solid var(--medal-promotion-bg-orange);
-	background: inherit; // allows overlay + pattern to take over
+	background: inherit; /* allows overlay + pattern to take over */
 	overflow: hidden;
 }
 
@@ -374,7 +374,7 @@ onUnmounted(() => {
 }
 
 .server-listing-notice {
-	@apply relative flex w-full rounded-b-2xl border-[1px] border-t-0 border-solid p-4 flex-col gap-4 border-surface-4 bg-bg-raised text-primary;
+	@apply relative flex w-full rounded-b-2xl border border-t-0 p-4 flex-col gap-4 border-surface-4 bg-bg-raised text-primary;
 }
 
 .hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover))

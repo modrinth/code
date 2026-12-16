@@ -1,7 +1,7 @@
 <template>
 	<div class="flex items-start gap-2 md:gap-3">
 		<div
-			class="flex size-10 shrink-0 items-center justify-center rounded-full border border-solid border-surface-4 bg-surface-2 shadow-md md:size-12"
+			class="flex size-10 shrink-0 items-center justify-center rounded-full border border-surface-4 bg-surface-2 shadow-md md:size-12"
 		>
 			<ModrinthHostingColorIcon
 				v-if="charge.productType === 'pyro' || charge.productType === 'medal'"

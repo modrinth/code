@@ -1,4 +1,6 @@
 import type { Labrinth } from '@modrinth/api-client'
+import { createError } from 'h3'
+import { defineCachedEventHandler } from 'nitropack/runtime'
 
 import { useServerModrinthClient } from '~/server/utils/api-client'
 
