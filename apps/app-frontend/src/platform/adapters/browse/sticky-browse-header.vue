@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="root"
-		class="sticky top-0 z-20 -mx-6 -mt-6 rounded-tl-[--radius-xl] border-0 border-solid bg-surface-1 px-6 pt-6 border-surface-5"
+		class="sticky top-0 z-20 -mx-6 -mt-6 rounded-tl-[--radius-xl] border-0 bg-surface-1 px-6 pt-6 border-surface-5"
 		:class="{ 'border-t': isStuck }"
 	>
 		<slot />

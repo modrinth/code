@@ -677,18 +677,6 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Caută {count, number} {contentType}..."
   },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "Nume (A-Z)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "Nume (Z-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "Cele noi mai întâi"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Cele vechi mai întâi"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Actualizează tot"
   },

@@ -231,7 +231,11 @@ const headerClass = computed(() =>
 		>
 			<template #header>
 				<h3
-					:class="view.isServerType.value && !dense ? 'm-0 text-base font-semibold leading-none' : headerClass"
+					:class="
+						view.isServerType.value && !dense
+							? 'm-0 text-base font-semibold leading-none'
+							: headerClass
+					"
 				>
 					{{ filter.formatted_name }}
 				</h3>

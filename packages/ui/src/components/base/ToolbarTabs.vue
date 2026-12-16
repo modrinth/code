@@ -112,7 +112,7 @@ watch(
 		ref="tablist"
 		role="tablist"
 		:aria-label="label"
-		class="relative flex min-w-0 items-center gap-1 overflow-x-auto rounded-[14px] border border-solid border-surface-5 p-[3px] shadow-[0_24px_48px_rgba(0,0,0,0.03),0_10px_18px_rgba(0,0,0,0.03),0_5px_8px_rgba(0,0,0,0.04),0_2px_4px_rgba(0,0,0,0.04)]"
+		class="relative flex min-w-0 items-center gap-1 overflow-x-auto rounded-[14px] border border-surface-5 p-[3px] shadow-[0_24px_48px_rgba(0,0,0,0.03),0_10px_18px_rgba(0,0,0,0.03),0_5px_8px_rgba(0,0,0,0.04),0_2px_4px_rgba(0,0,0,0.04)]"
 		:class="{ 'toolbar-tab-color-delayed': transitionsEnabled }"
 	>
 		<component
@@ -122,7 +122,7 @@ watch(
 			role="tab"
 			v-bind="tab.to ? { to: tab.to, replace } : { type: 'button' }"
 			:aria-selected="active === tab.value"
-			class="toolbar-tab-color no-click-animation relative z-[1] flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-xl border border-solid border-transparent px-3 text-base font-semibold leading-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
+			class="toolbar-tab-color no-click-animation relative z-[1] flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-xl border border-transparent px-3 text-base font-semibold leading-5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow"
 			:class="[
 				active === tab.value ? 'text-brand' : ['text-primary', { 'toolbar-tab-hover': !sliding }],
 				{ 'toolbar-tab-active': active === tab.value && !sliderReady },
@@ -133,7 +133,7 @@ watch(
 		</component>
 		<div
 			v-if="sliderReady && activeIndex !== -1"
-			class="toolbar-tab-active pointer-events-none absolute rounded-xl border border-solid"
+			class="toolbar-tab-active pointer-events-none absolute rounded-xl border"
 			:class="{ 'toolbar-tab-slider-transition': transitionsEnabled }"
 			:style="sliderStyle"
 			aria-hidden="true"
