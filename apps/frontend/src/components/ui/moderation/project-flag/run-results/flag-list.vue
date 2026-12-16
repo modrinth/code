@@ -124,6 +124,8 @@ import type { DetectedIssue, ProjectFlagRunResult } from '@modrinth/api-client'
 import { SearchIcon } from '@modrinth/assets'
 import { Combobox, type ComboboxOption, Input } from '@modrinth/ui'
 
+import TruncatedText from '~/components/ui/moderation/TruncatedText.vue'
+
 import {
 	detectionPrecision,
 	detectionRecall,
@@ -150,7 +152,6 @@ import {
 	rowsWithReview,
 } from './project-filters'
 import ProjectTable from './project-table.vue'
-import TruncatedText from '~/components/ui/moderation/TruncatedText.vue'
 
 const props = defineProps<{
 	rows: readonly ProjectFlagRunResult[]

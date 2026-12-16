@@ -237,6 +237,8 @@ import {
 } from '@modrinth/ui'
 import type { Directive } from 'vue'
 
+import TruncatedText from '~/components/ui/moderation/TruncatedText.vue'
+
 import { isTargetIssue } from '../issues/detection'
 import { type Severity, severityOrder } from '../issues/severity'
 import SeverityIcon from '../issues/severity-icon.vue'
@@ -260,7 +262,6 @@ import {
 	type ProjectFilters,
 	reviewOrder,
 } from './project-filters'
-import TruncatedText from '~/components/ui/moderation/TruncatedText.vue'
 
 const props = withDefaults(
 	defineProps<{
