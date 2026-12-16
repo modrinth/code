@@ -254,6 +254,9 @@ pub struct ProjectCreateData {
     pub license_url: Option<String>,
     /// An optional list of all donation links the project has
     #[serde(default)]
+    #[validate(custom(
+        function = "crate::util::validate::validate_url_hashmap_values"
+    ))]
     pub link_urls: HashMap<String, String>,
 
     /// Projects are always created as drafts; explicitly setting false is rejected.
