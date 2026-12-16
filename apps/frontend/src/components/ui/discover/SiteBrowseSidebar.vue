@@ -37,7 +37,7 @@ const filtersModal = useTemplateRef('filtersModal')
 const column = useTemplateRef('column')
 const header = useTemplateRef('header')
 const filtersScroller = useTemplateRef('filtersScroller')
-const filtersList = useTemplateRef('filters')
+const filtersList = useTemplateRef('filtersList')
 
 const VIEWPORT_GAP = 16
 const RESERVED_HEIGHT_RATIO = 0.25
@@ -120,7 +120,7 @@ function onFiltersModalHide() {
 				class="pointer-events-none sticky top-0 z-10 -mb-6 h-6 shrink-0 bg-gradient-to-b from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
 				:class="arrivedState.top ? 'opacity-0' : 'opacity-100'"
 			/>
-			<BrowseSidebar ref="filters" :locked-by="lockedBy" variant="cards" />
+			<BrowseSidebar ref="filtersList" :locked-by="lockedBy" variant="cards" />
 			<div
 				aria-hidden="true"
 				class="pointer-events-none sticky bottom-0 -mt-6 h-6 shrink-0 bg-gradient-to-t from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
