@@ -13,7 +13,7 @@ pub use crate::util::server_ping::{
 };
 use crate::util::{io, server_ping};
 use crate::{ErrorKind, Result, State, launcher};
-use anyhow::Context;
+use anyhow::{Context, ensure};
 use async_minecraft_ping::ServerDescription;
 
 use chrono::{DateTime, Local, TimeZone, Utc};
@@ -630,13 +630,7 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
 
         while let Some(directory) = directories.pop() {
             for entry in stdfs::read_dir(&directory)? {
-                if cancel.is_cancelled() {
-                    return Err(IoError::new(
-                        IoErrorKind::Interrupted,
-                        "world backup cancelled",
-                    )
-                    .into());
-                }
+                ensure!(!cancel.is_cancelled(), "world backup cancelled");
 
                 let entry = entry?;
                 let file_type = entry.file_type()?;
@@ -665,13 +659,7 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
                 let mut source = stdfs::File::open(&path)?;
 
                 loop {
-                    if cancel.is_cancelled() {
-                        return Err(IoError::new(
-                            IoErrorKind::Interrupted,
-                            "world backup cancelled",
-                        )
-                        .into());
-                    }
+                    ensure!(!cancel.is_cancelled(), "world backup cancelled");
 
                     let count = Read::read(&mut source, &mut buffer)?;
 
@@ -688,17 +676,9 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
 
         let size = temporary.as_file().metadata()?.len();
 
-        if cancel.is_cancelled() {
-            return Err(IoError::new(
-                IoErrorKind::Interrupted,
-                "world backup cancelled",
-            )
-            .into());
-        }
+        ensure!(!cancel.is_cancelled(), "world backup cancelled");
 
-        temporary
-            .persist_noclobber(output_path)
-            .map_err(|error| error.error)?;
+        fs.persist(temporary.into_temp_path(), &output_path, true)?;
 
         Ok(size)
     })
@@ -812,14 +792,14 @@ async fn get_world_session_lock(world: &Path) -> Result<AsyncFile> {
 
     match file.try_lock() {
         Ok(()) => Ok(file),
-        Err(fs4::TryLockError::WouldBlock) => Err(io::IOError::IOPathError {
-            source: IoError::new(
-                IoErrorKind::ResourceBusy,
-                "already locked by Minecraft",
-            ),
-            path: lock_path.to_string_lossy().into_owned(),
+        Err(fs4::TryLockError::WouldBlock) => {
+            Err(IoError::from(IoErrorKind::ResourceBusy)).with_context(|| {
+                format!(
+                    "{} is already locked by Minecraft",
+                    lock_path.display()
+                )
+            })
         }
-        .into()),
         Err(fs4::TryLockError::Error(error)) => Err(error.into()),
     }
 }

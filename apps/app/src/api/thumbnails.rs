@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::UNIX_EPOCH;
 
+use anyhow::bail;
 use image::{DynamicImage, ImageFormat, ImageReader};
 use sha2::{Digest, Sha256};
 use tauri::{Manager, Runtime};
@@ -50,12 +51,14 @@ pub async fn get_image_thumbnail<R: Runtime>(
                 image,
                 permit,
             } => {
-                return io::write_batch(move |fs| {
+                let url = io::write_batch(move |fs| {
                     let _permit = permit;
 
                     save_thumbnail(fs, &cache, &target, image)
                 })
-                .await;
+                .await?;
+
+                return Ok(url);
             }
         }
     }
@@ -78,17 +81,16 @@ fn load_thumbnail<R: Runtime>(
     cache: &Path,
     size: u32,
     permit: Option<SemaphorePermit<'static>>,
-) -> Result<Thumbnail> {
+) -> anyhow::Result<Thumbnail> {
     let path = io::canonicalize(path)?;
 
     if !app.asset_protocol_scope().is_allowed(&path)
         && !app.fs_scope().is_allowed(&path)
     {
-        return Err(Error::new(
+        bail!(Error::new(
             ErrorKind::PermissionDenied,
             "Image is outside the permitted scope",
-        )
-        .into());
+        ));
     }
 
     let metadata = fs.metadata(&path)?;
@@ -149,7 +151,7 @@ fn save_thumbnail(
     cache: &Path,
     target: &Path,
     image: DynamicImage,
-) -> Result<String> {
+) -> anyhow::Result<String> {
     fs.create_dir_all(cache)?;
 
     let mut file = fs.temporary_for(target)?;

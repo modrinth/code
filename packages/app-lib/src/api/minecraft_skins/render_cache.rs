@@ -1,7 +1,7 @@
 use crate::util::io;
 use std::fmt;
 use std::fs::{self, File};
-use std::io::{ErrorKind, Result as IoResult};
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -96,7 +96,7 @@ impl DirCache {
     }
 
     /// Removes the oldest files until the cache fits within `max_bytes`.
-    pub fn prune(&self, max_bytes: u64) -> IoResult<()> {
+    pub fn prune(&self, max_bytes: u64) -> crate::Result<()> {
         let mut files = Vec::new();
 
         let entries = match fs::read_dir(&self.directory) {
@@ -104,7 +104,7 @@ impl DirCache {
             Err(error) if error.kind() == ErrorKind::NotFound => {
                 return Ok(());
             }
-            Err(error) => return Err(error),
+            Err(error) => return Err(error.into()),
         };
 
         for entry in entries {
@@ -137,9 +137,9 @@ impl DirCache {
     }
 }
 
-fn remove_cached_file(path: &Path) -> IoResult<()> {
+fn remove_cached_file(path: &Path) -> crate::Result<()> {
     match fs::remove_file(path) {
-        Err(error) if error.kind() != ErrorKind::NotFound => Err(error),
+        Err(error) if error.kind() != ErrorKind::NotFound => Err(error.into()),
         _ => Ok(()),
     }
 }

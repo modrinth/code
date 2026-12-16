@@ -99,11 +99,7 @@ pub async fn get_importable_instances(
         "invalid {launcher_type} launcher path, could not find '{instances_subfolder}' subfolder"
     )))?;
 
-    while let Some(entry) = dir
-        .next_entry()
-        .await
-        .map_err(|e| io::IOError::with_path(e, &instances_folder))?
-    {
+    while let Some(entry) = dir.next_entry().await? {
         let path = entry.path();
 
         if path.is_dir() {
@@ -729,11 +725,7 @@ fn collect_subfiles(
         let children_start = pending.len();
 
         for child in fs.read_dir(&path)? {
-            pending.push(
-                child
-                    .map_err(|error| io::IOError::with_path(error, &path))?
-                    .path(),
-            );
+            pending.push(child?.path());
         }
 
         if pending.len() == children_start && include_empty_dirs {

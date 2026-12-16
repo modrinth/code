@@ -454,9 +454,9 @@ impl ExternalSaveError {
     }
 }
 
-impl From<io::IOError> for ExternalSaveError {
-    fn from(error: io::IOError) -> Self {
-        Self::new(error.to_string())
+impl From<anyhow::Error> for ExternalSaveError {
+    fn from(error: anyhow::Error) -> Self {
+        Self::new(format!("{error:#}"))
     }
 }
 
@@ -508,8 +508,8 @@ pub async fn files_select_external<R: Runtime>(
     let Some(destination) = rx.await.unwrap_or(None) else {
         return Ok(None);
     };
-    let path = PathBuf::try_from(destination)
-        .map_err(|error| ExternalSaveError::new(error.to_string()))?;
+
+    let path = PathBuf::try_from(destination).context("invalid save path")?;
     let save_id = uuid::Uuid::new_v4().to_string();
     state.0.insert(
         save_id.clone(),
@@ -576,10 +576,13 @@ pub async fn files_save_external<R: Runtime>(
                 ExternalSaveError::new("Invalid save destination")
             })?;
 
-            let mut file = io::TempWriter::new(Some(parent)).await?;
+            let mut file = io::TempWriter::new(Some(parent))
+                .await
+                .context("creating temporary download file")?;
 
             while let Some(chunk) = response.chunk().await? {
-                file = file.write(&chunk).await?;
+                file = file.write(&chunk).await.context("writing download")?;
+
                 downloaded_bytes += chunk.len() as u64;
 
                 if last_progress.elapsed() >= Duration::from_millis(200) {
@@ -599,7 +602,7 @@ pub async fn files_save_external<R: Runtime>(
                 total_bytes,
             });
 
-            file.finish_at(&session.path).await?;
+            file.finish_at(&session.path).await.context("saving download")?;
 
             Ok(session
                 .path

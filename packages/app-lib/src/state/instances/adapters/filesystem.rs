@@ -51,7 +51,7 @@ fn scan_projects(
         }
 
         for entry in fs.read_dir(&folder_path)? {
-            let path = entry.map_err(io::IOError::from)?.path();
+            let path = entry?.path();
 
             if !path.is_file() {
                 continue;
@@ -70,8 +70,7 @@ fn scan_projects(
             let metadata = fs.metadata(&path)?;
             let is_symlink = fs.symlink_metadata(&path)?.is_symlink();
             let size = metadata.len();
-            let modified_at_ns =
-                file_modified_at_ns(&metadata).map_err(io::IOError::from)?;
+            let modified_at_ns = file_modified_at_ns(&metadata)?;
 
             let relative_path = format!("{folder}/{file_name}");
             let hash_cache_key = file_hash_cache_key(

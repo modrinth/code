@@ -40,7 +40,7 @@ use futures::stream::{self, StreamExt, TryStreamExt};
 use serde_json::Value;
 use sqlx::SqlitePool;
 use std::collections::HashSet;
-use std::io::{ErrorKind as IoErrorKind, Result as IoResult};
+use std::io::ErrorKind as IoErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
@@ -264,10 +264,7 @@ async fn copy_planned(
         .collect::<Vec<_>>();
     stream::iter(paths)
         .map(|path| async move {
-            Ok::<_, crate::Error>(
-                tokio::task::spawn_blocking(move || flush_path(&path))
-                    .await??,
-            )
+            tokio::task::spawn_blocking(move || flush_path(&path)).await?
         })
         .buffer_unordered(PARALLEL_FILES)
         .try_collect::<Vec<_>>()
@@ -372,7 +369,7 @@ async fn verify_file(
 ///   drive's cache. `copy_planned` issues it once after every path is flushed.
 /// - Windows: `sync_all` (`FlushFileBuffers`) on files. Directories can't be
 ///   flushed there and are skipped.
-fn flush_path(path: &Path) -> IoResult<()> {
+fn flush_path(path: &Path) -> crate::Result<()> {
     #[cfg(unix)]
     {
         let file = std::fs::File::open(path)?;
@@ -400,7 +397,8 @@ fn flush_path(path: &Path) -> IoResult<()> {
         if permissions.readonly() {
             std::fs::set_permissions(path, permissions)?;
         }
-        result
+
+        Ok(result?)
     }
 }
 

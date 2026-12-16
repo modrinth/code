@@ -722,10 +722,10 @@ async fn install_minecraft_inner(
 						)?)
 						.output()
 						.await
-						.map_err(|e| io::IOError::with_path(e, &java_version.path))
-						.context(ErrorKind::LauncherError(
-							"error running processor".to_string(),
-						))?;
+						.with_context(|| ErrorKind::LauncherError(format!(
+							"error running processor with {}",
+							java_version.path
+						)))?;
 
 					if !child.status.success() {
 						bail!(ErrorKind::LauncherError(format!(

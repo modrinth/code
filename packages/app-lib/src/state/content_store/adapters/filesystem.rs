@@ -166,10 +166,10 @@ pub(in crate::state::content_store) fn require_staging_space(
     size: u64,
 ) -> crate::Result<()> {
     if fs4::available_space(staging)? < size.saturating_add(64 * 1024 * 1024) {
-        return Err(Error::new(
+        bail!(Error::new(
             IoErrorKind::StorageFull,
             "there is not enough space to import this file into the shared content store",
-        ).into());
+        ));
     }
 
     Ok(())
@@ -214,26 +214,26 @@ pub(crate) async fn create_instance_file(
     source: &Path,
     target: &Path,
 ) -> crate::Result<FileStorageKind> {
-    let (source, target) = (source.to_owned(), target.to_owned());
+    let source = source.to_owned();
+    let destination = target.to_owned();
 
-    io::write_batch(move |fs| {
-        let parent = destination_parent(&target)?;
+    let temporary = io::write_batch(move |fs| -> crate::Result<_> {
+        let parent = destination_parent(&destination)?;
 
-        if fs.symlink_metadata_if_exists(&target)?.is_some() {
+        if fs.symlink_metadata_if_exists(&destination)?.is_some() {
             bail!(ErrorKind::ContentStoreError(
                 "content destination already exists".into()
             ));
         }
 
-        let temporary = fs.temporary_copy(&source, parent)?;
-
-        fs.persist(temporary, &target, true)?;
-
-        fs.sync_directory(parent)?;
-
-        Ok(FileStorageKind::Copy)
+        Ok(fs.temporary_copy(&source, parent)?)
     })
-    .await
+    .await?;
+
+    io::persist(temporary, target, true).await?;
+    io::sync_directory(destination_parent(target)?).await?;
+
+    Ok(FileStorageKind::Copy)
 }
 
 pub(in crate::state::content_store) async fn inspect_instance_path(

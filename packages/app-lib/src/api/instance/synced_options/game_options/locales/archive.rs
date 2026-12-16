@@ -96,7 +96,7 @@ pub(super) fn inspect(
         ));
     }
 
-    file.rewind().map_err(io::IOError::from)?;
+    file.rewind()?;
 
     let mut index = ArchiveIndex {
         version: 2,
@@ -137,8 +137,7 @@ fn read_entry<R: Read + Seek>(
     entry
         .by_ref()
         .take(limit as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(io::IOError::from)?;
+        .read_to_end(&mut bytes)?;
 
     if bytes.len() > limit {
         bail!(ErrorKind::InputError(

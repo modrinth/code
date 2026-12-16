@@ -6,11 +6,8 @@ use crate::util::io;
 use crate::util::redactions::{Redactor, scrub_database_snapshot};
 use flate2::read::GzDecoder;
 use serde::Serialize;
-use std::fs::{self, File};
-use std::io::{
-    BufRead, BufReader, BufWriter, Error as IoError, ErrorKind as IoErrorKind,
-    Read, Write,
-};
+use std::fs;
+use std::io::{BufRead, BufReader, BufWriter, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
@@ -138,7 +135,7 @@ pub async fn export_debug_info(
 
         let instances_dir = directories.instances_dir();
 
-        match fs::read_dir(&instances_dir) {
+        match fs.read_dir(&instances_dir) {
             Ok(entries) => {
                 for entry in entries {
                     if cancel.is_cancelled() {
@@ -168,7 +165,7 @@ pub async fn export_debug_info(
                         )?;
                     }
 
-                    for file in fs::read_dir(&instance_dir)? {
+                    for file in fs.read_dir(&instance_dir)? {
                         if cancel.is_cancelled() {
                             return Ok(false);
                         }
@@ -192,10 +189,8 @@ pub async fn export_debug_info(
                     }
                 }
             }
-            Err(error) if error.kind() == IoErrorKind::NotFound => {}
-            Err(error) => {
-                return Err(io::IOError::with_path(error, &instances_dir).into());
-            }
+            Err(error) if error.kind() == ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
         }
 
         if cancel.is_cancelled() {
@@ -218,17 +213,15 @@ pub async fn export_debug_info(
                 return Ok(false);
             }
 
-            let input = match File::open(&file.path) {
+            let input = match fs.open(&file.path) {
                 Ok(input) => input,
-                Err(error) if error.kind() == IoErrorKind::NotFound => {
+                Err(error) if error.kind() == ErrorKind::NotFound => {
                     progress.total_bytes =
                         progress.total_bytes.map(|total| total - file.length);
 
                     continue;
                 }
-                Err(error) => {
-                    return Err(io::IOError::with_path(error, &file.path).into());
-                }
+                Err(error) => return Err(error.into()),
             };
 
             let mut input = input.take(file.length);
@@ -240,15 +233,12 @@ pub async fn export_debug_info(
                     Box::new(BufReader::new(input))
                 };
 
-                archive
-                    .start_file(
-                        &file.name,
-                        file_options().large_file(
-                            file.gzip
-                                || file.length >= zip::ZIP64_BYTES_THR / 2,
-                        ),
-                    )
-                    .map_err(IoError::from)?;
+                archive.start_file(
+                    &file.name,
+                    file_options().large_file(
+                        file.gzip || file.length >= zip::ZIP64_BYTES_THR / 2,
+                    ),
+                )?;
 
                 let mut line = Vec::new();
 
@@ -268,11 +258,7 @@ pub async fn export_debug_info(
 
                             break;
                         }
-                        Err(error) => {
-                            return Err(
-                                io::IOError::with_path(error, &file.path).into()
-                            );
-                        }
+                        Err(error) => return Err(error.into()),
                     }
 
                     archive.write_all(&redactor.apply(std::mem::take(&mut line)))?;
@@ -288,13 +274,10 @@ pub async fn export_debug_info(
                 continue;
             }
 
-            archive
-                .start_file(
-                    &file.name,
-                    file_options()
-                        .large_file(file.length >= zip::ZIP64_BYTES_THR),
-                )
-                .map_err(IoError::from)?;
+            archive.start_file(
+                &file.name,
+                file_options().large_file(file.length >= zip::ZIP64_BYTES_THR),
+            )?;
 
             let mut copied = 0;
 
@@ -303,8 +286,7 @@ pub async fn export_debug_info(
                     return Ok(false);
                 }
 
-                let count = Read::read(&mut input, &mut buffer)
-                    .map_err(|error| io::IOError::with_path(error, &file.path))?;
+                let count = Read::read(&mut input, &mut buffer)?;
 
                 if count == 0 {
                     break;
@@ -332,9 +314,7 @@ pub async fn export_debug_info(
         progress.stage = DebugInfoExportStage::Finishing;
         on_progress(progress);
 
-        archive
-            .start_file("environment.json", file_options())
-            .map_err(IoError::from)?;
+        archive.start_file("environment.json", file_options())?;
 
         serde_json::to_writer_pretty(
             &mut archive,
@@ -351,7 +331,7 @@ pub async fn export_debug_info(
             }),
         )?;
 
-        archive.finish().map_err(IoError::from)?.flush()?;
+        archive.finish()?.flush()?;
 
         temporary.as_file().sync_all()?;
 
@@ -359,9 +339,7 @@ pub async fn export_debug_info(
             return Ok(false);
         }
 
-        temporary
-            .persist(&export_path)
-            .map_err(|error| io::IOError::with_path(error.error, &export_path))?;
+        fs.persist(temporary.into_temp_path(), &export_path, false)?;
 
         Ok(true)
     })
@@ -386,19 +364,12 @@ fn collect_files(
         return Ok(());
     }
 
-    let metadata = match fs::symlink_metadata(path) {
-        Ok(metadata) => metadata,
-        Err(error) if error.kind() == IoErrorKind::NotFound => {
-            return Ok(());
-        }
-        Err(error) => return Err(io::IOError::with_path(error, path).into()),
+    let Some(metadata) = io::ReadIo.symlink_metadata_if_exists(path)? else {
+        return Ok(());
     };
 
     if metadata.is_dir() {
-        let entries = fs::read_dir(path)
-            .map_err(|error| io::IOError::with_path(error, path))?;
-
-        for entry in entries {
+        for entry in io::ReadIo.read_dir(path)? {
             if cancel.is_cancelled() {
                 return Ok(());
             }

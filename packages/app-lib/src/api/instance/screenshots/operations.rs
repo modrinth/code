@@ -2,7 +2,7 @@ use chrono::{DateTime, Utc};
 use futures::stream::{self, StreamExt, TryStreamExt};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
-use std::io::{BufReader, Cursor, Error, ErrorKind as IoErrorKind, copy};
+use std::io::{BufReader, Cursor, ErrorKind as IoErrorKind, copy};
 use std::path::{Component, Path, PathBuf};
 use tokio::sync::OwnedMutexGuard;
 use zip::write::SimpleFileOptions;
@@ -198,15 +198,14 @@ pub async fn export_screenshots(
             .compression_method(CompressionMethod::Stored);
 
         for (archive_name, path) in screenshots {
-            writer
-                .start_file(archive_name, options)
-                .map_err(Error::from)?;
+            writer.start_file(archive_name, options)?;
+
             let mut source = fs.open(&path)?;
 
-            copy(&mut source, &mut writer).map_err(io::IOError::from)?;
+            copy(&mut source, &mut writer)?;
         }
 
-        writer.finish().map_err(Error::from)?;
+        writer.finish()?;
 
         Ok(())
     })
@@ -448,7 +447,7 @@ pub async fn save_edited_screenshot(
     let hash = io::write_batch(move |fs| {
         fs.write(&path, &png_bytes)?;
 
-        Ok::<_, io::IOError>(
+        Ok::<_, crate::Error>(
             (!copy_group)
                 .then(|| (png_bytes.len(), io::sha1_bytes(&png_bytes))),
         )

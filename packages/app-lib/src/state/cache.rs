@@ -15,7 +15,6 @@ use std::collections::HashMap;
 use std::env;
 use std::fmt::Display;
 use std::hash::Hash;
-use std::io::Result as IoResult;
 use std::path::{Path, PathBuf};
 
 // 1 day
@@ -452,7 +451,7 @@ pub struct KnownModrinthFile<'a> {
 /// another and cast back to the correct negative `i64`.
 pub(crate) fn file_modified_at_ns(
     metadata: &std::fs::Metadata,
-) -> IoResult<u64> {
+) -> crate::Result<u64> {
     let signed_ns = match metadata
         .modified()?
         .duration_since(std::time::UNIX_EPOCH)

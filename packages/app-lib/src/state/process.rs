@@ -22,9 +22,7 @@ use sqlx::SqlitePool;
 use std::collections::VecDeque;
 use std::fmt::Debug;
 use std::fs::File;
-#[cfg(windows)]
-use std::io::Error as IoError;
-use std::io::{Result as IoResult, Write};
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
@@ -304,7 +302,7 @@ impl ProcessManager {
 
                 #[cfg(windows)]
                 {
-                    Ok::<_, IoError>(Blocking::new(reader))
+                    Ok::<_, crate::Error>(Blocking::new(reader))
                 }
             })
             .expect("`stdout` is set to `Pipe` so should be available")?;
@@ -320,7 +318,7 @@ impl ProcessManager {
 
                 #[cfg(windows)]
                 {
-                    Ok::<_, IoError>(Blocking::new(reader))
+                    Ok::<_, crate::Error>(Blocking::new(reader))
                 }
             })
             .expect("`stderr` is set to `Pipe` so should be available")?;
@@ -933,11 +931,17 @@ impl Process {
         }
     }
 
-    fn append_to_log_file(log_file: Option<&File>, line: &str) -> IoResult<()> {
+    fn append_to_log_file(
+        log_file: Option<&File>,
+        line: &str,
+    ) -> crate::Result<()> {
         let Some(mut log_file) = log_file else {
             return Ok(());
         };
-        log_file.write_all(line.as_bytes())
+
+        log_file
+            .write_all(line.as_bytes())
+            .context("writing process log")
     }
 
     async fn maybe_handle_server_join_logging(
@@ -1205,7 +1209,7 @@ impl Process {
                         state.directories.instances_dir().join(&instance_path),
                     );
 
-                    command.spawn().map_err(io::IOError::from)?;
+                    command.spawn().context("starting post-exit command")?;
                 }
             }
         }

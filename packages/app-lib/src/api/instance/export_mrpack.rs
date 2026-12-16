@@ -22,7 +22,7 @@ use futures::{StreamExt, stream};
 use path_util::SafeRelativeUtf8UnixPathBuf;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
-use std::io::{Error as IoError, Read, Seek, Write};
+use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use zip::write::SimpleFileOptions;
@@ -246,14 +246,9 @@ pub async fn export_mrpack(
         let entries = io::read_batch(move |fs| -> crate::Result<_> {
             fs.read_dir(&directory)?
                 .map(|entry| {
-                    let entry = entry
-                        .map_err(|e| io::IOError::with_path(e, &directory))?;
-                    let path = entry.path();
-                    let file_type = entry
-                        .file_type()
-                        .map_err(|e| io::IOError::with_path(e, &path))?;
+                    let entry = entry?;
 
-                    Ok((path, file_type))
+                    Ok((entry.path(), entry.file_type()?))
                 })
                 .collect::<crate::Result<Vec<_>>>()
         })
@@ -355,16 +350,12 @@ where
     for (content, relative_path, _) in override_files {
         let path = content.path();
 
-        writer
-            .start_file(format!("overrides/{relative_path}"), options)
-            .map_err(IoError::from)?;
+        writer.start_file(format!("overrides/{relative_path}"), options)?;
 
         let mut source = io::ReadIo.open(path)?;
 
         loop {
-            let bytes_read = source
-                .read(&mut buffer)
-                .map_err(|error| io::IOError::with_path(error, path))?;
+            let bytes_read = source.read(&mut buffer)?;
 
             if bytes_read == 0 {
                 break;
@@ -376,12 +367,10 @@ where
         }
     }
 
-    writer
-        .start_file("modrinth.index.json", options)
-        .map_err(IoError::from)?;
+    writer.start_file("modrinth.index.json", options)?;
 
     writer.write_all(packfile_data)?;
-    writer.finish().map_err(IoError::from)?;
+    writer.finish()?;
 
     emit_progress(1)?;
 
@@ -444,11 +433,7 @@ pub async fn get_pack_export_candidates_for_parent(
         let mut paths = Vec::new();
 
         for entry in fs.read_dir(&parent_dir)? {
-            paths.push(
-                entry
-                    .map_err(|e| io::IOError::with_path(e, &parent_dir))?
-                    .path(),
-            );
+            paths.push(entry?.path());
         }
 
         Ok(paths)

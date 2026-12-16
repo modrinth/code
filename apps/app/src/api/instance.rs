@@ -4,7 +4,6 @@ use dashmap::DashMap;
 use path_util::SafeRelativeUtf8UnixPathBuf;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
-use std::io::Error as IoError;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_fs::FsExt;
@@ -847,10 +846,7 @@ pub async fn instance_open_screenshot<R: Runtime>(
 ) -> Result<()> {
     let path = theseus::instance::get_screenshot_path(&key).await?;
 
-    app_handle
-        .opener()
-        .reveal_item_in_dir(path)
-        .map_err(|error| IoError::other(error.to_string()))?;
+    app_handle.opener().reveal_item_in_dir(path)?;
 
     Ok(())
 }
@@ -1007,8 +1003,7 @@ pub async fn instance_open_synced_options_folder<R: Runtime>(
 
     app_handle
         .opener()
-        .open_path(path.to_string_lossy(), None::<&str>)
-        .map_err(|error| IoError::other(error.to_string()))?;
+        .open_path(path.to_string_lossy(), None::<&str>)?;
 
     Ok(())
 }
@@ -1120,13 +1115,9 @@ async fn serialize_screenshots<R: Runtime>(
     for directory in screenshot_directories {
         app_handle
             .asset_protocol_scope()
-            .allow_directory(directory, false)
-            .map_err(|error| IoError::other(error.to_string()))?;
+            .allow_directory(directory, false)?;
 
-        app_handle
-            .fs_scope()
-            .allow_directory(directory, false)
-            .map_err(|error| IoError::other(error.to_string()))?;
+        app_handle.fs_scope().allow_directory(directory, false)?;
     }
 
     io::read_batch(move |_| {
@@ -1144,13 +1135,9 @@ fn serialize_screenshot<R: Runtime>(
 ) -> Result<InstanceScreenshot> {
     app_handle
         .asset_protocol_scope()
-        .allow_file(&screenshot.path)
-        .map_err(|error| IoError::other(error.to_string()))?;
+        .allow_file(&screenshot.path)?;
 
-    app_handle
-        .fs_scope()
-        .allow_file(&screenshot.path)
-        .map_err(|error| IoError::other(error.to_string()))?;
+    app_handle.fs_scope().allow_file(&screenshot.path)?;
 
     serialize_screenshot_data(screenshot)
 }

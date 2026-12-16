@@ -1657,8 +1657,7 @@ async fn install_shared_instance_file(
 
     let reader = tokio_util::io::StreamReader::new(
         response.bytes_stream().map(|chunk| {
-            let chunk =
-                chunk.map_err(|error| IoError::other(error.to_string()))?;
+            let chunk = chunk.map_err(IoError::other)?;
 
             downloaded.add(chunk.len() as u64);
 

@@ -131,14 +131,9 @@ fn scan_screenshots_dir(
     let mut screenshots = Vec::new();
 
     for entry in entries {
-        let entry = entry
-            .map_err(|error| io::IOError::with_path(error, screenshots_dir))?;
+        let entry = entry?;
 
-        let file_type = entry
-            .file_type()
-            .map_err(|error| io::IOError::with_path(error, entry.path()))?;
-
-        if !file_type.is_file() {
+        if !entry.file_type()?.is_file() {
             continue;
         }
 
@@ -153,21 +148,12 @@ fn scan_screenshots_dir(
             continue;
         };
 
-        let metadata = entry
-            .metadata()
-            .map_err(|error| io::IOError::with_path(error, &path))?;
+        let metadata = entry.metadata()?;
+        let modified = metadata.modified()?;
 
-        let created_at = metadata
-            .created()
-            .or_else(|_| metadata.modified())
-            .map(DateTime::<Utc>::from)
-            .map_err(|error| io::IOError::with_path(error, &path))?;
-
-        let modified_at = metadata
-            .modified()
-            .map(DateTime::<Utc>::from)
-            .map(|value| value.timestamp_millis())
-            .map_err(|error| io::IOError::with_path(error, &path))?;
+        let created_at =
+            DateTime::<Utc>::from(metadata.created().unwrap_or(modified));
+        let modified_at = DateTime::<Utc>::from(modified).timestamp_millis();
 
         let file_size =
             i64::try_from(metadata.len()).context(ErrorKind::InputError(

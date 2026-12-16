@@ -13,7 +13,6 @@ use crate::util::io;
 use anyhow::bail;
 use futures::{StreamExt, stream};
 use std::fs;
-use std::io::Result as IoResult;
 use std::path::Path;
 use std::time::Instant;
 use tempfile::TempPath;
@@ -357,7 +356,10 @@ async fn migrate_file_copy(
     Ok(true)
 }
 
-fn replace_file_copy(temporary: TempPath, destination: &Path) -> IoResult<()> {
+fn replace_file_copy(
+    temporary: TempPath,
+    destination: &Path,
+) -> crate::Result<()> {
     let mut temporary = io::clear_temporary_attribute(temporary)?;
 
     #[cfg(windows)]
@@ -388,5 +390,5 @@ fn replace_file_copy(temporary: TempPath, destination: &Path) -> IoResult<()> {
     #[cfg(windows)]
     original.0.set_permissions(original.1)?;
 
-    result
+    Ok(result?)
 }

@@ -38,6 +38,7 @@ use std::{
     },
 };
 use tokio::sync::OnceCell;
+use zip::result::ZipError;
 
 const MINECRAFT_DOWNLOAD_CONCURRENCY: usize = 8;
 
@@ -969,10 +970,10 @@ pub async fn download_libraries(
                         .await
                     {
                         Ok(()) => tracing::debug!("Fetched native {}", &library.name),
-                        Err(err) if err.is::<io::IOError>() => return Err(err),
-                        Err(err) => {
+                        Err(err) if err.is::<ZipError>() => {
                             tracing::error!("Failed extracting native {}: {err}", &library.name)
                         }
+                        Err(err) => return Err(err),
                     }
                 } else {
                     let artifact_path = d::util::get_path_from_artifact(&library.name)?;

@@ -2,7 +2,7 @@ use crate::util::io;
 use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::{Result as IoResult, sink};
+use std::io::sink;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Instant, SystemTime};
@@ -88,13 +88,15 @@ impl VerifiedFiles {
     ) -> crate::Result<String> {
         let cache = self.clone();
         let path = path.to_path_buf();
-        Ok(
-            tokio::task::spawn_blocking(move || cache.hash(&path, &|_| {}))
-                .await??,
-        )
+
+        tokio::task::spawn_blocking(move || cache.hash(&path, &|_| {})).await?
     }
 
-    fn hash(&self, path: &Path, on_read: &dyn Fn(u64)) -> IoResult<String> {
+    fn hash(
+        &self,
+        path: &Path,
+        on_read: &dyn Fn(u64),
+    ) -> crate::Result<String> {
         let mut file = File::open(path)?;
         let before = FileStamp::read(&file);
 
@@ -148,7 +150,7 @@ mod tests {
     use super::*;
     use std::cell::Cell;
     use std::fs;
-    use std::io::{ErrorKind, Write};
+    use std::io::{Error, ErrorKind, Write};
 
     #[test]
     fn unchanged_files_are_not_read_again() {
@@ -202,8 +204,10 @@ mod tests {
 
         assert_ne!(cache.hash(&path, &|_| {}).unwrap(), original);
         fs::remove_file(&path).unwrap();
+        let error = cache.hash(&path, &|_| {}).unwrap_err();
+
         assert_eq!(
-            cache.hash(&path, &|_| {}).unwrap_err().kind(),
+            error.downcast::<Error>().unwrap().kind(),
             ErrorKind::NotFound
         );
     }

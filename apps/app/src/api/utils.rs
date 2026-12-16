@@ -10,8 +10,8 @@ use crate::api::Result;
 use crate::api::oauth_utils::auth_code_reply::{
     normalize_deep_link_command, parse_auth_deeplink, submit_deeplink,
 };
+use anyhow::anyhow;
 use dashmap::DashMap;
-use std::io::Error as IoError;
 use std::path::{Path, PathBuf};
 use theseus::prelude::io;
 use tokio_util::sync::CancellationToken;
@@ -184,9 +184,7 @@ pub async fn export_debug_info<R: Runtime>(
             entry.insert(cancel.clone());
         }
         dashmap::mapref::entry::Entry::Occupied(_) => {
-            return Err(
-                IoError::other("Debug info export is already running").into()
-            );
+            return Err(anyhow!("Debug info export is already running").into());
         }
     }
 
@@ -284,7 +282,7 @@ async fn accept_auth_deeplink(command: &str) -> bool {
 }
 
 // Remove when (and if) https://github.com/tauri-apps/tauri/issues/12022 is implemented
-pub(crate) fn tauri_convert_file_src(path: &Path) -> Result<Url> {
+pub(crate) fn tauri_convert_file_src(path: &Path) -> anyhow::Result<Url> {
     #[cfg(any(windows, target_os = "android"))]
     const BASE: &str = "http://asset.localhost/";
     #[cfg(not(any(windows, target_os = "android")))]

@@ -206,13 +206,11 @@ fn macos_java_executable(install_dir: &Path) -> crate::Result<PathBuf> {
         return Ok(direct);
     }
 
-    let entries = std::fs::read_dir(install_dir)
-        .map_err(|err| io::IOError::with_path(err, install_dir))?;
     let mut candidate = None;
-    for entry in entries {
-        let entry =
-            entry.map_err(|err| io::IOError::with_path(err, install_dir))?;
-        let bundle = entry.path();
+
+    for entry in io::ReadIo.read_dir(install_dir)? {
+        let bundle = entry?.path();
+
         if bundle
             .extension()
             .is_some_and(|extension| extension == "jre")
