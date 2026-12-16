@@ -334,17 +334,18 @@ static BASE_PROFILE: &str = r#"
 (deny process-info*)
 (deny file-link)
 (allow hid-control process-fork)
-(allow signal (target same-sandbox))
-(allow process-info-pidinfo)
 (allow
+  signal
+  process-info-pidinfo
   process-info-pidfdinfo
   process-info-pidfileportinfo
   process-info-setcontrol
   process-info-dirtycontrol
   process-info-rusage
   process-info-ledger
-  (target self))
+  (target same-sandbox))
 (allow sysctl-write (sysctl-name "kern.tcsm_enable"))
+(deny sysctl-read (sysctl-name-prefix "kern.procargs"))
 
 (system-graphics)
 
