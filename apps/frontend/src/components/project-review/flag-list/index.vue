@@ -1,5 +1,5 @@
 <template>
-	<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+	<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-10">
 		<FlagCard
 			v-for="flag in flags"
 			:key="flag.key"
