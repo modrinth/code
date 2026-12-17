@@ -100,6 +100,7 @@ import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue'
 import { CheckIcon, ChevronDownIcon, EditIcon, SearchIcon } from '@modrinth/assets'
 import { Button, CopyCode, Input } from '@modrinth/ui'
 import { useEventListener } from '@vueuse/core'
+import Fuse from 'fuse.js'
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 
 import { useRuleList } from '../use-rules'
@@ -122,11 +123,12 @@ const { floatingStyles } = useFloating(trigger, panel, {
 const { data, isPending, isError, isFetching, refetch, rules } = useRuleList(() => open.value)
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const sortedRules = computed(() => rules.value.toSorted((a, b) => collator.compare(a.name, b.name)))
+const ruleSearch = computed(
+	() => new Fuse(sortedRules.value, { keys: ['name', 'id'], threshold: 0.3, ignoreLocation: true }),
+)
 const visibleRules = computed(() => {
-	const term = search.value.trim().toLowerCase()
-	return sortedRules.value.filter(
-		({ name, id }) => name.toLowerCase().includes(term) || id.toLowerCase().includes(term),
-	)
+	const term = search.value.trim()
+	return term ? ruleSearch.value.search(term).map(({ item }) => item) : sortedRules.value
 })
 
 watch(
