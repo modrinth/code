@@ -240,8 +240,6 @@ async function handleFullscreenChange() {
 }
 
 const APP_LEFT_NAV_WIDTH = '4rem'
-const { width: sidebarWidth, animatedWidth: animatedSidebarWidth } = useSidebarSize()
-const sidebarWidthPx = computed(() => `${animatedSidebarWidth.value}px`)
 const INTERCOM_BUBBLE_DEFAULT_PADDING = 20
 const credentials = ref()
 const storedModrinthAccounts = ref([])
@@ -348,6 +346,8 @@ const hasPlus = computed(
 		(hasMidasBadge(credentials.value.user) ||
 			hasActivePride26Midas(authenticatedModrinthUser.value?.campaigns?.pride_26)),
 )
+const { width: sidebarWidth, animatedWidth: animatedSidebarWidth } = useSidebarSize(hasPlus)
+const sidebarWidthPx = computed(() => `${animatedSidebarWidth.value}px`)
 const showAd = computed(
 	() => sidebarVisible.value && !hasPlus.value && credentials.value !== undefined,
 )
