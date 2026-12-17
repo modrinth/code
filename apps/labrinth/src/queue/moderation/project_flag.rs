@@ -16,9 +16,9 @@ use xredis::RedisPool;
 
 pub use super::project_flag_attribution::FlagAttributionGroup;
 use super::project_flag_attribution::load_attributions;
+pub(crate) use super::project_flag_files::{FileScanProgress, ProjectScanFile};
 use super::project_flag_files::{
-    ProjectScanFile, load_project_files, match_copyright_archives,
-    scan_project_files,
+    load_project_files, match_copyright_archives, scan_project_files,
 };
 
 use crate::{
@@ -1280,6 +1280,7 @@ impl ProjectFlagEngine {
         mut context: FlagContext,
         files: &[ProjectScanFile],
         patterns: &BTreeMap<PatternName, Regex>,
+        progress: Option<&FileScanProgress>,
     ) -> Result<FlagContext> {
         let scan = scan_project_files(
             files,
@@ -1287,6 +1288,7 @@ impl ProjectFlagEngine {
             self.file_host.as_ref(),
             &self.downloads,
             &self.scanner_config.archive_scan,
+            progress,
         )
         .await?;
         context.archives = scan.archives;
@@ -1410,6 +1412,7 @@ impl ProjectFlagEngine {
                         context.clone(),
                         &files,
                         &call.scan_files_for,
+                        None,
                     )
                     .await
                 {

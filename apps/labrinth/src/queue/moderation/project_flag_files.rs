@@ -3,6 +3,7 @@ use std::io::{Cursor, Read};
 use std::sync::Arc;
 
 use anyhow::{Context, Result, anyhow, ensure};
+use futures::future::BoxFuture;
 use regex::Regex;
 use sha2::{Digest, Sha256, Sha512};
 
@@ -70,6 +71,11 @@ pub(crate) struct ProjectScanFile {
     pub size: i64,
 }
 
+/// Reports a file about to be downloaded and scanned.
+pub(crate) type FileScanProgress = dyn Fn(&ProjectScanFile, usize, usize) -> BoxFuture<'static, Result<()>>
+    + Send
+    + Sync;
+
 pub(super) async fn load_project_files(
     project_ids: &[DBProjectId],
     ro_pool: &ReadOnlyPgPool,
@@ -117,13 +123,17 @@ pub(super) async fn scan_project_files(
     file_host: &dyn FileHost,
     downloads: &Arc<tokio::sync::Semaphore>,
     config: &ArchiveScan,
+    progress: Option<&FileScanProgress>,
 ) -> Result<ProjectFileScan> {
     let mut scanned_files = Vec::new();
     let mut hashed_files = Vec::new();
     let mut archives = BTreeMap::new();
     let mut budget = Budget::default();
     let patterns = Arc::new(patterns.clone());
-    for file in files {
+    for (index, file) in files.iter().enumerate() {
+        if let Some(progress) = progress {
+            progress(file, index + 1, files.len()).await?;
+        }
         (file.size >= 0 && file.size as u64 <= config.max_artifact_bytes)
             .then_some(())
             .ok_or_else(|| {
