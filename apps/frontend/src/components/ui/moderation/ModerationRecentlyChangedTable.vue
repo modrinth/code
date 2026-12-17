@@ -1,6 +1,16 @@
 <template>
 	<div class="flex flex-col gap-2.5">
 		<div class="flex flex-wrap items-center gap-2">
+			<Input
+				v-model="search"
+				:icon="SearchIcon"
+				type="search"
+				autocomplete="off"
+				placeholder="Search projects…"
+				aria-label="Search projects"
+				clearable
+				wrapper-class="w-72"
+			/>
 			<div role="group" aria-label="Sort order">
 				<Combobox v-model="order" :options="orderOptions" listbox>
 					<template #prefix>
@@ -35,13 +45,16 @@
 		</div>
 
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			<p v-if="!isPending && !loadError" class="m-0 text-sm text-secondary" aria-live="polite">
-				<template v-if="totalPages > 1">{{ pageRange }}</template>
-				<template v-else>
-					{{ formatNumber.format(totalProjects) }}
-					matching {{ totalProjects === 1 ? 'project' : 'projects' }}
-				</template>
-			</p>
+			<div v-if="!isPending && !loadError" class="flex items-center gap-3">
+				<p class="m-0 text-sm text-secondary" aria-live="polite">
+					<template v-if="totalPages > 1">{{ pageRange }}</template>
+					<template v-else>
+						{{ formatNumber.format(totalProjects) }}
+						matching {{ totalProjects === 1 ? 'project' : 'projects' }}
+					</template>
+				</p>
+				<CopyIdsLink :fetch-ids="fetchMatchingIds" :disabled="!totalProjects" />
+			</div>
 			<Pagination
 				v-if="totalPages > 1 && !loadError"
 				class="ml-auto"
@@ -119,9 +132,9 @@
 						<p class="m-0">Couldn’t load projects.</p>
 						<Button @click="refetch()">Retry</Button>
 					</div>
-					<template v-else-if="!isPending"
-						>No projects changed outcome with these filters.</template
-					>
+					<template v-else-if="isPending" />
+					<template v-else-if="searchQuery">No projects match this search and filters.</template>
+					<template v-else>No projects changed outcome with these filters.</template>
 				</div>
 			</template>
 		</Table>
@@ -152,6 +165,7 @@ import {
 	EyeOffIcon,
 	LoaderCircleIcon,
 	ScaleIcon,
+	SearchIcon,
 	UpdatedIcon,
 	XCircleIcon,
 } from '@modrinth/assets'
@@ -164,11 +178,13 @@ import {
 	DropdownFilterBar,
 	type DropdownFilterBarCategory,
 	injectModrinthClient,
+	Input,
 	Pagination,
 	Table,
 	type TableColumn,
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
+import { refDebounced } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { type Component, computed, ref, watch } from 'vue'
 
@@ -189,6 +205,7 @@ import {
 	tickedValues,
 } from '~/helpers/moderation-queue'
 
+import CopyIdsLink from './CopyIdsLink.vue'
 import ModerationOwnerLink, { type ModerationOwner } from './ModerationOwnerLink.vue'
 import ModerationQueueProjectCell from './ModerationQueueProjectCell.vue'
 
@@ -243,6 +260,9 @@ const orderOptions: { value: QueueOrder; label: string }[] = [
 	{ value: 'oldest_first', label: 'Oldest first' },
 ]
 const filters = defineModel<RecentlyChangedFilters>('filters', { required: true })
+const search = defineModel<string>('search', { required: true })
+const debouncedSearch = refDebounced(search, 300)
+const searchQuery = computed(() => debouncedSearch.value.trim() || undefined)
 const queueFilterCategories = useModerationFilterCategories(() => filters.value.project_flags)
 const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
 	{ key: 'outcome', label: 'Outcome', options: [...moderationReviewOutcomes] },
@@ -301,6 +321,7 @@ const currentPage = ref(1)
 const pageOffset = computed(() => (currentPage.value - 1) * itemsPerPage)
 const selection = computed<Labrinth.Moderation.Internal.RecentlyChangedRequest>(() => ({
 	...moderationFilterRequest(filters.value),
+	query: searchQuery.value,
 	outcome: filters.value.outcomes[0],
 	source: singleTicked(filters.value.sources),
 	changed_since: dayjs()
@@ -310,7 +331,7 @@ const selection = computed<Labrinth.Moderation.Internal.RecentlyChangedRequest>(
 	order: filters.value.order,
 }))
 watch(
-	filters,
+	[filters, searchQuery],
 	() => {
 		currentPage.value = 1
 	},
@@ -352,6 +373,16 @@ function reviewerOwner(userId: string | null): ModerationOwner | undefined {
 	return user && { kind: 'user', id: user.id, name: user.username, icon_url: user.avatar_url }
 }
 const totalProjects = computed(() => data.value?.total ?? 0)
+
+/** Fetches every matching ID, refetching the table when its total has gone stale. */
+async function fetchMatchingIds() {
+	const { ids, total } = await client.labrinth.moderation_internal.queryRecentlyChangedIds({
+		...selection.value,
+		limit: 0,
+	})
+	if (total !== totalProjects.value) void refetch()
+	return ids
+}
 const totalPages = computed(() => Math.ceil(totalProjects.value / itemsPerPage))
 const pageRange = computed(() => {
 	const first = formatNumber.format(pageOffset.value + 1)

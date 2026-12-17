@@ -29,6 +29,7 @@ export function useModerationFilterCategories(selectedFlags: MaybeRefOrGetter<st
 			label: 'Review flags',
 			searchable: true,
 			searchPlaceholder: 'Search flags',
+			submenuClass: 'w-[500px]',
 			emptyOptionsLabel: flagKeysError.value
 				? 'Couldn’t load flags.'
 				: flagKeysPending.value

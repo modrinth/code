@@ -95,14 +95,12 @@
 			</fieldset>
 			<fieldset class="m-0 min-w-0 border-0 p-0">
 				<legend class="mb-2 text-lg font-semibold text-contrast">Order</legend>
-				<SegmentedControl
-					v-model="draftOrder"
-					:items="orderOptions.map((option) => option.value)"
-					:format-label="
-						(value) => orderOptions.find((option) => option.value === value)?.label ?? value
-					"
+				<Combobox
+					v-model="draftSort"
+					:options="sortOptions"
 					:disabled="busy"
 					aria-label="Review order"
+					listbox
 				/>
 			</fieldset>
 		</fieldset>
@@ -160,6 +158,7 @@
 import type { Labrinth } from '@modrinth/api-client'
 import {
 	Button,
+	Combobox,
 	injectModrinthClient,
 	MultiSelect,
 	NewModal,
@@ -174,11 +173,12 @@ import {
 	moderationFlagOptions,
 	moderationProjectTypes,
 	type ModerationQueueFilters,
+	type ModerationQueueKind,
 	moderationQueueRequest,
 	type ModerationQueueSelection,
 	moderationSubmissionKinds,
 	moderationTechReviewOptions,
-	queueOrderOptions,
+	queueSortOptions,
 	techReviewShortLabel,
 	tickedValues,
 } from '~/helpers/moderation-queue'
@@ -189,8 +189,9 @@ const props = defineProps<{
 	filters: ModerationQueueFilters
 	skipProcessedIds: boolean
 	busy: boolean
-	order: ModerationQueueSelection['order']
-	queue: Labrinth.Moderation.Internal.QueueKind
+	sort: ModerationQueueSelection['sort']
+	queue: ModerationQueueKind
+	scheduledOutcomes: ModerationQueueSelection['scheduled_outcomes']
 }>()
 
 const emit = defineEmits<{
@@ -210,15 +211,19 @@ const tabs = [
 const idInput = useTemplateRef<InstanceType<typeof ModerationProjectIdsInput>>('idInput')
 const filtersVisible = computed(() => open.value && mode.value === 'filters')
 const draft = ref(defaultModerationQueueFilters())
-const orderOptions = computed(() => queueOrderOptions(props.queue))
-const draftOrder = ref(props.order)
+const sortOptions = computed(() => queueSortOptions(props.queue))
+const draftSort = ref(props.sort)
 const formatNumber = new Intl.NumberFormat('en')
 const selected = computed<ModerationQueueSelection>(() => ({
 	...draft.value,
 	queue_kind: props.queue,
-	order: draftOrder.value,
+	scheduled_outcomes: props.scheduledOutcomes,
+	sort: draftSort.value,
 }))
-const totalRequest = computed(() => ({ queue_kind: props.queue, limit: 1 }))
+const totalRequest = computed(() => ({
+	queue: moderationQueueRequest(selected.value).queue,
+	limit: 1,
+}))
 const previewRequest = computed(() => {
 	const { project_types, submission_kind, project_flags, tech_review } = moderationQueueRequest(
 		selected.value,
@@ -302,7 +307,7 @@ function startIds() {
 
 function show() {
 	mode.value = 'filters'
-	draftOrder.value = props.order
+	draftSort.value = props.sort
 	draft.value = {
 		...props.filters,
 		project_types: [...props.filters.project_types],

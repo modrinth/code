@@ -2799,16 +2799,33 @@ export namespace Labrinth {
 				projects: QueueProject[]
 			}
 
+			export type ScheduledOutcome = NonNullable<OutcomeSchedule['outcome']>
+			/** Which queue to query. The scheduled queue only lists reviews with a scheduled outcome. */
 			export type QueueKind =
-				| 'in_review'
-				| 'scheduled_for_approval'
-				| 'scheduled_for_withholding'
-				| 'scheduled_for_rejection'
+				| { kind: 'in_review' }
+				| {
+						kind: 'scheduled'
+						/** Scheduled outcomes to include; empty or omitted includes every outcome. */
+						outcomes?: ScheduledOutcome[]
+				  }
 			export type QueueSubmissionKind = 'new' | 'resubmission'
-			export type QueueOrder = 'oldest_first' | 'oldest_initial' | 'newest_first'
+			/** Queue sort order. `scheduled_for_*` is only accepted for the scheduled queue. */
+			export type QueueSort =
+				| 'queued_asc'
+				| 'queued_desc'
+				| 'first_submitted_asc'
+				| 'first_submitted_desc'
+				| 'scheduled_for_asc'
+				| 'scheduled_for_desc'
+				| 'flags_asc'
+				| 'flags_desc'
+			/** Recently changed sort order, by change time. */
+			export type QueueOrder = 'oldest_first' | 'newest_first'
 
 			/** Filters shared by the queue and recently changed queries. */
 			export type ModerationProjectFilters = {
+				/** Searches name, slug, summary, description, owner, organization and project types. */
+				query?: string
 				project_types?: string[]
 				submission_kind?: QueueSubmissionKind
 				project_flags?: string[]
@@ -2817,8 +2834,10 @@ export namespace Labrinth {
 			}
 
 			export type QueueRequest = ModerationProjectFilters & {
-				queue_kind?: QueueKind
-				order?: QueueOrder
+				/** Defaults to the in review queue. */
+				queue?: QueueKind
+				/** Defaults to `scheduled_for_asc` for the scheduled queue and `queued_asc` otherwise. */
+				sort?: QueueSort
 				/** Number of projects to return; defaults to 100. Zero returns every matching project. */
 				limit?: number
 				offset?: number

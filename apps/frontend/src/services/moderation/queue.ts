@@ -3,9 +3,8 @@ import { injectModrinthClient } from '@modrinth/ui'
 import { computed, proxyRefs, ref } from 'vue'
 
 import {
-	isScheduledQueueKind,
 	type ModerationQueueSelection,
-	parseModerationQueueFilters,
+	parseModerationQueueSelection,
 } from '../../helpers/moderation-queue'
 import {
 	loadQueueState,
@@ -82,22 +81,6 @@ function createEmptyQueue(): ModerationQueue {
 	}
 }
 
-function savedSelection(
-	selection?: ModerationQueueSelection,
-): ModerationQueueSelection | undefined {
-	if (
-		!selection ||
-		(selection.queue_kind !== 'in_review' && !isScheduledQueueKind(selection.queue_kind)) ||
-		!['oldest_first', 'oldest_initial', 'newest_first'].includes(selection.order)
-	)
-		return undefined
-	return {
-		queue_kind: selection.queue_kind,
-		order: selection.order,
-		...parseModerationQueueFilters(selection),
-	}
-}
-
 function sanitizeQueue(raw: PersistedModerationQueueState['currentQueue']): ModerationQueue {
 	const lastUpdated = new Date(raw.lastUpdated)
 	const items = raw.items.filter((id): id is string => typeof id === 'string')
@@ -109,7 +92,7 @@ function sanitizeQueue(raw: PersistedModerationQueueState['currentQueue']): Mode
 		: minimumTotal
 
 	return {
-		selection: savedSelection(raw.selection),
+		selection: parseModerationQueueSelection(raw.selection),
 		projectOrder: [
 			...new Set([
 				...(raw.projectOrder ?? raw.history ?? []),
@@ -138,7 +121,7 @@ function persistedPayload(
 		version: 1,
 		savedAt: new Date().toISOString(),
 		currentQueue: {
-			selection: savedSelection(queue.selection),
+			selection: parseModerationQueueSelection(queue.selection),
 			projectOrder: [...queue.projectOrder],
 			items: [...queue.items],
 			skipped: [...queue.skipped],
@@ -215,7 +198,7 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 	) {
 		isQueueMode.value = true
 		currentQueue.value = {
-			selection: savedSelection(selection),
+			selection: parseModerationQueueSelection(selection),
 			projectOrder: [...items],
 			items: [...items],
 			skipped: [],

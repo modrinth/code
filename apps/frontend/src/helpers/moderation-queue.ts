@@ -1,29 +1,45 @@
 import type { Labrinth } from '@modrinth/api-client'
 
-export const moderationQueueLabels: Record<Labrinth.Moderation.Internal.QueueKind, string> = {
+type QueueSort = Labrinth.Moderation.Internal.QueueSort
+type ScheduledOutcome = Labrinth.Moderation.Internal.ScheduledOutcome
+
+/** Every project in review, or only those whose review has a scheduled outcome. */
+export type ModerationQueueKind = Labrinth.Moderation.Internal.QueueKind['kind']
+
+export const moderationQueueLabels: Record<ModerationQueueKind, string> = {
 	in_review: 'In review',
-	scheduled_for_approval: 'Scheduled approval',
-	scheduled_for_withholding: 'Scheduled withhold',
-	scheduled_for_rejection: 'Scheduled rejection',
+	scheduled: 'Scheduled',
 }
 
-export const scheduledQueueKinds = [
-	{ value: 'scheduled_for_approval', label: 'Approval' },
-	{ value: 'scheduled_for_withholding', label: 'Withhold' },
-	{ value: 'scheduled_for_rejection', label: 'Rejection' },
-] as const
+export const scheduledOutcomeOptions = [
+	{ value: 'approved', label: 'Approval' },
+	{ value: 'withheld', label: 'Withhold' },
+	{ value: 'rejected', label: 'Rejection' },
+] as const satisfies readonly { value: ScheduledOutcome; label: string }[]
 
-export type ScheduledQueueKind = (typeof scheduledQueueKinds)[number]['value']
-
-export function isScheduledQueueKind(kind: string): kind is ScheduledQueueKind {
-	return scheduledQueueKinds.some((option) => option.value === kind)
-}
-
-export type ModerationView = Labrinth.Moderation.Internal.QueueKind | 'recently_changed'
+export type ModerationView = ModerationQueueKind | 'recently_changed'
 
 export const moderationViewLabels: Record<ModerationView, string> = {
 	...moderationQueueLabels,
 	recently_changed: 'Recently reviewed',
+}
+
+/** Views from before every scheduled outcome shared one queue. */
+const legacyScheduledViews: Record<string, ScheduledOutcome> = {
+	scheduled_for_approval: 'approved',
+	scheduled_for_withholding: 'withheld',
+	scheduled_for_rejection: 'rejected',
+}
+
+/** Reads a saved or linked view; the old per-outcome views open the scheduled view filtered to that outcome. */
+export function parseModerationView(
+	value: unknown,
+): { view: ModerationView; outcomes?: ScheduledOutcome[] } | undefined {
+	if (value === 'in_review' || value === 'scheduled' || value === 'recently_changed') {
+		return { view: value }
+	}
+	const outcome = typeof value === 'string' ? legacyScheduledViews[value] : undefined
+	return outcome ? { view: 'scheduled', outcomes: [outcome] } : undefined
 }
 
 export const moderationProjectTypes = [
@@ -147,8 +163,11 @@ export function moderationFlagOptions(keys: readonly string[], selected: readonl
 }
 
 export type ModerationQueueSelection = ModerationQueueFilters & {
-	queue_kind: Labrinth.Moderation.Internal.QueueKind
-	order: Labrinth.Moderation.Internal.QueueOrder
+	queue_kind: ModerationQueueKind
+	/** Scheduled outcomes to include; empty includes every outcome. Only used by the scheduled queue. */
+	scheduled_outcomes: ScheduledOutcome[]
+	sort: QueueSort
+	query?: string
 }
 
 export function moderationQueueRequest(
@@ -156,18 +175,81 @@ export function moderationQueueRequest(
 ): Labrinth.Moderation.Internal.QueueRequest {
 	return {
 		...moderationFilterRequest(selection),
-		queue_kind: selection.queue_kind,
-		order: selection.order,
+		query: selection.query || undefined,
+		queue:
+			selection.queue_kind === 'scheduled'
+				? { kind: 'scheduled', outcomes: selection.scheduled_outcomes }
+				: { kind: 'in_review' },
+		sort: selection.sort,
 	}
 }
 
-export function queueOrderOptions(kind: ModerationQueueSelection['queue_kind']) {
-	const scheduled = isScheduledQueueKind(kind)
-	return [
-		{ value: 'oldest_first', label: scheduled ? 'Applies first' : 'Oldest first' },
-		{ value: 'oldest_initial', label: 'Oldest by first submission' },
-		{ value: 'newest_first', label: scheduled ? 'Applies last' : 'Newest first' },
-	] as const
+export function queueSortOptions(kind: ModerationQueueKind) {
+	const scheduled = kind === 'scheduled'
+	const options: { value: QueueSort; label: string }[] = [
+		...(scheduled
+			? ([
+					{ value: 'scheduled_for_asc', label: 'Applies first' },
+					{ value: 'scheduled_for_desc', label: 'Applies last' },
+				] as const)
+			: []),
+		{ value: 'queued_asc', label: scheduled ? 'Oldest submitted' : 'Oldest first' },
+		{ value: 'queued_desc', label: scheduled ? 'Newest submitted' : 'Newest first' },
+		{ value: 'first_submitted_asc', label: 'Oldest by first submission' },
+		{ value: 'first_submitted_desc', label: 'Newest by first submission' },
+		{ value: 'flags_desc', label: 'Most flags' },
+		{ value: 'flags_asc', label: 'Fewest flags' },
+	]
+	return options
+}
+
+export function defaultQueueSort(kind: ModerationQueueKind): QueueSort {
+	return kind === 'scheduled' ? 'scheduled_for_asc' : 'queued_asc'
+}
+
+/**
+ * Reads a sort for a queue, falling back to the queue's default. Selections saved before
+ * the sort options were split by time read their old `order` instead.
+ */
+export function parseQueueSort(
+	kind: ModerationQueueKind,
+	sort: unknown,
+	legacyOrder?: unknown,
+): QueueSort {
+	const option = queueSortOptions(kind).find((candidate) => candidate.value === sort)
+	if (option) return option.value
+	const scheduled = kind === 'scheduled'
+	switch (legacyOrder) {
+		case 'oldest_first':
+			return scheduled ? 'scheduled_for_asc' : 'queued_asc'
+		case 'newest_first':
+			return scheduled ? 'scheduled_for_desc' : 'queued_desc'
+		case 'oldest_initial':
+			return 'first_submitted_asc'
+		default:
+			return defaultQueueSort(kind)
+	}
+}
+
+/** Reads a saved queue selection, including ones saved before the scheduled queues were merged. */
+export function parseModerationQueueSelection(
+	value: unknown,
+): ModerationQueueSelection | undefined {
+	if (!value || typeof value !== 'object') return undefined
+	const saved = value as Record<string, unknown>
+	const parsed = parseModerationView(saved.queue_kind)
+	if (!parsed || parsed.view === 'recently_changed') return undefined
+	const query = typeof saved.query === 'string' ? saved.query.trim() : ''
+	return {
+		...parseModerationQueueFilters(saved),
+		queue_kind: parsed.view,
+		scheduled_outcomes:
+			parsed.view === 'scheduled'
+				? (parsed.outcomes ?? tickedValues(scheduledOutcomeOptions, saved.scheduled_outcomes))
+				: [],
+		sort: parseQueueSort(parsed.view, saved.sort, saved.order),
+		query: query || undefined,
+	}
 }
 
 export const recentlyChangedWithinDays = [1, 3, 7, 30, 90, 365] as const

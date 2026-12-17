@@ -124,7 +124,8 @@ import {
 	type ModerationQueueSelection,
 	moderationSubmissionKinds,
 	moderationTechReviewOptions,
-	queueOrderOptions,
+	queueSortOptions,
+	scheduledOutcomeOptions,
 } from '~/helpers/moderation-queue'
 import type { ModerationQueue } from '~/services/moderation/queue'
 
@@ -191,17 +192,24 @@ const filterDetails = computed(() => {
 	const techReview = moderationTechReviewOptions.find(
 		(option) => option.value === selection.tech_review,
 	)?.label
-	const order = queueOrderOptions(selection.queue_kind).find(
-		(option) => option.value === selection.order,
+	const order = queueSortOptions(selection.queue_kind).find(
+		(option) => option.value === selection.sort,
 	)?.label
+	const outcomes = scheduledOutcomeOptions
+		.filter((option) => selection.scheduled_outcomes.includes(option.value))
+		.map((option) => option.label)
 
 	return [
 		{ label: 'Queue', value: moderationQueueLabels[selection.queue_kind] },
+		...(selection.queue_kind === 'scheduled'
+			? [{ label: 'Outcome', value: outcomes.join(', ') || 'All' }]
+			: []),
+		...(selection.query ? [{ label: 'Search', value: selection.query }] : []),
 		{ label: 'Project type', value: projectTypes.join(', ') || 'All' },
 		{ label: 'Submission', value: submissions.join(', ') || 'All' },
 		{ label: 'Review flags', value: selection.project_flags.join(', ') || 'All' },
 		{ label: 'Tech review', value: techReview ?? 'Include tech review' },
-		{ label: 'Order', value: order ?? selection.order },
+		{ label: 'Order', value: order ?? selection.sort },
 	]
 })
 </script>
