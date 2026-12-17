@@ -574,7 +574,7 @@ impl ProjectFlagEngine {
         rhai.set_max_modules(128);
         rhai.set_max_expr_depths(64, 64);
         rhai.disable_symbol("eval"); // eval considered evil
-        rhai.set_max_operations(1_000_000);
+        rhai.set_max_operations(config.script_max_operations.get());
         rhai.set_max_call_levels(64);
         rhai.set_max_string_size(config.script_max_string_bytes);
         rhai.set_max_array_size(10_000);
