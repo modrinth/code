@@ -3695,9 +3695,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Vybrat ikonu"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "Ikona"
-  },
   "instance.settings.tabs.general.name": {
     "message": "Jméno"
   },

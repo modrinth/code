@@ -4304,9 +4304,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Вибрати значок"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "Значок"
-  },
   "instance.settings.tabs.general.name": {
     "message": "Назва"
   },

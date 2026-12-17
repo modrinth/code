@@ -3971,9 +3971,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Ikon kiválasztása"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "Ikon"
-  },
   "instance.settings.tabs.general.name": {
     "message": "Név"
   },

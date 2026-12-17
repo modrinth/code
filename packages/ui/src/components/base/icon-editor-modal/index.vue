@@ -311,12 +311,12 @@ const messages = defineMessages({
 		ref="modal"
 		:header="formatMessage(messages.title)"
 		width="928px"
-		max-width="calc(100vw - 2rem)"
+		max-width="928px"
 		no-padding
 		actions-divider
 		:disable-close="saving"
 	>
-		<div class="flex h-[552px] max-h-[calc(100vh-168px)] min-h-0">
+		<div class="flex h-[552px] max-h-[calc(100dvh-17rem)] min-h-0">
 			<aside
 				class="flex w-[244px] shrink-0 flex-col gap-4 overflow-y-auto border-0 border-r border-surface-5 p-6"
 			>

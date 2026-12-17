@@ -85,6 +85,7 @@ export {
 	InputFrame,
 	Textarea,
 } from './inputs'
+export { default as InstanceIconPicker } from './InstanceIconPicker.vue'
 export { default as IntlFormatted } from './IntlFormatted.vue'
 export { default as LargeRadioButton } from './LargeRadioButton.vue'
 export { default as LoadingBar } from './LoadingBar.vue'

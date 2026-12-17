@@ -536,12 +536,8 @@ defineExpose({ show, showLoading, hide, getState, restore, updateItem, setItems 
 <template>
 	<NewModal
 		ref="modal"
-		:max-width="
-			props.enableEnabledFor ? 'min(1080px, calc(95vw - 4rem))' : 'min(928px, calc(95vw - 10rem))'
-		"
-		:width="
-			props.enableEnabledFor ? 'min(1080px, calc(95vw - 4rem))' : 'min(928px, calc(95vw - 10rem))'
-		"
+		:max-width="props.enableEnabledFor ? '1080px' : '928px'"
+		:width="props.enableEnabledFor ? '1080px' : '928px'"
 		:on-hide="handleHide"
 		no-padding
 	>
@@ -558,7 +554,7 @@ defineExpose({ show, showLoading, hide, getState, restore, updateItem, setItems 
 				{{ props.header ?? formatMessage(messages.header) }}
 			</span>
 		</template>
-		<div class="flex max-h-[min(600px,calc(95vh-10rem))] flex-col">
+		<div class="flex max-h-[min(600px,calc(100dvh-17rem))] flex-col">
 			<div class="flex shrink-0 flex-col gap-4 px-6 py-4 border-b border-0 border-surface-4">
 				<p v-if="description" class="m-0 text-secondary">{{ description }}</p>
 				<slot name="toolbar" />
