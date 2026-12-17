@@ -2,7 +2,7 @@
 
 FROM docker.io/tailscale/tailscale:latest AS tailscale
 
-FROM platformatic/node-caged:26-slim
+FROM node:26-trixie-slim
 
 LABEL org.opencontainers.image.source=https://github.com/modrinth/code
 LABEL org.opencontainers.image.title=frontend
