@@ -9,6 +9,7 @@ use std::{
 use anyhow::{Context, Result, bail};
 use async_trait::async_trait;
 use derive_more::Debug;
+use rustix::fs::OFlags;
 
 use crate::{
     ExposedPath, SandboxArg, SandboxCommand, SandboxExitStatus,
@@ -62,7 +63,19 @@ fn spawn(
     let resolved_executable = resolve_path(&command.executable)?;
 
     let mut environment = command.take_environment();
-    setup_user_dirs(&mut command, &mut environment)?;
+    let (user_dir, cache_dir, temp_dir) =
+        setup_user_dirs(command.sandbox_name.as_os_str(), &mut environment)?;
+
+    let real_temp_dir = std::env::temp_dir()
+        .canonicalize()
+        .context("canonicalizing real temp dir")?;
+    let canonical_sandboxed_temp_dir = temp_dir
+        .canonicalize()
+        .context("canonicalizing sandboxed temp dir")?;
+
+    command
+        .read_write_paths
+        .extend([user_dir, cache_dir, temp_dir.clone()]);
 
     let home =
         std::env::var_os("HOME").context("`HOME` not set in environment")?;
@@ -79,10 +92,38 @@ fn spawn(
 
     let (path_set, path_rules) = command.take_paths()?;
     for path in path_set.iter_read_only() {
-        sandbox_profile.allow_read(path);
+        let Ok(path) = path.canonicalize() else {
+            continue;
+        };
+        if let Ok(relative_to_temp) = path.strip_prefix(&real_temp_dir)
+            && !path.starts_with(&canonical_sandboxed_temp_dir)
+        {
+            try_symlink_under(&temp_dir, relative_to_temp, &path);
+        }
+        if path.is_dir() {
+            sandbox_profile.push("(allow-read-only-directory ");
+        } else {
+            sandbox_profile.push("(allow-read-only-file ");
+        }
+        sandbox_profile.push_path(&path);
+        sandbox_profile.push(")\n");
     }
     for path in path_set.iter_read_write() {
-        sandbox_profile.allow_read_write(path);
+        let Ok(path) = path.canonicalize() else {
+            continue;
+        };
+        if let Ok(relative_to_temp) = path.strip_prefix(&real_temp_dir)
+            && !path.starts_with(&canonical_sandboxed_temp_dir)
+        {
+            try_symlink_under(&temp_dir, relative_to_temp, &path);
+        }
+        if path.is_dir() {
+            sandbox_profile.push("(allow-read-write-directory ");
+        } else {
+            sandbox_profile.push("(allow-read-write-file ");
+        }
+        sandbox_profile.push_path(&path);
+        sandbox_profile.push(")\n");
     }
 
     prevent_symlinking_targets(&mut sandbox_profile, &path_set);
@@ -125,6 +166,35 @@ fn spawn(
     Ok(child)
 }
 
+/// Create symlink under [`folder`], ensuring the created file doesn't escape [`folder`]
+///
+/// [`folder`] must be canonical
+fn try_symlink_under(folder: &Path, path: &Path, target: &Path) {
+    let joined = folder.join(path);
+    let Some(parent) = joined.parent() else {
+        return;
+    };
+    let Some(linkname) = joined.file_name() else {
+        return;
+    };
+
+    let flags = OFlags::CLOEXEC | OFlags::RDONLY | OFlags::DIRECTORY;
+    let Ok(parent_fd) =
+        rustix::fs::open(parent, flags, rustix::fs::Mode::empty())
+    else {
+        return;
+    };
+    let Ok(opened_path) = rustix::fs::getpath(&parent_fd) else {
+        return;
+    };
+    let opened_path =
+        PathBuf::from(OsString::from_vec(opened_path.into_bytes()));
+    if !opened_path.starts_with(folder) {
+        return;
+    }
+    _ = rustix::fs::symlinkat(target, parent_fd, linkname);
+}
+
 /// The DIRHELPER_USER_DIR_SUFFIX environment variable changes what the
 /// confstr(_CS_DARWIN_USER_*_DIR)s resolve to. This allows us to give
 /// the sandboxed application isolated temp/cache directories and then
@@ -132,9 +202,19 @@ fn spawn(
 /// This environment variable is undocumented, but used by Chromium/Firefox
 /// https://chromiumdash.appspot.com/commit/c2706c3317723e987f85322a25ed475bdfe3a719
 fn setup_user_dirs(
-    command: &mut SandboxCommand,
+    name: &OsStr,
     environment: &mut BTreeMap<SandboxArg, SandboxArg>,
-) -> anyhow::Result<()> {
+) -> anyhow::Result<(PathBuf, PathBuf, PathBuf)> {
+    if name.is_empty()
+        || name == OsStr::new(".")
+        || name == OsStr::new("..")
+        || name.as_bytes().contains(&b'/')
+    {
+        bail!(
+            "sandbox name was invalid and couldn't be used for temp/cache directory"
+        );
+    }
+
     let mut user_dir = confstr(libc::_CS_DARWIN_USER_DIR)
         .map(OsString::from_vec)
         .map(PathBuf::from)
@@ -168,20 +248,9 @@ fn setup_user_dirs(
         }
     }
 
-    let suffix = command.sandbox_name.as_os_str();
-    if suffix.is_empty()
-        || suffix == OsStr::new(".")
-        || suffix == OsStr::new("..")
-        || suffix.as_bytes().contains(&b'/')
-    {
-        bail!(
-            "app container name was invalid and couldn't be used for temp/cache directory"
-        );
-    }
-
-    user_dir.push(suffix);
-    cache_dir.push(suffix);
-    temp_dir.push(suffix);
+    user_dir.push(name);
+    cache_dir.push(name);
+    temp_dir.push(name);
 
     std::fs::create_dir_all(&user_dir).context("creating isolated user dir")?;
     std::fs::create_dir_all(&cache_dir)
@@ -190,15 +259,11 @@ fn setup_user_dirs(
 
     environment.insert(
         "DIRHELPER_USER_DIR_SUFFIX".into(),
-        suffix.to_os_string().into(),
+        name.to_os_string().into(),
     );
     environment.insert("TMPDIR".into(), temp_dir.clone().into());
 
-    command
-        .read_write_paths
-        .extend([user_dir, cache_dir, temp_dir]);
-
-    Ok(())
+    Ok((user_dir, cache_dir, temp_dir))
 }
 
 fn prevent_symlinking_targets(
@@ -226,8 +291,10 @@ fn prevent_symlinking_targets(
         }
     }
 
-    for protect in symlink_protected {
-        sandbox_profile.prevent_symlinking(&protect);
+    for path in symlink_protected {
+        sandbox_profile.push("(prevent-symlinking ");
+        sandbox_profile.push_path(&path);
+        sandbox_profile.push(")\n");
     }
 }
 
@@ -316,12 +383,6 @@ impl SandboxProfile {
         self.profile.push(text);
     }
 
-    fn prevent_symlinking(&mut self, path: &Path) {
-        self.push("(prevent-symlinking ");
-        self.push_path(path);
-        self.push(")\n");
-    }
-
     fn push_path(&mut self, path: &Path) {
         let index =
             self.path_params
@@ -337,32 +398,6 @@ impl SandboxProfile {
         self.profile.push("(param \"PATH_");
         self.profile.push(format!("{index}"));
         self.profile.push("\")");
-    }
-
-    fn allow_read(&mut self, path: &Path) {
-        let Ok(path) = path.canonicalize() else {
-            return;
-        };
-        if path.is_dir() {
-            self.push("(allow-read-only-directory ");
-        } else {
-            self.push("(allow-read-only-file ");
-        }
-        self.push_path(&path);
-        self.push(")\n");
-    }
-
-    fn allow_read_write(&mut self, path: &Path) {
-        let Ok(path) = path.canonicalize() else {
-            return;
-        };
-        if path.is_dir() {
-            self.push("(allow-read-write-directory ");
-        } else {
-            self.push("(allow-read-write-file ");
-        }
-        self.push_path(&path);
-        self.push(")\n");
     }
 
     fn finish(self) -> Result<(CString, RawStringVec)> {
@@ -407,7 +442,7 @@ static BASE_PROFILE: &str = r#"
         "com.apple.app-sandbox.read"
         "com.apple.cfprefsd.read"))))
 (define (apply-write-and-issue-extension path-filter)
-  (allow file-write* file-link path-filter)
+  (allow file-write* file-link network-outbound path-filter)
   (allow file-issue-extension
     (require-all
       path-filter
