@@ -217,11 +217,11 @@ const filterDetails = computed(() => {
 			? [{ label: 'Outcome', value: outcomes.join(', ') || 'All' }]
 			: []),
 		...(selection.query ? [{ label: 'Search', value: selection.query }] : []),
-		...(selection.projects?.length
+		...(selection.project_ids?.length
 			? [
 					{
 						label: 'Projects',
-						value: `${selection.projects.length.toLocaleString('en')} project ${selection.projects.length === 1 ? 'ID' : 'IDs'}`,
+						value: `${selection.project_ids.length.toLocaleString('en')} project ${selection.project_ids.length === 1 ? 'ID' : 'IDs'}`,
 					},
 				]
 			: []),

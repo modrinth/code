@@ -680,7 +680,7 @@ const selection = computed<ModerationQueueSelection>(() => ({
 	scheduled_outcomes: scheduled.value ? scheduledOutcomes.value : [],
 	sort: sort.value,
 	query: searchQuery.value,
-	projects: projectFilter.value.length ? projectFilter.value : undefined,
+	project_ids: projectFilter.value.length ? projectFilter.value : undefined,
 }))
 watch(
 	selection,
@@ -837,7 +837,7 @@ function viewTable(selection: ModerationQueueSelection) {
 		scheduled_outcomes: selection.scheduled_outcomes,
 	}
 	search.value = selection.query ?? ''
-	projectFilter.value = selection.projects ?? []
+	projectFilter.value = selection.project_ids ?? []
 	currentPage.value = 1
 }
 
