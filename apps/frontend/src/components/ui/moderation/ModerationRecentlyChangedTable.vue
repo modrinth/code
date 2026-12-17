@@ -32,6 +32,16 @@
 				:show-label="false"
 				clear-label="Clear"
 			/>
+		</div>
+
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<p v-if="!isPending && !loadError" class="m-0 text-sm text-secondary" aria-live="polite">
+				<template v-if="totalPages > 1">{{ pageRange }}</template>
+				<template v-else>
+					{{ formatNumber.format(totalProjects) }}
+					matching {{ totalProjects === 1 ? 'project' : 'projects' }}
+				</template>
+			</p>
 			<Pagination
 				v-if="totalPages > 1 && !loadError"
 				class="ml-auto"
@@ -42,14 +52,6 @@
 				@switch-page="currentPage = $event"
 			/>
 		</div>
-
-		<p v-if="!isPending && !loadError" class="m-0 text-sm text-secondary" aria-live="polite">
-			<template v-if="totalPages > 1">{{ pageRange }}</template>
-			<template v-else>
-				{{ formatNumber.format(totalProjects) }}
-				matching {{ totalProjects === 1 ? 'project' : 'projects' }}
-			</template>
-		</p>
 
 		<div v-if="isPending" role="status" class="flex justify-center py-12 text-secondary">
 			<LoaderCircleIcon class="size-6 animate-spin" aria-hidden="true" />
@@ -128,7 +130,7 @@
 			v-if="totalPages > 1 && !loadError"
 			class="flex flex-wrap items-center justify-between gap-2"
 		>
-			<p class="m-0 text-sm text-secondary">{{ pageRange }}</p>
+			<p class="m-0 mt-1 text-sm text-secondary">{{ pageRange }}</p>
 			<Pagination
 				class="ml-auto"
 				role="group"
@@ -171,6 +173,7 @@ import dayjs from 'dayjs'
 import { type Component, computed, ref, watch } from 'vue'
 
 import { createRelativeTimeFormatter } from '~/components/project-review/format'
+import { usePrefetchCreatorStats } from '~/composables/creator-project-stats'
 import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
 import { useModerationFilterCategories } from '~/composables/moderation-filter-categories'
 import {
@@ -337,6 +340,12 @@ const projects = computed(() =>
 		...project,
 		reviewer: reviewerOwner(project.changed_by),
 	})),
+)
+
+usePrefetchCreatorStats(
+	computed(() =>
+		projects.value.flatMap(({ ownership }) => (ownership?.kind === 'user' ? [ownership.id] : [])),
+	),
 )
 function reviewerOwner(userId: string | null): ModerationOwner | undefined {
 	const user = userId ? data.value?.users?.[userId] : undefined

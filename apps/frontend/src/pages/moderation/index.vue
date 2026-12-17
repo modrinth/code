@@ -78,6 +78,20 @@
 					:show-label="false"
 					clear-label="Clear"
 				/>
+			</div>
+
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<p
+					v-if="!isPending && !loadError"
+					class="m-0 mt-1 text-sm text-secondary"
+					aria-live="polite"
+				>
+					<template v-if="totalPages > 1">{{ pageRange }}</template>
+					<template v-else>
+						{{ formatNumber.format(totalProjects) }}
+						matching {{ totalProjects === 1 ? 'project' : 'projects' }}
+					</template>
+				</p>
 				<Pagination
 					v-if="totalPages > 1 && !loadError"
 					class="ml-auto"
@@ -88,14 +102,6 @@
 					@switch-page="currentPage = $event"
 				/>
 			</div>
-
-			<p v-if="!isPending && !loadError" class="m-0 text-sm text-secondary" aria-live="polite">
-				<template v-if="totalPages > 1">{{ pageRange }}</template>
-				<template v-else>
-					{{ formatNumber.format(totalProjects) }}
-					matching {{ totalProjects === 1 ? 'project' : 'projects' }}
-				</template>
-			</p>
 
 			<div v-if="isPending" role="status" class="flex justify-center py-12 text-secondary">
 				<LoaderCircleIcon class="size-6 animate-spin" aria-hidden="true" />
@@ -303,6 +309,7 @@ import ModerationQueueModal from '~/components/ui/moderation/ModerationQueueModa
 import ModerationQueueProjectCell from '~/components/ui/moderation/ModerationQueueProjectCell.vue'
 import ModerationRecentlyChangedTable from '~/components/ui/moderation/ModerationRecentlyChangedTable.vue'
 import QueueSummaryModal from '~/components/ui/moderation/QueueSummaryModal.vue'
+import { usePrefetchCreatorStats } from '~/composables/creator-project-stats'
 import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
 import { useModerationFilterCategories } from '~/composables/moderation-filter-categories'
 import {
@@ -616,6 +623,12 @@ const {
 	},
 })
 const projects = computed(() => data.value?.projects ?? [])
+
+usePrefetchCreatorStats(
+	computed(() =>
+		projects.value.flatMap(({ ownership }) => (ownership?.kind === 'user' ? [ownership.id] : [])),
+	),
+)
 const totalProjects = computed(() => data.value?.total ?? 0)
 const totalPages = computed(() => Math.ceil(totalProjects.value / itemsPerPage))
 const pageRange = computed(() => {
