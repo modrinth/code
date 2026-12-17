@@ -86,7 +86,6 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, undefined, {
 	box: 'border-box',
 })
-const sidebarReservedHeight = ref(0)
 </script>
 <template>
 	<Teleport v-if="flags.searchBackground" to="#absolute-background-teleport">
@@ -135,20 +134,12 @@ const sidebarReservedHeight = ref(0)
 		<template #sidebar>
 			<SiteBrowseSidebar
 				v-model:menu-open="filtersMenuOpen"
-				v-model:reserved-height="sidebarReservedHeight"
 				:locked-by="target?.name"
 			>
 				<template #prepend>
 					<AdPlaceholder v-if="!auth.user && !target" />
 				</template>
 			</SiteBrowseSidebar>
-		</template>
-		<template #after>
-			<div
-				aria-hidden="true"
-				class="hidden shrink-0 lg:block"
-				:style="{ height: `${sidebarReservedHeight}px` }"
-			/>
 		</template>
 	</BrowsePageLayout>
 

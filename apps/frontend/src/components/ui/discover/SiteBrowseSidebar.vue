@@ -17,7 +17,6 @@ defineProps<{
 }>()
 
 const menuOpen = defineModel<boolean>('menuOpen', { default: false })
-const reservedHeight = defineModel<number>('reservedHeight', { default: 0 })
 
 const { formatMessage } = useVIntl()
 const filters = injectBrowseFilters()
@@ -40,7 +39,6 @@ const filtersScroller = useTemplateRef('filtersScroller')
 const filtersList = useTemplateRef('filtersList')
 
 const VIEWPORT_GAP = 16
-const RESERVED_HEIGHT_RATIO = 0.25
 
 const isDesktop = useMediaQuery('(min-width: 1024px)')
 const isTallViewport = useMediaQuery('(min-height: 800px)')
@@ -56,15 +54,11 @@ function updateColumnSize() {
 	const aside = columnEl?.parentElement
 	if (!isDesktop.value || !columnEl || !aside || !filtersScroller.value) {
 		columnMaxHeight.value = undefined
-		reservedHeight.value = 0
 		return
 	}
 	const stickyTop = parseFloat(getComputedStyle(columnEl).top) || 0
 	const columnTop = Math.max(aside.getBoundingClientRect().top, stickyTop)
 	columnMaxHeight.value = window.innerHeight - VIEWPORT_GAP - columnTop
-	const naturalHeight = (header.value?.offsetHeight ?? 0) + filtersScroller.value.scrollHeight
-	const stuckHeight = Math.min(naturalHeight, window.innerHeight - VIEWPORT_GAP - stickyTop)
-	reservedHeight.value = Math.round(stuckHeight * RESERVED_HEIGHT_RATIO)
 }
 
 useEventListener('scroll', updateColumnSize, { passive: true })

@@ -99,8 +99,7 @@ const hasLead = computed(() => toggles.value.length > 0 || serverEnvironment.sho
 const groups = computed<SidebarGroup[]>(() => {
 	const sectionGroups = [
 		{ key: 'compatibility', sections: compatibilitySections.value },
-		{ key: 'content', sections: contentSections.value },
-		{ key: 'project', sections: projectSections.value },
+		{ key: 'content', sections: [...contentSections.value, ...projectSections.value] },
 		{ key: 'nested', sections: nestedSections.value },
 	].filter((group) => group.sections.length > 0)
 	const leadsOwnGroup = hasLead.value && compatibilitySections.value.length === 0
