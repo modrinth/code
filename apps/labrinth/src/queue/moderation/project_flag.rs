@@ -194,6 +194,8 @@ pub struct FlagContext {
     /// deleted user.
     pub users: HashMap<ariadne::ids::UserId, FlagUser>,
     pub organization: Option<FlagOrganization>,
+    /// Archive entry paths by project file ID, relative to the archive artifact.
+    pub archives: BTreeMap<String, Vec<String>>,
     pub scanned_files: Vec<ScannedFile>,
     /// Copyright archives containing files identical to project files,
     /// including files nested inside archives.
@@ -1012,6 +1014,7 @@ impl ProjectFlagEngine {
                         members,
                     },
                     organization,
+                    archives: BTreeMap::new(),
                     scanned_files: Vec::new(),
                     copyright_matches: Vec::new(),
                     versions: versions.remove(&id).unwrap_or_default(),
@@ -1286,6 +1289,7 @@ impl ProjectFlagEngine {
             &self.scanner_config.archive_scan,
         )
         .await?;
+        context.archives = scan.archives;
         context.copyright_matches =
             match_copyright_archives(&scan.hashed_files, &self.ro_pool).await?;
         context.scanned_files = scan.scanned_files;
@@ -1334,7 +1338,7 @@ impl ProjectFlagEngine {
                 if scan_error.is_some()
                     && matches!(
                         name.as_str(),
-                        "scanned_files" | "copyright_matches"
+                        "scanned_files" | "copyright_matches" | "archives"
                     )
                 {
                     continue;

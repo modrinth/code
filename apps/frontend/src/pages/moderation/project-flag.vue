@@ -125,6 +125,7 @@
 					:pattern-errors="patternErrors"
 					:decision-questions-errors="decisionQuestionsErrors"
 					:expression="form.expression"
+					:rule="editingRule"
 					:disabled="isSaving"
 				/>
 				<p
@@ -393,6 +394,9 @@ const ruleModal = useTemplateRef<InstanceType<typeof NewModal>>('ruleModal')
 const isEditing = ref(false)
 const editingId = ref<string | null>(null)
 const form = reactive({ name: '', expression: '' })
+const editingRule = computed(() =>
+	editingId.value !== null ? { id: editingId.value, name: form.name } : null,
+)
 const patterns = ref<FileScanPattern[]>([])
 const decisionQuestions = ref<DecisionQuestionEntry[]>([])
 const decisionQuestionsErrors = computed(() => {

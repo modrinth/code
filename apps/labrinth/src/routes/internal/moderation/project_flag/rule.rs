@@ -8,9 +8,9 @@ use xredis::RedisPool;
 
 use crate::auth::get_user_from_headers;
 use crate::database::models::project_flag_item::{
-    DBProjectFlagRunResult, ProjectFlagRunResultFilters,
-    ProjectFlagRunResultSort, ProjectFlagRunResults, ProjectFlagRunRuleResult,
-    ProjectRuleParams,
+    DBProjectFlagRunResult, PersistedProjectFlag, ProjectFlagRuleRef,
+    ProjectFlagRunResultFilters, ProjectFlagRunResultSort,
+    ProjectFlagRunResults, ProjectFlagRunRuleResult, ProjectRuleParams,
 };
 use crate::database::models::{
     DBProject, DBProjectFlagRule, DBProjectFlagRunId,
@@ -369,7 +369,11 @@ pub async fn list_run_results(
         results.total_errors = Some(summary.total_errors);
     }
     for result in &mut results.results {
-        to_public_rule_ids(&mut result.rules, &mut result.error);
+        to_public_rule_ids(
+            &mut result.rules,
+            &mut result.effective_flags,
+            &mut result.error,
+        );
     }
     Ok(web::Json(results))
 }
@@ -377,6 +381,7 @@ pub async fn list_run_results(
 /// Rewrites internal rule IDs in rule errors and result keys to public rule IDs.
 fn to_public_rule_ids(
     rules: &mut BTreeMap<String, ProjectFlagRunRuleResult>,
+    effective_flags: &mut [PersistedProjectFlag],
     error: &mut Option<String>,
 ) {
     if let Some(message) = error.take() {
@@ -396,16 +401,41 @@ fn to_public_rule_ids(
                 .join("\n"),
         );
     }
+    let mut flag_rules = BTreeMap::new();
+    let mut rule_refs = HashMap::new();
     *rules = std::mem::take(rules)
         .into_iter()
-        .map(|(id, rule)| {
-            let public_id = id
-                .parse::<u64>()
+        .map(|(id, mut rule)| {
+            let parsed_id = id.parse::<u64>().ok();
+            let public_id = parsed_id
                 .map(|id| ProjectFlagRuleId(id).to_string())
                 .unwrap_or(id);
+            if let Some(rule_ref) =
+                rule.name.as_ref().zip(parsed_id).map(|(name, id)| {
+                    ProjectFlagRuleRef {
+                        id: ProjectFlagRuleId(id),
+                        name: name.clone(),
+                    }
+                })
+            {
+                rule_refs.insert(rule_ref.id, rule_ref.clone());
+                for flag in &mut rule.result.flags {
+                    flag.rule = Some(rule_ref.clone());
+                    flag_rules.insert(flag.key.clone(), rule_ref.clone());
+                }
+            }
             (public_id, rule)
         })
         .collect();
+    for flag in effective_flags {
+        if let Some(rule) = &mut flag.flag.rule {
+            if let Some(current) = rule_refs.get(&rule.id) {
+                *rule = current.clone();
+            }
+        } else if let Some(rule) = flag_rules.get(&flag.flag.key) {
+            flag.flag.rule = Some(rule.clone());
+        }
+    }
 }
 
 // utoipa's route macro cannot represent QUERY, so register its operation explicitly.
@@ -615,7 +645,11 @@ pub async fn get_run_json(
     let mut results =
         results.internal_context("exporting project flag run results")?;
     for result in &mut results {
-        to_public_rule_ids(&mut result.rules, &mut result.error);
+        to_public_rule_ids(
+            &mut result.rules,
+            &mut result.effective_flags,
+            &mut result.error,
+        );
     }
     Ok(web::Json(ProjectFlagRunExport {
         run: response,
@@ -875,6 +909,9 @@ pub struct EvalRule {
     pub project_ids: Vec<ProjectId>,
     #[validate(nested)]
     pub params: ProjectRuleParams,
+    /// Identity attributed to evaluated flags, when testing a saved rule.
+    #[serde(default)]
+    pub rule: Option<ProjectFlagRuleRef>,
 }
 
 #[utoipa::path(
@@ -911,21 +948,23 @@ pub async fn eval_rule(
     body.params
         .validate_decision_questions()
         .map_err(ApiError::Request)?;
-    let body = body.into_inner();
+    let EvalRule {
+        project_ids,
+        params,
+        rule,
+    } = body.into_inner();
     let engine = engine
         .with_module_snapshot()
         .await
         .internal_context("loading project flag module snapshot")?;
     let compile_engine = engine.clone();
-    let call = tokio::task::spawn_blocking(move || {
-        compile_engine.make_call(&body.params)
-    })
-    .await
-    .internal_context("joining project flag compilation")?
-    .request_context("compiling project flag expression")?;
+    let call =
+        tokio::task::spawn_blocking(move || compile_engine.make_call(&params))
+            .await
+            .internal_context("joining project flag compilation")?
+            .request_context("compiling project flag expression")?;
     let mut seen = HashSet::new();
-    let project_ids = body
-        .project_ids
+    let project_ids = project_ids
         .into_iter()
         .filter(|id| seen.insert(*id))
         .collect::<Vec<_>>();
@@ -966,6 +1005,7 @@ pub async fn eval_rule(
             let engine = &engine;
             let ro_pool = &***ro_pool;
             let redis = &redis;
+            let rule = &rule;
             async move {
                 let evaluation = async {
                     DBProject::get_id(project_id.into(), ro_pool, redis)
@@ -981,12 +1021,19 @@ pub async fn eval_rule(
                 }
                 .await;
                 match evaluation {
-                    Ok(evaluation) => ProjectFlagEvaluationResult {
-                        project_id,
-                        evaluation,
-                        error: None,
-                        ai_scan_error,
-                    },
+                    Ok(mut evaluation) => {
+                        if let Some(rule) = rule {
+                            for flag in &mut evaluation.flags {
+                                flag.rule = Some(rule.clone());
+                            }
+                        }
+                        ProjectFlagEvaluationResult {
+                            project_id,
+                            evaluation,
+                            error: None,
+                            ai_scan_error,
+                        }
+                    }
                     Err(error) => ProjectFlagEvaluationResult {
                         project_id,
                         evaluation: ProjectFlagEvaluation {

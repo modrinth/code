@@ -76,6 +76,8 @@ export interface CreateProjectFlagRuleRequest {
 export interface EvalProjectFlagRuleRequest {
 	project_ids: string[]
 	params: CreateProjectFlagRuleRequest['params']
+	/** Identity attributed to evaluated flags, when testing a saved rule. */
+	rule?: ProjectFlagRuleRef
 }
 
 export type ProjectFlagRuleSchemaResponse = Record<string, ProjectFlagValue>

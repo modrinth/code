@@ -17,6 +17,7 @@ use crate::database::models::ids::{
 };
 use crate::env::{ArchiveScan, ENV};
 use crate::file_hosting::{FileHost, FileHostPublicity};
+use crate::models::ids::FileId;
 
 use crate::database::models::project_flag_item::PatternName;
 
@@ -43,6 +44,8 @@ pub(crate) struct ProjectFileScan {
     /// Text files, with the patterns found in each.
     pub scanned_files: Vec<ScannedFile>,
     pub hashed_files: Vec<HashedFile>,
+    /// Archive entry paths by file ID, relative to the artifact.
+    pub archives: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Default)]
@@ -117,6 +120,7 @@ pub(super) async fn scan_project_files(
 ) -> Result<ProjectFileScan> {
     let mut scanned_files = Vec::new();
     let mut hashed_files = Vec::new();
+    let mut archives = BTreeMap::new();
     let mut budget = Budget::default();
     let patterns = Arc::new(patterns.clone());
     for file in files {
@@ -173,6 +177,8 @@ pub(super) async fn scan_project_files(
             })?;
         budget.consume(data.len() as u64, config)?;
         let path = format!("{}/{}", file.version_id.0, file.filename);
+        let archive = is_archive(&data, &path);
+        let archive_prefix = format!("{path}!/");
         let patterns = Arc::clone(&patterns);
         let config = config.clone();
         let (artifact_leaves, artifact_hashes, next_budget) =
@@ -195,6 +201,12 @@ pub(super) async fn scan_project_files(
             .await
             .context("joining project file content scan")??;
         budget = next_budget;
+        if archive {
+            archives.insert(
+                FileId::from(file.file_id).to_string(),
+                archive_entry_paths(&archive_prefix, &artifact_hashes),
+            );
+        }
         hashed_files.extend(artifact_hashes.into_iter().map(
             |(file_path, sha512)| HashedFile {
                 version_id: file.version_id,
@@ -216,7 +228,23 @@ pub(super) async fn scan_project_files(
     Ok(ProjectFileScan {
         scanned_files,
         hashed_files,
+        archives,
     })
+}
+
+fn archive_entry_paths(
+    archive_prefix: &str,
+    hashes: &[HashedLeaf],
+) -> Vec<String> {
+    let mut entries = hashes
+        .iter()
+        .filter_map(|(path, _)| {
+            path.strip_prefix(archive_prefix).map(str::to_owned)
+        })
+        .collect::<Vec<_>>();
+    entries.sort_unstable();
+    entries.dedup();
+    entries
 }
 
 /// Finds copyright archives containing files with the same SHA-512 digest as
@@ -474,4 +502,27 @@ fn scan_contents(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::archive_entry_paths;
+
+    #[test]
+    fn archive_entries_are_relative_to_the_archive() {
+        let hashes = vec![
+            ("AABB/example.jar".to_owned(), [0; 64]),
+            ("AABB/example.jar!/a/b/c.txt".to_owned(), [0; 64]),
+            ("AABB/example.jar!/inner.zip".to_owned(), [0; 64]),
+            ("AABB/example.jar!/inner.zip!/d.bin".to_owned(), [0; 64]),
+        ];
+        assert_eq!(
+            archive_entry_paths("AABB/example.jar!/", &hashes),
+            vec![
+                "a/b/c.txt".to_owned(),
+                "inner.zip".to_owned(),
+                "inner.zip!/d.bin".to_owned(),
+            ]
+        );
+    }
 }

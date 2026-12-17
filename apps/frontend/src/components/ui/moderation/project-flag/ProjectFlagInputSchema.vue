@@ -50,8 +50,8 @@
 			</div>
 			<p :id="contextHelpId" class="m-0 text-sm text-secondary">
 				Enter a base62 project ID, not a slug. This loads the project's current context without
-				running rules or inference. No files are scanned, so scanned_files and copyright_matches are
-				empty. Project link_urls maps platform keys to objects containing platform, donation, and
+				running rules or inference. No files are scanned, so scanned_files, archives, and
+				copyright_matches are empty. Project link_urls maps platform keys to objects containing platform, donation, and
 				url. Decision questions independently select title, summary, description, links, slug,
 				license (ID, name, URL), categories, additional categories, gallery titles, gallery
 				descriptions, version names, version numbers, version changelogs, version filenames, typed
