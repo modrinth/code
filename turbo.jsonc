@@ -1,6 +1,7 @@
 {
 	"$schema": "./node_modules/turbo/schema.json",
 	"concurrency": "100%",
+	"noUpdateNotifier": true,
 	"futureFlags": {
 		"experimentalCargoWorkspaces": true,
 		"experimentalTaskCommand": true
