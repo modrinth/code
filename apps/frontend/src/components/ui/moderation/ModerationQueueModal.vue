@@ -144,7 +144,14 @@
 					</Button>
 				</div>
 			</div>
-			<div v-else class="flex items-center justify-end gap-3">
+			<div v-else class="flex items-center justify-end gap-2">
+				<Button
+					type="outlined"
+					:disabled="busy || !idInput?.projectIds.length"
+					@click="viewProjects"
+				>
+					View table
+				</Button>
 				<Button
 					type="colored"
 					color="brand"
@@ -202,6 +209,7 @@ const props = defineProps<{
 const emit = defineEmits<{
 	startIds: [ids: string[], skipProcessedIds: boolean, temporary: boolean]
 	view: [selection: ModerationQueueSelection]
+	viewProjects: [projects: string[]]
 	start: [selection: ModerationQueueSelection, temporary: boolean]
 }>()
 
@@ -304,6 +312,12 @@ function toggleProjectType(type: string) {
 	draft.value.project_types = draft.value.project_types.includes(type)
 		? draft.value.project_types.filter((selected) => selected !== type)
 		: [...draft.value.project_types, type]
+}
+
+function viewProjects() {
+	if (!idInput.value?.projectIds.length) return
+	emit('viewProjects', idInput.value.projectIds)
+	modal.value?.hide()
 }
 
 function startIds() {

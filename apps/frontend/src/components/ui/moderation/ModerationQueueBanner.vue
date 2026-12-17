@@ -69,9 +69,7 @@
 								{{ queue.total === 1 ? 'project ID' : 'project IDs' }} included
 							</span>
 							<div class="mt-3 flex flex-wrap gap-2">
-								<Button v-if="queue.selection" ref="tableAction" size="sm" @click="viewInTable">
-									View in table
-								</Button>
+								<Button ref="tableAction" size="sm" @click="viewInTable"> View in table </Button>
 								<Button
 									ref="clearAction"
 									type="quiet"
@@ -148,6 +146,7 @@ const emit = defineEmits<{
 	clear: []
 	resume: []
 	view: [selection: ModerationQueueSelection]
+	viewProjects: [projects: string[]]
 }>()
 const detailsId = useId()
 const detailsMenu = useTemplateRef<InstanceType<typeof FloatingMenu>>('detailsMenu')
@@ -180,8 +179,8 @@ function closeDetails() {
 }
 
 function viewInTable() {
-	if (!props.queue.selection) return
-	emit('view', props.queue.selection)
+	if (props.queue.selection) emit('view', props.queue.selection)
+	else emit('viewProjects', props.queue.projectOrder)
 	closeDetails()
 }
 
@@ -218,6 +217,14 @@ const filterDetails = computed(() => {
 			? [{ label: 'Outcome', value: outcomes.join(', ') || 'All' }]
 			: []),
 		...(selection.query ? [{ label: 'Search', value: selection.query }] : []),
+		...(selection.projects?.length
+			? [
+					{
+						label: 'Projects',
+						value: `${selection.projects.length.toLocaleString('en')} project ${selection.projects.length === 1 ? 'ID' : 'IDs'}`,
+					},
+				]
+			: []),
 		{ label: 'Project type', value: projectTypes.join(', ') || 'All' },
 		{ label: 'Submission', value: submissions.join(', ') || 'All' },
 		{ label: 'Review flags', value: selection.project_flags.join(', ') || 'All' },

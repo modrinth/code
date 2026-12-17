@@ -18,6 +18,7 @@
 			@clear="clearQueue"
 			@resume="resumeQueue"
 			@view="viewTable"
+			@view-projects="viewProjects"
 		/>
 
 		<ModerationQueueModal
@@ -32,6 +33,7 @@
 			"
 			@start-ids="startModeratingByIds"
 			@view="viewTable"
+			@view-projects="viewProjects"
 			@start="(selection, temporary) => startFilteredQueue(selection, undefined, temporary)"
 		/>
 		<CancelScheduledOutcomeModal ref="cancelModal" />
@@ -100,6 +102,15 @@
 					:show-label="false"
 					clear-label="Clear"
 				/>
+				<Button
+					v-if="projectFilter.length"
+					v-tooltip="'Show every project again'"
+					@click="projectFilter = []"
+				>
+					{{ formatNumber.format(projectFilter.length) }}
+					{{ projectFilter.length === 1 ? 'project ID' : 'project IDs' }}
+					<XIcon aria-hidden="true" />
+				</Button>
 			</div>
 
 			<div class="flex flex-wrap items-center justify-between gap-2">
@@ -259,6 +270,9 @@
 							<p class="m-0">Couldn’t load projects.</p>
 							<Button @click="refetch()">Retry</Button>
 						</div>
+						<template v-else-if="projectFilter.length">
+							None of these project IDs match this queue and filters.
+						</template>
 						<template v-else-if="searchQuery">No projects match this search and filters.</template>
 						<template v-else>No projects match this queue and filters.</template>
 					</div>
@@ -300,6 +314,7 @@ import {
 	SpinnerIcon,
 	TimerOffIcon,
 	XCircleIcon,
+	XIcon,
 } from '@modrinth/assets'
 import { moderationSettings } from '@modrinth/moderation'
 import {
@@ -464,6 +479,8 @@ const linkedView = parseModerationView(linkedValues('view')[0])
 const search = ref(linkedValues('q')[0] ?? '')
 const debouncedSearch = refDebounced(search, 300)
 const searchQuery = computed(() => debouncedSearch.value.trim() || undefined)
+/** Project IDs or slugs the table is limited to, from a project ID queue. Not saved or linked. */
+const projectFilter = ref<string[]>([])
 
 const defaultRecentFilters = defaultRecentlyChangedFilters()
 const recentFilters = useLocalStorage<RecentlyChangedFilters>(
@@ -663,6 +680,7 @@ const selection = computed<ModerationQueueSelection>(() => ({
 	scheduled_outcomes: scheduled.value ? scheduledOutcomes.value : [],
 	sort: sort.value,
 	query: searchQuery.value,
+	projects: projectFilter.value.length ? projectFilter.value : undefined,
 }))
 watch(
 	selection,
@@ -819,6 +837,20 @@ function viewTable(selection: ModerationQueueSelection) {
 		scheduled_outcomes: selection.scheduled_outcomes,
 	}
 	search.value = selection.query ?? ''
+	projectFilter.value = selection.projects ?? []
+	currentPage.value = 1
+}
+
+/** Shows the given projects in the In review table, clearing the filters and search that could hide them. */
+function viewProjects(projects: string[]) {
+	preferences.value = {
+		queue: 'in_review',
+		sorts: preferences.value.sorts,
+		filters: defaultModerationQueueFilters(),
+		scheduled_outcomes: scheduledOutcomes.value,
+	}
+	search.value = ''
+	projectFilter.value = [...new Set(projects)]
 	currentPage.value = 1
 }
 

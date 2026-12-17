@@ -168,6 +168,8 @@ export type ModerationQueueSelection = ModerationQueueFilters & {
 	scheduled_outcomes: ScheduledOutcome[]
 	sort: QueueSort
 	query?: string
+	/** Project IDs or slugs to limit the queue to; none includes every project. */
+	projects?: string[]
 }
 
 export function moderationQueueRequest(
@@ -176,6 +178,7 @@ export function moderationQueueRequest(
 	return {
 		...moderationFilterRequest(selection),
 		query: selection.query || undefined,
+		projects: selection.projects?.length ? selection.projects : undefined,
 		queue:
 			selection.queue_kind === 'scheduled'
 				? { kind: 'scheduled', outcomes: selection.scheduled_outcomes }
@@ -286,6 +289,7 @@ export function parseModerationQueueSelection(
 	const parsed = parseModerationView(saved.queue_kind)
 	if (!parsed || parsed.view === 'recently_changed') return undefined
 	const query = typeof saved.query === 'string' ? saved.query.trim() : ''
+	const projects = [...new Set(stringList(saved.projects))]
 	return {
 		...parseModerationQueueFilters(saved),
 		queue_kind: parsed.view,
@@ -295,6 +299,7 @@ export function parseModerationQueueSelection(
 				: [],
 		sort: parseQueueSort(parsed.view, saved.sort, saved.order),
 		query: query || undefined,
+		projects: projects.length ? projects : undefined,
 	}
 }
 

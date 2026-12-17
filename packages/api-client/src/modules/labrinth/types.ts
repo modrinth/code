@@ -2831,6 +2831,8 @@ export namespace Labrinth {
 				project_flags?: string[]
 				/** Defaults to `including`. */
 				tech_review?: TechReviewFilter
+				/** Only these projects, by ID or slug; empty includes every project. */
+				projects?: string[]
 			}
 
 			export type QueueRequest = ModerationProjectFilters & {
