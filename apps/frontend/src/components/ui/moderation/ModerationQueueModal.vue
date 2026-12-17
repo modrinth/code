@@ -100,6 +100,7 @@
 					:options="sortOptions"
 					:disabled="busy"
 					aria-label="Review order"
+					:max-height="480"
 					listbox
 				/>
 			</fieldset>

@@ -60,12 +60,27 @@
 					clearable
 					wrapper-class="w-72"
 				/>
-				<div role="group" aria-label="Sort order">
-					<Combobox v-model="sort" :options="sortOptions" listbox>
+				<div role="group" aria-label="Sort order" class="flex items-center gap-2">
+					<Combobox
+						v-model="sortField"
+						:options="sortFieldOptions"
+						dropdown-min-width="12rem"
+						aria-label="Sort by"
+						listbox
+					>
 						<template #prefix>
 							<ArrowUpDownIcon class="size-5 shrink-0" aria-hidden="true" />
 						</template>
 					</Combobox>
+					<IconButton
+						v-tooltip="sortDirectionLabel"
+						:label="`${sortDirectionLabel}. Click to reverse.`"
+						:circular="false"
+						@click="toggleSortDirection"
+					>
+						<SortAscIcon v-if="sortDirection === 'asc'" class="!text-contrast" aria-hidden="true" />
+						<SortDescIcon v-else class="!text-contrast" aria-hidden="true" />
+					</IconButton>
 				</div>
 				<div role="group" aria-label="Tech review">
 					<Combobox
@@ -80,6 +95,7 @@
 				<DropdownFilterBar
 					v-model="toolbarFilters"
 					:categories="filterCategories"
+					checkbox-position="right"
 					add-label="Filters"
 					:show-label="false"
 					clear-label="Clear"
@@ -279,6 +295,8 @@ import {
 	ScaleIcon,
 	SearchIcon,
 	ServerIcon,
+	SortAscIcon,
+	SortDescIcon,
 	SpinnerIcon,
 	TimerOffIcon,
 	XCircleIcon,
@@ -328,8 +346,10 @@ import {
 import {
 	defaultModerationQueueFilters,
 	defaultQueueSort,
+	defaultQueueSortDirection,
 	defaultRecentlyChangedFilters,
 	defaultTechReview,
+	joinQueueSort,
 	moderationChangeSources,
 	type ModerationQueueFilters,
 	type ModerationQueueKind,
@@ -343,10 +363,13 @@ import {
 	parseModerationView,
 	parseQueueSort,
 	parseRecentlyChangedFilters,
-	queueSortOptions,
+	queueSortDirectionLabel,
+	type QueueSortField,
+	queueSortFieldOptions,
 	type RecentlyChangedFilters,
 	recentlyChangedWithinDays,
 	scheduledOutcomeOptions,
+	splitQueueSort,
 	techReviewShortLabel,
 	tickedValues,
 } from '~/helpers/moderation-queue'
@@ -360,8 +383,10 @@ type QueueOrder = Labrinth.Moderation.Internal.QueueOrder
 type QueuePreferences = {
 	/** May hold a view saved before the scheduled queues were merged; read it with {@link parseModerationView}. */
 	queue: string
-	/** Unset uses the queue's default sort. */
-	sort?: QueueSort
+	/** Each queue's sort; a queue without one uses its default. */
+	sorts?: Partial<Record<ModerationQueueKind, QueueSort>>
+	/** The sort both queues shared before `sorts` replaced it. */
+	sort?: unknown
 	/** The sort saved before `sort` replaced it. */
 	order?: unknown
 	filters: ModerationQueueFilters
@@ -459,7 +484,14 @@ function applyLinkedState() {
 	}
 	preferences.value = {
 		queue: linkedView.view,
-		sort: parseQueueSort(linkedView.view, linkedValues('sort')[0], linkedValues('order')[0]),
+		sorts: {
+			...preferences.value.sorts,
+			[linkedView.view]: parseQueueSort(
+				linkedView.view,
+				linkedValues('sort')[0],
+				linkedValues('order')[0],
+			),
+		},
 		filters: linkedQueueFilters(),
 		scheduled_outcomes:
 			linkedView.outcomes ?? tickedValues(scheduledOutcomeOptions, linkedValues('outcome')),
@@ -497,6 +529,7 @@ function linkedRecentFilters(): RecentlyChangedFilters {
 			: sources.length
 				? tickedValues(moderationChangeSources, sources)
 				: defaultRecentFilters.sources,
+		reviewers: [...new Set(linkedValues('reviewer'))],
 		changed_within:
 			recentlyChangedWithinDays.find((option) => option === days) ??
 			defaultRecentFilters.changed_within,
@@ -520,13 +553,33 @@ const scheduledOutcomes = computed(() => {
 const modpacksOnly = computed(
 	() => filters.value.project_types.length === 1 && filters.value.project_types[0] === 'modpack',
 )
-const sortOptions = computed(() => queueSortOptions(queueKind.value))
+const sortFieldOptions = computed(() => queueSortFieldOptions(queueKind.value))
 const sort = computed({
-	get: () => parseQueueSort(queueKind.value, preferences.value.sort, preferences.value.order),
+	get: () =>
+		parseQueueSort(
+			queueKind.value,
+			preferences.value.sorts?.[queueKind.value] ?? preferences.value.sort,
+			preferences.value.order,
+		),
 	set: (sort: QueueSort) => {
-		preferences.value = { ...preferences.value, sort }
+		preferences.value = {
+			...preferences.value,
+			sorts: { ...preferences.value.sorts, [queueKind.value]: sort },
+		}
 	},
 })
+const sortField = computed({
+	get: () => splitQueueSort(sort.value).field,
+	set: (field: QueueSortField) => {
+		sort.value = joinQueueSort(field, defaultQueueSortDirection(field))
+	},
+})
+const sortDirection = computed(() => splitQueueSort(sort.value).direction)
+const sortDirectionLabel = computed(() => queueSortDirectionLabel(sort.value))
+
+function toggleSortDirection() {
+	sort.value = joinQueueSort(sortField.value, sortDirection.value === 'asc' ? 'desc' : 'asc')
+}
 const toolbarFilters = computed<Record<string, string[]>>({
 	get: () => ({
 		...(scheduled.value ? { scheduled_outcomes: scheduledOutcomes.value } : {}),
@@ -571,12 +624,13 @@ const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
 
 const linkQuery = computed(() => {
 	if (recent.value) {
-		const { outcomes, sources, changed_within, order } = recentFilters.value
+		const { outcomes, sources, reviewers, changed_within, order } = recentFilters.value
 		return {
 			view: view.value,
 			q: searchQuery.value,
 			...queueFilterLink(recentFilters.value),
 			outcome: outcomes,
+			reviewer: reviewers,
 			source:
 				sources.join() === defaultRecentFilters.sources.join()
 					? undefined
@@ -702,7 +756,7 @@ const columns = computed<TableColumn[]>(() => [
 		: []),
 	{
 		key: 'date',
-		label: scheduled.value ? 'Applies' : 'Queued',
+		label: scheduled.value ? 'Scheduled' : 'Queued',
 		width: scheduled.value ? '6rem' : '11rem',
 		headerClass: 'pl-4',
 		cellClass: 'whitespace-nowrap pl-4',
@@ -742,13 +796,16 @@ watch([totalPages, isFetching], ([pages, loading]) => {
 })
 
 function applyFilters(filters: ModerationQueueFilters) {
-	preferences.value = { ...preferences.value, filters, sort: sort.value }
+	preferences.value = { ...preferences.value, filters }
 }
 
 function switchQueue(queue: ModerationView) {
 	if (queue === view.value) return
 	preferences.value = {
 		queue,
+		sorts: preferences.value.sorts,
+		sort: preferences.value.sort,
+		order: preferences.value.order,
 		filters: filters.value,
 		scheduled_outcomes: scheduledOutcomes.value,
 	}
@@ -757,7 +814,7 @@ function switchQueue(queue: ModerationView) {
 function viewTable(selection: ModerationQueueSelection) {
 	preferences.value = {
 		queue: selection.queue_kind,
-		sort: selection.sort,
+		sorts: { ...preferences.value.sorts, [selection.queue_kind]: selection.sort },
 		filters: parseModerationQueueFilters(selection),
 		scheduled_outcomes: selection.scheduled_outcomes,
 	}

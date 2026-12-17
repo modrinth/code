@@ -189,8 +189,8 @@ export function queueSortOptions(kind: ModerationQueueKind) {
 	const options: { value: QueueSort; label: string }[] = [
 		...(scheduled
 			? ([
-					{ value: 'scheduled_for_asc', label: 'Applies first' },
-					{ value: 'scheduled_for_desc', label: 'Applies last' },
+					{ value: 'scheduled_for_asc', label: 'Soonest scheduled' },
+					{ value: 'scheduled_for_desc', label: 'Latest scheduled' },
 				] as const)
 			: []),
 		{ value: 'queued_asc', label: scheduled ? 'Oldest submitted' : 'Oldest first' },
@@ -203,8 +203,54 @@ export function queueSortOptions(kind: ModerationQueueKind) {
 	return options
 }
 
+export type QueueSortField = 'scheduled_for' | 'queued' | 'first_submitted' | 'flags'
+export type QueueSortDirection = 'asc' | 'desc'
+
+/** The fields a queue can be sorted by; the direction is picked separately. */
+export function queueSortFieldOptions(kind: ModerationQueueKind) {
+	const options: { value: QueueSortField; label: string }[] = [
+		...(kind === 'scheduled' ? ([{ value: 'scheduled_for', label: 'Scheduled' }] as const) : []),
+		{ value: 'queued', label: 'Submitted' },
+		{ value: 'first_submitted', label: 'First submitted' },
+		{ value: 'flags', label: 'Flags' },
+	]
+	return options
+}
+
+const queueSortDirectionLabels: Record<QueueSortField, Record<QueueSortDirection, string>> = {
+	scheduled_for: { asc: 'Soonest first', desc: 'Latest first' },
+	queued: { asc: 'Oldest first', desc: 'Newest first' },
+	first_submitted: { asc: 'Oldest first', desc: 'Newest first' },
+	flags: { asc: 'Fewest first', desc: 'Most first' },
+}
+
+export function splitQueueSort(sort: QueueSort): {
+	field: QueueSortField
+	direction: QueueSortDirection
+} {
+	const separator = sort.lastIndexOf('_')
+	return {
+		field: sort.slice(0, separator) as QueueSortField,
+		direction: sort.slice(separator + 1) as QueueSortDirection,
+	}
+}
+
+export function joinQueueSort(field: QueueSortField, direction: QueueSortDirection): QueueSort {
+	return `${field}_${direction}`
+}
+
+export function queueSortDirectionLabel(sort: QueueSort) {
+	const { field, direction } = splitQueueSort(sort)
+	return queueSortDirectionLabels[field][direction]
+}
+
+/** The direction a field starts in when picked: flags sort most first, times oldest or soonest first. */
+export function defaultQueueSortDirection(field: QueueSortField): QueueSortDirection {
+	return field === 'flags' ? 'desc' : 'asc'
+}
+
 export function defaultQueueSort(kind: ModerationQueueKind): QueueSort {
-	return kind === 'scheduled' ? 'scheduled_for_asc' : 'queued_asc'
+	return kind === 'scheduled' ? 'scheduled_for_asc' : 'first_submitted_asc'
 }
 
 /**
@@ -259,6 +305,8 @@ export type RecentlyChangedFilters = ModerationQueueFilters & {
 	outcomes: Labrinth.Moderation.Internal.ReviewOutcome[]
 	/** Ticked review types; none or both select every change. */
 	sources: Labrinth.Moderation.Internal.ChangeSource[]
+	/** IDs of the moderators whose changes to include; none selects every change. */
+	reviewers: string[]
 	changed_within: (typeof recentlyChangedWithinDays)[number]
 	order: Labrinth.Moderation.Internal.QueueOrder
 }
@@ -268,6 +316,7 @@ export function defaultRecentlyChangedFilters(): RecentlyChangedFilters {
 		...defaultModerationQueueFilters(),
 		outcomes: [],
 		sources: ['auto'],
+		reviewers: [],
 		changed_within: 3,
 		order: 'newest_first',
 	}
@@ -284,7 +333,7 @@ export function parseRecentlyChangedFilters(raw: string): RecentlyChangedFilters
 	} catch {
 		return defaults
 	}
-	const { outcomes, sources, changed_within, order } = saved
+	const { outcomes, sources, reviewers, changed_within, order } = saved
 	return {
 		...parseModerationQueueFilters(saved),
 		outcomes: Array.isArray(outcomes)
@@ -293,6 +342,7 @@ export function parseRecentlyChangedFilters(raw: string): RecentlyChangedFilters
 		sources: Array.isArray(sources)
 			? tickedValues(moderationChangeSources, sources)
 			: defaults.sources,
+		reviewers: [...new Set(stringList(reviewers))],
 		changed_within:
 			recentlyChangedWithinDays.find((days) => days === changed_within) ?? defaults.changed_within,
 		order: order === 'oldest_first' || order === 'newest_first' ? order : defaults.order,

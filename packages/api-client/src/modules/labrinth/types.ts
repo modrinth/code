@@ -2865,6 +2865,8 @@ export namespace Labrinth {
 				outcome?: ReviewOutcome
 				/** Only changes at or after this time; defaults to 3 days ago. */
 				changed_since?: string
+				/** Only changes made by these moderators; empty includes every change. */
+				changed_by?: string[]
 				/** Sorted by change time; defaults to newest first. */
 				order?: QueueOrder
 				/** Number of projects to return; defaults to 100. Zero returns every matching project. */
@@ -2884,7 +2886,10 @@ export namespace Labrinth {
 			export type RecentlyChangedResponse = {
 				total: number
 				projects: RecentlyChangedProject[]
-				/** Users referenced by `changed_by`, keyed by user ID. */
+				/**
+				 * Every moderator who made a project's latest review change since `changed_since`,
+				 * keyed by user ID, whatever the other filters. Covers every `changed_by` in `projects`.
+				 */
 				users: Record<string, Users.v3.User>
 			}
 

@@ -11,13 +11,15 @@
 				clearable
 				wrapper-class="w-72"
 			/>
-			<div role="group" aria-label="Sort order">
-				<Combobox v-model="order" :options="orderOptions" listbox>
-					<template #prefix>
-						<ArrowUpDownIcon class="size-5 shrink-0" aria-hidden="true" />
-					</template>
-				</Combobox>
-			</div>
+			<IconButton
+				v-tooltip="orderLabel"
+				:label="`${orderLabel}. Click to reverse.`"
+				:circular="false"
+				@click="order = order === 'newest_first' ? 'oldest_first' : 'newest_first'"
+			>
+				<SortDescIcon v-if="order === 'newest_first'" class="!text-contrast" aria-hidden="true" />
+				<SortAscIcon v-else class="!text-contrast" aria-hidden="true" />
+			</IconButton>
 			<div role="group" aria-label="Reviewed within">
 				<Combobox v-model="changedWithin" :options="changedWithinOptions" listbox>
 					<template #prefix>
@@ -38,10 +40,30 @@
 			<DropdownFilterBar
 				v-model="toolbarFilters"
 				:categories="filterCategories"
+				checkbox-position="right"
 				add-label="Filters"
 				:show-label="false"
 				clear-label="Clear"
-			/>
+			>
+				<template #option="{ category, option, selected }">
+					<span class="flex min-w-0 items-center gap-2">
+						<Avatar
+							v-if="category.key === 'reviewer'"
+							:src="knownReviewers[option.value]?.avatar_url"
+							size="1.5rem"
+							circle
+							no-shadow
+							class="shrink-0"
+						/>
+						<span
+							class="min-w-0 truncate font-semibold leading-tight"
+							:class="selected ? 'text-contrast' : 'text-primary'"
+						>
+							{{ option.label }}
+						</span>
+					</span>
+				</template>
+			</DropdownFilterBar>
 		</div>
 
 		<div class="flex flex-wrap items-center justify-between gap-2">
@@ -159,17 +181,19 @@
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
 import {
-	ArrowUpDownIcon,
 	CalendarIcon,
 	CheckCircleIcon,
 	EyeOffIcon,
 	LoaderCircleIcon,
 	ScaleIcon,
 	SearchIcon,
+	SortAscIcon,
+	SortDescIcon,
 	UpdatedIcon,
 	XCircleIcon,
 } from '@modrinth/assets'
 import {
+	Avatar,
 	Button,
 	ButtonLink,
 	Combobox,
@@ -177,6 +201,7 @@ import {
 	CopyLinkButton,
 	DropdownFilterBar,
 	type DropdownFilterBarCategory,
+	IconButton,
 	injectModrinthClient,
 	Input,
 	Pagination,
@@ -255,10 +280,6 @@ const changedWithinOptions = recentlyChangedWithinDays.map((days) => ({
 	value: days,
 	label: changedWithinLabels[days],
 }))
-const orderOptions: { value: QueueOrder; label: string }[] = [
-	{ value: 'newest_first', label: 'Newest first' },
-	{ value: 'oldest_first', label: 'Oldest first' },
-]
 const filters = defineModel<RecentlyChangedFilters>('filters', { required: true })
 const search = defineModel<string>('search', { required: true })
 const debouncedSearch = refDebounced(search, 300)
@@ -267,8 +288,19 @@ const queueFilterCategories = useModerationFilterCategories(() => filters.value.
 const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
 	{ key: 'outcome', label: 'Outcome', options: [...moderationReviewOutcomes] },
 	{ key: 'source', label: 'Review type', options: [...moderationChangeSources] },
+	{
+		key: 'reviewer',
+		label: 'Reviewer',
+		options: reviewerOptions.value,
+		searchable: true,
+		searchPlaceholder: 'Search reviewers',
+		emptyOptionsLabel: 'No manual reviews in this range.',
+	},
 	...queueFilterCategories.value,
 ])
+const orderLabel = computed(() =>
+	order.value === 'newest_first' ? 'Newest first' : 'Oldest first',
+)
 const order = computed({
 	get: () => filters.value.order,
 	set: (order: QueueOrder) => {
@@ -292,10 +324,21 @@ const changedWithin = computed({
 
 const toolbarFilters = computed<Record<string, string[]>>({
 	get: () => {
-		const { outcomes, sources, project_types, submission_kinds, project_flags } = filters.value
-		return { outcome: outcomes, source: sources, project_types, submission_kinds, project_flags }
+		const { outcomes, sources, reviewers, project_types, submission_kinds, project_flags } =
+			filters.value
+		return {
+			outcome: outcomes,
+			source: sources,
+			reviewer: reviewers,
+			project_types,
+			submission_kinds,
+			project_flags,
+		}
 	},
 	set: (values) => {
+		const reviewers = [...new Set(values.reviewer ?? [])]
+		const sources = tickedValues(moderationChangeSources, values.source)
+		const addedReviewer = reviewers.some((id) => !filters.value.reviewers.includes(id))
 		filters.value = {
 			...filters.value,
 			...parseModerationQueueFilters(values),
@@ -304,10 +347,16 @@ const toolbarFilters = computed<Record<string, string[]>>({
 				tickedValues(moderationReviewOutcomes, values.outcome),
 				filters.value.outcomes,
 			),
-			sources: tickedValues(moderationChangeSources, values.source),
+			sources: addedReviewer && excludesManual(sources) ? ['manual'] : sources,
+			reviewers,
 		}
 	},
 })
+
+/** Automatic changes have no reviewer, so picking one switches an automatic-only review type to manual. */
+function excludesManual(sources: RecentlyChangedFilters['sources']) {
+	return sources.length === 1 && sources[0] === 'auto'
+}
 
 /** Keeps the filter single-valued, as the API takes one outcome: a new tick replaces the old one. */
 function latestTicked<T>(ticked: T[], previous: readonly T[]): T[] {
@@ -324,6 +373,7 @@ const selection = computed<Labrinth.Moderation.Internal.RecentlyChangedRequest>(
 	query: searchQuery.value,
 	outcome: filters.value.outcomes[0],
 	source: singleTicked(filters.value.sources),
+	changed_by: filters.value.reviewers.length ? filters.value.reviewers : undefined,
 	changed_since: dayjs()
 		.subtract(filters.value.changed_within, 'day')
 		.startOf('minute')
@@ -368,6 +418,26 @@ usePrefetchCreatorStats(
 		projects.value.flatMap(({ ownership }) => (ownership?.kind === 'user' ? [ownership.id] : [])),
 	),
 )
+/** Every reviewer seen so far, so a picked reviewer keeps its name and avatar in ranges without their changes. */
+const knownReviewers = ref<Record<string, Labrinth.Users.v3.User>>({})
+watch(
+	() => data.value?.users,
+	(users) => {
+		if (users) knownReviewers.value = { ...knownReviewers.value, ...users }
+	},
+	{ immediate: true },
+)
+/** The range's reviewers plus any picked ones, sorted by username. */
+const reviewerOptions = computed(() =>
+	[...new Set([...Object.keys(data.value?.users ?? {}), ...filters.value.reviewers])]
+		.map((id) => ({
+			value: id,
+			label: knownReviewers.value[id]?.username ?? id,
+			searchTerms: [id],
+		}))
+		.sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true, sensitivity: 'base' })),
+)
+
 function reviewerOwner(userId: string | null): ModerationOwner | undefined {
 	const user = userId ? data.value?.users?.[userId] : undefined
 	return user && { kind: 'user', id: user.id, name: user.username, icon_url: user.avatar_url }
@@ -402,7 +472,7 @@ const columns: TableColumn[] = [
 	},
 	{
 		key: 'changed_at',
-		label: 'Changed',
+		label: 'Reviewed',
 		width: '7rem',
 		headerClass: 'pl-4',
 		cellClass: 'whitespace-nowrap pl-4',
