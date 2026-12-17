@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { highestSeverity, issueSeverity, reviewIssueSeverities } from './severity.ts'
+import { highestSeverity, issueRating, issueSeverity, reviewIssueSeverities } from './severity.ts'
 
 function review(issues: Record<string, string[] | undefined>) {
 	return {
@@ -97,6 +97,44 @@ test('rates game version issues High alongside a loaders issue', () => {
 			review({ 'metadata-game-versions': undefined, 'metadata-loaders': undefined }),
 		),
 		'high',
+	)
+})
+
+test('names what moved an issue off its listed severity', () => {
+	const ratingOf = (issue: string, toggles?: string[]) =>
+		issueRating(issue, review({ [issue]: toggles }))
+	const prohibited = (...names: string[]) =>
+		ratingOf(
+			'rules-prohibited-content',
+			names.map((name) => `rules-prohibited-content-${name}`),
+		)
+	assert.deepEqual(ratingOf('links'), { severity: 'low', modifiers: [] })
+	assert.deepEqual(ratingOf('license-no-source', ['license-fork', 'license-other']), {
+		severity: 'high',
+		modifiers: ['license-fork'],
+	})
+	assert.deepEqual(ratingOf('disclosures', ['aic-disclosure-non_english']), {
+		severity: 'low',
+		modifiers: ['aic-disclosure-non_english'],
+	})
+	assert.deepEqual(prohibited('objectionable', 'profanity'), {
+		severity: 'critical',
+		modifiers: [],
+	})
+	assert.deepEqual(prohibited('profanity', 'mojang-bypass'), {
+		severity: 'low',
+		modifiers: ['rules-prohibited-content-profanity', 'rules-prohibited-content-mojang-bypass'],
+	})
+	assert.deepEqual(prohibited('illegal-activity', 'illegal-activity-piracy', 'profanity'), {
+		severity: 'high',
+		modifiers: ['rules-prohibited-content-illegal-activity-piracy'],
+	})
+	assert.deepEqual(
+		issueRating(
+			'metadata-game-versions',
+			review({ 'metadata-game-versions': undefined, 'metadata-loaders': undefined }),
+		),
+		{ severity: 'high', modifiers: ['metadata-loaders'] },
 	)
 })
 

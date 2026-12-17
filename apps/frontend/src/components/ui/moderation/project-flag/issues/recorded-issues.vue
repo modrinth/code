@@ -39,21 +39,26 @@
 		<ul v-else class="m-0 flex flex-col gap-2 p-0">
 			<ExpandableCard
 				v-for="issue in visibleIssues"
-				:key="issue.id"
-				:open="expanded.has(issue.id)"
-				@toggle="toggle(issue.id)"
+				:key="issue.key"
+				:open="expanded.has(issue.key)"
+				@toggle="toggle(issue.key)"
 			>
 				<template #title>
 					<span class="-ml-1 flex min-w-0 flex-wrap items-baseline gap-x-2">
 						<SeverityIcon
-							v-if="issue.severity"
 							class="self-center"
 							:severity="issue.severity"
 							:tooltip="issue.severityTooltip"
 						/>
 						<span class="break-words font-medium text-contrast">{{ issue.title }}</span>
-						<code v-if="issue.title !== issue.id" class="break-all text-xs text-secondary">
-							{{ issue.id }}
+						<span v-if="issue.modifierLabel" class="break-words font-medium text-contrast">
+							+ {{ issue.modifierLabel }}
+						</span>
+						<code v-if="issue.title !== issue.issueId" class="break-all text-xs text-secondary">
+							{{ issue.issueId }}
+						</code>
+						<code v-if="issue.modifier" class="break-all text-xs text-secondary">
+							+ {{ issue.modifier }}
 						</code>
 					</span>
 				</template>
@@ -117,15 +122,9 @@ import {
 	type ProjectFilters,
 } from '../run-results/project-filters'
 import ProjectTable from '../run-results/project-table.vue'
-import {
-	highestSeverity,
-	issueSeverity,
-	type Severity,
-	severityLabels,
-	severityOrder,
-} from './severity'
+import { issueRating, type Severity, severityLabels, severityOrder } from './severity'
 import SeverityIcon from './severity-icon.vue'
-import { issueTitles } from './titles'
+import { issueTitles, toggleLabels } from './titles'
 
 type Review = ReviewLabel['review_outcome']
 
@@ -211,38 +210,64 @@ const projectsById = computed(() => {
 	)
 })
 
-const allIssues = computed(() => {
-	const byIssue = new Map<string, string[]>()
+/**
+ * The rows of the list: one per issue for the projects rated at its listed severity, and one per toggle (or
+ * other issue) that moved it to another severity, for the projects it did. A project whose severity was
+ * moved by several toggles is listed under each.
+ */
+const issueRows = computed(() => {
+	const rows = new Map<
+		string,
+		{ issueId: string; modifier: string | null; severity: Severity; ids: string[] }
+	>()
 	for (const [id, label] of labels.value) {
-		for (const issue of label.issue_ids ?? []) {
-			const ids = byIssue.get(issue) ?? []
-			ids.push(id)
-			byIssue.set(issue, ids)
+		for (const issueId of new Set(label.issue_ids)) {
+			const { severity, modifiers } = issueRating(issueId, label)
+			for (const modifier of modifiers.length ? modifiers : [null]) {
+				const key = modifier ? `${issueId}\n${modifier}` : issueId
+				const row = rows.get(key)
+				if (row) row.ids.push(id)
+				else rows.set(key, { issueId, modifier, severity, ids: [id] })
+			}
 		}
 	}
+	return rows
+})
+
+const allIssues = computed(() => {
 	const issueFilter = selectedFilters.value.issue ?? []
 	const severityFilter = selectedFilters.value.severity ?? []
-	return [...byIssue]
-		.filter(([issue]) => !issueFilter.length || issueFilter.includes(issue))
-		.map(([issue, ids]) => {
+	return [...issueRows.value]
+		.filter(
+			([, row]) =>
+				(!issueFilter.length || issueFilter.includes(row.issueId)) &&
+				(!severityFilter.length || severityFilter.includes(row.severity)),
+		)
+		.map(([key, { issueId, modifier, severity, ids }]) => {
 			const projects = ids.flatMap((id) => {
 				const project = projectsById.value.get(id)
 				if (!project) return []
-				const severity = issueSeverity(issue, project.label!)
-				if (severityFilter.length && !severityFilter.includes(severity)) return []
 				const review = project.label!.review_outcome
 				const { result, outcome } = project
-				return [{ result, review, outcome, severity, letThrough: isLetThrough(review, outcome) }]
+				return [{ result, review, outcome, letThrough: isLetThrough(review, outcome) }]
 			})
-			const severity = highestSeverity(projects.map((project) => project.severity))
 			const predicted = projects.filter((project) => project.outcome !== null)
 			const letThrough = projects.filter((project) => project.letThrough).length
 			const restricted = predicted.filter((project) => project.review !== 'approved').length
-			const title = issueTitles.get(issue) ?? issue
+			const title = issueTitles.get(issueId) ?? issueId
+			const modifierLabel = modifier
+				? (toggleLabels.get(modifier) ?? issueTitles.get(modifier) ?? null)
+				: null
 			return {
-				id: issue,
+				key,
+				issueId,
+				modifier,
 				title,
-				searchText: `${issue}\n${title}`.toLowerCase(),
+				modifierLabel,
+				searchText: [issueId, title, modifier, modifierLabel]
+					.filter(Boolean)
+					.join('\n')
+					.toLowerCase(),
 				projects: projects
 					.sort((a, b) => Number(b.letThrough) - Number(a.letThrough))
 					.map((project) => project.result),
@@ -261,7 +286,9 @@ const allIssues = computed(() => {
 					),
 				],
 				severity,
-				severityTooltip: severityBreakdown(projects.map((project) => project.severity)),
+				severityTooltip: modifier
+					? `${severityLabels[severity]} with ${modifierLabel ?? modifier}`
+					: undefined,
 				letThrough,
 				restricted,
 				letThroughTooltip: restricted
@@ -271,15 +298,6 @@ const allIssues = computed(() => {
 		})
 })
 type Issue = (typeof allIssues.value)[number]
-
-/** How many projects had the issue at each severity, most severe first. */
-function severityBreakdown(severities: readonly Severity[]) {
-	return severityOrder
-		.map((severity) => ({ severity, count: severities.filter((s) => s === severity).length }))
-		.filter(({ count }) => count)
-		.map(({ severity, count }) => `${severityLabels[severity]} on ${plural(count, 'project')}`)
-		.join(', ')
-}
 
 /** Fewer rejected or withheld projects than this are too few for an issue's let-through rate to rank it. */
 const MIN_RATE_SAMPLE = 10
@@ -297,18 +315,16 @@ function compareLetThrough(a: Issue, b: Issue) {
 	)
 }
 
-/** Orders issues by the severity of their most severe project; issues with no projects go last. */
 function compareSeverity(a: Issue, b: Issue) {
-	const rank = (issue: Issue) =>
-		issue.severity ? severityOrder.indexOf(issue.severity) : severityOrder.length
-	return rank(a) - rank(b)
+	return severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity)
 }
 
 const compare: Record<SortKey, (a: Issue, b: Issue) => number> = {
 	severity: (a, b) => compareSeverity(a, b) || compareLetThrough(a, b),
 	letThrough: compareLetThrough,
 	projects: (a, b) => b.projects.length - a.projects.length,
-	title: (a, b) => a.title.localeCompare(b.title, 'en'),
+	title: (a, b) =>
+		a.title.localeCompare(b.title, 'en') || Number(!!a.modifier) - Number(!!b.modifier),
 }
 
 const visibleIssues = computed(() => {
@@ -318,6 +334,6 @@ const visibleIssues = computed(() => {
 			(issue) =>
 				(!filtering.value || issue.projects.length) && (!term || issue.searchText.includes(term)),
 		)
-		.sort((a, b) => compare[sort.value](a, b) || a.id.localeCompare(b.id, 'en'))
+		.sort((a, b) => compare[sort.value](a, b) || a.key.localeCompare(b.key, 'en'))
 })
 </script>

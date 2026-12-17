@@ -122,47 +122,67 @@ export function highestSeverity(severities: Iterable<Severity>): Severity | null
 	return highest
 }
 
+const prohibitedToggleSeverity = (toggle: string): Rated =>
+	criticalProhibitedToggles.has(toggle)
+		? 'critical'
+		: lowProhibitedToggles.has(toggle)
+			? 'low'
+			: 'high'
+
 /** Prohibited content is rated by its most serious toggle: some are Critical, some Low and the rest High. */
-function prohibitedContentSeverity(toggles: readonly string[]) {
+function prohibitedContentRating(toggles: readonly string[], listed: Rated): IssueRating {
 	const rated = toggles.includes(piracyToggle)
 		? toggles.filter((toggle) => toggle !== illegalActivityToggle)
 		: toggles
-	return highestSeverity(
-		rated.map((toggle) =>
-			criticalProhibitedToggles.has(toggle)
-				? 'critical'
-				: lowProhibitedToggles.has(toggle)
-					? 'low'
-					: 'high',
-		),
-	)
+	const severity = highestSeverity(rated.map(prohibitedToggleSeverity))
+	if (!severity || severity === listed) return { severity: listed, modifiers: [] }
+	return {
+		severity,
+		modifiers: rated.filter((toggle) => prohibitedToggleSeverity(toggle) === severity),
+	}
+}
+
+/** An issue's severity on one review, with what moved it off its listed severity. */
+export interface IssueRating {
+	severity: Severity
+	/** The toggles, or other issues of the review, that changed the listed severity; empty when it applies. */
+	modifiers: readonly string[]
 }
 
 /**
  * How much one of a review's issues matters: its listed severity, adjusted by the toggles moderators picked
  * for it. Without recorded toggles, the issue keeps its listed severity.
  */
-export function issueSeverity(
+export function issueRating(
 	issueId: string,
 	label: Pick<ReviewLabel, 'issue_ids' | 'issue_toggle_ids'>,
-): Severity {
+): IssueRating {
 	const listed = own(listedSeverities, issueId)
-	if (!listed) return 'unrated'
+	if (!listed) return { severity: 'unrated', modifiers: [] }
 	const toggles = label.issue_toggle_ids?.get(issueId) ?? []
-	if (issueId === prohibitedContent) return prohibitedContentSeverity(toggles) ?? listed
+	if (issueId === prohibitedContent) return prohibitedContentRating(toggles, listed)
 	if (issueId === 'metadata-game-versions' && label.issue_ids?.includes('metadata-loaders')) {
-		return 'high'
+		return { severity: 'high', modifiers: ['metadata-loaders'] }
 	}
 	const raising = own(raisingToggles, issueId)
-	if (raising && toggles.includes(raising)) return shift(listed, 1)
+	if (raising && toggles.includes(raising)) {
+		return { severity: shift(listed, 1), modifiers: [raising] }
+	}
 	if (
 		issueId === 'disclosures' &&
 		toggles.length &&
 		toggles.every((toggle) => minorDisclosureToggle.test(toggle))
 	) {
-		return shift(listed, -1)
+		return { severity: shift(listed, -1), modifiers: toggles }
 	}
-	return listed
+	return { severity: listed, modifiers: [] }
+}
+
+export function issueSeverity(
+	issueId: string,
+	label: Pick<ReviewLabel, 'issue_ids' | 'issue_toggle_ids'>,
+): Severity {
+	return issueRating(issueId, label).severity
 }
 
 /** Each issue of a review with its severity, most important first. */
