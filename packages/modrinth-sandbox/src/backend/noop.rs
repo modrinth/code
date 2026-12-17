@@ -50,7 +50,9 @@ async fn spawn(mut command: SandboxCommand) -> Result<crate::SandboxChild> {
             .with_context(|| anyhow!("creating directory {directory:?}"))?;
     }
 
-    let environment = command.take_environment();
+    let mut environment = command.take_environment();
+    environment.remove(&"INSIDE_MODRINTH_SANDBOX".into());
+
     let mut builder = tokio::process::Command::new(program);
     builder.args(command.args.iter().map(|arg| arg.as_os_str()));
     builder.env_clear();
