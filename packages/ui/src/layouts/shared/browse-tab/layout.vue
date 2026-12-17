@@ -16,7 +16,7 @@ import SearchFilterControl from '#ui/components/search/SearchFilterControl.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { commonMessages, formatProjectTypeSentence } from '#ui/utils/common-messages'
-import type { FilterValue, SortType } from '#ui/utils/search'
+import { type FilterValue, MAX_SEARCH_QUERY_LENGTH, type SortType } from '#ui/utils/search'
 
 import SelectedProjectsFloatingBar from './components/SelectedProjectsFloatingBar.vue'
 import {
@@ -175,6 +175,7 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 		:icon="SearchIcon"
 		type="text"
 		autocomplete="off"
+		:maxlength="MAX_SEARCH_QUERY_LENGTH"
 		:placeholder="
 			formatMessage(messages.searchPlaceholder, {
 				projectType: formatProjectTypeSentence(formatMessage, ctx.projectType.value, 2),
