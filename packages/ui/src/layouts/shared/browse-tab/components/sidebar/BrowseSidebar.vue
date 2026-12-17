@@ -275,7 +275,7 @@ function setSectionOpen(section: BrowseFilterSection, open: boolean) {
 						:provided-filters="filters.provided.value"
 						:filter-type="section.type"
 						:project-type="filters.projectType.value"
-						:dropdown-direction="cards ? 'down' : 'up'"
+						:dropdown-direction="cards ? undefined : 'up'"
 						:result-count="filters.isServerType.value ? undefined : resultCount"
 						:loading="filters.isServerType.value ? undefined : filters.loading.value"
 						:refreshing="filters.isServerType.value ? undefined : filters.refreshing.value"
