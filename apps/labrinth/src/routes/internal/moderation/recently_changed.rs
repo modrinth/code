@@ -9,7 +9,8 @@ use xredis::RedisPool;
 
 use super::{
     ChangeSource, ModerationProjectsQuery, ModerationQueueProject, QueueOrder,
-    SubmissionKind, listed_version_statuses, row_to_queue_project,
+    SubmissionKind, listed_version_statuses, normalize_optional_string,
+    row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
@@ -61,7 +62,7 @@ pub struct RecentlyChangedResponse {
 
 /// Query projects whose review outcome changed recently. Uses the project
 /// history log so re-reviews are included and automatic changes can be
-/// distinguished from manual ones.
+/// distinguished from manual ones. `query` searches the same project fields as the queue.
 #[query("/recently-changed")]
 async fn query_recently_changed(
     req: HttpRequest,
@@ -90,7 +91,7 @@ async fn query_recently_changed(
         ChangeSource::Manual => "by_user",
     });
     let outcome = query.outcome.map(|outcome| outcome.as_str());
-    let newest = matches!(query.order, None | Some(QueueOrder::NewestFirst));
+    let newest = query.order == QueueOrder::NewestFirst;
     let types: Vec<String> =
         query.project_types.into_iter().map(|t| t.0).collect();
     let submission = query.submission_kind.map(|kind| match kind {
@@ -98,6 +99,7 @@ async fn query_recently_changed(
         SubmissionKind::Resubmission => "resubmission",
     });
     let tech_review = query.tech_review.in_tech_review();
+    let search = normalize_optional_string(query.query.as_deref());
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
@@ -117,7 +119,7 @@ async fn query_recently_changed(
                 AND h.occurred_at >= $1
             ORDER BY h.project_id, h.occurred_at DESC, h.id DESC
         ), candidates AS (
-            SELECT c.*,
+            SELECT c.*, m.name, m.slug, m.summary, m.description, m.organization_id, m.team_id,
                 CASE WHEN jsonb_typeof(m.components -> 'minecraft_server') = 'object'
                     THEN array_append(array_remove(COALESCE(t.types, ARRAY[]::text[]), 'modpack'), 'minecraft_java_server')
                     ELSE COALESCE(t.types, ARRAY[]::text[]) END AS project_types
@@ -146,8 +148,27 @@ async fn query_recently_changed(
                     WHERE queued.project_id = m.id
                 ) = $11)
         ), filtered AS (
-            SELECT * FROM candidates
-            WHERE cardinality($12::text[]) = 0 OR project_types && $12
+            SELECT * FROM candidates c
+            WHERE (cardinality($12::text[]) = 0 OR c.project_types && $12)
+                AND ($13::text IS NULL
+                    OR c.name ILIKE '%' || $13 || '%'
+                    OR c.slug ILIKE '%' || $13 || '%'
+                    OR c.summary ILIKE '%' || $13 || '%'
+                    OR c.description ILIKE '%' || $13 || '%'
+                    OR EXISTS (
+                        SELECT 1 FROM organizations o
+                        WHERE o.id = c.organization_id AND o.name ILIKE '%' || $13 || '%'
+                    )
+                    OR (c.organization_id IS NULL AND (
+                        SELECT u.username
+                        FROM team_members tm JOIN users u ON u.id = tm.user_id
+                        WHERE tm.team_id = c.team_id AND tm.is_owner
+                        ORDER BY tm.ordering ASC LIMIT 1
+                    ) ILIKE '%' || $13 || '%')
+                    OR EXISTS (
+                        SELECT 1 FROM unnest(c.project_types) AS searched(project_type)
+                        WHERE searched.project_type ILIKE '%' || $13 || '%'
+                    ))
         ), total AS (
             SELECT count(*) AS total_count FROM filtered
         ), page AS (
@@ -229,6 +250,7 @@ async fn query_recently_changed(
         &query.project_flags,
         tech_review,
         &types,
+        search,
     )
     .fetch_all(&***ro_pool)
     .await

@@ -1,10 +1,12 @@
 use actix_web::{HttpRequest, query, web};
+use anyhow::anyhow;
 use chrono::{DateTime, Utc};
 use xredis::RedisPool;
 
 use super::{
-    ModerationProjectsQuery, ModerationQueueProject, SubmissionKind,
-    listed_version_statuses, row_to_queue_project,
+    ModerationProjectsQuery, ModerationQueueProject, QueueKind, QueueSort,
+    SubmissionKind, listed_version_statuses, normalize_optional_string,
+    row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
@@ -44,8 +46,9 @@ pub struct QueueResponse {
 }
 
 /// Query moderation cards. Empty filter lists select all; entries within each list are ORed.
-/// Scheduled outcomes and deadlines come from the current review's outcome schedule; each
-/// scheduled-for queue only lists reviews scheduled for that outcome.
+/// Scheduled outcomes and deadlines come from the current review's outcome schedule; the
+/// scheduled queue only lists reviews with a scheduled outcome, sorted by when it is due by default.
+/// `query` searches the same project fields as the legacy projects endpoint.
 #[query("/queue")]
 async fn query_queue(
     req: HttpRequest,
@@ -66,7 +69,17 @@ async fn query_queue(
     let query = query.into_inner();
     let only_ids = query.only_ids;
     let limit = (query.limit != 0).then(|| i64::from(query.limit));
-    let scheduled_outcome = query.queue_kind.scheduled_outcome();
+    let (scheduled_only, scheduled_outcomes) = match &query.queue {
+        QueueKind::InReview => (false, Vec::new()),
+        QueueKind::Scheduled { outcomes } => (
+            true,
+            outcomes
+                .iter()
+                .map(|outcome| outcome.as_str().to_string())
+                .collect::<Vec<_>>(),
+        ),
+    };
+    let search = normalize_optional_string(query.query.as_deref());
     let types: Vec<String> =
         query.project_types.into_iter().map(|t| t.0).collect();
     let submission = query.submission_kind.map(|kind| match kind {
@@ -74,7 +87,16 @@ async fn query_queue(
         SubmissionKind::Resubmission => "resubmission",
     });
     let tech_review = query.tech_review.in_tech_review();
-    let order = query.order.unwrap_or_default().as_str();
+    let sort = query.sort.unwrap_or(if scheduled_only {
+        QueueSort::ScheduledForAsc
+    } else {
+        QueueSort::QueuedAsc
+    });
+    if sort.key() == "scheduled_for" && !scheduled_only {
+        return Err(ApiError::Request(anyhow!(
+            "`scheduled_for` sorts are only available for the `scheduled` queue"
+        )));
+    }
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
@@ -99,7 +121,9 @@ async fn query_queue(
                 JOIN project_types pt ON pt.id = lpt.joining_project_type_id
                 WHERE v.mod_id = m.id AND v.status = ANY($2)
             ) t ON true
-            WHERE m.in_review AND ($1::text IS NULL OR s.scheduled_outcome = $1)
+            WHERE m.in_review
+                AND (NOT $1 OR s.scheduled_outcome IS NOT NULL)
+                AND (cardinality($11::text[]) = 0 OR s.scheduled_outcome = ANY($11))
                 AND ($3::text IS NULL
                     OR ($3 = 'new' AND m.queued = m.initial_queued)
                     OR ($3 = 'resubmission' AND m.queued > m.initial_queued))
@@ -113,19 +137,44 @@ async fn query_queue(
                     WHERE queued.project_id = m.id
                 ) = $10)
         ), filtered AS (
-            SELECT *, CASE
-                    WHEN $6 = 'oldest_initial' THEN COALESCE(initial_queued, published)
-                    WHEN $1::text IS NOT NULL THEN scheduled_for
-                    ELSE queued
-                END AS sort_time
-            FROM candidates
-            WHERE cardinality($5::text[]) = 0 OR project_types && $5
+            SELECT c.*, CASE
+                    WHEN $6 = 'first_submitted' THEN COALESCE(c.initial_queued, c.published)
+                    WHEN $6 = 'scheduled_for' THEN c.scheduled_for
+                    ELSE c.queued
+                END AS sort_time,
+                CASE WHEN $6 = 'flags' THEN (
+                    SELECT count(*) FROM project_flags f WHERE f.project_id = c.id
+                        AND (f.active OR (f.what->>'retain_when_resolved')::boolean = true)
+                ) END AS flag_count
+            FROM candidates c
+            WHERE (cardinality($5::text[]) = 0 OR c.project_types && $5)
+                AND ($12::text IS NULL
+                    OR c.name ILIKE '%' || $12 || '%'
+                    OR c.slug ILIKE '%' || $12 || '%'
+                    OR c.summary ILIKE '%' || $12 || '%'
+                    OR c.description ILIKE '%' || $12 || '%'
+                    OR EXISTS (
+                        SELECT 1 FROM organizations o
+                        WHERE o.id = c.organization_id AND o.name ILIKE '%' || $12 || '%'
+                    )
+                    OR (c.organization_id IS NULL AND (
+                        SELECT u.username
+                        FROM team_members tm JOIN users u ON u.id = tm.user_id
+                        WHERE tm.team_id = c.team_id AND tm.is_owner
+                        ORDER BY tm.ordering ASC LIMIT 1
+                    ) ILIKE '%' || $12 || '%')
+                    OR EXISTS (
+                        SELECT 1 FROM unnest(c.project_types) AS searched(project_type)
+                        WHERE searched.project_type ILIKE '%' || $12 || '%'
+                    ))
         ), total AS (
             SELECT count(*) AS total_count FROM filtered
         ), page AS (
             SELECT * FROM filtered
-            ORDER BY CASE WHEN $6 = 'newest_first' THEN sort_time END DESC NULLS LAST,
-                CASE WHEN $6 <> 'newest_first' THEN sort_time END ASC NULLS LAST, id ASC
+            ORDER BY CASE WHEN $6 = 'flags' AND $13 THEN flag_count END DESC NULLS LAST,
+                CASE WHEN $6 = 'flags' AND NOT $13 THEN flag_count END ASC NULLS LAST,
+                CASE WHEN $6 <> 'flags' AND $13 THEN sort_time END DESC NULLS LAST,
+                sort_time ASC NULLS LAST, id ASC
             LIMIT $7 OFFSET $8
         ), cards AS (
             SELECT p.*, o.name AS organization_name, o.icon_url AS organization_icon_url,
@@ -168,12 +217,15 @@ async fn query_queue(
         FROM total
         LEFT JOIN page ON true
         LEFT JOIN cards ON cards.id = page.id
-        ORDER BY CASE WHEN $6 = 'newest_first' THEN page.sort_time END DESC NULLS LAST,
-            CASE WHEN $6 <> 'newest_first' THEN page.sort_time END ASC NULLS LAST, page.id ASC
+        ORDER BY CASE WHEN $6 = 'flags' AND $13 THEN page.flag_count END DESC NULLS LAST,
+            CASE WHEN $6 = 'flags' AND NOT $13 THEN page.flag_count END ASC NULLS LAST,
+            CASE WHEN $6 <> 'flags' AND $13 THEN page.sort_time END DESC NULLS LAST,
+            page.sort_time ASC NULLS LAST, page.id ASC
         "#,
-        scheduled_outcome, &statuses, submission,
-        &query.project_flags, &types, order,
+        scheduled_only, &statuses, submission,
+        &query.project_flags, &types, sort.key(),
         limit, i64::from(query.offset), only_ids, tech_review,
+        &scheduled_outcomes, search, sort.descending(),
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
     let total = rows.first().map_or(0, |row| row.total_count);
     if only_ids {

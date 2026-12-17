@@ -61,7 +61,7 @@ pub enum ScheduledOutcome {
 }
 
 impl ScheduledOutcome {
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Approved => "approved",
             Self::Withheld => "withheld",
