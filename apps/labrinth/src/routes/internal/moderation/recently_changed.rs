@@ -10,7 +10,7 @@ use xredis::RedisPool;
 use super::{
     ChangeSource, ModerationProjectsQuery, ModerationQueueProject, QueueOrder,
     SubmissionKind, listed_version_statuses, normalize_optional_string,
-    row_to_queue_project,
+    project_filter, row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
@@ -106,6 +106,7 @@ async fn query_recently_changed(
         .iter()
         .map(|&id| DBUserId::from(id).0)
         .collect();
+    let (project_ids, project_slugs) = project_filter(&query.projects);
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
@@ -150,6 +151,8 @@ async fn query_recently_changed(
                         AND f.what->>'key' = ANY($10)
                 ))
                 AND (cardinality($14::bigint[]) = 0 OR c.changed_by = ANY($14))
+                AND (cardinality($16::text[]) = 0
+                    OR m.id = ANY($15::bigint[]) OR LOWER(m.slug) = ANY($16))
                 AND ($11::bool IS NULL OR EXISTS (
                     SELECT 1 FROM delphi_tech_review_queue queued
                     WHERE queued.project_id = m.id
@@ -264,6 +267,8 @@ async fn query_recently_changed(
         &types,
         search,
         &changed_by,
+        &project_ids,
+        &project_slugs,
     )
     .fetch_all(&***ro_pool)
     .await

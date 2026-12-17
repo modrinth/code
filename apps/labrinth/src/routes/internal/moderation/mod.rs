@@ -22,6 +22,7 @@ use crate::workflow::project_flag::approve::ScheduledOutcome;
 use crate::{auth::get_user_from_bearer_token, models::pats::Scopes};
 use actix_web::{HttpRequest, delete, get, post, web};
 use anyhow::anyhow;
+use ariadne::ids::base62_impl::parse_base62;
 use ariadne::ids::{UserId, random_base62};
 use chrono::{DateTime, Utc};
 use futures_util::future::try_join_all;
@@ -372,6 +373,8 @@ pub struct ModerationProjectsQuery {
     /// Only include changes made by these moderators; empty includes every change.
     /// Only used by recently changed.
     pub changed_by: Vec<UserId>,
+    /// Only include these projects, by ID or slug; empty includes every project.
+    pub projects: Vec<String>,
     /// Queue to query. Only used by the queue endpoint.
     pub queue: QueueKind,
     /// Text to search for in the project's name, slug, summary, description, owner,
@@ -402,6 +405,7 @@ impl Default for ModerationProjectsQuery {
             outcome: None,
             changed_since: None,
             changed_by: Vec::new(),
+            projects: Vec::new(),
             queue: QueueKind::default(),
             query: None,
             project_types: Vec::new(),
@@ -1419,6 +1423,22 @@ fn row_to_queue_project(
         ownership,
         external_dependencies_count: external_dependencies_count.unwrap_or(0),
     }))
+}
+
+/// Splits a project filter into the IDs it could name and the lowercased slugs, as
+/// project lookups do, since each entry may be either.
+fn project_filter(projects: &[String]) -> (Vec<i64>, Vec<String>) {
+    let projects = projects
+        .iter()
+        .map(|project| project.trim())
+        .filter(|project| !project.is_empty());
+    let ids = projects
+        .clone()
+        .filter_map(|project| parse_base62(project).ok())
+        .map(|id| id as i64)
+        .collect();
+    let slugs = projects.map(str::to_lowercase).collect();
+    (ids, slugs)
 }
 
 fn normalize_optional_string(value: Option<&str>) -> Option<&str> {

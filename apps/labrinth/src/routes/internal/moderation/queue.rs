@@ -6,7 +6,7 @@ use xredis::RedisPool;
 use super::{
     ModerationProjectsQuery, ModerationQueueProject, QueueKind, QueueSort,
     SubmissionKind, listed_version_statuses, normalize_optional_string,
-    row_to_queue_project,
+    project_filter, row_to_queue_project,
 };
 use crate::{
     auth::get_user_from_headers,
@@ -97,6 +97,7 @@ async fn query_queue(
             "`scheduled_for` sorts are only available for the `scheduled` queue"
         )));
     }
+    let (project_ids, project_slugs) = project_filter(&query.projects);
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
@@ -124,6 +125,8 @@ async fn query_queue(
             WHERE m.in_review
                 AND (NOT $1 OR s.scheduled_outcome IS NOT NULL)
                 AND (cardinality($11::text[]) = 0 OR s.scheduled_outcome = ANY($11))
+                AND (cardinality($15::text[]) = 0
+                    OR m.id = ANY($14::bigint[]) OR LOWER(m.slug) = ANY($15))
                 AND ($3::text IS NULL
                     OR ($3 = 'new' AND m.queued = m.initial_queued)
                     OR ($3 = 'resubmission' AND m.queued > m.initial_queued))
@@ -226,6 +229,7 @@ async fn query_queue(
         &query.project_flags, &types, sort.key(),
         limit, i64::from(query.offset), only_ids, tech_review,
         &scheduled_outcomes, search, sort.descending(),
+        &project_ids, &project_slugs,
     ).fetch_all(&***ro_pool).await.internal_context("querying moderation queue")?;
     let total = rows.first().map_or(0, |row| row.total_count);
     if only_ids {
