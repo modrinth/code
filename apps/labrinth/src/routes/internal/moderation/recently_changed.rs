@@ -106,7 +106,7 @@ async fn query_recently_changed(
         .iter()
         .map(|&id| DBUserId::from(id).0)
         .collect();
-    let (project_ids, project_slugs) = project_filter(&query.projects);
+    let (project_ids, project_slugs) = project_filter(&query.project_ids);
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"

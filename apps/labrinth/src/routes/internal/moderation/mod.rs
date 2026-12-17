@@ -373,8 +373,9 @@ pub struct ModerationProjectsQuery {
     /// Only include changes made by these moderators; empty includes every change.
     /// Only used by recently changed.
     pub changed_by: Vec<UserId>,
-    /// Only include these projects, by ID or slug; empty includes every project.
-    pub projects: Vec<String>,
+    /// Only include these projects. Each entry may be a project ID or slug, as with
+    /// `GET /v3/projects?ids=`; empty includes every project.
+    pub project_ids: Vec<String>,
     /// Queue to query. Only used by the queue endpoint.
     pub queue: QueueKind,
     /// Text to search for in the project's name, slug, summary, description, owner,
@@ -405,7 +406,7 @@ impl Default for ModerationProjectsQuery {
             outcome: None,
             changed_since: None,
             changed_by: Vec::new(),
-            projects: Vec::new(),
+            project_ids: Vec::new(),
             queue: QueueKind::default(),
             query: None,
             project_types: Vec::new(),

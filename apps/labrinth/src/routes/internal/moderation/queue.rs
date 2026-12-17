@@ -97,7 +97,7 @@ async fn query_queue(
             "`scheduled_for` sorts are only available for the `scheduled` queue"
         )));
     }
-    let (project_ids, project_slugs) = project_filter(&query.projects);
+    let (project_ids, project_slugs) = project_filter(&query.project_ids);
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
