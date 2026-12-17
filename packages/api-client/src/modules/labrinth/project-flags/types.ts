@@ -103,14 +103,25 @@ export type FlagOutcome =
 	| 'withhold'
 	| 'manual_review_low'
 
+export interface ProjectFlagRuleRef {
+	id: string
+	name: string
+}
+
 export interface ProjectFlag {
 	key: string
+	/** Rule that produced this flag, when known. */
+	rule?: ProjectFlagRuleRef
 	flag_outcome: FlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
 	/** Thread issues applied when this flag withholds or rejects the project. */
 	apply_issues?: Labrinth.Threads.v3.NewThreadIssue[]
-	[field: string]: ProjectFlagValue | Labrinth.Threads.v3.NewThreadIssue[] | undefined
+	[field: string]:
+		| ProjectFlagValue
+		| Labrinth.Threads.v3.NewThreadIssue[]
+		| ProjectFlagRuleRef
+		| undefined
 }
 
 export interface PersistedProjectFlag extends ProjectFlag {

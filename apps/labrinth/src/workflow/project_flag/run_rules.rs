@@ -13,8 +13,8 @@ use crate::{
         models::{
             DBProjectFlagRuleId, DBProjectFlagRunId, DBProjectId,
             project_flag_item::{
-                DBProjectFlagRunResult, PatternName, ProjectFlagRuleResult,
-                project_flag_ruleset_snapshot,
+                DBProjectFlagRunResult, PatternName, ProjectFlagRuleRef,
+                ProjectFlagRuleResult, project_flag_ruleset_snapshot,
             },
         },
     },
@@ -60,6 +60,7 @@ pub(super) async fn reconcile_rules(
 
 struct PreparedRule {
     id: DBProjectFlagRuleId,
+    name: String,
     call: Result<ProjectRuleCall, String>,
     pattern_names: BTreeMap<PatternName, PatternName>,
 }
@@ -127,6 +128,7 @@ async fn scan_batch_inner(
             }
             rules.push(PreparedRule {
                 id: rule.id,
+                name: rule.name,
                 call,
                 pattern_names,
             });
@@ -408,8 +410,21 @@ fn evaluate_rules(
             ),
             Err(error) => (Err(anyhow!(error.clone())), Vec::new()),
         };
+        let rule_ref = ProjectFlagRuleRef {
+            id: rule.id.into(),
+            name: rule.name.clone(),
+        };
         let (flags, error) = match evaluation {
-            Ok(flags) => (flags, None),
+            Ok(flags) => (
+                flags
+                    .into_iter()
+                    .map(|mut flag| {
+                        flag.rule = Some(rule_ref.clone());
+                        flag
+                    })
+                    .collect(),
+                None,
+            ),
             Err(error) => (Vec::new(), Some(format!("{error:#}"))),
         };
         results.insert(
@@ -472,6 +487,7 @@ mod tests {
                 .enumerate()
                 .map(|(index, outcome)| ProjectFlag {
                     key: format!("test-{index}"),
+                    rule: None,
                     reason: None,
                     flag_outcome: *outcome,
                     retain_when_resolved: false,
@@ -672,6 +688,21 @@ mod tests {
         let flag: ProjectFlag =
             serde_json::from_value(serde_json::json!({"key": "test"})).unwrap();
         assert_eq!(flag.reason, None);
+        assert!(flag.rule.is_none());
+        let flag: ProjectFlag = serde_json::from_value(serde_json::json!({
+            "key": "test",
+            "rule": {"id": "1", "name": "rule name"},
+        }))
+        .unwrap();
+        assert_eq!(
+            flag.rule,
+            Some(ProjectFlagRuleRef {
+                id: crate::models::ids::ProjectFlagRuleId::from(
+                    crate::database::models::DBProjectFlagRuleId(1),
+                ),
+                name: "rule name".into(),
+            })
+        );
         assert_eq!(flag.flag_outcome, FlagOutcome::ManualReviewLow);
         let flag: ProjectFlag = serde_json::from_value(serde_json::json!({"key": "test", "reason": "explanation", "extra": true})).unwrap();
         assert_eq!(flag.reason.as_deref(), Some("explanation"));
