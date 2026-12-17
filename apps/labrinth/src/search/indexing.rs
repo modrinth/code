@@ -17,7 +17,7 @@ use crate::database::models::{
 use crate::models::disclosures::ProjectDisclosure;
 use crate::models::exp;
 use crate::models::ids::{ProjectId, VersionId};
-use crate::models::projects::DependencyType;
+use crate::models::projects::{DependencyType, VersionStatus};
 use crate::models::v2::projects::LegacyProject;
 use crate::routes::v2_reroute;
 use crate::search::{
@@ -223,11 +223,12 @@ async fn build_search_documents(
             FROM versions v
             INNER JOIN dependencies d ON d.dependent_id = v.id
             INNER JOIN mods m ON m.id = d.mod_dependency_id
-            WHERE v.mod_id = ANY($1)
+            WHERE v.mod_id = ANY($1) AND v.status = ANY($2)
                 AND d.mod_dependency_id IS NOT NULL
                 AND m.visibility = 'public' AND m.review_outcome = 'approved'
             ",
             &project_ids,
+            &listed_version_statuses(),
         )
         .fetch(pool)
         .try_fold(
@@ -831,6 +832,13 @@ struct PartialVersion {
     date_published: DateTime<Utc>,
 }
 
+fn listed_version_statuses() -> Vec<String> {
+    VersionStatus::iterator()
+        .filter(VersionStatus::is_listed)
+        .map(|status| status.to_string())
+        .collect()
+}
+
 async fn load_project_versions(
     pool: &PgPool,
     project_ids: Vec<i64>,
@@ -843,9 +851,10 @@ async fn load_project_versions(
         SELECT v.id, v.mod_id, v.date_published,
 			v.components AS "components!: sqlx::types::Json<exp::version::VersionSerial>"
         FROM versions v
-        WHERE mod_id = ANY($1)
+        WHERE mod_id = ANY($1) AND status = ANY($2)
         "#,
         &project_ids,
+        &listed_version_statuses(),
     )
     .fetch(pool)
     .try_fold(

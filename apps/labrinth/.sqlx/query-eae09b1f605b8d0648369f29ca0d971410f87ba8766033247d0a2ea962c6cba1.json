@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT DISTINCT v.mod_id dependent_project_id,\n                d.mod_dependency_id dependency_project_id,\n                d.dependency_type dependency_type,\n                m.name dependency_name,\n                m.slug dependency_slug,\n                m.icon_url dependency_icon_url\n            FROM versions v\n            INNER JOIN dependencies d ON d.dependent_id = v.id\n            INNER JOIN mods m ON m.id = d.mod_dependency_id\n            WHERE v.mod_id = ANY($1)\n                AND d.mod_dependency_id IS NOT NULL\n                AND m.visibility = 'public' AND m.review_outcome = 'approved'\n            ",
+  "query": "\n            SELECT DISTINCT v.mod_id dependent_project_id,\n                d.mod_dependency_id dependency_project_id,\n                d.dependency_type dependency_type,\n                m.name dependency_name,\n                m.slug dependency_slug,\n                m.icon_url dependency_icon_url\n            FROM versions v\n            INNER JOIN dependencies d ON d.dependent_id = v.id\n            INNER JOIN mods m ON m.id = d.mod_dependency_id\n            WHERE v.mod_id = ANY($1) AND v.status = ANY($2)\n                AND d.mod_dependency_id IS NOT NULL\n                AND m.visibility = 'public' AND m.review_outcome = 'approved'\n            ",
   "describe": {
     "columns": [
       {
@@ -72,7 +72,8 @@
     ],
     "parameters": {
       "Left": [
-        "Int8Array"
+        "Int8Array",
+        "TextArray"
       ]
     },
     "nullable": [
@@ -84,5 +85,5 @@
       true
     ]
   },
-  "hash": "f6a6c13ea37c75065cbd24799bee5ef8a9129d4b54f60ed5050a7f4228d74ad9"
+  "hash": "eae09b1f605b8d0648369f29ca0d971410f87ba8766033247d0a2ea962c6cba1"
 }
