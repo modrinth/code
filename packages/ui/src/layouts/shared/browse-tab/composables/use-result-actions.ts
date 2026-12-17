@@ -60,6 +60,7 @@ export function useResultActions(ctx: BrowseManagerContext) {
 						label: formatMessage(messages.chooseVersion),
 						hidden: state === 'installed',
 						onClick: () => chooseVersion?.run(hit),
+						onHover: () => chooseVersion?.prefetch?.(hit),
 					}
 				: undefined,
 		}

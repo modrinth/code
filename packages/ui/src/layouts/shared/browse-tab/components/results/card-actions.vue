@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DropdownIcon } from '@modrinth/assets'
+import { MoreHorizontalIcon } from '@modrinth/assets'
 
 import { Button, ButtonGroup, IconButton } from '#ui/components/base/buttons'
 
@@ -60,9 +60,11 @@ function buttonColor(action: CardAction) {
 					:disabled="action.disabled || action.dropdown.hidden"
 					:aria-hidden="action.dropdown.hidden || undefined"
 					:tabindex="action.dropdown.hidden ? -1 : undefined"
+					@pointerenter="action.dropdown.onHover?.()"
+					@focus="action.dropdown.onHover?.()"
 					@click.stop="action.dropdown.onClick"
 				>
-					<DropdownIcon aria-hidden="true" />
+					<MoreHorizontalIcon aria-hidden="true" />
 				</IconButton>
 			</ButtonGroup>
 		</template>

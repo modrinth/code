@@ -73,6 +73,7 @@ export interface BrowseInstallCapability {
 	chooseVersion?: {
 		available: (hit: BrowseHit) => boolean
 		run: (hit: BrowseHit) => void | Promise<void>
+		prefetch?: (hit: BrowseHit) => void
 	}
 }
 
@@ -106,6 +107,7 @@ export interface CardAction {
 		label: string
 		hidden?: boolean
 		onClick: () => void | Promise<void>
+		onHover?: () => void
 	}
 }
 

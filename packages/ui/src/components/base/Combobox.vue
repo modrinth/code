@@ -322,6 +322,7 @@ const props = withDefaults(
 		disabled?: boolean
 		searchable?: boolean
 		clearable?: boolean
+		closeOnSelect?: boolean
 		searchPlaceholder?: string
 		listbox?: boolean
 		showChevron?: boolean
@@ -375,6 +376,7 @@ const props = withDefaults(
 		disabled: false,
 		searchable: false,
 		clearable: false,
+		closeOnSelect: true,
 		searchPlaceholder: 'Search...',
 		listbox: true,
 		showChevron: true,
@@ -902,7 +904,7 @@ function handleOptionClick(option: ComboboxOption<T>, index: number) {
 
 	emit('select', option)
 
-	if (option.type !== 'link') {
+	if (option.type !== 'link' && props.closeOnSelect) {
 		if (props.searchable) {
 			searchQuery.value = props.syncWithSelection ? option.label : ''
 		}
@@ -1177,6 +1179,9 @@ onUnmounted(() => {
 })
 
 watch(filteredOptions, () => {
+	if (focusedIndex.value >= filteredOptions.value.length) {
+		focusedIndex.value = filteredOptions.value.length - 1
+	}
 	if (isOpen.value) {
 		updateDropdownPosition()
 		if (filteredOptions.value.length > 0) {

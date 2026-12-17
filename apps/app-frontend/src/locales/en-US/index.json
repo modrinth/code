@@ -3881,6 +3881,15 @@
   "friends.action.add-friend": {
     "message": "Add a friend"
   },
+  "friends.add-friend.description": {
+    "message": "See when your friends are online and what they're playing."
+  },
+  "friends.add-friend.heading": {
+    "message": "Keep up with your friends"
+  },
+  "friends.add-friend.helper": {
+    "message": "Search for their Modrinth username, which may be different from their Minecraft one."
+  },
   "friends.add-friend.inline.no-results": {
     "message": "No users found"
   },
@@ -3893,20 +3902,11 @@
   "friends.add-friend.inline.send": {
     "message": "Send friend {count, plural, one {request} other {requests}}"
   },
-  "friends.add-friend.submit": {
-    "message": "Send friend request"
+  "friends.add-friend.inline.send-short": {
+    "message": "Send"
   },
   "friends.add-friend.title": {
-    "message": "Adding a friend"
-  },
-  "friends.add-friend.username.description": {
-    "message": "It may be different from their Minecraft username!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Enter Modrinth username..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "What's your friend's Modrinth username?"
+    "message": "Add a friend"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Add friends</link> to see what they're playing!"

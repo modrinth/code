@@ -125,6 +125,9 @@
   "browse.filter-results": {
     "defaultMessage": "Filter results..."
   },
+  "browse.filters.advanced": {
+    "defaultMessage": "Advanced"
+  },
   "browse.filters.exclude": {
     "defaultMessage": "Exclude {option}"
   },
@@ -5288,9 +5291,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Show more options"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Advanced exclusions"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Advertisements"
   },
@@ -5324,6 +5324,9 @@
   "search.filter_type.compatible_dependency_project_ids": {
     "defaultMessage": "Depends on"
   },
+  "search.filter_type.disclosures": {
+    "defaultMessage": "Disclosures"
+  },
   "search.filter_type.environment": {
     "defaultMessage": "Environment"
   },
@@ -5332,6 +5335,9 @@
   },
   "search.filter_type.environment.server": {
     "defaultMessage": "Server"
+  },
+  "search.filter_type.file_types": {
+    "defaultMessage": "Additional files"
   },
   "search.filter_type.game_version": {
     "defaultMessage": "Game version"
@@ -5342,11 +5348,8 @@
   "search.filter_type.included_content": {
     "defaultMessage": "Included content"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "License"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Open source"
+  "search.filter_type.license.osi_approved": {
+    "defaultMessage": "OSI-approved license"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Loader"
@@ -5359,6 +5362,9 @@
   },
   "search.filter_type.plugin_platform": {
     "defaultMessage": "Platform"
+  },
+  "search.filter_type.project_details": {
+    "defaultMessage": "Project details"
   },
   "search.filter_type.project_id": {
     "defaultMessage": "Project ID"

@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronDownIcon, LogInIcon, PlusIcon, SpinnerIcon, TrashIcon } from '@modrinth/assets'
+import { ChevronDownIcon, LogInIcon, PlusIcon, SpinnerIcon, XIcon } from '@modrinth/assets'
 import {
 	Avatar,
 	Button,
@@ -185,7 +185,7 @@ const menuOptions = computed<ButtonMenuOption[]>(() => [
 		},
 		trailingAction: {
 			label: formatMessage(messages.removeAccount),
-			icon: TrashIcon,
+			icon: XIcon,
 			color: 'red' as const,
 			action: () => void logout(account.profile.id),
 		},

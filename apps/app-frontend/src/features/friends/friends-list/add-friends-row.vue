@@ -2,6 +2,7 @@
 import { AtSignIcon, SendIcon, XIcon } from '@modrinth/assets'
 import {
 	Avatar,
+	Button,
 	Combobox,
 	type ComboboxOption,
 	commonMessages,
@@ -22,6 +23,7 @@ const SEARCH_DEBOUNCE_MS = 250
 const props = defineProps<{
 	currentUserId?: string | null
 	isFriend: (user: FriendCacheUser) => boolean
+	large?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -62,7 +64,6 @@ function findUser(id: string) {
 function selectUser(option: ComboboxOption<string>) {
 	const user = findUser(option.value)
 	if (user) selectedUsers.value = [...selectedUsers.value, user]
-	query.value = ''
 }
 
 function removeUser(id: string) {
@@ -100,6 +101,10 @@ const messages = defineMessages({
 		id: 'friends.add-friend.inline.remove-user',
 		defaultMessage: 'Remove {username}',
 	},
+	sendShort: {
+		id: 'friends.add-friend.inline.send-short',
+		defaultMessage: 'Send',
+	},
 	send: {
 		id: 'friends.add-friend.inline.send',
 		defaultMessage: 'Send friend {count, plural, one {request} other {requests}}',
@@ -108,8 +113,8 @@ const messages = defineMessages({
 </script>
 
 <template>
-	<div ref="root" class="flex flex-col gap-1.5">
-		<div class="flex items-center gap-1.5">
+	<div ref="root" class="flex flex-col" :class="large ? 'gap-2' : 'gap-1.5'">
+		<div class="flex items-center" :class="large ? 'gap-2' : 'gap-1.5'">
 			<Combobox
 				:key="comboboxKey"
 				class="min-w-0 flex-1"
@@ -119,6 +124,8 @@ const messages = defineMessages({
 				:listbox="false"
 				:sync-with-selection="false"
 				:show-chevron="false"
+				:close-on-select="false"
+				clearable
 				:min-search-length-to-open="1"
 				:placeholder="formatMessage(messages.placeholder)"
 				:search-placeholder="formatMessage(messages.placeholder)"
@@ -126,9 +133,9 @@ const messages = defineMessages({
 					formatMessage(searchSettled ? messages.noResults : commonMessages.searchingLabel)
 				"
 				:search-spellcheck="false"
-				search-input-size="small"
-				search-input-variant="transparent"
-				search-wrapper-class="!border-surface-5"
+				:search-input-size="large ? 'standard' : 'small'"
+				:search-input-variant="large ? 'surface' : 'transparent'"
+				:search-wrapper-class="large ? undefined : '!border-surface-5'"
 				search-autocomplete="off"
 				search-autocorrect="off"
 				search-autocapitalize="none"
@@ -142,16 +149,30 @@ const messages = defineMessages({
 					<Avatar
 						:src="findUser(item.value)?.avatarUrl"
 						:tint-by="item.label"
-						size="1.5rem"
+						:size="large ? '2rem' : '1.5rem'"
 						circle
 						no-shadow
 					/>
-					<span class="min-w-0 truncate text-sm font-semibold text-contrast">
+					<span
+						class="min-w-0 truncate font-semibold text-contrast"
+						:class="large ? 'text-base' : 'text-sm'"
+					>
 						{{ item.label }}
 					</span>
 				</template>
 			</Combobox>
+			<Button
+				v-if="large"
+				type="colored"
+				color="brand"
+				:disabled="selectedUsers.length === 0"
+				@click="send"
+			>
+				<SendIcon />
+				{{ formatMessage(messages.sendShort) }}
+			</Button>
 			<IconButton
+				v-else
 				v-tooltip="formatMessage(messages.send, { count: selectedUsers.length })"
 				type="colored"
 				color="brand"
@@ -163,18 +184,32 @@ const messages = defineMessages({
 				<SendIcon />
 			</IconButton>
 		</div>
-		<ul v-if="selectedUsers.length > 0" class="m-0 flex list-none flex-wrap gap-1.5 p-0">
+		<ul
+			v-if="selectedUsers.length > 0"
+			class="m-0 flex list-none flex-wrap p-0"
+			:class="large ? 'gap-2' : 'gap-1.5'"
+		>
 			<li v-for="user in selectedUsers" :key="user.id" class="min-w-0">
 				<button
 					type="button"
-					class="group inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-surface-5 bg-surface-4 pl-1 pr-1.5 text-sm font-semibold text-contrast transition-colors duration-150 hover:bg-surface-5"
+					class="group inline-flex max-w-full cursor-pointer items-center rounded-full border border-surface-5 bg-surface-4 font-semibold text-contrast transition-colors duration-150 hover:bg-surface-5"
+					:class="
+						large ? 'h-9 gap-2 pl-1.5 pr-2.5 text-base' : 'h-7 gap-1.5 pl-1 pr-1.5 text-sm'
+					"
 					:aria-label="formatMessage(messages.removeUser, { username: user.username })"
 					@click="removeUser(user.id)"
 				>
-					<Avatar :src="user.avatarUrl" :tint-by="user.username" size="1.25rem" circle no-shadow />
+					<Avatar
+						:src="user.avatarUrl"
+						:tint-by="user.username"
+						:size="large ? '1.5rem' : '1.25rem'"
+						circle
+						no-shadow
+					/>
 					<span class="min-w-0 truncate">{{ user.username }}</span>
 					<XIcon
-						class="size-4 shrink-0 text-secondary transition-colors duration-150 group-hover:text-contrast"
+						class="shrink-0 text-secondary transition-colors duration-150 group-hover:text-contrast"
+						:class="large ? 'size-5' : 'size-4'"
 						aria-hidden="true"
 					/>
 				</button>

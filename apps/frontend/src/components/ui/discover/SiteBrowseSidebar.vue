@@ -34,25 +34,21 @@ const messages = defineMessages({
 
 const filtersModal = useTemplateRef('filtersModal')
 const column = useTemplateRef('column')
-const header = useTemplateRef('header')
-const filtersScroller = useTemplateRef('filtersScroller')
 const filtersList = useTemplateRef('filtersList')
 
 const VIEWPORT_GAP = 16
 
 const isDesktop = useMediaQuery('(min-width: 1024px)')
-const isTallViewport = useMediaQuery('(min-height: 800px)')
-const activeScroller = computed(() => (isTallViewport.value ? filtersScroller.value : column.value))
 
-const { arrivedState, measure } = useScroll(activeScroller)
-useResizeObserver([column, filtersScroller, filtersList], () => measure())
+const { arrivedState, measure } = useScroll(column)
+useResizeObserver([column, filtersList], () => measure())
 
 const columnMaxHeight = ref<number>()
 
 function updateColumnSize() {
 	const columnEl = column.value
 	const aside = columnEl?.parentElement
-	if (!isDesktop.value || !columnEl || !aside || !filtersScroller.value) {
+	if (!isDesktop.value || !columnEl || !aside) {
 		columnMaxHeight.value = undefined
 		return
 	}
@@ -63,8 +59,8 @@ function updateColumnSize() {
 
 useEventListener('scroll', updateColumnSize, { passive: true })
 useEventListener('resize', updateColumnSize, { passive: true })
-useResizeObserver([header, filtersList], updateColumnSize)
-watch([isDesktop, isTallViewport], () => {
+useResizeObserver(filtersList, updateColumnSize)
+watch(isDesktop, () => {
 	updateColumnSize()
 	measure()
 })
@@ -99,28 +95,21 @@ function onFiltersModalHide() {
 <template>
 	<div
 		ref="column"
-		class="hidden flex-col lg:sticky lg:top-[calc(var(--browse-sidebar-top,0px)+1rem)] lg:flex lg:max-h-[calc(100vh-var(--browse-sidebar-top,0px)-2rem)] lg:overflow-y-auto lg:[@media(min-height:800px)]:overflow-y-hidden"
+		class="hidden flex-col lg:sticky lg:top-[calc(var(--browse-sidebar-top,0px)+1rem)] lg:flex lg:max-h-[calc(100vh-var(--browse-sidebar-top,0px)-2rem)] lg:overflow-y-auto"
 		:style="{ maxHeight: columnMaxHeight === undefined ? undefined : `${columnMaxHeight}px` }"
 	>
-		<div ref="header" class="flex shrink-0 flex-col">
-			<slot name="prepend" />
-		</div>
 		<div
-			ref="filtersScroller"
-			class="flex flex-col [@media(min-height:800px)]:min-h-0 [@media(min-height:800px)]:flex-1 [@media(min-height:800px)]:overflow-y-auto"
-		>
-			<div
-				aria-hidden="true"
-				class="pointer-events-none sticky top-0 z-10 -mb-6 h-6 shrink-0 bg-gradient-to-b from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
-				:class="arrivedState.top ? 'opacity-0' : 'opacity-100'"
-			/>
-			<BrowseSidebar ref="filtersList" :locked-by="lockedBy" variant="cards" />
-			<div
-				aria-hidden="true"
-				class="pointer-events-none sticky bottom-0 -mt-6 h-6 shrink-0 bg-gradient-to-t from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
-				:class="arrivedState.bottom ? 'opacity-0' : 'opacity-100'"
-			/>
-		</div>
+			aria-hidden="true"
+			class="pointer-events-none sticky top-0 z-10 -mb-6 h-6 shrink-0 bg-gradient-to-b from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
+			:class="arrivedState.top ? 'opacity-0' : 'opacity-100'"
+		/>
+		<slot name="prepend" />
+		<BrowseSidebar ref="filtersList" :locked-by="lockedBy" variant="cards" />
+		<div
+			aria-hidden="true"
+			class="pointer-events-none sticky bottom-0 -mt-6 h-6 shrink-0 bg-gradient-to-t from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
+			:class="arrivedState.bottom ? 'opacity-0' : 'opacity-100'"
+		/>
 	</div>
 
 	<NewModal

@@ -137,6 +137,16 @@ async function getInstallProjectVersions(projectId: string) {
 	)) as Labrinth.Versions.v2.Version[]
 }
 
+const prefetchingInstallVersions = new Set<string>()
+
+function prefetchInstallProjectVersions(projectId: string) {
+	if (prefetchingInstallVersions.has(projectId)) return
+	prefetchingInstallVersions.add(projectId)
+	getInstallProjectVersions(projectId)
+		.catch(() => {})
+		.finally(() => prefetchingInstallVersions.delete(projectId))
+}
+
 export function useAppBrowseManager({
 	tags,
 	targets,
@@ -478,6 +488,7 @@ export function useAppBrowseManager({
 		chooseVersion: {
 			available: () => !!instance.value && !installsToServer(projectType.value),
 			run: (hit) => installToInstance(hit, projectType.value, true),
+			prefetch: (hit) => prefetchInstallProjectVersions(hit.project_id),
 		},
 	}
 

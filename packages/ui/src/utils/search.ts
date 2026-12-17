@@ -5,12 +5,14 @@ import {
 	CircleDollarSignIcon,
 	ClientIcon,
 	EyeIcon,
+	FilePlusIcon,
 	getCategoryIcon,
 	getLoaderIcon,
 	GitForkIcon,
 	MegaphoneIcon,
 	MonitorCogIcon,
 	RadioTowerIcon,
+	ScaleIcon,
 	ServerIcon,
 	SparklesIcon,
 } from '@modrinth/assets'
@@ -23,6 +25,7 @@ import { getProjectTypeIcon } from './auto-icons'
 import {
 	disclosureAiUsageMessages,
 	disclosureTelemetryConsentMessages,
+	fileTypeMessages,
 	getProjectTypeCategoryMessage,
 } from './common-messages'
 import {
@@ -48,6 +51,7 @@ type BaseOption = {
 	query_value?: string
 	group?: string
 	sub_options?: FilterOption[]
+	matches_sub_options?: boolean
 }
 
 export type FilterOption = BaseOption &
@@ -108,6 +112,7 @@ export type FilterType = {
 	allows_custom_options?: 'and' | 'or'
 	custom_option_field?: string
 	ordering?: number
+	advanced?: boolean
 } & (
 	| {
 			display: 'all' | 'scrollable' | 'none' | 'depends-on-project' | 'radio'
@@ -261,6 +266,15 @@ export interface SortType {
 }
 
 const PLUGIN_PLATFORMS = ['bungeecord', 'waterfall', 'velocity', 'geyser']
+
+const ADDITIONAL_FILE_TYPES = [
+	'required-resource-pack',
+	'optional-resource-pack',
+	'sources-jar',
+	'dev-jar',
+	'javadoc-jar',
+	'signature',
+] as const
 
 const PROJECT_TYPE_EXCLUSION_FILTERS: Partial<Record<ProjectType, ProjectType[]>> = {
 	mod: ['plugin', 'datapack'],
@@ -455,6 +469,10 @@ export function useSearch(
 	const dependsOnFilterName = defineMessage({
 		id: 'search.filter_type.compatible_dependency_project_ids',
 		defaultMessage: 'Depends on',
+	})
+	const fileTypesFilterName = defineMessage({
+		id: 'search.filter_type.file_types',
+		defaultMessage: 'Additional files',
 	})
 	const includedContentFilterName = defineMessage({
 		id: 'search.filter_type.included_content',
@@ -737,24 +755,43 @@ export function useSearch(
 			{
 				id: 'license',
 				formatted_name: formatMessage(
-					defineMessage({ id: 'search.filter_type.license', defaultMessage: 'License' }),
+					defineMessage({
+						id: 'search.filter_type.project_details',
+						defaultMessage: 'Project details',
+					}),
 				),
 				supported_project_types: ['mod', 'modpack', 'resourcepack', 'shader', 'plugin', 'datapack'],
 				query_param: 'l',
 				supports: ['include', 'exclude'],
 				display: 'all',
 				searchable: false,
+				advanced: true,
 				options: [
 					{
 						id: 'open_source',
 						formatted_name: formatMessage(
 							defineMessage({
-								id: 'search.filter_type.license.open_source',
-								defaultMessage: 'Open source',
+								id: 'search.filter_type.license.osi_approved',
+								defaultMessage: 'OSI-approved license',
 							}),
 						),
+						icon: ScaleIcon,
 						method: 'and',
 						value: 'open_source:true',
+					},
+					{
+						id: 'additional_files',
+						formatted_name: formatMessage(fileTypesFilterName),
+						icon: FilePlusIcon,
+						method: 'or',
+						value: 'file_types:any',
+						matches_sub_options: true,
+						sub_options: ADDITIONAL_FILE_TYPES.map((fileType) => ({
+							id: fileType,
+							formatted_name: formatMessage(fileTypeMessages[fileType]),
+							method: 'or' as const,
+							value: `file_types:${fileType}`,
+						})),
 					},
 				],
 			},
@@ -778,8 +815,8 @@ export function useSearch(
 				id: 'advanced',
 				formatted_name: formatMessage(
 					defineMessage({
-						id: 'search.filter_type.advanced',
-						defaultMessage: 'Advanced exclusions',
+						id: 'search.filter_type.disclosures',
+						defaultMessage: 'Disclosures',
 					}),
 				),
 				supported_project_types: ALL_PROJECT_TYPES,
@@ -787,6 +824,7 @@ export function useSearch(
 				query_param: 'a',
 				supports: ['exclude'],
 				searchable: false,
+				advanced: true,
 				ordering: -1000,
 				options: [
 					...createDisclosureFilterOptions(formatMessage, projectTypes.value),
@@ -870,8 +908,12 @@ export function useSearch(
 				continue
 			}
 
-			if (option.method === 'or' || option.method === 'and') {
-				const [field, val] = option.value.split(':')
+			const matchedOptions =
+				option.matches_sub_options && option.sub_options?.length ? option.sub_options : [option]
+
+			for (const matched of matchedOptions) {
+				if (matched.method !== 'or' && matched.method !== 'and') continue
+				const [field, val] = matched.value.split(':')
 				if (!field || !val) continue
 
 				if (filterValue.negative) {
@@ -879,7 +921,7 @@ export function useSearch(
 						negativeByType[field] = []
 					}
 					negativeByType[field].push(val)
-				} else if (option.method === 'or') {
+				} else if (matched.method === 'or') {
 					if (!orGroups[field]) {
 						orGroups[field] = []
 					}

@@ -1133,7 +1133,7 @@ await loadSkins()
 			@dragleave="skinDropTargetProps.onDragleave"
 			@drop="skinDropTargetProps.onDrop"
 		>
-			<div class="flex items-center gap-3">
+			<div class="flex w-full flex-row items-center justify-end gap-2">
 				<Input
 					v-model="skinSearch"
 					:icon="SearchIcon"
@@ -1141,7 +1141,7 @@ await loadSkins()
 					autocomplete="off"
 					:spellcheck="false"
 					size="medium"
-					wrapper-class="min-w-0 flex-1 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+					wrapper-class="w-full md:w-72 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
 					input-class="!text-sm"
 					clearable
 					:clear-label="formatMessage(commonMessages.clearButton)"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SearchIcon, SendIcon, UserIcon, UserPlusIcon, XIcon } from '@modrinth/assets'
+import { SearchIcon, UserPlusIcon, XIcon } from '@modrinth/assets'
 import {
 	Button,
 	Collapsible,
@@ -13,7 +13,6 @@ import {
 } from '@modrinth/ui'
 import { computed, h, nextTick, ref, shallowRef, watch } from 'vue'
 
-import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import {
 	type FriendCacheUser,
@@ -24,6 +23,7 @@ import type { ModrinthCredentials } from '@/helpers/mr_auth'
 import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
 
 import { useFriends } from '../use-friends'
+import AddFriendModal from './add-friend-modal.vue'
 import AddFriendsRow from './add-friends-row.vue'
 import ProfileCard from './profile-card.vue'
 import { setupFriendProfileCard } from './profile-card-context'
@@ -84,8 +84,7 @@ const {
 })
 
 const search = ref('')
-const username = ref('')
-const addFriendModal = ref()
+const addFriendModal = ref<InstanceType<typeof AddFriendModal> | null>(null)
 const inlineAddOpen = ref(false)
 const inlineAdd = ref<InstanceType<typeof AddFriendsRow> | null>(null)
 
@@ -139,17 +138,7 @@ const incomingRequests = computed(() =>
 		.sort((a, b) => b.created.diff(a.created)),
 )
 
-function addFriendFromModal() {
-	const target = username.value.trim()
-	if (!target) return
-
-	addFriendModal.value.hide()
-	requestFriend({ id: target, username: target })
-	username.value = ''
-}
-
 function showAddFriendModal() {
-	username.value = ''
 	addFriendModal.value?.show()
 }
 
@@ -220,26 +209,6 @@ const messages = defineMessages({
 		id: 'friends.action.add-friend',
 		defaultMessage: 'Add a friend',
 	},
-	addingAFriend: {
-		id: 'friends.add-friend.title',
-		defaultMessage: 'Adding a friend',
-	},
-	usernameTitle: {
-		id: 'friends.add-friend.username.title',
-		defaultMessage: "What's your friend's Modrinth username?",
-	},
-	usernameDescription: {
-		id: 'friends.add-friend.username.description',
-		defaultMessage: 'It may be different from their Minecraft username!',
-	},
-	usernamePlaceholder: {
-		id: 'friends.add-friend.username.placeholder',
-		defaultMessage: 'Enter Modrinth username...',
-	},
-	sendFriendRequest: {
-		id: 'friends.add-friend.submit',
-		defaultMessage: 'Send friend request',
-	},
 	searchFriends: {
 		id: 'friends.search-friends-placeholder',
 		defaultMessage: 'Search friends...',
@@ -285,41 +254,18 @@ const messages = defineMessages({
 </script>
 
 <template>
-	<ModalWrapper ref="addFriendModal" :header="formatMessage(messages.addingAFriend)">
-		<div class="min-w-[30rem]">
-			<h2 class="m-0 text-base font-medium text-primary">
-				{{ formatMessage(messages.usernameTitle) }}
-			</h2>
-			<p class="m-0 mt-1 text-sm text-secondary leading-tight">
-				{{ formatMessage(messages.usernameDescription) }}
-			</p>
-			<div class="flex items-center gap-2 mt-4">
-				<Input
-					v-model="username"
-					:icon="UserIcon"
-					type="text"
-					:placeholder="formatMessage(messages.usernamePlaceholder)"
-					wrapper-class="flex-1"
-					@keyup.enter="addFriendFromModal"
-				/>
-				<Button
-					type="colored"
-					color="brand"
-					:disabled="username.length === 0"
-					@click="addFriendFromModal"
-				>
-					<SendIcon />
-					{{ formatMessage(messages.sendFriendRequest) }}
-				</Button>
-			</div>
-		</div>
-	</ModalWrapper>
+	<AddFriendModal
+		ref="addFriendModal"
+		:current-user-id="userCredentials?.user_id"
+		:is-friend="isExistingFriend"
+		@send="sendFriendRequests"
+	/>
 	<div class="mb-2 flex h-6 items-center gap-2">
 		<h3 class="m-0 min-w-0 flex-1 truncate text-base font-semibold text-contrast">
 			{{ formatMessage(messages.friends) }}
 		</h3>
 		<Button
-			v-if="userCredentials && !loading"
+			v-if="userCredentials && !loading && (sortedFriends.length > 0 || inlineAddOpen)"
 			v-tooltip="inlineAddOpen ? undefined : formatMessage(messages.addFriend)"
 			type="quiet"
 			size="xs"

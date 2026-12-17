@@ -151,16 +151,20 @@ function toggleSubOption(parent: FilterOption, subOption: FilterOption) {
 	replaceOptions([parent.id], remaining)
 }
 
+function idleIcon(option: FilterOption) {
+	return negative.value ? BanIcon : filterOptionIcon(option)
+}
+
 function chipClass(active: boolean) {
 	if (!active) return 'border-surface-5 bg-transparent text-primary'
 	return negative.value
-		? 'border-brand-red bg-surface-3 text-brand-red'
+		? 'border-brand-red bg-highlight-red text-brand-red'
 		: 'border-brand bg-brand-highlight text-brand'
 }
 
 function hoverClass(active: boolean) {
 	if (!active) return 'hover:bg-surface-4 hover:text-contrast'
-	return negative.value ? 'hover:bg-surface-4' : 'hover:bg-brand-highlight'
+	return negative.value ? 'hover:bg-highlight-red' : 'hover:bg-brand-highlight'
 }
 </script>
 
@@ -194,20 +198,31 @@ function hoverClass(active: boolean) {
 							aria-hidden="true"
 						/>
 						<component
-							:is="filterOptionIcon(option)"
-							v-else-if="filterOptionIcon(option)"
+							:is="idleIcon(option)"
+							v-else-if="idleIcon(option)"
 							class="size-4 shrink-0 text-secondary"
 							aria-hidden="true"
 						/>
 						<span class="truncate" :class="negative && isActive(option) && 'line-through'">
 							{{ filterOptionLabel(option) }}
 						</span>
-						<span
-							v-if="!isActive(option) && activeSubOptionCount(option) > 0"
-							class="tabular-nums opacity-80"
+						<Transition
+							enter-active-class="transition-[max-width,opacity] duration-200 ease-out"
+							leave-active-class="transition-[max-width,opacity] duration-200 ease-out"
+							enter-from-class="max-w-0 opacity-0"
+							enter-to-class="max-w-12"
+							leave-from-class="max-w-12"
+							leave-to-class="max-w-0 opacity-0"
 						>
-							{{ activeSubOptionCount(option) }}/{{ option.sub_options?.length }}
-						</span>
+							<span
+								v-if="!isActive(option) && activeSubOptionCount(option) > 0"
+								class="-ml-1.5 shrink-0 overflow-hidden"
+							>
+								<span class="block whitespace-nowrap pl-1.5 tabular-nums opacity-80">
+									{{ activeSubOptionCount(option) }}/{{ option.sub_options?.length }}
+								</span>
+							</span>
+						</Transition>
 					</button>
 					<button
 						type="button"
@@ -290,8 +305,8 @@ function hoverClass(active: boolean) {
 					aria-hidden="true"
 				/>
 				<component
-					:is="filterOptionIcon(option)"
-					v-else-if="filterOptionIcon(option)"
+					:is="idleIcon(option)"
+					v-else-if="idleIcon(option)"
 					class="size-4 shrink-0 text-secondary"
 					aria-hidden="true"
 				/>
