@@ -369,6 +369,9 @@ pub struct ModerationProjectsQuery {
     pub outcome: Option<ReviewOutcome>,
     /// Only include changes at or after this time. Only used by recently changed. Defaults to 3 days ago.
     pub changed_since: Option<DateTime<Utc>>,
+    /// Only include changes made by these moderators; empty includes every change.
+    /// Only used by recently changed.
+    pub changed_by: Vec<UserId>,
     /// Queue to query. Only used by the queue endpoint.
     pub queue: QueueKind,
     /// Text to search for in the project's name, slug, summary, description, owner,
@@ -398,6 +401,7 @@ impl Default for ModerationProjectsQuery {
             source: None,
             outcome: None,
             changed_since: None,
+            changed_by: Vec::new(),
             queue: QueueKind::default(),
             query: None,
             project_types: Vec::new(),

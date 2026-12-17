@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use actix_web::{HttpRequest, query, web};
 use ariadne::ids::UserId;
@@ -55,7 +55,8 @@ pub struct RecentlyChangedResponse {
     /// Project IDs only. Omitted unless `only_ids` is requested.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ids: Option<Vec<ProjectId>>,
-    /// User objects for all `changed_by` IDs referenced by `projects`, keyed by user ID.
+    /// Every moderator who made a project's latest review change since `changed_since`,
+    /// keyed by user ID, whatever the other filters. Covers every `changed_by` in `projects`.
     #[serde(default)]
     pub users: HashMap<UserId, User>,
 }
@@ -100,6 +101,11 @@ async fn query_recently_changed(
     });
     let tech_review = query.tech_review.in_tech_review();
     let search = normalize_optional_string(query.query.as_deref());
+    let changed_by: Vec<i64> = query
+        .changed_by
+        .iter()
+        .map(|&id| DBUserId::from(id).0)
+        .collect();
     let statuses = listed_version_statuses();
     let rows = sqlx::query!(
         r#"
@@ -143,10 +149,14 @@ async fn query_recently_changed(
                         AND (f.active OR (f.what->>'retain_when_resolved')::boolean = true)
                         AND f.what->>'key' = ANY($10)
                 ))
+                AND (cardinality($14::bigint[]) = 0 OR c.changed_by = ANY($14))
                 AND ($11::bool IS NULL OR EXISTS (
                     SELECT 1 FROM delphi_tech_review_queue queued
                     WHERE queued.project_id = m.id
                 ) = $11)
+        ), reviewers AS (
+            SELECT COALESCE(array_agg(DISTINCT changed_by), ARRAY[]::bigint[]) AS ids
+            FROM changes WHERE changed_by IS NOT NULL
         ), filtered AS (
             SELECT * FROM candidates c
             WHERE (cardinality($12::text[]) = 0 OR c.project_types && $12)
@@ -207,6 +217,7 @@ async fn query_recently_changed(
             WHERE NOT $8
         )
         SELECT total.total_count AS "total_count!",
+                reviewers.ids AS "reviewer_ids!",
                 page.id AS "id?",
                 cards.slug AS "slug?",
                 cards.name AS "name?",
@@ -233,6 +244,7 @@ async fn query_recently_changed(
                 page.to_outcome AS "to_outcome?",
                 page.change_source AS "change_source?"
         FROM total
+        CROSS JOIN reviewers
         LEFT JOIN page ON true
         LEFT JOIN cards ON cards.id = page.id
         ORDER BY CASE WHEN $3 THEN page.changed_at END DESC,
@@ -251,11 +263,16 @@ async fn query_recently_changed(
         tech_review,
         &types,
         search,
+        &changed_by,
     )
     .fetch_all(&***ro_pool)
     .await
     .internal_context("querying recently changed projects")?;
     let total = rows.first().map_or(0, |row| row.total_count);
+    let reviewer_ids = rows
+        .first()
+        .map(|row| row.reviewer_ids.clone())
+        .unwrap_or_default();
     if only_ids {
         let ids = rows
             .into_iter()
@@ -318,17 +335,12 @@ async fn query_recently_changed(
             });
         }
     }
-    let changed_by_ids = projects
-        .iter()
-        .filter_map(|project| project.changed_by)
-        .map(DBUserId::from)
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect::<Vec<_>>();
-    let users = if changed_by_ids.is_empty() {
+    let reviewer_ids =
+        reviewer_ids.into_iter().map(DBUserId).collect::<Vec<_>>();
+    let users = if reviewer_ids.is_empty() {
         HashMap::new()
     } else {
-        DBUser::get_many_ids(&changed_by_ids, &***ro_pool, &redis)
+        DBUser::get_many_ids(&reviewer_ids, &***ro_pool, &redis)
             .await
             .internal_context("fetching users from database")?
             .into_iter()
