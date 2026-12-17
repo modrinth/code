@@ -68,7 +68,8 @@ impl BackgroundTask {
                 index_search(ro_pool, redis_pool, search_backend).await
             }
             ReleaseScheduled => {
-                let released = release_scheduled(pool.clone()).await;
+                let released =
+                    release_scheduled(pool.clone(), kafka_client).await;
                 let outcomes = if config.project_flags.scheduled_outcome_enabled
                 {
                     start_due_outcomes(&pool).await
@@ -177,20 +178,39 @@ pub async fn index_search(
     search_backend.rebuild_index(ro_pool, redis_pool).await
 }
 
-pub async fn release_scheduled(pool: PgPool) -> anyhow::Result<()> {
+pub async fn release_scheduled(
+    pool: PgPool,
+    kafka_client: web::Data<crate::util::kafka::KafkaClientState>,
+) -> anyhow::Result<()> {
     info!("Releasing scheduled versions!");
 
-    sqlx::query!(
+    let released_versions = sqlx::query!(
         "
         UPDATE versions
         SET status = requested_status
         WHERE status = $1 AND date_published < CURRENT_DATE AND requested_status IS NOT NULL
+        RETURNING id, mod_id
         ",
         crate::models::projects::VersionStatus::Scheduled.as_str(),
     )
-    .execute(&pool)
+    .fetch_all(&pool)
     .await
     .context("failed syncing scheduled releases for versions")?;
+
+    let incremental_search_queue =
+        crate::search::incremental::IncrementalSearchQueue::new(kafka_client);
+    for version in released_versions {
+        incremental_search_queue
+            .push_version_changes(
+                crate::database::models::DBProjectId(version.mod_id).into(),
+                [crate::database::models::DBVersionId(version.id).into()],
+            )
+            .await;
+    }
+    incremental_search_queue
+        .drain()
+        .await
+        .context("failed to drain incremental search queue")?;
 
     info!("Finished releasing scheduled versions");
     Ok(())
