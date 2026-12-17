@@ -19,6 +19,7 @@ export interface ContentGroupCache<G extends ContentGroupRecord> {
 
 export interface ContentGroupMutationsOptions<G extends ContentGroupRecord> {
 	queryKey: () => QueryKey
+	relatedQueryKeys?: () => QueryKey[]
 	mutationKey: QueryKey
 	networkMode?: NetworkMode
 	onError: (error: unknown) => void
@@ -70,7 +71,11 @@ export function useContentGroupMutations<G extends ContentGroupRecord>(
 
 	async function settle() {
 		if (queryClient.isMutating({ mutationKey }) > 1) return
-		await queryClient.invalidateQueries({ queryKey: options.queryKey() })
+		await Promise.all(
+			[options.queryKey(), ...(options.relatedQueryKeys?.() ?? [])].map((queryKey) =>
+				queryClient.invalidateQueries({ queryKey }),
+			),
+		)
 	}
 
 	const create = useMutation({

@@ -16,8 +16,10 @@ import { versionMatchesCompatibilityTarget } from '#ui/utils/version-compatibili
 import type { ContentManagerContext } from '../../providers/content-manager'
 import {
 	contentVersionQueryOptions,
+	forEachWithConcurrency,
 	getRecommendedVersionBatches,
 	getUpdateCandidates,
+	PROJECT_VERSIONS_FETCH_CONCURRENCY,
 } from '../../queries'
 import type { ContentItem } from '../../types'
 import type { ContentFlowState } from './types'
@@ -89,8 +91,10 @@ export function useUpdateAllFlow(
 		const projectVersions = new Map<string, Labrinth.Versions.v2.Version[]>()
 		let failedToLoadVersions = false
 		const projectIds = [...new Set(candidates.map((item) => item.project!.id))]
-		await Promise.all(
-			projectIds.map(async (projectId) => {
+		await forEachWithConcurrency(
+			projectIds,
+			PROJECT_VERSIONS_FETCH_CONCURRENCY,
+			async (projectId) => {
 				try {
 					const versions = await queryClient.fetchQuery(
 						contentVersionQueryOptions.projectVersions(projectId, client),
@@ -99,7 +103,7 @@ export function useUpdateAllFlow(
 				} catch {
 					failedToLoadVersions = true
 				}
-			}),
+			},
 		)
 		if (requestId !== updateAllRequestId) return
 		const recommended = await recommendedPromise

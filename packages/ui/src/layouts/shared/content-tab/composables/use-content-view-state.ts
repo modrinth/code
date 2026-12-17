@@ -157,8 +157,8 @@ export function useContentViewState(options: ContentViewStateOptions) {
 
 	function reveal(item: ContentItem) {
 		searchQuery.value = ''
-		filters.value = {}
 		activeType.value = contentTypeOf(item)
+		filters.value = {}
 	}
 
 	return {

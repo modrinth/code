@@ -78,7 +78,7 @@ export interface ContentManagerContext {
 	updatesRunInBackground?: boolean
 
 	browse: (type?: ContentType) => void
-	upload: () => void
+	upload: (type: ContentType) => void
 
 	managed: Readonly<Ref<ManagedContent | null>>
 

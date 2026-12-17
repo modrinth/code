@@ -103,14 +103,6 @@ pub async fn ws_init(
             .await
             .internal_context("fetching friends from database")?;
 
-    let preferences = DBUserPreferences::get(user.id.into(), &**pool)
-        .await
-        .internal_context("fetching user preferences")?;
-    let activity_hidden = UserPreferences::resolve(preferences)
-        .social
-        .activity_privacy
-        == ActivityPrivacy::None;
-
     let friend_statuses = if !friends.is_empty() {
         let db = db.clone();
         let redis = redis.clone();
@@ -182,7 +174,7 @@ pub async fn ws_init(
 
     let db = db.clone();
     let socket_id = db.next_socket_id.fetch_add(1, Ordering::Relaxed);
-    let socket = ActiveSocket::new(status.clone(), session, activity_hidden);
+    let socket = ActiveSocket::new(status.clone(), session, true);
     let status_lock = socket.status_lock.clone();
     let status_guard = status_lock.lock().await;
     db.sockets.insert(socket_id, socket);
@@ -190,6 +182,25 @@ pub async fn ws_init(
         .entry(user.id)
         .or_default()
         .insert(socket_id);
+
+    let preferences =
+        match DBUserPreferences::get(user.id.into(), &**pool).await {
+            Ok(preferences) => preferences,
+            Err(err) => {
+                drop(status_guard);
+                close_socket(socket_id, &pool, &ro_pool, &db, &redis)
+                    .await
+                    .ok();
+                return Err(err).internal_context("fetching user preferences");
+            }
+        };
+    let activity_hidden = UserPreferences::resolve(preferences)
+        .social
+        .activity_privacy
+        == ActivityPrivacy::None;
+    if let Some(mut socket) = db.sockets.get_mut(&socket_id) {
+        socket.activity_hidden = activity_hidden;
+    }
 
     #[cfg(debug_assertions)]
     tracing::info!("Connection {socket_id} opened by {}", user.id);

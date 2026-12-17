@@ -119,12 +119,13 @@ function checkCompact() {
 }
 
 function getAvailableWidth(el: HTMLElement, parent: HTMLElement) {
-	const parentStyle = window.getComputedStyle(parent)
+	const view = el.ownerDocument.defaultView ?? window
+	const parentStyle = view.getComputedStyle(parent)
 	const parentWidth =
 		parent.clientWidth -
 		Number.parseFloat(parentStyle.paddingLeft) -
 		Number.parseFloat(parentStyle.paddingRight)
-	const maxWidth = window.getComputedStyle(el).maxWidth
+	const maxWidth = view.getComputedStyle(el).maxWidth
 
 	if (maxWidth.endsWith('%')) return (parentWidth * Number.parseFloat(maxWidth)) / 100
 	if (maxWidth.endsWith('px')) return Math.min(parentWidth, Number.parseFloat(maxWidth))

@@ -27,7 +27,11 @@
 </template>
 
 <script setup lang="ts">
-import { injectModrinthClient, ServersManageRootLayout } from '@modrinth/ui'
+import {
+	type BrowseServerContentArgs,
+	injectModrinthClient,
+	ServersManageRootLayout,
+} from '@modrinth/ui'
 import { useQueryClient } from '@tanstack/vue-query'
 
 import { reloadNuxtApp } from '#app'
@@ -67,15 +71,7 @@ function browseModpacks({
 	navigateTo({ path: '/discover/modpacks', query: { sid, from, wid: wid ?? undefined } })
 }
 
-function browseContent({
-	serverId: sid,
-	worldId: wid,
-	type,
-}: {
-	serverId: string
-	worldId: string | null
-	type: 'mod' | 'plugin' | 'datapack'
-}) {
+function browseContent({ serverId: sid, worldId: wid, type }: BrowseServerContentArgs) {
 	void prefetchServerInstallContent(queryClient, client, sid, wid)
 	navigateTo({ path: `/discover/${type}s`, query: { sid, wid: wid ?? undefined } })
 }

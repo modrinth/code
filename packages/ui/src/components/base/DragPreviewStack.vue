@@ -17,27 +17,31 @@ const props = withDefaults(
 	},
 )
 
+const root = ref<HTMLElement | null>(null)
 const showGatheredCount = ref(false)
 let countTimer: number | undefined
+let ownerWindow: Window | undefined
 
 onMounted(() => {
-	if (props.count <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+	const view = root.value?.ownerDocument.defaultView ?? window
+	ownerWindow = view
+	if (props.count <= 1 || view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		showGatheredCount.value = true
 		return
 	}
-	countTimer = window.setTimeout(() => {
+	countTimer = view.setTimeout(() => {
 		showGatheredCount.value = true
 		countTimer = undefined
 	}, props.duration - 150)
 })
 
 onBeforeUnmount(() => {
-	if (countTimer !== undefined) clearTimeout(countTimer)
+	if (countTimer !== undefined) ownerWindow?.clearTimeout(countTimer)
 })
 </script>
 
 <template>
-	<div aria-hidden="true" class="relative select-none">
+	<div ref="root" aria-hidden="true" class="relative select-none">
 		<div
 			v-if="count > 1"
 			class="absolute inset-x-3 -bottom-2 top-2 border border-surface-5 bg-surface-2 shadow-md motion-safe:transition-opacity motion-safe:delay-100 motion-safe:duration-200 motion-safe:ease-out"

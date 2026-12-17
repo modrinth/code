@@ -32,7 +32,11 @@
 							@mouseenter="onBreadcrumbMouseEnter"
 							@mouseleave="onBreadcrumbMouseLeave"
 						>
-							<li v-if="rootLabel" class="relative flex shrink-0 items-center text-sm">
+							<li
+								v-if="rootLabel"
+								ref="breadcrumbRoot"
+								class="relative flex shrink-0 items-center text-sm"
+							>
 								<Button
 									type="quiet"
 									class="cursor-pointer whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -295,6 +299,7 @@ function handleRefresh() {
 
 const breadcrumbOuter = ref<HTMLElement | null>(null)
 const breadcrumbInner = ref<{ $el: HTMLElement } | null>(null)
+const breadcrumbRoot = ref<HTMLElement | null>(null)
 const isBreadcrumbOverflowing = ref(false)
 const isBreadcrumbAnimating = ref(false)
 const breadcrumbOverflowAmount = ref(0)
@@ -305,7 +310,8 @@ let bcStopping = false
 function checkBreadcrumbOverflow() {
 	const inner = breadcrumbInner.value?.$el
 	if (!breadcrumbOuter.value || !inner) return
-	const overflow = inner.scrollWidth - breadcrumbOuter.value.clientWidth
+	const rootWidth = breadcrumbRoot.value?.offsetWidth ?? 0
+	const overflow = inner.scrollWidth + rootWidth - breadcrumbOuter.value.clientWidth
 	isBreadcrumbOverflowing.value = overflow > 0
 	breadcrumbOverflowAmount.value = overflow + 12
 }
@@ -340,6 +346,7 @@ onMounted(() => {
 	if (breadcrumbOuter.value) bcResizeObserver.observe(breadcrumbOuter.value)
 	const innerEl = breadcrumbInner.value?.$el
 	if (innerEl) bcResizeObserver.observe(innerEl)
+	if (breadcrumbRoot.value) bcResizeObserver.observe(breadcrumbRoot.value)
 })
 
 onBeforeUnmount(() => {

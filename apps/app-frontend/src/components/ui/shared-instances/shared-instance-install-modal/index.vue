@@ -521,6 +521,7 @@ function handleCancel() {
 	hide()
 }
 function handleHide() {
+	modalShown = false
 	queue.value = null
 	resetReportState()
 	creator.value = null
@@ -607,8 +608,11 @@ function showReport(
 	install.value = () => {}
 	showPreview(previewValue, event)
 }
+let modalShown = false
 function showPreview(previewValue: SharedInstanceInstallPreview, event?: MouseEvent) {
 	preview.value = previewValue
+	if (modalShown) return
+	modalShown = true
 	modal.value?.show(event)
 }
 function hide() {

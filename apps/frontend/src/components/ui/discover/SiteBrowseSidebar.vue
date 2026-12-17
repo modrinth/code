@@ -67,8 +67,8 @@ function updateColumnSize() {
 	reservedHeight.value = Math.round(stuckHeight * RESERVED_HEIGHT_RATIO)
 }
 
-useEventListener(window, 'scroll', updateColumnSize, { passive: true })
-useEventListener(window, 'resize', updateColumnSize, { passive: true })
+useEventListener('scroll', updateColumnSize, { passive: true })
+useEventListener('resize', updateColumnSize, { passive: true })
 useResizeObserver([header, filtersList], updateColumnSize)
 watch([isDesktop, isTallViewport], () => {
 	updateColumnSize()

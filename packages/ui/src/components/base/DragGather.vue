@@ -32,8 +32,10 @@ defineSlots<{
 	default(props: { item: DragGatherItem<T> }): unknown
 }>()
 
+const overlay = ref<HTMLElement | null>(null)
 const gathered = ref(false)
 const finishing = ref(false)
+let ownerWindow: Window | undefined
 let animationFrame: number | undefined
 let completionTimer: number | undefined
 
@@ -69,10 +71,12 @@ const itemStyles = computed(() =>
 )
 
 onMounted(() => {
-	animationFrame = requestAnimationFrame(() => {
-		animationFrame = requestAnimationFrame(() => {
+	const view = overlay.value?.ownerDocument.defaultView ?? window
+	ownerWindow = view
+	animationFrame = view.requestAnimationFrame(() => {
+		animationFrame = view.requestAnimationFrame(() => {
 			gathered.value = true
-			completionTimer = window.setTimeout(
+			completionTimer = view.setTimeout(
 				() => {
 					finishing.value = true
 					emit('complete')
@@ -84,14 +88,15 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-	if (animationFrame !== undefined) cancelAnimationFrame(animationFrame)
-	if (completionTimer !== undefined) clearTimeout(completionTimer)
+	if (animationFrame !== undefined) ownerWindow?.cancelAnimationFrame(animationFrame)
+	if (completionTimer !== undefined) ownerWindow?.clearTimeout(completionTimer)
 })
 </script>
 
 <template>
 	<Teleport :to="teleportTo">
 		<div
+			ref="overlay"
 			class="pointer-events-none fixed inset-0 z-[9998] overflow-hidden transition-opacity duration-150 ease-out"
 			:class="finishing ? 'opacity-0' : 'opacity-100'"
 			aria-hidden="true"

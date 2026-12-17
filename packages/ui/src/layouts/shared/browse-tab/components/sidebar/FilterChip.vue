@@ -39,19 +39,19 @@ const leadingIcon = computed(() => {
 
 const toneClass = computed(() => {
 	if (included.value) return 'border-brand bg-brand-highlight text-brand'
-	if (excluded.value) return 'border-brand-red bg-highlight-red text-brand-red'
+	if (excluded.value) return 'border-brand-red bg-surface-3 text-brand-red'
 	return 'border-surface-5 bg-transparent text-primary hover:bg-surface-4 hover:text-contrast'
 })
 
 const splitToneClass = computed(() => {
 	if (included.value) return 'border-brand bg-brand-highlight text-brand'
-	if (excluded.value) return 'border-brand-red bg-highlight-red text-brand-red'
+	if (excluded.value) return 'border-brand-red bg-surface-3 text-brand-red'
 	return 'border-surface-5 bg-transparent text-primary'
 })
 
 const splitHoverClass = computed(() => {
 	if (included.value) return 'hover:bg-brand-highlight'
-	if (excluded.value) return 'hover:bg-highlight-red'
+	if (excluded.value) return 'hover:bg-surface-4'
 	return 'hover:bg-surface-4 hover:text-contrast'
 })
 
@@ -86,7 +86,7 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 			class="grid w-7 shrink-0 cursor-pointer place-items-center border-0 border-l border-inherit bg-transparent p-0 transition-[background-color,color] duration-150"
 			:class="
 				excluded
-					? 'text-inherit hover:bg-highlight-red'
+					? 'text-inherit hover:bg-surface-4'
 					: 'text-secondary hover:bg-surface-4 hover:text-brand-red'
 			"
 			:aria-label="excludeLabel"

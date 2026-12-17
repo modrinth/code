@@ -3,17 +3,16 @@ import {
 	defineMessages,
 	injectNotificationManager,
 	type UnknownFileWarningModal,
+	useFileDropTarget,
 	useVIntl,
 } from '@modrinth/ui'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import type { UnlistenFn } from '@tauri-apps/api/event'
-import { type ComputedRef, nextTick, onMounted, onUnmounted, type Ref, ref } from 'vue'
+import { type ComputedRef, nextTick, type Ref, ref } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { enableInstanceSandbox } from '@/features/sandbox/enable-instance-sandbox'
 import { useOfferSandbox } from '@/features/sandbox/use-offer-sandbox'
 import { add_project_from_path, is_file_on_modrinth } from '@/helpers/instance'
-import { listenNativeDragDrop } from '@/helpers/native-drag-drop'
 import {
 	type AppSettings,
 	appSettingsKeys,
@@ -191,27 +190,13 @@ export function useContentUpload({
 		})
 	}
 
-	let unmounted = false
-	let unlistenDragDrop: UnlistenFn | null = null
-
-	onMounted(() => {
-		void listenNativeDragDrop(async (event) => {
-			if (event.type !== 'drop' || isInstanceBusy.value) return
-			await installFiles(event.paths.filter((path) => !path.endsWith('.mrpack')))
-		})
-			.then((unlisten) => {
-				if (unmounted) {
-					unlisten()
-					return
-				}
-				unlistenDragDrop = unlisten
-			})
-			.catch((error) => handleError(error as Error))
-	})
-
-	onUnmounted(() => {
-		unmounted = true
-		unlistenDragDrop?.()
+	useFileDropTarget({
+		target: ref(document.body),
+		disabled: isInstanceBusy,
+		onFiles: () => {},
+		onLocalFiles: (files) =>
+			installFiles(files.map((file) => file.path).filter((path) => !path.endsWith('.mrpack'))),
+		onError: (error) => handleError(error as Error),
 	})
 
 	return {

@@ -30,7 +30,7 @@ import SearchableOptions from './SearchableOptions.vue'
 
 const CHIP_QUICK_COUNT = 8
 const CHIP_MIN_HIDDEN_COUNT = 3
-const CARD_CLASS = 'shadow-card flex flex-col rounded-2xl border border-surface-4 bg-surface-3 py-2'
+const CARD_CLASS = 'card-surface flex flex-col py-2'
 const ADVANCED_FILTER_ID = 'advanced'
 const GAME_VERSION_FILTER_ID = 'game_version'
 

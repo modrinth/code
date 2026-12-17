@@ -164,17 +164,27 @@ const deleteMutation = useMutation({
 	onMutate: async (instanceIds) => {
 		await queryClient.cancelQueries({ queryKey: instanceKeys.list() })
 		const previousInstances = queryClient.getQueryData<GameInstance[]>(instanceKeys.list())
+		const previousSelections = [...selectedLibraryInstances.value.values()]
 		const deletedIds = new Set(instanceIds)
 		queryClient.setQueryData<GameInstance[]>(instanceKeys.list(), (current) =>
 			current?.filter((instance) => !deletedIds.has(instance.id)),
 		)
-		return { previousInstances }
+		return { previousInstances, previousSelections }
 	},
 	onError: (error, _, context) => {
 		queryClient.setQueryData(instanceKeys.list(), context?.previousInstances)
 		handleError(toError(error))
 	},
-	onSettled: () => queryClient.invalidateQueries({ queryKey: instanceKeys.list() }),
+	onSettled: async (deletedIds, _error, instanceIds, context) => {
+		await queryClient.invalidateQueries({ queryKey: instanceKeys.list() })
+		const deleted = new Set(deletedIds ?? [])
+		const failed = new Set(instanceIds.filter((instanceId) => !deleted.has(instanceId)))
+		const restored = (context?.previousSelections ?? []).filter((selection) =>
+			failed.has(selection.instanceId),
+		)
+		if (restored.length === 0) return
+		setSelectedLibraryInstances([...selectedLibraryInstances.value.values(), ...restored])
+	},
 })
 const deleting = computed(() => deleteMutation.isPending.value)
 

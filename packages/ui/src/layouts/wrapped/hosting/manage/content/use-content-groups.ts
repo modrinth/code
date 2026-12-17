@@ -93,6 +93,7 @@ export function useContentGroups({
 
 	const mutations = useContentGroupMutations<Group>({
 		queryKey: () => queryKey.value,
+		relatedQueryKeys: () => [queries.queryKey.value],
 		mutationKey,
 		onError: (error) => handleError(error instanceof Error ? error : new Error(String(error))),
 		toContentGroup: (group, itemKeys) => ({

@@ -464,7 +464,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 						:group-by-options="grouping.groupByOptions.value"
 						:new-group-disabled="grouping.creating.value || typeItems.length === 0"
 						@add="ctx.browse(activeType)"
-						@upload="ctx.upload()"
+						@upload="ctx.upload(activeType)"
 						@update-all="updateAllFlow?.promptUpdate(ctx.items.value)"
 						@prefetch-update-all="prefetchUpdates(ctx.items.value)"
 						@refresh="refresh"
@@ -483,7 +483,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 								type="outlined"
 								size="lg"
 								:disabled="isBusy || !ctx.canAdd.value"
-								@click="ctx.upload()"
+								@click="ctx.upload(activeType)"
 							>
 								<FolderOpenIcon />
 								{{ formatMessage(commonMessages.uploadFilesButton) }}
@@ -564,7 +564,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 							type="outlined"
 							size="lg"
 							:disabled="isBusy || !ctx.canAdd.value"
-							@click="ctx.upload()"
+							@click="ctx.upload(activeType)"
 						>
 							<FolderOpenIcon />
 							{{ formatMessage(commonMessages.uploadFilesButton) }}

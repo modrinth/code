@@ -4,6 +4,8 @@ import { chunk } from 'es-toolkit'
 import type { ContentItem } from './types'
 
 export const CONTENT_VERSIONS_STALE_TIME = 60_000
+export const PROJECT_VERSIONS_PREFETCH_LIMIT = 8
+export const PROJECT_VERSIONS_FETCH_CONCURRENCY = 8
 
 export const contentVersionQueryOptions = {
 	projectVersions: (projectId: string, client: AbstractModrinthClient) => ({
@@ -39,4 +41,17 @@ export function getUpdateCandidates(items: ContentItem[]) {
 
 export function getRecommendedVersionBatches(items: ContentItem[]) {
 	return chunk([...new Set(items.map((item) => item.update_version_id!))].sort(), 100)
+}
+
+export async function forEachWithConcurrency<T>(
+	items: T[],
+	concurrency: number,
+	run: (item: T) => Promise<void>,
+) {
+	let next = 0
+	await Promise.all(
+		Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+			while (next < items.length) await run(items[next++])
+		}),
+	)
 }

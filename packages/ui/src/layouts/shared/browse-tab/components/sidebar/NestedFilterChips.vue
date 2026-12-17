@@ -154,13 +154,13 @@ function toggleSubOption(parent: FilterOption, subOption: FilterOption) {
 function chipClass(active: boolean) {
 	if (!active) return 'border-surface-5 bg-transparent text-primary'
 	return negative.value
-		? 'border-brand-red bg-highlight-red text-brand-red'
+		? 'border-brand-red bg-surface-3 text-brand-red'
 		: 'border-brand bg-brand-highlight text-brand'
 }
 
 function hoverClass(active: boolean) {
 	if (!active) return 'hover:bg-surface-4 hover:text-contrast'
-	return negative.value ? 'hover:bg-highlight-red' : 'hover:bg-brand-highlight'
+	return negative.value ? 'hover:bg-surface-4' : 'hover:bg-brand-highlight'
 }
 </script>
 
