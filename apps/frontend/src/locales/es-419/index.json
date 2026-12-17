@@ -1851,7 +1851,7 @@
     "message": "Has agotado tu límite de retiro de <b>{withdrawLimit}</b>. Debes completar un formulario de impuestos para retirar más."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Cumples los requisitos para los roles {roles}. Vincula tu cuenta de Discord a través de Modrinth y los sincronizaremos automáticamente."
+    "message": "Cumples los requisitos para obtener {count, plural, one {el rol} other {los roles}} {roles} en Discord. Vincula tu cuenta de Discord a través de Modrinth y {count, plural, one {lo} other {los}} sincronizaremos automáticamente."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Vincular Discord"
@@ -2026,9 +2026,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Disponible ahora"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Los ingresos estimados pueden estar sujetos a cambios hasta que estén disponibles."
@@ -3686,6 +3683,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Esta organización aún no tiene proyectos. ¿Te gustaría <create-link>crear uno</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Volver a la página de la organización"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Editando organización"
+  },
+  "organization.settings.organization-page": {
+    "message": "Página de la organización"
+  },
   "project-member-header.error-decline": {
     "message": "Error al rechazar la invitación del equipo"
   },
@@ -4420,51 +4426,6 @@
   },
   "project.settings.editing-project": {
     "message": "Editando un proyecto {projectType}"
-  },
-  "project.settings.general.name.description": {
-    "message": "Evita prefijos, sufijos, explicaciones entre paréntesis o descripciones añadidas—solo utiliza el nombre real del proyecto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ej. El Nether Reimaginado 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ej. Equipamento de Construcción"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ej. Mejor que Cavar"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "eg. Portales Mejorados"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ej. Mobs Peligrosos"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nombre"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resume tu proyecto en una oración o menos."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ej. Cambia por completo la progresión del juego alrededor del Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ej. Añade vestimenta de construcción."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ej. Añade mecánicas realistas de construcción de túneles mineros."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ej. Mejora cómo los portales del Nether se enlazan entre sí."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ej. Añade versiones jefe poderosas de las criaturas normales para encontrarlas de noche."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Eslogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "Todos los derechos reservados/Sin licencia"
@@ -5381,6 +5342,12 @@
   "settings.account.email.action.save": {
     "message": "Guardar correo"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Enviamos un enlace de confirmación a {email}. El correo electrónico de tu cuenta cambiará una vez que lo abras."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Revisa tu bandeja de entrada"
+  },
   "settings.account.email.field.label": {
     "message": "Correo electrónico"
   },
@@ -5738,8 +5705,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Esta app no está afiliada con Modrinth de ninguna forma, a pesar de su nombre."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Volver a la configuración de facturación"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "No se pudieron cargar tus cargos."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Cargando cargos..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Sin cargos"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Tus cargos para el año seleccionado aparecerán aquí."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "El mes pasado"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Este mes"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Intentar de nuevo"
+  },
   "settings.billing.charges.title": {
-    "message": "Cargos anteriores"
+    "message": "Cargos"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Ver todos los cargos"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Todos los años"
   },
   "settings.billing.expires": {
     "message": "Expira {date}"
@@ -5752,6 +5749,9 @@
   },
   "settings.billing.interval.year": {
     "message": "año"
+  },
+  "settings.billing.load-error": {
+    "message": "No se pudo cargar parte de la información de facturación."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Navegación sin anuncios en modrinth.com y en la Modrinth App"
@@ -5837,6 +5837,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} CPUs compartidas (Picos de hasta {bursts} CPUs)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inactivo"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "No se pudo encontrar un servidor vinculado para esta suscripción. Hay algunas posibles explicaciones para esto. Si acabas de adquirir tu servidor, esto es normal: puede tardar hasta una hora en estar disponible. De lo contrario, si compraste este servidor hace tiempo, probablemente haya sido suspendido. Si esto no es lo que esperabas, por favor contacta al soporte de Modrinth proporcionando la siguiente información:"
   },
@@ -5888,6 +5891,9 @@
   "settings.billing.resubscribe": {
     "message": "Renovar suscripción"
   },
+  "settings.billing.retry": {
+    "message": "Intentar de nuevo"
+  },
   "settings.billing.since": {
     "message": "Desde el {date}"
   },
@@ -5902,6 +5908,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Los cambios de la facturación a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}} se harán en {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "No tienes cargos próximos."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Cargos próximos"
   },
   "settings.billing.update-method": {
     "message": "Actualizar método"

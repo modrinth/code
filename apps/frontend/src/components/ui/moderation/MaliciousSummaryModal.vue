@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
 import { ClipboardCopyIcon, DownloadIcon, LoaderCircleIcon, XIcon } from '@modrinth/assets'
-import { Button, ButtonLink, CopyCode, injectModrinthClient, NewModal } from '@modrinth/ui'
+import {
+	Button,
+	ButtonLink,
+	CopyCode,
+	injectModrinthClient,
+	MarkdownBody,
+	NewModal,
+} from '@modrinth/ui'
 import { useQueries } from '@tanstack/vue-query'
 import { computed, ref, useTemplateRef } from 'vue'
 
@@ -80,7 +87,7 @@ defineExpose({ show, hide })
 		:close-on-esc="false"
 		:closable="false"
 	>
-		<div class="markdown-body inset-0">
+		<MarkdownBody class="inset-0">
 			<div v-if="unsafeFiles.length > 0" class="mb-4 flex flex-col gap-2">
 				<div class="flex items-center gap-2">
 					<span class="text-tertiary text-sm font-medium">Project:</span>
@@ -157,6 +164,6 @@ defineExpose({ show, hide })
 					Close
 				</Button>
 			</div>
-		</div>
+		</MarkdownBody>
 	</NewModal>
 </template>

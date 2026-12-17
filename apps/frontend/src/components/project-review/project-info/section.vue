@@ -53,6 +53,6 @@ const selectedFindingCount = computed(() => {
 
 <style scoped>
 .review-section {
-	@apply flex flex-col gap-2 border-0 border-t border-solid border-divider px-0.5 pb-3 pt-3;
+	@apply flex flex-col gap-2 border-0 border-t border-divider px-0.5 pb-3 pt-3;
 }
 </style>

@@ -1854,7 +1854,7 @@
     "message": "Você esgotou o limite de saque <b>{withdrawLimit}</b>. Você deve concluir o formulário fiscal para retirar mais."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Você é elegível para {roles}. Vincule sua conta do Discord através do Modrinth para podermos sincronizá-las automaticamente."
+    "message": "Você tem direito {count, plural, one {ao cargo {roles}} other {aos cargos {roles}}} no Discord. Vincule sua conta do Discord pelo Modrinth e nós {count, plural, one {o} other {os}} sincronizaremos automaticamente."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Vincular Discord"
@@ -2030,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "Disponível agora"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "A renda estimada pode está sujeita a mudanças até que esteja disponível."
   },
@@ -2056,6 +2053,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Retirado"
+  },
+  "dashboard.revenue.title": {
+    "message": "Receita"
   },
   "dashboard.revenue.tos": {
     "message": "Ao enviar projetos a Mondrith e retirar dinheiro da sua conta, você concorda com nossos <terms-link>Termos do Programa de Recompensas</terms-link>. Saiba mais sobre o <info-link>Programa de Recompensa</info-link>."
@@ -3689,6 +3689,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Esta organização ainda não tem nenhum projeto. Gostaria de <create-link>criar um</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Voltar à página de organização"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Editando organização"
+  },
+  "organization.settings.organization-page": {
+    "message": "Página de organização"
+  },
   "project-member-header.error-decline": {
     "message": "Falha ao recusar o convite da equipe"
   },
@@ -4423,51 +4432,6 @@
   },
   "project.settings.editing-project": {
     "message": "Editando projeto {projectType}"
-  },
-  "project.settings.general.name.description": {
-    "message": "Evite prefixos, sufixos, parênteses ou descrições. Use apenas o nome do projeto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ex.: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ex.: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ex.: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ex.: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ex.: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nome"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resuma seu projeto em uma frase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ex.: Reformula a progressão do jogo para girar em torno do Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ex.: Adiciona equipamentos de construção."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ex.: Adiciona mecânicas realistas de construção de minas."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ex.: Melhora a forma como os portais do Nether se conectam entre si."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ex.: Adiciona chefes poderosos baseados nas criaturas normais que podem ser encontrados à noite."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "Todos os direitos reservados/Sem licença"
@@ -5384,6 +5348,12 @@
   "settings.account.email.action.save": {
     "message": "Salvar e-mail"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Enviamos um link de confirmação para {email}. O e-mail da sua conta será alterado assim que você abrir o link."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Verifique sua caixa de entrada"
+  },
   "settings.account.email.field.label": {
     "message": "Endereço de e-mail"
   },
@@ -5741,8 +5711,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Este aplicativo não é afiliado ao Modrinth em nenhum modo, apesar do nome."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Voltar para as configurações de cobrança"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "Não foi possível carregar as suas cobranças."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Carregando cobranças..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Sem cobranças"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Suas cobranças para o ano selecionado aparecerão aqui."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Mês passado"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Esse mês"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Tente novamente"
+  },
   "settings.billing.charges.title": {
-    "message": "Cobranças anteriores"
+    "message": "Cobranças"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Ver todas as cobranças"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Todos os anos"
   },
   "settings.billing.expires": {
     "message": "Expira em {date}"
@@ -5755,6 +5755,9 @@
   },
   "settings.billing.interval.year": {
     "message": "ano"
+  },
+  "settings.billing.load-error": {
+    "message": "Algumas informações de cobrança não puderam ser carregadas."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Navegação sem anúncios em modrinth.com e no Modrinth App"
@@ -5840,6 +5843,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} CPUs compartilhadas (picos de até {bursts} CPUs)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inativo"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Não foi possível encontrar um servidor vinculado para esta assinatura. Existem algumas possíveis explicações para isso. Se você acabou de comprar seu servidor, isso é normal. Pode levar até uma hora para que ele seja provisionado. Caso contrário, se você comprou esse servidor há algum tempo, é provável que ele tenha sido suspenso. Se isso não era o esperado, entre em contato com o suporte do Modrinth com as seguintes informações:"
   },
@@ -5891,6 +5897,9 @@
   "settings.billing.resubscribe": {
     "message": "Reassinar"
   },
+  "settings.billing.retry": {
+    "message": "Tente novamente"
+  },
   "settings.billing.since": {
     "message": "Desde {date}"
   },
@@ -5905,6 +5914,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Muda para {interval, select, monthly {mensal} yearly {anual} other {{interval}}} cobrando em {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Você não tem nenhuma cobrança futura."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Próximas cobranças"
   },
   "settings.billing.update-method": {
     "message": "Atualizar método"

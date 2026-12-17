@@ -222,7 +222,7 @@ function onInput(event: Event) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .slider {
 	left: -0.625rem;
 	width: calc(100% + 1.25rem);

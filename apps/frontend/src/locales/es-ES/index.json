@@ -1851,7 +1851,7 @@
     "message": "Has agotado tu límite de retiro de <b>{withdrawLimit}</b>. Debes completar un formulario de impuestos para retirar más."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Cumples los requisitos para los roles {roles}. Vincula tu cuenta de Discord a través de Modrinth y los sincronizaremos automáticamente."
+    "message": "Cumples los requisitos para obtener {count, plural, one {el rol} other {los roles}} {roles} en Discord. Vincula tu cuenta de Discord a través de Modrinth y {count, plural, one {lo} other {los}} sincronizaremos automáticamente."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Vincular Discord"
@@ -2023,9 +2023,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Ya disponible"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Balance"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Los ingresos estimados pueden estar sujetos a cambios hasta que estén disponibles."
@@ -3680,6 +3677,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Esta organización no tiene ningún proyecto. ¿Te gustaría <create-link>crear una</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Volver a la página de la organización"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Editando organización"
+  },
+  "organization.settings.organization-page": {
+    "message": "Página de la organización"
+  },
   "project-member-header.error-decline": {
     "message": "No se ha podido rechazar la invitación del equipo"
   },
@@ -4414,51 +4420,6 @@
   },
   "project.settings.editing-project": {
     "message": "Editando un proyecto de {projectType}"
-  },
-  "project.settings.general.name.description": {
-    "message": "Evite prefijos, sufijos, paréntesis o descripciones añadidas; utilice solo el nombre real del proyecto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "p. ej. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "p. ej. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "p. ej. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "p. ej. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "p. ej. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nombre"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resuma su proyecto en una sola frase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "p. ej. Renueva la progresión del juego para que gire en torno al Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "p. ej. Añade equipo de construcción vestible."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "p. ej. Añade mecánicas realistas de construcción."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "p. ej. Mejora la forma en que los portales del Nether se vinculan entre sí."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "p. ej. Agrega versiones poderosas de jefes de los mobs normales para enfrentar en la noche."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Eslogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "Todos los derechos reservados/Sin Licencia"
@@ -5375,6 +5336,12 @@
   "settings.account.email.action.save": {
     "message": "Guardar correo electrónico"
   },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Hemos enviado un link de confirmación a {email}. El correo de tu cuenta cambiará una vez que lo abras."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Comprueba tu bandeja de entrada"
+  },
   "settings.account.email.field.label": {
     "message": "Correo electrónico"
   },
@@ -5732,8 +5699,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Esta aplicación no está afiliada con Modrinth de ninguna manera, a pesar de su nombre."
   },
+  "settings.billing.charges.back-to-billing": {
+    "message": "Volver a los ajustes de facturación"
+  },
+  "settings.billing.charges.load-error": {
+    "message": "No se pudieron cargar tus cobros."
+  },
+  "settings.billing.charges.loading": {
+    "message": "Cargando cobros..."
+  },
+  "settings.billing.charges.none": {
+    "message": "Sin cobros"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Tus cobros para el año seleccionado aparecerán aquí."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "El mes pasado"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Este mes"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Intentar de nuevo"
+  },
   "settings.billing.charges.title": {
-    "message": "Cargos anteriores"
+    "message": "Cobros"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Ver todos los cobros"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Todos los años"
   },
   "settings.billing.expires": {
     "message": "Caduca el {date}"
@@ -5746,6 +5743,9 @@
   },
   "settings.billing.interval.year": {
     "message": "año"
+  },
+  "settings.billing.load-error": {
+    "message": "No se pudo cargar parte de la información de facturación."
   },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Navegación sin anuncios en modrinth.com y Modrinth App"
@@ -5831,6 +5831,9 @@
   "settings.billing.pyro.cpu": {
     "message": "{shared} CPU compartidas (Picos de hasta {bursts} CPUs)"
   },
+  "settings.billing.pyro.inactive": {
+    "message": "Inactivo"
+  },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "No se ha encontrado ningún servidor vinculado para esta suscripción. Hay varias explicaciones posibles para ello. Si acaba de adquirir su servidor, esto es normal. La configuración del servidor puede tardar hasta una hora. Por el contrario, si adquirió este servidor hace tiempo, es probable que haya sido suspendido desde entonces. Si esto no es lo que esperaba, póngase en contacto con el servicio de asistencia de Modrinth con la siguiente información:"
   },
@@ -5882,6 +5885,9 @@
   "settings.billing.resubscribe": {
     "message": "Volver a suscribirse"
   },
+  "settings.billing.retry": {
+    "message": "Intentar de nuevo"
+  },
   "settings.billing.since": {
     "message": "Desde el {date}"
   },
@@ -5896,6 +5902,12 @@
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Los cambios de la facturación a {interval, select, monthly {mensualmente} yearly {anualmente} other {{interval}}} se harán en {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "No tienes cobros próximos."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Próximos cobros"
   },
   "settings.billing.update-method": {
     "message": "Actualizar método"

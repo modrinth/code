@@ -27,13 +27,17 @@
 			<IntlFormatted :message-id="messages.description">
 				<template #profile-link="{ children }">
 					<RouterLink v-slot="{ href, navigate }" :to="profilePath" custom>
-						<a :href="href" class="text-link" @click="handleProfileLinkClick($event, navigate)">
+						<a
+							:href="href"
+							class="text-link hover:underline"
+							@click="handleProfileLinkClick($event, navigate)"
+						>
 							<component :is="() => children" />
 						</a>
 					</RouterLink>
 				</template>
 				<template #docs-link="{ children }">
-					<a href="https://docs.modrinth.com/" target="_blank" class="text-link">
+					<a href="https://docs.modrinth.com/" target="_blank" class="text-link hover:underline">
 						<component :is="() => children" />
 					</a>
 				</template>

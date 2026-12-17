@@ -117,8 +117,8 @@ async function openSearch() {
 	const pane = sourcePane.value
 	const selection = pane?.ownerDocument.getSelection()
 	if (selection && pane?.contains(selection.anchorNode) && pane.contains(selection.focusNode)) {
-		const text = selection.toString()
-		if (text && !text.includes('\n')) findQuery.value = text
+		const text = selection.rangeCount ? selection.getRangeAt(0).cloneRange().toString() : null
+		if (text && !text.includes('\n')) findQuery.value = text.trim()
 	}
 	matchMode.value = 'search'
 	await nextTick()
@@ -716,7 +716,7 @@ function selectSourceMatch(line: number, range: SourceMatch) {
 					>
 						<button
 							type="button"
-							class="source-line-number shrink-0 touch-none select-none border-0 border-r border-solid border-surface-5 bg-transparent px-4 py-0 text-right font-[inherit] text-primary"
+							class="source-line-number shrink-0 touch-none select-none border-0 border-r border-surface-5 bg-transparent px-4 py-0 text-right font-[inherit] text-primary"
 							:class="lineSelection ? 'cursor-text' : 'cursor-default'"
 							style="min-width: 3.5rem"
 							:data-line-number="n + 1"

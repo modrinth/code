@@ -178,7 +178,7 @@ import {
 	TrashIcon,
 } from '@modrinth/assets'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { useNow } from '@vueuse/core'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
@@ -356,7 +356,7 @@ const resuspendModal = ref<InstanceType<typeof ConfirmModal>>()
 const isResuspending = ref(false)
 const formatRelativeTime = useRelativeTime()
 const formatDateTime = useFormatDateTime({ dateStyle: 'medium', timeStyle: 'short' })
-const now = useNow({ interval: 30_000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) })
 const suspensionLift = computed(() => {
 	const lift = server.value?.suspension_lift
 	return lift && new Date(lift.until).getTime() > now.value.getTime() ? lift : null

@@ -31,14 +31,18 @@ pub(super) async fn scan_project_images<W>(
         )
         .await?;
 
-    let results = futures::future::join_all(images.into_iter().map(|image| {
-        ctx.execute_activity(
-            ProjectFlagActivities::scan_image,
-            image,
-            super::activity_options(super::ACTIVITY_TIMEOUT, maximum_attempts),
-        )
-    }))
-    .await;
+    let results =
+        temporalio_sdk::workflows::join_all(images.into_iter().map(|image| {
+            ctx.execute_activity(
+                ProjectFlagActivities::scan_image,
+                image,
+                super::activity_options(
+                    super::ACTIVITY_TIMEOUT,
+                    maximum_attempts,
+                ),
+            )
+        }))
+        .await;
     for result in results {
         result?;
     }

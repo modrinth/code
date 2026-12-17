@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO mods_categories (joining_mod_id, joining_category_id, is_additional)\n            SELECT DISTINCT ON (mod_id, category_id) mod_id, category_id, is_additional\n            FROM UNNEST ($1::bigint[], $2::int[], $3::bool[]) AS t(mod_id, category_id, is_additional)\n            ORDER BY mod_id, category_id, is_additional\n            ON CONFLICT (joining_mod_id, joining_category_id)\n            DO UPDATE SET is_additional = EXCLUDED.is_additional\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int4Array",
+        "BoolArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f8b034c8ef7f00684b716968295f5194ede8004053a85319ef365e35a498365f"
+}

@@ -15,7 +15,7 @@
     "defaultMessage": "推送更新"
   },
   "app.instance.admonitions.shared-instance.publishing-button": {
-    "defaultMessage": "推送中..."
+    "defaultMessage": "推送中……"
   },
   "app.instance.admonitions.shared-instance.reviewing-button": {
     "defaultMessage": "正在审查……"
@@ -63,7 +63,7 @@
     "defaultMessage": "你即将重新订阅 <server-name>{serverName}</server-name>。你的订阅将会重新启用，且服务器将持续运行。"
   },
   "billing.resubscribe-modal.error.payment-method": {
-    "defaultMessage": "无法更改您的支付方式"
+    "defaultMessage": "无法更改您的支付方式。"
   },
   "billing.resubscribe-modal.error.text": {
     "defaultMessage": "无法重新订阅，获取订阅信息失败。"
@@ -177,7 +177,7 @@
     "defaultMessage": "切换版本"
   },
   "button.clear": {
-    "defaultMessage": "清除"
+    "defaultMessage": "删除"
   },
   "button.close": {
     "defaultMessage": "关闭"
@@ -7394,14 +7394,47 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "已授权的应用"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5 天试用} monthly {按月} quarterly {按季度} yearly {按年} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "免费使用"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+税"
+  },
   "settings.billing.charges.product.medal-trial": {
-    "defaultMessage": "Medal 服务器试用"
+    "defaultMessage": "Modrinth 托管 - Medal 试用"
   },
   "settings.billing.charges.product.midas": {
     "defaultMessage": "Modrinth Plus"
   },
   "settings.billing.charges.product.pyro": {
-    "defaultMessage": "Modrinth Hostings"
+    "defaultMessage": "Modrinth 托管"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth 购买"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "已取消"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "失败"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "免费试用"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "已支付"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "处理中"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "已退款"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "即将发布"
   },
   "settings.billing.title": {
     "defaultMessage": "财务及订阅"

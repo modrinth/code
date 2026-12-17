@@ -364,7 +364,7 @@ defineExpose({
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .nametag-bg {
 	background:
 		linear-gradient(

@@ -1,7 +1,7 @@
 <template>
 	<span
 		:data-review-tab="params.params.tab"
-		class="box-border flex h-full w-full items-center justify-center whitespace-nowrap rounded-[10px] border border-solid px-2.5 text-sm font-medium transition-all active:scale-[0.97] motion-reduce:transition-none"
+		class="box-border flex h-full w-full items-center justify-center whitespace-nowrap rounded-[10px] border px-2.5 text-sm font-medium transition-all active:scale-[0.97] motion-reduce:transition-none"
 		:class="[
 			isActive
 				? 'border-green bg-highlight-green text-green'

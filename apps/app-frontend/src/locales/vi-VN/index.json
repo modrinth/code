@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Bỏ qua"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Xem chi tiết"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Mở bản cài đặt"
   },
@@ -203,6 +206,21 @@
   "app.behavior-settings.content.title": {
     "message": "Trang chủ và nội dung"
   },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "Các hồ sơ cấu hình mà bạn đã ẩn khỏi thư viện trên thiết bị này. Các hồ sơ cấu hình bị ẩn sẽ không được đồng bộ hóa với tài khoản Modrinth của bạn."
+  },
+  "app.behavior-settings.hidden-instances.empty": {
+    "message": "Bạn chưa ẩn bất kỳ hồ sơ cấu hình nào cả."
+  },
+  "app.behavior-settings.hidden-instances.more-options": {
+    "message": "Thêm tuỳ chọn"
+  },
+  "app.behavior-settings.hidden-instances.not-installed": {
+    "message": "Chưa được cài đặt"
+  },
+  "app.behavior-settings.hidden-instances.title": {
+    "message": "Các phiên được ẩn"
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Đưa Ứng dụng Modrinth ra phía trước khi Minecraft thoát."
   },
@@ -265,6 +283,9 @@
   },
   "app.browse.project-type.mods": {
     "message": "Mod"
+  },
+  "app.browse.project-type.plugins": {
+    "message": "Trình cắm"
   },
   "app.browse.project-type.resource-packs": {
     "message": "Gói tài nguyên"
@@ -344,6 +365,9 @@
   "app.download-manager.eta": {
     "message": "Thời gian tải xuống còn lại ước tính"
   },
+  "app.download-manager.hide-tasks": {
+    "message": "Ẩn tác vụ"
+  },
   "app.download-manager.imported-instance": {
     "message": "Đã nhập bản cài đặt"
   },
@@ -358,6 +382,9 @@
   },
   "app.download-manager.new-instance": {
     "message": "Bản cài đặt mới"
+  },
+  "app.download-manager.no-tasks": {
+    "message": "Không có tác vụ"
   },
   "app.download-manager.pause": {
     "message": "Tạm dừng cài đặt"
@@ -377,11 +404,20 @@
   "app.download-manager.shared-instance-update": {
     "message": "Cập nhật bản cài đặt được chia sẻ"
   },
+  "app.download-manager.show-tasks": {
+    "message": "Hiển thị tác vụ"
+  },
   "app.download-manager.tasks": {
     "message": "Tác vụ"
   },
   "app.download-manager.title": {
     "message": "Trình quản lý tải xuống"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Đã sao chép"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Xem thông tin gỡ lỗi"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Mở thư mục sao lưu"
@@ -463,6 +499,15 @@
   },
   "app.features-settings.sync-across-devices.title": {
     "message": "Đồng bộ tính năng giữa các thiết bị"
+  },
+  "app.file-download.canceling": {
+    "message": "Đang huỷ tải xuống"
+  },
+  "app.file-download.preparing": {
+    "message": "Đang chuẩn bị tải xuống"
+  },
+  "app.file-download.waiting": {
+    "message": "Đang chờ máy chủ"
   },
   "app.home.jump-back-in.actions.label": {
     "message": "Thao tác với bản cài đặt"
@@ -596,6 +641,12 @@
   "app.instance.admonitions.shared-instance.changes-header": {
     "message": "Các thay đổi của bạn chưa được chia sẻ"
   },
+  "app.instance.admonitions.shared-instance.owner-update-body": {
+    "message": "Bạn đã tải bản cập nhật cho bản cài đặt được chia sẻ này lên từ một bản cài đặt Modrinth App khác. Hãy tải xuống những thay đổi mới nhất để tiếp tục quản lý bản cài đặt này tại đây."
+  },
+  "app.instance.admonitions.shared-instance.owner-update-button": {
+    "message": "Tải xuống bản cập nhật"
+  },
   "app.instance.admonitions.shared-instance.owner-update-header": {
     "message": "Có cập nhật khả dụng"
   },
@@ -607,6 +658,12 @@
   },
   "app.instance.admonitions.shared-instance.removed-label": {
     "message": "Đã gỡ"
+  },
+  "app.instance.admonitions.shared-instance.restored-body": {
+    "message": "Bản cài đặt này đã được khôi phục từ phiên bản gần nhất mà bạn tải lên. Những thay đổi chưa được tải lên, chẳng hạn như thay đổi cấu hình hoặc nội dung trên bản cài đặt khác của bạn, sẽ không được khôi phục."
+  },
+  "app.instance.admonitions.shared-instance.restored-header": {
+    "message": "Chỉ đẩy lên nội dung đã được tải"
   },
   "app.instance.admonitions.shared-instance.review-admonition-header": {
     "message": "Gửi bản cập nhật"
@@ -674,6 +731,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Nội dung được chia sẻ"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Nhân bản"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Nhân bản"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Tuỳ chỉnh"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Ngẫu nhiên"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Tải lên"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Tên"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Modpack này đã được cài trong bản cài đặt <bold>{instanceName}</bold>. Bạn có chắc muốn tạo thêm một bản sao không?"
   },
@@ -716,6 +791,18 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Quay lại bản cài đặt"
   },
+  "app.instance.server.offline.description": {
+    "message": "Máy chủ hiện đang ngoại tuyến. Bạn vẫn có thể khởi chạy Minecraft, nhưng sẽ không thể kết nối."
+  },
+  "app.instance.server.offline.launch-anyway": {
+    "message": "Vẫn khởi chạy"
+  },
+  "app.instance.server.offline.title": {
+    "message": "Máy chủ đang ngoại tuyến"
+  },
+  "app.instance.server.status.unknown": {
+    "message": "Trạng thái không xác định"
+  },
   "app.instance.share.empty.description": {
     "message": "Bạn có thể chia sẻ bản cài đặt này với bạn bè!"
   },
@@ -725,11 +812,23 @@
   "app.instance.share.empty.invite-friends-button": {
     "message": "Mời bạn bè"
   },
+  "app.instance.share.invite-friends": {
+    "message": "Mời bạn bè"
+  },
   "app.instance.share.invite-modal.heading": {
     "message": "Chia sẻ {name}"
   },
   "app.instance.share.invite-modal.user-limit-reached": {
     "message": "Bản cài đặt này đã đạt giới hạn {limit} người dùng."
+  },
+  "app.instance.share.limit-reached.description": {
+    "message": "Bạn đã đạt giới hạn chia sẻ {limit} phiên bản."
+  },
+  "app.instance.share.limit-reached.heading": {
+    "message": "Số lượng phiên có thể chia sẻ đã đạt giới hạn"
+  },
+  "app.instance.share.limit-reached.manage-button": {
+    "message": "Quản lý các phiên chia sẻ"
   },
   "app.instance.share.locked.empty-description-prefix": {
     "message": "Bạn cần đăng nhập bằng"
@@ -938,14 +1037,44 @@
   "app.java-selector.browse": {
     "message": "Duyệt"
   },
+  "app.java-selector.copy-failed-title": {
+    "message": "Sao chép đường dẫn thất bại"
+  },
+  "app.java-selector.copy-path": {
+    "message": "Sao chép đường dẫn"
+  },
   "app.java-selector.detect": {
     "message": "Dò tìm"
+  },
+  "app.java-selector.edit-path": {
+    "message": "Sửa đường dẫn"
+  },
+  "app.java-selector.install-java": {
+    "message": "Cài đặt Java {version}"
   },
   "app.java-selector.installing": {
     "message": "Đang cài đặt..."
   },
+  "app.java-selector.invalid": {
+    "message": "Không hợp lệ"
+  },
+  "app.java-selector.more-options": {
+    "message": "Thêm cài đặt cho Java"
+  },
+  "app.java-selector.not-set": {
+    "message": "Không có phiên bản Java được chọn"
+  },
+  "app.java-selector.path-copied-text": {
+    "message": "Đường dẫn đến Java đã được sao chép vào bảng nhớ tạm của bạn"
+  },
+  "app.java-selector.path-copied-title": {
+    "message": "Đã sao chép đường dẫn"
+  },
   "app.java-selector.path.placeholder": {
     "message": "/đường/dẫn/đến/java"
+  },
+  "app.java-selector.valid": {
+    "message": "Hợp lệ"
   },
   "app.library.actions.label": {
     "message": "Thao tác thư viện"
@@ -958,6 +1087,15 @@
   },
   "app.library.filter.game-version": {
     "message": "Phiên bản trò chơi"
+  },
+  "app.library.filter.install-state": {
+    "message": "Trạng thái cài đặt"
+  },
+  "app.library.filter.install-state.installed": {
+    "message": "Đã cài đặt"
+  },
+  "app.library.filter.install-state.not-installed": {
+    "message": "Chưa cài đặt"
   },
   "app.library.filter.instance-type": {
     "message": "Loại bản cài đặt"
@@ -976,6 +1114,24 @@
   },
   "app.library.filter.loader": {
     "message": "Bộ nạp"
+  },
+  "app.library.filter.owner": {
+    "message": "Chủ sở hữu"
+  },
+  "app.library.filter.owner.me": {
+    "message": "Bạn"
+  },
+  "app.library.filter.owner.others": {
+    "message": "Khác"
+  },
+  "app.library.filter.sharing": {
+    "message": "Chia sẻ"
+  },
+  "app.library.filter.sharing.not-shared": {
+    "message": "Không được chia sẻ"
+  },
+  "app.library.filter.sharing.shared": {
+    "message": "Đã chia sẻ"
   },
   "app.library.group-by.custom-group": {
     "message": "Nhóm tùy chỉnh"
@@ -1088,6 +1244,9 @@
   "app.library.group.unknown": {
     "message": "Nhóm không xác định"
   },
+  "app.library.instance-hidden.text": {
+    "message": "Bạn có thể cho hiển thị lại nó ở Cài đặt > Hành vi"
+  },
   "app.library.instance.action.add-to-favorites": {
     "message": "Thêm vào mục yêu thích"
   },
@@ -1096,9 +1255,6 @@
   },
   "app.library.instance.action.delete": {
     "message": "Xóa"
-  },
-  "app.library.instance.action.duplicate": {
-    "message": "Nhân bản bản cài đặt"
   },
   "app.library.instance.action.open-folder": {
     "message": "Mở thư mục"
@@ -3640,9 +3796,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Không thể nhân bản khi đang cài đặt."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Nhân bản bản cài đặt"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Tạo một bản sao của bản cài đặt này, bao gồm thế giới, cấu hình, mod và các dữ liệu khác."

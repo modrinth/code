@@ -79,6 +79,8 @@ pub fn project_flag_worker_options(
     Ok(WorkerOptions::new(PROJECT_FLAG_TASK_QUEUE)
         .register_workflow::<run::ProjectFlagRunWorkflow>()
         .context("registering project flag run workflow")?
+        .register_workflow::<run::ProjectFlagRunBatchWorkflow>()
+        .context("registering project flag run batch workflow")?
         .register_activities(run::RunActivities {
             pool: pool.clone(),
             engine: engine.clone(),
@@ -179,7 +181,7 @@ impl ReconcileProjectFlagsWorkflow {
                 ruleset_id,
                 outcome_due: false,
             };
-            let (images, text) = futures::join!(
+            let (images, text) = temporalio_sdk::workflows::join!(
                 image_scan::scan_project_images(
                     ctx,
                     project_id,

@@ -602,7 +602,7 @@ function cancelEditing() {
 							<div
 								v-for="(src, idx) in proofImageUrls"
 								:key="`${src}-${idx}`"
-								class="relative rounded-xl border-[1px] border-solid border-surface-5 overflow-hidden shrink-0"
+								class="relative rounded-xl border border-surface-5 overflow-hidden shrink-0"
 							>
 								<img
 									:src="src"

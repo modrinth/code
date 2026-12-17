@@ -28,7 +28,7 @@
 						</h2>
 						<span
 							v-if="latestLocalTrace"
-							class="rounded-full border border-solid px-2.5 py-1 text-sm font-medium capitalize"
+							class="rounded-full border px-2.5 py-1 text-sm font-medium capitalize"
 							:class="getSeverityBadgeColor(latestLocalTrace.severity)"
 						>
 							{{ latestLocalTrace.severity }}
@@ -55,7 +55,7 @@
 			</div>
 
 			<div
-				class="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-divider pt-3"
+				class="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-divider pt-3"
 			>
 				<p class="m-0 text-sm text-secondary">
 					{{ pageStart }}-{{ pageEnd }} of {{ trace.local_trace_count }} local traces
@@ -139,16 +139,16 @@ function getSeverityBadgeColor(severity: Labrinth.TechReview.Internal.DelphiSeve
 	switch (severity) {
 		case 'malware':
 		case 'severe':
-			return 'border-red/60 bg-highlight-red text-red'
+			return 'border-red bg-highlight-red text-red'
 		case 'high':
-			return 'border-orange/60 bg-highlight-orange text-orange'
+			return 'border-orange bg-highlight-orange text-orange'
 		case 'medium':
-			return 'border-green/60 bg-highlight-green text-green'
+			return 'border-green bg-highlight-green text-green'
 		case 'hidden':
 			return 'border-divider bg-surface-2 text-secondary'
 		case 'low':
 		default:
-			return 'border-blue/60 bg-highlight-blue text-blue'
+			return 'border-blue bg-highlight-blue text-blue'
 	}
 }
 

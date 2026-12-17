@@ -1,6 +1,6 @@
 <template>
 	<div class="flex max-h-[calc(100vh-12rem)] min-h-0 flex-col">
-		<div class="shrink-0 border-0 border-b border-solid border-surface-5 p-6">
+		<div class="shrink-0 border-0 border-b border-surface-5 p-6">
 			<div class="flex items-start gap-2">
 				<Combobox
 					:key="searchInputKey"
@@ -101,7 +101,7 @@
 			/>
 		</div>
 
-		<div v-if="link" class="shrink-0 border-0 border-t border-solid border-surface-5 p-6">
+		<div v-if="link" class="shrink-0 border-0 border-t border-surface-5 p-6">
 			<div class="flex flex-col gap-2">
 				<div class="text-base font-semibold text-contrast">
 					{{ inviteLinkHeading }}

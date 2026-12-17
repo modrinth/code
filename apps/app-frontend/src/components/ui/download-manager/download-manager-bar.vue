@@ -216,7 +216,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 			ref="trigger"
 			v-tooltip="formatMessage(messages.title)"
 			type="button"
-			class="relative isolate flex h-full w-full min-w-0 items-center overflow-hidden rounded-[inherit] border border-solid bg-transparent p-0 text-sm font-medium leading-5 text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+			class="relative isolate flex h-full w-full min-w-0 items-center overflow-hidden rounded-[inherit] border bg-transparent p-0 text-sm font-medium leading-5 text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 			:class="[appearance.borderClass, { 'hover:bg-surface-4': !appearance.highlighted }]"
 			:aria-label="formatMessage(expanded ? messages.hide : messages.show)"
 			:aria-expanded="expanded"
@@ -238,7 +238,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 			/>
 			<span class="relative h-full min-w-0 flex-1 overflow-hidden">
 				<span
-					class="download-bar-summary absolute inset-0 flex items-center border-0 border-r border-solid px-3"
+					class="download-bar-summary absolute inset-0 flex items-center border-0 border-r px-3"
 					:class="appearance.borderClass"
 					:style="{ opacity: selectedJob ? 1 : 0 }"
 					:aria-hidden="!selectedJob"
@@ -329,7 +329,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 				>
 					<Motion
 						as="span"
-						class="absolute inset-y-0 left-0 grid h-5 place-items-center overflow-hidden rounded-full border border-solid border-brand text-xs font-medium leading-4 text-brand tabular-nums"
+						class="absolute inset-y-0 left-0 grid h-5 place-items-center overflow-hidden rounded-full border border-brand text-xs font-medium leading-4 text-brand tabular-nums"
 						:style="{
 							width: `${countWidth}px`,
 							backgroundColor: 'var(--color-green-highlight)',

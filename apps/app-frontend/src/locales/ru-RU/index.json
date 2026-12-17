@@ -210,7 +210,7 @@
     "message": "Сборки, которые вы скрыли из вашей библиотеки на этом устройстве. Скрытые экземпляры не синхронизируются с вашим аккаунтом Modrinth."
   },
   "app.behavior-settings.hidden-instances.empty": {
-    "message": "Вы не скрыли ни одну сборку."
+    "message": "Вы не скрыли ни одну сборки."
   },
   "app.behavior-settings.hidden-instances.more-options": {
     "message": "Дополнительно"
@@ -432,7 +432,7 @@
     "message": "Экспорт завершён"
   },
   "app.export-modal.export-complete-description": {
-    "message": "{name} Успешно экспортирован."
+    "message": "{name} успешно экспортирован."
   },
   "app.export-modal.header": {
     "message": "Экспорт сборки"
@@ -462,7 +462,7 @@
     "message": "Количество сборок в боковой панели"
   },
   "app.features-settings.show-all-screenshots.description": {
-    "message": "Покажите кнопку на левой части панели для просмотра скриншотов всех ваших экземпляров."
+    "message": "Показывать кнопку на левой боковой панели для просмотра скриншотов из всех сборок."
   },
   "app.features-settings.show-all-screenshots.title": {
     "message": "Все скриншоты в боковой панели"
@@ -730,6 +730,24 @@
   },
   "app.instance.content.managed-content.shared-header": {
     "message": "Совместный контент"
+  },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Создать копию"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Создание копии"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Изменить"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Случайная"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Файл"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Название"
   },
   "app.instance.modpack-already-installed.body": {
     "message": "Выбранное содержимое уже установлено в сборке <bold>{instanceName}</bold>. Создать копию?"
@@ -1233,7 +1251,7 @@
     "message": "Удалить"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Копировать сборку"
+    "message": "Создать копию"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Не показывать в библиотеке"
@@ -1252,6 +1270,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Удалить из группы"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Настройки"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Показать в библиотеке"
@@ -3201,7 +3222,7 @@
     "message": "Настройки песочницы"
   },
   "app.settings.sandbox.title": {
-    "message": "Сборки песочницы"
+    "message": "Сборки в песочнице"
   },
   "app.settings.sandbox.unavailable": {
     "message": "Изоляция недоступна на этой системе, поэтому сборки, которым требуется песочница, не запустятся: {reason}"
@@ -4164,7 +4185,7 @@
     "message": "Настройки"
   },
   "instance.settings.source.customize": {
-    "message": "Украсить"
+    "message": "Изменить"
   },
   "instance.settings.source.reset-to-defaults": {
     "message": "Сбросить"
@@ -4242,7 +4263,7 @@
     "message": "Заблокированные сборки нельзя копировать."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Создание копии сборки"
+    "message": "Создание копии"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Создаёт копию сборки, включая миры, настройки, моды и т. д."

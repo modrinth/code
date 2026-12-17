@@ -809,6 +809,9 @@
   "auth.reauthenticate.2fa.label": {
     "message": "Dvoufázové ověření"
   },
+  "auth.reauthenticate.continue-with-passkey": {
+    "message": "Pokračovat s přístupovým klíčem"
+  },
   "auth.reauthenticate.sign-in-another-way": {
     "message": "Přihlásit se jiným způsobem"
   },
@@ -1550,9 +1553,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Vyčerpali jste svůj limit pro výběr <b>{withdrawLimit}</b>. Pro vyšší výběr musíte vyplnit daňový formulář."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Máte nárok na {roles}. Propojte svůj účet Discord přes Modrinth a my je automaticky synchronizujeme."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Propojit Discord"
   },
@@ -1699,9 +1699,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Nyní k dispozici"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Zůstatek"
   },
   "dashboard.revenue.estimated-with-date": {
     "message": "Odhadováno {date}"
@@ -2617,12 +2614,6 @@
   },
   "project.notification.updated.title": {
     "message": "Projekt aktualizován"
-  },
-  "project.settings.general.name.title": {
-    "message": "Název"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.permissions.attention-needed.description.proj-approved": {
     "message": "Doložte prosím, že máte oprávnění k redistribuci všech následujících souborů. Po dokončení budou zadržené verze automaticky publikovány."

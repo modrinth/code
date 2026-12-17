@@ -124,7 +124,7 @@ const onHide = () => {
 	</ModalWrapper>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .filter-header {
 	display: flex;
 	flex-wrap: wrap;
@@ -192,6 +192,56 @@ const onHide = () => {
 }
 
 .table {
+	display: grid;
+	grid-template-rows: repeat(auto-fill, auto);
+	width: 100%;
+	border-radius: var(--radius-md);
+	overflow: hidden;
 	border: 1px solid var(--color-bg);
+
+	.table-row {
+		display: grid;
+		transition:
+			opacity 0.5s ease-in-out,
+			filter 0.2s ease-in-out,
+			scale 0.05s ease-in-out,
+			outline 0.2s ease-in-out;
+
+		&.selectable:focus-visible,
+		&.selectable:hover {
+			cursor: pointer;
+			filter: brightness(0.85);
+		}
+
+		&.selectable:active {
+			filter: brightness(0.8);
+			scale: 0.99;
+		}
+
+		&:nth-child(even) .table-cell {
+			background-color: var(--color-bg);
+		}
+	}
+
+	.table-head .table-cell {
+		background-color: var(--color-accent-contrast);
+	}
+
+	.table-cell {
+		padding: 1rem;
+		height: 100%;
+		vertical-align: center;
+		display: flex;
+	}
+
+	.name-cell {
+		padding-left: 0;
+	}
+
+	.table-text {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: fade;
+	}
 }
 </style>

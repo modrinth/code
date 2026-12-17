@@ -478,7 +478,7 @@ async function deleteGalleryImage() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .header-buttons {
 	display: flex;
 	align-items: center;

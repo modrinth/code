@@ -451,7 +451,7 @@ function toApiSort(label: string): Labrinth.Moderation.Internal.ProjectsSort {
 const moderationProjectsRequest = computed<Labrinth.Moderation.Internal.ProjectsRequest>(() => ({
 	count: itemsPerPage.value,
 	offset: (currentPage.value - 1) * itemsPerPage.value,
-	exclude_technical_review: excludeTechnicalReview.value,
+	tech_review: excludeTechnicalReview.value ? 'exclude' : 'including',
 	query: query.value || undefined,
 	project_type: toApiProjectType(currentFilterType.value),
 	sort: toApiSort(currentSortType.value),
@@ -582,7 +582,7 @@ async function startModeratingByIds(projectIds: string[], skipProcessedIds: bool
 
 async function getFilteredProjectIds(): Promise<string[]> {
 	const response = await client.labrinth.moderation_internal.getProjectIds({
-		exclude_technical_review: excludeTechnicalReview.value,
+		tech_review: excludeTechnicalReview.value ? 'exclude' : 'including',
 		query: query.value || undefined,
 		project_type: toApiProjectType(currentFilterType.value),
 		sort: toApiSort(currentSortType.value),

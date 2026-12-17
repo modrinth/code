@@ -410,7 +410,7 @@ pub async fn tremendous_webhook(
     }
 
     let webhook = serde_json::from_str::<TremendousWebhook>(&body)
-        .request_context("deserializing JSON data")?;
+        .internal_context("deserializing Tremendous webhook JSON data")?;
 
     match &*webhook.event {
         "REWARDS.CANCELED" | "REWARDS.DELIVERY.FAILED" => {

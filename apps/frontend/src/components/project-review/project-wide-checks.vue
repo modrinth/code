@@ -2,7 +2,7 @@
 	<div
 		v-if="visibleTargets.length"
 		ref="actionsElement"
-		class="relative flex min-h-0 min-w-0 shrink-0 flex-col border-0 border-b border-solid border-divider"
+		class="relative flex min-h-0 min-w-0 shrink-0 flex-col border-0 border-b border-divider"
 		:style="{
 			height: `${actionsHeight ?? 218}px`,
 			maxHeight: 'max(80px, calc(100% - 300px))',

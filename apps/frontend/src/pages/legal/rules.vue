@@ -1,5 +1,5 @@
 <template>
-	<div class="markdown-body">
+	<MarkdownBody>
 		<h1>Content Rules</h1>
 		<p><em>Last modified: August 13, 2026</em></p>
 
@@ -230,10 +230,12 @@
 				of AI output.
 			</li>
 		</ol>
-	</div>
+	</MarkdownBody>
 </template>
 
 <script setup>
+import { MarkdownBody } from '@modrinth/ui'
+
 const description =
 	'The Content Rules of Modrinth, an open source modding platform focused on Minecraft.'
 

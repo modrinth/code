@@ -202,7 +202,7 @@ watch(output, (parsed, _) => {
 						resize="vertical"
 						placeholder="Enter IDs or links, or paste JSON, CSV, or TSV"
 						wrapper-class="min-h-48 flex flex-col !px-0"
-						input-class="px-3 border-solid border-b border-surface-5"
+						input-class="px-3 border-b border-surface-5"
 						@input="error = ''"
 					>
 						<template #right>
@@ -228,7 +228,7 @@ watch(output, (parsed, _) => {
 					</div>
 
 					<div
-						class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-solid border-surface-5 bg-surface-4 px-3 py-3"
+						class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-surface-5 bg-surface-4 px-3 py-3"
 					>
 						<ButtonFrame as="test" interaction="none" disabled="true" aria-disabled="true">
 							<span class="w-full text-left">id</span>
@@ -255,9 +255,9 @@ watch(output, (parsed, _) => {
 						</div>
 					</template>
 
-					<div class="rounded-xl border border-solid border-surface-5 bg-surface-4 pb-3">
+					<div class="rounded-xl border border-surface-5 bg-surface-4 pb-3">
 						<div
-							class="flex flex-row gap-4 rounded-t-xl border-0 border-b border-solid border-surface-5 bg-surface-4 px-3 py-2"
+							class="flex flex-row gap-4 rounded-t-xl border-0 border-b border-surface-5 bg-surface-4 px-3 py-2"
 						>
 							<span class="text-sm font-semibold text-contrast">#</span>
 							<span class="text-sm font-semibold text-contrast">ID</span>
@@ -269,7 +269,7 @@ watch(output, (parsed, _) => {
 							<div
 								v-for="(id, index) in projectIds"
 								:key="id"
-								class="flex flex-row gap-4 border-0 border-b border-solid border-surface-5 bg-surface-4 px-3 py-1"
+								class="flex flex-row gap-4 border-0 border-b border-surface-5 bg-surface-4 px-3 py-1"
 							>
 								<span class="text-sm text-secondary">{{ index + 1 }}</span>
 								<span class="break-all text-sm text-contrast">{{ id }}</span>

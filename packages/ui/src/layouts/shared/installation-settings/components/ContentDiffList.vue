@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="flex max-h-[272px] flex-col overflow-y-auto border-0 border-y border-solid border-surface-5 bg-surface-2 px-3 py-2"
+		class="flex max-h-[272px] flex-col overflow-y-auto border-0 border-y border-surface-5 bg-surface-2 px-3 py-2"
 	>
 		<div v-if="!diffs.length" class="flex h-10 min-h-10 items-center gap-2 px-2">
 			<div class="flex w-4 shrink-0 items-center justify-center">

@@ -1,4 +1,7 @@
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 
 use anyhow::{Context, Result, anyhow};
 
@@ -41,6 +44,7 @@ pub(super) async fn reconcile_rules(
     let snapshot = project_flag_ruleset_snapshot(pool, ruleset_id)
         .await?
         .ok_or_else(|| anyhow!("deployed project flag ruleset missing"))?;
+    let ai_scan_errors = HashMap::new();
     scan_batch_inner(
         engine,
         pool,
@@ -49,6 +53,7 @@ pub(super) async fn reconcile_rules(
         snapshot,
         Some(ruleset_id),
         outcome_due,
+        &ai_scan_errors,
     )
     .await
 }
@@ -66,6 +71,7 @@ pub(super) async fn scan_batch(
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
     ctx: &temporalio_sdk::activities::ActivityContext,
+    ai_scan_errors: &HashMap<DBProjectId, String>,
 ) -> Result<()> {
     scan_batch_inner(
         engine,
@@ -75,6 +81,7 @@ pub(super) async fn scan_batch(
         snapshot,
         None,
         false,
+        ai_scan_errors,
     )
     .await
 }
@@ -94,6 +101,7 @@ async fn scan_batch_inner(
     snapshot: RunSnapshot,
     deployed_ruleset_id: Option<uuid::Uuid>,
     outcome_due: bool,
+    ai_scan_errors: &HashMap<DBProjectId, String>,
 ) -> Result<()> {
     let run_id = run.map(|(id, _)| id);
     let snapshot_hash = if run_id.is_none() {
@@ -233,6 +241,7 @@ async fn scan_batch_inner(
         |(project_id, context, scan_error, manifest_hash)| {
             let engine = engine.clone();
             let rules = rules.clone();
+            let ai_scan_error = ai_scan_errors.get(&project_id).cloned();
             async move {
                 let manifest_hash = manifest_hash?;
                 let cache_hash = snapshot_hash
@@ -272,6 +281,7 @@ async fn scan_batch_inner(
                             &rules,
                             evaluation_context,
                             scan_error,
+                            ai_scan_error,
                             run_id,
                             project_id,
                         )
@@ -362,6 +372,7 @@ fn evaluate_rules(
     rules: &[PreparedRule],
     mut context: FlagContext,
     scan_error: Option<String>,
+    ai_scan_error: Option<String>,
     run_id: Option<DBProjectFlagRunId>,
     project_id: DBProjectId,
 ) -> DBProjectFlagRunResult {
@@ -406,17 +417,23 @@ fn evaluate_rules(
             ProjectFlagRuleResult { flags, log, error },
         );
     }
+    let project_error = match (scan_error, ai_scan_error) {
+        (Some(file), Some(ai)) => Some(format!("{file}; AI scan failed: {ai}")),
+        (Some(file), None) => Some(file),
+        (None, Some(ai)) => Some(format!("AI scan failed: {ai}")),
+        (None, None) => None,
+    };
     let proposed_review_outcome = determine_project_review_outcome(
         context.project.in_review,
         results.values(),
-        scan_error.is_some(),
+        project_error.is_some(),
     );
     DBProjectFlagRunResult {
         run_id,
         project_id,
         proposed_review_outcome,
         rules: results,
-        error: scan_error,
+        error: project_error,
     }
 }
 

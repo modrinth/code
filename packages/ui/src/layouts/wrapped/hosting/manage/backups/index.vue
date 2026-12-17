@@ -183,7 +183,7 @@ import {
 	TrashIcon,
 } from '@modrinth/assets'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { useNow } from '@vueuse/core'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import { Button, type ButtonMenuOption, SplitButton } from '#ui/components/base/buttons'
@@ -332,7 +332,7 @@ const messages = defineMessages({
 })
 
 const { formatMessage } = useVIntl()
-const now = useNow({ interval: 30_000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) })
 const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const { addNotification } = injectNotificationManager()

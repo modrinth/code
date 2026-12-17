@@ -70,7 +70,11 @@
 				<p class="m-0">
 					<IntlFormatted :message-id="messages.replyModalHelpCenterNote">
 						<template #help-center-link="{ children }">
-							<a class="text-link" href="https://support.modrinth.com" target="_blank">
+							<a
+								class="text-link hover:underline"
+								href="https://support.modrinth.com"
+								target="_blank"
+							>
 								<component :is="() => children" />
 							</a>
 						</template>

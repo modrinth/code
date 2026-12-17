@@ -7,7 +7,7 @@
 				<Button type="quiet" @click="clearAllVersions()">Clear all</Button>
 			</div>
 			<div
-				class="flex max-h-56 flex-col gap-1.5 gap-y-4 overflow-y-auto rounded-xl border border-solid border-surface-5 p-3 py-4"
+				class="flex max-h-56 flex-col gap-1.5 gap-y-4 overflow-y-auto rounded-xl border border-surface-5 p-3 py-4"
 			>
 				<div class="flex flex-wrap gap-2">
 					<template v-if="draftVersion.game_versions.length">
@@ -15,7 +15,7 @@
 							v-for="version in draftVersion.game_versions"
 							:key="version"
 							:action="() => toggleVersion(version)"
-							class="border !border-solid border-surface-5 !transition-all hover:bg-button-bgHover hover:no-underline"
+							class="border border-surface-5 !transition-all hover:bg-button-bgHover hover:no-underline"
 						>
 							{{ version }}
 							<XIcon />

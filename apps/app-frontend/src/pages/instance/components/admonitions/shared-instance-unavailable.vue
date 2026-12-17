@@ -7,11 +7,10 @@
 	>
 		<div class="flex flex-col gap-2 bg-bg-orange pb-4 pl-12 pr-4 leading-tight text-contrast/85">
 			<span>{{ formatSharedInstanceUnavailable(reason, manager, role) }}</span>
-			<!-- eslint-disable-next-line vue/no-v-html -->
-			<div
+			<MarkdownBody
 				v-if="showLockReason"
-				class="markdown-body break-words rounded-xl bg-black/20 px-4 py-3 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
-				v-html="renderedLockReason"
+				class="break-words rounded-xl bg-black/20 px-4 py-3 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
+				:html="renderedLockReason"
 			/>
 			<div v-if="showDeleteAction" class="mt-2">
 				<Button type="colored" color="orange" size="lg" @click="emit('delete')">
@@ -34,7 +33,14 @@
 
 <script setup lang="ts">
 import { TrashIcon } from '@modrinth/assets'
-import { Admonition, Button, CollapsibleAdmonition, defineMessages, useVIntl } from '@modrinth/ui'
+import {
+	Admonition,
+	Button,
+	CollapsibleAdmonition,
+	defineMessages,
+	MarkdownBody,
+	useVIntl,
+} from '@modrinth/ui'
 import { renderString } from '@modrinth/utils/parse'
 import { computed, ref } from 'vue'
 

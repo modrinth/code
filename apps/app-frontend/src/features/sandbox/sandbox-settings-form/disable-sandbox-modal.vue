@@ -107,7 +107,7 @@ defineExpose({ show })
 					v-model="acknowledged[index]"
 					:description="formatMessage(risk.title)"
 					color="white"
-					class="w-full !items-start rounded-[18px] border !border-solid border-surface-5 !bg-surface-4 !p-3"
+					class="w-full !items-start rounded-[18px] border border-surface-5 !bg-surface-4 !p-3"
 				>
 					<span class="flex min-w-0 flex-1 flex-col gap-1">
 						<span class="font-semibold leading-6 text-contrast">

@@ -1220,9 +1220,6 @@
   "app.library.instance.action.delete": {
     "message": "Radera"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "Duplicera instans"
-  },
   "app.library.instance.action.hide-from-library": {
     "message": "Göm från bibliotek"
   },
@@ -3664,9 +3661,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Kan inte duplicera under installationen."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplicera instans"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Skapa en kopia av denna instans, inklusive världar, konfigurationer, moddar och mera."

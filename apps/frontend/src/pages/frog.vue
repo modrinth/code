@@ -32,7 +32,7 @@ useSeoMeta({
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .card {
 	width: calc(100% - 2 * var(--spacing-card-md));
 	max-width: 1280px;

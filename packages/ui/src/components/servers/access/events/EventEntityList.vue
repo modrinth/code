@@ -24,7 +24,7 @@
 		>
 			<button
 				type="button"
-				class="inline-flex min-w-0 cursor-help items-center rounded-full border border-solid border-surface-5 bg-surface-4 px-1.5 py-1 leading-none text-xs text-secondary"
+				class="inline-flex min-w-0 cursor-help items-center rounded-full border border-surface-5 bg-surface-4 px-1.5 py-1 leading-none text-xs text-secondary"
 				:aria-label="hiddenTooltip"
 			>
 				{{ formatMessage(messages.hiddenCount, { count: hiddenCount }) }}

@@ -103,9 +103,13 @@ impl DBOrganization {
             .iter()
             .map(|x| crate::models::ids::OrganizationId::from(*x))
             .collect::<Vec<_>>();
-        Self::get_many(&ids, exec, redis)
+        let organizations = Self::get_many(&ids, exec, redis)
             .await
-            .context("fetching organizations by id")
+            .context("fetching organizations by id")?;
+        Ok(organizations
+            .into_iter()
+            .filter(|organization| organization_ids.contains(&organization.id))
+            .collect())
     }
 
     pub async fn get_many<

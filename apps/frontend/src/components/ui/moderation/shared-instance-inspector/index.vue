@@ -334,14 +334,12 @@ defineExpose({ show, hide })
 		</div>
 		<div v-else-if="details" class="flex h-[min(720px,calc(95vh-8rem))] flex-col overflow-hidden">
 			<section aria-label="Shared instance details" class="flex min-h-0 min-w-0 flex-1 flex-col">
-				<div
-					class="flex shrink-0 flex-col gap-4 border-0 border-b border-solid border-surface-4 px-6 py-4"
-				>
+				<div class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4">
 					<Tabs v-model:value="activeTab" :tabs="tabs" size="large" />
 				</div>
 				<div
 					v-if="activeTab === 'content'"
-					class="flex shrink-0 flex-col gap-4 border-0 border-b border-solid border-surface-4 px-6 py-4"
+					class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4"
 				>
 					<Input
 						v-model="searchQuery"

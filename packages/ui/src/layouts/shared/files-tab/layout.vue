@@ -307,9 +307,9 @@ const ctx = injectFileManager()
 const filePicker = injectFilePicker(null)
 
 const editorComponent = shallowRef<Component | null>(null)
-import('vue3-ace-editor').then(async (mod) => {
-	await Promise.all([import('#ui/utils/ace-theme'), import('#ui/utils/ace-mode-log.ts')])
-	editorComponent.value = mod.VAceEditor
+import('#ui/components/base/AceEditor.vue').then(async (mod) => {
+	await import('#ui/utils/ace-mode-log.ts')
+	editorComponent.value = mod.default
 })
 
 const baseId = `files-${Math.random().toString(36).slice(2, 9)}`

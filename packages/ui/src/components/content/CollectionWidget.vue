@@ -100,9 +100,7 @@ const messages = defineMessages({
 				<p v-else class="m-0 break-words">{{ collection?.description }}</p>
 			</template>
 		</div>
-		<div
-			class="flex flex-col bg-surface-2 border-0 border-l border-solid border-surface-4 overflow-hidden"
-		>
+		<div class="flex flex-col bg-surface-2 border-0 border-l border-surface-4 overflow-hidden">
 			<Input
 				v-if="(projects?.length ?? 0) > 5"
 				v-model="query"
@@ -113,7 +111,9 @@ const messages = defineMessages({
 			/>
 			<div
 				class="flex flex-col h-[20rem] overflow-y-auto"
-				:class="{ 'border-0 border-t border-solid border-surface-4': (projects?.length ?? 0) > 5 }"
+				:class="{
+					'border-0 border-t border-surface-4': (projects?.length ?? 0) > 5,
+				}"
 			>
 				<span v-if="isLoadingProjects" class="w-full py-12 text-center">
 					{{ formatMessage(messages.loadingProjects) }}
@@ -155,7 +155,7 @@ const messages = defineMessages({
 		</div>
 	</div>
 </template>
-<style scoped lang="scss">
+<style scoped>
 :deep(.description-body) {
 	p {
 		margin: 0;

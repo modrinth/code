@@ -20,6 +20,9 @@
   "app.action-bar.install.dismiss": {
     "message": "Ignoră"
   },
+  "app.action-bar.install.inspect-details": {
+    "message": "Verifică detaliile"
+  },
   "app.action-bar.install.open-instance": {
     "message": "Instanța nouă"
   },
@@ -205,6 +208,15 @@
   },
   "app.behavior-settings.hidden-instances.description": {
     "message": "Instanțele pe care le-ați ascuns din biblioteca dvs. de pe acest dispozitiv. Instanțele ascunse nu sunt sincronizate cu contul dvs. Modrinth."
+  },
+  "app.behavior-settings.hidden-instances.empty": {
+    "message": "Nu ai ascuns încă nici-o intanță."
+  },
+  "app.behavior-settings.hidden-instances.more-options": {
+    "message": "Mai multe opțiuni"
+  },
+  "app.behavior-settings.hidden-instances.not-installed": {
+    "message": "Nu este instalat"
   },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Afișează aplicația Modrinth în prim-plan la închiderea Minecraft."
@@ -982,9 +994,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Nu se poate duplica în timp ce se instalează."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplică instanța"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Creează o copie a acestei instanțe, incluzând lumi, configurații, moduri, etc."

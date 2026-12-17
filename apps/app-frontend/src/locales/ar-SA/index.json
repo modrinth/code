@@ -1100,9 +1100,6 @@
   "app.library.instance.action.delete": {
     "message": "حذف"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "نسخة النسخة"
-  },
   "app.library.instance.action.open-folder": {
     "message": "فتح المجلد"
   },
@@ -3709,9 +3706,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "لا يمكن النسخ أثناء التثبيت."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "نسخة النسخة"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "ينشئ نسخة من هذا النموذج شاملا عوالمه, تعديلاتها النصيه, إلخ..."

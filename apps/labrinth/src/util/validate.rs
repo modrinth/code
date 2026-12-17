@@ -105,11 +105,22 @@ pub fn validate_url(value: &str) -> Result<(), validator::ValidationError> {
     Ok(())
 }
 
+fn validate_link_url(value: &str) -> Result<(), validator::ValidationError> {
+    const MAX_LINK_URL_CHARS: usize = 2048;
+    if value.chars().count() > MAX_LINK_URL_CHARS {
+        return Err(validator::ValidationError::new(
+            "URL must be at most 2048 characters",
+        ));
+    }
+
+    validate_url(value)
+}
+
 pub fn validate_url_hashmap_optional_values(
     values: &std::collections::HashMap<String, Option<String>>,
 ) -> Result<(), validator::ValidationError> {
     for value in values.values().flatten() {
-        validate_url(value)?;
+        validate_link_url(value)?;
     }
 
     Ok(())
@@ -119,7 +130,7 @@ pub fn validate_url_hashmap_values(
     values: &std::collections::HashMap<String, String>,
 ) -> Result<(), validator::ValidationError> {
     for value in values.values() {
-        validate_url(value)?;
+        validate_link_url(value)?;
     }
 
     Ok(())

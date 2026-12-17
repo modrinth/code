@@ -1184,9 +1184,6 @@
   "app.library.instance.action.delete": {
     "message": "מחק"
   },
-  "app.library.instance.action.duplicate": {
-    "message": "שכפל התקן"
-  },
   "app.library.instance.action.hide-from-library": {
     "message": "הסתר מהספרייה"
   },
@@ -2449,9 +2446,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "לא ניתן לשכפל בזמן התקנה."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "שכפל התקנה"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "יוצר עותק של התקנה זו, כולל עולמות, הגדרות, מודים, וכדומה."

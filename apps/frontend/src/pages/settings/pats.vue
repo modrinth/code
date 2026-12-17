@@ -120,7 +120,7 @@
 		<p class="mb-4 mt-2 leading-tight">
 			<IntlFormatted :message-id="messages.description">
 				<template #doc-link="{ children }">
-					<a class="text-link" href="https://docs.modrinth.com">
+					<a class="text-link hover:underline" href="https://docs.modrinth.com">
 						<component :is="() => children" />
 					</a>
 				</template>
@@ -130,9 +130,7 @@
 		<template v-if="isLoading">
 			<div class="flex flex-col gap-3">
 				<div v-for="i in 2" :key="`pat-skeleton-${i}`" class="card-surface overflow-hidden">
-					<div
-						class="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-surface-4 p-4"
-					>
+					<div class="flex flex-wrap items-center gap-3 border-0 border-b border-surface-4 p-4">
 						<div class="size-12 shrink-0 animate-pulse rounded-xl bg-surface-4" />
 						<div class="flex min-w-0 flex-1 flex-col gap-2">
 							<div class="h-4 w-36 animate-pulse rounded-lg bg-surface-4" />
@@ -165,11 +163,11 @@
 		<div v-else class="flex flex-col gap-3">
 			<div v-for="pat in displayPats" :key="pat.id" class="card-surface">
 				<div
-					class="flex flex-wrap items-start justify-between gap-3 border-0 border-b border-solid border-surface-4 p-4"
+					class="flex flex-wrap items-start justify-between gap-3 border-0 border-b border-surface-4 p-4"
 				>
 					<div class="flex min-w-0 flex-1 items-center gap-3">
 						<div
-							class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-surface-4 text-contrast"
+							class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-surface-5 bg-surface-4 text-contrast"
 						>
 							<KeyIcon class="size-6" />
 						</div>
@@ -688,7 +686,7 @@ async function removePat(id) {
 	stopLoading()
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .scope-items :deep(.checkbox-outer) {
 	justify-content: flex-start !important;
 }

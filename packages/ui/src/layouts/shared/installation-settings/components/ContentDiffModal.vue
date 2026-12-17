@@ -73,7 +73,7 @@
 
 		<div
 			v-if="showBackupCreator"
-			class="p-4 border-t border-solid border-surface-5 border-b-0 border-l-0 border-r-0"
+			class="p-4 border-t border-surface-5 border-b-0 border-l-0 border-r-0"
 		>
 			<InlineBackupCreator
 				ref="backupCreator"

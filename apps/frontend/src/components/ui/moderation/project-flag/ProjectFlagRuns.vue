@@ -34,7 +34,7 @@
 					v-if="row.started_by"
 					data-no-row-click
 					:to="`/user/${row.started_by.id}`"
-					class="text-link"
+					class="text-link hover:underline"
 					>{{ row.started_by.username }}</NuxtLink
 				>
 				<span v-else class="text-secondary">Unknown</span>
@@ -200,7 +200,7 @@
 						<NuxtLink
 							v-if="selectedRun.started_by"
 							:to="`/user/${selectedRun.started_by.id}`"
-							class="text-link"
+							class="text-link hover:underline"
 							>{{ selectedRun.started_by.username }}</NuxtLink
 						>
 						<span v-else>Unknown</span>
@@ -361,13 +361,11 @@
 							>
 							<span v-if="row.error !== null" class="text-sm text-red">Error</span>
 						</summary>
-						<div
-							class="flex min-w-0 flex-col gap-4 border-0 border-t border-solid border-surface-5 p-4"
-						>
+						<div class="flex min-w-0 flex-col gap-4 border-0 border-t border-surface-5 p-4">
 							<div class="flex flex-wrap items-center justify-between gap-2 text-sm">
 								<NuxtLink
 									:to="`/project/${encodeURIComponent(row.project.slug ?? row.project.id)}`"
-									class="text-link"
+									class="text-link hover:underline"
 									>View project</NuxtLink
 								>
 								<span class="text-secondary">Evaluated {{ formatDate(row.evaluated_at) }}</span>
@@ -479,7 +477,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectFlagRunResultSort } from '@modrinth/api-client'
+import type { ProjectFlagRunResultSort, TechReviewFilter } from '@modrinth/api-client'
 import {
 	CheckIcon,
 	ChevronRightIcon,
@@ -591,16 +589,12 @@ const resultSortOptions: ComboboxOption<ProjectFlagRunResultSort>[] = [
 	{ value: 'created', label: 'Date created (newest)' },
 	{ value: 'updated', label: 'Last updated (newest)' },
 ]
-type TechReviewFilter = 'any' | 'in_tech_review' | 'not_in_tech_review'
-const resultsTechReview = ref<TechReviewFilter>('any')
+const resultsTechReview = ref<TechReviewFilter>('including')
 const techReviewFilterOptions: ComboboxOption<TechReviewFilter>[] = [
-	{ value: 'any', label: 'All projects' },
-	{ value: 'in_tech_review', label: 'In tech review' },
-	{ value: 'not_in_tech_review', label: 'Not in tech review' },
+	{ value: 'including', label: 'All projects' },
+	{ value: 'only', label: 'In tech review' },
+	{ value: 'exclude', label: 'Not in tech review' },
 ]
-const resultsInTechReview = computed(() =>
-	resultsTechReview.value === 'any' ? undefined : resultsTechReview.value === 'in_tech_review',
-)
 const runModal = useTemplateRef<InstanceType<typeof NewModal>>('runModal')
 const deleteModal = useTemplateRef<InstanceType<typeof NewModal>>('deleteModal')
 const runToDelete = ref<Run | null>(null)
@@ -695,7 +689,7 @@ const {
 			limit: PAGE_SIZE,
 			offset: resultsOffset.value,
 			sort: resultsSort.value,
-			in_tech_review: resultsInTechReview.value,
+			tech_review: resultsTechReview.value,
 		},
 	]),
 	queryFn: () => {
@@ -704,7 +698,7 @@ const {
 			limit: PAGE_SIZE,
 			offset: resultsOffset.value,
 			sort: resultsSort.value,
-			in_tech_review: resultsInTechReview.value,
+			tech_review: resultsTechReview.value,
 		})
 	},
 	enabled: computed(() => selectedRun.value !== null),
@@ -828,7 +822,7 @@ async function copyProjectIds() {
 	const run = selectedRun.value
 	if (!run || copyingProjectIds.value) return
 	const runId = run.id
-	const inTechReview = resultsInTechReview.value
+	const techReview = resultsTechReview.value
 	copyingProjectIds.value = true
 	copyProjectIdsError.value = null
 	try {
@@ -839,7 +833,7 @@ async function copyProjectIds() {
 			const page = await api.getRunResults(runId, {
 				limit: pageSize,
 				offset,
-				in_tech_review: inTechReview,
+				tech_review: techReview,
 			})
 			ids.push(...page.results.map((result) => result.project.id))
 			offset += page.results.length

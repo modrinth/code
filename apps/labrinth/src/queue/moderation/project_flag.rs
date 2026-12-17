@@ -40,6 +40,7 @@ use crate::{
         organizations::Organization,
         projects::{Project, Version},
         teams::TeamMember,
+        thread_issues::ThreadIssue,
         threads::ThreadMessage,
         users::{DELETED_USER, User, UserRestriction},
         v3::disclosures::ProjectDisclosureData,
@@ -47,7 +48,7 @@ use crate::{
     routes::internal::moderation::tech_review::{
         FlaggedProject, user_flagged_projects,
     },
-    util::http::HTTP_CLIENT,
+    util::http::{HTTP_CLIENT, ResponseExt as _},
     util::{error::Context, rhai::regex as rhai_regex},
     workflow::project_flag::{
         image_scan::ProjectImageSource, scan_cache::ProjectFlagScanKind,
@@ -278,6 +279,8 @@ pub struct ProjectWithThread {
     pub project: Project,
     /// Messages on the project's moderation thread.
     pub thread_messages: Vec<ThreadMessage>,
+    /// Issues raised on the project's moderation thread.
+    pub thread_issues: Vec<ThreadIssue>,
 }
 
 #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
@@ -344,7 +347,9 @@ async fn fetch_shared_instances_blacklist(
         .bearer_auth(&ENV.SHARED_INSTANCES_KEY)
         .send()
         .await
-        .and_then(reqwest::Response::error_for_status)
+        .context("fetching shared instances blacklist status")?
+        .error_for_status_ext()
+        .await
         .context("fetching shared instances blacklist status")?
         .json::<SharedInstancesBlacklist>()
         .await
@@ -849,26 +854,36 @@ impl ProjectFlagEngine {
             .collect::<Vec<_>>();
         owned_thread_ids.sort_unstable_by_key(|id| id.0);
         owned_thread_ids.dedup();
-        let project_thread_messages =
+        let project_threads =
             DBThread::get_many(&owned_thread_ids, &*self.ro_pool)
                 .await
                 .context("fetching owner project threads for flag evaluation")?
                 .into_iter()
                 .map(|thread| {
-                    (
-                        thread.id,
-                        thread
-                            .messages
-                            .into_iter()
-                            .map(|message| ThreadMessage {
-                                id: message.id.into(),
-                                author_id: message.author_id.map(Into::into),
-                                body: message.body,
-                                created: message.created,
-                                hide_identity: message.hide_identity,
-                            })
-                            .collect::<Vec<_>>(),
-                    )
+                    let messages = thread
+                        .messages
+                        .into_iter()
+                        .map(|message| ThreadMessage {
+                            id: message.id.into(),
+                            author_id: message.author_id.map(Into::into),
+                            body: message.body,
+                            created: message.created,
+                            hide_identity: message.hide_identity,
+                        })
+                        .collect::<Vec<_>>();
+                    let issues = thread
+                        .issues
+                        .into_iter()
+                        .map(|issue| ThreadIssue {
+                            id: issue.id.into(),
+                            created_by: issue.created_by.map(Into::into),
+                            created_at: issue.created_at,
+                            why: issue.why,
+                            facets: issue.facets,
+                            verdict: issue.verdict,
+                        })
+                        .collect::<Vec<_>>();
+                    (thread.id, (messages, issues))
                 })
                 .collect::<HashMap<_, _>>();
         let mut user_projects = HashMap::<_, Vec<ProjectWithThread>>::new();
@@ -876,13 +891,13 @@ impl ProjectFlagEngine {
             if let Some((thread_id, project)) =
                 owned_projects.get(&DBProjectId(row.id))
             {
+                let (thread_messages, thread_issues) =
+                    project_threads.get(thread_id).cloned().unwrap_or_default();
                 user_projects.entry(row.user_id).or_default().push(
                     ProjectWithThread {
                         project: project.clone(),
-                        thread_messages: project_thread_messages
-                            .get(thread_id)
-                            .cloned()
-                            .unwrap_or_default(),
+                        thread_messages,
+                        thread_issues,
                     },
                 );
             }

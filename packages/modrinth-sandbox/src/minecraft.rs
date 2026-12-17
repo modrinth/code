@@ -490,6 +490,16 @@ pub async fn setup_minecraft_command(
         }
     }
     read_write_paths.extend(signalrgb_effects_dir());
+    read_only_paths.extend(openvr_dir());
+
+    // Discord RPC (\\.\pipe\discord-ipc-{0-9})
+    #[cfg(windows)]
+    for i in 0..=9 {
+        let path = PathBuf::from(format!("\\\\.\\pipe\\discord-ipc-{i}"));
+        if is_named_pipe_listening(&path) {
+            read_write_paths.push(path);
+        }
+    }
 
     let mut on_start: Vec<Box<dyn FnOnce(&mut SandboxChild) + Send + Sync>> =
         Vec::new();
@@ -669,6 +679,29 @@ fn replace_path_placeholder(argument: &str, path: &Path) -> OsString {
     result
 }
 
+#[cfg(windows)]
+fn is_named_pipe_listening(path: &Path) -> bool {
+    use crate::util::to_wide;
+    use windows::Win32::{
+        Foundation::{ERROR_PIPE_BUSY, ERROR_SEM_TIMEOUT, GetLastError},
+        System::Pipes::NMPWAIT_NOWAIT,
+    };
+    use windows_core::PCWSTR;
+    let encoded_path = to_wide(path);
+
+    if unsafe {
+        windows::Win32::System::Pipes::WaitNamedPipeW(
+            PCWSTR::from_raw(encoded_path.as_ptr()),
+            NMPWAIT_NOWAIT,
+        )
+        .as_bool()
+    } {
+        return true;
+    }
+    let error = unsafe { GetLastError() };
+    error == ERROR_SEM_TIMEOUT || error == ERROR_PIPE_BUSY
+}
+
 /// Used by the illuminate mod (https://github.com/creeperkatze/mc-mods/blob/main/illuminate/)
 fn signalrgb_effects_dir() -> Option<PathBuf> {
     if !cfg!(windows) {
@@ -682,4 +715,20 @@ fn signalrgb_effects_dir() -> Option<PathBuf> {
     .into_iter()
     .map(|documents| documents.join("WhirlwindFX").join("Effects"))
     .find(|effects| effects.is_dir())
+}
+
+// Used by vivecraft
+fn openvr_dir() -> Option<PathBuf> {
+    if !cfg!(windows) {
+        return None;
+    }
+    if let Some(local_appdata) =
+        std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
+    {
+        let openvr = local_appdata.join("openvr");
+        if openvr.is_dir() {
+            return Some(openvr);
+        }
+    }
+    None
 }

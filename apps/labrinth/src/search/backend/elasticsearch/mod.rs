@@ -38,6 +38,12 @@ mod filter;
 const DELETE_FILTER_ID_BATCH_SIZE: usize = 1024;
 const MAX_RESULT_WINDOW: usize = 10_000;
 const MAX_CACHED_HITS: usize = 250;
+// Point-in-time searches pin the concrete index they opened on, so the old
+// index must outlive the longest deep search after an alias swap.
+const DEEP_SEARCH_TIMEOUT: std::time::Duration =
+    std::time::Duration::from_secs(30);
+const OLD_INDEX_DELETE_DELAY: std::time::Duration =
+    std::time::Duration::from_secs(60);
 
 #[derive(Debug, Clone)]
 pub struct ElasticsearchConfig {
@@ -279,9 +285,32 @@ async fn response_json(response: Response, operation: &str) -> Result<Value> {
         })
     });
     if !status.is_success() {
-        return Err(anyhow!("{operation} failed ({status}): {json}"));
+        warn!(%status, response = %json, "{operation} failed");
+        let error_type = json["error"]["type"].as_str().unwrap_or("unknown");
+        return Err(anyhow!("{operation} failed ({status}): {error_type}"));
     }
     Ok(json)
+}
+
+/// Elasticsearch rejects searches with 400 when filter values don't match
+/// the field mapping, e.g. `date_modified > 2026-13-45`.
+async fn search_response_json(
+    response: Response,
+    operation: &str,
+) -> Result<Value, ApiError> {
+    if response.status() != StatusCode::BAD_REQUEST {
+        return response_json(response, operation)
+            .await
+            .map_err(ApiError::Internal);
+    }
+    let body = response
+        .json::<Value>()
+        .await
+        .internal_context("reading Elasticsearch search error")?;
+    let reason = body["error"]["root_cause"][0]["reason"]
+        .as_str()
+        .unwrap_or("unknown reason");
+    Err(ApiError::Request(anyhow!("invalid search query: {reason}")))
 }
 
 pub struct Elasticsearch {
@@ -387,9 +416,10 @@ impl Elasticsearch {
             .send()
             .await
             .internal_context("failed to execute Elasticsearch search")?;
-        let mut body = response_json(response, "execute Elasticsearch search")
-            .await
-            .internal_context("parsing Elasticsearch search response")?;
+        let mut body =
+            search_response_json(response, "execute Elasticsearch search")
+                .await
+                .api_context("parsing Elasticsearch search response")?;
         if sort_only && !body["hits"]["hits"].is_array() {
             body["hits"]["hits"] = Value::Array(Vec::new());
         }
@@ -450,14 +480,12 @@ impl Elasticsearch {
             .internal_context(
                 "failed to execute Elasticsearch point in time search",
             )?;
-        let mut body = response_json(
+        let mut body = search_response_json(
             response,
             "execute Elasticsearch point in time search",
         )
         .await
-        .internal_context(
-            "parsing Elasticsearch point-in-time search response",
-        )?;
+        .api_context("parsing Elasticsearch point-in-time search response")?;
         if sort_only && !body["hits"]["hits"].is_array() {
             body["hits"]["hits"] = Value::Array(Vec::new());
         }
@@ -477,15 +505,22 @@ impl Elasticsearch {
             .open_point_in_time(alias)
             .await
             .api_context("executing `open_point_in_time`")?;
-        let result = self
-            .execute_deep_search_with_point_in_time(
+        let result = tokio::time::timeout(
+            DEEP_SEARCH_TIMEOUT,
+            self.execute_deep_search_with_point_in_time(
                 query,
                 sort,
                 offset,
                 size,
                 &mut point_in_time_id,
-            )
-            .await;
+            ),
+        )
+        .await
+        .unwrap_or_else(|_| {
+            Err(ApiError::FailedDependency(anyhow!(
+                "Elasticsearch deep search exceeded {DEEP_SEARCH_TIMEOUT:?}"
+            )))
+        });
         if let Err(error) = self.close_point_in_time(&point_in_time_id).await {
             warn!(
                 ?error,
@@ -677,6 +712,7 @@ impl Elasticsearch {
                     "game_versions": {"type": "keyword"},
                     "client_side": {"type": "keyword"},
                     "server_side": {"type": "keyword"},
+                    "file_types": {"type": "keyword"},
                     "dependency_project_ids": {"type": "keyword"},
                     "compatible_dependency_project_ids": {
                         "type": "keyword"
@@ -1030,6 +1066,10 @@ impl SearchBackend for Elasticsearch {
             .swap_alias(&alias, current.as_deref(), &next)
             .await?;
         if let Some(old) = current {
+            info!(
+                "waiting {OLD_INDEX_DELETE_DELAY:?} for point-in-time searches to drain before deleting {old}"
+            );
+            tokio::time::sleep(OLD_INDEX_DELETE_DELAY).await;
             self.client.delete_index_if_exists(&old).await?;
         }
         info!("Elasticsearch indexing complete");

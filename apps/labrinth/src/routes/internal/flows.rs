@@ -134,6 +134,25 @@ pub enum CreateAccountError {
 }
 
 impl CreateAccountError {
+    /// Maps unique violations from a concurrent signup to user errors, since the
+    /// existence checks before the insert can't see uncommitted rows.
+    fn from_user_insert(err: sqlx::Error) -> Self {
+        if let sqlx::Error::Database(database_error) = &err {
+            match database_error.constraint() {
+                Some("username_unique" | "users_username_key") => {
+                    return Self::UsernameTaken;
+                }
+                Some("email_unique" | "users_email_key") => {
+                    return Self::DuplicateEmail;
+                }
+                _ => {}
+            }
+        }
+
+        ApiError::Internal(anyhow!("inserting user into database: {err}"))
+            .into()
+    }
+
     fn as_api_error(&self) -> ApiErrorResponse<'_> {
         match self {
             Self::UsernameTaken => ApiErrorResponse {
@@ -339,7 +358,7 @@ impl TempUser {
         }
         .insert(transaction)
         .await
-        .internal_context("inserting user into database")?;
+        .map_err(CreateAccountError::from_user_insert)?;
 
         Ok(user_id)
     }
@@ -2387,7 +2406,7 @@ impl ReadyAccountRegisterFlow {
             .internal_context("hashing password")?
             .to_string();
 
-        let insert_result = crate::database::models::DBUser {
+        crate::database::models::DBUser {
             id: user_id,
             github_id: None,
             discord_id: None,
@@ -2419,28 +2438,8 @@ impl ReadyAccountRegisterFlow {
             restriction: None,
         }
         .insert(transaction)
-        .await;
-        match insert_result {
-            Ok(()) => {}
-            Err(err) => {
-                if let sqlx::Error::Database(database_error) = &err {
-                    match database_error.constraint() {
-                        Some("username_unique" | "users_username_key") => {
-                            return Err(CreateAccountError::UsernameTaken);
-                        }
-                        Some("email_unique" | "users_email_key") => {
-                            return Err(CreateAccountError::DuplicateEmail);
-                        }
-                        _ => {}
-                    }
-                }
-
-                return Err(ApiError::Internal(anyhow!(
-                    "inserting registered user: {err}"
-                ))
-                .into());
-            }
-        }
+        .await
+        .map_err(CreateAccountError::from_user_insert)?;
 
         let res = issue_auth_sessions(
             req,
@@ -2808,7 +2807,7 @@ pub async fn login_2fa(
         .auth_context("finding login flow")?;
 
     if let DBFlow::Login2FA { user_id } = flow {
-        if two_factor_attempts_exceeded(&login.flow, &redis)
+        if two_factor_attempts_exceeded(&format!("login-{}", user_id.0), &redis)
             .await
             .internal_context("counting 2FA login attempts")?
         {
