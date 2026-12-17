@@ -103,6 +103,7 @@
 					:max-height="480"
 					listbox
 				/>
+				<Checkbox v-model="temporary" label="Temporary queue" class="mt-5" />
 			</fieldset>
 		</fieldset>
 
@@ -115,6 +116,7 @@
 			class="m-0 min-w-0 border-0 p-0"
 		>
 			<ModerationProjectIdsInput ref="idInput" :skip-processed-ids="skipProcessedIds" />
+			<Checkbox v-model="temporary" label="Temporary queue" />
 		</fieldset>
 
 		<template #actions>
@@ -136,9 +138,10 @@
 						type="colored"
 						color="brand"
 						:disabled="busy || previewError || totalError || !total || !preview?.total"
-						@click="emit('start', selected)"
-						>Start queue</Button
+						@click="emit('start', selected, temporary)"
 					>
+						Start queue
+					</Button>
 				</div>
 			</div>
 			<div v-else class="flex items-center justify-end gap-3">
@@ -159,6 +162,7 @@
 import type { Labrinth } from '@modrinth/api-client'
 import {
 	Button,
+	Checkbox,
 	Combobox,
 	injectModrinthClient,
 	MultiSelect,
@@ -196,9 +200,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-	startIds: [ids: string[], skipProcessedIds: boolean]
+	startIds: [ids: string[], skipProcessedIds: boolean, temporary: boolean]
 	view: [selection: ModerationQueueSelection]
-	start: [selection: ModerationQueueSelection]
+	start: [selection: ModerationQueueSelection, temporary: boolean]
 }>()
 
 const client = injectModrinthClient()
@@ -214,6 +218,8 @@ const filtersVisible = computed(() => open.value && mode.value === 'filters')
 const draft = ref(defaultModerationQueueFilters())
 const sortOptions = computed(() => queueSortOptions(props.queue))
 const draftSort = ref(props.sort)
+/** Starts the queue without saving it, keeping the saved queue to come back to. */
+const temporary = ref(false)
 const formatNumber = new Intl.NumberFormat('en')
 const selected = computed<ModerationQueueSelection>(() => ({
 	...draft.value,
@@ -302,13 +308,14 @@ function toggleProjectType(type: string) {
 
 function startIds() {
 	if (idInput.value?.projectIds.length) {
-		emit('startIds', idInput.value.projectIds, idInput.value.skipProcessedIds)
+		emit('startIds', idInput.value.projectIds, idInput.value.skipProcessedIds, temporary.value)
 	}
 }
 
 function show() {
 	mode.value = 'filters'
 	draftSort.value = props.sort
+	temporary.value = false
 	draft.value = {
 		...props.filters,
 		project_types: [...props.filters.project_types],

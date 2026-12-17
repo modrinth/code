@@ -32,7 +32,7 @@
 			"
 			@start-ids="startModeratingByIds"
 			@view="viewTable"
-			@start="startFilteredQueue($event)"
+			@start="(selection, temporary) => startFilteredQueue(selection, undefined, temporary)"
 		/>
 		<CancelScheduledOutcomeModal ref="cancelModal" />
 		<ConfettiExplosion v-if="visible" />
@@ -864,6 +864,7 @@ async function prepareQueue(
 	skipProcessed: boolean,
 	selection?: ModerationQueueSelection,
 	projectId?: string,
+	temporary?: boolean,
 ) {
 	const start = projectId ? ids.indexOf(projectId) : 0
 	const candidates = start < 0 && projectId ? [projectId] : ids.slice(start)
@@ -876,13 +877,18 @@ async function prepareQueue(
 		skipProcessed,
 	)
 	if (!next) return null
-	await moderationQueue.setQueue(candidates.slice(next.excluded.length), skipProcessed, selection)
+	await moderationQueue.setQueue(
+		candidates.slice(next.excluded.length),
+		skipProcessed,
+		selection,
+		temporary,
+	)
 	return next.project
 }
 
-function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean) {
+function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean, temporary: boolean) {
 	return runReview(
-		() => prepareQueue(projectIds, skipProcessedIds),
+		() => prepareQueue(projectIds, skipProcessedIds, undefined, undefined, temporary),
 		'None of the provided projects are available to review.',
 	)
 }
@@ -891,7 +897,11 @@ function modviewLink(projectId: string) {
 	return `/moderation/project-review?project=${encodeURIComponent(projectId)}`
 }
 
-function startFilteredQueue(request: ModerationQueueSelection, projectId?: string) {
+function startFilteredQueue(
+	request: ModerationQueueSelection,
+	projectId?: string,
+	temporary?: boolean,
+) {
 	return runReview(async () => {
 		const { ids } = await client.labrinth.moderation_internal.queryQueueIds({
 			...moderationQueueRequest(request),
@@ -902,6 +912,7 @@ function startFilteredQueue(request: ModerationQueueSelection, projectId?: strin
 			!modSettings.value.get(moderationSettings.General.IncludeNonProcessingProjects),
 			request,
 			projectId,
+			temporary,
 		)
 	}, 'No matching projects are available to review.')
 }

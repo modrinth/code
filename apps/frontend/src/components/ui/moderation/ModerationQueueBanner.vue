@@ -9,6 +9,15 @@
 		<template v-if="showSummary" #default>
 			<div class="flex flex-wrap items-center gap-x-1">
 				<div role="status" class="flex flex-wrap items-center gap-x-1">
+					<template v-if="queue.temporary">
+						<span
+							v-tooltip="'This queue isn’t saved. Clearing it brings back your saved queue.'"
+							class="font-semibold text-contrast"
+						>
+							Temporary
+						</span>
+						<BulletDivider class="!bg-current text-contrast opacity-60" aria-hidden="true" />
+					</template>
 					<span>{{ queue.completed.length.toLocaleString('en') }} complete</span>
 					<div class="flex items-center gap-1">
 						<BulletDivider class="!bg-current text-contrast opacity-60" aria-hidden="true" />
@@ -107,7 +116,11 @@
 	<ConfirmModal
 		ref="clearModal"
 		title="Clear this review queue?"
-		description="This discards your saved queue progress."
+		:description="
+			queue.temporary
+				? 'This ends the temporary queue and brings back your saved queue.'
+				: 'This discards your saved queue progress.'
+		"
 		proceed-label="Clear queue"
 		:markdown="false"
 		@proceed="emit('clear')"
