@@ -24,6 +24,7 @@ const props = withDefaults(
 		pageCount?: number
 		pageLink?: (page: number) => string | undefined
 		filtersShown?: boolean
+		inlineFilters?: boolean
 	}>(),
 	{
 		searchPlaceholder: undefined,
@@ -34,6 +35,7 @@ const props = withDefaults(
 		pageCount: 0,
 		pageLink: undefined,
 		filtersShown: undefined,
+		inlineFilters: false,
 	},
 )
 
@@ -43,6 +45,7 @@ const filters = defineModel<ListToolbarValue>('filters', { default: () => ({}) }
 const emit = defineEmits<{
 	clearSearch: []
 	switchPage: [page: number]
+	filterOptionHover: [categoryKey: string, value: string]
 }>()
 
 const slots = useSlots()
@@ -50,6 +53,10 @@ const { formatMessage } = useVIntl()
 
 const addFilterButtonClass =
 	'!h-8 !gap-1.5 !rounded-xl !px-3 !font-medium !text-primary [&>svg]:!size-4'
+
+const showToolbarPagination = computed(
+	() => props.pageCount > 1 && !(props.inlineFilters && showFilterRow.value),
+)
 
 const showFilterRow = computed(
 	() =>
@@ -79,13 +86,13 @@ const showFilterRow = computed(
 				/>
 			</slot>
 			<div
-				v-if="pageCount > 1 || $slots.controls || $slots.actions"
+				v-if="showToolbarPagination || $slots.controls || $slots.actions"
 				class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2"
 			>
 				<slot name="controls" />
 				<slot name="actions" />
 				<Pagination
-					v-if="pageCount > 1"
+					v-if="showToolbarPagination"
 					:page="page"
 					:count="pageCount"
 					:link-function="pageLink"
@@ -103,6 +110,7 @@ const showFilterRow = computed(
 						:categories="filterCategories"
 						:quick-filters="quickFilters"
 						:show-label="false"
+						:inline="inlineFilters"
 						:add-label="formatMessage(commonMessages.addFilterButton)"
 						:add-button-class="addFilterButtonClass"
 						:add-button-icon="FunnelPlusIcon"
@@ -111,6 +119,7 @@ const showFilterRow = computed(
 						compact
 						checkbox-position="right"
 						apply-immediately
+						@option-hover="(categoryKey, value) => emit('filterOptionHover', categoryKey, value)"
 					>
 						<template v-if="$slots['filter-footer']" #category-footer="{ category }">
 							<slot name="filter-footer" :category="category" />
@@ -120,6 +129,15 @@ const showFilterRow = computed(
 						</template>
 					</DropdownFilterBar>
 				</slot>
+				<Pagination
+					v-if="inlineFilters && pageCount > 1"
+					class="ml-auto"
+					:page="page"
+					:count="pageCount"
+					:link-function="pageLink"
+					animate-width
+					@switch-page="(nextPage) => emit('switchPage', nextPage)"
+				/>
 			</div>
 		</Collapsible>
 	</div>

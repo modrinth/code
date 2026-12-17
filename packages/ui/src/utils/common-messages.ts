@@ -408,6 +408,10 @@ export const commonMessages = defineMessages({
 		id: 'input.search-version.placeholder',
 		defaultMessage: 'Search version...',
 	},
+	searchVersionsCountPlaceholder: {
+		id: 'project.versions.search-placeholder',
+		defaultMessage: 'Search {count, number} versions...',
+	},
 	unknownLabel: {
 		id: 'label.unknown',
 		defaultMessage: 'Unknown',

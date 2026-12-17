@@ -5,7 +5,9 @@
 		class="mb-4"
 		:versions="normalizedVersions"
 		:game-versions="gameVersions"
-		:search-placeholder="formatMessage(messages.searchPlaceholder, { count: versions.length })"
+		:search-placeholder="
+			formatMessage(commonMessages.searchVersionsCountPlaceholder, { count: versions.length })
+		"
 		:page="currentPage"
 		:page-count="pageCount"
 		@update:query="updateQuery"
@@ -18,7 +20,7 @@
 			<IconButton
 				v-if="refresh"
 				v-tooltip="refreshLabel"
-				type="quiet"
+				type="outlined"
 				size="lg"
 				:label="refreshLabel"
 				:disabled="refreshing"
@@ -49,6 +51,7 @@
 		:row-below-visible="isFileRowVisible"
 		table-layout="auto"
 		@row-click="openVersionRow"
+		@row-hover="(version) => emit('versionHover', version)"
 	>
 		<template #cell-channel="{ row: version }">
 			<div class="flex items-center justify-center">
@@ -264,7 +267,11 @@
 					hidden: index === 0,
 				}"
 			></div>
-			<SmartClickable class="group">
+			<SmartClickable
+				class="group"
+				@mouseenter="emit('versionHover', version)"
+				@focusin="emit('versionHover', version)"
+			>
 				<template v-if="versionLink" #clickable>
 					<AutoLink
 						:to="versionLink(version)"
@@ -473,7 +480,8 @@ import { computed, type Ref, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { Button, IconButton } from '#ui/components/base/buttons'
-import SortMenu, { type SortField, type SortMode } from '#ui/components/base/SortMenu.vue'
+import SortMenu from '#ui/components/base/SortMenu.vue'
+import { useVersionSort } from '#ui/components/version/version-sort'
 import { useContentSearch } from '#ui/layouts/shared/content-tab/composables/content-search'
 import { commonMessages } from '#ui/utils/common-messages'
 
@@ -501,18 +509,6 @@ const messages = defineMessages({
 	modloaderShort: {
 		id: 'project.versions.platform.modloader.short',
 		defaultMessage: 'ModLoader',
-	},
-	sortPublished: {
-		id: 'project.versions.sort.published',
-		defaultMessage: 'Date published',
-	},
-	sortDownloads: {
-		id: 'project.versions.sort.downloads',
-		defaultMessage: 'Downloads',
-	},
-	searchPlaceholder: {
-		id: 'project.versions.search-placeholder',
-		defaultMessage: 'Search {count, number} versions...',
 	},
 })
 const formatRelativeTime = useRelativeTime({ style: 'narrow' })
@@ -575,6 +571,10 @@ const props = withDefaults(
 		refresh: undefined,
 	},
 )
+
+const emit = defineEmits<{
+	versionHover: [version: VersionWithDisplayUrlEnding]
+}>()
 
 const visibleCellClass = '!overflow-visible py-3 align-middle pr-2.5'
 
@@ -748,49 +748,11 @@ function isAnySelected(value: string, selected: string[]) {
 	return selected.length === 0 || selected.includes(value)
 }
 
-type VersionSortField = 'version' | 'published' | 'downloads'
+const route = useRoute()
 
-const sortFields = computed<SortField<VersionSortField>[]>(() => [
-	{ value: 'published', label: formatMessage(messages.sortPublished), kind: 'date' },
-	{ value: 'downloads', label: formatMessage(messages.sortDownloads), kind: 'numeric' },
-	{
-		value: 'version',
-		label: formatMessage(commonMessages.versionNumberLabel),
-		kind: 'alphabetical',
-	},
-])
-
-const defaultSortMode: SortMode<VersionSortField> = { field: 'published', direction: 'desc' }
-
-function parseSortMode(field: unknown, direction: unknown): SortMode<VersionSortField> {
-	const match = sortFields.value.find((candidate) => candidate.value === field)
-	if (!match) return defaultSortMode
-	const fallbackDirection = match.kind === 'alphabetical' ? 'asc' : 'desc'
-	return {
-		field: match.value,
-		direction: direction === 'asc' || direction === 'desc' ? direction : fallbackDirection,
-	}
-}
-
-const sortMode = ref<SortMode<VersionSortField>>(defaultSortMode)
-
-const versionSortComparators: Record<
-	VersionSortField,
-	(a: DisplayVersion, b: DisplayVersion) => number
-> = {
-	version: (a, b) =>
-		a.version_number.localeCompare(b.version_number, undefined, {
-			numeric: true,
-			sensitivity: 'base',
-		}),
-	published: (a, b) => Date.parse(a.date_published) - Date.parse(b.date_published),
-	downloads: (a, b) => a.downloads - b.downloads,
-}
-
-const sortedVersions = computed(() => {
-	const compare = versionSortComparators[sortMode.value.field]
-	const sign = sortMode.value.direction === 'asc' ? 1 : -1
-	return [...filteredVersions.value].sort((a, b) => sign * compare(a, b))
+const { sortFields, sortMode, sortedVersions, sortQuery } = useVersionSort(filteredVersions, {
+	field: route.query.sort,
+	direction: route.query.dir,
 })
 
 const currentVersions = computed(() =>
@@ -821,7 +783,6 @@ async function runRefresh() {
 	}
 }
 
-const route = useRoute()
 const router = useRouter()
 
 if (route.query.page) {
@@ -832,16 +793,8 @@ if (typeof route.query.q === 'string') {
 	searchQuery.value = route.query.q
 }
 
-sortMode.value = parseSortMode(route.query.sort, route.query.dir)
-
-watch(sortMode, (mode) => {
-	const isDefault =
-		mode.field === defaultSortMode.field && mode.direction === defaultSortMode.direction
-	updateQuery({
-		sort: isDefault ? undefined : mode.field,
-		dir: isDefault ? undefined : mode.direction,
-		page: undefined,
-	})
+watch(sortQuery, (query) => {
+	updateQuery({ ...query, page: undefined })
 })
 
 watch(searchQuery, (query) => {

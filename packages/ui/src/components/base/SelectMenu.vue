@@ -19,6 +19,10 @@ const props = defineProps<{
 
 const selected = defineModel<T>({ required: true })
 
+const emit = defineEmits<{
+	hover: [value: T]
+}>()
+
 const activeLabel = computed(
 	() => props.options.find((option) => option.value === selected.value)?.label ?? '',
 )
@@ -29,6 +33,7 @@ const menuOptions = computed<ButtonMenuOption[]>(() =>
 		label: option.label,
 		selected: option.value === selected.value,
 		remainOpen: props.remainOpen,
+		onHover: () => emit('hover', option.value),
 		action: () => {
 			selected.value = option.value
 		},

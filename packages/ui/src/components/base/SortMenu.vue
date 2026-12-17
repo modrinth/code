@@ -32,6 +32,25 @@ const props = defineProps<{ fields: SortField<T>[] }>()
 
 const sortMode = defineModel<SortMode<T>>({ required: true })
 
+const emit = defineEmits<{
+	hover: [mode: SortMode<T>]
+}>()
+
+function hoverField(value: T) {
+	const field = props.fields.find((candidate) => candidate.value === value)
+	if (!field) return
+	emit(
+		'hover',
+		value === sortMode.value.field
+			? sortMode.value
+			: { field: field.value, direction: defaultDirection(field.kind) },
+	)
+}
+
+function hoverDirection(value: SortDirection) {
+	emit('hover', { ...sortMode.value, direction: value })
+}
+
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
@@ -140,6 +159,7 @@ const selectedField = computed<T>({
 		:icon="triggerIcon"
 		:label="label"
 		remain-open
+		@hover="hoverField"
 	>
 		<template #footer>
 			<div role="separator" class="mb-2 mt-1 h-px bg-surface-5" />
@@ -150,6 +170,7 @@ const selectedField = computed<T>({
 					:label="formatMessage(messages.directionLabel)"
 					full-width
 					class="[grid-area:1/1]"
+					@hover="hoverDirection"
 				/>
 				<ToolbarTabs
 					v-for="kind in sizerKinds"

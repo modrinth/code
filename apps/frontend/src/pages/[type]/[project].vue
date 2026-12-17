@@ -644,7 +644,16 @@ import {
 import { formatProjectType, isStaff } from '@modrinth/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useLocalStorage } from '@vueuse/core'
-import { nextTick, onScopeDispose, readonly, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import {
+	nextTick,
+	onScopeDispose,
+	onServerPrefetch,
+	readonly,
+	ref,
+	useTemplateRef,
+	watch,
+	watchEffect,
+} from 'vue'
 
 import { navigateTo } from '#app'
 import ProjectStatusStats from '~/components/ProjectStatusStats.vue'
@@ -1210,6 +1219,7 @@ const {
 	data: allMembersRaw,
 	error: _membersError,
 	isPending: membersPending,
+	suspense: suspenseMembers,
 } = useQuery({
 	queryKey: computed(() => ['project', projectId.value, 'members']),
 	queryFn: () => client.labrinth.projects_v3.getMembers(projectId.value),
@@ -1242,12 +1252,13 @@ const {
 
 const dependencies = computed(() => dependenciesRaw.value ?? null)
 
-// V3 Versions - lazy loaded client-side only (except for staff, who need v3 versions for moderation)
-const versionsEnabled = ref(false)
+const VERSION_LIST_ROUTES = ['type-project-changelog', 'type-project-versions']
+const versionsEnabled = ref(VERSION_LIST_ROUTES.includes(String(route.name)))
 const {
 	data: versionsV3,
 	error: _versionsV3Error,
 	isFetching: versionsV3Loading,
+	suspense: suspenseVersionsV3,
 } = useQuery({
 	queryKey: computed(() => ['project', projectId.value, 'versions', 'v3']),
 	queryFn: () =>
@@ -1257,6 +1268,11 @@ const {
 		}),
 	staleTime: STALE_TIME_LONG,
 	enabled: computed(() => !!projectId.value && (versionsEnabled.value || isStaff(auth.value.user))),
+})
+
+onServerPrefetch(async () => {
+	if (!projectId.value || !VERSION_LIST_ROUTES.includes(String(route.name))) return
+	await Promise.all([suspenseVersionsV3(), suspenseMembers()])
 })
 
 // Organization
@@ -1331,7 +1347,7 @@ const versions = computed(() => {
 const versionsLoading = computed(() => versionsV3Loading.value)
 const versionsLoaded = computed(() => versionsV3.value !== undefined || !!_versionsV3Error.value)
 
-// Load versions on demand (client-side only)
+// Load versions on demand
 function loadVersions() {
 	debug('loadVersions called', {
 		projectId: projectId.value,

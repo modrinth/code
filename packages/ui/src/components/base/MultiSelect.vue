@@ -294,7 +294,7 @@
 											]"
 											tabindex="-1"
 											@click="toggleOption(item, $event)"
-											@mouseenter="!item.disabled && (focusedIndex = index)"
+											@mouseenter="handleOptionHover(item, index)"
 										>
 											<span
 												v-if="checkboxPosition === 'left'"
@@ -557,6 +557,7 @@ const emit = defineEmits<{
 	open: []
 	close: []
 	searchInput: [query: string]
+	optionHover: [value: T]
 }>()
 
 const slots = useSlots()
@@ -576,6 +577,12 @@ const triggerButtonProps = computed(() =>
 const isOpen = ref(false)
 const searchQuery = ref('')
 const focusedIndex = ref(-1)
+
+function handleOptionHover(item: { value: T; disabled?: boolean }, index: number) {
+	if (item.disabled) return
+	focusedIndex.value = index
+	emit('optionHover', item.value)
+}
 const containerRef = ref<HTMLElement>()
 const triggerRef = ref<HTMLElement | ButtonElementHandle>()
 const triggerElement = computed<HTMLElement | undefined>(() => {

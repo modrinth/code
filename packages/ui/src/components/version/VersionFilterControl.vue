@@ -7,8 +7,10 @@
 		:page="page"
 		:page-count="pageCount"
 		:page-link="pageLink"
+		inline-filters
 		@update:filters="setSelectedFilters"
 		@switch-page="(nextPage) => emit('switchPage', nextPage)"
+		@filter-option-hover="hoverFilterOption"
 	>
 		<template v-if="$slots.controls" #controls>
 			<slot name="controls" />
@@ -73,6 +75,7 @@ const search = defineModel<string>('search')
 const emit = defineEmits<{
 	'update:query': [query: Record<string, string[] | undefined>]
 	switchPage: [page: number]
+	hoverFilters: [filters: Record<FilterType, string[]>]
 }>()
 
 const { formatMessage } = useVIntl()
@@ -274,6 +277,16 @@ function toggleFilter(type: FilterType, filter: Filter) {
 	}
 
 	updateFilters()
+}
+
+function hoverFilterOption(type: string, filter: Filter) {
+	if (!(type in selectedFilters.value)) return
+	const key = type as FilterType
+	const selected = selectedFiltersOfType(key)
+	emit('hoverFilters', {
+		...selectedFilters.value,
+		[key]: selected.includes(filter) ? selected.filter((x) => x !== filter) : [...selected, filter],
+	})
 }
 
 function updateShowSnapshots(value: boolean) {

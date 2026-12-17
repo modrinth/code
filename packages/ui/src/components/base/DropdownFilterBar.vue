@@ -73,9 +73,13 @@
 				:fit-content="true"
 				:searchable="preview.category.searchable"
 				:search-placeholder="preview.category.searchPlaceholder"
-				trigger-type="base"
+				:trigger-type="preview.count === 0 ? 'outlined' : 'base'"
 				:trigger-size="compact ? 'sm' : 'lg'"
-				:trigger-class="effectivePreviewTriggerClass"
+				:trigger-class="
+					preview.count === 0
+						? `${effectivePreviewTriggerClass} !border !font-medium !text-primary`
+						: effectivePreviewTriggerClass
+				"
 				:dropdown-width="getPreviewDropdownWidth(preview.category)"
 				:dropdown-min-width="getPreviewDropdownMinWidth(preview.category)"
 				:checkbox-position="checkboxPosition"
@@ -83,6 +87,7 @@
 				@update:model-value="(nextValue) => setPreviewSelectedValues(preview.key, nextValue)"
 				@open="openPreviewFilterDraft(preview.key)"
 				@close="commitPreviewFilterDraft(preview.key)"
+				@option-hover="(value) => emit('optionHover', preview.key, value)"
 			>
 				<template v-if="$slots['preview-top'] && preview.category.syntheticOptions?.length" #top>
 					<slot
@@ -119,13 +124,17 @@
 							:label="preview.label"
 							:summary="preview.summary"
 						>
-							<span class="min-w-0 flex-1 truncate">
+							<span v-if="preview.count === 0" class="min-w-0 flex-1 truncate">
+								{{ preview.label }}
+							</span>
+							<span v-else class="min-w-0 flex-1 truncate">
 								<span class="font-medium">{{ preview.label }}:</span>
 								<span class="ml-1 font-semibold text-contrast">{{ preview.summary }}</span>
 							</span>
 						</slot>
 						<div class="flex shrink-0 items-center gap-1.5">
 							<button
+								v-if="preview.count > 0"
 								type="button"
 								class="flex cursor-pointer items-center justify-center rounded border-none bg-transparent p-0.5 text-secondary transition-colors hover:text-contrast"
 								:aria-label="formatMessage(messages.clearNamedFilter, { name: preview.label })"
@@ -133,7 +142,7 @@
 							>
 								<XIcon class="size-4 text-primary" />
 							</button>
-							<div class="h-5 w-[1px] shrink-0 bg-surface-5"></div>
+							<div v-if="preview.count > 0" class="h-5 w-[1px] shrink-0 bg-surface-5"></div>
 							<ChevronLeftIcon
 								class="size-5 shrink-0 text-secondary transition-transform duration-150"
 								:class="
@@ -179,7 +188,7 @@
 			:class="compact ? 'h-8' : 'h-10'"
 		>
 			<Button
-				v-if="showAddButton && addMenuCategories.length > 0"
+				v-if="showAddButton && !inline && addMenuCategories.length > 0"
 				ref="addMenuTrigger"
 				v-tooltip="$slots['add-button'] && !isAddMenuOpen ? effectiveAddLabel : undefined"
 				type="outlined"
@@ -648,11 +657,13 @@ const props = withDefaults(
 		showAddButton?: boolean
 		showClearButton?: boolean
 		compact?: boolean
+		inline?: boolean
 	}>(),
 	{
 		showAddButton: true,
 		showClearButton: true,
 		compact: false,
+		inline: false,
 		showClear: false,
 		showLabel: true,
 		useFilterIcon: false,
@@ -677,6 +688,7 @@ const effectiveEmptySearchLabel = computed(
 const emit = defineEmits<{
 	'update:modelValue': [value: DropdownFilterBarValue]
 	clear: []
+	optionHover: [categoryKey: string, value: string]
 }>()
 
 const isAddMenuOpen = ref(false)
@@ -957,12 +969,17 @@ function toggleQuickFilter(quickFilter: DropdownFilterBarQuickFilter) {
 }
 
 const appliedFilterPreviews = computed(() =>
-	Object.entries(props.modelValue)
+	(props.inline
+		? props.categories
+				.filter((category) => !category.direct)
+				.map((category) => [category.key, props.modelValue[category.key] ?? []] as const)
+		: Object.entries(props.modelValue)
+	)
 		.map(([categoryKey, selectedValues]) => {
 			const category = filterCategoriesByKey.value.get(categoryKey)
 			if (
 				!category ||
-				selectedValues.length === 0 ||
+				(!props.inline && selectedValues.length === 0) ||
 				isCoveredByQuickFilters(categoryKey, selectedValues)
 			) {
 				return undefined
@@ -980,7 +997,9 @@ const appliedFilterPreviews = computed(() =>
 		.filter((preview): preview is NonNullable<typeof preview> => preview !== undefined),
 )
 
-const hasAppliedFilters = computed(() => appliedFilterPreviews.value.length > 0)
+const hasAppliedFilters = computed(() =>
+	appliedFilterPreviews.value.some((preview) => preview.count > 0),
+)
 const shouldShowClear = computed(
 	() => props.showClearButton && (hasAppliedFilters.value || props.showClear),
 )

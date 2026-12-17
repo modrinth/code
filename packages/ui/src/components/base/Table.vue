@@ -97,6 +97,7 @@
 							<tr
 								:class="getRowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td
 									v-if="showSelection"
@@ -131,6 +132,7 @@
 								v-if="isRowBelowVisible(row, getAbsoluteRowIndex(rowIndex))"
 								:class="getRowBelowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td :colspan="columnSpan" class="p-0">
 									<slot name="row-below" :row="row" :index="getAbsoluteRowIndex(rowIndex)" />
@@ -164,6 +166,7 @@
 							<tr
 								:class="getRowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td
 									v-if="showSelection"
@@ -198,6 +201,7 @@
 								v-if="isRowBelowVisible(row, getAbsoluteRowIndex(rowIndex))"
 								:class="getRowBelowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td :colspan="columnSpan" class="p-0">
 									<slot name="row-below" :row="row" :index="getAbsoluteRowIndex(rowIndex)" />
@@ -329,6 +333,7 @@ const bottomSpacerHeight = computed(() => {
 const emit = defineEmits<{
 	sort: [column: string, direction: SortDirection]
 	rowClick: [row: T, index: number, event: MouseEvent]
+	rowHover: [row: T, index: number]
 }>()
 
 const selectableRows = computed(() => props.selectionData ?? props.data)

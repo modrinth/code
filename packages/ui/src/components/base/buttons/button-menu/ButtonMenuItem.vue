@@ -89,12 +89,21 @@ function handleTrailingKeydown(event: KeyboardEvent) {
 }
 
 function handleFocus(event: FocusEvent) {
+	handleHover()
 	emit('focus', event.currentTarget as HTMLElement)
+}
+
+function handleHover() {
+	if (!props.option.disabled) props.option.onHover?.()
 }
 </script>
 
 <template>
-	<div ref="wrapperElement" class="group/button-menu-item relative flex items-center">
+	<div
+		ref="wrapperElement"
+		class="group/button-menu-item relative flex items-center"
+		@pointerenter="handleHover"
+	>
 		<RouterLink
 			v-if="isLink(props.option) && props.option.to !== undefined && !props.option.disabled"
 			v-tooltip="props.option.tooltip"
