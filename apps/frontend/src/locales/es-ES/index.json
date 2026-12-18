@@ -3080,9 +3080,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "No se encontraron archivos generados por IA."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Excluir TR"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Actívalo para cambiar la asignación."
   },
@@ -3190,9 +3187,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Estas asignaciones de teclas superan el espacio disponible en tus ajustes de moderación guardados. Reduce el número de asignaciones personalizadas y prueba otra vez."
-  },
-  "moderation.moderate": {
-    "message": "Moderar"
   },
   "moderation.page.delphi-rules": {
     "message": "Reglas de Delphi"

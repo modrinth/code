@@ -3086,9 +3086,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "No se encontraron archivos generados por IA."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Excluir RT"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Activar para cambiar la combinación."
   },
@@ -3196,9 +3193,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Estos enlaces de teclado exceden el espacio disponible en la configuración de moderación guardada. Reduzca el número de enlaces personalizados e inténtelo de nuevo."
-  },
-  "moderation.moderate": {
-    "message": "Moderar"
   },
   "moderation.page.delphi-rules": {
     "message": "Reglas de Delphi"

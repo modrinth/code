@@ -3038,9 +3038,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Yapay zeka tarafından üretilen bir dosya bulunamadı."
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR Hariç"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Atamayı değiştirmek için etkinleştirin."
   },
@@ -3070,9 +3067,6 @@
   },
   "moderation.keybinds.transfer.file": {
     "message": "JSON dosyasını seç"
-  },
-  "moderation.moderate": {
-    "message": "Yönet"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi kuralları"

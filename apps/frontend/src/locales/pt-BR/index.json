@@ -3092,9 +3092,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Nenhum arquivo gerado por IA encontrado."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Excluir RT"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Ative para mudar a tecla de atalho."
   },
@@ -3202,9 +3199,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Esses atalhos excedem o espaço disponível em suas configurações de moderação. Reduza o número de atalhos personalizados e tente novamente."
-  },
-  "moderation.moderate": {
-    "message": "Moderar"
   },
   "moderation.page.delphi-rules": {
     "message": "Regras Delphi"

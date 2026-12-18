@@ -3062,9 +3062,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Geen AI-gegenereerde bestanden gevonden."
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR uitsluiten"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Activeer om de sneltoets te wijzigen."
   },
@@ -3091,9 +3088,6 @@
   },
   "moderation.keybinds.navigation": {
     "message": "Reviewnavigatie en -panelen"
-  },
-  "moderation.moderate": {
-    "message": "Modereer"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi regels"

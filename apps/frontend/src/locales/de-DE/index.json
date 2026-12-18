@@ -3092,9 +3092,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Keine KI-generierten Dateien gefunden."
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR ausschließen"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Aktivieren, um die Belegung zu ändern."
   },
@@ -3202,9 +3199,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Diese Tastenbelegungen überschreiten den verfügbaren Platz in deinen gespeicherten Moderationseinstellungen. Verringere die Anzahl eigener Belegungen und versuche es erneut."
-  },
-  "moderation.moderate": {
-    "message": "Moderieren"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi-Regeln"

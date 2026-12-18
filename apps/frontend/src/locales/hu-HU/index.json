@@ -2996,9 +2996,6 @@
   "moderation.appearance.json": {
     "message": "Téma JSON"
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR kizárása"
-  },
   "moderation.keybinds.listen": {
     "message": "Nyomj meg egy billentyűt..."
   },
@@ -3016,9 +3013,6 @@
   },
   "moderation.keybinds.transfer.file": {
     "message": "JSON fájl kiválasztása"
-  },
-  "moderation.moderate": {
-    "message": "Moderálás"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi szabályzat"
