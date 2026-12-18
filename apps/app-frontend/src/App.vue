@@ -705,6 +705,7 @@ function handleAdsConsentRequired(required) {
 }
 
 async function setupApp() {
+	const startupCredentials = traceStartupStep('Refresh startup credentials', fetchCredentials)
 	tags.initialize()
 	await traceStartupStep('Initialize onboarding checklist', () => onboardingChecklist.initialize())
 
@@ -794,6 +795,7 @@ async function setupApp() {
 	appSettings.friendsPendingCollapsed = friends_pending_collapsed
 	appSettings.friendsRequestsCollapsed = friends_requests_collapsed
 	appSettings.devMode = developer_mode
+	await startupCredentials
 	stateInitialized.value = true
 	debugStartup('App state initialized')
 	await traceStartupStep('Render initialized app', nextTick)
@@ -827,7 +829,6 @@ async function setupApp() {
 		})
 
 	traceStartupStep('Read opening command', get_opening_command).then(handleCommand)
-	traceStartupStep('Refresh startup credentials', fetchCredentials)
 
 	if (pending_update_toast_for_version !== null) {
 		const settings = await traceStartupStep(
@@ -1164,7 +1165,7 @@ async function fetchCredentials() {
 			return
 		}
 		creds.user = await traceStartupStep('Fetch signed-in user', () =>
-			get_user(creds.user_id, 'bypass'),
+			get_user(creds.user_id, 'bypass').catch(() => get_user(creds.user_id)),
 		).catch(handleError)
 		if (refreshId !== credentialsRefreshId) return
 	}
@@ -2258,8 +2259,14 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		/>
 	</div>
 	<I18nDebugPanel />
-	<NotificationPanel :has-sidebar="sidebarVisible" />
-	<PopupNotificationPanel :has-sidebar="sidebarVisible" />
+	<NotificationPanel
+		:has-sidebar="sidebarVisible"
+		:style="{ '--right-bar-width': sidebarWidthPx }"
+	/>
+	<PopupNotificationPanel
+		:has-sidebar="sidebarVisible"
+		:style="{ '--right-bar-width': sidebarWidthPx }"
+	/>
 	<ErrorModal ref="errorModal" />
 	<MinecraftAuthErrorModal ref="minecraftAuthErrorModal" />
 	<MinecraftRequiredModal ref="minecraftRequiredModal" />

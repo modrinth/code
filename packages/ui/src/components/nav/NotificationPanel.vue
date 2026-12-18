@@ -232,7 +232,7 @@ withDefaults(
 		transition: right 0.25s ease-in-out;
 
 		&.has-sidebar {
-			right: 325px;
+			right: calc(var(--right-bar-width, 300px) + 1.5rem);
 		}
 	}
 
