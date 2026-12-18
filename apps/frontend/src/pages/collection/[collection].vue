@@ -114,7 +114,7 @@
 			:sidebar="cosmetics.leftContentLayout ? 'left' : 'right'"
 			:class="{
 				'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
-					flags.largeAdSlot && !auth.user,
+					!auth.user,
 			}"
 		>
 			<template #header>
@@ -428,7 +428,6 @@ const router = useRouter()
 const auth = await useAuth()
 const showCreatorStats = useShowCreatorStatsOnPublicPages()
 const cosmetics = useCosmetics()
-const flags = useFeatureFlags()
 const queryClient = useQueryClient()
 async function fetchProjectsByIds(projectIds) {
 	const segmentSize = 800

@@ -4,7 +4,7 @@
 	<div
 		:class="{
 			'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
-				flags.largeAdSlot && !auth.user,
+				!auth.user,
 		}"
 	>
 		<UserProfilePageLayout
@@ -64,7 +64,6 @@ const userProfile = provideUserProfile({
 	unblockUser: (userId) => client.labrinth.blocked_users_v3.unblock(userId),
 })
 const auth = await useAuth()
-const flags = useFeatureFlags()
 const modSettings = useModerationSettings()
 const showCreatorStats = computed(
 	() =>

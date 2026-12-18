@@ -125,7 +125,7 @@
 				:class="{
 					'alt-layout': cosmetics.leftContentLayout,
 					'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
-						flags.largeAdSlot && !auth.user && tags.approvedStatuses.includes(projectV3.status),
+						!auth.user && tags.approvedStatuses.includes(projectV3.status),
 				}"
 			>
 				<div
