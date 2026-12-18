@@ -146,6 +146,11 @@ export interface ProjectFlagDeployment {
 	deployed_at: string
 }
 
+export interface ProjectFlagRunApply {
+	ruleset_id: string
+	total_projects: number
+}
+
 export interface ProjectFlagRun {
 	id: string
 	ruleset_id: string | null

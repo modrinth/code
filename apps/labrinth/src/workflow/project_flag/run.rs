@@ -440,7 +440,7 @@ pub struct RunActivities {
 
 /// Fails an activity without retrying, for runs which were deleted while the
 /// workflow was still running.
-fn run_deleted() -> ActivityError {
+pub(super) fn run_deleted() -> ActivityError {
     ActivityError::application(ApplicationFailure::non_retryable(anyhow!(
         "project flag run was deleted"
     )))

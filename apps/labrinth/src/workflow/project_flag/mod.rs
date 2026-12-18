@@ -1,4 +1,5 @@
 pub mod ai_scan;
+pub(crate) mod apply;
 pub(crate) mod approve;
 pub(crate) mod heartbeat;
 pub(crate) mod image_scan;
@@ -91,10 +92,13 @@ pub fn project_flag_worker_options(
         .context("registering project flag run workflow")?
         .register_workflow::<run::ProjectFlagRunBatchWorkflow>()
         .context("registering project flag run batch workflow")?
+        .register_workflow::<apply::ApplyProjectFlagRunWorkflow>()
+        .context("registering project flag run apply workflow")?
         .register_activities(run::RunActivities {
             pool: pool.clone(),
             engine: engine.clone(),
         })
+        .register_activities(apply::ApplyRunActivities { pool: pool.clone() })
         .register_workflow::<ReconcileProjectFlagsWorkflow>()
         .context("registering project flag reconciliation workflow")?
         .register_workflow::<ai_scan::ProjectFlagAiScanWorkflow>()

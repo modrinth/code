@@ -27,7 +27,7 @@ use crate::routes::ApiError;
 use crate::util::error::Context as _;
 use crate::util::temporal::TemporalClient;
 use crate::util::validate::{validate_name, validation_errors_to_string};
-use crate::workflow::project_flag::{ai_scan, run};
+use crate::workflow::project_flag::{ai_scan, apply, run};
 
 use super::run_response::{ProjectFlagRunExport, ProjectFlagRunResponse};
 use super::schema_example;
@@ -881,6 +881,76 @@ pub async fn deploy_run(
         .await
         .internal_context("committing project flag deployment")?;
     Ok(web::Json(deployment))
+}
+
+#[derive(Serialize, utoipa::ToSchema)]
+pub struct ProjectFlagRunApply {
+    pub ruleset_id: uuid::Uuid,
+    pub total_projects: i64,
+}
+
+/// Dispatches reconciliation for the run's frozen projects.
+///
+/// The run's ruleset must already be deployed. Reconciliation schedules review
+/// outcomes with their normal delay and does not apply them immediately.
+#[utoipa::path(
+    context_path = "/moderation/project-flag", tag = "moderation",
+    security(("bearer_auth" = [])), params(("id" = ProjectFlagRunId, Path)),
+    responses(
+        (status = OK, body = ProjectFlagRunApply),
+        (status = BAD_REQUEST),
+        (status = CONFLICT),
+        (status = NOT_FOUND)
+    )
+)]
+#[post("/rules/run/{id}/apply")]
+pub async fn apply_run(
+    req: HttpRequest,
+    path: web::Path<ProjectFlagRunId>,
+    temporal: web::Data<TemporalClient>,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<web::Json<ProjectFlagRunApply>, ApiError> {
+    get_user_from_headers(
+        &req,
+        &**pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_WRITE,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    let id: DBProjectFlagRunId = path.into_inner().into();
+    let run = run::describe(&ro_pool, id)
+        .await
+        .internal_context("fetching project flag run for application")?
+        .not_found_context("project flag run not found")?;
+    if run.completed_at.is_none() {
+        return Err(ApiError::Request(anyhow!(
+            "only completed runs can be applied"
+        )));
+    }
+    let deployed = sqlx::query_scalar!(
+        r#"SELECT ruleset_id FROM project_flags_deployed WHERE singleton"#
+    )
+    .fetch_optional(&**pool)
+    .await
+    .internal_context("loading deployed project flag ruleset")?;
+    if deployed != Some(run.ruleset_id) {
+        return Err(ApiError::Conflict(anyhow!(
+            "project flag run ruleset `{}` is not currently deployed",
+            run.ruleset_id
+        )));
+    }
+    apply::start(&temporal, id)
+        .await
+        .internal_context("starting project flag run apply workflow")?;
+    Ok(web::Json(ProjectFlagRunApply {
+        ruleset_id: run.ruleset_id,
+        total_projects: run.total_projects,
+    }))
 }
 
 #[derive(Serialize, utoipa::ToSchema)]
