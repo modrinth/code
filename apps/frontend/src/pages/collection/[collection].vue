@@ -80,7 +80,7 @@
 					<label for="collection-visibility" class="text-md font-semibold text-contrast">
 						{{ formatMessage(commonMessages.visibilityLabel) }}
 					</label>
-					<Chips
+					<SegmentedControl
 						id="collection-visibility"
 						v-model="current.status"
 						:aria-label="formatMessage(commonMessages.visibilityLabel)"
@@ -91,7 +91,6 @@
 									? formatMessage(commonMessages.publicLabel)
 									: formatMessage(commonMessages[`${item}Label`])
 						"
-						:capitalize="false"
 					/>
 				</div>
 				<div class="flex justify-end gap-2.5">
@@ -362,7 +361,6 @@ import {
 	Button,
 	ButtonLink,
 	catalogProjectTypes,
-	Chips,
 	commonMessages,
 	commonProjectTypeCategoryMessages,
 	commonProjectTypeSentenceMessages,
@@ -383,6 +381,7 @@ import {
 	NormalPage,
 	parseProjectTypeRouteParam,
 	ProjectList,
+	SegmentedControl,
 	SidebarCard,
 	TeleportOverflowMenu,
 	Textarea,

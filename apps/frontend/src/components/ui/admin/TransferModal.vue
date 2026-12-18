@@ -146,11 +146,10 @@
 				<label class="flex flex-col gap-1">
 					<span class="text-lg font-semibold text-contrast"> Schedule </span>
 				</label>
-				<Chips
+				<SegmentedControl
 					v-model="scheduleOption"
 					:items="scheduleOptions"
 					:format-label="(item) => scheduleOptionLabels[item]"
-					:capitalize="false"
 				/>
 				<DateInput
 					v-if="scheduleOption === 'later'"
@@ -202,13 +201,13 @@ import { getApiErrorMessage } from '@modrinth/api-client'
 import { PlusIcon, SendIcon, XIcon } from '@modrinth/assets'
 import {
 	Button,
-	Chips,
 	Combobox,
 	DateInput,
 	injectModrinthClient,
 	injectNotificationManager,
 	Input,
 	NewModal,
+	SegmentedControl,
 	TagItem,
 	Textarea,
 	Toggle,

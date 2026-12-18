@@ -72,6 +72,16 @@ const colorVariables: Record<ButtonColor, string> = {
 	medal_promotion: 'var(--medal-promotion-text-orange, var(--color-orange))',
 }
 
+const strokeVariables: Record<ButtonColor, string> = {
+	brand: 'var(--color-brand-stroke)',
+	red: 'var(--color-red-stroke)',
+	orange: 'var(--color-orange-stroke)',
+	green: 'var(--color-green-stroke)',
+	blue: 'var(--color-blue-stroke)',
+	purple: 'var(--color-purple-stroke)',
+	medal_promotion: 'var(--color-blue-stroke)',
+}
+
 const props = withDefaults(
 	defineProps<{
 		as: string | Component
@@ -118,6 +128,7 @@ const style = computed((): CSSProperties | undefined => {
 
 	return {
 		'--button-color': colorVariables[props.color ?? 'brand'],
+		'--button-stroke': strokeVariables[props.color ?? 'brand'],
 	} as CSSProperties
 })
 
@@ -147,7 +158,7 @@ defineExpose({ element })
 
 .button-frame--colored {
 	box-shadow:
-		0 0 0 1px color-mix(in srgb, var(--button-color) 30%, transparent),
+		0 0 0 1px var(--button-stroke),
 		0 2px 4px rgba(0, 0, 0, 0.04),
 		0 5px 8px rgba(0, 0, 0, 0.04),
 		0 10px 18px rgba(0, 0, 0, 0.03),

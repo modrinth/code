@@ -90,6 +90,7 @@ const loadSharedInstance = async (
 	if (instance.quarantine || !version.ready) return null
 
 	const ownerId = users.users.find((user) => user.join_type === 'owner')?.id ?? null
+	const lastPlayed = users.users.find((user) => user.id === currentUserId)?.last_played ?? null
 	const isOwner = ownerId === currentUserId
 
 	return {
@@ -103,6 +104,7 @@ const loadSharedInstance = async (
 		icon_config: instance.icon_config ?? null,
 		game_version: version.game_version,
 		loader: version.loader as InstanceLoader,
+		last_played: lastPlayed,
 	}
 }
 

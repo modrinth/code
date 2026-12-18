@@ -4565,9 +4565,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Žádné servery ve vlastnictví neodpovídají tvému vyhledávání."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Žádné servery nenalzeny."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Žádné sdílené servery neodpovídají tvému vyhledávání."
   },
@@ -4579,12 +4576,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
-  },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Sdílené servery"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Vaše servery"
   },
   "servers.medal-listing.new-server-label": {
     "defaultMessage": "Nový server"

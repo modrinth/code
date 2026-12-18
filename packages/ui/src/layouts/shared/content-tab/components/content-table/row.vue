@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { GripVerticalIcon } from '@modrinth/assets'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import AutoLink from '#ui/components/base/AutoLink.vue'
 import Checkbox from '#ui/components/base/Checkbox.vue'
@@ -23,6 +23,7 @@ const props = defineProps<{
 	showEnabledFor: boolean
 	showActions: boolean
 	dragHandle?: boolean
+	dragHandleFrom?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -43,6 +44,19 @@ const messages = defineMessages({
 		defaultMessage: 'Select {project}',
 	},
 })
+
+const showDragHandle = ref(props.dragHandleFrom ?? props.dragHandle)
+
+onMounted(() => {
+	showDragHandle.value = props.dragHandle
+})
+
+watch(
+	() => props.dragHandle,
+	(value) => {
+		showDragHandle.value = value
+	},
+)
 
 const versionNumberRef = ref<HTMLElement | null>(null)
 const fileNameRef = ref<HTMLElement | null>(null)
@@ -105,7 +119,7 @@ function splitHalves(value: string) {
 				leave-to-class="max-w-0 -mr-4 -translate-x-2 opacity-0"
 			>
 				<GripVerticalIcon
-					v-if="dragHandle"
+					v-if="showDragHandle"
 					aria-hidden="true"
 					class="size-5 shrink-0 cursor-grab text-secondary"
 				/>

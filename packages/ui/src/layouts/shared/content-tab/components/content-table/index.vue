@@ -97,6 +97,14 @@ const { isStuck } = useStickyObserver(
 const rows = computed(() => props.sections.flatMap((section) => section.items))
 const grouped = computed(() => props.sections.some((section) => !!section.label))
 const canDrag = computed(() => grouped.value && props.draggable)
+const dragHandleFrom = ref<boolean>()
+
+watch(canDrag, (_, previous) => {
+	dragHandleFrom.value = previous
+	requestAnimationFrame(() => {
+		dragHandleFrom.value = undefined
+	})
+})
 
 const showSelection = computed(() => !!props.columns.selection)
 const showVersion = computed(() => props.columns.version !== false)
@@ -412,6 +420,7 @@ function rowClass(row: ContentCardTableItem, index: number, isLast: boolean, sec
 								:show-enabled-for="showEnabledFor"
 								:show-actions="hasActionsColumn"
 								:drag-handle="canDrag"
+								:drag-handle-from="dragHandleFrom"
 								:class="
 									rowClass(
 										entry.row,
@@ -491,6 +500,7 @@ function rowClass(row: ContentCardTableItem, index: number, isLast: boolean, sec
 					:show-version="showVersion"
 					:show-enabled-for="showEnabledFor"
 					:show-actions="hasActionsColumn"
+					:drag-handle-from="dragHandleFrom"
 					:class="
 						rowClass(
 							row,

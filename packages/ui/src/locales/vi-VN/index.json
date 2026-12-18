@@ -5339,9 +5339,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Không có máy chủ nào bạn sở hữu khớp với tìm kiếm."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Không tìm thấy máy chủ."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Không có máy chủ được chia sẻ nào khớp với tìm kiếm."
   },
@@ -5378,9 +5375,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Máy chủ được chia sẻ"
-  },
   "servers.manage.unlock-server": {
     "defaultMessage": "Mở khóa máy chủ"
   },
@@ -5395,9 +5389,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Đã mở khóa máy chủ"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Máy chủ của bạn"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "còn <days-count>{days}</days-count> {days, plural, other {ngày}} <hours-count>{hours}</hours-count> {hours, plural,  other {giờ}} <minutes-count>{minutes}</minutes-count> {minutes, plural,  other {phút}} <seconds-count>{seconds}</seconds-count> {seconds, plural, other {giây}}..."

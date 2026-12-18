@@ -13,6 +13,7 @@ import {
 import { ref } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import InstanceHeaderBadges from '@/features/instances/InstanceHeaderBadges.vue'
 import InstanceMetadataItems from '@/features/instances/InstanceMetadataItems.vue'
 import { get_loader_versions as getLoaderManifest } from '@/helpers/metadata'
 
@@ -50,6 +51,9 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 				:selection="serverInstall.selection"
 				:skip-leave-prompt="appSettings.skipNonEssentialWarnings"
 			>
+				<template v-if="!server.isServerContext.value && instance" #badges>
+					<InstanceHeaderBadges :instance="instance" />
+				</template>
 				<template v-if="!server.isServerContext.value && instance" #metadata>
 					<InstanceMetadataItems
 						:instance="instance"

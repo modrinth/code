@@ -65,11 +65,10 @@
 					? formatMessage(messages.loaderLabel)
 					: formatMessage(messages.contentLoaderLabel)
 			}}</span>
-			<Chips
+			<SegmentedControl
 				v-model="selectedLoader"
 				:items="effectiveLoaders"
 				:format-label="formatLoaderLabel"
-				:never-empty="false"
 			/>
 		</div>
 
@@ -80,6 +79,7 @@
 			}}</span>
 			<Combobox
 				v-model="selectedGameVersion"
+				class="max-w-72"
 				:options="gameVersionOptions"
 				:no-options-message="
 					gameVersionsLoading
@@ -119,7 +119,7 @@
 							? formatMessage(messages.buildNumberLabel)
 							: formatMessage(messages.loaderVersionLabel)
 					}}</span>
-					<Chips
+					<SegmentedControl
 						v-if="!isPaperLike"
 						v-model="loaderVersionType"
 						:items="loaderVersionTypeItems"
@@ -130,6 +130,7 @@
 					<div v-if="isPaperLike || loaderVersionType === 'other'">
 						<Combobox
 							v-model="selectedLoaderVersion"
+							class="max-w-72"
 							:options="loaderVersionOptions"
 							:no-options-message="
 								loaderVersionsLoading
@@ -187,12 +188,12 @@ import { useDebugLogger } from '#ui/composables/debug-logger'
 
 import { injectFilePicker, injectModrinthClient, injectTags } from '../../../../providers'
 import Avatar from '../../../base/Avatar.vue'
-import Chips from '../../../base/Chips.vue'
 import Collapsible from '../../../base/Collapsible.vue'
 import Combobox, { type ComboboxOption } from '../../../base/Combobox.vue'
 import Input from '../../../base/inputs/Input.vue'
 import InstanceIconPicker from '../../../base/InstanceIconPicker.vue'
 import PaperChannelBadge from '../../../base/PaperChannelBadge.vue'
+import SegmentedControl from '../../../base/tabs/SegmentedControl.vue'
 import type { LoaderVersionEntry, LoaderVersionType } from '../creation-flow-context'
 import { injectCreationFlowContext } from '../creation-flow-context'
 import { formatLoaderLabel } from '../shared'

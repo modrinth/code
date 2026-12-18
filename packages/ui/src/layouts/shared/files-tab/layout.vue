@@ -29,6 +29,7 @@
 			<div class="relative isolate flex w-full flex-col gap-4">
 				<FileNavbar
 					:breadcrumbs="breadcrumbSegments"
+					:root-label="rootLabel"
 					:is-editing="isEditing"
 					:editing-file-name="ctx.editingFile.value?.name"
 					:editing-file-path="ctx.editingFile.value?.path"
@@ -326,6 +327,8 @@ const breadcrumbSegments = computed(() => {
 	}
 	return []
 })
+
+const rootLabel = computed(() => ctx.basePath?.value.split(/[\\/]/).filter(Boolean).pop())
 
 // Composables
 const { searchQuery, searchedItems } = useFileSearch(items)

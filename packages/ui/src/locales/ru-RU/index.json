@@ -6482,9 +6482,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Нет личных серверов по вашему запросу."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Серверы не найдены."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Нет совместных серверов по вашему запросу."
   },
@@ -6521,9 +6518,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Совместные серверы"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Перейти в админ-панель оплаты"
   },
@@ -6544,9 +6538,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Сервер разблокирован"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Личные серверы"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {день} few {дня} other {дней}} <hours-count>{hours}</hours-count> {hours, plural, one {час} few {часа} other {часов}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {минута} few {минуты} other {минут}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {секунда} few {секунды} other {секунд}} осталось..."

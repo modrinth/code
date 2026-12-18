@@ -3,9 +3,9 @@ import { defineMessages, type SortField, SortMenu, useVIntl } from '@modrinth/ui
 import { computed } from 'vue'
 
 import { injectLibraryView } from '../../library-context'
-import { type LibrarySort, librarySortKinds, librarySortOptions } from '../../types'
+import { type LibrarySort, librarySortKinds } from '../../types'
 
-const { sortMode } = injectLibraryView()
+const { sortMode, sortOptions } = injectLibraryView()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
@@ -29,7 +29,7 @@ const sortLabels = {
 }
 
 const sortFields = computed<SortField<LibrarySort>[]>(() =>
-	librarySortOptions.map((option) => ({
+	sortOptions.value.map((option) => ({
 		value: option,
 		label: formatMessage(sortLabels[option]),
 		kind: librarySortKinds[option],

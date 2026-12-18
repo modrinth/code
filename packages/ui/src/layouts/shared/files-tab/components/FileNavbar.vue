@@ -32,6 +32,22 @@
 							@mouseenter="onBreadcrumbMouseEnter"
 							@mouseleave="onBreadcrumbMouseLeave"
 						>
+							<li v-if="rootLabel" class="relative flex shrink-0 items-center text-sm">
+								<Button
+									type="quiet"
+									class="cursor-pointer whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+									:aria-current="!isEditing && breadcrumbs.length === 0 ? 'location' : undefined"
+									:class="{ '!text-contrast': !isEditing && breadcrumbs.length === 0 }"
+									@click="$emit('navigateHome')"
+								>
+									{{ rootLabel }}
+								</Button>
+								<ChevronRightIcon
+									v-if="breadcrumbs.length > 0 || isEditing"
+									class="size-4 flex-shrink-0 text-secondary"
+									aria-hidden="true"
+								/>
+							</li>
 							<TransitionGroup
 								ref="breadcrumbInner"
 								name="breadcrumb"
@@ -221,6 +237,7 @@ const messages = defineMessages({
 
 const props = defineProps<{
 	breadcrumbs: string[]
+	rootLabel?: string
 	isEditing: boolean
 	editingFileName?: string
 	editingFilePath?: string

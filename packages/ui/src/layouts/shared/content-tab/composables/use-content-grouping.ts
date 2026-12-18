@@ -18,11 +18,11 @@ export type ContentGroupBy = 'custom' | ContentDerivedGroupBy | 'none'
 
 export const contentGroupByOptions: ContentGroupBy[] = [
 	'custom',
+	'none',
 	'category',
 	'author',
 	'date',
 	'license',
-	'none',
 ]
 
 export interface ContentGroupSection {

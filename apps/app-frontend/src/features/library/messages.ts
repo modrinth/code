@@ -12,6 +12,7 @@ export const libraryInstanceMessages = defineMessages({
 		defaultMessage: 'Install {name}',
 	},
 	installing: { id: 'app.library.instance.installing', defaultMessage: 'Installing...' },
+	pendingInstall: { id: 'app.library.instance.pending-install', defaultMessage: 'Pending install' },
 	selectWithName: {
 		id: 'app.library.instance.select-with-name',
 		defaultMessage: 'Select {name}',
