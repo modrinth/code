@@ -452,9 +452,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "{itemType}を削除"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "{itemType}を無効にする"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "このコンテンツは互換性がない可能性があります"
   },
@@ -4892,9 +4889,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "チャンネル"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number}項目を選択中"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "{filter}のフィルターを切り替える"
   },
@@ -5449,12 +5443,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "役割を更新することができませんでした"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "すべて"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "役割: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "編集"

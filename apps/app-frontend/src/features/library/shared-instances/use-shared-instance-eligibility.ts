@@ -2,8 +2,8 @@ import { injectAuth } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 
+import { instanceKeys } from '@/features/instances/queries'
 import { can_current_user_use_shared_instances } from '@/helpers/instance'
-import { instanceKeys } from '@/pages/instance/query-options'
 
 export function useSharedInstanceEligibility() {
 	const auth = injectAuth()

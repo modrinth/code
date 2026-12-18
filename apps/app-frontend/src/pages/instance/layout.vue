@@ -59,7 +59,7 @@
 			/>
 		</div>
 		<div :class="['px-6', { 'shrink-0': isFixedRender }]">
-			<Collapsible :collapsed="browseTransition.active" :duration-ms="200" overflow-visible fade>
+			<Collapsible :collapsed="searchTransitionActive" :duration-ms="200" overflow-visible fade>
 				<div class="pb-4">
 					<NavTabs :links="tabs" />
 				</div>
@@ -136,9 +136,21 @@ import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
 import { useInstanceConsole } from '@/composables/useInstanceConsole'
 import { injectInstanceActions } from '@/features/instances/instance-actions/context'
+import { provideInstancePage } from '@/features/instances/instance-context'
 import { injectInstanceLaunchState } from '@/features/instances/launch-state'
 import { useLinkedServer } from '@/features/instances/linked-server/use-linked-server'
-import { linkedModpackContentCountsQueryOptions } from '@/features/instances/queries'
+import {
+	instanceContentQueryOptions,
+	instanceDetailQueryOptions,
+	instanceKeys,
+	instanceLinkedProjectQueryOptions,
+	instanceProcessesQueryOptions,
+	linkedModpackContentCountsQueryOptions,
+} from '@/features/instances/queries'
+import {
+	createSharedInstanceContext,
+	provideSharedInstance,
+} from '@/features/instances/shared-instance-context'
 import { useInstanceMenu } from '@/features/instances/use-instance-menu'
 import { serverStatusQueryOptions } from '@/features/servers/queries'
 import { toError } from '@/helpers/errors'
@@ -168,15 +180,6 @@ import { useRootBreadcrumb } from '@/shared/breadcrumbs'
 
 import InstanceAdmonitions from './components/admonitions/index.vue'
 import InstancePageHeader from './components/page-header/index.vue'
-import { provideInstancePage } from './instance-context'
-import {
-	instanceContentQueryOptions,
-	instanceDetailQueryOptions,
-	instanceKeys,
-	instanceLinkedProjectQueryOptions,
-	instanceProcessesQueryOptions,
-} from './query-options'
-import { createSharedInstanceContext, provideSharedInstance } from './shared-instance-context'
 
 dayjs.extend(relativeTime)
 
@@ -248,6 +251,9 @@ useQuery(
 )
 const instance = computed(() => instanceQuery.data.value)
 const browseTransition = useRouteLinkTransition((route) => route.query.i === instanceId.value)
+const searchTransitionActive = computed(
+	() => browseTransition.value.active && !!browseTransition.value.route?.path.startsWith('/browse'),
+)
 
 async function invalidateContent(targetInstanceId: string) {
 	await Promise.all([

@@ -12,6 +12,7 @@ export const DEFAULT_FEATURE_FLAGS = {
 	localhost_sign_in: false,
 	sandbox_install_ctas: false,
 	app_zoom: false,
+	use_local_youtube_embeds: false,
 }
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS

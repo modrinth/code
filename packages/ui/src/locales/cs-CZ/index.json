@@ -449,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Smazat {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Vypnout {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Tento obsah může být nekompatibilní"
   },
@@ -4234,12 +4231,6 @@
   },
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "Pozvánka odeslána"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Vše"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Role: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Editor"

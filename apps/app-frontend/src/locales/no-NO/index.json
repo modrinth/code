@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Inspiser detaljer"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Åpne instans"
-  },
   "app.action-bar.install.retry": {
     "message": "Prøv igjen"
   },
@@ -568,9 +565,6 @@
   },
   "app.instance.modpack-already-installed.instance": {
     "message": "Tilfelle"
-  },
-  "app.instance.mods.content-type-project": {
-    "message": "prosjekt"
   },
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" ble lagt til"
