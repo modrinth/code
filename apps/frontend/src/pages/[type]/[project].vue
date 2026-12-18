@@ -120,7 +120,14 @@
 				v-if="projectInstallTarget && !isSettings"
 				:selection="serverInstall.selection"
 			/>
-			<div class="new-page sidebar" :class="{ 'alt-layout': cosmetics.leftContentLayout }">
+			<div
+				class="new-page sidebar"
+				:class="{
+					'alt-layout': cosmetics.leftContentLayout,
+					'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
+						flags.largeAdSlot && !auth.user && tags.approvedStatuses.includes(projectV3.status),
+				}"
+			>
 				<div
 					class="normal-page__header relative mb-4"
 					:class="projectInstallTarget && !isSettings ? 'mt-0' : 'mt-4'"
