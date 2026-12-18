@@ -11,7 +11,7 @@ import type {
 	ProjectType,
 	SortType,
 } from '#ui/utils/search'
-import { LOADER_FILTER_TYPES, useSearch } from '#ui/utils/search'
+import { useSearch } from '#ui/utils/search'
 import { useServerSearch } from '#ui/utils/server-search'
 
 import type {
@@ -75,10 +75,6 @@ export interface BrowseViewState {
 }
 
 type TypedSearchResults = BrowseSearchResults & { projectType: string }
-
-function isLoaderFilter(type: string) {
-	return LOADER_FILTER_TYPES.includes(type as (typeof LOADER_FILTER_TYPES)[number])
-}
 
 export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewState {
 	const route = useRoute()
@@ -167,14 +163,10 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 		return mode === 'grid' || mode === 'gallery' ? 'grid' : 'list'
 	})
 
-	const excludeLoaders = computed(
-		() =>
-			projectSearch.currentFilters.value.some((filter) => isLoaderFilter(filter.type)) ||
-			['resourcepack', 'datapack'].includes(projectType.value),
-	)
+	const excludeLoaders = computed(() => ['resourcepack', 'datapack'].includes(projectType.value))
 	const deprioritizedTags = computed(() => [
 		...projectSearch.currentFilters.value
-			.filter((filter) => filter.type.startsWith('category_') || isLoaderFilter(filter.type))
+			.filter((filter) => filter.type.startsWith('category_'))
 			.map((filter) => filter.option),
 		...(options.tags.value?.loaders ?? [])
 			.filter((loader) => !loader.supported_project_types.includes(projectType.value))
