@@ -3779,20 +3779,8 @@
   "friends.action.add-friend": {
     "message": "Ajouter un ami"
   },
-  "friends.add-friend.submit": {
-    "message": "Envoyer une demande d'ami"
-  },
   "friends.add-friend.title": {
     "message": "Ajouter un ami"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Peut être différent de leur pseudo Minecraft !"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Entrez un pseudo Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Quel est le pseudo Modrinth de votre ami ?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Ajoutez des amis</link> pour voir à quoi ils jouent !"

@@ -3341,20 +3341,8 @@
   "friends.action.add-friend": {
     "message": "Přidat přítele"
   },
-  "friends.add-friend.submit": {
-    "message": "Poslat žádost o přátelství"
-  },
   "friends.add-friend.title": {
     "message": "Přidání přítele"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Může se lišit od jejich Minecraft přezdívky!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Zadej přezdívku na Modrinthu..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Jaká je přezdívka tvého přítele na Modrinthu?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Přidej si přátele</link>, abys viděl, co hrají!"

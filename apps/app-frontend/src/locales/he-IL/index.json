@@ -2144,20 +2144,8 @@
   "friends.action.add-friend": {
     "message": "הוספת חבר"
   },
-  "friends.add-friend.submit": {
-    "message": "שליחת בקשת חברות"
-  },
   "friends.add-friend.title": {
     "message": "הוספת חבר"
-  },
-  "friends.add-friend.username.description": {
-    "message": "זה יכול להיות שונה מהמשתמש Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "שם משתמש Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "מה השם משתמש של החבר שלך בModrinth?"
   },
   "friends.add-friends-to-share": {
     "message": "ניתן <link>להוסיף חברים</link> כדי לראות במה הם משחקים!"

@@ -2180,12 +2180,6 @@
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "Tampilkan semua versi"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "Lisensi"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Sumber terbuka"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Pemuat"
   },

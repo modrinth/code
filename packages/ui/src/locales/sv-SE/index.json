@@ -4415,9 +4415,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Visa fler alternativ"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Avancerad exkludering"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Reklam"
   },
@@ -4465,12 +4462,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Inkluderat innehåll"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licens"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Öppen källkod"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Moddläsare"

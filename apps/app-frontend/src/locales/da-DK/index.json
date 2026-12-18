@@ -806,20 +806,8 @@
   "friends.action.add-friend": {
     "message": "Tilføj en ven"
   },
-  "friends.add-friend.submit": {
-    "message": "Send en venneanmodning"
-  },
   "friends.add-friend.title": {
     "message": "Tilføjer en ven"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Det er muligvis anderledes end deres Minecraft brugernavn!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Indskriv Modrinth brugernavn..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Hvad er din vens Modrinth brugernavn?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Tilføj venner</link> for at se hvad de spiller!"

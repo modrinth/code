@@ -4028,12 +4028,6 @@
   "search.filter_type.included_content": {
     "defaultMessage": "Uključeni sadržaji"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "Licenca"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Otvoreni kod"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Učitavač"
   },

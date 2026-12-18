@@ -3779,20 +3779,8 @@
   "friends.action.add-friend": {
     "message": "Agrega a un amigo"
   },
-  "friends.add-friend.submit": {
-    "message": "Envía una petición de amistad"
-  },
   "friends.add-friend.title": {
     "message": "Agrega a un amigo"
-  },
-  "friends.add-friend.username.description": {
-    "message": "¡Puede ser diferente de su apodo en Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Escribe su apodo en Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "¿Cuál es el apodo de tu amigo en Modrinth?"
   },
   "friends.add-friends-to-share": {
     "message": "¡<link>Añade amigos</link> para ver a qué están jugando!"

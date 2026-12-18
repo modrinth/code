@@ -4238,9 +4238,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Daha fazla seçeneği göster"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Gelişmiş hariç tutmalar"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Reklamlar"
   },
@@ -4291,12 +4288,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Dahil edilen içerik"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Lisans"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Açık kaynak"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Yükleyici"

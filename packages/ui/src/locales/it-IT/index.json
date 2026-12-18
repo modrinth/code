@@ -4988,9 +4988,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Mostra altre opzioni"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Esclusioni avanzate"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Annunci"
   },
@@ -5041,12 +5038,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Contenuti inclusi"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licenza"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Open source"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Loader"

@@ -1034,20 +1034,8 @@
   "friends.action.add-friend": {
     "message": "เพิ่มเพื่อน"
   },
-  "friends.add-friend.submit": {
-    "message": "ส่งคำขอเป็นเพื่อน"
-  },
   "friends.add-friend.title": {
     "message": "กำลังเพิ่มเพื่อน"
-  },
-  "friends.add-friend.username.description": {
-    "message": "มันอาจแตกต่างจากชื่อในเกม Minecraft ของพวกเขา!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "กรอกชื่อผู้ใช้ Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "เพื่อนของคุณมีชื่อผู้ใช้ Modrinth ว่าอะไร?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>เพิ่มเพื่อน</link> เพื่อเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"

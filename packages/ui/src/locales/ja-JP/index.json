@@ -4991,9 +4991,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "詳細オプションを表示"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "高度な除外設定"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "広告"
   },
@@ -5044,12 +5041,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "収録内容"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "ライセンス"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "オープンソース"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "ローダー"

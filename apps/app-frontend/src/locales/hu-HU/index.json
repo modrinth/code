@@ -3545,20 +3545,8 @@
   "friends.action.add-friend": {
     "message": "Barát hozzáadása"
   },
-  "friends.add-friend.submit": {
-    "message": "Barátkérelem elküldése"
-  },
   "friends.add-friend.title": {
     "message": "Barát hozzáadása"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Más is lehet, mint a Minecraft felhasználóneve!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Barát Modrinth felhasználóneve..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Mi a barátod Modrinth felhasználóneve?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Vegyél fel barátokat</link>, hogy lásd mivel játszanak!"

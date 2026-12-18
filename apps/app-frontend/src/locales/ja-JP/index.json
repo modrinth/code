@@ -3779,20 +3779,8 @@
   "friends.action.add-friend": {
     "message": "フレンドを追加"
   },
-  "friends.add-friend.submit": {
-    "message": "フレンド申請を送信"
-  },
   "friends.add-friend.title": {
     "message": "フレンドを追加中"
-  },
-  "friends.add-friend.username.description": {
-    "message": "これはMinecraftのユーザー名とは異なる可能性があります！"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Modrinthユーザー名を入力…"
-  },
-  "friends.add-friend.username.title": {
-    "message": "あなたのフレンドのModrinthユーザー名は何ですか？"
   },
   "friends.add-friends-to-share": {
     "message": "<link>友達を追加</link>して、彼らが何をしているか見てみよう！"

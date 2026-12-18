@@ -3281,20 +3281,8 @@
   "friends.action.add-friend": {
     "message": "Lägg till en vän"
   },
-  "friends.add-friend.submit": {
-    "message": "Skicka vänförfrågan"
-  },
   "friends.add-friend.title": {
     "message": "Lägga till en vän"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Det kan vara annorlunda från deras Minecraft-användarnamn!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Ange Modrinth-användarnamn..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Vad är din väns Modrinth-användarnamn?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Lägg till vänner</link> för att se vad de spelar!"

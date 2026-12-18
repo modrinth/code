@@ -3779,20 +3779,8 @@
   "friends.action.add-friend": {
     "message": "친구 추가"
   },
-  "friends.add-friend.submit": {
-    "message": "친구 요청 보내기"
-  },
   "friends.add-friend.title": {
     "message": "친구 추가 중"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Minecraft 사용자명과 다를 수 있습니다!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Modrinth 사용자명 입력..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "친구의 Modrinth 사용자명이 무엇인가요?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>친구 추가</link>를 통해 친구들이 무엇을 하는지 확인해 보세요!"

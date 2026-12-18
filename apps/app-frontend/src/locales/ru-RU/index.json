@@ -3770,20 +3770,8 @@
   "friends.action.add-friend": {
     "message": "Добавить в друзья"
   },
-  "friends.add-friend.submit": {
-    "message": "Отправить запрос дружбы"
-  },
   "friends.add-friend.title": {
     "message": "Добавление в друзья"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Оно может быть не таким, как в Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Введите имя с Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Какое имя у друга на Modrinth?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Добавьте друзей</link> и следите за ними!"

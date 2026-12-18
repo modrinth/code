@@ -3779,20 +3779,8 @@
   "friends.action.add-friend": {
     "message": "新增好友"
   },
-  "friends.add-friend.submit": {
-    "message": "送出好友邀請"
-  },
   "friends.add-friend.title": {
     "message": "新增好友"
-  },
-  "friends.add-friend.username.description": {
-    "message": "這可能與對方的 Minecraft 使用者名稱不同！"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "輸入 Modrinth 使用者名稱..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "你好友的 Modrinth 使用者名稱是什麼？"
   },
   "friends.add-friends-to-share": {
     "message": "<link>新增好友</link>即可查看他們正在玩什麼！"

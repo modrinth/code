@@ -4988,9 +4988,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "추가 설정 표시"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "고급 제외"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "광고"
   },
@@ -5041,12 +5038,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "포함된 콘텐츠"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "라이선스"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "오픈 소스"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "로더"

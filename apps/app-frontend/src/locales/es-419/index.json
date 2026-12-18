@@ -3779,20 +3779,8 @@
   "friends.action.add-friend": {
     "message": "Añadir un amigo"
   },
-  "friends.add-friend.submit": {
-    "message": "Enviar solicitud de amistad"
-  },
   "friends.add-friend.title": {
     "message": "Añadiendo un amigo"
-  },
-  "friends.add-friend.username.description": {
-    "message": "¡Podría ser distinto a su nombre de usuario de Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Introduce el nombre de usuario de Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "¿Cuál es el nombre de usuario de Modrinth de tu amigo?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>¡Añade amigos</link> para ver qué están jugando!"

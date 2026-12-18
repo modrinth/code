@@ -3626,20 +3626,8 @@
   "friends.action.add-friend": {
     "message": "Voeg een vriend toe"
   },
-  "friends.add-friend.submit": {
-    "message": "Stuur een vriendschapsverzoek"
-  },
   "friends.add-friend.title": {
     "message": "Een vriend toevoegen"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Het kan verschillen van hun Minecraft gebruikersnaam!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Voer Modrinth gebruikersnaam in..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Wat is de Modrinth-gebruikersnaam van je vriend(in)?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Voeg vrienden toe</link> om te zien wat zij spelen!"

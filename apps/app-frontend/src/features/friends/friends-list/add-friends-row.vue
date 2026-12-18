@@ -193,9 +193,7 @@ const messages = defineMessages({
 				<button
 					type="button"
 					class="group inline-flex max-w-full cursor-pointer items-center rounded-full border border-surface-5 bg-surface-4 font-semibold text-contrast transition-colors duration-150 hover:bg-surface-5"
-					:class="
-						large ? 'h-9 gap-2 pl-1.5 pr-2.5 text-base' : 'h-7 gap-1.5 pl-1 pr-1.5 text-sm'
-					"
+					:class="large ? 'h-9 gap-2 pl-1.5 pr-2.5 text-base' : 'h-7 gap-1.5 pl-1 pr-1.5 text-sm'"
 					:aria-label="formatMessage(messages.removeUser, { username: user.username })"
 					@click="removeUser(user.id)"
 				>

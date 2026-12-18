@@ -4607,9 +4607,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Toon meer opties"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Geavanceerde uitsluitingen"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Advertenties"
   },
@@ -4660,12 +4657,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Inbegrepen inhoud"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licentie"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Open source"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Lader"

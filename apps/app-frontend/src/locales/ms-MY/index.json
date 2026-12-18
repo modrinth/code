@@ -1598,20 +1598,8 @@
   "friends.action.add-friend": {
     "message": "Tambah rakan"
   },
-  "friends.add-friend.submit": {
-    "message": "Hantar permintaan rakan"
-  },
   "friends.add-friend.title": {
     "message": "Menambah rakan"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Ia mungkin berbeza daripada nama pengguna Minecraft mereka!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Masukkan nama pengguna Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Apakah nama pengguna Modrinth rakan anda?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Tambah rakan</link> untuk melihat apa yang mereka mainkan!"

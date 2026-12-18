@@ -4982,9 +4982,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "顯示更多選項"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "進階排除條件"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "廣告宣傳"
   },
@@ -5035,12 +5032,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "包含的內容"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "授權條款"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "開放原始碼"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "載入器"

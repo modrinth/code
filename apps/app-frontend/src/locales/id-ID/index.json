@@ -674,20 +674,8 @@
   "friends.action.add-friend": {
     "message": "Tambah teman"
   },
-  "friends.add-friend.submit": {
-    "message": "Kirim permintaan teman"
-  },
   "friends.add-friend.title": {
     "message": "Menambah teman"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Ia mungkin memiliki nama yang berbeda dari nama pengguna Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Masukkan nama pengguna Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Apa nama pengguna Modrinth teman Anda?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Tambah teman</link> untuk melihat apa yang mereka mainkan!"

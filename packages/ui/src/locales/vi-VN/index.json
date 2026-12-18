@@ -4193,9 +4193,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Hiện thêm tùy chọn"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Loại trừ nâng cao"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Quảng cáo"
   },
@@ -4246,12 +4243,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Nội dung được bao gồm"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Giấy phép"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Mã nguồn mở"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Trình nạp"

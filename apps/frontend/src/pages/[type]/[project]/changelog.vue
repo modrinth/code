@@ -11,9 +11,9 @@
 
 		<template v-else>
 			<VersionFilterControl
+				v-model:search="searchQuery"
 				class="mb-4"
 				:versions="versions ?? []"
-				v-model:search="searchQuery"
 				:game-versions="tags.gameVersions"
 				:search-placeholder="
 					formatMessage(commonMessages.searchVersionsCountPlaceholder, {
@@ -150,9 +150,9 @@ import {
 	MarkdownBody,
 	Pagination,
 	SortMenu,
-	useFormatDateTime,
 	sortVersions,
 	useCompactNumber,
+	useFormatDateTime,
 	useVersionSort,
 	useVIntl,
 } from '@modrinth/ui'

@@ -602,20 +602,8 @@
   "friends.action.add-friend": {
     "message": "Legg til en venn"
   },
-  "friends.add-friend.submit": {
-    "message": "Send venneforespørsel"
-  },
   "friends.add-friend.title": {
     "message": "Legger til en venn"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Det kan være annerledes enn Minecraft-brukernavnet deres!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Fyll ut Modrinth-brukernavn..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Hva er Modrinth-brukernavnet til vennen din?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Legg til venner</link> for å se hva de spiller!"

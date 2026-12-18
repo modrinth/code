@@ -3311,20 +3311,8 @@
   "friends.action.add-friend": {
     "message": "إضافة صديق"
   },
-  "friends.add-friend.submit": {
-    "message": "إرسال طلب صداقة"
-  },
   "friends.add-friend.title": {
     "message": "جار إضافة صديق"
-  },
-  "friends.add-friend.username.description": {
-    "message": "قد يختلف عن اسم المستخدم الخاص بهم في ماينكرافت!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "أدخل اسم مستخدم Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "ما اسم مستخدم صديقك في Modrinth؟"
   },
   "friends.add-friends-to-share": {
     "message": "<link>أضف أصدقاء</link> لمعرفة ما الذي يلعبونه!"

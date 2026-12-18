@@ -3587,20 +3587,8 @@
   "friends.action.add-friend": {
     "message": "Bir arkadaş ekle"
   },
-  "friends.add-friend.submit": {
-    "message": "Arkadaşlık isteği gönder"
-  },
   "friends.add-friend.title": {
     "message": "Arkadaş ekleme"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Minecraft kullanıcı adıyla aynı olmayabilir!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Modrinth kullanıcı adını girin..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Arkadaşının Modrinth kullanıcı adı nedir?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Arkadaş ekleyerek</link> ne oynadıklarını gör!"

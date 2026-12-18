@@ -2078,9 +2078,6 @@
   "search.filter.option.show_more": {
     "defaultMessage": "Mostrar mais"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Exclusões avançadas"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Anúncios"
   },
@@ -2122,12 +2119,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Conteúdo incluído"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licença"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Código aberto"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Carregador"

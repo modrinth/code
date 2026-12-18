@@ -1160,20 +1160,8 @@
   "friends.action.add-friend": {
     "message": "Lisää ystävä"
   },
-  "friends.add-friend.submit": {
-    "message": "Lähetä kaveripyyntö"
-  },
   "friends.add-friend.title": {
     "message": "Lisätään kaveria"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Se ei voi olla eri kuin heidän Minecraft-käyttäjänimi!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Syötä Modrinth-käyttäjätunnus..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Mikä on ystäväsi Modrinth-käyttäjänimi?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Lisää kavereita</link> nähdäksesi mitä he pelaavat!"

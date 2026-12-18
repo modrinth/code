@@ -3779,20 +3779,8 @@
   "friends.action.add-friend": {
     "message": "Додати друга"
   },
-  "friends.add-friend.submit": {
-    "message": "Надіслати запит у друзі"
-  },
   "friends.add-friend.title": {
     "message": "Додавання друга"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Може не збігатися з іменем користувача Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Уведіть ім’я користувача…"
-  },
-  "friends.add-friend.username.title": {
-    "message": "Яке ім’я користувача Modrinth у вашого друга?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Додайте друзів</link>, щоб бачити, у що вони грають!"

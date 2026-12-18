@@ -4907,9 +4907,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Показать другие варианты"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Особые исключения"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Реклама"
   },
@@ -4960,12 +4957,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Включает в себя"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Лицензия"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Открытый исходный код"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Загрузчик"

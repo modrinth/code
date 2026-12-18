@@ -830,20 +830,8 @@
   "friends.action.add-friend": {
     "message": "Adaugă un prieten"
   },
-  "friends.add-friend.submit": {
-    "message": "Trimite cerere de prietenie"
-  },
   "friends.add-friend.title": {
     "message": "Adăugarea unui prieten"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Poate fi diferit de numele lor de utilizator Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Introduceți numele de utilizator Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Care este numele de utilizator Modrinth al prietenului tău?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Adaugă prieteni</link> pentru a vedea ce joacă!"

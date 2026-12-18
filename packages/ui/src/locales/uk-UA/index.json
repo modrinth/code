@@ -4988,9 +4988,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Показати додаткові параметри"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Розширені виключення"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Реклама"
   },
@@ -5041,12 +5038,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Уключений уміст"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Ліцензія"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Відкритий код"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Завантажувач"

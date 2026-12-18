@@ -3398,20 +3398,8 @@
   "friends.action.add-friend": {
     "message": "Thêm bạn"
   },
-  "friends.add-friend.submit": {
-    "message": "Gửi lời mời kết bạn"
-  },
   "friends.add-friend.title": {
     "message": "Đang thêm bạn"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Tên này có thể khác tên người dùng Minecraft của họ!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Nhập tên người dùng Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Tên người dùng Modrinth của bạn bè bạn là gì?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Thêm bạn</link> để xem họ đang chơi gì!"

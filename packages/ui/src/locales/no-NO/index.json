@@ -1868,12 +1868,6 @@
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "Vis alle versjoner"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "Lisens"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Åpen kildekode"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Laster"
   },

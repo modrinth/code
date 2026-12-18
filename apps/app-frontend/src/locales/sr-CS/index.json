@@ -1100,20 +1100,8 @@
   "friends.action.add-friend": {
     "message": "Dodaj prijatelja/prijateljicu"
   },
-  "friends.add-friend.submit": {
-    "message": "Pošaljite zahtev za prijateljstvo"
-  },
   "friends.add-friend.title": {
     "message": "Dodavanje prijatelja"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Možda se razlikuje od njihovog korisničkog imena za Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Unesite korisničko ime za Modrinthu..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Koje je korisničko ime tvog prijatelja u Modrinthu?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Dodaj prijatelje</link> da vidiš šta igraju!"

@@ -4988,9 +4988,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "显示更多选项"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "高级排除选项"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "含有广告"
   },
@@ -5041,12 +5038,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "包含的内容"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "许可证"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "开源"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "加载器"

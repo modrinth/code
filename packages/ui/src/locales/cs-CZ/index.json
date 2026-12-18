@@ -3965,12 +3965,6 @@
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "Zobrazit všechny verze"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "Licence"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Zobrazit zdroj"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Načítač"
   },
