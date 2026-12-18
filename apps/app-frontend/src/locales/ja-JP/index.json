@@ -4034,29 +4034,8 @@
   "instance.settings.source.using-custom": {
     "message": "このインスタンスのカスタム設定を使用中"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "同期データを編集するには、このオーバーライドをオフにします。"
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "データパックの同期を解除"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "このインスタンスのデータパックは同期されたパックとは別で保持されます。"
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "アプリの設定でデータパックの同期が無効になっています。"
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "同期されたパックを編集"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "同期されたパックを編集するには、このオーバーライドをオフにします。コンテンツタブで独立したパックを管理できます。"
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "リソースパックの同期を解除"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "このインスタンスのリソースパックは同期されたパックとは別で保持されます。"
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "アプリの設定でリソースパックの同期が無効になっています。"
@@ -4253,32 +4232,11 @@
   "instance.settings.tabs.sharing": {
     "message": "共有設定"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "アプリ設定"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "コマンド履歴の同期を解除"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "アプリの設定でコマンド履歴の同期が無効になっています。"
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "このインスタンスのコマンド履歴は同期されたコマンド履歴とは別で保持されます。"
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "保存したクリエイティブホットバーの同期を解除"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "アプリの設定で保存したクリエイティブホットバーの同期が無効になっています。"
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "このインスタンスの保存したクリエイティブホットバーは同期されたホットバーとは別で保持されます。"
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "ゲーム設定の同期を解除"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "このインスタンスの options.txt を同期されたコピーとは別に保持します。"
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "アプリの設定でゲーム設定の同期が無効になっています。"
@@ -4301,17 +4259,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "同期を使用"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "マルチプレイサーバーの同期を解除"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "アプリの設定でマルチプレイサーバーの同期が無効になっています。"
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "このインスタンスのマルチプレイサーバーは同期されたサーバーとは別で保持されます。"
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "このインスタンスの同期を停止するには、上書きを有効にしてください。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同期中"

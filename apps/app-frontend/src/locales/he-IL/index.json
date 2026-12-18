@@ -2360,9 +2360,6 @@
   "instance.settings.tabs.sharing": {
     "message": "שיתוף"
   },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "הפעל עקיפה כדי להפסיק את הסנכרון עבור מופע זה."
-  },
   "instance.settings.tabs.syncing": {
     "message": "מסנכרן"
   },

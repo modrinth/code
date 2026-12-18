@@ -3812,29 +3812,8 @@
   "instance.settings.sidebar.label.instance": {
     "message": "Instantie"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Zet deze override uit om gesyncte data te wijzigen."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Desync datapacks"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Houd de datapacks van deze instantie los van gesyncte datapacks."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Syncen van datapacks staat uit in de app-instellingen."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Wijzig gesycnte packs"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Zet deze override uit om gesyncte packs te wijzigen. Losstaande packs kunnen in het tabblad Content beheerd worden."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Desync bronpakketten"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Houd de bronpakketten van deze instantie los van gesyncte bronpakketten."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Syncen van bronpakketten staat uit in de app-instellingen."
@@ -4001,29 +3980,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Delen"
   },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Opdrachtgeschiedenis desynchroniseren"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Synchronisatie van opdrachtgeschiedenis is uitgeschakeld in app-instellingen."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Houd de commandogeschiedenis van deze instantie gescheiden van de gesynchroniseerde commandogeschiedenis."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Niet-gesynchroniseerde opgeslagen creatieve hotbars"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Synchronisatie van opdrachtgeschiedenis is uitgeschakeld in app-instellingen."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Houd deze instantie de opgeslagen creatieve hotbars gescheiden van gesynchroniseerde hotbars."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Desync spelinstellingen"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Houd de options.txt van deze instantie los van de gesyncte kopie."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Syncen van spelinstellingen staat uit in de app-instellingen."
@@ -4043,14 +4004,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Gebruik gesynchroniseerd"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Desynchroniseer multiplayerservers"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Synchronisatie van opdrachtgeschiedenis is uitgeschakeld in app-instellingen."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Houd de multiplayer servers van deze instantie gescheiden van gesynchroniseerde servers."
   },
   "instance.settings.tabs.syncing": {
     "message": "Syncen"

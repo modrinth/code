@@ -3446,14 +3446,8 @@
   "instance.settings.sidebar.label.instance": {
     "message": "Instans"
   },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Håll den här instansens datapaket separata från synkroniserade paket."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Synkronisering av datapaket är avstängt i appinställningarna."
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Håll den här instansens resurspaket separata från synkroniserade paket."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Synkronisering av resurspaket är avstängt i appinställningarna."

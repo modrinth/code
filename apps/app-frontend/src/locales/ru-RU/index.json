@@ -4022,29 +4022,8 @@
   "instance.settings.source.using-custom": {
     "message": "Используются свои настройки в сборке"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Отключить это переопределение для редактирования синхронизированных данных."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Рассинхронизация наборов ресурсов"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Оставить наборы данных этой сборки отдельно."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Синхронизация наборов данных отключена в настройках приложения."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Изменить синхронизированные наборы"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Отключить это переопределение для редактирования синхронизированных наборов. Зависимые наборы могут быть изменены во вкладке \"Контент\"."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Рассинхронизация наборов ресурсов"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Оставить наборы ресурсов этой сборки отдельно."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Синхронизация наборов ресурсов отключена в настройках приложения."
@@ -4241,32 +4220,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Доступ"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "Настройки"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Рассинхронизация истории команд"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Синхронизация истории команд отключена в настройках приложения."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Оставить историю команд этой сборки отдельно."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Рассинхронизация сохранённых инструментов"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Синхронизация сохранённых инструментов отключена в настройках приложения."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Оставить сохраненные инструменты этой сборки отдельно."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Рассинхронизация настроек игры"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Оставить options.txt этой сборки отдельно от синхронизированной копии."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Синхронизация настроек игры отключена в настройках приложения."
@@ -4289,17 +4247,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Синхронизировать"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Рассинхронизация серверов"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Синхронизация серверов отключена в настройках приложения."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Оставить серверы этой сборки отдельно."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Включить переопределения для прекращения синхронизации для этой сборки."
   },
   "instance.settings.tabs.syncing": {
     "message": "Синхронизация"

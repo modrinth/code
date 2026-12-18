@@ -4034,29 +4034,8 @@
   "instance.settings.source.using-custom": {
     "message": "为此实例使用自定义窗口设置"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "关闭此覆盖以编辑同步数据。"
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "未同步的数据包"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "将此实例的数据包与同步包分开。"
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "数据包同步功能已在应用设置中关闭。"
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "编辑已同步的包"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "关闭此覆盖以编辑同步的包。可以在内容选项卡中管理独立包。"
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "取消同步资源包"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "将此实例的资源包与材质包分开。"
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "资源包同步功能已在应用设置中关闭。"
@@ -4253,32 +4232,11 @@
   "instance.settings.tabs.sharing": {
     "message": "共享"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "应用设置"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "不同步命令记录"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "指令历史同步功能已在应用设置中关闭。"
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "使此实例的命令历史记录独立于同步的命令历史记录。"
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "取消同步已保存的创造模式快捷栏"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "已保存的创造模式快捷栏同步功能已在应用设置中关闭。"
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "让此实例保存的创造模式快捷栏与同步的快捷栏保持独立。"
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "未同步的游戏设置"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "保持此实例的options.txt与同步副本分开。"
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "游戏设置同步功能已在应用设置中关闭。"
@@ -4301,17 +4259,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "使用已同步版本"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "取消同步多人游戏服务器"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "多人游戏服务器同步功能已在应用设置中关闭。"
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "让此实例的多人游戏服务器与同步的服务器保持独立。"
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "启用覆盖设置，使同步的设置在此实例中保持独立。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同步"

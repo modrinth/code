@@ -325,8 +325,7 @@ const unsyncedOptions = computed(() =>
 )
 
 const syncingOffInApp = computed(
-	() =>
-		!!overviewQuery.data.value && availableRows.every((row) => !!disabledReason(row.option)),
+	() => !!overviewQuery.data.value && availableRows.every((row) => !!disabledReason(row.option)),
 )
 
 const source = computed<SettingsSource>({

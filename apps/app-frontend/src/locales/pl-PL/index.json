@@ -4022,29 +4022,8 @@
   "instance.settings.source.using-custom": {
     "message": "Używanie niestandardowych ustawień dla tej instancji"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Wyłącz ten wyjątek synchronizacji, aby móc edytować synchronizowane dane."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Wyłącz synchronizację paczek danych"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Przechowuj paczki danych tej instancji oddzielnie od synchronizowanych paczek."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Synchronizacja paczek danych jest wyłączona w ustawieniach aplikacji."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Edytuj synchronizowane paczki"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Wyłącz ten wyjątek synchronizacji, aby móc edytować synchronizowane paczki. Niezależnymi paczkami możesz zarządzać na karcie zawartości."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Wyłącz synchronizację paczek zasobów"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Przechowuj paczki zasobów tej instancji oddzielnie od synchronizowanych paczek."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Synchronizacja paczek zasobów jest wyłączona w ustawieniach aplikacji."
@@ -4241,32 +4220,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Udostępnianie"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "Ustawienia aplikacji"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Wyłącz synchronizację historii poleceń"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Synchronizacja historii poleceń jest wyłączona w ustawieniach aplikacji."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Przechowuj historię poleceń tej instancji oddzielnie od synchronizowanej historii poleceń."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Wyłącz synchronizację zapisanych pasków szybkiego wyboru trybu kreatywnego"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Synchronizacja zapisanych pasków szybkiego wyboru trybu kreatywnego jest wyłączona w ustawieniach aplikacji."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Przechowuj zapisane paski szybkiego wyboru trybu kreatywnego tej instancji oddzielnie od synchronizowanych pasków."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Wyłącz synchronizację ustawień gry"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Przechowuj plik options.txt tej instancji oddzielnie od synchronizowanej kopii."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Synchronizacja ustawień gry jest wyłączona w ustawieniach aplikacji."
@@ -4289,17 +4247,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Użyj zsynchronizowanych"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Wyłącz synchronizację serwerów trybu wieloosobowego"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Synchronizacja serwerów trybu wieloosobowego jest wyłączona w ustawieniach aplikacji."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Przechowuj serwery trybu wieloosobowego tej instancji oddzielnie od synchronizowanych serwerów."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Włącz nadpisanie, aby wyłączyć synchronizację dla tej instancji."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronizacja"

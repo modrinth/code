@@ -80,12 +80,7 @@ function showDefaultSettings() {
 				<SettingsIcon aria-hidden="true" />
 				{{ formatMessage(messages.appSettings) }}
 			</Button>
-			<Button
-				type="colored"
-				color="brand"
-				:disabled="customizeDisabled"
-				@click="source = 'custom'"
-			>
+			<Button type="colored" color="brand" :disabled="customizeDisabled" @click="source = 'custom'">
 				<EditIcon aria-hidden="true" />
 				{{ formatMessage(messages.customize) }}
 			</Button>
