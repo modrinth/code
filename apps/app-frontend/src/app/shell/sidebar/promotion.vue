@@ -4,6 +4,7 @@ import { defineMessages, useVIntl } from '@modrinth/ui'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { useResizeObserver } from '@vueuse/core'
 import { onMounted, onScopeDispose, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 import { useSidebarSize } from '@/app/shell/sidebar/sidebar-size'
 import { init_ads_window } from '@/helpers/ads.js'
@@ -15,6 +16,9 @@ const messages = defineMessages({
 		defaultMessage: 'Upgrade to Modrinth+',
 	},
 })
+const HOSTING_PATH = '/hosting/manage'
+
+const router = useRouter()
 const { adSize } = useSidebarSize()
 const adsWrapper = ref<HTMLElement | null>(null)
 const upgradeLink = ref<HTMLElement | null>(null)
@@ -28,7 +32,7 @@ useResizeObserver(upgradeLink, () => {
 
 let devicePixelRatioWatcher: MediaQueryList | null = null
 const adFilled = ref(false)
-let unlistenAdFilled: UnlistenFn | undefined
+let unlisteners: UnlistenFn[] = []
 let disposed = false
 
 function initDevicePixelRatioWatcher() {
@@ -43,11 +47,14 @@ function initDevicePixelRatioWatcher() {
 onMounted(async () => {
 	updateAdPosition()
 
-	const unlisten = await listen<boolean>('ads-filled', (event) => {
-		adFilled.value = event.payload
-	})
-	if (disposed) unlisten()
-	else unlistenAdFilled = unlisten
+	const listeners = await Promise.all([
+		listen<boolean>('ads-filled', (event) => {
+			adFilled.value = event.payload
+		}),
+		listen('ads-placeholder-click', () => router.push(HOSTING_PATH)),
+	])
+	if (disposed) listeners.forEach((unlisten) => unlisten())
+	else unlisteners = listeners
 
 	window.addEventListener('resize', updateAdPosition)
 	initDevicePixelRatioWatcher()
@@ -55,7 +62,7 @@ onMounted(async () => {
 
 onScopeDispose(() => {
 	disposed = true
-	unlistenAdFilled?.()
+	unlisteners.forEach((unlisten) => unlisten())
 	window.removeEventListener('resize', updateAdPosition)
 	devicePixelRatioWatcher?.removeEventListener('change', updateAdPosition)
 })
@@ -81,9 +88,8 @@ function updateAdPosition() {
 		{{ formatMessage(messages.upgradeToModrinthPlus) }}
 	</a>
 	<div ref="adsWrapper" class="ad-parent relative flex w-full justify-center cursor-pointer">
-		<a
-			href="https://modrinth.com/hosting?from=app-placeholder"
-			target="_blank"
+		<router-link
+			:to="HOSTING_PATH"
 			class="flex aspect-[6/5] w-[--right-bar-width] shrink-0 flex-col gap-4 rounded-[inherit]"
 			:class="{ invisible: adFilled }"
 		>
@@ -97,6 +103,6 @@ function updateAdPosition() {
 				alt="Get your next server on Modrinth."
 				class="rounded-[inherit] [.light_&]:hidden [.light-mode_&]:hidden"
 			/>
-		</a>
+		</router-link>
 	</div>
 </template>

@@ -398,6 +398,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             get_ads_debug_state,
             report_ads_debug_state,
             set_ads_filled,
+            open_ads_placeholder,
         ])
         .build()
 }
@@ -1053,5 +1054,17 @@ pub async fn set_ads_filled<R: Runtime>(
     filled: bool,
 ) -> crate::api::Result<()> {
     app.emit_to("main", "ads-filled", filled)?;
+    Ok(())
+}
+
+/// Called by the ads webview (see `openAdsPlaceholder` in ads-consent/bridge.js) when the Modrinth
+/// Hosting placeholder is clicked. The webview covers the placeholder, so the click can't reach the
+/// sidebar directly; forwarded to the main window as `ads-placeholder-click` so it can open the
+/// in-app Hosting page instead of the website.
+#[tauri::command]
+pub async fn open_ads_placeholder<R: Runtime>(
+    app: tauri::AppHandle<R>,
+) -> crate::api::Result<()> {
+    app.emit_to("main", "ads-placeholder-click", ())?;
     Ok(())
 }

@@ -22,8 +22,12 @@
 		<!-- Aditude renders the real ad into #modrinth-rail-1, layered over the house placeholder above. -->
 		<div
 			class="ad-slot card-surface absolute top-0 flex items-center justify-center overflow-hidden"
+			:class="{
+				'min-h-[var(--ad-slot-height,250px)] min-w-[var(--ad-slot-width,300px)]': adFilled,
+				'pointer-events-none opacity-0': hasIdleVideoAd,
+			}"
 		>
-			<div :id="AD_DIV_ID" />
+			<div :id="AD_DIV_ID" ref="adContainer" />
 		</div>
 	</div>
 </template>
@@ -113,7 +117,71 @@ const loadAdSlotDebounced = useDebounceFn(loadAdSlot, 1000)
 
 watch(adSlot, () => (loadedAdSlot ? loadAdSlotDebounced() : loadAdSlot()))
 
+const VIDEO_AD_SELECTOR = 'aditude-video-ad'
+const DISPLAY_AD_SELECTOR = ".tudeserve-wrap, iframe[id*='google_ads_iframe_']"
+const AD_MUTATION_OPTIONS = { childList: true, subtree: true, attributes: true }
+
+const adContainer = ref(null)
+const adFilled = ref(false)
+const hasIdleVideoAd = ref(false)
+const observedShadowRoots = new WeakSet()
+let adObserver = null
+
+/**
+ * Aditude inserts its video player before it has a video to play, and leaves it in the slot after
+ * the video ends or fails, with the player's container hidden. Only a visible container means an
+ * ad is actually on screen.
+ *
+ * @param {Element} videoAd
+ * @returns {boolean}
+ */
+function isVideoAdShowing(videoAd) {
+	const container = videoAd.shadowRoot?.querySelector('.tude-video-container')
+	return !!container && getComputedStyle(container).visibility === 'visible'
+}
+
+/**
+ * The player lives in a shadow root that the slot's observer can't see into, so each one is observed
+ * separately. `transitionend` is also listened for because a fade-out can flip the container's
+ * visibility without any DOM mutation.
+ *
+ * @param {Element} videoAd
+ * @returns {void}
+ */
+function watchVideoAd(videoAd) {
+	const shadowRoot = videoAd.shadowRoot
+	if (!shadowRoot || observedShadowRoots.has(shadowRoot)) return
+
+	observedShadowRoots.add(shadowRoot)
+	adObserver?.observe(shadowRoot, AD_MUTATION_OPTIONS)
+	shadowRoot.addEventListener('transitionend', syncAdFilled)
+}
+
+/**
+ * Decides whether the slot covers the Modrinth Hosting placeholder. A served ad grows the slot to
+ * full size so smaller ads are centred on the card. An idle video player is hidden instead, since
+ * the slot's card background would otherwise cover the placeholder with an empty box.
+ *
+ * @returns {void}
+ */
+function syncAdFilled() {
+	const container = adContainer.value
+	if (!container) return
+
+	const videoAds = [...container.querySelectorAll(VIDEO_AD_SELECTOR)]
+	videoAds.forEach(watchVideoAd)
+
+	adFilled.value = !!container.querySelector(DISPLAY_AD_SELECTOR) || videoAds.some(isVideoAdShowing)
+	hasIdleVideoAd.value = !adFilled.value && videoAds.length > 0
+}
+
+onBeforeUnmount(() => adObserver?.disconnect())
+
 onMounted(() => {
+	adObserver = new MutationObserver(syncAdFilled)
+	if (adContainer.value) adObserver.observe(adContainer.value, AD_MUTATION_OPTIONS)
+	syncAdFilled()
+
 	window.tude = window.tude || { cmd: [] }
 	window.Raven = window.Raven || { cmd: [] }
 
@@ -190,17 +258,6 @@ iframe[id^='google_ads_iframe'],
 
 .wrapper > * {
 	box-shadow: var(--shadow-card);
-}
-
-/*
- * Once an ad has been served into the slot, grow the slot to the full slot size (300x250, or
- * 336x280 for the large slot) so adverts smaller than the slot are centred on the card instead
- * of leaving the Modrinth Hosting placeholder visible around them. The card's own background (card-surface)
- * fills the space, matching the browse sidebar's filter cards.
- */
-.ad-slot:has(aditude-video-ad, .tudeserve-wrap, iframe[id*='google_ads_iframe_']) {
-	min-width: var(--ad-slot-width, 300px);
-	min-height: var(--ad-slot-height, 250px);
 }
 </style>
 

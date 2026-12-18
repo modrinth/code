@@ -7,7 +7,7 @@ import IconButton from '#ui/components/base/buttons/IconButton.vue'
 import ChipOverflowList from '#ui/components/base/ChipOverflowList.vue'
 import TagItem from '#ui/components/base/TagItem.vue'
 import Toggle from '#ui/components/base/Toggle.vue'
-import SearchSidebarFilter from '#ui/components/search/SearchSidebarFilter.vue'
+import SearchDependsOnFilter from '#ui/components/search/SearchDependsOnFilter.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 import type { FilterOption, FilterType, FilterValue } from '#ui/utils/search'
@@ -304,7 +304,7 @@ function revealOpenedAdvanced(event: TransitionEvent) {
 									leave-to-class="scale-75 opacity-0"
 								>
 									<TagItem
-										v-if="advancedIncludedCount > 0"
+										v-if="!open && advancedIncludedCount > 0"
 										key="included"
 										:class="COUNT_BADGE_CLASS"
 										class="!border-brand !bg-brand-highlight !text-brand"
@@ -312,7 +312,7 @@ function revealOpenedAdvanced(event: TransitionEvent) {
 										{{ advancedIncludedCount }}
 									</TagItem>
 									<TagItem
-										v-if="advancedExcludedCount > 0"
+										v-if="!open && advancedExcludedCount > 0"
 										key="excluded"
 										:class="COUNT_BADGE_CLASS"
 										class="!border-brand-red !bg-highlight-red !text-brand-red"
@@ -341,35 +341,25 @@ function revealOpenedAdvanced(event: TransitionEvent) {
 
 				<template v-else>
 					<template v-for="section in group.sections" :key="section.type.id">
-						<SearchSidebarFilter
+						<FilterSection
 							v-if="filterSectionKind(section.type) === 'project'"
-							v-model:selected-filters="filters.selected.value"
-							v-model:toggled-groups="filters.toggledGroups.value"
-							v-model:overridden-provided-filter-types="filters.overriddenTypes.value"
-							:provided-filters="filters.provided.value"
-							:filter-type="section.type"
-							:project-type="filters.projectType.value"
-							:dropdown-direction="cards ? undefined : 'up'"
-							:result-count="filters.isServerType.value ? undefined : resultCount"
-							:loading="filters.isServerType.value ? undefined : filters.loading.value"
-							:refreshing="filters.isServerType.value ? undefined : filters.refreshing.value"
-							button-class="flex w-full cursor-pointer flex-col gap-1 border-none bg-transparent px-4 py-2"
-							content-class="mb-2"
-							inner-panel-class="mx-4"
-							:selected-project-class="
-								cards
-									? 'bg-surface-3 border border-surface-5'
-									: 'bg-transparent border border-surface-5'
-							"
-							open-by-default
-							overflow-visible
+							:label="section.type.formatted_name"
+							:clearable="section.selectedCount > 0"
+							@clear="filters.clearSection(section.type.id)"
 						>
-							<template #header>
-								<h3 class="m-0 text-base font-semibold text-contrast">
-									{{ section.type.formatted_name }}
-								</h3>
-							</template>
-						</SearchSidebarFilter>
+							<SearchDependsOnFilter
+								v-model:selected-filters="filters.selected.value"
+								:project-type="filters.projectType.value"
+								:dropdown-direction="cards ? undefined : 'up'"
+								:result-count="filters.isServerType.value ? undefined : resultCount"
+								:refreshing="filters.isServerType.value ? undefined : filters.refreshing.value"
+								:selected-project-class="
+									cards
+										? 'bg-surface-3 border border-surface-5'
+										: 'bg-transparent border border-surface-5'
+								"
+							/>
+						</FilterSection>
 
 						<FilterSection
 							v-else

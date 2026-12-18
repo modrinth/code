@@ -441,6 +441,7 @@ fn main() {
                         "get_ads_debug_state",
                         "report_ads_debug_state",
                         "set_ads_filled",
+                        "open_ads_placeholder",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

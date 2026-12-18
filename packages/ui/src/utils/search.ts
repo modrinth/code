@@ -268,13 +268,13 @@ export interface SortType {
 const PLUGIN_PLATFORMS = ['bungeecord', 'waterfall', 'velocity', 'geyser']
 
 const ADDITIONAL_FILE_TYPES = [
-	'required-resource-pack',
-	'optional-resource-pack',
-	'sources-jar',
-	'dev-jar',
-	'javadoc-jar',
-	'signature',
-] as const
+	{ id: 'required-resource-pack', projectTypes: ['datapack'] },
+	{ id: 'optional-resource-pack', projectTypes: ['datapack'] },
+	{ id: 'sources-jar', projectTypes: ['mod', 'plugin'] },
+	{ id: 'dev-jar', projectTypes: ['mod', 'plugin'] },
+	{ id: 'javadoc-jar', projectTypes: ['mod', 'plugin'] },
+	{ id: 'signature', projectTypes: ALL_PROJECT_TYPES },
+] as const satisfies readonly { id: string; projectTypes: readonly ProjectType[] }[]
 
 const PROJECT_TYPE_EXCLUSION_FILTERS: Partial<Record<ProjectType, ProjectType[]>> = {
 	mod: ['plugin', 'datapack'],
@@ -786,11 +786,15 @@ export function useSearch(
 						method: 'or',
 						value: 'file_types:any',
 						matches_sub_options: true,
-						sub_options: ADDITIONAL_FILE_TYPES.map((fileType) => ({
-							id: fileType,
-							formatted_name: formatMessage(fileTypeMessages[fileType]),
+						sub_options: ADDITIONAL_FILE_TYPES.filter((fileType) =>
+							fileType.projectTypes.some((projectType) =>
+								projectTypes.value.includes(projectType),
+							),
+						).map((fileType) => ({
+							id: fileType.id,
+							formatted_name: formatMessage(fileTypeMessages[fileType.id]),
 							method: 'or' as const,
-							value: `file_types:${fileType}`,
+							value: `file_types:${fileType.id}`,
 						})),
 					},
 				],

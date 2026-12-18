@@ -772,6 +772,10 @@ export const commonMessages = defineMessages({
 		id: 'label.no-versions-available',
 		defaultMessage: 'No versions available',
 	},
+	noVersionsFoundLabel: {
+		id: 'label.no-versions-found',
+		defaultMessage: 'No versions found',
+	},
 	refreshingLabel: {
 		id: 'label.refreshing',
 		defaultMessage: 'Refreshing...',

@@ -95,6 +95,7 @@ const defaultUser = ref<string | undefined>()
 const equippedSkin = ref<Skin | null>(null)
 const equippedHeadUrl = ref<string>()
 let headRequest = 0
+let skinRequest = 0
 
 async function updateHeadUrl(skin: Skin | null) {
 	const request = ++headRequest
@@ -106,26 +107,39 @@ async function updateHeadUrl(skin: Skin | null) {
 
 onUnmounted(() => {
 	headRequest++
+	skinRequest++
 })
 
-async function refreshValues() {
+async function refreshAccounts() {
 	defaultUser.value = await get_default_user().catch(handleError)
 	const userList = await users().catch(handleError)
 	accounts.value = Array.isArray(userList) ? [...userList] : []
 	accounts.value.sort((a, b) => (a.profile?.name ?? '').localeCompare(b.profile?.name ?? ''))
+}
 
+/** Fetching skins can wait on Mojang for a long time when offline, so the card never blocks on it. */
+async function refreshEquippedSkin() {
+	const request = ++skinRequest
 	try {
 		const skins = await get_available_skins()
+		if (request !== skinRequest) return
 		equippedSkin.value = skins.find((skin) => skin.is_equipped) ?? null
 
 		await updateHeadUrl(equippedSkin.value)
 	} catch {
+		if (request !== skinRequest) return
 		equippedSkin.value = null
 		void updateHeadUrl(null)
 	}
 }
 
+async function refreshValues() {
+	await refreshAccounts()
+	await refreshEquippedSkin()
+}
+
 async function setEquippedSkin(skin: Skin) {
+	skinRequest++
 	equippedSkin.value = skin
 
 	try {
@@ -147,7 +161,8 @@ defineExpose({
 	loginDisabled,
 })
 
-await refreshValues()
+await refreshAccounts()
+void refreshEquippedSkin()
 
 const selectedAccount = computed(() =>
 	accounts.value.find((account) => account.profile.id === defaultUser.value),

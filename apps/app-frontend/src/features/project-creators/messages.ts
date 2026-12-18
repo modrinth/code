@@ -1,10 +1,6 @@
 import { defineMessages } from '@modrinth/ui'
 
 export const projectCreatorMessages = defineMessages({
-	addFriend: {
-		id: 'project.creators.card.add-friend',
-		defaultMessage: 'Add friend',
-	},
 	organization: {
 		id: 'project.creators.card.organization',
 		defaultMessage: 'Organization',

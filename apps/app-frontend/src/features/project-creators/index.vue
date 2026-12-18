@@ -21,7 +21,7 @@ const auth = injectAuth()
 const { handleError } = injectNotificationManager()
 const currentUserId = computed(() => auth.user.value?.id ?? null)
 
-const { findFriend, requestFriend, acceptFriend, removeFriend } = useFriends({
+const { findFriend, acceptFriend, removeFriend } = useFriends({
 	currentUserId,
 	getCredentials,
 	onError: handleError,
@@ -33,14 +33,6 @@ function friendFor(member: ProjectCreatorMember) {
 
 function isIncoming(friend: FriendWithUserData | undefined) {
 	return !!friend && !friend.accepted && friend.id === currentUserId.value
-}
-
-function addFriend(member: ProjectCreatorMember) {
-	requestFriend({
-		id: member.user.id,
-		username: member.user.username,
-		avatarUrl: member.user.avatar_url,
-	})
 }
 
 function removeMemberFriend(member: ProjectCreatorMember) {
@@ -71,7 +63,6 @@ function acceptMemberFriend(member: ProjectCreatorMember) {
 				:friend="friendFor(member)"
 				:incoming="isIncoming(friendFor(member))"
 				:can-friend="!!currentUserId && member.user.id !== currentUserId"
-				@add="addFriend(member)"
 				@accept="acceptMemberFriend(member)"
 				@remove="removeMemberFriend(member)"
 			/>

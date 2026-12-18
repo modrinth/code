@@ -61,6 +61,21 @@ async function reportAdsFilled(filled) {
 	} catch {}
 }
 
+/**
+ * Asks the app to open its in-app Hosting page, standing in for a click on the placeholder ad that
+ * this webview covers.
+ *
+ * @returns {Promise<void>}
+ */
+async function openAdsPlaceholder() {
+	const invoke = getTauriInvoke()
+	if (!invoke) return
+
+	try {
+		await invoke('plugin:ads|open_ads_placeholder')
+	} catch {}
+}
+
 /** @returns {Promise<void>} */
 async function expandAdsConsentWebview() {
 	const invoke = getTauriInvoke()

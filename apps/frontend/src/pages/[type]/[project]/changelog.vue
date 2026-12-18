@@ -47,7 +47,13 @@
 					</IconButton>
 				</template>
 			</VersionFilterControl>
+			<EmptyState
+				v-if="paginatedVersions?.length === 0"
+				:icon="SearchXIcon"
+				:heading="formatMessage(commonMessages.noVersionsFoundLabel)"
+			/>
 			<Motion
+				v-else
 				ref="changelogCard"
 				class="card changelog-wrapper relative shadow-card"
 				:initial="false"
@@ -138,11 +144,12 @@
 	</div>
 </template>
 <script setup>
-import { DownloadIcon, RefreshCwIcon, SpinnerIcon } from '@modrinth/assets'
+import { DownloadIcon, RefreshCwIcon, SearchXIcon, SpinnerIcon } from '@modrinth/assets'
 import {
 	BulletDivider,
 	ButtonLink,
 	commonMessages,
+	EmptyState,
 	getEnvironmentFilterValue,
 	IconButton,
 	injectModrinthClient,
@@ -249,7 +256,10 @@ const { sortFields, sortMode, sortedVersions, sortQuery } = useVersionSort(filte
 const TIMELINE_DURATION = 0.25
 
 const showTimeline = computed(
-	() => sortMode.value.field === 'published' && sortMode.value.direction === 'desc',
+	() =>
+		sortMode.value.field === 'published' &&
+		sortMode.value.direction === 'desc' &&
+		!searchQuery.value.trim(),
 )
 
 const { formatCompactNumber } = useCompactNumber()

@@ -53,6 +53,13 @@
 		@row-click="openVersionRow"
 		@row-hover="(version) => emit('versionHover', version)"
 	>
+		<template #empty-state>
+			<EmptyState
+				:icon="SearchXIcon"
+				:heading="formatMessage(commonMessages.noVersionsFoundLabel)"
+				hide-pattern
+			/>
+		</template>
 		<template #cell-channel="{ row: version }">
 			<div class="flex items-center justify-center">
 				<VersionChannelIndicator
@@ -260,6 +267,12 @@
 		v-if="versions.length > 0"
 		class="card-surface flex flex-col gap-4 bg-bg-raised p-5 sm:hidden"
 	>
+		<EmptyState
+			v-if="currentVersions.length === 0"
+			:icon="SearchXIcon"
+			:heading="formatMessage(commonMessages.noVersionsFoundLabel)"
+			hide-pattern
+		/>
 		<template v-for="(version, index) in currentVersions" :key="version.id ?? index">
 			<div
 				class="h-px w-[calc(100%+2.5rem)] bg-surface-5 -ml-5"
@@ -456,10 +469,12 @@ import {
 	getLoaderIcon,
 	PlusIcon,
 	RefreshCwIcon,
+	SearchXIcon,
 	StarIcon,
 } from '@modrinth/assets'
 import {
 	AutoLink,
+	EmptyState,
 	Pagination,
 	SmartClickable,
 	Table,

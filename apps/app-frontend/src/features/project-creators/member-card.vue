@@ -4,7 +4,6 @@ import {
 	CheckIcon,
 	UserIcon,
 	UserMinusIcon,
-	UserPlusIcon,
 	UsersIcon,
 	XIcon,
 } from '@modrinth/assets'
@@ -24,7 +23,6 @@ import {
 } from '@/features/friends/friends-list/messages'
 import type { FriendWithUserData } from '@/helpers/friends.ts'
 
-import { projectCreatorMessages } from './messages'
 import type { ProjectCreatorMember } from './types'
 
 const props = defineProps<{
@@ -36,7 +34,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-	add: []
 	accept: []
 	remove: []
 }>()
@@ -97,18 +94,9 @@ const joined = computed(() =>
 				<UserIcon />
 				{{ formatMessage(friendActionMessages.viewProfile) }}
 			</ButtonLink>
-			<template v-if="canFriend">
+			<template v-if="canFriend && friend">
 				<IconButton
-					v-if="!friend"
-					v-tooltip="formatMessage(projectCreatorMessages.addFriend)"
-					:label="formatMessage(projectCreatorMessages.addFriend)"
-					type="outlined"
-					@click="emit('add')"
-				>
-					<UserPlusIcon />
-				</IconButton>
-				<IconButton
-					v-else-if="friend.accepted"
+					v-if="friend.accepted"
 					v-tooltip="formatMessage(friendActionMessages.removeFriend)"
 					:label="formatMessage(friendActionMessages.removeFriend)"
 					color="red"

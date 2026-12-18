@@ -127,12 +127,6 @@ const THEME_STYLE = `
 	}
 `
 
-/**
- * Matches the elements Aditude and Google Ad Manager insert into `#modrinth-rail-1` once an ad
- * has actually been served, i.e. the slot is "filled" rather than empty or still loading.
- */
-const FILLED_AD_SELECTOR = "aditude-video-ad, .tudeserve-wrap, iframe[id*='google_ads_iframe_']"
-
 const RAIL_STYLE = `
 	html.modrinth-ads-consent-preferences #modrinth-rail-1 {
 		display: none !important;
@@ -155,7 +149,7 @@ const RAIL_STYLE = `
 	 * the webview is transparent, so the app sidebar shows through around the ad (see
 	 * syncAdsFilled in index.js, which hides the app's placeholder behind the webview).
 	 */
-	#modrinth-rail-1:has(${FILLED_AD_SELECTOR}) {
+	#modrinth-rail-1.modrinth-ad-filled {
 		display: flex !important;
 		align-items: center;
 		justify-content: center;

@@ -348,8 +348,17 @@ const hasPlus = computed(
 )
 const { width: sidebarWidth, animatedWidth: animatedSidebarWidth } = useSidebarSize(hasPlus)
 const sidebarWidthPx = computed(() => `${animatedSidebarWidth.value}px`)
+const offline = ref(!navigator.onLine)
+window.addEventListener('offline', () => {
+	offline.value = true
+})
+window.addEventListener('online', () => {
+	offline.value = false
+})
+
 const showAd = computed(
-	() => sidebarVisible.value && !hasPlus.value && credentials.value !== undefined,
+	() =>
+		sidebarVisible.value && !hasPlus.value && credentials.value !== undefined && !offline.value,
 )
 const adConsentAvailable = computed(() => credentials.value !== undefined && !hasPlus.value)
 providePageContext({
@@ -440,14 +449,6 @@ const displayedServerInviteNotifications = new Set()
 const serverInvitePopupNotificationIds = new Set()
 let liveNotificationGeneration = 0
 let liveNotificationsEnabled = true
-
-const offline = ref(!navigator.onLine)
-window.addEventListener('offline', () => {
-	offline.value = true
-})
-window.addEventListener('online', () => {
-	offline.value = false
-})
 
 const os = ref('')
 const isDevEnvironment = ref(false)
