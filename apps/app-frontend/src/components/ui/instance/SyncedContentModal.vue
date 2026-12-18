@@ -4,8 +4,8 @@ import {
 	Admonition,
 	Button,
 	commonMessages,
-	ContentCardItem,
 	type ContentItem,
+	ContentItemSummary,
 	defineMessages,
 	NewModal,
 	useVIntl,
@@ -211,7 +211,7 @@ defineExpose({ confirmChange, confirmDelete, confirmDesync })
 					:key="item.id"
 					class="card-surface rounded-xl bg-surface-2 p-4 shadow-none"
 				>
-					<ContentCardItem
+					<ContentItemSummary
 						:project="
 							item.project ?? {
 								id: item.id,
@@ -232,8 +232,6 @@ defineExpose({ confirmChange, confirmDelete, confirmDesync })
 							}
 						"
 						:owner="item.owner"
-						hide-actions
-						inline
 					/>
 				</div>
 			</div>
