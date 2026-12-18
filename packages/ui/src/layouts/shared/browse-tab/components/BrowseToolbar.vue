@@ -22,7 +22,7 @@ import SelectMenu, { type SelectMenuOption } from '#ui/components/base/SelectMen
 import ToolbarTabs, { type ToolbarTab } from '#ui/components/base/tabs/ToolbarTabs.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages, formatProjectTypeSentence } from '#ui/utils/common-messages'
-import type { SortType } from '#ui/utils/search'
+import { MAX_SEARCH_QUERY_LENGTH, type SortType } from '#ui/utils/search'
 
 import { browseMessages } from '../messages'
 import { injectBrowseManager } from '../providers/browse-manager'
@@ -149,6 +149,7 @@ const searchPlaceholder = computed(() =>
 					type="text"
 					autocomplete="off"
 					:spellcheck="false"
+					:maxlength="MAX_SEARCH_QUERY_LENGTH"
 					:placeholder="searchPlaceholder"
 					clearable
 					wrapper-class="w-full"
@@ -213,6 +214,7 @@ const searchPlaceholder = computed(() =>
 			v-else
 			v-model:search="view.query.value"
 			:search-placeholder="searchPlaceholder"
+			:search-maxlength="MAX_SEARCH_QUERY_LENGTH"
 			:page="view.page.value"
 			:page-count="view.pageCount.value"
 			@clear-search="view.clearSearch()"

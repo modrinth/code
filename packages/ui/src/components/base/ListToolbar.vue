@@ -18,6 +18,7 @@ const props = withDefaults(
 	defineProps<{
 		searchPlaceholder?: string
 		searchLabel?: string
+		searchMaxlength?: number
 		filterCategories?: DropdownFilterBarCategory[]
 		quickFilters?: DropdownFilterBarQuickFilter[]
 		page?: number
@@ -29,6 +30,7 @@ const props = withDefaults(
 	{
 		searchPlaceholder: undefined,
 		searchLabel: undefined,
+		searchMaxlength: undefined,
 		filterCategories: () => [],
 		quickFilters: () => [],
 		page: 1,
@@ -76,6 +78,7 @@ const showFilterRow = computed(
 					type="text"
 					autocomplete="off"
 					:spellcheck="false"
+					:maxlength="searchMaxlength"
 					size="medium"
 					wrapper-class="min-w-[12rem] flex-1"
 					clearable
