@@ -52,32 +52,27 @@ const VERSIONS: VersionEntry[] = [
 	- Moved "Refresh" next to the sort menu as an icon button.
 	- Sorting now works by name, author, last updated or date added, with a separate toggle for direction.
 - Made the "Update all", update and switch version modals on the Content tab open faster.
-- Moved content list sharing from the Content tab selection bar to the new Troubleshooting tab in instance settings.
+- Moved installed content list sharing from the Content tab selection bar to the new Troubleshooting tab in instance settings.
 - Debug info exports in the download manager now show the instance's name and icon, and open the file's folder when clicked.
 - Moved "Relink shared instance" out of the Advanced section in the Installation tab of instance settings.
 - Updated the instance settings title and icon picker to match the app settings and create instance modals.
 - Made modal sizes more consistent across the app, including instance settings and the "Update all" modal.
-- Redesigned the Files tab toolbar to match the Content tab.
+- Redesigned the Files tab toolbar to match the new Content tab.
 	- Moved "New file" and "New folder" into the "Upload files" dropdown.
 	- Moved search and the refresh button below the folder path.
 - The folder path on the Files tab now starts with the instance folder name, which takes you back to the top folder.
 - The back button on the Files tab now goes to the previous folder, or closes the open file.
 - Redesigned the empty folder and error states on the Files tab.
-- The Logs page console now has a minimum height, and the page scrolls on small windows.
-- Renamed the Worlds tab to Quickplay and split it into Servers and Worlds tabs.
+- Renamed the Worlds tab to Quickplay and split it into Servers and Worlds sub-tabs.
 	- Moved "Browse servers" and "Add server" next to the tabs, and the refresh button next to the search bar.
-	- Quickplay opens on whichever tab has something in it.
 - Renamed the "Show Worlds tab" setting to "Show Quickplay tab".
 - Highlighted worlds on the Quickplay tab now have a green outline instead of a glow.
 - Hiding a world with "Don't show on Home" now removes it from Home straight away.
 - Split the Library page into Installed and Cloud tabs, replacing the install status filter.
-	- The Cloud tab shows shared instances that aren't installed on this device.
-	- The Library page opens on the Cloud tab until you've installed something.
-	- The Cloud tab has its own sort and group by settings, like last played, loader and game version.
 - Redesigned the Library page toolbar to match the Content tab, with filters on their own row below search.
 - Changes to groups on the Library page, and deleting or leaving instances, now show up straight away.
-- The "Install to play" modal now closes as soon as you click "Install", and the Library card shows "Pending install" until the download starts.
-- The welcome screen is now skipped when you have shared instances waiting to be installed.
+- The "Install to play" modal now closes as soon as you click "Install", the Library card will now also show "Pending install" until the download starts.
+- The welcome screen is now skipped when you have cloud instances waiting to be installed.
 - The onboarding checklist in the sidebar now collapses when you leave the Library page and opens again when you come back.
 - The divider below the instance list in the left sidebar now shows a grip when you can drag it.
 - Redesigned the Discover page toolbar with project type tabs, a smaller search bar and page size and sort buttons that match the Content tab.
@@ -86,42 +81,39 @@ const VERSIONS: VersionEntry[] = [
 - Made switching project type tabs on the Discover page faster.
 - Redesigned the filters sidebar on the Discover page.
 	- You can now include or exclude each filter option.
-	- The game version filter now shows recent versions in a grid with a search box, with snapshots behind a "Show all versions" toggle.
-	- Long lists only show the first few options, with a "More" button for the rest.
-	- Each filter section has a "Clear" button.
-	- Shift-click to select a range of game versions.
-	- Filters locked to an instance now have an "Unlock" button, and warn you when results might not run in that instance.
+	- The game version filter now shows versions in a grid with a search box, with snapshots behind a "Show all versions" toggle available in the search combobox.
+	- You can shift-click to select a range of game versions.
+	- Filters that are locked are much cleaner than before.
 - The "Depends on" filter on the Discover page now accepts more than one project.
 - Loader tags on Discover page results now stay visible when you filter by loader.
-- Browsing resource packs for an instance now only shows results for its game version, while shaders are no longer limited to it.
+- Browsing resource packs for an instance now correctly only shows results for the locked game version filter, additionally shaders are no longer locked to a specific game version.
 - Server results on the Discover page no longer show the add to instance button if your server list syncs across all instances.
 - Redesigned the toolbar on the project Versions tab.
 	- Added a search box for version names and numbers, and a sort menu for date, downloads or version number.
-	- Added a refresh button, and moved filters behind a filter button.
+	- Added a refresh button.
 - "Switch version" on a project page now opens a version picker instead of taking you to the Versions tab.
 - Hid the "Switch version" button on the project Versions tab, instead of showing a disabled "Installed" button.
-- The install project modal now lists every loader when creating a new instance, with unsupported ones disabled.
-- Made the "Continue" buttons in the create instance modal green, and stopped its dropdowns stretching to the full width.
+- The install project modal now lists every possibly supported loader when creating a new instance.
+- Made the "Continue" buttons in the create instance modal green and stopped its game version and loader versions dropdowns stretching to the full width on large screens.
 - Redesigned the Screenshots page toolbar to match the Content tab, with search, grouping and sort in one row.
 - Replaced the "Add skin" card on the Skins page with an "Add skin" button.
 	- The file picker now only shows PNG files.
-	- You can also drop a skin file anywhere on the list.
+	- You can also drop a skin file anywhere on the skin list area.
 - Updated the Skins page heading and spacing to match other pages.
-- Signing in now uses your saved account straight away if you only have one, instead of opening the browser.
+- Signing in now uses your saved Modrinth account straight away if you only have one instead of opening the browser.
 - Friend requests now show in a Requests section of the friends sidebar with "Accept" and "Ignore" buttons, instead of a popup.
 - Renamed the Active and Pending sections in the friends sidebar to Playing and Sent.
-- Each friend in the friends sidebar now shows if they're online, offline or playing.
-- Updated the "Playing as", friends and news sections of the right sidebar to share the same style.
+- Updated the "Playing as" friends and news sections of the right sidebar to share the same style.
 - Navigation tabs across the app now have bigger text and more spacing.
 - Replaced rows of option buttons with a sliding toggle, like the update channel in instance settings and the loader picker when installing a project.
 - Menus with a selected option, like sort menus, now show a checkmark on the right instead of radio buttons.
-- Colored buttons now have a solid, darker outline.
+- Colored buttons now have a solid, darker outline in light mode.
 - Changed empty states across the app, including account settings, to use an icon instead of an illustration.
 - Made the app update button animate more smoothly.
 
 ## Removed
 - Removed the stack of project icons from the Content tab selection bar.
-- Removed the "Skip" option from the "Create an instance" button on the welcome screen.
+- Removed the "Skip" option from the "Create an instance" button on the welcome screen as it's no longer needed.
 - Removed the row of filter dropdowns above Discover page results, since active filters now show in the sidebar.
 
 ## Fixed
@@ -148,17 +140,15 @@ const VERSIONS: VersionEntry[] = [
 ## Changed
 - Redesigned the filters sidebar on the Discover page.
 	- You can now include or exclude each filter option.
-	- The game version filter now shows recent versions in a grid with a search box, with snapshots behind a "Show all versions" toggle.
-	- Long lists only show the first few options, with a "More" button for the rest.
-	- Each filter section has a "Clear" button, and the filters column now stays in view as you scroll.
+	- The game version filter now shows game versions in a grid with a search box with snapshots behind the "Show all versions" toggle in the search box.
 	- Shift-click to select a range of game versions.
 	- On mobile, filters open in a bottom sheet with "Clear all" and "Show results" buttons.
 - The "Depends on" filter on the Discover page now accepts more than one project.
 - Loader tags on Discover page results now stay visible when you filter by loader.
 - Made switching project type tabs on the Discover page faster.
-- Redesigned the toolbar on the project Versions page.
+- Redesigned the toolbar on the project Versions & Changelog page.
 	- Added a search box for version names and numbers, and a sort menu for date, downloads or version number.
-	- Added a refresh button, and moved filters behind a filter button.
+	- Added a refresh button
 - Redesigned the filters and pagination on the project Changelog page.
 - Navigation tabs across the site now have bigger text and more spacing.
 - Replaced rows of option buttons with a sliding toggle in forms like project creation, collection visibility and payouts.
@@ -198,10 +188,8 @@ const VERSIONS: VersionEntry[] = [
 - Made the server console buttons, like "Share" and "Expand", the same size as other buttons in the panel.
 - Updated the server settings title to match other settings modals.
 - Updated the server details in the Discover page header.
-- Filters locked to your server on the Discover page now have an "Unlock" button, and warn you when results might not run on the server.
 - Moved the CurseForge option above custom setup in the server setup modal.
 - Setting up a server from a project now shows its author, type and version, and locks the loader if only one is supported.
-- Made the "Continue" buttons in server setup green, and stopped its dropdowns stretching to the full width.
 - Replaced rows of option buttons with a sliding toggle in server setup and the server General and Properties settings.
 - Colored buttons now have a solid, darker outline.
 
