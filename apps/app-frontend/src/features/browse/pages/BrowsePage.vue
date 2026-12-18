@@ -7,6 +7,7 @@ import {
 	BrowseSidebar,
 	ContextMenu,
 	defineMessages,
+	LegacyBrowseSidebar,
 	ServerInstallSetupModal,
 	useVIntl,
 } from '@modrinth/ui'
@@ -64,7 +65,11 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 		</StickyBrowseHeader>
 		<BrowsePageLayout dense sidebar-to="#sidebar-teleport-target">
 			<template v-if="active" #sidebar>
-				<BrowseSidebar :locked-by="target?.name" />
+				<BrowseSidebar
+					v-if="appSettings.getFeatureFlag('sidebar_redesign')"
+					:locked-by="target?.name"
+				/>
+				<LegacyBrowseSidebar v-else layout="app" />
 			</template>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" :label="formatMessage(messages.projectActionsLabel)">

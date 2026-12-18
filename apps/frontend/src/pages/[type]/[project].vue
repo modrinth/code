@@ -505,7 +505,7 @@
 						:project="project"
 						:tags="tags"
 						:project-v3="projectV3"
-						variant="browse"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<AdPlaceholder v-if="!auth.user && tags.approvedStatuses.includes(projectV3.status)" />
@@ -513,12 +513,12 @@
 						:project="project"
 						:project-v3="projectV3"
 						:link-target="$external()"
-						variant="browse"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<ProjectSidebarTags
 						:project="project"
-						variant="browse"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<ProjectSidebarCreators
@@ -527,7 +527,7 @@
 						:loading="creatorsLoading"
 						:org-link="(slug) => `/organization/${slug}`"
 						:user-link="(username) => `/user/${username}`"
-						variant="browse"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					>
 						<template v-if="showCreatorStats" #organization-details>
@@ -550,7 +550,7 @@
 						:link-target="$external()"
 						:hide-license="isServerProject"
 						:show-followers="isServerProject"
-						variant="browse"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					/>
 				</div>
@@ -731,6 +731,7 @@ watch(() => route.query.dep, absorbDepQuery, { immediate: true })
 
 const tags = useGeneratedState()
 const flags = useFeatureFlags()
+const sidebarVariant = computed(() => (flags.value.sidebarRedesign ? 'browse' : 'legacy'))
 const cosmetics = useCosmetics()
 const formatRelativeTime = useRelativeTime()
 

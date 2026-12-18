@@ -6,6 +6,7 @@ import {
 	commonMessages,
 	defineMessages,
 	injectBrowseFilters,
+	LegacyBrowseSidebar,
 	NewModal,
 	useVIntl,
 } from '@modrinth/ui'
@@ -19,6 +20,7 @@ defineProps<{
 const menuOpen = defineModel<boolean>('menuOpen', { default: false })
 
 const { formatMessage } = useVIntl()
+const flags = useFeatureFlags()
 const filters = injectBrowseFilters()
 
 const messages = defineMessages({
@@ -112,7 +114,13 @@ function onFiltersModalHide() {
 			:class="arrivedState.top ? 'opacity-0' : 'opacity-100'"
 		/>
 		<slot name="prepend" />
-		<BrowseSidebar ref="filtersList" :locked-by="lockedBy" variant="cards" />
+		<BrowseSidebar
+			v-if="flags.sidebarRedesign"
+			ref="filtersList"
+			:locked-by="lockedBy"
+			variant="cards"
+		/>
+		<LegacyBrowseSidebar v-else ref="filtersList" layout="cards" />
 		<div
 			aria-hidden="true"
 			class="pointer-events-none sticky -bottom-3 -ml-3 -mr-[calc((1.5rem-var(--browse-sidebar-gutter,0px))/2)] -mt-6 h-6 shrink-0 bg-gradient-to-t from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
@@ -131,7 +139,8 @@ function onFiltersModalHide() {
 		max-content-height="none"
 		width="30rem"
 	>
-		<BrowseSidebar :locked-by="lockedBy" variant="flat" />
+		<BrowseSidebar v-if="flags.sidebarRedesign" :locked-by="lockedBy" variant="flat" />
+		<LegacyBrowseSidebar v-else layout="flat" />
 		<template #actions>
 			<div class="flex gap-2">
 				<Button :disabled="filters.activeCount.value === 0" @click="filters.clearAll()">

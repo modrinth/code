@@ -3,6 +3,7 @@ export { default as BrowseInstallHeader } from './components/BrowseInstallHeader
 export { default as SelectedProjectsFloatingBar } from './components/SelectedProjectsFloatingBar.vue'
 export { default as ServerInstallSetupModal } from './components/ServerInstallSetupModal.vue'
 export { default as BrowseSidebar } from './components/sidebar/BrowseSidebar.vue'
+export { default as LegacyBrowseSidebar } from './components/sidebar/LegacyBrowseSidebar.vue'
 export * from './composables'
 export * from './install'
 export { default as BrowsePageLayout } from './layout.vue'

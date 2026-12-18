@@ -14,6 +14,7 @@ export const DEFAULT_FEATURE_FLAGS = {
 	app_zoom: false,
 	use_local_youtube_embeds: false,
 	large_ad_slot: true,
+	sidebar_redesign: false,
 }
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS

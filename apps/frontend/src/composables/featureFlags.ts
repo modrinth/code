@@ -60,6 +60,7 @@ export const DEFAULT_FEATURE_FLAGS = validateValues({
 	dismissedPhotosensitivityFilterWarning: false,
 	hideGameAwardsVotingDetails: false,
 	largeAdSlot: true,
+	sidebarRedesign: false,
 } as const)
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS

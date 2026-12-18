@@ -13,8 +13,8 @@
 				:project="data"
 				:tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
 				:project-v3="projectV3"
-				variant="browse"
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:class="sidebarSectionClass"
 			/>
 			<ProjectSidebarServerInfo
 				v-if="isServerProject"
@@ -26,17 +26,17 @@
 				:loaders="serverModpackLoaders"
 				:ping="serverPing"
 				:status-online="serverStatusOnline"
-				class="project-sidebar-section"
+				:class="sidebarSectionClass"
 			/>
 			<ProjectSidebarLinks
 				link-target="_blank"
 				:project="data"
 				:project-v3="projectV3"
-				variant="browse"
-				hide-donation-divider
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:hide-donation-divider="sidebarRedesign"
+				:class="sidebarSectionClass"
 			/>
-			<ProjectSidebarTags :project="data" variant="browse" class="project-sidebar-section" />
+			<ProjectSidebarTags :project="data" :variant="sidebarVariant" :class="sidebarSectionClass" />
 			<ProjectCreators
 				:organization="organization"
 				:members="members"
@@ -44,8 +44,8 @@
 				:user-link="(username) => `/user/${encodeURIComponent(username)}`"
 				link-target="_blank"
 				:user-link-target="null"
-				variant="browse"
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:class="sidebarSectionClass"
 			/>
 			<ProjectSidebarDetails
 				:project="data"
@@ -53,8 +53,8 @@
 				:link-target="`_blank`"
 				:hide-license="isServerProject"
 				:show-followers="isServerProject"
-				variant="browse"
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:class="sidebarSectionClass"
 			/>
 		</Teleport>
 		<div class="flex flex-col gap-4 p-6">
@@ -377,6 +377,11 @@ const projectBreadcrumbTo = computed(() => {
 })
 const queryClient = useQueryClient()
 const appSettings = useAppSettings()
+const sidebarRedesign = computed(() => appSettings.getFeatureFlag('sidebar_redesign'))
+const sidebarVariant = computed(() => (sidebarRedesign.value ? 'browse' : 'legacy'))
+const sidebarSectionClass = computed(() =>
+	sidebarRedesign.value ? 'project-sidebar-section' : 'project-sidebar-section-legacy',
+)
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
@@ -1159,5 +1164,9 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 
 .project-sidebar-section + .project-sidebar-section {
 	@apply border-0 border-t border-surface-5;
+}
+
+.project-sidebar-section-legacy {
+	@apply p-4 flex flex-col gap-2 border-0 border-b border-[--brand-gradient-border];
 }
 </style>

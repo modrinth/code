@@ -118,6 +118,7 @@ pub enum FeatureFlag {
     AppZoom,
     UseLocalYoutubeEmbeds,
     LargeAdSlot,
+    SidebarRedesign,
 }
 
 impl Settings {
