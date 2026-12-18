@@ -4304,9 +4304,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "アイコンを選択"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "アイコン"
-  },
   "instance.settings.tabs.general.name": {
     "message": "名前"
   },

@@ -938,8 +938,8 @@ defineOptions({
 	> .modal-body {
 		position: fixed;
 		box-shadow: 4px 4px 26px 10px rgba(0, 0, 0, 0.08);
-		max-height: calc(100% - 2 * var(--gap-lg));
-		max-width: min(var(--modal-max-width), calc(100% - 2 * var(--gap-lg)));
+		max-height: calc(100dvh - 6rem);
+		max-width: min(var(--modal-max-width), calc(100vw - 6rem));
 		overflow-y: hidden;
 		overflow-x: hidden;
 		width: var(--modal-width);
@@ -975,6 +975,8 @@ defineOptions({
 
 		@media screen and (max-width: 640px) {
 			width: calc(100% - 2 * var(--gap-lg));
+			max-height: calc(100% - 2 * var(--gap-lg));
+			max-width: min(var(--modal-max-width), calc(100% - 2 * var(--gap-lg)));
 		}
 	}
 }

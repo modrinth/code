@@ -167,6 +167,8 @@ export type EnvironmentSearchOverride =
 	| { mode: 'include'; values: string[] }
 	| { mode: 'exclude'; values: string[] }
 
+export const MAX_SEARCH_QUERY_LENGTH = 256
+
 export const SERVER_CONTENT_ENVIRONMENTS = ['server_and_player', 'server', 'player'] as const
 
 export type ServerContentEnvironment = (typeof SERVER_CONTENT_ENVIRONMENTS)[number]
@@ -1043,7 +1045,7 @@ export function useSearch(
 			readParams.add('page')
 		})
 		loadQueryParam(['q'], (queryVal) => {
-			query.value = String(queryVal)
+			query.value = String(queryVal).slice(0, MAX_SEARCH_QUERY_LENGTH)
 			readParams.add('q')
 		})
 

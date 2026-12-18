@@ -195,7 +195,7 @@ function normalizeExportPath(path) {
 		:header="formatMessage(messages.header)"
 		scrollable
 		width="46rem"
-		max-width="calc(100vw - 2rem)"
+		max-width="46rem"
 	>
 		<div class="flex flex-col gap-4">
 			<div class="grid grid-cols-2 gap-4">

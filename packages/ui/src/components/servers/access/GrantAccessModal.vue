@@ -1,10 +1,5 @@
 <template>
-	<NewModal
-		ref="modal"
-		:header="formatMessage(messages.header)"
-		width="min(34rem, calc(100vw - 2rem))"
-		max-width="34rem"
-	>
+	<NewModal ref="modal" :header="formatMessage(messages.header)" width="34rem" max-width="34rem">
 		<div class="flex flex-col gap-6">
 			<div class="flex flex-col gap-2">
 				<label class="font-semibold text-contrast" for="grant-access-target">

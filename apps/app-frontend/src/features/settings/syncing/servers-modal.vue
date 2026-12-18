@@ -305,10 +305,10 @@ defineExpose({ show })
 		ref="serverEditorModal"
 		:header="formatMessage(messages.serverEditorTitle)"
 		no-padding
-		max-width="min(928px, calc(95vw - 10rem))"
-		width="min(928px, calc(95vw - 10rem))"
+		max-width="928px"
+		width="928px"
 	>
-		<div class="flex max-h-[min(600px,calc(95vh-10rem))] flex-col">
+		<div class="flex max-h-[min(600px,calc(100dvh-17rem))] flex-col">
 			<div class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4">
 				<Input
 					v-model="serverSearch"

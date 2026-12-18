@@ -6,7 +6,7 @@
 		no-padding
 		scrollable
 		width="27rem"
-		max-width="calc(100vw - 2rem)"
+		max-width="27rem"
 		max-content-height="min(40rem, calc(100vh - 4rem))"
 		:before-hide="allowHide"
 		:on-hide="onHide"
