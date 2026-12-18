@@ -1040,23 +1040,8 @@
   "app.library.actions.label": {
     "message": "Könyvtárműveletek"
   },
-  "app.library.filter.add": {
-    "message": "Szűrő hozzáadása"
-  },
-  "app.library.filter.clear": {
-    "message": "Szűrők törlése"
-  },
   "app.library.filter.game-version": {
     "message": "Játékverzió"
-  },
-  "app.library.filter.install-state": {
-    "message": "Telepítés állapota"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Telepítve"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Nincs telepítve"
   },
   "app.library.filter.instance-type": {
     "message": "A példány típusa"
@@ -1069,9 +1054,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "Szerver"
-  },
-  "app.library.filter.label": {
-    "message": "Szűrés"
   },
   "app.library.filter.loader": {
     "message": "Betöltő"
@@ -1301,9 +1283,6 @@
   "app.library.search.no-results.title": {
     "message": "Egy példány se egyezik a kereséseddel."
   },
-  "app.library.search.placeholder": {
-    "message": "Keresés"
-  },
   "app.library.selection.aria-label": {
     "message": "Kiválasztott példányok"
   },
@@ -1330,9 +1309,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "Játszott órák"
-  },
-  "app.library.sort.label": {
-    "message": "Rendezés"
   },
   "app.library.sort.last-played": {
     "message": "Legutóbb játszva"

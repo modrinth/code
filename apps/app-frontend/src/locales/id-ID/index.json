@@ -452,12 +452,6 @@
   "app.java-selector.path.placeholder": {
     "message": "/jalur/ke/java"
   },
-  "app.library.filter.add": {
-    "message": "Tambah filter"
-  },
-  "app.library.filter.clear": {
-    "message": "Bersihkan filter"
-  },
   "app.library.filter.instance-type.server": {
     "message": "Peladen"
   },
