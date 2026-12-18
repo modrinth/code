@@ -288,6 +288,8 @@ export interface LocalRunSummary {
 export interface LocalRunStorage {
 	get<T>(key: string): Promise<T | null>
 	put(key: string, value: unknown): Promise<void>
+	/** Replaces a value with `update`'s result atomically, so concurrent tabs can't lose each other's writes. */
+	update<T>(key: string, update: (current: T | null) => T): Promise<void>
 	delete(key: string): Promise<void>
 }
 
@@ -311,9 +313,18 @@ async function readLocalRun(file: Blob) {
  * checked again on every load; the run's name lives in the index, so renaming never rewrites it.
  */
 export function createLocalRunStore(storage: LocalRunStorage) {
+	function withNames(index: LocalRunSummary[] | null) {
+		return (index ?? []).map((entry) => ({ ...entry, name: entry.name ?? null }))
+	}
+
 	async function list() {
-		const index = (await storage.get<LocalRunSummary[]>(LOCAL_RUNS_INDEX_KEY)) ?? []
-		return index.map((entry) => ({ ...entry, name: entry.name ?? null }))
+		return withNames(await storage.get<LocalRunSummary[]>(LOCAL_RUNS_INDEX_KEY))
+	}
+
+	function updateIndex(update: (index: LocalRunSummary[]) => LocalRunSummary[]) {
+		return storage.update<LocalRunSummary[]>(LOCAL_RUNS_INDEX_KEY, (index) =>
+			update(withNames(index)),
+		)
 	}
 
 	async function load(localId: string): Promise<LoadedLocalRun | null> {
@@ -331,46 +342,43 @@ export function createLocalRunStore(storage: LocalRunStorage) {
 	/** Reads a run export and saves it, replacing an earlier copy of the same file. Throws a readable error when the file is not a valid run. */
 	async function save(file: File): Promise<LoadedLocalRun> {
 		const run = await readLocalRun(file)
-		const index = await list()
-		const replaced = index.filter((entry) => entry.runId === run.id && entry.filename === file.name)
 		const localId = crypto.randomUUID()
 		await storage.put(localId, file)
-		await storage.put(LOCAL_RUNS_INDEX_KEY, [
-			{
-				localId,
-				runId: run.id,
-				name: run.name,
-				filename: file.name,
-				startedAt: run.startedAt,
-				savedAt: new Date().toISOString(),
-				projects: run.local.results.length,
-				reviewed: run.labels.size,
-			},
-			...index.filter((entry) => !replaced.includes(entry)),
-		] satisfies LocalRunSummary[])
+		let replaced: LocalRunSummary[] = []
+		await updateIndex((index) => {
+			replaced = index.filter((entry) => entry.runId === run.id && entry.filename === file.name)
+			return [
+				{
+					localId,
+					runId: run.id,
+					name: run.name,
+					filename: file.name,
+					startedAt: run.startedAt,
+					savedAt: new Date().toISOString(),
+					projects: run.local.results.length,
+					reviewed: run.labels.size,
+				},
+				...index.filter((entry) => !replaced.includes(entry)),
+			]
+		})
 		await Promise.all(replaced.map((entry) => storage.delete(entry.localId)))
 		return { ...run, filename: file.name, localId }
 	}
 
 	/** Renames a saved run. A blank name clears it, so the run is shown by its ID. */
 	async function rename(localId: string, name: string) {
-		const index = await list()
-		const summary = index.find((entry) => entry.localId === localId)
-		if (!summary) throw new Error('This local run is no longer saved in this browser.')
-		const renamed = { ...summary, name: normalizeRunName(name) }
-		await storage.put(
-			LOCAL_RUNS_INDEX_KEY,
-			index.map((entry) => (entry === summary ? renamed : entry)),
-		)
-		return renamed
+		let renamed: LocalRunSummary | undefined
+		await updateIndex((index) => {
+			const summary = index.find((entry) => entry.localId === localId)
+			if (!summary) throw new Error('This local run is no longer saved in this browser.')
+			renamed = { ...summary, name: normalizeRunName(name) }
+			return index.map((entry) => (entry === summary ? renamed! : entry))
+		})
+		return renamed!
 	}
 
 	async function remove(localId: string) {
-		const index = await list()
-		await storage.put(
-			LOCAL_RUNS_INDEX_KEY,
-			index.filter((entry) => entry.localId !== localId),
-		)
+		await updateIndex((index) => index.filter((entry) => entry.localId !== localId))
 		await storage.delete(localId)
 	}
 

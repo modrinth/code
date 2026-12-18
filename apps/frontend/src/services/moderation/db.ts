@@ -73,6 +73,40 @@ export async function dbPut<T>(store: string, key: IDBValidKey, value: T): Promi
 	}
 }
 
+/**
+ * Reads a value and writes `update`'s result in one transaction, so writes from other tabs can't land between
+ * the read and the write. `update` must be synchronous; an error it throws aborts the transaction and is
+ * rethrown.
+ */
+export async function dbUpdate<T>(
+	store: string,
+	key: IDBValidKey,
+	update: (current: T | null) => T,
+): Promise<void> {
+	if (!hasIndexedDb()) return
+	const db = await openDatabase()
+	try {
+		const tx = db.transaction(store, 'readwrite')
+		const objectStore = tx.objectStore(store)
+		let failure: unknown
+		const request = objectStore.get(key)
+		request.onsuccess = () => {
+			try {
+				objectStore.put(update((request.result as T | undefined) ?? null), key)
+			} catch (cause) {
+				failure = cause
+				tx.abort()
+			}
+		}
+		await new Promise<void>((resolve, reject) => {
+			tx.oncomplete = () => resolve()
+			tx.onabort = () => reject(failure ?? tx.error ?? new Error('IndexedDB transaction aborted'))
+		})
+	} finally {
+		db.close()
+	}
+}
+
 export async function dbDelete(store: string, key: IDBValidKey): Promise<void> {
 	if (!hasIndexedDb()) return
 	const db = await openDatabase()

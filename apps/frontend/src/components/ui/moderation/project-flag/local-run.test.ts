@@ -39,6 +39,8 @@ function memoryStorage(): LocalRunStorage & { entries: Map<string, unknown> } {
 		entries,
 		get: async <T>(key: string) => (entries.get(key) as T | undefined) ?? null,
 		put: async (key, value) => void entries.set(key, structuredClone(value)),
+		update: async <T>(key: string, update: (current: T | null) => T) =>
+			void entries.set(key, structuredClone(update((entries.get(key) as T | undefined) ?? null))),
 		delete: async (key) => void entries.delete(key),
 	}
 }

@@ -20,6 +20,14 @@ export const projectFlagRunHistoryKey = ['moderation', 'project-flag', 'runs', '
 export const projectFlagRunActivityKey = ['moderation', 'project-flag', 'runs', 'activity'] as const
 export const projectFlagHiddenRunIdsKey = ['moderation', 'project-flag', 'hidden-run-ids'] as const
 
+/**
+ * Whether a run has stopped writing results. An `unknown` status means Temporal couldn't be reached, so the run
+ * may still be running.
+ */
+function runFinished(run: Pick<ProjectFlagRun, 'status'>) {
+	return typeof run.status === 'string' && run.status !== 'unknown'
+}
+
 export function projectFlagRunActivityOptions(client: AbstractModrinthClient) {
 	return queryOptions({
 		queryKey: projectFlagRunActivityKey,
@@ -56,7 +64,7 @@ export function projectFlagRunHistoryOptions(client: AbstractModrinthClient) {
 			return [...runs.values()].sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
 		},
 		refetchInterval: (query) =>
-			query.state.data?.some((run) => typeof run.status === 'object') ? REFRESH_INTERVAL : false,
+			query.state.data?.some((run) => !runFinished(run)) ? REFRESH_INTERVAL : false,
 	})
 }
 
@@ -77,13 +85,13 @@ function runResultsKey(run: Pick<ProjectFlagRun, 'id' | 'status'>, filters: RunR
 		'runs',
 		run.id,
 		'results',
-		typeof run.status === 'string',
+		runFinished(run),
 		filters,
 	] as const
 }
 
 function resultsStaleTime(run: Pick<ProjectFlagRun, 'status'>) {
-	return typeof run.status === 'string' ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL
+	return runFinished(run) ? COMPLETED_RESULTS_CACHE_TIME : REFRESH_INTERVAL
 }
 
 function bulkResultsRefreshInterval(total = 0) {
@@ -91,9 +99,7 @@ function bulkResultsRefreshInterval(total = 0) {
 }
 
 function bulkResultsStaleTime(run: Pick<ProjectFlagRun, 'status'>, total?: number) {
-	return typeof run.status === 'string'
-		? COMPLETED_RESULTS_CACHE_TIME
-		: bulkResultsRefreshInterval(total)
+	return runFinished(run) ? COMPLETED_RESULTS_CACHE_TIME : bulkResultsRefreshInterval(total)
 }
 
 export function freshAllRunResults(
@@ -117,7 +123,7 @@ export function projectFlagRunTuningOptions(
 		queryFn: async ({ client: queryClient, signal }) => {
 			const all =
 				freshAllRunResults(queryClient, run) ??
-				(typeof run.status === 'string' ? await getCachedRunResults(run.id) : null)
+				(runFinished(run) ? await getCachedRunResults(run.id) : null)
 			if (all) return isTuningRun(all.results)
 
 			// The server counts every candidate as a flag, including failed checks.
@@ -144,7 +150,7 @@ export function projectFlagRunResultsPageOptions(
 	offset: number,
 	filters: RunResultFilters = {},
 ) {
-	const done = typeof run.status === 'string'
+	const done = runFinished(run)
 	return queryOptions({
 		queryKey: [
 			'moderation',
@@ -186,7 +192,7 @@ export function projectFlagRunResultPageOffsetOptions(
 	pageSize: number,
 	filters: RunResultFilters,
 ) {
-	const done = typeof run.status === 'string'
+	const done = runFinished(run)
 	return queryOptions({
 		queryKey: [
 			'moderation',
@@ -231,7 +237,7 @@ export function projectFlagRunResultsProgressOptions(
 			'runs',
 			run.id,
 			'results-progress',
-			typeof run.status === 'string',
+			runFinished(run),
 			filters,
 		],
 		queryFn: skipToken,
@@ -243,7 +249,7 @@ export function projectFlagRunResultsOptions(
 	run: Pick<ProjectFlagRun, 'id' | 'status'>,
 	filters: RunResultFilters = {},
 ) {
-	const done = typeof run.status === 'string'
+	const done = runFinished(run)
 	return queryOptions({
 		queryKey: runResultsKey(run, filters),
 		shallow: true,

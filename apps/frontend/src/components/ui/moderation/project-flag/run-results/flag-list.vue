@@ -207,7 +207,7 @@ type FlagRow = {
 }
 
 /** The issues each flag targets, as this run recorded them. */
-const targetsByFlag = computed(() => flagTargets(props.rows))
+const targetsByFlag = computed(() => flagTargets([...props.rows, ...props.originalRows]))
 /** Reviewed projects in view by issue, to count the projects each flag should have caught. */
 const reviewsInView = computed(() =>
 	reviewsByIssue(
@@ -224,35 +224,43 @@ const flags = computed<FlagRow[]>(() => {
 			outcomeSet: Set<TuningOutcome>
 		}
 	>()
+	function entryFor(flag: { key: string; name?: string | null }) {
+		let entry = byKey.get(flag.key)
+		if (!entry) {
+			entry = {
+				id: flag.key,
+				name: flag.name ?? flag.key,
+				rules: new Set(),
+				outcomeSet: new Set(),
+				projects: [],
+				stats: emptyStats(),
+			}
+			byKey.set(flag.key, entry)
+		}
+		return entry
+	}
 	for (const row of filteredRows.value) {
 		for (const flag of row.effective_flags) {
-			let entry = byKey.get(flag.key)
-			if (!entry) {
-				entry = {
-					id: flag.key,
-					name: flag.name ?? flag.key,
-					rules: new Set(),
-					outcomeSet: new Set(),
-					projects: [],
-					stats: emptyStats(),
-				}
-				byKey.set(flag.key, entry)
-			}
+			const entry = entryFor(flag)
 			if (entry.projects.at(-1) === row) continue
 			entry.outcomeSet.add(normalizeFlagOutcome(flag))
 			entry.projects.push(row)
 			entry.stats.flagged++
 		}
+	}
+	for (const row of filteredOriginalRows.value) {
+		const counted = new Set<string>()
+		for (const flag of row.effective_flags) {
+			if (counted.has(flag.key)) continue
+			counted.add(flag.key)
+			entryFor(flag).stats.original++
+		}
+	}
+	for (const row of [...filteredRows.value, ...filteredOriginalRows.value]) {
 		for (const rule of Object.values(row.rules)) {
 			for (const flag of rule.flags) {
 				byKey.get(flag.key)?.rules.add(rule.name ?? 'Deleted rule')
 			}
-		}
-	}
-	for (const row of filteredOriginalRows.value) {
-		for (const key of new Set(row.effective_flags.map((flag) => flag.key))) {
-			const entry = byKey.get(key)
-			if (entry) entry.stats.original++
 		}
 	}
 	return [...byKey.values()].map(({ rules, outcomeSet, ...entry }) => {

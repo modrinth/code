@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="overflow-hidden"
+		class="relative overflow-hidden"
 		:class="{
 			'rounded-[20px] border border-solid border-surface-4': !frameless,
 			'source-editor bg-surface-2': variant === 'source',
@@ -30,6 +30,7 @@
 			<LoaderCircleIcon class="animate-spin" />
 			Loading Rhai editor…
 		</div>
+		<RhaiFindBar v-if="editorInstance" :editor="editorInstance" />
 	</div>
 </template>
 
@@ -41,6 +42,7 @@ import type { Ace } from 'ace-builds'
 import { computed, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
 
 import { loadRhaiEditor, type RhaiEditorRuntime } from './rhai-editor-runtime'
+import RhaiFindBar from './rhai-find-bar.vue'
 
 const model = defineModel<string>({ required: true })
 const props = withDefaults(
@@ -64,6 +66,7 @@ const resolvedRuntime = computed(() => props.runtime ?? localRuntime.value)
 const loadFailed = ref(false)
 const editorInput = shallowRef<HTMLTextAreaElement>()
 const renderer = shallowRef<Ace.VirtualRenderer>()
+const editorInstance = shallowRef<Ace.Editor>()
 const rhaiOptions = computed(() => resolvedRuntime.value?.createOptions(() => props.modules ?? []))
 const editorOptions = computed(() => ({
 	...rhaiOptions.value,
@@ -82,6 +85,7 @@ async function loadEditor() {
 }
 
 function onEditorInit(editor: Ace.Editor) {
+	editorInstance.value = editor
 	if (props.variant === 'source') {
 		editor.session.gutterRenderer = {
 			getText: (_session: Ace.EditSession, row: number) => row + 1,

@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/vue-query'
 
-import { dbDelete, dbGet, dbPut, LOCAL_FLAG_RUNS_STORE } from '~/services/moderation/db'
+import { dbDelete, dbGet, dbPut, dbUpdate, LOCAL_FLAG_RUNS_STORE } from '~/services/moderation/db'
 
 import { createLocalRunStore } from './local-run'
 
@@ -8,6 +8,7 @@ import { createLocalRunStore } from './local-run'
 export const localRunStore = createLocalRunStore({
 	get: <T>(key: string) => dbGet<T>(LOCAL_FLAG_RUNS_STORE, key),
 	put: (key, value) => dbPut(LOCAL_FLAG_RUNS_STORE, key, value),
+	update: (key, update) => dbUpdate(LOCAL_FLAG_RUNS_STORE, key, update),
 	delete: (key) => dbDelete(LOCAL_FLAG_RUNS_STORE, key),
 })
 
