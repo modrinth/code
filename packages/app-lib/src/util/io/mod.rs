@@ -28,7 +28,7 @@ use bytes::Bytes;
 use serde::de::DeserializeOwned;
 use std::env::temp_dir;
 use std::fs::{self, File, Metadata};
-use std::io::{Error as StdIoError, ErrorKind, Result as IoResult, Write};
+use std::io::{Error as StdIoError, ErrorKind, Result as IoResult};
 use std::path::{Component, Path, PathBuf};
 use tempfile::{NamedTempFile, TempDir, TempPath};
 use tokio::fs as async_fs;
@@ -168,27 +168,8 @@ pub async fn read_json<T: DeserializeOwned + Send + 'static>(
     read_batch(move |fs| Ok(serde_json::from_slice(&fs.read(&path)?)?)).await
 }
 
-/// Starts a new launcher log with the given header.
-#[instrument(level = "trace", skip_all)]
-pub(crate) async fn open_log(
-    folder: PathBuf,
-    path: PathBuf,
-    header: String,
-) -> Result<File, IOError> {
-    write_batch_labelled("create_log", move |_| {
-        open_no_follow(&folder, &path, OpenMode::Truncate)
-            .and_then(|mut file| {
-                file.write_all(header.as_bytes())?;
-
-                Ok(file)
-            })
-            .map_err(|e| IOError::with_path(e, folder.join(path)))
-    })
-    .await
-}
-
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum OpenMode {
+pub(crate) enum OpenMode {
     Read,
     /// Clears the file before appending.
     Truncate,
@@ -199,7 +180,7 @@ enum OpenMode {
 /// `folder` must be trusted and may be a symlink.
 /// Writes create missing parent directories.
 #[cfg(unix)]
-fn open_no_follow(
+pub(crate) fn open_no_follow(
     folder: &Path,
     path: &Path,
     mode: OpenMode,
@@ -333,7 +314,7 @@ fn try_openat2(
 
 /// Relies on the Windows sandbox to restrict symlink creation.
 #[cfg(not(unix))]
-fn open_no_follow(
+pub(crate) fn open_no_follow(
     folder: &Path,
     path: &Path,
     mode: OpenMode,

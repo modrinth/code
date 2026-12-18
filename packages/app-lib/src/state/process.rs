@@ -94,6 +94,29 @@ pub fn remove_log_buffer(instance_id: &str) {
     LOG_BUFFERS.remove(instance_id);
 }
 
+/// Starts a new launcher log for the instance.
+#[tracing::instrument(level = "trace", skip_all)]
+async fn open_log(
+    instance_dir: PathBuf,
+    path: PathBuf,
+    instance_path: &str,
+) -> Result<File, io::IOError> {
+    let header = format!(
+        "# Minecraft launcher log started at {}\n# Instance: {instance_path} \n\n\n",
+        chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
+    );
+
+    io::write_batch_labelled("create_log", move |_| {
+        io::open_no_follow(&instance_dir, &path, io::OpenMode::Truncate)
+            .and_then(|mut file| {
+                file.write_all(header.as_bytes())?;
+                Ok(file)
+            })
+            .map_err(|e| io::IOError::with_path(e, instance_dir.join(path)))
+    })
+    .await
+}
+
 async fn clear_persisted_process(
     pool: &SqlitePool,
     process: Option<(i64, i64)>,
@@ -241,13 +264,8 @@ impl ProcessManager {
 
         clear_log_buffer(instance_id);
 
-        let log_header = format!(
-            "# Minecraft launcher log started at {}\n# Instance: {instance_path} \n\n\n",
-            chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
-        );
-
         let log_file =
-            io::open_log(instance_dir, relative_log_path, log_header)
+            open_log(instance_dir, relative_log_path, instance_path)
                 .await
                 .map(Arc::new)
                 .inspect_err(|error| {
