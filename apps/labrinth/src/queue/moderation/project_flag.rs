@@ -16,9 +16,9 @@ use xredis::RedisPool;
 
 pub use super::project_flag_attribution::FlagAttributionGroup;
 use super::project_flag_attribution::load_attributions;
+pub(crate) use super::project_flag_files::{FileScanProgress, ProjectScanFile};
 use super::project_flag_files::{
-    ProjectScanFile, load_project_files, match_copyright_archives,
-    scan_project_files,
+    load_project_files, match_copyright_archives, scan_project_files,
 };
 
 use crate::{
@@ -194,6 +194,8 @@ pub struct FlagContext {
     /// deleted user.
     pub users: HashMap<ariadne::ids::UserId, FlagUser>,
     pub organization: Option<FlagOrganization>,
+    /// Archive entry paths by project file ID, relative to the archive artifact.
+    pub archives: BTreeMap<String, Vec<String>>,
     pub scanned_files: Vec<ScannedFile>,
     /// Copyright archives containing files identical to project files,
     /// including files nested inside archives.
@@ -572,7 +574,7 @@ impl ProjectFlagEngine {
         rhai.set_max_modules(128);
         rhai.set_max_expr_depths(64, 64);
         rhai.disable_symbol("eval"); // eval considered evil
-        rhai.set_max_operations(1_000_000);
+        rhai.set_max_operations(config.script_max_operations.get());
         rhai.set_max_call_levels(64);
         rhai.set_max_string_size(config.script_max_string_bytes);
         rhai.set_max_array_size(10_000);
@@ -1012,6 +1014,7 @@ impl ProjectFlagEngine {
                         members,
                     },
                     organization,
+                    archives: BTreeMap::new(),
                     scanned_files: Vec::new(),
                     copyright_matches: Vec::new(),
                     versions: versions.remove(&id).unwrap_or_default(),
@@ -1277,6 +1280,7 @@ impl ProjectFlagEngine {
         mut context: FlagContext,
         files: &[ProjectScanFile],
         patterns: &BTreeMap<PatternName, Regex>,
+        progress: Option<&FileScanProgress>,
     ) -> Result<FlagContext> {
         let scan = scan_project_files(
             files,
@@ -1284,8 +1288,10 @@ impl ProjectFlagEngine {
             self.file_host.as_ref(),
             &self.downloads,
             &self.scanner_config.archive_scan,
+            progress,
         )
         .await?;
+        context.archives = scan.archives;
         context.copyright_matches =
             match_copyright_archives(&scan.hashed_files, &self.ro_pool).await?;
         context.scanned_files = scan.scanned_files;
@@ -1334,7 +1340,7 @@ impl ProjectFlagEngine {
                 if scan_error.is_some()
                     && matches!(
                         name.as_str(),
-                        "scanned_files" | "copyright_matches"
+                        "scanned_files" | "copyright_matches" | "archives"
                     )
                 {
                     continue;
@@ -1406,6 +1412,7 @@ impl ProjectFlagEngine {
                         context.clone(),
                         &files,
                         &call.scan_files_for,
+                        None,
                     )
                     .await
                 {
