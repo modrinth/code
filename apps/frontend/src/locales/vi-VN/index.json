@@ -3026,9 +3026,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Không có tệp được tạo bởi Trí tuệ nhân tạo."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Loại trừ TR"
-  },
   "moderation.keybinds.listen": {
     "message": "Nhấn một phím..."
   },
@@ -3037,9 +3034,6 @@
   },
   "moderation.keybinds.transfer.copied": {
     "message": "Đã sao chép!"
-  },
-  "moderation.moderate": {
-    "message": "Kiểm duyệt"
   },
   "moderation.page.delphi-rules": {
     "message": "Quy tắc Delphi"

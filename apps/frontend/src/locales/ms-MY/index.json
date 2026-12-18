@@ -2387,12 +2387,6 @@
   "modal.shared-instance.open-in-app.managed-by": {
     "message": "Diurus oleh"
   },
-  "moderation.exclude-technical-review": {
-    "message": "Kecualikan penilaian teknikal"
-  },
-  "moderation.moderate": {
-    "message": "Sederhanakan"
-  },
   "moderation.page.external-projects": {
     "message": "Projek luaran"
   },

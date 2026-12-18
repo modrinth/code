@@ -45,7 +45,13 @@
 									class="inline-flex min-w-0 max-w-full items-center gap-1 font-semibold"
 									:class="`${sortColumn === column.key ? 'text-contrast -mr-1' : ''}`"
 								>
-									<span class="min-w-0 truncate">{{ column.label ?? '' }}</span>
+									<span
+										v-tooltip="headerTooltips[column.key]"
+										class="min-w-0 truncate"
+										@mouseenter="measureHeader(column.key, column.label, $event)"
+									>
+										{{ column.label ?? '' }}
+									</span>
 									<template v-if="column.enableSorting">
 										<ChevronUpIcon
 											v-if="sortColumn === column.key && sortDirection === 'asc'"
@@ -213,6 +219,7 @@ import { ChevronDownIcon, ChevronUpIcon } from '@modrinth/assets'
 import { computed, ref, toRef, useSlots } from 'vue'
 
 import { useVirtualScroll } from '../../composables/virtual-scroll'
+import { truncatedTooltip } from '../../utils/truncate'
 import Checkbox from './Checkbox.vue'
 
 export type TableColumnAlign = 'left' | 'center' | 'right'
@@ -274,6 +281,11 @@ const selectedIds = defineModel<unknown[]>('selectedIds', { default: () => [] })
 const sortColumn = defineModel<string | undefined>('sortColumn')
 const sortDirection = defineModel<SortDirection>('sortDirection', { default: 'asc' })
 const slots = useSlots()
+/** Full header labels, shown only for headers that are cut off. */
+const headerTooltips = ref<Record<string, string | undefined>>({})
+function measureHeader(key: string, label: string | undefined, event: MouseEvent) {
+	headerTooltips.value[key] = truncatedTooltip(event.currentTarget as HTMLElement, label ?? '')
+}
 const selectionAnchorId = ref<unknown>()
 const hasHeaderSlot = computed(() => Boolean(slots.header))
 const hasRowBelowSlot = computed(() => Boolean(slots['row-below']))

@@ -3089,9 +3089,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Не знайдено файлів, згенерованих ШІ."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Виключити технічні розгляди"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Активуйте, щоб змінити призначення."
   },
@@ -3199,9 +3196,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Ці призначення перевищують доступний розмір ваших налаштувань модерації. Зменште кількість призначень і спробуйте ще раз."
-  },
-  "moderation.moderate": {
-    "message": "Проглядати"
   },
   "moderation.page.delphi-rules": {
     "message": "Правила Delphi"

@@ -3089,9 +3089,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "沒有找到 AI 生成的檔案。"
   },
-  "moderation.exclude-technical-review": {
-    "message": "排除技術審查"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}：{binding}。點擊即可變更綁定。"
   },
@@ -3199,9 +3196,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "這些按鍵綁定超出了你儲存的審查設定所允許的數量。請減少自訂按鍵綁定的數量，然後再試一次。"
-  },
-  "moderation.moderate": {
-    "message": "管理"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi 規則"

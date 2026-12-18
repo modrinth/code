@@ -3086,9 +3086,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "AIによって生成されたファイルが見つかりません。"
   },
-  "moderation.exclude-technical-review": {
-    "message": "TRを除外"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}。有効にするには割り当てを変更します。"
   },
@@ -3196,9 +3193,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "これらのキー割り当ては、保存したモデレーション設定で使用可能なスペースを超過しています。カスタムの割り当ての数を減らして、もう一度試してください。"
-  },
-  "moderation.moderate": {
-    "message": "適度"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphiルール"
