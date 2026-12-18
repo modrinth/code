@@ -222,7 +222,14 @@
 			/>
 
 			<template v-if="!isOnboarding">
-				<div class="server-stagger-item -mb-4" :class="fillLayout ? 'shrink-0' : ''">
+				<div
+					class="server-stagger-item transition-[margin] ease-in-out motion-reduce:transition-none"
+					:class="[
+						fillLayout ? 'shrink-0' : '',
+						isNuxt && browseTransition.active ? '-mb-2' : '-mb-4',
+					]"
+					:style="{ transitionDuration: `${ROUTE_TRANSITION_MS}ms` }"
+				>
 					<Collapsible
 						:collapsed="browseTransition.active"
 						:duration-ms="ROUTE_TRANSITION_MS"

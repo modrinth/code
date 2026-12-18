@@ -13,7 +13,8 @@ export const DEFAULT_FEATURE_FLAGS = {
 	sandbox_install_ctas: false,
 	app_zoom: false,
 	use_local_youtube_embeds: false,
-	sidebar_redesign: false,
+	filter_sidebar_redesign: true,
+	project_sidebar_redesign: false,
 }
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS

@@ -121,7 +121,7 @@
 				<h2 class="m-0 text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.bioTitle) }}
 				</h2>
-				<Textarea id="bio-field" v-model="profile.bio" :error="!bioValid" />
+				<Textarea id="bio-field" v-model="profile.bio" :error="!bioValid" class="w-full max-w-xl" />
 				<div class="text-secondary" :class="{ 'text-red': !bioValid }">
 					{{ profile.bio.length }}/{{ BIO_MAX_LENGTH }}
 				</div>

@@ -119,6 +119,8 @@ pub enum FeatureFlag {
     UseLocalYoutubeEmbeds,
     LargeAdSlot,
     SidebarRedesign,
+    FilterSidebarRedesign,
+    ProjectSidebarRedesign,
 }
 
 impl Settings {

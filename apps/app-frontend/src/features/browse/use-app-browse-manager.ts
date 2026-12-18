@@ -409,7 +409,7 @@ export function useAppBrowseManager({
 
 	async function installToInstance(hit: BrowseHit, type: string, chooseVersion = false) {
 		const isModpack = hit.project_types?.includes('modpack')
-		setInstanceInstalling(hit.project_id, true)
+		if (!chooseVersion) setInstanceInstalling(hit.project_id, true)
 		try {
 			const versionId = chooseVersion
 				? null
@@ -437,6 +437,7 @@ export function useAppBrowseManager({
 					preferredLoader: instance.value?.loader ?? selected.loaders?.[0],
 					preferredGameVersion: instance.value?.game_version ?? selected.gameVersions?.[0],
 					chooseVersion,
+					onInstallStart: () => setInstanceInstalling(hit.project_id, true),
 				},
 			)
 		} catch (error) {

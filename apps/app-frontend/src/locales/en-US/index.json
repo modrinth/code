@@ -3279,7 +3279,7 @@
     "message": "Choose a sync source before editing this setting."
   },
   "app.settings.synced-options.game-settings": {
-    "message": "Sync game options"
+    "message": "Sync game settings"
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "Edit game settings"
@@ -3294,7 +3294,7 @@
     "message": "Settings added by mods will appear here after Modrinth finds them in one of your instances."
   },
   "app.settings.synced-options.game-settings.description": {
-    "message": "Use the same game options across your instances."
+    "message": "Use the same game settings across your instances."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "Unsync all"
@@ -4208,29 +4208,8 @@
   "instance.settings.source.using-custom": {
     "message": "Using custom settings for this instance"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Turn off this override to edit synced data."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Unsync data packs"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Keep this instance's data packs separate from synced packs."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Data pack syncing is turned off in app settings."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Edit synced packs"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Turn off this override to edit synced packs. Independent packs can be managed in the content tab."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Unsync resource packs"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Keep this instance's resource packs separate from synced packs."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Resource pack syncing is turned off in app settings."
@@ -4430,38 +4409,17 @@
   "instance.settings.tabs.sharing": {
     "message": "Sharing"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "App settings"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Unsync command history"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Command history syncing is turned off in app settings."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Keep this instance's command history separate from synced command history."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Unsync saved creative hotbars"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Saved creative hotbar syncing is turned off in app settings."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Keep this instance's saved creative hotbars separate from synced hotbars."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Unsync game settings"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Keep this instance's options.txt separate from the synced copy."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Game settings syncing is turned off in app settings."
   },
   "instance.settings.tabs.synced-options.heading": {
-    "message": "Synced settings"
+    "message": "Syncing settings"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "The version being replaced will be backed up before anything changes."
@@ -4478,17 +4436,77 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Use synced"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Unsync multiplayer servers"
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "command history"
+  },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "saved creative hotbars"
+  },
+  "instance.settings.tabs.synced-options.list.data-packs": {
+    "message": "data packs"
+  },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "game settings"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "multiplayer servers"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "resource packs"
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Multiplayer server syncing is turned off in app settings."
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Keep this instance's multiplayer servers separate from synced servers."
+  "instance.settings.tabs.synced-options.resync.button": {
+    "message": "Resync"
   },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Enable an override to stop syncing for this instance."
+  "instance.settings.tabs.synced-options.resync.title": {
+    "message": "Resync this instance?"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-body": {
+    "message": "It will go back to using your synced {list}, and any changes made in this instance since it stopped syncing will be overwritten."
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "This instance's synced data will be replaced"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "Sync command history"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "Use your synced command history in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "Sync saved creative hotbars"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "Use your synced creative hotbars in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs": {
+    "message": "Sync data packs"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs.description": {
+    "message": "Use your synced data packs in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings": {
+    "message": "Sync game settings"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings.description": {
+    "message": "Use the synced options.txt for this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers": {
+    "message": "Sync multiplayer servers"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers.description": {
+    "message": "Use your synced server list in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs": {
+    "message": "Sync resource packs"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs.description": {
+    "message": "Use your synced resource packs in this instance."
+  },
+  "instance.settings.tabs.synced-options.syncing-off-in-app": {
+    "message": "Syncing is turned off in your app settings."
   },
   "instance.settings.tabs.syncing": {
     "message": "Syncing"

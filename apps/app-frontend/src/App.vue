@@ -2263,10 +2263,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		:has-sidebar="sidebarVisible"
 		:style="{ '--right-bar-width': sidebarWidthPx }"
 	/>
-	<PopupNotificationPanel
-		:has-sidebar="sidebarVisible"
-		:style="{ '--right-bar-width': sidebarWidthPx }"
-	/>
+	<PopupNotificationPanel :has-sidebar="sidebarVisible" />
 	<ErrorModal ref="errorModal" />
 	<MinecraftAuthErrorModal ref="minecraftAuthErrorModal" />
 	<MinecraftRequiredModal ref="minecraftRequiredModal" />

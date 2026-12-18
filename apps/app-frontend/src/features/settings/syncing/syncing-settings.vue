@@ -63,11 +63,11 @@ const messages = defineMessages({
 	},
 	gameSettings: {
 		id: 'app.settings.synced-options.game-settings',
-		defaultMessage: 'Sync game options',
+		defaultMessage: 'Sync game settings',
 	},
 	gameSettingsDescription: {
 		id: 'app.settings.synced-options.game-settings.description',
-		defaultMessage: 'Use the same game options across your instances.',
+		defaultMessage: 'Use the same game settings across your instances.',
 	},
 	gameSettingsButton: {
 		id: 'app.settings.synced-options.game-settings.button',

@@ -187,6 +187,7 @@ export interface ContentInstallContext {
 			preferredGameVersion?: string
 			showProjectInfo?: boolean
 			chooseVersion?: boolean
+			onInstallStart?: () => void
 		},
 	) => Promise<void>
 	installingItems: Ref<Map<string, ContentItem[]>>
@@ -469,6 +470,7 @@ export function createContentInstall(opts: {
 	let incompatibilityWarningInstance: InstallTargetInstance | null = null
 	let incompatibilityWarningProject: Labrinth.Projects.v2.Project | null = null
 	let incompatibilityWarningCallback: ContentInstallCallback = () => {}
+	let incompatibilityWarningOnInstallStart: (() => void) | undefined
 	let incompatibilityWarningInstalled = false
 
 	let pendingModpackInstall: {
@@ -739,11 +741,13 @@ export function createContentInstall(opts: {
 		version: Labrinth.Versions.v2.Version,
 		callback: ContentInstallCallback,
 		mode: 'incompatibility-warning' | 'install' = 'incompatibility-warning',
+		onInstallStart?: () => void,
 	) {
 		incompatibilityWarningMode.value = mode
 		incompatibilityWarningInstance = instance
 		incompatibilityWarningProject = project
 		incompatibilityWarningCallback = callback
+		incompatibilityWarningOnInstallStart = onInstallStart
 		incompatibilityWarningInstalled = false
 		incompatibilityWarningInstalling.value = false
 		incompatibilityWarningVersions.value = versions
@@ -783,6 +787,7 @@ export function createContentInstall(opts: {
 						incompatibilityWarningInstalling.value = false
 						incompatibilityWarningInstalled = true
 						incompatibilityWarningModalRef?.hide()
+						incompatibilityWarningOnInstallStart?.()
 					},
 				)
 				callback(installedProjectIds ? version.id : undefined, installedProjectIds ?? undefined)
@@ -924,6 +929,7 @@ export function createContentInstall(opts: {
 			preferredGameVersion?: string
 			showProjectInfo?: boolean
 			chooseVersion?: boolean
+			onInstallStart?: () => void
 		},
 	) {
 		const project: Labrinth.Projects.v2.Project = await get_project(projectId, 'must_revalidate')
@@ -998,6 +1004,7 @@ export function createContentInstall(opts: {
 					version,
 					callback,
 					'install',
+					hints.onInstallStart,
 				)
 			} else if (isVersionCompatible(version, project, instance)) {
 				const installedProjectIds = await installWithDependencies(instance.id, project, version)

@@ -115,7 +115,7 @@ function onFiltersModalHide() {
 		/>
 		<slot name="prepend" />
 		<BrowseSidebar
-			v-if="flags.sidebarRedesign"
+			v-if="flags.filterSidebarRedesign"
 			ref="filtersList"
 			:locked-by="lockedBy"
 			variant="cards"
@@ -139,7 +139,7 @@ function onFiltersModalHide() {
 		max-content-height="none"
 		width="30rem"
 	>
-		<BrowseSidebar v-if="flags.sidebarRedesign" :locked-by="lockedBy" variant="flat" />
+		<BrowseSidebar v-if="flags.filterSidebarRedesign" :locked-by="lockedBy" variant="flat" />
 		<LegacyBrowseSidebar v-else layout="flat" />
 		<template #actions>
 			<div class="flex gap-2">

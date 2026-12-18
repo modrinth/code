@@ -377,7 +377,7 @@ const projectBreadcrumbTo = computed(() => {
 })
 const queryClient = useQueryClient()
 const appSettings = useAppSettings()
-const sidebarRedesign = computed(() => appSettings.getFeatureFlag('sidebar_redesign'))
+const sidebarRedesign = computed(() => appSettings.getFeatureFlag('project_sidebar_redesign'))
 const sidebarVariant = computed(() => (sidebarRedesign.value ? 'browse' : 'legacy'))
 const sidebarSectionClass = computed(() =>
 	sidebarRedesign.value ? 'project-sidebar-section' : 'project-sidebar-section-legacy',

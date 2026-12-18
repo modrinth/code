@@ -100,6 +100,7 @@ const messages = friendProfileCardMessages
 				<IconButton
 					v-tooltip="formatMessage(friendActionMessages.ignoreRequest)"
 					:label="formatMessage(friendActionMessages.ignoreRequest)"
+					type="outlined"
 					@click="emit('remove')"
 				>
 					<XIcon />
@@ -120,6 +121,7 @@ const messages = friendProfileCardMessages
 				v-else
 				v-tooltip="formatMessage(friendActionMessages.cancelRequest)"
 				:label="formatMessage(friendActionMessages.cancelRequest)"
+				type="outlined"
 				@click="emit('remove')"
 			>
 				<XIcon />

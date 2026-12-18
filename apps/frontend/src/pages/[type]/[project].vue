@@ -738,7 +738,7 @@ watch(() => route.query.dep, absorbDepQuery, { immediate: true })
 
 const tags = useGeneratedState()
 const flags = useFeatureFlags()
-const sidebarVariant = computed(() => (flags.value.sidebarRedesign ? 'browse' : 'legacy'))
+const sidebarVariant = computed(() => (flags.value.projectSidebarRedesign ? 'browse' : 'legacy'))
 const cosmetics = useCosmetics()
 const formatRelativeTime = useRelativeTime()
 

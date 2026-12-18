@@ -34,6 +34,7 @@ const CARD_CLASS = 'card-surface flex flex-col py-2'
 const ADVANCED_FILTER_ID = 'advanced'
 const COUNT_BADGE_CLASS = '!px-1.5 !py-0.5 !text-xs font-semibold tabular-nums'
 const GAME_VERSION_FILTER_ID = 'game_version'
+const CATEGORY_ICON_CLASS = 'hidden @[20rem]:block'
 
 type SidebarGroup = { key: string; lead: boolean; sections: BrowseFilterSection[] }
 
@@ -211,6 +212,11 @@ function optionIconColor(type: FilterType, option: FilterOption) {
 	return isLoaderFilterType(type) ? `var(--color-platform-${option.id})` : undefined
 }
 
+/** Category icons only fit on the wider (large ad) sidebar, so they're hidden below 20rem. */
+function optionIconClass(type: FilterType) {
+	return isCategoryFilterType(type) ? CATEGORY_ICON_CLASS : undefined
+}
+
 function chipState(type: FilterType, option: FilterOption) {
 	const state = filters.optionState(type, option)
 	return state === 'locked' ? 'included' : state
@@ -239,7 +245,7 @@ function revealOpenedAdvanced(event: TransitionEvent) {
 </script>
 
 <template>
-	<div :class="cards ? 'flex flex-col gap-3' : 'flex flex-col pb-2 pt-1'">
+	<div class="@container" :class="cards ? 'flex flex-col gap-3' : 'flex flex-col pb-2 pt-1'">
 		<template v-for="(group, groupIndex) in groups" :key="group.key">
 			<div v-if="!cards && groupIndex > 0" class="mx-4 my-2 border-0 border-t border-surface-5" />
 			<div :class="cards ? CARD_CLASS : 'contents'">
@@ -446,8 +452,9 @@ function revealOpenedAdvanced(event: TransitionEvent) {
 									v-for="option in pinnedOptions(section.type)"
 									:key="option.id"
 									:label="filterOptionLabel(option)"
-									:icon="isCategoryFilterType(section.type) ? undefined : filterOptionIcon(option)"
+									:icon="filterOptionIcon(option)"
 									:icon-color="optionIconColor(section.type, option)"
+									:icon-class="optionIconClass(section.type)"
 									:state="chipState(section.type, option)"
 									:excludable="section.type.supports.includes('exclude')"
 									@toggle="filters.toggleOption(section.type, option)"
@@ -458,10 +465,9 @@ function revealOpenedAdvanced(event: TransitionEvent) {
 										v-for="option in extraOptions(section.type)"
 										:key="option.id"
 										:label="filterOptionLabel(option)"
-										:icon="
-											isCategoryFilterType(section.type) ? undefined : filterOptionIcon(option)
-										"
+										:icon="filterOptionIcon(option)"
 										:icon-color="optionIconColor(section.type, option)"
+										:icon-class="optionIconClass(section.type)"
 										:state="chipState(section.type, option)"
 										:excludable="section.type.supports.includes('exclude')"
 										@toggle="filters.toggleOption(section.type, option)"

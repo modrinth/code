@@ -96,10 +96,10 @@
 				/>
 				<BigOptionButton
 					:disabled="ctx.navigating.value"
-					:icon="UploadIcon"
-					:title="formatMessage(messages.uploadModpackTitle)"
-					:description="formatMessage(messages.uploadModpackDescription)"
-					@click="triggerFileInput"
+					:icon="BoxesIcon"
+					:title="formatMessage(messages.customSetupTitle)"
+					:description="formatMessage(messages.customSetupDescription)"
+					@click="setSetupType('custom')"
 				/>
 				<BigOptionButton
 					v-if="ctx.flowType === 'server-onboarding' || ctx.flowType === 'reset-server'"
@@ -112,10 +112,10 @@
 				/>
 				<BigOptionButton
 					:disabled="ctx.navigating.value"
-					:icon="BoxesIcon"
-					:title="formatMessage(messages.customSetupTitle)"
-					:description="formatMessage(messages.customSetupDescription)"
-					@click="setSetupType('custom')"
+					:icon="UploadIcon"
+					:title="formatMessage(messages.uploadModpackTitle)"
+					:description="formatMessage(messages.uploadModpackDescription)"
+					@click="triggerFileInput"
 				/>
 				<BigOptionButton
 					:disabled="ctx.navigating.value"

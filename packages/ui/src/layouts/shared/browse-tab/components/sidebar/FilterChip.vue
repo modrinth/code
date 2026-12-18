@@ -12,6 +12,7 @@ const props = defineProps<{
 	excludable?: boolean
 	icon?: Component
 	iconColor?: string
+	iconClass?: string
 }>()
 
 const emit = defineEmits<{
@@ -81,7 +82,7 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 				:is="icon"
 				v-if="icon"
 				class="size-4 shrink-0"
-				:class="!iconColor && 'text-secondary'"
+				:class="[!iconColor && 'text-secondary', iconClass]"
 				:style="iconColor ? { color: iconColor } : undefined"
 				aria-hidden="true"
 			/>
@@ -109,7 +110,10 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 			:is="leadingIcon"
 			v-if="leadingIcon"
 			class="size-4 shrink-0"
-			:class="!included && !excluded && !iconColor && 'text-secondary'"
+			:class="[
+				!included && !excluded && !iconColor && 'text-secondary',
+				leadingIcon === icon && iconClass,
+			]"
 			:style="!included && !excluded && iconColor ? { color: iconColor } : undefined"
 			v-bind="included ? { 'stroke-width': 3 } : {}"
 			aria-hidden="true"

@@ -67,7 +67,7 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 		<BrowsePageLayout dense sidebar-to="#sidebar-teleport-target">
 			<template v-if="active" #sidebar>
 				<BrowseSidebar
-					v-if="appSettings.getFeatureFlag('sidebar_redesign')"
+					v-if="appSettings.getFeatureFlag('filter_sidebar_redesign')"
 					:locked-by="target?.name"
 				/>
 				<LegacyBrowseSidebar v-else layout="app" />

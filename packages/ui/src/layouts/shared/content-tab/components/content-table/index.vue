@@ -79,7 +79,7 @@ const messages = defineMessages({
 	enabledForDescription: {
 		id: 'content.enabled-for.description',
 		defaultMessage:
-			'Choose where this content is enabled. Use the Actions toggle to enable or disable it entirely.',
+			'Choose where this content goes. Installed on your server, or included in the instance players download.',
 	},
 })
 
