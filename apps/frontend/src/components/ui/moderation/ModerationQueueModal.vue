@@ -115,7 +115,21 @@
 			:disabled="busy"
 			class="m-0 min-w-0 border-0 p-0"
 		>
-			<ModerationProjectIdsInput ref="idInput" :skip-processed-ids="skipProcessedIds" />
+			<ModerationProjectIdsInput
+				v-model="projectIds"
+				v-model:input="projectIdsInput"
+				:disabled="busy"
+				preview-description="Preview the IDs that will be moderated."
+			>
+				<template #footer>
+					<div class="flex items-center gap-2 px-3">
+						<Checkbox :id="skipProcessedIdsId" v-model="skipProcessedIdsDraft" />
+						<label class="text-xs text-secondary" :for="skipProcessedIdsId">
+							Skip IDs that have already been processed
+						</label>
+					</div>
+				</template>
+			</ModerationProjectIdsInput>
 			<Checkbox v-model="temporary" label="Temporary queue" />
 		</fieldset>
 
@@ -145,17 +159,13 @@
 				</div>
 			</div>
 			<div v-else class="flex items-center justify-end gap-2">
-				<Button
-					type="outlined"
-					:disabled="busy || !idInput?.projectIds.length"
-					@click="viewProjects"
-				>
+				<Button type="outlined" :disabled="busy || !projectIds.length" @click="viewProjects">
 					View table
 				</Button>
 				<Button
 					type="colored"
 					color="brand"
-					:disabled="busy || !idInput?.projectIds.length"
+					:disabled="busy || !projectIds.length"
 					@click="startIds"
 				>
 					{{ busy ? 'Preparing queue…' : 'Start queue' }}
@@ -221,7 +231,10 @@ const tabs = [
 	{ value: 'filters', label: 'By filters' },
 	{ value: 'ids', label: 'By project IDs' },
 ]
-const idInput = useTemplateRef<InstanceType<typeof ModerationProjectIdsInput>>('idInput')
+const projectIds = ref<string[]>([])
+const projectIdsInput = ref('')
+const skipProcessedIdsDraft = ref(props.skipProcessedIds)
+const skipProcessedIdsId = useId()
 const filtersVisible = computed(() => open.value && mode.value === 'filters')
 const draft = ref(defaultModerationQueueFilters())
 const sortOptions = computed(() => queueSortOptions(props.queue))
@@ -315,14 +328,14 @@ function toggleProjectType(type: string) {
 }
 
 function viewProjects() {
-	if (!idInput.value?.projectIds.length) return
-	emit('viewProjects', idInput.value.projectIds)
+	if (!projectIds.value.length) return
+	emit('viewProjects', projectIds.value)
 	modal.value?.hide()
 }
 
 function startIds() {
-	if (idInput.value?.projectIds.length) {
-		emit('startIds', idInput.value.projectIds, idInput.value.skipProcessedIds, temporary.value)
+	if (projectIds.value.length) {
+		emit('startIds', projectIds.value, skipProcessedIdsDraft.value, temporary.value)
 	}
 }
 
@@ -330,6 +343,8 @@ function show() {
 	mode.value = 'filters'
 	draftSort.value = props.sort
 	temporary.value = false
+	projectIdsInput.value = ''
+	skipProcessedIdsDraft.value = props.skipProcessedIds
 	draft.value = {
 		...props.filters,
 		project_types: [...props.filters.project_types],

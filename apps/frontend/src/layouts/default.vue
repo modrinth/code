@@ -414,6 +414,14 @@
 							tone: 'orange',
 						},
 						{
+							id: 'flag-rules',
+							label: 'Flag rules',
+							icon: TagCategoryFlagIcon,
+							type: 'link',
+							to: '/moderation/project-flag',
+							tone: 'orange',
+						},
+						{
 							id: 'copyright-archives',
 							label: 'Copyright archives',
 							icon: FileSearchCornerIcon,
@@ -848,6 +856,7 @@ import {
 	ServerStackIcon,
 	SettingsIcon,
 	SunIcon,
+	TagCategoryFlagIcon,
 	ToggleRightIcon,
 	TransferIcon,
 	UserIcon,
