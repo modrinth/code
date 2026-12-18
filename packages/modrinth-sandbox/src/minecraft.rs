@@ -421,9 +421,10 @@ pub async fn setup_minecraft_command(
         args.extend(child.get_jvm_arguments().into_iter().map(Into::into));
     }
 
-    // Disable shared memory hsperfdata by default, it's broken on macOS since the global temp
-    // folder isn't writeable. We could also disable UsePerfData by default, but this is left
-    // as an option for the user. Disabling shared memory is sufficient for the sandbox
+    // Disable shared memory hsperfdata by default. The hsperfdata file is used by external
+    // applications to access the perf data of the program. Under sandboxing, the temp
+    // directory is changed so these external applications won't be able to find the
+    // hsperfdata file anyways.
     if !args.contains(&"-XX:-UsePerfData".into())
         && !args.contains(&"-XX:+PerfDisableSharedMem".into())
         && !args.contains(&"-XX:-PerfDisableSharedMem".into())
