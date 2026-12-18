@@ -226,7 +226,8 @@ pub async fn project_create(
 								game_versions: v.game_versions,
 								environment: Some(v.environment.unwrap_or_else(|| super::version_creation::environment_from_sides(client_side, server_side))),
 								mrpack_loaders: if project_type == "modpack" {
-									super::version_creation::parse_mrpack_loaders(&v.loaders)?
+									super::version_creation::parse_mrpack_loaders(&v.loaders)
+										.map_err(|error| CreateError::InvalidLoader(error.to_string()))?
 								} else { Vec::new() },
 							};
 

@@ -2552,6 +2552,15 @@
   "installation-settings.verifying": {
     "defaultMessage": "Verifying..."
   },
+  "instance-icon-picker.customize": {
+    "defaultMessage": "Customize"
+  },
+  "instance-icon-picker.randomize": {
+    "defaultMessage": "Randomize"
+  },
+  "instance-icon-picker.upload": {
+    "defaultMessage": "Upload"
+  },
   "instance.confirm-reinstall.admonition-body": {
     "defaultMessage": "Reinstalling will reset all installed or modified content to what is provided by the modpack, removing any mods or content you have added on top of the original installation."
   },

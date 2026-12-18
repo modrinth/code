@@ -2462,9 +2462,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "בחירת סמל"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "סמל"
-  },
   "instance.settings.tabs.general.name": {
     "message": "שם"
   },

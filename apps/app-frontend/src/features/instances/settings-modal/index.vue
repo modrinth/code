@@ -246,6 +246,9 @@ defineExpose({ show, hide })
 		:tabs="tabs"
 		:header="formatMessage(commonMessages.settingsLabel)"
 		:on-after-hide="handleAfterHide"
+		width="1080px"
+		max-width="1080px"
+		height="min(800px, calc(100dvh - 6rem))"
 	>
 		<template #breadcrumb>
 			<Avatar

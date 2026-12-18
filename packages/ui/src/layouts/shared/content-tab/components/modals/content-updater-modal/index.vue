@@ -1,16 +1,12 @@
 <template>
-	<NewModal
-		ref="modal"
-		:max-width="'min(928px, calc(95vw - 10rem))'"
-		:width="'min(928px, calc(95vw - 10rem))'"
-		:on-hide="handleModalHide"
-		no-padding
-	>
+	<NewModal ref="modal" max-width="928px" width="928px" :on-hide="handleModalHide" no-padding>
 		<template #title>
 			<Avatar v-if="projectIconUrl" :src="projectIconUrl" size="3rem" :tint-by="projectName" />
 			<span class="text-lg font-extrabold text-contrast">{{ header ?? defaultHeader }}</span>
 		</template>
-		<div class="flex h-[min(550px,calc(95vh-10rem))] border-transparent border border-b-surface-4">
+		<div
+			class="flex h-[min(550px,calc(100dvh-17rem))] border-transparent border border-b-surface-4"
+		>
 			<div class="w-[300px] flex flex-col relative bg-surface-3">
 				<div class="p-4 pb-2">
 					<Input

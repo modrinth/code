@@ -223,7 +223,7 @@ defineExpose({ show, hide })
 		hide-header
 		no-padding
 		width="546px"
-		max-width="calc(100vw - 2rem)"
+		max-width="546px"
 		:aria-label="formatMessage(messages.title)"
 		:on-hide="onHide"
 		:disable-close="!!migrationUploadProgress"
