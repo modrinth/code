@@ -1,13 +1,14 @@
 use std::{sync::Arc, time::Duration};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 use serde::{Deserialize, Serialize};
 use temporalio_client::{
     WorkflowIdConflictPolicy, WorkflowIdReusePolicy, WorkflowStartOptions,
 };
+use temporalio_common::error::ApplicationFailure;
 use temporalio_macros::{activities, workflow, workflow_methods};
 use temporalio_sdk::{
-    ChildWorkflowOptions, WorkflowContext, WorkflowResult,
+    ChildWorkflowOptions, WorkflowContext, WorkflowResult, WorkflowTermination,
     activities::{ActivityContext, ActivityError},
 };
 use temporalio_workflow::ContinueAsNewOptions;
@@ -36,7 +37,21 @@ const CONCURRENCY: usize = 8;
 const LOAD_BATCH_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ApplyRunFailure {
+    pub project_id: ProjectId,
+    pub error: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplyRunInput {
+    pub id: DBProjectFlagRunId,
+    pub offset: i32,
+    #[serde(default)]
+    pub failed_projects: Vec<ApplyRunFailure>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ApplyBatchInput {
     pub id: DBProjectFlagRunId,
     pub offset: i32,
 }
@@ -57,7 +72,11 @@ pub async fn start(
         .client
         .start_workflow(
             ApplyProjectFlagRunWorkflow::run,
-            ApplyRunInput { id, offset: 0 },
+            ApplyRunInput {
+                id,
+                offset: 0,
+                failed_projects: Vec::new(),
+            },
             WorkflowStartOptions::new(PROJECT_FLAG_TASK_QUEUE, workflow_id(id))
                 .id_conflict_policy(WorkflowIdConflictPolicy::UseExisting)
                 .id_reuse_policy(WorkflowIdReusePolicy::AllowDuplicate)
@@ -88,7 +107,10 @@ impl ApplyProjectFlagRunWorkflow {
             let projects = ctx
                 .execute_activity(
                     ApplyRunActivities::load_batch,
-                    input.clone(),
+                    ApplyBatchInput {
+                        id: input.id,
+                        offset: input.offset,
+                    },
                     super::activity_options(
                         LOAD_BATCH_TIMEOUT,
                         super::ACTIVITY_HEARTBEAT_TIMEOUT,
@@ -97,7 +119,7 @@ impl ApplyProjectFlagRunWorkflow {
                 )
                 .await?;
             let Some(projects) = projects else {
-                return Ok(());
+                return finish(input.failed_projects, input.id);
             };
             for chunk in projects.chunks(CONCURRENCY) {
                 let results = {
@@ -109,8 +131,17 @@ impl ApplyProjectFlagRunWorkflow {
                     )
                     .await
                 };
-                for result in results {
-                    result?;
+                for (project_id, result) in chunk.iter().copied().zip(results) {
+                    match result {
+                        Ok(()) => {}
+                        Err(WorkflowTermination::Failed(failure)) => {
+                            input.failed_projects.push(ApplyRunFailure {
+                                project_id,
+                                error: failure.to_string(),
+                            });
+                        }
+                        Err(error) => return Err(error),
+                    }
                 }
             }
             input.offset += BATCH_SIZE;
@@ -118,6 +149,25 @@ impl ApplyProjectFlagRunWorkflow {
         ctx.continue_as_new(input, ContinueAsNewOptions::default())?;
         Ok(())
     }
+}
+
+fn finish(
+    failed_projects: Vec<ApplyRunFailure>,
+    run_id: DBProjectFlagRunId,
+) -> WorkflowResult<()> {
+    if failed_projects.is_empty() {
+        return Ok(());
+    }
+    let failures = failed_projects
+        .iter()
+        .map(|failure| format!("{}: {}", failure.project_id, failure.error))
+        .collect::<Vec<_>>()
+        .join("; ");
+    Err(ApplicationFailure::non_retryable(anyhow!(
+        "project flag run `{}` apply failed for projects: {failures}",
+        ProjectFlagRunId::from(run_id)
+    ))
+    .into())
 }
 
 async fn reconcile_project(
@@ -150,7 +200,7 @@ impl ApplyRunActivities {
     pub async fn load_batch(
         self: Arc<Self>,
         ctx: ActivityContext,
-        input: ApplyRunInput,
+        input: ApplyBatchInput,
     ) -> Result<Option<Vec<ProjectId>>, ActivityError> {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
