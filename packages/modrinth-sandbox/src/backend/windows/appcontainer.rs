@@ -151,8 +151,8 @@ fn spawn(
     mut command: SandboxCommand,
 ) -> Result<crate::SandboxChild> {
     let app_container_sid = create_app_container(
-        command.app_container_name.as_os_str(),
-        command.app_container_description.as_os_str(),
+        command.sandbox_name.as_os_str(),
+        command.sandbox_description.as_os_str(),
     )
     .context("creating app container profile")?;
     scopeguard::defer! {
@@ -332,7 +332,7 @@ fn spawn(
             .or_else(|| std::env::current_dir().ok())
             .and_then(|path| path.canonicalize().ok());
         let canonicalized_paths = path_set
-            .iter_both()
+            .iter_topmost_read_or_write()
             .filter_map(|path| path.canonicalize().ok())
             .collect::<Vec<_>>();
 
@@ -405,7 +405,7 @@ fn spawn(
     }
 
     let mut parents_to_add: HashSet<std::path::PathBuf> = HashSet::default();
-    for path in path_set.iter_both() {
+    for path in path_set.iter_topmost_read_or_write() {
         if is_named_pipe_path(path) {
             continue;
         }
@@ -694,7 +694,7 @@ fn spawn(
         || need_set_network_isolation_elevated
     {
         let mut arguments = Vec::<SandboxArg>::new();
-        arguments.push(command.app_container_name.clone());
+        arguments.push(command.sandbox_name.clone());
         arguments.push(if need_set_network_isolation_elevated {
             "true".into()
         } else {
@@ -769,7 +769,7 @@ fn spawn(
     };
     let drag_intercept = start_drag_intercept(
         &child,
-        &command.app_container_name.as_os_str().to_string_lossy(),
+        &command.sandbox_name.as_os_str().to_string_lossy(),
         handle.clone(),
     );
 
