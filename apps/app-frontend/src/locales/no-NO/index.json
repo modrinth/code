@@ -482,9 +482,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "Vis hudvelger i sidepanelet"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Vis fanen for verdener i instanser"
-  },
   "app.features-settings.sync-across-devices.description": {
     "message": "Bruk disse oppførselsinnstillingene overalt hvor du er logget in. La denne være av for å beholde separate innstillinger på denne enheten."
   },
