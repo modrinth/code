@@ -1,0 +1,320 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        WITH changes AS (\n            SELECT DISTINCT ON (h.project_id)\n                h.project_id AS id,\n                h.occurred_at AS changed_at,\n                h.done_by AS changed_by,\n                h.delta ->> 'from' AS from_outcome,\n                h.delta ->> 'to' AS to_outcome,\n                COALESCE(\n                    h.delta -> 'reason' ->> 'type',\n                    CASE WHEN h.done_by IS NULL THEN 'auto' ELSE 'by_user' END\n                ) AS change_source\n            FROM project_history h\n            WHERE h.delta ->> 'kind' = 'change_review_outcome'\n                AND h.occurred_at >= $1\n            ORDER BY h.project_id, h.occurred_at DESC, h.id DESC\n        ), candidates AS (\n            SELECT c.*, m.name, m.slug, m.summary, m.description, m.organization_id, m.team_id,\n                CASE WHEN jsonb_typeof(m.components -> 'minecraft_server') = 'object'\n                    THEN array_append(array_remove(COALESCE(t.types, ARRAY[]::text[]), 'modpack'), 'minecraft_java_server')\n                    ELSE COALESCE(t.types, ARRAY[]::text[]) END AS project_types\n            FROM changes c\n            INNER JOIN mods m ON m.id = c.id\n            LEFT JOIN LATERAL (\n                SELECT array_agg(DISTINCT pt.name::text) AS types\n                FROM versions v\n                JOIN loaders_versions lv ON lv.version_id = v.id\n                JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id\n                JOIN project_types pt ON pt.id = lpt.joining_project_type_id\n                WHERE v.mod_id = m.id AND v.status = ANY($4)\n            ) t ON true\n            WHERE ($2::text IS NULL OR c.change_source = $2)\n                AND ($7::text IS NULL OR c.to_outcome = $7)\n                AND ($9::text IS NULL\n                    OR ($9 = 'new' AND m.queued = m.initial_queued)\n                    OR ($9 = 'resubmission' AND m.queued > m.initial_queued))\n                AND (cardinality($10::text[]) = 0 OR EXISTS (\n                    SELECT 1 FROM project_flags f WHERE f.project_id = m.id\n                        AND (f.active OR (f.what->>'retain_when_resolved')::boolean = true)\n                        AND f.what->>'key' = ANY($10)\n                ))\n                AND (cardinality($14::bigint[]) = 0 OR c.changed_by = ANY($14))\n                AND (cardinality($16::text[]) = 0\n                    OR m.id = ANY($15::bigint[]) OR LOWER(m.slug) = ANY($16))\n                AND ($11::bool IS NULL OR EXISTS (\n                    SELECT 1 FROM delphi_tech_review_queue queued\n                    WHERE queued.project_id = m.id\n                ) = $11)\n        ), reviewers AS (\n            SELECT COALESCE(array_agg(DISTINCT changed_by), ARRAY[]::bigint[]) AS ids\n            FROM changes WHERE changed_by IS NOT NULL\n        ), filtered AS (\n            SELECT * FROM candidates c\n            WHERE (cardinality($12::text[]) = 0 OR c.project_types && $12)\n                AND ($13::text IS NULL\n                    OR c.name ILIKE '%' || $13 || '%'\n                    OR c.slug ILIKE '%' || $13 || '%'\n                    OR c.summary ILIKE '%' || $13 || '%'\n                    OR c.description ILIKE '%' || $13 || '%'\n                    OR EXISTS (\n                        SELECT 1 FROM organizations o\n                        WHERE o.id = c.organization_id AND o.name ILIKE '%' || $13 || '%'\n                    )\n                    OR (c.organization_id IS NULL AND (\n                        SELECT u.username\n                        FROM team_members tm JOIN users u ON u.id = tm.user_id\n                        WHERE tm.team_id = c.team_id AND tm.is_owner\n                        ORDER BY tm.ordering ASC LIMIT 1\n                    ) ILIKE '%' || $13 || '%')\n                    OR EXISTS (\n                        SELECT 1 FROM unnest(c.project_types) AS searched(project_type)\n                        WHERE searched.project_type ILIKE '%' || $13 || '%'\n                    ))\n        ), total AS (\n            SELECT count(*) AS total_count FROM filtered\n        ), page AS (\n            SELECT * FROM filtered\n            ORDER BY CASE WHEN $3 THEN changed_at END DESC,\n                CASE WHEN NOT $3 THEN changed_at END ASC, id ASC\n            LIMIT $5 OFFSET $6\n        ), cards AS (\n            SELECT m.id, m.slug, m.name, m.summary, m.icon_url, m.visibility, m.in_review,\n                m.review_outcome, m.queued, m.initial_queued, m.published, m.updated,\n                m.organization_id,\n                CASE WHEN jsonb_typeof(m.components -> 'minecraft_server') = 'object'\n                    THEN array_append(array_remove(COALESCE(t.types, ARRAY[]::text[]), 'modpack'), 'minecraft_java_server')\n                    ELSE COALESCE(t.types, ARRAY[]::text[]) END AS project_types,\n                o.name AS organization_name, o.icon_url AS organization_icon_url,\n                owner.user_id AS owner_id, owner.username AS owner_name, owner.avatar_url AS owner_icon_url,\n                (SELECT count(*) FROM versions v JOIN dependencies d ON d.dependent_id = v.id\n                    WHERE v.mod_id = p.id AND d.dependency_file_name IS NOT NULL) AS external_dependencies_count\n            FROM page p\n            INNER JOIN mods m ON m.id = p.id\n            LEFT JOIN LATERAL (\n                SELECT array_agg(DISTINCT pt.name::text) AS types\n                FROM versions v\n                JOIN loaders_versions lv ON lv.version_id = v.id\n                JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id\n                JOIN project_types pt ON pt.id = lpt.joining_project_type_id\n                WHERE v.mod_id = m.id AND v.status = ANY($4)\n            ) t ON true\n            LEFT JOIN organizations o ON o.id = m.organization_id\n            LEFT JOIN LATERAL (\n                SELECT tm.user_id, u.username, u.avatar_url\n                FROM team_members tm JOIN users u ON u.id = tm.user_id\n                WHERE tm.team_id = m.team_id AND tm.is_owner\n                ORDER BY tm.ordering ASC LIMIT 1\n            ) owner ON m.organization_id IS NULL\n            WHERE NOT $8\n        )\n        SELECT total.total_count AS \"total_count!\",\n                reviewers.ids AS \"reviewer_ids!\",\n                page.id AS \"id?\",\n                cards.slug AS \"slug?\",\n                cards.name AS \"name?\",\n                cards.summary AS \"summary?\",\n                cards.icon_url AS \"icon_url?\",\n                cards.visibility AS \"visibility?\",\n                cards.in_review AS \"in_review?\",\n                cards.review_outcome AS \"review_outcome?\",\n                cards.queued AS \"queued?\",\n                cards.initial_queued AS \"initial_queued?\",\n                cards.published AS \"published?\",\n                cards.updated AS \"updated?\",\n                cards.organization_id AS \"organization_id?\",\n                cards.organization_name AS \"organization_name?\",\n                cards.organization_icon_url AS \"organization_icon_url?\",\n                cards.owner_id AS \"owner_id?\",\n                cards.owner_name AS \"owner_name?\",\n                cards.owner_icon_url AS \"owner_icon_url?\",\n                cards.project_types AS \"project_types?: Vec<String>\",\n                cards.external_dependencies_count AS \"external_dependencies_count?\",\n                page.changed_at AS \"changed_at?\",\n                page.changed_by AS \"changed_by?\",\n                page.from_outcome AS \"from_outcome?\",\n                page.to_outcome AS \"to_outcome?\",\n                page.change_source AS \"change_source?\"\n        FROM total\n        CROSS JOIN reviewers\n        LEFT JOIN page ON true\n        LEFT JOIN cards ON cards.id = page.id\n        ORDER BY CASE WHEN $3 THEN page.changed_at END DESC,\n            CASE WHEN NOT $3 THEN page.changed_at END ASC, page.id ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "reviewer_ids!",
+        "type_info": "Int8Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_history",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "slug?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "name?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "summary?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "summary"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "icon_url?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "icon_url"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "visibility?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "visibility"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "in_review?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "in_review"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "review_outcome?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "review_outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "queued?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "queued"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "initial_queued?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "initial_queued"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "published?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "published"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "updated?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "updated"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "organization_id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "mods",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "organization_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "organizations",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "organization_icon_url?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "organizations",
+            "name": "icon_url"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "owner_id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "team_members",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "owner_name?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "owner_icon_url?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "avatar_url"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "project_types?: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "external_dependencies_count?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 22,
+        "name": "changed_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project_history",
+            "name": "occurred_at"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "changed_by?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project_history",
+            "name": "done_by"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "from_outcome?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 25,
+        "name": "to_outcome?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 26,
+        "name": "change_source?",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Text",
+        "Bool",
+        "TextArray",
+        "Int8",
+        "Int8",
+        "Text",
+        "Bool",
+        "Text",
+        "TextArray",
+        "Bool",
+        "TextArray",
+        "Text",
+        "Int8Array",
+        "Int8Array",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      null,
+      null,
+      false,
+      true,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "5b84db8fc98ccc5f841f658fb32e46d9400cdb71619dae6f49016b5d5695d4f3"
+}

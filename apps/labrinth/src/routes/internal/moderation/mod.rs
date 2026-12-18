@@ -18,9 +18,11 @@ use crate::routes::v3::organizations::OrganizationIds;
 use crate::routes::v3::users::UserIds;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::workflow::project_flag::approve::ScheduledOutcome;
 use crate::{auth::get_user_from_bearer_token, models::pats::Scopes};
 use actix_web::{HttpRequest, delete, get, post, web};
 use anyhow::anyhow;
+use ariadne::ids::base62_impl::parse_base62;
 use ariadne::ids::{UserId, random_base62};
 use chrono::{DateTime, Utc};
 use futures_util::future::try_join_all;
@@ -264,27 +266,19 @@ impl TechReviewFilter {
 #[serde(transparent)]
 pub struct ProjectType(pub String);
 
-#[derive(
-    Clone, Copy, Debug, Default, Deserialize, Serialize, utoipa::ToSchema,
-)]
-#[serde(rename_all = "snake_case")]
+/// Which moderation queue to query.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum QueueKind {
+    /// Every project in review.
     #[default]
     InReview,
-    ScheduledForApproval,
-    ScheduledForWithholding,
-    ScheduledForRejection,
-}
-
-impl QueueKind {
-    pub fn scheduled_outcome(self) -> Option<&'static str> {
-        match self {
-            Self::InReview => None,
-            Self::ScheduledForApproval => Some("approved"),
-            Self::ScheduledForWithholding => Some("withheld"),
-            Self::ScheduledForRejection => Some("rejected"),
-        }
-    }
+    /// Projects in review whose current review has a scheduled outcome.
+    Scheduled {
+        /// Scheduled outcomes to include; empty includes every outcome.
+        #[serde(default)]
+        outcomes: Vec<ScheduledOutcome>,
+    },
 }
 
 #[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
@@ -307,19 +301,56 @@ pub enum SubmissionKind {
 )]
 #[serde(rename_all = "snake_case")]
 pub enum QueueOrder {
-    #[default]
     OldestFirst,
-    OldestInitial,
+    #[default]
     NewestFirst,
 }
 
-impl QueueOrder {
-    pub fn as_str(self) -> &'static str {
+/// Sort order for the moderation queue. Ties fall back to queued time, then project ID.
+#[derive(
+    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueSort {
+    /// Oldest submission first.
+    QueuedAsc,
+    /// Newest submission first.
+    QueuedDesc,
+    /// Oldest first submission first.
+    FirstSubmittedAsc,
+    /// Newest first submission first.
+    FirstSubmittedDesc,
+    /// Scheduled outcome due soonest first. Only for the scheduled queue.
+    ScheduledForAsc,
+    /// Scheduled outcome due latest first. Only for the scheduled queue.
+    ScheduledForDesc,
+    /// Fewest flags first.
+    FlagsAsc,
+    /// Most flags first.
+    FlagsDesc,
+}
+
+impl QueueSort {
+    /// The value the queue is sorted by.
+    pub fn key(self) -> &'static str {
         match self {
-            Self::OldestFirst => "oldest_first",
-            Self::OldestInitial => "oldest_initial",
-            Self::NewestFirst => "newest_first",
+            Self::QueuedAsc | Self::QueuedDesc => "queued",
+            Self::FirstSubmittedAsc | Self::FirstSubmittedDesc => {
+                "first_submitted"
+            }
+            Self::ScheduledForAsc | Self::ScheduledForDesc => "scheduled_for",
+            Self::FlagsAsc | Self::FlagsDesc => "flags",
         }
+    }
+
+    pub fn descending(self) -> bool {
+        matches!(
+            self,
+            Self::QueuedDesc
+                | Self::FirstSubmittedDesc
+                | Self::ScheduledForDesc
+                | Self::FlagsDesc
+        )
     }
 }
 
@@ -339,14 +370,26 @@ pub struct ModerationProjectsQuery {
     pub outcome: Option<ReviewOutcome>,
     /// Only include changes at or after this time. Only used by recently changed. Defaults to 3 days ago.
     pub changed_since: Option<DateTime<Utc>>,
+    /// Only include changes made by these moderators; empty includes every change.
+    /// Only used by recently changed.
+    pub changed_by: Vec<UserId>,
+    /// Only include these projects. Each entry may be a project ID or slug, as with
+    /// `GET /v3/projects?ids=`; empty includes every project.
+    pub project_ids: Vec<String>,
     /// Queue to query. Only used by the queue endpoint.
-    pub queue_kind: QueueKind,
+    pub queue: QueueKind,
+    /// Text to search for in the project's name, slug, summary, description, owner,
+    /// organization or project types.
+    pub query: Option<String>,
     pub project_types: Vec<ProjectType>,
     pub submission_kind: Option<SubmissionKind>,
     pub project_flags: Vec<String>,
     pub tech_review: TechReviewFilter,
-    /// Sort order. Defaults to oldest first for the queue and newest first for recently changed.
-    pub order: Option<QueueOrder>,
+    /// Sort order by change time. Only used by recently changed. Defaults to newest first.
+    pub order: QueueOrder,
+    /// Sort order. Only used by the queue endpoint. Defaults to `scheduled_for_asc` for the
+    /// scheduled queue and `queued_asc` otherwise.
+    pub sort: Option<QueueSort>,
     /// Number of projects to return; defaults to 100. Zero returns every matching project.
     #[serde(default = "default_count")]
     pub limit: u16,
@@ -362,12 +405,16 @@ impl Default for ModerationProjectsQuery {
             source: None,
             outcome: None,
             changed_since: None,
-            queue_kind: QueueKind::default(),
+            changed_by: Vec::new(),
+            project_ids: Vec::new(),
+            queue: QueueKind::default(),
+            query: None,
             project_types: Vec::new(),
             submission_kind: None,
             project_flags: Vec::new(),
             tech_review: TechReviewFilter::default(),
-            order: None,
+            order: QueueOrder::default(),
+            sort: None,
             limit: default_count(),
             offset: 0,
             only_ids: false,
@@ -1377,6 +1424,22 @@ fn row_to_queue_project(
         ownership,
         external_dependencies_count: external_dependencies_count.unwrap_or(0),
     }))
+}
+
+/// Splits a project filter into the IDs it could name and the lowercased slugs, as
+/// project lookups do, since each entry may be either.
+fn project_filter(projects: &[String]) -> (Vec<i64>, Vec<String>) {
+    let projects = projects
+        .iter()
+        .map(|project| project.trim())
+        .filter(|project| !project.is_empty());
+    let ids = projects
+        .clone()
+        .filter_map(|project| parse_base62(project).ok())
+        .map(|id| id as i64)
+        .collect();
+    let slugs = projects.map(str::to_lowercase).collect();
+    (ids, slugs)
 }
 
 fn normalize_optional_string(value: Option<&str>) -> Option<&str> {

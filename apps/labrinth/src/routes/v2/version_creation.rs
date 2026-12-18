@@ -220,7 +220,11 @@ pub async fn version_create(
                     game_versions: legacy_create.game_versions,
                     environment: Some(environment),
                     mrpack_loaders: if project_type == Some("modpack") {
-                        parse_mrpack_loaders(&legacy_create.loaders)?
+                        parse_mrpack_loaders(&legacy_create.loaders).map_err(
+                            |error| {
+                                CreateError::InvalidLoader(error.to_string())
+                            },
+                        )?
                     } else {
                         Vec::new()
                     },

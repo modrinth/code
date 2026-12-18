@@ -131,7 +131,11 @@
 </template>
 
 <script setup lang="ts">
-import type { EvalProjectFlagRuleRequest, ProjectFlagRuleParams } from '@modrinth/api-client'
+import type {
+	EvalProjectFlagRuleRequest,
+	ProjectFlagRuleParams,
+	ProjectFlagRuleRef,
+} from '@modrinth/api-client'
 import { BrushCleaningIcon, PlayIcon, SquareTextIcon } from '@modrinth/assets'
 import {
 	Avatar,
@@ -169,6 +173,7 @@ const props = defineProps<{
 	hasUnsavedModules: boolean
 	canTest: boolean
 	disabled: boolean
+	rule?: ProjectFlagRuleRef
 }>()
 const projectLists = useTestProjectIds(props.initialProjectId)
 const { busy: listsBusy, loadError: listsError, selectedListName, projectIds } = projectLists
@@ -310,7 +315,7 @@ const runDisabledReason = computed(() => {
 
 function evaluate() {
 	if (runDisabledReason.value) return
-	run({ project_ids: [...projectIds.value], params: props.params })
+	run({ project_ids: [...projectIds.value], params: props.params, rule: props.rule })
 }
 
 defineExpose({ evaluate })

@@ -5,6 +5,7 @@ use ariadne::ids::random_base62;
 use chrono::{DateTime, Utc};
 
 use crate::database::{PgPool, ReadOnlyPgPool};
+use crate::models::ids::ProjectFlagRuleId;
 use crate::models::projects::ReviewOutcome;
 use crate::models::thread_issues::NewThreadIssue;
 use crate::routes::internal::moderation::TechReviewFilter;
@@ -525,9 +526,20 @@ impl FlagOutcome {
     }
 }
 
+#[derive(
+    Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema,
+)]
+pub struct ProjectFlagRuleRef {
+    pub id: ProjectFlagRuleId,
+    pub name: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 pub struct ProjectFlag {
     pub key: String,
+    /// Rule that produced this flag, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rule: Option<ProjectFlagRuleRef>,
     #[serde(default)]
     pub reason: Option<String>,
     #[serde(default)]

@@ -196,6 +196,7 @@
 								'--tester-height': testerHeight === null ? undefined : `${testerHeight}px`,
 							}"
 							:params="params"
+							:rule="{ id: rule.id, name: name || rule.name }"
 							:initial-project-id="initialProjectId"
 							:disabled="isSaving"
 							:has-unsaved-modules="Boolean(moduleEditor?.isDirty)"

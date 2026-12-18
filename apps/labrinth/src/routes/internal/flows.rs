@@ -2807,7 +2807,7 @@ pub async fn login_2fa(
         .auth_context("finding login flow")?;
 
     if let DBFlow::Login2FA { user_id } = flow {
-        if two_factor_attempts_exceeded(&login.flow, &redis)
+        if two_factor_attempts_exceeded(&format!("login-{}", user_id.0), &redis)
             .await
             .internal_context("counting 2FA login attempts")?
         {
