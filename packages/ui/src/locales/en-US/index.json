@@ -1878,7 +1878,7 @@
     "defaultMessage": "modpack from URL"
   },
   "files.operations.starting-extraction": {
-    "defaultMessage": "Starting extraction…"
+    "defaultMessage": "Starting extraction..."
   },
   "files.rename-modal.header": {
     "defaultMessage": "Rename {name}"
