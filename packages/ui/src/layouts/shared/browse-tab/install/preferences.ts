@@ -180,7 +180,7 @@ export function getLatestMatchingInstallVersion(
 	updateChannel: UpdateChannelPolicy = 'alpha',
 ) {
 	return newestVersionForChannel(
-		versions.filter((version) => versionMatchesPreferences(version, preferences)),
+		versions.filter((version) => versionMatchesInstallPreferences(version, preferences)),
 		updateChannel,
 	)
 }
@@ -215,7 +215,7 @@ function hasPreferences(preferences: BrowseInstallPreferences) {
 	return !!preferences.gameVersions?.length || !!preferences.loaders?.length
 }
 
-function versionMatchesPreferences(
+export function versionMatchesInstallPreferences(
 	version: Labrinth.Versions.v2.Version,
 	preferences: BrowseInstallPreferences,
 ) {

@@ -29,6 +29,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref } from 'vue'
 
+import { quickplayMessages } from '@/features/instances/pages/quickplay-page/messages'
 import { refreshServerData, refreshServers, type ServerData } from '@/features/servers/server-pings'
 import { getWorldDisplayName, worldNameMatchesQuery } from '@/features/worlds/world-utils'
 import { remove_synced_server, type SyncedServer, update_synced_server } from '@/helpers/instance'
@@ -52,10 +53,6 @@ const messages = defineMessages({
 	serverEditorTitle: {
 		id: 'app.settings.synced-options.multiplayer-servers.editor-title',
 		defaultMessage: 'Edit synced servers',
-	},
-	editServerTitle: {
-		id: 'instance.edit-server.title',
-		defaultMessage: 'Edit server',
 	},
 	serverName: {
 		id: 'app.settings.synced-options.multiplayer-servers.name',
@@ -432,7 +429,7 @@ defineExpose({ show })
 
 	<NewModal
 		ref="editServerModal"
-		:header="formatMessage(messages.editServerTitle)"
+		:header="formatMessage(quickplayMessages.editServer)"
 		:disable-close="saveMutation.isPending.value"
 		max-width="500px"
 		width="500px"

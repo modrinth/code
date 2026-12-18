@@ -275,9 +275,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Pangalan ng modpack"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Numero ng bersiyon"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -455,23 +452,8 @@
   "friends.action.add-friend": {
     "message": "Magdagdag ng kaibigan"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count, plural, one {{count}} other {{count} na}} hiling na makipagkaibigan"
-  },
-  "friends.add-friend.submit": {
-    "message": "Magpadala ng hiling na makipagkaibigan"
-  },
   "friends.add-friend.title": {
     "message": "Pagdaragdag ng kaibigan"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Maaaraing hindi pareho sa kanilang pangalan sa Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Ilagay ang username sa Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Ano ang pangalan ng iyong kaibigan sa Modrinth?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Magdagdag ng mga kaibigan</link> upang makita ang kanilang nilalaro!"
@@ -508,9 +490,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Hanapin ang mga kaibigan..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Mag-sign in sa Modrinth account</link> upang maidagdag ang mga kaibigan at malaman ang kanilang nilalaro!"

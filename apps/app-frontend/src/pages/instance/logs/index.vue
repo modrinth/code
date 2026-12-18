@@ -1,6 +1,6 @@
 <template>
-	<div class="flex flex-col gap-4 h-full">
-		<ConsolePageLayout />
+	<div class="flex flex-1 flex-col gap-4">
+		<ConsolePageLayout min-log-height="550px" />
 	</div>
 </template>
 

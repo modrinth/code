@@ -6,6 +6,7 @@ import { instanceKeys } from '@/features/instances/queries'
 import { worldKeys } from '@/features/worlds/queries'
 import { sortWorlds } from '@/features/worlds/world-utils'
 import { set_synced_option } from '@/helpers/instance'
+import { syncedOptionsKeys } from '@/helpers/synced-options'
 import {
 	addServerToInstance,
 	deleteWorld,
@@ -50,11 +51,22 @@ function nextServerIndex(worlds: World[]) {
 export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 	const queryClient = useQueryClient()
 	const { handleError } = injectNotificationManager()
+	const targetInstanceIds = new WeakMap<object, string>()
+
+	function bindTarget(values: object) {
+		targetInstanceIds.set(values, instanceId.value)
+	}
+
+	function targetOf(values: object) {
+		return targetInstanceIds.get(values) ?? instanceId.value
+	}
 
 	async function applyOptimistic(
+		values: object,
 		update?: (worlds: World[]) => World[],
 	): Promise<WorldsMutationContext> {
-		const key = worldKeys.instance(instanceId.value)
+		bindTarget(values)
+		const key = worldKeys.instance(targetOf(values))
 		await queryClient.cancelQueries({ queryKey: key })
 		const previous = queryClient.getQueryData<World[]>(key)
 		if (previous && update) {
@@ -71,17 +83,16 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 	}
 
 	function invalidateWorlds(context: WorldsMutationContext | undefined) {
-		return queryClient.invalidateQueries({
-			queryKey: context?.key ?? worldKeys.instance(instanceId.value),
-		})
+		if (!context) return
+		return queryClient.invalidateQueries({ queryKey: context.key })
 	}
 
 	const addServerMutation = useMutation({
 		networkMode: 'always',
-		mutationFn: ({ name, address, packStatus }: AddServerValues) =>
-			addServerToInstance(instanceId.value, name, address, packStatus),
+		mutationFn: (values: AddServerValues) =>
+			addServerToInstance(targetOf(values), values.name, values.address, values.packStatus),
 		onMutate: (values) =>
-			applyOptimistic((worlds) => [
+			applyOptimistic(values, (worlds) => [
 				...worlds,
 				{
 					type: 'server',
@@ -98,14 +109,17 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 
 	const editServerMutation = useMutation({
 		networkMode: 'always',
-		mutationFn: async ({ server, name, address, packStatus, displayStatus }: EditServerValues) => {
-			await editServerInInstance(instanceId.value, server.index, name, address, packStatus)
+		mutationFn: async (values: EditServerValues) => {
+			const { server, name, address, packStatus, displayStatus } = values
+			const id = targetOf(values)
+			await editServerInInstance(id, server.index, name, address, packStatus)
 			if (displayStatus !== server.display_status) {
-				await setWorldDisplayStatus(instanceId.value, 'server', address, displayStatus)
+				await setWorldDisplayStatus(id, 'server', address, displayStatus)
 			}
 		},
-		onMutate: ({ server, name, address, packStatus, displayStatus }) =>
-			applyOptimistic((worlds) =>
+		onMutate: (values) => {
+			const { server, name, address, packStatus, displayStatus } = values
+			return applyOptimistic(values, (worlds) =>
 				worlds.map((world) =>
 					isServerAt(world, server.index)
 						? {
@@ -117,28 +131,26 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 							}
 						: world,
 				),
-			),
+			)
+		},
 		onError: (error, _values, context) => rollback(error, context),
 		onSettled: (_data, _error, _values, context) => invalidateWorlds(context),
 	})
 
 	const editWorldMutation = useMutation({
 		networkMode: 'always',
-		mutationFn: async ({
-			path,
-			name,
-			removeIcon,
-			displayStatus,
-			previousDisplayStatus,
-		}: EditWorldValues) => {
-			await renameWorld(instanceId.value, path, name)
-			if (removeIcon) await resetWorldIcon(instanceId.value, path)
+		mutationFn: async (values: EditWorldValues) => {
+			const { path, name, removeIcon, displayStatus, previousDisplayStatus } = values
+			const id = targetOf(values)
+			await renameWorld(id, path, name)
+			if (removeIcon) await resetWorldIcon(id, path)
 			if (displayStatus !== previousDisplayStatus) {
-				await setWorldDisplayStatus(instanceId.value, 'singleplayer', path, displayStatus)
+				await setWorldDisplayStatus(id, 'singleplayer', path, displayStatus)
 			}
 		},
-		onMutate: ({ path, name, removeIcon, displayStatus }) =>
-			applyOptimistic((worlds) =>
+		onMutate: (values) => {
+			const { path, name, removeIcon, displayStatus } = values
+			return applyOptimistic(values, (worlds) =>
 				worlds.map((world) =>
 					isWorldAt(world, path)
 						? {
@@ -149,15 +161,17 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 							}
 						: world,
 				),
-			),
+			)
+		},
 		onError: (error, _values, context) => rollback(error, context),
 		onSettled: (_data, _error, _values, context) => invalidateWorlds(context),
 	})
 
 	const removeWorldMutation = useMutation({
 		networkMode: 'always',
-		mutationFn: async ({ world, scope }: RemoveWorldValues) => {
-			const id = instanceId.value
+		mutationFn: async (values: RemoveWorldValues) => {
+			const { world, scope } = values
+			const id = targetOf(values)
 			if (world.type === 'singleplayer') {
 				await deleteWorld(id, world.path)
 				return
@@ -168,20 +182,22 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 			}
 			await removeServerFromInstance(id, world.index)
 		},
-		onMutate: ({ world }) =>
-			applyOptimistic((worlds) =>
+		onMutate: (values) =>
+			applyOptimistic(values, (worlds) =>
 				worlds.filter((existing) =>
-					world.type === 'server'
-						? !isServerAt(existing, world.index)
-						: !isWorldAt(existing, world.path),
+					values.world.type === 'server'
+						? !isServerAt(existing, values.world.index)
+						: !isWorldAt(existing, values.world.path),
 				),
 			),
 		onError: (error, _values, context) => rollback(error, context),
-		onSettled: async (_data, _error, { world }, context) => {
-			if (world.type === 'server') {
+		onSettled: async (_data, _error, values, context) => {
+			if (values.world.type === 'server') {
+				const id = targetOf(values)
 				await Promise.all([
-					queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-					queryClient.invalidateQueries({ queryKey: ['instance-synced-options'] }),
+					queryClient.invalidateQueries({ queryKey: instanceKeys.detail(id) }),
+					queryClient.invalidateQueries({ queryKey: instanceKeys.list() }),
+					queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instance(id) }),
 				])
 			}
 			await invalidateWorlds(context)
@@ -190,11 +206,12 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 
 	const desyncServerMutation = useMutation({
 		networkMode: 'always',
-		mutationFn: async ({ server, mode }: { server: ServerWorld; mode: DesyncServerMode }) => {
+		mutationFn: async (values: { server: ServerWorld; mode: DesyncServerMode }) => {
+			const { server, mode } = values
 			if (!server.server_id) throw new Error(`Server ${server.address} is not synced`)
-			await desyncServer(instanceId.value, server.server_id, mode)
+			await desyncServer(targetOf(values), server.server_id, mode)
 		},
-		onMutate: () => applyOptimistic(),
+		onMutate: (values) => applyOptimistic(values),
 		onError: (error, _values, context) => rollback(error, context),
 		onSettled: (_data, _error, _values, context) => invalidateWorlds(context),
 	})

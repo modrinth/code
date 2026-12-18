@@ -14,14 +14,15 @@ import { computed, ref } from 'vue'
 import { IconButton, TeleportOverflowMenu } from '#ui/components/base/buttons'
 import Toggle from '#ui/components/base/Toggle.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { contentTabMessages } from '#ui/layouts/shared/content-tab/messages'
 import { commonMessages } from '#ui/utils/common-messages'
 
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 import type { ContentTableAction } from './types'
 import { showsRemoveAction, showsToggleAction, showsVersionAction } from './use-table-layout'
 
 const props = defineProps<{
-	row: ContentCardTableItem
+	row: ContentTableItem
 	actions: Set<ContentTableAction>
 	title: string
 	disabled: boolean
@@ -42,15 +43,6 @@ const messages = defineMessages({
 		id: 'content.card.frozen',
 		defaultMessage: 'This project is locked to its current version until unfrozen.',
 	},
-	synced: {
-		id: 'content.card.synced',
-		defaultMessage: 'Synced across instances',
-	},
-	syncUpdatePending: {
-		id: 'content.card.sync-update-pending',
-		defaultMessage:
-			'Some synced copies are waiting for changes. An instance may be running, have a frozen or incompatible version, or already contain its own copy.',
-	},
 })
 
 const { shift: shiftHeld } = useMagicKeys()
@@ -60,16 +52,15 @@ const showVersionSlot = computed(() => showsVersionAction(props.row, props.actio
 const showToggle = computed(() => showsToggleAction(props.row, props.actions))
 const showRemove = computed(() => showsRemoveAction(props.row, props.actions))
 const toggleDisabled = computed(() => props.disabled || !!props.row.toggleDisabled)
-const toggleTooltip = computed(() => {
-	if (toggleDisabled.value) {
-		return props.row.toggleDisabledTooltip ?? props.row.disabledTooltip ?? undefined
-	}
-	return formatMessage(
-		props.row.enabled === false ? commonMessages.enableButton : commonMessages.disableButton,
-	)
-})
+const toggleTooltip = computed(() =>
+	toggleDisabled.value
+		? (props.row.toggleDisabledTooltip ?? props.row.disabledTooltip ?? undefined)
+		: undefined,
+)
 const syncStatusLabel = computed(() =>
-	formatMessage(props.row.syncUpdatePending ? messages.syncUpdatePending : messages.synced),
+	formatMessage(
+		props.row.syncUpdatePending ? contentTabMessages.syncUpdatePending : contentTabMessages.synced,
+	),
 )
 
 function actionLabel(label: string) {

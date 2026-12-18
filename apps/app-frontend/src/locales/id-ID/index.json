@@ -260,9 +260,6 @@
   "app.download-manager.canceling": {
     "message": "Membatalkan instalasi..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Bersihkan semua"
-  },
   "app.download-manager.clear-completed": {
     "message": "Bersihkan semua tugas yang telah selesai"
   },
@@ -277,9 +274,6 @@
   },
   "app.download-manager.eta": {
     "message": "Estimasi waktu tersisa untuk unduhan ini"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Instans baru"
   },
   "app.download-manager.pause": {
     "message": "Jeda instalasi"
@@ -314,9 +308,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Nama paket mod"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Nomor versi"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -325,9 +316,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Belum pernah dimainkan"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Instans baru"
   },
   "app.hosting.update-required.title": {
     "message": "Modrinth App membutuhkan pembaruan"
@@ -512,12 +500,6 @@
   "app.settings.tabs.privacy": {
     "message": "Privasi"
   },
-  "app.skins.add-button": {
-    "message": "Tambah rupa"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Seret dan lepas"
-  },
   "app.skins.apply-button": {
     "message": "Terapkan"
   },
@@ -692,23 +674,8 @@
   "friends.action.add-friend": {
     "message": "Tambah teman"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, other {permintaan}} teman"
-  },
-  "friends.add-friend.submit": {
-    "message": "Kirim permintaan teman"
-  },
   "friends.add-friend.title": {
     "message": "Menambah teman"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Ia mungkin memiliki nama yang berbeda dari nama pengguna Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Masukkan nama pengguna Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Apa nama pengguna Modrinth teman Anda?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Tambah teman</link> untuk melihat apa yang mereka mainkan!"
@@ -745,9 +712,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Cari teman..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Masuk ke akun Modrinth</link> untuk menambah teman dan melihat apa yang mereka mainkan!"

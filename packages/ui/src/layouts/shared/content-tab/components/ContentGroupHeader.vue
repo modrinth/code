@@ -6,7 +6,7 @@ import { IconButton } from '#ui/components/base/buttons'
 import InlineEditableText from '#ui/components/base/InlineEditableText.vue'
 import TagItem from '#ui/components/base/TagItem.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { commonMessages } from '#ui/utils/common-messages'
+import { commonMessages, groupingMessages } from '#ui/utils/common-messages'
 
 const props = defineProps<{
 	name: string
@@ -32,12 +32,7 @@ const emit = defineEmits<{
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	collapse: { id: 'content.groups.collapse', defaultMessage: 'Collapse group' },
-	expand: { id: 'content.groups.expand', defaultMessage: 'Expand group' },
 	rename: { id: 'content.groups.rename', defaultMessage: 'Rename group' },
-	delete: { id: 'content.groups.delete', defaultMessage: 'Delete group' },
-	moveUp: { id: 'content.groups.move-up', defaultMessage: 'Move group up' },
-	moveDown: { id: 'content.groups.move-down', defaultMessage: 'Move group down' },
 })
 
 const nameInput = ref<InstanceType<typeof InlineEditableText>>()
@@ -82,7 +77,9 @@ async function rename(value: string) {
 			type="button"
 			class="flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-secondary transition-colors hover:text-primary"
 			:aria-expanded="!collapsed"
-			:aria-label="formatMessage(collapsed ? messages.expand : messages.collapse)"
+			:aria-label="
+				formatMessage(collapsed ? groupingMessages.expandGroup : groupingMessages.collapseGroup)
+			"
 			@click="emit('toggle')"
 		>
 			<DropdownIcon
@@ -125,8 +122,8 @@ async function rename(value: string) {
 			class="flex shrink-0 items-center opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/content-group:opacity-100"
 		>
 			<IconButton
-				v-tooltip="formatMessage(messages.moveUp)"
-				:label="formatMessage(messages.moveUp)"
+				v-tooltip="formatMessage(groupingMessages.moveGroupUp)"
+				:label="formatMessage(groupingMessages.moveGroupUp)"
 				type="quiet"
 				size="sm"
 				:disabled="disabled || !canMoveUp"
@@ -135,8 +132,8 @@ async function rename(value: string) {
 				<ArrowUpIcon aria-hidden="true" />
 			</IconButton>
 			<IconButton
-				v-tooltip="formatMessage(messages.moveDown)"
-				:label="formatMessage(messages.moveDown)"
+				v-tooltip="formatMessage(groupingMessages.moveGroupDown)"
+				:label="formatMessage(groupingMessages.moveGroupDown)"
 				type="quiet"
 				size="sm"
 				:disabled="disabled || !canMoveDown"
@@ -155,8 +152,8 @@ async function rename(value: string) {
 				<EditIcon aria-hidden="true" />
 			</IconButton>
 			<IconButton
-				v-tooltip="formatMessage(messages.delete)"
-				:label="formatMessage(messages.delete)"
+				v-tooltip="formatMessage(groupingMessages.deleteGroup)"
+				:label="formatMessage(groupingMessages.deleteGroup)"
 				type="quiet"
 				size="sm"
 				:disabled="disabled"

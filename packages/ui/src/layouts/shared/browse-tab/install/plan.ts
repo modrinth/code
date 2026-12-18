@@ -11,6 +11,7 @@ import {
 	getSelectedInstallPreferences,
 	normalizeInstallPreferences,
 	type SelectedInstallPreferencesOptions,
+	versionMatchesInstallPreferences,
 } from './preferences'
 
 export interface BrowseResolvedInstallContent {
@@ -49,6 +50,7 @@ export interface ResolveInstallPlanOptions<
 	contentType: BrowseInstallContentType
 	targetPreferences?: BrowseInstallPreferences
 	updateChannel?: UpdateChannelPolicy
+	versionId?: string
 	getProjectVersions: (projectId: string) => Promise<Labrinth.Versions.v2.Version[]>
 }
 
@@ -81,6 +83,26 @@ export async function resolveInstallPlan<TProject extends BrowseInstallProject>(
 	const targetPreferences = normalizeInstallPreferences(options.targetPreferences)
 	const candidates = getInstallCandidates(selectedPreferences, targetPreferences)
 	const versions = await options.getProjectVersions(projectId)
+
+	if (options.versionId) {
+		const version = versions.find((candidate) => candidate.id === options.versionId)
+		if (!version) {
+			throw new Error('The selected version is no longer available.')
+		}
+
+		const candidate = candidates.find((candidate) =>
+			versionMatchesInstallPreferences(version, candidate.preferences),
+		)
+		return {
+			project: options.project,
+			projectId,
+			versionId: version.id,
+			contentType: options.contentType,
+			preferences: candidate?.preferences ?? {},
+			source: candidate?.source ?? 'filtered',
+		}
+	}
+
 	let lastError: Error | null = null
 
 	for (const candidate of candidates) {

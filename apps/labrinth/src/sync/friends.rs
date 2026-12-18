@@ -4,7 +4,8 @@ use crate::models::ids::NotificationId;
 use crate::models::notifications::Notification;
 use crate::queue::socket::ActiveSockets;
 use crate::routes::internal::statuses::{
-    broadcast_to_local_friends, send_message_to_user, send_notification_to_user,
+    apply_activity_privacy, broadcast_to_local_friends, send_message_to_user,
+    send_notification_to_user,
 };
 use actix_web::web::Data;
 use ariadne::ids::UserId;
@@ -14,6 +15,7 @@ use redis::{RedisWrite, ToRedisArgs, ToSingleRedisArg};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tokio::sync::{Semaphore, mpsc};
+use xredis::RedisPool;
 
 pub const FRIENDS_CHANNEL_NAME: &str = "friends:v4";
 
@@ -37,6 +39,10 @@ pub enum RedisFriendsMessage {
         to_user: UserId,
         notification_id: NotificationId,
     },
+    ActivityPrivacyChanged {
+        user: UserId,
+        hidden: bool,
+    },
 }
 
 impl ToRedisArgs for RedisFriendsMessage {
@@ -54,6 +60,7 @@ pub async fn handle_pubsub(
     mut messages: mpsc::Receiver<Vec<u8>>,
     ro_pool: ReadOnlyPgPool,
     sockets: Data<ActiveSockets>,
+    redis: RedisPool,
 ) {
     let concurrency_limit =
         Arc::new(Semaphore::new(MAX_CONCURRENT_PUBSUB_HANDLERS));
@@ -72,6 +79,7 @@ pub async fn handle_pubsub(
             .expect("pubsub semaphore is never closed");
         let ro_pool = ro_pool.clone();
         let sockets = sockets.clone();
+        let redis = redis.clone();
         actix_rt::spawn(async move {
             let _permit = permit;
             match payload {
@@ -126,6 +134,15 @@ pub async fn handle_pubsub(
                         )
                         .await;
                     }
+                }
+
+                Ok(RedisFriendsMessage::ActivityPrivacyChanged {
+                    user,
+                    hidden,
+                }) => {
+                    let _ =
+                        apply_activity_privacy(user, hidden, &sockets, &redis)
+                            .await;
                 }
 
                 Err(_) => {}

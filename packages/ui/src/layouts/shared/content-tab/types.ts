@@ -70,7 +70,7 @@ export interface ContentCardEmbeddedIcon {
 	fallbackUrl?: string | null
 }
 
-export interface ContentCardTableItem {
+export interface ContentTableItem {
 	id: string
 	project: ContentCardProject
 	projectType?: string

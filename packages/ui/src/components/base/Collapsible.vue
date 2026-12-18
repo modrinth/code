@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 const props = withDefaults(
@@ -39,54 +40,49 @@ defineOptions({
 	inheritAttrs: false,
 })
 
-const shouldAnimate = ref(false)
+const reducedMotion = usePreferredReducedMotion()
+const mounted = ref(false)
+const shouldAnimate = computed(() => mounted.value && reducedMotion.value !== 'reduce')
 const isHidden = ref(props.collapsed)
 const isOpen = ref(!props.collapsed)
 const isFullyOpen = ref(!props.collapsed)
 
 onMounted(() => {
 	requestAnimationFrame(() => {
-		shouldAnimate.value = true
+		mounted.value = true
 	})
 })
 
+async function open() {
+	isHidden.value = false
+	isFullyOpen.value = false
+	if (!shouldAnimate.value) {
+		isOpen.value = true
+		isFullyOpen.value = true
+		return
+	}
+	await nextTick()
+	requestAnimationFrame(() => {
+		isOpen.value = true
+	})
+}
+
+async function close() {
+	isFullyOpen.value = false
+	if (!shouldAnimate.value) {
+		isOpen.value = false
+		isHidden.value = true
+		return
+	}
+	await nextTick()
+	requestAnimationFrame(() => {
+		isOpen.value = false
+	})
+}
+
 watch(
 	() => props.collapsed,
-	async (collapsed) => {
-		if (!collapsed) {
-			// Opening
-			isHidden.value = false
-			isFullyOpen.value = false
-
-			if (!shouldAnimate.value) {
-				isOpen.value = true
-				isFullyOpen.value = true
-				return
-			}
-
-			// Wait for display: none removal to take effect, then animate open
-			await nextTick()
-			requestAnimationFrame(() => {
-				isOpen.value = true
-			})
-		} else {
-			// Closing
-			// Remove overflow-visible so content is clipped during animation
-			isFullyOpen.value = false
-
-			if (!shouldAnimate.value) {
-				isOpen.value = false
-				isHidden.value = true
-				return
-			}
-
-			// Wait a frame for overflow: hidden to apply, THEN start closing
-			await nextTick()
-			requestAnimationFrame(() => {
-				isOpen.value = false
-			})
-		}
-	},
+	(collapsed) => (collapsed ? close() : open()),
 )
 
 function onTransitionEnd(e: TransitionEvent) {
@@ -117,13 +113,6 @@ function onTransitionEnd(e: TransitionEvent) {
 .accordion-content.no-transition,
 .accordion-content.no-transition.fade > div {
 	transition: none !important;
-}
-
-@media (prefers-reduced-motion) {
-	.accordion-content,
-	.accordion-content.fade > div {
-		transition: none !important;
-	}
 }
 
 .accordion-content.open {

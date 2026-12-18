@@ -13,8 +13,8 @@ import {
 	injectPopupNotificationManager,
 	MarkdownBody,
 	NewModal,
+	ScrollFade,
 	SplitButton,
-	useScrollIndicator,
 	useVIntl,
 } from '@modrinth/ui'
 import { renderString } from '@modrinth/utils/parse'
@@ -50,9 +50,6 @@ const popupNotificationManager = injectPopupNotificationManager()
 const instanceActions = injectInstanceActions()
 
 const modal = ref<InstanceType<typeof NewModal>>()
-const markdownBodyRef = ref<InstanceType<typeof MarkdownBody> | null>(null)
-const reasonScroll = computed(() => (markdownBodyRef.value?.$el as HTMLElement | undefined) ?? null)
-const { showTopFade, showBottomFade } = useScrollIndicator(reasonScroll)
 
 const instance = ref<GameInstance | null>(null)
 const instanceName = ref('')
@@ -207,22 +204,10 @@ const messages = defineMessages({
 			/>
 			<div v-if="reason" class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">{{ formatMessage(messages.reason) }}</span>
-				<div class="card-surface relative overflow-hidden rounded-xl bg-surface-2 shadow-none">
-					<MarkdownBody
-						ref="markdownBodyRef"
-						class="max-h-64 overflow-y-auto break-words px-4 py-3 text-primary"
-						:html="renderedReason"
-					/>
-					<div
-						v-if="showTopFade"
-						aria-hidden="true"
-						class="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-surface-2 to-transparent"
-					/>
-					<div
-						v-if="showBottomFade"
-						aria-hidden="true"
-						class="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-surface-2 to-transparent"
-					/>
+				<div class="card-surface overflow-hidden rounded-xl bg-surface-2 shadow-none">
+					<ScrollFade class="max-h-64">
+						<MarkdownBody class="break-words px-4 py-3 text-primary" :html="renderedReason" />
+					</ScrollFade>
 				</div>
 			</div>
 		</div>

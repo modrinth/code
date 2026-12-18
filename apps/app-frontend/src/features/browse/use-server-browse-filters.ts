@@ -43,7 +43,7 @@ export function useServerBrowseFilters({
 			environment.value = parseServerContentEnvironment(value)
 		},
 	)
-	const showEnvironment = computed(() => server.isServerContext.value && !isSetup.value)
+	const showEnvironment = server.isServerContext
 	function environmentOverrideFor(type: string) {
 		if (showEnvironment.value && type === 'mod') {
 			return getHostingModEnvironmentOverride(environment.value)
@@ -86,7 +86,9 @@ export function useServerBrowseFilters({
 
 		if (type !== 'modpack' && !isSetup.value) {
 			const { gameVersion } = server.platform.value
-			if (gameVersion) filters.push({ type: 'game_version', option: gameVersion })
+			if (gameVersion && type !== 'shader') {
+				filters.push({ type: 'game_version', option: gameVersion })
+			}
 
 			const loader = server.platform.value.loader?.toLowerCase()
 			if (type === 'mod' && loader && MOD_LOADERS.includes(loader)) {

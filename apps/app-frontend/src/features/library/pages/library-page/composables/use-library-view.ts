@@ -152,8 +152,11 @@ export function useLibraryView({
 	})
 
 	const isSearching = computed(() => search.value.length > 0)
+	const tabFilters = computed<LibraryFilters>(() =>
+		activeTab.value === 'available' ? { ...filters.value, instanceType: [] } : filters.value,
+	)
 	const hasActiveFilters = computed(() =>
-		Object.values(filters.value).some((selectedValues) => selectedValues.length > 0),
+		Object.values(tabFilters.value).some((selectedValues) => selectedValues.length > 0),
 	)
 	const collapsedSectionKeys = computed(() => new Set(displayState.value.collapsedGroups))
 	const getSectionKey = (sectionId: string) => `${displayState.value.group}:${sectionId}`
@@ -242,7 +245,7 @@ export function useLibraryView({
 	const instanceGroups = computed(() =>
 		groupLibraryInstances({
 			instances: tabInstances.value.filter((instance) =>
-				matchesLibraryFilters(instance, filters.value, getInstanceType(instance)),
+				matchesLibraryFilters(instance, tabFilters.value, getInstanceType(instance)),
 			),
 			search: search.value,
 			sort: sortMode.value,
@@ -288,5 +291,6 @@ export function useLibraryView({
 		isSectionCollapsed,
 		setSectionCollapsed,
 		getSharedInstanceOwner,
+		getInstanceType,
 	}
 }

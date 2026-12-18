@@ -35,6 +35,7 @@ import { useQuickplayMutations } from './composables/use-quickplay-mutations'
 import { useQuickplayWorlds } from './composables/use-quickplay-worlds'
 import { useServerStatuses } from './composables/use-server-statuses'
 import { useWorldLaunch } from './composables/use-world-launch'
+import { quickplayMessages } from './messages'
 import type { AddServerValues } from './types'
 
 const { formatMessage } = useVIntl()
@@ -42,14 +43,6 @@ const route = useRoute()
 const instancePage = injectInstancePage()
 
 const messages = defineMessages({
-	addServer: {
-		id: 'app.instance.worlds.add-server',
-		defaultMessage: 'Add server',
-	},
-	browseServers: {
-		id: 'app.instance.worlds.browse-servers',
-		defaultMessage: 'Browse servers',
-	},
 	noServersHeading: {
 		id: 'app.instance.worlds.no-servers-heading',
 		defaultMessage: 'No servers added',
@@ -238,11 +231,11 @@ function worldKey(world: World) {
 				<template #actions>
 					<Button type="outlined" size="lg" @click="addServerModal?.show($event)">
 						<PlusIcon aria-hidden="true" />
-						{{ formatMessage(messages.addServer) }}
+						{{ formatMessage(quickplayMessages.addServer) }}
 					</Button>
 					<Button type="colored" color="brand" size="lg" @click="instancePage.browseServers">
 						<CompassIcon aria-hidden="true" />
-						{{ formatMessage(messages.browseServers) }}
+						{{ formatMessage(quickplayMessages.browseServers) }}
 					</Button>
 				</template>
 			</EmptyState>

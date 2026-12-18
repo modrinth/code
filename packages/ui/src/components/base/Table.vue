@@ -43,7 +43,10 @@
 								<span
 									v-if="column.label || column.enableSorting"
 									class="inline-flex min-w-0 max-w-full items-center gap-1 font-semibold"
-									:class="`${sortColumn === column.key ? 'text-contrast -mr-1' : ''}`"
+									:class="{
+										'text-contrast': sortColumn === column.key,
+										'-mr-1': sortColumn === column.key || reservesSortIcon(column),
+									}"
 								>
 									<span
 										v-tooltip="headerTooltips[column.key]"
@@ -60,6 +63,11 @@
 										<ChevronDownIcon
 											v-else-if="sortColumn === column.key && sortDirection === 'desc'"
 											class="size-4 shrink-0"
+										/>
+										<ChevronDownIcon
+											v-else-if="reservesSortIcon(column)"
+											class="invisible size-4 shrink-0"
+											aria-hidden="true"
 										/>
 									</template>
 								</span>
@@ -89,6 +97,7 @@
 							<tr
 								:class="getRowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td
 									v-if="showSelection"
@@ -123,6 +132,7 @@
 								v-if="isRowBelowVisible(row, getAbsoluteRowIndex(rowIndex))"
 								:class="getRowBelowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td :colspan="columnSpan" class="p-0">
 									<slot name="row-below" :row="row" :index="getAbsoluteRowIndex(rowIndex)" />
@@ -156,6 +166,7 @@
 							<tr
 								:class="getRowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td
 									v-if="showSelection"
@@ -190,6 +201,7 @@
 								v-if="isRowBelowVisible(row, getAbsoluteRowIndex(rowIndex))"
 								:class="getRowBelowClass(row, getAbsoluteRowIndex(rowIndex))"
 								@click="handleRowClick(row, getAbsoluteRowIndex(rowIndex), $event)"
+								@mouseenter="emit('rowHover', row, getAbsoluteRowIndex(rowIndex))"
 							>
 								<td :colspan="columnSpan" class="p-0">
 									<slot name="row-below" :row="row" :index="getAbsoluteRowIndex(rowIndex)" />
@@ -237,8 +249,8 @@ export interface TableColumn<K extends string = string> {
 	enableSorting?: boolean
 	defaultSortDirection?: SortDirection
 	/**
-	 * CSS width value for the column.
-	 * Accepts any valid CSS width (e.g., '200px', '20%', '10rem', 'auto', 'fit-content').
+	 * CSS width value for the column: a plain length or percentage (e.g., '200px', '10rem', '20%').
+	 * WebKit treats calc(), clamp(), min() and max() as 'auto' on table columns.
 	 */
 	width?: string
 	headerClass?: string
@@ -321,6 +333,7 @@ const bottomSpacerHeight = computed(() => {
 const emit = defineEmits<{
 	sort: [column: string, direction: SortDirection]
 	rowClick: [row: T, index: number, event: MouseEvent]
+	rowHover: [row: T, index: number]
 }>()
 
 const selectableRows = computed(() => props.selectionData ?? props.data)
@@ -482,6 +495,10 @@ function toggleSelectAll(selectAll: boolean) {
 	} else {
 		selectedIds.value = []
 	}
+}
+
+function reservesSortIcon(column: TableColumn<K>): boolean {
+	return props.tableLayout === 'auto' && !!column.enableSorting && sortColumn.value !== column.key
 }
 
 function handleSort(columnKey: string) {

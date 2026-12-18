@@ -13,6 +13,8 @@ export const DEFAULT_FEATURE_FLAGS = {
 	sandbox_install_ctas: false,
 	app_zoom: false,
 	use_local_youtube_embeds: false,
+	filter_sidebar_redesign: true,
+	project_sidebar_redesign: false,
 }
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS
@@ -44,6 +46,7 @@ const appSettings = reactive({
 	friendsOnlineCollapsed: false,
 	friendsOfflineCollapsed: true,
 	friendsPendingCollapsed: true,
+	friendsRequestsCollapsed: false,
 	refocusOnGameClose: false,
 	compactInstanceCards: false,
 	showPlayTime: true,

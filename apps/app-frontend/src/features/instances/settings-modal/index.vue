@@ -23,6 +23,7 @@ import type { PlatformTag } from '@modrinth/utils'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 
+import { troubleshootingMessages } from '@/features/debug-info/messages'
 import { get_project_v3 } from '@/helpers/cache'
 import { get_linked_modpack_info } from '@/helpers/instance'
 import { get_loader_versions } from '@/helpers/metadata'
@@ -135,10 +136,7 @@ const tabs = computed<TabbedModalTab[]>(() => [
 		shown: props.instance.shared_instance?.role === 'owner' && !props.instance.quarantined,
 	},
 	{
-		name: defineMessage({
-			id: 'instance.settings.tabs.troubleshooting',
-			defaultMessage: 'Troubleshooting',
-		}),
+		name: troubleshootingMessages.tabTitle,
 		icon: BugIcon,
 		category: tabCategories.instance,
 		content: TroubleshootingSettings,

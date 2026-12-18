@@ -627,6 +627,28 @@ impl DBUser {
         Ok(reports)
     }
 
+    pub async fn update_last_seen<'a, E>(
+        user_id: DBUserId,
+        exec: E,
+    ) -> Result<()>
+    where
+        E: crate::database::Executor<'a, Database = sqlx::Postgres>,
+    {
+        sqlx::query!(
+            "
+            UPDATE users
+            SET last_seen = NOW()
+            WHERE id = $1
+            ",
+            user_id as DBUserId,
+        )
+        .execute(exec)
+        .await
+        .context("updating user last seen time")?;
+
+        Ok(())
+    }
+
     pub async fn remove_2fa(
         user_id: DBUserId,
         transaction: &mut PgTransaction<'_>,

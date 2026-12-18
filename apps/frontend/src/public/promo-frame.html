@@ -37,6 +37,11 @@
 				left: 0;
 				top: 0;
 				z-index: 2;
+				width: min(100vw, 336px);
+				height: min(100vh, 280px);
+				display: flex;
+				align-items: center;
+				justify-content: center;
 			}
 		</style>
 	</head>
@@ -56,11 +61,15 @@
 				})
 			})
 
+			const AD_SLOT = 'pb-slot-square-2'
+			const LARGE_AD_SLOT = 'pb-slot-square-large'
+			const LARGE_AD_WIDTH = 336
+
 			tude.cmd.push(function () {
 				tude.refreshAdsViaDivMappings([
 					{
 						divId: 'modrinth-rail-1',
-						baseDivId: 'pb-slot-square-2',
+						baseDivId: window.innerWidth >= LARGE_AD_WIDTH ? LARGE_AD_SLOT : AD_SLOT,
 						targeting: {
 							location: 'app',
 						},

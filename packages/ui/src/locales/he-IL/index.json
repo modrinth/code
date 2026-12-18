@@ -725,14 +725,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "טעינת התוכן נכשלה"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "לא ניתן לטעון את יומן השינויים"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "טעינת העדכונים הזמינים נכשלה"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "מיין"
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "לא נמצא תוכן."
@@ -745,9 +739,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "עדכון הכול"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "העלה קבצים"
   },
   "creation-flow.button.create-world": {
     "defaultMessage": "יצירת עולם"
@@ -794,9 +785,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "בחירת גרסת משחק"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "חיפוש גרסת משחק..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "התאם אישית"
   },
@@ -832,9 +820,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "הזן שם מופע"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "אין גרסאות זמינות"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "הגדרות נוספות"
@@ -934,9 +919,6 @@
   },
   "creation-flow.modal.import-instance.launcher-path.placeholder": {
     "defaultMessage": "נתיב למפעיל..."
-  },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "ניקוי הכל"
   },
   "creation-flow.modal.uploading.mrpack-file-label": {
     "defaultMessage": "קובץ .mrpack"
@@ -1288,9 +1270,6 @@
   },
   "files.layout.extraction-started-title": {
     "defaultMessage": "החילוץ התחיל"
-  },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} נבחרו"
   },
   "files.move-modal.current-location": {
     "defaultMessage": "מיקום נוכחי"
@@ -3206,12 +3185,6 @@
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "הראה את כל הגרסאות"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "רישיון"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "קוד פתוח"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "מנהל מודים"
   },
@@ -3277,9 +3250,6 @@
   },
   "servers.access-page.activity-log-filter.action-types": {
     "defaultMessage": "פעולות"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "הוסף פילטר"
   },
   "servers.access-page.activity-log-filter.instances": {
     "defaultMessage": "התקנים"
@@ -3412,9 +3382,6 @@
   },
   "servers.backups.deleted.column.reason": {
     "defaultMessage": "סיבה"
-  },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "הוסף פילטר"
   },
   "servers.backups.deleted.filter.reason": {
     "defaultMessage": "סיבה"

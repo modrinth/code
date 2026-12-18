@@ -61,10 +61,6 @@ const props = defineProps<{
 }>()
 
 const messages = defineMessages({
-	newInstance: {
-		id: 'app.home.jump-back-in.new-instance',
-		defaultMessage: 'New instance',
-	},
 	neverPlayed: {
 		id: 'app.home.jump-back-in.never-played',
 		defaultMessage: 'Never played',
@@ -213,12 +209,12 @@ function handleKeydown(event: KeyboardEvent) {
 					:tint-by="instance.id"
 					no-shadow
 					class="!rounded-[14px]"
-					size="48px"
+					size="56px"
 					pad-transparent-corners
 				/>
 				<div class="flex flex-col col-span-2 justify-center gap-1 h-full">
 					<div class="flex items-center gap-1.5">
-						<div class="text-contrast truncate text-base font-semibold">
+						<div class="text-contrast truncate text-lg font-semibold">
 							{{ instance.name }}
 						</div>
 						<TagItem
@@ -226,10 +222,10 @@ function handleKeydown(event: KeyboardEvent) {
 							class="!border-green !bg-bg-green !px-2 !font-medium !text-green"
 						>
 							<SparklesIcon aria-hidden="true" />
-							{{ formatMessage(messages.newInstance) }}
+							{{ formatMessage(commonMessages.newInstanceButton) }}
 						</TagItem>
 					</div>
-					<div class="flex items-center gap-1.5 text-sm text-secondary">
+					<div class="flex items-center gap-1.5 text-base text-secondary">
 						<span class="flex items-center gap-1 truncate text-secondary">
 							{{ loader }}
 							{{ instance.game_version }}
@@ -253,7 +249,7 @@ function handleKeydown(event: KeyboardEvent) {
 					</div>
 				</div>
 				<div data-no-card-click class="flex gap-1 justify-end smart-clickable:allow-pointer-events">
-					<Button v-if="showStop" type="colored" color="red" @click="stop">
+					<Button v-if="showStop" type="colored" color="red" size="lg" @click="stop">
 						<StopCircleIcon aria-hidden="true" />
 						{{ formatMessage(commonMessages.stopButton) }}
 					</Button>
@@ -269,6 +265,7 @@ function handleKeydown(event: KeyboardEvent) {
 						:disabled="playDisabled"
 						type="colored"
 						color="green"
+						size="lg"
 						@click="play"
 					>
 						<SpinnerIcon v-if="loading || installing" aria-hidden="true" class="animate-spin" />
@@ -279,6 +276,7 @@ function handleKeydown(event: KeyboardEvent) {
 					</Button>
 					<TeleportOverflowMenu
 						type="quiet"
+						size="lg"
 						:label="formatMessage(messages.moreOptions)"
 						:options="overflowOptions"
 					>

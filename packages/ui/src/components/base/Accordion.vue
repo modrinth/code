@@ -40,23 +40,23 @@
 			</slot>
 			<slot name="summary" />
 		</button>
-		<div
-			class="accordion-content"
-			:class="{ open: isOpen, 'overflow-visible': overflowVisible && showOverflow }"
-			@transitionend="onTransitionEnd"
+		<Collapsible
+			:collapsed="!isOpen"
+			:overflow-visible="overflowVisible"
+			base-class="grid-cols-[minmax(0,1fr)]"
 		>
-			<div>
-				<div :class="contentClass ? contentClass : ''" :inert="!isOpen">
-					<slot />
-				</div>
+			<div :class="contentClass ? contentClass : ''">
+				<slot />
 			</div>
-		</div>
+		</Collapsible>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { DropdownIcon } from '@modrinth/assets'
 import { computed, ref, useSlots, watch } from 'vue'
+
+import Collapsible from './Collapsible.vue'
 
 const props = withDefaults(
 	defineProps<{
@@ -80,7 +80,6 @@ const props = withDefaults(
 
 const toggledOpen = ref(props.openByDefault)
 const isOpen = computed(() => toggledOpen.value || props.forceOpen)
-const showOverflow = ref(props.openByDefault)
 const emit = defineEmits(['onOpen', 'onClose'])
 
 const slots = useSlots()
@@ -88,7 +87,6 @@ const slots = useSlots()
 watch(
 	() => props.openByDefault,
 	(newValue) => {
-		if (!newValue) showOverflow.value = false
 		if (newValue !== toggledOpen.value) {
 			toggledOpen.value = newValue
 		}
@@ -101,14 +99,8 @@ function open() {
 	emit('onOpen')
 }
 function close() {
-	showOverflow.value = false
 	toggledOpen.value = false
 	emit('onClose')
-}
-function onTransitionEnd() {
-	if (isOpen.value) {
-		showOverflow.value = true
-	}
 }
 
 defineExpose({
@@ -121,28 +113,3 @@ defineOptions({
 	inheritAttrs: false,
 })
 </script>
-<style scoped>
-.accordion-content {
-	display: grid;
-	grid-template-rows: 0fr;
-	transition: grid-template-rows 0.3s ease-in-out;
-}
-
-@media (prefers-reduced-motion) {
-	.accordion-content {
-		transition: none !important;
-	}
-}
-
-.accordion-content.open {
-	grid-template-rows: 1fr;
-}
-
-.accordion-content > div {
-	overflow: hidden;
-}
-
-.accordion-content.overflow-visible > div {
-	overflow: visible;
-}
-</style>

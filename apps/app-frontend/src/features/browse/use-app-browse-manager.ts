@@ -7,6 +7,7 @@ import type {
 	BrowseProjectTypeLink,
 	BrowseTags,
 	BrowseToggle,
+	ServerInstallRequest,
 } from '@modrinth/ui'
 import {
 	commonMessages,
@@ -20,6 +21,7 @@ import {
 	preferencesDiffer,
 	provideBrowseManager,
 	resolveInstallPlan,
+	serverLockedFilterMessages,
 	useBrowseViewState,
 	useVIntl,
 } from '@modrinth/ui'
@@ -30,8 +32,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { useAppSettingsPatch } from '@/features/settings/use-app-settings-patch'
 import { get_project, get_search_results_v3, get_version_many } from '@/helpers/cache.js'
-import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
 import { injectContentInstall } from '@/providers/content-install'
 import { injectServerInstall } from '@/providers/server-install'
 
@@ -62,22 +64,6 @@ const messages = defineMessages({
 	environmentProvidedByServer: {
 		id: 'search.filter.locked.server-environment.title',
 		defaultMessage: 'Only client-side mods can be added to the server instance',
-	},
-	gameVersionProvidedByServer: {
-		id: 'search.filter.locked.server-game-version.title',
-		defaultMessage: 'Game version is provided by the server',
-	},
-	modLoaderProvidedByServer: {
-		id: 'search.filter.locked.server-loader.title',
-		defaultMessage: 'Loader is provided by the server',
-	},
-	providedByServer: {
-		id: 'search.filter.locked.server',
-		defaultMessage: 'Provided by the server',
-	},
-	syncWithServer: {
-		id: 'search.filter.locked.server.sync',
-		defaultMessage: 'Sync with server',
 	},
 	gameVersionProvidedByInstance: {
 		id: 'search.filter.locked.instance-game-version.title',
@@ -152,6 +138,16 @@ async function getInstallProjectVersions(projectId: string) {
 	)) as Labrinth.Versions.v2.Version[]
 }
 
+const prefetchingInstallVersions = new Set<string>()
+
+function prefetchInstallProjectVersions(projectId: string) {
+	if (prefetchingInstallVersions.has(projectId)) return
+	prefetchingInstallVersions.add(projectId)
+	getInstallProjectVersions(projectId)
+		.catch(() => {})
+		.finally(() => prefetchingInstallVersions.delete(projectId))
+}
+
 export function useAppBrowseManager({
 	tags,
 	targets,
@@ -168,6 +164,7 @@ export function useAppBrowseManager({
 	const route = useRoute()
 	const router = useRouter()
 	const appSettings = useAppSettings()
+	const patchSettings = useAppSettingsPatch()
 
 	const { active, projectType, server, instanceTarget, serverFilters, providedFilters, target } =
 		targets
@@ -208,19 +205,23 @@ export function useAppBrowseManager({
 
 	const projectTypeTabs = computed<ProjectTypeTab[]>(() => {
 		const tab = (label: string, type: string, shown?: boolean) => ({ label, type, shown })
+		const shownForEnvironment = (type: string) =>
+			isServerContentEnvironmentProjectType(serverFilters.environment.value, type)
 
 		if (isSetup.value) {
 			return [
 				tab(formatMessage(messages.modpacksProjectType), 'modpack'),
 				tab(formatMessage(messages.modsProjectType), 'mod'),
-				tab(formatMessage(messages.pluginsProjectType), 'plugin'),
-				tab(formatMessage(messages.dataPacksProjectType), 'datapack'),
+				tab(formatMessage(messages.pluginsProjectType), 'plugin', shownForEnvironment('plugin')),
+				tab(
+					formatMessage(messages.dataPacksProjectType),
+					'datapack',
+					shownForEnvironment('datapack'),
+				),
 			]
 		}
 
 		if (isServerContext.value) {
-			const shownForEnvironment = (type: string) =>
-				isServerContentEnvironmentProjectType(serverFilters.environment.value, type)
 			const serverLoader = server.platform.value.loader?.toLowerCase()
 			return [
 				tab(formatMessage(messages.modsProjectType), 'mod'),
@@ -406,15 +407,17 @@ export function useAppBrowseManager({
 		return plan.versionId
 	}
 
-	async function installToInstance(hit: BrowseHit, type: string) {
+	async function installToInstance(hit: BrowseHit, type: string, chooseVersion = false) {
 		const isModpack = hit.project_types?.includes('modpack')
-		setInstanceInstalling(hit.project_id, true)
+		if (!chooseVersion) setInstanceInstalling(hit.project_id, true)
 		try {
-			const versionId = instance.value
-				? await chooseInstanceVersion(hit, type)
-				: isModpack
-					? await chooseModpackVersion(hit, type)
-					: null
+			const versionId = chooseVersion
+				? null
+				: instance.value
+					? await chooseInstanceVersion(hit, type)
+					: isModpack
+						? await chooseModpackVersion(hit, type)
+						: null
 			const selected = selectedPreferences(type)
 			await installVersion(
 				hit.project_id,
@@ -433,6 +436,8 @@ export function useAppBrowseManager({
 				{
 					preferredLoader: instance.value?.loader ?? selected.loaders?.[0],
 					preferredGameVersion: instance.value?.game_version ?? selected.gameVersions?.[0],
+					chooseVersion,
+					onInstallStart: () => setInstanceInstalling(hit.project_id, true),
 				},
 			)
 		} catch (error) {
@@ -467,21 +472,40 @@ export function useAppBrowseManager({
 		},
 		run: (hit) => {
 			const type = projectType.value
-			if (installsToServer(type)) {
-				return serverInstall.install(hit, {
-					contentType: type as BrowseInstallContentType,
-					selectedFilters: view.filters.value,
-					providedFilters: providedFilters.value,
-					overriddenProvidedFilterTypes: view.overriddenProvidedFilterTypes.value,
-					getProjectVersions: getInstallProjectVersions,
-				})
-			}
+			if (installsToServer(type)) return serverInstall.install(hit, serverInstallRequest(type))
 			return installToInstance(hit, type)
 		},
 		idleLabel: (hit) =>
 			isServerContext.value || instance.value || hit.project_types?.includes('modpack')
 				? formatMessage(commonMessages.installButton)
 				: formatMessage(messages.addToAnInstance),
+		chooseVersion: {
+			available: () => {
+				const type = projectType.value
+				return installsToServer(type) ? serverInstall.canChooseVersion(type) : !!instance.value
+			},
+			run: (hit) => {
+				const type = projectType.value
+				if (installsToServer(type)) {
+					return serverInstall.chooseVersion(hit, serverInstallRequest(type))
+				}
+				return installToInstance(hit, type, true)
+			},
+			prefetch: (hit) =>
+				installsToServer(projectType.value)
+					? serverInstall.prefetchVersions(hit.project_id)
+					: prefetchInstallProjectVersions(hit.project_id),
+		},
+	}
+
+	function serverInstallRequest(type: string): ServerInstallRequest {
+		return {
+			contentType: type as BrowseInstallContentType,
+			selectedFilters: view.filters.value,
+			providedFilters: providedFilters.value,
+			overriddenProvidedFilterTypes: view.overriddenProvidedFilterTypes.value,
+			getProjectVersions: getInstallProjectVersions,
+		}
 	}
 
 	const toggles = computed<BrowseToggle[]>(() => {
@@ -521,15 +545,21 @@ export function useAppBrowseManager({
 		const fromServer = isServerContext.value
 		return {
 			gameVersion: formatMessage(
-				fromServer ? messages.gameVersionProvidedByServer : messages.gameVersionProvidedByInstance,
+				fromServer
+					? serverLockedFilterMessages.gameVersionProvidedByServer
+					: messages.gameVersionProvidedByInstance,
 			),
 			modLoader: formatMessage(
-				fromServer ? messages.modLoaderProvidedByServer : messages.modLoaderProvidedByInstance,
+				fromServer
+					? serverLockedFilterMessages.loaderProvidedByServer
+					: messages.modLoaderProvidedByInstance,
 			),
 			environment: formatMessage(messages.environmentProvidedByServer),
-			syncButton: formatMessage(fromServer ? messages.syncWithServer : messages.syncFilterButton),
+			syncButton: formatMessage(
+				fromServer ? serverLockedFilterMessages.syncWithServer : messages.syncFilterButton,
+			),
 			providedBy: formatMessage(
-				fromServer ? messages.providedByServer : messages.providedByInstance,
+				fromServer ? serverLockedFilterMessages.providedByServer : messages.providedByInstance,
 			),
 		}
 	})
@@ -543,16 +573,18 @@ export function useAppBrowseManager({
 		return computed({
 			get: () => appSettings[key],
 			set: (value: boolean) => {
+				const previous = appSettings[key]
 				appSettings[key] = value
-				getSettings()
-					.then((settings) => {
-						settings[settingsKey] = value
-						return setSettings(settings)
-					})
-					.catch(handleError)
+				patchSettings({ [settingsKey]: value }, () => {
+					appSettings[key] = previous
+				})
 			},
 		})
 	}
+
+	const showEnvironmentFilter = computed(
+		() => serverFilters.showEnvironment.value && projectType.value !== 'modpack',
+	)
 
 	function projectBrowseQuery() {
 		if (!active.value || !target.value) return undefined
@@ -568,12 +600,12 @@ export function useAppBrowseManager({
 		install,
 		actions: (hit) => (view.isServerType.value ? appServerBrowse.getServerCardActions(hit) : []),
 		providedFilters,
-		hiddenFilterTypes: computed(() => (serverFilters.showEnvironment.value ? ['environment'] : [])),
+		hiddenFilterTypes: computed(() => (showEnvironmentFilter.value ? ['environment'] : [])),
 		lockedFilterMessages,
 		toggles,
 		serverEnvironment: {
 			selected: serverFilters.environment,
-			shown: serverFilters.showEnvironment,
+			shown: showEnvironmentFilter,
 		},
 		links: {
 			project: (hit) => ({

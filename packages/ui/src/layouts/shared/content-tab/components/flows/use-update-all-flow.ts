@@ -16,8 +16,10 @@ import { versionMatchesCompatibilityTarget } from '#ui/utils/version-compatibili
 import type { ContentManagerContext } from '../../providers/content-manager'
 import {
 	contentVersionQueryOptions,
+	forEachWithConcurrency,
 	getRecommendedVersionBatches,
 	getUpdateCandidates,
+	PROJECT_VERSIONS_FETCH_CONCURRENCY,
 } from '../../queries'
 import type { ContentItem } from '../../types'
 import type { ContentFlowState } from './types'
@@ -26,10 +28,6 @@ const messages = defineMessages({
 	failedToLoadUpdates: {
 		id: 'content.page-layout.failed-to-load-updates',
 		defaultMessage: 'Failed to load available updates',
-	},
-	failedToLoadChangelog: {
-		id: 'content.page-layout.failed-to-load-changelog',
-		defaultMessage: 'Failed to load changelog',
 	},
 })
 
@@ -60,13 +58,9 @@ export function useUpdateAllFlow(
 		const batches = await Promise.all(
 			getRecommendedVersionBatches(items).map(async (batch) => {
 				try {
-					const versions = await queryClient.fetchQuery(
+					return await queryClient.fetchQuery(
 						contentVersionQueryOptions.versionBatch(batch, client),
 					)
-					for (const version of versions) {
-						queryClient.setQueryData(['labrinth', 'version', 'v2', 'summary', version.id], version)
-					}
-					return versions
 				} catch {
 					return []
 				}
@@ -97,8 +91,10 @@ export function useUpdateAllFlow(
 		const projectVersions = new Map<string, Labrinth.Versions.v2.Version[]>()
 		let failedToLoadVersions = false
 		const projectIds = [...new Set(candidates.map((item) => item.project!.id))]
-		await Promise.all(
-			projectIds.map(async (projectId) => {
+		await forEachWithConcurrency(
+			projectIds,
+			PROJECT_VERSIONS_FETCH_CONCURRENCY,
+			async (projectId) => {
 				try {
 					const versions = await queryClient.fetchQuery(
 						contentVersionQueryOptions.projectVersions(projectId, client),
@@ -107,7 +103,7 @@ export function useUpdateAllFlow(
 				} catch {
 					failedToLoadVersions = true
 				}
-			}),
+			},
 		)
 		if (requestId !== updateAllRequestId) return
 		const recommended = await recommendedPromise
@@ -187,7 +183,7 @@ export function useUpdateAllFlow(
 		} catch (error) {
 			addNotification({
 				type: 'error',
-				title: formatMessage(messages.failedToLoadChangelog),
+				title: formatMessage(commonMessages.failedToLoadChangelogLabel),
 				text: error instanceof Error ? error.message : undefined,
 			})
 		} finally {

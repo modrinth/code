@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { SaveIcon, XIcon } from '@modrinth/assets'
-import { Button, commonMessages, defineMessage, NewModal, useVIntl } from '@modrinth/ui'
+import { Button, commonMessages, NewModal, useVIntl } from '@modrinth/ui'
 import { ref, shallowRef } from 'vue'
 
 import type { ServerPackStatus, ServerWorld } from '@/platform/app-lib/worlds/types'
 
+import { quickplayMessages } from '../messages'
 import type { EditServerValues } from '../types'
 import HideFromHomeOption from './HideFromHomeOption.vue'
 import ServerForm from './ServerForm.vue'
@@ -14,11 +15,6 @@ const emit = defineEmits<{
 }>()
 
 const { formatMessage } = useVIntl()
-
-const titleMessage = defineMessage({
-	id: 'instance.edit-server.title',
-	defaultMessage: 'Edit server',
-})
 
 const modal = ref<InstanceType<typeof NewModal> | null>(null)
 
@@ -59,7 +55,7 @@ defineExpose({ show, hide })
 <template>
 	<NewModal
 		ref="modal"
-		:header="formatMessage(titleMessage)"
+		:header="formatMessage(quickplayMessages.editServer)"
 		width="min(500px, calc(95vw - 10rem))"
 	>
 		<div class="flex flex-col gap-3">

@@ -1,9 +1,6 @@
 <template>
-	<div v-if="instance" :class="{ 'flex h-full flex-col': isFixedRender }">
-		<div
-			:class="['p-6 pb-4', { 'shrink-0': isFixedRender }]"
-			@contextmenu.prevent.stop="(event) => handleRightClick(event)"
-		>
+	<div v-if="instance" :class="{ 'flex min-h-full flex-col': isFillRender }">
+		<div class="p-6 pb-4" @contextmenu.prevent.stop="(event) => handleRightClick(event)">
 			<ExportModal v-if="!instance.quarantined" ref="exportModal" :instance="instance" />
 			<ConfirmDeleteInstanceModal
 				ref="deleteConfirmModal"
@@ -58,29 +55,35 @@
 				@report="reportSharedInstance"
 			/>
 		</div>
-		<div :class="['px-6', { 'shrink-0': isFixedRender }]">
-			<Collapsible :collapsed="searchTransitionActive" :duration-ms="200" overflow-visible fade>
+		<div class="px-6">
+			<Collapsible
+				:collapsed="browseTransition.active"
+				:duration-ms="ROUTE_TRANSITION_MS"
+				overflow-visible
+				fade
+			>
 				<div class="pb-4">
 					<NavTabs :links="tabs" />
 				</div>
+				<InstanceAdmonitions
+					class="mb-4"
+					:instance="instance"
+					:shared-instance-unavailable-reason="sharedInstanceUnavailableReason"
+					:shared-instance-unavailable-manager="sharedInstanceUnavailableManager"
+					:shared-instance-lock-reason="sharedInstanceLockReason"
+					:shared-instance-wrong-account="sharedInstanceWrongAccount"
+					:shared-instance-expected-user-id="sharedInstanceExpectedUserId"
+					:shared-instance-role="instance.shared_instance?.role"
+					:shared-instance-signed-out="sharedInstanceSignedOut"
+					:shared-instance-update-available="sharedInstanceUpdatePreview?.updateAvailable === true"
+					@published="refreshInstance"
+					@delete="requestInstanceDeletion"
+					@review-update="reviewSharedInstanceUpdate"
+				/>
+				<div ref="contentHeaderTarget" />
 			</Collapsible>
-			<InstanceAdmonitions
-				class="mb-4"
-				:instance="instance"
-				:shared-instance-unavailable-reason="sharedInstanceUnavailableReason"
-				:shared-instance-unavailable-manager="sharedInstanceUnavailableManager"
-				:shared-instance-lock-reason="sharedInstanceLockReason"
-				:shared-instance-wrong-account="sharedInstanceWrongAccount"
-				:shared-instance-expected-user-id="sharedInstanceExpectedUserId"
-				:shared-instance-role="instance.shared_instance?.role"
-				:shared-instance-signed-out="sharedInstanceSignedOut"
-				:shared-instance-update-available="sharedInstanceUpdatePreview?.updateAvailable === true"
-				@published="refreshInstance"
-				@delete="requestInstanceDeletion"
-				@review-update="reviewSharedInstanceUpdate"
-			/>
 		</div>
-		<div :class="['px-6 pb-6', { 'min-h-0 flex-1 overflow-y-auto': isFixedRender }]">
+		<div :class="['px-6 pb-6', { 'flex flex-1 flex-col': isFillRender }]">
 			<RouterView v-slot="{ Component }">
 				<template v-if="Component">
 					<Suspense
@@ -115,8 +118,9 @@ import {
 	defineMessages,
 	injectNotificationManager,
 	NavTabs,
+	ROUTE_TRANSITION_MS,
+	useContentHeaderHost,
 	useLoadingBarToken,
-	useRouteLinkTransition,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -250,9 +254,8 @@ useQuery(
 	})),
 )
 const instance = computed(() => instanceQuery.data.value)
-const browseTransition = useRouteLinkTransition((route) => route.query.i === instanceId.value)
-const searchTransitionActive = computed(
-	() => browseTransition.value.active && !!browseTransition.value.route?.path.startsWith('/browse'),
+const { target: contentHeaderTarget, browseTransition } = useContentHeaderHost(
+	(route) => route.path.startsWith('/browse') && route.query.i === instanceId.value,
 )
 
 async function invalidateContent(targetInstanceId: string) {
@@ -524,13 +527,14 @@ const basePath = computed(() => `/instance/${encodeURIComponent(instanceId.value
  * - `'scroll'` (default): the whole instance page scrolls inside `.app-viewport`. This lets
  *   `position: sticky` children (and the viewport-rooted `IntersectionObserver` used by
  *   `useStickyObserver`) work correctly.
- * - `'fixed'`: the header + tabs are pinned and only the tab body scrolls in its own container.
- *   Used by tabs whose content (e.g. the log console) needs a bounded height to resolve `h-full`.
+ * - `'fill'`: the page is at least as tall as the viewport and the tab body stretches to fill the
+ *   remaining space with `flex-1`. Content that sets a minimum height (e.g. the log console) can
+ *   grow past the viewport, in which case the whole page scrolls like `'scroll'`.
  */
-const renderMode = computed<'scroll' | 'fixed'>(() =>
-	route.meta.renderMode === 'fixed' ? 'fixed' : 'scroll',
+const renderMode = computed<'scroll' | 'fill'>(() =>
+	route.meta.renderMode === 'fill' ? 'fill' : 'scroll',
 )
-const isFixedRender = computed(() => renderMode.value === 'fixed')
+const isFillRender = computed(() => renderMode.value === 'fill')
 const currentUserCanUseSharedInstances = sharedInstanceState.currentUserCanUseSharedInstances
 const showShareTab = computed(() => {
 	const linkType = instance.value?.link?.type

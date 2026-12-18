@@ -731,14 +731,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "İçerik yüklemesi başarısız oldu"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Yenilik günlüğü yüklenemedi"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Kullanılabilir güncellemeler kontrol edilemedi"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filtre"
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Hiç içerik bulunamadı."
@@ -751,9 +745,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Tümünü güncelle"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Dosya yükle"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Tüm seçili içerik zaten devre dışı"
@@ -797,9 +788,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "{contentType} güncelleniyor..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} seçildi"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} seçildi"
   },
@@ -836,9 +824,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Oyun sürümü seç"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Oyun sürümü ara..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Kişiselleştir"
   },
@@ -874,9 +859,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Kurulum adı girin"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Uygun sürüm yok"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Diğer ayarlar"
@@ -1004,9 +986,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Kurulum adını ara"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Tümünü temizle"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Modpacklere göz atın"
   },
@@ -1015,9 +994,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Yüklemek istediğiniz mod paketini zaten biliyor musunuz?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Sonuç bulunamadı"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Mod paketi ara"
@@ -1030,9 +1006,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Mod paketi indir"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Sonuç bulunamadı"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Modları, mod paketlerini ve daha fazlasını ara..."
@@ -1577,9 +1550,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Çıkarma işlemi başladı"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} seçildi"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Kaydedilmemiş değişiklikler var."
   },
@@ -1663,9 +1633,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "ZIP Oluştur"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# öğe} other {# öğe}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Üst klasör"
@@ -1927,9 +1894,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Mod paketi sürümü değiştirilemedi"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Sürümler yüklenemedi"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Modpack yeniden yüklenemedi"
@@ -2209,9 +2173,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Kaydediliyor..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Oyun sürümü ara..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "oturum"
@@ -4211,26 +4172,14 @@
   "s.bg": {
     "defaultMessage": "Arka plan görevi çalışıyor"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Herhangi bir bağımlılık türü"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Gömülü"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "İsteğe Bağlı"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "İsteğe bağplı veya gömülmüş"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Gerekli"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Gerekli veya gömülmüş"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Gerekli veya isteğe bağlı"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Bağımlılık filtresini temizle"
@@ -4289,9 +4238,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Daha fazla seçeneği göster"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Gelişmiş hariç tutmalar"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Reklamlar"
   },
@@ -4342,12 +4288,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Dahil edilen içerik"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Lisans"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Açık kaynak"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Yükleyici"
@@ -4552,9 +4492,6 @@
   },
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Erişim iptal edildi"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Filtre ekle"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Açık filtreler"
@@ -5122,9 +5059,6 @@
   },
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Modrinth kullanıcı adınızı girin"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Arama yapılıyor..."
   },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Kurulum değişiklikleri uygulanıyor..."
@@ -6034,9 +5968,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Modrinth kullanıcı adı girin"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Aranıyor..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Davet bağlantısı güncellenemedi"

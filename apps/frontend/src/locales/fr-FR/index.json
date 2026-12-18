@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} dépend de {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# jour} other {# jours}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# heure} other {# heures}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Masquer {name} dans le graphique"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Vos projets"
   },
-  "analytics.query.filter.add": {
-    "message": "Ajouter un filtre"
-  },
   "analytics.query.label.breakdown": {
     "message": "Répartition :"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Plage sélectionnée"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# jour} other {# jours}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# heure} other {# heures}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Aucune ligne d’analyse correspondante"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Journal des modifications de la version"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Numéro de version"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Le numéro de version différencie cette version en particulier des autres."
@@ -2983,9 +2959,6 @@
   },
   "layout.nav.search": {
     "message": "Rechercher"
-  },
-  "layout.nav.switch-account": {
-    "message": "Changer de compte"
   },
   "layout.nav.switch-account-failed": {
     "message": "Impossible de changer de compte. Veuillez essayer à nouveau."
@@ -5206,18 +5179,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Les packs de shaders pour des versions antérieures ont moins de dysfonctionnements dans les versions supérieures."
-  },
-  "search.filter.locked.server": {
-    "message": "Fournis par le serveur"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "La version du jeu est fournie par l'instance"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Le chargeur est fourni par le serveur"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synchroniser avec le serveur"
   },
   "servers.manage.content.title": {
     "message": "Contenu - {serverName} - Modrinth"

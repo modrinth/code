@@ -21,10 +21,10 @@
 			<div class="pointer-events-none flex min-w-0 items-center gap-3">
 				<component
 					:is="iconComponent"
-					class="size-5 shrink-0 group-hover:text-contrast group-focus:text-contrast"
+					class="size-5 shrink-0 group-hover:text-contrast group-focus-visible:text-contrast"
 				/>
 				<span
-					class="pointer-events-none truncate group-hover:text-contrast group-focus:text-contrast"
+					class="pointer-events-none truncate group-hover:text-contrast group-focus-visible:text-contrast"
 				>
 					{{ name }}
 				</span>
@@ -117,10 +117,6 @@ const { addNotification } = injectNotificationManager()
 const ctx = injectFileManager()
 
 const messages = defineMessages({
-	itemCount: {
-		id: 'files.row.item-count',
-		defaultMessage: '{count, plural, one {# item} other {# items}}',
-	},
 	createZip: {
 		id: 'files.row.create-zip',
 		defaultMessage: 'Create ZIP',
@@ -322,7 +318,7 @@ const isEditableFile = computed(() => {
 
 const formattedSize = computed(() => {
 	if (props.type === 'directory') {
-		return formatMessage(messages.itemCount, { count: props.count ?? 0 })
+		return formatMessage(commonMessages.itemCountLabel, { count: props.count ?? 0 })
 	}
 
 	if (props.size == null) return ''

@@ -13,10 +13,6 @@ export const accessMessages = defineMessages({
 		id: 'servers.access-page.activity-log-title',
 		defaultMessage: 'Activity log',
 	},
-	addFilter: {
-		id: 'servers.access-page.activity-log-filter.add',
-		defaultMessage: 'Add filter',
-	},
 	clearFilters: {
 		id: 'servers.access-page.activity-log-filter.clear',
 		defaultMessage: 'Clear filters',

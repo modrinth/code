@@ -11,10 +11,17 @@ import {
 import { computed, ref, watch } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import Collapsible from '#ui/components/base/Collapsible.vue'
 import EmptyState from '#ui/components/base/EmptyState.vue'
+import FloatingActionBarDivider from '#ui/components/base/FloatingActionBarDivider.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { ROUTE_TRANSITION_MS } from '#ui/composables/route-transitions'
 import { getProjectTypeIcon } from '#ui/utils/auto-icons'
-import { commonMessages, formatContentTypeSentence } from '#ui/utils/common-messages'
+import {
+	commonMessages,
+	formatContentTypeSentence,
+	groupingMessages,
+} from '#ui/utils/common-messages'
 
 import ContentTable from './components/content-table/index.vue'
 import type { ContentTableAction, ContentTableSection } from './components/content-table/types'
@@ -38,9 +45,10 @@ import {
 	useContentSelection,
 	useContentViewState,
 } from './composables'
+import { injectContentHeader } from './providers/content-header'
 import { injectContentManager } from './providers/content-manager'
 import { getUpdateCandidates } from './queries'
-import type { ContentCardTableItem, ContentItem, ContentSide } from './types'
+import type { ContentItem, ContentSide, ContentTableItem } from './types'
 import { UNGROUPED_CONTENT_SECTION_ID } from './utils/content-groups'
 
 const props = withDefaults(
@@ -56,10 +64,6 @@ const props = withDefaults(
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	uploadFiles: {
-		id: 'content.page-layout.upload-files',
-		defaultMessage: 'Upload files',
-	},
 	failedToLoad: {
 		id: 'content.page-layout.failed-to-load',
 		defaultMessage: 'Failed to load content',
@@ -111,18 +115,13 @@ const messages = defineMessages({
 		id: 'content.page-layout.groups.empty',
 		defaultMessage: 'Drag content here to add it to this group',
 	},
-	removeFromGroup: {
-		id: 'content.page-layout.groups.remove-from-group',
-		defaultMessage: 'Remove from group',
-	},
-	newGroup: {
-		id: 'content.page-layout.groups.new-group',
-		defaultMessage: 'New group',
-	},
 })
 
 const ctx = injectContentManager()
 const isServer = computed(() => ctx.target.value.kind === 'server')
+const contentHeader = injectContentHeader(null)
+const collapsedForBrowse = computed(() => !!contentHeader?.browseTransition.value.active)
+const headerTarget = computed(() => contentHeader?.target.value ?? null)
 
 const {
 	types,
@@ -133,6 +132,7 @@ const {
 	searchQuery,
 	filters,
 	metadataFilterCategories,
+	quickFilters,
 	visibleItems,
 	retain,
 	clearRetained,
@@ -168,10 +168,12 @@ const { toRow, toDisplayRow } = useContentRows({
 		(isChanging(item.id) || (isBulkOperating.value && !isBulkToggling.value)),
 })
 const rows = computed(() => visibleItems.value.map(toRow))
+const layoutRows = computed(() => typeItems.value.map(toRow))
 
 const grouping = useContentGrouping({
 	manager: ctx.groups,
 	activeType,
+	typeItems,
 	visibleItems,
 	filtering: computed(
 		() =>
@@ -195,11 +197,19 @@ const tableSections = computed<ContentTableSection[]>(() => {
 		emptyLabel: section.groupId ? formatMessage(messages.emptyGroup) : undefined,
 		items: section.items
 			.map((item) => rowsById.get(item.id))
-			.filter((row): row is ContentCardTableItem => !!row),
+			.filter((row): row is ContentTableItem => !!row),
 	}))
 })
 
 const deleteGroupModal = ref<InstanceType<typeof ConfirmDeleteGroupModal>>()
+
+function requestDeleteGroup(groupId: string, name: string, event?: MouseEvent) {
+	if (typeItems.value.some((item) => grouping.groupIdOf(item) === groupId)) {
+		deleteGroupModal.value?.show(groupId, name, event)
+	} else {
+		grouping.deleteGroup(groupId)
+	}
+}
 
 function sectionGroup(sectionId: string) {
 	return grouping.typeGroups.value.find((group) => group.id === sectionId)
@@ -263,13 +273,20 @@ const supportsUpdateAll = computed(() => !!ctx.applyUpdates)
 const rowActions: ContentTableAction[] = ctx.installVersion
 	? ['update', 'switchVersion', 'toggle', 'remove']
 	: ['toggle', 'remove']
-const hasOutdatedItems = computed(() => getUpdateCandidates(typeItems.value).length > 0)
+const hasOutdatedItems = computed(() => getUpdateCandidates(ctx.items.value).length > 0)
 const toggleableSelectedItems = computed(() =>
 	selectedItems.value.filter((item) => ctx.permissions(item).toggle),
 )
 const removableSelectedItems = computed(() =>
 	selectedItems.value.filter((item) => ctx.permissions(item).remove),
 )
+const selectionBarTypeLabel = computed(() => {
+	if (bulkOperation.value !== 'update') return activeType.value
+	const updateTypes = new Set(
+		(updateAllFlow.value?.bulkUpdateItems ?? []).map((item) => item.project_type),
+	)
+	return updateTypes.size === 1 ? [...updateTypes][0] : undefined
+})
 const searchPlaceholder = computed(() =>
 	formatMessage(messages.searchPlaceholder, {
 		count: typeItems.value.length,
@@ -392,26 +409,38 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 			</div>
 
 			<template v-else>
-				<ManagedContentCard
-					v-if="ctx.managed.value"
-					:data="ctx.managed.value.card"
-					:disabled="!!ctx.managed.value.disabledReason"
-					:disabled-text="ctx.managed.value.disabledReason"
-					:show-view-content="!!ctx.managed.value.view"
-					:show-settings="!!ctx.managed.value.openSettings"
-					:show-primary-action="!!(ctx.managed.value.update || ctx.managed.value.primaryAction)"
-					@view-content="ctx.managed.value?.view?.()"
-					@settings="ctx.managed.value?.openSettings?.()"
-					@primary-action="managedPrimaryAction"
-					@prefetch-view-content="ctx.managed.value?.prefetchView?.()"
-					@prefetch-primary-action="ctx.managed.value?.prefetchPrimaryAction?.()"
-				/>
+				<Teleport v-if="ctx.managed.value" :to="headerTarget ?? 'body'" :disabled="!headerTarget">
+					<Collapsible
+						:collapsed="!headerTarget && collapsedForBrowse"
+						:duration-ms="ROUTE_TRANSITION_MS"
+						:base-class="headerTarget ? undefined : '-mb-4'"
+						class="flex flex-col gap-4 pb-4"
+						overflow-visible
+						fade
+					>
+						<ManagedContentCard
+							:data="ctx.managed.value.card"
+							:disabled="!!ctx.managed.value.disabledReason"
+							:disabled-text="ctx.managed.value.disabledReason"
+							:show-view-content="!!ctx.managed.value.view"
+							:show-settings="!!ctx.managed.value.openSettings"
+							:show-primary-action="!!(ctx.managed.value.update || ctx.managed.value.primaryAction)"
+							@view-content="ctx.managed.value?.view?.()"
+							@settings="ctx.managed.value?.openSettings?.()"
+							@primary-action="managedPrimaryAction"
+							@prefetch-view-content="ctx.managed.value?.prefetchView?.()"
+							@prefetch-primary-action="ctx.managed.value?.prefetchPrimaryAction?.()"
+						/>
+						<span
+							v-if="ctx.items.value.length > 0"
+							class="text-2xl font-semibold leading-8 text-contrast"
+						>
+							{{ formatMessage(messages.additionalContent) }}
+						</span>
+					</Collapsible>
+				</Teleport>
 
 				<div v-if="ctx.items.value.length > 0" class="flex flex-col gap-4">
-					<span v-if="ctx.managed.value" class="text-2xl font-semibold leading-8 text-contrast">
-						{{ formatMessage(messages.additionalContent) }}
-					</span>
-
 					<ContentToolbar
 						v-model:search="searchQuery"
 						v-model:type="activeType"
@@ -428,13 +457,16 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 						:refresh-disabled="isContentOperating"
 						:busy-tooltip="busyMessage"
 						:filter-categories="metadataFilterCategories"
+						:quick-filters="quickFilters"
+						:actions-hidden="collapsedForBrowse"
 						:sort-fields="sortFields"
 						:show-grouping="grouping.supported.value"
+						:group-by-options="grouping.groupByOptions.value"
 						:new-group-disabled="grouping.creating.value || typeItems.length === 0"
 						@add="ctx.browse(activeType)"
-						@upload="ctx.upload()"
-						@update-all="updateAllFlow?.promptUpdate(typeItems)"
-						@prefetch-update-all="prefetchUpdates(typeItems)"
+						@upload="ctx.upload(activeType)"
+						@update-all="updateAllFlow?.promptUpdate(ctx.items.value)"
+						@prefetch-update-all="prefetchUpdates(ctx.items.value)"
 						@refresh="refresh"
 						@new-group="createGroupFromSelection"
 					/>
@@ -451,10 +483,10 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 								type="outlined"
 								size="lg"
 								:disabled="isBusy || !ctx.canAdd.value"
-								@click="ctx.upload()"
+								@click="ctx.upload(activeType)"
 							>
 								<FolderOpenIcon />
-								{{ formatMessage(messages.uploadFiles) }}
+								{{ formatMessage(commonMessages.uploadFilesButton) }}
 							</Button>
 							<Button
 								v-tooltip="addTooltip"
@@ -474,6 +506,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 						v-else
 						v-model:selected-ids="selectedIds"
 						:sections="tableSections"
+						:layout-rows="layoutRows"
 						:draggable="grouping.customGrouped.value"
 						:drag-disabled="isBulkOperating"
 						:columns="{
@@ -505,7 +538,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 								@toggle="toggle"
 								@move-up="grouping.moveGroup(section.id, -1)"
 								@move-down="grouping.moveGroup(section.id, 1)"
-								@delete="(event) => deleteGroupModal?.show(section.id, section.label ?? '', event)"
+								@delete="(event) => requestDeleteGroup(section.id, section.label ?? '', event)"
 								@editing-started="grouping.completePendingRename(section.id)"
 							/>
 						</template>
@@ -531,10 +564,10 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 							type="outlined"
 							size="lg"
 							:disabled="isBusy || !ctx.canAdd.value"
-							@click="ctx.upload()"
+							@click="ctx.upload(activeType)"
 						>
 							<FolderOpenIcon />
-							{{ formatMessage(messages.uploadFiles) }}
+							{{ formatMessage(commonMessages.uploadFilesButton) }}
 						</Button>
 						<Button
 							v-tooltip="addTooltip"
@@ -557,7 +590,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 			:selected-items="
 				bulkOperation === 'update' ? (updateAllFlow?.bulkUpdateItems ?? []) : selectedItems
 			"
-			:content-type-label="activeType"
+			:content-type-label="selectionBarTypeLabel"
 			:is-busy="isBusy"
 			:busy-tooltip="busyMessage"
 			:is-bulk-operating="isBulkOperating"
@@ -575,29 +608,33 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 			<template #actions>
 				<Button
 					v-if="grouping.supported.value"
-					v-tooltip="formatMessage(messages.newGroup)"
+					v-tooltip="formatMessage(groupingMessages.group)"
 					type="quiet"
 					:disabled="removingFromGroup"
 					:loading="grouping.creating.value"
 					@click="createGroupFromSelection"
 				>
 					<SquarePlusIcon />
-					<span class="bar-label">{{ formatMessage(messages.newGroup) }}</span>
+					<span class="bar-label">{{ formatMessage(groupingMessages.group) }}</span>
 				</Button>
 				<Button
 					v-if="grouping.supported.value && groupedSelectedItems.length > 0"
-					v-tooltip="formatMessage(messages.removeFromGroup)"
+					v-tooltip="formatMessage(groupingMessages.ungroup)"
 					type="quiet"
 					:disabled="grouping.creating.value"
 					:loading="removingFromGroup"
 					@click="removeSelectionFromGroups"
 				>
 					<MinusIcon />
-					<span class="bar-label">{{ formatMessage(messages.removeFromGroup) }}</span>
+					<span class="bar-label">{{ formatMessage(groupingMessages.ungroup) }}</span>
 				</Button>
+			</template>
+
+			<template #actions-end>
 				<Button
 					v-if="supportsUpdateAll && getUpdateCandidates(selectedItems).length > 0"
 					v-tooltip="busyMessage ?? formatMessage(commonMessages.updateButton)"
+					:aria-label="formatMessage(commonMessages.updateButton)"
 					type="quiet"
 					color="green"
 					:disabled="isBusy || !!updateAllFlow?.loading"
@@ -607,16 +644,14 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					@focus="prefetchUpdates(selectedItems)"
 				>
 					<DownloadIcon />
-					<span class="bar-label">{{ formatMessage(commonMessages.updateButton) }}</span>
 				</Button>
-			</template>
 
-			<template #actions-end>
-				<div v-if="removableSelectedItems.length > 0" class="mx-1 h-6 w-px bg-surface-5" />
+				<FloatingActionBarDivider v-if="removableSelectedItems.length > 0" />
 
 				<Button
 					v-if="removableSelectedItems.length > 0"
 					v-tooltip="busyMessage ?? formatMessage(commonMessages.deleteLabel)"
+					:aria-label="formatMessage(commonMessages.deleteLabel)"
 					type="quiet"
 					color="red"
 					:disabled="isBusy"
@@ -624,7 +659,6 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					@click="deleteFlow?.promptDelete([...selectedItems], $event)"
 				>
 					<TrashIcon />
-					<span class="bar-label">{{ formatMessage(commonMessages.deleteLabel) }}</span>
 				</Button>
 			</template>
 		</ContentSelectionBar>

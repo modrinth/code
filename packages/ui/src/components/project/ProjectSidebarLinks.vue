@@ -9,13 +9,16 @@
 			projectV3?.link_urls.store?.url ||
 			project.donation_urls.length > 0
 		"
-		class="flex flex-col gap-3"
+		class="flex flex-col"
+		:class="browse ? 'gap-2' : 'gap-3'"
 	>
-		<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
+		<h3 v-if="browse" :class="SIDEBAR_HEADING_CLASS">{{ formatMessage(messages.title) }}</h3>
+		<h2 v-else class="m-0 text-lg font-semibold leading-none text-contrast">
 			{{ formatMessage(messages.title) }}
 		</h2>
 		<div
 			class="flex flex-col gap-3 font-semibold [&>a]:flex [&>a]:gap-2 [&>a]:items-center [&>a]:w-fit [&>a]:text-primary [&>a]:leading-[1.2] [&>a:hover]:underline"
+			:class="browse && 'text-sm [&>a>svg]:size-4'"
 		>
 			<a
 				v-if="project.issues_url"
@@ -79,6 +82,7 @@
 			</a>
 			<hr
 				v-if="
+					!hideDonationDivider &&
 					(project.issues_url ||
 						project.source_url ||
 						project.wiki_url ||
@@ -87,7 +91,8 @@
 						projectV3?.link_urls.store?.url) &&
 					project.donation_urls.length > 0
 				"
-				class="w-full border-button-border my-0.5"
+				class="w-full my-0.5"
+				:class="browse ? 'border-surface-5' : 'border-button-border'"
 			/>
 			<a
 				v-for="(donation, index) in project.donation_urls"
@@ -134,12 +139,14 @@ import {
 	StoreIcon,
 	WikiIcon,
 } from '@modrinth/assets'
+import { computed } from 'vue'
 
 import { defineMessages, useVIntl } from '../../composables/i18n'
+import { type ProjectSidebarVariant, SIDEBAR_HEADING_CLASS } from './sidebar-variant'
 
 const { formatMessage } = useVIntl()
 
-defineProps<{
+const props = defineProps<{
 	project: {
 		issues_url: string
 		source_url: string
@@ -154,7 +161,11 @@ defineProps<{
 	}
 	projectV3?: Labrinth.Projects.v3.Project
 	linkTarget: string
+	variant?: ProjectSidebarVariant
+	hideDonationDivider?: boolean
 }>()
+
+const browse = computed(() => props.variant === 'browse')
 
 const messages = defineMessages({
 	title: {

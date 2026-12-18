@@ -179,9 +179,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Nama pek mod"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Nombor versi"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -1463,9 +1460,6 @@
   "app.settings.tabs.privacy": {
     "message": "Privasi"
   },
-  "app.skins.add-button": {
-    "message": "Tambah kekulit"
-  },
   "app.skins.apply-button": {
     "message": "Terapkan"
   },
@@ -1604,23 +1598,8 @@
   "friends.action.add-friend": {
     "message": "Tambah rakan"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, other {permintaan}} rakan"
-  },
-  "friends.add-friend.submit": {
-    "message": "Hantar permintaan rakan"
-  },
   "friends.add-friend.title": {
     "message": "Menambah rakan"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Ia mungkin berbeza daripada nama pengguna Minecraft mereka!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Masukkan nama pengguna Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Apakah nama pengguna Modrinth rakan anda?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Tambah rakan</link> untuk melihat apa yang mereka mainkan!"
@@ -1657,9 +1636,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Cari rakan..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Log masuk ke akaun Modrinth</link> untuk menambah rakan dan melihat apa yang mereka mainkan!"

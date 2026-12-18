@@ -3,7 +3,8 @@ import { useDroppable } from '@dnd-kit/vue'
 import { DropdownIcon } from '@modrinth/assets'
 import { ref } from 'vue'
 
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { useVIntl } from '#ui/composables/i18n'
+import { groupingMessages } from '#ui/utils/common-messages'
 
 import type { ContentTableSection } from './types'
 
@@ -18,11 +19,6 @@ const emit = defineEmits<{
 }>()
 
 const { formatMessage } = useVIntl()
-
-const messages = defineMessages({
-	collapse: { id: 'content.table.section.collapse', defaultMessage: 'Collapse group' },
-	expand: { id: 'content.table.section.expand', defaultMessage: 'Expand group' },
-})
 
 const element = ref<HTMLElement | null>(null)
 
@@ -50,7 +46,11 @@ function toggle() {
 				type="button"
 				class="flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-secondary"
 				:aria-expanded="!section.collapsed"
-				:aria-label="formatMessage(section.collapsed ? messages.expand : messages.collapse)"
+				:aria-label="
+					formatMessage(
+						section.collapsed ? groupingMessages.expandGroup : groupingMessages.collapseGroup,
+					)
+				"
 				@click="toggle"
 			>
 				<DropdownIcon

@@ -2,7 +2,7 @@ import { useElementSize } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed } from 'vue'
 
-import type { ContentCardTableItem } from '../../types'
+import type { ContentTableItem } from '../../types'
 import type { ContentTableAction, ContentTableLayout } from './types'
 
 const ACTION_WIDTHS = {
@@ -18,7 +18,7 @@ const ROW_PADDING = 24
 const MIN_PROJECT_WIDTH = 240
 const MIN_VERSION_WIDTH = 288
 
-export function showsVersionAction(row: ContentCardTableItem, actions: Set<ContentTableAction>) {
+export function showsVersionAction(row: ContentTableItem, actions: Set<ContentTableAction>) {
 	return (
 		!!row.locked ||
 		(actions.has('update') && !!row.hasUpdate) ||
@@ -26,16 +26,16 @@ export function showsVersionAction(row: ContentCardTableItem, actions: Set<Conte
 	)
 }
 
-export function showsToggleAction(row: ContentCardTableItem, actions: Set<ContentTableAction>) {
+export function showsToggleAction(row: ContentTableItem, actions: Set<ContentTableAction>) {
 	return actions.has('toggle') && row.enabled !== undefined && !row.hideToggle
 }
 
-export function showsRemoveAction(row: ContentCardTableItem, actions: Set<ContentTableAction>) {
+export function showsRemoveAction(row: ContentTableItem, actions: Set<ContentTableAction>) {
 	return actions.has('remove') && !row.hideDelete
 }
 
 function rowActionsWidth(
-	row: ContentCardTableItem,
+	row: ContentTableItem,
 	actions: Set<ContentTableAction>,
 	extraWidths: number[],
 ) {
@@ -50,11 +50,11 @@ function rowActionsWidth(
 }
 
 export interface ContentTableLayoutOptions {
-	rows: Ref<ContentCardTableItem[]>
+	rows: Ref<ContentTableItem[]>
 	actions: Ref<ContentTableAction[] | undefined>
 	showVersion: Ref<boolean>
 	showEnabledFor: Ref<boolean>
-	extraActionWidths: (row: ContentCardTableItem) => number[]
+	extraActionWidths: (row: ContentTableItem) => number[]
 	tableRef: Ref<HTMLElement | null>
 	enabledForMeasureRef: Ref<HTMLElement | null>
 	actionsLabelRef: Ref<HTMLElement | null>

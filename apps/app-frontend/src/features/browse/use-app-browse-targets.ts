@@ -68,6 +68,7 @@ export function useAppBrowseTargets({
 		[serverFilters.environment, projectType, serverFilters.showEnvironment],
 		([environment, type, show]) => {
 			if (!show || !active.value) return
+			if (type === 'modpack' && serverInstall.isSetup.value) return
 			if (type !== 'modpack' && isServerContentEnvironmentProjectType(environment, type)) return
 			void router.replace({
 				path: '/browse/mod',

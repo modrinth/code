@@ -21,6 +21,7 @@ import {
 } from '#ui/providers'
 import { commonMessages } from '#ui/utils/common-messages'
 
+import { hostingContentMessages } from './messages'
 import type { ContentBusyState } from './use-content-busy-state'
 import type { ContentQueries } from './use-content-queries'
 import { useCurseForgeModpackFiles } from './use-curseforge-modpack-files'
@@ -33,10 +34,6 @@ const messages = defineMessages({
 	failedToLoadModpackContent: {
 		id: 'hosting.content.failed-to-load-modpack-content',
 		defaultMessage: 'Failed to load modpack content',
-	},
-	failedToUpdate: {
-		id: 'hosting.content.failed-to-update',
-		defaultMessage: 'Failed to update',
 	},
 })
 
@@ -67,7 +64,7 @@ export function useManagedModpack({
 	const { addNotification } = injectNotificationManager()
 	const { openServerSettings } = injectServerSettingsModal()
 	const { worldId, beginInstallation } = injectModrinthServerContext()
-	const { contentQuery, modpackContentQuery, modpackAddons, prefetchModpackContent } = queries
+	const { contentQuery, modpackContentQuery, prefetchModpackContent } = queries
 	const { actionDisabled, isInstallingContent, setupBusyMessage } = busy
 
 	const modpackContentModal = ref<InstanceType<typeof ManagedContentModal>>()
@@ -165,7 +162,7 @@ export function useManagedModpack({
 				})
 			}
 		} catch (err) {
-			notifyError(formatMessage(messages.failedToUpdate), err)
+			notifyError(formatMessage(hostingContentMessages.failedToUpdate), err)
 		}
 	}
 
@@ -193,7 +190,6 @@ export function useManagedModpack({
 	})
 
 	function showModpackContent(addons: Archon.Content.v1.Addon[]) {
-		modpackAddons.value = addons
 		modpackContentModal.value?.show(addons.map(toContentItem))
 	}
 
@@ -220,7 +216,6 @@ export function useManagedModpack({
 		() => modpackContentQuery.data.value?.addons,
 		(addons) => {
 			if (!isModpackContentModalOpen.value || !addons) return
-			modpackAddons.value = addons
 			modpackContentModal.value?.setItems(addons.map(toContentItem))
 		},
 	)

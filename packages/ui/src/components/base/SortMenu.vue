@@ -9,7 +9,7 @@ import {
 } from '@modrinth/assets'
 import { computed } from 'vue'
 
-import { type ButtonMenuOption, TeleportOverflowMenu } from '#ui/components/base/buttons'
+import SelectMenu, { type SelectMenuOption } from '#ui/components/base/SelectMenu.vue'
 import ToolbarTabs, { type ToolbarTab } from '#ui/components/base/tabs/ToolbarTabs.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
@@ -31,6 +31,25 @@ export interface SortMode<F extends string = string> {
 const props = defineProps<{ fields: SortField<T>[] }>()
 
 const sortMode = defineModel<SortMode<T>>({ required: true })
+
+const emit = defineEmits<{
+	hover: [mode: SortMode<T>]
+}>()
+
+function hoverField(value: T) {
+	const field = props.fields.find((candidate) => candidate.value === value)
+	if (!field) return
+	emit(
+		'hover',
+		value === sortMode.value.field
+			? sortMode.value
+			: { field: field.value, direction: defaultDirection(field.kind) },
+	)
+}
+
+function hoverDirection(value: SortDirection) {
+	emit('hover', { ...sortMode.value, direction: value })
+}
 
 const { formatMessage } = useVIntl()
 
@@ -118,31 +137,30 @@ const label = computed(() =>
 	}),
 )
 
-const sortOptions = computed<ButtonMenuOption[]>(() =>
-	props.fields.map((field) => ({
-		id: field.value,
-		label: field.label,
-		selected: field.value === sortMode.value.field,
-		remainOpen: true,
-		action: () => {
-			if (field.value === sortMode.value.field) return
-			sortMode.value = { field: field.value, direction: defaultDirection(field.kind) }
-		},
-	})),
+const fieldOptions = computed<SelectMenuOption<T>[]>(() =>
+	props.fields.map((field) => ({ value: field.value, label: field.label })),
 )
+
+const selectedField = computed<T>({
+	get: () => activeField.value?.value ?? sortMode.value.field,
+	set: (value) => {
+		if (value === sortMode.value.field) return
+		const field = props.fields.find((candidate) => candidate.value === value)
+		if (!field) return
+		sortMode.value = { field: field.value, direction: defaultDirection(field.kind) }
+	},
+})
 </script>
 
 <template>
-	<TeleportOverflowMenu
-		type="quiet"
-		size="lg"
+	<SelectMenu
+		v-model="selectedField"
+		:options="fieldOptions"
+		:icon="triggerIcon"
 		:label="label"
-		:options="sortOptions"
-		:icon-only="false"
-		animate-width
+		remain-open
+		@hover="hoverField"
 	>
-		<component :is="triggerIcon" aria-hidden="true" />
-		{{ activeField?.label }}
 		<template #footer>
 			<div role="separator" class="mb-2 mt-1 h-px bg-surface-5" />
 			<div class="grid">
@@ -152,6 +170,7 @@ const sortOptions = computed<ButtonMenuOption[]>(() =>
 					:label="formatMessage(messages.directionLabel)"
 					full-width
 					class="[grid-area:1/1]"
+					@hover="hoverDirection"
 				/>
 				<ToolbarTabs
 					v-for="kind in sizerKinds"
@@ -166,5 +185,5 @@ const sortOptions = computed<ButtonMenuOption[]>(() =>
 				/>
 			</div>
 		</template>
-	</TeleportOverflowMenu>
+	</SelectMenu>
 </template>

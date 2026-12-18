@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "설치 취소 중..."
   },
-  "app.download-manager.clear-all": {
-    "message": "모두 비우기"
-  },
   "app.download-manager.clear-completed": {
     "message": "완료된 작업 모두 비우기"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "모드팩 설치"
-  },
-  "app.download-manager.new-instance": {
-    "message": "새 인스턴스"
   },
   "app.download-manager.no-tasks": {
     "message": "작업 없음"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "모드팩 이름"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "버전 번호"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "플레이하지 않음"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "새 인스턴스"
   },
   "app.home.jump-back-in.resize": {
     "message": "끌어서 크기 조절"
@@ -824,9 +812,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "로그인되지 않음"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "계정 전환"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "잘못된 계정"
   },
@@ -958,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "추가된 서버 또는 세계 없음"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "새로고침 중..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "서버 제거"
@@ -1103,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "인스턴스 유형"
   },
-  "app.library.group-by.label": {
-    "message": "그룹화 기준"
-  },
   "app.library.group-by.loader": {
     "message": "로더"
   },
-  "app.library.group-by.none": {
-    "message": "그룹 없음"
-  },
   "app.library.group.actions.label": {
     "message": "그룹 동작"
-  },
-  "app.library.group.collapse": {
-    "message": "그룹 접기"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "그룹에 추가"
@@ -1127,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "취소"
   },
-  "app.library.group.delete": {
-    "message": "그룹 삭제"
-  },
   "app.library.group.delete-description": {
     "message": "이 그룹에 속한 인스턴스는 그룹에서 제외됩니다."
   },
@@ -1138,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "끌어다 놓아 인스턴스를 추가합니다."
-  },
-  "app.library.group.expand": {
-    "message": "그룹 펼치기"
   },
   "app.library.group.favorites": {
     "message": "즐겨찾기"
@@ -1166,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "“{groupName}”에 인스턴스 추가"
   },
-  "app.library.group.move-down": {
-    "message": "아래로 그룹 이동"
-  },
-  "app.library.group.move-up": {
-    "message": "위로 그룹 이동"
-  },
   "app.library.group.name": {
     "message": "그룹 이름"
   },
@@ -1187,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "그룹 이름은 {maxLength}글자 이하여야 합니다."
   },
-  "app.library.group.new": {
-    "message": "새 그룹"
-  },
   "app.library.group.no-instances-found": {
     "message": "찾은 인스턴스 없음"
   },
@@ -1198,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "인스턴스 검색"
-  },
-  "app.library.group.ungrouped": {
-    "message": "그룹 해제"
   },
   "app.library.group.unknown": {
     "message": "알 수 없는 그룹"
@@ -1277,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "인스턴스 불러오는 중..."
   },
-  "app.library.instance.new": {
-    "message": "새 인스턴스"
-  },
   "app.library.instance.open-with-name": {
     "message": "{name} 열기"
   },
@@ -1325,17 +1277,8 @@
   "app.library.selection.deleting": {
     "message": "선택한 인스턴스 삭제 중"
   },
-  "app.library.selection.new-group": {
-    "message": "새 그룹"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "그룹에서 제거"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "선택한 공유 인스턴스 제거"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} 선택됨"
   },
   "app.library.sort.date-created": {
     "message": "생성일"
@@ -1541,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Modrinth에 로그인"
   },
-  "app.nav.switch-account": {
-    "message": "계정 변경"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Modrinth+ 로 업그레이드"
   },
@@ -1664,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "인스턴스로 이동"
   },
-  "app.screenshots.group-by": {
-    "message": "그룹 기준"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "모든 스크린샷"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "그룹 접기"
   },
   "app.screenshots.group.custom": {
     "message": "사용자 지정 그룹"
   },
   "app.screenshots.group.date": {
     "message": "날짜"
-  },
-  "app.screenshots.group.delete": {
-    "message": "그룹 삭제"
   },
   "app.screenshots.group.delete-description": {
     "message": "이 그룹에 있는 스크린샷은 그룹에서 제외됩니다."
@@ -1691,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "끌어다 놓아 스크린샷을 추가합니다."
   },
-  "app.screenshots.group.expand": {
-    "message": "그룹 펼치기"
-  },
   "app.screenshots.group.instance": {
     "message": "인스턴스"
-  },
-  "app.screenshots.group.new": {
-    "message": "새 그룹"
-  },
-  "app.screenshots.group.none": {
-    "message": "그룹화 없음"
   },
   "app.screenshots.group.this-month": {
     "message": "이번 달"
@@ -1711,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "오늘"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "그룹 없음"
   },
   "app.screenshots.group.yesterday": {
     "message": "어제"
@@ -1756,12 +1675,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} 스크린샷.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "그룹에서 제거"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count}개 선택됨"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP 압축 파일"
@@ -3494,12 +3407,6 @@
   "app.sidebar.playing-as": {
     "message": "플레이 중인 계정은"
   },
-  "app.skins.add-button": {
-    "message": "스킨 추가"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "드레그 엔 드롭"
-  },
   "app.skins.apply-button": {
     "message": "적용"
   },
@@ -3872,23 +3779,8 @@
   "friends.action.add-friend": {
     "message": "친구 추가"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count}건의 친구 요청"
-  },
-  "friends.add-friend.submit": {
-    "message": "친구 요청 보내기"
-  },
   "friends.add-friend.title": {
     "message": "친구 추가 중"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Minecraft 사용자명과 다를 수 있습니다!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Modrinth 사용자명 입력..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "친구의 Modrinth 사용자명이 무엇인가요?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>친구 추가</link>를 통해 친구들이 무엇을 하는지 확인해 보세요!"
@@ -3928,9 +3820,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "친구 검색 중..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Modrinth 계정으로 로그인</link>하여 친구를 초대하고 무엇을 플레이 중인지 확인하세요!"
@@ -4694,20 +4583,8 @@
   "search.filter.locked.instance.sync": {
     "message": "인스턴스와 동기화"
   },
-  "search.filter.locked.server": {
-    "message": "서버에 의해 관리됨"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "서버 인스턴스에는 클라이언트 전용 모드만 추가할 수 있습니다"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "게임 버전은 서버에서 제공됩니다"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "로더는 서버에서 제공됩니다"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "서버와 동기화"
   },
   "settings.sidebar.label.account": {
     "message": "계정"

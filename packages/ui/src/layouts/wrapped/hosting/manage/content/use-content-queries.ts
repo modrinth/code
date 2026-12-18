@@ -1,6 +1,6 @@
 import type { Archon } from '@modrinth/api-client'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import {
 	addonToggleKey,
@@ -62,7 +62,7 @@ export function useContentQueries(serverId: string) {
 		})
 	}
 
-	const modpackAddons = ref<Archon.Content.v1.Addon[]>([])
+	const modpackAddons = computed(() => modpackContentQuery.data.value?.addons ?? [])
 
 	const addonLookup = computed(
 		() =>

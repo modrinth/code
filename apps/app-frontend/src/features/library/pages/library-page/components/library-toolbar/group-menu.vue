@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { LayoutGridIcon } from '@modrinth/assets'
-import { type ButtonMenuOption, defineMessages, TeleportOverflowMenu, useVIntl } from '@modrinth/ui'
+import {
+	defineMessages,
+	groupingMessages,
+	GroupMenu,
+	type GroupOption,
+	useVIntl,
+} from '@modrinth/ui'
 import { computed } from 'vue'
 
 import { injectLibraryView } from '../../library-context'
@@ -14,8 +19,6 @@ const messages = defineMessages({
 	instanceType: { id: 'app.library.group-by.instance-type', defaultMessage: 'Instance type' },
 	loader: { id: 'app.library.group-by.loader', defaultMessage: 'Loader' },
 	gameVersion: { id: 'app.library.group-by.game-version', defaultMessage: 'Game version' },
-	noGrouping: { id: 'app.library.group-by.none', defaultMessage: 'No grouping' },
-	groupBy: { id: 'app.library.group-by.label', defaultMessage: 'Group by' },
 })
 
 const groupLabels: Record<LibraryGroupBy, (typeof messages)[keyof typeof messages]> = {
@@ -23,33 +26,17 @@ const groupLabels: Record<LibraryGroupBy, (typeof messages)[keyof typeof message
 	'Instance type': messages.instanceType,
 	Loader: messages.loader,
 	'Game version': messages.gameVersion,
-	None: messages.noGrouping,
+	None: groupingMessages.noGrouping,
 }
 
-const activeLabel = computed(() => formatMessage(groupLabels[displayState.value.group]))
-
-const groupOptions = computed<ButtonMenuOption[]>(() =>
+const groupOptions = computed<GroupOption<LibraryGroupBy>[]>(() =>
 	availableGroupOptions.value.map((option) => ({
-		id: option,
+		value: option,
 		label: formatMessage(groupLabels[option]),
-		selected: option === displayState.value.group,
-		action: () => {
-			displayState.value.group = option
-		},
 	})),
 )
 </script>
 
 <template>
-	<TeleportOverflowMenu
-		type="quiet"
-		size="lg"
-		:label="formatMessage(messages.groupBy)"
-		:options="groupOptions"
-		:icon-only="false"
-		animate-width
-	>
-		<LayoutGridIcon aria-hidden="true" />
-		{{ activeLabel }}
-	</TeleportOverflowMenu>
+	<GroupMenu v-model="displayState.group" :options="groupOptions" />
 </template>

@@ -1,7 +1,7 @@
 import type { Archon, Labrinth } from '@modrinth/api-client'
 import { useQueryClient } from '@tanstack/vue-query'
 import type { Ref } from 'vue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import type { CreationFlowContextValue } from '#ui/components/flows/creation-flow-modal/creation-flow-context'
@@ -12,7 +12,8 @@ import {
 	waitForServerContextRuntimeReady,
 } from '#ui/composables/server-context-runtime'
 import { useServerPanelSync } from '#ui/composables/server-panel-sync'
-import { serverKeys } from '#ui/composables/server-queries'
+import { serverDetailV1QueryOptions } from '#ui/composables/server-queries'
+import { contentVersionQueryOptions } from '#ui/layouts/shared/content-tab/queries'
 import { injectModrinthClient, injectNotificationManager } from '#ui/providers'
 import { commonMessages } from '#ui/utils/common-messages'
 import type { ServerPlatform } from '#ui/utils/loaders'
@@ -30,6 +31,7 @@ import {
 	getTargetInstallPreferences,
 	readStoredServerInstallQueue,
 	requestInstall,
+	resolveInstallPlan,
 	resolveServerAddonInstallPlans,
 	stripServerRuntimeInstallFilters,
 	stripServerRuntimeInstallOverrides,
@@ -95,7 +97,16 @@ export interface ServerInstallRequest {
 	overriddenProvidedFilterTypes?: readonly string[]
 }
 
+export interface ServerInstallVersionTarget {
+	project: BrowseInstallProject
+	request: ServerInstallRequest
+}
+
 export type ServerInstall = ReturnType<typeof useServerInstall>
+
+function sortByPublished(versions: Labrinth.Versions.v2.Version[]) {
+	return [...versions].sort((a, b) => Date.parse(b.date_published) - Date.parse(a.date_published))
+}
 
 export function useServerInstall(options: UseServerInstallOptions) {
 	const { formatMessage } = useVIntl()
@@ -178,11 +189,7 @@ export function useServerInstall(options: UseServerInstallOptions) {
 		const serverId = options.serverId.value
 		if (!serverId) return undefined
 
-		const server = await queryClient.fetchQuery({
-			queryKey: serverKeys.detailV1(serverId),
-			queryFn: () => client.archon.servers_v1.get(serverId),
-			staleTime: 30_000,
-		})
+		const server = await queryClient.fetchQuery(serverDetailV1QueryOptions(client, serverId))
 		const world =
 			server.worlds.find((candidate) => candidate.id === options.worldId.value) ??
 			server.worlds.find((candidate) => candidate.is_active) ??
@@ -453,15 +460,40 @@ export function useServerInstall(options: UseServerInstallOptions) {
 		}
 	}
 
-	async function install(project: BrowseInstallProject, request: ServerInstallRequest) {
+	function queuesContent(contentType: string) {
+		return contentType !== 'modpack' && !isSetup.value
+	}
+
+	async function installPlanOptions(project: BrowseInstallProject, request: ServerInstallRequest) {
+		const isModpack = request.contentType === 'modpack'
+		return {
+			project,
+			contentType: request.contentType,
+			selectedFilters: isModpack
+				? []
+				: stripServerRuntimeInstallFilters(request.selectedFilters ?? []),
+			providedFilters: isModpack ? [] : (request.providedFilters ?? []),
+			overriddenProvidedFilterTypes: isModpack
+				? []
+				: stripServerRuntimeInstallOverrides(request.overriddenProvidedFilterTypes ?? []),
+			targetPreferences: targetPreferences(request.contentType),
+			updateChannel: await getUpdateChannel(),
+			getProjectVersions: request.getProjectVersions,
+		}
+	}
+
+	async function install(
+		project: BrowseInstallProject,
+		request: ServerInstallRequest,
+		versionId?: string,
+	) {
 		if (!options.serverId.value || !options.worldId.value) {
 			handleError(new Error(formatMessage(messages.noServerWorld)))
 			return
 		}
 
 		const projectId = project.project_id
-		const isModpack = request.contentType === 'modpack'
-		const queues = !isModpack && !isSetup.value
+		const queues = queuesContent(request.contentType)
 
 		if (queues && rootProjectIds.value.has(projectId)) {
 			remove(projectId)
@@ -472,19 +504,9 @@ export function useServerInstall(options: UseServerInstallOptions) {
 		setInstalling(projectId, true)
 		try {
 			const plan = await requestInstall({
-				project,
-				contentType: request.contentType,
+				...(await installPlanOptions(project, request)),
+				versionId,
 				mode: queues ? 'queue' : 'immediate',
-				selectedFilters: isModpack
-					? []
-					: stripServerRuntimeInstallFilters(request.selectedFilters ?? []),
-				providedFilters: isModpack ? [] : (request.providedFilters ?? []),
-				overriddenProvidedFilterTypes: isModpack
-					? []
-					: stripServerRuntimeInstallOverrides(request.overriddenProvidedFilterTypes ?? []),
-				targetPreferences: targetPreferences(request.contentType),
-				updateChannel: await getUpdateChannel(),
-				getProjectVersions: request.getProjectVersions,
 				queue,
 				install: openInstallFlow,
 			})
@@ -496,6 +518,99 @@ export function useServerInstall(options: UseServerInstallOptions) {
 		} finally {
 			if (queues) setInstalling(projectId, false)
 		}
+	}
+
+	const versionTarget = shallowRef<ServerInstallVersionTarget | null>(null)
+	const pickerVersions = ref<Labrinth.Versions.v2.Version[]>([])
+	const pickerInitialVersionId = ref<string | undefined>(undefined)
+	const pickerLoadingChangelog = ref(false)
+	const pickerRequestId = ref(0)
+
+	function fetchProjectVersions(projectId: string) {
+		return queryClient.fetchQuery(contentVersionQueryOptions.projectVersions(projectId, client))
+	}
+
+	function canChooseVersion(contentType: string) {
+		return contentType === 'modpack' || !isSetup.value
+	}
+
+	function prefetchVersions(projectId: string) {
+		void queryClient
+			.prefetchQuery(contentVersionQueryOptions.projectVersions(projectId, client))
+			.catch(() => undefined)
+	}
+
+	async function chooseVersion(project: BrowseInstallProject, request: ServerInstallRequest) {
+		if (!options.serverId.value || !options.worldId.value) {
+			handleError(new Error(formatMessage(messages.noServerWorld)))
+			return
+		}
+
+		const projectId = project.project_id
+		if (queuesContent(request.contentType) && projectIds.value.has(projectId)) return
+
+		setInstalling(projectId, true)
+		try {
+			const versions = sortByPublished(await fetchProjectVersions(projectId))
+			const initialPlan = await resolveInstallPlan({
+				...(await installPlanOptions(project, request)),
+				getProjectVersions: async () => versions,
+			}).catch(() => null)
+
+			versionTarget.value = { project, request }
+			pickerVersions.value = versions
+			pickerInitialVersionId.value = initialPlan?.versionId
+			pickerLoadingChangelog.value = false
+			pickerRequestId.value++
+		} catch (error) {
+			handleError(error as Error)
+		} finally {
+			setInstalling(projectId, false)
+		}
+	}
+
+	async function loadVersionChangelog(version: Labrinth.Versions.v2.Version, showLoading = true) {
+		if (version.changelog != null) return
+		const requestId = pickerRequestId.value
+		if (showLoading) pickerLoadingChangelog.value = true
+		try {
+			const fullVersion = await queryClient.fetchQuery(
+				contentVersionQueryOptions.version(version.id, client),
+			)
+			if (requestId !== pickerRequestId.value) return
+			pickerVersions.value = sortByPublished([
+				...pickerVersions.value.filter((candidate) => candidate.id !== fullVersion.id),
+				fullVersion,
+			])
+		} catch (error) {
+			if (showLoading && requestId === pickerRequestId.value) handleError(error as Error)
+		} finally {
+			if (showLoading && requestId === pickerRequestId.value) pickerLoadingChangelog.value = false
+		}
+	}
+
+	function cancelVersion() {
+		versionTarget.value = null
+	}
+
+	async function installChosenVersion(version: Labrinth.Versions.v2.Version) {
+		const target = versionTarget.value
+		versionTarget.value = null
+		if (!target) return
+		await install(target.project, target.request, version.id)
+	}
+
+	const versionPicker = {
+		target: versionTarget,
+		versions: pickerVersions,
+		initialVersionId: pickerInitialVersionId,
+		loadingChangelog: pickerLoadingChangelog,
+		requestId: pickerRequestId,
+		platform: options.platform,
+		isSetup,
+		loadChangelog: loadVersionChangelog,
+		cancel: cancelVersion,
+		install: installChosenVersion,
 	}
 
 	return {
@@ -515,6 +630,10 @@ export function useServerInstall(options: UseServerInstallOptions) {
 		flush,
 		stateOf,
 		install,
+		canChooseVersion,
+		chooseVersion,
+		prefetchVersions,
+		versionPicker,
 		resolveQueuedPlan,
 		getUpdateChannel,
 		targetPreferences,

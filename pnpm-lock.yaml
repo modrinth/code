@@ -543,6 +543,9 @@ importers:
       markdown-it:
         specifier: 14.1.0
         version: 14.1.0
+      motion-v:
+        specifier: ^2.2.1
+        version: 2.2.1(@vueuse/core@15.1.0(vue@3.5.47(typescript@5.9.3)))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vue@3.5.47(typescript@5.9.3))
       pathe:
         specifier: ^2.0.3
         version: 2.0.3

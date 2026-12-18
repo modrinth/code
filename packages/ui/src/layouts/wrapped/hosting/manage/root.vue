@@ -170,7 +170,7 @@
 								:icon="SettingsIcon"
 								class="font-semibold"
 							>
-								Configuring server...
+								{{ formatMessage(panelMessages.configuringServer) }}
 							</PageHeaderMetadataItem>
 
 							<ServerHeaderMetadataItems
@@ -193,9 +193,9 @@
 						>
 							<PanelServerActionButton />
 							<IconButton
-								v-tooltip="'Server settings'"
+								v-tooltip="formatMessage(panelMessages.serverSettings)"
 								size="xl"
-								label="Server settings"
+								:label="formatMessage(panelMessages.serverSettings)"
 								native-type="button"
 								@click="openServerSettingsModal()"
 							>
@@ -205,7 +205,7 @@
 								v-if="isNuxt"
 								type="quiet"
 								size="xl"
-								label="More server options"
+								:label="formatMessage(panelMessages.moreServerOptions)"
 								:options="serverMenuOptions"
 							>
 								<MoreVerticalIcon aria-hidden="true" />
@@ -222,10 +222,17 @@
 			/>
 
 			<template v-if="!isOnboarding">
-				<div class="server-stagger-item -mb-4" :class="fillLayout ? 'shrink-0' : ''">
+				<div
+					class="server-stagger-item transition-[margin] ease-in-out motion-reduce:transition-none"
+					:class="[
+						fillLayout ? 'shrink-0' : '',
+						isNuxt && browseTransition.active ? '-mb-2' : '-mb-4',
+					]"
+					:style="{ transitionDuration: `${ROUTE_TRANSITION_MS}ms` }"
+				>
 					<Collapsible
 						:collapsed="browseTransition.active"
-						:duration-ms="200"
+						:duration-ms="ROUTE_TRANSITION_MS"
 						overflow-visible
 						fade
 					>
@@ -238,6 +245,58 @@
 								:style="{ '--si': 1 }"
 							/>
 						</div>
+						<div v-if="serverData.is_medal" class="mb-4">
+							<MedalServerCountdown
+								:server-id="serverId"
+								:stripe-publishable-key="stripePublishableKey"
+								:site-url="siteUrl"
+								:products="products"
+							/>
+						</div>
+
+						<div
+							v-if="!isConnected && !isReconnecting && !isLoading"
+							data-pyro-server-ws-error
+							class="mb-4 flex w-full flex-row items-center gap-4 rounded-2xl bg-bg-red p-4 text-contrast"
+						>
+							<IssuesIcon class="size-5 text-red" />
+							{{ formatMessage(panelMessages.connectionError) }}
+						</div>
+
+						<div
+							v-if="isReconnecting"
+							data-pyro-server-ws-reconnecting
+							class="mb-4 flex w-full flex-row items-center gap-4 rounded-2xl bg-bg-orange p-4 text-sm text-contrast"
+						>
+							<LoaderCircleIcon class="h-5 w-5 animate-spin" />
+							{{ formatMessage(panelMessages.reconnecting) }}
+						</div>
+
+						<Admonition
+							v-if="serverData.locked_since"
+							type="critical"
+							:header="formatMessage(lockMessages.lockedHeader)"
+							class="mb-4 shrink-0"
+						>
+							<IntlFormatted :message-id="lockMessages.lockedBody">
+								<template #support-link="{ children }">
+									<button
+										type="button"
+										class="m-0 cursor-pointer border-none bg-transparent p-0 font-semibold text-link hover:underline"
+										@click="showIntercom"
+									>
+										<component :is="() => children" />
+									</button>
+								</template>
+							</IntlFormatted>
+						</Admonition>
+
+						<ServerPanelAdmonitions
+							class="mb-4 shrink-0"
+							:curseforge-file-warning-count="serverContent?.files_need_side_type_review ?? 0"
+							@installation-retry="handleInstallationRetry"
+						/>
+						<div ref="contentHeaderTarget" />
 					</Collapsible>
 				</div>
 
@@ -247,57 +306,6 @@
 					:class="fillLayout ? 'flex flex-col' : 'h-full'"
 					:style="{ '--si': 2 }"
 				>
-					<div v-if="serverData.is_medal" class="mb-4">
-						<MedalServerCountdown
-							:server-id="serverId"
-							:stripe-publishable-key="stripePublishableKey"
-							:site-url="siteUrl"
-							:products="products"
-						/>
-					</div>
-
-					<div
-						v-if="!isConnected && !isReconnecting && !isLoading"
-						data-pyro-server-ws-error
-						class="mb-4 flex w-full flex-row items-center gap-4 rounded-2xl bg-bg-red p-4 text-contrast"
-					>
-						<IssuesIcon class="size-5 text-red" />
-						Something went wrong...
-					</div>
-
-					<div
-						v-if="isReconnecting"
-						data-pyro-server-ws-reconnecting
-						class="mb-4 flex w-full flex-row items-center gap-4 rounded-2xl bg-bg-orange p-4 text-sm text-contrast"
-					>
-						<LoaderCircleIcon class="h-5 w-5 animate-spin" />
-						Hang on, we're reconnecting to your server.
-					</div>
-
-					<Admonition
-						v-if="serverData.locked_since"
-						type="critical"
-						:header="formatMessage(lockMessages.lockedHeader)"
-						class="mb-4 shrink-0"
-					>
-						<IntlFormatted :message-id="lockMessages.lockedBody">
-							<template #support-link="{ children }">
-								<button
-									type="button"
-									class="m-0 cursor-pointer border-none bg-transparent p-0 font-semibold text-link hover:underline"
-									@click="showIntercom"
-								>
-									<component :is="() => children" />
-								</button>
-							</template>
-						</IntlFormatted>
-					</Admonition>
-
-					<ServerPanelAdmonitions
-						class="mb-4 shrink-0"
-						:curseforge-file-warning-count="serverContent?.files_need_side_type_review ?? 0"
-						@installation-retry="handleInstallationRetry"
-					/>
 					<slot :on-reinstall="onReinstall" :on-reinstall-failed="onReinstallFailed" />
 				</div>
 			</template>
@@ -411,7 +419,7 @@ import {
 	useServerProject,
 } from '#ui/composables'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { useRouteLinkTransition } from '#ui/composables/route-transitions'
+import { ROUTE_TRANSITION_MS } from '#ui/composables/route-transitions'
 import { useServerBackupsQueue } from '#ui/composables/server-backups-queue'
 import type {
 	ServerInstallationKey,
@@ -420,10 +428,11 @@ import type {
 import { useServerManageCoreRuntime } from '#ui/composables/server-manage-core-runtime'
 import { useServerPanelSync } from '#ui/composables/server-panel-sync'
 import { useHideSupportFeatures } from '#ui/composables/server-preferences'
-import { serverKeys } from '#ui/composables/server-queries'
+import { serverDetailV1QueryOptions, serverKeys } from '#ui/composables/server-queries'
 import { formatServerUptime } from '#ui/composables/server-uptime'
 import { serverInstallHeadingMessage } from '#ui/layouts/shared/browse-tab/composables/use-server-install'
 import type { LogLine } from '#ui/layouts/shared/console'
+import { useContentHeaderHost } from '#ui/layouts/shared/content-tab/providers/content-header'
 import type { ServerSettingsTabId } from '#ui/layouts/shared/server-settings'
 import {
 	type BrowseServerContentArgs,
@@ -510,7 +519,9 @@ const client = injectModrinthClient()
 const constrainWidth = computed(() => props.constrainWidth)
 const fillLayout = computed(() => props.layoutMode === 'fill')
 const isNuxt = computed(() => client instanceof NuxtModrinthClient)
-const browseTransition = useRouteLinkTransition((route) => route.query.sid === props.serverId)
+const { target: contentHeaderTarget, browseTransition } = useContentHeaderHost(
+	(route) => route.query.sid === props.serverId,
+)
 const browseHeading = computed(() =>
 	formatMessage(
 		serverInstallHeadingMessage(browseTransition.value.route?.query.from === 'reset-server'),
@@ -543,6 +554,29 @@ function resolveViewerOnce() {
 }
 const confirmLeaveModal = ref<InstanceType<typeof ConfirmLeaveModal>>()
 const formatDateTime = useFormatDateTime({ dateStyle: 'long', timeStyle: 'short' })
+
+const panelMessages = defineMessages({
+	configuringServer: {
+		id: 'servers.manage.header.configuring',
+		defaultMessage: 'Configuring server...',
+	},
+	serverSettings: {
+		id: 'servers.manage.header.server-settings',
+		defaultMessage: 'Server settings',
+	},
+	moreServerOptions: {
+		id: 'servers.manage.header.more-options',
+		defaultMessage: 'More server options',
+	},
+	connectionError: {
+		id: 'servers.manage.connection.error',
+		defaultMessage: 'Something went wrong...',
+	},
+	reconnecting: {
+		id: 'servers.manage.connection.reconnecting',
+		defaultMessage: "Hang on, we're reconnecting to your server.",
+	},
+})
 
 const suspensionMessages = defineMessages({
 	liftSuspension: {
@@ -601,8 +635,8 @@ const serverError = computed(() => {
 })
 
 const { data: serverFull } = useQuery({
-	queryKey: serverKeys.detailV1(props.serverId),
-	queryFn: () => client.archon.servers_v1.get(props.serverId),
+	...serverDetailV1QueryOptions(client, props.serverId),
+	staleTime: 0,
 })
 
 const worldId = computed(() => {

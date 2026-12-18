@@ -19,6 +19,10 @@ const props = defineProps<{
 
 const active = defineModel<T>()
 
+const emit = defineEmits<{
+	hover: [value: T]
+}>()
+
 const activeIndex = computed(() => props.tabs.findIndex((tab) => tab.value === active.value))
 </script>
 
@@ -28,7 +32,7 @@ const activeIndex = computed(() => props.tabs.findIndex((tab) => tab.value === a
 		:aria-label="label"
 		:active-index="activeIndex"
 		:full-width="fullWidth"
-		class="shadow-[0_24px_48px_rgba(0,0,0,0.03),0_10px_18px_rgba(0,0,0,0.03),0_5px_8px_rgba(0,0,0,0.04),0_2px_4px_rgba(0,0,0,0.04)]"
+		class="shadow-[0_5px_8px_rgba(0,0,0,0.03),0_2px_4px_rgba(0,0,0,0.03)] [.light-mode_&]:shadow-none [.light_&]:shadow-none"
 	>
 		<template #default="{ tabClass }">
 			<component
@@ -41,6 +45,8 @@ const activeIndex = computed(() => props.tabs.findIndex((tab) => tab.value === a
 				:aria-selected="active === tab.value"
 				:class="['no-click-animation', tabClass(index)]"
 				@click="active = tab.value"
+				@pointerenter="emit('hover', tab.value)"
+				@focus="emit('hover', tab.value)"
 			>
 				{{ tab.label }}
 			</component>

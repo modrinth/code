@@ -120,7 +120,14 @@
 				v-if="projectInstallTarget && !isSettings"
 				:selection="serverInstall.selection"
 			/>
-			<div class="new-page sidebar" :class="{ 'alt-layout': cosmetics.leftContentLayout }">
+			<div
+				class="new-page sidebar"
+				:class="{
+					'alt-layout': cosmetics.leftContentLayout,
+					'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
+						!auth.user && tags.approvedStatuses.includes(projectV3.status),
+				}"
+			>
 				<div
 					class="normal-page__header relative mb-4"
 					:class="projectInstallTarget && !isSettings ? 'mt-0' : 'mt-4'"
@@ -505,6 +512,7 @@
 						:project="project"
 						:tags="tags"
 						:project-v3="projectV3"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<AdPlaceholder v-if="!auth.user && tags.approvedStatuses.includes(projectV3.status)" />
@@ -512,15 +520,21 @@
 						:project="project"
 						:project-v3="projectV3"
 						:link-target="$external()"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					/>
-					<ProjectSidebarTags :project="project" class="card flex flex-col gap-3 shadow-card" />
+					<ProjectSidebarTags
+						:project="project"
+						:variant="sidebarVariant"
+						class="card flex flex-col gap-3 shadow-card"
+					/>
 					<ProjectSidebarCreators
 						:organization="organization"
 						:members="members"
 						:loading="creatorsLoading"
 						:org-link="(slug) => `/organization/${slug}`"
 						:user-link="(username) => `/user/${username}`"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					>
 						<template v-if="showCreatorStats" #organization-details>
@@ -543,6 +557,7 @@
 						:link-target="$external()"
 						:hide-license="isServerProject"
 						:show-followers="isServerProject"
+						:variant="sidebarVariant"
 						class="card flex flex-col gap-3 shadow-card"
 					/>
 				</div>
@@ -636,7 +651,16 @@ import {
 import { formatProjectType, isStaff } from '@modrinth/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useLocalStorage } from '@vueuse/core'
-import { nextTick, onScopeDispose, readonly, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import {
+	nextTick,
+	onScopeDispose,
+	onServerPrefetch,
+	readonly,
+	ref,
+	useTemplateRef,
+	watch,
+	watchEffect,
+} from 'vue'
 
 import { navigateTo } from '#app'
 import ProjectStatusStats from '~/components/ProjectStatusStats.vue'
@@ -714,6 +738,7 @@ watch(() => route.query.dep, absorbDepQuery, { immediate: true })
 
 const tags = useGeneratedState()
 const flags = useFeatureFlags()
+const sidebarVariant = computed(() => (flags.value.projectSidebarRedesign ? 'browse' : 'legacy'))
 const cosmetics = useCosmetics()
 const formatRelativeTime = useRelativeTime()
 
@@ -1202,6 +1227,7 @@ const {
 	data: allMembersRaw,
 	error: _membersError,
 	isPending: membersPending,
+	suspense: suspenseMembers,
 } = useQuery({
 	queryKey: computed(() => ['project', projectId.value, 'members']),
 	queryFn: () => client.labrinth.projects_v3.getMembers(projectId.value),
@@ -1234,12 +1260,13 @@ const {
 
 const dependencies = computed(() => dependenciesRaw.value ?? null)
 
-// V3 Versions - lazy loaded client-side only (except for staff, who need v3 versions for moderation)
-const versionsEnabled = ref(false)
+const VERSION_LIST_ROUTES = ['type-project-changelog', 'type-project-versions']
+const versionsEnabled = ref(VERSION_LIST_ROUTES.includes(String(route.name)))
 const {
 	data: versionsV3,
 	error: _versionsV3Error,
 	isFetching: versionsV3Loading,
+	suspense: suspenseVersionsV3,
 } = useQuery({
 	queryKey: computed(() => ['project', projectId.value, 'versions', 'v3']),
 	queryFn: () =>
@@ -1249,6 +1276,11 @@ const {
 		}),
 	staleTime: STALE_TIME_LONG,
 	enabled: computed(() => !!projectId.value && (versionsEnabled.value || isStaff(auth.value.user))),
+})
+
+onServerPrefetch(async () => {
+	if (!projectId.value || !VERSION_LIST_ROUTES.includes(String(route.name))) return
+	await Promise.all([suspenseVersionsV3(), suspenseMembers()])
 })
 
 // Organization
@@ -1323,7 +1355,7 @@ const versions = computed(() => {
 const versionsLoading = computed(() => versionsV3Loading.value)
 const versionsLoaded = computed(() => versionsV3.value !== undefined || !!_versionsV3Error.value)
 
-// Load versions on demand (client-side only)
+// Load versions on demand
 function loadVersions() {
 	debug('loadVersions called', {
 		projectId: projectId.value,

@@ -314,7 +314,6 @@ export const IconTrigger: Story = {
 					:show-label="false"
 					add-label="Filter"
 					add-button-class="!size-10 !p-0 !border-0 !shadow-none"
-					menu-align="end"
 					apply-immediately
 				>
 					<template #add-button>

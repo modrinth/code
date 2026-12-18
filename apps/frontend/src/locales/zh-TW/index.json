@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} 相依於 {dependencyProject}，{version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# 天}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {# 小時}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {# 分鐘}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "在圖表中隱藏 {name}"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "你的專案"
   },
-  "analytics.query.filter.add": {
-    "message": "新增篩選條件"
-  },
   "analytics.query.label.breakdown": {
     "message": "細項："
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "選取範圍"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {# 天}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {# 小時}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, other {# 分鐘}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "沒有符合條件的數據"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "版本更新日誌"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "版本號碼"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "版本號碼用來將此特定版本與其他版本進行區分。"
@@ -2983,9 +2959,6 @@
   },
   "layout.nav.search": {
     "message": "搜尋"
-  },
-  "layout.nav.switch-account": {
-    "message": "切換帳號"
   },
   "layout.nav.switch-account-failed": {
     "message": "無法切換帳號，請再試一次。"
@@ -5209,18 +5182,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "舊版本的光影包很有可能可以在新版本上運作，且通常只會發生些微的小問題。"
-  },
-  "search.filter.locked.server": {
-    "message": "由該伺服器提供"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "遊戲版本由伺服器提供"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "載入器由伺服器提供"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "與伺服器同步"
   },
   "servers.manage.content.title": {
     "message": "內容 - {serverName} - Modrinth"

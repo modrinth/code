@@ -284,14 +284,13 @@ const messages = defineMessages({
 	},
 })
 
-const incompatibleVersionTooltip = computed(() => ({
-	content: `<span class="font-minecraft font-normal leading-5">${autoToHTML(
+const incompatibleVersionHtml = computed(() =>
+	autoToHTML(
 		formatMessage(messages.incompatibleVersion, {
 			version: props.serverStatus?.version?.name ?? '',
 		}),
-	)}</span>`,
-	html: true,
-}))
+	),
+)
 
 const cardOptions = useTemplateRef('cardOptions')
 const showStop = computed(
@@ -475,13 +474,13 @@ function openContextMenu(event: MouseEvent) {
 							? (serverStatus.favicon ?? world.icon)
 							: world.icon
 					"
-					size="48px"
+					size="56px"
 					no-shadow
 					class="!rounded-[14px]"
 				/>
 				<div class="flex flex-col justify-center gap-0.5 h-full">
 					<div class="flex items-center gap-1.5">
-						<div class="text-base text-contrast font-semibold truncate">
+						<div class="text-lg text-contrast font-semibold truncate">
 							{{ getWorldDisplayName(world) }}
 						</div>
 						<TagItem
@@ -504,7 +503,7 @@ function openContextMenu(event: MouseEvent) {
 						</span>
 						<div
 							v-if="world.type === 'singleplayer'"
-							class="text-sm text-secondary flex items-center gap-1 font-semibold flex-nowrap whitespace-nowrap"
+							class="text-base text-secondary flex items-center gap-1 font-semibold flex-nowrap whitespace-nowrap"
 						>
 							<UserIcon
 								aria-hidden="true"
@@ -515,19 +514,25 @@ function openContextMenu(event: MouseEvent) {
 						</div>
 						<div
 							v-else-if="world.type === 'server'"
-							class="text-sm text-secondary flex items-center gap-1 font-semibold flex-nowrap whitespace-nowrap"
+							class="text-base text-secondary flex items-center gap-1 font-semibold flex-nowrap whitespace-nowrap"
 						>
 							<template v-if="refreshing">
 								<SpinnerIcon aria-hidden="true" class="animate-spin shrink-0" />
 								{{ formatMessage(commonMessages.loadingLabel) }}
 							</template>
 							<template v-else-if="serverStatus">
-								<IssuesIcon
+								<Tooltip
 									v-if="serverIncompatible"
-									v-tooltip="incompatibleVersionTooltip"
-									class="shrink-0 text-orange cursor-help smart-clickable:allow-pointer-events"
-									aria-hidden="true"
-								/>
+									class="flex shrink-0 cursor-help smart-clickable:allow-pointer-events"
+								>
+									<IssuesIcon class="text-orange" aria-hidden="true" />
+									<template #popper>
+										<span
+											class="font-minecraft font-normal leading-5"
+											v-html="incompatibleVersionHtml"
+										/>
+									</template>
+								</Tooltip>
 								<template v-else>
 									<SignalIcon
 										v-tooltip="`${serverStatus.ping}ms`"
@@ -563,7 +568,7 @@ function openContextMenu(event: MouseEvent) {
 							</template>
 						</div>
 					</div>
-					<div class="flex items-center gap-1.5 text-sm text-secondary">
+					<div class="flex items-center gap-1.5 text-base text-secondary">
 						<template v-if="instanceId">
 							<router-link
 								data-no-card-click
@@ -633,6 +638,7 @@ function openContextMenu(event: MouseEvent) {
 						v-if="showPlayButton && showStop"
 						type="colored"
 						color="red"
+						size="lg"
 						@click="emit('stop')"
 					>
 						<StopCircleIcon aria-hidden="true" />
@@ -645,6 +651,7 @@ function openContextMenu(event: MouseEvent) {
 						:loading="startingInstance && playingWorld"
 						type="colored"
 						color="brand"
+						size="lg"
 						@click="emit('play')"
 					>
 						<SpinnerIcon
@@ -657,6 +664,7 @@ function openContextMenu(event: MouseEvent) {
 					</Button>
 					<TeleportOverflowMenu
 						type="quiet"
+						size="lg"
 						:label="formatMessage(messages.moreOptions)"
 						:options="overflowOptions"
 					>

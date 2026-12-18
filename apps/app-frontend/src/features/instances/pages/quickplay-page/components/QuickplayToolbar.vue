@@ -4,8 +4,8 @@ import {
 	Button,
 	commonMessages,
 	defineMessages,
+	type DropdownFilterBarQuickFilter,
 	type FilterPillOption,
-	FilterPills,
 	IconButton,
 	ListToolbar,
 	type ToolbarTab,
@@ -14,6 +14,7 @@ import {
 } from '@modrinth/ui'
 import { computed } from 'vue'
 
+import { quickplayMessages } from '../messages'
 import type { QuickplayTab } from '../types'
 
 const props = defineProps<{
@@ -40,10 +41,6 @@ const messages = defineMessages({
 		id: 'app.instance.worlds.tabs-label',
 		defaultMessage: 'Quickplay types',
 	},
-	serversTab: {
-		id: 'app.instance.worlds.tab.servers',
-		defaultMessage: 'Servers',
-	},
 	worldsTab: {
 		id: 'app.instance.worlds.tab.worlds',
 		defaultMessage: 'Worlds',
@@ -64,28 +61,35 @@ const messages = defineMessages({
 		id: 'app.instance.worlds.search-worlds-placeholder',
 		defaultMessage: 'Search {count, number} worlds...',
 	},
-	addServer: {
-		id: 'app.instance.worlds.add-server',
-		defaultMessage: 'Add server',
-	},
-	browseServers: {
-		id: 'app.instance.worlds.browse-servers',
-		defaultMessage: 'Browse servers',
-	},
-	refreshing: {
-		id: 'app.instance.worlds.refreshing',
-		defaultMessage: 'Refreshing...',
-	},
 })
 
 const tabs = computed<ToolbarTab<QuickplayTab>[]>(() => [
-	{ value: 'servers', label: formatMessage(messages.serversTab) },
+	{ value: 'servers', label: formatMessage(commonMessages.serversLabel) },
 	{ value: 'worlds', label: formatMessage(messages.worldsTab) },
 ])
 
 const isServersTab = computed(() => activeTab.value === 'servers')
 
-const showFilterPills = computed(() => isServersTab.value && props.filterOptions.length > 0)
+const showQuickFilters = computed(() => isServersTab.value && props.filterOptions.length > 0)
+
+const FILTER_KEY = 'type'
+
+const quickFilters = computed<DropdownFilterBarQuickFilter[]>(() =>
+	showQuickFilters.value
+		? props.filterOptions.map((option) => ({
+				key: FILTER_KEY,
+				value: option.id,
+				label: option.label,
+			}))
+		: [],
+)
+
+const toolbarFilters = computed<Record<string, string[]>>({
+	get: () => (filters.value.length > 0 ? { [FILTER_KEY]: filters.value } : {}),
+	set: (value) => {
+		filters.value = value[FILTER_KEY] ?? []
+	},
+})
 
 const searchLabel = computed(() =>
 	formatMessage(isServersTab.value ? messages.searchServersLabel : messages.searchWorldsLabel),
@@ -99,7 +103,7 @@ const searchPlaceholder = computed(() =>
 )
 
 const refreshLabel = computed(() =>
-	formatMessage(props.refreshing ? messages.refreshing : commonMessages.refreshButton),
+	formatMessage(props.refreshing ? commonMessages.refreshingLabel : commonMessages.refreshButton),
 )
 </script>
 
@@ -110,25 +114,26 @@ const refreshLabel = computed(() =>
 			<div v-if="isServersTab && showServerActions" class="ml-auto flex gap-2">
 				<Button type="outlined" size="lg" @click="emit('browseServers')">
 					<CompassIcon aria-hidden="true" />
-					{{ formatMessage(messages.browseServers) }}
+					{{ formatMessage(quickplayMessages.browseServers) }}
 				</Button>
 				<Button type="colored" color="brand" size="lg" @click="emit('addServer', $event)">
 					<PlusIcon aria-hidden="true" />
-					{{ formatMessage(messages.addServer) }}
+					{{ formatMessage(quickplayMessages.addServer) }}
 				</Button>
 			</div>
 		</div>
 		<ListToolbar
 			v-if="worldCount > 0"
 			v-model:search="search"
+			v-model:filters="toolbarFilters"
 			:search-label="searchLabel"
 			:search-placeholder="searchPlaceholder"
-			:filters-shown="showFilterPills"
+			:quick-filters="quickFilters"
 		>
 			<template #actions>
 				<IconButton
 					v-tooltip="refreshLabel"
-					type="quiet"
+					type="outlined"
 					size="lg"
 					:label="refreshLabel"
 					:disabled="refreshing"
@@ -136,13 +141,6 @@ const refreshLabel = computed(() =>
 				>
 					<RefreshCwIcon :class="{ 'animate-spin': refreshing }" aria-hidden="true" />
 				</IconButton>
-			</template>
-			<template #filters>
-				<FilterPills v-model="filters" :options="filterOptions">
-					<template #all>
-						{{ formatMessage(commonMessages.allProjectType) }}
-					</template>
-				</FilterPills>
 			</template>
 		</ListToolbar>
 	</div>

@@ -1,4 +1,4 @@
-import { defineMessages, useVIntl } from '@modrinth/ui'
+import { groupingMessages, useVIntl } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
 import { useInstanceGroupMutations } from '@/features/instances/groups/use-instance-group-mutations'
@@ -6,10 +6,6 @@ import { FAVORITES_GROUP_ID } from '@/platform/app-lib/instance-groups/types'
 
 import { UNGROUPED_GROUP_ID } from '../types'
 import type { useLibraryView } from './use-library-view'
-
-const messages = defineMessages({
-	defaultGroupName: { id: 'app.library.group.default-name', defaultMessage: 'Group {number}' },
-})
 
 export function useLibraryGroups(view: ReturnType<typeof useLibraryView>) {
 	const { formatMessage } = useVIntl()
@@ -29,12 +25,12 @@ export function useLibraryGroups(view: ReturnType<typeof useLibraryView>) {
 		let groupNumber = existingNames.size + 1
 		while (
 			existingNames.has(
-				formatMessage(messages.defaultGroupName, { number: groupNumber }).toLowerCase(),
+				formatMessage(groupingMessages.defaultName, { number: groupNumber }).toLowerCase(),
 			)
 		) {
 			groupNumber++
 		}
-		return formatMessage(messages.defaultGroupName, { number: groupNumber })
+		return formatMessage(groupingMessages.defaultName, { number: groupNumber })
 	}
 
 	const createGroup = (name: string, instanceIds: Iterable<string> = []) =>

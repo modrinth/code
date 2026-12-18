@@ -29,6 +29,7 @@ import _ArrowUpNarrowWideIcon from './icons/arrow-up-narrow-wide.svg?component'
 import _ArrowUpRightIcon from './icons/arrow-up-right.svg?component'
 import _ArrowUpZAIcon from './icons/arrow-up-z-a.svg?component'
 import _AsteriskIcon from './icons/asterisk.svg?component'
+import _AtSignIcon from './icons/at-sign.svg?component'
 import _BadgeCheckIcon from './icons/badge-check.svg?component'
 import _BadgeDollarSignIcon from './icons/badge-dollar-sign.svg?component'
 import _AlphaBadge from './icons/badges/alpha.svg?component'
@@ -159,6 +160,7 @@ import _FolderOpenIcon from './icons/folder-open.svg?component'
 import _FolderSearchIcon from './icons/folder-search.svg?component'
 import _FolderUpIcon from './icons/folder-up.svg?component'
 import _FootprintsIcon from './icons/footprints.svg?component'
+import _FunnelPlusIcon from './icons/funnel-plus.svg?component'
 import _GameIcon from './icons/game.svg?component'
 import _GapIcon from './icons/gap.svg?component'
 import _GaugeIcon from './icons/gauge.svg?component'
@@ -216,6 +218,7 @@ import _ListEndIcon from './icons/list-end.svg?component'
 import _ListFilterIcon from './icons/list-filter.svg?component'
 import _ListOrderedIcon from './icons/list-ordered.svg?component'
 import _ListPlusIcon from './icons/list-plus.svg?component'
+import _ListTreeIcon from './icons/list-tree.svg?component'
 import _LoaderIcon from './icons/loader.svg?component'
 import _LoaderCircleIcon from './icons/loader-circle.svg?component'
 import _LoaderSpinnerIcon from './icons/loader-spinner.svg?component'
@@ -504,6 +507,7 @@ import _UserIcon from './icons/user.svg?component'
 import _UserCogIcon from './icons/user-cog.svg?component'
 import _UserKeyIcon from './icons/user-key.svg?component'
 import _UserLockIcon from './icons/user-lock.svg?component'
+import _UserMinusIcon from './icons/user-minus.svg?component'
 import _UserPenIcon from './icons/user-pen.svg?component'
 import _UserPlusIcon from './icons/user-plus.svg?component'
 import _UserRoundIcon from './icons/user-round.svg?component'
@@ -550,6 +554,7 @@ export const ArrowUpNarrowWideIcon = _ArrowUpNarrowWideIcon
 export const ArrowUpRightIcon = _ArrowUpRightIcon
 export const ArrowUpZAIcon = _ArrowUpZAIcon
 export const AsteriskIcon = _AsteriskIcon
+export const AtSignIcon = _AtSignIcon
 export const BadgeCheckIcon = _BadgeCheckIcon
 export const BadgeDollarSignIcon = _BadgeDollarSignIcon
 export const AlphaBadge = _AlphaBadge
@@ -680,6 +685,7 @@ export const FolderOpenIcon = _FolderOpenIcon
 export const FolderSearchIcon = _FolderSearchIcon
 export const FolderUpIcon = _FolderUpIcon
 export const FootprintsIcon = _FootprintsIcon
+export const FunnelPlusIcon = _FunnelPlusIcon
 export const GameIcon = _GameIcon
 export const GapIcon = _GapIcon
 export const GaugeIcon = _GaugeIcon
@@ -737,6 +743,7 @@ export const ListEndIcon = _ListEndIcon
 export const ListFilterIcon = _ListFilterIcon
 export const ListOrderedIcon = _ListOrderedIcon
 export const ListPlusIcon = _ListPlusIcon
+export const ListTreeIcon = _ListTreeIcon
 export const LoaderIcon = _LoaderIcon
 export const LoaderCircleIcon = _LoaderCircleIcon
 export const LoaderSpinnerIcon = _LoaderSpinnerIcon
@@ -1025,6 +1032,7 @@ export const UserIcon = _UserIcon
 export const UserCogIcon = _UserCogIcon
 export const UserKeyIcon = _UserKeyIcon
 export const UserLockIcon = _UserLockIcon
+export const UserMinusIcon = _UserMinusIcon
 export const UserPenIcon = _UserPenIcon
 export const UserPlusIcon = _UserPlusIcon
 export const UserRoundIcon = _UserRoundIcon

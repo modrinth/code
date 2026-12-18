@@ -20,6 +20,10 @@ withDefaults(
 </template>
 
 <style scoped>
+.button-group :deep([data-button].button-frame--outlined + [data-button].button-frame--outlined) {
+	margin-inline-start: 1px;
+}
+
 .button-group
 	:deep([data-button].button-frame--colored:first-child:not(:last-child):not(:focus-visible)) {
 	clip-path: inset(-4rem var(--button-group-inner-clip, 1px) -4rem -4rem);

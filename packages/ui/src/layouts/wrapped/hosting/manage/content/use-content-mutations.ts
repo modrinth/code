@@ -25,6 +25,7 @@ import {
 	injectNotificationManager,
 } from '#ui/providers'
 
+import { hostingContentMessages } from './messages'
 import { useAddonToggles } from './use-addon-toggles'
 import type { ContentQueries } from './use-content-queries'
 
@@ -46,10 +47,6 @@ const messages = defineMessages({
 	failedToSetEnabledFor: {
 		id: 'hosting.content.failed-to-set-enabled-for',
 		defaultMessage: 'Failed to change where {name} is enabled',
-	},
-	failedToUpdate: {
-		id: 'hosting.content.failed-to-update',
-		defaultMessage: 'Failed to update',
 	},
 	failedToBulkUpdate: {
 		id: 'hosting.content.failed-to-bulk-update',
@@ -262,7 +259,7 @@ export function useContentMutations({
 			})
 		} catch (err) {
 			rollback()
-			notifyError(formatMessage(messages.failedToUpdate), err)
+			notifyError(formatMessage(hostingContentMessages.failedToUpdate), err)
 		}
 	}
 

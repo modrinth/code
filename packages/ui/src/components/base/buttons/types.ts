@@ -82,6 +82,7 @@ export interface ButtonMenuItemBase {
 	hoverFilled?: boolean
 	hoverFilledOnly?: boolean
 	selected?: boolean
+	onHover?: () => void
 	trailingAction?: {
 		label: string
 		icon: Component

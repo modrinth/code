@@ -335,9 +335,6 @@
   "app.download-manager.canceling": {
     "message": "מבטל התקנה…"
   },
-  "app.download-manager.clear-all": {
-    "message": "ניקוי הכל"
-  },
   "app.download-manager.clear-completed": {
     "message": "נקה משימות שהושלמו"
   },
@@ -367,9 +364,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "הורדת חבילת מודים"
-  },
-  "app.download-manager.new-instance": {
-    "message": "התקן חדש"
   },
   "app.download-manager.no-tasks": {
     "message": "אין משימות"
@@ -427,9 +421,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "שם חבילת המודים"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "מספר גרסה"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -505,9 +496,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "לא שוחק מעולם"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "אקסמפלר חדש"
   },
   "app.home.jump-back-in.resize": {
     "message": "גרור כדי לשנות גודל"
@@ -773,9 +761,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "לא מחובר"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "החלפת משתמש"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "משתמש לא נכון"
   },
@@ -908,9 +893,6 @@
   "app.instance.worlds.no-worlds-heading": {
     "message": "אין שרתים אן עולמות שנוספו"
   },
-  "app.instance.worlds.refreshing": {
-    "message": "מרענן..."
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "הסר שרת"
   },
@@ -1034,20 +1016,11 @@
   "app.library.group-by.instance-type": {
     "message": "סוג העתק"
   },
-  "app.library.group-by.label": {
-    "message": "קבץ לפי"
-  },
   "app.library.group-by.loader": {
     "message": "מפעיל"
   },
-  "app.library.group-by.none": {
-    "message": "אין קיבוץ"
-  },
   "app.library.group.actions.label": {
     "message": "פעולות קבוצתיות"
-  },
-  "app.library.group.collapse": {
-    "message": "צמצום קבוצה"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "הוסף לקבוצה"
@@ -1058,9 +1031,6 @@
   "app.library.group.create.cancel": {
     "message": "ביטול"
   },
-  "app.library.group.delete": {
-    "message": "מחיקת הקבוצה"
-  },
   "app.library.group.delete-description": {
     "message": "ההעתקים בקבוצה הזאת יוצאו מהקבוצה."
   },
@@ -1069,9 +1039,6 @@
   },
   "app.library.group.empty": {
     "message": "גרור וזרוק את העכבר כדי להוסיף העתקים."
-  },
-  "app.library.group.expand": {
-    "message": "הרחבת הקבוצה"
   },
   "app.library.group.favorites": {
     "message": "מועדפים"
@@ -1097,12 +1064,6 @@
   "app.library.group.instances-modal.title": {
     "message": "הוספת התקנות ל־\"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "העברת הקבוצה למטה"
-  },
-  "app.library.group.move-up": {
-    "message": "העברת הקבוצה למעלה"
-  },
   "app.library.group.name": {
     "message": "שם הקבוצה"
   },
@@ -1118,9 +1079,6 @@
   "app.library.group.name-too-long": {
     "message": "שם קבוצה לא יכול להיות גדול יותר מ{maxLength} אותיות."
   },
-  "app.library.group.new": {
-    "message": "קבוצה חדשה"
-  },
   "app.library.group.no-instances-found": {
     "message": "לא נמצאו התקנים"
   },
@@ -1129,9 +1087,6 @@
   },
   "app.library.group.search-instance": {
     "message": "חפש התקן"
-  },
-  "app.library.group.ungrouped": {
-    "message": "לא מקובץ"
   },
   "app.library.group.unknown": {
     "message": "קבוצה לא ידועה"
@@ -1202,9 +1157,6 @@
   "app.library.instance.loading": {
     "message": "התקן נטען..."
   },
-  "app.library.instance.new": {
-    "message": "התקן חדש"
-  },
   "app.library.instance.open-with-name": {
     "message": "פתח {name}"
   },
@@ -1243,15 +1195,6 @@
   },
   "app.library.selection.deleting": {
     "message": "מחק כל ההתקנים שבחרת"
-  },
-  "app.library.selection.new-group": {
-    "message": "קבוצה חדשה"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "מחק מקבוצה"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} נבחרו"
   },
   "app.library.sort.date-created": {
     "message": "תאריך יצירה"
@@ -1424,9 +1367,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "התחבר לModrinth"
   },
-  "app.nav.switch-account": {
-    "message": "החלף חשבון"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "שדרג לModrinth+"
   },
@@ -1544,26 +1484,17 @@
   "app.screenshots.go-to-instance": {
     "message": "חזור"
   },
-  "app.screenshots.group-by": {
-    "message": "קבץ לפי"
-  },
   "app.screenshots.group.date": {
     "message": "תאריך"
   },
   "app.screenshots.group.instance": {
     "message": "התקנה"
   },
-  "app.screenshots.group.new": {
-    "message": "קבוצה חדשה"
-  },
   "app.screenshots.group.this-month": {
     "message": "חודש זה"
   },
   "app.screenshots.group.today": {
     "message": "היום"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "לא מקובץ"
   },
   "app.screenshots.group.yesterday": {
     "message": "אתמול"
@@ -2105,9 +2036,6 @@
   "app.shared-instance.lock-notice.reason": {
     "message": "סיבה"
   },
-  "app.skins.add-button": {
-    "message": "הוסף סקין"
-  },
   "app.skins.apply-button": {
     "message": "החל"
   },
@@ -2216,23 +2144,8 @@
   "friends.action.add-friend": {
     "message": "הוספת חבר"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count, plural, one {בקשת חברות אחת} other {# בקשות חברות}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "שליחת בקשת חברות"
-  },
   "friends.add-friend.title": {
     "message": "הוספת חבר"
-  },
-  "friends.add-friend.username.description": {
-    "message": "זה יכול להיות שונה מהמשתמש Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "שם משתמש Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "מה השם משתמש של החבר שלך בModrinth?"
   },
   "friends.add-friends-to-share": {
     "message": "ניתן <link>להוסיף חברים</link> כדי לראות במה הם משחקים!"
@@ -2269,9 +2182,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "חיפוש חברים..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "אפשר <link>להתחבר לחשבון Modrinth</link> כדי להוסיף חברים ולראות במה הם משחקים!"
@@ -2584,9 +2494,6 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "ניתן להוסיף רק מודים בצד הלקוח לשרת"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "סנכרון מול השרת"
   },
   "settings.sidebar.label.account": {
     "message": "חשבון"

@@ -3,6 +3,7 @@ import { BanIcon, CheckIcon } from '@modrinth/assets'
 import type { Component } from 'vue'
 import { computed } from 'vue'
 
+import { CHIP_CLASS } from '#ui/components/base/chip'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
 const props = defineProps<{
@@ -11,6 +12,7 @@ const props = defineProps<{
 	excludable?: boolean
 	icon?: Component
 	iconColor?: string
+	iconClass?: string
 }>()
 
 const emit = defineEmits<{
@@ -54,6 +56,12 @@ const splitHoverClass = computed(() => {
 	return 'hover:bg-surface-4 hover:text-contrast'
 })
 
+const excludeButtonClass = computed(() => {
+	if (included.value) return 'text-inherit hover:bg-brand-highlight'
+	if (excluded.value) return 'text-inherit hover:bg-highlight-red'
+	return 'text-secondary hover:bg-surface-4 hover:text-brand-red'
+})
+
 const excludeLabel = computed(() => formatMessage(messages.exclude, { option: props.label }))
 </script>
 
@@ -74,21 +82,16 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 				:is="icon"
 				v-if="icon"
 				class="size-4 shrink-0"
-				:class="!iconColor && 'text-secondary'"
+				:class="[!iconColor && 'text-secondary', iconClass]"
 				:style="iconColor ? { color: iconColor } : undefined"
 				aria-hidden="true"
 			/>
 			<span class="truncate" :class="excluded && 'line-through'">{{ label }}</span>
 		</button>
 		<button
-			v-tooltip="excludeLabel"
 			type="button"
 			class="grid w-7 shrink-0 cursor-pointer place-items-center border-0 border-l border-inherit bg-transparent p-0 transition-[background-color,color] duration-150"
-			:class="
-				excluded
-					? 'text-inherit hover:bg-highlight-red'
-					: 'text-secondary hover:bg-surface-4 hover:text-brand-red'
-			"
+			:class="excludeButtonClass"
 			:aria-label="excludeLabel"
 			:aria-pressed="excluded"
 			@click="emit('exclude')"
@@ -99,8 +102,7 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 	<button
 		v-else
 		type="button"
-		class="inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-sm font-semibold transition-colors duration-150"
-		:class="toneClass"
+		:class="[CHIP_CLASS, 'cursor-pointer transition-colors duration-150', toneClass]"
 		:aria-pressed="included"
 		@click="emit('toggle')"
 	>
@@ -108,7 +110,10 @@ const excludeLabel = computed(() => formatMessage(messages.exclude, { option: pr
 			:is="leadingIcon"
 			v-if="leadingIcon"
 			class="size-4 shrink-0"
-			:class="!included && !excluded && !iconColor && 'text-secondary'"
+			:class="[
+				!included && !excluded && !iconColor && 'text-secondary',
+				leadingIcon === icon && iconClass,
+			]"
 			:style="!included && !excluded && iconColor ? { color: iconColor } : undefined"
 			v-bind="included ? { 'stroke-width': 3 } : {}"
 			aria-hidden="true"

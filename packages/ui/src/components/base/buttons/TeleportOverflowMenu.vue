@@ -50,6 +50,7 @@ const props = withDefaults(
 		distance?: number
 		hoverable?: boolean
 		animatePanelWidth?: boolean
+		matchTriggerWidth?: boolean
 	}>(),
 	{
 		type: 'base',
@@ -61,6 +62,7 @@ const props = withDefaults(
 		distance: 8,
 		hoverable: false,
 		animatePanelWidth: false,
+		matchTriggerWidth: false,
 	},
 )
 
@@ -80,6 +82,11 @@ const resolvedPlacement = toRef(props, 'placement')
 const resolvedDistance = toRef(props, 'distance')
 const menuId = `button-overflow-${useId()}`
 const triggerComponent = computed(() => (props.iconOnly ? IconButton : Button))
+
+const triggerWidth = ref<number>()
+const panelWidthStyle = computed(() =>
+	props.matchTriggerWidth && triggerWidth.value ? { width: `${triggerWidth.value}px` } : undefined,
+)
 
 const options = computed(() => visibleOptions(props.options))
 const rowOptions = computed(() => options.value.filter(isMenuRow))
@@ -127,6 +134,7 @@ async function openMenu(position: 'first' | 'last' = 'first', focus = true) {
 	if (props.disabled || isOpen.value) return
 	cancelLeave()
 	menuDocument.value = triggerElement.value?.ownerDocument ?? document
+	triggerWidth.value = triggerElement.value?.getBoundingClientRect().width
 	await open()
 	emit('open')
 	if (!focus) return
@@ -213,6 +221,7 @@ defineExpose({ open: openMenu, close: closeMenu })
 				:side="resolvedSide"
 				:anchor-style="anchorStyle"
 				:origin="expandOrigin"
+				:style="panelWidthStyle"
 				@keydown="handleKeydown"
 				@mouseenter="handleMouseEnter"
 				@mouseleave="handleMouseLeave"

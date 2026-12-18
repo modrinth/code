@@ -404,9 +404,6 @@
   "content.page-layout.update-all": {
     "defaultMessage": "Perbarui semua"
   },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Unggah berkas"
-  },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Semua konten terpilih telah dimatikan"
   },
@@ -437,9 +434,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Memperbarui {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} dipilih"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} dipilih"
   },
@@ -467,9 +461,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Pilih versi permainan"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Cari versi permainan..."
-  },
   "creation-flow.modal.custom-setup.loader-version-type.latest": {
     "defaultMessage": "Terbaru"
   },
@@ -496,9 +487,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Masukkan nama instans"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Tidak ada versi tersedia"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Pengaturan tambahan"
@@ -616,12 +604,6 @@
   },
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Cari nama instans"
-  },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Kosongkan semua"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Hasil pencarian tidak ditemukan"
   },
   "creation-flow.modal.setup-type.option.vanilla-minecraft.description": {
     "defaultMessage": "Minecraft klasik tanpa mod atau pasang-masuk."
@@ -2197,12 +2179,6 @@
   },
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "Tampilkan semua versi"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Lisensi"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Sumber terbuka"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Pemuat"

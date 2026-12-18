@@ -752,14 +752,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Hiba történt a tartalom betöltésekor"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Nem sikerült a változásnaplók betöltése"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Nem sikerült az elérehtő frissítések betöltése"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Szűrő"
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nincsen tartalom."
@@ -772,9 +766,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Összes frissítése"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Fájlok feltöltése"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Az összes kijelölt tartalom már letiltásra került"
@@ -802,9 +793,6 @@
   },
   "content.selection-bar.bulk.updating-count": {
     "defaultMessage": "{count, number} {contentType} frissítése..."
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} kiválasztva"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} kiválasztva"
@@ -842,9 +830,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Válaszd ki a játékverziót"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Játékverzió keresése..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Testreszabás"
   },
@@ -880,9 +865,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Add meg a példány nevét"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Nincsenek elérhető verziók"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "További beállítások"
@@ -1010,9 +992,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Példánynév keresése"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Összes törlése"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Modcsomagok böngészése"
   },
@@ -1021,9 +1000,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Már tudod, melyik modcsomagot szeretnéd telepíteni?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Nincs találat"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Modcsomag keresése"
@@ -1036,9 +1012,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Modcsomag telepítése"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Nincs találat"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Keress modokat, modcsomagokat, és még többet..."
@@ -1586,9 +1559,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "A kicsomagolás elindult"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} kiválasztva"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Vannak nem mentett módosításaid."
   },
@@ -1672,9 +1642,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "ZIP archívum létrehozása"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count} fájl"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Szülőmappa"
@@ -1936,9 +1903,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "A modcsomag verziójának módosítása nem sikerült"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "A verziók betöltése nem sikerült"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "A modcsomag újratelepítése nem sikerült"
@@ -2227,9 +2191,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Mentés..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Játékverzió keresése..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "példány"
@@ -4577,26 +4538,14 @@
   "s.bg": {
     "defaultMessage": "Háttérfeladat fut"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Bármilyen függőségtípus"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Beágyazott"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Opcionális"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Opcionális vagy beágyazott"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Szükséges"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Szükséges vagy beágyazott"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Szükséges vagy opcionális"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Függőségi szűrő törlése"
@@ -4655,9 +4604,6 @@
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "További opciók"
   },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Speciális kizárások"
-  },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Hirdetések"
   },
@@ -4708,12 +4654,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Tartalmazza"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licenc"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Nyílt forráskódú"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Betöltő"
@@ -4933,9 +4873,6 @@
   },
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Hozzáférés visszavonva"
-  },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Szűrő hozzáadása"
   },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Szűrők törlése"
@@ -5474,9 +5411,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "Visszaállítható eddig: "
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Szűrő hozzáadása"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Szűrők törlése"
   },
@@ -5701,9 +5635,6 @@
   },
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Modrinth felhasználónév megadása"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Keresés..."
   },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Telepítési módosítások alkalmazása…"
@@ -6682,9 +6613,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Modrinth felhasználónév megadása"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Keresés..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "A meghívólink frissítése sikertelen"

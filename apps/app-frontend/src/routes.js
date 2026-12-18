@@ -160,7 +160,7 @@ export default new createRouter({
 					name: 'InstanceLogs',
 					component: () => import('@/pages/instance/logs/index.vue'),
 					meta: {
-						renderMode: 'fixed',
+						renderMode: 'fill',
 					},
 				},
 			],

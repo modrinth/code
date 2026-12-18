@@ -10,11 +10,12 @@ import {
 import {
 	injectRouteScope,
 	type LinkedRoute,
+	provideRouteScope,
 	type RouteExitPredicate,
 	type RouteScopeContext,
 } from '#ui/providers/route-scope'
 
-const EXIT_DURATION_MS = 200
+export const ROUTE_TRANSITION_MS = 200
 
 function resolvePreviousRoute(router: Router) {
 	const back = router.options.history.state?.back
@@ -35,7 +36,7 @@ export function useRouteScope(): RouteScopeContext {
 				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 				leavingTo.value = to
 				await new Promise((resolve) =>
-					requestAnimationFrame(() => setTimeout(resolve, EXIT_DURATION_MS)),
+					requestAnimationFrame(() => setTimeout(resolve, ROUTE_TRANSITION_MS)),
 				)
 			}),
 			router.afterEach((_to, _from, failure) => {
@@ -57,6 +58,12 @@ export function useRouteScope(): RouteScopeContext {
 	}
 }
 
+export function useProvidedRouteScope(): RouteScopeContext {
+	const scope = injectRouteScope(null) ?? useRouteScope()
+	provideRouteScope(scope)
+	return scope
+}
+
 export function usePreviousRoute() {
 	return injectRouteScope(null)?.previousRoute ?? resolvePreviousRoute(useRouter())
 }
@@ -68,8 +75,10 @@ export interface RouteLinkTransition {
 	route: LinkedRoute | null
 }
 
-export function useRouteLinkTransition(isLinked: RouteExitPredicate) {
-	const scope = injectRouteScope(null) ?? useRouteScope()
+export function useRouteLinkTransition(
+	isLinked: RouteExitPredicate,
+	scope: RouteScopeContext = injectRouteScope(),
+) {
 	const previousRoute = usePreviousRoute()
 	const origin = previousRoute && isLinked(previousRoute) ? previousRoute : null
 	const entering = useRouteEnterTransition(!!origin)

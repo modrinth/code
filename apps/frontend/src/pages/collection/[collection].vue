@@ -110,7 +110,13 @@
 				</div>
 			</div>
 		</NewModal>
-		<NormalPage :sidebar="cosmetics.leftContentLayout ? 'left' : 'right'">
+		<NormalPage
+			:sidebar="cosmetics.leftContentLayout ? 'left' : 'right'"
+			:class="{
+				'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
+					!auth.user,
+			}"
+		>
 			<template #header>
 				<div class="flex flex-col gap-4">
 					<ClientOnly>

@@ -70,12 +70,12 @@ function hasInlineSidebar() {
 <template>
 	<div
 		v-bind="$attrs"
-		class="grid min-w-0 gap-3"
+		class="grid min-w-0 gap-3 transition-[grid-template-columns] duration-200 ease-in-out motion-reduce:transition-none"
 		:class="
 			hasInlineSidebar() &&
 			(sidebarSide === 'right'
-				? 'lg:grid-cols-[minmax(0,1fr)_18.75rem]'
-				: 'lg:grid-cols-[18.75rem_minmax(0,1fr)]')
+				? 'lg:grid-cols-[minmax(0,1fr)_var(--browse-sidebar-width,18.75rem)]'
+				: 'lg:grid-cols-[var(--browse-sidebar-width,18.75rem)_minmax(0,1fr)]')
 		"
 	>
 		<section

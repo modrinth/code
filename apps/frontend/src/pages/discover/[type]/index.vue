@@ -2,14 +2,17 @@
 import type { ServerSetupModalHandle } from '@modrinth/ui'
 import {
 	BrowseInstallHeader,
+	browseMessages,
 	BrowsePageLayout,
-	CreationFlowModal,
 	defineMessages,
 	formatProjectTypeSentence,
+	ServerInstallSetupModal,
+	ServerInstallVersionModal,
 	ToolbarTabs,
 	useStickyObserver,
 	useVIntl,
 } from '@modrinth/ui'
+import { useElementSize } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import AdPlaceholder from '~/components/ui/AdPlaceholder.vue'
@@ -31,10 +34,6 @@ const messages = defineMessages({
 	seoTitleWithQuery: {
 		id: 'discover.seo.title-with-query',
 		defaultMessage: 'Search {projectType} | {query}',
-	},
-	projectTypes: {
-		id: 'discover.project-types',
-		defaultMessage: 'Project types',
 	},
 	seoDescription: {
 		id: 'discover.seo.description',
@@ -85,6 +84,9 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 	stickyInstallHeaderRef,
 	'DiscoverInstallHeader',
 )
+const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, undefined, {
+	box: 'border-box',
+})
 </script>
 <template>
 	<Teleport v-if="flags.searchBackground" to="#absolute-background-teleport">
@@ -114,15 +116,21 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 		v-if="isServerContext"
 		:model-value="String(route.params.type)"
 		:tabs="projectTypeTabs"
-		:label="formatMessage(messages.projectTypes)"
+		:label="formatMessage(browseMessages.projectTypes)"
 		replace
-		class="w-fit max-w-full"
+		class="mt-1 w-fit max-w-full"
 	/>
 
 	<BrowsePageLayout
 		:stacked="!isServerContext"
 		:sidebar-side="cosmetics.rightSearchLayout ? 'right' : 'left'"
-		:class="{ 'mt-6 sm:mt-0': !target }"
+		class="lg:gap-x-6"
+		:class="{
+			'mt-6 sm:mt-0': !target,
+			'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--browse-sidebar-width:21rem]':
+				!auth.user && !target,
+		}"
+		:style="{ '--browse-sidebar-top': `${installHeaderHeight}px` }"
 	>
 		<template #sidebar>
 			<SiteBrowseSidebar v-model:menu-open="filtersMenuOpen" :locked-by="target?.name">
@@ -133,17 +141,8 @@ const { isStuck: isInstallHeaderStuck } = useStickyObserver(
 		</template>
 	</BrowsePageLayout>
 
-	<CreationFlowModal
-		v-if="serverId && serverInstall.from.value !== 'onboarding'"
-		ref="setupModal"
-		:type="serverInstall.from.value === 'reset-server' ? 'reset-server' : 'server-onboarding'"
-		:available-loaders="['vanilla', 'fabric', 'neoforge', 'forge', 'quilt', 'paper', 'purpur']"
-		:show-snapshot-toggle="true"
-		:on-back="serverInstall.onFlowBack"
-		@hide="serverInstall.onFlowHide"
-		@browse-modpacks="() => {}"
-		@create="serverInstall.onFlowCreate"
-	/>
+	<ServerInstallSetupModal v-if="serverId" ref="setupModal" :server-install="serverInstall" />
+	<ServerInstallVersionModal v-if="serverId" :server-install="serverInstall" />
 </template>
 <style scoped>
 .search-background {

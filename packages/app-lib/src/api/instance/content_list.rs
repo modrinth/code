@@ -226,8 +226,6 @@ fn push_groups(
     }
 }
 
-/// Builds a list of the instance's content, including its linked modpack and the modpack's
-/// files, in the given format.
 #[tracing::instrument]
 pub async fn get_content_list(
     instance_id: &str,

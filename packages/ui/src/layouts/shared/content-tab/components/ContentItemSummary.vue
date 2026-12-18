@@ -8,6 +8,7 @@ import Avatar from '#ui/components/base/Avatar.vue'
 import BulletDivider from '#ui/components/base/BulletDivider.vue'
 import ProgressSpinner from '#ui/components/base/ProgressSpinner.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { contentTabMessages } from '#ui/layouts/shared/content-tab/messages'
 import { PROJECT_TYPE_ICONS } from '#ui/utils/auto-icons'
 import { commonMessages, getProjectTypeTitleMessage } from '#ui/utils/common-messages'
 import { truncatedTooltip } from '#ui/utils/truncate'
@@ -79,15 +80,6 @@ const messages = defineMessages({
 		id: 'content.card.override-file',
 		defaultMessage: 'Override file',
 	},
-	synced: {
-		id: 'content.card.synced',
-		defaultMessage: 'Synced across instances',
-	},
-	syncUpdatePending: {
-		id: 'content.card.sync-update-pending',
-		defaultMessage:
-			'Some synced copies are waiting for changes. An instance may be running, have a frozen or incompatible version, or already contain its own copy.',
-	},
 	installingProgress: {
 		id: 'content.card.installing-progress',
 		defaultMessage: 'Installing... ({progress, number}%)',
@@ -110,7 +102,9 @@ const projectTypeLabel = computed(() =>
 	formatMessage(getProjectTypeTitleMessage(props.projectType), { count: 1 }),
 )
 const syncStatusLabel = computed(() =>
-	formatMessage(props.syncUpdatePending ? messages.syncUpdatePending : messages.synced),
+	formatMessage(
+		props.syncUpdatePending ? contentTabMessages.syncUpdatePending : contentTabMessages.synced,
+	),
 )
 const clientWarningMessage = computed(() => {
 	switch (props.clientWarning) {

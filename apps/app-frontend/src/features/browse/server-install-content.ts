@@ -6,6 +6,7 @@ import {
 	resolveServerPlatform,
 	serverDetailQueryOptions,
 	serverDetailV1QueryOptions,
+	serverInstalledContentQueryOptions,
 	serverKeys,
 	type ServerSetupModalHandle,
 	useServerInstall,
@@ -17,7 +18,7 @@ import { useRoute } from 'vue-router'
 import { config as appConfig } from '@/config'
 import { useBreadcrumbServerId } from '@/shared/breadcrumbs'
 
-import { browseServerContentQueryOptions, settleQuery } from './queries'
+import { settleQuery } from './queries'
 
 export function readQueryString(value: unknown): string | null {
 	if (Array.isArray(value)) return value[0] ?? null
@@ -72,7 +73,7 @@ export function useServerInstallContent(options: ServerInstallContentOptions = {
 
 	const contentQuery = useQuery(
 		computed(() => ({
-			...browseServerContentQueryOptions(client, serverId.value ?? '', worldId.value ?? ''),
+			...serverInstalledContentQueryOptions(client, serverId.value ?? '', worldId.value ?? ''),
 			enabled: !!serverId.value && !!worldId.value,
 		})),
 	)

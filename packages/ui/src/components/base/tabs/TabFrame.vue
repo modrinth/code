@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, onUpdated, ref, watch } from 'vue'
 
+import { measureSliderInsets } from '../../../utils/slider-insets'
 import type { TabFrameColor, TabFrameSize } from './types'
 
 const props = withDefaults(
@@ -36,12 +37,12 @@ const tabSizeClasses: Record<TabFrameSize, string> = {
 
 const inactiveTextClasses: Record<TabFrameSize, string> = {
 	sm: 'text-contrast',
-	md: 'text-primary',
+	md: 'text-primary [.light-mode_&]:text-[#474c54] [.light_&]:text-[#474c54]',
 }
 
 const activeTextClasses: Record<TabFrameColor, string> = {
-	brand: 'text-brand',
-	green: 'text-green',
+	brand: 'text-brand [.light-mode_&]:text-[#118741] [.light_&]:text-[#118741]',
+	green: 'text-green [.light-mode_&]:text-[#118741] [.light_&]:text-[#118741]',
 	neutral: 'text-contrast',
 }
 
@@ -92,12 +93,7 @@ function getSliderPosition() {
 	const tab = tabElements()[props.activeIndex]
 	if (!parent || !tab) return null
 
-	return {
-		left: tab.offsetLeft,
-		top: tab.offsetTop,
-		right: parent.clientWidth - tab.offsetLeft - tab.offsetWidth,
-		bottom: parent.clientHeight - tab.offsetTop - tab.offsetHeight,
-	}
+	return measureSliderInsets(parent, tab)
 }
 
 function ownerWindow() {
@@ -209,6 +205,10 @@ watch(
 .tab-frame .tab-frame-active {
 	background-color: color-mix(in srgb, var(--tab-frame-color) 30%, var(--surface-3));
 	border-color: transparent;
+}
+
+:is(.light-mode, .light) .tab-frame .tab-frame-active {
+	background-color: #d1f7e1;
 }
 
 .tab-frame[data-color='neutral'] .tab-frame-active {

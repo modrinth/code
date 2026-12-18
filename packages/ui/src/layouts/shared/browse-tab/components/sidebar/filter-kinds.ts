@@ -1,4 +1,6 @@
-import { type FilterType, LOADER_FILTER_TYPES } from '#ui/utils/search'
+import type { Component } from 'vue'
+
+import { type FilterOption, type FilterType, LOADER_FILTER_TYPES } from '#ui/utils/search'
 
 export type FilterSectionKind = 'select' | 'chips' | 'radio' | 'nested' | 'project'
 
@@ -32,4 +34,12 @@ export function filterPriority(type: FilterType) {
 	if (isVersionFilterType(type)) return 3
 	if (isLoaderFilterType(type)) return 2
 	return isEnvironmentFilterType(type) ? 1 : 0
+}
+
+export function filterOptionLabel(option: FilterOption) {
+	return option.formatted_name ?? option.id
+}
+
+export function filterOptionIcon(option: FilterOption): Component | undefined {
+	return option.icon && typeof option.icon !== 'string' ? option.icon : undefined
 }

@@ -216,7 +216,7 @@
 								</template>
 							</template>
 							<p v-if="visibleOptions.length === 0" class="offline text-center text-sm">
-								{{ formatMessage(messages.noResults) }}
+								{{ formatMessage(commonMessages.noResultsFoundLabel) }}
 							</p>
 							<button
 								v-if="filterType.display === 'expandable'"
@@ -283,6 +283,7 @@ import {
 import { computed, ref, watch } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import { commonMessages } from '#ui/utils/common-messages'
 
 import { defineMessages, useVIntl } from '../../composables/i18n'
 import {
@@ -544,10 +545,6 @@ const messages = defineMessages({
 	clearSearchAriaLabel: {
 		id: 'search.filter.option.search.clear.aria_label',
 		defaultMessage: 'Clear search',
-	},
-	noResults: {
-		id: 'search.filter.option.search.no_results',
-		defaultMessage: 'No results found',
 	},
 	showFewer: {
 		id: 'search.filter.option.show_fewer',

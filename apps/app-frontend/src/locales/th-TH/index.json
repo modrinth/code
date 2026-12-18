@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "กำลังยกเลิกการติดตั้ง…"
   },
-  "app.download-manager.clear-all": {
-    "message": "ล้างทั้งหมด"
-  },
   "app.download-manager.clear-completed": {
     "message": "ล้างงานเสร็จสมบูรณ์ทั้งหมด"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "การติดตั้ง Modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "รายการใหม่"
   },
   "app.download-manager.no-tasks": {
     "message": "ไม่มีการทำงานขณะนี้"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "ชื่อแพ็กม็อด"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "หมายเลขเวอร์ชัน"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "ไม่เคยเข้าเล่น"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "โปรไฟล์เกมใหม่"
   },
   "app.home.jump-back-in.resize": {
     "message": "ลากเพิ่มปรับไซส์"
@@ -848,12 +836,6 @@
   "app.settings.tabs.privacy": {
     "message": "ความเป็นส่วนตัว"
   },
-  "app.skins.add-button": {
-    "message": "เพิ่มสกิน"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "ลากและวาง"
-  },
   "app.skins.apply-button": {
     "message": "นำไปใช้"
   },
@@ -1052,23 +1034,8 @@
   "friends.action.add-friend": {
     "message": "เพิ่มเพื่อน"
   },
-  "friends.action.view-friend-requests": {
-    "message": "คำขอเป็นเพื่อน {count} {count, plural, other {คน}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "ส่งคำขอเป็นเพื่อน"
-  },
   "friends.add-friend.title": {
     "message": "กำลังเพิ่มเพื่อน"
-  },
-  "friends.add-friend.username.description": {
-    "message": "มันอาจแตกต่างจากชื่อในเกม Minecraft ของพวกเขา!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "กรอกชื่อผู้ใช้ Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "เพื่อนของคุณมีชื่อผู้ใช้ Modrinth ว่าอะไร?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>เพิ่มเพื่อน</link> เพื่อเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"
@@ -1105,9 +1072,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "ค้นหาเพื่อน"
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>ล็อกอินเข้าบัญชี Modrinth</link> เพื่อเพิ่มเพื่อนและเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"

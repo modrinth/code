@@ -34,7 +34,10 @@ useDroppable({
 </script>
 
 <template>
-	<div ref="element">
+	<div
+		ref="element"
+		class="custom-focus-indicator outline-none focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[--color-focus-ring]"
+	>
 		<slot />
 	</div>
 </template>

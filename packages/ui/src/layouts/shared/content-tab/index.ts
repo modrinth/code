@@ -20,6 +20,7 @@ export type {
 } from './components/modals/ContentInstallModal.vue'
 export { default as ContentInstallModal } from './components/modals/ContentInstallModal.vue'
 export { default as InlineBackupCreator } from './components/modals/InlineBackupCreator.vue'
+export * from './composables/use-content-group-mutations'
 export { default as ContentPageLayout } from './layout.vue'
 export * from './providers'
 export * from './queries'

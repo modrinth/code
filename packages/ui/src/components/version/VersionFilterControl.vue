@@ -7,8 +7,10 @@
 		:page="page"
 		:page-count="pageCount"
 		:page-link="pageLink"
+		inline-filters
 		@update:filters="setSelectedFilters"
 		@switch-page="(nextPage) => emit('switchPage', nextPage)"
+		@filter-option-hover="hoverFilterOption"
 	>
 		<template v-if="$slots.controls" #controls>
 			<slot name="controls" />
@@ -43,6 +45,7 @@ import type { DropdownFilterBarCategory } from '#ui/components/base/DropdownFilt
 import ListToolbar, { type ListToolbarValue } from '#ui/components/base/ListToolbar.vue'
 import {
 	ENVIRONMENT_FILTER_VALUES,
+	environmentFilterMessages,
 	type EnvironmentFilterValue,
 	getEnvironmentFilterValue,
 } from '#ui/components/project/settings/environment/environments'
@@ -72,6 +75,7 @@ const search = defineModel<string>('search')
 const emit = defineEmits<{
 	'update:query': [query: Record<string, string[] | undefined>]
 	switchPage: [page: number]
+	hoverFilters: [filters: Record<FilterType, string[]>]
 }>()
 
 const { formatMessage } = useVIntl()
@@ -83,22 +87,6 @@ const messages = defineMessages({
 	channel: {
 		id: 'project.versions.filter.channel',
 		defaultMessage: 'Channel',
-	},
-	clientSideOnly: {
-		id: 'project.settings.environment.client_only.title',
-		defaultMessage: 'Client-side only',
-	},
-	serverSideOnly: {
-		id: 'project.settings.environment.server_only.title',
-		defaultMessage: 'Server-side only',
-	},
-	clientAndServer: {
-		id: 'project.settings.environment.client_and_server.title',
-		defaultMessage: 'Client and server',
-	},
-	singleplayerOnly: {
-		id: 'project.settings.environment.singleplayer.title',
-		defaultMessage: 'Singleplayer only',
 	},
 })
 
@@ -291,6 +279,16 @@ function toggleFilter(type: FilterType, filter: Filter) {
 	updateFilters()
 }
 
+function hoverFilterOption(type: string, filter: Filter) {
+	if (!(type in selectedFilters.value)) return
+	const key = type as FilterType
+	const selected = selectedFiltersOfType(key)
+	emit('hoverFilters', {
+		...selectedFilters.value,
+		[key]: selected.includes(filter) ? selected.filter((x) => x !== filter) : [...selected, filter],
+	})
+}
+
 function updateShowSnapshots(value: boolean) {
 	showSnapshots.value = value
 
@@ -357,13 +355,13 @@ function getChannelLabel(channel: string) {
 function getEnvironmentFilterLabel(environment: EnvironmentFilterValue) {
 	switch (environment) {
 		case 'client':
-			return formatMessage(messages.clientSideOnly)
+			return formatMessage(environmentFilterMessages.client)
 		case 'server':
-			return formatMessage(messages.serverSideOnly)
+			return formatMessage(environmentFilterMessages.server)
 		case 'client_and_server':
-			return formatMessage(messages.clientAndServer)
+			return formatMessage(environmentFilterMessages.client_and_server)
 		case 'singleplayer':
-			return formatMessage(messages.singleplayerOnly)
+			return formatMessage(environmentFilterMessages.singleplayer)
 	}
 }
 

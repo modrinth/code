@@ -5,29 +5,26 @@ import {
 	GridIcon,
 	ImageIcon,
 	ListIcon,
+	ListOrderedIcon,
 	RotateCounterClockwiseIcon,
 	SearchIcon,
-	SlidersVerticalIcon,
 } from '@modrinth/assets'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import Admonition from '#ui/components/base/Admonition.vue'
-import {
-	Button,
-	type ButtonMenuOption,
-	IconButton,
-	TeleportOverflowMenu,
-} from '#ui/components/base/buttons'
+import { Button, IconButton } from '#ui/components/base/buttons'
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
 import ListToolbar from '#ui/components/base/ListToolbar.vue'
 import Pagination from '#ui/components/base/Pagination.vue'
+import SelectMenu, { type SelectMenuOption } from '#ui/components/base/SelectMenu.vue'
 import ToolbarTabs, { type ToolbarTab } from '#ui/components/base/tabs/ToolbarTabs.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { commonMessages, formatProjectTypeSentence } from '#ui/utils/common-messages'
-import type { SortType } from '#ui/utils/search'
+import { MAX_SEARCH_QUERY_LENGTH, type SortType } from '#ui/utils/search'
 
+import { browseMessages } from '../messages'
 import { injectBrowseManager } from '../providers/browse-manager'
 
 defineProps<{
@@ -44,10 +41,6 @@ const messages = defineMessages({
 		id: 'browse.search.placeholder',
 		defaultMessage: 'Search {projectType}...',
 	},
-	projectTypes: {
-		id: 'browse.project-types',
-		defaultMessage: 'Project types',
-	},
 	resultsPerPage: {
 		id: 'browse.results-per-page',
 		defaultMessage: 'Results per page',
@@ -55,10 +48,6 @@ const messages = defineMessages({
 	resultsPerPageCurrent: {
 		id: 'browse.results-per-page.current',
 		defaultMessage: 'Results per page: {count}',
-	},
-	resultsPerPageOption: {
-		id: 'browse.results-per-page.option',
-		defaultMessage: '{count, plural, one {# item} other {# items}}',
 	},
 	viewPrefix: {
 		id: 'browse.view-prefix',
@@ -102,24 +91,21 @@ const activeProjectTypeTab = computed(() => {
 		?.value
 })
 
-const sortOptions = computed<ButtonMenuOption[]>(() =>
-	view.sortTypes.value.map((sortType) => ({
-		id: sortType.name,
-		label: sortType.display,
-		selected: sortType.name === view.sort.value.name,
-		action: () => (view.sort.value = sortType),
-	})),
+const sortOptions = computed<SelectMenuOption[]>(() =>
+	view.sortTypes.value.map((sortType) => ({ value: sortType.name, label: sortType.display })),
 )
 
-const maxResultsOptions = computed<ButtonMenuOption[]>(() => [
-	{ type: 'heading', label: formatMessage(messages.resultsPerPage) },
-	...view.maxResultsOptions.value.map((count) => ({
-		id: String(count),
-		label: String(count),
-		selected: count === view.maxResults.value,
-		action: () => (view.maxResults.value = count),
-	})),
-])
+const sortName = computed<string>({
+	get: () => view.sort.value.name,
+	set: (name) => {
+		const sortType = view.sortTypes.value.find((candidate) => candidate.name === name)
+		if (sortType) view.sort.value = sortType
+	},
+})
+
+const maxResultsOptions = computed<SelectMenuOption<number>[]>(() =>
+	view.maxResultsOptions.value.map((count) => ({ value: count, label: String(count) })),
+)
 
 const sortComboboxOptions = computed<ComboboxOption<SortType>[]>(() =>
 	view.sortTypes.value.map((sortType) => ({ value: sortType, label: sortType.display })),
@@ -128,7 +114,7 @@ const sortComboboxOptions = computed<ComboboxOption<SortType>[]>(() =>
 const maxResultsComboboxOptions = computed<ComboboxOption<number>[]>(() =>
 	view.maxResultsOptions.value.map((count) => ({
 		value: count,
-		label: formatMessage(messages.resultsPerPageOption, { count }),
+		label: formatMessage(commonMessages.itemCountLabel, { count }),
 	})),
 )
 
@@ -150,7 +136,7 @@ const searchPlaceholder = computed(() =>
 			v-if="projectTypeTabs.length > 1"
 			:model-value="activeProjectTypeTab"
 			:tabs="projectTypeTabs"
-			:label="formatMessage(messages.projectTypes)"
+			:label="formatMessage(browseMessages.projectTypes)"
 			replace
 			class="self-start"
 		/>
@@ -163,6 +149,7 @@ const searchPlaceholder = computed(() =>
 					type="text"
 					autocomplete="off"
 					:spellcheck="false"
+					:maxlength="MAX_SEARCH_QUERY_LENGTH"
 					:placeholder="searchPlaceholder"
 					clearable
 					wrapper-class="w-full"
@@ -198,7 +185,7 @@ const searchPlaceholder = computed(() =>
 					</Combobox>
 
 					<Button
-						v-if="ctx.filtersMenuOpen && !ctx.filtersMenuOpen.value"
+						v-if="ctx.filtersMenuOpen"
 						class="lg:hidden"
 						@click="ctx.filtersMenuOpen.value = true"
 					>
@@ -227,6 +214,7 @@ const searchPlaceholder = computed(() =>
 			v-else
 			v-model:search="view.query.value"
 			:search-placeholder="searchPlaceholder"
+			:search-maxlength="MAX_SEARCH_QUERY_LENGTH"
 			:page="view.page.value"
 			:page-count="view.pageCount.value"
 			@clear-search="view.clearSearch()"
@@ -234,9 +222,9 @@ const searchPlaceholder = computed(() =>
 		>
 			<template #controls>
 				<IconButton
-					v-if="ctx.filtersMenuOpen && !ctx.filtersMenuOpen.value"
+					v-if="ctx.filtersMenuOpen"
 					v-tooltip="formatMessage(messages.filterResults)"
-					type="quiet"
+					type="outlined"
 					size="lg"
 					class="lg:hidden"
 					:label="formatMessage(messages.filterResults)"
@@ -245,41 +233,31 @@ const searchPlaceholder = computed(() =>
 					<FilterIcon aria-hidden="true" />
 				</IconButton>
 
-				<TeleportOverflowMenu
-					:tooltip="formatMessage(messages.resultsPerPage)"
-					type="quiet"
-					size="lg"
-					:label="formatMessage(messages.resultsPerPageCurrent, { count: view.maxResults.value })"
+				<SelectMenu
+					v-model="view.maxResults.value"
 					:options="maxResultsOptions"
-					:icon-only="false"
-					animate-width
-				>
-					<SlidersVerticalIcon aria-hidden="true" />
-					{{ view.maxResults.value }}
-				</TeleportOverflowMenu>
+					:icon="ListOrderedIcon"
+					:label="formatMessage(messages.resultsPerPageCurrent, { count: view.maxResults.value })"
+					:tooltip="formatMessage(messages.resultsPerPage)"
+				/>
+
+				<SelectMenu
+					v-model="sortName"
+					:options="sortOptions"
+					:icon="ArrowUpDownIcon"
+					:label="formatMessage(messages.sortCurrent, { mode: view.sort.value.display })"
+				/>
 
 				<IconButton
 					v-if="ctx.display"
 					v-tooltip="formatMessage(messages.changeDisplayMode)"
-					type="quiet"
+					type="outlined"
 					size="lg"
 					:label="formatMessage(messages.changeDisplayMode)"
 					@click="ctx.display.cycle()"
 				>
 					<component :is="displayModeIcon" aria-hidden="true" />
 				</IconButton>
-
-				<TeleportOverflowMenu
-					type="quiet"
-					size="lg"
-					:label="formatMessage(messages.sortCurrent, { mode: view.sort.value.display })"
-					:options="sortOptions"
-					:icon-only="false"
-					animate-width
-				>
-					<ArrowUpDownIcon aria-hidden="true" />
-					{{ view.sort.value.display }}
-				</TeleportOverflowMenu>
 			</template>
 		</ListToolbar>
 

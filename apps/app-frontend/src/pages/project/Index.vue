@@ -13,7 +13,8 @@
 				:project="data"
 				:tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
 				:project-v3="projectV3"
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:class="sidebarSectionClass"
 			/>
 			<ProjectSidebarServerInfo
 				v-if="isServerProject"
@@ -25,23 +26,26 @@
 				:loaders="serverModpackLoaders"
 				:ping="serverPing"
 				:status-online="serverStatusOnline"
-				class="project-sidebar-section"
+				:class="sidebarSectionClass"
 			/>
 			<ProjectSidebarLinks
 				link-target="_blank"
 				:project="data"
 				:project-v3="projectV3"
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:hide-donation-divider="sidebarRedesign"
+				:class="sidebarSectionClass"
 			/>
-			<ProjectSidebarTags :project="data" class="project-sidebar-section" />
-			<ProjectSidebarCreators
+			<ProjectSidebarTags :project="data" :variant="sidebarVariant" :class="sidebarSectionClass" />
+			<ProjectCreators
 				:organization="organization"
 				:members="members"
 				:org-link="(slug) => `https://modrinth.com/organization/${slug}`"
 				:user-link="(username) => `/user/${encodeURIComponent(username)}`"
 				link-target="_blank"
 				:user-link-target="null"
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:class="sidebarSectionClass"
 			/>
 			<ProjectSidebarDetails
 				:project="data"
@@ -49,7 +53,8 @@
 				:link-target="`_blank`"
 				:hide-license="isServerProject"
 				:show-followers="isServerProject"
-				class="project-sidebar-section"
+				:variant="sidebarVariant"
+				:class="sidebarSectionClass"
 			/>
 		</Teleport>
 		<div class="flex flex-col gap-4 p-6">
@@ -292,7 +297,6 @@ import {
 	ProjectBackgroundGradient,
 	ProjectPageHeader,
 	ProjectSidebarCompatibility,
-	ProjectSidebarCreators,
 	ProjectSidebarDetails,
 	ProjectSidebarLinks,
 	ProjectSidebarServerInfo,
@@ -317,6 +321,7 @@ import { useServerInstallContent } from '@/features/browse/server-install-conten
 import StickyBrowseHeader from '@/features/browse/StickyBrowseHeader.vue'
 import InstanceHeaderBadges from '@/features/instances/InstanceHeaderBadges.vue'
 import InstanceMetadataItems from '@/features/instances/InstanceMetadataItems.vue'
+import ProjectCreators from '@/features/project-creators/index.vue'
 import { getServerAddress } from '@/features/servers/address'
 import { fetchCachedServerStatus, getFreshCachedServerStatus } from '@/features/servers/queries'
 import {
@@ -372,6 +377,11 @@ const projectBreadcrumbTo = computed(() => {
 })
 const queryClient = useQueryClient()
 const appSettings = useAppSettings()
+const sidebarRedesign = computed(() => appSettings.getFeatureFlag('project_sidebar_redesign'))
+const sidebarVariant = computed(() => (sidebarRedesign.value ? 'browse' : 'legacy'))
+const sidebarSectionClass = computed(() =>
+	sidebarRedesign.value ? 'project-sidebar-section' : 'project-sidebar-section-legacy',
+)
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
@@ -1149,6 +1159,14 @@ const copyProjectLink = (project) => navigator.clipboard.writeText(getProjectLin
 }
 
 .project-sidebar-section {
+	@apply mx-4 py-4;
+}
+
+.project-sidebar-section + .project-sidebar-section {
+	@apply border-0 border-t border-surface-5;
+}
+
+.project-sidebar-section-legacy {
 	@apply p-4 flex flex-col gap-2 border-0 border-b border-[--brand-gradient-border];
 }
 </style>

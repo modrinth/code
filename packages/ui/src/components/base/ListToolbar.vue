@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { FilterIcon, SearchIcon } from '@modrinth/assets'
-import { computed, ref, watch } from 'vue'
+import { FunnelPlusIcon, SearchIcon } from '@modrinth/assets'
+import { computed, useSlots } from 'vue'
 
 import Collapsible from '#ui/components/base/Collapsible.vue'
 import DropdownFilterBar, {
 	type DropdownFilterBarCategory,
+	type DropdownFilterBarQuickFilter,
 } from '#ui/components/base/DropdownFilterBar.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
 import Pagination from '#ui/components/base/Pagination.vue'
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { useVIntl } from '#ui/composables/i18n'
 import { commonMessages } from '#ui/utils/common-messages'
 
 export type ListToolbarValue = Record<string, string[]>
@@ -17,20 +18,26 @@ const props = withDefaults(
 	defineProps<{
 		searchPlaceholder?: string
 		searchLabel?: string
+		searchMaxlength?: number
 		filterCategories?: DropdownFilterBarCategory[]
+		quickFilters?: DropdownFilterBarQuickFilter[]
 		page?: number
 		pageCount?: number
 		pageLink?: (page: number) => string | undefined
 		filtersShown?: boolean
+		inlineFilters?: boolean
 	}>(),
 	{
 		searchPlaceholder: undefined,
 		searchLabel: undefined,
+		searchMaxlength: undefined,
 		filterCategories: () => [],
+		quickFilters: () => [],
 		page: 1,
 		pageCount: 0,
 		pageLink: undefined,
 		filtersShown: undefined,
+		inlineFilters: false,
 	},
 )
 
@@ -40,35 +47,29 @@ const filters = defineModel<ListToolbarValue>('filters', { default: () => ({}) }
 const emit = defineEmits<{
 	clearSearch: []
 	switchPage: [page: number]
+	filterOptionHover: [categoryKey: string, value: string]
 }>()
 
+const slots = useSlots()
 const { formatMessage } = useVIntl()
 
-const messages = defineMessages({
-	filter: {
-		id: 'content.page-layout.filter.add',
-		defaultMessage: 'Filter',
-	},
-})
+const addFilterButtonClass =
+	'!h-8 !gap-1.5 !rounded-xl !px-3 !font-medium !text-primary [&>svg]:!size-4'
 
-const filterButtonClass =
-	'!size-10 !rounded-full !border-0 !bg-transparent !shadow-none !p-0 !text-primary hover:!bg-surface-4 focus-visible:!outline-none focus-visible:!ring-4 focus-visible:!ring-brand-shadow [&>svg]:!size-5'
-
-const hasActiveFilters = computed(() =>
-	props.filterCategories.some((category) => (filters.value[category.key]?.length ?? 0) > 0),
+const showToolbarPagination = computed(
+	() => props.pageCount > 1 && !(props.inlineFilters && showFilterRow.value),
 )
 
-const showFilterRow = computed(() => props.filtersShown ?? hasActiveFilters.value)
-
-const displayedFilters = ref<ListToolbarValue>(filters.value)
-watch(filters, (value) => {
-	if (hasActiveFilters.value) displayedFilters.value = value
-})
+const showFilterRow = computed(
+	() =>
+		props.filtersShown ??
+		(props.filterCategories.length > 0 || props.quickFilters.length > 0 || !!slots.filters),
+)
 </script>
 
 <template>
 	<div class="flex flex-col">
-		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+		<div class="flex flex-wrap items-center justify-between gap-2">
 			<slot name="leading">
 				<Input
 					v-if="search !== undefined"
@@ -77,6 +78,7 @@ watch(filters, (value) => {
 					type="text"
 					autocomplete="off"
 					:spellcheck="false"
+					:maxlength="searchMaxlength"
 					size="medium"
 					wrapper-class="min-w-[12rem] flex-1"
 					clearable
@@ -86,76 +88,59 @@ watch(filters, (value) => {
 					@clear="emit('clearSearch')"
 				/>
 			</slot>
-			<div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-				<div
-					v-if="filterCategories.length > 0"
-					class="flex min-w-0 flex-wrap items-center justify-end gap-1.5 [&_[data-button]]:!h-10"
-				>
-					<DropdownFilterBar
-						v-model="filters"
-						:categories="filterCategories"
-						:show-label="false"
-						:add-label="formatMessage(messages.filter)"
-						:add-button-class="filterButtonClass"
-						:show-previews="false"
-						:show-clear-button="false"
-						add-button-size="lg"
-						checkbox-position="right"
-						menu-align="end"
-						apply-immediately
-					>
-						<template #add-button>
-							<FilterIcon aria-hidden="true" />
-						</template>
-						<template #option="{ option, selected: optionSelected }">
-							<span
-								class="min-w-0 truncate font-semibold leading-tight"
-								:class="optionSelected ? 'text-contrast' : 'text-primary'"
-							>
-								{{ option.label }}
-							</span>
-						</template>
-						<template v-if="$slots['filter-footer']" #category-footer="{ category }">
-							<slot name="filter-footer" :category="category" />
-						</template>
-					</DropdownFilterBar>
-				</div>
+			<div
+				v-if="showToolbarPagination || $slots.controls || $slots.actions"
+				class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2"
+			>
 				<slot name="controls" />
-				<template v-if="$slots.actions">
-					<div class="h-6 w-px bg-surface-5" aria-hidden="true" />
-					<slot name="actions" />
-				</template>
-				<template v-if="pageCount > 1">
-					<div class="h-6 w-px bg-surface-5" aria-hidden="true" />
-					<Pagination
-						:page="page"
-						:count="pageCount"
-						:link-function="pageLink"
-						animate-width
-						@switch-page="(nextPage) => emit('switchPage', nextPage)"
-					/>
-				</template>
+				<slot name="actions" />
+				<Pagination
+					v-if="showToolbarPagination"
+					:page="page"
+					:count="pageCount"
+					:link-function="pageLink"
+					animate-width
+					@switch-page="(nextPage) => emit('switchPage', nextPage)"
+				/>
 			</div>
 		</div>
 
 		<Collapsible :collapsed="!showFilterRow" :duration-ms="200" overflow-visible fade>
-			<div class="flex flex-wrap items-center gap-2 pt-2">
+			<div class="flex flex-wrap items-center gap-2 pt-4">
 				<slot name="filters">
 					<DropdownFilterBar
-						:model-value="displayedFilters"
+						v-model="filters"
 						:categories="filterCategories"
+						:quick-filters="quickFilters"
 						:show-label="false"
-						:show-add-button="false"
+						:inline="inlineFilters"
+						:add-label="formatMessage(commonMessages.addFilterButton)"
+						:add-button-class="addFilterButtonClass"
+						:add-button-icon="FunnelPlusIcon"
+						:show-clear-button="false"
+						add-button-size="sm"
 						compact
 						checkbox-position="right"
 						apply-immediately
-						@update:model-value="filters = $event"
+						@option-hover="(categoryKey, value) => emit('filterOptionHover', categoryKey, value)"
 					>
+						<template v-if="$slots['filter-footer']" #category-footer="{ category }">
+							<slot name="filter-footer" :category="category" />
+						</template>
 						<template v-if="$slots['filter-footer']" #preview-footer="{ category }">
 							<slot name="filter-footer" :category="category" />
 						</template>
 					</DropdownFilterBar>
 				</slot>
+				<Pagination
+					v-if="inlineFilters && pageCount > 1"
+					class="ml-auto"
+					:page="page"
+					:count="pageCount"
+					:link-function="pageLink"
+					animate-width
+					@switch-page="(nextPage) => emit('switchPage', nextPage)"
+				/>
 			</div>
 		</Collapsible>
 	</div>

@@ -98,7 +98,7 @@
 				v-if="!showEmptyState"
 				class="relative flex h-fit w-full flex-col mb-4 items-center justify-between md:flex-row"
 			>
-				<h1 class="w-full text-2xl m-0 font-extrabold text-contrast">
+				<h1 class="m-0 w-full text-2xl font-semibold text-contrast">
 					{{ formatMessage(messages.serversTitle) }}
 				</h1>
 				<div class="flex w-full flex-row items-center justify-end gap-2 md:mb-0">
@@ -106,17 +106,20 @@
 						id="search"
 						v-model="searchInput"
 						:icon="SearchIcon"
-						type="search"
+						type="text"
 						name="search"
 						autocomplete="off"
+						:spellcheck="false"
+						size="medium"
 						:disabled="showServersListLoading"
-						:placeholder="
-							formatMessage(messages.searchPlaceholder, { count: tabServerList.length })
-						"
-						wrapper-class="w-full md:w-72"
+						:placeholder="formatMessage(messages.searchPlaceholder, { count: filteredData.length })"
+						wrapper-class="w-full md:w-72 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+						input-class="!text-sm"
+						clearable
+						:clear-label="formatMessage(commonMessages.clearButton)"
 					/>
-					<Button type="colored" color="brand" @click="openPurchaseModal">
-						<PlusIcon />
+					<Button type="colored" color="brand" size="lg" @click="openPurchaseModal">
+						<PlusIcon aria-hidden="true" />
 						{{ formatMessage(messages.newServerButton) }}
 					</Button>
 				</div>
@@ -167,14 +170,10 @@
 						</div>
 					</Transition>
 
-					<ToolbarTabs
-						v-if="hasSharedServers"
-						v-model="serverTab"
-						:tabs="serverTabs"
-						:label="formatMessage(messages.serverTabsLabel)"
-					/>
-
-					<section v-if="serverTab === 'yours'" class="flex flex-col gap-3">
+					<section v-if="ownedServerList.length > 0" class="flex flex-col gap-3">
+						<h2 class="m-0 text-xl font-semibold text-primary">
+							{{ formatMessage(messages.yourServersTitle) }}
+						</h2>
 						<TransitionGroup
 							v-if="ownedFilteredData.length > 0"
 							name="list"
@@ -198,21 +197,15 @@
 								:on-download-world="getWorldDownload(server.server_id, serverFullList)"
 							/>
 						</TransitionGroup>
-						<div
-							v-else-if="ownedServerList.length > 0 || !isPollingForNewServers"
-							class="text-secondary"
-						>
-							{{
-								formatMessage(
-									ownedServerList.length > 0
-										? messages.noOwnedServersFound
-										: messages.noOwnedServers,
-								)
-							}}
+						<div v-else class="text-secondary">
+							{{ formatMessage(messages.noOwnedServersFound) }}
 						</div>
 					</section>
 
-					<section v-else class="flex flex-col gap-3">
+					<section v-if="sharedServerList.length > 0" class="flex flex-col gap-3">
+						<h2 class="m-0 text-xl font-semibold text-primary">
+							{{ formatMessage(messages.sharedServersTitle) }}
+						</h2>
 						<TransitionGroup
 							v-if="sharedFilteredData.length > 0"
 							name="list"
@@ -270,13 +263,13 @@ import { type ComponentPublicInstance, computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { Button, ButtonLink } from '#ui/components/base/buttons'
-import ToolbarTabs, { type ToolbarTab } from '#ui/components/base/tabs/ToolbarTabs.vue'
 import ServersUpgradeModalWrapper from '#ui/components/billing/ServersUpgradeModalWrapper.vue'
 import type { ServerListingOwner } from '#ui/components/servers/access'
 import MedalServerListing from '#ui/components/servers/marketing/MedalServerListing.vue'
 import ServerListing from '#ui/components/servers/ServerListing.vue'
 import { serverKeys, serverListQueryOptions } from '#ui/composables/server-queries'
 import { createHostingPurchaseIntentContext, provideHostingPurchaseIntent } from '#ui/providers'
+import { commonMessages } from '#ui/utils/common-messages'
 
 const props = defineProps<{
 	stripePublishableKey: string
@@ -324,25 +317,17 @@ const messages = defineMessages({
 		defaultMessage: 'Search {count} {count, plural, one {server} other {servers}}...',
 	},
 	newServerButton: { id: 'servers.manage.new-server-button', defaultMessage: 'New server' },
-	serverTabsLabel: {
-		id: 'servers.manage.server-tabs-label',
-		defaultMessage: 'Server ownership',
+	yourServersTitle: {
+		id: 'servers.manage.your-servers-title',
+		defaultMessage: 'Your servers',
 	},
-	yoursTab: {
-		id: 'servers.manage.yours-tab',
-		defaultMessage: 'Yours',
-	},
-	sharedTab: {
-		id: 'servers.manage.shared-tab',
-		defaultMessage: 'Shared',
+	sharedServersTitle: {
+		id: 'servers.manage.shared-servers-title',
+		defaultMessage: 'Shared servers',
 	},
 	checkingForNewServers: {
 		id: 'servers.manage.checking-for-new-servers',
 		defaultMessage: 'Checking for new servers...',
-	},
-	noOwnedServers: {
-		id: 'servers.manage.no-owned-servers',
-		defaultMessage: "You don't own any servers yet.",
 	},
 	noOwnedServersFound: {
 		id: 'servers.manage.no-owned-servers-found',
@@ -620,27 +605,10 @@ const ownedFilteredData = computed<ServerWithOwner[]>(() =>
 const sharedFilteredData = computed<ServerWithOwner[]>(() =>
 	filterServersBySearch(sharedServerList.value),
 )
-
-type ServerTab = 'yours' | 'shared'
-
-const selectedServerTab = ref<ServerTab>()
-const hasSharedServers = computed(() => sharedServerList.value.length > 0)
-const serverTab = computed<ServerTab>({
-	get: () => {
-		if (!hasSharedServers.value) return 'yours'
-		return selectedServerTab.value ?? (ownedServerList.value.length > 0 ? 'yours' : 'shared')
-	},
-	set: (value) => {
-		selectedServerTab.value = value
-	},
-})
-const serverTabs = computed<ToolbarTab<ServerTab>[]>(() => [
-	{ value: 'yours', label: formatMessage(messages.yoursTab) },
-	{ value: 'shared', label: formatMessage(messages.sharedTab) },
+const filteredData = computed<ServerWithOwner[]>(() => [
+	...ownedFilteredData.value,
+	...sharedFilteredData.value,
 ])
-const tabServerList = computed(() =>
-	serverTab.value === 'shared' ? sharedServerList.value : ownedServerList.value,
-)
 
 // Start polling only after initial data is available so the baseline is correct
 watch(serverResponse, (response) => {

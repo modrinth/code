@@ -13,6 +13,14 @@ import {
 
 const SKIP_UNKNOWN_FILE_WARNING_KEY = 'hosting-skip-unknown-file-warning'
 
+const UPLOAD_EXTENSIONS: Record<ContentType, string> = {
+	mod: '.jar',
+	plugin: '.jar',
+	datapack: '.zip',
+	resourcepack: '.zip',
+	shader: '.zip',
+}
+
 const messages = defineMessages({
 	failedToUpload: {
 		id: 'hosting.content.failed-to-upload',
@@ -20,10 +28,7 @@ const messages = defineMessages({
 	},
 })
 
-export function useContentUpload(options: {
-	primaryType: Readonly<Ref<ContentType>>
-	actionDisabled: Readonly<Ref<boolean>>
-}) {
+export function useContentUpload(options: { actionDisabled: Readonly<Ref<boolean>> }) {
 	const { formatMessage } = useVIntl()
 	const client = injectModrinthClient()
 	const { addNotification } = injectNotificationManager()
@@ -97,12 +102,12 @@ export function useContentUpload(options: {
 		}
 	}
 
-	function upload() {
+	function upload(type: ContentType) {
 		if (options.actionDisabled.value) return
 		const input = document.createElement('input')
 		input.type = 'file'
 		input.multiple = true
-		input.accept = options.primaryType.value === 'datapack' ? '.zip' : '.jar'
+		input.accept = UPLOAD_EXTENSIONS[type]
 		input.onchange = () => {
 			if (!input.files || !worldId.value) return
 			void uploadFiles(Array.from(input.files))

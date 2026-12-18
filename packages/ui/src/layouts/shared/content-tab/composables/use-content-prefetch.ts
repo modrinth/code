@@ -6,6 +6,7 @@ import {
 	contentVersionQueryOptions,
 	getRecommendedVersionBatches,
 	getUpdateCandidates,
+	PROJECT_VERSIONS_PREFETCH_LIMIT,
 } from '../queries'
 import type { ContentItem } from '../types'
 
@@ -37,7 +38,10 @@ export function useContentPrefetch() {
 		for (const batch of getRecommendedVersionBatches(candidates)) {
 			void queryClient.prefetchQuery(contentVersionQueryOptions.versionBatch(batch, client))
 		}
-		for (const projectId of new Set(candidates.map((item) => item.project!.id))) {
+		for (const projectId of [...new Set(candidates.map((item) => item.project!.id))].slice(
+			0,
+			PROJECT_VERSIONS_PREFETCH_LIMIT,
+		)) {
 			void prefetchProjectVersions(projectId)
 		}
 	}

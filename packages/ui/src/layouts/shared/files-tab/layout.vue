@@ -167,16 +167,9 @@
 			:shown="selectedItems.size > 0"
 			:inline="inlineActionBar"
 			:class="{ 'sticky bottom-0 mt-4': inlineActionBar }"
+			:selected-count="selectedItems.size"
+			@clear="deselectAll"
 		>
-			<div class="flex items-center gap-0.5">
-				<span class="px-4 py-2.5 text-base font-semibold text-contrast tabular-nums">
-					{{ formatMessage(messages.selectedCount, { count: selectedItems.size }) }}
-				</span>
-				<div class="mx-1 h-6 w-px bg-surface-5" />
-				<Button type="quiet" class="!text-primary" @click="deselectAll">
-					<span class="bar-label">{{ formatMessage(commonMessages.clearButton) }}</span>
-				</Button>
-			</div>
 			<div class="ml-auto flex items-center gap-0.5">
 				<Button
 					v-if="ctx.zipPaths"
@@ -188,7 +181,7 @@
 					<FolderArchiveIcon />
 					<span class="bar-label">{{ formatMessage(messages.createZip) }}</span>
 				</Button>
-				<div class="mx-1 h-6 w-px bg-surface-5" />
+				<FloatingActionBarDivider />
 				<Button
 					v-tooltip="busyTooltip"
 					type="quiet"
@@ -221,6 +214,7 @@ import { onBeforeRouteUpdate } from 'vue-router'
 import { Button, ContextMenu } from '#ui/components/base/buttons'
 import EmptyState from '#ui/components/base/EmptyState.vue'
 import FloatingActionBar from '#ui/components/base/FloatingActionBar.vue'
+import FloatingActionBarDivider from '#ui/components/base/FloatingActionBarDivider.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { useVirtualScroll } from '#ui/composables/virtual-scroll'
@@ -268,10 +262,6 @@ const messages = defineMessages({
 	errorMessage: {
 		id: 'files.layout.error-message',
 		defaultMessage: 'The folder may not exist.',
-	},
-	selectedCount: {
-		id: 'files.layout.selected-count',
-		defaultMessage: '{count} selected',
 	},
 	dryRunFailedTitle: {
 		id: 'files.layout.dry-run-failed-title',

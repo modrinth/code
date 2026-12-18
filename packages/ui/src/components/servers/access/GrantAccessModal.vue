@@ -218,10 +218,6 @@ const messages = defineMessages({
 		id: 'servers.grant-access-modal.target.no-suggestions',
 		defaultMessage: 'No matching users found.',
 	},
-	searching: {
-		id: 'servers.grant-access-modal.target.searching',
-		defaultMessage: 'Searching...',
-	},
 	targetHelp: {
 		id: 'servers.grant-access-modal.target.help',
 		defaultMessage: 'Do not use their Minecraft username.',
@@ -334,7 +330,7 @@ const grantPermissionTooltip = computed(() => {
 })
 const targetLookupMessage = computed(() =>
 	usesRemoteLookup.value && targetLookupStatus.value !== 'loaded'
-		? formatMessage(messages.searching)
+		? formatMessage(commonMessages.searchingLabel)
 		: formatMessage(messages.noSuggestions),
 )
 const inviteSuggestions = computed(() => {

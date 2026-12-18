@@ -5,6 +5,7 @@ use actix_ws::Session;
 use ariadne::ids::UserId;
 use dashmap::{DashMap, DashSet};
 use prometheus::{IntGauge, Registry};
+use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
 use std::time::Duration;
 use uuid::Uuid;
@@ -34,6 +35,7 @@ impl ActiveSockets {
         self.sockets_by_user_id
             .get(&user)
             .and_then(|x| x.iter().next().and_then(|x| self.sockets.get(&*x)))
+            .filter(|x| !x.activity_hidden)
             .map(|x| x.status.clone())
     }
 
@@ -63,14 +65,22 @@ pub struct ActiveSocket {
     pub status: UserStatus,
     pub socket: Session,
     pub owned_tunnel_sockets: DashSet<Uuid>,
+    pub activity_hidden: bool,
+    pub status_lock: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl ActiveSocket {
-    pub fn new(status: UserStatus, session: Session) -> Self {
+    pub fn new(
+        status: UserStatus,
+        session: Session,
+        activity_hidden: bool,
+    ) -> Self {
         Self {
             status,
             socket: session,
             owned_tunnel_sockets: DashSet::new(),
+            activity_hidden,
+            status_lock: Arc::default(),
         }
     }
 }

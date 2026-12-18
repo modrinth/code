@@ -2,7 +2,6 @@ import { useSessionStorage } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 
-import { useDebugLogger } from '#ui/composables/debug-logger'
 import { normalizeProjectType } from '#ui/utils/common-messages'
 
 import type { ContentItem, ContentType } from '../types'
@@ -46,7 +45,6 @@ function persisted<T>(key: string | undefined, initial: T) {
 }
 
 export function useContentViewState(options: ContentViewStateOptions) {
-	const debug = useDebugLogger('ContentTypeDefault')
 	const types = computed<ContentType[]>(() => {
 		const provided = options.types.value
 		const present = new Set(options.items.value.map(contentTypeOf))
@@ -56,11 +54,19 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		]
 	})
 
+	const isAvailableType = (candidate: string): candidate is ContentType =>
+		types.value.includes(candidate as ContentType)
 	const defaultType = types.value[0] ?? 'mod'
-	const activeType = ref<ContentType>(defaultType)
-	syncRefToRouteQuery(activeType, 'type', defaultType, (candidate): candidate is ContentType =>
-		types.value.includes(candidate as ContentType),
+	const storedType = persisted<string>(
+		options.persistKey ? `content-active-type:${options.persistKey}` : undefined,
+		'',
 	)
+	const restoredStoredType = isAvailableType(storedType.value)
+	const activeType = ref<ContentType>(restoredStoredType ? storedType.value : defaultType)
+	syncRefToRouteQuery(activeType, 'type', defaultType, isAvailableType)
+	watch(activeType, (next) => {
+		storedType.value = next
+	})
 	watch(types, (next) => {
 		if (next.length > 0 && !next.includes(activeType.value)) activeType.value = next[0]
 	})
@@ -69,28 +75,14 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		options.items.value.filter((item) => contentTypeOf(item) === activeType.value),
 	)
 
-	let autoSelectedType: ContentType | null = activeType.value === defaultType ? defaultType : null
-	debug('setup', {
-		defaultType,
-		activeType: activeType.value,
-		types: types.value,
-		autoSelectedType,
-		itemCount: options.items.value.length,
-	})
-	watch(activeType, (next, previous) => {
-		debug('activeType changed', { previous, next, autoSelectedType, stack: new Error().stack })
+	let autoSelectedType: ContentType | null =
+		!restoredStoredType && activeType.value === defaultType ? defaultType : null
+	watch(activeType, (next) => {
 		if (next !== autoSelectedType) autoSelectedType = null
 	})
 	watch(
 		options.items,
 		(items) => {
-			debug('items changed', {
-				autoSelectedType,
-				activeType: activeType.value,
-				typeItemCount: typeItems.value.length,
-				itemTypes: items.map((item) => `${item.project_type}->${contentTypeOf(item)}`),
-				types: types.value,
-			})
 			if (autoSelectedType === null || typeItems.value.length > 0) return
 			const populated = types.value.find((type) =>
 				items.some((item) => contentTypeOf(item) === type),
@@ -136,15 +128,12 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		{ queryParam: options.searchQueryParam },
 	)
 
-	const { metadataFilterCategories, applyMetadataFilters } = useContentMetadataFilters(
-		typeItems,
-		filters,
-		{
+	const { metadataFilterCategories, quickFilters, applyMetadataFilters } =
+		useContentMetadataFilters(typeItems, filters, {
 			showSharedContent: options.showSharedContentFilter,
 			showEnabledFor: options.showEnabledFor,
 			showEnvironmentWarnings: options.showEnvironmentWarnings.value,
-		},
-	)
+		})
 
 	const retainedIds = ref(new Set<string>())
 
@@ -168,8 +157,8 @@ export function useContentViewState(options: ContentViewStateOptions) {
 
 	function reveal(item: ContentItem) {
 		searchQuery.value = ''
-		filters.value = {}
 		activeType.value = contentTypeOf(item)
+		filters.value = {}
 	}
 
 	return {
@@ -181,6 +170,7 @@ export function useContentViewState(options: ContentViewStateOptions) {
 		searchQuery,
 		filters,
 		metadataFilterCategories,
+		quickFilters,
 		visibleItems,
 		retain,
 		clearRetained,

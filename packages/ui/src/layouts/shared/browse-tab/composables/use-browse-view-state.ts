@@ -241,9 +241,12 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 	watch(
 		projectType,
 		() => {
+			const routeSort = typeof route.query.s === 'string' ? route.query.s : 'relevance'
 			sort.value =
-				sortTypes.value.find((sortType) => sortType.name === 'relevance') ?? sortTypes.value[0]
-			query.value = ''
+				sortTypes.value.find((sortType) => sortType.name === routeSort) ??
+				sortTypes.value.find((sortType) => sortType.name === 'relevance') ??
+				sortTypes.value[0]
+			query.value = typeof route.query.q === 'string' ? route.query.q : ''
 			page.value = 1
 			clampMaxResults()
 			initAdvancedPrefs()

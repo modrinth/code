@@ -70,7 +70,7 @@
 					<Button
 						:type="selectedIds.has(instance.id) ? 'outlined' : 'base'"
 						:aria-pressed="selectedIds.has(instance.id)"
-						:aria-label="formatMessage(messages.addWithName, { name: instance.name })"
+						:aria-label="formatMessage(libraryGroupMessages.addWithName, { name: instance.name })"
 						@click="toggleInstance(instance.id)"
 					>
 						<CheckIcon v-if="selectedIds.has(instance.id)" aria-hidden="true" />
@@ -106,6 +106,7 @@ import { CheckIcon, PlusIcon, SearchIcon, XIcon } from '@modrinth/assets'
 import { Avatar, Button, defineMessages, Input, NewModal, TagItem, useVIntl } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
+import { libraryGroupMessages } from '@/features/library/messages'
 import { getInstanceIconUrl } from '@/helpers/instance'
 import { MAX_INSTANCE_GROUP_NAME_LENGTH } from '@/platform/app-lib/instance-groups/types'
 
@@ -135,7 +136,6 @@ const messages = defineMessages({
 	unknownGroup: { id: 'app.library.group.unknown', defaultMessage: 'Unknown group' },
 	add: { id: 'app.library.group.instance.add', defaultMessage: 'Add' },
 	added: { id: 'app.library.group.instance.added', defaultMessage: 'Added' },
-	addWithName: { id: 'app.library.group.instance.add-with-name', defaultMessage: 'Add {name}' },
 	cancel: { id: 'app.library.group.create.cancel', defaultMessage: 'Cancel' },
 })
 

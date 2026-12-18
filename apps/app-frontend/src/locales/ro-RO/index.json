@@ -335,9 +335,6 @@
   "app.download-manager.canceling": {
     "message": "Se anulează instalarea..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Șterge tot"
-  },
   "app.download-manager.clear-completed": {
     "message": "Șterge toate sarcinile finalizate"
   },
@@ -364,9 +361,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Instalarea unui modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Instanță nouă"
   },
   "app.download-manager.pause": {
     "message": "Întrerupe instalarea"
@@ -415,9 +409,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Numele modpack-ului"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Numărul versiunii"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -484,9 +475,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Niciodată jucat"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Instanță nouă"
   },
   "app.home.jump-back-in.resize": {
     "message": "Trageți pentru a modifica dimensiunea"
@@ -764,9 +752,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.refreshing": {
-    "message": "Se reîmprospătează..."
-  },
   "app.instance.worlds.remove-server-modal.synced-description": {
     "message": "Îl puteți elimina doar din această instanță sau din toate cazurile sincronizate. Eliminarea acesteia doar din această instanță va permite suprascrieri, iar această instanță nu va mai primi modificări de server sincronizate."
   },
@@ -845,23 +830,8 @@
   "friends.action.add-friend": {
     "message": "Adaugă un prieten"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} prieten {count, plural,one {cerere} other {cerere}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "Trimite cerere de prietenie"
-  },
   "friends.add-friend.title": {
     "message": "Adăugarea unui prieten"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Poate fi diferit de numele lor de utilizator Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Introduceți numele de utilizator Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Care este numele de utilizator Modrinth al prietenului tău?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Adaugă prieteni</link> pentru a vedea ce joacă!"
@@ -898,9 +868,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Caută prieteni..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Conectează-te la un cont Modrinth</link> pentru a adăuga prieteni și a vedea ce joacă!"

@@ -6,8 +6,10 @@ import {
 	BrowsePageLayout,
 	BrowseSidebar,
 	ContextMenu,
-	CreationFlowModal,
 	defineMessages,
+	LegacyBrowseSidebar,
+	ServerInstallSetupModal,
+	ServerInstallVersionModal,
 	useVIntl,
 } from '@modrinth/ui'
 import { ref } from 'vue'
@@ -64,7 +66,11 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 		</StickyBrowseHeader>
 		<BrowsePageLayout dense sidebar-to="#sidebar-teleport-target">
 			<template v-if="active" #sidebar>
-				<BrowseSidebar :locked-by="target?.name" show-title />
+				<BrowseSidebar
+					v-if="appSettings.getFeatureFlag('filter_sidebar_redesign')"
+					:locked-by="target?.name"
+				/>
+				<LegacyBrowseSidebar v-else layout="app" />
 			</template>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" :label="formatMessage(messages.projectActionsLabel)">
@@ -74,18 +80,16 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 				</ContextMenu>
 			</template>
 		</BrowsePageLayout>
-		<CreationFlowModal
-			v-if="server.isServerContext.value && serverInstall.from.value !== 'onboarding'"
+		<ServerInstallSetupModal
+			v-if="server.isServerContext.value"
 			ref="setupModal"
-			:type="serverInstall.from.value === 'reset-server' ? 'reset-server' : 'server-onboarding'"
-			:available-loaders="['vanilla', 'fabric', 'neoforge', 'forge', 'quilt', 'paper', 'purpur']"
-			:show-snapshot-toggle="true"
-			:on-back="serverInstall.onFlowBack"
+			:server-install="serverInstall"
 			:get-project-versions="server.getServerProjectVersions"
 			:get-loader-manifest="getLoaderManifest"
-			@hide="serverInstall.onFlowHide"
-			@browse-modpacks="() => {}"
-			@create="serverInstall.onFlowCreate"
+		/>
+		<ServerInstallVersionModal
+			v-if="server.isServerContext.value"
+			:server-install="serverInstall"
 		/>
 	</div>
 </template>

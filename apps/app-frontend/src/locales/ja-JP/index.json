@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "インストールをキャンセル中…"
   },
-  "app.download-manager.clear-all": {
-    "message": "全て消去"
-  },
   "app.download-manager.clear-completed": {
     "message": "完了したすべてのタスクを消去"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Modパックのインストール"
-  },
-  "app.download-manager.new-instance": {
-    "message": "インスタンスを作成"
   },
   "app.download-manager.no-tasks": {
     "message": "タスクはありません"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modパック名"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "バージョン番号"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "未プレイ"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "新しいインスタンス"
   },
   "app.home.jump-back-in.resize": {
     "message": "ドラッグしてサイズ変更"
@@ -824,9 +812,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "サインインしていません"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "アカウントを切り替える"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "アカウントが違います"
   },
@@ -958,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "サーバーやワールドが追加されていません"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "更新中…"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "サーバーの削除"
@@ -1103,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "インスタンスの種類"
   },
-  "app.library.group-by.label": {
-    "message": "グループ化条件"
-  },
   "app.library.group-by.loader": {
     "message": "ローダー"
   },
-  "app.library.group-by.none": {
-    "message": "グループ化なし"
-  },
   "app.library.group.actions.label": {
     "message": "グループ化の操作"
-  },
-  "app.library.group.collapse": {
-    "message": "グループを折りたたむ"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "グループに追加"
@@ -1127,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "キャンセル"
   },
-  "app.library.group.delete": {
-    "message": "グループの削除"
-  },
   "app.library.group.delete-description": {
     "message": "このグループ内のインスタンスのグループ化が解除されます。"
   },
@@ -1138,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "ドラッグ＆ドロップでインスタンスを追加します。"
-  },
-  "app.library.group.expand": {
-    "message": "グループを展開"
   },
   "app.library.group.favorites": {
     "message": "お気に入り"
@@ -1166,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "インスタンスを「{groupName}」に追加"
   },
-  "app.library.group.move-down": {
-    "message": "グループを下に移動"
-  },
-  "app.library.group.move-up": {
-    "message": "グループを上に移動"
-  },
   "app.library.group.name": {
     "message": "グループ名"
   },
@@ -1187,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "グループ名を{maxLength}文字を超えて設定することはできません。"
   },
-  "app.library.group.new": {
-    "message": "新しいグループ"
-  },
   "app.library.group.no-instances-found": {
     "message": "インスタンスが見つかりません"
   },
@@ -1198,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "インスタンスを検索"
-  },
-  "app.library.group.ungrouped": {
-    "message": "グループ分けなし"
   },
   "app.library.group.unknown": {
     "message": "不明なグループ"
@@ -1277,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "インスタンスを読み込み中…"
   },
-  "app.library.instance.new": {
-    "message": "新しいインスタンス"
-  },
   "app.library.instance.open-with-name": {
     "message": "{name}を開く"
   },
@@ -1325,17 +1277,8 @@
   "app.library.selection.deleting": {
     "message": "選択したインスタンスを削除中"
   },
-  "app.library.selection.new-group": {
-    "message": "新しいグループ"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "グループから削除"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "選択した共有インスタンスを削除しています"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count}件を選択済み"
   },
   "app.library.sort.date-created": {
     "message": "作成日"
@@ -1541,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Modrinthへサインイン"
   },
-  "app.nav.switch-account": {
-    "message": "アカウントの切り替え"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Modrinth+にアップグレード"
   },
@@ -1664,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "インスタンスに移動"
   },
-  "app.screenshots.group-by": {
-    "message": "グループ化条件"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "すべてのスクリーンショット"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "グループを折りたたむ"
   },
   "app.screenshots.group.custom": {
     "message": "カスタムグループ"
   },
   "app.screenshots.group.date": {
     "message": "日付"
-  },
-  "app.screenshots.group.delete": {
-    "message": "グループの削除"
   },
   "app.screenshots.group.delete-description": {
     "message": "このグループ内のスクリーンショットのグループ化が解除されます。"
@@ -1691,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "ドラッグ＆ドロップでスクリーンショットを追加します。"
   },
-  "app.screenshots.group.expand": {
-    "message": "グループを展開"
-  },
   "app.screenshots.group.instance": {
     "message": "インスタンス"
-  },
-  "app.screenshots.group.new": {
-    "message": "新しいグループ"
-  },
-  "app.screenshots.group.none": {
-    "message": "グループ化なし"
   },
   "app.screenshots.group.this-month": {
     "message": "今月"
@@ -1711,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "今日"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "グループ化なし"
   },
   "app.screenshots.group.yesterday": {
     "message": "昨日"
@@ -1756,12 +1675,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "グループから削除"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count}件を選択済み"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIPアーカイブ"
@@ -3494,12 +3407,6 @@
   "app.sidebar.playing-as": {
     "message": "プレイ中のアカウント"
   },
-  "app.skins.add-button": {
-    "message": "スキンを追加"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "ドラッグ＆ドロップ"
-  },
   "app.skins.apply-button": {
     "message": "適用"
   },
@@ -3872,23 +3779,8 @@
   "friends.action.add-friend": {
     "message": "フレンドを追加"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count}件の{count, plural, one {フレンドリクエスト} other {フレンドリクエスト}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "フレンド申請を送信"
-  },
   "friends.add-friend.title": {
     "message": "フレンドを追加中"
-  },
-  "friends.add-friend.username.description": {
-    "message": "これはMinecraftのユーザー名とは異なる可能性があります！"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Modrinthユーザー名を入力…"
-  },
-  "friends.add-friend.username.title": {
-    "message": "あなたのフレンドのModrinthユーザー名は何ですか？"
   },
   "friends.add-friends-to-share": {
     "message": "<link>友達を追加</link>して、彼らが何をしているか見てみよう！"
@@ -3928,9 +3820,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "フレンドを検索…"
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Modrinthアカウントにサインイン</link>して友達を追加し、彼らがプレイしているゲームをチェックしよう！"
@@ -4694,20 +4583,8 @@
   "search.filter.locked.instance.sync": {
     "message": "インスタンスと同期"
   },
-  "search.filter.locked.server": {
-    "message": "サーバーによる条件"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "サーバーインスタンスにはクライアント側Modのみ追加可能"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "ゲームバージョンはサーバーによる条件です"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "ローダーはサーバーによる条件です"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "サーバーと同期"
   },
   "settings.sidebar.label.account": {
     "message": "アカウント"

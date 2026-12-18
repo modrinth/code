@@ -7,10 +7,6 @@ export interface UseAnimatedWidthOptions {
 	easing?: string
 }
 
-/**
- * Smoothly animates an element's width whenever its content changes, while keeping its
- * width `auto` at rest.
- */
 export function useAnimatedWidth(target: MaybeElementRef, options: UseAnimatedWidthOptions = {}) {
 	const { enabled = true, duration = 200, easing = 'cubic-bezier(0.4, 0, 0.2, 1)' } = options
 

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import SortMenu, { type SortField, type SortKind } from '#ui/components/base/SortMenu.vue'
 import { defineMessages, type MessageDescriptor, useVIntl } from '#ui/composables/i18n'
+import { commonMessages } from '#ui/utils/common-messages'
 
 import type { ContentSortField, ContentSortMode } from '../composables/content-sort'
 
@@ -13,10 +14,6 @@ const sortMode = defineModel<ContentSortMode>({ required: true })
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	fieldName: {
-		id: 'content.page-layout.sort.field.name',
-		defaultMessage: 'Name',
-	},
 	fieldAuthor: {
 		id: 'content.page-layout.sort.field.author',
 		defaultMessage: 'Author',
@@ -32,7 +29,7 @@ const messages = defineMessages({
 })
 
 const fieldLabels: Record<ContentSortField, MessageDescriptor> = {
-	name: messages.fieldName,
+	name: commonMessages.nameLabel,
 	author: messages.fieldAuthor,
 	updated: messages.fieldUpdated,
 	added: messages.fieldAdded,

@@ -16,8 +16,8 @@ export const librarySortOptions = [
 ] as const
 
 export const libraryGroupOptions = [
-	'Group',
 	'None',
+	'Group',
 	'Instance type',
 	'Loader',
 	'Game version',

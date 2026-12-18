@@ -119,15 +119,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} avhengig av {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dager}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# time} other {# timer}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minutt} other {# minutter}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Skjul {name} i graf"
   },
@@ -289,9 +280,6 @@
   },
   "analytics.project.your": {
     "message": "Dine prosjekter"
-  },
-  "analytics.query.filter.add": {
-    "message": "Legg til filter"
   },
   "analytics.query.label.grouped-by": {
     "message": "Gruppert etter"
@@ -3091,18 +3079,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Shader-packs for eldre versjoner kommer mest sannsynlig til å fungere på nyere versjoner med bare mindre problem."
-  },
-  "search.filter.locked.server": {
-    "message": "Gitt av serveren"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Spillversjon er gitt av serveren"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Oppstarter er gitt av serveren"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synkroniser med server"
   },
   "servers.manage.content.title": {
     "message": "Innhold - {serverName} - Modrinth"

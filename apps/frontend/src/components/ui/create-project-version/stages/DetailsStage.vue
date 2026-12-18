@@ -20,7 +20,7 @@
 		</div>
 		<div class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">
-				{{ formatMessage(messages.versionNumber) }} <span class="text-red">*</span>
+				{{ formatMessage(commonMessages.versionNumberLabel) }} <span class="text-red">*</span>
 			</span>
 			<Input
 				id="version-number"
@@ -62,6 +62,7 @@
 
 <script lang="ts" setup>
 import {
+	commonMessages,
 	defineMessages,
 	Input,
 	MarkdownEditor,
@@ -82,10 +83,6 @@ const messages = defineMessages({
 	versionType: {
 		id: 'create-project-version.create-modal.stage.details.version-type',
 		defaultMessage: 'Version type',
-	},
-	versionNumber: {
-		id: 'create-project-version.create-modal.stage.details.version-number',
-		defaultMessage: 'Version number',
 	},
 	versionNumberPlaceholder: {
 		id: 'create-project-version.create-modal.stage.details.version-number-placeholder',

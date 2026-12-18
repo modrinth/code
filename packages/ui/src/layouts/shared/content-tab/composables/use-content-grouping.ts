@@ -2,8 +2,8 @@ import { useLocalStorage } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 
-import { useFormatDateTime } from '#ui/composables/format-date-time'
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { useVIntl } from '#ui/composables/i18n'
+import { groupingMessages } from '#ui/utils/common-messages'
 
 import type { ContentGroupsManager } from '../providers/content-manager'
 import type { ContentItem, ContentType } from '../types'
@@ -12,18 +12,12 @@ import {
 	buildDerivedSections,
 	type ContentDerivedGroupBy,
 	contentDerivedSectionId,
+	hasEnvironmentData,
 } from './content-derived-groups'
 
 export type ContentGroupBy = 'custom' | ContentDerivedGroupBy | 'none'
 
-export const contentGroupByOptions: ContentGroupBy[] = [
-	'custom',
-	'none',
-	'category',
-	'author',
-	'date',
-	'license',
-]
+export const contentGroupByOptions: ContentGroupBy[] = ['none', 'custom', 'environment']
 
 export interface ContentGroupSection {
 	id: string
@@ -35,21 +29,11 @@ export interface ContentGroupSection {
 export interface ContentGroupingOptions {
 	manager: ContentGroupsManager | undefined
 	activeType: Ref<ContentType>
+	typeItems: Ref<ContentItem[]>
 	visibleItems: Ref<ContentItem[]>
 	filtering: Ref<boolean>
 	persistKey?: string
 }
-
-const messages = defineMessages({
-	defaultGroupName: {
-		id: 'content.groups.default-name',
-		defaultMessage: 'Group {number}',
-	},
-	ungrouped: {
-		id: 'content.groups.ungrouped',
-		defaultMessage: 'Ungrouped',
-	},
-})
 
 function persistedRecord<T>(key: string | undefined, prefix: string) {
 	return key
@@ -59,11 +43,16 @@ function persistedRecord<T>(key: string | undefined, prefix: string) {
 
 export function useContentGrouping(options: ContentGroupingOptions) {
 	const { formatMessage } = useVIntl()
-	const formatMonth = useFormatDateTime({ month: 'long', year: 'numeric' })
-	const formatters = { formatMessage, formatMonth: (date: Date) => formatMonth(date) }
+	const formatters = { formatMessage }
 	const manager = options.manager
 
 	const supported = computed(() => !!manager?.supportsType(options.activeType.value))
+
+	const groupByOptions = computed(() =>
+		contentGroupByOptions.filter(
+			(option) => option !== 'environment' || hasEnvironmentData(options.typeItems.value),
+		),
+	)
 
 	const groupByByType = persistedRecord<ContentGroupBy>(options.persistKey, 'content-group-by')
 	function setGroupBy(type: ContentType, value: ContentGroupBy) {
@@ -72,7 +61,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 	const groupBy = computed<ContentGroupBy>({
 		get: () => {
 			const value = groupByByType.value[options.activeType.value]
-			return value && contentGroupByOptions.includes(value) ? value : 'none'
+			return value && groupByOptions.value.includes(value) ? value : 'none'
 		},
 		set: (value) => setGroupBy(options.activeType.value, value),
 	})
@@ -126,7 +115,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 		const ungrouped: ContentGroupSection = {
 			id: UNGROUPED_CONTENT_SECTION_ID,
 			groupId: null,
-			name: formatMessage(messages.ungrouped),
+			name: formatMessage(groupingMessages.ungrouped),
 			items: itemsByGroup.get(null) ?? [],
 		}
 
@@ -140,7 +129,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 
 	function sectionIdOf(item: ContentItem) {
 		if (groupBy.value !== 'custom' && groupBy.value !== 'none') {
-			return contentDerivedSectionId(groupBy.value, item, formatters)
+			return contentDerivedSectionId(groupBy.value, item)
 		}
 		return groupIdOf(item) ?? UNGROUPED_CONTENT_SECTION_ID
 	}
@@ -161,8 +150,9 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 	function defaultGroupName() {
 		const names = new Set(typeGroups.value.map((group) => group.name.trim().toLowerCase()))
 		let number = typeGroups.value.length + 1
-		while (names.has(formatMessage(messages.defaultGroupName, { number }).toLowerCase())) number++
-		return formatMessage(messages.defaultGroupName, { number })
+		while (names.has(formatMessage(groupingMessages.defaultName, { number }).toLowerCase()))
+			number++
+		return formatMessage(groupingMessages.defaultName, { number })
 	}
 
 	const creating = ref(false)
@@ -236,6 +226,7 @@ export function useContentGrouping(options: ContentGroupingOptions) {
 
 	return {
 		supported,
+		groupByOptions,
 		groupBy,
 		grouped,
 		customGrouped,

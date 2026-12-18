@@ -341,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Installatie annuleren..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Alles wissen"
-  },
   "app.download-manager.clear-completed": {
     "message": "Alle voltooide taken wissen"
   },
@@ -373,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Modpack installatie"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Nieuwe instantie"
   },
   "app.download-manager.no-tasks": {
     "message": "Geen taken"
@@ -436,9 +430,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modpack naam"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Versie nummer"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -514,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Nog nooit gespeeld"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Nieuwe instantie"
   },
   "app.home.jump-back-in.resize": {
     "message": "Sleep om formaat aan te passen"
@@ -806,9 +794,6 @@
   "app.instance.share.locked.signed-out-heading": {
     "message": "Niet aangemeld"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Van account wisselen"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Verkeerd account"
   },
@@ -940,9 +925,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Noch servers noch werelden toegevoegd"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Verversen..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Server verwijderen"
@@ -1085,20 +1067,11 @@
   "app.library.group-by.instance-type": {
     "message": "Type instantie"
   },
-  "app.library.group-by.label": {
-    "message": "Groeperen op"
-  },
   "app.library.group-by.loader": {
     "message": "Lader"
   },
-  "app.library.group-by.none": {
-    "message": "Geen groepering"
-  },
   "app.library.group.actions.label": {
     "message": "Groepacties"
-  },
-  "app.library.group.collapse": {
-    "message": "Groep samenvouwen"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Toevoegen aan groep"
@@ -1109,9 +1082,6 @@
   "app.library.group.create.cancel": {
     "message": "Annuleren"
   },
-  "app.library.group.delete": {
-    "message": "Groep verwijderen"
-  },
   "app.library.group.delete-description": {
     "message": "Instanties in deze groep worden ongegroepeerd."
   },
@@ -1120,9 +1090,6 @@
   },
   "app.library.group.empty": {
     "message": "Slepen om instanties toe te voegen."
-  },
-  "app.library.group.expand": {
-    "message": "Groep uitvouwen"
   },
   "app.library.group.favorites": {
     "message": "Favorieten"
@@ -1148,12 +1115,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Voeg instanties toe aan \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Verplaats groep omlaag"
-  },
-  "app.library.group.move-up": {
-    "message": "Verplaats groep omhoog"
-  },
   "app.library.group.name": {
     "message": "Groepsnaam"
   },
@@ -1169,9 +1130,6 @@
   "app.library.group.name-too-long": {
     "message": "Groepsnaam mag niet langer zijn dan {maxLength} tekens."
   },
-  "app.library.group.new": {
-    "message": "Nieuwe groep"
-  },
   "app.library.group.no-instances-found": {
     "message": "Geen instanties gevonden"
   },
@@ -1180,9 +1138,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Zoek instantie"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Niet gegroepeerd"
   },
   "app.library.group.unknown": {
     "message": "Onbekende groep"
@@ -1253,9 +1208,6 @@
   "app.library.instance.loading": {
     "message": "Instantie wordt geladen..."
   },
-  "app.library.instance.new": {
-    "message": "Nieuwe instantie"
-  },
   "app.library.instance.open-with-name": {
     "message": "Open {name}"
   },
@@ -1301,17 +1253,8 @@
   "app.library.selection.deleting": {
     "message": "Launcher-instanties aan het detecteren"
   },
-  "app.library.selection.new-group": {
-    "message": "Nieuwe groep"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Uit groep verwijderen"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Geselecteerde gedeelde instanties worden verwijderd"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} geselecteerd"
   },
   "app.library.sort.date-created": {
     "message": "Aangemaakt op"
@@ -1511,9 +1454,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Log in bij Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Van account wisselen"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Upgrade naar Modrinth+"
   },
@@ -1634,23 +1574,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Ga naar instantie"
   },
-  "app.screenshots.group-by": {
-    "message": "Groeperen op"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Alle schermafbeeldingen"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Groep samenvouwen"
   },
   "app.screenshots.group.custom": {
     "message": "Aangepaste groep"
   },
   "app.screenshots.group.date": {
     "message": "Datum"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Groep verwijderen"
   },
   "app.screenshots.group.delete-description": {
     "message": "Instanties in deze groep worden ongegroepeerd."
@@ -1661,17 +1592,8 @@
   "app.screenshots.group.empty": {
     "message": "Slepen om instanties toe te voegen."
   },
-  "app.screenshots.group.expand": {
-    "message": "Groep uitvouwen"
-  },
   "app.screenshots.group.instance": {
     "message": "Instantie"
-  },
-  "app.screenshots.group.new": {
-    "message": "Nieuwe groep"
-  },
-  "app.screenshots.group.none": {
-    "message": "Geen groepering"
   },
   "app.screenshots.group.this-month": {
     "message": "Deze maand"
@@ -1681,9 +1603,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Vandaag"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Niet gegroepeerd"
   },
   "app.screenshots.group.yesterday": {
     "message": "Gisteren"
@@ -1726,12 +1645,6 @@
   },
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
-  },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Uit groep verwijderen"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} geselecteerd"
   },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP-archief"
@@ -3344,12 +3257,6 @@
   "app.sidebar.playing-as": {
     "message": "Spelen als"
   },
-  "app.skins.add-button": {
-    "message": "Skin toevoegen"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Slepen en neerzetten"
-  },
   "app.skins.apply-button": {
     "message": "Toepassen"
   },
@@ -3719,23 +3626,8 @@
   "friends.action.add-friend": {
     "message": "Voeg een vriend toe"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} vriend {count, plural,one {verzoek} other {verzoeken}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "Stuur een vriendschapsverzoek"
-  },
   "friends.add-friend.title": {
     "message": "Een vriend toevoegen"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Het kan verschillen van hun Minecraft gebruikersnaam!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Voer Modrinth gebruikersnaam in..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Wat is de Modrinth-gebruikersnaam van je vriend(in)?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Voeg vrienden toe</link> om te zien wat zij spelen!"
@@ -3775,9 +3667,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Zoek vrienden..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Log in op een Modrinth-account</link> om vrienden toe te voegen en te zien wat zij spelen!"
@@ -4420,9 +4309,6 @@
   },
   "search.filter.locked.instance.sync": {
     "message": "Synchroniseer installatie"
-  },
-  "search.filter.locked.server": {
-    "message": "Verstrekt door de server"
   },
   "search.filter.locked.server-environment.title": {
     "message": "Alleen client-side mods kunnen toegevoegd worden aan de server instantie"

@@ -13,62 +13,30 @@
 				<span class="font-semibold text-contrast">
 					{{ formatMessage(messages.instancesLabel, { count: instances.length }) }}
 				</span>
-				<div class="relative">
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-2"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-2"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showTopFade"
-							class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-2 bg-gradient-to-b from-bg-raised to-transparent"
-						/>
-					</Transition>
+				<ScrollFade class="flex max-h-[240px] flex-col gap-2" size="0.5rem">
 					<div
-						ref="instanceListRef"
-						class="flex max-h-[240px] flex-col gap-2 overflow-y-auto"
-						@scroll="checkScrollState"
+						v-for="instance in instances"
+						:key="instance.id"
+						class="card-surface flex min-w-0 items-center gap-2.5 rounded-[20px] border-transparent bg-surface-2 p-3 shadow-none"
 					>
-						<div
-							v-for="instance in instances"
-							:key="instance.id"
-							class="card-surface flex min-w-0 items-center gap-2.5 rounded-[20px] border-transparent bg-surface-2 p-3 shadow-none"
-						>
-							<Avatar
-								:src="getInstanceIconUrl(instance.icon_path)"
-								:tint-by="instance.id"
-								size="40px"
-								class="!rounded-xl"
-								no-shadow
-								pad-transparent-corners
-							/>
-							<div class="flex min-w-0 flex-col gap-1.5">
-								<span class="min-w-0 truncate font-semibold text-contrast">
-									{{ instance.name }}
-								</span>
-								<span class="truncate text-sm font-medium text-secondary">
-									{{ formatLoader(formatMessage, instance.loader) }} {{ instance.game_version }}
-								</span>
-							</div>
+						<Avatar
+							:src="getInstanceIconUrl(instance.icon_path)"
+							:tint-by="instance.id"
+							size="40px"
+							class="!rounded-xl"
+							no-shadow
+							pad-transparent-corners
+						/>
+						<div class="flex min-w-0 flex-col gap-1.5">
+							<span class="min-w-0 truncate font-semibold text-contrast">
+								{{ instance.name }}
+							</span>
+							<span class="truncate text-sm font-medium text-secondary">
+								{{ formatLoader(formatMessage, instance.loader) }} {{ instance.game_version }}
+							</span>
 						</div>
 					</div>
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-2"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-2"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showBottomFade"
-							class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-2 bg-gradient-to-t from-bg-raised to-transparent"
-						/>
-					</Transition>
-				</div>
+				</ScrollFade>
 			</div>
 		</div>
 
@@ -97,10 +65,10 @@ import {
 	defineMessages,
 	formatLoader,
 	NewModal,
-	useScrollIndicator,
+	ScrollFade,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, nextTick, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { getInstanceIconUrl } from '@/helpers/instance'
 import type { GameInstance } from '@/helpers/types'
@@ -155,9 +123,6 @@ const emit = defineEmits<{
 }>()
 
 const modal = ref<InstanceType<typeof NewModal>>()
-const instanceListRef = ref<HTMLElement | null>(null)
-const { showTopFade, showBottomFade, checkScrollState, forceCheck } =
-	useScrollIndicator(instanceListRef)
 const modalHeader = computed(() =>
 	count.value === 1
 		? formatMessage(messages.header)
@@ -176,7 +141,6 @@ const deleteButtonLabel = computed(() =>
 
 function show() {
 	modal.value?.show()
-	nextTick(() => forceCheck())
 }
 
 function confirm() {

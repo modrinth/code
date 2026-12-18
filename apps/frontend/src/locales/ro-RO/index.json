@@ -272,9 +272,6 @@
   "analytics.project.your": {
     "message": "Proiectele tale"
   },
-  "analytics.query.filter.add": {
-    "message": "Adaugă filtru"
-  },
   "analytics.value.none": {
     "message": "Niciunul"
   },
@@ -631,9 +628,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Jurnal modificări versiune"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Numărul versiunii"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Numărul versiunii diferențiază această versiune specifică de altele."
@@ -1984,18 +1978,6 @@
   },
   "scopes.versionWrite.label": {
     "message": "Modificare versiuni"
-  },
-  "search.filter.locked.server": {
-    "message": "Oferit de server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Versiunea jocului este oferit de server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Loader-ul este oferit de server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sincronizează cu serverul"
   },
   "servers.notice.actions": {
     "message": "Acțiuni"

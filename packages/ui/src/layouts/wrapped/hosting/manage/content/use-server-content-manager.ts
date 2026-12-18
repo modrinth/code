@@ -83,7 +83,7 @@ export function useServerContentManager() {
 		migrationRequired,
 	})
 
-	const upload = useContentUpload({ primaryType, actionDisabled: busy.actionDisabled })
+	const upload = useContentUpload({ actionDisabled: busy.actionDisabled })
 
 	const modpack = useManagedModpack({
 		serverId,

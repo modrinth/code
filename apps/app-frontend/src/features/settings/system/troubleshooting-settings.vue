@@ -23,6 +23,7 @@ import { computed, ref } from 'vue'
 import ConfirmModalWrapper from '@/components/ui/modal/ConfirmModalWrapper.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { injectDebugInfoExports } from '@/features/debug-info/context'
+import { troubleshootingMessages } from '@/features/debug-info/messages'
 import { get_ads_debug_state } from '@/helpers/ads.js'
 import { purge_cache_types } from '@/helpers/cache.js'
 import { appSettingsKeys, get, set } from '@/helpers/settings.ts'
@@ -61,18 +62,10 @@ const copyDetailsMutation = useMutation({
 })
 
 const messages = defineMessages({
-	debugInfoTitle: {
-		id: 'app.settings.resource-management.debug-info.title',
-		defaultMessage: 'Debug info',
-	},
 	debugInfoDescription: {
 		id: 'app.settings.resource-management.debug-info.description',
 		defaultMessage:
 			'Export app logs and diagnostic data to a ZIP file to share with Modrinth support.',
-	},
-	exportDebugInfo: {
-		id: 'app.settings.resource-management.debug-info.export',
-		defaultMessage: 'Export debug info',
 	},
 	reportAdTitle: {
 		id: 'app.settings.troubleshooting.report-ad.title',
@@ -181,7 +174,9 @@ async function openDbBackupsFolder() {
 }
 
 async function handleExportDebugInfo() {
-	await debugInfoExports.exportDebugInfo(formatMessage(messages.exportDebugInfo)).catch(handleError)
+	await debugInfoExports
+		.exportDebugInfo(formatMessage(troubleshootingMessages.exportDebugInfo))
+		.catch(handleError)
 }
 
 function openSupport() {
@@ -261,7 +256,7 @@ async function handleCopyAdDetails() {
 		</div>
 		<div class="flex flex-col gap-2.5">
 			<h2 class="m-0 text-lg font-semibold text-contrast">
-				{{ formatMessage(messages.debugInfoTitle) }}
+				{{ formatMessage(troubleshootingMessages.debugInfoTitle) }}
 			</h2>
 			<Button
 				id="export-debug-info"
@@ -276,7 +271,7 @@ async function handleCopyAdDetails() {
 					aria-hidden="true"
 				/>
 				<DownloadIcon v-else aria-hidden="true" />
-				{{ formatMessage(messages.exportDebugInfo) }}
+				{{ formatMessage(troubleshootingMessages.exportDebugInfo) }}
 			</Button>
 			<p class="m-0 leading-tight text-secondary">
 				{{ formatMessage(messages.debugInfoDescription) }}

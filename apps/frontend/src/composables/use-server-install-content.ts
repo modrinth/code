@@ -5,6 +5,8 @@ import {
 	injectNotificationManager,
 	resolveServerPlatform,
 	serverDetailQueryOptions,
+	serverInstalledContentQueryOptions,
+	serverKeys,
 	useServerInstall,
 } from '@modrinth/ui'
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -13,18 +15,6 @@ import { computed, ref, watch } from 'vue'
 
 import { useRoute, useRuntimeConfig } from '#app'
 import { queryAsString } from '~/utils/router'
-
-function serverContentQueryOptions(
-	client: AbstractModrinthClient,
-	serverId: string,
-	worldId: string,
-) {
-	return {
-		queryKey: ['content', 'list', serverId] as const,
-		queryFn: () => client.archon.content_v1.getAddons(serverId, worldId),
-		staleTime: 30_000,
-	}
-}
 
 export async function prefetchServerInstallContent(
 	queryClient: QueryClient,
@@ -35,7 +25,7 @@ export async function prefetchServerInstallContent(
 	await Promise.allSettled([
 		queryClient.ensureQueryData(serverDetailQueryOptions(client, serverId)),
 		worldId
-			? queryClient.ensureQueryData(serverContentQueryOptions(client, serverId, worldId))
+			? queryClient.ensureQueryData(serverInstalledContentQueryOptions(client, serverId, worldId))
 			: undefined,
 	])
 }
@@ -80,7 +70,7 @@ export function useServerInstallContent({
 
 	const { data: serverContent, error: serverContentError } = useQuery(
 		computed(() => ({
-			...serverContentQueryOptions(client, serverId.value ?? '', worldId.value ?? ''),
+			...serverInstalledContentQueryOptions(client, serverId.value ?? '', worldId.value ?? ''),
 			enabled: !!serverId.value && !!worldId.value,
 		})),
 	)
@@ -110,12 +100,12 @@ export function useServerInstallContent({
 		installedProjectIds,
 		siteUrl: useRuntimeConfig().public.siteUrl as string,
 		setupModal,
-		onInstalled: async (_, projectIds) => {
+		onInstalled: async (installedServerId, projectIds) => {
 			optimisticallyInstalledIds.value = new Set([
 				...optimisticallyInstalledIds.value,
 				...projectIds,
 			])
-			await queryClient.invalidateQueries({ queryKey: ['content', 'list'] })
+			await queryClient.invalidateQueries({ queryKey: serverKeys.content(installedServerId) })
 		},
 	})
 
