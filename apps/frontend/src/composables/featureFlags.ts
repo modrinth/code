@@ -59,7 +59,6 @@ export const DEFAULT_FEATURE_FLAGS = validateValues({
 	advancedFiltersCollapsed: true,
 	dismissedPhotosensitivityFilterWarning: false,
 	hideGameAwardsVotingDetails: false,
-	largeAdSlot: true,
 	sidebarRedesign: false,
 } as const)
 

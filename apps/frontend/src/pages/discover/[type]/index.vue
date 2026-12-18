@@ -128,7 +128,7 @@ const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, u
 		:class="{
 			'mt-6 sm:mt-0': !target,
 			'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--browse-sidebar-width:21rem]':
-				flags.largeAdSlot && !auth.user && !target,
+				!auth.user && !target,
 		}"
 		:style="{ '--browse-sidebar-top': `${installHeaderHeight}px` }"
 	>
