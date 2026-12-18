@@ -9,6 +9,15 @@
 		<template v-if="showSummary" #default>
 			<div class="flex flex-wrap items-center gap-x-1">
 				<div role="status" class="flex flex-wrap items-center gap-x-1">
+					<template v-if="queue.temporary">
+						<span
+							v-tooltip="'This queue isn’t saved. Clearing it brings back your saved queue.'"
+							class="font-semibold text-contrast"
+						>
+							Temporary
+						</span>
+						<BulletDivider class="!bg-current text-contrast opacity-60" aria-hidden="true" />
+					</template>
 					<span>{{ queue.completed.length.toLocaleString('en') }} complete</span>
 					<div class="flex items-center gap-1">
 						<BulletDivider class="!bg-current text-contrast opacity-60" aria-hidden="true" />
@@ -60,9 +69,7 @@
 								{{ queue.total === 1 ? 'project ID' : 'project IDs' }} included
 							</span>
 							<div class="mt-3 flex flex-wrap gap-2">
-								<Button v-if="queue.selection" ref="tableAction" size="sm" @click="viewInTable">
-									View in table
-								</Button>
+								<Button ref="tableAction" size="sm" @click="viewInTable"> View in table </Button>
 								<Button
 									ref="clearAction"
 									type="quiet"
@@ -107,7 +114,11 @@
 	<ConfirmModal
 		ref="clearModal"
 		title="Clear this review queue?"
-		description="This discards your saved queue progress."
+		:description="
+			queue.temporary
+				? 'This ends the temporary queue and brings back your saved queue.'
+				: 'This discards your saved queue progress.'
+		"
 		proceed-label="Clear queue"
 		:markdown="false"
 		@proceed="emit('clear')"
@@ -124,7 +135,8 @@ import {
 	type ModerationQueueSelection,
 	moderationSubmissionKinds,
 	moderationTechReviewOptions,
-	queueOrderOptions,
+	queueSortOptions,
+	scheduledOutcomeOptions,
 } from '~/helpers/moderation-queue'
 import type { ModerationQueue } from '~/services/moderation/queue'
 
@@ -134,6 +146,7 @@ const emit = defineEmits<{
 	clear: []
 	resume: []
 	view: [selection: ModerationQueueSelection]
+	viewProjects: [projects: string[]]
 }>()
 const detailsId = useId()
 const detailsMenu = useTemplateRef<InstanceType<typeof FloatingMenu>>('detailsMenu')
@@ -166,8 +179,8 @@ function closeDetails() {
 }
 
 function viewInTable() {
-	if (!props.queue.selection) return
-	emit('view', props.queue.selection)
+	if (props.queue.selection) emit('view', props.queue.selection)
+	else emit('viewProjects', props.queue.projectOrder)
 	closeDetails()
 }
 
@@ -191,17 +204,32 @@ const filterDetails = computed(() => {
 	const techReview = moderationTechReviewOptions.find(
 		(option) => option.value === selection.tech_review,
 	)?.label
-	const order = queueOrderOptions(selection.queue_kind).find(
-		(option) => option.value === selection.order,
+	const order = queueSortOptions(selection.queue_kind).find(
+		(option) => option.value === selection.sort,
 	)?.label
+	const outcomes = scheduledOutcomeOptions
+		.filter((option) => selection.scheduled_outcomes.includes(option.value))
+		.map((option) => option.label)
 
 	return [
 		{ label: 'Queue', value: moderationQueueLabels[selection.queue_kind] },
+		...(selection.queue_kind === 'scheduled'
+			? [{ label: 'Outcome', value: outcomes.join(', ') || 'All' }]
+			: []),
+		...(selection.query ? [{ label: 'Search', value: selection.query }] : []),
+		...(selection.project_ids?.length
+			? [
+					{
+						label: 'Projects',
+						value: `${selection.project_ids.length.toLocaleString('en')} project ${selection.project_ids.length === 1 ? 'ID' : 'IDs'}`,
+					},
+				]
+			: []),
 		{ label: 'Project type', value: projectTypes.join(', ') || 'All' },
 		{ label: 'Submission', value: submissions.join(', ') || 'All' },
 		{ label: 'Review flags', value: selection.project_flags.join(', ') || 'All' },
 		{ label: 'Tech review', value: techReview ?? 'Include tech review' },
-		{ label: 'Order', value: order ?? selection.order },
+		{ label: 'Order', value: order ?? selection.sort },
 	]
 })
 </script>

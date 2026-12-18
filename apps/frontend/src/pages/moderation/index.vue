@@ -2,11 +2,9 @@
 	<div class="flex flex-col gap-4">
 		<SegmentedControl
 			class="self-start"
-			:model-value="tabView"
+			:model-value="view"
 			:items="views"
-			:format-label="
-				(value) => (isScheduledQueueKind(value) ? 'Scheduled' : moderationViewLabels[value])
-			"
+			:format-label="(value) => moderationViewLabels[value]"
 			aria-label="Moderation queue"
 			@update:model-value="switchQueue"
 		/>
@@ -20,20 +18,23 @@
 			@clear="clearQueue"
 			@resume="resumeQueue"
 			@view="viewTable"
+			@view-projects="viewProjects"
 		/>
 
 		<ModerationQueueModal
 			ref="queueModal"
 			:filters="filters"
 			:queue="queueKind"
-			:order="sort"
+			:sort="sort"
+			:scheduled-outcomes="scheduledOutcomes"
 			:busy="startingQueue"
 			:skip-processed-ids="
 				!modSettings.get(moderationSettings.General.IncludeNonProcessingProjects)
 			"
 			@start-ids="startModeratingByIds"
 			@view="viewTable"
-			@start="startFilteredQueue($event)"
+			@view-projects="viewProjects"
+			@start="(selection, temporary) => startFilteredQueue(selection, undefined, temporary)"
 		/>
 		<CancelScheduledOutcomeModal ref="cancelModal" />
 		<ConfettiExplosion v-if="visible" />
@@ -44,22 +45,44 @@
 			@review-skipped="reviewSkippedQueue"
 		/>
 
-		<ModerationRecentlyChangedTable v-if="recent" v-model:filters="recentFilters" />
+		<ModerationRecentlyChangedTable
+			v-if="recent"
+			v-model:filters="recentFilters"
+			v-model:search="search"
+		/>
 		<div v-else class="flex flex-col gap-2.5">
 			<div class="flex flex-wrap items-center gap-2">
-				<div role="group" aria-label="Sort order">
-					<Combobox v-model="sort" :options="sortOptions" listbox>
+				<Input
+					v-model="search"
+					:icon="SearchIcon"
+					type="search"
+					autocomplete="off"
+					placeholder="Search projects…"
+					aria-label="Search projects"
+					clearable
+					wrapper-class="w-72"
+				/>
+				<div role="group" aria-label="Sort order" class="flex items-center gap-2">
+					<Combobox
+						v-model="sortField"
+						:options="sortFieldOptions"
+						dropdown-min-width="12rem"
+						aria-label="Sort by"
+						listbox
+					>
 						<template #prefix>
 							<ArrowUpDownIcon class="size-5 shrink-0" aria-hidden="true" />
 						</template>
 					</Combobox>
-				</div>
-				<div v-if="scheduled" role="group" aria-label="Scheduled outcome">
-					<Combobox v-model="scheduledKind" :options="[...scheduledQueueKinds]" listbox>
-						<template #prefix>
-							<TimerIcon class="size-5 shrink-0" aria-hidden="true" />
-						</template>
-					</Combobox>
+					<IconButton
+						v-tooltip="sortDirectionLabel"
+						:label="`${sortDirectionLabel}. Click to reverse.`"
+						:circular="false"
+						@click="toggleSortDirection"
+					>
+						<SortAscIcon v-if="sortDirection === 'asc'" class="!text-contrast" aria-hidden="true" />
+						<SortDescIcon v-else class="!text-contrast" aria-hidden="true" />
+					</IconButton>
 				</div>
 				<div role="group" aria-label="Tech review">
 					<Combobox
@@ -74,10 +97,33 @@
 				<DropdownFilterBar
 					v-model="toolbarFilters"
 					:categories="filterCategories"
+					checkbox-position="right"
 					add-label="Filters"
 					:show-label="false"
 					clear-label="Clear"
 				/>
+				<Button
+					v-if="projectFilter.length"
+					v-tooltip="'Show every project again'"
+					@click="projectFilter = []"
+				>
+					{{ formatNumber.format(projectFilter.length) }}
+					{{ projectFilter.length === 1 ? 'project ID' : 'project IDs' }}
+					<XIcon aria-hidden="true" />
+				</Button>
+			</div>
+
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div v-if="!isPending && !loadError" class="mt-1 flex items-center gap-3">
+					<p class="m-0 text-sm text-secondary" aria-live="polite">
+						<template v-if="totalPages > 1">{{ pageRange }}</template>
+						<template v-else>
+							{{ formatNumber.format(totalProjects) }}
+							matching {{ totalProjects === 1 ? 'project' : 'projects' }}
+						</template>
+					</p>
+					<CopyIdsLink :fetch-ids="fetchMatchingIds" :disabled="!totalProjects" />
+				</div>
 				<Pagination
 					v-if="totalPages > 1 && !loadError"
 					class="ml-auto"
@@ -87,17 +133,6 @@
 					:count="totalPages"
 					@switch-page="currentPage = $event"
 				/>
-			</div>
-
-			<div v-if="!isPending && !loadError" class="flex items-center gap-3">
-				<p class="m-0 text-sm text-secondary" aria-live="polite">
-					<template v-if="totalPages > 1">{{ pageRange }}</template>
-					<template v-else>
-						{{ formatNumber.format(totalProjects) }}
-						matching {{ totalProjects === 1 ? 'project' : 'projects' }}
-					</template>
-				</p>
-				<CopyIdsLink :fetch-ids="fetchMatchingIds" :disabled="!totalProjects" />
 			</div>
 
 			<div v-if="isPending" role="status" class="flex justify-center py-12 text-secondary">
@@ -235,6 +270,10 @@
 							<p class="m-0">Couldn’t load projects.</p>
 							<Button @click="refetch()">Retry</Button>
 						</div>
+						<template v-else-if="projectFilter.length">
+							None of these project IDs match this queue and filters.
+						</template>
+						<template v-else-if="searchQuery">No projects match this search and filters.</template>
 						<template v-else>No projects match this queue and filters.</template>
 					</div>
 				</template>
@@ -268,11 +307,14 @@ import {
 	EyeOffIcon,
 	LoaderCircleIcon,
 	ScaleIcon,
+	SearchIcon,
 	ServerIcon,
+	SortAscIcon,
+	SortDescIcon,
 	SpinnerIcon,
-	TimerIcon,
 	TimerOffIcon,
 	XCircleIcon,
+	XIcon,
 } from '@modrinth/assets'
 import { moderationSettings } from '@modrinth/moderation'
 import {
@@ -283,18 +325,20 @@ import {
 	CopyCode,
 	CopyLinkButton,
 	DropdownFilterBar,
+	type DropdownFilterBarCategory,
 	getProjectTypeIcon,
 	IconButton,
 	injectLoadingState,
 	injectModrinthClient,
 	injectNotificationManager,
+	Input,
 	Pagination,
 	SegmentedControl,
 	Table,
 	type TableColumn,
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
-import { useLocalStorage } from '@vueuse/core'
+import { refDebounced, useLocalStorage } from '@vueuse/core'
 import type { Component } from 'vue'
 import ConfettiExplosion from 'vue-confetti-explosion'
 
@@ -307,6 +351,7 @@ import ModerationQueueModal from '~/components/ui/moderation/ModerationQueueModa
 import ModerationQueueProjectCell from '~/components/ui/moderation/ModerationQueueProjectCell.vue'
 import ModerationRecentlyChangedTable from '~/components/ui/moderation/ModerationRecentlyChangedTable.vue'
 import QueueSummaryModal from '~/components/ui/moderation/QueueSummaryModal.vue'
+import { usePrefetchCreatorStats } from '~/composables/creator-project-stats'
 import { useFetchingLoadingBar } from '~/composables/fetching-loading-bar'
 import { useModerationFilterCategories } from '~/composables/moderation-filter-categories'
 import {
@@ -315,11 +360,14 @@ import {
 } from '~/composables/moderation-outcome-schedule'
 import {
 	defaultModerationQueueFilters,
+	defaultQueueSort,
+	defaultQueueSortDirection,
 	defaultRecentlyChangedFilters,
 	defaultTechReview,
-	isScheduledQueueKind,
+	joinQueueSort,
 	moderationChangeSources,
 	type ModerationQueueFilters,
+	type ModerationQueueKind,
 	moderationQueueRequest,
 	type ModerationQueueSelection,
 	moderationReviewOutcomes,
@@ -327,12 +375,16 @@ import {
 	type ModerationView,
 	moderationViewLabels,
 	parseModerationQueueFilters,
+	parseModerationView,
+	parseQueueSort,
 	parseRecentlyChangedFilters,
-	queueOrderOptions,
+	queueSortDirectionLabel,
+	type QueueSortField,
+	queueSortFieldOptions,
 	type RecentlyChangedFilters,
 	recentlyChangedWithinDays,
-	type ScheduledQueueKind,
-	scheduledQueueKinds,
+	scheduledOutcomeOptions,
+	splitQueueSort,
 	techReviewShortLabel,
 	tickedValues,
 } from '~/helpers/moderation-queue'
@@ -341,12 +393,19 @@ import { findNextEligibleQueueProject } from '~/services/moderation/queue-eligib
 
 useHead({ title: 'Project review - Modrinth' })
 
-type QueueKind = Labrinth.Moderation.Internal.QueueKind
+type QueueSort = Labrinth.Moderation.Internal.QueueSort
 type QueueOrder = Labrinth.Moderation.Internal.QueueOrder
 type QueuePreferences = {
-	queue: ModerationView
-	order: QueueOrder
+	/** May hold a view saved before the scheduled queues were merged; read it with {@link parseModerationView}. */
+	queue: string
+	/** Each queue's sort; a queue without one uses its default. */
+	sorts?: Partial<Record<ModerationQueueKind, QueueSort>>
+	/** The sort both queues shared before `sorts` replaced it. */
+	sort?: unknown
+	/** The sort saved before `sort` replaced it. */
+	order?: unknown
 	filters: ModerationQueueFilters
+	scheduled_outcomes: ScheduledOutcome[]
 }
 
 const { addNotification } = injectNotificationManager()
@@ -397,17 +456,12 @@ const preferences = useLocalStorage<QueuePreferences>(
 	'moderation-project-review',
 	{
 		queue: 'in_review',
-		order: 'oldest_first',
 		filters: defaultModerationQueueFilters(),
+		scheduled_outcomes: [],
 	},
 	{ initOnMounted: true, mergeDefaults: true },
 )
-const views: ModerationView[] = ['in_review', 'scheduled_for_approval', 'recently_changed']
-const validViews: ModerationView[] = [
-	...views,
-	'scheduled_for_withholding',
-	'scheduled_for_rejection',
-]
+const views: ModerationView[] = ['in_review', 'scheduled', 'recently_changed']
 const route = useRoute()
 const router = useRouter()
 function linkedValues(key: string) {
@@ -416,18 +470,17 @@ function linkedValues(key: string) {
 		(entry): entry is string => typeof entry === 'string' && entry.length > 0,
 	)
 }
-/** Recently reviewed projects only sort by change time. */
-function recentOrder(order: QueueOrder | undefined) {
-	return order === 'oldest_initial' ? undefined : order
-}
-function linkedOrder(): QueueOrder | undefined {
+function linkedRecentOrder(): QueueOrder | undefined {
 	const order = linkedValues('order')[0]
-	return order === 'oldest_first' || order === 'oldest_initial' || order === 'newest_first'
-		? order
-		: undefined
+	return order === 'oldest_first' || order === 'newest_first' ? order : undefined
 }
 
-const linkedView = linkedValues('view')[0] as ModerationView | undefined
+const linkedView = parseModerationView(linkedValues('view')[0])
+const search = ref(linkedValues('q')[0] ?? '')
+const debouncedSearch = refDebounced(search, 300)
+const searchQuery = computed(() => debouncedSearch.value.trim() || undefined)
+/** Project IDs or slugs the table is limited to, from a project ID queue. Not saved or linked. */
+const projectFilter = ref<string[]>([])
 
 const defaultRecentFilters = defaultRecentlyChangedFilters()
 const recentFilters = useLocalStorage<RecentlyChangedFilters>(
@@ -440,15 +493,25 @@ const recentFilters = useLocalStorage<RecentlyChangedFilters>(
 )
 /** Applies filters from a shared link over the saved ones. */
 function applyLinkedState() {
-	if (linkedView && validViews.includes(linkedView) && linkedView !== 'recently_changed') {
-		preferences.value = {
-			queue: linkedView,
-			order: linkedOrder() ?? 'oldest_first',
-			filters: linkedQueueFilters(),
-		}
-	} else if (linkedView === 'recently_changed') {
-		preferences.value = { ...preferences.value, queue: linkedView }
+	if (!linkedView) return
+	if (linkedView.view === 'recently_changed') {
+		preferences.value = { ...preferences.value, queue: linkedView.view }
 		recentFilters.value = linkedRecentFilters()
+		return
+	}
+	preferences.value = {
+		queue: linkedView.view,
+		sorts: {
+			...preferences.value.sorts,
+			[linkedView.view]: parseQueueSort(
+				linkedView.view,
+				linkedValues('sort')[0],
+				linkedValues('order')[0],
+			),
+		},
+		filters: linkedQueueFilters(),
+		scheduled_outcomes:
+			linkedView.outcomes ?? tickedValues(scheduledOutcomeOptions, linkedValues('outcome')),
 	}
 }
 applyLinkedState()
@@ -483,52 +546,72 @@ function linkedRecentFilters(): RecentlyChangedFilters {
 			: sources.length
 				? tickedValues(moderationChangeSources, sources)
 				: defaultRecentFilters.sources,
+		reviewers: [...new Set(linkedValues('reviewer'))],
 		changed_within:
 			recentlyChangedWithinDays.find((option) => option === days) ??
 			defaultRecentFilters.changed_within,
-		order: recentOrder(linkedOrder()) ?? defaultRecentFilters.order,
+		order: linkedRecentOrder() ?? defaultRecentFilters.order,
 	}
 }
 
 const filters = computed(() => parseModerationQueueFilters(preferences.value.filters))
-const view = computed(() =>
-	validViews.includes(preferences.value.queue) ? preferences.value.queue : 'in_review',
-)
-/** Every scheduled outcome shares one tab; the outcome is picked in the toolbar. */
-const tabView = computed<ModerationView>(() =>
-	isScheduledQueueKind(view.value) ? 'scheduled_for_approval' : view.value,
-)
+const savedView = computed(() => parseModerationView(preferences.value.queue))
+const view = computed<ModerationView>(() => savedView.value?.view ?? 'in_review')
 const recent = computed(() => view.value === 'recently_changed')
-const queueKind = computed<QueueKind>(() =>
+const queueKind = computed<ModerationQueueKind>(() =>
 	view.value === 'recently_changed' ? 'in_review' : view.value,
 )
-const scheduled = computed(() => isScheduledQueueKind(queueKind.value))
-const scheduledKind = computed({
-	get: () => (isScheduledQueueKind(view.value) ? view.value : 'scheduled_for_approval'),
-	set: (queue: ScheduledQueueKind) => {
-		preferences.value = { ...preferences.value, queue }
-	},
+const scheduled = computed(() => queueKind.value === 'scheduled')
+/** A view saved before the scheduled queues were merged keeps its outcome until the filter is changed. */
+const scheduledOutcomes = computed(() => {
+	const saved = tickedValues(scheduledOutcomeOptions, preferences.value.scheduled_outcomes)
+	return saved.length ? saved : (savedView.value?.outcomes ?? [])
 })
 const modpacksOnly = computed(
 	() => filters.value.project_types.length === 1 && filters.value.project_types[0] === 'modpack',
 )
-const sortOptions = computed(() => [...queueOrderOptions(queueKind.value)])
+const sortFieldOptions = computed(() => queueSortFieldOptions(queueKind.value))
 const sort = computed({
 	get: () =>
-		sortOptions.value.some((option) => option.value === preferences.value.order)
-			? preferences.value.order
-			: 'oldest_first',
-	set: (order: QueueOrder) => {
-		preferences.value = { ...preferences.value, order }
+		parseQueueSort(
+			queueKind.value,
+			preferences.value.sorts?.[queueKind.value] ?? preferences.value.sort,
+			preferences.value.order,
+		),
+	set: (sort: QueueSort) => {
+		preferences.value = {
+			...preferences.value,
+			sorts: { ...preferences.value.sorts, [queueKind.value]: sort },
+		}
 	},
 })
+const sortField = computed({
+	get: () => splitQueueSort(sort.value).field,
+	set: (field: QueueSortField) => {
+		sort.value = joinQueueSort(field, defaultQueueSortDirection(field))
+	},
+})
+const sortDirection = computed(() => splitQueueSort(sort.value).direction)
+const sortDirectionLabel = computed(() => queueSortDirectionLabel(sort.value))
+
+function toggleSortDirection() {
+	sort.value = joinQueueSort(sortField.value, sortDirection.value === 'asc' ? 'desc' : 'asc')
+}
 const toolbarFilters = computed<Record<string, string[]>>({
 	get: () => ({
+		...(scheduled.value ? { scheduled_outcomes: scheduledOutcomes.value } : {}),
 		project_types: filters.value.project_types,
 		submission_kinds: filters.value.submission_kinds,
 		project_flags: filters.value.project_flags,
 	}),
 	set: (values) => {
+		if (scheduled.value) {
+			preferences.value = {
+				...preferences.value,
+				queue: 'scheduled',
+				scheduled_outcomes: tickedValues(scheduledOutcomeOptions, values.scheduled_outcomes),
+			}
+		}
 		applyFilters({
 			...parseModerationQueueFilters(values),
 			tech_review: filters.value.tech_review,
@@ -548,15 +631,23 @@ const outcomeTags: Record<ScheduledOutcome, { label: string; color: string; icon
 	rejected: { label: 'Rejected', color: 'red', icon: XCircleIcon },
 }
 
-const filterCategories = useModerationFilterCategories(() => filters.value.project_flags)
+const queueFilterCategories = useModerationFilterCategories(() => filters.value.project_flags)
+const filterCategories = computed<DropdownFilterBarCategory[]>(() => [
+	...(scheduled.value
+		? [{ key: 'scheduled_outcomes', label: 'Outcome', options: [...scheduledOutcomeOptions] }]
+		: []),
+	...queueFilterCategories.value,
+])
 
 const linkQuery = computed(() => {
 	if (recent.value) {
-		const { outcomes, sources, changed_within, order } = recentFilters.value
+		const { outcomes, sources, reviewers, changed_within, order } = recentFilters.value
 		return {
 			view: view.value,
+			q: searchQuery.value,
 			...queueFilterLink(recentFilters.value),
 			outcome: outcomes,
+			reviewer: reviewers,
 			source:
 				sources.join() === defaultRecentFilters.sources.join()
 					? undefined
@@ -570,7 +661,9 @@ const linkQuery = computed(() => {
 	}
 	return {
 		view: view.value,
-		order: sort.value === 'oldest_first' ? undefined : sort.value,
+		q: searchQuery.value,
+		sort: sort.value === defaultQueueSort(queueKind.value) ? undefined : sort.value,
+		outcome: scheduled.value ? scheduledOutcomes.value : undefined,
 		...queueFilterLink(filters.value),
 	}
 })
@@ -584,7 +677,10 @@ const pageOffset = computed(() => (currentPage.value - 1) * itemsPerPage)
 const selection = computed<ModerationQueueSelection>(() => ({
 	...filters.value,
 	queue_kind: queueKind.value,
-	order: sort.value,
+	scheduled_outcomes: scheduled.value ? scheduledOutcomes.value : [],
+	sort: sort.value,
+	query: searchQuery.value,
+	project_ids: projectFilter.value.length ? projectFilter.value : undefined,
 }))
 watch(
 	selection,
@@ -613,20 +709,12 @@ const {
 	enabled: computed(() => !recent.value),
 	/** Keeps the previous page while filters change, but not when switching to another tab's projects. */
 	placeholderData: (previous, previousQuery) => {
-		const previousKind = previousQuery?.queryKey[2].queue_kind
-		return previousKind && isScheduledQueueKind(previousKind) === scheduled.value
-			? previous
-			: undefined
+		const previousKind = previousQuery?.queryKey[2].queue?.kind
+		return previousKind && (previousKind === 'scheduled') === scheduled.value ? previous : undefined
 	},
 })
 const projects = computed(() => data.value?.projects ?? [])
-const totalProjects = computed(() => data.value?.total ?? 0)
-const totalPages = computed(() => Math.ceil(totalProjects.value / itemsPerPage))
-const pageRange = computed(() => {
-	const first = formatNumber.format(pageOffset.value + 1)
-	const last = formatNumber.format(pageOffset.value + projects.value.length)
-	return `Showing ${first}–${last} of ${formatNumber.format(totalProjects.value)}`
-})
+
 /** Fetches every matching ID, refetching the table when its total has gone stale. */
 async function fetchMatchingIds() {
 	const { ids, total } = await client.labrinth.moderation_internal.queryQueueIds({
@@ -636,6 +724,19 @@ async function fetchMatchingIds() {
 	if (total !== totalProjects.value) void refetch()
 	return ids
 }
+
+usePrefetchCreatorStats(
+	computed(() =>
+		projects.value.flatMap(({ ownership }) => (ownership?.kind === 'user' ? [ownership.id] : [])),
+	),
+)
+const totalProjects = computed(() => data.value?.total ?? 0)
+const totalPages = computed(() => Math.ceil(totalProjects.value / itemsPerPage))
+const pageRange = computed(() => {
+	const first = formatNumber.format(pageOffset.value + 1)
+	const last = formatNumber.format(pageOffset.value + projects.value.length)
+	return `Showing ${first}–${last} of ${formatNumber.format(totalProjects.value)}`
+})
 const columns = computed<TableColumn[]>(() => [
 	{ key: 'name', label: 'Project' },
 	{
@@ -673,7 +774,7 @@ const columns = computed<TableColumn[]>(() => [
 		: []),
 	{
 		key: 'date',
-		label: scheduled.value ? 'Applies' : 'Queued',
+		label: scheduled.value ? 'Scheduled' : 'Queued',
 		width: scheduled.value ? '6rem' : '11rem',
 		headerClass: 'pl-4',
 		cellClass: 'whitespace-nowrap pl-4',
@@ -714,25 +815,42 @@ watch([totalPages, isFetching], ([pages, loading]) => {
 
 function applyFilters(filters: ModerationQueueFilters) {
 	preferences.value = { ...preferences.value, filters }
-	if (preferences.value.order !== sort.value)
-		preferences.value = { ...preferences.value, order: sort.value }
 }
 
 function switchQueue(queue: ModerationView) {
-	if (queue === tabView.value) return
+	if (queue === view.value) return
 	preferences.value = {
 		queue,
-		order: 'oldest_first',
+		sorts: preferences.value.sorts,
+		sort: preferences.value.sort,
+		order: preferences.value.order,
 		filters: filters.value,
+		scheduled_outcomes: scheduledOutcomes.value,
 	}
 }
 
 function viewTable(selection: ModerationQueueSelection) {
 	preferences.value = {
 		queue: selection.queue_kind,
-		order: selection.order,
+		sorts: { ...preferences.value.sorts, [selection.queue_kind]: selection.sort },
 		filters: parseModerationQueueFilters(selection),
+		scheduled_outcomes: selection.scheduled_outcomes,
 	}
+	search.value = selection.query ?? ''
+	projectFilter.value = selection.project_ids ?? []
+	currentPage.value = 1
+}
+
+/** Shows the given projects in the In review table, clearing the filters and search that could hide them. */
+function viewProjects(projects: string[]) {
+	preferences.value = {
+		queue: 'in_review',
+		sorts: preferences.value.sorts,
+		filters: defaultModerationQueueFilters(),
+		scheduled_outcomes: scheduledOutcomes.value,
+	}
+	search.value = ''
+	projectFilter.value = [...new Set(projects)]
 	currentPage.value = 1
 }
 
@@ -778,6 +896,7 @@ async function prepareQueue(
 	skipProcessed: boolean,
 	selection?: ModerationQueueSelection,
 	projectId?: string,
+	temporary?: boolean,
 ) {
 	const start = projectId ? ids.indexOf(projectId) : 0
 	const candidates = start < 0 && projectId ? [projectId] : ids.slice(start)
@@ -790,13 +909,18 @@ async function prepareQueue(
 		skipProcessed,
 	)
 	if (!next) return null
-	await moderationQueue.setQueue(candidates.slice(next.excluded.length), skipProcessed, selection)
+	await moderationQueue.setQueue(
+		candidates.slice(next.excluded.length),
+		skipProcessed,
+		selection,
+		temporary,
+	)
 	return next.project
 }
 
-function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean) {
+function startModeratingByIds(projectIds: string[], skipProcessedIds: boolean, temporary: boolean) {
 	return runReview(
-		() => prepareQueue(projectIds, skipProcessedIds),
+		() => prepareQueue(projectIds, skipProcessedIds, undefined, undefined, temporary),
 		'None of the provided projects are available to review.',
 	)
 }
@@ -805,7 +929,11 @@ function modviewLink(projectId: string) {
 	return `/moderation/project-review?project=${encodeURIComponent(projectId)}`
 }
 
-function startFilteredQueue(request: ModerationQueueSelection, projectId?: string) {
+function startFilteredQueue(
+	request: ModerationQueueSelection,
+	projectId?: string,
+	temporary?: boolean,
+) {
 	return runReview(async () => {
 		const { ids } = await client.labrinth.moderation_internal.queryQueueIds({
 			...moderationQueueRequest(request),
@@ -816,6 +944,7 @@ function startFilteredQueue(request: ModerationQueueSelection, projectId?: strin
 			!modSettings.value.get(moderationSettings.General.IncludeNonProcessingProjects),
 			request,
 			projectId,
+			temporary,
 		)
 	}, 'No matching projects are available to review.')
 }

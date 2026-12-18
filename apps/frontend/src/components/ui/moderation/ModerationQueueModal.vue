@@ -95,15 +95,15 @@
 			</fieldset>
 			<fieldset class="m-0 min-w-0 border-0 p-0">
 				<legend class="mb-2 text-lg font-semibold text-contrast">Order</legend>
-				<SegmentedControl
-					v-model="draftOrder"
-					:items="orderOptions.map((option) => option.value)"
-					:format-label="
-						(value) => orderOptions.find((option) => option.value === value)?.label ?? value
-					"
+				<Combobox
+					v-model="draftSort"
+					:options="sortOptions"
 					:disabled="busy"
 					aria-label="Review order"
+					:max-height="480"
+					listbox
 				/>
+				<Checkbox v-model="temporary" label="Temporary queue" class="mt-5" />
 			</fieldset>
 		</fieldset>
 
@@ -130,6 +130,7 @@
 					</div>
 				</template>
 			</ModerationProjectIdsInput>
+			<Checkbox v-model="temporary" label="Temporary queue" />
 		</fieldset>
 
 		<template #actions>
@@ -151,12 +152,16 @@
 						type="colored"
 						color="brand"
 						:disabled="busy || previewError || totalError || !total || !preview?.total"
-						@click="emit('start', selected)"
-						>Start queue</Button
+						@click="emit('start', selected, temporary)"
 					>
+						Start queue
+					</Button>
 				</div>
 			</div>
-			<div v-else class="flex items-center justify-end gap-3">
+			<div v-else class="flex items-center justify-end gap-2">
+				<Button type="outlined" :disabled="busy || !projectIds.length" @click="viewProjects">
+					View table
+				</Button>
 				<Button
 					type="colored"
 					color="brand"
@@ -175,6 +180,7 @@ import type { Labrinth } from '@modrinth/api-client'
 import {
 	Button,
 	Checkbox,
+	Combobox,
 	injectModrinthClient,
 	MultiSelect,
 	NewModal,
@@ -189,11 +195,12 @@ import {
 	moderationFlagOptions,
 	moderationProjectTypes,
 	type ModerationQueueFilters,
+	type ModerationQueueKind,
 	moderationQueueRequest,
 	type ModerationQueueSelection,
 	moderationSubmissionKinds,
 	moderationTechReviewOptions,
-	queueOrderOptions,
+	queueSortOptions,
 	techReviewShortLabel,
 	tickedValues,
 } from '~/helpers/moderation-queue'
@@ -204,14 +211,16 @@ const props = defineProps<{
 	filters: ModerationQueueFilters
 	skipProcessedIds: boolean
 	busy: boolean
-	order: ModerationQueueSelection['order']
-	queue: Labrinth.Moderation.Internal.QueueKind
+	sort: ModerationQueueSelection['sort']
+	queue: ModerationQueueKind
+	scheduledOutcomes: ModerationQueueSelection['scheduled_outcomes']
 }>()
 
 const emit = defineEmits<{
-	startIds: [ids: string[], skipProcessedIds: boolean]
+	startIds: [ids: string[], skipProcessedIds: boolean, temporary: boolean]
 	view: [selection: ModerationQueueSelection]
-	start: [selection: ModerationQueueSelection]
+	viewProjects: [projects: string[]]
+	start: [selection: ModerationQueueSelection, temporary: boolean]
 }>()
 
 const client = injectModrinthClient()
@@ -228,15 +237,21 @@ const skipProcessedIdsDraft = ref(props.skipProcessedIds)
 const skipProcessedIdsId = useId()
 const filtersVisible = computed(() => open.value && mode.value === 'filters')
 const draft = ref(defaultModerationQueueFilters())
-const orderOptions = computed(() => queueOrderOptions(props.queue))
-const draftOrder = ref(props.order)
+const sortOptions = computed(() => queueSortOptions(props.queue))
+const draftSort = ref(props.sort)
+/** Starts the queue without saving it, keeping the saved queue to come back to. */
+const temporary = ref(false)
 const formatNumber = new Intl.NumberFormat('en')
 const selected = computed<ModerationQueueSelection>(() => ({
 	...draft.value,
 	queue_kind: props.queue,
-	order: draftOrder.value,
+	scheduled_outcomes: props.scheduledOutcomes,
+	sort: draftSort.value,
 }))
-const totalRequest = computed(() => ({ queue_kind: props.queue, limit: 1 }))
+const totalRequest = computed(() => ({
+	queue: moderationQueueRequest(selected.value).queue,
+	limit: 1,
+}))
 const previewRequest = computed(() => {
 	const { project_types, submission_kind, project_flags, tech_review } = moderationQueueRequest(
 		selected.value,
@@ -312,15 +327,22 @@ function toggleProjectType(type: string) {
 		: [...draft.value.project_types, type]
 }
 
+function viewProjects() {
+	if (!projectIds.value.length) return
+	emit('viewProjects', projectIds.value)
+	modal.value?.hide()
+}
+
 function startIds() {
 	if (projectIds.value.length) {
-		emit('startIds', projectIds.value, skipProcessedIdsDraft.value)
+		emit('startIds', projectIds.value, skipProcessedIdsDraft.value, temporary.value)
 	}
 }
 
 function show() {
 	mode.value = 'filters'
-	draftOrder.value = props.order
+	draftSort.value = props.sort
+	temporary.value = false
 	projectIdsInput.value = ''
 	skipProcessedIdsDraft.value = props.skipProcessedIds
 	draft.value = {

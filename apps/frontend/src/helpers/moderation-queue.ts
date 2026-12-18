@@ -1,29 +1,45 @@
 import type { Labrinth } from '@modrinth/api-client'
 
-export const moderationQueueLabels: Record<Labrinth.Moderation.Internal.QueueKind, string> = {
+type QueueSort = Labrinth.Moderation.Internal.QueueSort
+type ScheduledOutcome = Labrinth.Moderation.Internal.ScheduledOutcome
+
+/** Every project in review, or only those whose review has a scheduled outcome. */
+export type ModerationQueueKind = Labrinth.Moderation.Internal.QueueKind['kind']
+
+export const moderationQueueLabels: Record<ModerationQueueKind, string> = {
 	in_review: 'In review',
-	scheduled_for_approval: 'Scheduled approval',
-	scheduled_for_withholding: 'Scheduled withhold',
-	scheduled_for_rejection: 'Scheduled rejection',
+	scheduled: 'Scheduled',
 }
 
-export const scheduledQueueKinds = [
-	{ value: 'scheduled_for_approval', label: 'Approval' },
-	{ value: 'scheduled_for_withholding', label: 'Withhold' },
-	{ value: 'scheduled_for_rejection', label: 'Rejection' },
-] as const
+export const scheduledOutcomeOptions = [
+	{ value: 'approved', label: 'Approval' },
+	{ value: 'withheld', label: 'Withhold' },
+	{ value: 'rejected', label: 'Rejection' },
+] as const satisfies readonly { value: ScheduledOutcome; label: string }[]
 
-export type ScheduledQueueKind = (typeof scheduledQueueKinds)[number]['value']
-
-export function isScheduledQueueKind(kind: string): kind is ScheduledQueueKind {
-	return scheduledQueueKinds.some((option) => option.value === kind)
-}
-
-export type ModerationView = Labrinth.Moderation.Internal.QueueKind | 'recently_changed'
+export type ModerationView = ModerationQueueKind | 'recently_changed'
 
 export const moderationViewLabels: Record<ModerationView, string> = {
 	...moderationQueueLabels,
 	recently_changed: 'Recently reviewed',
+}
+
+/** Views from before every scheduled outcome shared one queue. */
+const legacyScheduledViews: Record<string, ScheduledOutcome> = {
+	scheduled_for_approval: 'approved',
+	scheduled_for_withholding: 'withheld',
+	scheduled_for_rejection: 'rejected',
+}
+
+/** Reads a saved or linked view; the old per-outcome views open the scheduled view filtered to that outcome. */
+export function parseModerationView(
+	value: unknown,
+): { view: ModerationView; outcomes?: ScheduledOutcome[] } | undefined {
+	if (value === 'in_review' || value === 'scheduled' || value === 'recently_changed') {
+		return { view: value }
+	}
+	const outcome = typeof value === 'string' ? legacyScheduledViews[value] : undefined
+	return outcome ? { view: 'scheduled', outcomes: [outcome] } : undefined
 }
 
 export const moderationProjectTypes = [
@@ -147,8 +163,13 @@ export function moderationFlagOptions(keys: readonly string[], selected: readonl
 }
 
 export type ModerationQueueSelection = ModerationQueueFilters & {
-	queue_kind: Labrinth.Moderation.Internal.QueueKind
-	order: Labrinth.Moderation.Internal.QueueOrder
+	queue_kind: ModerationQueueKind
+	/** Scheduled outcomes to include; empty includes every outcome. Only used by the scheduled queue. */
+	scheduled_outcomes: ScheduledOutcome[]
+	sort: QueueSort
+	query?: string
+	/** Project IDs or slugs to limit the queue to; none includes every project. */
+	project_ids?: string[]
 }
 
 export function moderationQueueRequest(
@@ -156,18 +177,130 @@ export function moderationQueueRequest(
 ): Labrinth.Moderation.Internal.QueueRequest {
 	return {
 		...moderationFilterRequest(selection),
-		queue_kind: selection.queue_kind,
-		order: selection.order,
+		query: selection.query || undefined,
+		project_ids: selection.project_ids?.length ? selection.project_ids : undefined,
+		queue:
+			selection.queue_kind === 'scheduled'
+				? { kind: 'scheduled', outcomes: selection.scheduled_outcomes }
+				: { kind: 'in_review' },
+		sort: selection.sort,
 	}
 }
 
-export function queueOrderOptions(kind: ModerationQueueSelection['queue_kind']) {
-	const scheduled = isScheduledQueueKind(kind)
-	return [
-		{ value: 'oldest_first', label: scheduled ? 'Applies first' : 'Oldest first' },
-		{ value: 'oldest_initial', label: 'Oldest by first submission' },
-		{ value: 'newest_first', label: scheduled ? 'Applies last' : 'Newest first' },
-	] as const
+export function queueSortOptions(kind: ModerationQueueKind) {
+	const scheduled = kind === 'scheduled'
+	const options: { value: QueueSort; label: string }[] = [
+		...(scheduled
+			? ([
+					{ value: 'scheduled_for_asc', label: 'Soonest scheduled' },
+					{ value: 'scheduled_for_desc', label: 'Latest scheduled' },
+				] as const)
+			: []),
+		{ value: 'queued_asc', label: scheduled ? 'Oldest submitted' : 'Oldest first' },
+		{ value: 'queued_desc', label: scheduled ? 'Newest submitted' : 'Newest first' },
+		{ value: 'first_submitted_asc', label: 'Oldest by first submission' },
+		{ value: 'first_submitted_desc', label: 'Newest by first submission' },
+		{ value: 'flags_desc', label: 'Most flags' },
+		{ value: 'flags_asc', label: 'Fewest flags' },
+	]
+	return options
+}
+
+export type QueueSortField = 'scheduled_for' | 'queued' | 'first_submitted' | 'flags'
+export type QueueSortDirection = 'asc' | 'desc'
+
+/** The fields a queue can be sorted by; the direction is picked separately. */
+export function queueSortFieldOptions(kind: ModerationQueueKind) {
+	const options: { value: QueueSortField; label: string }[] = [
+		...(kind === 'scheduled' ? ([{ value: 'scheduled_for', label: 'Scheduled' }] as const) : []),
+		{ value: 'queued', label: 'Submitted' },
+		{ value: 'first_submitted', label: 'First submitted' },
+		{ value: 'flags', label: 'Flags' },
+	]
+	return options
+}
+
+const queueSortDirectionLabels: Record<QueueSortField, Record<QueueSortDirection, string>> = {
+	scheduled_for: { asc: 'Soonest first', desc: 'Latest first' },
+	queued: { asc: 'Oldest first', desc: 'Newest first' },
+	first_submitted: { asc: 'Oldest first', desc: 'Newest first' },
+	flags: { asc: 'Fewest first', desc: 'Most first' },
+}
+
+export function splitQueueSort(sort: QueueSort): {
+	field: QueueSortField
+	direction: QueueSortDirection
+} {
+	const separator = sort.lastIndexOf('_')
+	return {
+		field: sort.slice(0, separator) as QueueSortField,
+		direction: sort.slice(separator + 1) as QueueSortDirection,
+	}
+}
+
+export function joinQueueSort(field: QueueSortField, direction: QueueSortDirection): QueueSort {
+	return `${field}_${direction}`
+}
+
+export function queueSortDirectionLabel(sort: QueueSort) {
+	const { field, direction } = splitQueueSort(sort)
+	return queueSortDirectionLabels[field][direction]
+}
+
+/** The direction a field starts in when picked: flags sort most first, times oldest or soonest first. */
+export function defaultQueueSortDirection(field: QueueSortField): QueueSortDirection {
+	return field === 'flags' ? 'desc' : 'asc'
+}
+
+export function defaultQueueSort(kind: ModerationQueueKind): QueueSort {
+	return kind === 'scheduled' ? 'scheduled_for_asc' : 'first_submitted_asc'
+}
+
+/**
+ * Reads a sort for a queue, falling back to the queue's default. Selections saved before
+ * the sort options were split by time read their old `order` instead.
+ */
+export function parseQueueSort(
+	kind: ModerationQueueKind,
+	sort: unknown,
+	legacyOrder?: unknown,
+): QueueSort {
+	const option = queueSortOptions(kind).find((candidate) => candidate.value === sort)
+	if (option) return option.value
+	const scheduled = kind === 'scheduled'
+	switch (legacyOrder) {
+		case 'oldest_first':
+			return scheduled ? 'scheduled_for_asc' : 'queued_asc'
+		case 'newest_first':
+			return scheduled ? 'scheduled_for_desc' : 'queued_desc'
+		case 'oldest_initial':
+			return 'first_submitted_asc'
+		default:
+			return defaultQueueSort(kind)
+	}
+}
+
+/** Reads a saved queue selection, including ones saved before the scheduled queues were merged. */
+export function parseModerationQueueSelection(
+	value: unknown,
+): ModerationQueueSelection | undefined {
+	if (!value || typeof value !== 'object') return undefined
+	const saved = value as Record<string, unknown>
+	const parsed = parseModerationView(saved.queue_kind)
+	if (!parsed || parsed.view === 'recently_changed') return undefined
+	const query = typeof saved.query === 'string' ? saved.query.trim() : ''
+	const projectIds = [...new Set(stringList(saved.project_ids))]
+	return {
+		...parseModerationQueueFilters(saved),
+		queue_kind: parsed.view,
+		scheduled_outcomes:
+			parsed.view === 'scheduled'
+				? (parsed.outcomes ?? tickedValues(scheduledOutcomeOptions, saved.scheduled_outcomes))
+				: [],
+		sort: parseQueueSort(parsed.view, saved.sort, saved.order),
+		query: query || undefined,
+		project_ids: projectIds.length ? projectIds : undefined,
+	}
 }
 
 export const recentlyChangedWithinDays = [1, 3, 7, 30, 90, 365] as const
@@ -177,6 +310,8 @@ export type RecentlyChangedFilters = ModerationQueueFilters & {
 	outcomes: Labrinth.Moderation.Internal.ReviewOutcome[]
 	/** Ticked review types; none or both select every change. */
 	sources: Labrinth.Moderation.Internal.ChangeSource[]
+	/** IDs of the moderators whose changes to include; none selects every change. */
+	reviewers: string[]
 	changed_within: (typeof recentlyChangedWithinDays)[number]
 	order: Labrinth.Moderation.Internal.QueueOrder
 }
@@ -186,6 +321,7 @@ export function defaultRecentlyChangedFilters(): RecentlyChangedFilters {
 		...defaultModerationQueueFilters(),
 		outcomes: [],
 		sources: ['auto'],
+		reviewers: [],
 		changed_within: 3,
 		order: 'newest_first',
 	}
@@ -202,7 +338,7 @@ export function parseRecentlyChangedFilters(raw: string): RecentlyChangedFilters
 	} catch {
 		return defaults
 	}
-	const { outcomes, sources, changed_within, order } = saved
+	const { outcomes, sources, reviewers, changed_within, order } = saved
 	return {
 		...parseModerationQueueFilters(saved),
 		outcomes: Array.isArray(outcomes)
@@ -211,6 +347,7 @@ export function parseRecentlyChangedFilters(raw: string): RecentlyChangedFilters
 		sources: Array.isArray(sources)
 			? tickedValues(moderationChangeSources, sources)
 			: defaults.sources,
+		reviewers: [...new Set(stringList(reviewers))],
 		changed_within:
 			recentlyChangedWithinDays.find((days) => days === changed_within) ?? defaults.changed_within,
 		order: order === 'oldest_first' || order === 'newest_first' ? order : defaults.order,
