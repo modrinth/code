@@ -19,6 +19,7 @@ pub struct AdsState {
     pub malicious_origins: HashSet<String>,
     pub pending_debug_state: Option<oneshot::Sender<serde_json::Value>>,
     pub size: AdSize,
+    #[cfg(not(target_os = "linux"))]
     pub size_reload_generation: u64,
 }
 
@@ -304,6 +305,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                 malicious_origins: HashSet::new(),
                 pending_debug_state: None,
                 size: AdSize::default(),
+                #[cfg(not(target_os = "linux"))]
                 size_reload_generation: 0,
             }));
 
