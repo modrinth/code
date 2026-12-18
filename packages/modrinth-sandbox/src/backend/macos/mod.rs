@@ -1,16 +1,18 @@
 use std::{
-    ffi::{CString, OsString},
-    os::unix::ffi::OsStringExt,
+    collections::{BTreeMap, HashMap, HashSet},
+    ffi::{CString, OsStr, OsString},
+    os::unix::ffi::{OsStrExt, OsStringExt},
     path::{Path, PathBuf},
     sync::Arc,
 };
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use async_trait::async_trait;
 use derive_more::Debug;
+use rustix::fs::OFlags;
 
 use crate::{
-    ExposedPath, SandboxCommand, SandboxExitStatus,
+    ExposedPath, SandboxArg, SandboxCommand, SandboxExitStatus,
     backend::{
         Backend, SandboxChild, SandboxChildOp, SandboxEnv, SandboxHandleOp,
         pathset::ReadWritePathSet,
@@ -60,55 +62,27 @@ fn spawn(
 ) -> Result<crate::SandboxChild> {
     let resolved_executable = resolve_path(&command.executable)?;
 
-    let temp_root = confstr(libc::_CS_DARWIN_USER_TEMP_DIR)
-        .map(OsString::from_vec)
-        .map(PathBuf::from)
-        .context("macOS user temporary directory is unavailable")?
-        .canonicalize()
-        .context("resolving macOS user temporary directory")?;
-    let temp_dir = tempfile::Builder::new()
-        .prefix("modrinth-sandbox-")
-        .tempdir_in(&temp_root)
-        .context("creating sandbox temporary directory")?;
+    let mut environment = command.take_environment();
+    let (user_dir, cache_dir, temp_dir) =
+        setup_user_dirs(command.sandbox_name.as_os_str(), &mut environment)?;
 
-    let temp_path = temp_dir.path().to_path_buf();
-    command.read_write_paths.push(temp_path.clone());
+    let real_temp_dir = std::env::temp_dir()
+        .canonicalize()
+        .context("canonicalizing real temp dir")?;
+    let canonical_sandboxed_temp_dir = temp_dir
+        .canonicalize()
+        .context("canonicalizing sandboxed temp dir")?;
 
     command
-        .extra_environment
-        .insert("TMPDIR".into(), temp_path.clone().into());
-    if command.is_jvm {
-        let mut java_temp_argument = OsString::from("-Djava.io.tmpdir=");
-        java_temp_argument.push(&temp_path);
-        command.args.insert(0, java_temp_argument.into());
-    }
+        .read_write_paths
+        .extend([user_dir, cache_dir, temp_dir.clone()]);
 
-    let environment = command.take_environment();
     let home =
         std::env::var_os("HOME").context("`HOME` not set in environment")?;
     let mut sandbox_profile = SandboxProfile::new(home);
 
     if command.allow_network {
         sandbox_profile.push(NETWORK);
-    }
-
-    if command.is_jvm {
-        sandbox_profile.push("(allow file-write* file-read* (prefix ");
-        sandbox_profile
-            .push_path(temp_root.join("hsperfdata_").into_os_string());
-        sandbox_profile.push("))\n");
-
-        let cache_root = confstr(libc::_CS_DARWIN_USER_CACHE_DIR)
-            .map(OsString::from_vec)
-            .map(PathBuf::from)
-            .context("macOS user cache directory is unavailable")?
-            .canonicalize()
-            .context("resolving macOS user cache directory")?;
-        sandbox_profile.push("(allow file-write* file-read* file-map-executable process-exec (subpath ");
-        sandbox_profile.push_path(
-            cache_root.join("net.java.openjdk.java").into_os_string(),
-        );
-        sandbox_profile.push("))\n");
     }
 
     for path in &command.ensure_dirs_exist {
@@ -118,12 +92,41 @@ fn spawn(
 
     let (path_set, path_rules) = command.take_paths()?;
     for path in path_set.iter_read_only() {
-        sandbox_profile.allow_read(path);
+        let Ok(path) = path.canonicalize() else {
+            continue;
+        };
+        if let Ok(relative_to_temp) = path.strip_prefix(&real_temp_dir)
+            && !path.starts_with(&canonical_sandboxed_temp_dir)
+        {
+            try_symlink_under(&temp_dir, relative_to_temp, &path);
+        }
+        if path.is_dir() {
+            sandbox_profile.push("(allow-read-only-directory ");
+        } else {
+            sandbox_profile.push("(allow-read-only-file ");
+        }
+        sandbox_profile.push_path(&path);
+        sandbox_profile.push(")\n");
     }
     for path in path_set.iter_read_write() {
-        sandbox_profile.allow_read_write(path);
+        let Ok(path) = path.canonicalize() else {
+            continue;
+        };
+        if let Ok(relative_to_temp) = path.strip_prefix(&real_temp_dir)
+            && !path.starts_with(&canonical_sandboxed_temp_dir)
+        {
+            try_symlink_under(&temp_dir, relative_to_temp, &path);
+        }
+        if path.is_dir() {
+            sandbox_profile.push("(allow-read-write-directory ");
+        } else {
+            sandbox_profile.push("(allow-read-write-file ");
+        }
+        sandbox_profile.push_path(&path);
+        sandbox_profile.push(")\n");
     }
 
+    prevent_symlinking_targets(&mut sandbox_profile, &path_set);
     sandbox_profile.push(PROTECT);
 
     let (sandbox_profile, sandbox_params) = sandbox_profile.finish()?;
@@ -153,10 +156,7 @@ fn spawn(
             path_set: Arc::new(path_set),
             path_rules: Arc::new(path_rules),
         }),
-        imp: SandboxChild::Macos(MacosChild {
-            child,
-            _temp_dir: temp_dir,
-        }),
+        imp: SandboxChild::Macos(MacosChild { child }),
     };
 
     for on_start in command.on_start {
@@ -166,10 +166,141 @@ fn spawn(
     Ok(child)
 }
 
+/// Create symlink under [`folder`], ensuring the created file doesn't escape [`folder`]
+///
+/// [`folder`] must be canonical
+fn try_symlink_under(folder: &Path, path: &Path, target: &Path) {
+    let joined = folder.join(path);
+    let Some(parent) = joined.parent() else {
+        return;
+    };
+    let Some(linkname) = joined.file_name() else {
+        return;
+    };
+
+    let flags = OFlags::CLOEXEC | OFlags::RDONLY | OFlags::DIRECTORY;
+    let Ok(parent_fd) =
+        rustix::fs::open(parent, flags, rustix::fs::Mode::empty())
+    else {
+        return;
+    };
+    let Ok(opened_path) = rustix::fs::getpath(&parent_fd) else {
+        return;
+    };
+    let opened_path =
+        PathBuf::from(OsString::from_vec(opened_path.into_bytes()));
+    if !opened_path.starts_with(folder) {
+        return;
+    }
+    _ = rustix::fs::symlinkat(target, parent_fd, linkname);
+}
+
+/// The DIRHELPER_USER_DIR_SUFFIX environment variable changes what the
+/// confstr(_CS_DARWIN_USER_*_DIR)s resolve to. This allows us to give
+/// the sandboxed application isolated temp/cache directories and then
+/// grant read-write access to them.
+/// This environment variable is undocumented, but used by Chromium/Firefox
+/// https://chromiumdash.appspot.com/commit/c2706c3317723e987f85322a25ed475bdfe3a719
+fn setup_user_dirs(
+    name: &OsStr,
+    environment: &mut BTreeMap<SandboxArg, SandboxArg>,
+) -> anyhow::Result<(PathBuf, PathBuf, PathBuf)> {
+    if name.is_empty()
+        || name == OsStr::new(".")
+        || name == OsStr::new("..")
+        || name.as_bytes().contains(&b'/')
+    {
+        bail!(
+            "sandbox name was invalid and couldn't be used for temp/cache directory"
+        );
+    }
+
+    let mut user_dir = confstr(libc::_CS_DARWIN_USER_DIR)
+        .map(OsString::from_vec)
+        .map(PathBuf::from)
+        .context("macOS user directory is unavailable")?
+        .canonicalize()
+        .context("resolving macOS user directory")?;
+    let mut cache_dir = confstr(libc::_CS_DARWIN_USER_CACHE_DIR)
+        .map(OsString::from_vec)
+        .map(PathBuf::from)
+        .context("macOS user cache directory is unavailable")?
+        .canonicalize()
+        .context("resolving macOS user cache directory")?;
+    let mut temp_dir = confstr(libc::_CS_DARWIN_USER_TEMP_DIR)
+        .map(OsString::from_vec)
+        .map(PathBuf::from)
+        .context("macOS user temp directory is unavailable")?
+        .canonicalize()
+        .context("resolving macOS user temp directory")?;
+
+    if let Some(current_suffix) = std::env::var_os("DIRHELPER_USER_DIR_SUFFIX")
+        && !current_suffix.is_empty()
+    {
+        if user_dir.file_name() == Some(&current_suffix) {
+            user_dir.pop();
+        }
+        if cache_dir.file_name() == Some(&current_suffix) {
+            cache_dir.pop();
+        }
+        if temp_dir.file_name() == Some(&current_suffix) {
+            temp_dir.pop();
+        }
+    }
+
+    user_dir.push(name);
+    cache_dir.push(name);
+    temp_dir.push(name);
+
+    std::fs::create_dir_all(&user_dir).context("creating isolated user dir")?;
+    std::fs::create_dir_all(&cache_dir)
+        .context("creating isolated cache dir")?;
+    std::fs::create_dir_all(&temp_dir).context("creating isolated temp dir")?;
+
+    environment.insert(
+        "DIRHELPER_USER_DIR_SUFFIX".into(),
+        name.to_os_string().into(),
+    );
+    environment.insert("TMPDIR".into(), temp_dir.clone().into());
+
+    Ok((user_dir, cache_dir, temp_dir))
+}
+
+fn prevent_symlinking_targets(
+    sandbox_profile: &mut SandboxProfile,
+    path_set: &ReadWritePathSet,
+) {
+    let mut symlink_protected = HashSet::new();
+
+    let mut protect_with_ancestors = |path: &Path| {
+        for ancestor in path.ancestors() {
+            if !symlink_protected.insert(ancestor.to_path_buf()) {
+                break;
+            }
+        }
+    };
+
+    for path in path_set.iter_read_only().chain(path_set.iter_read_write()) {
+        let result =
+            crate::util::resolve_and_process_link(path, &mut |link, _| {
+                (protect_with_ancestors)(link);
+            });
+
+        if let Ok(path) = result {
+            (protect_with_ancestors)(&path);
+        }
+    }
+
+    for path in symlink_protected {
+        sandbox_profile.push("(prevent-symlinking ");
+        sandbox_profile.push_path(&path);
+        sandbox_profile.push(")\n");
+    }
+}
+
 #[derive(Debug)]
 pub struct MacosChild {
     child: UnixChild,
-    _temp_dir: tempfile::TempDir,
 }
 
 #[async_trait]
@@ -236,6 +367,7 @@ fn confstr(name: libc::c_int) -> Option<Vec<u8>> {
 struct SandboxProfile {
     profile: OsString,
     params: Vec<(OsString, OsString)>,
+    path_params: HashMap<PathBuf, usize>,
 }
 
 impl SandboxProfile {
@@ -243,6 +375,7 @@ impl SandboxProfile {
         Self {
             profile: OsString::from(BASE_PROFILE),
             params: vec![("HOME".into(), home)],
+            path_params: HashMap::default(),
         }
     }
 
@@ -250,38 +383,21 @@ impl SandboxProfile {
         self.profile.push(text);
     }
 
-    fn push_path(&mut self, path: OsString) {
-        let name = format!("PATH_{}", self.params.len());
-        self.profile.push("(param \"");
-        self.profile.push(&name);
+    fn push_path(&mut self, path: &Path) {
+        let index =
+            self.path_params
+                .entry(path.to_path_buf())
+                .or_insert_with(|| {
+                    let next = self.params.len();
+                    let name = format!("PATH_{next}");
+                    self.params
+                        .push((name.into(), path.as_os_str().to_os_string()));
+                    next
+                });
+
+        self.profile.push("(param \"PATH_");
+        self.profile.push(format!("{index}"));
         self.profile.push("\")");
-        self.params.push((name.into(), path));
-    }
-
-    fn allow_read(&mut self, path: &Path) {
-        let Ok(path) = path.canonicalize() else {
-            return;
-        };
-        if path.is_dir() {
-            self.push("(allow file-read* file-map-executable process-exec file-issue-extension (subpath ");
-        } else {
-            self.push("(allow file-read* file-map-executable process-exec file-issue-extension (literal ");
-        }
-        self.push_path(path.into_os_string());
-        self.push("))\n");
-    }
-
-    fn allow_read_write(&mut self, path: &Path) {
-        let Ok(path) = path.canonicalize() else {
-            return;
-        };
-        if path.is_dir() {
-            self.push("(allow file-write* file-link file-read* file-map-executable process-exec file-issue-extension (subpath ");
-        } else {
-            self.push("(allow file-write* file-read* file-map-executable process-exec file-issue-extension (literal ");
-        }
-        self.push_path(path.into_os_string());
-        self.push("))\n");
     }
 
     fn finish(self) -> Result<(CString, RawStringVec)> {
@@ -300,6 +416,10 @@ impl SandboxProfile {
     }
 }
 
+// todo: we might want to use extensions in order to support expose_path on macos if we ever want
+// to implement a 'bookmark' system to allow mods to persist access to folders they have been
+// granted access to. We'd probably need to spawn a helper subprocess to handle the consume
+
 // View debug logs with `log stream --style compact --predicate 'eventMessage CONTAINS "Sandbox: "`
 
 static BASE_PROFILE: &str = r#"
@@ -313,23 +433,54 @@ static BASE_PROFILE: &str = r#"
 ; Defines
 (define (home path)
   (string-append (param "HOME") path))
+(define (apply-read-and-issue-extension path-filter)
+  (allow file-read* file-clone file-map-executable process-exec path-filter)
+  (allow file-issue-extension
+    (require-all path-filter
+      (extension-class
+        "com.apple.aned.read-only"
+        "com.apple.app-sandbox.read"
+        "com.apple.cfprefsd.read"))))
+(define (apply-write-and-issue-extension path-filter)
+  (allow file-write* file-link network-outbound path-filter)
+  (allow file-issue-extension
+    (require-all
+      path-filter
+      (extension-class
+        "com.apple.app-sandbox.read-write"
+        "com.apple.cfprefsd.read-write"))))
+(define (prevent-symlinking path)
+  (deny file-write-create (require-all (literal path) (vnode-type SYMLINK)))
+  (deny file-write-unlink (literal path))) ; Needed because RENAME_SWAP bypasses file-write-create
+(define (allow-read-only-file path)
+  (apply-read-and-issue-extension (literal path)))
+(define (allow-read-write-file path)
+  (apply-read-and-issue-extension (literal path))
+  (apply-write-and-issue-extension (literal path)))
+(define (allow-read-only-directory path)
+  (apply-read-and-issue-extension (subpath path)))
+(define (allow-read-write-directory path)
+  (apply-read-and-issue-extension (subpath path))
+  (apply-write-and-issue-extension (regex (string-append "^" (regex-quote path) "/")))
+  (allow file-write-create file-write-data (require-all (vnode-type DIRECTORY) (literal path))))
 
 ; Basic rules
 (deny nvram*)
 (deny process-info*)
 (deny file-link)
 (allow hid-control process-fork)
-(allow signal (target same-sandbox))
-(allow process-info-pidinfo)
 (allow
+  signal
+  process-info-pidinfo
   process-info-pidfdinfo
   process-info-pidfileportinfo
   process-info-setcontrol
   process-info-dirtycontrol
   process-info-rusage
   process-info-ledger
-  (target self))
+  (target same-sandbox))
 (allow sysctl-write (sysctl-name "kern.tcsm_enable"))
+(deny sysctl-read (sysctl-name-prefix "kern.procargs"))
 
 (system-graphics)
 
@@ -371,6 +522,9 @@ static BASE_PROFILE: &str = r#"
     "com.apple.speech.voice.prefs"))
 
 (allow mach-lookup
+  ; Locals
+  (local-name "com.apple.CFPasteboardClient")
+  (local-name "com.apple.coredrag")
   ; Core
   (global-name "com.apple.CoreServices.coreservicesd")
   (global-name "com.apple.coreservices.appleevents")
@@ -393,9 +547,10 @@ static BASE_PROFILE: &str = r#"
   ; Input
   (global-name "com.apple.tsm.uiserver")
   (global-name "com.apple.inputanalyticsd")
+  (global-name "com.apple.inputmethodkit.getxpcendpoint")
   (global-name "com.apple.inputmethodkit.launchagent")
   (global-name "com.apple.inputmethodkit.launcher")
-  (global-name "com.apple.inputmethodkit.getxpcendpoint")
+  (global-name "com.apple.inputmethodkit.setxpcendpoint")
   (global-name "com.apple.iohideventsystem")
   (global-name "com.apple.touchbarserver.mig")
   ; Windowing
@@ -408,12 +563,43 @@ static BASE_PROFILE: &str = r#"
   (global-name "com.apple.fonts")
   (global-name "com.apple.FontObjectsServer")
   ; Audio
+  (global-name "com.apple.accessibility.voices")
   (global-name "com.apple.audio.AudioComponentPrefs")
   (global-name "com.apple.audio.AudioComponentRegistrar")
   (global-name "com.apple.audio.AudioSession")
   (global-name "com.apple.audio.audiohald")
   (global-name "com.apple.audio.coreaudiod")
   (global-name "com.apple.audioanalyticsd"))
+
+; USB Devices
+(allow iokit-open-user-client
+  (iokit-user-client-class
+    "IOHIDParamUserClient"
+    "IOHIDLibUserClient"
+    "IOUSBDeviceUserClientV2"
+    "IOUSBInterfaceUserClientV3"))
+
+; Camera
+(allow device-camera)
+(allow mach-lookup
+  (global-name
+    "com.apple.applecamerad"
+    "com.apple.appleh13camerad"
+    "com.apple.cmio.registerassistantservice"
+    "com.apple.cmio.registerassistantservice.system-extensions"))
+
+; Controllers
+(allow mach-lookup
+  (global-name
+    "com.apple.GameController.gamecontrolleragentd"
+    "com.apple.GameController.gamecontrollerd.app"
+    "com.apple.GameController.gamecontrollerd.haptics"
+    "com.apple.GameController.gamecontrollerd"))
+(allow user-preference-read
+  (preference-domain "com.apple.GameController"))
+(allow iokit-open-user-client
+  iokit-set-properties
+    (iokit-user-client-class "AppleGCSyntheticDeviceUserClient"))
 
 ; Audio Input/Output
 (allow device-microphone)
@@ -444,16 +630,19 @@ static NETWORK: &str = r#"
 (allow network-outbound (remote ip))
 (allow network-inbound (local ip))
 (allow mach-lookup
-       (global-name
-         "com.apple.NetworkDiagnostic.agent"
-         "com.apple.WebKit.PluginAgent"
-         "com.apple.airportd"
-         "com.apple.cfnetwork.AuthBrokerAgent"
-         "com.apple.cfnetwork.cfnetworkagent"
-         "com.apple.corewlan-xpc"
-         "com.apple.nesessionmanager.content-filter"
-         "com.apple.networkserviceproxy.fetch-token"
-         "com.apple.nsurlsessiond"))
+  (global-name
+    "com.apple.NetworkDiagnostic.agent"
+    "com.apple.WebKit.PluginAgent"
+    "com.apple.airportd"
+    "com.apple.cfnetwork.AuthBrokerAgent"
+    "com.apple.cfnetwork.cfnetworkagent"
+    "com.apple.corewlan-xpc"
+    "com.apple.nesessionmanager.content-filter"
+    "com.apple.networkserviceproxy.fetch-token"
+    "com.apple.nsurlsessiond"
+    "com.apple.SecurityServer" ; HTTPS certificates
+    "com.apple.SystemConfiguration.DNSConfiguration"
+    "com.apple.SystemConfiguration.NetworkInformation"))
 "#;
 
 // static ALLOWED_ENV_VARS: Lazy<FxHashSet<&'static OsStr>> = Lazy::new(|| {

@@ -45,8 +45,8 @@ async fn main() -> Result<()> {
     command.stdin = SandboxStdio::Null;
     command.stdout = SandboxStdio::Pipe;
     command.stderr = SandboxStdio::Pipe;
-    command.app_container_name = "ModrinthMinecraftSandbox".into();
-    command.app_container_description =
+    command.sandbox_name = "ModrinthMinecraftSandbox".into();
+    command.sandbox_description =
         "Sandbox for Minecraft instances created by modrinth-sandbox".into();
 
     let mut child = env
