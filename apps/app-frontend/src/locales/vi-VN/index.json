@@ -3563,29 +3563,8 @@
   "instance.server-modal.resource-pack": {
     "message": "Gói tài nguyên"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Tắt ghi đè này để chỉnh sửa dữ liệu đã đồng bộ."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Ngừng đồng bộ gói dữ liệu"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Giữ các gói dữ liệu của bản cài đặt này tách biệt khỏi các gói đã đồng bộ."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Đồng bộ gói dữ liệu đang bị tắt trong cài đặt ứng dụng."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Chỉnh sửa gói đã đồng bộ"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Tắt ghi đè này để chỉnh sửa các gói đã đồng bộ. Các gói độc lập có thể được quản lý trong thẻ Nội dung."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Ngừng đồng bộ gói tài nguyên"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Giữ các gói tài nguyên của bản cài đặt này tách biệt khỏi các gói đã đồng bộ."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Đồng bộ gói tài nguyên đang bị tắt trong cài đặt ứng dụng."
@@ -3743,29 +3722,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Chia sẻ"
   },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Ngừng đồng bộ lịch sử lệnh"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Đồng bộ lịch sử lệnh đang bị tắt trong cài đặt ứng dụng."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Giữ lịch sử lệnh của bản cài đặt này tách biệt khỏi lịch sử lệnh đã đồng bộ."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Ngừng đồng bộ thanh vật phẩm Sáng tạo đã lưu"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Đồng bộ thanh vật phẩm Sáng tạo đã lưu đang bị tắt trong cài đặt ứng dụng."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Giữ các thanh vật phẩm Sáng tạo đã lưu của bản cài đặt này tách biệt khỏi các thanh đã đồng bộ."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Ngừng đồng bộ cài đặt trò chơi"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Giữ tệp options.txt của bản cài đặt này tách biệt khỏi bản đã đồng bộ."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Đồng bộ cài đặt trò chơi đang bị tắt trong cài đặt ứng dụng."
@@ -3785,14 +3746,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Dùng bản đã đồng bộ"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Ngừng đồng bộ máy chủ nhiều người chơi"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Đồng bộ máy chủ nhiều người chơi đang bị tắt trong cài đặt ứng dụng."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Giữ danh sách máy chủ nhiều người chơi của bản cài đặt này tách biệt khỏi danh sách đã đồng bộ."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Toàn màn hình"

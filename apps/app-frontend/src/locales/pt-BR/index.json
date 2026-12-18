@@ -4034,29 +4034,8 @@
   "instance.settings.source.using-custom": {
     "message": "Usando configurações personalizadas para esta instância"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Desligar sobreposição para editar dados sincronizados"
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Dessincronizar pacotes de dados"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Mantém os pacotes de dados dessa instância separados dos pacotes sincronizados."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Pacotes de dados sincronizados estão desligados nas configurações do aplicativo."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Editar pacotes sincronizados"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Desative esta opção para editar pacotes sincronizados. Pacotes independentes podem ser gerenciados na guia de conteúdo."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Dessincronizar pacotes de recursos"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Mantenha os pacotes de recursos desta instância separados dos pacotes sincronizados."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Sincronização de pacotes de recursos estão desligados nas configurações do aplicativo."
@@ -4253,32 +4232,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Compartilhamento"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "Configurações do aplicativo"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Dessincronizar histórico de comando"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Sincronização de histórico de comando está desligado nas configurações do aplicativo."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Mantenha o histórico de comandos desta instância separado do histórico de comandos sincronizado."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Dessincronizar barras de atalho do criativo salvas"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "A sincronização da barra de atalhos do criativo salva está desativada nas configurações do aplicativo."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Mantenha as barras de atalhos do criativo salvas desta instância separadas das barras de atalhos sincronizadas."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Dessincronizar configurações de jogo"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Mantenha o arquivo options.txt desta instância separado da cópia sincronizada."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "A sincronização das configurações do jogo está desativada nas configurações do aplicativo."
@@ -4301,17 +4259,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Usar sincronizado"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Dessincronizar servidores multijogador"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "A sincronização do servidor multijogador está desligada nas configurações do app."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Mantém os servidores multijogador dessa instância separados dos servidores sincronizados."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Habilite uma opção para parar a sincronização para esta instância."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronização"

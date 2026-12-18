@@ -4031,29 +4031,8 @@
   "instance.settings.source.using-custom": {
     "message": "I valori sono personalizzati per l'istanza."
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Disattiva la sovrascrittura per modificare i dati sincronizzati."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Desincronizza i pacchetti di dati"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Tieni i pacchetti di dati di questa istanza separate dalle altre."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "La sincronizzazione dei pacchetti di dati è disabilitata nell'app."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Modifica i pacchetti sincronizzati"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Disattiva la sovrascrittura per modificare i pacchetti sincronizzati. I pacchetti indipendenti possono essere gestiti nella scheda Contenuti."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Desincronizza i pacchetti di risorse"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Tieni i pacchetti di risorse di questa istanza separate dalle altre."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "La sincronizzazione dei pacchetti di risorse è disabilitata nell'app."
@@ -4250,32 +4229,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Condivisione"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "Impostazioni"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Desincronizza la cronologia comandi"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "La sincronizzazione della cronologia comandi è disabilitata nell'app."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Tieni la cronologia comandi di questa istanza separata dalle altre."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Desincronizza le barre rapide salvate"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "La sincronizzazione delle barre rapide è disabilitata nell'app."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Tieni le barre rapide di questa istanza separata dalle altre."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Desincronizza le impostazioni di gioco"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Tieni il file options.txt dell'istanza separato dalla copia sincronizzata."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "La sincronizzazione delle impostazioni di gioco è disabilitata nell'app."
@@ -4298,17 +4256,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Usa sincronizzate"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Desincronizza i server multigiocatore"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "La sincronizzazione dei server multigiocatore è disabilitata nell'app."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Tieni i server multigiocatore di questa istanza separate dalle altre."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Interrompi la sincronizzazione delle impostazioni di questa istanza."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronizzazione"

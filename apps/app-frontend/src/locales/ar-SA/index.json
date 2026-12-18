@@ -3482,29 +3482,8 @@
   "instance.settings.sidebar.label.instance": {
     "message": "النسخة"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "إيقاف تشغيل هذا التجاوز لتعديل البيانات المتزامنة."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "مزامنة حزم البيانات"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "ابق حزم البيانات هذه منفصلة عن الحزم المزامنة."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "تم إيقاف مزامنة حزمة البيانات في إعدادات التطبيق."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "تعديل الحزم المتزامنة"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "إيقاف تشغيل هذا التجاوز لتعديل الحزم المتزامنة. يمكن إدارة الحزم المستقلة في علامة التبويب المحتوى."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "إلغاء مزامنة حزم الموارد"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "ابق حزم الموارد هذه منفصلة عن الحزم المزامنة."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "تم إيقاف مزامنة حزمة الموارد في إعدادات التطبيق."
@@ -3668,23 +3647,11 @@
   "instance.settings.tabs.sharing": {
     "message": "مشاركة"
   },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "إلغاء مزامنة سجل الأوامر"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "تم إيقاف مزامنة سجل الأوامر في إعدادات التطبيق."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "ابق سجل الأوامر لهذه النسخة منفصل عن سجل الأوامر المزامنة."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "إلغاء مزامنة أشرطة الاتصال الإبداعية المحفوظة"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "تم إيقاف مزامنة أشرطة الوصول السريع الإبداعية المحفوظة في إعدادات التطبيق."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "إبقاء أشرطة الوصول السريع الإبداعية المحفوظة لهذه النسخة منفصلة عن الأشرطة المزامنة."
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "النسخة التي سيتم استبدالها سيتم النسخ الاحتياطي قبل أي تغيير."
@@ -3701,14 +3668,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "استخدم المزامنة"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "إلغاء مزامنة خوادم متعددة اللاعبين"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "تم إيقاف مزامنة خادم متعدد اللاعبين في إعدادات التطبيق."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "احتفظ بخوادم اللعب الجماعي لهذه النسخة منفصلة عن الخوادم المتزامنة."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "ملء الشاشة"

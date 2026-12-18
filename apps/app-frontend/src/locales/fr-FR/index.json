@@ -4034,29 +4034,8 @@
   "instance.settings.source.using-custom": {
     "message": "Utilisation des paramètres personnalisés pour cette instance"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Désactivez cette option pour modifier les données synchronisées."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Désynchroniser les packs de données"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Garder les packs de données de cette instance séparés des packs synchronisés."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "La synchronisation des packs de données est désactivée dans les paramètres de l'application."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Modifier les packs synchronisés"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Désactivez cette option pour modifier les packs synchronisés. Les packs indépendants peuvent être gérés dans l'onglet « Contenu »."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Désynchroniser les packs de ressources"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Veillez à bien séparer les packs de ressources de cette instance des packs synchronisés."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "La synchronisation des packs de ressources est désactivée dans les paramètres de l'application."
@@ -4253,32 +4232,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Partage"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "Paramètres de l'application"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Désynchroniser l'historique des commandes"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "La synchronisation de l'historique des commandes est désactivée dans les paramètres de l'application."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Garder l'historique de commandes de cette instance séparé de l'historique de commandes synchronisé."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Désynchroniser les barres d'accès rapide enregistrées"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "La synchronisation des barres d'action est désactivée dans les paramètres de l'application."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Conserver les barres d’action de cette instance séparées des barres d’action synchronisées."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Désynchroniser les paramètres de jeu"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Conserver le fichier options.txt de cette instance séparé de la copie synchronisée."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "La synchronisation des paramètres du jeu est désactivée dans les paramètres de l'application."
@@ -4301,17 +4259,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Utiliser la synchronisation"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Désynchroniser les serveurs multijoueurs"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "La synchronisation des serveurs multijoueurs est désactivée dans les paramètres de l'application."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Conserver les serveurs multijoueurs de cette instance séparés des serveurs synchronisés."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Activer une exception pour conserver un paramètre synchronisé séparé pour cette instance."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronisation"

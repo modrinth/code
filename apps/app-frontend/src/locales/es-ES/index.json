@@ -4034,29 +4034,8 @@
   "instance.settings.source.using-custom": {
     "message": "Usando ajustes personalizados para esta instancia"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Desactivar este sobreescrito para editar los datos sincronizados."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Desincronizar data packs"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Mantenga los data packs de esta instancia separados de los sincronizados."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "La sincronización de data packs está desactivada en los ajustes de la aplicación."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Editar paquetes sincronizados"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Desactiva este sobreescrito para editar paquetes sincronizados. Los paquetes independientes se pueden administrar en la pestaña de contenido."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Desincronizar paquetes de recursos"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Mantenga los paquetes de recursos de esta instancia separados de los sincronizados."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "La sincronización de paquetes de recursos está desactivada en los ajustes de la aplicación."
@@ -4253,32 +4232,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Compartiendo"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "Ajustes de la aplicación"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Desincronizar historial de comandos"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "La sincronización del historial de comandos está desactivada en los ajustes de la aplicación."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "No sincronizar el historial de comandos de esta instancia."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Desincronizar las hotbars del creativo guardadas"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "La sincronización de hotbars del creativo está desactivada en los ajustes de la app."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "No sincronizar las hotbars del creativo de esta instancia."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Desincronizar ajustes del juego"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Mantenga esta instancia options.txt separada de la copia sincronizada."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "La sincronización de ajustes del juego está desactivado en los ajustes de la aplicación."
@@ -4301,17 +4259,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Usar sincronizados"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Desincronizar servidores multijugador"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "La sincronización del servidor multijugador está desactivada en los ajustes de la aplicación."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "No sincronizar los servers multiplayers de esta instancia."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Activa una anulación para dejar de sincronizar esta instancia."
   },
   "instance.settings.tabs.syncing": {
     "message": "Sincronizando"

@@ -3905,23 +3905,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Paylaşım"
   },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Komut geçmişinin senkronizasyonunu kaldır"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Komut geçmişi senkronizasyonu uygulama ayarlarında kapalıdır."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Bu örneğin komut geçmişini senkronize edilmiş komut geçmişinden ayrı tutun."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Kaydedilmiş yaratıcı mod hızlı erişim çubuklarının eşitlemesini kaldır"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Kaydedilmiş kreatif hızlı erişim çubuğu senkronizasyonu, uygulama ayarlarında kapalıdır."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Bu örneğe ait kaydedilmiş yaratıcı mod hızlı erişim çubuklarını, senkronize edilmiş hızlı erişim çubuklarından ayrı tutun."
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Değişiklik yapılmadan önce, yerini alacak olan sürümün yedeği alınacaktır."
@@ -3938,14 +3926,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Senkronize edileni kullan"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Senkronizeden çok oyunculu sunucuları çıkar"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Uygulama ayarlarında çok oyunculu sunucu senkronizasyonu kapalı."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Bu örneğin çok oyunculu sunucularını, senkronize edilmiş sunuculardan ayrı tutun."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Tam Ekran"

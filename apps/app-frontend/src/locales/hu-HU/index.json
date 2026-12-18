@@ -3716,29 +3716,8 @@
   "instance.settings.sidebar.label.instance": {
     "message": "Játékprofil"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Kapcsold ki ezt a felülírást hogy szerkeszthető legyen a szinkronizált adat."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Adatcsomagok szinkronizálásának megszüntetése"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Tartsd külön ennek a példánynak az adatcsomagjait a szinkronizált csomagoktól."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Az adatcsomagok szinkronizálása ki van kapcsolva a beállításokban."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Szinkronizált csomagok szerkesztése"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Kapcsold ki ezt a felülírást hogy szerkeszdhesd a szinkronizált csomagokat. Az egyedülálló csomagokat kezelheted ugyanúgy a \"Tartalmak\" lapon."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Erőforráscsomagok szinkronizálásának megszüntetése"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Tartsd külön ennek a példánynak az erőforráscsomagjait a szinkronizált csomagoktól."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Az erőforráscsomagok szinkronizálása ki van kapcsolva a beállításokban."
@@ -3902,29 +3881,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Megosztás"
   },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Parancselőzmények szinkronizálásának megszüntetése"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "A parancs-előzmények szinkronizálása ki van kapcsolva az alkalmazás beállításokban."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Tartsd külön ennek a példánynak a parancselőzményeit a szinkronizált parancselőzményektől."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Mentett kreatív gyorselérési sávok szinkronizálásának megszüntetése"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Az elmentett kreatív gyorselérési sávok szinkronizálása ki van kapcsolva az alkalmazás beállításokban."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Tartsd külön ennek a példánynak a mentett kreatív gyorselérési sávjait a szinkronizált gyorssávoktól."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Játékbeállítások szinkronizálásának megszüntetése"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Tartsd külön ennek a példánynak az options.txt fájlját a szinkronizált másolattól."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "A játékbeállítások szinkronizálása ki van kapcsolva a beállításokban."
@@ -3944,14 +3905,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Szinkronizált használata"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Többjátékos szerverek szinkronizálásának megszüntetése"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "A többjátékos szerverek szinkronizálása ki van kapcsolva az alkalmazás beállításokban."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Tartsd külön ennek a példánynak a többjátékos szervereit a szinkronizált szerverektől."
   },
   "instance.settings.tabs.syncing": {
     "message": "Szinkronizálás"

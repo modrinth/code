@@ -4034,29 +4034,8 @@
   "instance.settings.source.using-custom": {
     "message": "Verwendet eigene Einstellungen für diese Instanz"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Deaktiviere diese Überschreibung, um synchronisierte Daten zu bearbeiten."
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Datenpakete desynchronisieren"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Halte die Datenpakete dieser Instanz getrennt von den synchronisierten Paketen."
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Synchronisierung der Datenpakete ist in den Einstellungen der App deaktiviert."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Synchronisierte Pakete bearbeiten"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Deaktiviere diese Überschreibung, um synchronisierte Pakete zu bearbeiten. Unabhängige Pakete können auf dem Inhalte-Tab verwaltet werden."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Ressourcenpakete desynchronisieren"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Halte die Ressourcenpakete dieser Instanz getrennt von den synchronisierten Paketen."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Synchronisierung der Ressourcenpakete ist in den Einstellungen der App deaktiviert."
@@ -4253,32 +4232,11 @@
   "instance.settings.tabs.sharing": {
     "message": "Teilen"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "App-Einstellungen"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Befehlsverlauf desynchronisieren"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Synchronisierung des Befehlsverlaufs ist in den Einstellungen der App deaktiviert."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Den Befehlsverlauf dieser Instanz separat von dem synchronisierten Befehlsverlauf halten."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Gespeicherte Kreativ-Schnellzugriffleisten desynchronisieren"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Synchronisierung der gespeicherten Kreativ-Schnellzugriffleisten ist in den Einstellungen der App deaktiviert."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Halte die in dieser Instanz gespeicherten Kreativ-Schnellzugriffleisten getrennt von den synchronisierten Schnellzugriffleisten."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Spieleinstellungen desynchronisieren"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Halte die options.txt dieser Instanz getrennt von der synchronisierten Kopie."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Synchronisierung der Spieleinstellungen ist in den Einstellungen der App deaktiviert."
@@ -4301,17 +4259,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Synchronisierte verwenden"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Mehrspieler-Server desynchronisieren"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Synchronisierung der Mehrspieler-Server ist in den Einstellungen der App deaktiviert."
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Halte die Mehrspieler-Server dieser Instanz von den synchronisierten Servern getrennt."
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Aktiviere eine Überschreibung, um die Synchronisierung für diese Instanz zu beenden."
   },
   "instance.settings.tabs.syncing": {
     "message": "Synchronisierung"

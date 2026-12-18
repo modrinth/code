@@ -4034,29 +4034,8 @@
   "instance.settings.source.using-custom": {
     "message": "正在使用這個實例的自訂設定"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "關閉這項覆寫設定即可編輯已同步資料。"
-  },
-  "instance.settings.synced-options.data-packs": {
-    "message": "取消同步資料包"
-  },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "不要在這個實例同步資料包。"
-  },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "應用程式設定中已停用資料包的同步功能。"
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "編輯已同步內容"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "關閉這項覆寫設定即可編輯已同步內容。個別內容可在「內容」頁籤中管理。"
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "取消同步資源包"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "不要在這個實例同步資源包。"
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "應用程式設定中已停用資源包的同步功能。"
@@ -4253,32 +4232,11 @@
   "instance.settings.tabs.sharing": {
     "message": "共用"
   },
-  "instance.settings.tabs.synced-options.app-settings": {
-    "message": "應用程式設定"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "取消同步指令紀錄"
-  },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "應用程式設定中已停用指令紀錄的同步功能。"
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "不要在這個實例同步指令紀錄。"
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "取消同步已儲存的創造模式快捷欄"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "應用程式設定中已停用創造模式快捷欄的同步功能。"
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "不要在這個實例同步已儲存的創造模式快捷欄。"
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "取消同步遊戲設定"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "不要在這個實例同步 options.txt。"
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "應用程式設定中已停用遊戲設定的同步功能。"
@@ -4301,17 +4259,8 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "使用同步的版本"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "取消同步多人遊戲伺服器"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "應用程式設定中已停用多人遊戲伺服器的同步功能。"
-  },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "不要在這個實例同步多人遊戲伺服器。"
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "在這個實例單獨設定下列選項。"
   },
   "instance.settings.tabs.syncing": {
     "message": "同步"
