@@ -20,6 +20,7 @@ defineProps<{
 	showEnabledFor: boolean
 	showVersion: boolean
 	showActions: boolean
+	dragHandle?: boolean
 	enabledForLabel: string
 	enabledForDescription: string
 }>()
@@ -48,6 +49,16 @@ defineExpose({ element })
 		]"
 	>
 		<div role="row" class="flex min-w-0 items-center gap-4" :class="{ 'col-span-full': stacked }">
+			<Transition
+				enter-active-class="transition-[max-width,margin] duration-200 ease-in-out"
+				enter-from-class="max-w-0 -mr-4"
+				enter-to-class="max-w-5"
+				leave-active-class="transition-[max-width,margin] duration-200 ease-in-out"
+				leave-from-class="max-w-5"
+				leave-to-class="max-w-0 -mr-4"
+			>
+				<span v-if="dragHandle" aria-hidden="true" class="size-5 shrink-0" />
+			</Transition>
 			<Checkbox
 				v-if="selection"
 				:model-value="allSelected"
