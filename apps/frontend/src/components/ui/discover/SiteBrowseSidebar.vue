@@ -100,7 +100,7 @@ function onFiltersModalHide() {
 <template>
 	<div
 		ref="column"
-		class="hidden flex-col lg:sticky lg:-my-3 lg:-ml-3 lg:mr-[calc(-0.75rem-var(--browse-sidebar-gutter,0px))] lg:p-3 lg:top-[calc(var(--browse-sidebar-top,0px)+0.25rem)] lg:flex lg:max-h-[calc(100vh-var(--browse-sidebar-top,0px)-0.5rem)] lg:overflow-y-auto lg:[scrollbar-gutter:stable]"
+		class="hidden flex-col lg:sticky lg:-my-3 lg:-ml-3 lg:mr-[calc((-1.5rem-var(--browse-sidebar-gutter,0px))/2)] lg:p-3 lg:pr-[calc((1.5rem-var(--browse-sidebar-gutter,0px))/2)] lg:top-[calc(var(--browse-sidebar-top,0px)+0.25rem)] lg:flex lg:max-h-[calc(100vh-var(--browse-sidebar-top,0px)-0.5rem)] lg:overflow-y-auto lg:[scrollbar-gutter:stable]"
 		:style="{
 			maxHeight: columnMaxHeight === undefined ? undefined : `${columnMaxHeight}px`,
 			'--browse-sidebar-gutter': `${scrollbarGutter}px`,
@@ -108,14 +108,14 @@ function onFiltersModalHide() {
 	>
 		<div
 			aria-hidden="true"
-			class="pointer-events-none sticky -top-3 z-10 -mx-3 -mb-6 h-6 shrink-0 bg-gradient-to-b from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
+			class="pointer-events-none sticky -top-3 z-10 -ml-3 -mr-[calc((1.5rem-var(--browse-sidebar-gutter,0px))/2)] -mb-6 h-6 shrink-0 bg-gradient-to-b from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
 			:class="arrivedState.top ? 'opacity-0' : 'opacity-100'"
 		/>
 		<slot name="prepend" />
 		<BrowseSidebar ref="filtersList" :locked-by="lockedBy" variant="cards" />
 		<div
 			aria-hidden="true"
-			class="pointer-events-none sticky -bottom-3 -mx-3 -mt-6 h-6 shrink-0 bg-gradient-to-t from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
+			class="pointer-events-none sticky -bottom-3 -ml-3 -mr-[calc((1.5rem-var(--browse-sidebar-gutter,0px))/2)] -mt-6 h-6 shrink-0 bg-gradient-to-t from-surface-1 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
 			:class="arrivedState.bottom ? 'opacity-0' : 'opacity-100'"
 		/>
 	</div>
