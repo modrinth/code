@@ -132,10 +132,12 @@
 			);
 	}
 	.new-page.sidebar.alt-layout {
-		grid-template: 'header header' auto 'sidebar content' auto 'dummy content' 1fr / var(
+		grid-template:
+			'header header' auto 'sidebar content' auto 'dummy content' 1fr / var(
 				--page-sidebar-width,
 				18.75rem
-			) 1fr;
+			)
+			1fr;
 	}
 	.new-page .normal-page__sidebar {
 		min-width: var(--page-sidebar-width, 18.75rem);

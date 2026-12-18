@@ -787,9 +787,7 @@ export function useSearch(
 						value: 'file_types:any',
 						matches_sub_options: true,
 						sub_options: ADDITIONAL_FILE_TYPES.filter((fileType) =>
-							fileType.projectTypes.some((projectType) =>
-								projectTypes.value.includes(projectType),
-							),
+							fileType.projectTypes.some((projectType) => projectTypes.value.includes(projectType)),
 						).map((fileType) => ({
 							id: fileType.id,
 							formatted_name: formatMessage(fileTypeMessages[fileType.id]),

@@ -357,8 +357,7 @@ window.addEventListener('online', () => {
 })
 
 const showAd = computed(
-	() =>
-		sidebarVisible.value && !hasPlus.value && credentials.value !== undefined && !offline.value,
+	() => sidebarVisible.value && !hasPlus.value && credentials.value !== undefined && !offline.value,
 )
 const adConsentAvailable = computed(() => credentials.value !== undefined && !hasPlus.value)
 providePageContext({
