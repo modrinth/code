@@ -32,10 +32,9 @@ import VirtualSkinSectionList from '@/components/ui/skin/VirtualSkinSectionList.
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
 import { injectMinecraftAccounts } from '@/features/minecraft-accounts/context'
-import { trackEvent } from '@/helpers/analytics'
+import { deleteLegacySkinPreviewStorage } from '@/features/skins/legacy-preview-storage'
 import { check_reachable, get_default_user, login as login_flow, users } from '@/helpers/auth'
 import { listenNativeDragDrop, type NativeDragDropEvent } from '@/helpers/native-drag-drop'
-import { cleanupUnusedPreviews } from '@/helpers/rendering/skin-previews'
 import type { Cape, Skin, SkinTextureUrl } from '@/helpers/skins.ts'
 import {
 	equip_skin,
@@ -53,6 +52,7 @@ import {
 	set_custom_skin_order,
 } from '@/helpers/skins.ts'
 import { hasPride26Badge } from '@/helpers/user-campaigns.ts'
+import { getSkinEars } from '@/platform/app-lib/skins/commands'
 import { useRootBreadcrumb } from '@/shared/breadcrumbs'
 import { appMessages } from '@/utils/app-messages'
 
@@ -418,9 +418,6 @@ async function loadSkins() {
 			shouldPreserveKnownEquippedSkin && locallyKnownEquippedSkin
 				? mergeEquippedSkin(loadedSkins, locallyKnownEquippedSkin)
 				: loadedSkins
-		void cleanupUnusedPreviews(skins.value).catch((error) =>
-			console.warn('Could not clean skin previews', error),
-		)
 		selectedSkin.value = skins.value.find((s) => s.is_equipped) ?? null
 		originalSelectedSkin.value = selectedSkin.value
 	} catch (error) {
@@ -572,10 +569,6 @@ function removeLocalSkin(deletedSkin: Skin) {
 	if (originalSelectedSkin.value && skinsMatch(originalSelectedSkin.value, deletedSkin)) {
 		originalSelectedSkin.value = nextSkins.find((skin) => skin.is_equipped) ?? null
 	}
-
-	void cleanupUnusedPreviews(skins.value).catch((error) =>
-		console.warn('Could not clean skin previews', error),
-	)
 }
 
 function setLocallyEquippedSkin(skinToApply: Skin) {
@@ -655,10 +648,6 @@ function updateLocalSkin(savedSkin: Skin, applied: boolean, previousSkin?: Skin)
 			originalSelectedSkin.value = locallySavedSkin
 		}
 	}
-
-	void cleanupUnusedPreviews(skins.value).catch((error) =>
-		console.warn('Could not clean skin previews', error),
-	)
 }
 
 async function reorderSavedSkins(orderedSkins: Skin[]) {
@@ -674,18 +663,12 @@ async function reorderSavedSkins(orderedSkins: Skin[]) {
 	const nextSavedSkins = [...orderedSkins, ...remainingSavedSkins]
 
 	skins.value = [...nextSavedSkins, ...defaultSkins]
-	void cleanupUnusedPreviews(skins.value).catch((error) =>
-		console.warn('Could not clean skin previews', error),
-	)
 
 	try {
 		const persistedSavedSkins = await preserveExternalSkins(nextSavedSkins)
 
 		if (persistedSavedSkins.some((skin, index) => skin !== nextSavedSkins[index])) {
 			skins.value = [...persistedSavedSkins, ...defaultSkins]
-			void cleanupUnusedPreviews(skins.value).catch((error) =>
-				console.warn('Could not clean skin previews', error),
-			)
 		}
 
 		await set_custom_skin_order(
@@ -697,9 +680,6 @@ async function reorderSavedSkins(orderedSkins: Skin[]) {
 		skins.value = previousSkins
 		selectedSkin.value = previousSelectedSkin
 		originalSelectedSkin.value = previousOriginalSelectedSkin
-		void cleanupUnusedPreviews(skins.value).catch((error) =>
-			console.warn('Could not clean skin previews', error),
-		)
 		addNotification({
 			type: 'error',
 			title: formatMessage(messages.reorderSkinErrorTitle),
@@ -845,7 +825,6 @@ async function login() {
 		await minecraftAccounts.value.refreshValues()
 	}
 
-	trackEvent('AccountLogIn')
 	minecraftAccounts.value?.setLoginDisabled(false)
 }
 
@@ -1032,6 +1011,7 @@ onMounted(() => {
 	window.addEventListener('online', onOnline)
 	userCheckInterval = window.setInterval(checkUserChanges, 250)
 	void setupAddSkinDragDropListener()
+	deleteLegacySkinPreviewStorage()
 })
 
 onUnmounted(() => {
@@ -1118,6 +1098,7 @@ await loadSkins()
 					:cape-src="capeTexture"
 					:texture-src="skinTexture || ''"
 					:ears-texture-src="selectedSkin?.texture"
+					:ears-loader="getSkinEars"
 					:variant="skinVariant"
 					:nametag="skinNametag"
 					:initial-rotation="Math.PI / 8"
@@ -1126,7 +1107,7 @@ await loadSkins()
 				>
 					<template v-if="hasPendingSkinChange" #nametag-badge>
 						<div
-							class="flex items-center justify-center gap-1.5 rounded-full border border-solid border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue"
+							class="flex items-center justify-center gap-1.5 rounded-full border border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue"
 						>
 							<EyeIcon class="size-5 shrink-0" />
 							{{ formatMessage(messages.previewingBadge) }}
@@ -1202,7 +1183,7 @@ await loadSkins()
 									<img
 										:src="EarsModIcon"
 										alt=""
-										class="size-10 shrink-0 rounded-[7px] border border-solid border-surface-5 object-cover"
+										class="size-10 shrink-0 rounded-[7px] border border-surface-5 object-cover"
 									/>
 									<p
 										class="ears-feature-description m-0 min-w-0 flex-1 text-sm font-medium leading-5 text-primary"
@@ -1287,7 +1268,7 @@ await loadSkins()
 
 	<div v-if="!currentUser" class="sticky w-full bottom-0 z-20 p-4 pt-0">
 		<div
-			class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[20px] border border-solid border-surface-5 bg-surface-3 p-4"
+			class="card-surface mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[20px] border-surface-5 p-4"
 		>
 			<div class="flex min-w-0 grow items-start gap-3">
 				<InfoIcon class="size-6 shrink-0 text-blue" />
@@ -1315,7 +1296,7 @@ await loadSkins()
 	</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .skin-preview-subtitle {
 	container-type: inline-size;
 }

@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "Kinopya"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopyahin ang detalye"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Ibasura"
   },
@@ -610,9 +607,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Hindi makaka-duplicate habang nag-i-install."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "I-duplicate ang instansiya"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Lilikhaan ng kopya ang instansiyang ito, kasama ang mga mundo, kumpigurasyon, mod, at iba pa."

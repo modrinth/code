@@ -28,9 +28,11 @@
 							<PageHeaderMetadata>
 								<PageHeaderMetadataItem>
 									{{
-										formatMessage(messages.editingProject, {
-											projectType: projectTypeDisplay.toLowerCase(),
-										})
+										project.project_type === 'project' && !isServerProject
+											? formatMessage(messages.editingGenericProject)
+											: formatMessage(messages.editingProject, {
+													projectType: projectTypeDisplay.toLowerCase(),
+												})
 									}}
 								</PageHeaderMetadataItem>
 								<PageHeaderMetadataItem>
@@ -78,15 +80,15 @@
 			>
 				<div>
 					<div
-						class="animation-ring-3 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight opacity-40"
+						class="animation-ring-3 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight opacity-40"
 					></div>
 
 					<div
-						class="animation-ring-2 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight opacity-60"
+						class="animation-ring-2 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight opacity-60"
 					></div>
 
 					<div
-						class="animation-ring-1 flex items-center justify-center rounded-full border-4 border-solid border-brand bg-brand-highlight"
+						class="animation-ring-1 flex items-center justify-center rounded-full border-4 border-brand bg-brand-highlight"
 					>
 						<DownloadIcon class="h-20 w-20 text-contrast" />
 					</div>
@@ -104,7 +106,7 @@
 			<div
 				v-if="projectInstallContext && !isSettings"
 				ref="stickyInstallHeaderRef"
-				class="sticky top-0 z-20 mx-auto max-w-[80rem] border-0 border-solid border-divider bg-surface-1 px-6 pt-4"
+				class="sticky top-0 z-20 mx-auto max-w-[80rem] border-0 border-divider bg-surface-1 px-6 pt-4"
 				:class="[isInstallHeaderStuck ? 'border-t' : '']"
 			>
 				<BrowseInstallHeader
@@ -135,6 +137,7 @@
 							:project-v3="projectV3"
 							:versions="versions ?? undefined"
 							:current-member="currentMember"
+							:can-bypass-validation="isStaff(auth.user)"
 							:collapsed="collapsedChecklist"
 							:route-name="route.name"
 							:tags="tags"
@@ -149,7 +152,7 @@
 						v-if="projectV3Loaded"
 						:project="project"
 						:project-v3="projectV3"
-						:show-status-badge="!!currentMember || projectV3.status !== 'approved'"
+						:status-badge="projectStatusBadge"
 						@category="(category) => router.push(`${projectSearchUrl}?f=categories:${category}`)"
 					>
 						<template #actions>
@@ -475,6 +478,13 @@
 				</div>
 
 				<div class="normal-page__sidebar">
+					<GameAwardsNomineeCard
+						v-if="gameAwardsNominee"
+						v-bind="gameAwardsNominee"
+						:dismissed="flags.hideGameAwardsVotingDetails"
+						:class="isProjectDescriptionPage ? 'max-lg:hidden' : undefined"
+						@dismiss="dismissGameAwardsVotingDetails"
+					/>
 					<ProjectSidebarServerInfo
 						v-if="isServerProject"
 						:loading="!serverDataLoaded"
@@ -485,7 +495,7 @@
 						:supported-versions="serverSupportedVersions"
 						:loaders="serverModpackLoaders"
 						:status-online="projectV3?.minecraft_java_server?.ping?.data != null"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<ProjectSidebarCompatibility
 						v-if="
@@ -494,23 +504,23 @@
 						:project="project"
 						:tags="tags"
 						:project-v3="projectV3"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 					<AdPlaceholder v-if="!auth.user && tags.approvedStatuses.includes(projectV3.status)" />
 					<ProjectSidebarLinks
 						:project="project"
 						:project-v3="projectV3"
 						:link-target="$external()"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
-					<ProjectSidebarTags :project="project" class="card flex-card" />
+					<ProjectSidebarTags :project="project" class="card flex flex-col gap-3 shadow-card" />
 					<ProjectSidebarCreators
 						:organization="organization"
 						:members="members"
 						:loading="creatorsLoading"
 						:org-link="(slug) => `/organization/${slug}`"
 						:user-link="(username) => `/user/${username}`"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					>
 						<template v-if="showCreatorStats" #organization-details>
 							<ProjectStatusStats
@@ -532,12 +542,19 @@
 						:link-target="$external()"
 						:hide-license="isServerProject"
 						:show-followers="isServerProject"
-						class="card flex-card"
+						class="card flex flex-col gap-3 shadow-card"
 					/>
 				</div>
 
 				<div class="normal-page__content">
 					<NavTabs :links="navLinks" replace page-nav />
+					<GameAwardsNomineeCard
+						v-if="gameAwardsNominee && isProjectDescriptionPage"
+						v-bind="gameAwardsNominee"
+						:dismissed="flags.hideGameAwardsVotingDetails"
+						class="lg:hidden"
+						@dismiss="dismissGameAwardsVotingDetails"
+					/>
 					<NuxtPage @on-download="triggerDownloadAnimation" @delete-version="deleteVersion" />
 				</div>
 			</div>
@@ -550,6 +567,7 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	ChartIcon,
 	ClipboardCopyIcon,
@@ -581,7 +599,9 @@ import {
 	defineMessages,
 	formatDependencyProjectFilterOption,
 	formatProjectTypeSentence,
+	GameAwardsNomineeCard,
 	getActiveDisclosures,
+	getGameAwardsNominee,
 	IconButton,
 	injectModrinthClient,
 	injectNotificationManager,
@@ -936,6 +956,10 @@ const messages = defineMessages({
 		id: 'project.settings.editing-project',
 		defaultMessage: 'Editing {projectType} project',
 	},
+	editingGenericProject: {
+		id: 'project.settings.editing-generic-project',
+		defaultMessage: 'Editing project',
+	},
 })
 
 const modalCollection = useTemplateRef('modal_collection')
@@ -1027,6 +1051,14 @@ const project = computed(() => {
 		),
 	}
 })
+
+const gameAwardsNominee = computed(() => getGameAwardsNominee(project.value))
+const isProjectDescriptionPage = computed(() => route.name === 'type-project')
+
+function dismissGameAwardsVotingDetails() {
+	flags.value.hideGameAwardsVotingDetails = true
+	saveFeatureFlags()
+}
 
 const routeProjectType = computed(() =>
 	Array.isArray(route.params.type) ? route.params.type[0] : route.params.type,
@@ -1390,11 +1422,7 @@ function mergeV3ProjectPatch(old, data) {
 }
 
 function addProjectMutationErrorNotification(error) {
-	const description =
-		error?.v1Error?.description ??
-		error?.responseData?.description ??
-		error?.data?.description ??
-		error?.message
+	const description = getApiErrorMessage(error)
 	const response = error?.responseData ?? error?.data ?? error?.v1Error
 	const isProjectValidationError =
 		Array.isArray(response?.details?.nags) || description === PROJECT_REVIEW_VALIDATION_ERROR
@@ -1748,6 +1776,30 @@ const currentMember = computed(() => {
 	return val
 })
 
+const projectStatusBadge = computed(() => {
+	const project = projectV3.value
+	if (!project) return
+	if (!project.in_review) {
+		return currentMember.value || project.status !== 'approved' ? project.status : undefined
+	}
+
+	const user = auth.value.user
+	if (
+		user &&
+		(isStaff(user) ||
+			[...allMembers.value, ...(organization.value?.members ?? [])].some(
+				(member) => member.accepted && member.user.id === user.id,
+			))
+	) {
+		return 'processing'
+	}
+
+	if (project.review_outcome === 'approved') {
+		return project.visibility === 'public' ? undefined : project.visibility
+	}
+	return project.review_outcome === 'never_reviewed' ? 'draft' : project.review_outcome
+})
+
 const {
 	data: projectValidationResponse,
 	isFetching: projectValidationLoading,
@@ -1980,7 +2032,7 @@ async function checkModpackArchives() {
 	} catch (error) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: error?.data?.description ?? error?.message ?? String(error),
+			text: getApiErrorMessage(error),
 			type: 'error',
 		})
 	} finally {
@@ -2188,7 +2240,8 @@ watch(
 async function setProcessing() {
 	if (
 		patchStatusMutation.isPending.value ||
-		!canSubmitProjectForReview(projectValidation.value, reviewSubmissionLoading.value) ||
+		(!isStaff(auth.value.user) &&
+			!canSubmitProjectForReview(projectValidation.value, reviewSubmissionLoading.value)) ||
 		(isRejected(project.value) && !canResubmitProjectForReview(thread.value))
 	) {
 		return false
@@ -2196,9 +2249,9 @@ async function setProcessing() {
 	reviewSubmissionPending.value = true
 	startLoading()
 	try {
-		const validation = await refreshProjectValidation()
+		const validation = isStaff(auth.value.user) ? null : await refreshProjectValidation()
 		if (
-			!canSubmitProjectForReview(validation, false) ||
+			(!isStaff(auth.value.user) && !canSubmitProjectForReview(validation, false)) ||
 			(isRejected(project.value) && !canResubmitProjectForReview(thread.value))
 		) {
 			return false
@@ -2523,7 +2576,7 @@ provideProjectPageContext({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .settings-header {
 	display: flex;
 	flex-direction: row;
@@ -2624,7 +2677,7 @@ provideProjectPageContext({
 		width: fit-content;
 		height: fit-content;
 
-		> * {
+		& > * {
 			position: absolute;
 			scale: 1;
 			transition: all 0.2s ease-out;

@@ -3,8 +3,8 @@ use super::{
     DBUserId,
 };
 use crate::models::pats::Scopes;
+use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
-use eyre::{Result, WrapErr};
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
@@ -49,7 +49,7 @@ impl DBOAuthAccessToken {
         )
         .fetch_optional(exec)
         .await
-        .wrap_err("fetching oauth access token")?;
+        .context("fetching oauth access token")?;
 
         Ok(value.map(|r| DBOAuthAccessToken {
             id: DBOAuthAccessTokenId(r.id),
@@ -87,12 +87,31 @@ impl DBOAuthAccessToken {
         )
         .fetch_one(exec)
         .await
-        .wrap_err("inserting oauth access token")?;
+        .context("inserting oauth access token")?;
 
         let (created, expires) = (r.created, r.expires);
         let time_until_expiration = expires - created;
 
         Ok(time_until_expiration)
+    }
+
+    pub async fn remove_all_for_user(
+        user_id: DBUserId,
+        exec: impl crate::database::Executor<'_, Database = sqlx::Postgres>,
+    ) -> Result<u64> {
+        let result = sqlx::query!(
+            r#"
+            DELETE FROM oauth_access_tokens tokens
+            USING oauth_client_authorizations auths
+            WHERE tokens.authorization_id = auths.id AND auths.user_id = $1
+            "#,
+            user_id.0
+        )
+        .execute(exec)
+        .await
+        .context("revoking oauth access tokens for user")?;
+
+        Ok(result.rows_affected())
     }
 
     pub fn hash_token(token: &str) -> String {

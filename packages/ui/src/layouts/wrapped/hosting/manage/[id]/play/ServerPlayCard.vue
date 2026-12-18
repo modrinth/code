@@ -1,7 +1,5 @@
 <template>
-	<section
-		class="flex flex-col gap-4 rounded-[20px] border border-solid border-surface-4 bg-surface-3 p-5"
-	>
+	<section class="card-surface flex flex-col gap-4 rounded-[20px] p-5">
 		<div class="flex flex-col gap-8 md:flex-row md:items-center">
 			<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 				<h2 class="m-0 text-xl font-semibold text-contrast">

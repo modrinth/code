@@ -18,9 +18,9 @@
 				<div
 					v-for="i in 2"
 					:key="`authorization-skeleton-${i}`"
-					class="overflow-hidden rounded-2xl border border-solid border-surface-4 bg-surface-3"
+					class="card-surface overflow-hidden"
 				>
-					<div class="flex items-center gap-3 border-0 border-b border-solid border-surface-4 p-4">
+					<div class="flex items-center gap-3 border-0 border-b border-surface-4 p-4">
 						<div class="size-12 shrink-0 animate-pulse rounded-xl bg-surface-4" />
 						<div class="flex flex-1 flex-col gap-2">
 							<div class="h-4 w-36 animate-pulse rounded-lg bg-surface-4" />
@@ -58,6 +58,7 @@
 	</div>
 </template>
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	commonMessages,
 	commonSettingsMessages,
@@ -199,7 +200,7 @@ async function revokeApp(id) {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}

@@ -40,6 +40,8 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             install_job_cancel,
             install_job_dismiss,
             install_job_support_details,
+            install_job_support_paste_url,
+            install_job_set_support_paste_url,
         ])
         .build()
 }
@@ -226,11 +228,37 @@ pub async fn install_import_instance(
     .await?)
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallDuplicateInstanceIcon {
+    pub path: Option<String>,
+    pub config: Option<theseus::data::IconConfig>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallDuplicateInstanceRequest {
+    pub source_instance_id: String,
+    pub name: Option<String>,
+    #[serde(default)]
+    pub icon: Option<InstallDuplicateInstanceIcon>,
+}
+
 #[tauri::command]
 pub async fn install_duplicate_instance(
-    source_instance_id: String,
+    request: InstallDuplicateInstanceRequest,
 ) -> Result<InstallJobSnapshot> {
-    Ok(theseus::install::duplicate_instance(source_instance_id).await?)
+    Ok(theseus::install::duplicate_instance(
+        request.source_instance_id,
+        request.name,
+        request
+            .icon
+            .map(|icon| theseus::install::InstallInstanceIcon {
+                path: icon.path,
+                config: icon.config,
+            }),
+    )
+    .await?)
 }
 
 #[tauri::command]
@@ -293,6 +321,29 @@ pub async fn install_job_dismiss(job_id: Uuid) -> Result<()> {
 }
 
 #[tauri::command]
-pub async fn install_job_support_details(job_id: Uuid) -> Result<String> {
+pub async fn install_job_support_details(
+    job_id: Uuid,
+) -> Result<theseus::install::InstallJobSupportDetails> {
     Ok(theseus::install::job_support_details(job_id).await?)
+}
+
+#[tauri::command]
+pub async fn install_job_support_paste_url(
+    job_id: Uuid,
+) -> Result<Option<String>> {
+    Ok(theseus::install::job_support_paste_url(job_id).await?)
+}
+
+#[tauri::command]
+pub async fn install_job_set_support_paste_url(
+    job_id: Uuid,
+    url: String,
+    finished_modified: i64,
+) -> Result<()> {
+    Ok(theseus::install::set_job_support_paste_url(
+        job_id,
+        url,
+        finished_modified,
+    )
+    .await?)
 }

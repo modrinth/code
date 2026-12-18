@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "تم النسخ"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "نسخ التفاصيل"
-  },
   "app.action-bar.install.dismiss": {
     "message": "تجاهل"
   },
@@ -500,9 +497,6 @@
   "app.home.jump-back-in.title": {
     "message": "ابدأ اللعب"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "عرض النسخة"
-  },
   "app.hosting.update-required.description": {
     "message": "يجب عليك التحديث لاستخدام Modrinth Hosting بواسطة تطبيق Modrinth"
   },
@@ -569,17 +563,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "تشغيل معالجات التحميل"
   },
-  "app.instance.action.add-content": {
-    "message": "إضافة محتوى"
-  },
-  "app.instance.action.copy-path": {
-    "message": "نسخ مسار"
-  },
   "app.instance.action.edit": {
     "message": "تعديل"
-  },
-  "app.instance.action.open-folder": {
-    "message": "فتح المجلد"
   },
   "app.instance.action.play": {
     "message": "تشغيل"
@@ -968,9 +953,6 @@
   "app.library.actions.label": {
     "message": "إجراءات المكتبة"
   },
-  "app.library.context-menu.create-instance": {
-    "message": "نسخة جديدة"
-  },
   "app.library.filter.add": {
     "message": "أضف فلتر"
   },
@@ -1109,9 +1091,6 @@
   "app.library.group.unknown": {
     "message": "مجموعة مجهولة"
   },
-  "app.library.instance.action.add-content": {
-    "message": "إضافة محتوى"
-  },
   "app.library.instance.action.add-to-favorites": {
     "message": "إضافة إلى المفضلة"
   },
@@ -1120,9 +1099,6 @@
   },
   "app.library.instance.action.delete": {
     "message": "حذف"
-  },
-  "app.library.instance.action.duplicate": {
-    "message": "نسخة النسخة"
   },
   "app.library.instance.action.open-folder": {
     "message": "فتح المجلد"
@@ -1138,9 +1114,6 @@
   },
   "app.library.instance.action.stop": {
     "message": "إيقاف"
-  },
-  "app.library.instance.action.view-instance": {
-    "message": "عرض النسخة"
   },
   "app.library.instance.actions.label": {
     "message": "إجراءات النسخة"
@@ -1343,9 +1316,6 @@
   "app.modal.update-to-play.update-required": {
     "message": "يلزم التحديث"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "يتطلب تحديث للعب {name}. يُرجى التحديث إلى أحدث إصدار لتشغيل اللعبة."
-  },
   "app.nav.add-account": {
     "message": "إضافة حساب"
   },
@@ -1457,14 +1427,8 @@
   "app.quick-instance-switcher.drag-tooltip": {
     "message": "اسحب لتغيير حجم"
   },
-  "app.quick-instance-switcher.instance-locked": {
-    "message": "تم قفل هذه النسخة"
-  },
   "app.quick-instance-switcher.title": {
     "message": "النسخ الحديثة"
-  },
-  "app.quick-instance-switcher.view-instance": {
-    "message": "عرض النسخة"
   },
   "app.restarting": {
     "message": "إعادة التشغيل..."
@@ -2732,17 +2696,8 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
   },
-  "app.settings.privacy.telemetry.description": {
-    "message": "يجمع Modrinth بيانات تحليلات واستخدام مجهولة الهوية لتحسين تجربة المستخدم وتخصيص تجربتك. عند تعطيل هذا الخيار، فإنك تلغي الاشتراك ولن يتم جمع بياناتك بعد الآن."
-  },
   "app.settings.privacy.telemetry.title": {
     "message": "بيانات قياس الاستخدام"
-  },
-  "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "إظهار إجراء \"نسخ التفاصيل\" أثناء إدراج التثبيت في قائمة الانتظار أو تشغيله. يكون متاحاً دائماً للتثبيتات الفاشلة أو المقاطعة."
-  },
-  "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "إظهار تفاصيل النسخة دائماً"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "قد يتم تحميل التطبيق بشكل أبطأ حتى يتم إعادة بناء التخزين المؤقت."
@@ -2761,9 +2716,6 @@
   },
   "app.settings.resource-management.app-database-backups.title": {
     "message": "النسخ الاحتياطية لقاعدة بيانات التطبيق"
-  },
-  "app.settings.resource-management.app-directory.description": {
-    "message": "المكان الذي يخزن فيه تطبيق Modrinth النسخ والملفات الأخرى. تسري التغييرات بعد إعادة تشغيل التطبيق."
   },
   "app.settings.resource-management.app-directory.title": {
     "message": "مجلد التطبيق"
@@ -2924,9 +2876,6 @@
   "app.settings.synced-options.game-settings.button": {
     "message": "تعديل إعدادات اللعبة"
   },
-  "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "قمنا بتحميل أحدث الإعدادات. تحقق من التغييرات الخاصة بك، ثم حفظ مرة أخرى."
-  },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "تم تغيير هذه الإعدادات في مكان آخر"
   },
@@ -2963,9 +2912,6 @@
   "app.settings.synced-options.game-settings.retry": {
     "message": "أعد المحاولة"
   },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "حفظ الإعدادات"
-  },
   "app.settings.synced-options.game-settings.search": {
     "message": "إعدادات البحث..."
   },
@@ -2983,9 +2929,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "إعدادات اللعبة"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "لديك تغييرات غير محفوظة."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "إيقاف المزامنة {setting} عبر الحالات"
@@ -3614,9 +3557,6 @@
   "instance.action.more-actions": {
     "message": "مزيد من الخيارات"
   },
-  "instance.action.open-folder": {
-    "message": "فتح المجلد"
-  },
   "instance.action.repair": {
     "message": "إصلاح"
   },
@@ -3698,9 +3638,6 @@
   "instance.server-modal.resource-pack": {
     "message": "حزمة الموارد"
   },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "إدارة الإعدادات الافتراضية"
-  },
   "instance.settings.sidebar.label.game": {
     "message": "لعبة"
   },
@@ -3770,9 +3707,6 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "لا يمكن النسخ أثناء التثبيت."
   },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "نسخة النسخة"
-  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "ينشئ نسخة من هذا النموذج شاملا عوالمه, تعديلاتها النصيه, إلخ..."
   },
@@ -3793,9 +3727,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "اختر الأيقونة"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "أيقونة"
   },
   "instance.settings.tabs.general.name": {
     "message": "الاسم"
@@ -3823,9 +3754,6 @@
   },
   "instance.settings.tabs.general.update-channel.select": {
     "message": "اختر قناة التحديث"
-  },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "يستخدم مثيل الخادم الخاص بك روابط التشغيل الافتراضية إلا إذا قمت بتجاوزها هنا."
   },
   "instance.settings.tabs.hooks.label": {
     "message": "إطلاق الروابط"
@@ -3887,29 +3815,14 @@
   "instance.settings.tabs.installation.locked": {
     "message": "إعدادات التثبيت غير متاحة أثناء قفل هذه النسخة."
   },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "المثيل الخاص بك يستخدم إعدادات جافا والذاكرة الافتراضية ما لم تقم بتجاوزها هنا."
-  },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "أدخل المتغيرات البيئية..."
   },
   "instance.settings.tabs.java.enter-java-arguments": {
     "message": "أدخل معلمات Java..."
   },
-  "instance.settings.tabs.java.environment-variables": {
-    "message": "متغيرات البيئة المخصصة"
-  },
   "instance.settings.tabs.java.hooks": {
     "message": "الخطافات"
-  },
-  "instance.settings.tabs.java.java-arguments": {
-    "message": "معلمات Java المخصصة"
-  },
-  "instance.settings.tabs.java.java-installation": {
-    "message": "تثبيت Java المخصص"
-  },
-  "instance.settings.tabs.java.java-memory": {
-    "message": "تخصيص الذاكرة"
   },
   "instance.settings.tabs.java.java-path-placeholder": {
     "message": "/path/to/java"
@@ -3961,12 +3874,6 @@
   },
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "احتفظ بخوادم اللعب الجماعي لهذه النسخة منفصلة عن الخوادم المتزامنة."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "إدارة إعدادات المزامنة"
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "تمكين تجاوز للحفاظ على إعدادات متزامنة منفصلة لهذه النسخة."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "ملء الشاشة"

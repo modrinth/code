@@ -1,17 +1,11 @@
 <template>
-	<NewModal
-		ref="modal"
-		:max-width="'min(928px, calc(95vw - 10rem))'"
-		:width="'min(928px, calc(95vw - 10rem))'"
-		:on-hide="handleModalHide"
-		no-padding
-	>
+	<NewModal ref="modal" max-width="928px" width="928px" :on-hide="handleModalHide" no-padding>
 		<template #title>
 			<Avatar v-if="projectIconUrl" :src="projectIconUrl" size="3rem" :tint-by="projectName" />
 			<span class="text-lg font-extrabold text-contrast">{{ header ?? defaultHeader }}</span>
 		</template>
 		<div
-			class="flex h-[min(550px,calc(95vh-10rem))] border-solid border-transparent border-[1px] border-b-surface-4"
+			class="flex h-[min(550px,calc(100dvh-17rem))] border-transparent border border-b-surface-4"
 		>
 			<div class="w-[300px] flex flex-col relative bg-surface-3">
 				<div class="p-4 pb-2">
@@ -65,7 +59,7 @@
 									</div>
 									<span
 										v-if="shouldShowBadge(version)"
-										class="rounded-full text-sm font-medium flex items-center flex-shrink-0 border border-solid"
+										class="rounded-full text-sm font-medium flex items-center flex-shrink-0 border"
 										:class="[
 											getBadgeClasses(version),
 											shouldShowIncompatibleBadge(version) ? 'p-1' : 'px-2.5 py-0.5',
@@ -129,7 +123,7 @@
 										{{ selectedVersion.version_number }}
 									</span>
 									<span
-										class="px-2.5 py-0.5 rounded-full text-sm font-medium flex items-center flex-shrink-0 border border-solid"
+										class="px-2.5 py-0.5 rounded-full text-sm font-medium flex items-center flex-shrink-0 border"
 										:class="getVersionTypeBadgeClasses(selectedVersion)"
 									>
 										{{ capitalizeString(selectedVersion.version_type) }}
@@ -166,10 +160,9 @@
 								formatMessage(messages.loadingChangelog)
 							}}</span>
 						</div>
-						<div
+						<MarkdownBody
 							v-else-if="selectedVersion.changelog"
-							class="markdown-body"
-							v-html="renderHighlightedString(selectedVersion.changelog)"
+							:markdown="selectedVersion.changelog"
 						/>
 						<div v-else class="text-secondary italic">
 							{{ formatMessage(messages.noChangelog) }}
@@ -194,7 +187,7 @@
 		</div>
 
 		<div
-			class="w-full flex flex-row items-center gap-4 p-4 border-solid border-x-0 border-b-0 border-t border-surface-4"
+			class="w-full flex flex-row items-center gap-4 p-4 border-x-0 border-b-0 border-t border-surface-4"
 		>
 			<div
 				v-if="showUpdateWarning"
@@ -281,18 +274,14 @@ import {
 	TriangleAlertIcon,
 	XIcon,
 } from '@modrinth/assets'
-import {
-	capitalizeString,
-	formatVersionsForDisplay,
-	type GameVersionTag,
-	renderHighlightedString,
-} from '@modrinth/utils'
+import { capitalizeString, formatVersionsForDisplay, type GameVersionTag } from '@modrinth/utils'
 import { useTimeoutFn } from '@vueuse/core'
 import { computed, ref, toRef } from 'vue'
 
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button } from '#ui/components/base/buttons'
 import Input from '#ui/components/base/inputs/Input.vue'
+import MarkdownBody from '#ui/components/base/MarkdownBody.vue'
 import ConfirmModal from '#ui/components/modal/ConfirmModal.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import VersionChannelIndicator from '#ui/components/version/VersionChannelIndicator.vue'

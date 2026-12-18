@@ -1,5 +1,5 @@
 <template>
-	<div class="chips" role="radiogroup" :aria-label="ariaLabel">
+	<div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="ariaLabel">
 		<Button
 			v-for="item in items"
 			:key="formatLabel(item)"
@@ -7,7 +7,8 @@
 			role="radio"
 			:aria-checked="selected === item"
 			:disabled="isDisabled(item)"
-			class="btn !brightness-100 hover:!brightness-125"
+			:size="size === 'small' ? 'sm' : 'md'"
+			class="chip px-4 font-medium"
 			:class="{
 				selected: selected === item,
 				capitalize: capitalize,
@@ -72,32 +73,27 @@ function toggleItem(item: T) {
 }
 </script>
 
-<style lang="scss" scoped>
-.chips {
-	display: flex;
-	grid-gap: 0.5rem;
-	flex-wrap: wrap;
-
-	.btn {
-		border: 1px solid transparent;
-		&.capitalize {
-			text-transform: capitalize;
-		}
-
-		svg {
-			width: 1em;
-			height: 1em;
-		}
-
-		&:focus-visible {
-			outline: 0.25rem solid var(--color-focus-ring);
-		}
+<style scoped>
+.chip {
+	&.capitalize {
+		text-transform: capitalize;
 	}
 
-	.selected {
+	svg {
+		width: 1em;
+		height: 1em;
+	}
+
+	&:focus-visible {
+		outline: 0.25rem solid var(--color-focus-ring);
+	}
+
+	&.selected {
 		color: var(--color-brand);
 		background-color: var(--color-brand-highlight);
-		border: 1px solid var(--color-brand);
+		box-shadow:
+			inset 0 0 0 1px var(--color-brand),
+			0 1px 1px rgba(0, 0, 0, 0.12);
 	}
 }
 </style>

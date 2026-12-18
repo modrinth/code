@@ -8,6 +8,24 @@
   "app.appearance-settings.native-decorations.title": {
     "defaultMessage": "Sistem pencere çerçevesi"
   },
+  "app.instance.admonitions.shared-instance.changes-header": {
+    "defaultMessage": "Değişiklikler henüz paylaşılmadı"
+  },
+  "app.instance.admonitions.shared-instance.publish-button": {
+    "defaultMessage": "Güncellemeyi yayınla"
+  },
+  "app.instance.admonitions.shared-instance.publishing-button": {
+    "defaultMessage": "Yayınlıyor..."
+  },
+  "app.instance.admonitions.shared-instance.reviewing-button": {
+    "defaultMessage": "İnceleniyor..."
+  },
+  "app.instance.share.members.empty": {
+    "defaultMessage": "Henüz katılan kullanıcı yok"
+  },
+  "app.instance.share.members.no-filter-results": {
+    "defaultMessage": "Filtrelerinizle eşleşen kullanıcı yok."
+  },
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Sunucu ayarları yüklenemedi"
   },
@@ -76,6 +94,12 @@
   },
   "billing.resubscribe-modal.resubscribe": {
     "defaultMessage": "Yeniden abone ol"
+  },
+  "billing.resubscribe-modal.tax-item": {
+    "defaultMessage": "Vergi"
+  },
+  "billing.resubscribe-modal.title": {
+    "defaultMessage": "Modrinth Hosting'e Yeniden Abone Ol"
   },
   "browse.advanced-filters.apply-saved-preferences": {
     "defaultMessage": "Keydedilen tercihleri uygula"
@@ -148,6 +172,9 @@
   },
   "button.close": {
     "defaultMessage": "Kapat"
+  },
+  "button.confirm": {
+    "defaultMessage": "Onayla"
   },
   "button.continue": {
     "defaultMessage": "Devam"
@@ -238,6 +265,9 @@
   },
   "button.refresh": {
     "defaultMessage": "Yenile"
+  },
+  "button.reinstall-modpack": {
+    "defaultMessage": "Mod paketini yeniden kur"
   },
   "button.remove": {
     "defaultMessage": "Kaldır"
@@ -356,8 +386,14 @@
   "content-type.item.lowercase": {
     "defaultMessage": "{count, plural, one {item} other {items}}"
   },
+  "content.card.external-file": {
+    "defaultMessage": "Harici dosya"
+  },
   "content.card.frozen": {
     "defaultMessage": "Bu proje, dondurulması kaldırılana kadar mevcut sürümüne kilitlenmiştir."
+  },
+  "content.card.override-file": {
+    "defaultMessage": "Dosyaların üstüne yaz"
   },
   "content.card.select-project": {
     "defaultMessage": "{project} seçin"
@@ -367,6 +403,9 @@
   },
   "content.card.synced": {
     "defaultMessage": "Süreçler arası senkronize edildi"
+  },
+  "content.card.uploaded-file": {
+    "defaultMessage": "Yüklenen dosya"
   },
   "content.confirm-bulk-update.admonition-body": {
     "defaultMessage": "{count, plural, one {# projeyi} other {# projeyi}} en yeni uyumlu sürümüne güncellemek istediğinden emin misin? İçeriklerin tek tek güncellenmesi önerilir."
@@ -397,6 +436,18 @@
   },
   "content.confirm-disable.header": {
     "defaultMessage": "{itemType} öğesini sil"
+  },
+  "content.confirm-environment.admonition-title": {
+    "defaultMessage": "Bu içerik uyumsuz olabilir"
+  },
+  "content.confirm-environment.disable-player-title": {
+    "defaultMessage": "Oyuncular için devredışı bırakılsınmı?"
+  },
+  "content.confirm-environment.disable-server-title": {
+    "defaultMessage": "Sunucun için devredışı bırakılsınmı?"
+  },
+  "content.confirm-environment.performance-admonition-title": {
+    "defaultMessage": "Performans uyarısı"
   },
   "content.confirm-modpack-update.admonition-header": {
     "defaultMessage": "{action, select, downgrade {Sürüm Düşürme} other {Güncelleme}} uyarısı"
@@ -464,6 +515,9 @@
   "content.diff-modal.added-count": {
     "defaultMessage": "{count} eklendi"
   },
+  "content.diff-modal.config-files-updated": {
+    "defaultMessage": "Yapılandırma dosyaları"
+  },
   "content.diff-modal.diff-type.added": {
     "defaultMessage": "Eklendi (bağımlılık)"
   },
@@ -521,6 +575,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Modrinth üzerinde yayınlanmayan dosyalar incelemez."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Korumalı alanda yükle"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Sunucundaki bazı içerikler analiz edilemedi ve bu değişiklikten etkilenebilir."
   },
@@ -535,6 +592,30 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} güncellendi"
+  },
+  "content.enabled-for.label": {
+    "defaultMessage": "Şunun için etkinleştir"
+  },
+  "content.enabled-for.player": {
+    "defaultMessage": "Oyuncu"
+  },
+  "content.enabled-for.player-only-filter": {
+    "defaultMessage": "Sadece-oyuncu"
+  },
+  "content.enabled-for.please-wait": {
+    "defaultMessage": "Lütfen bekleyin"
+  },
+  "content.enabled-for.server": {
+    "defaultMessage": "Sunucu"
+  },
+  "content.enabled-for.server-and-player": {
+    "defaultMessage": "Sunucu ve oyuncu"
+  },
+  "content.enabled-for.server-only-filter": {
+    "defaultMessage": "Sadece-sunucu"
+  },
+  "content.enabled-for.server-tooltip": {
+    "defaultMessage": "İçeriği sunucun için indir."
   },
   "content.filter.disabled": {
     "defaultMessage": "Devre dışı"
@@ -646,6 +727,9 @@
   },
   "content.metadata-filter.warning.client-only": {
     "defaultMessage": "Sadece istemciye özel içerik"
+  },
+  "content.metadata-filter.warning.compatibility-unknown": {
+    "defaultMessage": "Uyumluluk bilinmiyor"
   },
   "content.metadata-filter.warnings": {
     "defaultMessage": "Uyarılar"
@@ -5636,6 +5720,48 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "İzin verilen uygulamalar"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5 günlük deneme} monthly {Aylık} quarterly {3 aylık} yearly {Yıllık} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Ücretsiz"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ vergi"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Modrinth Hosting - Medal Denemesi"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth satın alımı"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "İptal edildi"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Başarısız"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Ücretsiz deneme"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Ödendi"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "İşleniyor"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "İade"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Yaklaşan"
+  },
   "settings.billing.title": {
     "defaultMessage": "Faturalar ve abonelikler"
   },
@@ -5842,9 +5968,6 @@
   },
   "settings.social.blocked-users.restriction.friend-requests": {
     "defaultMessage": "Arkadaşlık isteği"
-  },
-  "settings.social.blocked-users.restriction.hosting": {
-    "defaultMessage": "Modrinth Hosting sunucusu yönetme daveti."
   },
   "settings.social.blocked-users.restriction.shared-instances": {
     "defaultMessage": "Sizi paylaşılan örneklere davet etme"
@@ -6575,8 +6698,17 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Tümünü görmezden gel"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "Korumalı alan, Minecraft'ı yalıtarak modların erişimini sistem dosyalarınız, .minecraft ve aşağıda bizim veya sizin izin verdiğiniz öğelerle sınırlar. Korumalı alan ihtiyaç duydukları erişimi engellerse bazı modlar çalışmayabilir."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Daha fazla bilgi"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Mod erişimini korumalı alan ile sınırla"
+  },
   "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "İndirme"
+    "defaultMessage": "Yükleme"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Bu uyarıyı tekrar gösterme"
@@ -6604,6 +6736,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Modrinth üzerinde yayınlanmayan dosyalar incelenmez."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Korumalı alanda yükle"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Tanımlanamayan dosyalar"

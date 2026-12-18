@@ -170,6 +170,7 @@ export const configuredXss = new FilterXSS({
 					'user-images.githubusercontent.com',
 					'img.shields.io',
 					'i.postimg.cc',
+					'i.ibb.co',
 					'wsrv.nl',
 					'cf.way2muchnoise.eu',
 					'bstats.org',

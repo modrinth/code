@@ -44,7 +44,7 @@ const userProfile = provideUserProfile({
 	getCollections: (userId) => client.labrinth.users_v2.getCollections(userId),
 	patchUser: (userId, patch) => {
 		const request = () => client.labrinth.users_v2.patch(userId, patch)
-		if (patch.username != null) {
+		if (patch.username != null || patch.role != null) {
 			return runPrivileged(request)
 		}
 		return request()

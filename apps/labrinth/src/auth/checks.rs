@@ -15,13 +15,14 @@ use crate::queue::file_scan::get_files_missing_attribution;
 use crate::routes::ApiError;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context as _;
+use anyhow::anyhow;
 use futures::TryStreamExt;
 use itertools::Itertools;
 use xredis::RedisPool;
 
 pub fn require_verified_email(user: &User) -> Result<(), ApiError> {
     if !user.email_verified.unwrap_or(false) {
-        return Err(ApiError::Auth(eyre::eyre!(
+        return Err(ApiError::Auth(anyhow!(
             "Please verify your email before publishing!"
         )));
     }
@@ -96,9 +97,58 @@ pub async fn filter_visible_projects(
         hide_unlisted,
     )
     .await
-    .wrap_api_err("filtering visible project ids")?;
+    .api_context("filtering visible project ids")?;
     projects.retain(|x| filtered_project_ids.contains(&x.inner.id));
-    Ok(projects.into_iter().map(|x| x.into()).collect())
+
+    let review_visible_project_ids = filter_review_visible_project_ids(
+        projects.iter().map(|x| &x.inner).collect_vec(),
+        user_option,
+        pool,
+    )
+    .await
+    .api_context("filtering review-visible project ids")?;
+
+    Ok(projects
+        .into_iter()
+        .map(|x| {
+            let can_view_review =
+                review_visible_project_ids.contains(&x.inner.id);
+            crate::models::projects::Project::from_db_for_viewer(
+                x,
+                can_view_review,
+            )
+        })
+        .collect())
+}
+
+/// Filters projects for which the user can see moderation review state, such
+/// as `in_review`. This is the case when one of the following is true:
+/// - the user is a moderator
+/// - the user is enlisted on the project's team or organization
+pub async fn filter_review_visible_project_ids(
+    projects: Vec<&DBProject>,
+    user_option: &Option<UserWithScopes>,
+    pool: &PgPool,
+) -> Result<Vec<crate::database::models::DBProjectId>, ApiError> {
+    if user_option
+        .as_ref()
+        .is_some_and(|user| user.scopes.contains(Scopes::MODERATION_READ))
+    {
+        return Ok(projects.iter().map(|project| project.id).collect());
+    }
+
+    filter_enlisted_projects_ids(projects, user_option, pool).await
+}
+
+/// Returns whether the user can see moderation review state for a project.
+pub async fn is_review_visible_project(
+    project_data: &DBProject,
+    user_option: &Option<UserWithScopes>,
+    pool: &PgPool,
+) -> Result<bool, ApiError> {
+    filter_review_visible_project_ids(vec![project_data], user_option, pool)
+        .await
+        .map(|ids| !ids.is_empty())
 }
 
 // Filters projects for which we can see, meaning one of the following is true:
@@ -118,9 +168,9 @@ pub async fn filter_visible_project_ids(
     // Return projects that are not hidden or we are a mod of
     for project in projects {
         if (if hide_unlisted {
-            project.status.is_searchable()
+            project.is_searchable()
         } else {
-            !project.status.is_hidden()
+            !project.is_hidden()
         }) || user_option
             .as_ref()
             .is_some_and(|x| x.scopes.contains(Scopes::MODERATION_READ))
@@ -136,7 +186,7 @@ pub async fn filter_visible_project_ids(
         return_projects.extend(
             filter_enlisted_projects_ids(check_projects, user_option, pool)
                 .await
-                .wrap_api_err("filtering enlisted projects ids")?,
+                .api_context("filtering enlisted projects ids")?,
         );
     }
 
@@ -187,7 +237,7 @@ pub async fn filter_enlisted_projects_ids(
         })
         .try_collect::<Vec<()>>()
         .await
-        .wrap_internal_err("fetching query results from database")?;
+        .internal_context("fetching query results from database")?;
     }
     Ok(return_projects)
 }
@@ -235,7 +285,7 @@ pub async fn filter_visible_versions(
         redis,
     )
     .await
-    .wrap_api_err("filtering visible version ids")?;
+    .api_context("filtering visible version ids")?;
     let filtered_version_ids = filtered_version_ids
         .into_iter()
         .collect::<std::collections::HashSet<_>>();
@@ -292,7 +342,7 @@ impl ValidateAuthorized for models::DBOAuthClient {
             {
                 Ok(())
             } else {
-                Err(ApiError::Auth(eyre::eyre!(
+                Err(ApiError::Auth(anyhow!(
                     "You don't have sufficient permissions to interact with this OAuth application",
                 )))
             };
@@ -319,7 +369,7 @@ pub async fn filter_visible_version_ids(
     let visible_project_ids = filter_visible_project_ids(
         DBProject::get_many_ids(&project_ids, pool, redis)
             .await
-            .wrap_internal_err("fetching projects for visibility filtering")?
+            .internal_context("fetching projects for visibility filtering")?
             .iter()
             .map(|x| &x.inner)
             .collect(),
@@ -328,7 +378,7 @@ pub async fn filter_visible_version_ids(
         false,
     )
     .await
-    .wrap_api_err("filtering visible project IDs")?;
+    .api_context("filtering visible project IDs")?;
 
     // Then, get enlisted versions (Versions that are a part of a project we are a member of)
     let enlisted_version_ids = filter_enlisted_version_ids(
@@ -339,7 +389,7 @@ pub async fn filter_visible_version_ids(
         redis,
     )
     .await
-    .wrap_api_err("filtering enlisted version ids")?;
+    .api_context("filtering enlisted version ids")?;
 
     let withheld_versions = get_files_missing_attribution(
         pool,
@@ -388,7 +438,7 @@ pub async fn filter_enlisted_version_ids(
     let authorized_project_ids = filter_enlisted_projects_ids(
         DBProject::get_many_ids(&project_ids, pool, redis)
             .await
-            .wrap_internal_err("fetching projects for membership filtering")?
+            .internal_context("fetching projects for membership filtering")?
             .iter()
             .map(|x| &x.inner)
             .collect(),
@@ -396,7 +446,7 @@ pub async fn filter_enlisted_version_ids(
         pool,
     )
     .await
-    .wrap_api_err("filtering projects by membership")?;
+    .api_context("filtering projects by membership")?;
 
     for version in versions {
         if user_option
@@ -478,16 +528,16 @@ pub async fn is_visible_organization(
     let members =
         DBTeamMember::get_from_team_full(organization.team_id, pool, redis)
             .await
-            .wrap_internal_err("fetching team members from database")?;
+            .internal_context("fetching team members from database")?;
 
     // This is meant to match the same projects as the `Project::is_searchable` method, but we're not using
     // it here because that'd entail pulling in all projects for the organization
     let has_searchable_projects = sqlx::query_scalar!(
-        "SELECT TRUE FROM mods WHERE organization_id = $1 AND status IN ('approved', 'archived') LIMIT 1",
+        "SELECT TRUE FROM mods WHERE organization_id = $1 AND visibility = 'public' AND review_outcome = 'approved' LIMIT 1",
         organization.id as database::models::ids::DBOrganizationId
     )
     .fetch_optional(pool)
-    .await.wrap_internal_err("checking organization for searchable projects")?
+    .await.internal_context("checking organization for searchable projects")?
     .flatten()
     .unwrap_or(false);
 

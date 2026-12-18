@@ -85,10 +85,13 @@ export {
 	InputFrame,
 	Textarea,
 } from './inputs'
+export { default as InstanceIconPicker } from './InstanceIconPicker.vue'
 export { default as IntlFormatted } from './IntlFormatted.vue'
+export { default as LargeRadioButton } from './LargeRadioButton.vue'
 export { default as LoadingBar } from './LoadingBar.vue'
 export { default as LoadingIndicator } from './LoadingIndicator.vue'
 export { default as ManySelect } from './ManySelect.vue'
+export { default as MarkdownBody } from './MarkdownBody.vue'
 export { default as MarkdownEditor } from './MarkdownEditor.vue'
 export type {
 	MultiSelectItem,

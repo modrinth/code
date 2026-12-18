@@ -1,56 +1,65 @@
 import type { AbstractModrinthClient, Labrinth } from '@modrinth/api-client'
 import type { QueryClient } from '@tanstack/vue-query'
 
-import { normalizeProjectUrl } from '../../helpers/project-url.ts'
-import { discordInviteCode } from './discord.ts'
-import { mapConcurrent, validateLinkNetwork } from './network.ts'
+import { isDiscordInviteInvalid } from './discord.ts'
+import { isGithubLinkUnavailable } from './github.ts'
 import type { LinkTarget } from './targets.ts'
 
-export function linkValue(field: string, url: string): string {
-	return (field === 'discord' && discordInviteCode(url)) || normalizeProjectUrl(url)
+type ProjectNag = Labrinth.Projects.v3.ProjectNag
+
+function linkNag(target: LinkTarget, reason: string, severity: ProjectNag['severity']): ProjectNag {
+	return {
+		kind: 'link_validation',
+		severity,
+		details: { field: target.field, url: target.url, reason },
+	}
 }
 
-function linkQueryKey(projectId: string, target: LinkTarget) {
-	return [
-		'project-link-validation',
-		projectId,
-		{ ...target, url: linkValue(target.field, target.url) },
-	] as const
-}
+async function mapConcurrent<T, R>(
+	items: T[],
+	signal: AbortSignal,
+	run: (item: T) => Promise<R>,
+): Promise<R[]> {
+	signal.throwIfAborted()
+	return new Promise((resolve, reject) => {
+		const abort = () => reject(signal.reason)
+		signal.addEventListener('abort', abort, { once: true })
 
-export function getCachedLinkNags(
-	queryClient: QueryClient,
-	projectId: string,
-	targets: LinkTarget[],
-): Labrinth.Projects.v3.ProjectNag[] {
-	return targets.flatMap((target) => {
-		const nags = queryClient.getQueryData<Labrinth.Projects.v3.ProjectNag[]>(
-			linkQueryKey(projectId, target),
-		)
-		return (nags ?? []).map((nag) => ({ ...nag, details: { ...nag.details, url: target.url } }))
+		let next = 0
+		const results = new Array<R>(items.length)
+		const workers = Array.from({ length: Math.min(8, items.length) }, async () => {
+			while (next < items.length) {
+				signal.throwIfAborted()
+				const index = next++
+				results[index] = await run(items[index])
+			}
+		})
+		void Promise.all(workers)
+			.then(() => resolve(results), reject)
+			.finally(() => signal.removeEventListener('abort', abort))
 	})
 }
 
-export async function validateCachedLinkNetwork(
+export async function validateProjectLinkNetwork(
 	queryClient: QueryClient,
 	client: AbstractModrinthClient,
-	projectId: string,
 	checks: LinkTarget[],
 	signal: AbortSignal,
-	fresh = false,
-): Promise<Labrinth.Projects.v3.ProjectNag[]> {
-	const deadline = AbortSignal.any([signal, AbortSignal.timeout(25_000)])
-	const results = await mapConcurrent(checks, async (check) => {
-		deadline.throwIfAborted()
-		const nags = await queryClient.fetchQuery({
-			queryKey: linkQueryKey(projectId, check),
-			queryFn: ({ signal: querySignal }) =>
-				validateLinkNetwork(client, [check], AbortSignal.any([deadline, querySignal])),
-			staleTime: fresh ? 0 : Infinity,
-			retry: false,
-		})
-		deadline.throwIfAborted()
-		return nags.map((nag) => ({ ...nag, details: { ...nag.details, url: check.url } }))
+): Promise<ProjectNag[]> {
+	const results = await mapConcurrent(checks, signal, async (check) => {
+		if (check.field === 'discord') {
+			const invalid = await isDiscordInviteInvalid(queryClient, client, check.url)
+			return invalid ? linkNag(check, 'discord_invite', 'required') : undefined
+		}
+		if (check.image) return
+
+		const unavailable = await isGithubLinkUnavailable(
+			queryClient,
+			client,
+			check.url,
+			check.field === 'issues',
+		)
+		return unavailable ? linkNag(check, 'unverifiable', 'warning') : undefined
 	})
-	return results.flat()
+	return results.filter((nag) => nag !== undefined)
 }

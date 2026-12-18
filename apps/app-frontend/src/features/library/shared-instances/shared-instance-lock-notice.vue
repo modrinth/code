@@ -11,6 +11,7 @@ import {
 	injectModrinthClient,
 	injectNotificationManager,
 	injectPopupNotificationManager,
+	MarkdownBody,
 	NewModal,
 	SplitButton,
 	useScrollIndicator,
@@ -46,7 +47,8 @@ const popupNotificationManager = injectPopupNotificationManager()
 const instanceActions = injectInstanceActions()
 
 const modal = ref<InstanceType<typeof NewModal>>()
-const reasonScroll = ref<HTMLElement | null>(null)
+const markdownBodyRef = ref<InstanceType<typeof MarkdownBody> | null>(null)
+const reasonScroll = computed(() => (markdownBodyRef.value?.$el as HTMLElement | undefined) ?? null)
 const { showTopFade, showBottomFade } = useScrollIndicator(reasonScroll)
 
 const instance = ref<GameInstance | null>(null)
@@ -186,27 +188,25 @@ const messages = defineMessages({
 				size="3rem"
 				no-shadow
 				raised
-				class="!rounded-xl border border-solid border-surface-5"
+				class="!rounded-xl border border-surface-5"
 			/>
 			<span class="text-2xl font-semibold text-contrast">{{ formatMessage(messages.title) }}</span>
 		</template>
 
 		<div class="flex flex-col gap-4">
 			<Admonition
+				class="shadow-none"
 				type="warning"
 				:header="formatMessage(sharedInstanceErrorMessages.lockedOwnerTitle)"
 				:body="formatMessage(sharedInstanceErrorMessages.lockedOwnerText)"
 			/>
 			<div v-if="reason" class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">{{ formatMessage(messages.reason) }}</span>
-				<div
-					class="relative overflow-hidden rounded-xl border border-solid border-surface-4 bg-surface-2"
-				>
-					<!-- eslint-disable-next-line vue/no-v-html -->
-					<div
-						ref="reasonScroll"
-						class="markdown-body max-h-64 overflow-y-auto break-words px-4 py-3 text-primary"
-						v-html="renderedReason"
+				<div class="card-surface relative overflow-hidden rounded-xl bg-surface-2 shadow-none">
+					<MarkdownBody
+						ref="markdownBodyRef"
+						class="max-h-64 overflow-y-auto break-words px-4 py-3 text-primary"
+						:html="renderedReason"
 					/>
 					<div
 						v-if="showTopFade"

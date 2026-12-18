@@ -56,6 +56,9 @@
   "analytics.breakdown.generic": {
     "message": "Detaliere"
   },
+  "analytics.breakdown.loader": {
+    "message": "Loader"
+  },
   "analytics.breakdown.members": {
     "message": "Membru"
   },
@@ -86,14 +89,56 @@
   "analytics.chart.axis.playtime-hours": {
     "message": "{hours} ore"
   },
+  "analytics.chart.controls.active-count": {
+    "message": "{count} activ"
+  },
+  "analytics.chart.controls.annotations": {
+    "message": "Adnotări"
+  },
+  "analytics.chart.controls.aria": {
+    "message": "Analize grafice, {activeCount}"
+  },
+  "analytics.chart.controls.button": {
+    "message": "Controale"
+  },
+  "analytics.chart.controls.dialog-aria": {
+    "message": "Analize grafice"
+  },
   "analytics.chart.controls.display": {
     "message": "Afișează"
   },
   "analytics.chart.controls.modrinth-events": {
     "message": "Evenimente Modrinth"
   },
+  "analytics.chart.controls.no-modrinth-events": {
+    "message": "Niciun eveniment Modrinth în grafic."
+  },
+  "analytics.chart.controls.no-project-events": {
+    "message": "Nici un proiect în grafic."
+  },
+  "analytics.chart.controls.previous-period": {
+    "message": "Perioada anterioară"
+  },
+  "analytics.chart.controls.project-events": {
+    "message": "Evenimente proiect"
+  },
+  "analytics.chart.controls.ratio": {
+    "message": "Rație"
+  },
+  "analytics.chart.empty.select-table-items": {
+    "message": "Selectați elemente din tabelul de mai jos pentru a vizualiza datele."
+  },
+  "analytics.chart.events.count-aria": {
+    "message": "{count, plural, one {# eveniment analitic} other {# evenimente analitice}}"
+  },
+  "analytics.chart.events.project-title": {
+    "message": "<project>{projectName}</project>: {title}"
+  },
   "analytics.chart.events.see-announcement": {
     "message": "Vezi anunțul"
+  },
+  "analytics.chart.legend.monetization-details.aria": {
+    "message": "Vizualizează detaliile analitice ale monetizării"
   },
   "analytics.chart.legend.previous-period-suffix": {
     "message": "{name} (Precedent)"
@@ -851,9 +896,6 @@
   "dashboard.revenue.available-now": {
     "message": "Disponibil acum"
   },
-  "dashboard.revenue.balance": {
-    "message": "Balanta"
-  },
   "dashboard.revenue.estimated-with-date": {
     "message": "Estimat {date}"
   },
@@ -1388,9 +1430,6 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Treci la Modrinth+"
   },
-  "moderation.moderate": {
-    "message": "Moderare"
-  },
   "moderation.page.projects": {
     "message": "Proiecte"
   },
@@ -1642,51 +1681,6 @@
   },
   "project.notification.updated.title": {
     "message": "Proiect actualizat"
-  },
-  "project.settings.general.name.description": {
-    "message": "Nu folosi prefixe, sufixe, paranteze sau descrieri adăugate—doar numele real al proiectului."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ex. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ex. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ex. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ex. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ex. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nume"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Oferă un rezumat al proiectului tău, care să nu depășească o singură propoziție."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ex. Remodelează progresia jocului pentru a se concentra pe Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ex. Adaugă echipament de construcții care poate fi purtat."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ex. Adaugă mecanici realiste de construire a minelor."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ex. Îmbunătățește modul în care portalurile Nether se conectează între ele."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ex. Adaugă versiuni puternice de tip boss ale mobilor normali pe care îi poți întâlni noaptea."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.versions.title": {
     "message": "Versiuni"
@@ -1958,9 +1952,6 @@
   "scopes.userRead.label": {
     "message": "Citește datele utilizatorului"
   },
-  "scopes.userReadEmail.description": {
-    "message": "Citește adresa de email"
-  },
   "scopes.userReadEmail.label": {
     "message": "Citește adresa de email a utilizatorului"
   },
@@ -2104,9 +2095,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Adaugă o metodă de plată"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Vezi plățile anterioare"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Setează ca principală"

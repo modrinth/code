@@ -17,7 +17,7 @@
 			ref="panel"
 			role="tooltip"
 			:style="floatingStyles"
-			class="z-[101] box-border w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-solid border-surface-5 bg-surface-2 shadow-lg"
+			class="z-[101] box-border w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-surface-5 bg-surface-2 shadow-lg"
 			@pointerenter="enterPanel"
 			@pointerleave="scheduleClose"
 			@pointerover.stop

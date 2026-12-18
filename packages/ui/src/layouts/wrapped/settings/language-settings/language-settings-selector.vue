@@ -230,7 +230,7 @@ function getCategoryName(category: Category): string {
 				@keydown="onSearchKeydown"
 			/>
 
-			<div id="language-search-results-announcements" class="visually-hidden" aria-live="polite">
+			<div id="language-search-results-announcements" class="sr-only" aria-live="polite">
 				{{
 					isQueryEmpty()
 						? ''

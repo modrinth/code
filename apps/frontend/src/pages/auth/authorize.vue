@@ -6,7 +6,7 @@
 	/>
 	<div
 		v-else
-		class="universal-card flex w-full max-w-[27rem] flex-col gap-6 border border-solid border-surface-5 !p-6"
+		class="universal-card flex w-full max-w-[27rem] flex-col gap-6 border border-surface-5 !p-6"
 	>
 		<div v-if="authorizationError" class="flex flex-col gap-2.5">
 			<h1 class="m-0 mx-auto text-xl font-semibold text-contrast">
@@ -47,7 +47,7 @@
 							</strong>
 						</template>
 						<template #creator-link="{ children }">
-							<nuxt-link class="text-link" :to="'/user/' + createdBy.id">
+							<nuxt-link class="text-link hover:underline" :to="'/user/' + createdBy.id">
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
 						</template>
@@ -97,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { getApiErrorMessage } from '@modrinth/api-client'
 import { CheckIcon, XIcon } from '@modrinth/assets'
 import {
 	Avatar,
@@ -132,16 +133,7 @@ const getQueryString = (
 	return typeof firstValue === 'string' ? firstValue : ''
 }
 
-const getErrorMessage = (error: unknown): string => {
-	const apiError = error as ApiErrorShape
-	if (typeof apiError?.data?.description === 'string') {
-		return apiError.data.description
-	}
-	if (error instanceof Error) {
-		return error.message
-	}
-	return String(error)
-}
+const getErrorMessage = (error: unknown): string => getApiErrorMessage(error)
 
 const client = injectModrinthClient()
 const { addNotification } = injectNotificationManager()
@@ -257,7 +249,10 @@ const authorizationError = computed(() => {
 
 	const apiError = (error.value as ApiErrorShape | null)?.data
 	if (apiError) {
-		return apiError
+		return {
+			...apiError,
+			description: getApiErrorMessage(error.value),
+		}
 	}
 
 	if (error.value) {

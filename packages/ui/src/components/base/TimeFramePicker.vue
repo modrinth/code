@@ -25,9 +25,7 @@
 		</template>
 		<template #dropdown-footer>
 			<template v-if="activeTimeframePanel === 'custom_range'">
-				<div
-					class="flex flex-col gap-0 rounded-2xl border border-solid border-surface-5 bg-surface-3 p-0 pt-1"
-				>
+				<div class="flex flex-col gap-0 rounded-2xl border border-surface-5 bg-surface-3 p-0 pt-1">
 					<DatePicker
 						v-if="!isMobileCustomRangePicker"
 						v-model="pickerRange"
@@ -122,10 +120,7 @@
 					</div>
 				</div>
 			</template>
-			<div
-				v-else
-				class="flex flex-col border-0 border-t border-solid border-surface-5 bg-surface-4"
-			>
+			<div v-else class="flex flex-col border-0 border-t border-surface-5 bg-surface-4">
 				<div
 					class="px-3 py-2"
 					:class="draftSelectedTimeframeMode === 'last' ? 'bg-highlight-green' : ''"
@@ -138,11 +133,11 @@
 							{{ formatMessage(messages.lastTimeframePrefix) }}
 						</span>
 						<div
-							class="flex h-8 shrink-0 items-center overflow-hidden rounded-lg border border-solid border-surface-5 bg-surface-3"
+							class="flex h-8 shrink-0 items-center overflow-hidden rounded-lg border border-surface-5 bg-surface-3"
 						>
 							<button
 								type="button"
-								class="flex h-8 w-8 touch-manipulation cursor-pointer items-center justify-center border-0 border-r border-solid border-surface-5 bg-transparent p-0 text-secondary transition-colors hover:text-contrast"
+								class="flex h-8 w-8 touch-manipulation cursor-pointer items-center justify-center border-0 border-r border-surface-5 bg-transparent p-0 text-secondary transition-colors hover:text-contrast"
 								:aria-label="formatMessage(messages.decreaseAmount)"
 								@click.stop="decrementAmount"
 							>
@@ -162,7 +157,7 @@
 							/>
 							<button
 								type="button"
-								class="flex h-8 w-8 touch-manipulation cursor-pointer items-center justify-center border-0 border-l border-solid border-surface-5 bg-transparent p-0 text-secondary transition-colors hover:text-contrast"
+								class="flex h-8 w-8 touch-manipulation cursor-pointer items-center justify-center border-0 border-l border-surface-5 bg-transparent p-0 text-secondary transition-colors hover:text-contrast"
 								:aria-label="formatMessage(messages.increaseAmount)"
 								@click.stop="incrementAmount"
 							>
@@ -171,7 +166,7 @@
 						</div>
 						<select
 							v-model="draftSelectedLastTimeframeUnit"
-							class="h-8 touch-manipulation rounded-lg border border-solid border-surface-5 bg-surface-3 px-2 text-sm font-semibold text-primary outline-none transition-[box-shadow,color] focus:text-contrast focus:ring-4 focus:ring-brand-shadow"
+							class="h-8 touch-manipulation rounded-lg border border-surface-5 bg-surface-3 px-2 text-sm font-semibold text-primary outline-none transition-[box-shadow,color] focus:text-contrast focus:ring-4 focus:ring-brand-shadow"
 							:aria-label="formatMessage(messages.timeframeUnit)"
 							@change="handleLastTimeframeUnitChange"
 						>
@@ -187,7 +182,7 @@
 				</div>
 				<button
 					type="button"
-					class="flex cursor-pointer items-center border-0 border-t border-solid border-surface-5 bg-transparent px-3 py-3 text-left text-sm font-semibold text-primary transition-colors hover:bg-surface-5"
+					class="flex cursor-pointer items-center border-0 border-t border-surface-5 bg-transparent px-3 py-3 text-left text-sm font-semibold text-primary transition-colors hover:bg-surface-5"
 					@click.stop="switchDraftToCustomDateRange"
 				>
 					{{ formatMessage(messages.customRange) }}

@@ -42,7 +42,7 @@
 					<span class="truncate text-primary" :title="backup.name">{{ backup.name }}</span>
 					<span
 						v-if="backup.automated"
-						class="inline-flex h-6 shrink-0 items-center rounded-full border border-solid border-blue bg-highlight-blue px-2 text-xs font-semibold text-blue"
+						class="inline-flex h-6 shrink-0 items-center rounded-full border border-blue bg-highlight-blue px-2 text-xs font-semibold text-blue"
 					>
 						{{ formatMessage(messages.autoBadge) }}
 					</span>
@@ -58,13 +58,13 @@
 			<template #cell-reason="{ row: backup }">
 				<span
 					v-if="backup.deleted_suspension"
-					class="inline-flex h-7 items-center rounded-full border border-solid border-orange bg-highlight-orange px-2.5 text-sm font-semibold text-orange"
+					class="inline-flex h-7 items-center rounded-full border border-orange bg-highlight-orange px-2.5 text-sm font-semibold text-orange"
 				>
 					{{ formatMessage(messages.reasonSuspension) }}
 				</span>
 				<span
 					v-else
-					class="inline-flex h-7 items-center rounded-full border border-solid border-red bg-highlight-red px-2.5 text-sm font-semibold text-red"
+					class="inline-flex h-7 items-center rounded-full border border-red bg-highlight-red px-2.5 text-sm font-semibold text-red"
 				>
 					{{ formatMessage(messages.reasonDeleted) }}
 				</span>

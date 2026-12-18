@@ -1,5 +1,7 @@
 <template>
-	<div class="relative overflow-clip rounded-xl bg-bg px-4 py-3">
+	<div
+		class="card-surface relative overflow-clip rounded-xl border-0 bg-surface-1 px-4 py-3 shadow-none"
+	>
 		<div
 			class="absolute bottom-0 left-0 top-0 w-1"
 			:class="

@@ -4,8 +4,9 @@ pub mod templates;
 pub mod validate;
 pub use checks::{
     filter_enlisted_projects_ids, filter_enlisted_version_ids,
-    filter_visible_collections, filter_visible_project_ids,
-    filter_visible_projects, require_verified_email,
+    filter_review_visible_project_ids, filter_visible_collections,
+    filter_visible_project_ids, filter_visible_projects,
+    is_review_visible_project, require_verified_email,
 };
 use serde::{Deserialize, Serialize};
 pub use validate::{
@@ -21,7 +22,7 @@ use thiserror::Error;
 #[derive(Error, Debug)]
 pub enum AuthenticationError {
     #[error(transparent)]
-    Internal(#[from] eyre::Report),
+    Internal(#[from] anyhow::Error),
     #[error("An unknown database error occurred: {0}")]
     Sqlx(#[from] sqlx::Error),
     #[error("Error while parsing JSON: {0}")]

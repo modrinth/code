@@ -113,7 +113,7 @@ watch(
 		const to = el.getBoundingClientRect()
 		const dx = from.left + from.width / 2 - (to.left + to.width / 2)
 		const dy = from.top + from.height / 2 - (to.top + to.height / 2)
-		if (Math.hypot(dx, dy) > 300) {
+		if (Math.hypot(dx, dy) > 150) {
 			moving.value = false
 			jumpKey.value++
 			return
@@ -268,7 +268,7 @@ function onFocusOut(event: FocusEvent) {
 				v-if="isOpen"
 				:key="jumpKey"
 				ref="floating"
-				class="v-popper__inner z-[100010] rounded-lg border border-solid border-surface-5 bg-surface-3 px-3 py-1.5 text-sm font-medium text-contrast card-shadow"
+				class="v-popper__inner z-[100010] rounded-lg border border-surface-5 bg-surface-3 px-3 py-1.5 text-sm font-medium text-contrast shadow-card"
 				:class="[
 					`v-popper--theme-${theme}`,
 					moving && 'tooltip-moving',
@@ -284,7 +284,7 @@ function onFocusOut(event: FocusEvent) {
 				<div
 					v-if="showArrow"
 					ref="arrowEl"
-					class="tooltip-arrow absolute size-2 border-b border-r border-0 border-solid border-surface-5 bg-surface-3"
+					class="tooltip-arrow absolute size-2 border-b border-r border-0 border-surface-5 bg-surface-3"
 					:style="arrowStyles"
 				/>
 			</div>

@@ -1,5 +1,5 @@
 <template>
-	<footer class="shrink-0 border-0 border-t border-solid border-divider text-sm">
+	<footer class="shrink-0 border-0 border-t border-divider text-sm">
 		<div v-if="navigationError" role="alert" class="px-3 py-2 text-red">
 			Could not change projects. Please try again
 		</div>
@@ -120,6 +120,26 @@
 				</div>
 			</div>
 			<div class="flex items-center gap-1">
+				<template v-if="settings.get(moderationSettings.General.ShowProjectReviewTimer)">
+					<span class="text-xs font-medium">
+						<span> Reviewing for </span>
+						<span
+							class="tabular-nums"
+							:class="
+								getClassForWarning(
+									secondsSinceLastUpdate,
+									settings.get(moderationSettings.General.ProjectReviewTimerWarning),
+								)
+							"
+						>
+							{{ secondsSinceLastUpdate < 0 ? '-' : ''
+							}}{{ (Math.abs(secondsSinceLastUpdate) / 60).toFixed(0).padStart(2, '0') }}:{{
+								(Math.abs(secondsSinceLastUpdate) % 60).toFixed(0).padStart(2, '0')
+							}}
+						</span>
+					</span>
+					<span class="mx-1.5 h-5 w-px bg-divider" aria-hidden="true" />
+				</template>
 				<Tooltip :delay="750">
 					<template #popper>
 						<div class="flex items-center gap-2">
@@ -181,7 +201,7 @@
 				<span v-if="config.public.hash === 'unknown'">unknown</span>
 				<AutoLink
 					v-else
-					class="text-link"
+					class="text-link hover:underline"
 					target="_blank"
 					:to="`https://github.com/${config.public.owner}/code/commit/${config.public.hash}`"
 				>
@@ -217,6 +237,7 @@ import {
 	type TabbedModalTab,
 	Tooltip,
 } from '@modrinth/ui'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import ModerationAppearance from '~/components/ui/moderation/settings/ModerationAppearance.vue'
@@ -333,6 +354,17 @@ const queueColumns = computed(() => {
 		},
 	]
 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 1000) })
+const secondsSinceLastUpdate = computed(() =>
+	Math.ceil((now.value.getTime() - queue.currentQueue.lastUpdated.getTime()) / 1000),
+)
+
+function getClassForWarning(seconds: number, cutoff: number) {
+	if (cutoff <= 0) return 'text-primary'
+	if (seconds > cutoff) return 'text-red'
+	if (seconds > cutoff / 2) return 'text-orange'
+	return 'text-primary'
+}
 
 function runPanelAction(action: () => void, hide: () => void) {
 	action()

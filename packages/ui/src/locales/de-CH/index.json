@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Dateien, die nicht auf Modrinth veröffentlicht werden, werden nicht überprüft."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Mit Sandbox installieren"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Einige Inhalte auf deinem Server konnten nicht analysiert werden und könnten von diese Änderung beeinflusst werden."
   },
@@ -738,7 +741,7 @@
     "defaultMessage": "Geteilte Inhalte"
   },
   "content.managed-card.summary.installing": {
-    "defaultMessage": "Inhalt wird installiert..."
+    "defaultMessage": "Inhalte werden installiert..."
   },
   "content.managed-card.summary.loading": {
     "defaultMessage": "Zusammenfassung der verwalteten Inhalte wird geladen"
@@ -2227,6 +2230,12 @@
   },
   "hosting.save-banner.saved": {
     "defaultMessage": "Gespeichert"
+  },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Starte deinen Server automatisch neu, wenn er nach dem Start abstürzt."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Neustart nach Absturz"
   },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "Aufgrund der Nutzungsrichtlinien von Minecraft darf die MOTD deines Servers keine Schimpfwörter enthalten. Erkannt: „{value}“."
@@ -3771,10 +3780,10 @@
     "defaultMessage": "Visa"
   },
   "profile.bio.fallback.creator": {
-    "defaultMessage": "Ein Modrinth-Ersteller."
+    "defaultMessage": "Ein Ersteller auf Modrinth."
   },
   "profile.bio.fallback.user": {
-    "defaultMessage": "Ein Modrinth-Nutzer."
+    "defaultMessage": "Ein Benutzer auf Modrinth."
   },
   "profile.block-user.admonition-body": {
     "defaultMessage": "{username} wird dir keine Freundschaftsanfragen mehr senden können, dich nicht zu geteilten Instanzen einladen können und dich nicht mehr zu Modrinth-Hosting Servern einladen können."
@@ -3792,7 +3801,7 @@
     "defaultMessage": "{username} wurde blockiert."
   },
   "profile.block-user.success-title": {
-    "defaultMessage": "Nutzer blockiert"
+    "defaultMessage": "Benutzer blockiert"
   },
   "profile.block-user.title": {
     "defaultMessage": "{username} blockieren"
@@ -3864,7 +3873,7 @@
     "defaultMessage": "Authentifizierungsanbieter"
   },
   "profile.details.label.email-verified": {
-    "defaultMessage": "E-Mail verifiziert"
+    "defaultMessage": "E-Mail bestätigt"
   },
   "profile.details.label.has-password": {
     "defaultMessage": "Hat Passwort"
@@ -3885,10 +3894,10 @@
     "defaultMessage": "Nutzerdetails"
   },
   "profile.details.tooltip.email-not-verified": {
-    "defaultMessage": "E-Mail nicht verifiziert"
+    "defaultMessage": "E-Mail nicht bestätigt"
   },
   "profile.details.tooltip.email-verified": {
-    "defaultMessage": "E-Mail verifiziert"
+    "defaultMessage": "E-Mail bestätigt"
   },
   "profile.error.load-description": {
     "defaultMessage": "Das Nutzerprofil konnte nicht geladen werden."
@@ -3998,6 +4007,9 @@
   "profile.restrict-user.admonition-title": {
     "defaultMessage": "Ausgewählte Berechtigungen werden entzogen"
   },
+  "profile.restrict-user.deselect-all-button": {
+    "defaultMessage": "Alle abwählen"
+  },
   "profile.restrict-user.error-description": {
     "defaultMessage": "Bei der Aktualisierung dieses Benutzers ist ein Fehler aufgetreten. Bitte versuche es erneut."
   },
@@ -4028,6 +4040,12 @@
   "profile.restrict-user.remove-success-title": {
     "defaultMessage": "Einschränkungen aufgehoben"
   },
+  "profile.restrict-user.reset-button": {
+    "defaultMessage": "Zurücksetzen"
+  },
+  "profile.restrict-user.restrictions-label": {
+    "defaultMessage": "Einschränkungen"
+  },
   "profile.restrict-user.save-button": {
     "defaultMessage": "Einschränkungen speichern"
   },
@@ -4039,6 +4057,9 @@
   },
   "profile.restrict-user.save-success-title": {
     "defaultMessage": "Einschränkungen gespeichert"
+  },
+  "profile.restrict-user.select-all-button": {
+    "defaultMessage": "Alle auswählen"
   },
   "profile.revoke-sessions.admonition-body": {
     "defaultMessage": "{username} wird auf allen Geräten abgemeldet und muss sich erneut anmelden. Persönliche Zugriffstoken sind davon nicht betroffen."
@@ -4356,7 +4377,7 @@
     "defaultMessage": "Enthält externe Systeminteraktionen"
   },
   "project.disclosure.telemetry.title": {
-    "defaultMessage": "Enthält {consent, select, opt_in {Opt-In Telemetrie} opt_out {Opt-Out Telemetrie} always_active {Immer aktive Telemetrie} other {Telemetrie}}"
+    "defaultMessage": "Enthält {consent, select, opt_in {Telemetrie mit Opt-In} opt_out {Telemetrie mit Opt-Out} always_active {immer aktive Telemetrie} other {Telemetrie}}"
   },
   "project.download-count-tooltip": {
     "defaultMessage": "{count, number} {count, plural, one {download} other {downloads}}"
@@ -4429,6 +4450,33 @@
   },
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} {count, plural, one {Follower} other {Follower}}"
+  },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} ist einer der fünf Nominierten. Jetzt braucht es deine Stimme!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Beste Nutzerkreation"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {# Tag übrig} other {# Tage übrig}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "Die Game Awards {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "Details der Abstimmung verstecken"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "Für {category} nominiert"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "Offizieller Kandidat"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "Bei Game Awards abstimmen"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "Jetzt abstimmen"
   },
   "project.license.error": {
     "defaultMessage": "Lizenztext konnte nicht abgerufen werden."
@@ -5060,6 +5108,9 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Suche löschen"
   },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "Keine Ergebnisse gefunden"
+  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Suchen..."
   },
@@ -5100,7 +5151,7 @@
     "defaultMessage": "Auslöser für Lichtempfindlichkeit"
   },
   "search.filter_type.advanced.disclosure.paid_features": {
-    "defaultMessage": "Bezahlte Funktionen"
+    "defaultMessage": "Kostenpflichtige Funktionen"
   },
   "search.filter_type.advanced.disclosure.system_interactions": {
     "defaultMessage": "Externe Systeminteraktionen"
@@ -5324,6 +5375,9 @@
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "Portzuweisung entfernt"
   },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "Server wurde nach einem Absturz automatisch neu gestartet"
+  },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "Server erstellt"
   },
@@ -5472,7 +5526,7 @@
     "defaultMessage": "Bearbeiter"
   },
   "servers.access-page.role.editor-description": {
-    "defaultMessage": "Inhalte der Instanz, Dateien, Backups und andere Einstellungen verwalten."
+    "defaultMessage": "Inhalte der Instanz, Dateien, Sicherungen und andere Einstellungen verwalten."
   },
   "servers.access-page.role.owner": {
     "defaultMessage": "Besitzer"
@@ -5720,6 +5774,9 @@
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "Portzuweisung <port></port> entfernt"
   },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "Server wurde nach einem Absturz automatisch neu gestartet"
+  },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "Server erstellt"
   },
@@ -5886,7 +5943,7 @@
     "defaultMessage": "Sicherung deines Servers"
   },
   "servers.backups.admonition.migration-backup-failed.description": {
-    "defaultMessage": "Beim Erstellen von {backupName} ist etwas schiefgelaufen, weßhalb deine Inhalte nicht verändert wurden. Bitte versuche es im Spielen-Tab erneut."
+    "defaultMessage": "Beim Erstellen von {backupName} ist etwas schiefgelaufen, weshalb deine Inhalte nicht verändert wurden. Bitte versuche es im Spielen-Tab erneut."
   },
   "servers.backups.admonition.migration-cancelled.description": {
     "defaultMessage": "Die Inhalte deines Servers wurden nicht verändert."
@@ -6270,7 +6327,7 @@
     "defaultMessage": "Bearbeiter"
   },
   "servers.grant-access-modal.role.editor-description": {
-    "defaultMessage": "Inhalte der Instanz, Dateien, Backups und andere Einstellungen verwalten."
+    "defaultMessage": "Inhalte der Instanz, Dateien, Sicherungen und andere Einstellungen verwalten."
   },
   "servers.grant-access-modal.role.label": {
     "defaultMessage": "Rolle auswählen"
@@ -7143,7 +7200,7 @@
     "defaultMessage": "Aktionsprotokoll leeren?"
   },
   "servers.settings.support.hide-support-features.description": {
-    "defaultMessage": "Zeige das Server-Panel aus der Perspektive eines normalen Benutzers an, indem du Support-Ergänzungen wie gelöschte Backups und die Admin-Abrechnung ausblendest. Der Tab „Support“ bleibt dabei sichtbar. Gilt für alle Server auf diesem Gerät."
+    "defaultMessage": "Zeige das Server-Panel aus der Perspektive eines normalen Benutzers an, indem du Support-Ergänzungen wie gelöschte Sicherungen und die Admin-Abrechnung ausblendest. Der Tab „Support“ bleibt dabei sichtbar. Gilt für alle Server auf diesem Gerät."
   },
   "servers.settings.support.hide-support-features.title": {
     "defaultMessage": "Funktionen des Supports ausblenden"
@@ -7323,7 +7380,7 @@
     "defaultMessage": "{name} wird gestoppt und die Subdomain wird freigegeben. Die Sicherungen werden nach 60 Tagen gelöscht, solange der Server nicht reaktiviert wird."
   },
   "servers.suspend.modal.warning-header": {
-    "defaultMessage": "Der Server wird offline geschaltet"
+    "defaultMessage": "Dieser Server wird gestoppt"
   },
   "settings.account.title": {
     "defaultMessage": "Konto und Sicherheit"
@@ -7336,6 +7393,48 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "Autorisierte Apps"
+  },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5-tägige Testversion} monthly {Monatlich} quarterly {Vierteljährlich} yearly {Jährlich} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Kostenlos"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "zzgl. Steuern"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Modrinth Hosting - Medal-Testversion"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Kauf bei Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Gekündigt"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Fehlgeschlagen"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Kostenlose Testversion"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Bezahlt"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Bezahlt"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Erstattet"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Anstehend"
   },
   "settings.billing.title": {
     "defaultMessage": "Rechnungsstellung und Abos"
@@ -7505,6 +7604,9 @@
   "settings.profile.public-information.description": {
     "defaultMessage": "Deine Profilinformationen sind öffentlich <profile-link>auf Modrinth</profile-link> und über die <docs-link>Modrinth-API</docs-link> sichtbar."
   },
+  "settings.profile.refresh": {
+    "defaultMessage": "Profil aktualisieren"
+  },
   "settings.profile.save-error": {
     "defaultMessage": "Profil konnte nicht aktualisiert werden"
   },
@@ -7516,6 +7618,9 @@
   },
   "settings.profile.sign-in-required.title": {
     "defaultMessage": "Modrinth-Konto benötigt"
+  },
+  "settings.profile.username.change": {
+    "defaultMessage": "Benutzername ändern"
   },
   "settings.profile.username.description": {
     "defaultMessage": "Ein eindeutiger Name für dein Profil, bei dem Groß- und Kleinschreibung nicht unterschieden wird."
@@ -7545,7 +7650,7 @@
     "defaultMessage": "Dir Freundschaftsanfragen senden"
   },
   "settings.social.blocked-users.restriction.hosting": {
-    "defaultMessage": "Dich zu einem Modrinth-Hosting Server einladen."
+    "defaultMessage": "Dich zu einem Server von Modrinth Hosting einladen"
   },
   "settings.social.blocked-users.restriction.shared-instances": {
     "defaultMessage": "Dich zu geteilten Instanzen einladen"
@@ -8279,6 +8384,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Alle ausblenden"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "Die Sandbox isoliert Minecraft und beschränkt Mods auf deine Systemdateien, .minecraft und alles, was wir oder du unten erlauben. Manche Mods funktionieren möglicherweise nicht, wenn die Sandbox einen benötigten Zugriff blockiert."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Mehr erfahren"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Zugriff von Mods mit einer Sandbox einschränken"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Nicht installieren"
   },
@@ -8308,6 +8422,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Dateien, die nicht auf Modrinth veröffentlicht werden, werden nicht überprüft."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Mit Sandbox installieren"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Nicht erkannte Dateien"
@@ -8373,7 +8490,7 @@
     "defaultMessage": "Aktuelle Version / Neue Version"
   },
   "update-all-modal.view": {
-    "defaultMessage": "Ansicht"
+    "defaultMessage": "Anzeigen"
   },
   "update-all-modal.view-changelog": {
     "defaultMessage": "Änderungen für {project} anzeigen"

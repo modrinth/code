@@ -8,7 +8,7 @@ import { invoke } from '@tauri-apps/api/core'
 
 import type { FeatureFlag } from '@/composables/use-app-settings.ts'
 import type { ColorTheme } from '@/composables/use-theme.ts'
-import type { Hooks, MemorySettings, WindowSize } from '@/helpers/types'
+import type { Hooks, MemorySettings, SandboxSettings, WindowSize } from '@/helpers/types'
 
 // Settings object
 /*
@@ -43,6 +43,7 @@ export type AppSettings = {
 	collapsed_navigation: boolean
 	hide_nametag_skins_page: boolean
 	advanced_rendering: boolean
+	app_zoom: number
 	native_decorations: boolean
 	toggle_sidebar: boolean
 	sync_theme_across_devices: boolean
@@ -78,6 +79,7 @@ export type AppSettings = {
 	warn_on_unknown_modpacks: boolean
 	skip_non_essential_warnings: boolean
 	hooks: Hooks
+	sandbox: SandboxSettings
 
 	custom_dir?: string | null
 	prev_custom_dir?: string | null

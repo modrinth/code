@@ -221,8 +221,7 @@ async function refreshRecentConfigs() {
 }
 
 function show() {
-	selectedBackground.value = backgroundOption(props.config?.background)?.id ?? DEFAULT_BACKGROUND_ID
-	selectedSymbol.value = symbolOption(props.config?.symbol ?? '')?.id ?? DEFAULT_SYMBOL_ID
+	applyConfig(props.config)
 	modal.value?.show()
 	void refreshRecentConfigs()
 	nextTick(updateBackgroundScrollShadows)
@@ -250,12 +249,30 @@ async function saveIcon() {
 	}
 }
 
+function applyConfig(config?: IconConfig | null) {
+	selectedBackground.value = backgroundOption(config?.background)?.id ?? DEFAULT_BACKGROUND_ID
+	selectedSymbol.value = symbolOption(config?.symbol ?? '')?.id ?? DEFAULT_SYMBOL_ID
+}
+
 function randomize() {
 	surpriseMe()
 	return { config: selectedConfig.value, symbolAsset: selectedSymbolOption.value.asset }
 }
 
-defineExpose({ show, hide, randomize })
+function randomizeBackground(fromConfig?: IconConfig | null) {
+	const config = fromConfig ?? props.config
+	if (!config || !symbolOption(config.symbol)) return null
+
+	applyConfig(config)
+
+	const alternatives = backgroundOptions.filter((option) => option.id !== selectedBackground.value)
+	if (alternatives.length === 0) return null
+
+	selectedBackground.value = alternatives[Math.floor(Math.random() * alternatives.length)].id
+	return { config: selectedConfig.value, symbolAsset: selectedSymbolOption.value.asset }
+}
+
+defineExpose({ show, hide, randomize, randomizeBackground })
 
 const messages = defineMessages({
 	title: {
@@ -294,17 +311,17 @@ const messages = defineMessages({
 		ref="modal"
 		:header="formatMessage(messages.title)"
 		width="928px"
-		max-width="calc(100vw - 2rem)"
+		max-width="928px"
 		no-padding
 		actions-divider
 		:disable-close="saving"
 	>
-		<div class="flex h-[552px] max-h-[calc(100vh-168px)] min-h-0">
+		<div class="flex h-[552px] max-h-[calc(100dvh-17rem)] min-h-0">
 			<aside
-				class="flex w-[244px] shrink-0 flex-col gap-4 overflow-y-auto border-0 border-r border-solid border-surface-5 p-6"
+				class="flex w-[244px] shrink-0 flex-col gap-4 overflow-y-auto border-0 border-r border-surface-5 p-6"
 			>
 				<div
-					class="flex w-full flex-col items-center gap-3.5 rounded-[20px] border border-solid border-surface-4 bg-surface-2 p-5"
+					class="flex w-full flex-col items-center gap-3.5 rounded-[20px] border border-surface-4 bg-surface-2 p-5"
 				>
 					<Avatar
 						:src="selectedSymbolOption.asset"
@@ -356,7 +373,7 @@ const messages = defineMessages({
 			</aside>
 
 			<div class="min-w-0 flex-1 overflow-y-auto bg-surface-2">
-				<section class="border-0 border-b border-solid border-surface-5 p-4">
+				<section class="border-0 border-b border-surface-5 p-4">
 					<h3 class="m-0 mb-3 text-lg font-semibold text-contrast">
 						{{ formatMessage(messages.background) }}
 					</h3>
@@ -410,7 +427,7 @@ const messages = defineMessages({
 						<template v-for="(option, index) in symbolOptions" :key="option.id">
 							<hr
 								v-if="index === vanillaSymbolStartIndex"
-								class="col-span-6 my-2.5 mx-1 w-full border-0 border-t border-solid border-surface-5"
+								class="col-span-6 my-2.5 mx-1 w-full border-0 border-t border-surface-5"
 							/>
 							<button
 								v-tooltip="{

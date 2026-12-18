@@ -1,26 +1,27 @@
 <template>
 	<div
 		ref="cardElement"
-		class="relative overflow-hidden rounded-2xl border border-solid border-surface-4 transition-[transform,opacity] duration-[400ms] ease-in"
+		class="card-surface relative overflow-hidden bg-transparent transition-[transform,opacity] duration-[400ms] ease-in"
 		:class="{ 'pointer-events-none translate-x-[120%] opacity-0': isSwipingAway }"
 	>
-		<div class="border-0 border-b border-solid border-surface-4 bg-bg-raised p-4">
+		<div class="border-0 border-b border-surface-4 bg-bg-raised p-4">
 			<div
 				class="flex w-full flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-0"
 			>
-				<span class="text-md flex flex-col flex-wrap gap-1 sm:flex-row sm:items-center">
+				<div class="text-md flex flex-col flex-wrap gap-1 sm:flex-row sm:items-center">
 					<span class="flex items-center gap-1">
 						<span class="text-secondary">Reported for</span>
 						<span class="font-semibold text-contrast">
 							{{ formattedReportType }}
 						</span>
 					</span>
-					<span class="flex items-center gap-1">
+					<div class="flex flex-wrap items-center gap-1">
 						<span class="hidden text-secondary sm:inline">by</span>
 						<span class="text-secondary sm:hidden">Reporter:</span>
 						<ModerationOwnerLink :owner="reporter" />
-					</span>
-				</span>
+						<CreatorStatusStats v-if="cardRequested" :id="reporter.id" kind="user" class="!mt-0" />
+					</div>
+				</div>
 
 				<div class="flex flex-row items-center gap-2 self-end sm:self-auto">
 					<span
@@ -72,7 +73,7 @@
 				<template #badges>
 					<div
 						v-if="report.project?.project_type"
-						class="flex items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1"
+						class="flex items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1"
 					>
 						<component
 							:is="getProjectTypeIcon(report.project.project_type as any)"
@@ -86,7 +87,7 @@
 
 					<div
 						v-if="report.project?.status"
-						class="flex items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1"
+						class="flex items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1"
 					>
 						<Badge :type="report.project?.status" class="text-sm" />
 					</div>
@@ -109,7 +110,7 @@
 					<CopyCode v-if="report.item_type === 'shared-instance'" :text="report.item_id" />
 					<span
 						v-if="report.item_type === 'shared-instance' && sharedInstanceQuarantined"
-						class="bg-orange-highlight inline-flex items-center gap-1 rounded-full border border-solid border-orange px-2.5 py-1 text-sm font-semibold text-orange"
+						class="bg-orange-highlight inline-flex items-center gap-1 rounded-full border border-orange px-2.5 py-1 text-sm font-semibold text-orange"
 					>
 						<LockIcon class="size-4" />
 						Quarantined
@@ -162,14 +163,14 @@
 						<template v-if="report.item_type === 'shared-instance'">
 							<div
 								v-if="sharedInstanceLoading"
-								class="flex items-center gap-2 border-0 border-t border-solid border-surface-4 px-4 py-6 text-secondary"
+								class="flex items-center gap-2 border-0 border-t border-surface-4 px-4 py-6 text-secondary"
 							>
 								<LoaderCircleIcon class="size-5 animate-spin" />
 								Loading shared instance details…
 							</div>
 							<div
 								v-else-if="sharedInstanceError"
-								class="flex flex-col items-start gap-3 border-0 border-t border-solid border-surface-4 px-4 py-6"
+								class="flex flex-col items-start gap-3 border-0 border-t border-surface-4 px-4 py-6"
 							>
 								<div class="flex flex-col gap-1">
 									<span class="font-semibold text-contrast">
@@ -243,6 +244,7 @@
 	</div>
 </template>
 <script setup lang="ts">
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	CheckCircleIcon,
 	ExternalIcon,
@@ -271,6 +273,7 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useIntersectionObserver } from '@vueuse/core'
 import { computed, onUnmounted, ref, watch } from 'vue'
 
+import CreatorStatusStats from '~/components/CreatorStatusStats.vue'
 import { sharedInstanceQueryOptions } from '~/composables/queries/shared-instance'
 import { getRequestErrorMessage } from '~/helpers/shared-instance-moderation'
 import { isStaff } from '~/helpers/users.js'
@@ -289,7 +292,7 @@ const auth = useAuthState()
 
 const DISMISS_DELAY_MS = 3000
 const SWIPE_DURATION_MS = 400
-const SHARED_INSTANCE_PRELOAD_MARGIN = '400px'
+const CARD_PRELOAD_MARGIN = '400px'
 
 const props = defineProps<{
 	report: ExtendedReport
@@ -309,16 +312,16 @@ const reportThread = ref<{
 const isThreadCollapsed = ref(props.collapsed)
 const sharedInstanceInspector = ref<InstanceType<typeof SharedInstanceInspectorModal> | null>(null)
 const cardElement = ref<HTMLElement | null>(null)
-const sharedInstanceRequested = ref(false)
+const cardRequested = ref(false)
 
 const { stop: stopObservingCard } = useIntersectionObserver(
-	() => (props.report.item_type === 'shared-instance' ? cardElement.value : null),
+	cardElement,
 	([entry]) => {
 		if (!entry?.isIntersecting) return
-		sharedInstanceRequested.value = true
+		cardRequested.value = true
 		stopObservingCard()
 	},
-	{ rootMargin: SHARED_INSTANCE_PRELOAD_MARGIN },
+	{ rootMargin: CARD_PRELOAD_MARGIN },
 )
 
 const {
@@ -329,7 +332,7 @@ const {
 } = useQuery(
 	computed(() => ({
 		...sharedInstanceQueryOptions.moderationContext(props.report.item_id, client, queryClient),
-		enabled: props.report.item_type === 'shared-instance' && sharedInstanceRequested.value,
+		enabled: props.report.item_type === 'shared-instance' && cardRequested.value,
 	})),
 )
 const sharedInstanceLoading = computed(
@@ -446,7 +449,7 @@ async function closeReport(reply = false) {
 	} catch (err: any) {
 		addNotification({
 			title: 'Error closing report',
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -468,7 +471,7 @@ async function reopenReport() {
 	} catch (err: any) {
 		addNotification({
 			title: 'Error reopening report',
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 		if (reportClosed.value) {

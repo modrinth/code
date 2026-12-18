@@ -50,7 +50,7 @@ export class GenericModrinthClient extends XHRUploadClient {
 				method: options.method ?? 'GET',
 				responseType: options.responseType,
 				headers: options.headers,
-				body: options.body as BodyInit,
+				body: options.method === 'QUERY' ? toFetchBody(options.body) : (options.body as BodyInit),
 				params: options.params as Record<string, string>,
 				timeout: options.timeout,
 				signal: options.signal,

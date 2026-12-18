@@ -3,11 +3,13 @@ use crate::auth::validate::{
 };
 use crate::auth::{AuthenticationError, get_user_from_headers};
 use crate::database::models::DBUserId;
+use crate::database::models::payout_restriction_item::DBPayoutRestriction;
 use crate::database::models::session_item::DBSession;
 use crate::database::models::session_item::SessionBuilder;
 use crate::database::models::user_lock_item::DBUserLock;
 use crate::database::{PgPool, PgTransaction};
 use crate::env::ENV;
+use crate::env::StringCsv;
 use crate::models::pats::Scopes;
 use crate::models::sessions::Session;
 use crate::queue::session::AuthQueue;
@@ -16,6 +18,7 @@ use crate::util::error::Context as _;
 use actix_web::http::header::AUTHORIZATION;
 use actix_web::web::Data;
 use actix_web::{HttpRequest, HttpResponse, delete, get, post, web};
+use anyhow::anyhow;
 use chrono::{DateTime, Utc};
 use rand::distr::Alphanumeric;
 use rand::{RngExt, SeedableRng};
@@ -36,6 +39,9 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
 pub struct SessionMetadata {
     pub city: Option<String>,
     pub country: Option<String>,
+    pub region: Option<String>,
+    pub region_code: Option<String>,
+    pub locale: Option<String>,
     pub ip: String,
 
     pub os: Option<String>,
@@ -62,6 +68,22 @@ pub async fn get_session_metadata(
         .get("cf-ipcountry")
         .and_then(|x| x.to_str().ok());
     let city = req.headers().get("cf-ipcity").and_then(|x| x.to_str().ok());
+    let region = req.headers().get("cf-region").and_then(|x| x.to_str().ok());
+    let region_code = req
+        .headers()
+        .get("cf-region-code")
+        .and_then(|x| x.to_str().ok());
+    let locale = req
+        .headers()
+        .get("accept-language")
+        .and_then(|x| x.to_str().ok())
+        .and_then(|x| {
+            x.split(',')
+                .next()
+                .and_then(|x| x.split(';').next())
+                .map(str::trim)
+                .filter(|x| !x.is_empty())
+        });
 
     let user_agent = req
         .headers()
@@ -82,11 +104,37 @@ pub async fn get_session_metadata(
         platform: os.map(|x| x.1.to_string()),
         city: city.map(|x| x.to_string()),
         country: country.map(|x| x.to_string()),
+        region: region.map(|x| x.to_string()),
+        region_code: region_code.map(|x| x.to_string()),
+        locale: locale.map(|x| x.to_string()),
         ip: ip_addr
             .ok_or_else(|| AuthenticationError::InvalidCredentials)?
             .to_string(),
         user_agent: user_agent.to_string(),
     })
+}
+
+/// Whether the login location or locale matches any of the payout
+/// restriction lists (country, ISO 3166-2 region code, or locale).
+fn payout_restricted(
+    config: &crate::env::Config,
+    country: Option<&str>,
+    region_code: Option<&str>,
+    locale: Option<&str>,
+) -> bool {
+    let listed = |entries: &StringCsv, value: Option<&str>| {
+        value.is_some_and(|value| {
+            entries
+                .iter()
+                .any(|entry| entry.eq_ignore_ascii_case(value))
+        })
+    };
+
+    let restrictions = &config.payout_restrictions;
+
+    listed(&restrictions.countries, country)
+        || listed(&restrictions.region_codes, region_code)
+        || listed(&restrictions.locales, locale)
 }
 
 pub async fn issue_session(
@@ -129,6 +177,14 @@ async fn issue_session_with_created(
 
     let session = format!("mra_{session}");
 
+    let login_country = metadata.country.clone();
+    let login_region_code = metadata
+        .country
+        .as_ref()
+        .zip(metadata.region_code.as_ref())
+        .map(|(country, region_code)| format!("{country}-{region_code}"));
+    let login_locale = metadata.locale.clone();
+
     let id = SessionBuilder {
         session,
         user_id,
@@ -136,6 +192,9 @@ async fn issue_session_with_created(
         platform: metadata.platform,
         city: metadata.city,
         country: metadata.country,
+        region: metadata.region,
+        region_code: metadata.region_code,
+        locale: metadata.locale,
         ip: metadata.ip,
         user_agent: metadata.user_agent,
         expires: None,
@@ -144,6 +203,29 @@ async fn issue_session_with_created(
     }
     .insert(transaction)
     .await?;
+
+    if let Some(config) = req.app_data::<web::Data<crate::env::Config>>()
+        && payout_restricted(
+            config,
+            login_country.as_deref(),
+            login_region_code.as_deref(),
+            login_locale.as_deref(),
+        )
+    {
+        let applied =
+            DBPayoutRestriction::soft_restrict(user_id, &mut *transaction)
+                .await?;
+
+        if applied {
+            tracing::info!(
+                user_id = user_id.0,
+                country = login_country.as_deref().unwrap_or(""),
+                region_code = login_region_code.as_deref().unwrap_or(""),
+                locale = login_locale.as_deref().unwrap_or(""),
+                "soft-restricted payouts from login location"
+            );
+        }
+    }
 
     let session = DBSession::get_id(id, &mut *transaction, redis)
         .await?
@@ -222,19 +304,19 @@ pub async fn list(
         Scopes::SESSION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let session = extract_authorization_header(&req)
-        .wrap_auth_err("authenticating API request")?;
+        .auth_context("authenticating API request")?;
 
     let session_ids =
         DBSession::get_user_sessions(current_user.id.into(), &**pool, &redis)
             .await
-            .wrap_internal_err("fetching sessions from database")?;
+            .internal_context("fetching sessions from database")?;
     let sessions = DBSession::get_many_ids(&session_ids, &**pool, &redis)
         .await
-        .wrap_internal_err("fetching sessions from database")?
+        .internal_context("fetching sessions from database")?
         .into_iter()
         .filter(|x| x.expires > Utc::now())
         .map(|x| Session::from(x, false, Some(session)))
@@ -274,12 +356,12 @@ pub async fn delete(
         Scopes::SESSION_DELETE,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let session = DBSession::get(info.into_inner().0, &**pool, &redis)
         .await
-        .wrap_internal_err("fetching session from database")?;
+        .internal_context("fetching session from database")?;
 
     if let Some(session) = session
         && session.user_id == current_user.id.into()
@@ -287,14 +369,14 @@ pub async fn delete(
         let mut transaction = pool
             .begin()
             .await
-            .wrap_internal_err("starting database transaction")?;
+            .internal_context("starting database transaction")?;
         DBSession::remove(session.id, &mut transaction)
             .await
-            .wrap_internal_err("deleting session from database")?;
+            .internal_context("deleting session from database")?;
         transaction
             .commit()
             .await
-            .wrap_internal_err("committing database transaction")?;
+            .internal_context("committing database transaction")?;
         DBSession::clear_cache(
             vec![(
                 Some(session.id),
@@ -304,7 +386,7 @@ pub async fn delete(
             &redis,
         )
         .await
-        .wrap_internal_err("clearing cached data from Redis")?;
+        .internal_context("clearing cached data from Redis")?;
     }
 
     Ok(HttpResponse::NoContent().body(""))
@@ -332,12 +414,12 @@ pub async fn refresh(
         .headers()
         .get(AUTHORIZATION)
         .and_then(|x| x.to_str().ok())
-        .wrap_auth_err_with(|| AuthenticationError::InvalidCredentials)?;
+        .auth_context_with(|| AuthenticationError::InvalidCredentials)?;
 
     // We should ensure that the authorization given is a session token, and not some other type of token (like a PAT), since this endpoint is only for refreshing sessions.
     // This is done by checking the prefix of the token, which should be "mra_" for session tokens.
     if !session.starts_with("mra_") {
-        return Err(ApiError::Auth(eyre::eyre!(
+        return Err(ApiError::Auth(anyhow!(
             AuthenticationError::InvalidCredentials,
         )));
     }
@@ -351,18 +433,18 @@ pub async fn refresh(
         true, // Allow expired sessions, since we want to allow refreshing expired sessions
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let session = DBSession::get(session, &**pool, &redis)
         .await
-        .wrap_internal_err("fetching session from database")?;
+        .internal_context("fetching session from database")?;
 
     if let Some(session) = session {
         if current_user.id != session.user_id.into()
             || session.refresh_expires < Utc::now()
         {
-            return Err(ApiError::Auth(eyre::eyre!(
+            return Err(ApiError::Auth(anyhow!(
                 AuthenticationError::InvalidCredentials,
             )));
         }
@@ -370,11 +452,13 @@ pub async fn refresh(
         let mut transaction = pool
             .begin()
             .await
-            .wrap_internal_err("starting database transaction")?;
+            .internal_context("starting database transaction")?;
 
         DBSession::remove(session.id, &mut transaction)
             .await
-            .wrap_internal_err("deleting session from database")?;
+            .internal_context("deleting session from database")?
+            .ok_or_else(|| AuthenticationError::InvalidCredentials)
+            .auth_context("session was already refreshed or revoked")?;
         let new_session = issue_session_with_created(
             req,
             session.user_id,
@@ -384,11 +468,11 @@ pub async fn refresh(
             Some(session.created),
         )
         .await
-        .wrap_auth_err("authenticating API request")?;
+        .auth_context("authenticating API request")?;
         transaction
             .commit()
             .await
-            .wrap_internal_err("committing database transaction")?;
+            .internal_context("committing database transaction")?;
         DBSession::clear_cache(
             vec![(
                 Some(session.id),
@@ -398,11 +482,11 @@ pub async fn refresh(
             &redis,
         )
         .await
-        .wrap_internal_err("clearing cached data from Redis")?;
+        .internal_context("clearing cached data from Redis")?;
 
         Ok(HttpResponse::Ok().json(Session::from(new_session, true, None)))
     } else {
-        Err(ApiError::Auth(eyre::eyre!(
+        Err(ApiError::Auth(anyhow!(
             AuthenticationError::InvalidCredentials,
         )))
     }

@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Externe Links hinzufügen"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Füge eine kurze Zusammenfassung hinzu, die dein Projekt ansprechend vorstellt."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Zusammenfassung hinzufügen"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Überschriften derselben Ebene sollten nicht nebeneinander platziert werden."
   },
@@ -199,6 +205,9 @@
   },
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Dein {linkField, select, issues {Issue-Tracker} source {Quellcode} wiki {Wiki} discord {Discord-Einladungs} site {Webseiten} store {Store} license {Lizenz} description {Beschreibungs} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {Spenden}}-Link konnte nicht verifiziert werden. Überprüfe, ob er online und zugänglich ist."
+  },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Dein Issue-Tracker-Link konnte nicht verifiziert werden. Überprüfe, ob er zugänglich ist und Benutzer Issues erstellen können."
   },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Link-Verfügbarkeit prüfen"

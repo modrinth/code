@@ -145,7 +145,7 @@
 			</div>
 		</NewModal>
 		<ModalCreation ref="modal_creation" :organization-id="organization.id" />
-		<section class="relative mb-3 overflow-hidden rounded-2xl">
+		<section class="card-surface relative mb-3 overflow-hidden border-0 bg-transparent">
 			<Table
 				v-model:sort-column="sortColumn"
 				v-model:sort-direction="sortDirection"
@@ -277,7 +277,7 @@
 						v-for="(project, index) in visibleSelectedProjects"
 						:key="project.id"
 						v-tooltip="project.name"
-						class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4"
+						class="absolute top-0 flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-surface-3 bg-surface-4"
 						:style="{
 							left: `${index * SELECTED_PROJECT_ICON_STACK_OFFSET}px`,
 							zIndex: visibleSelectedProjects.length - index,
@@ -293,7 +293,7 @@
 					</div>
 					<div
 						v-if="selectedProjectOverflowCount > 0"
-						class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-solid border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
+						class="absolute top-0 flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-surface-3 bg-surface-4 text-xs font-bold text-contrast"
 						:style="{
 							left: `${visibleSelectedProjects.length * SELECTED_PROJECT_ICON_STACK_OFFSET}px`,
 							zIndex: 0,
@@ -334,6 +334,7 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	BoxIcon,
 	EditIcon,
@@ -584,7 +585,7 @@ async function onProjectTransferSubmit(projectsToTransfer) {
 	} catch (error) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: error?.data?.description || error?.message || error || 'Unknown error',
+			text: getApiErrorMessage(error),
 			type: 'error',
 		})
 		console.error(error)
@@ -801,14 +802,14 @@ async function bulkEditLinks() {
 	} catch (error) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: error?.data?.description || error?.message || error || 'Unknown error',
+			text: getApiErrorMessage(error),
 			type: 'error',
 		})
 		console.error(error)
 	}
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .project-name-cell {
 	display: flex;
 	min-width: 0;

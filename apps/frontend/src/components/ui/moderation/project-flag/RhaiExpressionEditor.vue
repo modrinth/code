@@ -1,17 +1,19 @@
 <template>
-	<div class="overflow-hidden rounded-[20px] border border-solid border-surface-4">
+	<div
+		class="overflow-hidden"
+		:class="{
+			'rounded-[20px] border border-surface-4': !frameless,
+		}"
+	>
 		<component
 			:is="editorComponent"
 			v-if="editorComponent"
-			:value="model"
+			v-model="model"
 			lang="rhai"
-			theme="modrinth"
-			:print-margin="false"
 			:options="editorOptions"
-			:style="{ height: '20rem', fontSize: '0.875rem' }"
+			:style="{ height: height ?? '20rem', fontSize: '0.875rem' }"
 			class="ace-modrinth"
 			@init="onEditorInit"
-			@update:value="model = $event"
 		/>
 		<div
 			v-else-if="loadFailed"
@@ -39,7 +41,12 @@ import type { Ace } from 'ace-builds'
 import { type Component, computed, onMounted, ref, shallowRef } from 'vue'
 
 const model = defineModel<string>({ required: true })
-const props = defineProps<{ id: string; disabled?: boolean }>()
+const props = defineProps<{
+	id: string
+	disabled?: boolean
+	frameless?: boolean
+	height?: string
+}>()
 const editorComponent = shallowRef<Component | null>(null)
 const languageOptions = shallowRef<Partial<Ace.EditorOptions>>({})
 const loadFailed = ref(false)
@@ -51,15 +58,15 @@ const editorOptions = computed(() => ({
 async function loadEditor() {
 	loadFailed.value = false
 	try {
-		await import('@modrinth/ui/src/utils/ace-theme')
-		const [{ VAceEditor }, { RHAI_EDITOR_OPTIONS }] = await Promise.all([
-			import('vue3-ace-editor'),
+		const { default: AceEditor } = await import('@modrinth/ui/src/components/base/AceEditor.vue')
+		const [{ RHAI_EDITOR_OPTIONS }] = await Promise.all([
 			import('./ace-rhai'),
 			import('ace-builds/src-noconflict/ext-language_tools'),
 		])
 		languageOptions.value = RHAI_EDITOR_OPTIONS
-		editorComponent.value = VAceEditor
-	} catch {
+		editorComponent.value = AceEditor
+	} catch (error) {
+		console.error('Failed to load the Rhai editor', error)
 		loadFailed.value = true
 	}
 }

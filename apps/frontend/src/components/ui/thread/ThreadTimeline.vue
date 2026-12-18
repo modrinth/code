@@ -33,7 +33,7 @@ import { isStaff } from '~/helpers/users.js'
 
 import ThreadIssueHistory from './ThreadIssueHistory.vue'
 import ThreadMessage from './ThreadMessage.vue'
-import { buildThreadTimeline, countThreadReviewIssues } from './timeline'
+import { buildThreadTimeline, countThreadReviewIssues } from './timeline-utils'
 
 const props = withDefaults(
 	defineProps<{

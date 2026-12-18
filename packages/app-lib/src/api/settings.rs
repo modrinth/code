@@ -3,8 +3,16 @@
 pub use crate::state::content_store::StoreUsage;
 pub use crate::{
     State,
-    state::{Hooks, MemorySettings, Settings, WindowSize},
+    state::{
+        Hooks, MemorySettings, SandboxMode, SandboxSettings, Settings,
+        WindowSize,
+    },
 };
+
+/// Why sandboxing can't be set up on this system, or [`None`] if it's available.
+pub async fn sandbox_unavailable_reason() -> crate::Result<Option<String>> {
+    Ok(State::get().await?.sandbox_env.as_ref().err().cloned())
+}
 
 pub async fn store_usage() -> crate::Result<StoreUsage> {
     let state = State::get().await?;
@@ -72,6 +80,21 @@ pub async fn set(settings: Settings) -> crate::Result<()> {
             false
         };
     settings.update(&state.pool).await?;
+
+    if !settings.telemetry {
+        if let Some(analytics) = &state.analytics {
+            analytics.opt_out();
+        }
+        crate::state::app_analytics::sync_installation_id(&state.pool, false)
+            .await?;
+    } else if !current_settings.telemetry
+        && let Some(installation_id) =
+            crate::state::app_analytics::sync_installation_id(&state.pool, true)
+                .await?
+        && let Some(analytics) = &state.analytics
+    {
+        analytics.opt_in(installation_id);
+    }
 
     if shared_fullscreen_changed {
         let result =

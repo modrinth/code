@@ -1,3 +1,4 @@
+import type { ModerationQueueSelection } from '../../helpers/moderation-queue'
 import { dbDelete, dbGet, dbPut } from './db.ts'
 
 export interface PersistedModerationQueueState {
@@ -10,8 +11,10 @@ export interface PersistedModerationQueueState {
 		total: number
 		completed: string[]
 		history?: string[]
+		selection?: ModerationQueueSelection
 		activeProjectId?: string | null
 		lastUpdated: string
+		skipProcessedIds?: boolean
 	}
 	isQueueMode: boolean
 }
@@ -41,6 +44,8 @@ function isPersistedStateCandidate(value: unknown): value is PersistedModeration
 	if (queue.history !== undefined && !isStringArray(queue.history)) return false
 	if (queue.activeProjectId != null && typeof queue.activeProjectId !== 'string') return false
 	if (typeof queue.lastUpdated !== 'string') return false
+	if (queue.skipProcessedIds !== undefined && typeof queue.skipProcessedIds !== 'boolean')
+		return false
 
 	return true
 }

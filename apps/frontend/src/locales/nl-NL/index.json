@@ -812,6 +812,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Voer je gebruikersnaam in"
   },
+  "auth.oauth.opening.description": {
+    "message": "Voltooi je aanmelding op"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Opening"
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Voer de 6-cijferige code uit je authenticator-app in, of een van je reservecodes."
   },
@@ -821,9 +827,6 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Ga verder met toegangscode"
   },
-  "auth.reauthenticate.last-signed-in-with": {
-    "message": "De laatste keer dat er werd ingelogd, gebeurde dat met {method, select, password {een wachtwoord} passkey {een toegangscode} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
-  },
   "auth.reauthenticate.page-title": {
     "message": "Opnieuw authenticeren"
   },
@@ -832,9 +835,6 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Inloggen met {provider}"
-  },
-  "auth.reauthenticate.title": {
-    "message": "{name} moet opnieuw worden geauthenticeerd."
   },
   "auth.reset-password.method-choice.action": {
     "message": "Herstel email verzenden"
@@ -883,6 +883,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Gebruik een bestaand account"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Deze inloglink is ongeldig of verlopen. Probeer het opnieuw."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Doorgaan met e-mail"
@@ -1108,12 +1111,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Versturen naar beoordelingen met antwoord"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Wijzig naar concept"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Wijzig naar concept met antwoord"
   },
   "conversation-thread.action.withhold": {
     "message": "Terughouden"
@@ -1838,9 +1835,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "Je hebt je opnamelimiet <b>{withdrawLimit}</b> bereikt. Je moet een belastingformulier invullen om meer geld op te nemen."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "Je komt in aanmerking voor {roles}. Koppel je Discord-account via Modrinth en wij zorgen ervoor dat ze automatisch worden gesynchroniseerd."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "Verbind Discord"
   },
@@ -2014,9 +2008,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "Nu beschikbaar"
-  },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Geschatte winst kan worden gewijzigd totdat het beschikbaar wordt gesteld."
@@ -3071,9 +3062,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Geen AI-gegenereerde bestanden gevonden."
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR uitsluiten"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Activeer om de sneltoets te wijzigen."
   },
@@ -3101,9 +3089,6 @@
   "moderation.keybinds.navigation": {
     "message": "Reviewnavigatie en -panelen"
   },
-  "moderation.moderate": {
-    "message": "Modereer"
-  },
   "moderation.page.delphi-rules": {
     "message": "Delphi regels"
   },
@@ -3118,6 +3103,12 @@
   },
   "moderation.page.reports": {
     "message": "Inlichtingen"
+  },
+  "moderation.settings.control-label": {
+    "message": "{section}: {setting}"
+  },
+  "moderation.settings.default-value-styled": {
+    "message": "Standaard: <value></value>"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} per batch"
@@ -4115,51 +4106,6 @@
   "project.settings.editing-project": {
     "message": "{projectType} project bewerken"
   },
-  "project.settings.general.name.description": {
-    "message": "Probeer voorvoegsels, achtervoegsels, tussenvoegsels en omschrijvingen te vermijden, alleen de echte naam."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "bijv. Nether Revisie 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "bijv. Bouwmachines"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "bijv. Beter dan grotten verkennen"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "bijv. Betere Portalen"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "bijv. Gevaarlijke Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Naam"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Vat jouw project samen in één zin."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "bijv. Herziening van de spelprogressie rondom de Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "bijv. Voegt draagbare bouwvakkers kleding toe."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "bijv. Voegt realistische mijnschacht-bouw mechanismes toe."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "bijv. Verbetert hoe Nether portalen naar elkaar linken."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "bijv. Voegt sterke boss versies toe van normale mobs die je in de nacht tegenkomt."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slagzin"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
-  },
   "project.settings.monetization.description": {
     "message": "Projecten op Modrinth worden automatisch ingeschreven in het <rewards-program-link>Beloningen Programma</rewards-program-link>. Als je geen inkomsten wilt (of niet kunt verdienen om juridische redenen) van dit project, kun je het hier uitschakelen."
   },
@@ -4739,9 +4685,6 @@
   "scopes.userRead.label": {
     "message": "Lees gebruokers data"
   },
-  "scopes.userReadEmail.description": {
-    "message": "Lees je e-mail"
-  },
   "scopes.userReadEmail.label": {
     "message": "Lees gebruiker email"
   },
@@ -5204,21 +5147,6 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Deze app heeft, ondanks de naam, op geen enkele manier verband met Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Al je eerdere afschrijvingen van je Modrinth-account worden hier weergegeven:"
-  },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Proefversie van Medal Server"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
-  },
-  "settings.billing.charges.title": {
-    "message": "Eerdere aanklachten"
-  },
   "settings.billing.expires": {
     "message": "Verloopt op {date}"
   },
@@ -5284,9 +5212,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Voeg betalings-methode toe"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Zie vorige betalingen"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Maak primair"
@@ -5371,12 +5296,6 @@
   },
   "settings.billing.subscription.title": {
     "message": "Abonnementen"
-  },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Schakelt over naar {interval, select, monthly {maandelijks} yearly {jaarlijks} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Overschakelen naar {interval, select, monthly {maandelijks} yearly {jaarlijks} other {{interval}}}"
   },
   "settings.billing.switches-to-billing-on": {
     "message": "Schakelt over naar {interval, select, monthly {maandelijkse} yearly {jaarlijkse} other {{interval}}} facturering op {date}"

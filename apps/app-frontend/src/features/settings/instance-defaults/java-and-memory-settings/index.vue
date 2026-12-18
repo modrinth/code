@@ -70,7 +70,7 @@ const messages = defineMessages({
 			</h2>
 			<JavaInstallations />
 		</section>
-		<div class="flex flex-col gap-6 border-0 border-t border-solid border-surface-5 pt-6">
+		<div class="flex flex-col gap-6 border-0 border-t border-surface-5 pt-6">
 			<template v-if="settings">
 				<div class="flex flex-col gap-2.5">
 					<h2 class="m-0 text-lg font-semibold text-contrast">

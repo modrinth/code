@@ -35,6 +35,7 @@ import { article as pride_campaign_2026 } from "./pride_campaign_2026";
 import { article as proud_of_you_2026 } from "./proud_of_you_2026";
 import { article as redesign } from "./redesign";
 import { article as russian_censorship } from "./russian_censorship";
+import { article as sandboxing } from "./sandboxing";
 import { article as server_access } from "./server_access";
 import { article as server_play } from "./server_play";
 import { article as shared_instances } from "./shared_instances";
@@ -85,6 +86,7 @@ export const articles = [
   proud_of_you_2026,
   redesign,
   russian_censorship,
+  sandboxing,
   server_access,
   server_play,
   shared_instances,

@@ -87,7 +87,7 @@
 					</template>
 					<template #top>
 						<div
-							class="flex flex-row justify-between gap-1 border-0 border-b border-solid border-b-surface-5 py-2"
+							class="flex flex-row justify-between gap-1 border-0 border-b border-b-surface-5 py-2"
 						>
 							<div
 								v-for="section in hiddenSections"
@@ -303,6 +303,7 @@ const { data: allReports, pending: reportsPending } = await useLazyAsyncData(
 
 		return allReports
 	},
+	{ deep: true },
 )
 
 const isLoading = computed(() => reportsPending.value || allReports.value == null)

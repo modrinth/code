@@ -2,11 +2,11 @@
 import {
 	BoxIcon,
 	CheckIcon,
-	CopyIcon,
 	DownloadIcon,
 	MinecraftServerIcon,
 	PauseIcon,
 	PlayIcon,
+	TextSearchIcon,
 	TrashIcon,
 	UpdatedIcon,
 	UploadIcon,
@@ -57,7 +57,10 @@ const messages = defineMessages({
 	pause: { id: 'app.download-manager.pause', defaultMessage: 'Pause installation' },
 	resume: { id: 'app.download-manager.resume', defaultMessage: 'Resume installation' },
 	retry: { id: 'app.action-bar.install.retry', defaultMessage: 'Retry' },
-	copyDetails: { id: 'app.action-bar.install.copy-details', defaultMessage: 'Copy details' },
+	inspectDetails: {
+		id: 'app.action-bar.install.inspect-details',
+		defaultMessage: 'Inspect details',
+	},
 	copied: { id: 'app.action-bar.install.copied-details', defaultMessage: 'Copied' },
 	dismiss: { id: 'app.action-bar.install.dismiss', defaultMessage: 'Dismiss' },
 	cancel: { id: 'app.download-manager.cancel', defaultMessage: 'Cancel installation' },
@@ -110,11 +113,11 @@ const instanceLink = computed(() =>
 					:src="displayIcon"
 					size="36px"
 					no-shadow
-					class="!rounded-xl border border-solid border-surface-5"
+					class="!rounded-xl border border-surface-5"
 				/>
 				<div
 					v-else
-					class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-purple/10"
+					class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-surface-5 bg-purple/10"
 				>
 					<component
 						:is="
@@ -236,8 +239,8 @@ const instanceLink = computed(() =>
 				@click="$emit('copyDetails', job.id)"
 			>
 				<CheckIcon v-if="job.copied" />
-				<CopyIcon v-else />
-				{{ formatMessage(job.copied ? messages.copied : messages.copyDetails) }}
+				<TextSearchIcon v-else />
+				{{ formatMessage(job.copied ? messages.copied : messages.inspectDetails) }}
 			</Button>
 			<Button
 				v-if="job.canRetry"

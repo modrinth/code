@@ -34,7 +34,7 @@ const color = computed(() => {
 	return decimalToHexColor(props.project.color)
 })
 </script>
-<style scoped lang="scss">
+<style scoped>
 div {
 	width: 100%;
 	height: 60rem;

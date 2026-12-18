@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT pt.name, v.mod_id\n                FROM versions v\n                JOIN loaders_versions lv ON lv.version_id = v.id\n                JOIN loaders_project_types lpt ON lpt.joining_loader_id = lv.loader_id\n                JOIN project_types pt ON pt.id = lpt.joining_project_type_id\n                WHERE v.mod_id = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "project_types",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "mod_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "versions",
+            "name": "mod_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5b6d8480689a6d99c6e32ea065a46047bf131ce637992061b3b5972994701dff"
+}

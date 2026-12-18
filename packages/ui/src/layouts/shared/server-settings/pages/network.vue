@@ -45,7 +45,10 @@
 				v-if="allocationsError"
 				class="flex w-full flex-col items-center justify-center gap-4 p-4"
 			>
-				<div class="flex max-w-lg flex-col items-center rounded-3xl bg-bg-raised p-6 shadow-xl">
+				<div
+					class="flex max-w-lg flex-col items-center rounded-3xl bg-bg-raised p-6"
+					:class="isApp ? 'shadow-none' : 'shadow-xl'"
+				>
 					<div class="flex flex-col items-center text-center">
 						<div class="flex flex-col items-center gap-4">
 							<div class="grid place-content-center rounded-full bg-bg-orange p-4">
@@ -103,7 +106,7 @@
 							<div
 								v-for="row in allocationRows"
 								:key="row.port"
-								class="flex min-w-0 flex-col gap-3 rounded-[20px] border border-solid border-surface-5 p-4"
+								class="card-surface flex min-w-0 flex-col gap-3 rounded-[20px] border-surface-5 p-4"
 								:class="cardSurfaceClass"
 							>
 								<div class="flex min-w-0 items-center justify-between gap-2">
@@ -149,6 +152,7 @@
 
 						<Table
 							class="hidden sm:block"
+							:class="{ 'shadow-none': isApp }"
 							:columns="allocationColumns"
 							:data="allocationRows"
 							row-key="port"
@@ -227,19 +231,19 @@
 							<div
 								v-for="record in dnsRecords"
 								:key="`${record.type}-${record.name}`"
-								class="flex min-w-0 flex-col gap-3 rounded-[20px] border border-solid border-surface-5 p-4"
+								class="card-surface flex min-w-0 flex-col gap-3 rounded-[20px] border-surface-5 p-4"
 								:class="cardSurfaceClass"
 							>
 								<TagItem
 									v-if="record.type === 'SRV'"
-									class="w-fit border !border-solid border-purple bg-highlight-purple !font-medium"
+									class="w-fit border border-purple bg-highlight-purple !font-medium"
 									:style="`--_color: var(--color-purple)`"
 								>
 									{{ record.type }}
 								</TagItem>
 								<TagItem
 									v-else
-									class="w-fit border !border-solid border-blue bg-highlight-blue !font-medium"
+									class="w-fit border border-blue bg-highlight-blue !font-medium"
 									:style="`--_color: var(--color-blue)`"
 								>
 									{{ record.type }}
@@ -255,18 +259,23 @@
 							</div>
 						</div>
 
-						<Table class="hidden sm:block" :columns="dnsColumns" :data="dnsRecords">
+						<Table
+							class="hidden sm:block"
+							:class="{ 'shadow-none': isApp }"
+							:columns="dnsColumns"
+							:data="dnsRecords"
+						>
 							<template #cell-type="{ row }">
 								<TagItem
 									v-if="row.type === 'SRV'"
-									class="border !border-solid border-purple bg-highlight-purple !font-medium"
+									class="border border-purple bg-highlight-purple !font-medium"
 									:style="`--_color: var(--color-purple)`"
 								>
 									{{ row.type }}
 								</TagItem>
 								<TagItem
 									v-else
-									class="border !border-solid border-blue bg-highlight-blue !font-medium"
+									class="border border-blue bg-highlight-blue !font-medium"
 									:style="`--_color: var(--color-blue)`"
 								>
 									{{ row.type }}
@@ -330,7 +339,7 @@ const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const { canUseAdvancedSettings, permissionDeniedMessage } = useServerPermissions()
 const { isApp } = injectServerSettings()
-const cardSurfaceClass = computed(() => (isApp.value ? 'bg-surface-3' : 'bg-surface-2'))
+const cardSurfaceClass = computed(() => (isApp.value ? 'shadow-none' : 'bg-surface-2'))
 
 const data = server
 

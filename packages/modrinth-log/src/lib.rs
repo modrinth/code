@@ -1,14 +1,17 @@
 #![doc = include_str!("../README.md")]
 
+use std::fmt::{Debug, Write};
 use std::str::FromStr;
 
-use eyre::{Result, WrapErr, eyre};
+use anyhow::{Context, Result, anyhow};
 #[cfg(feature = "sentry")]
 use tracing::Level;
+use tracing::field::{Field, Visit};
 use tracing::level_filters::LevelFilter;
+use tracing::{Event, Subscriber};
 use tracing_ecs::ECSLayerBuilder;
 use tracing_subscriber::{
-    EnvFilter, layer::SubscriberExt, util::SubscriberInitExt,
+    EnvFilter, Layer, layer::SubscriberExt, util::SubscriberInitExt,
 };
 
 /// How this service will output logs to the terminal output.
@@ -65,7 +68,7 @@ pub fn init_with_config(compact: bool) -> Result<()> {
     let output_format = match env_var(OUTPUT_FORMAT_ENV_VAR) {
         Ok(format) => format
             .parse::<OutputFormat>()
-            .map_err(|_| eyre!("invalid output format '{format}'"))?,
+            .map_err(|_| anyhow!("invalid output format '{format}'"))?,
         Err(_) => OutputFormat::Human,
     };
 
@@ -95,6 +98,7 @@ pub fn init_with_config(compact: bool) -> Result<()> {
 
     let registry = registry
         .with(env_filter)
+        .with(IgnoreInvalidUriErrors)
         .with(layer1)
         .with(layer2)
         .with(layer3);
@@ -116,16 +120,47 @@ pub fn init_with_config(compact: bool) -> Result<()> {
 
     registry
         .try_init()
-        .wrap_err("failed to initialize tracing registry")?;
+        .context("failed to initialize tracing registry")?;
 
     Ok(())
 }
 
+/// Drops actix-http's error log for requests with a malformed URI, which
+/// clients send and we cannot act on.
+struct IgnoreInvalidUriErrors;
+
+impl<S: Subscriber> Layer<S> for IgnoreInvalidUriErrors {
+    fn event_enabled(
+        &self,
+        event: &Event<'_>,
+        _ctx: tracing_subscriber::layer::Context<'_, S>,
+    ) -> bool {
+        if event.metadata().target() != "actix_http::h1::dispatcher" {
+            return true;
+        }
+
+        let mut message = MessageVisitor::default();
+        event.record(&mut message);
+        !message.0.contains("invalid uri character")
+    }
+}
+
+#[derive(Default)]
+struct MessageVisitor(String);
+
+impl Visit for MessageVisitor {
+    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
+        if field.name() == "message" {
+            let _ = write!(self.0, "{value:?}");
+        }
+    }
+}
+
 fn env_var(key: &str) -> Result<String> {
     let value = dotenvy::var(key)
-        .wrap_err_with(|| eyre!("missing environment variable `{key}`"))?;
+        .with_context(|| anyhow!("missing environment variable `{key}`"))?;
     if value.is_empty() {
-        Err(eyre!("environment variable `{key}` is empty"))
+        Err(anyhow!("environment variable `{key}` is empty"))
     } else {
         Ok(value)
     }

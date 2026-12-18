@@ -48,15 +48,35 @@ function hide() {
 	editor.value?.hide()
 }
 
+async function saveGeneratedSelection(
+	selection: { config: IconConfig; symbolAsset: string } | null | undefined,
+) {
+	if (!selection) return null
+	const iconPath = await cache_generated_icon(
+		selection.config,
+		await loadSymbolBytes(selection.symbolAsset),
+	)
+	return { iconPath, config: selection.config }
+}
+
 async function randomizeAndSave() {
 	try {
 		const selection = editor.value?.randomize()
 		if (!selection) return null
-		const iconPath = await cache_generated_icon(
-			selection.config,
-			await loadSymbolBytes(selection.symbolAsset),
-		)
+		const symbolBytes = await loadSymbolBytes(selection.symbolAsset)
+		const iconPath = props.instanceId
+			? await edit_generated_icon(props.instanceId, selection.config, symbolBytes)
+			: await cache_generated_icon(selection.config, symbolBytes)
 		return { iconPath, config: selection.config }
+	} catch (error) {
+		handleError(toError(error))
+		return null
+	}
+}
+
+async function randomizeBackgroundAndSave(config?: IconConfig | null) {
+	try {
+		return await saveGeneratedSelection(editor.value?.randomizeBackground(config ?? props.config))
 	} catch (error) {
 		handleError(toError(error))
 		return null
@@ -74,7 +94,14 @@ async function applyGeneratedIcon(instanceId: string, config: IconConfig) {
 	}
 }
 
-defineExpose({ show, hide, randomize: randomizeAndSave, randomizeAndSave, applyGeneratedIcon })
+defineExpose({
+	show,
+	hide,
+	randomize: randomizeAndSave,
+	randomizeAndSave,
+	randomizeBackgroundAndSave,
+	applyGeneratedIcon,
+})
 </script>
 
 <template>

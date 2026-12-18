@@ -5,6 +5,7 @@ use crate::routes::{
 };
 use crate::util::error::ApiContext as _;
 use actix_web::{HttpResponse, get, web};
+use xredis::RedisPool;
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
     cfg.service(get_stats);
@@ -34,11 +35,12 @@ pub struct V2Stats {
 #[get("/statistics")]
 pub async fn get_stats(
     ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::statistics::get_stats(ro_pool)
+    let response = v3::statistics::get_stats(ro_pool, redis)
         .await
         .or_else(v2_reroute::flatten_404_error)
-        .wrap_api_err("flattening v2 not-found response")?;
+        .api_context("flattening v2 not-found response")?;
 
     match v2_reroute::extract_ok_json::<V3Stats>(response).await {
         Ok(stats) => {

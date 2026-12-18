@@ -1,5 +1,3 @@
-<script lang="ts"></script>
-
 <script setup lang="ts">
 import {
 	ArrowUpRightIcon,
@@ -84,6 +82,7 @@ const props = withDefaults(
 		header?: string
 		maxWidth?: string
 		width?: string
+		height?: string
 		closable?: boolean
 		onHide?: () => void
 		onAfterHide?: () => void
@@ -96,8 +95,9 @@ const props = withDefaults(
 	}>(),
 	{
 		header: undefined,
-		maxWidth: '928px',
-		width: '928px',
+		maxWidth: '1200px',
+		width: '1200px',
+		height: 'min(1024px, calc(100dvh - 6rem))',
 		closable: true,
 		onHide: undefined,
 		onAfterHide: undefined,
@@ -339,12 +339,12 @@ const gridClass = computed(() => {
 			return 'flex flex-1 flex-col'
 		case 'rail':
 			return [
-				'grid h-[min(65vh,640px)] transition-[grid-template-columns]',
+				'grid flex-1 transition-[grid-template-columns]',
 				RAIL_TRANSITION_CLASS,
 				railExpanded.value ? 'grid-cols-[250px_minmax(0,1fr)]' : 'grid-cols-[76px_minmax(0,1fr)]',
 			]
 		default:
-			return 'grid h-[min(65vh,640px)] grid-cols-[250px_minmax(0,1fr)]'
+			return 'grid flex-1 grid-cols-[250px_minmax(0,1fr)]'
 	}
 })
 
@@ -390,7 +390,11 @@ defineExpose({ show, hide, selectedTab, setTab })
 		:disable-close="disableClose"
 		:hide-header="isMobile"
 		v-bind="isMobile ? { 'aria-labelledby': mobileHeadingId } : {}"
-		:class="['!bg-surface-3', { '!rounded-[20px]': !isMobile }]"
+		:class="[
+			'!bg-surface-3 [&>[data-modal-content]]:flex [&>[data-modal-content]]:flex-1',
+			{ '!rounded-[20px]': !isMobile },
+		]"
+		:style="!isMobile ? { height } : undefined"
 		mobile-sheet
 		no-padding
 	>
@@ -408,7 +412,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 		<div
 			v-if="isMobile"
 			data-sheet-drag-handle
-			class="flex touch-none items-center gap-3 border-0 border-b border-solid border-surface-5 pb-4 pr-4 pt-2.5"
+			class="flex touch-none items-center gap-3 border-0 border-b border-surface-5 pb-4 pr-4 pt-2.5"
 			:class="showMobileDetail ? 'pl-3' : 'pl-5'"
 		>
 			<button
@@ -457,7 +461,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 				<div
 					v-if="!isMobile"
 					aria-hidden="true"
-					class="pointer-events-none absolute inset-y-0 right-0 border-0 border-r border-solid border-surface-5"
+					class="pointer-events-none absolute inset-y-0 right-0 border-0 border-r border-surface-5"
 				/>
 				<slot name="sidebar-header" />
 				<div v-if="layout === 'rail'" class="flex shrink-0 flex-col gap-1 px-3 pb-1">
@@ -583,7 +587,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 								{{ formatMessage(group[0].tab.category) }}
 							</div>
 							<div
-								class="flex flex-col overflow-hidden rounded-2xl border border-solid border-surface-5 bg-surface-2"
+								class="flex flex-col overflow-hidden rounded-2xl border border-surface-5 bg-surface-2"
 							>
 								<component
 									:is="tab.href ? 'a' : 'button'"
@@ -591,7 +595,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 									:key="index"
 									:ref="(element) => setMobileTabRef(index, element)"
 									v-bind="tabElementAttrs(tab)"
-									class="flex min-h-[52px] w-full cursor-pointer items-center gap-3.5 border-0 border-solid border-surface-4 bg-transparent py-0 pl-4 pr-3.5 text-left text-base font-semibold text-contrast no-underline transition-colors hover:bg-surface-3 active:bg-surface-4"
+									class="flex min-h-[52px] w-full cursor-pointer items-center gap-3.5 border-0 border-surface-4 bg-transparent py-0 pl-4 pr-3.5 text-left text-base font-semibold text-contrast no-underline transition-colors hover:bg-surface-3 active:bg-surface-4"
 									:class="{ 'border-b': rowIndex < group.length - 1 }"
 									@click="!tab.href && openTab(index)"
 								>

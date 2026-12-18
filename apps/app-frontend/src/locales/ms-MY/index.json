@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "Disalin"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Salin butiran"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Ketepikan"
   },
@@ -1775,9 +1772,6 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Tidak boleh mencipta salinan semasa memasang."
   },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Cipta salinan pemasangan"
-  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Mencipta salinan pemasangan ini, termasuk dunia, konfigurasi, mod, dsb."
   },
@@ -1792,9 +1786,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Pilih ikon"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "Ikon"
   },
   "instance.settings.tabs.general.name": {
     "message": "Nama"

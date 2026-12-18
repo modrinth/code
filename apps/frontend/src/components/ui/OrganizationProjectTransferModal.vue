@@ -8,7 +8,7 @@
 		>
 			<div class="max-h-[70vh] overflow-y-auto">
 				<Table
-					class="!rounded-none !border-0"
+					class="!rounded-none !border-0 shadow-none"
 					:columns="projectTableColumns"
 					:data="props.projects"
 					row-key="id"
@@ -242,7 +242,7 @@ function submitTransfer() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .project-name-cell {
 	display: flex;
 	min-width: 0;

@@ -8,7 +8,7 @@
 		<div
 			v-for="issue in matchingIssues"
 			:key="issue.id"
-			class="min-w-0 rounded-2xl border border-solid"
+			class="card-surface min-w-0 shadow-none"
 			:class="[
 				threadHistory ? 'pl-2.5 pr-1.5' : 'px-4 pb-1',
 				threadHistory ? 'text-primary' : 'text-contrast',
@@ -82,7 +82,7 @@
 					<div class="flex flex-col gap-3 pb-3">
 						<IssueMessage
 							v-if="issueMessage(issue)"
-							class="markdown-body min-w-0 text-sm text-inherit"
+							class="min-w-0 text-sm text-inherit"
 							:message="issueMessage(issue)"
 						/>
 						<div

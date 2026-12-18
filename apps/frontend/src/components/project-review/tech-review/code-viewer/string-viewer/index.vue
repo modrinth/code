@@ -20,6 +20,7 @@ import { decodeStringContents } from './string-contents'
 for (const [name, definition] of Object.entries({ bash, dos, powershell })) {
 	if (!hljs.getLanguage(name)) hljs.registerLanguage(name, definition)
 }
+const languagesExcludedFromAutoDetect = ['skript', 'mcfunction']
 const languages = hljs
 	.listLanguages()
 	.map((value) => ({
@@ -138,7 +139,9 @@ async function onContextMenu(event: MouseEvent) {
 function detectLanguage(text: string) {
 	const result = hljs.highlightAuto(
 		text,
-		languages.map(({ value }) => value),
+		languages
+			.map(({ value }) => value)
+			.filter((value) => !languagesExcludedFromAutoDetect.includes(value)),
 	)
 	if (
 		result.relevance < 3 ||
@@ -184,7 +187,7 @@ defineExpose({ onContextMenu })
 		ref="modal"
 		:header="isString ? 'String contents' : 'Selected text'"
 		width="60rem"
-		max-width="calc(100vw - 2rem)"
+		max-width="60rem"
 		:animate-resize="false"
 	>
 		<div class="flex min-w-0 flex-col gap-3">
@@ -227,7 +230,7 @@ defineExpose({ onContextMenu })
 					<div v-for="(line, index) in lines" :key="index" class="flex items-stretch">
 						<span
 							aria-hidden="true"
-							class="w-12 shrink-0 select-none border-0 border-r border-solid border-surface-5 pr-3 text-right text-secondary"
+							class="w-12 shrink-0 select-none border-0 border-r border-surface-5 pr-3 text-right text-secondary"
 							>{{ index + 1 }}</span
 						>
 						<div

@@ -12,6 +12,12 @@ use std::path::PathBuf;
 
 pub type InstallModpackPreview = CreatePackInstance;
 
+#[derive(Serialize, Clone, Debug)]
+pub struct InstallJobSupportDetails {
+    pub details: String,
+    pub finished_modified: Option<i64>,
+}
+
 /// Everything about a job except its request, which is stored separately
 /// because it can be several megabytes and is only needed to run the job.
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -165,6 +171,14 @@ pub enum InstallJobEventKind {
     },
 }
 
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub struct InstallInstanceIcon {
+    #[serde(default)]
+    pub path: Option<String>,
+    #[serde(default)]
+    pub config: Option<IconConfig>,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum InstallRequest {
@@ -193,6 +207,11 @@ pub enum InstallRequest {
     },
     DuplicateInstance {
         source_instance_id: String,
+        #[serde(default)]
+        name: Option<String>,
+        /// When set, use this icon instead of copying the source instance icon.
+        #[serde(default)]
+        icon: Option<InstallInstanceIcon>,
     },
     InstallExistingInstance {
         instance_id: String,

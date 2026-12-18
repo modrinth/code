@@ -26,6 +26,8 @@ import { creatorProjectStatsQueryOptions } from '~/composables/creator-project-s
 import type { SharedInstanceModerationUser } from '~/composables/queries/shared-instance'
 import { useCopyText } from '~/composables/shared-instance-moderation'
 
+import TruncatedText from '../TruncatedText.vue'
+
 type ColumnKey = 'username' | 'lastPlayed' | 'joined' | 'method' | 'actions'
 
 const props = defineProps<{
@@ -120,7 +122,13 @@ function memberOptions(member: SharedInstanceModerationUser, index: number): But
 
 <template>
 	<div class="overflow-y-auto p-6">
-		<Table :columns="columns" :data="members" row-key="id" table-min-width="42rem">
+		<Table
+			class="shadow-none"
+			:columns="columns"
+			:data="members"
+			row-key="id"
+			table-min-width="42rem"
+		>
 			<template #cell-username="{ row }">
 				<NuxtLink
 					:to="`/user/${row.id}`"
@@ -135,7 +143,7 @@ function memberOptions(member: SharedInstanceModerationUser, index: number): But
 						circle
 						no-shadow
 					/>
-					<span class="min-w-0 truncate font-medium">{{ row.username }}</span>
+					<TruncatedText class="font-medium" :text="row.username" />
 				</NuxtLink>
 			</template>
 			<template #cell-lastPlayed="{ row }">
@@ -153,7 +161,7 @@ function memberOptions(member: SharedInstanceModerationUser, index: number): But
 			<template #cell-method="{ row }">
 				<span class="inline-flex min-w-0 items-center gap-2">
 					<component :is="memberMethod(row).icon" class="size-5 shrink-0" aria-hidden="true" />
-					<span class="min-w-0 truncate">{{ memberMethod(row).label }}</span>
+					<TruncatedText :text="memberMethod(row).label" />
 				</span>
 			</template>
 			<template #cell-actions="{ row, index }">

@@ -118,7 +118,7 @@ reset()
 			<p v-else class="text-secondary">Choose an option or enter text to preview this message.</p>
 		</div>
 		<div
-			class="issue-catalogue-controls flex min-w-0 flex-col gap-4 border-0 border-t border-solid border-surface-5 pt-4"
+			class="issue-catalogue-controls flex min-w-0 flex-col gap-4 border-0 border-t border-surface-5 pt-4"
 		>
 			<div class="flex items-center justify-between gap-2">
 				<h3 class="m-0 text-base font-bold text-contrast">Issue controls</h3>

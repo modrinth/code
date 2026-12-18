@@ -1,7 +1,12 @@
 <template>
 	<NewModal ref="modal" :header="formatMessage(messages.title)">
 		<div class="min-w-md flex max-w-md flex-col gap-3">
-			<RestrictedActionAlert v-model="isRestricted" scope="ORGANIZATION_CREATE" @navigate="hide" />
+			<RestrictedActionAlert
+				v-model="isRestricted"
+				class="shadow-none"
+				scope="ORGANIZATION_CREATE"
+				@navigate="hide"
+			/>
 			<CreateLimitAlert v-model="hasHitLimit" type="org" />
 			<div class="flex flex-col gap-2">
 				<label for="name">
@@ -27,17 +32,18 @@
 						<span class="text-brand-red">*</span>
 					</span>
 				</label>
-				<div class="text-input-wrapper">
-					<div class="text-input-wrapper__before">https://modrinth.com/organization/</div>
-					<Input
-						id="slug"
-						v-model="slug"
-						:maxlength="64"
-						autocomplete="off"
-						:disabled="hasHitLimit"
-						@update:model-value="setManualSlug"
-					/>
-				</div>
+				<Input
+					id="slug"
+					v-model="slug"
+					:maxlength="64"
+					class="w-full"
+					type="text"
+					autocomplete="off"
+					:disabled="hasHitLimit"
+					@update:model-value="setManualSlug"
+				>
+					<template #prefix>https://modrinth.com/organization/</template>
+				</Input>
 			</div>
 			<div class="flex flex-col gap-2">
 				<label for="additional-information" class="flex flex-col gap-1">
@@ -78,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+import { getApiErrorMessage } from '@modrinth/api-client'
 import { PlusIcon, XIcon } from '@modrinth/assets'
 import {
 	Button,
@@ -170,7 +177,7 @@ async function createOrganization(): Promise<void> {
 		console.error(err)
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -201,20 +208,3 @@ defineExpose({
 	show,
 })
 </script>
-
-<style scoped lang="scss">
-.modal-creation {
-	input {
-		width: 20rem;
-		max-width: 100%;
-	}
-
-	.text-input-wrapper {
-		width: 100%;
-	}
-
-	.input-group {
-		margin-top: var(--gap-md);
-	}
-}
-</style>

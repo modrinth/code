@@ -1,7 +1,7 @@
 <template>
 	<article
 		ref="card"
-		class="version-card flex min-w-0 flex-col gap-3 overflow-clip rounded-2xl border border-solid bg-surface-2 p-2.5 pb-0.5 @container/review-version"
+		class="card-surface version-card flex min-w-0 flex-col gap-3 overflow-clip bg-surface-2 p-2.5 pb-0.5 shadow-none @container/review-version"
 		:class="withheld ? 'border-orange' : 'border-transparent'"
 	>
 		<div class="flex min-w-0 flex-1 flex-wrap items-start gap-2 gap-x-4">
@@ -220,7 +220,11 @@
 										<p v-if="!version.dependencies.length" class="m-0 text-secondary">
 											No dependencies
 										</p>
-										<p v-else-if="dependenciesQuery.isPending.value" role="status" class="m-0">
+										<p
+											v-else-if="!expanded || dependenciesQuery.isPending.value"
+											role="status"
+											class="m-0"
+										>
 											Loading...
 										</p>
 										<div v-else-if="dependenciesQuery.isError.value" role="alert">
@@ -237,6 +241,24 @@
 												class="min-w-0 rounded-lg bg-surface-1 px-3 py-2"
 											>
 												<div class="flex min-w-0 flex-wrap items-center gap-3">
+													<Tooltip class="flex shrink-0">
+														<template #popper>
+															<ProjectStatusBadge
+																:status="context.project?.status ?? 'unknown'"
+																:style="{
+																	color: `var(--color-${getProjectStatusColor(context.project?.status ?? 'Unknown')})`,
+																}"
+															/>
+														</template>
+														<component
+															:is="getProjectStatusIcon(context.project?.status ?? 'Unknown')"
+															class="size-4 shrink-0"
+															:style="{
+																color: `var(--color-${getProjectStatusColor(context.project?.status ?? 'Unknown')})`,
+															}"
+															aria-hidden="true"
+														/>
+													</Tooltip>
 													<AutoLink
 														:to="dependencyHref(context)"
 														class="flex min-w-0 flex-1 items-center gap-3 text-contrast hover:underline"
@@ -327,13 +349,17 @@ import {
 	type ButtonMenuOption,
 	CopyCode,
 	type DependencyContext,
+	getProjectStatusColor,
+	getProjectStatusIcon,
 	injectModrinthClient,
 	injectTags,
 	Input,
 	ProjectPageDescription,
+	ProjectStatusBadge,
 	TagItem,
 	TagTagItem,
 	TeleportOverflowMenu,
+	Tooltip,
 	VersionChannelIndicator,
 } from '@modrinth/ui'
 import EnvironmentTags from '@modrinth/ui/src/components/project/EnvironmentTags.vue'
@@ -500,18 +526,24 @@ function dependencyName(context: DependencyContext) {
 		''
 	)
 }
-const dependencies = computed<DependencyContext[]>(() =>
-	props.version.dependencies
+const dependencyLookup = computed(() => {
+	const data = dependenciesQuery.data.value
+	return {
+		versions: new Map(data?.versions.map((version) => [version.id, version])),
+		projects: new Map(data?.projects.map((project) => [project.id, project])),
+	}
+})
+const dependencies = computed<DependencyContext[]>(() => {
+	if (!props.expanded) return []
+	const { versions, projects } = dependencyLookup.value
+	return props.version.dependencies
 		.map((dependency) => {
-			const version = dependenciesQuery.data.value?.versions.find(
-				(version) => version.id === dependency.version_id,
-			)
+			const version = dependency.version_id ? versions.get(dependency.version_id) : undefined
+			const projectId = dependency.project_id ?? version?.project_id
 			return {
 				dependency,
 				version,
-				project: dependenciesQuery.data.value?.projects.find(
-					(project) => project.id === (dependency.project_id ?? version?.project_id),
-				),
+				project: projectId ? projects.get(projectId) : undefined,
 			}
 		})
 		.sort((a, b) => {
@@ -519,8 +551,8 @@ const dependencies = computed<DependencyContext[]>(() =>
 				dependencyTypeOrder[a.dependency.dependency_type] -
 				dependencyTypeOrder[b.dependency.dependency_type]
 			return typeDifference || dependencyName(a).localeCompare(dependencyName(b))
-		}),
-)
+		})
+})
 const filteredDependencies = computed(() => {
 	const search = dependencySearch.value.trim().toLocaleLowerCase()
 	if (props.version.dependencies.length <= 8 || !search) return dependencies.value
@@ -589,6 +621,15 @@ function fileActions(file: VersionFile): ButtonMenuOption[] {
 						'noopener,noreferrer',
 					)
 				},
+			},
+		},
+		{
+			id: 'copy-file-id',
+			label: 'Copy file ID',
+			icon: ClipboardCopyIcon,
+			disabled: !file.id,
+			action: () => {
+				if (file.id) navigator.clipboard.writeText(file.id)
 			},
 		},
 	]

@@ -1,4 +1,5 @@
 import { render } from '@vue-email/render'
+import { createError, defineEventHandler } from 'h3'
 import type { Component } from 'vue'
 
 import docs from '~/templates/docs'

@@ -7,12 +7,13 @@ use crate::search::incremental::consume::reindex_project_document;
 use crate::util::error::Context;
 use crate::util::guards::admin_key_guard;
 use actix_web::{HttpResponse, post, web};
-use eyre::eyre;
+use anyhow::anyhow;
 use serde::Deserialize;
 use xredis::RedisPool;
 
 pub mod user_credentials;
 pub mod user_lock;
+pub mod user_payout_restriction;
 pub mod user_sessions;
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
@@ -24,6 +25,7 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
                 web::scope("/user")
                     .configure(user_credentials::config)
                     .configure(user_lock::config)
+                    .configure(user_payout_restriction::config)
                     .configure(user_sessions::config),
             ),
     );
@@ -39,7 +41,7 @@ pub struct DownloadMeta {
     pub dependent_on: Option<VersionId>,
 }
 
-/// Reindex all projects.  
+/// Reindex all projects.
 #[utoipa::path(
 	context_path = "/admin",
 	tag = "v2 admin",
@@ -60,11 +62,11 @@ pub async fn force_reindex(
     search_backend
         .rebuild_index(pool.as_ref().clone(), redis.clone())
         .await
-        .wrap_internal_err("failed to index projects")?;
+        .internal_context("failed to index projects")?;
     Ok(HttpResponse::NoContent().finish())
 }
 
-/// Reindex a project.  
+/// Reindex a project.
 #[utoipa::path(
 	context_path = "/admin",
 	tag = "v2 admin",
@@ -90,8 +92,8 @@ pub async fn force_reindex_project(
         project_id,
     )
     .await
-    .wrap_internal_err_with(|| {
-        eyre!("failed to reindex project `{project_id}`")
+    .internal_context_with(|| {
+        anyhow!("failed to reindex project `{project_id}`")
     })?;
 
     Ok(HttpResponse::NoContent().finish())

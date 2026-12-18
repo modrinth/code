@@ -5963,9 +5963,6 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Odbaci sve"
   },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Ne instaliraj"
-  },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Ne prikazuj ovo upozorenje ponovo"
   },

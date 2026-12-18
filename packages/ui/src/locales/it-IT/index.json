@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "I file non provenienti da Modrinth non sono revisionati."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Incapsula e installa"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Non è stato possibile analizzare alcuni contenuti sul tuo server, pertanto potrebbero essere toccati da questa modifica."
   },
@@ -2130,7 +2133,7 @@
     "defaultMessage": "Il contenuto lato server è incluso per i giocatori e potrebbe creare problemi quando avviano il gioco."
   },
   "hosting.content.enabled-for.shader-lock": {
-    "defaultMessage": "Le shader possono essere abilitate solo per i giocatori."
+    "defaultMessage": "Gli shader possono essere abilitati solo per i giocatori."
   },
   "hosting.content.enabled-for.singleplayer-only-on-server-warning": {
     "defaultMessage": "Il contenuto per giocatore singolo è abilitato sul server e potrebbe impedirgli di avviarsi."
@@ -2228,6 +2231,12 @@
   "hosting.save-banner.saved": {
     "defaultMessage": "Salvato"
   },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Riavvia automaticamente il server quando riscontra un crash dopo l'avvio."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Riavvia al crash"
+  },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "A causa delle Linee guida sull’utilizzo di Minecraft, il messaggio del giorno non può contenere profanità. Rilevato: \"{value}\"."
   },
@@ -2307,7 +2316,7 @@
     "defaultMessage": "Reimposta"
   },
   "image-viewer.editor.delete-selection": {
-    "defaultMessage": "Elimina annotazione selezionata"
+    "defaultMessage": "Elimina l'annotazione selezionata"
   },
   "image-viewer.editor.eraser.area": {
     "defaultMessage": "Area"
@@ -2316,7 +2325,7 @@
     "defaultMessage": "Elemento"
   },
   "image-viewer.editor.eraser.mode": {
-    "defaultMessage": "Modalità gomma"
+    "defaultMessage": "Modalità della gomma"
   },
   "image-viewer.editor.image-editing-tools": {
     "defaultMessage": "Strumenti di modifica immagini"
@@ -3998,6 +4007,9 @@
   "profile.restrict-user.admonition-title": {
     "defaultMessage": "I permessi selezionati saranno rimossi"
   },
+  "profile.restrict-user.deselect-all-button": {
+    "defaultMessage": "Nessuna selezione"
+  },
   "profile.restrict-user.error-description": {
     "defaultMessage": "Sì è verificato un errore nell'aggiornare l'utente. Riprova più tardi."
   },
@@ -4028,6 +4040,12 @@
   "profile.restrict-user.remove-success-title": {
     "defaultMessage": "Limitazioni rimosse"
   },
+  "profile.restrict-user.reset-button": {
+    "defaultMessage": "Reimposta"
+  },
+  "profile.restrict-user.restrictions-label": {
+    "defaultMessage": "Limitazioni"
+  },
   "profile.restrict-user.save-button": {
     "defaultMessage": "Salva limitazioni"
   },
@@ -4039,6 +4057,9 @@
   },
   "profile.restrict-user.save-success-title": {
     "defaultMessage": "Limitazioni salvate"
+  },
+  "profile.restrict-user.select-all-button": {
+    "defaultMessage": "Seleziona tutto"
   },
   "profile.revoke-sessions.admonition-body": {
     "defaultMessage": "{username} sarà disconnesso su ogni dispositivo e dovrà rieffettuare l'accesso. Ciò non conta i token di accesso personale."
@@ -4429,6 +4450,33 @@
   },
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} follower"
+  },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} è uno dei cinque candidati. Ha bisogno del tuo voto!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Miglior creazione utente"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {# giorno rimanente} other {# giorni rimanenti}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "The Game Awards {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "Nascondi info voti"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "Candidati per: {category}"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "Candidato ufficiale"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "Vota ai The Game Awards"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "Vota ora"
   },
   "project.license.error": {
     "defaultMessage": "Impossibile recuperare la descrizione della licenza."
@@ -4986,7 +5034,7 @@
     "defaultMessage": "Spam"
   },
   "s.bg": {
-    "defaultMessage": "Attività in esecuzione in background"
+    "defaultMessage": "Attività in esecuzione in sottofondo"
   },
   "search.filter.dependency_type.any": {
     "defaultMessage": "Tutti i tipi"
@@ -5059,6 +5107,9 @@
   },
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Cancella ricerca"
+  },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "Nessun risultato trovato"
   },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Cerca..."
@@ -5324,6 +5375,9 @@
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "Allocazione della porta rimossa"
   },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "Server riavviato dopo un crash"
+  },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "Server creato"
   },
@@ -5538,7 +5592,7 @@
     "defaultMessage": "Foto profilo di {username}"
   },
   "servers.admonitions.background-task-running": {
-    "defaultMessage": "Attività in esecuzione in background"
+    "defaultMessage": "Attività in esecuzione in sottofondo"
   },
   "servers.admonitions.curseforge-files.body": {
     "defaultMessage": "Non è possibile determinare dove {count, plural, one {deve essere installato il file dal pacchetto, quindi l'abbiamo abilitato per il server e per i giocatori. Controllalo} other {devono essere installati i # file dal pacchetto, quindi l'abbiamo abilitati per il server e per i giocatori. Controllali}}, in quanto i file che non appartengono al server possono impedirgli di avviarsi."
@@ -5719,6 +5773,9 @@
   },
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "Ha rimosso l'allocazione della porta <port></port>"
+  },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "Server riavviato dopo il crash"
   },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "Ha creato il server"
@@ -7337,6 +7394,48 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "App autorizzate"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {Prova di 5 giorni} monthly {Mensile} quarterly {Trimestrale} yearly {Annuale} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Gratis"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ tassa"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Modrinth Hosting - Prova Medal"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Acquisto su Modrinth"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Annullato"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Errore"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Prova gratuita"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Pagato"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Elaborazione"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Rimborsato"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Prossimo"
+  },
   "settings.billing.title": {
     "defaultMessage": "Fatturazione e abbonamenti"
   },
@@ -7368,7 +7467,7 @@
     "defaultMessage": "Pagina dei server"
   },
   "settings.display.project-list-layouts.shader": {
-    "defaultMessage": "Pagina delle shader"
+    "defaultMessage": "Pagina degli shader"
   },
   "settings.display.project-list-layouts.title": {
     "defaultMessage": "Disposizione degli elenchi"
@@ -7505,6 +7604,9 @@
   "settings.profile.public-information.description": {
     "defaultMessage": "Le informazioni del tuo profilo sono <profile-link>visibili pubblicamente su Modrinth</profile-link> e tramite l''<docs-link>API di Modrinth</docs-link>."
   },
+  "settings.profile.refresh": {
+    "defaultMessage": "Ricarica profilo"
+  },
   "settings.profile.save-error": {
     "defaultMessage": "Impossibile salvare il profilo"
   },
@@ -7516,6 +7618,9 @@
   },
   "settings.profile.sign-in-required.title": {
     "defaultMessage": "Account Modrinth richiesto"
+  },
+  "settings.profile.username.change": {
+    "defaultMessage": "Cambia nome utente"
   },
   "settings.profile.username.description": {
     "defaultMessage": "Un nome univoco per identificare il tuo profilo (maiuscole irrilevanti)."
@@ -7545,10 +7650,10 @@
     "defaultMessage": "Inviarti richieste di amicizia"
   },
   "settings.social.blocked-users.restriction.hosting": {
-    "defaultMessage": "Invitarti a gestire un server Modrinth Hosting."
+    "defaultMessage": "Invitarti a gestire un server Modrinth Hosting"
   },
   "settings.social.blocked-users.restriction.shared-instances": {
-    "defaultMessage": "Invitarti nelle istanze condivise"
+    "defaultMessage": "Invitarti alle istanze condivise"
   },
   "settings.social.blocked-users.title": {
     "defaultMessage": "Utenti bloccati"
@@ -8279,6 +8384,15 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Ignora tutto"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "La capsula isola Minecraft, limitandolo ai file di sistema, .minecraft e quello che consentiamo o consenti sotto. Alcune mod potrebbero non funzionare bloccando gli accessi necessari."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Scopri di più"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Limita i permessi delle mod con una capsula"
+  },
   "unknown-file-warning-modal.dont-install": {
     "defaultMessage": "Non installare"
   },
@@ -8308,6 +8422,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "I file non provenienti da Modrinth non sono revisionati."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Incapsula e installa"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "File non riconosciuti"
@@ -8493,10 +8610,10 @@
     "defaultMessage": "Precursore dei Server"
   },
   "user.profile.badge.early-shader-adopter.about.1": {
-    "defaultMessage": "L'utente ha contribuito a testare le shader su Modrinth prima del loro rilascio a gennaio 2023."
+    "defaultMessage": "L'utente ha contribuito a testare gli shader su Modrinth prima del loro rilascio a gennaio 2023."
   },
   "user.profile.badge.early-shader-adopter.name": {
-    "defaultMessage": "Precursore delle Shader"
+    "defaultMessage": "Precursore degli Shader"
   },
   "user.profile.badge.hosting-alpha.about.1": {
     "defaultMessage": "L'utente ha partecipato al test alpha chiuso di Modrinth Hosting prima del rilascio della beta a novembre 2024."

@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "Kopieret"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopier detaljer"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Annuller"
   },
@@ -914,9 +911,6 @@
   "instance.action.more-actions": {
     "message": "Flere handlinger"
   },
-  "instance.action.open-folder": {
-    "message": "Åbn mappe"
-  },
   "instance.action.settings": {
     "message": "Instans indstillinger"
   },
@@ -1009,9 +1003,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Kan ikke kopiere under installation."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Kopiér instans"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Opret en kopi af denne instans, inkluderer verdener, konfigurationer, mods, osv."

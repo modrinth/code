@@ -43,7 +43,7 @@
 					<span
 						v-for="tag in visibleTags"
 						:key="String(tag.value)"
-						class="inline-flex items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2 py-1 text-sm font-medium transition-all hover:brightness-[115%]"
+						class="inline-flex items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2 py-1 text-sm font-medium transition-all hover:brightness-[115%]"
 						:class="triggerType ? 'text-inherit' : 'text-primary'"
 						@click.stop="removeTag(tag.value)"
 					>
@@ -57,7 +57,7 @@
 						@open="popperOverflowTags = [...overflowTags]"
 					>
 						<span
-							class="inline-flex cursor-default select-none items-center rounded-full border border-solid border-surface-5 bg-surface-4 px-2 py-1 text-sm font-medium text-secondary"
+							class="inline-flex cursor-default select-none items-center rounded-full border border-surface-5 bg-surface-4 px-2 py-1 text-sm font-medium text-secondary"
 							@click.stop
 						>
 							+{{ overflowCount }}
@@ -67,7 +67,7 @@
 								<span
 									v-for="tag in overflowTags"
 									:key="String(tag.value)"
-									class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-surface-5 bg-surface-4 px-2.5 py-1 text-sm font-medium text-primary hover:brightness-[115%]"
+									class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-surface-5 bg-surface-4 px-2.5 py-1 text-sm font-medium text-primary hover:brightness-[115%]"
 									@click.stop="removeTag(tag.value)"
 								>
 									{{ tag.label }}
@@ -111,7 +111,7 @@
 				<div
 					v-if="isOpen"
 					ref="dropdownRef"
-					class="fixed z-[9999] flex flex-col overflow-hidden rounded-[14px] bg-surface-4 border border-solid border-surface-5"
+					class="fixed z-[9999] flex flex-col overflow-hidden rounded-[14px] bg-surface-4 border border-surface-5"
 					:class="[
 						openDirection === 'up' ? 'shadow-[0_-25px_50px_-12px_rgb(0,0,0,0.25)]' : 'shadow-2xl',
 					]"
@@ -123,10 +123,7 @@
 					@keydown="handleDropdownKeydown"
 				>
 					<div class="empty:hidden">
-						<div
-							v-if="searchable"
-							class="px-0 border-0 border-solid border-b border-b-surface-5 flex"
-						>
+						<div v-if="searchable" class="px-0 border-0 border-b border-b-surface-5 flex">
 							<Input
 								ref="searchInputRef"
 								v-model="searchQuery"
@@ -154,7 +151,7 @@
 
 						<div
 							v-if="hasFilteredOptions || shouldShowSelectAll"
-							class="flex flex-col bg-surface-4 border-0 border-solid border-b border-b-surface-5 empty:hidden"
+							class="flex flex-col bg-surface-4 border-0 border-b border-b-surface-5 empty:hidden"
 						>
 							<div v-if="shouldShowSelectAll" class="sticky top-0 z-10 bg-surface-4">
 								<span
@@ -170,7 +167,7 @@
 								>
 									<span
 										v-if="checkboxPosition === 'left'"
-										class="w-5 h-5 rounded-md flex items-center justify-center border-[1px] border-solid shrink-0 checkbox-shadow"
+										class="w-5 h-5 rounded-md flex items-center justify-center border shrink-0 checkbox-shadow"
 										:class="[
 											isAllSelected
 												? 'bg-brand border-button-border text-brand-inverted'
@@ -195,7 +192,7 @@
 							</div>
 						</div>
 
-						<div v-if="$slots.top" class="border-0 border-b border-solid border-b-surface-5">
+						<div v-if="$slots.top" class="border-0 border-b border-b-surface-5">
 							<slot
 								name="top"
 								:model-value="modelValue"
@@ -208,7 +205,7 @@
 						<div
 							v-if="shouldShowSelectionActions && hasFilteredOptions"
 							ref="selectionActionsRef"
-							class="flex items-center justify-between gap-3 border-0 border-b border-solid border-b-surface-5 bg-surface-4 px-4 py-2.5 text-sm"
+							class="flex items-center justify-between gap-3 border-0 border-b border-b-surface-5 bg-surface-4 px-4 py-2.5 text-sm"
 						>
 							<span class="font-semibold text-secondary">{{ selectionActionsLabel }}</span>
 							<button
@@ -257,7 +254,7 @@
 									>
 										<div
 											v-if="isSectionHeader(item)"
-											class="flex items-center justify-between gap-3 text-sm font-semibold text-secondary border-t border-surface-5 border-solid border-0 group-first/option-container:border-t-0"
+											class="flex items-center justify-between gap-3 text-sm font-semibold text-secondary border-t border-surface-5 border-0 group-first/option-container:border-t-0"
 											:class="[
 												item.class,
 												shouldVirtualizeOptions ? 'h-10 px-4' : 'h-10 px-4 pb-1 pt-2',
@@ -301,7 +298,7 @@
 										>
 											<span
 												v-if="checkboxPosition === 'left'"
-												class="checkbox-shadow flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1px] border-solid"
+												class="checkbox-shadow flex h-5 w-5 shrink-0 items-center justify-center rounded-md border"
 												:class="
 													item.selected
 														? 'border-button-border bg-brand text-brand-inverted'
@@ -355,7 +352,7 @@
 					<template v-else>
 						<div
 							v-if="shouldShowSelectionActions"
-							class="flex items-center justify-between gap-3 border-0 border-b border-solid border-b-surface-5 px-4 py-2.5 text-sm"
+							class="flex items-center justify-between gap-3 border-0 border-b border-b-surface-5 px-4 py-2.5 text-sm"
 						>
 							<span class="font-semibold text-secondary">{{ selectionActionsLabel }}</span>
 							<button

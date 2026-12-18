@@ -10,13 +10,6 @@
 				:instances="selectedInstanceToDelete ? [selectedInstanceToDelete] : []"
 				@delete="deleteSelectedInstance"
 			/>
-			<InstanceSettingsModal
-				:key="instance.id"
-				ref="settingsModal"
-				:instance="instance"
-				:offline="offline"
-				@unlinked="refreshInstance"
-			/>
 			<ConfirmModal
 				ref="serverOfflineModal"
 				:title="formatMessage(messages.serverOfflineTitle)"
@@ -54,17 +47,13 @@
 				:hosting-status="hosting.isHostingInstance.value ? hosting.onlineStatus.value : undefined"
 				:ping="ping"
 				:minecraft-server="minecraftServer"
-				:can-hide-from-library="canHideInstance"
-				:hidden-from-library="hiddenFromLibrary"
 				@repair="() => repairInstance()"
-				@stop="() => stopInstance('InstancePage')"
-				@play="() => startInstance('InstancePage')"
+				@stop="() => stopInstance()"
+				@play="() => startInstance()"
 				@play-server="() => handlePlayServer()"
-				@settings="() => settingsModal?.show()"
+				@settings="() => openSettings()"
 				@open-folder="() => instance && showInstanceInFolder(instance.id)"
 				@export="() => !instance?.quarantined && exportModal?.show()"
-				@create-shortcut="() => createShortcut()"
-				@toggle-hidden="() => toggleHiddenFromLibrary()"
 				@report="reportSharedInstance"
 			/>
 		</div>
@@ -105,13 +94,11 @@
 <script setup lang="ts">
 import {
 	BoxesIcon,
-	ClipboardCopyIcon,
 	EditIcon,
 	FolderOpenIcon,
 	GlobeIcon,
 	ImageIcon,
 	PlayIcon,
-	PlusIcon,
 	StopCircleIcon,
 	TerminalSquareIcon,
 	UserPlusIcon,
@@ -142,12 +129,12 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
 import { useInstanceConsole } from '@/composables/useInstanceConsole'
+import { injectInstanceActions } from '@/features/instances/instance-actions/context'
 import { injectInstanceLaunchState } from '@/features/instances/launch-state'
 import { useLinkedServer } from '@/features/instances/linked-server/use-linked-server'
-import InstanceSettingsModal from '@/features/instances/settings-modal/index.vue'
-import { useHiddenInstances } from '@/features/library/hidden-instances/use-hidden-instances'
+import { linkedModpackContentCountsQueryOptions } from '@/features/instances/queries'
+import { useInstanceMenu } from '@/features/instances/use-instance-menu'
 import { serverStatusQueryOptions } from '@/features/servers/queries'
-import { trackEvent } from '@/helpers/analytics'
 import { toError } from '@/helpers/errors'
 import {
 	getSharedInstanceUnavailableReason,
@@ -158,7 +145,6 @@ import {
 	type SharedInstanceUnavailableReason,
 } from '@/helpers/install'
 import {
-	get_full_path,
 	getInstanceIconUrl,
 	kill,
 	refresh_content_updates,
@@ -168,7 +154,7 @@ import {
 } from '@/helpers/instance'
 import { useSharedInstanceErrors } from '@/helpers/shared-instance-errors'
 import type { GameInstance } from '@/helpers/types'
-import { createInstanceShortcut, showInstanceInFolder } from '@/helpers/utils.js'
+import { showInstanceInFolder } from '@/helpers/utils.js'
 import { start_join_server } from '@/helpers/worlds'
 import { provideInstanceBackup } from '@/providers/instance-backup'
 import { injectServerInstall } from '@/providers/server-install'
@@ -188,11 +174,13 @@ import { createSharedInstanceContext, provideSharedInstance } from './shared-ins
 
 dayjs.extend(relativeTime)
 
-const { addNotification, handleError } = injectNotificationManager()
+const { handleError } = injectNotificationManager()
 const { playServerProject } = injectServerInstall()
 const queryClient = useQueryClient()
 const route = useRoute()
 const { formatMessage } = useVIntl()
+const { getOpenFolderOption } = useInstanceMenu()
+const { openSettings: openInstanceSettings } = injectInstanceActions()
 
 const messages = defineMessages({
 	serverOfflineTitle: {
@@ -210,10 +198,7 @@ const messages = defineMessages({
 	},
 	play: { id: 'app.instance.action.play', defaultMessage: 'Play' },
 	stop: { id: 'app.instance.action.stop', defaultMessage: 'Stop' },
-	addContent: { id: 'app.instance.action.add-content', defaultMessage: 'Add content' },
 	edit: { id: 'app.instance.action.edit', defaultMessage: 'Edit' },
-	copyPath: { id: 'app.instance.action.copy-path', defaultMessage: 'Copy path' },
-	openFolder: { id: 'app.instance.action.open-folder', defaultMessage: 'Open folder' },
 	instanceActionsLabel: {
 		id: 'app.instance.actions.label',
 		defaultMessage: 'Instance actions',
@@ -224,14 +209,6 @@ const messages = defineMessages({
 	worldsTab: { id: 'app.instance.tab.worlds', defaultMessage: 'Worlds' },
 	logsTab: { id: 'app.instance.tab.logs', defaultMessage: 'Logs' },
 	shareTab: { id: 'app.instance.tab.share', defaultMessage: 'Share' },
-	shortcutCreated: {
-		id: 'app.instance.shortcut.created',
-		defaultMessage: 'Shortcut created',
-	},
-	shortcutCreationError: {
-		id: 'app.instance.shortcut.creation-error',
-		defaultMessage: 'Error creating shortcut',
-	},
 })
 
 const router = useRouter()
@@ -265,19 +242,6 @@ useQuery(
 )
 const instance = computed(() => instanceQuery.data.value)
 
-const {
-	hiddenIds: hiddenInstanceIds,
-	canHide: canHideInstance,
-	hide: hideInstance,
-	show: showInstance,
-} = useHiddenInstances()
-const hiddenFromLibrary = computed(
-	() => !!instance.value && hiddenInstanceIds.value.has(instance.value.id),
-)
-const toggleHiddenFromLibrary = () => {
-	if (!instance.value) return
-	void (hiddenFromLibrary.value ? showInstance : hideInstance)(instance.value.id)
-}
 async function invalidateContent(targetInstanceId: string) {
 	await Promise.all([
 		queryClient.invalidateQueries({ queryKey: instanceKeys.content(targetInstanceId) }),
@@ -359,10 +323,17 @@ async function ensureCriticalContent(targetInstanceId: string) {
 	)
 }
 
+async function prefetchLinkedContentCounts(targetInstanceId: string) {
+	const instance = await queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId))
+	if (!instance.link || instance.install_stage !== 'installed') return
+	await queryClient.prefetchQuery(linkedModpackContentCountsQueryOptions(targetInstanceId))
+}
+
 async function ensureCriticalInstanceData(targetInstanceId: string) {
 	await Promise.all([
 		queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId)),
 		ensureCriticalContent(targetInstanceId),
+		prefetchLinkedContentCounts(targetInstanceId),
 	])
 }
 
@@ -411,15 +382,12 @@ const checkingSharedInstanceLaunch = ref(false)
 const subpagePending = ref(false)
 const stopping = ref(false)
 const serverOfflineModal = ref<InstanceType<typeof ConfirmModal>>()
-const pendingOfflineLaunch = ref<{ instanceId: string; context: string; address?: string } | null>(
-	null,
-)
+const pendingOfflineLaunch = ref<{ instanceId: string; address?: string } | null>(null)
 const exportModal = ref<InstanceType<typeof ExportModal>>()
 const updateToPlayModal = ref<InstanceType<typeof UpdateToPlayModal>>()
 const sharedInstanceUpdateModal = ref<InstanceType<typeof SharedInstanceUpdateModal>>()
 const sharedInstanceReportModal = ref<InstanceType<typeof SharedInstanceInstallModal>>()
 const deleteConfirmModal = ref<InstanceType<typeof ConfirmDeleteInstanceModal>>()
-const settingsModal = ref<InstanceType<typeof InstanceSettingsModal>>()
 const selectedInstanceToDelete = ref<GameInstance | null>(null)
 const hiddenSharedInstanceUpdateKey = ref<string | null>(null)
 
@@ -628,7 +596,7 @@ watch(
 
 const options = ref<InstanceType<typeof ContextMenu> | null>(null)
 
-const launchInstance = async (context: string, address?: string) => {
+const launchInstance = async (address?: string) => {
 	if (!instance.value || instance.value.launch_blocked) return
 	const currentInstance = instance.value
 	loading.value = true
@@ -642,13 +610,6 @@ const launchInstance = async (context: string, address?: string) => {
 		handleSevereError(err, { instanceId: currentInstance.id })
 	}
 	loading.value = false
-
-	if (!instance.value) return
-	trackEvent('InstanceStart', {
-		loader: instance.value.loader,
-		game_version: instance.value.game_version,
-		source: context,
-	})
 }
 
 async function handleSharedInstanceUnavailable(
@@ -702,10 +663,10 @@ async function launchDespiteOfflineServer() {
 	const pending = pendingOfflineLaunch.value
 	pendingOfflineLaunch.value = null
 	if (!pending || instance.value?.id !== pending.instanceId) return
-	await startInstance(pending.context, pending.address, true)
+	await startInstance(pending.address, true)
 }
 
-const startInstance = async (context: string, address?: string, skipOfflineWarning = false) => {
+const startInstance = async (address?: string, skipOfflineWarning = false) => {
 	if (!instance.value || instance.value.launch_blocked) return
 	if (
 		checkingSharedInstanceLaunch.value ||
@@ -726,7 +687,7 @@ const startInstance = async (context: string, address?: string, skipOfflineWarni
 		}
 		if (instance.value?.id !== instanceId) return
 		if (status === 'stopped') {
-			pendingOfflineLaunch.value = { instanceId, context, address }
+			pendingOfflineLaunch.value = { instanceId, address }
 			serverOfflineModal.value?.show()
 			return
 		}
@@ -758,7 +719,7 @@ const startInstance = async (context: string, address?: string, skipOfflineWarni
 		if (isSharedInstanceMember && preview?.updateAvailable && sharedInstanceUpdateModal.value) {
 			sharedInstanceUpdateModal.value.show(instance.value, preview, async () => {
 				await refreshInstance()
-				await launchInstance(context, address)
+				await launchInstance(address)
 			})
 			return
 		}
@@ -768,7 +729,7 @@ const startInstance = async (context: string, address?: string, skipOfflineWarni
 		if (isSharedInstanceMember) {
 			updateToPlayModal.value.show(instance.value, null, async () => {
 				await refreshInstance()
-				await launchInstance(context, address)
+				await launchInstance(address)
 			})
 		} else {
 			updateToPlayModal.value.show(instance.value)
@@ -776,27 +737,21 @@ const startInstance = async (context: string, address?: string, skipOfflineWarni
 		return
 	}
 
-	await launchInstance(context, address)
+	await launchInstance(address)
 }
 
-const stopInstance = async (context: string) => {
+const stopInstance = async () => {
 	const currentInstance = instance.value
 	if (!currentInstance) return
 	stopping.value = true
 	await kill(currentInstance.id).catch((error) => handleError(toError(error)))
 	stopping.value = false
 	queryClient.setQueryData(instanceKeys.processes(currentInstance.id), [])
-
-	trackEvent('InstanceStop', {
-		loader: currentInstance.loader,
-		game_version: currentInstance.game_version,
-		source: context,
-	})
 }
 
 const handlePlayServer = async () => {
 	if (hosting.isHostingInstance.value) {
-		if (serverAddress.value) await startInstance('InstancePage', serverAddress.value)
+		if (serverAddress.value) await startInstance(serverAddress.value)
 		return
 	}
 	if (!instance.value?.link?.project_id || instance.value.launch_blocked) return
@@ -810,8 +765,21 @@ const handlePlayServer = async () => {
 }
 
 function openSettings(tab?: number) {
-	settingsModal.value?.show(tab)
+	if (!instance.value) return
+	openInstanceSettings(instance.value, tab)
 }
+
+watch(
+	[instance, () => route.query.settings],
+	([currentInstance, settings]) => {
+		if (!currentInstance || settings !== 'true' || !route.path.startsWith('/instance/')) return
+		openInstanceSettings(currentInstance)
+		const query = { ...route.query }
+		delete query.settings
+		void router.replace({ path: route.path, query, hash: route.hash })
+	},
+	{ flush: 'post' },
+)
 
 async function browseContent(projectType?: string) {
 	const currentInstance = instance.value
@@ -851,25 +819,6 @@ const repairInstance = async () => {
 	}
 }
 
-const createShortcut = async () => {
-	if (!instance.value || instance.value.launch_blocked) return
-	try {
-		const shortcutPath = await createInstanceShortcut(instance.value.name, instance.value.id)
-		if (!shortcutPath) return
-
-		addNotification({
-			type: 'success',
-			title: formatMessage(messages.shortcutCreated),
-		})
-	} catch (error: unknown) {
-		addNotification({
-			type: 'error',
-			title: formatMessage(messages.shortcutCreationError),
-			text: `${error}`,
-		})
-	}
-}
-
 async function reportSharedInstance(event?: MouseEvent, closeUpdateModal = false) {
 	const reportInstance = instance.value
 	const sharedInstance = reportInstance?.shared_instance
@@ -904,69 +853,40 @@ async function deleteSelectedInstance() {
 	selectedInstanceToDelete.value = null
 	if (!selectedInstance) return
 
-	trackEvent('InstanceRemove', {
-		loader: selectedInstance.loader,
-		game_version: selectedInstance.game_version,
-	})
 	await router.push({ path: '/' })
 	await remove(selectedInstance.id).catch((error) => handleError(toError(error)))
 }
 
 const handleRightClick = (event: MouseEvent) => {
-	const canAddContent = !instance.value?.content_locked
+	const currentInstance = instance.value
+	if (!currentInstance) return
 
-	options.value?.open(event, [
+	options.value?.open(event, () => [
 		{
 			id: 'stop',
 			label: formatMessage(messages.stop),
 			icon: StopCircleIcon,
 			shown: playing.value,
 			tone: 'red',
-			action: () => void stopInstance('InstancePageContextMenu'),
+			action: () => void stopInstance(),
 		},
 		{
 			id: 'play',
 			label: formatMessage(messages.play),
 			icon: PlayIcon,
-			shown: !playing.value && canAddContent,
+			shown: !playing.value && !currentInstance.content_locked,
 			tone: 'brand',
-			action: () => void startInstance('InstancePageContextMenu'),
+			action: () => void startInstance(),
 		},
-		{
-			id: 'add_content',
-			label: formatMessage(messages.addContent),
-			icon: PlusIcon,
-			shown: canAddContent,
-			action: () => void browseContent(instance.value?.loader === 'vanilla' ? 'datapack' : 'mod'),
-		},
-		{ type: 'divider', shown: canAddContent },
+		{ type: 'divider' },
 		{
 			id: 'edit',
 			label: formatMessage(messages.edit),
 			icon: EditIcon,
 			action: openSettings,
 		},
-		{
-			id: 'open_folder',
-			label: formatMessage(messages.openFolder),
-			icon: FolderOpenIcon,
-			action: () => {
-				if (instance.value) void showInstanceInFolder(instance.value.id)
-			},
-		},
-		{
-			id: 'copy_path',
-			label: formatMessage(messages.copyPath),
-			icon: ClipboardCopyIcon,
-			action: () => void copyInstancePath(),
-		},
+		getOpenFolderOption(currentInstance.id, () => showInstanceInFolder(currentInstance.id)),
 	])
-}
-
-const copyInstancePath = async () => {
-	if (!instance.value) return
-	const fullPath = await get_full_path(instance.value.id)
-	await navigator.clipboard.writeText(fullPath)
 }
 
 provideInstancePage({

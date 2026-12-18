@@ -223,7 +223,7 @@ defineExpose({ show, hide })
 		hide-header
 		no-padding
 		width="546px"
-		max-width="calc(100vw - 2rem)"
+		max-width="546px"
 		:aria-label="formatMessage(messages.title)"
 		:on-hide="onHide"
 		:disable-close="!!migrationUploadProgress"
@@ -317,11 +317,9 @@ defineExpose({ show, hide })
 				</IconButton>
 			</div>
 
-			<section
-				class="flex flex-col items-start gap-6 border-0 border-t border-solid border-surface-5 p-6"
-			>
+			<section class="flex flex-col items-start gap-6 border-0 border-t border-surface-5 p-6">
 				<div
-					class="flex h-8 items-center rounded-full border border-solid border-brand bg-brand-highlight px-2.5 text-sm font-medium leading-5 text-brand"
+					class="flex h-8 items-center rounded-full border border-brand bg-brand-highlight px-2.5 text-sm font-medium leading-5 text-brand"
 				>
 					{{ formatMessage(messages.badge) }}
 				</div>
@@ -384,9 +382,7 @@ defineExpose({ show, hide })
 			</section>
 		</div>
 		<div v-else-if="stage === 'migration' && displayMigrationBinding" class="w-[544px] max-w-full">
-			<div
-				class="flex items-center justify-between gap-4 border-0 border-b border-solid border-surface-5 p-6"
-			>
+			<div class="flex items-center justify-between gap-4 border-0 border-b border-surface-5 p-6">
 				<h2 class="m-0 min-w-0 text-2xl font-semibold text-contrast">
 					{{ formatMessage(serverPlayMigrationMessages.title) }}
 				</h2>
@@ -411,9 +407,7 @@ defineExpose({ show, hide })
 			/>
 		</div>
 		<div v-else-if="displayBinding" class="w-[544px] max-w-full">
-			<div
-				class="flex items-center justify-between gap-4 border-0 border-b border-solid border-surface-5 p-6"
-			>
+			<div class="flex items-center justify-between gap-4 border-0 border-b border-surface-5 p-6">
 				<h2 class="m-0 min-w-0 text-2xl font-semibold text-contrast">
 					{{ displayBinding.header }}
 				</h2>

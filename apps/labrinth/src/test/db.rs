@@ -1,8 +1,13 @@
 use crate::database::Executor;
-use eyre::{Context, Result};
+use anyhow::{Context, Result};
 use sqlx::AssertSqlSafe;
 
-use crate::database::{PgPool, models::DBUserId};
+use crate::database::{
+    PgPool,
+    models::{DBProjectId, DBUserId, project_item::DBProject},
+};
+use crate::models::ids::ProjectId;
+use crate::test::database::TemporaryDatabase;
 
 /// Static personal access token for use in [`AppendPat`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,6 +23,16 @@ pub mod pat {
     pub const USER: Pat = Pat("mrp_patuser");
     pub const FRIEND: Pat = Pat("mrp_patfriend");
     pub const ENEMY: Pat = Pat("mrp_patenemy");
+}
+
+/// Dummy session tokens, which act as a logged in user.
+#[allow(missing_docs, reason = "self-explanatory")]
+pub mod session {
+    pub const ADMIN: &str = "mra_sessionadmin";
+    pub const MODERATOR: &str = "mra_sessionmoderator";
+    pub const USER: &str = "mra_sessionuser";
+    pub const FRIEND: &str = "mra_sessionfriend";
+    pub const ENEMY: &str = "mra_sessionenemy";
 }
 
 /// See [`AppendPat::append_pat`].
@@ -46,9 +61,44 @@ pub async fn mark_email_verified(db: &PgPool, user_id: DBUserId) -> Result<()> {
     )
     .execute(db)
     .await
-    .wrap_err("failed to mark user email as verified")?;
+    .context("failed to mark user email as verified")?;
 
-    eyre::ensure!(result.rows_affected() == 1, "user does not exist");
+    anyhow::ensure!(result.rows_affected() == 1, "user does not exist");
+
+    Ok(())
+}
+
+/// Returns a project to a never-reviewed draft that is not in review.
+///
+/// No API route can assign [`ReviewOutcome::NeverReviewed`], so tests
+/// which need a draft project set it directly.
+///
+/// [`ReviewOutcome::NeverReviewed`]: crate::models::projects::ReviewOutcome::NeverReviewed
+///
+/// # Errors
+///
+/// Errors if the project does not exist or could not be updated.
+pub async fn reset_project_to_draft(
+    db: &TemporaryDatabase,
+    project_id: ProjectId,
+) -> Result<()> {
+    let project_id = DBProjectId::from(project_id);
+    let slug = sqlx::query_scalar!(
+        r#"
+        UPDATE mods
+        SET review_outcome = 'never_reviewed', in_review = FALSE
+        WHERE id = $1
+        RETURNING slug
+        "#,
+        project_id as DBProjectId,
+    )
+    .fetch_one(&*db.pool)
+    .await
+    .context("failed to reset project to draft")?;
+
+    DBProject::clear_cache(project_id, slug, None, &db.redis_pool)
+        .await
+        .context("failed to clear project cache")?;
 
     Ok(())
 }
@@ -74,7 +124,7 @@ pub mod user_id {
 pub async fn add_minecraft_meta_dummy_data(db: &PgPool) -> Result<()> {
     db.execute(include_str!("../../fixtures/minecraft-meta-dummy-data.sql"))
         .await
-        .wrap_err("failed to add Minecraft metadata dummy data")?;
+        .context("failed to add Minecraft metadata dummy data")?;
 
     Ok(())
 }
@@ -85,7 +135,7 @@ pub async fn add_minecraft_meta_dummy_data(db: &PgPool) -> Result<()> {
 ///
 /// Errors if the fixture could not be applied.
 pub async fn add_dummy_data(db: &PgPool) -> Result<()> {
-    // Fixture SQL only substitutes numeric values and hard-coded, quote-free PATs.
+    // Fixture SQL only substitutes numeric values and hard-coded, quote-free tokens.
     db.execute(AssertSqlSafe(
         include_str!("../../fixtures/dummy_data.sql")
             //
@@ -104,13 +154,19 @@ pub async fn add_dummy_data(db: &PgPool) -> Result<()> {
             .replace("{{pat::FRIEND}}", pat::FRIEND.0)
             .replace("{{pat::ENEMY}}", pat::ENEMY.0)
             //
+            .replace("{{session::ADMIN}}", session::ADMIN)
+            .replace("{{session::MODERATOR}}", session::MODERATOR)
+            .replace("{{session::USER}}", session::USER)
+            .replace("{{session::FRIEND}}", session::FRIEND)
+            .replace("{{session::ENEMY}}", session::ENEMY)
+            //
             .replace(
                 "{{all_scopes}}",
                 &crate::models::pats::Scopes::all().bits().to_string(),
             ),
     ))
     .await
-    .wrap_err("failed to add dummy data")?;
+    .context("failed to add dummy data")?;
 
     for user_id in [
         user_id::ADMIN,

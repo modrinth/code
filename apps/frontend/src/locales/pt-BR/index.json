@@ -548,14 +548,23 @@
   "app-marketing.download.download-appimage": {
     "message": "Baixar AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "Baixar AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "Baixar beta"
   },
   "app-marketing.download.download-deb": {
     "message": "Baixar DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Baixar DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "Baixar RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "Baixar RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "Obtenha-o no Flathub"
@@ -812,6 +821,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Inserir nome de usuário"
   },
+  "auth.oauth.opening.description": {
+    "message": "Conclua seu login em {provider}"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Abrindo {provider}..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Insira o código de 6 dígitos do seu aplicativo de autenticação ou um dos códigos de backup."
   },
@@ -822,7 +837,7 @@
     "message": "Continuar com chave de acesso"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Conectou-se a última vez com {method, select, password {uma senha} passkey {uma chave de acesso} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "Você fez login pela última vez com {method, select, password {uma senha} passkey {uma chave de acesso} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "Reautenticar"
@@ -834,7 +849,7 @@
     "message": "Iniciar sessão com o {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} precisa ser autenticado novamente."
+    "message": "Faça login como {name} para continuar"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Enviar e-mail de recuperação"
@@ -883,6 +898,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Use uma conta existente"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Este link de login é inválido ou expirou. Tente novamente."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Continuar com e-mail"
@@ -1111,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Enviar para revisão com resposta\t"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Definir como rascunho"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Definir como rascunho com resposta"
   },
   "conversation-thread.action.withhold": {
     "message": "Reter"
@@ -1842,7 +1854,7 @@
     "message": "Você esgotou o limite de saque <b>{withdrawLimit}</b>. Você deve concluir o formulário fiscal para retirar mais."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Você é elegível para {roles}. Vincule sua conta do Discord através do Modrinth para podermos sincronizá-las automaticamente."
+    "message": "Você tem direito {count, plural, one {ao cargo {roles}} other {aos cargos {roles}}} no Discord. Vincule sua conta do Discord pelo Modrinth e nós {count, plural, one {o} other {os}} sincronizaremos automaticamente."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Vincular Discord"
@@ -2018,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "Disponível agora"
   },
-  "dashboard.revenue.balance": {
-    "message": "Saldo"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "A renda estimada pode está sujeita a mudanças até que esteja disponível."
   },
@@ -2044,6 +2053,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Retirado"
+  },
+  "dashboard.revenue.title": {
+    "message": "Receita"
   },
   "dashboard.revenue.tos": {
     "message": "Ao enviar projetos a Mondrith e retirar dinheiro da sua conta, você concorda com nossos <terms-link>Termos do Programa de Recompensas</terms-link>. Saiba mais sobre o <info-link>Programa de Recompensa</info-link>."
@@ -2999,6 +3011,9 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Assinar o Modrinth+"
   },
+  "layout.nav.use-signed-out": {
+    "message": "Usar encerrar sessão"
+  },
   "layout.publish.email-verification-required.description": {
     "message": "Você precisa verificar seu e-mail antes de publicar no Modrinth."
   },
@@ -3077,9 +3092,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Nenhum arquivo gerado por IA encontrado."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Excluir RT"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Ative para mudar a tecla de atalho."
   },
@@ -3141,7 +3153,7 @@
     "message": "outro vínculo para esta ação"
   },
   "moderation.keybinds.technical": {
-    "message": "Páginas de revisão técnica"
+    "message": "Páginas de análise técnica"
   },
   "moderation.keybinds.title": {
     "message": "Atalhos"
@@ -3187,9 +3199,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Esses atalhos excedem o espaço disponível em suas configurações de moderação. Reduza o número de atalhos personalizados e tente novamente."
-  },
-  "moderation.moderate": {
-    "message": "Moderar"
   },
   "moderation.page.delphi-rules": {
     "message": "Regras Delphi"
@@ -3674,6 +3683,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Esta organização ainda não tem nenhum projeto. Gostaria de <create-link>criar um</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Voltar à página de organização"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Editando organização"
+  },
+  "organization.settings.organization-page": {
+    "message": "Página de organização"
+  },
   "project-member-header.error-decline": {
     "message": "Falha ao recusar o convite da equipe"
   },
@@ -3709,6 +3727,9 @@
   },
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Seu projeto foi {status, select, rejected {rejeitado} withheld {retido} other {{status}}} pela equipe do Mondrith. Na maioria dos casos, você pode reenviar para revisão após responder às observações que a equipe lhe deu."
+  },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Sua submissão foi retirada."
   },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Você precisa completar as etapas necessárias nas tarefas de publicação!"
@@ -3813,7 +3834,7 @@
     "message": "Editar projeto"
   },
   "project.actions.open-in-modview": {
-    "message": "Abrir na visualização de moderador"
+    "message": "Visão de moderador"
   },
   "project.actions.project-page": {
     "message": "Página do projeto"
@@ -4124,6 +4145,15 @@
   "project.moderation.title": {
     "message": "Moderação"
   },
+  "project.moderation.withdraw.button": {
+    "message": "Retirar da revisão"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Se o seu projeto não estiver pronto ou se você não quiser mais que ele seja revisado, poderá retirá-lo da fila de revisão. Ao enviar o projeto novamente, você não manterá sua posição atual na fila de moderação."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Retirar este projeto da revisão?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "Importar este .mrpack talvez não esteja funcionando."
   },
@@ -4391,53 +4421,11 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Enviar versões antes de adicionar avisos de conteúdo"
   },
+  "project.settings.editing-generic-project": {
+    "message": "Editando projeto"
+  },
   "project.settings.editing-project": {
     "message": "Editando projeto {projectType}"
-  },
-  "project.settings.general.name.description": {
-    "message": "Evite prefixos, sufixos, parênteses ou descrições. Use apenas o nome do projeto."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "ex.: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "ex.: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "ex.: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "ex.: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "ex.: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Nome"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Resuma seu projeto em uma frase."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "ex.: Reformula a progressão do jogo para girar em torno do Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "ex.: Adiciona equipamentos de construção."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "ex.: Adiciona mecânicas realistas de construção de minas."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "ex.: Melhora a forma como os portais do Nether se conectam entre si."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "ex.: Adiciona chefes poderosos baseados nas criaturas normais que podem ser encontrados à noite."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "Todos os direitos reservados/Sem licença"
@@ -5202,7 +5190,7 @@
     "message": "Acessar dados de usuário"
   },
   "scopes.userReadEmail.description": {
-    "message": "Ver seu e-mail"
+    "message": "Acessar seu endereço de e-mail"
   },
   "scopes.userReadEmail.label": {
     "message": "Ver e-mail de usuário"
@@ -5353,6 +5341,12 @@
   },
   "settings.account.email.action.save": {
     "message": "Salvar e-mail"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Enviamos um link de confirmação para {email}. O e-mail da sua conta será alterado assim que você abrir o link."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Verifique sua caixa de entrada"
   },
   "settings.account.email.field.label": {
     "message": "Endereço de e-mail"
@@ -5711,20 +5705,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Este aplicativo não é afiliado ao Modrinth em nenhum modo, apesar do nome."
   },
-  "settings.billing.charges.description": {
-    "message": "Todas as suas cobranças anteriores na sua conta Modrinth serão listadas aqui:"
+  "settings.billing.charges.back-to-billing": {
+    "message": "Voltar para as configurações de cobrança"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Teste do servidor Medal"
+  "settings.billing.charges.load-error": {
+    "message": "Não foi possível carregar as suas cobranças."
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
+  "settings.billing.charges.loading": {
+    "message": "Carregando cobranças..."
   },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
+  "settings.billing.charges.none": {
+    "message": "Sem cobranças"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Suas cobranças para o ano selecionado aparecerão aqui."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Mês passado"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Esse mês"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Tente novamente"
   },
   "settings.billing.charges.title": {
-    "message": "Cobranças anteriores"
+    "message": "Cobranças"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Ver todas as cobranças"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Todos os anos"
   },
   "settings.billing.expires": {
     "message": "Expira em {date}"
@@ -5738,6 +5750,9 @@
   "settings.billing.interval.year": {
     "message": "ano"
   },
+  "settings.billing.load-error": {
+    "message": "Algumas informações de cobrança não puderam ser carregadas."
+  },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Navegação sem anúncios em modrinth.com e no Modrinth App"
   },
@@ -5749,9 +5764,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Benefícios"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Economize {amount}/ano mudando para a fatura anual!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Você cancelou sua assinatura."
@@ -5798,9 +5810,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "Adicionar método de pagamento"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "Ver cobranças anteriores"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "Tornar primário"
   },
@@ -5827,6 +5836,9 @@
   },
   "settings.billing.pyro.cpu": {
     "message": "{shared} CPUs compartilhadas (picos de até {bursts} CPUs)"
+  },
+  "settings.billing.pyro.inactive": {
+    "message": "Inativo"
   },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Não foi possível encontrar um servidor vinculado para esta assinatura. Existem algumas possíveis explicações para isso. Se você acabou de comprar seu servidor, isso é normal. Pode levar até uma hora para que ele seja provisionado. Caso contrário, se você comprou esse servidor há algum tempo, é provável que ele tenha sido suspenso. Se isso não era o esperado, entre em contato com o suporte do Modrinth com as seguintes informações:"
@@ -5879,6 +5891,9 @@
   "settings.billing.resubscribe": {
     "message": "Reassinar"
   },
+  "settings.billing.retry": {
+    "message": "Tente novamente"
+  },
   "settings.billing.since": {
     "message": "Desde {date}"
   },
@@ -5891,17 +5906,14 @@
   "settings.billing.subscription.title": {
     "message": "Assinaturas"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Mudando para {interval, select, monthly {mensal} yearly {anual} other {{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Mudar para {interval, select, monthly {mensal} yearly {anual} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "A cobrança mensal terá um custo adicional de {amount} por ano"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "Muda para {interval, select, monthly {mensal} yearly {anual} other {{interval}}} cobrando em {date}"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Você não tem nenhuma cobrança futura."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Próximas cobranças"
   },
   "settings.billing.update-method": {
     "message": "Atualizar método"
@@ -6245,11 +6257,20 @@
   "thread.message.tech-review-exited": {
     "message": "O projeto saiu da fila de revisão técnica, pois todas as pendências foram resolvidas."
   },
+  "thread.message.tech-review-failed": {
+    "message": "revisão técnica concluída e projeto marcado como reprovado com {safe} seguro e {unsafe,  plural, one {# insegurança} other {# inseguranças}} revisados."
+  },
+  "thread.message.tech-review-passed": {
+    "message": "análise técnica completa e projeto marcado como passou com {safe, plural, one {# problema seguro} other {# problemas seguros}} revisado."
+  },
   "thread.message.thread-closed": {
     "message": "fechou o tópico."
   },
   "thread.message.thread-reopened": {
     "message": "reabriu o tópico."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "retirou o projeto da revisão."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Notícias recentes do Modrinth"

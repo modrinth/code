@@ -31,7 +31,7 @@ import { ChevronRightIcon } from '@modrinth/assets'
 import ThreadMessage from '~/components/ui/thread/ThreadMessage.vue'
 import { useThreadProjectOwner } from '~/composables/thread-project-owner'
 
-import { countThreadReviewIssues } from './timeline'
+import { countThreadReviewIssues } from './timeline-utils'
 
 const props = defineProps({
 	thread: {
@@ -93,7 +93,7 @@ const displayMessages = computed(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .thread-summary {
 	display: flex;
 	flex-direction: column;
@@ -110,7 +110,7 @@ const displayMessages = computed(() => {
 
 		.thread-title {
 			font-weight: bold;
-			color: var(--color-heading);
+			color: var(--color-contrast);
 		}
 
 		.thread-messages {

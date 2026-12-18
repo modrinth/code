@@ -274,9 +274,28 @@ export async function install_import_instance(
 	})
 }
 
-export async function install_duplicate_instance(sourceInstanceId: string) {
+export interface InstallDuplicateInstanceIcon {
+	path?: string | null
+	config?: IconConfig | null
+}
+
+export interface InstallDuplicateInstanceRequest {
+	sourceInstanceId: string
+	name?: string | null
+	icon?: InstallDuplicateInstanceIcon | null
+}
+
+export async function install_duplicate_instance(
+	sourceInstanceIdOrRequest: string | InstallDuplicateInstanceRequest,
+	options?: Omit<InstallDuplicateInstanceRequest, 'sourceInstanceId'>,
+) {
+	const request: InstallDuplicateInstanceRequest =
+		typeof sourceInstanceIdOrRequest === 'string'
+			? { sourceInstanceId: sourceInstanceIdOrRequest, ...options }
+			: sourceInstanceIdOrRequest
+
 	return await invoke<InstallJobSnapshot>('plugin:install|install_duplicate_instance', {
-		sourceInstanceId,
+		request,
 	})
 }
 
@@ -335,10 +354,6 @@ export async function install_job_resume(jobId: string) {
 
 export async function install_job_dismiss(jobId: string) {
 	return await invoke<void>('plugin:install|install_job_dismiss', { jobId })
-}
-
-export async function install_job_support_details(jobId: string) {
-	return await invoke<string>('plugin:install|install_job_support_details', { jobId })
 }
 
 export function installJobInstanceId(job: InstallJobSnapshot): string | null {

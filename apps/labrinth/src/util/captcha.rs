@@ -1,7 +1,9 @@
 use crate::env::ENV;
 use crate::routes::ApiError;
 use crate::util::error::Context as _;
+use crate::util::http::HTTP_CLIENT;
 use actix_web::HttpRequest;
+use anyhow::anyhow;
 use serde::Deserialize;
 use std::collections::HashMap;
 use xredis::RedisPool;
@@ -32,9 +34,7 @@ pub async fn check_turnstile(
         conn_info.peer_addr()
     };
 
-    let ip_addr = ip_addr.wrap_request_err("captcha validation failed")?;
-
-    let client = reqwest::Client::new();
+    let ip_addr = ip_addr.request_context("captcha validation failed")?;
 
     #[derive(Deserialize)]
     struct Response {
@@ -47,16 +47,16 @@ pub async fn check_turnstile(
     form.insert("secret", secret);
     form.insert("remoteip", ip_addr);
 
-    let val: Response = client
+    let val: Response = HTTP_CLIENT
         .post("https://challenges.cloudflare.com/turnstile/v0/siteverify")
         .form(&form)
         .send()
         .await
-        .wrap_request_err("captcha validation failed")?
+        .request_context("captcha validation failed")?
         .json()
         .await
-        .map_err(|err| eyre::eyre!(err))
-        .wrap_request_err("captcha validation failed")?;
+        .map_err(|err| anyhow!(err))
+        .request_context("captcha validation failed")?;
 
     if !val.success {
         return Ok(false);
@@ -74,7 +74,7 @@ async fn mark_token_used(
     let mut conn = redis
         .connect()
         .await
-        .wrap_internal_err("connecting to Redis")?;
+        .internal_context("connecting to Redis")?;
     let key =
         conn.key()
             .with_slot(USED_TURNSTILE_NAMESPACE, challenge, challenge);
@@ -87,7 +87,7 @@ async fn mark_token_used(
         .arg(TURNSTILE_TOKEN_LIFETIME_SECS)
         .query_async(&mut conn)
         .await
-        .wrap_internal_err("marking captcha token as used")?;
+        .internal_context("marking captcha token as used")?;
 
     Ok(newly_set.is_some())
 }

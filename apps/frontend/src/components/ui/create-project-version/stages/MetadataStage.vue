@@ -3,7 +3,7 @@
 		v-if="editingVersion"
 		value="metadata"
 		:tabs="editTabs"
-		class="mb-3 border border-solid border-surface-5 !shadow-none !drop-shadow-none"
+		class="mb-3 border border-surface-5 !shadow-none !drop-shadow-none"
 		@change="setEditTab"
 	/>
 	<div class="flex flex-col gap-6">
@@ -65,9 +65,7 @@
 				</Button>
 			</div>
 
-			<div
-				class="flex flex-col gap-1.5 gap-y-4 rounded-xl border border-solid border-surface-5 p-3 py-4"
-			>
+			<div class="flex flex-col gap-1.5 gap-y-4 rounded-xl border border-surface-5 p-3 py-4">
 				<div class="flex flex-wrap gap-2">
 					<template
 						v-for="loader in draftVersionLoaders.map((selectedLoader) =>
@@ -77,7 +75,7 @@
 						<TagItem
 							v-if="loader"
 							:key="`loader-${loader.name}`"
-							class="border !border-solid border-surface-5 hover:no-underline"
+							class="border border-surface-5 hover:no-underline"
 							:style="`--_color: var(--color-platform-${loader.name})`"
 						>
 							<component :is="getLoaderIcon(loader.name)" v-if="getLoaderIcon(loader.name)" />
@@ -87,7 +85,7 @@
 
 					<TagItem
 						v-if="!draftVersionLoaders.length && projectType === 'modpack'"
-						class="border !border-solid border-surface-5 hover:no-underline"
+						class="border border-surface-5 hover:no-underline"
 					>
 						{{ formatMessage(messages.noModLoader) }}
 					</TagItem>
@@ -120,13 +118,13 @@
 			</div>
 
 			<div
-				class="flex max-h-56 flex-col gap-1.5 gap-y-4 overflow-y-auto rounded-xl border border-solid border-surface-5 p-3 py-4"
+				class="flex max-h-56 flex-col gap-1.5 gap-y-4 overflow-y-auto rounded-xl border border-surface-5 p-3 py-4"
 			>
 				<div class="flex flex-wrap gap-2">
 					<TagItem
 						v-for="version in draftVersion.game_versions"
 						:key="version"
-						class="border !border-solid border-surface-5 hover:no-underline"
+						class="border border-surface-5 hover:no-underline"
 					>
 						{{ version }}
 					</TagItem>

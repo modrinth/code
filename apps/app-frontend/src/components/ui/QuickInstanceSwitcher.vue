@@ -1,9 +1,9 @@
 <script setup>
-import { EyeIcon, FolderOpenIcon, PlayIcon, SpinnerIcon, StopCircleIcon } from '@modrinth/assets'
+import { SpinnerIcon } from '@modrinth/assets'
 import {
 	Avatar,
-	commonMessages,
 	ContextMenu,
+	contextMenuEventForElement,
 	defineMessages,
 	injectAuth,
 	injectNotificationManager,
@@ -23,8 +23,8 @@ import {
 	QUICK_INSTANCE_LIMIT_MAX,
 	useQuickInstanceLimit,
 } from '@/composables/use-quick-instance-limit.ts'
+import { useInstanceMenu } from '@/features/instances/use-instance-menu'
 import { useHiddenInstances } from '@/features/library/hidden-instances/use-hidden-instances'
-import { trackEvent } from '@/helpers/analytics'
 import { getInstanceIconUrl, kill, run } from '@/helpers/instance'
 import { get_all } from '@/helpers/process'
 import { showInstanceInFolder } from '@/helpers/utils'
@@ -39,6 +39,7 @@ const appSettings = useAppSettings()
 const instancesQuery = useQuery(instanceListQueryOptions())
 const router = useRouter()
 const instanceOptions = ref()
+const { getInstanceOptions } = useInstanceMenu()
 const runningInstances = ref([])
 
 const { formatMessage } = useVIntl()
@@ -259,17 +260,9 @@ const messages = defineMessages({
 		id: 'app.quick-instance-switcher.drag-show-tooltip',
 		defaultMessage: 'Drag to show recent instances',
 	},
-	viewInstance: {
-		id: 'app.quick-instance-switcher.view-instance',
-		defaultMessage: 'View instance',
-	},
 	instanceActions: {
 		id: 'app.quick-instance-switcher.actions.label',
 		defaultMessage: 'Instance actions',
-	},
-	instanceLocked: {
-		id: 'app.quick-instance-switcher.instance-locked',
-		defaultMessage: 'This instance has been locked',
 	},
 	title: {
 		id: 'app.quick-instance-switcher.title',
@@ -290,61 +283,37 @@ async function checkProcesses() {
 }
 
 async function playInstance(instance) {
-	if (instance.launch_blocked || instance.install_stage !== 'installed') return
-	await run(instance.id)
-		.catch((err) => handleSevereError(err, { instanceId: instance.id }))
-		.finally(() => {
-			trackEvent('InstanceStart', {
-				loader: instance.loader,
-				game_version: instance.game_version,
-				source: 'QuickInstanceSwitcher',
-			})
-		})
+	if (instance.launch_blocked || instance.install_stage.includes('installing')) return
+	await run(instance.id).catch((err) => handleSevereError(err, { instanceId: instance.id }))
 }
 
 async function stopInstance(instance) {
 	await kill(instance.id).catch(handleError)
-	trackEvent('InstanceStop', {
-		loader: instance.loader,
-		game_version: instance.game_version,
-		source: 'QuickInstanceSwitcher',
-	})
+}
+
+async function seeInstance(instance) {
+	if (instance.install_stage.includes('installing')) return
+	await router.push(`/instance/${encodeURIComponent(instance.id)}`)
 }
 
 function openContextMenu(event, instance) {
-	const playing = runningInstances.value.includes(instance.id)
-	instanceOptions.value?.open(event, [
-		playing
-			? {
-					id: 'stop',
-					label: formatMessage(commonMessages.stopButton),
-					icon: StopCircleIcon,
-					tone: 'red',
-					action: () => stopInstance(instance),
-				}
-			: {
-					id: 'play',
-					label: formatMessage(commonMessages.playButton),
-					icon: PlayIcon,
-					tone: 'brand',
-					disabled: instance.launch_blocked || instance.install_stage !== 'installed',
-					tooltip: instance.launch_blocked ? formatMessage(messages.instanceLocked) : undefined,
-					action: () => playInstance(instance),
-				},
-		{ type: 'divider' },
-		{
-			id: 'open-instance',
-			label: formatMessage(messages.viewInstance),
-			icon: EyeIcon,
-			action: () => router.push(`/instance/${encodeURIComponent(instance.id)}`),
-		},
-		{
-			id: 'open-folder',
-			label: formatMessage(commonMessages.openFolderButton),
-			icon: FolderOpenIcon,
-			action: () => showInstanceInFolder(instance.id),
-		},
-	])
+	instanceOptions.value?.open(event, () =>
+		getInstanceOptions({
+			instance,
+			playing: runningInstances.value.includes(instance.id),
+			play: () => playInstance(instance),
+			stop: () => stopInstance(instance),
+			seeInstance: () => seeInstance(instance),
+			openFolder: () => showInstanceInFolder(instance.id),
+		}),
+	)
+}
+
+function handleInstanceKeydown(event, instance) {
+	if (event.key !== 'Enter' || !event.shiftKey) return
+	event.preventDefault()
+	event.stopPropagation()
+	openContextMenu(contextMenuEventForElement(event.currentTarget), instance)
 }
 </script>
 
@@ -367,6 +336,7 @@ function openContextMenu(event, instance) {
 					class="quick-instance-item relative"
 					:to="`/instance/${encodeURIComponent(instance.id)}`"
 					@contextmenu.prevent.stop="(event) => openContextMenu(event, instance)"
+					@keydown="(event) => handleInstanceKeydown(event, instance)"
 				>
 					<Avatar
 						:src="getInstanceIconUrl(instance.icon_path)"
@@ -419,7 +389,7 @@ function openContextMenu(event, instance) {
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .top-divider {
 	height: calc(1rem + 1px);
 }
@@ -487,7 +457,7 @@ function openContextMenu(event, instance) {
 }
 </style>
 
-<style lang="scss">
+<style>
 body.quick-instance-dragging,
 body.quick-instance-dragging * {
 	cursor: ns-resize !important;

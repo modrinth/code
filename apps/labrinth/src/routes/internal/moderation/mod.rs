@@ -9,18 +9,22 @@ use crate::database::models::{
 };
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::ids::{OrganizationId, ProjectId};
-use crate::models::projects::{ProjectStatus, VersionStatus};
+use crate::models::projects::{
+    ProjectVisibility, ReviewOutcome, VersionStatus,
+};
 use crate::queue::moderation::{ApprovalType, IdentifiedFile, MissingMetadata};
 use crate::queue::session::AuthQueue;
 use crate::routes::v3::organizations::OrganizationIds;
 use crate::routes::v3::users::UserIds;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::workflow::project_flag::approve::ScheduledOutcome;
 use crate::{auth::get_user_from_bearer_token, models::pats::Scopes};
 use actix_web::{HttpRequest, delete, get, post, web};
+use anyhow::anyhow;
+use ariadne::ids::base62_impl::parse_base62;
 use ariadne::ids::{UserId, random_base62};
 use chrono::{DateTime, Utc};
-use eyre::eyre;
 use futures_util::future::try_join_all;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -30,6 +34,8 @@ pub mod copyright_archives;
 pub mod external_license;
 mod ownership;
 pub mod project_flag;
+mod queue;
+mod recently_changed;
 pub mod tech_review;
 pub mod user_restrictions;
 
@@ -37,6 +43,11 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
     cfg.configure(user_restrictions::config)
         .configure(copyright_archives::config)
         .service(get_projects)
+        .configure(queue::config)
+        .configure(recently_changed::config)
+        .service(get_project_auto_approve)
+        .service(cancel_project_auto_approve)
+        .service(get_auto_approve_queue)
         .service(get_project_ids)
         .service(get_project_meta)
         .service(set_project_meta)
@@ -61,6 +72,356 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
         );
 }
 
+/// Explain current automatic approval checks without scanning or changing project state.
+#[utoipa::path(
+    context_path = "/moderation",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    params(("id" = ProjectId, Path)),
+    responses((status = OK, body = crate::routes::v3::projects::mutation::AutoApprovalDiagnostics), (status = NOT_FOUND))
+)]
+#[get("/project-auto-approve/{id}")]
+pub async fn get_project_auto_approve(
+    req: HttpRequest,
+    path: web::Path<String>,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<
+    web::Json<crate::routes::v3::projects::mutation::AutoApprovalDiagnostics>,
+    ApiError,
+> {
+    get_user_from_headers(
+        &req,
+        &***ro_pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_READ,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    let project_id = serde_json::from_value::<ProjectId>(
+        serde_json::Value::String(path.into_inner()),
+    )
+    .ok()
+    .not_found_context("project not found")?;
+    let mut diagnostics =
+        crate::routes::v3::projects::mutation::auto_approval_diagnostics(
+            project_id.into(),
+            &ro_pool,
+            &redis,
+        )
+        .await?;
+    diagnostics.schedule = crate::workflow::project_flag::approve::status(
+        project_id.into(),
+        &ro_pool,
+    )
+    .await
+    .internal_context("reading approval schedule")?;
+    diagnostics.can_auto_approve &= !diagnostics
+        .schedule
+        .as_ref()
+        .is_some_and(|state| state.blocked);
+    Ok(web::Json(diagnostics))
+}
+
+/// Cancel scheduled review outcomes (automatic approval or withhold) for the
+/// rest of the current review.
+#[utoipa::path(
+    context_path = "/moderation",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    params(("id" = ProjectId, Path)),
+    responses((status = OK, body = crate::workflow::project_flag::approve::OutcomeSchedule), (status = CONFLICT), (status = NOT_FOUND))
+)]
+#[post("/project-auto-approve/{id}/cancel")]
+pub async fn cancel_project_auto_approve(
+    req: HttpRequest,
+    path: web::Path<ProjectId>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<
+    web::Json<crate::workflow::project_flag::approve::OutcomeSchedule>,
+    ApiError,
+> {
+    cancel_auto_approval(req, path.into_inner(), &pool, &redis, &session_queue)
+        .await
+        .map(web::Json)
+}
+
+async fn cancel_auto_approval(
+    req: HttpRequest,
+    project_id: ProjectId,
+    pool: &PgPool,
+    redis: &RedisPool,
+    session_queue: &AuthQueue,
+) -> Result<crate::workflow::project_flag::approve::OutcomeSchedule, ApiError> {
+    let actor = get_user_from_headers(
+        &req,
+        pool,
+        redis,
+        session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_WRITE,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    let mut transaction = pool
+        .begin()
+        .await
+        .internal_context("starting approval cancellation operation")?;
+    let id = DBProjectId::from(project_id);
+    let in_review = sqlx::query_scalar!(
+        r#"SELECT in_review FROM mods WHERE id = $1 FOR UPDATE"#,
+        id.0
+    )
+    .fetch_optional(&mut transaction)
+    .await
+    .internal_context("locking project approval")?
+    .not_found_context("project not found")?;
+    if !in_review {
+        return Err(ApiError::Conflict(anyhow!(
+            "project is no longer in review"
+        )));
+    }
+    let (newly_blocked, state) =
+        crate::workflow::project_flag::approve::block(id, &mut transaction)
+            .await
+            .internal_context("blocking project scheduled outcomes")?;
+    if newly_blocked {
+        DBProject::record_history(
+            id,
+            Some(actor.user.id.into()),
+            crate::models::v3::projects::ProjectDelta::AutoApprovalCancelled,
+            &mut transaction,
+        )
+        .await
+        .internal_context("recording approval cancellation")?;
+    }
+    transaction
+        .commit()
+        .await
+        .internal_context("committing approval cancellation history")?;
+    Ok(state)
+}
+
+/// List the scheduled review outcome of every project in review which has one.
+#[utoipa::path(
+    context_path = "/moderation",
+    tag = "moderation",
+    security(("bearer_auth" = [])),
+    responses((status = OK, body = Vec<crate::workflow::project_flag::approve::OutcomeSchedule>))
+)]
+#[get("/project-auto-approve")]
+pub async fn get_auto_approve_queue(
+    req: HttpRequest,
+    ro_pool: web::Data<ReadOnlyPgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<
+    web::Json<Vec<crate::workflow::project_flag::approve::OutcomeSchedule>>,
+    ApiError,
+> {
+    get_user_from_headers(
+        &req,
+        &***ro_pool,
+        &redis,
+        &session_queue,
+        Scopes::SESSION_ACCESS | Scopes::MODERATION_READ,
+    )
+    .await
+    .auth_context("authenticating moderator")?;
+    Ok(web::Json(
+        crate::workflow::project_flag::approve::list(&ro_pool)
+            .await
+            .internal_context("listing approval schedules")?,
+    ))
+}
+
+#[derive(
+    Clone, Copy, Debug, Default, Deserialize, Serialize, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum TechReviewFilter {
+    /// Only projects currently in the technical review queue.
+    Only,
+    /// Exclude projects currently in the technical review queue.
+    Exclude,
+    /// Include projects regardless of technical review queue membership.
+    #[default]
+    Including,
+}
+
+impl TechReviewFilter {
+    pub fn in_tech_review(self) -> Option<bool> {
+        match self {
+            Self::Only => Some(true),
+            Self::Exclude => Some(false),
+            Self::Including => None,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(transparent)]
+pub struct ProjectType(pub String);
+
+/// Which moderation queue to query.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum QueueKind {
+    /// Every project in review.
+    #[default]
+    InReview,
+    /// Projects in review whose current review has a scheduled outcome.
+    Scheduled {
+        /// Scheduled outcomes to include; empty includes every outcome.
+        #[serde(default)]
+        outcomes: Vec<ScheduledOutcome>,
+    },
+}
+
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SubmissionKind {
+    New,
+    Resubmission,
+}
+
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Deserialize,
+    Serialize,
+    PartialEq,
+    Eq,
+    utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueOrder {
+    OldestFirst,
+    #[default]
+    NewestFirst,
+}
+
+/// Sort order for the moderation queue. Ties fall back to queued time, then project ID.
+#[derive(
+    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueSort {
+    /// Oldest submission first.
+    QueuedAsc,
+    /// Newest submission first.
+    QueuedDesc,
+    /// Oldest first submission first.
+    FirstSubmittedAsc,
+    /// Newest first submission first.
+    FirstSubmittedDesc,
+    /// Scheduled outcome due soonest first. Only for the scheduled queue.
+    ScheduledForAsc,
+    /// Scheduled outcome due latest first. Only for the scheduled queue.
+    ScheduledForDesc,
+    /// Fewest flags first.
+    FlagsAsc,
+    /// Most flags first.
+    FlagsDesc,
+}
+
+impl QueueSort {
+    /// The value the queue is sorted by.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::QueuedAsc | Self::QueuedDesc => "queued",
+            Self::FirstSubmittedAsc | Self::FirstSubmittedDesc => {
+                "first_submitted"
+            }
+            Self::ScheduledForAsc | Self::ScheduledForDesc => "scheduled_for",
+            Self::FlagsAsc | Self::FlagsDesc => "flags",
+        }
+    }
+
+    pub fn descending(self) -> bool {
+        matches!(
+            self,
+            Self::QueuedDesc
+                | Self::FirstSubmittedDesc
+                | Self::ScheduledForDesc
+                | Self::FlagsDesc
+        )
+    }
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeSource {
+    Auto,
+    Manual,
+}
+
+#[derive(Debug, Deserialize, utoipa::ToSchema)]
+#[serde(default)]
+pub struct ModerationProjectsQuery {
+    /// Filter by how the project's review outcome changed. Only used by recently changed.
+    pub source: Option<ChangeSource>,
+    /// Filter by the review outcome the project changed to. Only used by recently changed.
+    pub outcome: Option<ReviewOutcome>,
+    /// Only include changes at or after this time. Only used by recently changed. Defaults to 3 days ago.
+    pub changed_since: Option<DateTime<Utc>>,
+    /// Only include changes made by these moderators; empty includes every change.
+    /// Only used by recently changed.
+    pub changed_by: Vec<UserId>,
+    /// Only include these projects. Each entry may be a project ID or slug, as with
+    /// `GET /v3/projects?ids=`; empty includes every project.
+    pub project_ids: Vec<String>,
+    /// Queue to query. Only used by the queue endpoint.
+    pub queue: QueueKind,
+    /// Text to search for in the project's name, slug, summary, description, owner,
+    /// organization or project types.
+    pub query: Option<String>,
+    pub project_types: Vec<ProjectType>,
+    pub submission_kind: Option<SubmissionKind>,
+    pub project_flags: Vec<String>,
+    pub tech_review: TechReviewFilter,
+    /// Sort order by change time. Only used by recently changed. Defaults to newest first.
+    pub order: QueueOrder,
+    /// Sort order. Only used by the queue endpoint. Defaults to `scheduled_for_asc` for the
+    /// scheduled queue and `queued_asc` otherwise.
+    pub sort: Option<QueueSort>,
+    /// Number of projects to return; defaults to 100. Zero returns every matching project.
+    #[serde(default = "default_count")]
+    pub limit: u16,
+    pub offset: u32,
+    /// Return only the project IDs instead of full cards, to minimize the response size.
+    #[serde(default)]
+    pub only_ids: bool,
+}
+
+impl Default for ModerationProjectsQuery {
+    fn default() -> Self {
+        Self {
+            source: None,
+            outcome: None,
+            changed_since: None,
+            changed_by: Vec::new(),
+            project_ids: Vec::new(),
+            queue: QueueKind::default(),
+            query: None,
+            project_types: Vec::new(),
+            submission_kind: None,
+            project_flags: Vec::new(),
+            tech_review: TechReviewFilter::default(),
+            order: QueueOrder::default(),
+            sort: None,
+            limit: default_count(),
+            offset: 0,
+            only_ids: false,
+        }
+    }
+}
+
 #[derive(Deserialize, utoipa::ToSchema)]
 pub struct ProjectsRequestOptions {
     /// How many projects to fetch.
@@ -72,9 +433,9 @@ pub struct ProjectsRequestOptions {
     /// Whether to filter by modpacks that have external dependencies.
     #[serde(default)]
     pub has_external_dependencies: Option<bool>,
-    /// Whether to exclude projects with pending technical review issues.
+    /// Filter by technical review queue membership. Defaults to `including`.
     #[serde(default)]
-    pub exclude_technical_review: bool,
+    pub tech_review: TechReviewFilter,
     /// Text query to search against project and owner fields.
     #[serde(default)]
     pub query: Option<String>,
@@ -136,8 +497,10 @@ pub struct ModerationQueueProject {
     pub name: String,
     pub summary: String,
     pub icon_url: Option<String>,
-    pub status: ProjectStatus,
-    pub requested_status: Option<ProjectStatus>,
+    pub visibility: ProjectVisibility,
+    pub in_review: bool,
+    pub review_outcome: ReviewOutcome,
+    pub effective_visibility: ProjectVisibility,
     pub queued: Option<DateTime<Utc>>,
     pub initial_queued: Option<DateTime<Utc>>,
     pub published: DateTime<Utc>,
@@ -244,7 +607,7 @@ pub struct DeleteAllLocksResponse {
 		("count" = Option<u16>, Query),
 		("offset" = Option<u32>, Query),
 		("has_external_dependencies" = Option<bool>, Query),
-		("exclude_technical_review" = bool, Query),
+		("tech_review" = Option<TechReviewFilter>, Query),
 		("query" = Option<String>, Query),
 		("project_type" = Option<String>, Query),
 		("sort" = Option<ModerationProjectsSort>, Query)
@@ -277,7 +640,7 @@ pub async fn get_projects_internal(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     let request_opts = request_opts.into_inner();
     let query = normalize_optional_string(request_opts.query.as_deref());
@@ -287,7 +650,7 @@ pub async fn get_projects_internal(
     let listed_version_statuses = listed_version_statuses();
     let count = request_opts.count.min(MAX_PROJECTS_PER_PAGE) as i64;
     let offset = request_opts.offset as i64;
-    let exclude_technical_review = request_opts.exclude_technical_review;
+    let tech_review = request_opts.tech_review.in_tech_review();
     let needs_filtered_queue = query.is_some()
         || project_type.is_some()
         || request_opts.has_external_dependencies.is_some()
@@ -311,14 +674,14 @@ pub async fn get_projects_internal(
                     m.components
                 FROM mods m
                 WHERE
-                    m.status = $1
+                    m.in_review = $1
                     AND (
-                        $9::boolean = false
-                        OR NOT EXISTS (
+                        $9::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $9
                     )
             ),
             external_dependencies AS (
@@ -449,8 +812,9 @@ pub async fn get_projects_internal(
                     m.name,
                     m.summary,
                     m.icon_url,
-                    m.status,
-                    m.requested_status,
+                    m.visibility,
+                    m.in_review,
+                    m.review_outcome,
                     m.queued,
                     m.initial_queued,
                     m.published,
@@ -487,8 +851,9 @@ pub async fn get_projects_internal(
                 page_projects.name AS "name?",
                 page_projects.summary AS "summary?",
                 page_projects.icon_url AS "icon_url?",
-                page_projects.status AS "status?",
-                page_projects.requested_status AS "requested_status?",
+                page_projects.visibility AS "visibility?",
+                page_projects.in_review AS "in_review?",
+                page_projects.review_outcome AS "review_outcome?",
                 page_projects.queued AS "queued?",
                 page_projects.initial_queued AS "initial_queued?",
                 page_projects.published AS "published?",
@@ -511,7 +876,7 @@ pub async fn get_projects_internal(
                 CASE WHEN $8 IN ('oldest', 'most_external_deps', 'least_external_deps') THEN COALESCE(page_projects.queued, page_projects.published) END ASC NULLS LAST,
                 page_projects.id ASC
             "#,
-            ProjectStatus::Processing.as_str(),
+            true,
             &listed_version_statuses,
             query,
             project_type,
@@ -519,11 +884,11 @@ pub async fn get_projects_internal(
             count,
             offset,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
-        .wrap_internal_err("failed to fetch filtered projects awaiting review")?;
+        .internal_context("failed to fetch filtered projects awaiting review")?;
 
         let total =
             project_rows.first().map(|row| row.total_count).unwrap_or(0);
@@ -535,8 +900,9 @@ pub async fn get_projects_internal(
                 row.name,
                 row.summary,
                 row.icon_url,
-                row.status,
-                row.requested_status,
+                row.visibility,
+                row.in_review,
+                row.review_outcome,
                 row.queued,
                 row.initial_queued,
                 row.published,
@@ -550,7 +916,7 @@ pub async fn get_projects_internal(
                 row.project_types,
                 row.external_dependencies_count,
             )
-            .wrap_api_err("executing `row_to_queue_project`")?
+            .api_context("executing `row_to_queue_project`")?
             {
                 projects.push(project);
             }
@@ -568,14 +934,14 @@ pub async fn get_projects_internal(
                     m.published
                 FROM mods m
                 WHERE
-                    m.status = $1
+                    m.in_review = $1
                     AND (
-                        $6::boolean = false
-                        OR NOT EXISTS (
+                        $6::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $6
                     )
             ),
             total AS (
@@ -626,8 +992,9 @@ pub async fn get_projects_internal(
                     m.name,
                     m.summary,
                     m.icon_url,
-                    m.status,
-                    m.requested_status,
+                    m.visibility,
+                    m.in_review,
+                    m.review_outcome,
                     m.queued,
                     m.initial_queued,
                     m.published,
@@ -675,8 +1042,9 @@ pub async fn get_projects_internal(
                 page_projects.name AS "name?",
                 page_projects.summary AS "summary?",
                 page_projects.icon_url AS "icon_url?",
-                page_projects.status AS "status?",
-                page_projects.requested_status AS "requested_status?",
+                page_projects.visibility AS "visibility?",
+                page_projects.in_review AS "in_review?",
+                page_projects.review_outcome AS "review_outcome?",
                 page_projects.queued AS "queued?",
                 page_projects.initial_queued AS "initial_queued?",
                 page_projects.published AS "published?",
@@ -697,16 +1065,16 @@ pub async fn get_projects_internal(
                 CASE WHEN $5 = 'oldest' THEN COALESCE(page_projects.queued, page_projects.published) END ASC NULLS LAST,
                 page_projects.id ASC
             "#,
-            ProjectStatus::Processing.as_str(),
+            true,
             &listed_version_statuses,
             count,
             offset,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
-        .wrap_internal_err("failed to fetch projects awaiting review")?;
+        .internal_context("failed to fetch projects awaiting review")?;
 
         let total =
             project_rows.first().map(|row| row.total_count).unwrap_or(0);
@@ -718,8 +1086,9 @@ pub async fn get_projects_internal(
                 row.name,
                 row.summary,
                 row.icon_url,
-                row.status,
-                row.requested_status,
+                row.visibility,
+                row.in_review,
+                row.review_outcome,
                 row.queued,
                 row.initial_queued,
                 row.published,
@@ -733,7 +1102,7 @@ pub async fn get_projects_internal(
                 row.project_types,
                 row.external_dependencies_count,
             )
-            .wrap_api_err("executing `row_to_queue_project`")?
+            .api_context("executing `row_to_queue_project`")?
             {
                 projects.push(project);
             }
@@ -750,7 +1119,7 @@ pub async fn get_projects_internal(
     tag = "moderation",
     params(
 		("has_external_dependencies" = Option<bool>, Query),
-		("exclude_technical_review" = bool, Query),
+		("tech_review" = Option<TechReviewFilter>, Query),
 		("query" = Option<String>, Query),
 		("project_type" = Option<String>, Query),
 		("sort" = Option<ModerationProjectsSort>, Query)
@@ -773,7 +1142,7 @@ pub async fn get_project_ids(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     let request_opts = request_opts.into_inner();
     let query = normalize_optional_string(request_opts.query.as_deref());
@@ -781,7 +1150,7 @@ pub async fn get_project_ids(
         normalize_optional_string(request_opts.project_type.as_deref());
     let sort = request_opts.sort.unwrap_or_default().as_str();
     let listed_version_statuses = listed_version_statuses();
-    let exclude_technical_review = request_opts.exclude_technical_review;
+    let tech_review = request_opts.tech_review.in_tech_review();
     let needs_filtered_queue = query.is_some()
         || project_type.is_some()
         || request_opts.has_external_dependencies.is_some()
@@ -805,14 +1174,14 @@ pub async fn get_project_ids(
                     m.components
                 FROM mods m
                 WHERE
-                    m.status = $1
+                    m.in_review = $1
                     AND (
-                        $7::boolean = false
-                        OR NOT EXISTS (
+                        $7::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $7
                     )
             ),
             external_dependencies AS (
@@ -912,17 +1281,17 @@ pub async fn get_project_ids(
                 CASE WHEN $6 IN ('oldest', 'most_external_deps', 'least_external_deps') THEN COALESCE(queued, published) END ASC NULLS LAST,
                 id ASC
             "#,
-            ProjectStatus::Processing.as_str(),
+            true,
             &listed_version_statuses,
             query,
             project_type,
             request_opts.has_external_dependencies,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
-        .wrap_internal_err("failed to fetch filtered project ids awaiting review")?;
+        .internal_context("failed to fetch filtered project ids awaiting review")?;
 
         project_rows
             .into_iter()
@@ -934,14 +1303,14 @@ pub async fn get_project_ids(
             SELECT id
             FROM mods
             WHERE
-                status = $1
+                in_review = $1
                 AND (
-                    $3::boolean = false
-                    OR NOT EXISTS (
+                    $3::bool IS NULL
+                    OR EXISTS (
                         SELECT 1
                         FROM delphi_tech_review_queue trq
                         WHERE trq.project_id = mods.id
-                    )
+                    ) = $3
                 )
             ORDER BY
                 CASE WHEN $2 = 'newest' THEN COALESCE(queued, published) END DESC NULLS LAST,
@@ -949,13 +1318,13 @@ pub async fn get_project_ids(
                 CASE WHEN $2 = 'oldest' THEN COALESCE(queued, published) END ASC NULLS LAST,
                 id ASC
             "#,
-            ProjectStatus::Processing.as_str(),
+            true,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
-        .wrap_internal_err("failed to fetch project ids awaiting review")?;
+        .internal_context("failed to fetch project ids awaiting review")?;
 
         project_rows
             .into_iter()
@@ -972,8 +1341,9 @@ fn row_to_queue_project(
     name: Option<String>,
     summary: Option<String>,
     icon_url: Option<String>,
-    status: Option<String>,
-    requested_status: Option<String>,
+    visibility: Option<String>,
+    in_review: Option<bool>,
+    review_outcome: Option<String>,
     queued: Option<DateTime<Utc>>,
     initial_queued: Option<DateTime<Utc>>,
     published: Option<DateTime<Utc>>,
@@ -992,26 +1362,36 @@ fn row_to_queue_project(
     };
 
     let project_id = ProjectId::from(database::models::DBProjectId(id));
-    let name = name.wrap_internal_err_with(|| {
-        eyre!("project {project_id} is missing `name` in moderation queue row")
+    let name = name.internal_context_with(|| {
+        anyhow!(
+            "project {project_id} is missing `name` in moderation queue row"
+        )
     })?;
-    let summary = summary.wrap_internal_err_with(|| {
-        eyre!(
+    let summary = summary.internal_context_with(|| {
+        anyhow!(
             "project {project_id} is missing `summary` in moderation queue row"
         )
     })?;
-    let status = status.wrap_internal_err_with(|| {
-        eyre!(
-            "project {project_id} is missing `status` in moderation queue row"
-        )
+    let visibility = visibility.internal_context_with(|| {
+        anyhow!("project {project_id} is missing `visibility` in moderation queue row")
     })?;
-    let published = published.wrap_internal_err_with(|| {
-        eyre!(
+    let in_review = in_review.internal_context_with(|| {
+        anyhow!("project {project_id} is missing `in_review` in moderation queue row")
+    })?;
+    let review_outcome = review_outcome.internal_context_with(|| {
+        anyhow!("project {project_id} is missing `review_outcome` in moderation queue row")
+    })?;
+    let visibility = ProjectVisibility::from_string(&visibility);
+    let review_outcome = ReviewOutcome::from_string(&review_outcome);
+    let effective_visibility =
+        DBProject::calculate_effective_visibility(visibility, review_outcome);
+    let published = published.internal_context_with(|| {
+        anyhow!(
             "project {project_id} is missing `published` in moderation queue row"
         )
     })?;
-    let updated = updated.wrap_internal_err_with(|| {
-        eyre!(
+    let updated = updated.internal_context_with(|| {
+        anyhow!(
             "project {project_id} is missing `updated` in moderation queue row"
         )
     })?;
@@ -1024,7 +1404,7 @@ fn row_to_queue_project(
         owner_name,
         owner_icon_url,
     )
-    .wrap_api_err("executing `row_to_ownership`")?;
+    .api_context("executing `row_to_ownership`")?;
 
     Ok(Some(ModerationQueueProject {
         id: project_id,
@@ -1032,10 +1412,10 @@ fn row_to_queue_project(
         name,
         summary,
         icon_url,
-        status: ProjectStatus::from_string(&status),
-        requested_status: requested_status
-            .as_deref()
-            .map(ProjectStatus::from_string),
+        visibility,
+        in_review,
+        review_outcome,
+        effective_visibility,
         queued,
         initial_queued,
         published,
@@ -1044,6 +1424,22 @@ fn row_to_queue_project(
         ownership,
         external_dependencies_count: external_dependencies_count.unwrap_or(0),
     }))
+}
+
+/// Splits a project filter into the IDs it could name and the lowercased slugs, as
+/// project lookups do, since each entry may be either.
+fn project_filter(projects: &[String]) -> (Vec<i64>, Vec<String>) {
+    let projects = projects
+        .iter()
+        .map(|project| project.trim())
+        .filter(|project| !project.is_empty());
+    let ids = projects
+        .clone()
+        .filter_map(|project| parse_base62(project).ok())
+        .map(|id| id as i64)
+        .collect();
+    let slugs = projects.map(str::to_lowercase).collect();
+    (ids, slugs)
 }
 
 fn normalize_optional_string(value: Option<&str>) -> Option<&str> {
@@ -1068,8 +1464,8 @@ fn row_to_ownership(
 ) -> Result<Ownership, ApiError> {
     if let Some(organization_id) = organization_id {
         let organization_name =
-            organization_name.wrap_internal_err_with(|| {
-                eyre!(
+            organization_name.internal_context_with(|| {
+                anyhow!(
                     "project {project_id} is owned by organization {} without a valid name",
                     OrganizationId::from(database::models::DBOrganizationId(
                         organization_id
@@ -1086,11 +1482,11 @@ fn row_to_ownership(
         });
     }
 
-    let owner_id = owner_id.wrap_internal_err_with(|| {
-        eyre!("project {project_id} is owned by a team without a valid owner")
+    let owner_id = owner_id.internal_context_with(|| {
+        anyhow!("project {project_id} is owned by a team without a valid owner")
     })?;
-    let owner_name = owner_name.wrap_internal_err_with(|| {
-        eyre!(
+    let owner_name = owner_name.internal_context_with(|| {
+        anyhow!(
             "project {project_id} is owned by a team owner without a valid name"
         )
     })?;
@@ -1124,13 +1520,13 @@ pub async fn get_project_meta(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     let project_id = info.into_inner().0;
     let project =
         database::models::DBProject::get(&project_id, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching project from database")?;
+            .internal_context("fetching project from database")?;
 
     if let Some(project) = project {
         let rows = sqlx::query!(
@@ -1145,7 +1541,7 @@ pub async fn get_project_meta(
         )
         .fetch_all(&**pool)
         .await
-        .wrap_internal_err("querying database for `get_project_meta`")?;
+        .internal_context("querying database for `get_project_meta`")?;
 
         let mut merged = MissingMetadata {
             identified: HashMap::new(),
@@ -1185,7 +1581,7 @@ pub async fn get_project_meta(
                 .collect::<Vec<_>>()
         )
         .fetch_all(&**pool)
-        .await.wrap_internal_err("querying database for `get_project_meta`")?;
+        .await.internal_context("querying database for `get_project_meta`")?;
 
         for row in rows {
             if let Some(sha1) = row.sha1 {
@@ -1221,7 +1617,7 @@ pub async fn get_project_meta(
         )
         .fetch_all(&**pool)
         .await
-        .wrap_internal_err("querying database for `get_project_meta`")?;
+        .internal_context("querying database for `get_project_meta`")?;
 
         for row in rows {
             if let Some(sha1) = merged
@@ -1244,7 +1640,7 @@ pub async fn get_project_meta(
 
         Ok(web::Json(merged))
     } else {
-        Err(ApiError::NotFound(eyre::eyre!("resource not found")))
+        Err(ApiError::NotFound(anyhow!("resource not found")))
     }
 }
 
@@ -1287,13 +1683,13 @@ pub async fn set_project_meta(
         Scopes::MODERATION_WRITE,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let mut transaction = pool
         .begin()
         .await
-        .wrap_internal_err("starting database transaction")?;
+        .internal_context("starting database transaction")?;
 
     let mut licenses = Vec::new();
     let mut file_hashes = Vec::new();
@@ -1345,7 +1741,7 @@ pub async fn set_project_meta(
         user_id,
     )
     .await
-    .wrap_internal_err("inserting database records for `set_project_meta`")?;
+    .internal_context("inserting database records for `set_project_meta`")?;
 
     moderation_external_item::ExternalLicense::insert_files(
         &mut transaction,
@@ -1358,12 +1754,12 @@ pub async fn set_project_meta(
         user_id,
     )
     .await
-    .wrap_internal_err("inserting database records for `set_project_meta`")?;
+    .internal_context("inserting database records for `set_project_meta`")?;
 
     transaction
         .commit()
         .await
-        .wrap_internal_err("committing database transaction")?;
+        .internal_context("committing database transaction")?;
 
     Ok(())
 }
@@ -1394,22 +1790,22 @@ pub async fn acquire_lock(
         Scopes::MODERATION_WRITE,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let project_id_str = path.into_inner().0;
     let project =
         database::models::DBProject::get(&project_id_str, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching project from database")?
-            .wrap_not_found_err("resource not found")?;
+            .internal_context("fetching project from database")?
+            .not_found_context("resource not found")?;
 
     let db_project_id = project.inner.id;
     let db_user_id = database::models::DBUserId::from(user.id);
 
     match DBModerationLock::acquire(db_project_id, db_user_id, &pool)
         .await
-        .wrap_internal_err("executing `DBModerationLock::acquire`")?
+        .internal_context("executing `DBModerationLock::acquire`")?
     {
         Ok(()) => Ok(web::Json(LockAcquireResponse {
             success: true,
@@ -1459,22 +1855,22 @@ pub async fn override_lock(
         Scopes::MODERATION_WRITE,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let project_id_str = path.into_inner().0;
     let project =
         database::models::DBProject::get(&project_id_str, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching project from database")?
-            .wrap_not_found_err("resource not found")?;
+            .internal_context("fetching project from database")?
+            .not_found_context("resource not found")?;
 
     let db_project_id = project.inner.id;
     let db_user_id = database::models::DBUserId::from(user.id);
 
     DBModerationLock::force_acquire(db_project_id, db_user_id, &pool)
         .await
-        .wrap_internal_err("executing `DBModerationLock::force_acquire`")?;
+        .internal_context("executing `DBModerationLock::force_acquire`")?;
 
     Ok(web::Json(LockAcquireResponse {
         success: true,
@@ -1508,11 +1904,11 @@ pub async fn get_lock_statuses(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
     let locks = DBModerationLock::get_all_with_user(&ro_pool)
         .await
-        .wrap_internal_err("fetching moderation locks from database")?;
+        .internal_context("fetching moderation locks from database")?;
     let user_id = DBUserId::from(user.id);
     Ok(web::Json(
         locks
@@ -1580,22 +1976,22 @@ pub async fn get_lock_status(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let project_id_str = path.into_inner().0;
     let project =
         database::models::DBProject::get(&project_id_str, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching project from database")?
-            .wrap_not_found_err("resource not found")?;
+            .internal_context("fetching project from database")?
+            .not_found_context("resource not found")?;
 
     let db_project_id = project.inner.id;
     let db_user_id = database::models::DBUserId::from(user.id);
 
     let lock = DBModerationLock::get_with_user(db_project_id, &pool)
         .await
-        .wrap_internal_err("fetching moderation lock from database")?;
+        .internal_context("fetching moderation lock from database")?;
     Ok(web::Json(lock_status_response(lock, db_user_id)))
 }
 
@@ -1624,22 +2020,22 @@ pub async fn release_lock(
         Scopes::MODERATION_WRITE,
     )
     .await
-    .wrap_auth_err("authenticating API request")?
+    .auth_context("authenticating API request")?
     .user;
 
     let project_id_str = path.into_inner().0;
     let project =
         database::models::DBProject::get(&project_id_str, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching project from database")?
-            .wrap_not_found_err("resource not found")?;
+            .internal_context("fetching project from database")?
+            .not_found_context("resource not found")?;
 
     let db_project_id = project.inner.id;
     let db_user_id = database::models::DBUserId::from(user.id);
 
     let released = DBModerationLock::release(db_project_id, db_user_id, &pool)
         .await
-        .wrap_internal_err("executing `DBModerationLock::release`")?;
+        .internal_context("executing `DBModerationLock::release`")?;
 
     let _ = DBModerationLock::cleanup_expired(&pool).await;
 
@@ -1675,7 +2071,7 @@ pub async fn release_lock_beacon(
 ) -> Result<web::Json<LockReleaseResponse>, ApiError> {
     let token = body.trim();
     if token.is_empty() {
-        return Err(ApiError::Request(eyre::eyre!(
+        return Err(ApiError::Request(anyhow!(
             "missing token in request body",
         )));
     }
@@ -1690,10 +2086,10 @@ pub async fn release_lock_beacon(
         false,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     if !user.scopes.contains(Scopes::MODERATION_WRITE) {
-        return Err(ApiError::Auth(eyre::eyre!(
+        return Err(ApiError::Auth(anyhow!(
             "only moderators may release moderation locks",
         )));
     }
@@ -1703,15 +2099,15 @@ pub async fn release_lock_beacon(
     let project =
         database::models::DBProject::get(&project_id_str, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching project from database")?
-            .wrap_not_found_err("resource not found")?;
+            .internal_context("fetching project from database")?
+            .not_found_context("resource not found")?;
 
     let db_project_id = project.inner.id;
     let db_user_id = database::models::DBUserId::from(user.id);
 
     let released = DBModerationLock::release(db_project_id, db_user_id, &pool)
         .await
-        .wrap_internal_err("executing `DBModerationLock::release`")?;
+        .internal_context("executing `DBModerationLock::release`")?;
 
     let _ = DBModerationLock::cleanup_expired(&pool).await;
 
@@ -1742,29 +2138,29 @@ pub async fn delete_all_locks(
         Scopes::PROJECT_WRITE,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     if !user.scopes.contains(Scopes::ADMIN_WRITE) {
-        return Err(ApiError::Auth(eyre::eyre!(
+        return Err(ApiError::Auth(anyhow!(
             "You must be an admin to delete all locks",
         )));
     }
 
     let deleted_count = DBModerationLock::delete_all(&pool)
         .await
-        .wrap_internal_err("deleting moderation locks from database")?;
+        .internal_context("deleting moderation locks from database")?;
 
     Ok(web::Json(DeleteAllLocksResponse { deleted_count }))
 }
 
-/// Get project id's for a given user with them grouped by their `ProjectStatus`.
+/// Get project id's for a given user with them grouped by their `ReviewOutcome`.
 ///
-/// Only statuses with at least one project are present in the map.
+/// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectStatus, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/user/{user_id}/all-projects-by-status")]
 pub async fn get_user_project_by_status(
@@ -1773,7 +2169,7 @@ pub async fn get_user_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectStatus, Vec<ProjectId>>>, ApiError> {
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -1782,13 +2178,13 @@ pub async fn get_user_project_by_status(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     let target_user =
         database::models::DBUser::get(&info.into_inner().0, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching user from database")?
-            .wrap_not_found_err("resource not found")?;
+            .internal_context("fetching user from database")?
+            .not_found_context("resource not found")?;
 
     let counts =
         user_projects_by_status(target_user.id, &**pool, &redis).await?;
@@ -1796,7 +2192,7 @@ pub async fn get_user_project_by_status(
     Ok(web::Json(counts))
 }
 
-/// Get project id's for a list of user's with them grouped by their `ProjectStatus`.
+/// Get project id's for a list of user's with them grouped by their `ReviewOutcome`.
 ///
 /// Users that don't exist are silently omitted from the response; users
 /// that exist but have no projects are included with an empty map.
@@ -1805,7 +2201,7 @@ pub async fn get_user_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<UserId, HashMap<ProjectStatus, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/users/all-projects-by-status")]
 pub async fn get_users_project_by_status(
@@ -1815,7 +2211,7 @@ pub async fn get_users_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<HashMap<UserId, HashMap<ProjectStatus, Vec<ProjectId>>>>,
+    web::Json<HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -1826,10 +2222,10 @@ pub async fn get_users_project_by_status(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     let user_ids = serde_json::from_str::<Vec<String>>(&ids.ids)
-        .wrap_request_err("deserializing JSON data")?;
+        .request_context("deserializing JSON data")?;
 
     if user_ids.is_empty() {
         return Ok(web::Json(HashMap::new()));
@@ -1838,7 +2234,7 @@ pub async fn get_users_project_by_status(
     let target_users =
         database::models::DBUser::get_many(&user_ids, &**pool, &redis)
             .await
-            .wrap_internal_err("fetching users from database")?;
+            .internal_context("fetching users from database")?;
 
     let pool_ref = &**pool;
     let redis_ref = &*redis;
@@ -1858,14 +2254,14 @@ pub async fn get_users_project_by_status(
     Ok(web::Json(grouped_projects_by_user))
 }
 
-/// Get project id's for a given organization with them grouped by their `ProjectStatus`.
+/// Get project id's for a given organization with them grouped by their `ReviewOutcome`.
 ///
-/// Only statuses with at least one project are present in the map.
+/// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectStatus, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/organization/{organization_id}/all-projects-by-status")]
 pub async fn get_organization_project_by_status(
@@ -1874,7 +2270,7 @@ pub async fn get_organization_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectStatus, Vec<ProjectId>>>, ApiError> {
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -1883,7 +2279,7 @@ pub async fn get_organization_project_by_status(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     let target_org = database::models::DBOrganization::get(
         &info.into_inner().0,
@@ -1891,8 +2287,8 @@ pub async fn get_organization_project_by_status(
         &redis,
     )
     .await
-    .wrap_internal_err("fetching organization from database")?
-    .wrap_not_found_err("resource not found")?;
+    .internal_context("fetching organization from database")?
+    .not_found_context("resource not found")?;
 
     let grouped_projects =
         organization_projects_by_status(target_org.id, &**pool, &redis).await?;
@@ -1900,7 +2296,7 @@ pub async fn get_organization_project_by_status(
     Ok(web::Json(grouped_projects))
 }
 
-/// Get project id's for a list of organization's with them grouped by their `ProjectStatus`.
+/// Get project id's for a list of organization's with them grouped by their `ReviewOutcome`.
 ///
 /// Organizations that don't exist are silently omitted from the
 /// response; organizations that exist but have no projects are included
@@ -1910,7 +2306,7 @@ pub async fn get_organization_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<OrganizationId, HashMap<ProjectStatus, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/organizations/all-projects-by-status")]
 pub async fn get_organizations_project_by_status(
@@ -1920,7 +2316,7 @@ pub async fn get_organizations_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<HashMap<OrganizationId, HashMap<ProjectStatus, Vec<ProjectId>>>>,
+    web::Json<HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -1931,10 +2327,10 @@ pub async fn get_organizations_project_by_status(
         Scopes::MODERATION_READ,
     )
     .await
-    .wrap_auth_err("authenticating API request")?;
+    .auth_context("authenticating API request")?;
 
     let organization_ids = serde_json::from_str::<Vec<String>>(&ids.ids)
-        .wrap_request_err("deserializing JSON data")?;
+        .request_context("deserializing JSON data")?;
 
     if organization_ids.is_empty() {
         return Ok(web::Json(HashMap::new()));
@@ -1946,7 +2342,7 @@ pub async fn get_organizations_project_by_status(
         &redis,
     )
     .await
-    .wrap_internal_err("fetching organizations from database")?;
+    .internal_context("fetching organizations from database")?;
 
     let pool_ref = &**pool;
     let redis_ref = &*redis;
@@ -1969,12 +2365,12 @@ pub async fn get_organizations_project_by_status(
     Ok(web::Json(grouped_projects_by_org))
 }
 
-/// Groups the given User projects by their `ProjectStatus`.
+/// Groups the given User projects by their `ReviewOutcome`.
 async fn user_projects_by_status<'a, E>(
     user_id: database::models::DBUserId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectStatus, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -1983,17 +2379,17 @@ where
     let project_ids =
         database::models::DBUser::get_projects(user_id, pool, redis)
             .await
-            .wrap_internal_err("fetching user's projects from database")?;
+            .internal_context("fetching user's projects from database")?;
 
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given Organization projects by their `ProjectStatus`.
+/// Groups the given Organization projects by their `ReviewOutcome`.
 async fn organization_projects_by_status<'a, E>(
     organization_id: DBOrganizationId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectStatus, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2001,17 +2397,17 @@ where
 {
     let project_ids = DBOrganization::get_projects(organization_id, pool)
         .await
-        .wrap_internal_err("fetching project IDs from database")?;
+        .internal_context("fetching project IDs from database")?;
 
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given input Projects by their `ProjectStatus`.
+/// Groups the given input Projects by their `ReviewOutcome`.
 async fn group_projects_by_status<'a, E>(
     project_ids: &[DBProjectId],
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectStatus, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2023,13 +2419,13 @@ where
 
     let projects = DBProject::get_many_ids(project_ids, pool, redis)
         .await
-        .wrap_internal_err("fetching projects from database")?;
+        .internal_context("fetching projects from database")?;
 
-    let mut grouped_projects: HashMap<ProjectStatus, Vec<ProjectId>> =
+    let mut grouped_projects: HashMap<ReviewOutcome, Vec<ProjectId>> =
         HashMap::new();
     for project in &projects {
         grouped_projects
-            .entry(project.inner.status)
+            .entry(project.inner.review_outcome)
             .or_default()
             .push(project.inner.id.into());
     }

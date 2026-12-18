@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CalendarIcon, UsersIcon, XIcon } from '@modrinth/assets'
-import { injectModrinthClient, ProgressBar } from '@modrinth/ui'
+import { daysLeft, injectModrinthClient, ProgressBar } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { computed, ref } from 'vue'
@@ -47,9 +47,7 @@ function formatUsd(amount: string | number) {
 	})
 }
 
-function daysLeft() {
-	return Math.max(0, Math.ceil((PRIDE_FUNDRAISER_END_DATE - Date.now()) / (24 * 60 * 60 * 1000)))
-}
+const remainingDays = computed(() => daysLeft(PRIDE_FUNDRAISER_END_DATE))
 </script>
 
 <template>
@@ -57,7 +55,7 @@ function daysLeft() {
 		<section
 			role="link"
 			tabindex="0"
-			class="flex w-full cursor-pointer flex-col gap-3 rounded-xl border border-solid border-surface-5 bg-button-bg p-3 text-primary transition-[border-color,filter] hover:border-surface-6 hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+			class="card-surface flex w-full cursor-pointer flex-col gap-3 rounded-xl border-surface-5 bg-button-bg p-3 text-primary transition-[border-color,filter] hover:border-surface-6 hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
 			aria-label="Open Pride fundraiser"
 			@click="openPrideFundraiser"
 			@keydown.enter="openPrideFundraiser"
@@ -106,7 +104,7 @@ function daysLeft() {
 					</span>
 					<span class="flex items-center gap-1">
 						<CalendarIcon aria-hidden="true" class="size-4 shrink-0" />
-						{{ daysLeft() }} {{ daysLeft() === 1 ? 'day left' : 'days left' }}
+						{{ remainingDays }} {{ remainingDays === 1 ? 'day left' : 'days left' }}
 					</span>
 				</div>
 			</div>

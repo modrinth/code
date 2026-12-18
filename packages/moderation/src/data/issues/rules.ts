@@ -91,7 +91,7 @@ export const rulesAiImagesIssue = issue({
 			actions.push(issueTargets.modifyDescription())
 		}
 		if (selected.toggleIds.includes('icon-ai-images')) {
-			actions.push(issueTargets.removeIcon())
+			actions.push(issueTargets.modifyIcon())
 		}
 		if (imageIds.length) {
 			actions.push(issueTargets.removeGalleryImages(imageIds))
@@ -348,7 +348,7 @@ export const rulesReviewPanel = panel({
 			label: 'Which features require a Server-side Opt-in?',
 			id: 'rules-server-side-opt-in-features',
 			multiple: true,
-			required: false,
+			required: true,
 			options: () =>
 				optInTypes.map((type) => ({
 					value: `rules-server-side-opt-in-${type.toLowerCase()}`,

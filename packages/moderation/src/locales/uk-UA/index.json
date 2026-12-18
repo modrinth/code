@@ -24,7 +24,7 @@
     "defaultMessage": "Додайте деталі ліцензії"
   },
   "nags.add-links-server.description": {
-    "defaultMessage": "Додайте посилання на вебсайт, крамницю, постійне запрошення до Discord або на будь-що інше, пов'язане з проєктом."
+    "defaultMessage": "Додайте посилання на вебсайт, крамницю, постійне запрошення до Discord або на будь-що інше, повʼязане з проєктом."
   },
   "nags.add-links-server.title": {
     "defaultMessage": "Додайте зовнішні посилання"
@@ -34,6 +34,12 @@
   },
   "nags.add-links.title": {
     "defaultMessage": "Додайте зовнішні посилання"
+  },
+  "nags.add-summary.description": {
+    "defaultMessage": "Додайте короткий зміст для привабливого вступу до вашого проєкту."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Додайте короткий зміст"
   },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Заголовки одного рівня не повинні розташовуватися поруч один з одним."
@@ -54,10 +60,10 @@
     "defaultMessage": "Виберіть відповідні позначки"
   },
   "nags.check-disclosures.description": {
-    "defaultMessage": "Переконайтеся, що користувачі знають про всі важливі деталі, заповнивши розкриття інформації про вміст, що стосуються вашого {type}."
+    "defaultMessage": "Попередьте користувачів про важливі деталі, додавши застороги, які стосуються вашого {type}."
   },
   "nags.check-disclosures.title": {
-    "defaultMessage": "Оглянути розкриття інформації"
+    "defaultMessage": "Огляньте застороги"
   },
   "nags.description-ends-with-header.description": {
     "defaultMessage": "Опис проєкту не має закінчуватися заголовком, після якого немає тексту."
@@ -72,10 +78,10 @@
     "defaultMessage": "Доповніть опис"
   },
   "nags.disclosures-special-formatting.description": {
-    "defaultMessage": "Розкриття інформації вмісту не має містити HTML, оскільки воно показує тільки вбудований Markdown і звичайний текст."
+    "defaultMessage": "Застороги вмісту не мають містити HTML, оскільки вони можуть показувати лише рядковий Markdown і звичайний текст."
   },
   "nags.disclosures-special-formatting.title": {
-    "defaultMessage": "Виправити форматування маркувань"
+    "defaultMessage": "Виправте форматування засторог"
   },
   "nags.edit-description.title": {
     "defaultMessage": "Відредагуйте опис"
@@ -99,7 +105,7 @@
     "defaultMessage": "Виберіть головне зображення"
   },
   "nags.gallery-text-non-standard.description": {
-    "defaultMessage": "Не стандартні символи, як-от \"Fancy text\" або \"Zalgo\", заборонені в назвах зображень чи описі."
+    "defaultMessage": "Заголовки зображень галереї та описи не можуть містити нестандартні символи, як-от курсивні чи спотворені символи."
   },
   "nags.gallery-text-profanity.description": {
     "defaultMessage": "Заголовок та опис зображень галереї не можуть містити надмірну нецензурну лексику. Виявлено: «{value}»."
@@ -200,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Посилання на {linkField, select, issues {систему відстеження проблем} source {вихідний код} wiki {вікі} discord {запрошення Discord} site {вебсайт} store {крамницю} license {ліцензію} description {опис} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} не вдалося підтвердити. Переконайтеся, що воно робоче й доступне."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Не вдалося перевірити посилання на вашу систему відстеження проблем. Перевірте, чи працює сайт і чи можуть користувачі створювати проблеми."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Перевірте доступність посилання"
   },
@@ -222,7 +231,7 @@
     "defaultMessage": "Уникайте порушення прав"
   },
   "nags.missing-alt-text.description": {
-    "defaultMessage": "Деякі з ваших зображень не мають альтернативного тексту, що є важливим для доступности, особливо для користувачів із вадами зору."
+    "defaultMessage": "Деякі ваші зображення не мають альтернативного тексту. Це важливо для доступности, особливо для користувачів із вадами зору."
   },
   "nags.missing-alt-text.title": {
     "defaultMessage": "Додайте альтернативний текст до зображень"
@@ -243,7 +252,7 @@
     "defaultMessage": "Виберіть загальнодоступну версію збірки"
   },
   "nags.multiple-resolution-tags.description": {
-    "defaultMessage": "Ви вибрали {count, plural, one {# позначку роздільности} few {# позначки роздільности} other{# позначок родільности}} ({tags}). Пакети ресурсів здебільшого мають мати тільки позначку, що збігається з їхньою роздільністю."
+    "defaultMessage": "Ви вибрали {count, plural, one {# позначку роздільности} few {# позначки роздільности} other {# позначок родільности}} ({tags}). Пакети ресурсів здебільшого мають указувати тільки позначку, яка відповідає їхній основній роздільності."
   },
   "nags.multiple-resolution-tags.title": {
     "defaultMessage": "Виберіть правильну роздільність"
@@ -300,7 +309,7 @@
     "defaultMessage": "Перекладіть короткий зміст"
   },
   "nags.project-summary-non-standard-text.description": {
-    "defaultMessage": "Не стандартні символи тексту, такі як \"Fancy text\" або \"Zalgo\", заборонені в сумарні."
+    "defaultMessage": "Короткий зміст не може містити нестандартні символи, як-от курсивні чи спотворені символи."
   },
   "nags.project-summary-profanity.description": {
     "defaultMessage": "Короткий зміст проєкту не може містити нецензурну лексику. Виявлено: «{value}»."
@@ -360,7 +369,7 @@
     "defaultMessage": "Відвідайте налаштування сервера"
   },
   "nags.settings.disclosures.title": {
-    "defaultMessage": "Перейти до налаштувань маркування"
+    "defaultMessage": "Перейти до налаштувань засторог"
   },
   "nags.settings.license.title": {
     "defaultMessage": "Відвідайте налаштування ліцензії"
@@ -429,7 +438,7 @@
     "defaultMessage": "Відвідайте налаштування посилань"
   },
   "project-review.issue-location.disclosures": {
-    "defaultMessage": "Оглянути розкриття інформації"
+    "defaultMessage": "Редагувати застороги"
   },
   "project-review.issue-location.gallery": {
     "defaultMessage": "Редагувати зображення галереї"
@@ -447,7 +456,7 @@
     "defaultMessage": "Додати зображення до галереї"
   },
   "project-review.issue-target.add-project-disclosures": {
-    "defaultMessage": "Додати розкриття"
+    "defaultMessage": "Додати застороги"
   },
   "project-review.issue-target.mark-addressed": {
     "defaultMessage": "Відмітити адресу"
@@ -459,7 +468,7 @@
     "defaultMessage": "Змінити зображення галереї"
   },
   "project-review.issue-target.modify-icon": {
-    "defaultMessage": "Змінити іконку"
+    "defaultMessage": "Змінити значок"
   },
   "project-review.issue-target.modify-license": {
     "defaultMessage": "Змінити ліцензію"
@@ -468,10 +477,10 @@
     "defaultMessage": "Змінити посилання"
   },
   "project-review.issue-target.modify-project-disclosure": {
-    "defaultMessage": "Змінити розкриття"
+    "defaultMessage": "Змінити засторогу"
   },
   "project-review.issue-target.modify-project-disclosure-note": {
-    "defaultMessage": "Змінити примітку до розкриття"
+    "defaultMessage": "Змінити примітку застороги"
   },
   "project-review.issue-target.modify-server-address": {
     "defaultMessage": "Змінити адресу сервера"
@@ -495,13 +504,13 @@
     "defaultMessage": "Видалити зображення з галереї"
   },
   "project-review.issue-target.remove-icon": {
-    "defaultMessage": "Видалити іконку"
+    "defaultMessage": "Видалити значок"
   },
   "project-review.issue-target.remove-project-disclosures": {
-    "defaultMessage": "Видалити розкриття"
+    "defaultMessage": "Видалити застороги"
   },
   "project-review.issue-target.remove-tags": {
-    "defaultMessage": "Видалити теги"
+    "defaultMessage": "Видалити позначки"
   },
   "project-review.issue-target.version": {
     "defaultMessage": "Змінити версію"

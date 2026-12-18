@@ -1,5 +1,16 @@
 <template>
 	<template v-if="canAccess">
+		<ConfirmModal
+			v-if="canWithdraw"
+			:key="project.id"
+			ref="withdrawModal"
+			:title="formatMessage(messages.withdrawTitle)"
+			:description="formatMessage(messages.withdrawDescription)"
+			:proceed-label="formatMessage(messages.withdraw)"
+			:proceed-icon="XCircleIcon"
+			:markdown="false"
+			@proceed="withdrawSubmission"
+		/>
 		<Admonition
 			v-if="userFacingUiVisible && moderationAdmonition"
 			:type="moderationAdmonition.type"
@@ -21,17 +32,20 @@
 						}"
 					>
 						<template #rules-link="{ children }">
-							<nuxt-link to="/legal/rules" class="text-link" target="_blank">
+							<nuxt-link to="/legal/rules" class="text-link hover:underline" target="_blank">
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
 						</template>
 						<template #terms-link="{ children }">
-							<nuxt-link to="/legal/terms" class="text-link" target="_blank">
+							<nuxt-link to="/legal/terms" class="text-link hover:underline" target="_blank">
 								<component :is="() => normalizeChildren(children)" />
 							</nuxt-link>
 						</template>
 						<template #visibility-settings-link="{ children }">
-							<router-link :to="`${getProjectLink(project)}/settings#visibility`" class="text-link">
+							<router-link
+								:to="`${getProjectLink(project)}/settings#visibility`"
+								class="text-link hover:underline"
+							>
 								<component :is="() => normalizeChildren(children)" />
 							</router-link>
 						</template>
@@ -52,12 +66,12 @@
 					>
 						<IntlFormatted :message-id="message">
 							<template #rules-link="{ children }">
-								<nuxt-link to="/legal/rules" class="text-link" target="_blank">
+								<nuxt-link to="/legal/rules" class="text-link hover:underline" target="_blank">
 									<component :is="() => normalizeChildren(children)" />
 								</nuxt-link>
 							</template>
 							<template #terms-link="{ children }">
-								<nuxt-link to="/legal/terms" class="text-link" target="_blank">
+								<nuxt-link to="/legal/terms" class="text-link hover:underline" target="_blank">
 									<component :is="() => normalizeChildren(children)" />
 								</nuxt-link>
 							</template>
@@ -73,7 +87,7 @@
 				show-project-area-link
 			/>
 		</div>
-		<div class="card-shadow mb-6 rounded-2xl border border-solid border-surface-4 bg-surface-3">
+		<div class="card-surface">
 			<div class="flex flex-col p-4">
 				<div class="flex items-center justify-between">
 					<h2 id="messages" class="m-0 text-xl font-semibold text-contrast">
@@ -91,7 +105,11 @@
 					<p class="mb-0 mt-3 leading-tight">
 						<IntlFormatted :message-id="messages.threadHelpCenterNote1">
 							<template #help-center-link="{ children }">
-								<a class="text-link" href="https://support.modrinth.com" target="_blank">
+								<a
+									class="text-link hover:underline"
+									href="https://support.modrinth.com"
+									target="_blank"
+								>
 									<component :is="() => normalizeChildren(children)" />
 								</a>
 							</template>
@@ -100,7 +118,11 @@
 					<p class="mb-0 mt-2 leading-tight">
 						<IntlFormatted :message-id="messages.threadHelpCenterNote2">
 							<template #help-center-link="{ children }">
-								<a class="text-link" href="https://support.modrinth.com" target="_blank">
+								<a
+									class="text-link hover:underline"
+									href="https://support.modrinth.com"
+									target="_blank"
+								>
 									<component :is="() => normalizeChildren(children)" />
 								</a>
 							</template>
@@ -124,12 +146,23 @@
 				:review-submission-disabled="reviewSubmissionDisabled"
 				:current-member="currentMember ?? undefined"
 				:auth="auth"
-				class="overflow-clip rounded-b-2xl border-0 border-t border-solid border-surface-4 bg-surface-2"
+				class="overflow-clip rounded-b-2xl border-0 border-t border-surface-4 bg-surface-2"
 				@update-thread="updateThread"
-			/>
+			>
+				<template #actions="{ isLoading }">
+					<Button
+						v-if="canWithdraw"
+						:disabled="isLoading || isWithdrawing"
+						@click="withdrawModal?.show()"
+					>
+						<XCircleIcon aria-hidden="true" />
+						{{ formatMessage(messages.withdraw) }}
+					</Button>
+				</template>
+			</ConversationThread>
 			<div
 				v-else
-				class="flex items-center justify-center gap-2 rounded-b-2xl border-0 border-t border-solid border-surface-4 bg-surface-2 py-12"
+				class="flex items-center justify-center gap-2 rounded-b-2xl border-0 border-t border-surface-4 bg-surface-2 py-12"
 			>
 				<template v-if="pending">
 					<SpinnerIcon class="size-5 animate-spin" /> Loading messages
@@ -142,11 +175,13 @@
 	</template>
 </template>
 <script setup lang="ts">
-import type { Labrinth } from '@modrinth/api-client'
-import { IssuesIcon, SpinnerIcon } from '@modrinth/assets'
+import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
+import { IssuesIcon, SpinnerIcon, XCircleIcon } from '@modrinth/assets'
 import {
 	Admonition,
+	Button,
 	commonMessages,
+	ConfirmModal,
 	defineMessage,
 	defineMessages,
 	injectModrinthClient,
@@ -158,10 +193,10 @@ import {
 	Toggle,
 	useVIntl,
 } from '@modrinth/ui'
-import { isStaff } from '@modrinth/utils'
-import { useQueryClient } from '@tanstack/vue-query'
+import { isStaff, TeamMemberPermission } from '@modrinth/utils'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import dayjs from 'dayjs'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import ProjectIssueCard from '~/components/ui/project-issue-card/index.vue'
 import ConversationThread from '~/components/ui/thread/ConversationThread.vue'
@@ -188,6 +223,23 @@ type ModerationAdmonitionSection =
 	  }
 
 const messages = defineMessages({
+	withdraw: {
+		id: 'project.moderation.withdraw.button',
+		defaultMessage: 'Withdraw from review',
+	},
+	withdrawTitle: {
+		id: 'project.moderation.withdraw.title',
+		defaultMessage: 'Withdraw this project from review?',
+	},
+	withdrawDescription: {
+		id: 'project.moderation.withdraw.description',
+		defaultMessage:
+			'If your project is not ready, or you no longer want it to be reviewed, you can withdraw it from the review queue. When you submit your project again, you will not retain your current position in the moderation queue.',
+	},
+	submissionWithdrawn: {
+		id: 'project-moderation-nags.submission-withdrawn',
+		defaultMessage: 'Your submission has been withdrawn.',
+	},
 	projectChanged: {
 		id: 'project.moderation.project-changed',
 		defaultMessage: 'The selected project changed. Review it again.',
@@ -231,6 +283,7 @@ const messages = defineMessages({
 const { addNotification } = injectNotificationManager()
 const {
 	projectV2: project,
+	projectV3,
 	projectValidation,
 	projectValidationLoading,
 	projectLinksNetworkValidationLoading,
@@ -518,6 +571,45 @@ const client = injectModrinthClient()
 const queryClient = useQueryClient()
 const pending = computed(() => thread.value === undefined)
 
+const withdrawModal = ref<InstanceType<typeof ConfirmModal>>()
+const canWithdraw = computed(
+	() =>
+		userFacingUiVisible.value &&
+		projectV3.value?.in_review &&
+		(staff.value ||
+			!!((currentMember.value?.permissions ?? 0) & TeamMemberPermission.EDIT_DETAILS)),
+)
+
+const { mutate: withdraw, isPending: isWithdrawing } = useMutation({
+	mutationFn: ({ projectId }: { projectId: string; threadId: string }) =>
+		client.labrinth.projects_v3.edit(projectId, { in_review: false }),
+	onSuccess: () =>
+		addNotification({
+			title: formatMessage(commonMessages.successLabel),
+			text: formatMessage(messages.submissionWithdrawn),
+			type: 'success',
+		}),
+	onError: (err) =>
+		addNotification({
+			title: formatMessage(commonMessages.errorNotificationTitle),
+			text: getErrorDescription(err),
+			type: 'error',
+		}),
+	onSettled: (_, __, { projectId, threadId }) =>
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: ['project', 'v2', projectId] }),
+			queryClient.invalidateQueries({ queryKey: ['project', 'v3', projectId] }),
+			queryClient.invalidateQueries({ queryKey: ['project', projectId] }),
+			queryClient.invalidateQueries({ queryKey: ['thread', threadId] }),
+		]),
+})
+
+function withdrawSubmission() {
+	if (canWithdraw.value && !isWithdrawing.value) {
+		withdraw({ projectId: projectV3.value.id, threadId: projectV3.value.thread_id })
+	}
+}
+
 function updateThread(newThread: Labrinth.Threads.v3.Thread | null | undefined) {
 	const threadId = newThread?.id ?? project.value?.thread_id
 	if (!threadId) return
@@ -528,7 +620,7 @@ function updateThread(newThread: Labrinth.Threads.v3.Thread | null | undefined) 
 	)
 }
 
-async function setStatus(status: Labrinth.Projects.v2.ProjectStatus) {
+async function setStatus(status: Labrinth.Projects.v2.ProjectStatus, reviewReason?: string) {
 	if (status === 'processing') {
 		return await setProcessing()
 	}
@@ -541,7 +633,11 @@ async function setStatus(status: Labrinth.Projects.v2.ProjectStatus) {
 			await verifyThreadIssuesForApproval(threadId, client, () => {
 				if (project.value.id !== projectId) throw new Error(formatMessage(messages.projectChanged))
 			})
-		await client.labrinth.projects_v3.edit(projectId, { status })
+
+		await client.labrinth.projects_v3.edit(projectId, {
+			status,
+			review_reason: reviewReason,
+		})
 		await invalidate()
 		await queryClient.invalidateQueries({ queryKey: ['thread', threadId] })
 		return true
@@ -559,11 +655,6 @@ async function setStatus(status: Labrinth.Projects.v2.ProjectStatus) {
 }
 
 function getErrorDescription(err: unknown): string {
-	if (typeof err === 'object' && err !== null && 'data' in err) {
-		const data = (err as { data?: { description?: string } }).data
-		if (data?.description) return data.description
-	}
-
-	return err instanceof Error ? err.message : String(err)
+	return getApiErrorMessage(err)
 }
 </script>

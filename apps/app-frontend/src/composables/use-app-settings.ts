@@ -10,6 +10,8 @@ export const DEFAULT_FEATURE_FLAGS = {
 	pride_fundraiser: true,
 	i18n_debug: false,
 	localhost_sign_in: false,
+	sandbox_install_ctas: false,
+	app_zoom: false,
 }
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS
@@ -55,6 +57,7 @@ const appSettings = reactive({
 	showScreenshotsTabInInstances: false,
 	showSkinSelectorInSidebar: true,
 	nativeDecorations: false,
+	appZoom: 100,
 	devMode: false,
 	featureFlags,
 	setBehaviorSyncAcrossDevices,

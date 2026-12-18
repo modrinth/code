@@ -542,14 +542,23 @@
   "app-marketing.download.download-appimage": {
     "message": "Скачать AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "Скачать AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "Скачать бета-версию"
   },
   "app-marketing.download.download-deb": {
     "message": "Скачать DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Скачать DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "Скачать RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "Скачать RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "Скачать на Flathub"
@@ -774,7 +783,7 @@
     "message": "Выберите свою дату рождения"
   },
   "auth.create-account.date-of-birth.required.text": {
-    "message": "Для продолжения укажите дату рождения."
+    "message": "Прежде чем продолжить, укажите дату рождения."
   },
   "auth.create-account.date-of-birth.required.title": {
     "message": "Дата рождения обязательна"
@@ -806,6 +815,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Введите имя пользователя"
   },
+  "auth.oauth.opening.description": {
+    "message": "Завершите вход через {provider}"
+  },
+  "auth.oauth.opening.title": {
+    "message": "Открытие {provider}..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Введите 6‑значный код из аутентификатора или используйте резервный код."
   },
@@ -816,7 +831,7 @@
     "message": "Использовать ключ доступа"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Способ последнего входа: {method, select, password {пароль} passkey {ключ доступа} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "Способ последнего входа — {method, select, password {пароль} passkey {ключ доступа} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "Повторный вход"
@@ -828,7 +843,7 @@
     "message": "Войти через {provider}"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} нуждается в повторном входе."
+    "message": "Войдите как {name}, чтобы продолжить"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Отправить письмо"
@@ -877,6 +892,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Использовать существующий аккаунт"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Ссылка для входа недействительна или истекла. Повторите попытку."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Войти по паролю"
@@ -1106,12 +1124,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Отправить на проверку с ответом"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Установить в черновик"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Установить в черновик с ответом"
-  },
   "conversation-thread.action.withhold": {
     "message": "Удержать"
   },
@@ -1161,7 +1173,7 @@
     "message": "Выбранная ветка изменена. Откройте её снова перед ответом."
   },
   "conversation-thread.reply.facet": {
-    "message": "Объсняется {issue}"
+    "message": "Объяснение {issue}"
   },
   "conversation-thread.reply.unknown-issue": {
     "message": "Замечание модерации"
@@ -1836,7 +1848,7 @@
     "message": "Достигнут лимит вывода в <b>{withdrawLimit}</b>. Для снятия лимита заполните налоговую форму."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Вам доступны роли за {roles}. Привяжите Discord к аккаунту Modrinth, чтобы синхронизировать роли."
+    "message": "Вам {count, plural, one {доступна роль} other {доступны роли}} за {roles}. Привяжите Discord к аккаунту Modrinth, чтобы синхронизировать {count, plural, one {её} other {их}}."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Привязать Discord"
@@ -2012,9 +2024,6 @@
   "dashboard.revenue.available-now": {
     "message": "Доступно"
   },
-  "dashboard.revenue.balance": {
-    "message": "Баланс"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Сумма может измениться, прежде чем станет доступна."
   },
@@ -2038,6 +2047,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Выведено"
+  },
+  "dashboard.revenue.title": {
+    "message": "Доход"
   },
   "dashboard.revenue.tos": {
     "message": "Загружая проекты на Modrinth и выводя деньги со своего счёта, вы соглашаетесь с нашими <terms-link>Условиями программы вознаграждений</terms-link>. Узнайте больше о <info-link>программе вознаграждений</info-link>."
@@ -2993,6 +3005,9 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Перейти на Modrinth+"
   },
+  "layout.nav.use-signed-out": {
+    "message": "Без входа"
+  },
   "layout.publish.email-verification-required.description": {
     "message": "Для публикации на Modrinth подтвердите почту."
   },
@@ -3000,7 +3015,7 @@
     "message": "Необходимо подтвердить почту"
   },
   "messages.noResults": {
-    "message": "Ничего не найдено по вашему запросу."
+    "message": "По вашему запросу ничего не найдено!"
   },
   "modal.shared-instance.open-in-app.benefit.install": {
     "message": "Автоматически устанавливайте все, во что они играют"
@@ -3071,9 +3086,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "ИИ-файлы не найдены."
   },
-  "moderation.exclude-technical-review": {
-    "message": "Исключать ТП"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Нажмите, чтобы изменить клавишу."
   },
@@ -3135,7 +3147,7 @@
     "message": "другое сочетание для этого действия"
   },
   "moderation.keybinds.technical": {
-    "message": "Страницы технической проверки"
+    "message": "Страницы техпроверки"
   },
   "moderation.keybinds.title": {
     "message": "Назначение клавиш"
@@ -3181,9 +3193,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Эти комбинации клавиш превышают место, доступное в ваших сохраненных настройках модерации. Уменьшите количество пользовательских комбинаций и попробуйте заново."
-  },
-  "moderation.moderate": {
-    "message": "Модерировать"
   },
   "moderation.page.delphi-rules": {
     "message": "Правила Delphi"
@@ -3662,6 +3671,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "У этой организации ещё нет проектов. Хотите <create-link>создать новый</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Вернуться к странице организации"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Настройка организации"
+  },
+  "organization.settings.organization-page": {
+    "message": "Страница организации"
+  },
   "project-member-header.error-decline": {
     "message": "Не удалось отклонить приглашение в команду"
   },
@@ -3697,6 +3715,9 @@
   },
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Проект {status, select, rejected {отклонён} withheld {на удержании} other {{status}}} командой Modrinth. Обычно после решения указанных модератором проблем можно снова запросить проверку."
+  },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Отправленный проект был отозван."
   },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Выполните обязательные действия в контрольном списке"
@@ -3801,7 +3822,7 @@
     "message": "Настроить проект"
   },
   "project.actions.open-in-modview": {
-    "message": "Открыть в modview"
+    "message": "Modview"
   },
   "project.actions.project-page": {
     "message": "Страница проекта"
@@ -4112,6 +4133,15 @@
   "project.moderation.title": {
     "message": "Модерация"
   },
+  "project.moderation.withdraw.button": {
+    "message": "Отозвать рассмотрение"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Если ваш проект не готов, или вы не хотите его рассмотрения, вы можете отозвать проект из очереди. При повторной отправке место в очереди не сохранится."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Отозвать рассмотрение этого проекта?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "Импорт этого .mrpack может быть повреждён."
   },
@@ -4182,7 +4212,7 @@
     "message": "Удаление проекта"
   },
   "project.settings.description.intro": {
-    "message": "Здесь можно ввести подробное описание вашего проекта. Описание должно четко и честно раскрывать цель и назначение проекта. Полный перечень требований см. в разделе 2.1 <rules>Правил размещения контента</rules>."
+    "message": "Введите подробное описание проекта. Оно должно чётко и честно раскрывать цель и назначение проекта. Полный перечень требований — в разделе 2.1 <rules>правил контента</rules>."
   },
   "project.settings.description.title": {
     "message": "Описание"
@@ -4215,16 +4245,16 @@
     "message": "Есть функциональность на ИИ"
   },
   "project.settings.disclosures.ai.description": {
-    "message": "Должен быть включен если этот проект содержит какие-либо ИИ текстуры или текст, а также если он содержит большое количество ИИ кода."
+    "message": "Включите в случае содержания ресурсов или текста от ИИ, или если значительная часть кода написана ИИ."
   },
   "project.settings.disclosures.ai.description.2": {
-    "message": "Важно быть честным, если использование ИИ сыграл важную роль в производстве или публикации этого проекта. Простой способ подумать об этом, если вы считаете ИИ соавтором проекта, вы должны раскрыть его здесь."
+    "message": "Будьте честны касательно роли ИИ в создании или публикации проекта. Если вы считаете ИИ соавтором, укажите это здесь."
   },
   "project.settings.disclosures.ai.note-placeholder": {
     "message": "Например: The Chinese and Arabic translations are AI-generated."
   },
   "project.settings.disclosures.ai.still-unsure": {
-    "message": "Всё ещё сомневаетесь? Ознакомьтесь с нашим руководством по <faq-link>раскрытию информации об использовании ИИ</faq-link> и разделом 6 <rules>Правил содержания Modrinth</rules> для получения дополнительной информации."
+    "message": "Всё ещё не уверены? Ознакомьтесь с руководством по <faq-link>маркировке и использовании ИИ</faq-link> и разделом 6 <rules>правил контента Modrinth</rules>, чтобы узнать подробнее."
   },
   "project.settings.disclosures.ai.title": {
     "message": "Есть ИИ‑контент"
@@ -4379,53 +4409,11 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Загрузите версии перед настройкой маркировки"
   },
+  "project.settings.editing-generic-project": {
+    "message": "Настройка проекта"
+  },
   "project.settings.editing-project": {
     "message": "Редактирование проекта {projectType}"
-  },
-  "project.settings.general.name.description": {
-    "message": "Не используйте лишние приписки, скобки и описания — введите только название проекта."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "Например: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "Например: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "Например: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "Например: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "Например: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Название"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Опишите проект одним предложением."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "Например: Overhauls game progression to revolve around the Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "Например: Adds wearable construction gear."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "Например: Adds realistic mineshaft-building mechanics."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "Например: Improves how Nether portals link to each other."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "Например: Adds powerful boss versions of the normal mobs to encounter in the night."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Слоган"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "Все права защищены/Без лицензии"
@@ -5276,11 +5264,17 @@
   "servers.sharing-update.notification.dismiss": {
     "message": "Закрыть"
   },
+  "servers.sharing-update.notification.purchase-description": {
+    "message": "Получите сервер и пригласите друзей поиграть с управляемой им сборкой."
+  },
   "servers.sharing-update.notification.title": {
     "message": "Делитесь серверами с друзьями"
   },
   "servers.sharing-update.notification.view-update": {
     "message": "Подробнее"
+  },
+  "servers.sharing-update.web-description": {
+    "message": "Теперь вы можете поделиться сервером с друзьями. После принятия в Modrinth App будет создана управляемая им сборка."
   },
   "settings.account.button.complete-setup": {
     "message": "Завершить настройку"
@@ -5320,6 +5314,12 @@
   },
   "settings.account.email.action.save": {
     "message": "Сохранить почту"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Ссылка для подтверждения отправлена на {email}. После открытия почта аккаунта сменится."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Проверьте почту"
   },
   "settings.account.email.field.label": {
     "message": "Адрес электронной почты"
@@ -5678,20 +5678,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Это приложение никак не связано с Modrinth."
   },
-  "settings.billing.charges.description": {
-    "message": "Здесь перечислены все списания по аккаунту Modrinth:"
+  "settings.billing.charges.back-to-billing": {
+    "message": "Вернуться к настройкам платежей"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Пробный сервер от Medal"
+  "settings.billing.charges.load-error": {
+    "message": "Не удалось загрузить платежи."
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
+  "settings.billing.charges.loading": {
+    "message": "Загрузка платежей..."
   },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
+  "settings.billing.charges.none": {
+    "message": "Нет платежей"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Платежи за выбранный год появятся здесь."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "В прошлом месяце"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "В этом месяце"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Повторить"
   },
   "settings.billing.charges.title": {
-    "message": "История списаний"
+    "message": "Платежи"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Все плетежи"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Все годы"
   },
   "settings.billing.expires": {
     "message": "Истекает {date}"
@@ -5705,6 +5723,9 @@
   "settings.billing.interval.year": {
     "message": "год"
   },
+  "settings.billing.load-error": {
+    "message": "Не удалось загрузить часть платёжной информации."
+  },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Отсутствие рекламы на сайте и в приложении"
   },
@@ -5716,9 +5737,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Преимущества"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Ежегодная оплата сэкономит {amount} в год!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Подписка отменена."
@@ -5765,9 +5783,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "Добавить способ оплаты"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "История списаний"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "Сделать основным"
   },
@@ -5791,6 +5806,9 @@
   },
   "settings.billing.price.per-interval": {
     "message": "{price} в {interval}"
+  },
+  "settings.billing.pyro.inactive": {
+    "message": "Неактивно"
   },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Привязанный сервер не найден. Настройка нового сервера занимает до часа. Если сервер куплен давно, он мог быть приостановлен. По вопросам обращайтесь в поддержку, указав следующие данные:"
@@ -5843,6 +5861,9 @@
   "settings.billing.resubscribe": {
     "message": "Возобновить подписку"
   },
+  "settings.billing.retry": {
+    "message": "Повторить"
+  },
   "settings.billing.since": {
     "message": "Действует с {date}"
   },
@@ -5855,14 +5876,11 @@
   "settings.billing.subscription.title": {
     "message": "Подписки"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Переход на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
+  "settings.billing.upcoming-charges.none": {
+    "message": "У вас нет предстоящих платежей."
   },
-  "settings.billing.switch.to-interval": {
-    "message": "Перейти на {interval, select, monthly {месяц} yearly {год} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Ежемесячная оплата обойдётся на {amount} в год дороже"
+  "settings.billing.upcoming-charges.title": {
+    "message": "Предстоящие платежи"
   },
   "settings.billing.update-method": {
     "message": "Обновить способ"
@@ -6141,7 +6159,7 @@
     "message": "Удалить"
   },
   "thread.message.deleted-message": {
-    "message": "опубликовано сообщение, которое было удалено."
+    "message": "отправляет удалённое сообщение."
   },
   "thread.message.legacy-project-message": {
     "message": "Этот проект был опубликован на Modrinth до появления веток модерации, поэтому история модерации может быть неполной."
@@ -6174,7 +6192,7 @@
     "message": "вернул этот проект обратно к <status>.</status>"
   },
   "thread.message.review": {
-    "message": "пересмотрел проект и установил его статус на <status>статус</status>."
+    "message": "проверил проект и установил его статус на <status>статус</status>."
   },
   "thread.message.review-with-issues": {
     "message": "оценил проект и задал его статус <status>статус</status> с помощью {count, plural, one {# задачи} few {# проблемы} many {# проблемы} other {# проблемы}}."
@@ -6195,22 +6213,28 @@
     "message": "Modrinth"
   },
   "thread.message.tech-review-completed": {
-    "message": "завершил технический обзор и пометил проект как <status>.</status>"
+    "message": "завершает техпроверку и меняет статус на <status>.</status>"
   },
   "thread.message.tech-review-entered": {
     "message": "Проект в очереди на техпроверку."
   },
   "thread.message.tech-review-exit-file-deleted": {
-    "message": "Проект покинул очередь технических проверок, так как все файлы в ожидании проверки были удалены пользователем."
+    "message": "Проект покинул очередь на техпроверку: все файлы в ожидании проверки удалены пользователем."
   },
   "thread.message.tech-review-exited": {
-    "message": "Проект покинул очередь технического рассмотрения, так как были решены все оставшиеся следы."
+    "message": "Проект покинул очередь на техпроверку: все нерешённые вопросы решены."
+  },
+  "thread.message.tech-review-passed": {
+    "message": "завершает техпроверку и одобряет проект с указанием {safe, plural, one {# рассмотренной безопасной проблемы} other {# рассмотренных безопасных проблем}}."
   },
   "thread.message.thread-closed": {
     "message": "закрывает ветку."
   },
   "thread.message.thread-reopened": {
     "message": "возобновляет ветку."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "отзывает рассмотрение проекта."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Последние новости от Modrinth"

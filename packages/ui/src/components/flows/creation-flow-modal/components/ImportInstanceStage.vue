@@ -34,7 +34,7 @@
 				<div
 					v-for="launcher in visibleLaunchers"
 					:key="launcher.name"
-					class="flex flex-col rounded-[20px] border border-solid border-surface-4 shadow-sm overflow-clip"
+					class="card-surface flex flex-col rounded-[20px] bg-transparent shadow-none overflow-clip"
 				>
 					<!-- Launcher header -->
 					<button
@@ -59,7 +59,7 @@
 						<div class="flex flex-col">
 							<template v-for="(instance, i) in filteredInstances(launcher)" :key="instance">
 								<div
-									class="flex items-center gap-3 border-0 border-t border-solid border-surface-4 py-3 pr-3"
+									class="flex items-center gap-3 border-0 border-t border-surface-4 py-3 pr-3"
 									:class="i % 2 === 0 ? 'bg-surface-2' : 'bg-surface-1.5'"
 									style="padding-left: 2.75rem"
 								>

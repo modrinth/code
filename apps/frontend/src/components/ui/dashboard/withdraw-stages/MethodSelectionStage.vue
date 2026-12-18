@@ -1,6 +1,6 @@
 <template>
 	<div class="flex flex-col gap-4">
-		<Admonition v-if="shouldShowTaxLimitWarning" type="warning">
+		<Admonition v-if="shouldShowTaxLimitWarning" class="shadow-none" type="warning">
 			<IntlFormatted
 				:message-id="messages.taxLimitWarning"
 				:values="{
@@ -13,7 +13,7 @@
 					</span>
 				</template>
 				<template #tax-link="{ children }">
-					<span class="cursor-pointer text-link" @click="onShowTaxForm">
+					<span class="cursor-pointer text-link hover:underline" @click="onShowTaxForm">
 						<component :is="() => normalizeChildren(children)" />
 					</span>
 				</template>

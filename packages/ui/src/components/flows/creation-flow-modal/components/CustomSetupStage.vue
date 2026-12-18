@@ -5,9 +5,7 @@
 			class="flex items-center gap-2.5 rounded-[20px] bg-surface-2 p-3"
 		>
 			<div class="shrink-0">
-				<div
-					class="size-14 shrink-0 overflow-hidden rounded-2xl border border-solid border-surface-5"
-				>
+				<div class="size-14 shrink-0 overflow-hidden rounded-2xl border border-surface-5">
 					<Avatar
 						v-if="ctx.projectInstall.value.iconUrl"
 						:src="ctx.projectInstall.value.iconUrl"
@@ -41,49 +39,15 @@
 		</div>
 
 		<!-- Instance-specific: Icon upload -->
-		<div v-if="ctx.flowType === 'instance'" class="flex items-center gap-2.5">
-			<div class="group relative size-[7.75rem] shrink-0">
-				<Avatar
-					:src="ctx.instanceIconUrl.value ?? undefined"
-					size="100%"
-					no-shadow
-					pad-transparent-corners
-				/>
-				<div
-					v-if="ctx.instanceIconUrl.value"
-					class="pointer-events-none absolute right-1.5 top-1.5 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
-				>
-					<Button
-						size="sm"
-						class="!p-2"
-						:aria-label="formatMessage(commonMessages.removeImageButton)"
-						@click="removeIcon"
-					>
-						<XIcon />
-					</Button>
-				</div>
-			</div>
-			<div class="flex flex-col gap-1.5">
-				<Button type="outlined" @click="triggerIconInput">
-					<UploadIcon />
-					{{ formatMessage(messages.uploadIcon) }}
-				</Button>
-				<Button
-					type="outlined"
-					:disabled="randomizing"
-					class="disabled:!cursor-defcaault"
-					@click="randomizeIcon"
-				>
-					<SpinnerIcon v-if="randomizing" class="animate-spin" />
-					<RefreshCwIcon v-else />
-					{{ formatMessage(messages.randomizeIcon) }}
-				</Button>
-				<Button type="outlined" @click="ctx.customizeInstanceIcon?.()">
-					<PaletteIcon />
-					{{ formatMessage(messages.customizeIcon) }}
-				</Button>
-			</div>
-		</div>
+		<InstanceIconPicker
+			v-if="ctx.flowType === 'instance'"
+			:src="ctx.instanceIconUrl.value"
+			:randomizing="randomizing"
+			@upload="triggerIconInput"
+			@remove="removeIcon"
+			@randomize="randomizeIcon"
+			@customize="ctx.customizeInstanceIcon?.()"
+		/>
 
 		<!-- Instance-specific: Name field -->
 		<div v-if="ctx.flowType === 'instance'" class="flex flex-col gap-2">
@@ -130,7 +94,7 @@
 			>
 				<template v-if="ctx.showSnapshotToggle" #dropdown-footer>
 					<button
-						class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-solid border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
+						class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
 						@mousedown.prevent
 						@click="ctx.showSnapshots.value = !ctx.showSnapshots.value"
 					>
@@ -215,19 +179,10 @@
 
 <script setup lang="ts">
 import type { Paper } from '@modrinth/api-client'
-import {
-	EyeIcon,
-	EyeOffIcon,
-	PaletteIcon,
-	RefreshCwIcon,
-	SpinnerIcon,
-	UploadIcon,
-	XIcon,
-} from '@modrinth/assets'
+import { EyeIcon, EyeOffIcon } from '@modrinth/assets'
 import { commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { Button } from '#ui/components/base/buttons'
 import { useDebugLogger } from '#ui/composables/debug-logger'
 
 import { injectFilePicker, injectModrinthClient, injectTags } from '../../../../providers'
@@ -236,6 +191,7 @@ import Chips from '../../../base/Chips.vue'
 import Collapsible from '../../../base/Collapsible.vue'
 import Combobox, { type ComboboxOption } from '../../../base/Combobox.vue'
 import Input from '../../../base/inputs/Input.vue'
+import InstanceIconPicker from '../../../base/InstanceIconPicker.vue'
 import PaperChannelBadge from '../../../base/PaperChannelBadge.vue'
 import type { LoaderVersionEntry, LoaderVersionType } from '../creation-flow-context'
 import { injectCreationFlowContext } from '../creation-flow-context'
@@ -255,18 +211,6 @@ const {
 } = ctx
 
 const messages = defineMessages({
-	uploadIcon: {
-		id: 'creation-flow.modal.custom-setup.icon.select',
-		defaultMessage: 'Upload',
-	},
-	randomizeIcon: {
-		id: 'creation-flow.modal.custom-setup.icon.randomize',
-		defaultMessage: 'Randomize',
-	},
-	customizeIcon: {
-		id: 'creation-flow.modal.custom-setup.icon.customize',
-		defaultMessage: 'Customize',
-	},
 	nameLabel: {
 		id: 'creation-flow.modal.custom-setup.name.label',
 		defaultMessage: 'Name',

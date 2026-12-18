@@ -5,7 +5,7 @@ import { projectQueryOptions, warmProjectCheckCaches } from '~/composables/queri
 import { useAppQueryClient } from '~/composables/query-client'
 import { createModrinthClient } from '~/helpers/api.ts'
 import { getProjectTypeForUrlShorthand } from '~/helpers/projects.js'
-import { useServerModrinthClient } from '~/server/utils/api-client'
+import { createServerModrinthClient } from '~/helpers/server-api-client'
 
 // All valid project type URL segments
 const PROJECT_TYPES = [
@@ -26,7 +26,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 	const routeType = Array.isArray(to.params.type) ? to.params.type[0] : to.params.type
 
 	// Only handle project routes
-	if (!routeParam || !routeType || !PROJECT_TYPES.includes(routeType)) {
+	if (!routeParam || !routeType || !PROJECT_TYPES.includes(routeType.toLowerCase())) {
 		return
 	}
 
@@ -87,7 +87,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
 export async function getProjectMiddlewareClient(route: RouteLocationNormalized) {
 	if (import.meta.server) {
 		const authToken = useCookie('auth-token')
-		return useServerModrinthClient({ authToken: authToken.value || undefined })
+		return createServerModrinthClient(useRuntimeConfig(), {
+			authToken: authToken.value || undefined,
+		})
 	}
 
 	const auth = await useAuth(null, route)

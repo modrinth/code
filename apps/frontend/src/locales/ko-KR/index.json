@@ -548,14 +548,23 @@
   "app-marketing.download.download-appimage": {
     "message": "AppImage 다운로드"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "AppImage(ARM64) 다운로드"
+  },
   "app-marketing.download.download-beta": {
     "message": "베타 다운로드"
   },
   "app-marketing.download.download-deb": {
     "message": "DEB 다운로드"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Debian(ARM64) 페키지 다운로드"
+  },
   "app-marketing.download.download-rpm": {
     "message": "RPM 다운로드"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "RPM(ARM64) 다운로드"
   },
   "app-marketing.download.flathub": {
     "message": "Flathub에서 받기"
@@ -812,6 +821,12 @@
   "auth.create-account.username.placeholder": {
     "message": "사용자 이름 입력"
   },
+  "auth.oauth.opening.description": {
+    "message": "{provider}에서 로그인은 완료해주세요"
+  },
+  "auth.oauth.opening.title": {
+    "message": "{provider} 여는 중..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "인증 앱에서 받은 6자리 코드나 백업 코드 중 하나를 입력하세요."
   },
@@ -822,7 +837,7 @@
     "message": "패스키로 계속하기"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "마지막으로 {method, select, password {비밀번호} passkey {패스키} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }을(를) 사용하여 로그인했습니다."
+    "message": "마지막으로 {method, select, password {비밀번호} passkey {패스키} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} } 방식으로 로그인했습니다."
   },
   "auth.reauthenticate.page-title": {
     "message": "재인증"
@@ -834,7 +849,7 @@
     "message": "{provider}(으)로 로그인"
   },
   "auth.reauthenticate.title": {
-    "message": "{name}은(는) 재인증이 필요합니다."
+    "message": "계속하려면 {name} 계정으로 로그인하세요"
   },
   "auth.reset-password.method-choice.action": {
     "message": "복구 이메일 전송"
@@ -883,6 +898,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "기존 계정 사용"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "이 로그인 링크는 유효하지 않거나 만료되었습니다. 다시 시도해 주세요."
   },
   "auth.sign-in.continue-with-email": {
     "message": "이메일로 계속하기"
@@ -1111,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "답글과 함께 검토 요청"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "초안으로 설정"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "답글과 함께 초안으로 설정"
   },
   "conversation-thread.action.withhold": {
     "message": "보류"
@@ -1842,7 +1854,7 @@
     "message": "귀하의 <b>{withdrawLimit}</b> 출금 한도를 모두 사용하셨습니다. 추가 출금을 위해서는 세금 신고서를 작성하셔야 합니다."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "{roles} 역할을 획득하실 수 있습니다. Modrinth에 Discord 계정을 연동하시면 자동으로 동기화됩니다."
+    "message": "Discord에서 {roles} {count, plural, one {역할} other {역할}}을 받을 자격이 있습니다. Modrinth를 통해 Discord 계정을 연결하면 {count, plural, one {해당 역할} other {해당 역할들}}이 자동으로 동기화됩니다."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discord 링크"
@@ -2017,9 +2029,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "지금 이용 가능"
-  },
-  "dashboard.revenue.balance": {
-    "message": "잔액"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "추정 수익은 제공될 때까지 변경될 수 있습니다."
@@ -2996,6 +3005,9 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Modrinth+ 로 업그레이드"
   },
+  "layout.nav.use-signed-out": {
+    "message": "로그아웃됨"
+  },
   "layout.publish.email-verification-required.description": {
     "message": "Modrinth에 개시하기 전 이메일에서 승인해야 합니다."
   },
@@ -3073,9 +3085,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "AI 생성 파일을 찾을 수 없습니다."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "기술 검토 제외"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. 활성화하여 키 바인딩을 변경하세요."
@@ -3184,9 +3193,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "이러한 키 할당은 저장된 검토 설정에서 사용할 수 있는 공간을 초과합니다. 맞춤 키 할당의 수를 줄이고 다시 시도해 보세요."
-  },
-  "moderation.moderate": {
-    "message": "관리"
   },
   "moderation.page.delphi-rules": {
     "message": "델파이 규칙"
@@ -3671,6 +3677,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "이 조직에는 아직 프로젝트가 없습니다. <create-link>하나 생성하시겠습니까?</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "조직 페이지로 돌아가기"
+  },
+  "organization.settings.editing-organization": {
+    "message": "조직 편집 중"
+  },
+  "organization.settings.organization-page": {
+    "message": "조직 페이지"
+  },
   "project-member-header.error-decline": {
     "message": "팀 초대를 거절하지 못했습니다"
   },
@@ -3706,6 +3721,9 @@
   },
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "귀하의 프로젝트는 Modrinth 직원들에 의해 {status, select, rejected {거부} withheld {보류} other {{status}}} 처리되었습니다. 대부분의 경우, 직원들의 메시지를 해결한 후 재검토를 위해 재제출할 수 있습니다."
+  },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "제출이 철회되었습니다."
   },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "게시 체크리스트에 필요한 단계를 완료해야 합니다!"
@@ -3810,7 +3828,7 @@
     "message": "프로젝트 수정"
   },
   "project.actions.open-in-modview": {
-    "message": "모드뷰에서 열기"
+    "message": "Modview"
   },
   "project.actions.project-page": {
     "message": "프로젝트 페이지"
@@ -4121,6 +4139,15 @@
   "project.moderation.title": {
     "message": "관리"
   },
+  "project.moderation.withdraw.button": {
+    "message": "검토 철회"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "프로젝트가 아직 준비되지 않았거나 더 이상 검토를 원하지 않는 경우 검토 대기열에서 철회할 수 있습니다. 프로젝트를 다시 제출할 때 기존 검토 대기열 순서는 유지되지 않습니다."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "이 프로젝트의 검토를 철회하시겠습니까?"
+  },
   "project.modpack-archive-warning.description": {
     "message": "이 .mrpack 파일은 오류가 발생할 수 있습니다."
   },
@@ -4388,53 +4415,11 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "고지 사항을 추가하기 전에 버전을 업로드하세요"
   },
+  "project.settings.editing-generic-project": {
+    "message": "프로젝트 편집 중"
+  },
   "project.settings.editing-project": {
     "message": "{projectType} 프로젝트 수정 중"
-  },
-  "project.settings.general.name.description": {
-    "message": "접두사, 접미사, 괄호 속 설명 또는 추가 설명은 피하세요—프로젝트의 실제 이름만 기재하세요."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "예시: Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "예시: Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "예시: Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "예시: Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "예시: Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "이름"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "프로젝트를 한 문장으로 요약하세요."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "예시: 게임 진행을 네더를 중심으로 재구성합니다."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "예시: 착용 가능한 건설 장비 추가."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "예시: 현실적인 갱도 건설 메커니즘을 추가합니다."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "예시: 네더 포탈 간의 연결 방식을 개선합니다."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "예시: 밤에 마주칠 수 있는 일반 몬스터들의 강력한 보스 버전을 추가합니다."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "요약"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "모든 권리 보유/라이선스 없음"
@@ -5199,7 +5184,7 @@
     "message": "사용자 데이터 읽기"
   },
   "scopes.userReadEmail.description": {
-    "message": "이메일 읽기"
+    "message": "이메일 주소 읽기"
   },
   "scopes.userReadEmail.label": {
     "message": "사용자 이메일 읽기"
@@ -5350,6 +5335,12 @@
   },
   "settings.account.email.action.save": {
     "message": "이메일 저장"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "{email} 주소로 확인 링크를 보냈습니다. 링크를 열면 계정 이메일이 변경됩니다."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "받은 편지함을 확인하세요"
   },
   "settings.account.email.field.label": {
     "message": "이메일 주소"
@@ -5705,20 +5696,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "이 앱은 이름과 달리 Modrinth와 아무런 관련이 없습니다."
   },
-  "settings.billing.charges.description": {
-    "message": "Modrinth 계정의 과거 결제 내역을 여기서 확인할 수 있습니다:"
+  "settings.billing.charges.back-to-billing": {
+    "message": "결제 설정으로 돌아가기"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal 서버 체험"
+  "settings.billing.charges.load-error": {
+    "message": "청구 내역을 불러올 수 없습니다."
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
+  "settings.billing.charges.loading": {
+    "message": "청구 내역 불러오는 중..."
   },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
+  "settings.billing.charges.none": {
+    "message": "청구 내역 없음"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "선택한 연도의 청구 내역이 여기에 표시됩니다."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "지난달"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "이번 달"
+  },
+  "settings.billing.charges.retry": {
+    "message": "다시 시도"
   },
   "settings.billing.charges.title": {
-    "message": "과거 결제 내역"
+    "message": "청구 내역"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "모든 청구 내역 보기"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "전체 연도"
   },
   "settings.billing.expires": {
     "message": "{date} 만료"
@@ -5732,6 +5741,9 @@
   "settings.billing.interval.year": {
     "message": "년"
   },
+  "settings.billing.load-error": {
+    "message": "일부 결제 정보를 불러올 수 없습니다."
+  },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Modrinth App 및 modrinth.com에서 광고 없이 브라우징"
   },
@@ -5743,9 +5755,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "장점"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "연간 결제로 전환하면 연간 {amount} 절약할 수 있습니다!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "구독을 해지했습니다."
@@ -5792,9 +5801,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "결제 수단 추가"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "과거 결제 보기"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "기본으로 설정"
   },
@@ -5821,6 +5827,9 @@
   },
   "settings.billing.pyro.cpu": {
     "message": "{shared} 공유 CPU (최대 {bursts} CPU까지 버스트)"
+  },
+  "settings.billing.pyro.inactive": {
+    "message": "비활성"
   },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "이 구독에 연결된 서버를 찾을 수 없습니다. 이에 대한 몇 가지 원인이 있습니다. 서버를 방금 구매하신 경우, 이는 정상적인 현상입니다. 서버 프로비저닝에는 최대 1시간이 소요될 수 있습니다. 서버를 오래 전에 구매하신 경우, 그 사이에 서비스가 중단되었을 가능성이 높습니다. 이 외의 다른 상황이라면, 다음 정보를 포함하여 Modrinth 고객 지원에 문의해 주시기 바랍니다:"
@@ -5873,6 +5882,9 @@
   "settings.billing.resubscribe": {
     "message": "재구독"
   },
+  "settings.billing.retry": {
+    "message": "다시 시도"
+  },
   "settings.billing.since": {
     "message": "{date} 부터"
   },
@@ -5885,17 +5897,14 @@
   "settings.billing.subscription.title": {
     "message": "구독"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "{interval, select, monthly {월간 결제로 변경} yearly {연간 결제로 변경} other {{interval} 변경}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "{interval, select, monthly {월간 결제로 변경} yearly {연간 결제로 변경} other {{interval} 변경}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "월별 결제는 연간 {amount} 만큼 더 부과됩니다"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "{date}에 {interval, select, monthly {월간 결제} yearly {연간 결제} other {{interval}}} 방식으로 변경됩니다"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "예정된 청구 내역이 없습니다."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "예정된 청구 내역"
   },
   "settings.billing.update-method": {
     "message": "결제수단 업데이트"
@@ -6239,11 +6248,20 @@
   "thread.message.tech-review-exited": {
     "message": "보류 중이던 모든 추적이 해결되었으므로 프로젝트가 기술 검토 대기열에서 벗어났습니다."
   },
+  "thread.message.tech-review-failed": {
+    "message": "기술 검토를 완료하고 안전한 항목 {safe}건 및 검토된 안전하지 않은 문제 {unsafe, plural, one {#건} other {#건}}으로 인해 프로젝트를 불합격으로 표시했습니다."
+  },
+  "thread.message.tech-review-passed": {
+    "message": "기술 검토를 완료하고 검토된 안전한 항목 {safe, plural, one {#건} other {#건}}으로 프로젝트를 합격으로 표시했습니다."
+  },
   "thread.message.thread-closed": {
     "message": "스레드를 닫았습니다."
   },
   "thread.message.thread-reopened": {
     "message": "스레드를 다시 열었습니다."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "프로젝트 검토를 철회했습니다."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinth의 최신 뉴스"

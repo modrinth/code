@@ -17,7 +17,7 @@
 					<template #dropdown-footer>
 						<div
 							v-if="customExpiryOpen"
-							class="flex flex-col rounded-2xl border border-solid border-surface-5 bg-surface-3 p-1"
+							class="flex flex-col rounded-2xl border border-surface-5 bg-surface-3 p-1"
 						>
 							<DatePicker
 								v-model="customExpiry"
@@ -48,7 +48,7 @@
 						<button
 							v-else
 							type="button"
-							class="flex w-full cursor-pointer items-center border-0 border-t border-solid border-surface-5 bg-transparent px-4 py-3 text-left text-base font-semibold leading-tight text-primary transition-colors hover:bg-surface-5"
+							class="flex w-full cursor-pointer items-center border-0 border-t border-surface-5 bg-transparent px-4 py-3 text-left text-base font-semibold leading-tight text-primary transition-colors hover:bg-surface-5"
 							@click.stop="openCustomExpiry"
 						>
 							{{ formatMessage(messages.customExpiry) }}

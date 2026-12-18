@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Ajouter des liens externes"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Ajoutez un court résumé qui fournit une introduction attrayante à votre projet."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Ajouter un résumé"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Les titres de même niveau ne doivent pas être adjacents."
   },
@@ -199,6 +205,9 @@
   },
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Votre {linkField, select, issues {issue tracker} source {source code} wiki {wiki} discord {Discord invite} site {website} store {store} license {license} description {description} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donation}} le lien n'a pas pu être vérifié. Vérifiez qu'il est en ligne et accessible."
+  },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Votre lien de suivi de tickets n'a pas pu être vérifié. Vérifiez qu'il est accessible et que les utilisateurs peuvent créer des tickets."
   },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Vérifier la disponibilité du lien"

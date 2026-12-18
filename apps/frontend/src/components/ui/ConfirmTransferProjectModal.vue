@@ -13,7 +13,7 @@
 			</div>
 		</template>
 		<div class="flex flex-col gap-4">
-			<Admonition type="warning" header="Beware of scams">
+			<Admonition class="shadow-none" type="warning" header="Beware of scams">
 				Do not transfer projects to buyers. This is a common scam and against our TOS. If you
 				encounter a buyer, please
 				<a
@@ -25,7 +25,7 @@
 				>.
 			</Admonition>
 			<div
-				class="grid grid-cols-[1fr_auto_1fr] items-center justify-center gap-6 rounded-2xl bg-surface-2 p-4"
+				class="card-surface grid grid-cols-[1fr_auto_1fr] items-center justify-center gap-6 border-0 bg-surface-2 p-4 shadow-none"
 			>
 				<div class="flex items-center gap-2">
 					<Avatar :src="currentOwner.avatar_url" :alt="currentOwner.username" size="xs" circle />

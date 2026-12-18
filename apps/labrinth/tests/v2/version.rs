@@ -149,16 +149,7 @@ async fn update_files_respects_processing_project_visibility() {
             let api = &test_env.api;
             let project = &test_env.dummy.project_alpha;
 
-            let response = api
-                .edit_project(
-                    &project.project_slug,
-                    json!({ "status": "processing" }),
-                    ADMIN_USER_PAT,
-                )
-                .await;
-            assert_status!(&response, StatusCode::NO_CONTENT);
-
-            for pat in [USER_USER_PAT, MOD_USER_PAT] {
+            for pat in [ENEMY_USER_PAT, None] {
                 let versions = api
                     .update_files_deserialized_common(
                         "sha1",
@@ -176,7 +167,25 @@ async fn update_files_respects_processing_project_visibility() {
                 );
             }
 
-            for pat in [ENEMY_USER_PAT, None] {
+            let response = api
+                .edit_project(
+                    &project.project_slug,
+                    json!({ "status": "processing" }),
+                    ADMIN_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+            let processing_project = api
+                .get_project_deserialized(&project.project_slug, ADMIN_USER_PAT)
+                .await;
+            assert_eq!(
+                processing_project.status,
+                labrinth::models::v2::projects::ProjectStatus::Processing
+            );
+
+            // Entering review does not change the visibility of an approved
+            // project, so everyone can still resolve its files.
+            for pat in [USER_USER_PAT, MOD_USER_PAT, ENEMY_USER_PAT, None] {
                 let versions = api
                     .update_files_deserialized_common(
                         "sha1",
@@ -187,7 +196,54 @@ async fn update_files_respects_processing_project_visibility() {
                         pat,
                     )
                     .await;
+                assert_eq!(versions.len(), 1);
+                assert_eq!(
+                    versions[&project.file_hash].id.to_string(),
+                    project.version_id
+                );
+            }
+
+            // A project that has never been reviewed is effectively private,
+            // even while it is in review.
+            let beta = &test_env.dummy.project_beta;
+            let response = api
+                .edit_project(
+                    &beta.project_slug,
+                    json!({ "status": "processing" }),
+                    USER_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+
+            for pat in [ENEMY_USER_PAT, None] {
+                let versions = api
+                    .update_files_deserialized_common(
+                        "sha1",
+                        vec![beta.file_hash.clone()],
+                        None,
+                        None,
+                        None,
+                        pat,
+                    )
+                    .await;
                 assert!(versions.is_empty());
+            }
+            for pat in [USER_USER_PAT, MOD_USER_PAT] {
+                let versions = api
+                    .update_files_deserialized_common(
+                        "sha1",
+                        vec![beta.file_hash.clone()],
+                        None,
+                        None,
+                        None,
+                        pat,
+                    )
+                    .await;
+                assert_eq!(versions.len(), 1);
+                assert_eq!(
+                    versions[&beta.file_hash].id.to_string(),
+                    beta.version_id
+                );
             }
         },
     )

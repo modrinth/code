@@ -14,6 +14,8 @@ pub struct Settings {
 
     pub theme: Theme,
     pub locale: String,
+    #[serde(default = "default_app_zoom")]
+    pub app_zoom: i32,
     pub default_page: DefaultPage,
     pub collapsed_navigation: bool,
     pub hide_nametag_skins_page: bool,
@@ -73,6 +75,8 @@ pub struct Settings {
     #[serde(default)]
     pub skip_non_essential_warnings: bool,
     pub hooks: Hooks,
+    #[serde(default)]
+    pub sandbox: SandboxSettings,
 
     pub custom_dir: Option<String>,
     pub prev_custom_dir: Option<String>,
@@ -86,6 +90,10 @@ pub struct Settings {
     pub auto_download_updates: Option<bool>,
 
     pub version: usize,
+}
+
+fn default_app_zoom() -> i32 {
+    100
 }
 
 fn default_true() -> bool {
@@ -105,6 +113,7 @@ pub enum FeatureFlag {
     ServerProjectQa,
     I18nDebug,
     LocalhostSignIn,
+    AppZoom,
 }
 
 impl Settings {
@@ -117,11 +126,11 @@ impl Settings {
             "
             SELECT
                 max_concurrent_writes, max_concurrent_downloads,
-                theme, locale, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,
+                theme, locale, app_zoom, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,
                 discord_rpc, developer_mode, telemetry, personalized_ads,
                 json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,
                 mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,
-                hook_pre_launch, hook_wrapper, hook_post_exit,
+                hook_pre_launch, hook_wrapper, hook_post_exit, json(sandbox) sandbox,
                 custom_dir, prev_custom_dir, migrated, json(feature_flags) feature_flags, toggle_sidebar,
                 skipped_update, pending_update_toast_for_version, auto_download_updates,
 				sync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,
@@ -149,6 +158,7 @@ impl Settings {
             max_concurrent_writes: res.max_concurrent_writes as usize,
             theme: Theme::from_string(&res.theme),
             locale: res.locale,
+            app_zoom: res.app_zoom.clamp(50, 200) as i32,
             default_page: DefaultPage::from_string(&res.default_page),
             collapsed_navigation: res.collapsed_navigation == 1,
             hide_nametag_skins_page: res.hide_nametag_skins_page == 1,
@@ -199,6 +209,11 @@ impl Settings {
                 wrapper: res.hook_wrapper,
                 post_exit: res.hook_post_exit,
             },
+            sandbox: res
+                .sandbox
+                .as_ref()
+                .and_then(|x| serde_json::from_str(x).ok())
+                .unwrap_or_default(),
             custom_dir: res.custom_dir,
             prev_custom_dir: res.prev_custom_dir,
             migrated: res.migrated == 1,
@@ -236,7 +251,9 @@ impl Settings {
         let extra_launch_args = serde_json::to_string(&self.extra_launch_args)?;
         let custom_env_vars = serde_json::to_string(&self.custom_env_vars)?;
         let feature_flags = serde_json::to_string(&self.feature_flags)?;
+        let sandbox = serde_json::to_string(&self.sandbox)?;
         let version = self.version as i64;
+        let app_zoom = self.app_zoom.clamp(50, 200);
 
         sqlx::query!(
             "
@@ -303,7 +320,9 @@ impl Settings {
 				friends_active_collapsed = $50,
 				friends_online_collapsed = $51,
 				friends_offline_collapsed = $52,
-				friends_pending_collapsed = $53
+				friends_pending_collapsed = $53,
+				sandbox = jsonb($54),
+                app_zoom = $55
             ",
             max_concurrent_writes,
             max_concurrent_downloads,
@@ -358,6 +377,8 @@ impl Settings {
             self.friends_online_collapsed,
             self.friends_offline_collapsed,
             self.friends_pending_collapsed,
+            sandbox,
+            app_zoom,
         )
         .execute(exec)
         .await?;
@@ -489,6 +510,75 @@ pub struct Hooks {
     pub post_exit: Option<String>,
 }
 
+/// When to run instances inside the sandbox
+#[derive(
+    Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum SandboxMode {
+    #[default]
+    Never,
+    Unrecognized,
+    Always,
+}
+
+/// Sandbox mode and the extra access granted to sandboxed instances
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(default)]
+pub struct SandboxSettings {
+    pub mode: SandboxMode,
+    pub allow_network: bool,
+    pub allow_downloads: bool,
+    pub allow_documents: bool,
+    pub extra_paths: Vec<String>,
+}
+
+/// Per-instance sandbox overrides; [`None`] fields use the app defaults
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
+#[serde(default)]
+pub struct SandboxOverrides {
+    pub mode: Option<SandboxMode>,
+    pub allow_network: Option<bool>,
+    pub allow_downloads: Option<bool>,
+    pub allow_documents: Option<bool>,
+    pub extra_paths: Option<Vec<String>>,
+}
+
+impl SandboxOverrides {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    pub fn apply(&self, defaults: SandboxSettings) -> SandboxSettings {
+        SandboxSettings {
+            mode: self.mode.unwrap_or(defaults.mode),
+            allow_network: self.allow_network.unwrap_or(defaults.allow_network),
+            allow_downloads: self
+                .allow_downloads
+                .unwrap_or(defaults.allow_downloads),
+            allow_documents: self
+                .allow_documents
+                .unwrap_or(defaults.allow_documents),
+            extra_paths: self
+                .extra_paths
+                .clone()
+                .unwrap_or(defaults.extra_paths),
+        }
+    }
+}
+
+impl Default for SandboxSettings {
+    fn default() -> Self {
+        Self {
+            mode: SandboxMode::default(),
+            allow_network: true,
+            allow_downloads: true,
+            allow_documents: false,
+            extra_paths: Vec::new(),
+        }
+    }
+}
+
 /// Opening window to start with
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]
 pub enum DefaultPage {
@@ -510,5 +600,24 @@ impl DefaultPage {
             "library" => Self::Library,
             _ => Self::Home,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Settings;
+
+    #[tokio::test]
+    async fn missing_app_zoom_defaults_to_100() {
+        let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+        sqlx::migrate!().run(&pool).await.unwrap();
+        let settings = Settings::get(&pool).await.unwrap();
+        assert_eq!(settings.app_zoom, 100);
+
+        let mut legacy_settings = serde_json::to_value(settings).unwrap();
+        legacy_settings.as_object_mut().unwrap().remove("app_zoom");
+        let restored: Settings =
+            serde_json::from_value(legacy_settings).unwrap();
+        assert_eq!(restored.app_zoom, 100);
     }
 }

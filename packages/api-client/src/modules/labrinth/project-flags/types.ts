@@ -1,16 +1,61 @@
+import type { Labrinth } from '../types'
+
+export interface ProjectFlagModule {
+	name: string
+	script: string
+	created_by: number | null
+	created_at: string
+	updated_by: number | null
+	updated_at: string
+}
+
+export type ListProjectFlagModulesParams = {
+	limit?: number
+	offset?: number
+}
+
+export type SaveProjectFlagModuleRequest = ProjectFlagModule
+
+export type ProjectFlagContextField =
+	| 'title'
+	| 'summary'
+	| 'description'
+	| 'links'
+	| 'slug'
+	| 'license'
+	| 'categories'
+	| 'additional_categories'
+	| 'gallery_titles'
+	| 'gallery_descriptions'
+	| 'version_names'
+	| 'version_numbers'
+	| 'version_changelogs'
+	| 'filenames'
+	| 'server_addresses'
+	| 'disclosures'
+
+export interface ProjectFlagDecisionQuestion {
+	question: string
+	include_context: ProjectFlagContextField[]
+}
+
 export interface ProjectFlagRuleParams {
 	expression: string
 	scan_files_for: Record<string, string>
+	decision_questions: Record<string, ProjectFlagDecisionQuestion>
 }
 
 export interface ProjectFlagRule {
-	id: number
+	id: string
 	name: string
 	created_by: number | null
 	created_at: string
 	updated_by: number | null
 	updated_at: string
 	params: ProjectFlagRuleParams
+	/** Disabled rules are excluded from the next run and deployment. */
+	enabled: boolean
+	deployment_status: 'current' | 'outdated' | 'not_deployed'
 }
 
 export type ListProjectFlagRulesParams = {
@@ -20,14 +65,19 @@ export type ListProjectFlagRulesParams = {
 
 export interface CreateProjectFlagRuleRequest {
 	name: string
-	params: Omit<ProjectFlagRuleParams, 'scan_files_for'> & {
+	params: Omit<ProjectFlagRuleParams, 'scan_files_for' | 'decision_questions'> & {
 		scan_files_for?: Record<string, string>
+		decision_questions?: Record<string, ProjectFlagDecisionQuestion>
 	}
+	/** Defaults to `true` on create; omitting it on update keeps the current value. */
+	enabled?: boolean
 }
 
 export interface EvalProjectFlagRuleRequest {
-	project_id: string
+	project_ids: string[]
 	params: CreateProjectFlagRuleRequest['params']
+	/** Identity attributed to evaluated flags, when testing a saved rule. */
+	rule?: ProjectFlagRuleRef
 }
 
 export type ProjectFlagRuleSchemaResponse = Record<string, ProjectFlagValue>
@@ -37,15 +87,52 @@ export interface ProjectFlagEvaluation {
 	log: string[]
 }
 
+export interface ProjectFlagEvaluationResult extends ProjectFlagEvaluation {
+	project_id: string
+	error: string | null
+	/** Why AI answers may be missing, if the AI scan failed or did not finish in time. */
+	ai_scan_error: string | null
+}
+
+/**
+ * How a flag affects a project's automatic review outcome, from highest to lowest precedence.
+ * A project receives the outcome of its highest-precedence flag.
+ */
+export type FlagOutcome =
+	| 'manual_review_always'
+	| 'reject'
+	| 'manual_review_high'
+	| 'withhold'
+	| 'manual_review_low'
+
+export interface ProjectFlagRuleRef {
+	id: string
+	name: string
+}
+
 export interface ProjectFlag {
 	key: string
-	retain_if_inactive: boolean
-	[field: string]: ProjectFlagValue
+	/** Rule that produced this flag, when known. */
+	rule?: ProjectFlagRuleRef
+	flag_outcome: FlagOutcome
+	reason: string | null
+	retain_when_resolved: boolean
+	/** Thread issues applied when this flag withholds or rejects the project. */
+	apply_issues?: Labrinth.Threads.v3.NewThreadIssue[]
+	[field: string]:
+		| ProjectFlagValue
+		| Labrinth.Threads.v3.NewThreadIssue[]
+		| ProjectFlagRuleRef
+		| undefined
+}
+
+export interface PersistedProjectFlag extends ProjectFlag {
+	active: boolean
 }
 
 export interface ProjectFlagRunActivity {
 	num_scanning: number
-	num_consumers: number
+	num_workers: number
 }
 
 export interface ProjectFlagRunUser {
@@ -53,17 +140,46 @@ export interface ProjectFlagRunUser {
 	username: string
 }
 
+export interface ProjectFlagDeployment {
+	ruleset_id: string
+	deployed_by: string | null
+	deployed_at: string
+}
+
+export interface ProjectFlagRunApply {
+	ruleset_id: string
+	total_projects: number
+}
+
 export interface ProjectFlagRun {
 	id: string
-	status: 'done' | { running: { num_queued: number } }
+	ruleset_id: string | null
+	status:
+		| 'completed'
+		| 'failed'
+		| 'canceled'
+		| 'terminated'
+		| 'timed_out'
+		| 'continued_as_new'
+		| 'unknown'
+		| { running: { num_queued: number } }
+	/** Projects originally queued, including projects not yet evaluated. */
 	total_projects: number
+	/** Completed projects, including failed evaluations and deleted-project skips. */
+	num_scanned: number
+	/** Successfully evaluated projects with at least one flag. */
+	num_flagged: number
+	/** Distinct flag violations, including retained flags and partial results from failed evaluations. */
+	num_flags: number
+	/** Successfully evaluated projects with no flags (would be approved). */
+	num_no_flags: number
+	/** Projects with any project or rule error, even if also flagged. */
 	num_errors: number
+	/** Projects deleted before result persistence. */
+	num_skipped: number
 	started_by: ProjectFlagRunUser | null
 	started_at: string
 	completed_at: string | null
-	applied_at: string | null
-	applied_by: ProjectFlagRunUser | null
-	output: Record<string, never> | null
 	error: string | null
 }
 
@@ -81,17 +197,87 @@ export interface ProjectFlagRunResult {
 		icon_url: string | null
 	}
 	rules: Record<string, ProjectFlagRuleResult & { name: string | null }>
+	/** Snapshot evidence; inactive entries are resolved retained violations. */
+	effective_flags: PersistedProjectFlag[]
+	/** Distinct emitted and retained flag violations, including results with errors. */
+	num_flags: number
+	proposed_review_outcome: Labrinth.Projects.v3.ReviewOutcome | null
 	error: string | null
 	evaluated_at: string
 }
 
 export interface ProjectFlagRunResults {
 	results: ProjectFlagRunResult[]
+	/** Matching completed results for projects that still exist, independent of pagination. */
 	total: number
+	/**
+	 * Projects containing each distinct effective flag key, including retained evidence and errors.
+	 * Computed by the final activity and frozen in Temporal memo before completion.
+	 * Null before memo publication, for historical runs without a summary, or after Temporal retention expires.
+	 */
+	flag_counts: Record<string, number> | null
+	total_flagged: number | null
+	total_by_outcome: { approved: number; withheld: number; rejected: number } | null
+	total_errors: number | null
 }
 
+export interface ProjectFlagRunExportProject {
+	id: string
+	/** Null when the project has been deleted since the run. */
+	title: string | null
+	slug: string | null
+	icon_url: string | null
+}
+
+export interface ProjectFlagRunExportResult extends Omit<ProjectFlagRunResult, 'project'> {
+	project: ProjectFlagRunExportProject
+	/** True when the project was deleted before its result was persisted; the evaluation data is unavailable. */
+	skipped: boolean
+}
+
+export interface ProjectFlagRunExport {
+	run: ProjectFlagRun
+	/** Frozen aggregate summary; null until the run has completed. */
+	summary: {
+		flag_counts: Record<string, number>
+		total_flagged: number
+		total_by_outcome: { approved: number; withheld: number; rejected: number }
+		total_errors: number
+	} | null
+	/** Every persisted project scan result, including skipped results for deleted projects. */
+	results: ProjectFlagRunExportResult[]
+}
+
+export type TechReviewFilter = Labrinth.Moderation.Internal.TechReviewFilter
+
+export type ProjectFlagRunResultSort =
+	| 'project_name'
+	| 'flag_count'
+	| 'submitted'
+	| 'created'
+	| 'updated'
+	| 'project_id'
+
 export type ListProjectFlagRunsParams = ListProjectFlagRulesParams
-export type ListProjectFlagRunResultsParams = ListProjectFlagRulesParams
+
+export interface StartProjectFlagRunRequest {
+	/** Project IDs to scan. If empty or omitted, every project in the review queue is scanned. */
+	project_ids?: string[]
+}
+
+export interface ListProjectFlagRunResultsParams extends ListProjectFlagRulesParams {
+	/** Server-side result ordering. Defaults to stable project ID order. */
+	sort?: ProjectFlagRunResultSort
+	status?: 'flagged' | 'no_flags' | 'approvable' | 'errors'
+	/** Public rule ID; selects recorded evaluations and returns only this rule. */
+	rule_id?: string
+	/** Emitted rule flag key when rule_id is set; otherwise an effective flag key. */
+	flag_key?: string
+	/** Current canonical project type, derived from version loaders. */
+	project_type?: string
+	/** Filter by technical review queue membership. Defaults to `including`. */
+	tech_review?: Labrinth.Moderation.Internal.TechReviewFilter
+}
 
 export type ProjectFlagValue =
 	| null

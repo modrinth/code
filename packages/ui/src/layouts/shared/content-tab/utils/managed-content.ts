@@ -40,7 +40,18 @@ export function dedupeManagedContentItems(items: ContentItem[]): ContentItem[] {
 }
 
 export function summarizeManagedContent(items: ContentItem[]): ManagedContentSummaryItem[] {
+	return summarizeManagedContentCounts({}, items)
+}
+
+export function summarizeManagedContentCounts(
+	typeCounts: Partial<Record<string, number>>,
+	items: ContentItem[],
+): ManagedContentSummaryItem[] {
 	const counts = new Map<ManagedContentSummaryType, number>()
+	for (const [projectType, count] of Object.entries(typeCounts)) {
+		const type = normalizeSummaryType(projectType)
+		if (type && count) counts.set(type, (counts.get(type) ?? 0) + count)
+	}
 	for (const item of dedupeManagedContentItems(items)) {
 		const type = normalizeSummaryType(item.project_type)
 		if (type) counts.set(type, (counts.get(type) ?? 0) + 1)

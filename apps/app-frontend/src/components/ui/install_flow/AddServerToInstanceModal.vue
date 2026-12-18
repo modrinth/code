@@ -4,6 +4,7 @@ import {
 	Admonition,
 	Avatar,
 	Button,
+	ButtonLink,
 	defineMessages,
 	injectNotificationManager,
 	Input,
@@ -13,7 +14,6 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
-import { trackEvent } from '@/helpers/analytics'
 import { getInstanceIconUrl, list } from '@/helpers/instance'
 import { add_server_to_instance, get_instance_worlds } from '@/helpers/worlds.ts'
 import { instanceKeys } from '@/pages/instance/query-options'
@@ -75,8 +75,6 @@ defineExpose({
 
 		instances.value = instanceValues
 		modal.value.show()
-
-		trackEvent('AddServerToInstanceStart', { source: 'AddServerToInstanceModal' })
 	},
 })
 
@@ -86,12 +84,6 @@ async function addServer(instance) {
 		await add_server_to_instance(instance.id, serverName.value, serverAddress.value, 'prompt')
 		instance.added = true
 		await queryClient.invalidateQueries({ queryKey: instanceKeys.worlds(instance.id) })
-
-		trackEvent('AddServerToInstance', {
-			server_name: serverName.value,
-			instance_name: instance.name,
-			source: 'AddServerToInstanceModal',
-		})
 	} catch (err) {
 		handleError(err)
 	}
@@ -102,7 +94,11 @@ async function addServer(instance) {
 <template>
 	<ModalWrapper ref="modal" :header="formatMessage(messages.title)">
 		<div class="flex flex-col gap-4 min-w-[350px]">
-			<Admonition type="warning" :body="formatMessage(messages.compatibilityWarning)" />
+			<Admonition
+				class="shadow-none"
+				type="warning"
+				:body="formatMessage(messages.compatibilityWarning)"
+			/>
 			<Input
 				v-model="searchFilter"
 				:icon="SearchIcon"
@@ -116,8 +112,9 @@ async function addServer(instance) {
 					:key="instance.id"
 					class="flex w-full items-center justify-between gap-2 bg-bg-raised text-icon shadow-none"
 				>
-					<router-link
-						class="btn btn-transparent p-2 text-left"
+					<ButtonLink
+						type="quiet"
+						class="!justify-start p-2 text-left"
 						:to="`/instance/${encodeURIComponent(instance.id)}`"
 						@click="modal.hide()"
 					>
@@ -127,7 +124,7 @@ async function addServer(instance) {
 							pad-transparent-corners
 						/>
 						{{ instance.name }}
-					</router-link>
+					</ButtonLink>
 					<Button :disabled="instance.added || instance.adding" @click="addServer(instance)">
 						<PlusIcon v-if="!instance.added && !instance.adding" />
 						<CheckIcon v-else-if="instance.added" />
@@ -139,7 +136,7 @@ async function addServer(instance) {
 					</Button>
 				</div>
 			</div>
-			<div class="input-group push-right">
+			<div class="input-group justify-end">
 				<Button @click="modal.hide()">{{ formatMessage(messages.cancel) }}</Button>
 			</div>
 		</div>

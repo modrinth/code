@@ -546,16 +546,25 @@
     "message": "Unsere Desktop-App ist auf allen Plattformen verfügbar. Wähle einfach deine gewünschte Version."
   },
   "app-marketing.download.download-appimage": {
-    "message": "Lade das AppImage herunter"
+    "message": "Das AppImage herunterladen"
+  },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "AppImage (ARM64) herunterladen"
   },
   "app-marketing.download.download-beta": {
-    "message": "Lade die Beta herunter"
+    "message": "Die Beta herunterladen"
   },
   "app-marketing.download.download-deb": {
-    "message": "Lade das DEB herunter"
+    "message": "Das DEB herunterladen"
+  },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "DEB (ARM64) herunterladen"
   },
   "app-marketing.download.download-rpm": {
-    "message": "Lade das RPM herunter"
+    "message": "Das RPM herunterladen"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "RPM (ARM64) herunterladen"
   },
   "app-marketing.download.flathub": {
     "message": "Jetzt auf Flathub herunterladen"
@@ -812,6 +821,12 @@
   "auth.create-account.username.placeholder": {
     "message": "Benutzername eingeben"
   },
+  "auth.oauth.opening.description": {
+    "message": "Schließe deine Anmeldung auf {provider} ab"
+  },
+  "auth.oauth.opening.title": {
+    "message": "{provider} wird geöffnet..."
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "Gib den 6-stelligen Code aus deiner Authentifikator-App oder einen deiner Wiederherstellungscodes ein."
   },
@@ -822,7 +837,7 @@
     "message": "Mit Passkey fortfahren"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Es wurde zuletzt mit {method, select, password {einem Passwort} passkey {einem Passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} } angemeldet."
+    "message": "Du hast dich zuletzt mit {method, select, password {einem Passwort} passkey {einem Passkey} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}}} angemeldet."
   },
   "auth.reauthenticate.page-title": {
     "message": "Erneut authentifizieren"
@@ -834,7 +849,7 @@
     "message": "Mit {provider} anmelden"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} muss erneut authentifiziert werden."
+    "message": "Als {name} anmelden, um fortzufahren"
   },
   "auth.reset-password.method-choice.action": {
     "message": "E-Mail zur Wiederherstellung senden"
@@ -883,6 +898,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Ein bestehendes Konto verwenden"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Dieser Anmeldelink ist ungültig oder abgelaufen. Versuche es erneut."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Weiter mit E-Mail"
@@ -975,16 +993,16 @@
     "message": "Bestätigungs-E-Mail erneut senden"
   },
   "auth.verify-email.failed-verification.description": {
-    "message": "Wir konnten deine E-Mail nicht verifizieren. Versuche, die Bestätigungs-E-Mail erneut über dein Dashboard zu senden, indem du dich anmeldest."
+    "message": "Wir konnten deine E-Mail nicht bestätigen. Melde dich an und sende die Bestätigungs-E-Mail über dein Dashboard erneut."
   },
   "auth.verify-email.failed-verification.description.logged-in": {
-    "message": "Wir konnten deine E-Mail-Adresse nicht bestätigen. Versuche die Bestätigungs-E-Mail über die Schaltfläche unten erneut zu senden."
+    "message": "Wir konnten deine E-Mail nicht bestätigen. Sende die Bestätigungs-E-Mail über die Schaltfläche unten erneut."
   },
   "auth.verify-email.failed-verification.title": {
-    "message": "E-Mail-Verifizierung fehlgeschlagen"
+    "message": "E-Mail-Bestätigung fehlgeschlagen"
   },
   "auth.verify-email.notification.email-sent.description": {
-    "message": "Eine E-Mail mit einem Link zur Verifizierung deines Accounts wurde an {email} gesendet."
+    "message": "Eine E-Mail mit einem Link zur Bestätigung deines Kontos wurde an {email} gesendet."
   },
   "auth.verify-email.notification.email-sent.title": {
     "message": "E-Mail gesendet"
@@ -996,7 +1014,7 @@
     "message": "Deine E-Mail-Adresse wurde erfolgreich bestätigt!"
   },
   "auth.verify-email.post-verification.title": {
-    "message": "E-Mail-Verifizierung"
+    "message": "E-Mail-Bestätigung"
   },
   "auth.verify-email.title": {
     "message": "E-Mail bestätigen"
@@ -1111,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "Zur Überprüfung mit Antwort senden"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "Als Entwurf speichern"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "Als Entwurf mit Antwort speichern"
   },
   "conversation-thread.action.withhold": {
     "message": "Zurückhalten"
@@ -1542,7 +1554,7 @@
     "message": "Kürzlich aktualisiert"
   },
   "dashboard.creator-tax-form-modal.confirmation.download-button": {
-    "message": "Lade {formType} herunter"
+    "message": "{formType} herunterladen"
   },
   "dashboard.creator-tax-form-modal.confirmation.success": {
     "message": "Dein {formType} Steuerformular wurde erfolgreich eingereicht!"
@@ -1710,7 +1722,7 @@
     "message": "Netzwerk"
   },
   "dashboard.creator-withdraw-modal.nearing-threshold": {
-    "message": "Du näherst dich der Auszahlungsgrenze. Du kannst jetzt <b>{amountRemaining}</b> abheben, für höhere Beträge ist jedoch ein Steuerformular erforderlich."
+    "message": "Du näherst dich der Auszahlungsgrenze. Du kannst jetzt <b>{amountRemaining}</b> auszahlen, für höhere Beträge ist jedoch ein Steuerformular erforderlich."
   },
   "dashboard.creator-withdraw-modal.paypal-details.account": {
     "message": "Konto"
@@ -1842,7 +1854,7 @@
     "message": "Du hast dein Auszahlungslimit von <b>{withdrawLimit}</b> aufgebraucht. Du musst ein Steuerformular ausfüllen, um mehr abzuheben."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Du bist für {roles} qualifiziert. Verknüpfe dein Discord-Konto über Modrinth, dann synchronisieren wir diese automatisch."
+    "message": "Du kannst auf Discord die {count, plural, one {Rolle} other {Rollen}} {roles} erhalten. Verknüpfe dein Discord-Konto über Modrinth und wir synchronisieren sie automatisch."
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Discord verbinden"
@@ -2018,9 +2030,6 @@
   "dashboard.revenue.available-now": {
     "message": "Jetzt verfügbar"
   },
-  "dashboard.revenue.balance": {
-    "message": "Guthaben"
-  },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "Geschätzte Einnahmen können sich ändern, bis sie verfügbar sind."
   },
@@ -2044,6 +2053,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Ausgezahlt"
+  },
+  "dashboard.revenue.title": {
+    "message": "Einnahmen"
   },
   "dashboard.revenue.tos": {
     "message": "Durch das Hochladen von Projekten auf Modrinth und das Auszahlen von Geld von deinem Konto stimmst du unseren <terms-link>Bedingungen für das Belohnungsprogramm</terms-link> zu. Erfahre mehr über das <info-link>Belohnungsprogramm</info-link>."
@@ -2451,10 +2463,10 @@
     "message": "Füge deinem Server deine eigene Domain hinzu, reserviere bis zu 15 Ports für Mods, die diese benötigen, und vieles mehr."
   },
   "hosting-marketing.included.backups-included": {
-    "message": "Backups enthalten"
+    "message": "Sicherungen enthalten"
   },
   "hosting-marketing.included.backups-included.description": {
-    "message": "Jeder Server verfügt über 15 Backups, die sicher an einem externen Standort gespeichert werden."
+    "message": "Jeder Server verfügt über 15 Sicherungen, die sicher an einem externen Standort gespeichert werden."
   },
   "hosting-marketing.included.custom-url": {
     "message": "Benutzerdefinierte URL"
@@ -2999,6 +3011,9 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "Auf Modrinth+ upgraden"
   },
+  "layout.nav.use-signed-out": {
+    "message": "Abgemeldet verwenden"
+  },
   "layout.publish.email-verification-required.description": {
     "message": "Du musst deine E-Mail-Adresse bestätigen, bevor du auf Modrinth veröffentlichen kannst."
   },
@@ -3076,9 +3091,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Keine KI-generierten Dateien gefunden."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "TR ausschließen"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Aktivieren, um die Belegung zu ändern."
@@ -3187,9 +3199,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Diese Tastenbelegungen überschreiten den verfügbaren Platz in deinen gespeicherten Moderationseinstellungen. Verringere die Anzahl eigener Belegungen und versuche es erneut."
-  },
-  "moderation.moderate": {
-    "message": "Moderieren"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi-Regeln"
@@ -3674,6 +3683,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "Diese Organisation hat noch keine Projekte. Möchtest du <create-link>eins erstellen</create-link>?"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "Zurück zur Organisationsseite"
+  },
+  "organization.settings.editing-organization": {
+    "message": "Organisation bearbeiten"
+  },
+  "organization.settings.organization-page": {
+    "message": "Organisationsseite"
+  },
   "project-member-header.error-decline": {
     "message": "Teameinladung konnte nicht abgelehnt werden"
   },
@@ -3709,6 +3727,9 @@
   },
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "Dein Projekt wurde vom Modrinth-Team {status, select, rejected {abgelehnt} withheld {zurückgehalten} other {{status}}}. In der Regel hast du die Möglichkeit, es nach Umsetzung der Anmerkungen erneut einzureichen."
+  },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "Deine Einreichung wurde zurückgezogen."
   },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "Du musst die erforderlichen Schritte in der Veröffentlichungs-Checkliste erledigen!"
@@ -3813,7 +3834,7 @@
     "message": "Projekt bearbeiten"
   },
   "project.actions.open-in-modview": {
-    "message": "In Modview öffnen"
+    "message": "Modview"
   },
   "project.actions.project-page": {
     "message": "Projektseite"
@@ -4083,10 +4104,10 @@
     "message": "Du kannst dein Projekt weiterhin bearbeiten, dies hat keinen Einfluss auf deinen Platz in der Warteschlange."
   },
   "project.moderation.admonition.under-review.body.4": {
-    "message": "Wir bemühen uns, Einsendungen innerhalb von 24 bis 48 Stunden zu überprüfen, doch bei einigen Projekten kann es zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
+    "message": "Wir bemühen uns, Einreichungen innerhalb von 24 bis 48 Stunden zu überprüfen, bei einigen Projekten kann es jedoch zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
   },
   "project.moderation.admonition.under-review.body.4.alt-week": {
-    "message": "Wir bemühen uns, Einsendungen innerhalb von einer Woche zu überprüfen, doch bei einigen Projekten kann es zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
+    "message": "Wir bemühen uns, Einreichungen innerhalb einer Woche zu überprüfen, bei einigen Projekten kann es jedoch zu Verzögerungen kommen. Dies bedeutet nicht, dass mit deiner Einreichung etwas nicht in Ordnung ist."
   },
   "project.moderation.admonition.under-review.body.5": {
     "message": "<emphasis>Wir danken dir für deine Geduld, während unsere Moderatoren daran arbeiten, Modrinth sicher zu halten, und freuen uns darauf, dir dabei zu helfen, deine Inhalte zu teilen! 💚</emphasis>"
@@ -4123,6 +4144,15 @@
   },
   "project.moderation.title": {
     "message": "Moderation"
+  },
+  "project.moderation.withdraw.button": {
+    "message": "Aus der Überprüfung zurückziehen"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "Falls dein Projekt noch nicht bereit ist oder du keine Überprüfung mehr möchtest, kannst du es aus der Warteschlange zurückziehen. Wenn du dein Projekt erneut einreichst, verlierst du deinen aktuellen Platz in der Warteschlange."
+  },
+  "project.moderation.withdraw.title": {
+    "message": "Projekt aus der Überprüfung zurückziehen?"
   },
   "project.modpack-archive-warning.description": {
     "message": "Das Importieren dieser .mrpack-Datei könnte fehlschlagen."
@@ -4350,7 +4380,7 @@
     "message": "Angabe zu kostenpflichtigen Funktionen muss mindestens eine kostenpflichtige Funktion auflisten."
   },
   "project.settings.disclosures.save-blocked.photosensitivity-note": {
-    "message": "Angabe zur Fotosensibilitätswarnung muss eine Beschreibung enthalten."
+    "message": "Angabe zur Lichtempfindlichkeit muss eine Beschreibung enthalten."
   },
   "project.settings.disclosures.save-blocked.system-interactions-note": {
     "message": "Angabe zu externen Systeminteraktionen muss eine Beschreibung enthalten."
@@ -4380,7 +4410,7 @@
     "message": "Welche Daten werden erfasst?"
   },
   "project.settings.disclosures.telemetry.data-placeholder": {
-    "message": "z. B. Anonyme Startanalysen zur Erfassung der verwendeten Minecraft-Version und des verwendeten Mod-Loaders."
+    "message": "z. B. Anonyme Startanalysen zur Erfassung der verwendeten Minecraft-Version und des verwendeten Modloaders."
   },
   "project.settings.disclosures.telemetry.description": {
     "message": "Du musst dies aktivieren, falls dein Projekt Nutzungsdaten an dich selbst oder an einen Dritten zurücksendet."
@@ -4391,53 +4421,11 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "Lade Versionen hoch, bevor du Angaben hinzufügst"
   },
+  "project.settings.editing-generic-project": {
+    "message": "Projekt wird bearbeitet"
+  },
   "project.settings.editing-project": {
     "message": "{projectType}-Projekt bearbeiten"
-  },
-  "project.settings.general.name.description": {
-    "message": "Vermeide Präfixe, Suffixe, Klammern oder zusätzliche Beschreibungen—nur der tatsächliche Projektname."
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "z.B. Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "z.B. Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "z.B. Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "z.B. Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "z.B. Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "Name"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "Fasse dein Projekt in höchstens einem Satz zusammen."
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "z.B. Overhauls game progression to revolve around the Nether."
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "z.B. Adds wearable construction gear."
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "z.B. Adds realistic mineshaft-building mechanics."
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "z.B. Improves how Nether portals link to each other."
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "z.B. Adds powerful boss versions of the normal mobs to encounter in the night."
-  },
-  "project.settings.general.tagline.title": {
-    "message": "Slogan"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "Alle Rechte vorbehalten/Keine Lizenz"
@@ -5202,7 +5190,7 @@
     "message": "Benutzerdaten einsehen"
   },
   "scopes.userReadEmail.description": {
-    "message": "Deine E-Mail einsehen"
+    "message": "Deine E-Mail-Adresse einsehen"
   },
   "scopes.userReadEmail.label": {
     "message": "Benutzer E-Mail einsehen"
@@ -5262,7 +5250,7 @@
     "message": "Beginn"
   },
   "servers.notice.dismissable": {
-    "message": "Entfernbar"
+    "message": "Ausblendbar"
   },
   "servers.notice.expires": {
     "message": "Läuft ab"
@@ -5274,7 +5262,7 @@
     "message": "Level"
   },
   "servers.notice.undismissable": {
-    "message": "Nicht entfernbar"
+    "message": "Nicht ausblendbar"
   },
   "servers.notices.create-notice": {
     "message": "Mitteilung erstellen"
@@ -5353,6 +5341,12 @@
   },
   "settings.account.email.action.save": {
     "message": "E-Mail speichern"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "Wir haben einen Bestätigungslink an {email} gesendet. Deine E-Mail-Adresse wird geändert, sobald du ihn öffnest."
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "Überprüfe dein Postfach"
   },
   "settings.account.email.field.label": {
     "message": "E-Mail-Adresse"
@@ -5711,20 +5705,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "Diese App steht in keiner Verbindung zu Modrinth, trotz ihres Namens."
   },
-  "settings.billing.charges.description": {
-    "message": "Hier werden alle bisherigen Belastungen deines Modrinth-Kontos aufgeführt:"
+  "settings.billing.charges.back-to-billing": {
+    "message": "Zurück zu den Abrechnungseinstellungen"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal Server-Testversion"
+  "settings.billing.charges.load-error": {
+    "message": "Deine Abbuchungen konnten nicht geladen werden."
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
+  "settings.billing.charges.loading": {
+    "message": "Abbuchungen werden geladen..."
   },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hosting"
+  "settings.billing.charges.none": {
+    "message": "Keine Abbuchungen"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "Hier erscheinen deine Abbuchungen für das ausgewählte Jahr."
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "Letzter Monat"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "Dieser Monat"
+  },
+  "settings.billing.charges.retry": {
+    "message": "Erneut versuchen"
   },
   "settings.billing.charges.title": {
-    "message": "Vergangene Abbuchungen"
+    "message": "Abbuchungen"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "Alle Abbuchungen ansehen"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "Alle Jahre"
   },
   "settings.billing.expires": {
     "message": "Läuft ab am {date}"
@@ -5738,6 +5750,9 @@
   "settings.billing.interval.year": {
     "message": "Jahr"
   },
+  "settings.billing.load-error": {
+    "message": "Einige Abrechnungsinformationen konnten nicht geladen werden."
+  },
   "settings.billing.midas.benefits.ad-free": {
     "message": "Werbefreies Surfen auf modrinth.com und in der Modrinth App"
   },
@@ -5749,9 +5764,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "Vorteile"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Spare {amount}/Jahr, indem du auf jährliche Abrechnung umsteigst!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Du hast dein Abonnement gekündigt."
@@ -5798,9 +5810,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "Zahlungsmethode hinzufügen"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "Bisherige Abbuchungen ansehen"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "Als primär festlegen"
   },
@@ -5811,7 +5820,7 @@
     "message": "Du hast noch keine Zahlungsmethoden hinzugefügt."
   },
   "settings.billing.payment_method.primary": {
-    "message": "Bevorzugte Zahlungsmethode"
+    "message": "Primär"
   },
   "settings.billing.payment_method.title": {
     "message": "Zahlungsmethoden"
@@ -5827,6 +5836,9 @@
   },
   "settings.billing.pyro.cpu": {
     "message": "{shared} geteilte CPUs (Spitzenlasten von bis zu {bursts} CPUs)"
+  },
+  "settings.billing.pyro.inactive": {
+    "message": "Inaktiv"
   },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "Für dieses Abonnement konnte kein verknüpfter Server gefunden werden. Dafür gibt es mehrere mögliche Gründe. Falls du deinen Server gerade erst gekauft hast, ist dies normal. Es kann bis zu einer Stunde dauern, bis dein Server bereitgestellt ist. Falls du diesen Server hingegen bereits vor einiger Zeit gekauft hast, wurde er wahrscheinlich seitdem gesperrt. Sollte dies nicht deinen Erwartungen entsprechen, wende dich bitte mit den folgenden Informationen an den Modrinth-Support:"
@@ -5879,6 +5891,9 @@
   "settings.billing.resubscribe": {
     "message": "Erneut abonnieren"
   },
+  "settings.billing.retry": {
+    "message": "Erneut versuchen"
+  },
   "settings.billing.since": {
     "message": "Seit dem {date}"
   },
@@ -5891,17 +5906,14 @@
   "settings.billing.subscription.title": {
     "message": "Abonnements"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "Wird auf {interval, select, monthly {monatlich} yearly {jährlich} other {{interval}}} gewechselt"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "Wechseln auf {interval, select, monthly {monatlich} yearly {jährlich} other {{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "Monatliche Abrechnung kostet dich zusätzlich {amount} pro Jahr"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "Wechselt am {date} auf {interval, select, monthly {monatliche} yearly {jährliche} other {{interval}}} Abrechnung"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "Du hast keine anstehenden Abbuchungen."
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "Anstehende Abbuchungen"
   },
   "settings.billing.update-method": {
     "message": "Methode aktualisieren"
@@ -6245,11 +6257,20 @@
   "thread.message.tech-review-exited": {
     "message": "Das Projekt hat die Warteschlange der technischen Überprüfung verlassen, da alle ausstehenden Traces gelöst wurden."
   },
+  "thread.message.tech-review-failed": {
+    "message": "hat die technische Überprüfung abgeschlossen und das Projekt mit {safe} sicheren und {unsafe, plural, one {# unsicheren Befund} other {# unsicheren Befunden}} als nicht bestanden markiert."
+  },
+  "thread.message.tech-review-passed": {
+    "message": "hat die technische Überprüfung abgeschlossen und das Projekt mit {safe, plural, one {# sicheren Befund} other {# sicheren Befunden}} als bestanden markiert."
+  },
   "thread.message.thread-closed": {
     "message": "hat den Thread geschlossen."
   },
   "thread.message.thread-reopened": {
     "message": "hat den Thread erneut geöffnet."
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "hat das Projekt aus der Überprüfung zurückgezogen."
   },
   "ui.latest-news-row.latest-news": {
     "message": "Aktuelle Neuigkeiten von Modrinth"
@@ -6357,7 +6378,7 @@
     "message": "Als Mod verpacken"
   },
   "version.package-as-mod.description": {
-    "message": "Dadurch wird eine neue Version mit Unterstützung für die ausgewählten Mod-Loader erstellt. Du wirst zur neuen Version weitergeleitet und kannst diese nach deinen Wünschen bearbeiten."
+    "message": "Dadurch wird eine neue Version mit Unterstützung für die ausgewählten Modloader erstellt. Du wirst zur neuen Version weitergeleitet und kannst diese nach deinen Wünschen bearbeiten."
   },
   "version.package-as-mod.header": {
     "message": "Datenpaket als Mod packen"

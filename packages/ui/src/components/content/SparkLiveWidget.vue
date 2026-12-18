@@ -12,7 +12,7 @@ withDefaults(
 </script>
 
 <template>
-	<div class="rounded-2xl border border-solid border-surface-4 bg-surface-3 overflow-hidden">
+	<div class="card-surface overflow-hidden">
 		<div class="p-4 flex flex-col gap-3">
 			<div class="flex items-center gap-2">
 				<VideoIcon class="size-6 text-brand" />

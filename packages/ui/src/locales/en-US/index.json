@@ -629,6 +629,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Files that aren't published to Modrinth aren't reviewed."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "Sandbox and install"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "Some content on your server could not be analyzed and may be affected by this change."
   },
@@ -2234,6 +2237,12 @@
   "hosting.save-banner.saved": {
     "defaultMessage": "Saved"
   },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "Automatically restart your server when it crashes after starting."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "Restart on crash"
+  },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "Due to Minecraft Usage Guidelines, your server's MOTD cannot contain profanity. Detected: “{value}”."
   },
@@ -2548,6 +2557,15 @@
   },
   "installation-settings.verifying": {
     "defaultMessage": "Verifying..."
+  },
+  "instance-icon-picker.customize": {
+    "defaultMessage": "Customize"
+  },
+  "instance-icon-picker.randomize": {
+    "defaultMessage": "Randomize"
+  },
+  "instance-icon-picker.upload": {
+    "defaultMessage": "Upload"
   },
   "instance.confirm-reinstall.admonition-body": {
     "defaultMessage": "Reinstalling will reset all installed or modified content to what is provided by the modpack, removing any mods or content you have added on top of the original installation."
@@ -4448,6 +4466,33 @@
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} {count, plural, one {follower} other {followers}}"
   },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} is one of five nominees. Now it needs your vote!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "Best User Creation"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, one {# day left} other {# days left}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "The Game Awards {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "Hide voting details"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "Nominee for {category}"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "Official nominee"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "Vote at The Game Awards"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "Vote now"
+  },
   "project.license.error": {
     "defaultMessage": "License text could not be retrieved."
   },
@@ -5078,6 +5123,9 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Clear search"
   },
+  "search.filter.option.search.no_results": {
+    "defaultMessage": "No results found"
+  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Search..."
   },
@@ -5341,6 +5389,9 @@
   },
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "Removed port allocation"
+  },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "Server automatically restarted after a crash"
   },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "Created server"
@@ -5737,6 +5788,9 @@
   },
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "Removed port allocation <port></port>"
+  },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "Server automatically restarted after a crash"
   },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "Created server"
@@ -7355,6 +7409,48 @@
   "settings.authorized-apps.title": {
     "defaultMessage": "Authorized apps"
   },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5-day trial} monthly {Monthly} quarterly {Quarterly} yearly {Yearly} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "Free"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ tax"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Modrinth Hosting - Medal Trial"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth purchase"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "Cancelled"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "Failed"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "Free trial"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "Paid"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "Processing"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "Refund"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "Upcoming"
+  },
   "settings.billing.title": {
     "defaultMessage": "Billing and subscriptions"
   },
@@ -8303,8 +8399,17 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Dismiss all"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "The sandbox isolates Minecraft, limiting mods to your system files, .minecraft, and anything we allow or you allow below. Some mods may not work if the sandbox blocks access they need."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Learn more"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "Limit mod access with a sandbox"
+  },
   "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Dont install"
+    "defaultMessage": "Don’t install"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Don’t show this warning again"
@@ -8332,6 +8437,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Files that aren't published to Modrinth aren't reviewed."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "Sandbox and install"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "Unrecognized files"

@@ -34,6 +34,7 @@ import {
 	I18nDebugPanel,
 	IconButton,
 	LoadingBar,
+	MarkdownBody,
 	NotificationPanel,
 	PopupNotificationPanel,
 	provideFileDownload,
@@ -69,6 +70,7 @@ import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
+import { useAppZoom } from '@/app/runtime/use-app-zoom'
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
 import { useSharedInstanceLockSync } from '@/app/runtime/use-shared-instance-lock-sync'
 import AppSidebar from '@/app/shell/sidebar/index.vue'
@@ -121,7 +123,6 @@ import {
 	should_show_ads_consent_popup,
 	take_ads_window_hold,
 } from '@/helpers/ads.js'
-import { debugAnalytics, initAnalytics, trackEvent } from '@/helpers/analytics'
 import { check_reachable } from '@/helpers/auth.js'
 import { get_user, get_user_many, get_version } from '@/helpers/cache.js'
 import { gameSettingsQueryOptions } from '@/helpers/game-options'
@@ -284,6 +285,7 @@ const hostingIntercom = useHostingIntercom({
 const notificationManager = new AppNotificationManager()
 provideNotificationManager(notificationManager)
 const { handleError, addNotification } = notificationManager
+useAppZoom(handleError)
 
 useAppEvent(
 	'warning',
@@ -708,9 +710,9 @@ async function setupApp() {
 		native_decorations,
 		theme,
 		locale,
-		telemetry,
 		hide_nametag_skins_page,
 		advanced_rendering,
+		app_zoom,
 		toggle_sidebar,
 		sync_theme_across_devices,
 		sync_behavior_across_devices,
@@ -743,6 +745,7 @@ async function setupApp() {
 		await traceStartupStep('Apply startup locale', () => setLocale(locale))
 	}
 
+	appSettings.appZoom = app_zoom
 	Object.assign(appSettings.featureFlags, feature_flags)
 	isMaximized.value = await traceStartupStep('Read window maximized state', () =>
 		getCurrentWindow().isMaximized(),
@@ -798,12 +801,6 @@ async function setupApp() {
 			isFullscreen.value = await getCurrentWindow().isFullscreen()
 		}),
 	)
-
-	if (telemetry) {
-		initAnalytics()
-		if (dev) debugAnalytics()
-		trackEvent('Launched', { version, dev })
-	}
 
 	const osType = await traceStartupStep('Read operating system type', async () => type())
 	if (osType === 'macos') {
@@ -1152,7 +1149,7 @@ async function fetchCredentials() {
 			if (refreshId !== credentialsRefreshId) return
 
 			clearLiveNotifications()
-			await removeUser(creds.user_id).catch(handleError)
+			await removeUser(creds.user_id, true).catch(handleError)
 			if (refreshId !== credentialsRefreshId) return
 
 			credentials.value = null
@@ -1535,16 +1532,13 @@ async function handleCommand(e) {
 				const splitPath = e.path.split(/[\\/]/)
 				const fileName = splitPath ? splitPath[splitPath.length - 1] : e.path
 				unknownPackWarningModal.value?.show(
-					() => install_create_modpack_instance(location).then(() => undefined),
+					() => install_create_modpack_instance(location),
 					fileName,
 					preview.externalFilesInModpack,
 				)
 			} else {
 				await install_create_modpack_instance(location).catch(handleError)
 			}
-			trackEvent('InstanceCreate', {
-				source: 'CreationModalFileDrop',
-			})
 		}
 	} else if (e.event === 'LaunchInstance') {
 		const instance = await getInstance(e.id).catch(handleError)
@@ -2218,10 +2212,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				:header="criticalErrorMessage.header"
 				class="m-6 mb-0"
 			>
-				<div
-					class="markdown-body text-primary"
-					v-html="renderString(criticalErrorMessage.body ?? '')"
-				></div>
+				<MarkdownBody class="text-primary" :html="renderString(criticalErrorMessage.body ?? '')" />
 			</Admonition>
 			<Admonition
 				v-if="authUnreachable"
@@ -2309,7 +2300,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<UpdateToPlayModal ref="updateToPlayModal" :show-external-warnings="false" />
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .app-grid-layout,
 .app-contents {
 	--top-bar-height: 3rem;
@@ -2323,7 +2314,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	grid-template-columns: auto 1fr;
 	grid-template-rows: auto minmax(0, 1fr);
 	position: relative;
-	//z-index: 0;
+	/*z-index: 0; */
 	background-color: var(--color-raised-bg);
 	height: 100vh;
 }
@@ -2334,7 +2325,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	position: relative;
 	z-index: 2;
 
-	> :deep(*) {
+	& > :deep(*) {
 		flex-shrink: 0;
 	}
 }
@@ -2356,7 +2347,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 	display: grid;
 	grid-template-columns: 1fr 0px;
-	// transition: grid-template-columns 0.4s ease-in-out;
+	/* transition: grid-template-columns 0.4s ease-in-out; */
 
 	&.sidebar-enabled {
 		grid-template-columns: 1fr 300px;
@@ -2373,8 +2364,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		box-shadow: none;
 	}
 
-	*,
-	:deep(*) {
+	& *,
+	& :deep(*) {
 		box-shadow: none !important;
 		--tw-drop-shadow:;
 	}
@@ -2404,6 +2395,18 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	pointer-events: none;
 }
 
+@keyframes pop {
+	0% {
+		scale: 0.5;
+	}
+	50% {
+		opacity: 0.5;
+	}
+	100% {
+		scale: 1.5;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.nav-button-animated-enter-active {
 		transition: all 0.5s cubic-bezier(0.15, 1.4, 0.64, 0.96);
@@ -2425,18 +2428,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		position: absolute;
 		animation: pop 0.5s ease-in forwards;
 		opacity: 0;
-	}
-
-	@keyframes pop {
-		0% {
-			scale: 0.5;
-		}
-		50% {
-			opacity: 0.5;
-		}
-		100% {
-			scale: 1.5;
-		}
 	}
 
 	.nav-button-animated-enter-from {

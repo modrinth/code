@@ -5981,9 +5981,6 @@
   "settings.social.blocked-users.restriction.friend-requests": {
     "defaultMessage": "Gửi lời mời kết bạn cho bạn"
   },
-  "settings.social.blocked-users.restriction.hosting": {
-    "defaultMessage": "Mời bạn quản lý máy chủ Modrinth Hosting."
-  },
   "settings.social.blocked-users.restriction.shared-instances": {
     "defaultMessage": "Mời bạn vào các bản cài đặt được chia sẻ"
   },
@@ -6715,9 +6712,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Tắt hết"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Không cài đặt"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Không hiển thị lại cảnh báo này"

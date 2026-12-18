@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "Kopioitu"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopioi tiedot"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Hylkää"
   },
@@ -377,6 +374,9 @@
   "app.download-manager.new-instance": {
     "message": "Uusi instanssi"
   },
+  "app.download-manager.no-tasks": {
+    "message": "Ei tehtävät"
+  },
   "app.download-manager.pause": {
     "message": "Pysäytä asennus"
   },
@@ -515,9 +515,6 @@
   "app.home.jump-back-in.title": {
     "message": "Hyppää sisään"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Näytä instanssi"
-  },
   "app.hosting.update-required.description": {
     "message": "Modrinth -ohjelma tulee päivittää käyttääksesi Modrinth Hosting -palvelua"
   },
@@ -584,17 +581,8 @@
   "app.install.phase.running_loader_processors": {
     "message": "Suoritetaan lataajan käsittelijöitä"
   },
-  "app.instance.action.add-content": {
-    "message": "Lisää sisältöä"
-  },
-  "app.instance.action.copy-path": {
-    "message": "Kopioi tiedostopolku"
-  },
   "app.instance.action.edit": {
     "message": "Muokkaa"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Avaa kansio"
   },
   "app.instance.action.play": {
     "message": "Pelaa"
@@ -752,6 +740,15 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Takaisin instanssiin"
   },
+  "app.instance.server.offline.description": {
+    "message": "Tämä palvelin ei käytömään. Sinä voit edelleen käynnistää Minecraftin, mutta et voi yhdistää palvelimeen."
+  },
+  "app.instance.server.offline.launch-anyway": {
+    "message": "Aloittaa siitä huolimatta"
+  },
+  "app.instance.server.offline.title": {
+    "message": "Palvelin ei käytömään"
+  },
   "app.instance.share.empty.description": {
     "message": "Voit jakaa tämän instanssin kavereidesi kanssa!"
   },
@@ -821,11 +818,17 @@
   "app.instance.shared-instance-wrong-account.sign-in-as-label": {
     "message": "Kirjaudu sisään nimellä"
   },
+  "app.instance.shared-instance-wrong-account.signed-out-header": {
+    "message": "Tarvitset kirjautua Modrinthiin"
+  },
   "app.instance.tab.content": {
     "message": "Sisältö"
   },
   "app.instance.tab.files": {
     "message": "Tiedostot"
+  },
+  "app.instance.tab.logs": {
+    "message": "Lokit"
   },
   "app.instance.tab.share": {
     "message": "Jaa"
@@ -907,6 +910,9 @@
   },
   "app.java-selector.installing": {
     "message": "Asennetaan..."
+  },
+  "app.java-selector.invalid": {
+    "message": "Epäkelpo"
   },
   "app.library.filter.add": {
     "message": "Lisää suodatin"
@@ -1345,9 +1351,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Ei pystytä monistamaan asennettaessa."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Monista asennus"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Luo kopion tästä instanssista sekä kaikista sen maailmoista, asetuksista, modeista yms."

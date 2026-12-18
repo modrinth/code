@@ -27,6 +27,9 @@ const project: Labrinth.Projects.v3.Project = {
 	published: '2026-11-01T00:00:00Z',
 	updated: '2026-11-02T00:00:00Z',
 	status: 'processing',
+	visibility: 'public',
+	in_review: true,
+	review_outcome: 'approved',
 	license: { id: 'MIT', name: 'MIT License' },
 	downloads: 0,
 	followers: 0,
@@ -107,8 +110,7 @@ function fileItemPreview(
 			provide(TECH_REVIEW_DECISIONS_KEY, useTechReviewDecisions(computed(() => [args.file])))
 			return { args }
 		},
-		template: /* html */ `
-			<div class="w-[34rem] max-w-[calc(100vw-2rem)] rounded-xl border border-solid border-surface-5 bg-surface-2 p-1.5" data-file-item-preview>
+		template: /* html */ `<div class="w-[34rem] max-w-[calc(100vw-2rem)] rounded-xl border border-surface-5 bg-surface-2 p-1.5" data-file-item-preview>
 				<FileItem v-bind="args" />
 			</div>
 		`,

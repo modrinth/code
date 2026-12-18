@@ -52,7 +52,7 @@ watch(
 <template>
 	<div
 		v-tooltip="tooltip ?? undefined"
-		class="skin-button group relative flex items-end justify-center overflow-hidden border border-solid transition-[border-color,box-shadow] duration-200"
+		class="skin-button group relative flex items-end justify-center overflow-hidden border transition-[border-color,box-shadow] duration-200"
 		:class="[
 			selected ? 'skin-button--selected' : '',
 			active ? 'skin-button--active' : '',
@@ -84,7 +84,7 @@ watch(
 
 		<span
 			v-if="active && !selected && !$slots['top-buttons']"
-			class="pointer-events-none absolute right-3 top-3 z-20 size-3 rounded-full border-2 border-solid border-surface-3 bg-green"
+			class="pointer-events-none absolute right-3 top-3 z-20 size-3 rounded-full border-2 border-surface-3 bg-green"
 		></span>
 
 		<span
@@ -95,15 +95,15 @@ watch(
 			<CheckIcon class="relative size-4 invert [stroke-width:3]" />
 		</span>
 
-		<div v-if="!imagesLoaded.forward" class="skeleton-loader h-full w-full">
-			<div class="skeleton absolute inset-0 aspect-[5/7]"></div>
-		</div>
+		<Transition leave-active-class="transition-opacity duration-100" leave-to-class="opacity-0">
+			<div v-if="!imagesLoaded.forward" class="skeleton absolute inset-0"></div>
+		</Transition>
 
 		<span
-			v-show="imagesLoaded.forward"
 			:key="`${selected}-${active}`"
 			:class="[
-				'skin-button__image-parent pointer-events-none relative z-0 mb-[1.5px] grid place-items-stretch with-shadow',
+				'skin-button__image-parent pointer-events-none relative z-0 mb-[1.5px] grid place-items-stretch with-shadow transition-opacity duration-100',
+				imagesLoaded.forward ? 'opacity-100' : 'opacity-0',
 			]"
 		>
 			<img
@@ -124,11 +124,7 @@ watch(
 	</div>
 </template>
 
-<style scoped lang="scss">
-.skeleton-loader {
-	aspect-ratio: 31 / 40;
-}
-
+<style scoped>
 .skeleton {
 	background: linear-gradient(145deg, var(--surface-2), var(--surface-3));
 	animation: skeleton-pulse 2700ms ease-in-out infinite;
@@ -167,7 +163,7 @@ watch(
 	z-index: 5;
 	pointer-events: none;
 	content: '';
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(37, 39, 45, 0.2) 100%);
+	background: linear-gradient(180deg, transparent 0%, var(--color-skin-card-shade) 100%);
 }
 
 .skin-button:has(:focus-visible) {

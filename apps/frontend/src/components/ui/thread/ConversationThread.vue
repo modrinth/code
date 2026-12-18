@@ -70,7 +70,11 @@
 				<p class="m-0">
 					<IntlFormatted :message-id="messages.replyModalHelpCenterNote">
 						<template #help-center-link="{ children }">
-							<a class="text-link" href="https://support.modrinth.com" target="_blank">
+							<a
+								class="text-link hover:underline"
+								href="https://support.modrinth.com"
+								target="_blank"
+							>
 								<component :is="() => children" />
 							</a>
 						</template>
@@ -251,7 +255,8 @@
 							</template>
 						</template>
 					</div>
-					<div class="flex flex-wrap items-center gap-2">
+					<div class="ml-auto flex flex-wrap items-center gap-2">
+						<slot name="actions" :is-loading="isLoading" />
 						<template v-if="report">
 							<Button
 								v-if="isStaff(auth.user) && replyBody"
@@ -333,15 +338,6 @@
 														disabled: project.status === 'withheld' || isLoading,
 													},
 													{
-														id: 'set-to-draft-reply',
-														label: formatMessage(messages.actionSetToDraftWithReply),
-														tone: 'orange',
-														hoverFilled: true,
-														action: () =>
-															runBlockingAction('set-to-draft-reply', () => sendReply('draft')),
-														disabled: project.status === 'draft' || isLoading,
-													},
-													{
 														id: 'send-to-review-reply',
 														label: formatMessage(messages.actionSendToReviewWithReply),
 														tone: 'orange',
@@ -362,15 +358,6 @@
 														action: () =>
 															runBlockingAction('withhold', () => setStatus('withheld')),
 														disabled: project.status === 'withheld' || isLoading,
-													},
-													{
-														id: 'set-to-draft',
-														label: formatMessage(messages.actionSetToDraft),
-														tone: 'orange',
-														hoverFilled: true,
-														action: () =>
-															runBlockingAction('set-to-draft', () => setStatus('draft')),
-														disabled: project.status === 'draft' || isLoading,
 													},
 													{
 														id: 'send-to-review',
@@ -407,14 +394,6 @@
 									<template #withhold>
 										<EyeOffIcon aria-hidden="true" />
 										{{ formatMessage(messages.actionWithhold) }}
-									</template>
-									<template #set-to-draft-reply>
-										<FileTextIcon aria-hidden="true" />
-										{{ formatMessage(messages.actionSetToDraftWithReply) }}
-									</template>
-									<template #set-to-draft>
-										<FileTextIcon aria-hidden="true" />
-										{{ formatMessage(messages.actionSetToDraft) }}
 									</template>
 									<template #send-to-review-reply>
 										<ScaleIcon aria-hidden="true" />
@@ -454,12 +433,12 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	CheckCircleIcon,
 	CheckIcon,
 	ExternalIcon,
 	EyeOffIcon,
-	FileTextIcon,
 	ReplyIcon,
 	ScaleIcon,
 	SendIcon,
@@ -653,14 +632,6 @@ const messages = defineMessages({
 	actionWithhold: {
 		id: 'conversation-thread.action.withhold',
 		defaultMessage: 'Withhold',
-	},
-	actionSetToDraftWithReply: {
-		id: 'conversation-thread.action.set-to-draft-with-reply',
-		defaultMessage: 'Set to draft with reply',
-	},
-	actionSetToDraft: {
-		id: 'conversation-thread.action.set-to-draft',
-		defaultMessage: 'Set to draft',
 	},
 	actionSendToReviewWithReply: {
 		id: 'conversation-thread.action.send-to-review-with-reply',
@@ -872,7 +843,8 @@ const replyMutation = useMutation({
 		const assertCurrent = () => {
 			if (props.thread.id !== threadId) throw new Error(formatMessage(messages.changedThread))
 		}
-		if (replyBody.value.trim()) {
+		const reviewReason = replyBody.value.trim() || undefined
+		if (reviewReason) {
 			const reply = {
 				threadId,
 				body: replyBody.value,
@@ -910,7 +882,7 @@ const replyMutation = useMutation({
 				queryKey: ['project', projectId, 'validation'],
 			})
 		assertCurrent()
-		if (status !== null) return (await props.setStatus(status)) !== false
+		if (status !== null) return (await props.setStatus(status, reviewReason)) !== false
 		return true
 	},
 	onError: (error) =>
@@ -964,7 +936,7 @@ async function closeReport(reply) {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(messages.errorClosingReport),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -982,7 +954,7 @@ async function reopenReport() {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(messages.errorReopeningReport),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}

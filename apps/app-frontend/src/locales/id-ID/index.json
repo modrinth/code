@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "Disalin"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Salin perincian"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Abaikan"
   },
@@ -341,9 +338,6 @@
   "app.home.jump-back-in.new-instance": {
     "message": "Instans baru"
   },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Lihat instans"
-  },
   "app.hosting.update-required.title": {
     "message": "Modrinth App membutuhkan pembaruan"
   },
@@ -365,14 +359,8 @@
   "app.install.phase.preparing_java.resolving": {
     "message": "Mempersiapkan Java {version}"
   },
-  "app.instance.action.add-content": {
-    "message": "Tambah konten"
-  },
   "app.instance.action.edit": {
     "message": "Sunting"
-  },
-  "app.instance.action.open-folder": {
-    "message": "Buka folder"
   },
   "app.instance.action.play": {
     "message": "Mainkan"
@@ -481,9 +469,6 @@
   },
   "app.java-selector.path.placeholder": {
     "message": "/jalur/ke/java"
-  },
-  "app.library.context-menu.create-instance": {
-    "message": "Instans baru"
   },
   "app.library.filter.add": {
     "message": "Tambah filter"
@@ -868,9 +853,6 @@
   },
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Tidak dapat menggandakan saat memasang."
-  },
-  "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Gandakan instans"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Membuat salinan dari instans ini, termasuk dunia, konfigurasi, mod, dsb."

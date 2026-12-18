@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "新增外部連結"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "新增一段簡短摘要，介紹你的專案的吸引人之處。"
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "新增摘要"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "同層級的標題不應彼此相鄰。"
   },
@@ -199,6 +205,9 @@
   },
   "nags.link-validation.unverifiable": {
     "defaultMessage": "無法驗證你的「{linkField, select, issues {問題追蹤器} source {原始碼} wiki {Wiki} discord {Discord 邀請} site {網站} store {商店} license {授權條款} description {描述} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {贊助}}」連結。請確認連結目標是否已上線且可存取。"
+  },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "無法驗證你的問題追蹤器連結。請確認連結目標可正常存取，且使用者能夠建立問題。"
   },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "檢查連結是否可用"

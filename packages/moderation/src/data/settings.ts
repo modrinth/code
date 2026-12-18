@@ -29,6 +29,13 @@ const settings = {
 			step: 25,
 			unit: 'ms',
 		}),
+		TechReviewBooleanColor: setting.asColor({
+			type: 'color',
+			id: 'tech-review-boolean-color',
+			title: 'Trace Boolean Color',
+			description: 'Color for Boolean values in technical review traces',
+			default: '',
+		}),
 		TechReviewMode: setting.asToggle({
 			type: 'toggle',
 			id: 'tech-review-mode',
@@ -48,9 +55,9 @@ const settings = {
 		ShowCreatorStatsOnPublicPages: setting.asToggle({
 			type: 'toggle',
 			id: 'show-creator-stats-on-public-pages',
-			title: 'Show creator moderation stats on public pages',
+			title: 'Show user moderation stats on public pages',
 			description:
-				'Show project status counts and account restrictions on project and profile pages for staff.',
+				'Show project status counts and account restrictions on project, profile, organization, and collection pages for staff.',
 			default: false,
 		}),
 		SortDisclosuresByActiveFirst: setting.asToggle({
@@ -283,6 +290,26 @@ const settings = {
 			title: 'Include projects no longer awaiting review',
 			description: 'Allow queue navigation to include projects that are no longer awaiting review.',
 			default: false,
+		}),
+		ShowProjectReviewTimer: setting.asToggle({
+			type: 'toggle',
+			id: 'show-project-review-timer',
+			title: 'Show project review timer',
+			description:
+				'Show a timer in the project review queue bar indicating how long you have been reviewing the current project.',
+			default: false,
+		}),
+		ProjectReviewTimerWarning: setting.asNumber({
+			type: 'number',
+			id: 'project-review-timer-warning',
+			title: 'Project review timer warning',
+			description:
+				'Maximum time in seconds to show the project review timer before it turns red. Set to 0 to disable the warning. At >=50% of the time it will turn orange.',
+			default: 0,
+			min: 0,
+			max: 3600,
+			step: 60,
+			unit: 's',
 		}),
 	},
 } as const

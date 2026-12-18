@@ -1037,12 +1037,6 @@
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "الإرسال للمراجعة مع الرد"
   },
-  "conversation-thread.action.set-to-draft": {
-    "message": "تعيين كمسودة"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "تعيين كمسودة مع الرد"
-  },
   "conversation-thread.action.withhold": {
     "message": "حجب"
   },
@@ -1721,9 +1715,6 @@
   "dashboard.creator-withdraw-modal.withdraw-limit-used": {
     "message": "لقد استنفدت رصيدك <b>{withdrawLimit}</b> حد السحب. يجب عليك تعبئة نموذج ضريبي لسحب مبلغ أكبر."
   },
-  "dashboard.discord-roles.banner.body": {
-    "message": "أنت مؤهل للحصول على {roles}. اربط حساب Discord الخاص بك عبر Modrinth وسنزامنها تلقائيًا."
-  },
   "dashboard.discord-roles.banner.cta": {
     "message": "ربط Discord"
   },
@@ -1897,9 +1888,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "متاح الآن"
-  },
-  "dashboard.revenue.balance": {
-    "message": "الرصيد"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "قد تخضع الإيرادات المقدرة للتغيير حتى يتم توفيرها. "
@@ -2882,12 +2870,6 @@
   "modal.shared-instance.open-in-app.why-use": {
     "message": "لماذا تستخدم Modrinth App"
   },
-  "moderation.exclude-technical-review": {
-    "message": "استثناء TR"
-  },
-  "moderation.moderate": {
-    "message": "الإشراف"
-  },
   "moderation.page.external-projects": {
     "message": "المشاريع الخارجية"
   },
@@ -3478,12 +3460,6 @@
   },
   "project.settings.editing-project": {
     "message": "تحرير مشروع {projectType}"
-  },
-  "project.settings.general.name.title": {
-    "message": "إسم"
-  },
-  "project.settings.general.url.title": {
-    "message": "رابط"
   },
   "project.settings.monetization.title": {
     "message": "تمويل"

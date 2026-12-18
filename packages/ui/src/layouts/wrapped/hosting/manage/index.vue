@@ -125,7 +125,7 @@
 					<div
 						v-for="i in 3"
 						:key="i"
-						class="flex animate-pulse flex-row items-center gap-4 overflow-x-hidden rounded-2xl border-[1px] border-solid border-button-bg bg-bg-raised p-4"
+						class="card-surface flex animate-pulse flex-row items-center gap-4 overflow-x-hidden border-button-bg bg-bg-raised p-4"
 					>
 						<div class="size-16 rounded-xl bg-button-bg"></div>
 						<div class="flex flex-1 flex-col gap-2">
@@ -234,7 +234,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Archon, Labrinth } from '@modrinth/api-client'
+import { type Archon, getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
 import { HammerIcon, LoaderCircleIcon, PlusIcon, SearchIcon } from '@modrinth/assets'
 import {
 	CopyCode,
@@ -663,18 +663,15 @@ const canOpenPurchaseModal = computed(() => {
 })
 
 function handleError(err: unknown) {
-	const error = err as Error & { data?: { description?: string } }
 	addNotification({
 		title: formatMessage(messages.handleErrorTitle),
 		type: 'error',
-		text: error?.message ?? error?.data?.description ?? String(err),
+		text: getApiErrorMessage(err),
 	})
 }
 
 function formatFetchError(error: unknown) {
-	return error instanceof Error && error.message
-		? error.message
-		: formatMessage(messages.unknownError)
+	return getApiErrorMessage(error, formatMessage(messages.unknownError))
 }
 
 function handleSignIn() {

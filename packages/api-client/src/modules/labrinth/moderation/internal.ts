@@ -6,6 +6,31 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 		return 'labrinth_moderation_internal'
 	}
 
+	public async cancelProjectAutoApprove(
+		projectId: string,
+	): Promise<Labrinth.Moderation.Internal.OutcomeSchedule> {
+		return this.client.request<Labrinth.Moderation.Internal.OutcomeSchedule>(
+			`/moderation/project-auto-approve/${projectId}/cancel`,
+			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
+		)
+	}
+
+	public async getAutoApproveQueue(): Promise<Labrinth.Moderation.Internal.OutcomeSchedule[]> {
+		return this.client.request<Labrinth.Moderation.Internal.OutcomeSchedule[]>(
+			'/moderation/project-auto-approve',
+			{ api: 'labrinth', version: 'internal', method: 'GET' },
+		)
+	}
+
+	public async getProjectAutoApprove(
+		projectId: string,
+	): Promise<Labrinth.Moderation.Internal.AutoApprovalDiagnostics> {
+		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalDiagnostics>(
+			`/moderation/project-auto-approve/${projectId}`,
+			{ api: 'labrinth', version: 'internal', method: 'GET' },
+		)
+	}
+
 	public async getProjects(
 		params: Labrinth.Moderation.Internal.ProjectsRequest = {},
 	): Promise<Labrinth.Moderation.Internal.ProjectsResponse> {
@@ -31,6 +56,71 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'GET',
 				params,
+			},
+		)
+	}
+
+	public async queryQueue(
+		body: Labrinth.Moderation.Internal.QueueRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueResponse>('/moderation/queue', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'QUERY',
+			body,
+			signal,
+			timeout: 20 * 1000,
+		})
+	}
+
+	/** Queries the moderation queue for matching project IDs instead of full project cards. */
+	public async queryQueueIds(
+		body: Labrinth.Moderation.Internal.QueueRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>('/moderation/queue', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'QUERY',
+			body: { ...body, only_ids: true },
+			signal,
+			timeout: 20 * 1000,
+		})
+	}
+
+	/** Queries projects whose review outcome changed recently, newest first by default. */
+	public async queryRecentlyChanged(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.RecentlyChangedResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.RecentlyChangedResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body,
+				signal,
+				timeout: 20 * 1000,
+			},
+		)
+	}
+
+	/** Queries recently changed projects for matching project IDs instead of full project cards. */
+	public async queryRecentlyChangedIds(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body: { ...body, only_ids: true },
+				signal,
+				timeout: 20 * 1000,
 			},
 		)
 	}

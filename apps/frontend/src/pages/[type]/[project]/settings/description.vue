@@ -8,7 +8,7 @@
 				<span class="label__description">
 					<IntlFormatted :message-id="messages.intro">
 						<template #rules="{ children }">
-							<NuxtLink class="text-link" target="_blank" to="/legal/rules"
+							<NuxtLink class="text-link hover:underline" target="_blank" to="/legal/rules"
 								><component :is="() => children"
 							/></NuxtLink>
 						</template>

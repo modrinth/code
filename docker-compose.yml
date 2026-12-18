@@ -1,11 +1,10 @@
 name: labrinth
 services:
   postgres_db:
-    # staging/prod Labrinth are currently using this version of Postgres
-    image: postgres:15-alpine
+    image: postgres:19-trixie
     container_name: labrinth-postgres
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
     ports:
       - '127.0.0.1:5432:5432'
     environment:
@@ -19,10 +18,10 @@ services:
       timeout: 5s
       retries: 3
   postgres_minecraft_meta:
-    image: postgres:15-alpine
+    image: postgres:19-trixie
     container_name: labrinth-postgres-minecraft-meta
     volumes:
-      - db-launcher-meta-data:/var/lib/postgresql/data
+      - db-launcher-meta-data:/var/lib/postgresql
     ports:
       - '127.0.0.1:5433:5432'
     environment:
@@ -102,7 +101,7 @@ services:
       timeout: 5s
       retries: 30
   redis:
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis
     restart: on-failure
     ports:
@@ -117,7 +116,7 @@ services:
   redis-cluster-0:
     profiles:
       - clustered-redis
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis-cluster-0
     restart: on-failure
     networks:
@@ -135,6 +134,8 @@ services:
         'nodes.conf',
         '--cluster-node-timeout',
         '5000',
+        '--cluster-bus-port-protected-mode',
+        'no',
         '--appendonly',
         'no',
         '--save',
@@ -150,7 +151,7 @@ services:
   redis-cluster-1:
     profiles:
       - clustered-redis
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis-cluster-1
     restart: on-failure
     networks:
@@ -168,6 +169,8 @@ services:
         'nodes.conf',
         '--cluster-node-timeout',
         '5000',
+        '--cluster-bus-port-protected-mode',
+        'no',
         '--appendonly',
         'no',
         '--save',
@@ -183,7 +186,7 @@ services:
   redis-cluster-2:
     profiles:
       - clustered-redis
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis-cluster-2
     restart: on-failure
     networks:
@@ -201,6 +204,8 @@ services:
         'nodes.conf',
         '--cluster-node-timeout',
         '5000',
+        '--cluster-bus-port-protected-mode',
+        'no',
         '--appendonly',
         'no',
         '--save',
@@ -216,7 +221,7 @@ services:
   redis-cluster-3:
     profiles:
       - clustered-redis
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis-cluster-3
     restart: on-failure
     networks:
@@ -234,6 +239,8 @@ services:
         'nodes.conf',
         '--cluster-node-timeout',
         '5000',
+        '--cluster-bus-port-protected-mode',
+        'no',
         '--appendonly',
         'no',
         '--save',
@@ -249,7 +256,7 @@ services:
   redis-cluster-4:
     profiles:
       - clustered-redis
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis-cluster-4
     restart: on-failure
     networks:
@@ -267,6 +274,8 @@ services:
         'nodes.conf',
         '--cluster-node-timeout',
         '5000',
+        '--cluster-bus-port-protected-mode',
+        'no',
         '--appendonly',
         'no',
         '--save',
@@ -282,7 +291,7 @@ services:
   redis-cluster-5:
     profiles:
       - clustered-redis
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis-cluster-5
     restart: on-failure
     networks:
@@ -300,6 +309,8 @@ services:
         'nodes.conf',
         '--cluster-node-timeout',
         '5000',
+        '--cluster-bus-port-protected-mode',
+        'no',
         '--appendonly',
         'no',
         '--save',
@@ -315,7 +326,7 @@ services:
   redis-cluster-creator:
     profiles:
       - clustered-redis
-    image: redis:alpine
+    image: redis:8.12-alpine
     container_name: labrinth-redis-cluster-creator
     networks:
       - redis-cluster-mesh
@@ -400,6 +411,29 @@ services:
       # Gotenberg must send a message on a webhook to our backend,
       # so it must have access to our local network
       - 'host.docker.internal:host-gateway'
+  temporal:
+    image: temporalio/temporal:1.10.0
+    container_name: labrinth-temporal
+    user: '0:0'
+    command:
+      - server
+      - start-dev
+      - --ip
+      - 0.0.0.0
+      - --ui-port
+      - '8233'
+      - --db-filename
+      - /data/temporal.db
+    ports:
+      - '127.0.0.1:7233:7233'
+      - '127.0.0.1:8233:8233'
+    volumes:
+      - temporal-data:/data
+    healthcheck:
+      test: ['CMD', 'temporal', 'operator', 'cluster', 'health', '--address', '127.0.0.1:7233']
+      interval: 3s
+      timeout: 5s
+      retries: 10
   redpanda:
     image: redpandadata/redpanda:v26.1.10
     container_name: labrinth-redpanda
@@ -464,3 +498,4 @@ volumes:
   redis-data:
   redis-insight-data:
   redpanda-data:
+  temporal-data:

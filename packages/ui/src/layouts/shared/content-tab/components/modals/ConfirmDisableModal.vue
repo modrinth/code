@@ -10,7 +10,11 @@
 		max-width="500px"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="warning" :header="visibleWarning?.admonitionHeader ?? ''">
+			<Admonition
+				class="shadow-none"
+				type="warning"
+				:header="visibleWarning?.admonitionHeader ?? ''"
+			>
 				{{ visibleWarning?.admonitionBody }}
 			</Admonition>
 		</div>

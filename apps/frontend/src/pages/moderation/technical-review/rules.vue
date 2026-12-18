@@ -53,22 +53,18 @@
 			</div>
 
 			<label class="font-semibold text-contrast" for="rule-expression">CEL expression</label>
-			<div
-				class="relative overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-sm"
-			>
+			<div class="relative overflow-hidden rounded-[20px] border border-surface-4 shadow-sm">
 				<component
 					:is="editorComponent"
 					v-if="editorComponent"
 					id="rule-expression"
-					:value="form.rule"
+					:model-value="form.rule"
 					lang="javascript"
-					theme="modrinth"
-					:print-margin="false"
 					:options="RULE_EDITOR_OPTIONS"
 					:style="{ height: '16rem', fontSize: '0.875rem' }"
 					class="ace-modrinth rounded-[20px]"
 					@init="onRuleEditorInit"
-					@update:value="handleRuleInput"
+					@update:model-value="handleRuleInput"
 				/>
 				<div v-else class="flex h-64 items-center justify-center bg-bg-raised">
 					<LoaderCircleIcon class="size-8 animate-spin text-secondary" />
@@ -91,7 +87,7 @@
 				</code>
 			</div>
 			<a
-				class="flex w-fit items-center gap-1 text-sm text-link"
+				class="flex w-fit items-center gap-1 text-sm text-link hover:underline"
 				href="https://cel.dev/reference/api-reference"
 				target="_blank"
 				rel="noopener noreferrer"
@@ -133,7 +129,7 @@
 						<ul class="m-0 mb-3 list-disc pl-5 text-sm text-secondary">
 							<li>
 								<a
-									class="text-link"
+									class="text-link hover:underline"
 									href="https://cel.dev/reference/api-reference#general_string_functions"
 									target="_blank"
 									rel="noopener noreferrer"
@@ -147,7 +143,7 @@
 							</li>
 							<li>
 								<a
-									class="text-link"
+									class="text-link hover:underline"
 									href="https://docs.rs/url/latest/url/struct.Url.html"
 									target="_blank"
 									rel="noopener noreferrer"
@@ -818,12 +814,9 @@ let ruleTestRequestId = 0
 let scanAbortController: AbortController | null = null
 
 onMounted(async () => {
-	const [{ VAceEditor }] = await Promise.all([
-		import('vue3-ace-editor'),
-		import('@modrinth/ui/src/utils/ace-theme'),
-	])
+	const { default: AceEditor } = await import('@modrinth/ui/src/components/base/AceEditor.vue')
 	await import('ace-builds/src-noconflict/ext-language_tools')
-	editorComponent.value = VAceEditor
+	editorComponent.value = AceEditor
 })
 
 const modalTitle = computed(() => (editingRuleId.value === null ? 'Create rule' : 'Edit rule'))

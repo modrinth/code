@@ -43,8 +43,8 @@
 					</div>
 
 					<div
-						class="flex flex-col gap-2.5 rounded-2xl border border-solid border-surface-5 p-4"
-						:class="isApp ? 'bg-surface-3' : 'bg-surface-2'"
+						class="card-surface flex flex-col gap-2.5 border-surface-5 p-4"
+						:class="{ 'bg-surface-2': !isApp, 'shadow-none': isApp }"
 					>
 						<span class="text-lg font-semibold text-contrast">Server Address</span>
 						<Button
@@ -172,7 +172,7 @@
 						>
 							<template #dropdown-footer>
 								<button
-									class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-solid border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
+									class="flex w-full cursor-pointer items-center justify-center gap-1.5 border-0 border-t border-surface-5 bg-transparent py-3 text-center text-sm font-semibold text-secondary transition-colors hover:text-contrast"
 									@mousedown.prevent
 									@click="showAllVersions = !showAllVersions"
 								>

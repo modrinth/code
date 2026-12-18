@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import type { Labrinth } from '@modrinth/api-client'
 import { PlusIcon, XIcon } from '@modrinth/assets'
-import type Stripe from 'stripe'
 import { nextTick, ref, useTemplateRef } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
@@ -19,7 +19,7 @@ const addPaymentMethod = useTemplateRef<InstanceType<typeof AddPaymentMethod>>('
 const props = defineProps<AddPaymentMethodProps>()
 const loading = ref(false)
 
-async function open(paymentMethods: Stripe.PaymentMethod[]) {
+async function open(paymentMethods: Labrinth.Billing.Internal.PaymentMethod[]) {
 	modal.value?.show()
 	await nextTick()
 	await addPaymentMethod.value?.reload(paymentMethods)
@@ -59,11 +59,16 @@ defineExpose({
 				@stop-loading="loading = false"
 			/>
 			<div class="input-group mt-auto pt-4">
-				<Button type="colored" color="brand" :disabled="loading" @click="addPaymentMethod.submit()">
+				<Button
+					type="colored"
+					color="brand"
+					:disabled="loading"
+					@click="addPaymentMethod?.submit()"
+				>
 					<PlusIcon />
 					{{ formatMessage(messages.paymentMethodAdd) }}
 				</Button>
-				<Button @click="modal.hide()">
+				<Button @click="modal?.hide()">
 					<XIcon />
 					{{ formatMessage(commonMessages.cancelButton) }}
 				</Button>

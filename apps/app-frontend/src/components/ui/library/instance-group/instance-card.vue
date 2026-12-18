@@ -53,17 +53,8 @@ const emit = defineEmits<{
 
 const instanceCardElement = ref<InstanceType<typeof InstanceCardView> | null>(null)
 const isPrimaryPointerDown = ref(false)
-const {
-	playing,
-	modLoading,
-	installing,
-	checkProcess,
-	play,
-	stop,
-	seeInstance,
-	openFolder,
-	addContent,
-} = useInstanceActions(() => props.instance)
+const { playing, modLoading, installing, checkProcess, play, stop, seeInstance, openFolder } =
+	useInstanceActions(() => props.instance)
 const installed = computed(() => props.instance.install_stage === 'installed')
 const loadingIndicatorRequested = computed(
 	() => !playing.value && (modLoading.value || installing.value),
@@ -172,8 +163,9 @@ defineExpose({
 	stop,
 	seeInstance,
 	openFolder,
-	addContent,
-	instance: props.instance,
+	get instance() {
+		return props.instance
+	},
 	get playing() {
 		return playing.value
 	},
@@ -252,7 +244,7 @@ defineExpose({
 						type="colored"
 						color="red"
 						:size="compact ? 'md' : 'lg'"
-						@click="(e) => stop(e, 'InstanceCard')"
+						@click="(e) => stop(e)"
 						@mouseenter="checkProcess"
 					>
 						<StopCircleIcon />
@@ -288,7 +280,7 @@ defineExpose({
 						color="brand"
 						:size="compact ? 'md' : 'lg'"
 						class="origin-bottom scale-75 opacity-0 transition-opacity group-hover/card:scale-100 group-hover/card:opacity-100 group-focus-visible/card:scale-100 group-focus-visible/card:opacity-100 group-has-[:focus-visible]/card:scale-100 group-has-[:focus-visible]/card:opacity-100"
-						@click="(e) => play(e, 'InstanceCard')"
+						@click="(e) => play(e)"
 						@mouseenter="checkProcess"
 					>
 						<PlayIcon class="translate-x-px" />

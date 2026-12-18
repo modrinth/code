@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Voeg externe links toe"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Voeg een korte samenvatting toe die een aansprekende inleiding tot uw project biedt."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Voeg een samenvatting toe"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Koppen van hetzelfde niveau kunnen niet naast elkaar worden geplaatst."
   },

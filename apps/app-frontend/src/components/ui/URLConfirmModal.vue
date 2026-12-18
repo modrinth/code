@@ -1,5 +1,5 @@
 <script setup>
-import { Button, injectNotificationManager, ProjectCard } from '@modrinth/ui'
+import { Button, injectNotificationManager, MarkdownBody, ProjectCard } from '@modrinth/ui'
 import { ref } from 'vue'
 
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
@@ -60,14 +60,15 @@ async function install() {
 				:banner="project.featured_gallery ?? undefined"
 				:color="project.color ?? undefined"
 				layout="list"
+				no-shadow
 				class="project-card"
 			/>
 			<div class="button-row">
-				<div class="markdown-body">
+				<MarkdownBody>
 					<p>
 						Installing <code>{{ version.id }}</code> from Modrinth
 					</p>
-				</div>
+				</MarkdownBody>
 				<div class="button-group">
 					<Button type="colored" color="brand" @click="install">Install</Button>
 				</div>
@@ -76,7 +77,7 @@ async function install() {
 	</ModalWrapper>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .modal-body {
 	display: flex;
 	flex-direction: column;
@@ -104,7 +105,7 @@ async function install() {
 	background-color: var(--color-bg);
 	width: 100%;
 
-	:deep(.badge) {
+	& :deep(.badge) {
 		border: 1px solid var(--color-raised-bg);
 		background-color: var(--color-accent-contrast);
 	}

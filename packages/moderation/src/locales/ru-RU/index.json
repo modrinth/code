@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Добавьте внешние ссылки"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Добавьте краткую сводку как интересное введение к проекту."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Добавьте сводку"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Заголовки одного уровня не должны быть рядом."
   },
@@ -199,6 +205,9 @@
   },
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Не удалось проверить ссылку на {linkField, select, issues {трекер проблем} source {исходный код} wiki {вики} discord {Discord} site {сайт} store {магазин} license {лицензию} description {описание} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {поддержку}}. Проверьте её работу и доступность."
+  },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Не удалось подтвердить ссылку на трекер проблем. Проверьте доступность и возможность сообщать о проблемах."
   },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Проверьте доступность ссылки"

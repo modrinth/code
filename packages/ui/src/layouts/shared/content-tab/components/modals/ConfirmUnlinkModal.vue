@@ -7,7 +7,7 @@
 		:on-hide="() => backupCreator?.cancelBackup()"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="warning" :header="admonitionHeader">
+			<Admonition class="shadow-none" type="warning" :header="admonitionHeader">
 				{{ admonitionBody }}
 			</Admonition>
 			<InlineBackupCreator

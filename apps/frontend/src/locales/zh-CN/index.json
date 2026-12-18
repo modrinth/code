@@ -548,14 +548,23 @@
   "app-marketing.download.download-appimage": {
     "message": "下载 AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "下载 AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "下载 beta 版"
   },
   "app-marketing.download.download-deb": {
     "message": "下载 DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "下载 DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "下载 RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "下载 RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "在 Flathub 上获取"
@@ -812,17 +821,23 @@
   "auth.create-account.username.placeholder": {
     "message": "请输入用户名"
   },
+  "auth.oauth.opening.description": {
+    "message": "在 {provider} 完成你的登录"
+  },
+  "auth.oauth.opening.title": {
+    "message": "正在打开 {provider}……"
+  },
   "auth.reauthenticate.2fa.description": {
     "message": "请输入验证器应用生成的 6 位验证码，或使用backup code。"
   },
   "auth.reauthenticate.2fa.label": {
-    "message": "双重身份验证"
+    "message": "双因素验证"
   },
   "auth.reauthenticate.continue-with-passkey": {
     "message": "使用通行密钥登录"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "上次登录使用的是 {method, select, password {密码} passkey {通行密钥} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }。"
+    "message": "你上次使用{method, select, password {密码} passkey {通行密钥} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }登入。"
   },
   "auth.reauthenticate.page-title": {
     "message": "重新身份验证"
@@ -834,7 +849,7 @@
     "message": "使用 {provider} 登录"
   },
   "auth.reauthenticate.title": {
-    "message": "{name} 需要重新进行身份验证。"
+    "message": "以 {name} 登入以继续"
   },
   "auth.reset-password.method-choice.action": {
     "message": "发送密码重置邮件"
@@ -870,7 +885,7 @@
     "message": "重置你的密码"
   },
   "auth.sign-in.2fa.description": {
-    "message": "请输入你从验证器应用获取的 6 位验证码，或输入任意一条备用码。"
+    "message": "请输入你从验证器应用获取的 6 位验证码，或输入任意一条恢复码。"
   },
   "auth.sign-in.2fa.label": {
     "message": "双因素验证"
@@ -883,6 +898,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "使用一个现有账户"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "此登录链接无效或已过期，请重试。"
   },
   "auth.sign-in.continue-with-email": {
     "message": "使用邮箱继续"
@@ -900,7 +918,7 @@
     "message": "最近使用"
   },
   "auth.sign-in.launcher.callback.title": {
-    "message": "Modrinth应用登录回调"
+    "message": "Modrinth 应用登录回调"
   },
   "auth.sign-in.launcher.complete.go-to-website": {
     "message": "前往 Modrinth.com"
@@ -957,7 +975,7 @@
     "message": "创建账户"
   },
   "auth.two-factor.incorrect-code": {
-    "message": "两步验证码不正确。请重试或使用备份代码。"
+    "message": "双因素验证码不正确。请重试或使用恢复码。"
   },
   "auth.verify-email.action.account-settings": {
     "message": "账户设置"
@@ -1032,7 +1050,7 @@
     "message": "此收藏夹为自动生成的，包含你关注的所有项目。"
   },
   "collection.edit": {
-    "message": "编辑集合"
+    "message": "编辑收藏夹"
   },
   "collection.error.not-found": {
     "message": "未找到收藏夹"
@@ -1056,7 +1074,7 @@
     "message": "{ago}更新"
   },
   "collection.name-placeholder": {
-    "message": "输入集合名……"
+    "message": "输入收藏夹名……"
   },
   "collection.return-link.dashboard-collections": {
     "message": "你的收藏夹"
@@ -1111,12 +1129,6 @@
   },
   "conversation-thread.action.send-to-review-with-reply": {
     "message": "送审并回复"
-  },
-  "conversation-thread.action.set-to-draft": {
-    "message": "设为草稿"
-  },
-  "conversation-thread.action.set-to-draft-with-reply": {
-    "message": "设为草稿并回复"
   },
   "conversation-thread.action.withhold": {
     "message": "暂扣"
@@ -1610,6 +1622,12 @@
   "dashboard.creator-withdraw-modal.fee-breakdown-usd-equivalent": {
     "message": "等值美元"
   },
+  "dashboard.creator-withdraw-modal.kyc.blocked-region-body": {
+    "message": "受到合规性限制，我们无法向 {region} 汇款。"
+  },
+  "dashboard.creator-withdraw-modal.kyc.blocked-region-header": {
+    "message": "此区域不支持提款"
+  },
   "dashboard.creator-withdraw-modal.kyc.business-entity": {
     "message": "企业实体"
   },
@@ -1836,7 +1854,7 @@
     "message": "你已用尽<b>{withdrawLimit}</b>的提现额度。若需继续提现，请先完成税务表格填写。"
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "你符合获取 {roles} 的条件。通过 Modrinth 关联你的 Discord 账户，我们将自动同步相关身份组。"
+    "message": "您可以在 Discord 上获得 {roles} {count, plural, one {角色} other {角色}}。将您的 Discord 账户连接至 Modrinth，我们将自动同步 {count, plural, one {角色} other {角色}}。"
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "关联 Discord 账户"
@@ -2011,9 +2029,6 @@
   },
   "dashboard.revenue.available-now": {
     "message": "可用"
-  },
-  "dashboard.revenue.balance": {
-    "message": "余额"
   },
   "dashboard.revenue.estimated-tooltip.msg1": {
     "message": "预计收入在公布前可能会有所调整。"
@@ -2224,6 +2239,9 @@
   },
   "discover.install.error.unsupported-content-type": {
     "message": "此内容类型无法从 Discover 安装到服务器上。"
+  },
+  "discover.install.heading.reset-modpack": {
+    "message": "重置后选择要安装的内容"
   },
   "discover.seo.description": {
     "message": "使用Modrinth即时、准确搜索数千个Minecraft {projectType}，并通过我们的过滤器帮助您快速找到最好的Minecraft {projectType}。"
@@ -2990,6 +3008,9 @@
   "layout.nav.upgrade-to-modrinth-plus": {
     "message": "升级至 Modrinth+"
   },
+  "layout.nav.use-signed-out": {
+    "message": "使用登出的"
+  },
   "layout.publish.email-verification-required.description": {
     "message": "您必须先验证您的电子邮箱才能在 Modrinth 上发布内容。"
   },
@@ -3067,9 +3088,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "没有发现AI生成的文件。"
-  },
-  "moderation.exclude-technical-review": {
-    "message": "排除技术评审"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}。启用以修改按键绑定。"
@@ -3178,9 +3196,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "这些按键绑定超出了你已保存的审核设置中的可用空间。请减少自定义绑定的数量后重试。"
-  },
-  "moderation.moderate": {
-    "message": "审核"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi 规则"
@@ -3665,6 +3680,15 @@
   "organization.projects.none-with-create-prompt": {
     "message": "该组织还没有项目。想要<create-link>创建一个</create-link>吗？"
   },
+  "organization.settings.back-to-organization-page": {
+    "message": "返回组织页面"
+  },
+  "organization.settings.editing-organization": {
+    "message": "编辑组织"
+  },
+  "organization.settings.organization-page": {
+    "message": "组织页面"
+  },
   "project-member-header.error-decline": {
     "message": "拒绝团队邀请时失败"
   },
@@ -3700,6 +3724,9 @@
   },
   "project-moderation-nags.resubmit-for-review-desc": {
     "message": "你的项目已被 Modrinth 工作人员{status, select, rejected {退回} withheld {暂缓} other {{status}}} 。在多数情况下，你可在处理工作人员反馈后重新提交审核。"
+  },
+  "project-moderation-nags.submission-withdrawn": {
+    "message": "您的提交已被撤回。"
   },
   "project-moderation-nags.submit-checklist-tooltip": {
     "message": "你必须完成发布前检查单中必需的步骤！"
@@ -3804,7 +3831,7 @@
     "message": "编辑项目"
   },
   "project.actions.open-in-modview": {
-    "message": "在模块视图中打开"
+    "message": "Modview"
   },
   "project.actions.project-page": {
     "message": "项目页"
@@ -4115,6 +4142,15 @@
   "project.moderation.title": {
     "message": "审核"
   },
+  "project.moderation.withdraw.button": {
+    "message": "从审核中退出"
+  },
+  "project.moderation.withdraw.description": {
+    "message": "如果你的项目尚未准备好，或者你不再想要审查它，你可以从审核队列中撤回它。 当你再次提交你的项目时，你将不会在审核队列中保留你当前的位置。"
+  },
+  "project.moderation.withdraw.title": {
+    "message": "将此项目从审核中退出？"
+  },
   "project.modpack-archive-warning.description": {
     "message": "导入此 .mrpack 可能会出错。"
   },
@@ -4382,53 +4418,11 @@
   "project.settings.disclosures.upload-version-first.heading": {
     "message": "在添加披露前上传版本"
   },
+  "project.settings.editing-generic-project": {
+    "message": "正在编辑项目"
+  },
   "project.settings.editing-project": {
     "message": "编辑 {projectType} 项目"
-  },
-  "project.settings.general.name.description": {
-    "message": "请勿添加前缀、后缀、括号内容或附加说明——仅填写项目实际名称。"
-  },
-  "project.settings.general.name.placeholder.1": {
-    "message": "例：Nether Overhaul 2"
-  },
-  "project.settings.general.name.placeholder.2": {
-    "message": "例：Construction Equipment"
-  },
-  "project.settings.general.name.placeholder.3": {
-    "message": "例：Better than Caving"
-  },
-  "project.settings.general.name.placeholder.4": {
-    "message": "例：Enhanced Portals"
-  },
-  "project.settings.general.name.placeholder.5": {
-    "message": "例：Dangerous Mobs"
-  },
-  "project.settings.general.name.title": {
-    "message": "名称"
-  },
-  "project.settings.general.tagline.description": {
-    "message": "一句话总结你的项目。"
-  },
-  "project.settings.general.tagline.placeholder.1": {
-    "message": "例：Overhauls game progression to revolve around the Nether。"
-  },
-  "project.settings.general.tagline.placeholder.2": {
-    "message": "例：Adds wearable construction gear。"
-  },
-  "project.settings.general.tagline.placeholder.3": {
-    "message": "例：Adds realistic mineshaft-building mechanics。"
-  },
-  "project.settings.general.tagline.placeholder.4": {
-    "message": "例：Improves how Nether portals link to each other。"
-  },
-  "project.settings.general.tagline.placeholder.5": {
-    "message": "例：Adds powerful boss versions of the normal mobs to encounter in the night。"
-  },
-  "project.settings.general.tagline.title": {
-    "message": "概要"
-  },
-  "project.settings.general.url.title": {
-    "message": "URL"
   },
   "project.settings.license.all-rights": {
     "message": "保留所有权利/无许可证"
@@ -5193,7 +5187,7 @@
     "message": "读取用户数据"
   },
   "scopes.userReadEmail.description": {
-    "message": "读取你的邮箱地址"
+    "message": "读取你的电子邮箱地址"
   },
   "scopes.userReadEmail.label": {
     "message": "读取用户邮箱地址"
@@ -5288,11 +5282,23 @@
   "servers.purchase.step.plan.per-month-billing": {
     "message": "/ 月{interval, select, monthly {} other {，按{interval, select, quarterly {季度计费} yearly {年计费} other {{interval}计费}}}}"
   },
+  "servers.sharing-update.notification.description": {
+    "message": "邀请朋友加入由你的服务器所管理的实例。"
+  },
   "servers.sharing-update.notification.dismiss": {
     "message": "忽略"
   },
+  "servers.sharing-update.notification.purchase-description": {
+    "message": "获取服务器并邀请朋友加入由它管理的实例。"
+  },
+  "servers.sharing-update.notification.title": {
+    "message": "与好友共享服务器"
+  },
   "servers.sharing-update.notification.view-update": {
     "message": "查看更新"
+  },
+  "servers.sharing-update.web-description": {
+    "message": "您现在可以直接与朋友共享您的服务器。当他们在 Modrinth 应用程序中接受时，我们将为他们创建一个由您的服务器管理的实例。"
   },
   "settings.account.button.complete-setup": {
     "message": "完成设置"
@@ -5332,6 +5338,12 @@
   },
   "settings.account.email.action.save": {
     "message": "保存电子邮箱"
+  },
+  "settings.account.email.confirmation-sent.text": {
+    "message": "我们已向 {email} 发送了一封确认链接。打开链接后，您的账户邮箱将会更改。"
+  },
+  "settings.account.email.confirmation-sent.title": {
+    "message": "请检查您的收件箱"
   },
   "settings.account.email.field.label": {
     "message": "电子邮箱地址"
@@ -5499,19 +5511,19 @@
     "message": "账户安全"
   },
   "settings.account.security.two-factor.action.remove": {
-    "message": "移除2次验证"
+    "message": "移除双因素验证"
   },
   "settings.account.security.two-factor.action.setup": {
-    "message": "设置2次验证"
+    "message": "设置双因素验证"
   },
   "settings.account.security.two-factor.description": {
     "message": "在登录时为你的账户增加一层额外的安全保障。"
   },
   "settings.account.security.two-factor.modal.remove.header": {
-    "message": "移除2次验证"
+    "message": "移除双因素验证"
   },
   "settings.account.security.two-factor.modal.setup.header": {
-    "message": "设置2次验证"
+    "message": "设置双因素验证"
   },
   "settings.account.security.two-factor.title": {
     "message": "双因素验证"
@@ -5532,7 +5544,7 @@
     "message": "账号状态"
   },
   "settings.account.two-factor.backup.intro": {
-    "message": "下载这些备用码，然后将其保存在安全的地方。如果你无法访问设备，就可以用备用码代替2次验证验证码！请你务必像保护密码一样保护备用码。"
+    "message": "下载这些恢复码，然后将其保存在安全的地方。如果你无法访问验证器设备，就可以使用恢复码代替双因素验证码！请你务必像保护密码一样保护恢复码。"
   },
   "settings.account.two-factor.backup.single-use": {
     "message": "备用码只能使用一次。"
@@ -5690,20 +5702,38 @@
   "settings.authorizations.unofficial-disclosure": {
     "message": "尽管名字如此，这个应用与Modrinth没有任何关联。"
   },
-  "settings.billing.charges.description": {
-    "message": "您过去所有支付给Modrinth账户的款项都将列在这里："
+  "settings.billing.charges.back-to-billing": {
+    "message": "返回账单设置"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Medal 服务器试用"
+  "settings.billing.charges.load-error": {
+    "message": "无法加载您的费用。"
   },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
+  "settings.billing.charges.loading": {
+    "message": "加载费用中……"
   },
-  "settings.billing.charges.product.pyro": {
-    "message": "Modrinth Hostings"
+  "settings.billing.charges.none": {
+    "message": "无费用"
+  },
+  "settings.billing.charges.none.description": {
+    "message": "您所选年份的费用将在这里显示。"
+  },
+  "settings.billing.charges.period.last-month": {
+    "message": "上一个月"
+  },
+  "settings.billing.charges.period.this-month": {
+    "message": "本月"
+  },
+  "settings.billing.charges.retry": {
+    "message": "重试"
   },
   "settings.billing.charges.title": {
-    "message": "过去费用"
+    "message": "费用"
+  },
+  "settings.billing.charges.view-all": {
+    "message": "查看所有费用"
+  },
+  "settings.billing.charges.year.all": {
+    "message": "全年"
   },
   "settings.billing.expires": {
     "message": "有效期至{date}"
@@ -5717,6 +5747,9 @@
   "settings.billing.interval.year": {
     "message": "年"
   },
+  "settings.billing.load-error": {
+    "message": "无法加载一些账单信息。"
+  },
   "settings.billing.midas.benefits.ad-free": {
     "message": "在 modrinth.com 和 Modrinth 应用上无广告浏览"
   },
@@ -5728,9 +5761,6 @@
   },
   "settings.billing.midas.benefits.title": {
     "message": "福利"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "切换为年费支付，每年可节省{amount}！"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "你已取消订阅。"
@@ -5777,9 +5807,6 @@
   "settings.billing.payment_method.action.add": {
     "message": "添加支付方式"
   },
-  "settings.billing.payment_method.action.history": {
-    "message": "查看更改历史记录"
-  },
   "settings.billing.payment_method.action.primary": {
     "message": "设为主要支付方式"
   },
@@ -5806,6 +5833,9 @@
   },
   "settings.billing.pyro.cpu": {
     "message": "{shared} 个共享 CPU（爆发时最多 {bursts} CPU）"
+  },
+  "settings.billing.pyro.inactive": {
+    "message": "非活跃"
   },
   "settings.billing.pyro.linked-server.not-found": {
     "message": "我们未能找到与此订阅关联的服务器。可能存在以下几种情况：若你刚刚购买服务器，此为正常现象，服务器配置可能需要一小时左右；若你已购买一段时间，服务器可能已被停用。如有不符预期的情况，请提供以下信息联系 Modrinth 支持团队："
@@ -5858,6 +5888,9 @@
   "settings.billing.resubscribe": {
     "message": "重新订阅"
   },
+  "settings.billing.retry": {
+    "message": "重试"
+  },
   "settings.billing.since": {
     "message": "开通于 {date}"
   },
@@ -5870,17 +5903,14 @@
   "settings.billing.subscription.title": {
     "message": "订阅"
   },
-  "settings.billing.switch.switching-to-interval": {
-    "message": "即将切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.to-interval": {
-    "message": "切换至{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}"
-  },
-  "settings.billing.switch.tooltip.monthly-additional-per-year": {
-    "message": "每月账单将为你每年额外增加 {amount}"
-  },
   "settings.billing.switches-to-billing-on": {
     "message": "将于{date}切换为{interval, select, monthly{按月计费} yearly{按年计费} other{{interval}}}计费周期"
+  },
+  "settings.billing.upcoming-charges.none": {
+    "message": "你没有即将扣款的费用。"
+  },
+  "settings.billing.upcoming-charges.title": {
+    "message": "即将扣款的费用"
   },
   "settings.billing.update-method": {
     "message": "更新付款方式"
@@ -6059,6 +6089,15 @@
   "thread-issues.addressed-progress-tooltip": {
     "message": "此问题涉及的 {completed, number}/{total, number} 个部分已处理"
   },
+  "thread-issues.change-facet-first": {
+    "message": "在将其标记为已处理之前，请先进行所要求的更改。"
+  },
+  "thread-issues.facet.acknowledge-checkbox": {
+    "message": "确认此情求"
+  },
+  "thread-issues.facet.acknowledge-reply": {
+    "message": "在回复中解释你的更改"
+  },
   "thread-issues.facet.version.changelog": {
     "message": "更改版本更新日志"
   },
@@ -6077,11 +6116,68 @@
   "thread-issues.facet.version.remove": {
     "message": "移除此版本"
   },
+  "thread-issues.facet.version.remove-files": {
+    "message": "请求删除附加的文件"
+  },
+  "thread-issues.hide-addressed": {
+    "message": "隐藏地址"
+  },
+  "thread-issues.hide-issue": {
+    "message": "隐藏议题"
+  },
+  "thread-issues.hide-resolved": {
+    "message": "隐藏已解决的"
+  },
+  "thread-issues.mark-addressed": {
+    "message": "标记为地址"
+  },
+  "thread-issues.mark-addressed-progress": {
+    "message": "标记为地址 {completed,number}/{total,number}"
+  },
+  "thread-issues.mark-resolved": {
+    "message": "标记为已解决"
+  },
+  "thread-issues.mark-unresolved": {
+    "message": "标记为未解决"
+  },
+  "thread-issues.more-actions": {
+    "message": "需要更多操作"
+  },
+  "thread-issues.options": {
+    "message": "议题选项"
+  },
+  "thread-issues.reply-to-address": {
+    "message": "回复至地址"
+  },
+  "thread-issues.resolve-failed": {
+    "message": "无法将议题标记为已解决"
+  },
+  "thread-issues.resolved": {
+    "message": "已解决"
+  },
+  "thread-issues.show-addressed": {
+    "message": "显示地址"
+  },
+  "thread-issues.show-issue": {
+    "message": "显示议题"
+  },
+  "thread-issues.show-resolved": {
+    "message": "显示已解决"
+  },
   "thread-issues.target.edit-name": {
     "message": "编辑名称"
   },
+  "thread-issues.target.edit-summary": {
+    "message": "编辑简介"
+  },
   "thread-issues.target.edit-url": {
     "message": "编辑URL"
+  },
+  "thread-issues.unresolve-failed": {
+    "message": "无法将议题标记为已解决"
+  },
+  "thread.issue-history.flagged": {
+    "message": "标记 {count,plural,one{#议题}other{#个议题}}"
   },
   "thread.issue-history.private-note": {
     "message": "仅对管理员可见"
@@ -6091,6 +6187,12 @@
   },
   "thread.message.delete": {
     "message": "删除"
+  },
+  "thread.message.deleted-message": {
+    "message": "发布了一条已被删除的消息。"
+  },
+  "thread.message.legacy-project-message": {
+    "message": "该项目在审核讨论帖机制出现之前就已发布在 Modrinth 上，因此可能缺失审核记录。"
   },
   "thread.message.moderator": {
     "message": "管理员"
@@ -6113,14 +6215,59 @@
   "thread.message.project-owner": {
     "message": "项目所有者"
   },
+  "thread.message.reporter": {
+    "message": "报告者"
+  },
+  "thread.message.reverted-to-draft": {
+    "message": "将此项目恢复到 <status>。</status>"
+  },
+  "thread.message.review": {
+    "message": "审核了该项目并设置状态为<status>状态</status>。"
+  },
+  "thread.message.review-with-issues": {
+    "message": "审核了该项目并设置状态为<status>状态</status> 与 {count, plural, one {# 一个问题} other {# 个问题}}。"
+  },
   "thread.message.sent-image": {
     "message": "发送了一张图片"
   },
   "thread.message.sent-message": {
     "message": "发送了一条消息"
   },
+  "thread.message.status-changed": {
+    "message": "将项目状态由<old-status>状态</old-status>切换至<status>。</status>"
+  },
+  "thread.message.submitted-for-review": {
+    "message": "已提交项目审查。"
+  },
   "thread.message.system": {
     "message": "Modrinth"
+  },
+  "thread.message.tech-review-completed": {
+    "message": "完成了技术审核并标记项目为<status>。</status>"
+  },
+  "thread.message.tech-review-entered": {
+    "message": "该项目已进入技术审核队列。"
+  },
+  "thread.message.tech-review-exit-file-deleted": {
+    "message": "该项目已离开技术审查队列，因为所有待审查文件均已被用户删除。"
+  },
+  "thread.message.tech-review-exited": {
+    "message": "该项目已离开技术审查队列，因为所有待处理的痕迹均已解决。"
+  },
+  "thread.message.tech-review-failed": {
+    "message": "已完成技术审查，并将项目标记为不通过，共审查了 {safe} 项安全问题与 {unsafe,plural,other {# 项不安全问题}}。"
+  },
+  "thread.message.tech-review-passed": {
+    "message": "完成了技术审核并将项目标记为通过，并已通过{safe, plural, one {# 一个安全问题} other {# 个安全问题}}。"
+  },
+  "thread.message.thread-closed": {
+    "message": "关闭了对话消息。"
+  },
+  "thread.message.thread-reopened": {
+    "message": "重新打开了对话消息。"
+  },
+  "thread.message.withdrew-from-review": {
+    "message": "该项目已经撤销。"
   },
   "ui.latest-news-row.latest-news": {
     "message": "Modrinth 的最新消息"
@@ -6172,6 +6319,9 @@
   },
   "version.download.download-dependency": {
     "message": "选择要下载的版本"
+  },
+  "version.download.more-options": {
+    "message": "更多下载选项"
   },
   "version.download.no-primary-file": {
     "message": "错误：找不到主文件"

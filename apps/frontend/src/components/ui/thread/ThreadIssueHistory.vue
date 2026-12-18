@@ -68,7 +68,7 @@ import {
 
 import ProjectIssueCard from '../project-issue-card/index.vue'
 import ThreadRoleBadge from './ThreadRoleBadge.vue'
-import type { ThreadIssueHistoryEntry } from './timeline'
+import type { ThreadIssueHistoryEntry } from './timeline-utils'
 
 defineProps<{
 	entry: ThreadIssueHistoryEntry

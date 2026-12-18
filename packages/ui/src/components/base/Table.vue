@@ -1,9 +1,6 @@
 <template>
-	<div class="overflow-hidden rounded-2xl border border-solid border-surface-4">
-		<div
-			v-if="hasHeaderSlot"
-			class="border-solid border-0 border-b border-surface-4 bg-surface-3 p-4"
-		>
+	<div class="card-surface bg-transparent overflow-hidden">
+		<div v-if="hasHeaderSlot" class="border-0 border-b border-surface-4 bg-surface-3 p-4">
 			<slot name="header" />
 		</div>
 		<div class="overflow-x-auto overflow-y-hidden">
@@ -48,7 +45,13 @@
 									class="inline-flex min-w-0 max-w-full items-center gap-1 font-semibold"
 									:class="`${sortColumn === column.key ? 'text-contrast -mr-1' : ''}`"
 								>
-									<span class="min-w-0 truncate">{{ column.label ?? '' }}</span>
+									<span
+										v-tooltip="headerTooltips[column.key]"
+										class="min-w-0 truncate"
+										@mouseenter="measureHeader(column.key, column.label, $event)"
+									>
+										{{ column.label ?? '' }}
+									</span>
 									<template v-if="column.enableSorting">
 										<ChevronUpIcon
 											v-if="sortColumn === column.key && sortDirection === 'asc'"
@@ -70,7 +73,7 @@
 					tag="tbody"
 				>
 					<tr v-if="data.length === 0" key="empty" class="bg-surface-2">
-						<td :colspan="columnSpan" class="border-solid border-0 border-t border-surface-4 p-0">
+						<td :colspan="columnSpan" class="border-0 border-t border-surface-4 p-0">
 							<slot name="empty-state">
 								<div class="text-secondary flex h-64 items-center justify-center">
 									No data available.
@@ -89,7 +92,7 @@
 							>
 								<td
 									v-if="showSelection"
-									class="w-12 border-solid border-0 border-t border-surface-4 focus:outline-none"
+									class="w-12 border-0 border-t border-surface-4 focus:outline-none"
 								>
 									<Checkbox
 										:model-value="isSelected(row)"
@@ -102,7 +105,7 @@
 								<td
 									v-for="column in columns"
 									:key="column.key"
-									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-solid border-0 border-t border-surface-4"
+									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-0 border-t border-surface-4"
 									:class="[`text-${column.align ?? 'left'}`, column.cellClass]"
 								>
 									<slot
@@ -130,7 +133,7 @@
 				</TransitionGroup>
 				<tbody v-else :ref="setListContainer">
 					<tr v-if="data.length === 0" class="bg-surface-2">
-						<td :colspan="columnSpan" class="border-solid border-0 border-t border-surface-4 p-0">
+						<td :colspan="columnSpan" class="border-0 border-t border-surface-4 p-0">
 							<slot name="empty-state">
 								<div class="text-secondary flex h-64 items-center justify-center">
 									No data available.
@@ -156,7 +159,7 @@
 							>
 								<td
 									v-if="showSelection"
-									class="w-12 border-solid border-0 border-t border-surface-4 focus:outline-none"
+									class="w-12 border-0 border-t border-surface-4 focus:outline-none"
 								>
 									<Checkbox
 										:model-value="isSelected(row)"
@@ -169,7 +172,7 @@
 								<td
 									v-for="column in columns"
 									:key="column.key"
-									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-solid border-0 border-t border-surface-4"
+									class="text-secondary h-14 overflow-hidden first:pl-4 last:pr-4 border-0 border-t border-surface-4"
 									:class="[`text-${column.align ?? 'left'}`, column.cellClass]"
 								>
 									<slot
@@ -216,6 +219,7 @@ import { ChevronDownIcon, ChevronUpIcon } from '@modrinth/assets'
 import { computed, ref, toRef, useSlots } from 'vue'
 
 import { useVirtualScroll } from '../../composables/virtual-scroll'
+import { truncatedTooltip } from '../../utils/truncate'
 import Checkbox from './Checkbox.vue'
 
 export type TableColumnAlign = 'left' | 'center' | 'right'
@@ -277,6 +281,11 @@ const selectedIds = defineModel<unknown[]>('selectedIds', { default: () => [] })
 const sortColumn = defineModel<string | undefined>('sortColumn')
 const sortDirection = defineModel<SortDirection>('sortDirection', { default: 'asc' })
 const slots = useSlots()
+/** Full header labels, shown only for headers that are cut off. */
+const headerTooltips = ref<Record<string, string | undefined>>({})
+function measureHeader(key: string, label: string | undefined, event: MouseEvent) {
+	headerTooltips.value[key] = truncatedTooltip(event.currentTarget as HTMLElement, label ?? '')
+}
 const selectionAnchorId = ref<unknown>()
 const hasHeaderSlot = computed(() => Boolean(slots.header))
 const hasRowBelowSlot = computed(() => Boolean(slots['row-below']))

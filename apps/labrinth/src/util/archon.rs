@@ -4,6 +4,7 @@ use uuid::Uuid;
 
 use crate::env::ENV;
 use crate::routes::ApiError;
+use crate::util::http::HTTP_CLIENT;
 
 const X_MASTER_KEY: HeaderName = HeaderName::from_static("x-master-key");
 
@@ -41,12 +42,10 @@ impl ArchonClient {
     /// Builds an Archon client from environment variables. Returns `None` if the
     /// required environment variables are not set.
     pub fn from_env() -> Result<Self, ApiError> {
-        let client = reqwest::Client::new();
-
         let base_url = ENV.ARCHON_URL.trim_end_matches('/').to_owned();
 
         Ok(Self {
-            client,
+            client: HTTP_CLIENT.clone(),
             base_url,
             pyro_api_key: ENV.PYRO_API_KEY.clone(),
         })

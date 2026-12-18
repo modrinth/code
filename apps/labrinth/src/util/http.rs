@@ -1,31 +1,54 @@
-use std::sync::LazyLock;
+use std::{future::Future, sync::LazyLock};
 
-use derive_more::Deref;
+use anyhow::{Result, anyhow};
+use reqwest::Response;
 
-pub static HTTP_CLIENT: LazyLock<HttpClient> = LazyLock::new(HttpClient::new);
-
-#[derive(Debug, Clone, Deref)]
-pub struct HttpClient(reqwest::Client);
-
-impl HttpClient {
-    pub fn new() -> Self {
-        let client = reqwest::Client::builder()
-            .default_headers(reqwest::header::HeaderMap::from_iter([(
-                reqwest::header::USER_AGENT,
-                reqwest::header::HeaderValue::from_static(concat!(
-                    "Labrinth/",
-                    env!("COMPILATION_DATE")
-                )),
-            )]))
-            .timeout(std::time::Duration::from_secs(30))
-            .build()
-            .unwrap();
-        Self(client)
-    }
+fn client_builder() -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .default_headers(reqwest::header::HeaderMap::from_iter([(
+            reqwest::header::USER_AGENT,
+            reqwest::header::HeaderValue::from_static(concat!(
+                "Modrinth/Labrinth/",
+                env!("COMPILATION_DATE"),
+                " (support@modrinth.com)"
+            )),
+        )]))
+        .timeout(std::time::Duration::from_secs(30))
 }
 
-impl Default for HttpClient {
-    fn default() -> Self {
-        Self::new()
+pub static HTTP_CLIENT: LazyLock<reqwest::Client> =
+    LazyLock::new(|| client_builder().build().unwrap());
+
+/// Same as [`HTTP_CLIENT`] but never follows redirects, for requests whose
+/// body and authorization must only ever reach the configured endpoint.
+pub static AI_HTTP_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+    client_builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap()
+});
+
+pub trait ResponseExt: Sized {
+    /// Turns an error status into an error which includes the response body.
+    fn error_for_status_ext(self) -> impl Future<Output = Result<Self>> + Send;
+}
+
+impl ResponseExt for Response {
+    async fn error_for_status_ext(self) -> Result<Self> {
+        let status = self.status();
+        if !status.is_client_error() && !status.is_server_error() {
+            return Ok(self);
+        }
+
+        let status_error = self.error_for_status_ref().err();
+        let body = self
+            .text()
+            .await
+            .unwrap_or_else(|_| "(non-UTF-8 response body)".to_owned());
+        let message = format!("http status {status}: {body}");
+        match status_error {
+            Some(error) => Err(anyhow::Error::new(error).context(message)),
+            None => Err(anyhow!(message)),
+        }
     }
 }

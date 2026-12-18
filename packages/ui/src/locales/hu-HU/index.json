@@ -8,6 +8,24 @@
   "app.appearance-settings.native-decorations.title": {
     "defaultMessage": "Rendszerablakkeret"
   },
+  "app.instance.admonitions.shared-instance.changes-header": {
+    "defaultMessage": "A változtatásaid még nem lettek megosztva"
+  },
+  "app.instance.admonitions.shared-instance.publish-button": {
+    "defaultMessage": "Frissítés közzététele"
+  },
+  "app.instance.admonitions.shared-instance.publishing-button": {
+    "defaultMessage": "Közzététel..."
+  },
+  "app.instance.admonitions.shared-instance.reviewing-button": {
+    "defaultMessage": "Áttekintés..."
+  },
+  "app.instance.share.members.empty": {
+    "defaultMessage": "Még senki sem csatlakozott"
+  },
+  "app.instance.share.members.no-filter-results": {
+    "defaultMessage": "Nem található a keresésnek megfelelő felhasználó"
+  },
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Nem sikerült betölteni a szerverbeállításokat"
   },
@@ -164,6 +182,9 @@
   "button.close": {
     "defaultMessage": "Bezárás"
   },
+  "button.confirm": {
+    "defaultMessage": "Megerősítés"
+  },
   "button.continue": {
     "defaultMessage": "Tovább"
   },
@@ -253,6 +274,9 @@
   },
   "button.refresh": {
     "defaultMessage": "Újratöltés"
+  },
+  "button.reinstall-modpack": {
+    "defaultMessage": "modpack"
   },
   "button.remove": {
     "defaultMessage": "Eltávolítás"
@@ -380,8 +404,14 @@
   "content-type.item.lowercase": {
     "defaultMessage": "elem"
   },
+  "content.card.external-file": {
+    "defaultMessage": "Külső fájl"
+  },
   "content.card.frozen": {
     "defaultMessage": "Ez a projekt a jelenlegi verziójára van zárolva a kiolvasztásig."
+  },
+  "content.card.override-file": {
+    "defaultMessage": "Fájl felülírása"
   },
   "content.card.select-project": {
     "defaultMessage": "{project} kiválasztása"
@@ -391,6 +421,9 @@
   },
   "content.card.synced": {
     "defaultMessage": "Példányok között szinkronizálva"
+  },
+  "content.card.uploaded-file": {
+    "defaultMessage": "Fájl feltöltve"
   },
   "content.confirm-bulk-update.admonition-body": {
     "defaultMessage": "Biztosan frissíteni szeretnél {count} projektet a legújabb kompatibilis verziójára? Javasoljuk, hogy a tartalmakat egyenként frissítsd."
@@ -418,6 +451,45 @@
   },
   "content.confirm-disable.header": {
     "defaultMessage": "{itemType} kikapcsolása"
+  },
+  "content.confirm-environment.admonition-title": {
+    "defaultMessage": "Lehet, hogy a tartalom nem kompatibilis"
+  },
+  "content.confirm-environment.disable-player-body": {
+    "defaultMessage": "A {project} kötelező a játékosok kliensein. A letiltása megakadályozhatja, hogy a játékosok megfelelően használják ezt a tartalmat."
+  },
+  "content.confirm-environment.disable-player-title": {
+    "defaultMessage": "Letiltja a játékosok számára?"
+  },
+  "content.confirm-environment.disable-server-body": {
+    "defaultMessage": "A(z) {project} szükséges a szerveren. A letiltása megakadályozhatja a szerver megfelelő működését."
+  },
+  "content.confirm-environment.disable-server-title": {
+    "defaultMessage": "Kikapcsolod a szerveren?"
+  },
+  "content.confirm-environment.distant-horizons-server-body": {
+    "defaultMessage": "A Distant Horizons jelentősen megnövelheti a szerver CPU-használatát és teljesítményproblémákat okozhat. Javasoljuk, hogy csak a játékos oldalán hagyd engedélyezve."
+  },
+  "content.confirm-environment.performance-admonition-title": {
+    "defaultMessage": "Teljesítményfigyelmeztetés"
+  },
+  "content.confirm-environment.player-body": {
+    "defaultMessage": "A {project} nem a játékosok kliensein való futtatásra készült. Engedélyezése hibákat okozhat, vagy megakadályozhatja a játék elindulását."
+  },
+  "content.confirm-environment.player-title": {
+    "defaultMessage": "Engedélyezi a játékosok számára?"
+  },
+  "content.confirm-environment.required-admonition-title": {
+    "defaultMessage": "Ez a tartalom kötelező"
+  },
+  "content.confirm-environment.server-body": {
+    "defaultMessage": "A {project} nem szervereken való futtatásra készült. Engedélyezése hibákat okozhat, vagy megakadályozhatja a szerver elindulását."
+  },
+  "content.confirm-environment.server-title": {
+    "defaultMessage": "Engedélyezed a szerveren?"
+  },
+  "content.confirm-environment.singleplayer-body": {
+    "defaultMessage": "A(z) {project} egyjátékos módra készült. A szerveren történő engedélyezése hibákat okozhat, vagy megakadályozhatja a szerver elindulását."
   },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {A verzió visszaváltása} other {A frissítés}} kompatibilitási problémákat okozhat. A modcsomaghoz hozzáadott modok vagy tartalmak megmaradnak, de előfordulhat, hogy nem lesznek kompatibilisek az új verzióval."
@@ -488,6 +560,12 @@
   "content.diff-modal.added-count": {
     "defaultMessage": "{count} hozzáadva"
   },
+  "content.diff-modal.config-file-count": {
+    "defaultMessage": "{count, plural, one {# konfigfájl hozzáadása} other {# konfigfájl hozzáadása}}"
+  },
+  "content.diff-modal.config-files-updated": {
+    "defaultMessage": "Konfigurációs fájlok"
+  },
   "content.diff-modal.diff-type.added": {
     "defaultMessage": "Hozzáadva: (függőség)"
   },
@@ -520,6 +598,9 @@
   },
   "content.diff-modal.install-anyway": {
     "defaultMessage": "Telepítés mindenképp"
+  },
+  "content.diff-modal.instance-folder": {
+    "defaultMessage": "Példánymappa"
   },
   "content.diff-modal.loader-updated": {
     "defaultMessage": "Betöltő"
@@ -3864,7 +3945,7 @@
     "defaultMessage": "Áruház oldal megtekintése"
   },
   "project.about.links.title": {
-    "defaultMessage": "Linkek"
+    "defaultMessage": "Hivatkozások"
   },
   "project.about.links.wiki": {
     "defaultMessage": "Wiki megtekintése"
@@ -4431,7 +4512,7 @@
     "defaultMessage": "Licenc"
   },
   "project.settings.links.title": {
-    "defaultMessage": "Linkek"
+    "defaultMessage": "Hivatkozások"
   },
   "project.settings.members.title": {
     "defaultMessage": "Tagok"
@@ -6536,9 +6617,6 @@
   "settings.social.blocked-users.restriction.friend-requests": {
     "defaultMessage": "Barátkérelmeket küldeni neked"
   },
-  "settings.social.blocked-users.restriction.hosting": {
-    "defaultMessage": "Meghívni téged, hogy kezelj egy Modrinth Hosting szervert."
-  },
   "settings.social.blocked-users.restriction.shared-instances": {
     "defaultMessage": "Meghívni téged megosztott példányokba"
   },
@@ -7270,9 +7348,6 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Összes elvetése"
-  },
-  "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "Ne telepítsd"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Ne mutasd ezt a figyelmeztetést mégegyszer"

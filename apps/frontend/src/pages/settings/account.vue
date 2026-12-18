@@ -15,7 +15,7 @@
 			:header="`${auth.user.email ? formatMessage(messages.changeEmailHeaderChange) : formatMessage(messages.changeEmailHeaderAdd)}`"
 		>
 			<div class="flex flex-col gap-6">
-				<Admonition type="info">
+				<Admonition class="shadow-none" type="info">
 					{{ formatMessage(messages.emailNotPublicNotice) }}
 				</Admonition>
 				<div class="flex flex-col gap-2.5">
@@ -118,7 +118,7 @@
 						/>
 						<div
 							v-if="newPassword !== confirmNewPassword && confirmNewPassword.length > 0"
-							class="known-errors"
+							class="min-h-0 text-red"
 						>
 							{{ formatMessage(messages.passwordsDoNotMatchError) }}
 						</div>
@@ -179,7 +179,7 @@
 						<label
 							id="remove-two-factor-label"
 							for="two-factor-code"
-							class="text-md font-semibold text-contrast"
+							class="text-md text-center font-semibold text-contrast"
 						>
 							{{ formatMessage(messages.twoFactorEnterCodeLabel) }}
 						</label>
@@ -187,6 +187,7 @@
 							id="two-factor-code"
 							ref="removeTwoFactorCodeInput"
 							v-model="twoFactorCode"
+							class="mx-auto"
 							allow-backup-code
 							:error="twoFactorIncorrect"
 							:readonly="twoFactorSubmitting"
@@ -199,14 +200,14 @@
 							@update:model-value="twoFactorIncorrect = false"
 							@keydown.enter.prevent="removeTwoFactor()"
 						/>
-						<span id="remove-two-factor-description" class="label__description">{{
-							formatMessage(messages.twoFactorEnterCodeDescription)
-						}}</span>
+						<span id="remove-two-factor-description" class="label__description text-center">
+							{{ formatMessage(messages.twoFactorEnterCodeDescription) }}
+						</span>
 						<p
 							v-if="twoFactorIncorrect"
 							id="remove-two-factor-error"
 							role="alert"
-							class="known-errors m-0"
+							class="m-0 min-h-0 text-center text-red"
 						>
 							{{ formatMessage(messages.twoFactorIncorrectError) }}
 						</p>
@@ -294,7 +295,7 @@
 								v-if="twoFactorIncorrect"
 								id="verify-two-factor-error"
 								role="alert"
-								class="known-errors m-0"
+								class="m-0 min-h-0 text-red"
 							>
 								{{ formatMessage(messages.twoFactorIncorrectError) }}
 							</p>
@@ -349,7 +350,12 @@
 			:header="formatMessage(messages.manageProvidersModalHeader)"
 		>
 			<div class="flex flex-col gap-4">
-				<Table :columns="manageProvidersColumns" :data="authProviders" row-key="id">
+				<Table
+					class="shadow-none"
+					:columns="manageProvidersColumns"
+					:data="authProviders"
+					row-key="id"
+				>
 					<template #cell-provider="{ row }">
 						<span class="inline-flex items-center gap-1.5">
 							<component :is="row.icon" class="size-5" />
@@ -416,7 +422,7 @@
 					}}</span>
 				</label>
 				<div>
-					<Button @click="$refs.changeEmailModal.show()">
+					<Button @click="openChangeEmail">
 						<template v-if="auth.user.email">
 							<EditIcon />
 							{{ formatMessage(messages.changeEmailButton) }}
@@ -443,17 +449,7 @@
 					</span>
 				</label>
 				<div>
-					<Button
-						@click="
-							() => {
-								oldPassword = ''
-								newPassword = ''
-								confirmNewPassword = ''
-								removePasswordMode = false
-								$refs.managePasswordModal.show()
-							}
-						"
-					>
+					<Button @click="openPasswordModal">
 						<KeyIcon />
 						<template v-if="auth.user.has_password">{{
 							formatMessage(messages.changePasswordButton)
@@ -488,7 +484,7 @@
 					}}</span>
 				</label>
 				<div>
-					<Button @click="$refs.manageProvidersModal.show()">
+					<Button @click="openManageProviders">
 						<SettingsIcon /> {{ formatMessage(messages.manageProvidersButton) }}
 					</Button>
 				</div>
@@ -516,7 +512,7 @@
 		<section id="delete-account" class="universal-card">
 			<h2>{{ formatMessage(messages.deleteAccountSectionTitle) }}</h2>
 			<p>{{ formatMessage(messages.deleteAccountSectionDescription) }}</p>
-			<Button type="colored" color="red" native-type="button" @click="$refs.modal_confirm.show()">
+			<Button type="colored" color="red" native-type="button" @click="openDeleteAccount">
 				<TrashIcon />
 				{{ formatMessage(messages.deleteAccountButton) }}
 			</Button>
@@ -525,6 +521,7 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	CheckIcon,
 	DownloadIcon,
@@ -569,7 +566,12 @@ import TwoFactorAuthCodeInput from '~/components/ui/auth/TwoFactorAuthCodeInput.
 import { forgetStoredAccount, isSessionYoung } from '~/composables/accounts.ts'
 import { getAuthUrl, removeAuthProvider } from '~/composables/auth.ts'
 import { useAuthCookie } from '~/composables/auth-cookie.ts'
-import { isReauthCancelled, requestReauth, runPrivileged } from '~/composables/reauth.ts'
+import {
+	ensurePrivileged,
+	isReauthCancelled,
+	requestReauth,
+	runPrivileged,
+} from '~/composables/reauth.ts'
 
 definePageMeta({
 	middleware: 'auth',
@@ -635,6 +637,15 @@ const messages = defineMessages({
 	emailAddressPlaceholder: {
 		id: 'settings.account.email.field.placeholder',
 		defaultMessage: 'Enter your email address...',
+	},
+	emailConfirmationSentTitle: {
+		id: 'settings.account.email.confirmation-sent.title',
+		defaultMessage: 'Check your inbox',
+	},
+	emailConfirmationSentText: {
+		id: 'settings.account.email.confirmation-sent.text',
+		defaultMessage:
+			'We sent a confirmation link to {email}. Your account email will change once you open it.',
 	},
 	saveEmailButton: {
 		id: 'settings.account.email.action.save',
@@ -881,7 +892,25 @@ const messages = defineMessages({
 })
 
 const changeEmailModal = ref()
+const manageProvidersModal = ref()
+const modal_confirm = ref()
 const email = ref(auth.value.user.email)
+
+async function openChangeEmail() {
+	if (!(await ensurePrivileged())) return
+	changeEmailModal.value.show()
+}
+
+async function openManageProviders() {
+	if (!(await ensurePrivileged())) return
+	manageProvidersModal.value.show()
+}
+
+async function openDeleteAccount() {
+	if (!(await ensurePrivileged())) return
+	modal_confirm.value.show()
+}
+
 async function saveEmail() {
 	if (!email.value) {
 		return
@@ -896,14 +925,18 @@ async function saveEmail() {
 					email: email.value,
 				},
 			})
-		}, Boolean(auth.value.user.email))
+		})
 		changeEmailModal.value.hide()
-		await useAuth(auth.value.token)
+		addNotification({
+			title: formatMessage(messages.emailConfirmationSentTitle),
+			text: formatMessage(messages.emailConfirmationSentText, { email: email.value }),
+			type: 'success',
+		})
 	} catch (err) {
 		if (!isReauthCancelled(err)) {
 			addNotification({
 				title: formatMessage(commonMessages.errorNotificationTitle),
-				text: err.data ? err.data.description : err,
+				text: getApiErrorMessage(err),
 				type: 'error',
 			})
 		}
@@ -942,6 +975,16 @@ const removePasswordMode = ref(false)
 const oldPassword = ref('')
 const newPassword = ref('')
 const confirmNewPassword = ref('')
+
+async function openPasswordModal() {
+	if (!(await ensurePrivileged())) return
+	oldPassword.value = ''
+	newPassword.value = ''
+	confirmNewPassword.value = ''
+	removePasswordMode.value = false
+	managePasswordModal.value.show()
+}
+
 async function savePassword() {
 	if (newPassword.value !== confirmNewPassword.value) {
 		return
@@ -964,7 +1007,7 @@ async function savePassword() {
 		if (!isReauthCancelled(err)) {
 			addNotification({
 				title: formatMessage(commonMessages.errorNotificationTitle),
-				text: err.data ? err.data.description : err,
+				text: getApiErrorMessage(err),
 				type: 'error',
 			})
 		}
@@ -980,6 +1023,7 @@ const twoFactorCodeInput = ref()
 const removeTwoFactorCodeInput = ref()
 const twoFactorSubmitting = ref(false)
 async function showTwoFactorModal() {
+	if (!(await ensurePrivileged())) return
 	twoFactorStep.value = 0
 	twoFactorCode.value = ''
 	twoFactorIncorrect.value = false
@@ -1011,7 +1055,7 @@ async function showTwoFactorModal() {
 		}
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -1149,7 +1193,7 @@ async function deleteAccount() {
 		}
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -1179,7 +1223,7 @@ async function exportData() {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -1188,7 +1232,7 @@ async function exportData() {
 	stopLoading()
 }
 </script>
-<style lang="scss" scoped>
+<style scoped>
 canvas {
 	margin: 0 auto;
 	border-radius: var(--size-rounded-card);

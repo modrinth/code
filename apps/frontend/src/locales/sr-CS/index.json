@@ -1265,9 +1265,6 @@
   "layout.nav.search": {
     "message": "Pretraga"
   },
-  "moderation.moderate": {
-    "message": "Moderiraj"
-  },
   "moderation.page.projects": {
     "message": "Projekti"
   },
@@ -1694,9 +1691,6 @@
   "scopes.userRead.label": {
     "message": "Čitanje podataka korisnika"
   },
-  "scopes.userReadEmail.description": {
-    "message": "Omogućava čitanje email adrese korisnika"
-  },
   "scopes.userReadEmail.label": {
     "message": "Čitanje email-a korisnika"
   },
@@ -1796,12 +1790,6 @@
   "settings.authorizations.revoke.action": {
     "message": "Oduzmi"
   },
-  "settings.billing.charges.product.medal-trial": {
-    "message": "Probna verzija Medal servera"
-  },
-  "settings.billing.charges.product.midas": {
-    "message": "Modrinth Plus"
-  },
   "settings.billing.interval.month": {
     "message": "mesec"
   },
@@ -1813,9 +1801,6 @@
   },
   "settings.billing.midas.benefits.badge": {
     "message": "Modrinth+ oznaka na tvom profilu"
-  },
-  "settings.billing.midas.save-per-year": {
-    "message": "Uštedi {amount} godišnje prelaskom na godišnju naplatu!"
   },
   "settings.billing.midas.status.cancelled.line1": {
     "message": "Otkazali smo tvoju pretplatu."
@@ -1849,9 +1834,6 @@
   },
   "settings.billing.payment_method.action.add": {
     "message": "Dodaj način plaćanja"
-  },
-  "settings.billing.payment_method.action.history": {
-    "message": "Pregled prethodnih naplata"
   },
   "settings.billing.payment_method.action.primary": {
     "message": "Postavi kao primarni"

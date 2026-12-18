@@ -27,6 +27,10 @@ const STAGING_MODRINTH_URL = 'https://staging.modrinth.com'
 
 export default defineNuxtConfig({
 	srcDir: 'src/',
+	serverDir: 'src/server',
+	dir: {
+		public: 'src/public',
+	},
 	alias: {
 		'@modrinth/api-client': API_CLIENT_SOURCE,
 		'#messages': moderationMessagesDirectory,
@@ -59,21 +63,13 @@ export default defineNuxtConfig({
 		},
 	},
 	vite: {
-		css: {
-			preprocessorOptions: {
-				scss: {
-					// TODO: dont forget about this
-					silenceDeprecations: ['import'],
-				},
-			},
-		},
 		optimizeDeps: {
 			include: ['vue-router'],
 		},
 		define: {
 			global: {},
 		},
-		esbuild: {
+		oxc: {
 			define: {
 				global: 'globalThis',
 			},
@@ -237,20 +233,6 @@ export default defineNuxtConfig({
 			},
 		},
 	},
-	floatingVue: {
-		themes: {
-			'ribbit-popout': {
-				$extend: 'dropdown',
-				placement: 'bottom-end',
-				instantMove: true,
-				distance: 8,
-			},
-			'dismissable-prompt': {
-				$extend: 'dropdown',
-				placement: 'bottom-start',
-			},
-		},
-	},
 	nitro: {
 		rollupConfig: {
 			// @ts-expect-error because of rolldown-vite - completely fine though
@@ -303,6 +285,14 @@ export default defineNuxtConfig({
 		},
 	},
 	compatibilityDate: '2025-01-01',
+	future: {
+		compatibilityVersion: 5,
+	},
+	router: {
+		options: {
+			sensitive: false,
+		},
+	},
 	telemetry: false,
 	experimental: {
 		asyncContext: true,

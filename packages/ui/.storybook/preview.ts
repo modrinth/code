@@ -1,11 +1,11 @@
-import '../../assets/styles/defaults.scss'
+import '../../assets/styles/defaults.css'
 // frontend css imports
-// import '../../../apps/frontend/src/assets/styles/global.scss'
+// import '../../../apps/frontend/src/assets/styles/global.css'
 // import '../../../apps/frontend/src/assets/styles/tailwind.css'
 // ---
 // app-frontend css imports
-import '../../../apps/app-frontend/src/assets/stylesheets/global.scss'
-import './preview.scss'
+import '../../../apps/app-frontend/src/assets/stylesheets/global.css'
+import './preview.css'
 
 import type { Labrinth } from '@modrinth/api-client'
 import { GenericModrinthClient } from '@modrinth/api-client'

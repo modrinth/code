@@ -5,12 +5,13 @@ import { computed, type Ref, ref, watch } from 'vue'
 
 import { useUserQuery } from '@/composables/users/use-user-query'
 import { injectInstanceLaunchState } from '@/features/instances/launch-state'
+import { useSharedInstanceEligibility } from '@/features/library/shared-instances/use-shared-instance-eligibility'
 import {
 	getSharedInstanceUnavailableReason,
 	isSharedInstanceUnavailableError,
 	type SharedInstanceUnavailableReason,
 } from '@/helpers/install'
-import { can_current_user_use_shared_instances, getInstanceIconUrl } from '@/helpers/instance'
+import { getInstanceIconUrl } from '@/helpers/instance'
 import type { GameInstance } from '@/helpers/types'
 
 import {
@@ -84,18 +85,7 @@ export function createSharedInstanceContext(
 	})
 	const unavailableManager = computed(() => manager.value?.name ?? null)
 
-	const eligibilityQuery = useQuery({
-		queryKey: computed(() => instanceKeys.sharedEligibility(auth.user.value?.id)),
-		queryFn: can_current_user_use_shared_instances,
-		enabled: () => !!auth.session_token.value && !!auth.user.value?.id,
-		retry: false,
-		staleTime: Infinity,
-		refetchOnWindowFocus: false,
-		refetchOnReconnect: false,
-	})
-	const currentUserCanUseSharedInstances = computed(
-		() => !auth.session_token.value || eligibilityQuery.data.value !== false,
-	)
+	const { eligibilityQuery, currentUserCanUseSharedInstances } = useSharedInstanceEligibility()
 
 	const updatePreviewQuery = useQuery(
 		computed(() => ({

@@ -126,11 +126,11 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .medal-promotion {
 	position: relative;
 	border: 1px solid var(--medal-promotion-bg-orange);
-	background: inherit; // allows overlay + pattern to take over
+	background: inherit; /* allows overlay + pattern to take over */
 	overflow: hidden;
 }
 
