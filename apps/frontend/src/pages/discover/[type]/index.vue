@@ -7,6 +7,7 @@ import {
 	defineMessages,
 	formatProjectTypeSentence,
 	ServerInstallSetupModal,
+	ServerInstallVersionModal,
 	ToolbarTabs,
 	useStickyObserver,
 	useVIntl,
@@ -144,6 +145,7 @@ const { height: installHeaderHeight } = useElementSize(stickyInstallHeaderRef, u
 	</BrowsePageLayout>
 
 	<ServerInstallSetupModal v-if="serverId" ref="setupModal" :server-install="serverInstall" />
+	<ServerInstallVersionModal v-if="serverId" :server-install="serverInstall" />
 </template>
 <style scoped>
 .search-background {

@@ -7,6 +7,8 @@ let gppListenerInstalled = false
 let consentListenerInstallAttempts = 0
 /** @type {ReturnType<typeof setTimeout> | null} */
 let consentListenerRetry = null
+/** Last ad fill state (if an ad is filling the whole ad slot) reported to the app; null until the first report so the initial state is always sent. */
+let adsFilled = null
 
 function isTopFrame() {
 	return window.top === window
@@ -44,6 +46,18 @@ function installConsentListeners() {
 		consentListenerRetry = null
 		installConsentListeners()
 	}, CONSENT_LISTENER_RETRY_INTERVAL)
+}
+
+/**
+ * Checks whether an ad is filling `#modrinth-rail-1` and reports changes to the app. Runs on every
+ * DOM mutation in the top frame, but only invokes the app when the state flips.
+ */
+function syncAdsFilled() {
+	const filled = document.querySelector(`#modrinth-rail-1 :is(${FILLED_AD_SELECTOR})`) !== null
+	if (filled === adsFilled) return
+
+	adsFilled = filled
+	void reportAdsFilled(filled)
 }
 
 function initializeTopFrame() {
@@ -96,7 +110,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	const observer = new MutationObserver(() => {
 		muteMediaElements()
-		if (isTopFrame()) controller.syncConsentPopup()
+		if (!isTopFrame()) return
+
+		controller.syncConsentPopup()
+		syncAdsFilled()
 	})
 	observer.observe(document.body, { childList: true, subtree: true })
 })

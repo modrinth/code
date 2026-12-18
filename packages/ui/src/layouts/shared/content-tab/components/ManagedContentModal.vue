@@ -6,7 +6,6 @@ import {
 	FileIcon,
 	GlassesIcon,
 	PaintbrushIcon,
-	SearchIcon,
 	SpinnerIcon,
 } from '@modrinth/assets'
 import Fuse from 'fuse.js'
@@ -17,7 +16,6 @@ import BulletDivider from '#ui/components/base/BulletDivider.vue'
 import type { ButtonMenuOption } from '#ui/components/base/buttons'
 import { ButtonLink } from '#ui/components/base/buttons'
 import FilterPills from '#ui/components/base/FilterPills.vue'
-import Input from '#ui/components/base/inputs/Input.vue'
 import ListToolbar from '#ui/components/base/ListToolbar.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
@@ -189,7 +187,7 @@ const selectedMetadataFilters = computed<ContentMetadataFilterValue>({
 		metadataFiltersByType.value = { ...metadataFiltersByType.value, [activeType.value]: value }
 	},
 })
-const { metadataFilterCategories, applyMetadataFilters } = useContentMetadataFilters(
+const { metadataFilterCategories, quickFilters, applyMetadataFilters } = useContentMetadataFilters(
 	typeItems,
 	selectedMetadataFilters,
 	{
@@ -546,52 +544,46 @@ defineExpose({ show, showLoading, hide, getState, restore, updateItem, setItems 
 				{{ props.header ?? formatMessage(messages.header) }}
 			</span>
 		</template>
-		<div class="flex max-h-[min(600px,calc(100dvh-17rem))] flex-col">
+		<div class="flex h-[min(600px,calc(100dvh-17rem))] flex-col">
 			<div class="flex shrink-0 flex-col gap-4 px-6 py-4 border-b border-0 border-surface-4">
 				<p v-if="description" class="m-0 text-secondary">{{ description }}</p>
 				<slot name="toolbar" />
-				<Input
-					v-model="searchQuery"
-					:icon="SearchIcon"
-					type="search"
-					:placeholder="formatMessage(messages.searchPlaceholder, { count: searchableCount })"
-					:aria-label="formatMessage(messages.searchPlaceholder, { count: searchableCount })"
-					:clear-label="formatMessage(commonMessages.clearButton)"
-					clearable
+				<FilterPills
+					v-if="filterMode === 'status'"
+					:model-value="selectedFilters"
+					:options="statusFilterOptions"
+					@update:model-value="updateFilters"
+				>
+					<template #all>
+						{{ formatMessage(commonMessages.allProjectType) }}
+					</template>
+				</FilterPills>
+				<ContentTypeTabs
+					v-else-if="types.length > 1"
+					v-model="activeType"
+					:types="types"
+					class="self-start !shadow-none"
 				/>
 
 				<ListToolbar
+					v-model:search="searchQuery"
 					v-model:filters="selectedMetadataFilters"
+					:search-placeholder="
+						formatMessage(messages.searchPlaceholder, { count: searchableCount })
+					"
 					:filter-categories="metadataFilterCategories"
+					:quick-filters="showTypeTabs ? quickFilters : []"
 				>
-					<template #leading>
-						<FilterPills
-							v-if="filterMode === 'status'"
-							:model-value="selectedFilters"
-							:options="statusFilterOptions"
-							@update:model-value="updateFilters"
-						>
-							<template #all>
-								{{ formatMessage(commonMessages.allProjectType) }}
-							</template>
-						</FilterPills>
-						<ContentTypeTabs
-							v-else-if="types.length > 1"
-							v-model="activeType"
-							:types="types"
-							class="!shadow-none"
-						/>
-					</template>
 					<template #controls>
 						<ContentSortMenu v-model="sortMode" :fields="sortFields" />
 					</template>
 				</ListToolbar>
 			</div>
 
-			<div class="flex min-h-0 flex-col overflow-hidden">
+			<div class="flex min-h-0 flex-1 flex-col overflow-hidden">
 				<div
 					v-if="loading"
-					class="flex flex-col items-center justify-center gap-2 p-8 text-secondary"
+					class="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-secondary"
 				>
 					<SpinnerIcon class="size-8 animate-spin" />
 					<span class="text-sm">{{ formatMessage(messages.loading) }}</span>

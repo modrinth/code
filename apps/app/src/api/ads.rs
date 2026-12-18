@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tauri::plugin::TauriPlugin;
-use tauri::{Manager, PhysicalPosition, PhysicalSize, Runtime};
+use tauri::{Emitter, Manager, PhysicalPosition, PhysicalSize, Runtime};
 use tauri_plugin_opener::OpenerExt;
 use theseus::{AppEvent, EventState, settings};
 use tokio::sync::{RwLock, oneshot};
@@ -397,6 +397,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             get_ads_personalization,
             get_ads_debug_state,
             report_ads_debug_state,
+            set_ads_filled,
         ])
         .build()
 }
@@ -1040,5 +1041,17 @@ pub async fn report_ads_debug_state<R: Runtime>(
         let _ = tx.send(debug_state);
     }
 
+    Ok(())
+}
+
+/// Called by the ads webview (see `reportAdsFilled` in ads-consent/bridge.js) when an ad starts
+/// or stops filling the slot. Forwarded to the main window as `ads-filled` so the sidebar can hide
+/// the Modrinth Hosting ad placeholder, letting the sidebar background show through around smaller ads.
+#[tauri::command]
+pub async fn set_ads_filled<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    filled: bool,
+) -> crate::api::Result<()> {
+    app.emit_to("main", "ads-filled", filled)?;
     Ok(())
 }

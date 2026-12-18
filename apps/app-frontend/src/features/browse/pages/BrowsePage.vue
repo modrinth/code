@@ -9,6 +9,7 @@ import {
 	defineMessages,
 	LegacyBrowseSidebar,
 	ServerInstallSetupModal,
+	ServerInstallVersionModal,
 	useVIntl,
 } from '@modrinth/ui'
 import { ref } from 'vue'
@@ -85,6 +86,10 @@ const { contextMenuRef } = useAppBrowseManager({ tags: browseTags.tags, targets 
 			:server-install="serverInstall"
 			:get-project-versions="server.getServerProjectVersions"
 			:get-loader-manifest="getLoaderManifest"
+		/>
+		<ServerInstallVersionModal
+			v-if="server.isServerContext.value"
+			:server-install="serverInstall"
 		/>
 	</div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowBigUpDashIcon } from '@modrinth/assets'
 import { defineMessages, useVIntl } from '@modrinth/ui'
+import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { useResizeObserver } from '@vueuse/core'
 import { onMounted, onScopeDispose, ref, watch } from 'vue'
 
@@ -26,6 +27,9 @@ useResizeObserver(upgradeLink, () => {
 })
 
 let devicePixelRatioWatcher: MediaQueryList | null = null
+const adFilled = ref(false)
+let unlistenAdFilled: UnlistenFn | undefined
+let disposed = false
 
 function initDevicePixelRatioWatcher() {
 	if (devicePixelRatioWatcher) {
@@ -36,14 +40,22 @@ function initDevicePixelRatioWatcher() {
 	devicePixelRatioWatcher.addEventListener('change', updateAdPosition)
 }
 
-onMounted(() => {
+onMounted(async () => {
 	updateAdPosition()
+
+	const unlisten = await listen<boolean>('ads-filled', (event) => {
+		adFilled.value = event.payload
+	})
+	if (disposed) unlisten()
+	else unlistenAdFilled = unlisten
 
 	window.addEventListener('resize', updateAdPosition)
 	initDevicePixelRatioWatcher()
 })
 
 onScopeDispose(() => {
+	disposed = true
+	unlistenAdFilled?.()
 	window.removeEventListener('resize', updateAdPosition)
 	devicePixelRatioWatcher?.removeEventListener('change', updateAdPosition)
 })
@@ -68,14 +80,12 @@ function updateAdPosition() {
 		<ArrowBigUpDashIcon class="text-2xl" />
 		{{ formatMessage(messages.upgradeToModrinthPlus) }}
 	</a>
-	<div
-		ref="adsWrapper"
-		class="ad-parent relative flex w-full justify-center cursor-pointer bg-surface-1"
-	>
+	<div ref="adsWrapper" class="ad-parent relative flex w-full justify-center cursor-pointer">
 		<a
 			href="https://modrinth.com/hosting?from=app-placeholder"
 			target="_blank"
 			class="flex aspect-[6/5] w-[--right-bar-width] shrink-0 flex-col gap-4 rounded-[inherit]"
+			:class="{ invisible: adFilled }"
 		>
 			<img
 				src="https://cdn.modrinth.com/hosting-oct-26-light.webp"

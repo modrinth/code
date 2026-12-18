@@ -19,7 +19,10 @@
 				class="dark-image h-full w-full object-cover"
 			/>
 		</AutoLink>
-		<div class="card-surface absolute top-0 flex items-center justify-center overflow-hidden">
+		<!-- Aditude renders the real ad into #modrinth-rail-1, layered over the house placeholder above. -->
+		<div
+			class="ad-slot card-surface absolute top-0 flex items-center justify-center overflow-hidden"
+		>
 			<div :id="AD_DIV_ID" />
 		</div>
 	</div>
@@ -124,7 +127,14 @@ onMounted(() => {
 })
 </script>
 <style>
-iframe[id^='google_ads_iframe'] {
+/*
+ * Ad iframes default to a light color-scheme. When that differs from the page's (dark mode), the
+ * browser paints an opaque white backdrop behind the iframe, which shows as white letterboxing
+ * around video ads. Matching the scheme keeps the iframe transparent. This covers every iframe in
+ * the slot, not only Google's, since video players use their own iframes.
+ */
+iframe[id^='google_ads_iframe'],
+.ad-slot iframe {
 	color-scheme: normal;
 	background: transparent;
 }
@@ -180,6 +190,17 @@ iframe[id^='google_ads_iframe'] {
 
 .wrapper > * {
 	box-shadow: var(--shadow-card);
+}
+
+/*
+ * Once an ad has been served into the slot, grow the slot to the full slot size (300x250, or
+ * 336x280 for the large slot) so adverts smaller than the slot are centred on the card instead
+ * of leaving the Modrinth Hosting placeholder visible around them. The card's own background (card-surface)
+ * fills the space, matching the browse sidebar's filter cards.
+ */
+.ad-slot:has(aditude-video-ad, .tudeserve-wrap, iframe[id*='google_ads_iframe_']) {
+	min-width: var(--ad-slot-width, 300px);
+	min-height: var(--ad-slot-height, 250px);
 }
 </style>
 

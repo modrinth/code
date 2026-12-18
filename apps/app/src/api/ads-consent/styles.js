@@ -127,9 +127,40 @@ const THEME_STYLE = `
 	}
 `
 
+/**
+ * Matches the elements Aditude and Google Ad Manager insert into `#modrinth-rail-1` once an ad
+ * has actually been served, i.e. the slot is "filled" rather than empty or still loading.
+ */
+const FILLED_AD_SELECTOR = "aditude-video-ad, .tudeserve-wrap, iframe[id*='google_ads_iframe_']"
+
 const RAIL_STYLE = `
 	html.modrinth-ads-consent-preferences #modrinth-rail-1 {
 		display: none !important;
+	}
+
+	/*
+	 * THEME_STYLE sets color-scheme: dark on this page, while ad iframes default to light. When the
+	 * two differ the browser paints an opaque white backdrop behind the iframe (visible as white
+	 * letterboxing around video ads), so we match the iframe to its contents to keep it transparent.
+	 */
+	#modrinth-rail-1 iframe {
+		color-scheme: normal;
+		background: transparent;
+	}
+
+	/*
+	 * The webview is exactly the slot size (300x250, or 336x280 for the large slot), but ads
+	 * can be smaller than the slot (e.g. a 300x250 ad in the large slot). Once an ad is filled we
+	 * stretch the rail over the whole webview and centre the advert in it. No background is set:
+	 * the webview is transparent, so the app sidebar shows through around the ad (see
+	 * syncAdsFilled in index.js, which hides the app's placeholder behind the webview).
+	 */
+	#modrinth-rail-1:has(${FILLED_AD_SELECTOR}) {
+		display: flex !important;
+		align-items: center;
+		justify-content: center;
+		min-width: 100vw;
+		min-height: 100vh;
 	}
 `
 

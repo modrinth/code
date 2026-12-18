@@ -440,6 +440,7 @@ fn main() {
                         "get_ads_personalization",
                         "get_ads_debug_state",
                         "report_ads_debug_state",
+                        "set_ads_filled",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

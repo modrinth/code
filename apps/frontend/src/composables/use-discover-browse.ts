@@ -9,6 +9,7 @@ import type {
 	EnvironmentSearchOverride,
 	FilterValue,
 	ServerContentEnvironment,
+	ServerInstallRequest,
 	ServerSetupModalHandle,
 } from '@modrinth/ui'
 import {
@@ -355,21 +356,42 @@ export function useDiscoverBrowse({
 			})
 		},
 		run: (hit) => {
-			const contentType = installContentType()
-			if (!contentType) {
+			const request = installRequest()
+			if (!request) {
 				handleError(new Error(formatMessage(messages.unsupportedContentType)))
 				return
 			}
-			return serverInstall.install(hit, {
-				contentType,
-				selectedFilters: view.filters.value,
-				providedFilters: providedFilters.value,
-				overriddenProvidedFilterTypes: view.overriddenProvidedFilterTypes.value,
-				getProjectVersions: (projectId) =>
-					client.labrinth.versions_v2.getProjectVersions(projectId, { include_changelog: false }),
-			})
+			return serverInstall.install(hit, request)
 		},
 		idleIcon: DownloadIcon,
+		chooseVersion: {
+			available: () => {
+				const contentType = installContentType()
+				return !!serverData.value && !!contentType && serverInstall.canChooseVersion(contentType)
+			},
+			run: (hit) => {
+				const request = installRequest()
+				if (!request) {
+					handleError(new Error(formatMessage(messages.unsupportedContentType)))
+					return
+				}
+				return serverInstall.chooseVersion(hit, request)
+			},
+			prefetch: (hit) => serverInstall.prefetchVersions(hit.project_id),
+		},
+	}
+
+	function installRequest(): ServerInstallRequest | null {
+		const contentType = installContentType()
+		if (!contentType) return null
+		return {
+			contentType,
+			selectedFilters: view.filters.value,
+			providedFilters: providedFilters.value,
+			overriddenProvidedFilterTypes: view.overriddenProvidedFilterTypes.value,
+			getProjectVersions: (projectId) =>
+				client.labrinth.versions_v2.getProjectVersions(projectId, { include_changelog: false }),
+		}
 	}
 
 	function previewActions(): CardAction[] {

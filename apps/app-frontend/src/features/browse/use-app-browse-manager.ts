@@ -7,6 +7,7 @@ import type {
 	BrowseProjectTypeLink,
 	BrowseTags,
 	BrowseToggle,
+	ServerInstallRequest,
 } from '@modrinth/ui'
 import {
 	commonMessages,
@@ -470,15 +471,7 @@ export function useAppBrowseManager({
 		},
 		run: (hit) => {
 			const type = projectType.value
-			if (installsToServer(type)) {
-				return serverInstall.install(hit, {
-					contentType: type as BrowseInstallContentType,
-					selectedFilters: view.filters.value,
-					providedFilters: providedFilters.value,
-					overriddenProvidedFilterTypes: view.overriddenProvidedFilterTypes.value,
-					getProjectVersions: getInstallProjectVersions,
-				})
-			}
+			if (installsToServer(type)) return serverInstall.install(hit, serverInstallRequest(type))
 			return installToInstance(hit, type)
 		},
 		idleLabel: (hit) =>
@@ -486,10 +479,32 @@ export function useAppBrowseManager({
 				? formatMessage(commonMessages.installButton)
 				: formatMessage(messages.addToAnInstance),
 		chooseVersion: {
-			available: () => !!instance.value && !installsToServer(projectType.value),
-			run: (hit) => installToInstance(hit, projectType.value, true),
-			prefetch: (hit) => prefetchInstallProjectVersions(hit.project_id),
+			available: () => {
+				const type = projectType.value
+				return installsToServer(type) ? serverInstall.canChooseVersion(type) : !!instance.value
+			},
+			run: (hit) => {
+				const type = projectType.value
+				if (installsToServer(type)) {
+					return serverInstall.chooseVersion(hit, serverInstallRequest(type))
+				}
+				return installToInstance(hit, type, true)
+			},
+			prefetch: (hit) =>
+				installsToServer(projectType.value)
+					? serverInstall.prefetchVersions(hit.project_id)
+					: prefetchInstallProjectVersions(hit.project_id),
 		},
+	}
+
+	function serverInstallRequest(type: string): ServerInstallRequest {
+		return {
+			contentType: type as BrowseInstallContentType,
+			selectedFilters: view.filters.value,
+			providedFilters: providedFilters.value,
+			overriddenProvidedFilterTypes: view.overriddenProvidedFilterTypes.value,
+			getProjectVersions: getInstallProjectVersions,
+		}
 	}
 
 	const toggles = computed<BrowseToggle[]>(() => {
