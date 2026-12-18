@@ -152,9 +152,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "选定的项目尚未安装"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "显示数量："
-  },
   "button.accept": {
     "defaultMessage": "接受"
   },
@@ -452,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "删除 {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "禁用 {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "该内容可能不兼容"
   },
@@ -683,18 +677,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "在你的服务器上安装此内容。"
   },
-  "content.filter.disabled": {
-    "defaultMessage": "已禁用"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "已启用"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "更新"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "警告"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "正在创建备份…"
   },
@@ -812,17 +794,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "附加内容"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "浏览内容"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "请等待操作完成后再编辑内容。"
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "浏览或上传{contentType}以开始使用"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "在这个整合包的基础上添加更多内容"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "没有安装内容"
@@ -833,17 +806,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "加载内容失败"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "无法加载更新日志"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "无法加载可用更新"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "筛选过滤"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "正在加载内容…"
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "未找到内容。"
@@ -854,41 +818,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "搜索到 {count, number}个{contentType}…"
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "文件名"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "分享"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "Markdown 链接"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "项目链接"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "项目名称"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "名称（英文首字母A-Z）"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "名称（英文首字母Z-A）"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "按从新到旧顺序"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "按从旧到新顺序"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "按{mode}排序"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "更新所有"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "上传文件"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "已禁用选择的所有内容"
@@ -931,9 +862,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "正在更新 {contentType}…"
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "已选中{count, number}个{contentType}"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "已选择 {count, number} 个"
@@ -1040,9 +968,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "选择游戏版本"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "搜索游戏版本…"
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "自定义"
   },
@@ -1078,9 +1003,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "输入实例名称"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "没有可用版本"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "附加设置"
@@ -1208,9 +1130,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "搜索实例名称"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "清除所有"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "浏览整合包"
   },
@@ -1219,9 +1138,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "已经知道你想安装哪个整合包？"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "未找到结果"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "搜索整合包"
@@ -1234,9 +1150,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "安装整合包"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "未找到相关结果"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "搜索模组、整合包等……"
@@ -1787,9 +1700,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "已开始解压"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "已选择 {count} 项"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "你有未保存的更改。"
   },
@@ -1811,9 +1721,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "面包屑导航"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "新建……"
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "文件导航"
   },
@@ -1834,12 +1741,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "分享到 mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "上传文件"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "从 .zip 文件导入"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "通过 .zip 链接导入"
@@ -1882,9 +1783,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "创建ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count} 项"
   },
   "files.row.parent-folder": {
     "defaultMessage": "父文件夹"
@@ -2150,9 +2048,6 @@
   "hosting.content.failed-to-load-modpack-content": {
     "defaultMessage": "加载整合包内容失败"
   },
-  "hosting.content.failed-to-load-versions": {
-    "defaultMessage": "加载版本失败"
-  },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "移除内容失败"
   },
@@ -2176,9 +2071,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "更改整合包版本失败"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "加载版本失败"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "无法重新安装整合包"
@@ -2512,9 +2404,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "正在保存……"
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "搜索游戏版本……"
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "取消发布实例"
@@ -4949,9 +4838,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "版本频道"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "已选择 {count, number} 项"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "切换 {filter} 筛选器"
   },
@@ -5036,38 +4922,20 @@
   "s.bg": {
     "defaultMessage": "后台任务正在运行"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "任意依赖类型"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "嵌入"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "可选"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "可选或嵌入"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "必需"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "必需或嵌入"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "必需或可选"
-  },
-  "search.filter.dependent_project": {
-    "defaultMessage": "依赖于：{project}"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "清除依赖过滤器"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "搜索项目……"
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "排除：{projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "排除"
@@ -5083,9 +4951,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "搜索内容……"
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "包含：{projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "筛选已锁定"
@@ -5108,9 +4973,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "清除搜索"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "未找到相关结果"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "搜索…"
   },
@@ -5125,9 +4987,6 @@
   },
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "显示更多选项"
-  },
-  "search.filter_type.advanced": {
-    "defaultMessage": "高级排除选项"
   },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "含有广告"
@@ -5179,12 +5038,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "包含的内容"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "许可证"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "开源"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "加载器"
@@ -5444,9 +5297,6 @@
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "重置世界数据"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "添加筛选"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "清空筛选"
   },
@@ -5515,12 +5365,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "角色信息更新失败"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "全部"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "角色：{role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "编辑者"
@@ -6062,9 +5906,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "可恢复至"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "添加筛选条件"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "清空筛选"
   },
@@ -6353,9 +6194,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "输入 Modrinth 用户名"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "正在搜索…"
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "正在应用安装更改……"
   },
@@ -6412,15 +6250,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "自定义"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# 天} other {# 天}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# 小时} other {# 小时}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, other {# 分钟}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "服务器将于{date}左右再次暂停服务。"
@@ -6659,9 +6488,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "没有符合你搜索的个人服务器。"
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "未找到服务器。"
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "没有符合你搜索的共享服务器。"
   },
@@ -6698,9 +6524,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "共享服务器"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "转到账单管理"
   },
@@ -6721,9 +6544,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "服务器解锁"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "你的服务器"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, other {天}} <hours-count>{hours}</hours-count> {hours, plural, other {小时}} <minutes-count>{minutes}</minutes-count> {minutes, plural, other {分钟}} <seconds-count>{seconds}</seconds-count> {seconds, plural, other {秒}} 剩余……"
@@ -7817,9 +7637,6 @@
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "输入 Modrinth 用户名"
   },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "搜索中……"
-  },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "无法更新邀请链接"
   },
@@ -8751,4 +8568,3 @@
     "defaultMessage": "类型"
   }
 }
-

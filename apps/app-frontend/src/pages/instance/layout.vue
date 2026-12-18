@@ -1,9 +1,6 @@
 <template>
-	<div v-if="instance" :class="{ 'flex h-full flex-col': isFixedRender }">
-		<div
-			:class="['p-6 pr-2 pb-4', { 'shrink-0': isFixedRender }]"
-			@contextmenu.prevent.stop="(event) => handleRightClick(event)"
-		>
+	<div v-if="instance" :class="{ 'flex min-h-full flex-col': isFillRender }">
+		<div class="p-6 pb-4" @contextmenu.prevent.stop="(event) => handleRightClick(event)">
 			<ExportModal v-if="!instance.quarantined" ref="exportModal" :instance="instance" />
 			<ConfirmDeleteInstanceModal
 				ref="deleteConfirmModal"
@@ -47,6 +44,7 @@
 				:hosting-status="hosting.isHostingInstance.value ? hosting.onlineStatus.value : undefined"
 				:ping="ping"
 				:minecraft-server="minecraftServer"
+				:browse-transition="browseTransition"
 				@repair="() => repairInstance()"
 				@stop="() => stopInstance()"
 				@play="() => startInstance()"
@@ -57,25 +55,35 @@
 				@report="reportSharedInstance"
 			/>
 		</div>
-		<div :class="['px-6', { 'shrink-0': isFixedRender }]">
-			<NavTabs :links="tabs" />
-			<InstanceAdmonitions
-				class="mt-4"
-				:instance="instance"
-				:shared-instance-unavailable-reason="sharedInstanceUnavailableReason"
-				:shared-instance-unavailable-manager="sharedInstanceUnavailableManager"
-				:shared-instance-lock-reason="sharedInstanceLockReason"
-				:shared-instance-wrong-account="sharedInstanceWrongAccount"
-				:shared-instance-expected-user-id="sharedInstanceExpectedUserId"
-				:shared-instance-role="instance.shared_instance?.role"
-				:shared-instance-signed-out="sharedInstanceSignedOut"
-				:shared-instance-update-available="sharedInstanceUpdatePreview?.updateAvailable === true"
-				@published="refreshInstance"
-				@delete="requestInstanceDeletion"
-				@review-update="reviewSharedInstanceUpdate"
-			/>
+		<div class="px-6">
+			<Collapsible
+				:collapsed="browseTransition.active"
+				:duration-ms="ROUTE_TRANSITION_MS"
+				overflow-visible
+				fade
+			>
+				<div class="pb-4">
+					<NavTabs :links="tabs" />
+				</div>
+				<InstanceAdmonitions
+					class="mb-4"
+					:instance="instance"
+					:shared-instance-unavailable-reason="sharedInstanceUnavailableReason"
+					:shared-instance-unavailable-manager="sharedInstanceUnavailableManager"
+					:shared-instance-lock-reason="sharedInstanceLockReason"
+					:shared-instance-wrong-account="sharedInstanceWrongAccount"
+					:shared-instance-expected-user-id="sharedInstanceExpectedUserId"
+					:shared-instance-role="instance.shared_instance?.role"
+					:shared-instance-signed-out="sharedInstanceSignedOut"
+					:shared-instance-update-available="sharedInstanceUpdatePreview?.updateAvailable === true"
+					@published="refreshInstance"
+					@delete="requestInstanceDeletion"
+					@review-update="reviewSharedInstanceUpdate"
+				/>
+				<div ref="contentHeaderTarget" />
+			</Collapsible>
 		</div>
-		<div :class="['p-6 pt-4', { 'min-h-0 flex-1 overflow-y-auto': isFixedRender }]">
+		<div :class="['px-6 pb-6', { 'flex flex-1 flex-col': isFillRender }]">
 			<RouterView v-slot="{ Component }">
 				<template v-if="Component">
 					<Suspense
@@ -96,7 +104,6 @@ import {
 	BoxesIcon,
 	EditIcon,
 	FolderOpenIcon,
-	GlobeIcon,
 	ImageIcon,
 	PlayIcon,
 	StopCircleIcon,
@@ -104,12 +111,15 @@ import {
 	UserPlusIcon,
 } from '@modrinth/assets'
 import {
+	Collapsible,
 	commonMessages,
 	ConfirmModal,
 	ContextMenu,
 	defineMessages,
 	injectNotificationManager,
 	NavTabs,
+	ROUTE_TRANSITION_MS,
+	useContentHeaderHost,
 	useLoadingBarToken,
 	useVIntl,
 } from '@modrinth/ui'
@@ -130,9 +140,21 @@ import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
 import { useInstanceConsole } from '@/composables/useInstanceConsole'
 import { injectInstanceActions } from '@/features/instances/instance-actions/context'
+import { provideInstancePage } from '@/features/instances/instance-context'
 import { injectInstanceLaunchState } from '@/features/instances/launch-state'
 import { useLinkedServer } from '@/features/instances/linked-server/use-linked-server'
-import { linkedModpackContentCountsQueryOptions } from '@/features/instances/queries'
+import {
+	instanceContentQueryOptions,
+	instanceDetailQueryOptions,
+	instanceKeys,
+	instanceLinkedProjectQueryOptions,
+	instanceProcessesQueryOptions,
+	linkedModpackContentCountsQueryOptions,
+} from '@/features/instances/queries'
+import {
+	createSharedInstanceContext,
+	provideSharedInstance,
+} from '@/features/instances/shared-instance-context'
 import { useInstanceMenu } from '@/features/instances/use-instance-menu'
 import { serverStatusQueryOptions } from '@/features/servers/queries'
 import { toError } from '@/helpers/errors'
@@ -155,22 +177,13 @@ import {
 import { useSharedInstanceErrors } from '@/helpers/shared-instance-errors'
 import type { GameInstance } from '@/helpers/types'
 import { showInstanceInFolder } from '@/helpers/utils.js'
-import { start_join_server } from '@/helpers/worlds'
+import { startJoinServer } from '@/platform/app-lib/worlds/commands'
 import { provideInstanceBackup } from '@/providers/instance-backup'
 import { injectServerInstall } from '@/providers/server-install'
 import { useRootBreadcrumb } from '@/shared/breadcrumbs'
 
 import InstanceAdmonitions from './components/admonitions/index.vue'
 import InstancePageHeader from './components/page-header/index.vue'
-import { provideInstancePage } from './instance-context'
-import {
-	instanceContentQueryOptions,
-	instanceDetailQueryOptions,
-	instanceKeys,
-	instanceLinkedProjectQueryOptions,
-	instanceProcessesQueryOptions,
-} from './query-options'
-import { createSharedInstanceContext, provideSharedInstance } from './shared-instance-context'
 
 dayjs.extend(relativeTime)
 
@@ -206,7 +219,7 @@ const messages = defineMessages({
 	contentTab: { id: 'app.instance.tab.content', defaultMessage: 'Content' },
 	filesTab: { id: 'app.instance.tab.files', defaultMessage: 'Files' },
 	screenshotsTab: { id: 'app.instance.tab.screenshots', defaultMessage: 'Screenshots' },
-	worldsTab: { id: 'app.instance.tab.worlds', defaultMessage: 'Worlds' },
+	quickplayTab: { id: 'app.instance.tab.quickplay', defaultMessage: 'Quickplay' },
 	logsTab: { id: 'app.instance.tab.logs', defaultMessage: 'Logs' },
 	shareTab: { id: 'app.instance.tab.share', defaultMessage: 'Share' },
 })
@@ -241,6 +254,9 @@ useQuery(
 	})),
 )
 const instance = computed(() => instanceQuery.data.value)
+const { target: contentHeaderTarget, browseTransition } = useContentHeaderHost(
+	(route) => route.path.startsWith('/browse') && route.query.i === instanceId.value,
+)
 
 async function invalidateContent(targetInstanceId: string) {
 	await Promise.all([
@@ -511,13 +527,14 @@ const basePath = computed(() => `/instance/${encodeURIComponent(instanceId.value
  * - `'scroll'` (default): the whole instance page scrolls inside `.app-viewport`. This lets
  *   `position: sticky` children (and the viewport-rooted `IntersectionObserver` used by
  *   `useStickyObserver`) work correctly.
- * - `'fixed'`: the header + tabs are pinned and only the tab body scrolls in its own container.
- *   Used by tabs whose content (e.g. the log console) needs a bounded height to resolve `h-full`.
+ * - `'fill'`: the page is at least as tall as the viewport and the tab body stretches to fill the
+ *   remaining space with `flex-1`. Content that sets a minimum height (e.g. the log console) can
+ *   grow past the viewport, in which case the whole page scrolls like `'scroll'`.
  */
-const renderMode = computed<'scroll' | 'fixed'>(() =>
-	route.meta.renderMode === 'fixed' ? 'fixed' : 'scroll',
+const renderMode = computed<'scroll' | 'fill'>(() =>
+	route.meta.renderMode === 'fill' ? 'fill' : 'scroll',
 )
-const isFixedRender = computed(() => renderMode.value === 'fixed')
+const isFillRender = computed(() => renderMode.value === 'fill')
 const currentUserCanUseSharedInstances = sharedInstanceState.currentUserCanUseSharedInstances
 const showShareTab = computed(() => {
 	const linkType = instance.value?.link?.type
@@ -558,9 +575,9 @@ const tabs = computed(() => {
 
 	if (appSettings.showWorldsTabInInstances) {
 		instanceTabs.push({
-			label: formatMessage(messages.worldsTab),
+			label: formatMessage(messages.quickplayTab),
 			href: `${basePath.value}/worlds`,
-			icon: GlobeIcon,
+			icon: PlayIcon,
 		})
 	}
 
@@ -602,7 +619,7 @@ const launchInstance = async (address?: string) => {
 	loading.value = true
 	try {
 		await instanceLaunch.run(currentInstance.id, async () => {
-			if (address) await start_join_server(currentInstance.id, address)
+			if (address) await startJoinServer(currentInstance.id, address)
 			else await run(currentInstance.id)
 			queryClient.setQueryData(instanceKeys.processes(currentInstance.id), [true])
 		})

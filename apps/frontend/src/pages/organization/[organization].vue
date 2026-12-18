@@ -5,7 +5,11 @@
 	<div
 		v-else-if="organization"
 		class="new-page sidebar"
-		:class="{ 'alt-layout': cosmetics.leftContentLayout || routeHasSettings }"
+		:class="{
+			'alt-layout': cosmetics.leftContentLayout || routeHasSettings,
+			'min-[1060px]:[--ad-slot-height:280px] min-[1060px]:[--ad-slot-width:336px] min-[1060px]:[--page-sidebar-width:21rem]':
+				!auth.user && !routeHasSettings,
+		}"
 	>
 		<ModalCreation ref="modal_creation" :organization-id="organization.id" />
 		<template v-if="routeHasSettings">

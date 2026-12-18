@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "檢視詳細資訊"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "開啟實例"
-  },
   "app.action-bar.install.retry": {
     "message": "重試"
   },
@@ -299,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "新增內容可能會導致你無法加入這個伺服器。當受管理的伺服器內容更新時，你新增的任何內容都會被移除。"
   },
-  "app.browse.server.installing": {
-    "message": "安裝中"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "沒有符合 {compatibilityLabel} 的可用版本。請選擇一個版本強制安裝。不會自動安裝相依模組。"
   },
@@ -347,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "正在取消安裝..."
   },
-  "app.download-manager.clear-all": {
-    "message": "全部清除"
-  },
   "app.download-manager.clear-completed": {
     "message": "清除所有已完成的工作"
   },
@@ -379,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "模組包安裝"
-  },
-  "app.download-manager.new-instance": {
-    "message": "新增實例"
   },
   "app.download-manager.no-tasks": {
     "message": "沒有工作"
@@ -443,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "模組包名稱"
   },
-  "app.export-modal.version-number-label": {
-    "message": "版本號碼"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -485,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "在側邊欄顯示外觀選擇工具"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "在實例中顯示「世界」頁籤"
-  },
   "app.features-settings.sidebar.title": {
     "message": "側邊欄"
   },
@@ -523,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "從未遊玩"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "新實例"
   },
   "app.home.jump-back-in.resize": {
     "message": "拖曳調整大小"
@@ -761,9 +740,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "實例"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "專案"
-  },
   "app.instance.mods.freeze-content": {
     "message": "鎖定版本"
   },
@@ -775,12 +751,6 @@
   },
   "app.instance.mods.projects-were-added": {
     "message": "已新增 {count} 個專案"
-  },
-  "app.instance.mods.share-text": {
-    "message": "快來看看我在模組包中使用的專案！"
-  },
-  "app.instance.mods.share-title": {
-    "message": "分享模組包內容"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "已成功上傳"
@@ -841,9 +811,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "未登入"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "切換帳號"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "帳號錯誤"
@@ -941,9 +908,6 @@
   "app.instance.tab.share": {
     "message": "共用"
   },
-  "app.instance.tab.worlds": {
-    "message": "世界"
-  },
   "app.instance.worlds.add-server": {
     "message": "新增伺服器"
   },
@@ -979,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "未新增任何伺服器或世界"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "正在重新整理..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "移除伺服器"
@@ -1079,23 +1040,8 @@
   "app.library.actions.label": {
     "message": "遊戲庫動作"
   },
-  "app.library.filter.add": {
-    "message": "新增篩選條件"
-  },
-  "app.library.filter.clear": {
-    "message": "清除篩選條件"
-  },
   "app.library.filter.game-version": {
     "message": "遊戲版本"
-  },
-  "app.library.filter.install-state": {
-    "message": "安裝狀態"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "已安裝"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "未安裝"
   },
   "app.library.filter.instance-type": {
     "message": "實例類型"
@@ -1108,9 +1054,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "伺服器"
-  },
-  "app.library.filter.label": {
-    "message": "篩選依據"
   },
   "app.library.filter.loader": {
     "message": "載入器"
@@ -1142,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "實例類型"
   },
-  "app.library.group-by.label": {
-    "message": "分組依據"
-  },
   "app.library.group-by.loader": {
     "message": "載入器"
   },
-  "app.library.group-by.none": {
-    "message": "不分組"
-  },
   "app.library.group.actions.label": {
     "message": "群組動作"
-  },
-  "app.library.group.collapse": {
-    "message": "摺疊群組"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "加入群組"
@@ -1166,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "取消"
   },
-  "app.library.group.delete": {
-    "message": "刪除群組"
-  },
   "app.library.group.delete-description": {
     "message": "這個群組中的實例將被取消分組。"
   },
@@ -1177,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "拖曳以新增實例。"
-  },
-  "app.library.group.expand": {
-    "message": "展開群組"
   },
   "app.library.group.favorites": {
     "message": "我的最愛"
@@ -1205,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "將實例加入「{groupName}」"
   },
-  "app.library.group.move-down": {
-    "message": "將群組向下移動"
-  },
-  "app.library.group.move-up": {
-    "message": "將群組向上移動"
-  },
   "app.library.group.name": {
     "message": "群組名稱"
   },
@@ -1226,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "群組名稱的不能超過 {maxLength} 個字元。"
   },
-  "app.library.group.new": {
-    "message": "新增群組"
-  },
   "app.library.group.no-instances-found": {
     "message": "找不到實例"
   },
@@ -1237,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "搜尋實例"
-  },
-  "app.library.group.ungrouped": {
-    "message": "未分組"
   },
   "app.library.group.unknown": {
     "message": "未知的群組"
@@ -1316,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "正在載入實例..."
   },
-  "app.library.instance.new": {
-    "message": "新增實例"
-  },
   "app.library.instance.open-with-name": {
     "message": "開啟「{name}」"
   },
@@ -1358,26 +1271,14 @@
   "app.library.search.no-results.title": {
     "message": "沒有實例符合你的搜尋字詞。"
   },
-  "app.library.search.placeholder": {
-    "message": "搜尋"
-  },
   "app.library.selection.aria-label": {
     "message": "已選取實例"
   },
   "app.library.selection.deleting": {
     "message": "正在刪除已選取的實例"
   },
-  "app.library.selection.new-group": {
-    "message": "新增群組"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "從群組中移除"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "正在移除所選的共用實例"
-  },
-  "app.library.selection.selected-count": {
-    "message": "已選取 {count} 個項目"
   },
   "app.library.sort.date-created": {
     "message": "建立日期"
@@ -1390,9 +1291,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "遊玩時數"
-  },
-  "app.library.sort.label": {
-    "message": "排序依據"
   },
   "app.library.sort.last-played": {
     "message": "最後遊玩時間"
@@ -1586,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "登入 Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "切換帳號"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "升級至 Modrinth+"
   },
@@ -1709,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "前往實例"
   },
-  "app.screenshots.group-by": {
-    "message": "分組依據"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "所有螢幕擷取畫面"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "摺疊群組"
   },
   "app.screenshots.group.custom": {
     "message": "自訂群組"
   },
   "app.screenshots.group.date": {
     "message": "日期"
-  },
-  "app.screenshots.group.delete": {
-    "message": "刪除群組"
   },
   "app.screenshots.group.delete-description": {
     "message": "這個群組中的擷圖將被取消分組。"
@@ -1736,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "拖曳以新增擷圖。"
   },
-  "app.screenshots.group.expand": {
-    "message": "展開群組"
-  },
   "app.screenshots.group.instance": {
     "message": "實例"
-  },
-  "app.screenshots.group.new": {
-    "message": "新增群組"
-  },
-  "app.screenshots.group.none": {
-    "message": "不分組"
   },
   "app.screenshots.group.this-month": {
     "message": "這個月"
@@ -1756,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "今天"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "未分組"
   },
   "app.screenshots.group.yesterday": {
     "message": "昨天"
@@ -1777,9 +1651,6 @@
   },
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
-  },
-  "app.screenshots.search": {
-    "message": "搜尋"
   },
   "app.screenshots.select": {
     "message": "選取 {name}"
@@ -1805,29 +1676,14 @@
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
   },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "從群組中移除"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "已選取 {count} 個項目"
-  },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP 壓縮檔"
   },
   "app.screenshots.show-in-folder": {
     "message": "開啟資料夾"
   },
-  "app.screenshots.sort-by": {
-    "message": "排序依據"
-  },
   "app.screenshots.sort.name": {
     "message": "名稱"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "由新到舊"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "由舊到新"
   },
   "app.server-sharing-update.notification.description": {
     "message": "邀請好友一同遊玩由你的伺服器管理的實例。"
@@ -3551,12 +3407,6 @@
   "app.sidebar.playing-as": {
     "message": "目前遊玩帳號"
   },
-  "app.skins.add-button": {
-    "message": "新增外觀"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "拖曳"
-  },
   "app.skins.apply-button": {
     "message": "套用"
   },
@@ -3872,23 +3722,14 @@
   "app.welcome-screen.import-prompt": {
     "message": "你是從其他啟動器來的嗎？"
   },
-  "app.welcome-screen.more-options": {
-    "message": "更多選項"
-  },
   "app.welcome-screen.quick-create-hint": {
     "message": "按 <shortcut>N</shortcut> 快速建立實例"
-  },
-  "app.welcome-screen.skip": {
-    "message": "跳過"
   },
   "app.welcome-screen.title": {
     "message": "歡迎使用 Modrinth"
   },
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
-  },
-  "app.world.server-modal.select-an-option": {
-    "message": "選擇選項"
   },
   "app.world.world-item.incompatible-version": {
     "message": "版本不相容：{version}"
@@ -3938,23 +3779,8 @@
   "friends.action.add-friend": {
     "message": "新增好友"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} 個好友{count, plural, other {邀請}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "送出好友邀請"
-  },
   "friends.add-friend.title": {
     "message": "新增好友"
-  },
-  "friends.add-friend.username.description": {
-    "message": "這可能與對方的 Minecraft 使用者名稱不同！"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "輸入 Modrinth 使用者名稱..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "你好友的 Modrinth 使用者名稱是什麼？"
   },
   "friends.add-friends-to-share": {
     "message": "<link>新增好友</link>即可查看他們正在玩什麼！"
@@ -3995,9 +3821,6 @@
   "friends.search-friends-placeholder": {
     "message": "搜尋好友..."
   },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
-  },
   "friends.sign-in-to-add-friends": {
     "message": "<link>登入 Modrinth 帳號</link>即可新增好友並查看他們正在玩什麼！"
   },
@@ -4018,9 +3841,6 @@
   },
   "hosting.play.world-changed": {
     "message": "此伺服器目前處於不活躍的活動狀態，或是尚未分享。請開啟你的伺服器面板並再次點擊 「啟動伺服器 (Play server)」。"
-  },
-  "installation-settings.advanced.title": {
-    "message": "進階"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "重新連結共用實例"
@@ -4253,9 +4073,6 @@
   "instance.settings.tabs.behavior.screenshots.required": {
     "message": "當全域「螢幕擷取畫面」頁面設為關閉時，無法隱藏「螢幕擷取畫面」頁籤。"
   },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "顯示「世界」頁籤"
-  },
   "instance.settings.tabs.general": {
     "message": "一般"
   },
@@ -4303,9 +4120,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "選擇圖示"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "圖示"
   },
   "instance.settings.tabs.general.name": {
     "message": "名稱"
@@ -4610,12 +4424,6 @@
   "instance.worlds.desync-server.description": {
     "message": "你要在其他已同步的實例中保留這個伺服器，還是一併將它移除？"
   },
-  "instance.worlds.desync-server.keep": {
-    "message": "保留"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "移除"
-  },
   "instance.worlds.desync-server.title": {
     "message": "取消同步伺服器"
   },
@@ -4775,20 +4583,8 @@
   "search.filter.locked.instance.sync": {
     "message": "與實例同步"
   },
-  "search.filter.locked.server": {
-    "message": "由伺服器提供"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "只有用戶端模組可以被加到伺服器實例"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "遊戲版本由伺服器提供"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "載入器由伺服器提供"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "與伺服器同步"
   },
   "settings.sidebar.label.account": {
     "message": "帳號"

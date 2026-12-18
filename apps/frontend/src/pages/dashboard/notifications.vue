@@ -31,12 +31,11 @@
 					</Button>
 				</template>
 			</div>
-			<Chips
+			<SegmentedControl
 				v-if="notifTypes.length > 1"
 				v-model="selectedType"
 				:items="notifTypes"
 				:format-label="(x) => (x === 'all' ? 'All' : formatProjectType(x).replace('_', ' ') + 's')"
-				:capitalize="false"
 			/>
 			<p v-if="isPending">{{ formatMessage(messages.loadingNotifications) }}</p>
 			<template v-else-if="error">
@@ -68,11 +67,11 @@
 import { CheckCheckIcon, HistoryIcon } from '@modrinth/assets'
 import {
 	Button,
-	Chips,
 	commonMessages,
 	defineMessages,
 	injectModrinthClient,
 	Pagination,
+	SegmentedControl,
 	useVIntl,
 } from '@modrinth/ui'
 import { formatProjectType } from '@modrinth/utils'

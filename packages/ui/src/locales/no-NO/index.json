@@ -71,9 +71,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Valgte prosjekter er ikke innstallert enda"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "Vis:"
-  },
   "button.accept": {
     "defaultMessage": "Aksepter"
   },
@@ -389,47 +386,14 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Yttligere innhold"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Gå gjennom innhold"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Vær så snill å vent til operasjonen er fullført før du redigerer innhold."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Gå gjennom eller last opp {contentType} for å komme i gang"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Legg til yttligere innhold på toppen av denne modpakka"
   },
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Søk etter {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "Filnavn"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "Del"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "Prosjektlenker"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "Prosjektnavn"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "Nyeste først"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Eldste først"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "Sorter etter {mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Oppdater alle"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Last opp filer"
   },
   "creation-flow.button.create-instance": {
     "defaultMessage": "Opprett instans"
@@ -446,9 +410,6 @@
   "creation-flow.button.import-instances": {
     "defaultMessage": "Importer {count, plural, one {# instans} other {# instanser}}"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Søk etter spillversjon..."
-  },
   "creation-flow.modal.custom-setup.loader-version-type.latest": {
     "defaultMessage": "Nyeste"
   },
@@ -461,14 +422,8 @@
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Skriv inn instansnavn"
   },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Ingen versjoner tilgjengelig"
-  },
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Søk etter instansnavn"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Ingen resultater funnet"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Søk etter modpakke"
@@ -529,12 +484,6 @@
   },
   "files.move-modal.current-location": {
     "defaultMessage": "Nåværende plassering"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "Last opp fil"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "Last opp fra .zip fil"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Last opp fra .zip URL"
@@ -769,9 +718,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Lagrer..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Søk opp spillversjon..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "instans"
@@ -1922,12 +1868,6 @@
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "Vis alle versjoner"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "Lisens"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Åpen kildekode"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Laster"
   },
@@ -1994,9 +1934,6 @@
   "servers.access-page.activity-log-filter.action.server-repaired": {
     "defaultMessage": "Reparerte server"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Legg til filter"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Tøm filtre"
   },
@@ -2017,12 +1954,6 @@
   },
   "servers.access-page.notification.member-removed.title": {
     "defaultMessage": "Tilgang fjerna"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alle"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rolle: {role}"
   },
   "servers.audit-log.actor.support": {
     "defaultMessage": "Støtte"
@@ -2724,4 +2655,3 @@
     "defaultMessage": "Du har ulagrede endringer."
   }
 }
-

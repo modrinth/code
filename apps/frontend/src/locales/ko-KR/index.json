@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependencyProject}에 의존된 {dependentProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {#}}일"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {#}}시간"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {#}}분"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "그래프에서 {name} 숨기기"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "내 프로젝트"
   },
-  "analytics.query.filter.add": {
-    "message": "필터 추가"
-  },
   "analytics.query.label.breakdown": {
     "message": "세분화:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "선택한 범위"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {#}}일"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {#}}시간"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, other {#}}분"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "일치하는 통계 행이 없습니다"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "버전 변경 로그"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "버전 넘버"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "버전 넘버는 특정 버전과 다른 버전을 구분 짓습니다."
@@ -2225,23 +2201,8 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "세금 신고서를 작성해 주세요"
   },
-  "discover.install.back-to-server": {
-    "message": "서버로 돌아가기"
-  },
-  "discover.install.back-to-setup": {
-    "message": "설정으로 돌아가기"
-  },
-  "discover.install.cancel-reset": {
-    "message": "리셋 취소"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "설치에 필요한 서버 월드가 없습니다."
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "이 콘텐츠 유형은 Discover를 통해 서버에 설치할 수 없습니다."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "재설정 후 설치할 콘텐츠 선택"
   },
   "discover.seo.description": {
     "message": "수천 개의 {projectType} 중에서 Modrinth의 빠르고 정확한 검색 결과를 통해 원하는 것을 확인해 보세요. 필터 기능을 사용하여 최고의 Minecraft {projectType}들을 찾을 수 있답니다."
@@ -2996,9 +2957,6 @@
   "layout.nav.search": {
     "message": "검색"
   },
-  "layout.nav.switch-account": {
-    "message": "계정 변경"
-  },
   "layout.nav.switch-account-failed": {
     "message": "계정을 변경하지 못 했습니다. 나중에 다시 시도해주세요."
   },
@@ -3085,9 +3043,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "AI 생성 파일을 찾을 수 없습니다."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "기술 검토 제외"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. 활성화하여 키 바인딩을 변경하세요."
@@ -3196,9 +3151,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "이러한 키 할당은 저장된 검토 설정에서 사용할 수 있는 공간을 초과합니다. 맞춤 키 할당의 수를 줄이고 다시 시도해 보세요."
-  },
-  "moderation.moderate": {
-    "message": "관리"
   },
   "moderation.page.delphi-rules": {
     "message": "델파이 규칙"
@@ -5227,18 +5179,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "이전 버전용 셰이더는 최신 버전에서도 사소한 문제 외에는 대부분 정상적으로 작동하게 되어 있습니다."
-  },
-  "search.filter.locked.server": {
-    "message": "서버에 의해 제공됨"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "게임 버전이 서버에 의해 제공됩니다"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "로더가 서버에 의해 제공됩니다"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "서버와 동기화"
   },
   "servers.manage.content.title": {
     "message": "콘텐츠 - {serverName} - Modrinth"

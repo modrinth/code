@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} is afhankelijk van {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dagen}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# uur} other {# uren}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minuut} other {# minuten}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Verberg {name} in de grafiek"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Jouw projecten"
   },
-  "analytics.query.filter.add": {
-    "message": "Filter toevoegen"
-  },
   "analytics.query.label.breakdown": {
     "message": "Uitsplitsing:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Geselecteerd bereik"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dagen}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# uur} other {# uren}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minuut} other {# minuten}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Geen passende gegevens"
@@ -1240,9 +1219,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Wijzigingslogboek van de versie"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Versienummer"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Het versienummer onderscheidt deze specifieke versie van andere versies."
@@ -2204,18 +2180,6 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Gelieve het belastingformulier in te vullen"
   },
-  "discover.install.back-to-server": {
-    "message": "Terug naar de server"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Terug naar de installatie"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Reset annuleren"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Er is geen serverwereld beschikbaar om te installeren."
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "Dit inhoudstype kan niet vanuit Ontdekken op een server worden geïnstalleerd."
   },
@@ -2975,9 +2939,6 @@
   "layout.nav.search": {
     "message": "Zoeken"
   },
-  "layout.nav.switch-account": {
-    "message": "Van account wisselen"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Kon niet van account wisselen. Probeer het nog eens."
   },
@@ -3062,9 +3023,6 @@
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Geen AI-gegenereerde bestanden gevonden."
   },
-  "moderation.exclude-technical-review": {
-    "message": "TR uitsluiten"
-  },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Activeer om de sneltoets te wijzigen."
   },
@@ -3091,9 +3049,6 @@
   },
   "moderation.keybinds.navigation": {
     "message": "Reviewnavigatie en -panelen"
-  },
-  "moderation.moderate": {
-    "message": "Modereer"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi regels"
@@ -4726,18 +4681,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Shaderpakketten voor oudere versies werken hoogstwaarschijnlijk ook op nieuwere versies, met slechts kleine problemen."
-  },
-  "search.filter.locked.server": {
-    "message": "Gegeven door de server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Spel versie is gegeven door de server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Lader is gegeven door de server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synchroniseer met de server"
   },
   "servers.manage.content.title": {
     "message": "Inhoud - {serverName} - Modrinth"

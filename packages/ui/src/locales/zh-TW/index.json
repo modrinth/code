@@ -149,9 +149,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "你選取的專案尚未安裝"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "每頁顯示："
-  },
   "button.accept": {
     "defaultMessage": "接受"
   },
@@ -449,9 +446,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "刪除{itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "停用{itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "這個內容可能不相容"
   },
@@ -677,18 +671,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "將這個內容安裝到你的伺服器上。"
   },
-  "content.filter.disabled": {
-    "defaultMessage": "停用"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "啟用"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "更新"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "警告"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "正在建立備份..."
   },
@@ -806,17 +788,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "額外內容"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "瀏覽內容"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "請待操作完成後再進行編輯。"
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "瀏覽或上傳{contentType}即可開始"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "在這個模組包之上新增額外內容"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "未安裝內容"
@@ -827,17 +800,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "無法載入內容"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "無法載入更新日誌"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "無法載入可用更新"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "篩選條件"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "正在載入內容..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "找不到內容。"
@@ -848,41 +812,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "搜尋 {count, number} 個{contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "檔案名稱"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "分享"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "Markdown 連結"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "專案連結"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "專案名稱"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "名稱（A-Z）"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "名稱（Z-A）"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "由新到舊"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "由舊到新"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "排序依據：{mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "更新全部"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "上傳檔案"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "所有已選取的內容均已停用"
@@ -925,9 +856,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "正在更新{contentType}..."
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "已選取 {count, number} 個{contentType}"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "已選取 {count, number} 個項目"
@@ -1034,9 +962,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "選擇遊戲版本"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "搜尋遊戲版本..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "自訂"
   },
@@ -1072,9 +997,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "輸入實例名稱"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "沒有可用的版本"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "其他設定"
@@ -1202,9 +1124,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "搜尋實例名稱"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "清除全部"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "瀏覽模組包"
   },
@@ -1213,9 +1132,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "已經選好想要安裝的模組包了嗎？"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "找不到結果"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "搜尋模組包"
@@ -1228,9 +1144,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "安裝模組包"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "找不到結果"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "搜尋模組、模組包等..."
@@ -1781,9 +1694,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "解壓縮已開始"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "已選取 {count} 個"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "您有未儲存的變更"
   },
@@ -1805,9 +1715,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "麵包屑導覽"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "建立新的..."
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "檔案導覽"
   },
@@ -1828,12 +1735,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "分享至 mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "上傳檔案"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "從 .zip 檔案上傳"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "從 .zip 網址上傳"
@@ -1876,9 +1777,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "建立 ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, other {# 個項目}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "父資料夾"
@@ -2144,9 +2042,6 @@
   "hosting.content.failed-to-load-modpack-content": {
     "defaultMessage": "無法載入模組包內容"
   },
-  "hosting.content.failed-to-load-versions": {
-    "defaultMessage": "無法載入版本"
-  },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "無法移除內容"
   },
@@ -2170,9 +2065,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "無法變更模組包版本"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "無法載入版本"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "無法重新安裝模組包"
@@ -2506,9 +2398,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "儲存中..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "搜尋遊戲版本..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "取消發布實例"
@@ -4943,9 +4832,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "更新通道"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "已選取 {count, number} 項"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "切換篩選 {filter}"
   },
@@ -5030,38 +4916,20 @@
   "s.bg": {
     "defaultMessage": "背景工作執行中"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "任何相依類型"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "嵌入"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "可選"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "可選或嵌入"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "必須"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "必須或嵌入"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "必須或可選"
-  },
-  "search.filter.dependent_project": {
-    "defaultMessage": "相依專案：{project}"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "清除相依篩選條件"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "搜尋專案..."
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "不包含：{projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "排除"
@@ -5077,9 +4945,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "搜尋內容..."
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "包含：{projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "篩選器已鎖定"
@@ -5102,9 +4967,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "清除搜尋"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "找不到結果"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "搜尋..."
   },
@@ -5119,9 +4981,6 @@
   },
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "顯示更多選項"
-  },
-  "search.filter_type.advanced": {
-    "defaultMessage": "進階排除條件"
   },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "廣告宣傳"
@@ -5173,12 +5032,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "包含的內容"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "授權條款"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "開放原始碼"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "載入器"
@@ -5438,9 +5291,6 @@
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "重設世界資料"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "新增篩選條件"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "清除篩選條件"
   },
@@ -5509,12 +5359,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "無法更新身分"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "全部"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "身分：{role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "編輯者"
@@ -6056,9 +5900,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "可還原期限"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "新增篩選條件"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "清除篩選條件"
   },
@@ -6347,9 +6188,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "輸入 Modrinth 使用者名稱"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "正在搜尋..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "正在套用安裝變更..."
   },
@@ -6406,15 +6244,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "自訂"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, other {# 天}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, other {# 小時}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, other {# 分鐘}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "伺服器將於 {date} 左右再次被停權。"
@@ -6653,9 +6482,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "沒有任何你所擁有的伺服器符合搜尋字詞。"
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "找不到伺服器。"
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "沒有任何與你共享的伺服器符合搜尋字詞。"
   },
@@ -6692,9 +6518,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "共享伺服器"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "前往帳務管理"
   },
@@ -6715,9 +6538,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "伺服器已解除鎖定"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "你的伺服器"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "剩餘 <days-count>{days}</days-count> {days, plural, other {天}} <hours-count>{hours}</hours-count> {hours, plural, other {小時}} <minutes-count>{minutes}</minutes-count> {minutes, plural, other {分鐘}} <seconds-count>{seconds}</seconds-count> {seconds, plural, other {秒}}..."
@@ -7810,9 +7630,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "輸入 Modrinth 使用者名稱"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "正在搜尋..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "無法更新邀請連結"

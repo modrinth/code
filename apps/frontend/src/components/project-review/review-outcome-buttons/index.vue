@@ -3,6 +3,14 @@
 		v-if="project && heldBy"
 		:disabled="pending || advancingAction !== undefined"
 	/>
+	<ScheduledOutcomeCard
+		v-else-if="project && upcomingSchedule"
+		:project="project"
+		:outcome="upcomingSchedule.outcome"
+		:deadline="upcomingSchedule.deadline"
+		:due="upcomingSchedule.due"
+		:disabled="pending || advancingAction !== undefined"
+	/>
 	<div v-else-if="project" class="flex shrink-0 flex-wrap gap-1.5">
 		<span v-if="sendIssuesAsThreadMessage" class="w-full text-xs text-secondary">
 			Send issues as thread message
@@ -74,10 +82,12 @@ import {
 	XIcon,
 } from '@modrinth/assets'
 import { moderationSettings } from '@modrinth/moderation'
-import { Button, TeleportOverflowMenu, Tooltip } from '@modrinth/ui'
+import { Button, injectModrinthClient, TeleportOverflowMenu, Tooltip } from '@modrinth/ui'
+import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 
 import { useModerationSettings } from '~/composables/moderation'
+import { outcomeScheduleQueryOptions } from '~/composables/moderation-outcome-schedule'
 import { injectProjectReviewPageContext } from '~/providers/project-review'
 import {
 	hasReviewDecisionState,
@@ -89,10 +99,25 @@ import { injectReviewSubmission } from '~/providers/project-review/review-submis
 import KbdChip from '../kdb-chip.vue'
 import { useReviewShortcut } from '../shortcuts'
 import ModerationLockedCard from './moderation-locked-card.vue'
+import ScheduledOutcomeCard from './scheduled-outcome-card.vue'
 
 const { project, navigation, queue, lock } = injectProjectReviewPageContext()
 const { heldBy } = lock
 const settings = useModerationSettings()
+const client = injectModrinthClient()
+const scheduleQuery = useQuery(
+	computed(() => ({
+		...outcomeScheduleQueryOptions(project.value?.id ?? '', client),
+		enabled: !!project.value?.in_review,
+	})),
+)
+/** The outcome the project will receive automatically, unless a moderator cancels it. */
+const upcomingSchedule = computed(() => {
+	const schedule = scheduleQuery.data.value
+	if (!project.value?.in_review || !schedule?.outcome || !schedule.deadline) return undefined
+	if (schedule.phase !== 'waiting' && schedule.phase !== 'due') return undefined
+	return { outcome: schedule.outcome, deadline: schedule.deadline, due: schedule.phase === 'due' }
+})
 const {
 	canSubmit,
 	submissionDisabledReason,
@@ -276,6 +301,7 @@ function alreadyInState(outcome: OutcomeAction) {
 }
 
 function actionAvailable(outcome: OutcomeAction) {
+	if (upcomingSchedule.value) return false
 	if (outcome === 'tech-review-pass' || outcome === 'tech-review-fail')
 		return (
 			(techReviewMode.value || inTechReview.value) &&

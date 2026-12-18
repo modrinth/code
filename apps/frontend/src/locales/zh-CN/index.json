@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} 依赖 {dependencyProject}，{version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# 天}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# 小时} other {# 小时}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# 分钟} other {# 分钟}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "在图中隐藏{name}"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "你的项目"
   },
-  "analytics.query.filter.add": {
-    "message": "添加过滤条件"
-  },
   "analytics.query.label.breakdown": {
     "message": "分类："
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "选择范围"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {# 天}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {# 小时}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# 分钟} other {# 分钟}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "无匹配的统计数据"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "版本更新日志"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "版本号"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "版本号可以将此版本与其他版本区分开来。"
@@ -2225,23 +2201,8 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "请完成税务表格"
   },
-  "discover.install.back-to-server": {
-    "message": "返回服务器"
-  },
-  "discover.install.back-to-setup": {
-    "message": "返回设置"
-  },
-  "discover.install.cancel-reset": {
-    "message": "取消重置"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "没有可供安装的服务器世界。"
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "此内容类型无法从 Discover 安装到服务器上。"
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "重置后选择要安装的内容"
   },
   "discover.seo.description": {
     "message": "使用Modrinth即时、准确搜索数千个Minecraft {projectType}，并通过我们的过滤器帮助您快速找到最好的Minecraft {projectType}。"
@@ -2999,9 +2960,6 @@
   "layout.nav.search": {
     "message": "搜索"
   },
-  "layout.nav.switch-account": {
-    "message": "切换账户"
-  },
   "layout.nav.switch-account-failed": {
     "message": "无法切换账户，请稍后重试。"
   },
@@ -3088,9 +3046,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "没有发现AI生成的文件。"
-  },
-  "moderation.exclude-technical-review": {
-    "message": "排除技术评审"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}。启用以修改按键绑定。"
@@ -3199,9 +3154,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "这些按键绑定超出了你已保存的审核设置中的可用空间。请减少自定义绑定的数量后重试。"
-  },
-  "moderation.moderate": {
-    "message": "审核"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphi 规则"
@@ -5230,18 +5182,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "旧版本的光影包也许在新版本上能正常运行，但可能遇到问题。"
-  },
-  "search.filter.locked.server": {
-    "message": "由该服务器提供"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "游戏版本由服务器提供"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "加载器由服务器提供"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "跟随服务器"
   },
   "servers.manage.content.title": {
     "message": "内容 - {serverName} - Modrinth"

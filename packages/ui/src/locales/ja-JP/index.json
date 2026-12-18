@@ -452,9 +452,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "{itemType}を削除"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "{itemType}を無効にする"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "このコンテンツは互換性がない可能性があります"
   },
@@ -683,18 +680,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "このコンテンツをサーバーにインストールします。"
   },
-  "content.filter.disabled": {
-    "defaultMessage": "無効化済み"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "有効化済み"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "更新"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "警告"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "バックアップを作成中…"
   },
@@ -812,17 +797,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "追加のコンテンツ"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "コンテンツを探す"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "コンテンツを編集する前に、操作の完了をお待ちください。"
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "{contentType}を検索またはアップロードしてみましょう"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "このModパックに追加コンテンツを導入できます"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "コンテンツがインストールされていません"
@@ -833,17 +809,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "コンテンツの読み込みに失敗しました"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "更新履歴の読み込みに失敗しました"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "利用可能なアップデートを読み込めませんでした"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "フィルター"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "コンテンツを読み込んでいます…"
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "コンテンツが見つかりませんでした。"
@@ -854,41 +821,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "{count, number}件の{contentType}を検索…"
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "ファイル名"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "共有"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "マークダウンリンク"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "プロジェクトリンク"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "プロジェクト名"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "名前（A~Z）"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "名前（Z~A）"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "新しい順"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "古い順"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "{mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "すべて更新"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "ファイルをアップロード"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "選択されたすべてのコンテンツは、既に無効化されています"
@@ -931,9 +865,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "{contentType}を更新中…"
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number}件の{contentType}を選択中"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number}項目を選択中"
@@ -1040,9 +971,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "ゲームバージョンを選択"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "ゲームバージョンを検索…"
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "カスタマイズ"
   },
@@ -1078,9 +1006,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "インスタンス名を入力"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "利用可能なバージョンがありません"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "追加の設定"
@@ -1208,9 +1133,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "インスタンス名を検索"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "全ての選択を解除"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Modパックを探す"
   },
@@ -1219,9 +1141,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "インストールしたいModパックは既に決まっていますか？"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "見つかりません"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Modパックを検索"
@@ -1234,9 +1153,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Modpackをインストール"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "一致する結果が見つかりませんでした"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Mod、Modパックなどを検索…"
@@ -1787,9 +1703,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "展開を開始"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} 件 選択済"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "保存されていない変更があります。"
   },
@@ -1811,9 +1724,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "パンくずリスト"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "新しく追加…"
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "ファイルナビゲーション"
   },
@@ -1834,12 +1744,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "ログをmclo.gsで共有"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "ファイルをアップロード"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": ".zipファイルからアップロード"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": ".zip URLからアップロード"
@@ -1882,9 +1786,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "ZIPファイルを作成"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# 個} other {# 個}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "親フォルダー"
@@ -2150,9 +2051,6 @@
   "hosting.content.failed-to-load-modpack-content": {
     "defaultMessage": "Modパックコンテンツの読み込みに失敗しました"
   },
-  "hosting.content.failed-to-load-versions": {
-    "defaultMessage": "バージョンの読み込みに失敗しました"
-  },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "コンテンツの削除に失敗しました"
   },
@@ -2176,9 +2074,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Modパックのバージョンを変更できませんでした"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "バージョンの読み込みに失敗しました"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Modパックを再インストールできませんでした"
@@ -2512,9 +2407,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "保存中…"
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "ゲームバージョンを検索…"
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "インスタンスを非公開にする"
@@ -4949,9 +4841,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "チャンネル"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number}項目を選択中"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "{filter}のフィルターを切り替える"
   },
@@ -5036,38 +4925,20 @@
   "s.bg": {
     "defaultMessage": "バックグラウンドタスクが実行中です"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "任意の依存関係の種類"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "埋め込み型"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "オプション"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "オプションまたは組み込み"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "必須"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "必須または埋め込まれている"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "必須またはオプション"
-  },
-  "search.filter.dependent_project": {
-    "defaultMessage": "{project} に依存"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "依存関係フィルターをクリアする"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "プロジェクトを検索…"
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "除く:{projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "除外"
@@ -5083,9 +4954,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "コンテンツを検索…"
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "含まれるもの:{projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "フィルターロック済み"
@@ -5108,9 +4976,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "検索をクリア"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "結果が見つかりませんでした"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "検索…"
   },
@@ -5125,9 +4990,6 @@
   },
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "詳細オプションを表示"
-  },
-  "search.filter_type.advanced": {
-    "defaultMessage": "高度な除外設定"
   },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "広告"
@@ -5179,12 +5041,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "収録内容"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "ライセンス"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "オープンソース"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "ローダー"
@@ -5444,9 +5300,6 @@
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "ワールドデータをリセットする"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "フィルターを追加"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "フィルターを除く"
   },
@@ -5515,12 +5368,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "役割を更新することができませんでした"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "すべて"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "役割: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "編集"
@@ -6062,9 +5909,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "復元期限"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "フィルターを追加"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "フィルターを除く"
   },
@@ -6353,9 +6197,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Modrinthのユーザーネームを入力する"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "検索中…"
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "インストールの変更を適用しています…"
   },
@@ -6412,15 +6253,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "カスタム"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, other {#日}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, other {#時間}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, other {#分}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "{date}頃にサーバーが再び利用停止になります。"
@@ -6659,9 +6491,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "所有しているサーバーが検索に一致しません。"
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "サーバーは見つかりませんでした。"
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "検索に一致する共有サーバーはありません。"
   },
@@ -6698,9 +6527,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth ホスティング"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "共有サーバー"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "管理者用の請求情報を開く"
   },
@@ -6721,9 +6547,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "サーバーのロックが解除されました"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "あなたのサーバー"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "残り<days-count>{days}</days-count>{days, plural, other {日}}<hours-count>{hours}</hours-count>{hours, plural, other {時間}}<minutes-count>{minutes}</minutes-count>{minutes, plural, other {分}}<seconds-count>{seconds}</seconds-count>{seconds, plural, other {秒}}…"
@@ -7817,9 +7640,6 @@
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Modrinthのユーザーネームを入力する"
   },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "検索中…"
-  },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "招待リンクを更新できませんでした"
   },
@@ -8751,4 +8571,3 @@
     "defaultMessage": "タイプ"
   }
 }
-

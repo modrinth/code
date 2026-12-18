@@ -29,17 +29,13 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref } from 'vue'
 
+import { quickplayMessages } from '@/features/instances/pages/quickplay-page/messages'
+import { refreshServerData, refreshServers, type ServerData } from '@/features/servers/server-pings'
+import { getWorldDisplayName, worldNameMatchesQuery } from '@/features/worlds/world-utils'
 import { remove_synced_server, type SyncedServer, update_synced_server } from '@/helpers/instance'
 import { syncedOptionsKeys, syncedServersQueryOptions } from '@/helpers/synced-options'
 import { copyToClipboard } from '@/helpers/utils'
-import {
-	getWorldDisplayName,
-	refreshServerData,
-	refreshServers,
-	type ServerData,
-	type ServerWorld,
-	worldNameMatchesQuery,
-} from '@/helpers/worlds'
+import type { ServerWorld } from '@/platform/app-lib/worlds/types'
 
 const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
@@ -57,10 +53,6 @@ const messages = defineMessages({
 	serverEditorTitle: {
 		id: 'app.settings.synced-options.multiplayer-servers.editor-title',
 		defaultMessage: 'Edit synced servers',
-	},
-	editServerTitle: {
-		id: 'instance.edit-server.title',
-		defaultMessage: 'Edit server',
 	},
 	serverName: {
 		id: 'app.settings.synced-options.multiplayer-servers.name',
@@ -305,10 +297,10 @@ defineExpose({ show })
 		ref="serverEditorModal"
 		:header="formatMessage(messages.serverEditorTitle)"
 		no-padding
-		max-width="min(928px, calc(95vw - 10rem))"
-		width="min(928px, calc(95vw - 10rem))"
+		max-width="928px"
+		width="928px"
 	>
-		<div class="flex max-h-[min(600px,calc(95vh-10rem))] flex-col">
+		<div class="flex max-h-[min(600px,calc(100dvh-17rem))] flex-col">
 			<div class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4">
 				<Input
 					v-model="serverSearch"
@@ -437,7 +429,7 @@ defineExpose({ show })
 
 	<NewModal
 		ref="editServerModal"
-		:header="formatMessage(messages.editServerTitle)"
+		:header="formatMessage(quickplayMessages.editServer)"
 		:disable-close="saveMutation.isPending.value"
 		max-width="500px"
 		width="500px"

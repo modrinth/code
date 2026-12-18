@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Inspiser detaljer"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Åpne instans"
-  },
   "app.action-bar.install.retry": {
     "message": "Prøv igjen"
   },
@@ -299,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Ved å legge til innhold kan dette hindre deg av å logge på serveren. Alt innhold du har lagt til vil bli fjernet når serveren oppdateres."
   },
-  "app.browse.server.installing": {
-    "message": "Installerer"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Ingen tilgjengelige versjoner matcher {compatibilityLabel}. Velg en versjon for å installere uansett. Avhengigheter vil ikke bli installert automatisk."
   },
@@ -347,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Avbryter innstallasjon..."
   },
-  "app.download-manager.clear-all": {
-    "message": "Fjern alle"
-  },
   "app.download-manager.clear-completed": {
     "message": "Fjern alle fullførte oppgaver"
   },
@@ -379,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Modpakkeinstallasjon"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Ny instans"
   },
   "app.download-manager.no-tasks": {
     "message": "Ingen oppgaver"
@@ -443,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Modpakkenavn"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Versjonsnummer"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -485,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "Vis hudvelger i sidepanelet"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Vis fanen for verdener i instanser"
-  },
   "app.features-settings.sync-across-devices.description": {
     "message": "Bruk disse oppførselsinnstillingene overalt hvor du er logget in. La denne være av for å beholde separate innstillinger på denne enheten."
   },
@@ -517,9 +499,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Aldri spilt"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Ny instans"
   },
   "app.home.jump-back-in.resize": {
     "message": "Dra for å endre størrelse"
@@ -575,17 +554,11 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Tilfelle"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "prosjekt"
-  },
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" ble lagt til"
   },
   "app.instance.mods.projects-were-added": {
     "message": "{count} prosjekter ble lagt til"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Sjekk ut prosjektene jeg bruker i min modpakke!"
   },
   "app.modal.install-to-play.header": {
     "message": "Installer for å spille"
@@ -629,23 +602,8 @@
   "friends.action.add-friend": {
     "message": "Legg til en venn"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} venne{count, plural,one {forespørsel} other {forespørsler}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "Send venneforespørsel"
-  },
   "friends.add-friend.title": {
     "message": "Legger til en venn"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Det kan være annerledes enn Minecraft-brukernavnet deres!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Fyll ut Modrinth-brukernavn..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Hva er Modrinth-brukernavnet til vennen din?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Legg til venner</link> for å se hva de spiller!"
@@ -682,9 +640,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Søk venner..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Logg inn til en Modrinth-bruker</link> for å legge til venner og se hva de spiller!"

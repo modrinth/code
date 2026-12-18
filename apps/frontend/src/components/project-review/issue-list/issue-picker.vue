@@ -1,40 +1,42 @@
 <template>
-	<MultiSelect
-		ref="picker"
-		:model-value="draft"
-		:options="options"
-		:max-tag-rows="3"
-		:disabled="pending"
-		:searchable="true"
-		search-placeholder="Search issues…"
-		no-options-message="No matching issues."
-		no-results-message="No matching issues."
-		:dropdown-width="288"
-		dropdown-align="right"
-		:max-height="440"
-		:clearable="false"
-		:show-chevron="false"
-		trigger-class="!px-2"
-		fit-content
-		trigger-type="base"
-		trigger-size="sm"
-		checkbox-position="right"
-		@open="open"
-		@close="close"
-		@update:model-value="selectIssues"
-	>
-		<template #input-content>
-			<span class="flex items-center gap-1">
-				<PlusIcon class="size-4 shrink-0" aria-hidden="true" />
-				Issue
-			</span>
-		</template>
-	</MultiSelect>
+	<Tooltip text="Add issue">
+		<MultiSelect
+			ref="picker"
+			:model-value="draft"
+			:options="options"
+			:max-tag-rows="3"
+			:disabled="pending"
+			:searchable="true"
+			search-placeholder="Search issues…"
+			no-options-message="No matching issues."
+			no-results-message="No matching issues."
+			:dropdown-width="288"
+			dropdown-align="right"
+			:max-height="440"
+			:clearable="false"
+			:show-chevron="false"
+			trigger-class="!px-2"
+			fit-content
+			trigger-type="base"
+			trigger-size="sm"
+			checkbox-position="right"
+			@open="open"
+			@close="close"
+			@update:model-value="selectIssues"
+		>
+			<template #input-content>
+				<span class="flex items-center gap-1">
+					<ListPlusIcon class="size-4 shrink-0" aria-hidden="true" />
+					<span class="sr-only @[31rem]:not-sr-only">Issue</span>
+				</span>
+			</template>
+		</MultiSelect>
+	</Tooltip>
 </template>
 
 <script setup lang="ts">
-import { PlusIcon } from '@modrinth/assets'
-import { MultiSelect, type MultiSelectItem } from '@modrinth/ui'
+import { ListPlusIcon } from '@modrinth/assets'
+import { MultiSelect, type MultiSelectItem, Tooltip } from '@modrinth/ui'
 import { computed, ref, watch } from 'vue'
 
 import { injectReviewMessages } from '~/providers/project-review/review-messages'

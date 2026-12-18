@@ -1,16 +1,20 @@
-import { useSessionStorage } from '@vueuse/core'
+import { DownloadIcon, HistoryIcon } from '@modrinth/assets'
 import type { Ref } from 'vue'
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import type {
 	DropdownFilterBarCategory,
 	DropdownFilterBarOption,
+	DropdownFilterBarQuickFilter,
 } from '#ui/components/base/DropdownFilterBar.vue'
 import {
+	environmentFilterMessages,
 	type EnvironmentFilterValue,
 	getEnvironmentFilterValue,
 } from '#ui/components/project/settings/environment/environments'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { contentTabMessages } from '#ui/layouts/shared/content-tab/messages'
+import { formatCategory, loaderMessages } from '#ui/utils/tag-messages'
 
 import type { ContentItem } from '../types'
 import { getContentWarningType } from './content-filtering'
@@ -75,10 +79,6 @@ const messages = defineMessages({
 		id: 'content.metadata-filter.environment',
 		defaultMessage: 'Environment',
 	},
-	enabledFor: {
-		id: 'content.enabled-for.label',
-		defaultMessage: 'Enabled for',
-	},
 	serverOnly: {
 		id: 'content.enabled-for.server-only-filter',
 		defaultMessage: 'Server-only',
@@ -91,21 +91,9 @@ const messages = defineMessages({
 		id: 'content.enabled-for.server-and-player',
 		defaultMessage: 'Server and player',
 	},
-	clientSideOnly: {
-		id: 'project.settings.environment.client_only.title',
-		defaultMessage: 'Client-side only',
-	},
-	serverSideOnly: {
-		id: 'project.settings.environment.server_only.title',
-		defaultMessage: 'Server-side only',
-	},
-	clientAndServer: {
-		id: 'project.settings.environment.client_and_server.title',
-		defaultMessage: 'Client and server',
-	},
-	singleplayerOnly: {
-		id: 'project.settings.environment.singleplayer.title',
-		defaultMessage: 'Singleplayer only',
+	category: {
+		id: 'content.metadata-filter.category',
+		defaultMessage: 'Category',
 	},
 	state: {
 		id: 'content.metadata-filter.state',
@@ -126,6 +114,10 @@ const messages = defineMessages({
 	updateAvailable: {
 		id: 'content.metadata-filter.update.available',
 		defaultMessage: 'Update available',
+	},
+	updates: {
+		id: 'content.metadata-filter.quick.updates',
+		defaultMessage: 'Updates',
 	},
 	clientRetained: {
 		id: 'content.metadata-filter.warning.client-only-dependency-on-server',
@@ -159,13 +151,10 @@ const messages = defineMessages({
 
 export function useContentMetadataFilters(
 	items: Ref<ContentItem[]>,
-	persistKey?: string,
+	selectedMetadataFilters: Ref<ContentMetadataFilterValue>,
 	config?: ContentMetadataFilterConfig,
 ) {
 	const { formatMessage } = useVIntl()
-	const selectedMetadataFilters = persistKey
-		? useSessionStorage<ContentMetadataFilterValue>(`content-metadata-filters:${persistKey}`, {})
-		: ref<ContentMetadataFilterValue>({})
 	const savedEnabledFor = selectedMetadataFilters.value.enabled_for
 	if (savedEnabledFor?.some((value) => value === 'server' || value === 'player')) {
 		selectedMetadataFilters.value = {
@@ -192,23 +181,24 @@ export function useContentMetadataFilters(
 	}
 
 	function getEnvironmentFilterLabel(value: EnvironmentFilterValue) {
-		switch (value) {
-			case 'client':
-				return formatMessage(messages.clientSideOnly)
-			case 'server':
-				return formatMessage(messages.serverSideOnly)
-			case 'client_and_server':
-				return formatMessage(messages.clientAndServer)
-			case 'singleplayer':
-				return formatMessage(messages.singleplayerOnly)
-		}
+		return formatMessage(environmentFilterMessages[value])
+	}
+
+	function categoriesOf(item: ContentItem) {
+		const categories = [
+			...(item.project?.categories ?? []),
+			...(item.project?.additional_categories ?? []),
+		]
+		return [...new Set(categories)]
+			.filter((category) => !(category in loaderMessages))
+			.map((category) => option(category, formatCategory(formatMessage, category)))
 	}
 
 	const definitions = computed<MetadataFilterDefinition[]>(() => [
 		config?.showEnabledFor
 			? {
 					key: 'enabled_for',
-					label: formatMessage(messages.enabledFor),
+					label: formatMessage(contentTabMessages.enabledFor),
 					options: [
 						option('server_only', formatMessage(messages.serverOnly)),
 						option('player_only', formatMessage(messages.playerOnly)),
@@ -241,6 +231,12 @@ export function useContentMetadataFilters(
 						return value ? [option(value, getEnvironmentFilterLabel(value))] : []
 					},
 				},
+		{
+			key: 'category',
+			label: formatMessage(messages.category),
+			searchable: true,
+			values: categoriesOf,
+		},
 		{
 			key: 'state',
 			label: formatMessage(messages.state),
@@ -351,6 +347,25 @@ export function useContentMetadataFilters(
 			.filter((category) => category.options.some((option) => !('type' in option))),
 	)
 
+	const quickFilters = computed<DropdownFilterBarQuickFilter[]>(() => [
+		...(config?.showUpdates === false
+			? []
+			: [
+					{
+						key: 'updates',
+						value: 'available',
+						label: formatMessage(messages.updates),
+						icon: DownloadIcon,
+					},
+				]),
+		{
+			key: 'state',
+			value: 'disabled',
+			label: formatMessage(messages.disabled),
+			icon: HistoryIcon,
+		},
+	])
+
 	watch(
 		metadataFilterCategories,
 		(categories) => {
@@ -365,6 +380,11 @@ export function useContentMetadataFilters(
 					),
 				]),
 			)
+			for (const quickFilter of quickFilters.value) {
+				const values = availableValues.get(quickFilter.key) ?? new Set<string>()
+				values.add(quickFilter.value)
+				availableValues.set(quickFilter.key, values)
+			}
 			const nextFilters: ContentMetadataFilterValue = {}
 			for (const [key, values] of Object.entries(selectedMetadataFilters.value)) {
 				const validValues = values.filter((value) => availableValues.get(key)?.has(value))
@@ -399,6 +419,7 @@ export function useContentMetadataFilters(
 	return {
 		selectedMetadataFilters,
 		metadataFilterCategories,
+		quickFilters,
 		applyMetadataFilters,
 	}
 }

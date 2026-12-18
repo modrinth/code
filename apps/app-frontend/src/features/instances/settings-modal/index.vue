@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
 import {
+	BugIcon,
 	CodeIcon,
 	CoffeeIcon,
 	InfoIcon,
@@ -11,7 +12,6 @@ import {
 	WrenchIcon,
 } from '@modrinth/assets'
 import {
-	Avatar,
 	commonMessages,
 	defineMessage,
 	defineMessages,
@@ -23,8 +23,9 @@ import type { PlatformTag } from '@modrinth/utils'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 
+import { troubleshootingMessages } from '@/features/debug-info/messages'
 import { get_project_v3 } from '@/helpers/cache'
-import { get_linked_modpack_info, getInstanceIconUrl } from '@/helpers/instance'
+import { get_linked_modpack_info } from '@/helpers/instance'
 import { get_loader_versions } from '@/helpers/metadata'
 import { get_game_versions, get_loaders } from '@/helpers/tags'
 import type { GameInstance } from '@/helpers/types'
@@ -37,6 +38,7 @@ import JavaSettings from './java-settings.vue'
 import SandboxSettings from './sandbox-settings.vue'
 import SharingSettings from './sharing-settings/index.vue'
 import SyncedOptionsSettings from './synced-options-settings.vue'
+import TroubleshootingSettings from './troubleshooting-settings.vue'
 import WindowSettings from './window-settings.vue'
 
 const { formatMessage } = useVIntl()
@@ -132,6 +134,12 @@ const tabs = computed<TabbedModalTab[]>(() => [
 		icon: UsersIcon,
 		content: SharingSettings,
 		shown: props.instance.shared_instance?.role === 'owner' && !props.instance.quarantined,
+	},
+	{
+		name: troubleshootingMessages.tabTitle,
+		icon: BugIcon,
+		category: tabCategories.instance,
+		content: TroubleshootingSettings,
 	},
 	{
 		name: defineMessage({
@@ -246,14 +254,11 @@ defineExpose({ show, hide })
 		:tabs="tabs"
 		:header="formatMessage(commonMessages.settingsLabel)"
 		:on-after-hide="handleAfterHide"
+		width="1080px"
+		max-width="1080px"
+		height="min(800px, calc(100dvh - 6rem))"
 	>
 		<template #breadcrumb>
-			<Avatar
-				:src="getInstanceIconUrl(instance.icon_path)"
-				size="24px"
-				:tint-by="props.instance.id"
-				pad-transparent-corners
-			/>
 			<span class="truncate">{{ instance.name }}</span>
 		</template>
 	</TabbedModal>

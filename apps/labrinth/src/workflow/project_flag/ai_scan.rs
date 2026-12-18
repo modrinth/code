@@ -15,9 +15,9 @@ use temporalio_macros::{workflow, workflow_methods};
 use temporalio_sdk::{WorkflowContext, WorkflowResult};
 
 use super::{
-    ACTIVITY_ATTEMPTS, ACTIVITY_TIMEOUT, PROJECT_FLAG_TASK_QUEUE,
-    ProjectFlagActivities, activity_options, image_scan,
-    scan_cache::rules_input_hash,
+    ACTIVITY_ATTEMPTS, ACTIVITY_HEARTBEAT_TIMEOUT, ACTIVITY_TIMEOUT,
+    PROJECT_FLAG_TASK_QUEUE, ProjectFlagActivities, activity_options,
+    image_scan, scan_cache::rules_input_hash,
 };
 use crate::database::models::project_flag_item::DecisionQuestion;
 use crate::models::v3::ids::ProjectId;
@@ -86,7 +86,11 @@ pub(super) async fn scan_project_questions<W>(
     ctx.execute_activity(
         ProjectFlagActivities::scan_questions,
         input,
-        activity_options(ACTIVITY_TIMEOUT, maximum_attempts),
+        activity_options(
+            ACTIVITY_TIMEOUT,
+            ACTIVITY_HEARTBEAT_TIMEOUT,
+            maximum_attempts,
+        ),
     )
     .await?;
     Ok(())

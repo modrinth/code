@@ -86,9 +86,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "المشاريع المحددة لم يتم تثبيتها بعد"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "عرض:"
-  },
   "button.accept": {
     "defaultMessage": "اقبل"
   },
@@ -362,9 +359,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "حذف {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "تعطيل {itemType}"
-  },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "قد يتسبب {action, select, downgrade {الرجوع إلى إصدار أقدم} other {التحديث}} في حدوث مشكلات في التوافق. ستظل التعديلات أو المحتوى الذي أضفته إلى المودباك محفوظة، لكنها قد لا تكون متوافقة مع الإصدار الجديد."
   },
@@ -506,18 +500,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "تم تحديث {count}"
   },
-  "content.filter.disabled": {
-    "defaultMessage": "معطّل"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "مفعّل"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "تحديثات"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "تحذيرات"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "جارٍ إنشاء نسخة احتياطية..."
   },
@@ -623,17 +605,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "محتوى إضافي"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "تصفح المحتوى"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "يرجى الانتظار حتى تكتمل العملية قبل تعديل المحتوى."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "تصفّح أو ارفع {contentType} للبدء"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "إضافة محتوى إضافي إلى المودباك هذا"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "لا يوجد محتوى مثبت"
@@ -644,17 +617,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "تعذّر تحميل المحتوى"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "فشل تحميل سجل التغييرات"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "فشل تحميل التحديثات المتاحة"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "تصفية"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "جارٍ تحميل المحتوى..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "لم يتم العثور على محتوى."
@@ -665,41 +629,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "البحث عن {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "أسماء الملفات"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "مشاركة"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "روابط Markdown"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "روابط المشاريع"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "أسماء المشاريع"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "الاسم (A-Z)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "الاسم (Z-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "الأحدث أولًا"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "الأقدم أولا"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "رتب حسب {mode} "
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "حدّث الكلّ"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "تحميل الملفّات"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "المحتوي المحدد مغلق"
@@ -743,9 +674,6 @@
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "تحديث {contentType}..."
   },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} تم تحديد {contentType}"
-  },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} محدد"
   },
@@ -782,9 +710,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "حدد نسخة اللعبة"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "حدد نسخة اللعبة..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "تخصيص"
   },
@@ -820,9 +745,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "ادخل اسم النسخة"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "لا توجد اصدارات متاحة"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "اعدادات اضافية"
@@ -950,9 +872,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "البحث عن اسم النسخة"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "مسح الكل"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "تصفح المودباكات"
   },
@@ -961,9 +880,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "هل تعرف بالفعل المودباك الذي تريد تثبيته؟"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "لم يتم العثور على نتائج"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "البحث عن المودباك"
@@ -976,9 +892,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "تثبيت المودباك"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "لم يتم العثور على نتائج"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "البحث عن المود، حزم المودات والمزيد..."
@@ -1277,9 +1190,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "بدأ الاستخراج"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "تم تحديد {count}"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "لديك تغييرات غير محفوظة."
   },
@@ -1301,9 +1211,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "التنقّل التفصيلي"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "إنشاء جديد..."
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "التنقّل بين الملفات"
   },
@@ -1324,12 +1231,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "مشاركة على mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "رفع ملف"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "رفع من ملف ‎.zip‎"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "فع من رابط ملف ‎.zip‎"
@@ -1357,9 +1258,6 @@
   },
   "files.rename-modal.new-name-label": {
     "defaultMessage": "الاسم الجديد"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "المجلد الأصل"
@@ -1860,4 +1758,3 @@
     "defaultMessage": "ماينكرافت: إصدار جافا"
   }
 }
-

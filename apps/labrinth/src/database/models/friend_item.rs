@@ -1,5 +1,6 @@
 use crate::database::{PgTransaction, models::DBUserId};
 use chrono::{DateTime, Utc};
+use std::collections::HashMap;
 
 pub struct DBFriend {
     pub user_id: DBUserId,
@@ -109,6 +110,36 @@ impl DBFriend {
         .collect::<Vec<_>>();
 
         Ok(friends)
+    }
+
+    pub async fn get_user_friends_last_seen<'a, E>(
+        user_id: DBUserId,
+        exec: E,
+    ) -> Result<HashMap<DBUserId, DateTime<Utc>>, sqlx::Error>
+    where
+        E: crate::database::Executor<'a, Database = sqlx::Postgres>,
+    {
+        let last_seen = sqlx::query!(
+            r#"
+            SELECT u.id, u.last_seen AS "last_seen!"
+            FROM friends f
+            INNER JOIN users u
+                ON u.id = CASE WHEN f.user_id = $1 THEN f.friend_id ELSE f.user_id END
+            LEFT JOIN user_preferences up ON up.user_id = u.id
+            WHERE (f.user_id = $1 OR f.friend_id = $1)
+                AND f.accepted
+                AND u.last_seen IS NOT NULL
+                AND (up.preferences -> 'social' ->> 'activity_privacy') IS DISTINCT FROM 'none'
+            "#,
+            user_id.0,
+        )
+        .fetch_all(exec)
+        .await?
+        .into_iter()
+        .map(|row| (DBUserId(row.id), row.last_seen))
+        .collect();
+
+        Ok(last_seen)
     }
 
     pub async fn remove(

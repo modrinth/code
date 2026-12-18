@@ -82,6 +82,7 @@ const props = withDefaults(
 		header?: string
 		maxWidth?: string
 		width?: string
+		height?: string
 		closable?: boolean
 		onHide?: () => void
 		onAfterHide?: () => void
@@ -96,6 +97,7 @@ const props = withDefaults(
 		header: undefined,
 		maxWidth: '1200px',
 		width: '1200px',
+		height: 'min(1024px, calc(100dvh - 6rem))',
 		closable: true,
 		onHide: undefined,
 		onAfterHide: undefined,
@@ -392,26 +394,18 @@ defineExpose({ show, hide, selectedTab, setTab })
 			'!bg-surface-3 [&>[data-modal-content]]:flex [&>[data-modal-content]]:flex-1',
 			{ '!rounded-[20px]': !isMobile },
 		]"
-		:style="
-			!isMobile
-				? {
-						height: 'min(1024px, calc(100dvh - 6rem))',
-						maxHeight: 'calc(100dvh - 6rem)',
-						maxWidth: 'min(var(--modal-max-width), 1200px, calc(100vw - 6rem))',
-					}
-				: undefined
-		"
+		:style="!isMobile ? { height } : undefined"
 		mobile-sheet
 		no-padding
 	>
 		<template v-if="$slots.title || $slots.breadcrumb" #title>
 			<slot name="title">
-				<span class="flex min-w-0 items-center gap-2 text-lg font-semibold text-primary">
-					<span class="flex min-w-0 items-center gap-2">
+				<span class="flex min-w-0 items-center gap-2.5 text-2xl font-semibold text-primary">
+					<span class="flex min-w-0 items-center gap-2.5">
 						<slot name="breadcrumb" />
 					</span>
-					<ChevronRightIcon class="shrink-0" aria-hidden="true" />
-					<span class="font-extrabold text-contrast">{{ header }}</span>
+					<ChevronRightIcon class="size-6 shrink-0" aria-hidden="true" />
+					<span class="text-contrast">{{ header }}</span>
 				</span>
 			</slot>
 		</template>

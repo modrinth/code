@@ -170,15 +170,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} beroende på {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dagar}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# timme} other {# timmar}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minut} other {# minuter}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Visa {name} i grafen"
   },
@@ -392,9 +383,6 @@
   "analytics.project.your": {
     "message": "Dina projekt"
   },
-  "analytics.query.filter.add": {
-    "message": "Lägg till filter"
-  },
   "analytics.query.label.breakdown": {
     "message": "Analys:"
   },
@@ -457,15 +445,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Valt intervall"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# dag} other {# dagar}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# timme} other {# timmar}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minut} other {# minuter}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Inga matchande analysrader"
@@ -1210,9 +1189,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Versionshistorik"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Versionsnummer"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Versionsnummret urskiljer denna specifika version från andra."
@@ -2078,15 +2054,6 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Vänligen fyll i skatteblanketten"
   },
-  "discover.install.back-to-server": {
-    "message": "Tillbaka till server"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Avbryt återställning"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Ingen servervärld är tillgänglig att installera."
-  },
   "discover.seo.description": {
     "message": "Sök och bläddra bland tusen av Minecraft {projectType} på Modrinth med snabba, träffsäkra resultat. Våra filter hjälper dig att snabbt hitta de bästa Minecraft {projectType}."
   },
@@ -2828,9 +2795,6 @@
   "layout.nav.search": {
     "message": "Sök"
   },
-  "layout.nav.switch-account": {
-    "message": "Byt konto"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Kunde inte byta konton. Vänligen försök igen."
   },
@@ -2926,9 +2890,6 @@
   },
   "moderation.keybinds.transfer.file-error": {
     "message": "Kunde inte läsa filen. Välj en JSON-fil mindre än 64 KB."
-  },
-  "moderation.moderate": {
-    "message": "Moderera"
   },
   "moderation.page.external-projects": {
     "message": "Externa projekt"
@@ -4399,18 +4360,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Shaderpaket för äldre versioner fungerar troligen på nyare versioner med endast små problem."
-  },
-  "search.filter.locked.server": {
-    "message": "Tillhandahållet av servern"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Spelversion tillhandahålls av servern"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Läsaren förses av servern"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synkronisera med server"
   },
   "servers.manage.content.title": {
     "message": "Innehåll – {serverName} – Modrinth"

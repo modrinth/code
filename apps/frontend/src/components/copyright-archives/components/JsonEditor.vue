@@ -4,7 +4,7 @@ import type { Ace } from 'ace-builds'
 import { type Component, onMounted, ref, shallowRef } from 'vue'
 
 const json = defineModel<string>({ required: true })
-defineProps<{ disabled: boolean; label: string; error?: boolean }>()
+defineProps<{ disabled: boolean; label: string; error?: boolean; height?: string }>()
 const editorComponent = shallowRef<Component | null>(null)
 const loadFailed = ref(false)
 const { addNotification } = injectNotificationManager()
@@ -42,11 +42,16 @@ onMounted(async () => {
 			:aria-label="label"
 			:readonly="disabled"
 			:options="options"
-			:style="{ height: 'min(28rem, 55vh)', fontSize: '0.875rem' }"
+			:style="{ height: height ?? 'min(28rem, 55vh)', fontSize: '0.875rem' }"
 			class="ace-modrinth"
 		/>
 		<div v-else-if="loadFailed" class="p-4 text-secondary">JSON editor unavailable.</div>
-		<div v-else class="flex h-64 items-center justify-center text-secondary" role="status">
+		<div
+			v-else
+			class="flex h-64 items-center justify-center text-secondary"
+			:style="{ height }"
+			role="status"
+		>
 			Loading JSON editor...
 		</div>
 	</div>

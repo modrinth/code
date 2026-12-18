@@ -189,7 +189,7 @@
 			</MultiSelect>
 
 			<QueryBuilderFilter
-				:add-label="formatMessage(analyticsMessages.addFilterButton)"
+				:add-label="formatMessage(commonMessages.addFilterButton)"
 				:show-label="false"
 				show-preview-filter-icon
 				:show-clear-action="false"
@@ -460,7 +460,7 @@ import {
 	LayersIcon,
 	UserIcon,
 } from '@modrinth/assets'
-import { Button } from '@modrinth/ui'
+import { Button, commonMessages } from '@modrinth/ui'
 import {
 	Combobox,
 	type ComboboxOption,

@@ -170,15 +170,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} зависит от {dependencyProject} версии {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# день} few {# дня} other {# дней}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# час} few {# часа} other {# часов}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# минута} few {# минуты} other {# минут}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Скрыть {name} на диаграмме"
   },
@@ -392,9 +383,6 @@
   "analytics.project.your": {
     "message": "Ваши проекты"
   },
-  "analytics.query.filter.add": {
-    "message": "Добавить фильтр"
-  },
   "analytics.query.label.breakdown": {
     "message": "Разбивка:"
   },
@@ -457,15 +445,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "в выбранном диапазоне"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# день} few {# дня} other {# дней}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# час} few {# часа} other {# часов}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# минута} few {# минуты} other {# минут}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Нет записей по вашему запросу"
@@ -1252,9 +1231,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Список изменений"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Номер версии"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Номер помогает отличить эту версию от остальных."
@@ -2222,23 +2198,8 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Заполните налоговую форму"
   },
-  "discover.install.back-to-server": {
-    "message": "Вернуться к серверу"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Вернуться к установке"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Отменить переустановку"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Отсутствует мир сервера для установки."
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "Контент этого типа нельзя установить на сервер из поиска."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Выбор контента после переустановки"
   },
   "discover.seo.description": {
     "message": "Находите лучшие Minecraft {projectType} на Modrinth с помощью мгновенного и точного поиска. Наши фильтры помогут быстро подобрать подходящие {projectType}."
@@ -2996,9 +2957,6 @@
   "layout.nav.search": {
     "message": "Поиск"
   },
-  "layout.nav.switch-account": {
-    "message": "Сменить аккаунт"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Не удалось сменить аккаунт. Повторите попытку."
   },
@@ -3085,9 +3043,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "ИИ-файлы не найдены."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "Исключать ТП"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Нажмите, чтобы изменить клавишу."
@@ -3196,9 +3151,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Эти комбинации клавиш превышают место, доступное в ваших сохраненных настройках модерации. Уменьшите количество пользовательских комбинаций и попробуйте заново."
-  },
-  "moderation.moderate": {
-    "message": "Модерировать"
   },
   "moderation.page.delphi-rules": {
     "message": "Правила Delphi"
@@ -5206,18 +5158,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Обычно старые шейдеры работают в новых версиях почти без проблем."
-  },
-  "search.filter.locked.server": {
-    "message": "Управляется сервером"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Версия игры управляется сервером"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Загрузчик управляется сервером"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Использовать с сервера"
   },
   "servers.manage.content.title": {
     "message": "Контент — {serverName} — Modrinth"

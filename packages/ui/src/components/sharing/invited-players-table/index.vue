@@ -135,6 +135,7 @@
 			:data="sortedRows"
 			row-key="id"
 			table-min-width="42rem"
+			table-layout="auto"
 			class="hidden sm:block"
 		>
 			<template #empty-state>
@@ -317,32 +318,35 @@ const emptyStateMessage = computed(() =>
 	),
 )
 
+const columnClass = 'whitespace-nowrap !px-4'
+const width = '25%'
+
 const columns = computed<TableColumn<InvitedPlayerColumn>[]>(() => {
 	const result: TableColumn<InvitedPlayerColumn>[] = [
 		{
 			key: 'username',
 			label: formatMessage(messages.username),
-			width: 'clamp(14rem, 30%, 26rem)',
+			width,
 			enableSorting: true,
-			headerClass: '!pr-3',
-			cellClass: '!pr-3',
+			headerClass: columnClass,
+			cellClass: columnClass,
 		},
 		{
 			key: 'joined',
 			label: formatMessage(messages.joined),
-			width: 'clamp(7rem, 14%, 12rem)',
+			width,
 			enableSorting: true,
 			defaultSortDirection: 'desc',
-			headerClass: 'whitespace-nowrap !px-2',
-			cellClass: 'whitespace-nowrap !px-2',
+			headerClass: columnClass,
+			cellClass: columnClass,
 		},
 		{
 			key: 'lastPlayed',
 			label: formatMessage(messages.lastPlayed),
-			width: 'clamp(7rem, 15%, 13rem)',
+			width,
 			enableSorting: true,
-			headerClass: 'whitespace-nowrap !px-2',
-			cellClass: 'whitespace-nowrap !px-2',
+			headerClass: columnClass,
+			cellClass: columnClass,
 		},
 	]
 	if (props.canManage)
@@ -350,9 +354,9 @@ const columns = computed<TableColumn<InvitedPlayerColumn>[]>(() => {
 			key: 'actions',
 			label: formatMessage(messages.actions),
 			align: 'right',
-			width: 'clamp(5.5rem, 7%, 7rem)',
-			headerClass: 'whitespace-nowrap !pl-2 !pr-4',
-			cellClass: 'whitespace-nowrap !pl-2 !pr-4',
+			width: '1%',
+			headerClass: columnClass,
+			cellClass: columnClass,
 		})
 	return result
 })

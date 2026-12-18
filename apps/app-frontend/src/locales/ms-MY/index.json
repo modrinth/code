@@ -20,9 +20,6 @@
   "app.action-bar.install.dismiss": {
     "message": "Ketepikan"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Buka pemasangan"
-  },
   "app.action-bar.install.retry": {
     "message": "Cuba semula"
   },
@@ -161,9 +158,6 @@
   "app.browse.project-type.mods": {
     "message": "Mod"
   },
-  "app.browse.server.installing": {
-    "message": "Sedang memasang"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Tiada versi tersedia yang sepadan dengan {compatibilityLabel}. Pilih versi untuk dipasang juga. Kebergantungan tidak akan dipasang secara automatik."
   },
@@ -184,9 +178,6 @@
   },
   "app.export-modal.modpack-name-placeholder": {
     "message": "Nama pek mod"
-  },
-  "app.export-modal.version-number-label": {
-    "message": "Nombor versi"
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
@@ -263,20 +254,11 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Pemasangan"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "projek"
-  },
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" telah ditambahkan"
   },
   "app.instance.mods.projects-were-added": {
     "message": "{count} projek telah ditambahkan"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Lihat projek-projek yang saya gunakan dalam pek mod saya!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Berkongsi kandungan pek mod"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "Berjaya dimuat naik"
@@ -289,9 +271,6 @@
   },
   "app.instance.tab.share": {
     "message": "Kongsi"
-  },
-  "app.instance.tab.worlds": {
-    "message": "Dunia"
   },
   "app.instance.worlds.add-server": {
     "message": "Tambah pelayan"
@@ -380,9 +359,6 @@
   "app.library.instance.stop": {
     "message": "Hentikan"
   },
-  "app.library.search.placeholder": {
-    "message": "Cari"
-  },
   "app.library.sort.loader": {
     "message": "Pemuat"
   },
@@ -434,17 +410,8 @@
   "app.screenshots.group.today": {
     "message": "Hari ini"
   },
-  "app.screenshots.search": {
-    "message": "Cari"
-  },
   "app.screenshots.sort.name": {
     "message": "Nama"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "Paling baharu"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "Paling lama"
   },
   "app.settings.default-instance-options.height.title": {
     "message": "Tinggi"
@@ -1493,9 +1460,6 @@
   "app.settings.tabs.privacy": {
     "message": "Privasi"
   },
-  "app.skins.add-button": {
-    "message": "Tambah kekulit"
-  },
   "app.skins.apply-button": {
     "message": "Terapkan"
   },
@@ -1622,9 +1586,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "Pilih pilihan anda"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "Versi tidak serasi: {version}"
   },
@@ -1637,23 +1598,8 @@
   "friends.action.add-friend": {
     "message": "Tambah rakan"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, other {permintaan}} rakan"
-  },
-  "friends.add-friend.submit": {
-    "message": "Hantar permintaan rakan"
-  },
   "friends.add-friend.title": {
     "message": "Menambah rakan"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Ia mungkin berbeza daripada nama pengguna Minecraft mereka!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Masukkan nama pengguna Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Apakah nama pengguna Modrinth rakan anda?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Tambah rakan</link> untuk melihat apa yang mereka mainkan!"
@@ -1690,9 +1636,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Cari rakan..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Log masuk ke akaun Modrinth</link> untuk menambah rakan dan melihat apa yang mereka mainkan!"
@@ -1787,9 +1730,6 @@
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Pilih ikon"
   },
-  "instance.settings.tabs.general.icon": {
-    "message": "Ikon"
-  },
   "instance.settings.tabs.general.name": {
     "message": "Nama"
   },
@@ -1879,9 +1819,6 @@
   },
   "instance.worlds.copy_address": {
     "message": "Salin alamat"
-  },
-  "instance.worlds.desync-server.keep": {
-    "message": "Kekalkan"
   },
   "instance.worlds.dont_show_on_home": {
     "message": "Jangan tunjukkan pada Laman Utama"

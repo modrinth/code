@@ -30,25 +30,11 @@
 				{{ formatMessage(messages.hiddenCount, { count: hiddenCount }) }}
 			</button>
 			<template #popper>
-				<div class="relative max-w-[22rem] -mr-4">
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-3"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-3"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showTopFade"
-							class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-3 bg-gradient-to-b from-bg-raised to-transparent"
-						/>
-					</Transition>
-					<div
-						ref="hiddenEntitiesScrollContainer"
-						class="flex flex-col gap-2 overflow-y-auto overscroll-contain py-0.5"
+				<div class="max-w-[22rem] -mr-4">
+					<ScrollFade
+						class="flex flex-col gap-2 overscroll-contain py-0.5"
 						:style="{ maxHeight: hiddenEntitiesMaxHeight }"
-						@scroll="checkScrollState"
+						size="0.75rem"
 					>
 						<EventEntityLink
 							v-for="entity in hiddenEntities"
@@ -58,20 +44,7 @@
 							class="min-w-0 pr-4"
 							stack-secondary
 						/>
-					</div>
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-3"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-3"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showBottomFade"
-							class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-3 bg-gradient-to-t from-bg-raised to-transparent"
-						/>
-					</Transition>
+					</ScrollFade>
 				</div>
 			</template>
 		</Tooltip>
@@ -79,12 +52,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
+import ScrollFade from '#ui/components/base/ScrollFade.vue'
 import { Tooltip } from '#ui/components/floating'
 
 import { defineMessages, useVIntl } from '../../../../composables/i18n'
-import { useScrollIndicator } from '../../../../composables/scroll-indicator'
 import EventEntityLink from './EventEntityLink.vue'
 import type { EventEntity } from './types'
 
@@ -103,10 +76,6 @@ const props = withDefaults(
 )
 
 const { formatMessage, locale } = useVIntl()
-const hiddenEntitiesScrollContainer = ref<HTMLElement | null>(null)
-const { showTopFade, showBottomFade, checkScrollState } = useScrollIndicator(
-	hiddenEntitiesScrollContainer,
-)
 
 const TOOLTIP_VISIBLE_ROWS = 8
 const TOOLTIP_ENTITY_HEIGHT_REM = 1.75

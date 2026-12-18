@@ -5,12 +5,14 @@ import {
 	CircleDollarSignIcon,
 	ClientIcon,
 	EyeIcon,
+	FilePlusIcon,
 	getCategoryIcon,
 	getLoaderIcon,
 	GitForkIcon,
 	MegaphoneIcon,
 	MonitorCogIcon,
 	RadioTowerIcon,
+	ScaleIcon,
 	ServerIcon,
 	SparklesIcon,
 } from '@modrinth/assets'
@@ -23,6 +25,7 @@ import { getProjectTypeIcon } from './auto-icons'
 import {
 	disclosureAiUsageMessages,
 	disclosureTelemetryConsentMessages,
+	fileTypeMessages,
 	getProjectTypeCategoryMessage,
 } from './common-messages'
 import {
@@ -48,6 +51,7 @@ type BaseOption = {
 	query_value?: string
 	group?: string
 	sub_options?: FilterOption[]
+	matches_sub_options?: boolean
 }
 
 export type FilterOption = BaseOption &
@@ -108,6 +112,7 @@ export type FilterType = {
 	allows_custom_options?: 'and' | 'or'
 	custom_option_field?: string
 	ordering?: number
+	advanced?: boolean
 } & (
 	| {
 			display: 'all' | 'scrollable' | 'none' | 'depends-on-project' | 'radio'
@@ -166,6 +171,8 @@ export function parseDependencyProjectFilterOption(option: string): {
 export type EnvironmentSearchOverride =
 	| { mode: 'include'; values: string[] }
 	| { mode: 'exclude'; values: string[] }
+
+export const MAX_SEARCH_QUERY_LENGTH = 256
 
 export const SERVER_CONTENT_ENVIRONMENTS = ['server_and_player', 'server', 'player'] as const
 
@@ -259,6 +266,15 @@ export interface SortType {
 }
 
 const PLUGIN_PLATFORMS = ['bungeecord', 'waterfall', 'velocity', 'geyser']
+
+const ADDITIONAL_FILE_TYPES = [
+	{ id: 'required-resource-pack', projectTypes: ['datapack'] },
+	{ id: 'optional-resource-pack', projectTypes: ['datapack'] },
+	{ id: 'sources-jar', projectTypes: ['mod', 'plugin'] },
+	{ id: 'dev-jar', projectTypes: ['mod', 'plugin'] },
+	{ id: 'javadoc-jar', projectTypes: ['mod', 'plugin'] },
+	{ id: 'signature', projectTypes: ALL_PROJECT_TYPES },
+] as const satisfies readonly { id: string; projectTypes: readonly ProjectType[] }[]
 
 const PROJECT_TYPE_EXCLUSION_FILTERS: Partial<Record<ProjectType, ProjectType[]>> = {
 	mod: ['plugin', 'datapack'],
@@ -427,6 +443,7 @@ export function useSearch(
 	tags: Ref<Tags>,
 	providedFilters: Ref<FilterValue[]>,
 	environmentOverride: Ref<EnvironmentSearchOverride | undefined> = ref(undefined),
+	{ readRouteQuery = true }: { readRouteQuery?: boolean } = {},
 ) {
 	const query = ref('')
 	const maxResults = ref(20)
@@ -452,6 +469,10 @@ export function useSearch(
 	const dependsOnFilterName = defineMessage({
 		id: 'search.filter_type.compatible_dependency_project_ids',
 		defaultMessage: 'Depends on',
+	})
+	const fileTypesFilterName = defineMessage({
+		id: 'search.filter_type.file_types',
+		defaultMessage: 'Additional files',
 	})
 	const includedContentFilterName = defineMessage({
 		id: 'search.filter_type.included_content',
@@ -734,24 +755,45 @@ export function useSearch(
 			{
 				id: 'license',
 				formatted_name: formatMessage(
-					defineMessage({ id: 'search.filter_type.license', defaultMessage: 'License' }),
+					defineMessage({
+						id: 'search.filter_type.project_details',
+						defaultMessage: 'Project details',
+					}),
 				),
 				supported_project_types: ['mod', 'modpack', 'resourcepack', 'shader', 'plugin', 'datapack'],
 				query_param: 'l',
 				supports: ['include', 'exclude'],
 				display: 'all',
 				searchable: false,
+				advanced: true,
 				options: [
 					{
 						id: 'open_source',
 						formatted_name: formatMessage(
 							defineMessage({
-								id: 'search.filter_type.license.open_source',
-								defaultMessage: 'Open source',
+								id: 'search.filter_type.license.osi_approved',
+								defaultMessage: 'OSI-approved license',
 							}),
 						),
+						icon: ScaleIcon,
 						method: 'and',
 						value: 'open_source:true',
+					},
+					{
+						id: 'additional_files',
+						formatted_name: formatMessage(fileTypesFilterName),
+						icon: FilePlusIcon,
+						method: 'or',
+						value: 'file_types:any',
+						matches_sub_options: true,
+						sub_options: ADDITIONAL_FILE_TYPES.filter((fileType) =>
+							fileType.projectTypes.some((projectType) => projectTypes.value.includes(projectType)),
+						).map((fileType) => ({
+							id: fileType.id,
+							formatted_name: formatMessage(fileTypeMessages[fileType.id]),
+							method: 'or' as const,
+							value: `file_types:${fileType.id}`,
+						})),
 					},
 				],
 			},
@@ -775,8 +817,8 @@ export function useSearch(
 				id: 'advanced',
 				formatted_name: formatMessage(
 					defineMessage({
-						id: 'search.filter_type.advanced',
-						defaultMessage: 'Advanced exclusions',
+						id: 'search.filter_type.disclosures',
+						defaultMessage: 'Disclosures',
 					}),
 				),
 				supported_project_types: ALL_PROJECT_TYPES,
@@ -784,6 +826,7 @@ export function useSearch(
 				query_param: 'a',
 				supports: ['exclude'],
 				searchable: false,
+				advanced: true,
 				ordering: -1000,
 				options: [
 					...createDisclosureFilterOptions(formatMessage, projectTypes.value),
@@ -867,8 +910,12 @@ export function useSearch(
 				continue
 			}
 
-			if (option.method === 'or' || option.method === 'and') {
-				const [field, val] = option.value.split(':')
+			const matchedOptions =
+				option.matches_sub_options && option.sub_options?.length ? option.sub_options : [option]
+
+			for (const matched of matchedOptions) {
+				if (matched.method !== 'or' && matched.method !== 'and') continue
+				const [field, val] = matched.value.split(':')
 				if (!field || !val) continue
 
 				if (filterValue.negative) {
@@ -876,7 +923,7 @@ export function useSearch(
 						negativeByType[field] = []
 					}
 					negativeByType[field].push(val)
-				} else if (option.method === 'or') {
+				} else if (matched.method === 'or') {
 					if (!orGroups[field]) {
 						orGroups[field] = []
 					}
@@ -977,7 +1024,7 @@ export function useSearch(
 		return `?${params.join('&')}`
 	})
 
-	readQueryParams()
+	if (readRouteQuery) readQueryParams()
 
 	function readQueryParams() {
 		const readParams = new Set<string>()
@@ -1043,16 +1090,13 @@ export function useSearch(
 			readParams.add('page')
 		})
 		loadQueryParam(['q'], (queryVal) => {
-			query.value = String(queryVal)
+			query.value = String(queryVal).slice(0, MAX_SEARCH_QUERY_LENGTH)
 			readParams.add('q')
 		})
 
 		for (const key of Object.keys(route.query).filter((key) => !readParams.has(key))) {
 			const types = filters.value.filter((type) => type.query_param === key)
-			if (types.length === 0) {
-				console.error(`Unknown filter type: ${key}`)
-				continue
-			}
+			if (types.length === 0) continue
 
 			const values = getParamValuesAsArray(route.query[key])
 

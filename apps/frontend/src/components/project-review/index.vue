@@ -2,7 +2,7 @@
 	<ClientOnly>
 		<DefineReviewConversation>
 			<section class="flex min-h-0 min-w-0 flex-1 flex-col [&_.cm-editor]:text-xs">
-				<div class="flex shrink-0 flex-wrap items-center gap-2 pb-2.5">
+				<div class="flex shrink-0 flex-wrap items-center gap-2 pb-2.5 @container">
 					<Tabs v-model:value="activeReviewTab" wrap :tabs="rightPanelTabs" />
 					<div class="ml-auto flex items-center gap-1">
 						<Tooltip v-if="!pending && project" text="Reset issues">
@@ -21,6 +21,7 @@
 					</div>
 				</div>
 				<IssueList v-show="activeReviewTab === 'issues'" />
+				<FlagList v-show="activeReviewTab === 'flags'" />
 				<IssueList v-show="activeReviewTab === 're-review'" re-review />
 				<MessageThread v-show="activeReviewTab === 'thread'" ref="messageThread" />
 			</section>
@@ -127,6 +128,7 @@ import {
 import { isStaff } from '~/helpers/users.js'
 import { injectProjectReviewPageContext } from '~/providers/project-review'
 import { previousReviewLinkUrls } from '~/providers/project-review/project-links'
+import { createReviewFlags, provideReviewFlags } from '~/providers/project-review/review-flags'
 import {
 	createReviewMessages,
 	provideReviewMessages,
@@ -148,6 +150,7 @@ import {
 
 import Description from './description/index.vue'
 import Disclosures from './disclosures/index.vue'
+import FlagList from './flag-list.vue'
 import Gallery from './gallery/index.vue'
 import IssueList from './issue-list/index.vue'
 import IssuePicker from './issue-list/issue-picker.vue'
@@ -203,6 +206,7 @@ const visibleTabs = computed<readonly ProjectReviewTab[]>((previousTabs) => {
 	)
 })
 const reviewProjectId = computed(() => project.value?.id)
+const reviewFlags = provideReviewFlags(createReviewFlags(reviewProjectId))
 const session = provideReviewSession(createReviewSession())
 const settings = useModerationSettings()
 const panels = provideReviewPanels(
@@ -379,6 +383,7 @@ const rightPanelTabs = computed(() => [
 		value: 'issues',
 		label: `Issues (${issueCount.value})`,
 	},
+	{ value: 'flags', label: `Flags (${reviewFlags.flags.value.length})` },
 ])
 
 watch(
@@ -397,7 +402,12 @@ watch(projectId, () => {
 })
 
 useShortcut('cycle-conversation', () => {
-	const tabs = ['issues', 'thread', ...(hasPreviousStructuredIssues.value ? ['re-review'] : [])]
+	const tabs = [
+		'issues',
+		'flags',
+		'thread',
+		...(hasPreviousStructuredIssues.value ? ['re-review'] : []),
+	]
 	activeReviewTab.value = tabs[(tabs.indexOf(activeReviewTab.value) + 1) % tabs.length]
 	shortcuts.run('reveal-conversation')
 })

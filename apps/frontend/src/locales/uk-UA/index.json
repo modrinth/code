@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "«{dependentProject}» залежить від «{dependencyProject}» {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# година} few {# години} many {# годин} other {# години}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Приховати {name} на графіку"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Ваші проєкти"
   },
-  "analytics.query.filter.add": {
-    "message": "Додати фільтр"
-  },
   "analytics.query.label.breakdown": {
     "message": "Розклад:"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Вибраний проміжок"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# година} few {# години} many {# годин} other {# години}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Немає відповідних рядків аналітики"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Список змін версії"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Номер версії"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Номер версії дає змогу відрізнити цю версію від інших."
@@ -2225,23 +2201,8 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Заповніть податкову форму"
   },
-  "discover.install.back-to-server": {
-    "message": "Повернутися до сервера"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Повернутися до налаштування"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Скасувати скидання"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Жоден світ сервера недоступний для встановлення."
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "Цей тип умісту не можна встановити на сервер через «Дослідити»."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Вибір умісту для встановлення після скидання"
   },
   "discover.seo.description": {
     "message": "Шукайте та досліджуйте {projectType} для Minecraft, отримуючи миттєві й точні результати пошуку. Наші фільтри допоможуть вам знайти найкращі {projectType} для Minecraft."
@@ -2999,9 +2960,6 @@
   "layout.nav.search": {
     "message": "Пошук"
   },
-  "layout.nav.switch-account": {
-    "message": "Змінити обліковий запис"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Не вдалося змінити обліковий запис. Спробуйте ще раз."
   },
@@ -3088,9 +3046,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Не знайдено файлів, згенерованих ШІ."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "Виключити технічні розгляди"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}. Активуйте, щоб змінити призначення."
@@ -3199,9 +3154,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Ці призначення перевищують доступний розмір ваших налаштувань модерації. Зменште кількість призначень і спробуйте ще раз."
-  },
-  "moderation.moderate": {
-    "message": "Проглядати"
   },
   "moderation.page.delphi-rules": {
     "message": "Правила Delphi"
@@ -5230,18 +5182,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Пакети шейдерів для старіших версій, швидше за все, працюватимуть на нових версіях з незначними проблемами."
-  },
-  "search.filter.locked.server": {
-    "message": "Надано сервером"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Версія гри надана сервером"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Завантажувач наданий сервером"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Синхронізувати з сервером"
   },
   "servers.manage.content.title": {
     "message": "Уміст — {serverName} — Modrinth"

@@ -20,9 +20,6 @@
   "app.action-bar.install.dismiss": {
     "message": "تجاهل"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "فتح النسخة"
-  },
   "app.action-bar.install.retry": {
     "message": "محاولة"
   },
@@ -278,9 +275,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "قد تمنعك إضافة محتوى من الانضمام إلى هذا الخادم. ستتم إزالة أي محتوى تضيفه عند تحديث محتوى الخادم المُدار."
   },
-  "app.browse.server.installing": {
-    "message": "جاري التثبيت"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "لا توجد إصدارات متاحة تتوافق مع {compatibilityLabel}. اختر إصدارًا لتثبيته على أي حال. لن يتم تثبيت التبعيات تلقائيًا."
   },
@@ -326,9 +320,6 @@
   "app.download-manager.canceling": {
     "message": "إلغاء التثبيت..."
   },
-  "app.download-manager.clear-all": {
-    "message": "مسح الكل"
-  },
   "app.download-manager.clear-completed": {
     "message": "مسح جميع المهام المكتملة"
   },
@@ -355,9 +346,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "تنزيل حزمة مودات"
-  },
-  "app.download-manager.new-instance": {
-    "message": "نموذج جديد"
   },
   "app.download-manager.pause": {
     "message": "إلغاء التثبيت"
@@ -407,9 +395,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "إسم المودباك"
   },
-  "app.export-modal.version-number-label": {
-    "message": "رقم الإصدار"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -449,9 +434,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "إظهار محدد سكين في الشريط الجانبي"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "إظهار علامة التبويب لقطات الشاشة في النموذجات"
-  },
   "app.features-settings.sidebar.title": {
     "message": "الشريط الجانبي"
   },
@@ -487,9 +469,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "لم تُلعب من قبل"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "نسخة جديدة"
   },
   "app.home.jump-back-in.resize": {
     "message": "اسحب لتغيير حجم"
@@ -692,9 +671,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "النسخة"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "مشروع"
-  },
   "app.instance.mods.freeze-content": {
     "message": "تثبيت الإصدار"
   },
@@ -706,12 +682,6 @@
   },
   "app.instance.mods.projects-were-added": {
     "message": "تمت إضافة {count} مشروع"
-  },
-  "app.instance.mods.share-text": {
-    "message": "تحقق من المشاريع التي أستخدمها في المودباك الخاص بي!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "مشاركة محتوى المودباك"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "تم الرفع بنجاح"
@@ -748,9 +718,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "لم يتم تسجيل الدخول"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "تبديل الحسابات"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "حساب خاطئ"
@@ -845,9 +812,6 @@
   "app.instance.tab.share": {
     "message": "مشاركة"
   },
-  "app.instance.tab.worlds": {
-    "message": "عوالم"
-  },
   "app.instance.worlds.add-server": {
     "message": "أضف خادم"
   },
@@ -883,9 +847,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "لم تتم إضافة أي من الخوادم أو العوالم"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "جارٍ التحديث…"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "إزالة الخادم"
@@ -953,12 +914,6 @@
   "app.library.actions.label": {
     "message": "إجراءات المكتبة"
   },
-  "app.library.filter.add": {
-    "message": "أضف فلتر"
-  },
-  "app.library.filter.clear": {
-    "message": "مسح الفلاتر"
-  },
   "app.library.filter.game-version": {
     "message": "إصدار اللُعبة"
   },
@@ -974,9 +929,6 @@
   "app.library.filter.instance-type.server": {
     "message": "خادم"
   },
-  "app.library.filter.label": {
-    "message": "التصفية حسب"
-  },
   "app.library.filter.loader": {
     "message": "محمل"
   },
@@ -989,20 +941,11 @@
   "app.library.group-by.instance-type": {
     "message": "نوع النسخة"
   },
-  "app.library.group-by.label": {
-    "message": "مجموع بـ"
-  },
   "app.library.group-by.loader": {
     "message": "محمّل"
   },
-  "app.library.group-by.none": {
-    "message": "بدون مجموع"
-  },
   "app.library.group.actions.label": {
     "message": "إجراءات المجموعة"
-  },
-  "app.library.group.collapse": {
-    "message": "طي المجموعة"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "إضافة إلى المجموعة"
@@ -1013,9 +956,6 @@
   "app.library.group.create.cancel": {
     "message": "إلغاء"
   },
-  "app.library.group.delete": {
-    "message": "حذف المجموعة"
-  },
   "app.library.group.delete-description": {
     "message": "النسخ في هذه المجموعة ستكون غير مجمعة."
   },
@@ -1024,9 +964,6 @@
   },
   "app.library.group.empty": {
     "message": "اسحب و أسقط لإضافة نسخ."
-  },
-  "app.library.group.expand": {
-    "message": "توسيع المجموعة"
   },
   "app.library.group.favorites": {
     "message": "مفضلات"
@@ -1052,12 +989,6 @@
   "app.library.group.instances-modal.title": {
     "message": "إضافة نسخة إلى \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "تحريك المجموعة للأسفل"
-  },
-  "app.library.group.move-up": {
-    "message": "تحريك المجموعة لأعلى"
-  },
   "app.library.group.name": {
     "message": "اسم المجموعة"
   },
@@ -1073,9 +1004,6 @@
   "app.library.group.name-too-long": {
     "message": "أسماء المجموعات لا يمكن أن تكون أطول من {maxLength} أحرف."
   },
-  "app.library.group.new": {
-    "message": "مجموعة جديدة"
-  },
   "app.library.group.no-instances-found": {
     "message": "لم يتم العثور على أي نسخ"
   },
@@ -1084,9 +1012,6 @@
   },
   "app.library.group.search-instance": {
     "message": "البحث عن نسخة"
-  },
-  "app.library.group.ungrouped": {
-    "message": "بلا مجموعة"
   },
   "app.library.group.unknown": {
     "message": "مجموعة مجهولة"
@@ -1130,9 +1055,6 @@
   "app.library.instance.loading": {
     "message": "يتم تحميل النسخة..."
   },
-  "app.library.instance.new": {
-    "message": "نسخة جديدة"
-  },
   "app.library.instance.open-with-name": {
     "message": "فتح {name}"
   },
@@ -1154,23 +1076,11 @@
   "app.library.search.no-results.title": {
     "message": "ما من نسخة تتطابق مع بحثك."
   },
-  "app.library.search.placeholder": {
-    "message": "البحث"
-  },
   "app.library.selection.aria-label": {
     "message": "حدد النسخة"
   },
   "app.library.selection.deleting": {
     "message": "حذف النسخ المحددة"
-  },
-  "app.library.selection.new-group": {
-    "message": "مجموعة جديدة"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "إزالة من المجموعة"
-  },
-  "app.library.selection.selected-count": {
-    "message": "تم الاختيار {count}"
   },
   "app.library.sort.date-created": {
     "message": "تاريخ الإنشاء"
@@ -1183,9 +1093,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "ساعات اللعب"
-  },
-  "app.library.sort.label": {
-    "message": "فرز حسب"
   },
   "app.library.sort.last-played": {
     "message": "آخر لُعبَة"
@@ -1343,9 +1250,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "تسجيل الدخول إلى مودرنث"
   },
-  "app.nav.switch-account": {
-    "message": "تبديل الحساب"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "الترقية إلى Modrinth+"
   },
@@ -1466,23 +1370,14 @@
   "app.screenshots.go-to-instance": {
     "message": "الذهاب إلى النسخة"
   },
-  "app.screenshots.group-by": {
-    "message": "مجموع بـ"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "جميع لقطات الشاشة"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "طي المجموعة"
   },
   "app.screenshots.group.custom": {
     "message": "مجموعة مخصصة"
   },
   "app.screenshots.group.date": {
     "message": "التاريخ"
-  },
-  "app.screenshots.group.delete": {
-    "message": "حذف المجموعة"
   },
   "app.screenshots.group.delete-description": {
     "message": "لقطات الشاشة في هذه المجموعة ستكون غير مجمعة."
@@ -1493,17 +1388,8 @@
   "app.screenshots.group.empty": {
     "message": "اسحب و أسقط لإضافة لقطات الشاشة."
   },
-  "app.screenshots.group.expand": {
-    "message": "توسيع المجموعة"
-  },
   "app.screenshots.group.instance": {
     "message": "النسخة"
-  },
-  "app.screenshots.group.new": {
-    "message": "مجموعة جديدة"
-  },
-  "app.screenshots.group.none": {
-    "message": "بدون مجموعة"
   },
   "app.screenshots.group.this-month": {
     "message": "هذا الشهر"
@@ -1513,9 +1399,6 @@
   },
   "app.screenshots.group.today": {
     "message": "اليوم"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "بلا مجموعة"
   },
   "app.screenshots.group.yesterday": {
     "message": "الأمس"
@@ -1534,9 +1417,6 @@
   },
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
-  },
-  "app.screenshots.search": {
-    "message": "البحث"
   },
   "app.screenshots.select": {
     "message": "اختر {name}"
@@ -1562,29 +1442,14 @@
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
   },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "إزالة من المجموعة"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "تم اختيار {count}"
-  },
   "app.screenshots.selection.zip-archive": {
     "message": "أرشيف ZIP"
   },
   "app.screenshots.show-in-folder": {
     "message": "عرض في المجلد"
   },
-  "app.screenshots.sort-by": {
-    "message": "فرز حسب"
-  },
   "app.screenshots.sort.name": {
     "message": "الاسم"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "الأحدث"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "الاقدم"
   },
   "app.settings.app-version": {
     "message": "تطبيق Modrinth {version}"
@@ -3077,12 +2942,6 @@
   "app.sidebar.playing-as": {
     "message": "اللعب كـ"
   },
-  "app.skins.add-button": {
-    "message": "إضافة مظهر"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "أسحب ثم أفلت"
-  },
   "app.skins.apply-button": {
     "message": "تطبيق"
   },
@@ -3404,9 +3263,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "(example.modrinth.gg)"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "حدد خيارا"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "إصدار غير مطابق ({version})"
   },
@@ -3455,23 +3311,8 @@
   "friends.action.add-friend": {
     "message": "إضافة صديق"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {طلب صداقة} other {طلبات صداقة}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "إرسال طلب صداقة"
-  },
   "friends.add-friend.title": {
     "message": "جار إضافة صديق"
-  },
-  "friends.add-friend.username.description": {
-    "message": "قد يختلف عن اسم المستخدم الخاص بهم في ماينكرافت!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "أدخل اسم مستخدم Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "ما اسم مستخدم صديقك في Modrinth؟"
   },
   "friends.add-friends-to-share": {
     "message": "<link>أضف أصدقاء</link> لمعرفة ما الذي يلعبونه!"
@@ -3511,9 +3352,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "ابحث عن الأصدقاء..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>سجّل الدخول إلى حساب Modrinth</link> لإضافة الأصدقاء ومعرفة ما الذي يلعبونه!"
@@ -3683,9 +3521,6 @@
   "instance.settings.tabs.behavior.screenshots.required": {
     "message": "لا يمكن إخفاء تبويب لقطات الشاشة خلال إيقاف تشغيل صفحة لقطات الشاشة العامة."
   },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "إظهار تبويب العوالم"
-  },
   "instance.settings.tabs.general": {
     "message": "عام"
   },
@@ -3727,9 +3562,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "اختر الأيقونة"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "أيقونة"
   },
   "instance.settings.tabs.general.name": {
     "message": "الاسم"
@@ -3952,12 +3784,6 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "هل تريد الحفاظ على هذا الخادم في النسخ أخرى، أو إزالته منها؟"
-  },
-  "instance.worlds.desync-server.keep": {
-    "message": "احتفظ"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "إزالة"
   },
   "instance.worlds.desync-server.title": {
     "message": "إلغاء مزامنة الخادم"

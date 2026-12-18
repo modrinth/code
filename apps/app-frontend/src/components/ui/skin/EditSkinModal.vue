@@ -50,61 +50,30 @@
 
 				<section>
 					<h2 class="text-base font-semibold mb-2">{{ formatMessage(messages.capeSection) }}</h2>
-					<div class="relative w-fit max-w-full">
-						<Transition
-							enter-active-class="transition-all duration-200 ease-out"
-							enter-from-class="opacity-0 max-h-0"
-							enter-to-class="opacity-100 max-h-6"
-							leave-active-class="transition-all duration-200 ease-in"
-							leave-from-class="opacity-100 max-h-6"
-							leave-to-class="opacity-0 max-h-0"
+					<ScrollFade
+						ref="capeListRef"
+						class="grid w-fit max-w-full grid-cols-[repeat(4,max-content)] auto-rows-max gap-2 pr-1"
+						:style="{ maxHeight: capeListMaxHeight }"
+					>
+						<CapeLikeTextButton
+							:tooltip="formatMessage(messages.noCapeTooltip)"
+							:highlighted="!selectedCape"
+							@click="selectCape(undefined)"
 						>
-							<div
-								v-if="showCapeTopFade"
-								class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-6 bg-gradient-to-b from-bg-raised to-transparent"
-							/>
-						</Transition>
+							<template #icon><XIcon /></template>
+							<span>{{ formatMessage(messages.noneCapeOption) }}</span>
+						</CapeLikeTextButton>
 
-						<div
-							ref="capeListRef"
-							class="grid grid-cols-[repeat(4,max-content)] auto-rows-max gap-2 overflow-y-auto pr-1"
-							:style="{ maxHeight: capeListMaxHeight }"
-							@scroll="checkCapeScrollState"
-						>
-							<CapeLikeTextButton
-								:tooltip="formatMessage(messages.noCapeTooltip)"
-								:highlighted="!selectedCape"
-								@click="selectCape(undefined)"
-							>
-								<template #icon><XIcon /></template>
-								<span>{{ formatMessage(messages.noneCapeOption) }}</span>
-							</CapeLikeTextButton>
-
-							<CapeButton
-								v-for="cape in sortedCapes"
-								:id="cape.id"
-								:key="cape.id"
-								:texture="cape.texture"
-								:name="cape.name || formatMessage(messages.capeFallbackName)"
-								:selected="selectedCape?.id === cape.id"
-								@select="selectCape(cape)"
-							/>
-						</div>
-
-						<Transition
-							enter-active-class="transition-all duration-200 ease-out"
-							enter-from-class="opacity-0 max-h-0"
-							enter-to-class="opacity-100 max-h-6"
-							leave-active-class="transition-all duration-200 ease-in"
-							leave-from-class="opacity-100 max-h-6"
-							leave-to-class="opacity-0 max-h-0"
-						>
-							<div
-								v-if="showCapeBottomFade"
-								class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-6 bg-gradient-to-t from-bg-raised to-transparent"
-							/>
-						</Transition>
-					</div>
+						<CapeButton
+							v-for="cape in sortedCapes"
+							:id="cape.id"
+							:key="cape.id"
+							:texture="cape.texture"
+							:name="cape.name || formatMessage(messages.capeFallbackName)"
+							:selected="selectedCape?.id === cape.id"
+							@select="selectCape(cape)"
+						/>
+					</ScrollFade>
 				</section>
 			</div>
 		</div>
@@ -124,7 +93,7 @@
 					<SpinnerIcon v-if="isSaving" class="animate-spin" />
 					<CheckIcon v-else-if="mode === 'new'" />
 					<SaveIcon v-else />
-					{{ formatMessage(mode === 'new' ? messages.addSkinButton : messages.saveSkinButton) }}
+					{{ formatMessage(mode === 'new' ? skinMessages.addSkin : messages.saveSkinButton) }}
 				</Button>
 			</div>
 		</template>
@@ -142,13 +111,14 @@ import {
 	injectNotificationManager,
 	NewModal,
 	RadioButtons,
+	ScrollFade,
 	SkinPreviewRenderer,
-	useScrollIndicator,
 	useVIntl,
 } from '@modrinth/ui'
 import { arrayBufferToBase64 } from '@modrinth/utils'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 
+import { skinMessages } from '@/components/ui/skin/messages'
 import {
 	type Cape,
 	determineModelType,
@@ -224,10 +194,6 @@ const messages = defineMessages({
 		id: 'app.skins.modal.demo-save-tooltip',
 		defaultMessage: 'Sign in to save skins.',
 	},
-	addSkinButton: {
-		id: 'app.skins.modal.add-skin-button',
-		defaultMessage: 'Add skin',
-	},
 	saveSkinButton: {
 		id: 'app.skins.modal.save-skin-button',
 		defaultMessage: 'Save skin',
@@ -239,7 +205,7 @@ const { handleError } = injectNotificationManager()
 
 const modal = useTemplateRef('modal')
 const textureFileInput = useTemplateRef<HTMLInputElement>('textureFileInput')
-const capeListRef = ref<HTMLElement | null>(null)
+const capeListRef = ref<{ $el: HTMLElement } | null>(null)
 const capeListMaxHeight = ref(`${CAPE_LIST_MAX_HEIGHT}px`)
 const mode = ref<'new' | 'edit'>('new')
 const currentSkin = ref<Skin | null>(null)
@@ -254,21 +220,14 @@ const props = defineProps<{ capes?: Cape[]; demo?: boolean }>()
 
 const selectedCapeTexture = computed(() => selectedCape.value?.texture)
 const canEditTextureAndModel = computed(() => currentSkin.value?.source !== 'default')
-const {
-	showTopFade: showCapeTopFade,
-	showBottomFade: showCapeBottomFade,
-	checkScrollState: checkCapeScrollState,
-	forceCheck: forceCapeScrollCheck,
-} = useScrollIndicator(capeListRef)
 
 let capeListLayoutFrame: number | null = null
 function updateCapeListLayout() {
-	const capeList = capeListRef.value
+	const capeList = capeListRef.value?.$el
 	const modalContent = capeList?.closest('[data-modal-content]') as HTMLElement | null
 
 	if (!capeList || !modalContent) {
 		capeListMaxHeight.value = `${CAPE_LIST_MAX_HEIGHT}px`
-		forceCapeScrollCheck()
 		return
 	}
 
@@ -279,8 +238,6 @@ function updateCapeListLayout() {
 		CAPE_LIST_MAX_HEIGHT,
 		Math.max(0, Math.floor(availableHeight)),
 	)}px`
-
-	nextTick(() => forceCapeScrollCheck())
 }
 
 function refreshCapeListLayout() {
@@ -510,7 +467,7 @@ watch(
 )
 
 watch(
-	capeListRef,
+	() => capeListRef.value?.$el,
 	(capeList, _, onCleanup) => {
 		if (!capeList) return
 

@@ -149,3 +149,29 @@ export const Modpack: StoryObj = {
 		},
 	}),
 }
+
+export const BrowseVariant: StoryObj = {
+	render: () => ({
+		components: { ProjectSidebarCompatibility },
+		template: /* html */ `
+			<div style="max-width: 300px">
+				<ProjectSidebarCompatibility
+					:project="{
+						actualProjectType: 'mod',
+						project_type: 'mod',
+						loaders: ['fabric', 'quilt'],
+						client_side: 'optional',
+						server_side: 'optional',
+						game_versions: ['1.21.4', '1.21.3', '1.21.1', '1.20.4', '1.20.1'],
+						versions: [{ game_versions: ['1.21.4', '1.21.3', '1.21.1', '1.20.4', '1.20.1'] }],
+					}"
+					:tags="tags"
+					variant="browse"
+				/>
+			</div>
+		`,
+		setup() {
+			return { tags: { gameVersions, loaders } }
+		},
+	}),
+}

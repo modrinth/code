@@ -18,11 +18,10 @@
 				<span class="text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.duration) }}
 				</span>
-				<Chips
+				<SegmentedControl
 					v-model="selectedDuration"
 					:items="durationOptions"
 					:format-label="(option) => durationLabel(option)"
-					:capitalize="false"
 					:aria-label="formatMessage(messages.duration)"
 				/>
 			</div>
@@ -97,13 +96,13 @@ import { computed, ref } from 'vue'
 import Admonition from '#ui/components/base/Admonition.vue'
 import { Button } from '#ui/components/base/buttons'
 import Checkbox from '#ui/components/base/Checkbox.vue'
-import Chips from '#ui/components/base/Chips.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { useFormatDateTime } from '#ui/composables/format-date-time'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { injectModrinthClient, injectNotificationManager } from '#ui/providers'
-import { commonMessages } from '#ui/utils/common-messages'
+import { commonMessages, durationMessages } from '#ui/utils/common-messages'
 
 type DurationOption = '15m' | '1h' | '6h' | '1d' | '3d' | 'custom'
 
@@ -138,18 +137,6 @@ const messages = defineMessages({
 	duration: {
 		id: 'servers.lift-suspension.duration',
 		defaultMessage: 'Duration',
-	},
-	durationMinutes: {
-		id: 'servers.lift-suspension.duration.minutes',
-		defaultMessage: '{count, plural, one {# minute} other {# minutes}}',
-	},
-	durationHours: {
-		id: 'servers.lift-suspension.duration.hours',
-		defaultMessage: '{count, plural, one {# hour} other {# hours}}',
-	},
-	durationDays: {
-		id: 'servers.lift-suspension.duration.days',
-		defaultMessage: '{count, plural, one {# day} other {# days}}',
 	},
 	durationCustom: {
 		id: 'servers.lift-suspension.duration.custom',
@@ -246,9 +233,9 @@ function formatDuration(totalMinutes: number) {
 	const minutes = totalMinutes % 60
 
 	const parts = []
-	if (days > 0) parts.push(formatMessage(messages.durationDays, { count: days }))
-	if (hours > 0) parts.push(formatMessage(messages.durationHours, { count: hours }))
-	if (minutes > 0) parts.push(formatMessage(messages.durationMinutes, { count: minutes }))
+	if (days > 0) parts.push(formatMessage(durationMessages.days, { count: days }))
+	if (hours > 0) parts.push(formatMessage(durationMessages.hours, { count: hours }))
+	if (minutes > 0) parts.push(formatMessage(durationMessages.minutes, { count: minutes }))
 	return parts.join(', ')
 }
 

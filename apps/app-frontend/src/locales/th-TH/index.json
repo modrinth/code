@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "ตรวจสอบรายละเอียด"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "เปิด Instance"
-  },
   "app.action-bar.install.retry": {
     "message": "ลองอีกครั้ง"
   },
@@ -299,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "การเพิ่มเนื้อหาอาจทำให้คุณเข้าร่วมเซิร์ฟเวอร์นี้ไม่ได้ เนื้อหาใด ๆ ที่คุณเพิ่มจะถูกลบออกเมื่อมีการอัปเดตเนื้อหาของเซิร์ฟเวอร์ที่ดูแลอยู่"
   },
-  "app.browse.server.installing": {
-    "message": "กำลังติดตั้ง"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "ไม่มีเวอร์ชันที่เข้ากันได้ {compatibilityLabel} โปรดเลือกเวอร์ชันที่จะติดตั้ง ไฟล์ที่จำเป็นจะไม่ถูกติดตั้งโดยอัตโนมัติ"
   },
@@ -347,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "กำลังยกเลิกการติดตั้ง…"
   },
-  "app.download-manager.clear-all": {
-    "message": "ล้างทั้งหมด"
-  },
   "app.download-manager.clear-completed": {
     "message": "ล้างงานเสร็จสมบูรณ์ทั้งหมด"
   },
@@ -379,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "การติดตั้ง Modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "รายการใหม่"
   },
   "app.download-manager.no-tasks": {
     "message": "ไม่มีการทำงานขณะนี้"
@@ -443,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "ชื่อแพ็กม็อด"
   },
-  "app.export-modal.version-number-label": {
-    "message": "หมายเลขเวอร์ชัน"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -485,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "แสดงตัวเลือกสกินในแถบด้านข้าง"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "แสดงแท็บโลกในส่วนของชุดเซิร์ฟเวอร์"
-  },
   "app.features-settings.sidebar.title": {
     "message": "แถบด้านข้าง"
   },
@@ -523,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "ไม่เคยเข้าเล่น"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "โปรไฟล์เกมใหม่"
   },
   "app.home.jump-back-in.resize": {
     "message": "ลากเพิ่มปรับไซส์"
@@ -668,9 +647,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "โปรไฟล์เกม"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "โปรเจกต์"
-  },
   "app.instance.mods.locked-content": {
     "message": "ไม่สามารถเปลี่ยนแปลงเนื้อหาในชุดเซิร์ฟเวอร์ที่ถูกล็อกได้"
   },
@@ -679,12 +655,6 @@
   },
   "app.instance.mods.projects-were-added": {
     "message": "เพิ่ม {count} โปรเจกต์เรียบร้อยแล้ว"
-  },
-  "app.instance.mods.share-text": {
-    "message": "มาตรวจดูโปรเจกต์ต่าง ๆ ที่ฉันใช้ในแพ็กม็อดนี้กัน!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "แบ่งปันเนื้อหาแพ็กม็อด"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "อัปโหลดสำเร็จ"
@@ -865,12 +835,6 @@
   },
   "app.settings.tabs.privacy": {
     "message": "ความเป็นส่วนตัว"
-  },
-  "app.skins.add-button": {
-    "message": "เพิ่มสกิน"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "ลากและวาง"
   },
   "app.skins.apply-button": {
     "message": "นำไปใช้"
@@ -1058,9 +1022,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "เลือกตัวเลือก"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "ไม่สามารถเข้ากับเวอร์ชัน {version} ได้"
   },
@@ -1073,23 +1034,8 @@
   "friends.action.add-friend": {
     "message": "เพิ่มเพื่อน"
   },
-  "friends.action.view-friend-requests": {
-    "message": "คำขอเป็นเพื่อน {count} {count, plural, other {คน}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "ส่งคำขอเป็นเพื่อน"
-  },
   "friends.add-friend.title": {
     "message": "กำลังเพิ่มเพื่อน"
-  },
-  "friends.add-friend.username.description": {
-    "message": "มันอาจแตกต่างจากชื่อในเกม Minecraft ของพวกเขา!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "กรอกชื่อผู้ใช้ Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "เพื่อนของคุณมีชื่อผู้ใช้ Modrinth ว่าอะไร?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>เพิ่มเพื่อน</link> เพื่อเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"
@@ -1126,9 +1072,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "ค้นหาเพื่อน"
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>ล็อกอินเข้าบัญชี Modrinth</link> เพื่อเพิ่มเพื่อนและเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"

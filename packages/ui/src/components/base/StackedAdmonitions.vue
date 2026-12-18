@@ -3,7 +3,17 @@
 <script setup lang="ts" generic="ItemType extends StackedAdmonitionItem">
 import { ChevronDownIcon, XIcon } from '@modrinth/assets'
 import { AnimatePresence, Motion } from 'motion-v'
-import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from 'vue'
+import {
+	computed,
+	getCurrentInstance,
+	onBeforeUnmount,
+	onMounted,
+	ref,
+	useAttrs,
+	useId,
+	watch,
+	watchEffect,
+} from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
 
@@ -67,6 +77,7 @@ defineSlots<{
 const { formatMessage } = useVIntl()
 const stackId = useId()
 const attrs = useAttrs()
+const instance = getCurrentInstance()
 
 const internalExpanded = ref(false)
 const isHovered = ref(false)
@@ -272,18 +283,24 @@ function resolveNode(el: unknown): HTMLElement | null {
 	return null
 }
 
+function isRendered(node: HTMLElement) {
+	return node.getClientRects().length > 0
+}
+
+function measureCard(id: string, node: HTMLElement) {
+	if (!isRendered(node)) return
+	pendingHeights.set(id, node.offsetHeight)
+	scheduleHeightFlush()
+}
+
 function setCardRef(id: string, el: unknown) {
 	const node = resolveNode(el)
 	if (!node) return
-	pendingHeights.set(id, node.offsetHeight)
-	scheduleHeightFlush()
+	measureCard(id, node)
 	if (cardEls.get(id) === node) return
 	observers.get(id)?.disconnect()
 	cardEls.set(id, node)
-	const ro = new ResizeObserver(() => {
-		pendingHeights.set(id, node.offsetHeight)
-		scheduleHeightFlush()
-	})
+	const ro = new ResizeObserver(() => measureCard(id, node))
 	ro.observe(node)
 	observers.set(id, ro)
 }
@@ -297,9 +314,9 @@ function setActionBarRef(el: unknown) {
 		return
 	}
 
-	actionBarHeight.value = node.offsetHeight
+	if (isRendered(node)) actionBarHeight.value = node.offsetHeight
 	const ro = new ResizeObserver(() => {
-		actionBarHeight.value = node.offsetHeight
+		if (isRendered(node)) actionBarHeight.value = node.offsetHeight
 	})
 	ro.observe(node)
 	actionBarObserver = ro
@@ -421,6 +438,27 @@ function syncRM(e: MediaQueryListEvent | MediaQueryList) {
 	prefersReducedMotion.value = 'matches' in e ? e.matches : false
 }
 
+const hostRendered = ref(false)
+const shellShown = ref(false)
+let hostObserver: ResizeObserver | null = null
+
+watchEffect(() => {
+	if (props.items.length === 0) shellShown.value = false
+	else if (hostRendered.value) shellShown.value = true
+})
+
+onMounted(() => {
+	const host = (instance?.subTree.el as Node | null)?.parentElement
+	if (!host) {
+		hostRendered.value = true
+		return
+	}
+	const syncHost = () => (hostRendered.value = isRendered(host))
+	syncHost()
+	hostObserver = new ResizeObserver(syncHost)
+	hostObserver.observe(host)
+})
+
 onMounted(() => {
 	if (typeof window === 'undefined' || !window.matchMedia) return
 	mql = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -430,6 +468,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	mql?.removeEventListener('change', syncRM)
+	hostObserver?.disconnect()
 	for (const ro of observers.values()) ro.disconnect()
 	actionBarObserver?.disconnect()
 	observers.clear()
@@ -462,7 +501,7 @@ const messages = defineMessages({
 <template>
 	<AnimatePresence :initial="false">
 		<Motion
-			v-if="items.length > 0"
+			v-if="shellShown"
 			v-bind="attrs"
 			as="div"
 			class="relative"

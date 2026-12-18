@@ -149,9 +149,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Proyectos seleccionados aún no instalados"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "Ver:"
-  },
   "button.accept": {
     "defaultMessage": "Aceptar"
   },
@@ -449,9 +446,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Eliminar {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Desactivar {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Este contenido puede ser incompatible"
   },
@@ -680,18 +674,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Instalar este contenido en tu servidor"
   },
-  "content.filter.disabled": {
-    "defaultMessage": "Desactivado"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "Activado"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "Actualizaciones"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "Advertencias"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Creando respaldo..."
   },
@@ -809,17 +791,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Contenido adicional"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Explorar contenido"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Por favor, espera a que la operación termine antes de editar el contenido."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Explora o carga {contentType} para empezar"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Añade contenido adicional encima de este modpack"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "No hay contenido instalado"
@@ -830,17 +803,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Error al cargar contenido"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Error al cargar registro"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Error al cargar las actualizaciones disponibles"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filtro"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "Cargando contenido..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "No se encontró contenido."
@@ -851,41 +815,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Buscar {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "Nombres de archivos"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "Compartir"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "Enlaces de Markdown"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "Enlaces del proyecto"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "Nombres de los proyectos"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "Nombre (A-Z)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "Nombre (Z-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "Más recientes primero"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Más antiguo primero"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "Ordenar por {mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Actualizar todo"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Cargar archivos"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Todo el contenido seleccionado ya está desactivado"
@@ -928,9 +859,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Actualizando {contentType}..."
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} seleccionados"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} seleccionados"
@@ -1037,9 +965,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Seleccionar versión del juego"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Buscar versión del juego..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Personalizar"
   },
@@ -1075,9 +1000,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Introduce el nombre de la instancia"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "No hay versiones disponibles"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Configuraciones adicionales"
@@ -1205,9 +1127,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Buscar nombre de instancia"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Limpiar todo"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Descubrir modpacks"
   },
@@ -1216,9 +1135,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "¿Ya sabes qué modpack quieres instalar?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "No se encontraron resultados"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Buscar un modpack"
@@ -1231,9 +1147,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Instalar modpack"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "No se encontraron resultados"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Buscar mods, modpacks y más..."
@@ -1784,9 +1697,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extracción iniciada"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} seleccionados"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Tienes cambios sin guardar."
   },
@@ -1808,9 +1718,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "Navegación por migas de pan"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "Crear nuevo..."
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "Navegación de archivos"
   },
@@ -1831,12 +1738,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "Compartir en mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "Cargar archivo"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "Cargar desde archivo .zip"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Cargar archivo .zip desde URL"
@@ -1879,9 +1780,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Crear ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# elemento} other {# elementos}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Carpeta principal"
@@ -2147,9 +2045,6 @@
   "hosting.content.failed-to-load-modpack-content": {
     "defaultMessage": "Error al cargar el contenido del modpack"
   },
-  "hosting.content.failed-to-load-versions": {
-    "defaultMessage": "Error al cargar las versiones"
-  },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "Error al eliminar el contenido"
   },
@@ -2173,9 +2068,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Error al cambiar la versión del modpack"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Error al cargar las versiones"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Error al reinstalar el modpack"
@@ -2509,9 +2401,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Guardando..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Buscar versión del juego..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "No publicar instancia"
@@ -4946,9 +4835,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Canal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} seleccionado"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Activar/desactivar el filtro para {filter}"
   },
@@ -5033,38 +4919,20 @@
   "s.bg": {
     "defaultMessage": "Tarea ejecutándose en segundo plano"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Cualquier tipo de dependencia"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Embedido"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Opcional"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Opcional o embebido"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Requerido"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Requerido o embebido"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Requerido u opcional"
-  },
-  "search.filter.dependent_project": {
-    "defaultMessage": "Depende de: {project}"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Limpiar filtro de dependencia"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "Buscar un proyecto..."
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "Excluídos: {projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "Excluir"
@@ -5080,9 +4948,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "Buscar contenido..."
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "Incluye: {projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "Filtro bloqueado"
@@ -5105,9 +4970,6 @@
   "search.filter.option.search.clear.aria_label": {
     "defaultMessage": "Limpiar búsqueda"
   },
-  "search.filter.option.search.no_results": {
-    "defaultMessage": "No se encontraron resultados"
-  },
   "search.filter.option.search.placeholder": {
     "defaultMessage": "Buscar..."
   },
@@ -5122,9 +4984,6 @@
   },
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Mostrar más opciones"
-  },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Exclusiones avanzadas"
   },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Publicidades"
@@ -5176,12 +5035,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Contenido incluido"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licencia"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Código abierto"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Loader"
@@ -5441,9 +5294,6 @@
   "servers.access-page.activity-log-filter.action.world-data-reset": {
     "defaultMessage": "Restablecer los datos del mundo"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Añadir filtro"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Limpiar filtros"
   },
@@ -5512,12 +5362,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "El rol no se pudo actualizar"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Todo"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rol: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Editor/a"
@@ -6059,9 +5903,6 @@
   "servers.backups.deleted.column.recoverable-until": {
     "defaultMessage": "Recuperable hasta"
   },
-  "servers.backups.deleted.filter.add": {
-    "defaultMessage": "Añadir filtro"
-  },
   "servers.backups.deleted.filter.clear": {
     "defaultMessage": "Limpiar filtros"
   },
@@ -6350,9 +6191,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Introduce nombre de usuario de Modrinth"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Buscando..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Aplicando los cambios de instalación..."
   },
@@ -6409,15 +6247,6 @@
   },
   "servers.lift-suspension.duration.custom": {
     "defaultMessage": "Personalizada"
-  },
-  "servers.lift-suspension.duration.days": {
-    "defaultMessage": "{count, plural, one {# día} other {# días}}"
-  },
-  "servers.lift-suspension.duration.hours": {
-    "defaultMessage": "{count, plural, one {# hora} other {# horas}}"
-  },
-  "servers.lift-suspension.duration.minutes": {
-    "defaultMessage": "{count, plural, one {# minuto} other {# minutos}}"
   },
   "servers.lift-suspension.ends-at": {
     "defaultMessage": "El servidor volverá a suspenderse alrededor de {date}."
@@ -6656,9 +6485,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "No hay servidores tuyos que coincidan con tu búsqueda."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "No se encontraron servidores."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "No hay servidores compartidos que coincidan con tu búsqueda."
   },
@@ -6695,9 +6521,6 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Servidores compartidos"
-  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Ir a la facturación de administración"
   },
@@ -6718,9 +6541,6 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Servidor desbloqueado"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Tus servidores"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {día} other {días}} <hours-count>{hours}</hours-count> {hours, plural, one {hora} other {horas}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minuto} other {minutos}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {segundo} other {segundos}} restantes..."
@@ -7813,9 +7633,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Introduce el nombre de usuario de Modrinth"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Buscando..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Error al actualizar link de invitación"

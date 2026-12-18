@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Xem chi tiết"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Mở bản cài đặt"
-  },
   "app.action-bar.install.retry": {
     "message": "Thử lại"
   },
@@ -299,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Việc thêm nội dung có thể khiến bạn không thể tham gia máy chủ này. Mọi nội dung bạn thêm sẽ bị gỡ khi nội dung máy chủ được quản lý được cập nhật."
   },
-  "app.browse.server.installing": {
-    "message": "Đang cài đặt"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Không có phiên bản khả dụng nào phù hợp với {compatibilityLabel}. Hãy chọn một phiên bản nếu vẫn muốn cài đặt. Các phần phụ thuộc sẽ không được cài tự động."
   },
@@ -347,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Đang hủy cài đặt…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Xóa tất cả"
-  },
   "app.download-manager.clear-completed": {
     "message": "Xóa tất cả tác vụ đã hoàn tất"
   },
@@ -379,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Cài đặt modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Bản cài đặt mới"
   },
   "app.download-manager.no-tasks": {
     "message": "Không có tác vụ"
@@ -443,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Tên modpack"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Số phiên bản"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -485,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "Hiển thị trình chọn skin trên thanh bên"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Hiển thị thẻ Thế giới trong các bản cài đặt"
-  },
   "app.features-settings.sidebar.title": {
     "message": "Thanh bên"
   },
@@ -523,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Chưa từng chơi"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Bản cài đặt mới"
   },
   "app.home.jump-back-in.resize": {
     "message": "Kéo để thay đổi kích thước"
@@ -761,9 +740,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Bản cài đặt"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "dự án"
-  },
   "app.instance.mods.freeze-content": {
     "message": "Cố định phiên bản"
   },
@@ -775,12 +751,6 @@
   },
   "app.instance.mods.projects-were-added": {
     "message": "Đã thêm {count} dự án"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Xem các dự án mình đang dùng trong modpack này!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Chia sẻ nội dung modpack"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "Đã tải lên thành công"
@@ -841,9 +811,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "Chưa đăng nhập"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Chuyển tài khoản"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Sai tài khoản"
@@ -941,9 +908,6 @@
   "app.instance.tab.share": {
     "message": "Chia sẻ"
   },
-  "app.instance.tab.worlds": {
-    "message": "Thế giới"
-  },
   "app.instance.worlds.add-server": {
     "message": "Thêm máy chủ"
   },
@@ -979,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Chưa thêm máy chủ hoặc thế giới nào"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Đang làm mới..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Bỏ khỏi danh sách"
@@ -1079,23 +1040,8 @@
   "app.library.actions.label": {
     "message": "Thao tác thư viện"
   },
-  "app.library.filter.add": {
-    "message": "Thêm bộ lọc"
-  },
-  "app.library.filter.clear": {
-    "message": "Xóa bộ lọc"
-  },
   "app.library.filter.game-version": {
     "message": "Phiên bản trò chơi"
-  },
-  "app.library.filter.install-state": {
-    "message": "Trạng thái cài đặt"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Đã cài đặt"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Chưa cài đặt"
   },
   "app.library.filter.instance-type": {
     "message": "Loại bản cài đặt"
@@ -1108,9 +1054,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "Máy chủ"
-  },
-  "app.library.filter.label": {
-    "message": "Lọc theo"
   },
   "app.library.filter.loader": {
     "message": "Bộ nạp"
@@ -1142,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "Loại bản cài đặt"
   },
-  "app.library.group-by.label": {
-    "message": "Nhóm theo"
-  },
   "app.library.group-by.loader": {
     "message": "Bộ nạp"
   },
-  "app.library.group-by.none": {
-    "message": "Không nhóm"
-  },
   "app.library.group.actions.label": {
     "message": "Thao tác nhóm"
-  },
-  "app.library.group.collapse": {
-    "message": "Thu gọn nhóm"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Thêm vào nhóm"
@@ -1166,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "Hủy"
   },
-  "app.library.group.delete": {
-    "message": "Xóa nhóm"
-  },
   "app.library.group.delete-description": {
     "message": "Các bản cài đặt trong nhóm này sẽ không còn thuộc nhóm nào."
   },
@@ -1177,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "Kéo và thả để thêm bản cài đặt."
-  },
-  "app.library.group.expand": {
-    "message": "Mở rộng nhóm"
   },
   "app.library.group.favorites": {
     "message": "Yêu thích"
@@ -1205,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Thêm bản cài đặt vào \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Di chuyển nhóm xuống"
-  },
-  "app.library.group.move-up": {
-    "message": "Di chuyển nhóm lên"
-  },
   "app.library.group.name": {
     "message": "Tên nhóm"
   },
@@ -1226,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "Tên nhóm không được dài quá {maxLength} ký tự."
   },
-  "app.library.group.new": {
-    "message": "Nhóm mới"
-  },
   "app.library.group.no-instances-found": {
     "message": "Không tìm thấy bản cài đặt nào"
   },
@@ -1237,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Tìm bản cài đặt"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Chưa nhóm"
   },
   "app.library.group.unknown": {
     "message": "Nhóm không xác định"
@@ -1286,9 +1202,6 @@
   "app.library.instance.loading": {
     "message": "Bản cài đặt đang tải..."
   },
-  "app.library.instance.new": {
-    "message": "Bản cài đặt mới"
-  },
   "app.library.instance.open-with-name": {
     "message": "Mở {name}"
   },
@@ -1310,23 +1223,11 @@
   "app.library.search.no-results.title": {
     "message": "Không có bản cài đặt nào khớp với tìm kiếm của bạn."
   },
-  "app.library.search.placeholder": {
-    "message": "Tìm kiếm"
-  },
   "app.library.selection.aria-label": {
     "message": "Các bản cài đặt đã chọn"
   },
   "app.library.selection.deleting": {
     "message": "Đang xóa các bản cài đặt đã chọn"
-  },
-  "app.library.selection.new-group": {
-    "message": "Nhóm mới"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Xóa khỏi nhóm"
-  },
-  "app.library.selection.selected-count": {
-    "message": "Đã chọn {count}"
   },
   "app.library.sort.date-created": {
     "message": "Ngày tạo"
@@ -1339,9 +1240,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "Số giờ đã chơi"
-  },
-  "app.library.sort.label": {
-    "message": "Sắp xếp theo"
   },
   "app.library.sort.last-played": {
     "message": "Lần chơi gần nhất"
@@ -1496,9 +1394,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Đăng nhập vào Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Chuyển tài khoản"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Nâng cấp lên Modrinth+"
   },
@@ -1619,23 +1514,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Đi tới bản cài đặt"
   },
-  "app.screenshots.group-by": {
-    "message": "Nhóm theo"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Tất cả ảnh chụp màn hình"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Thu gọn nhóm"
   },
   "app.screenshots.group.custom": {
     "message": "Nhóm tùy chỉnh"
   },
   "app.screenshots.group.date": {
     "message": "Ngày"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Xóa nhóm"
   },
   "app.screenshots.group.delete-description": {
     "message": "Các ảnh chụp màn hình trong nhóm này sẽ không còn thuộc nhóm nào."
@@ -1646,17 +1532,8 @@
   "app.screenshots.group.empty": {
     "message": "Kéo và thả để thêm ảnh chụp màn hình."
   },
-  "app.screenshots.group.expand": {
-    "message": "Mở rộng nhóm"
-  },
   "app.screenshots.group.instance": {
     "message": "Bản cài đặt"
-  },
-  "app.screenshots.group.new": {
-    "message": "Nhóm mới"
-  },
-  "app.screenshots.group.none": {
-    "message": "Không nhóm"
   },
   "app.screenshots.group.this-month": {
     "message": "Tháng này"
@@ -1666,9 +1543,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Hôm nay"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Chưa nhóm"
   },
   "app.screenshots.group.yesterday": {
     "message": "Hôm qua"
@@ -1687,9 +1561,6 @@
   },
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
-  },
-  "app.screenshots.search": {
-    "message": "Tìm kiếm"
   },
   "app.screenshots.select": {
     "message": "Chọn {name}"
@@ -1715,29 +1586,14 @@
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} screenshots.zip"
   },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Xóa khỏi nhóm"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "Đã chọn {count}"
-  },
   "app.screenshots.selection.zip-archive": {
     "message": "Tệp lưu trữ ZIP"
   },
   "app.screenshots.show-in-folder": {
     "message": "Hiển thị trong thư mục"
   },
-  "app.screenshots.sort-by": {
-    "message": "Sắp xếp theo"
-  },
   "app.screenshots.sort.name": {
     "message": "Tên"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "Mới nhất"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "Cũ nhất"
   },
   "app.settings.app-version": {
     "message": "Ứng dụng Modrinth {version}"
@@ -3173,12 +3029,6 @@
   "app.sidebar.playing-as": {
     "message": "Đang chơi với tên"
   },
-  "app.skins.add-button": {
-    "message": "Thêm skin"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Kéo và thả"
-  },
   "app.skins.apply-button": {
     "message": "Áp dụng"
   },
@@ -3500,9 +3350,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "Chọn một tùy chọn"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "Phiên bản {version} không tương thích"
   },
@@ -3551,23 +3398,8 @@
   "friends.action.add-friend": {
     "message": "Thêm bạn"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural, one {lời mời kết bạn} other {lời mời kết bạn}}"
-  },
-  "friends.add-friend.submit": {
-    "message": "Gửi lời mời kết bạn"
-  },
   "friends.add-friend.title": {
     "message": "Đang thêm bạn"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Tên này có thể khác tên người dùng Minecraft của họ!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Nhập tên người dùng Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Tên người dùng Modrinth của bạn bè bạn là gì?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Thêm bạn</link> để xem họ đang chơi gì!"
@@ -3607,9 +3439,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Tìm bạn bè..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Đăng nhập tài khoản Modrinth</link> để thêm bạn và xem họ đang chơi gì!"
@@ -3773,9 +3602,6 @@
   "instance.settings.tabs.behavior.screenshots.required": {
     "message": "Không thể ẩn thẻ Ảnh chụp màn hình khi trang Ảnh chụp màn hình toàn cục đang bị tắt."
   },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "Hiển thị thẻ Thế giới"
-  },
   "instance.settings.tabs.general": {
     "message": "Chung"
   },
@@ -3817,9 +3643,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Chọn biểu tượng"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "Biểu tượng"
   },
   "instance.settings.tabs.general.name": {
     "message": "Tên"
@@ -4045,12 +3868,6 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "Bạn muốn giữ máy chủ này trong các bản cài đặt đã đồng bộ khác hay xóa nó khỏi chúng?"
-  },
-  "instance.worlds.desync-server.keep": {
-    "message": "Giữ lại"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "Xóa"
   },
   "instance.worlds.desync-server.title": {
     "message": "Ngừng đồng bộ máy chủ"

@@ -15,6 +15,7 @@ export const buttonMenuItemClasses =
 	'button-menu-item flex min-h-10 z-10 w-full items-center gap-2 rounded-[10px] border-0 bg-transparent px-3 py-2 text-left text-base font-semibold leading-5 text-contrast no-underline ' +
 	'cursor-pointer whitespace-nowrap hover:bg-surface-4 focus-visible:bg-surface-4 focus-visible:outline-none ' +
 	'disabled:cursor-not-allowed disabled:opacity-50 [&[aria-disabled=true]]:cursor-not-allowed [&[aria-disabled=true]]:opacity-50 ' +
+	'[&[aria-checked=false]]:text-primary [&[aria-checked=false]:hover]:text-contrast [&[aria-checked=false]:focus-visible]:text-contrast ' +
 	'[&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-primary'
 
 export const buttonMenuPanelClasses =
@@ -134,7 +135,7 @@ export function useMenuKeyboard(options: {
 	panel: Readonly<Ref<HTMLElement | null>>
 	rows: () => { label: string }[]
 	onEscape: () => void
-	onTab?: () => void
+	onTab?: (event: KeyboardEvent) => void
 }) {
 	const navigation = useButtonMenuNavigation(options.panel, topLevelMenuItemSelector)
 	const typeahead = ref('')
@@ -185,7 +186,7 @@ export function useMenuKeyboard(options: {
 				options.onEscape()
 				break
 			case 'Tab':
-				options.onTab?.()
+				options.onTab?.(event)
 				break
 			default:
 				focusTypeaheadMatch(event)

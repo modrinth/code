@@ -153,6 +153,7 @@ pub struct SocialPreferences {
     pub friend_privacy: FriendPrivacy,
     pub shared_instances_privacy: InvitePrivacy,
     pub hosting_access_privacy: InvitePrivacy,
+    pub activity_privacy: ActivityPrivacy,
 }
 
 #[derive(
@@ -171,6 +172,16 @@ pub enum FriendPrivacy {
     Mutual,
     #[default]
     Everyone,
+}
+
+#[derive(
+    Debug, Serialize, Deserialize, ToSchema, Default, Clone, PartialEq,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum ActivityPrivacy {
+    None,
+    #[default]
+    Friends,
 }
 
 #[derive(

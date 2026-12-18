@@ -259,8 +259,8 @@ defineExpose({ show, hide })
 	<NewModal
 		ref="modal"
 		:header="formatMessage(messages.header)"
-		width="1200px"
-		max-width="1200px"
+		width="1024px"
+		max-width="1024px"
 		class="update-all-modal @container !rounded-[20px] !bg-surface-3"
 		no-padding
 		:disable-close="actionLoading"
@@ -281,7 +281,7 @@ defineExpose({ show, hide })
 		</div>
 		<div
 			ref="contentContainer"
-			class="relative flex h-[643px] max-h-[643px] min-h-0 shrink overflow-clip bg-surface-2"
+			class="relative flex max-h-[min(840px,calc(100dvh-17rem))] min-h-[min(550px,calc(100dvh-17rem))] min-w-0 shrink overflow-clip bg-surface-2"
 		>
 			<div
 				class="flex w-full min-h-0 min-w-0 flex-col bg-surface-3"
@@ -332,6 +332,7 @@ defineExpose({ show, hide })
 					role="region"
 					:aria-label="formatMessage(messages.projectList)"
 					:tabindex="!loading && rows.length ? 0 : -1"
+					@click.self="closeChangelog"
 				>
 					<template v-if="!loading && rows.length">
 						<table

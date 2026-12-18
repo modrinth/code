@@ -1,28 +1,23 @@
 <script setup lang="ts">
-import { DropdownIcon, EditIcon, PlusIcon, TrashIcon, UnknownIcon } from '@modrinth/assets'
+import { DropdownIcon, EditIcon, TrashIcon, UnknownIcon } from '@modrinth/assets'
 import {
 	Accordion,
 	Button,
 	commonMessages,
 	defineMessages,
 	IconButton,
-	SkinLikeTextButton,
 	Tooltip,
 	useScrollViewport,
 	useVIntl,
 } from '@modrinth/ui'
 import { useElementSize, useWindowSize } from '@vueuse/core'
-import { computed, nextTick, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
 
 import BakedSkinButton from '@/components/ui/skin/BakedSkinButton.vue'
 import type { Cape, Skin } from '@/helpers/skins.ts'
 
 type SkinSectionKind = 'saved' | 'default'
-type SkinLikeTextButtonExpose = {
-	getRootElement: () => HTMLElement | null | undefined
-}
-type AddSkinButtonRef = SkinLikeTextButtonExpose | SkinLikeTextButtonExpose[]
 
 interface DefaultSkinSection {
 	title: string
@@ -58,14 +53,6 @@ const messages = defineMessages({
 		id: 'app.skins.section.saved-skins',
 		defaultMessage: 'Saved skins',
 	},
-	addSkinButton: {
-		id: 'app.skins.add-button',
-		defaultMessage: 'Add skin',
-	},
-	dragAndDropSubtitle: {
-		id: 'app.skins.add-button.drag-and-drop',
-		defaultMessage: 'Drag and drop',
-	},
 	editSkinButton: {
 		id: 'app.skins.edit-button',
 		defaultMessage: 'Edit skin',
@@ -82,7 +69,7 @@ const props = defineProps<{
 	capes: Cape[]
 	isSkinSelected: (skin: Skin) => boolean
 	isSkinActive: (skin: Skin) => boolean
-	isAddSkinButtonDragActive: boolean
+	search?: string
 	readOnly?: boolean
 }>()
 
@@ -91,14 +78,8 @@ const emit = defineEmits<{
 	edit: [skin: Skin, event: MouseEvent]
 	delete: [skin: Skin]
 	'reorder-saved-skins': [skins: Skin[]]
-	'add-skin': []
-	'add-skin-dragenter': [event: DragEvent]
-	'add-skin-dragover': [event: DragEvent]
-	'add-skin-dragleave': [event: DragEvent]
-	'add-skin-drop': [event: DragEvent]
 }>()
 
-const addSkinButton = useTemplateRef<AddSkinButtonRef>('addSkinButton')
 const { formatMessage } = useVIntl()
 const { listContainer, relativeScrollTop, scrollContainer, viewportHeight } = useScrollViewport()
 const openSectionKeys = ref<Set<string>>(new Set())
@@ -140,26 +121,40 @@ const cardHeight = computed(
 	() => (cardWidth.value * SKIN_CARD_ASPECT_HEIGHT) / SKIN_CARD_ASPECT_WIDTH,
 )
 
-const sections = computed<SkinSection[]>(() => [
-	{
-		key: 'saved-skins',
-		title: formatMessage(messages.savedSkinsSection),
-		kind: 'saved',
-		skins: props.savedSkins,
-	},
-	...props.defaultSkinSections.map((section) => ({
-		key: defaultSkinSectionKey(section.title),
-		title: section.title,
-		kind: 'default' as const,
-		infoTooltip: section.infoTooltip,
-		skins: section.skins,
-	})),
-])
+const normalizedSearch = computed(() => props.search?.trim().toLowerCase() ?? '')
+
+const sections = computed<SkinSection[]>(() =>
+	[
+		{
+			key: 'saved-skins',
+			title: formatMessage(messages.savedSkinsSection),
+			kind: 'saved' as const,
+			skins: props.savedSkins,
+		},
+		...props.defaultSkinSections.map((section) => ({
+			key: defaultSkinSectionKey(section.title),
+			title: section.title,
+			kind: 'default' as const,
+			infoTooltip: section.infoTooltip,
+			skins: section.skins,
+		})),
+	]
+		.map((section) => ({ ...section, skins: filterSectionSkins(section) }))
+		.filter((section) => section.skins.length > 0),
+)
+
+const visibleSavedSkins = computed(
+	() => sections.value.find((section) => section.kind === 'saved')?.skins ?? [],
+)
 
 const draggableSavedSkins = ref<Skin[]>([])
 const isDraggingSavedSkin = ref(false)
-const canReorderSavedSkins = computed(() => draggableSavedSkins.value.length > 1)
-const fixedSavedSkins = computed(() => props.savedSkins.filter((skin) => !canDragSavedSkin(skin)))
+const canReorderSavedSkins = computed(
+	() => !normalizedSearch.value && draggableSavedSkins.value.length > 1,
+)
+const fixedSavedSkins = computed(() =>
+	visibleSavedSkins.value.filter((skin) => !canDragSavedSkin(skin)),
+)
 
 const sectionLayouts = computed(() => {
 	const layouts: Array<{ section: SkinSection; top: number; height: number; index: number }> = []
@@ -218,7 +213,7 @@ watch(
 )
 
 watch(
-	() => props.savedSkins,
+	visibleSavedSkins,
 	(nextSkins) => {
 		if (isDraggingSavedSkin.value) {
 			return
@@ -268,6 +263,16 @@ onUnmounted(() => {
 		window.cancelAnimationFrame(enableLayoutTransitionsFrame)
 	}
 })
+
+function filterSectionSkins(section: Omit<SkinSection, 'key'>) {
+	const search = normalizedSearch.value
+
+	if (!search || section.title.toLowerCase().includes(search)) {
+		return section.skins
+	}
+
+	return section.skins.filter((skin) => skin.name?.toLowerCase().includes(search))
+}
 
 function defaultSkinSectionKey(title: string) {
 	return `default-skins-${title}`
@@ -334,22 +339,11 @@ function getSectionHeightEstimate(section: SkinSection, index: number) {
 		return spacing + SKIN_SECTION_HEADER_HEIGHT
 	}
 
-	const cardCount = section.kind === 'saved' ? section.skins.length + 1 : section.skins.length
-	const rowCount = Math.ceil(cardCount / columnCount.value)
+	const rowCount = Math.ceil(section.skins.length / columnCount.value)
 	const gridHeight = rowCount * cardHeight.value + Math.max(0, rowCount - 1) * SKIN_GRID_GAP
 
 	return spacing + SKIN_SECTION_HEADER_HEIGHT + SKIN_SECTION_CONTENT_SPACING + gridHeight
 }
-
-function getAddSkinButtonElement() {
-	const button = Array.isArray(addSkinButton.value)
-		? addSkinButton.value.find((candidate) => candidate.getRootElement())
-		: addSkinButton.value
-
-	return button?.getRootElement()
-}
-
-defineExpose({ getAddSkinButtonElement })
 </script>
 
 <template>
@@ -365,10 +359,10 @@ defineExpose({ getAddSkinButtonElement })
 			:class="[
 				index === 0 ? 'pt-1' : 'pt-6',
 				hasSettledInitialLayout
-					? 'transition-transform duration-300 ease-in-out will-change-transform motion-reduce:transition-none'
+					? 'transition-[top] duration-300 ease-in-out motion-reduce:transition-none'
 					: '',
 			]"
-			:style="{ transform: `translateY(${top}px)` }"
+			:style="{ top: `${top}px` }"
 		>
 			<Accordion
 				button-class="group flex w-full items-center gap-[6px] bg-transparent m-0 p-0 border-none cursor-pointer text-left"
@@ -383,10 +377,12 @@ defineExpose({ getAddSkinButtonElement })
 				</template>
 				<template #button="{ open }">
 					<DropdownIcon
-						class="size-6 shrink-0 text-primary transition-transform duration-300"
+						class="size-6 shrink-0 text-primary transition-[transform,color] duration-300 group-hover:text-contrast"
 						:class="{ 'rotate-180': open }"
 					/>
-					<span class="min-w-0 text-xl font-semibold leading-7 text-primary">
+					<span
+						class="min-w-0 text-xl font-semibold leading-7 text-primary transition-colors duration-300 group-hover:text-contrast"
+					>
 						{{ section.title }}
 					</span>
 					<Tooltip v-if="section.infoTooltip" theme="dismissable-prompt" placement="top">
@@ -423,27 +419,6 @@ defineExpose({ getAddSkinButtonElement })
 					@start="onSavedSkinDragStart"
 					@end="onSavedSkinDragEnd"
 				>
-					<template #header>
-						<SkinLikeTextButton
-							ref="addSkinButton"
-							class="aspect-[31/40] w-full min-w-0 box-border rounded-[20px]"
-							dropzone
-							:disabled="readOnly"
-							:drag-active="!readOnly && isAddSkinButtonDragActive"
-							@click="emit('add-skin')"
-							@dragenter="emit('add-skin-dragenter', $event)"
-							@dragover="emit('add-skin-dragover', $event)"
-							@dragleave="emit('add-skin-dragleave', $event)"
-							@drop="emit('add-skin-drop', $event)"
-						>
-							<template #icon>
-								<PlusIcon class="size-8" />
-							</template>
-							{{ formatMessage(messages.addSkinButton) }}
-							<template #subtitle>{{ formatMessage(messages.dragAndDropSubtitle) }}</template>
-						</SkinLikeTextButton>
-					</template>
-
 					<template #item="{ element: skin }">
 						<div
 							:key="savedSkinKey(skin)"

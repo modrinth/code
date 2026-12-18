@@ -87,6 +87,18 @@ impl IOError {
     }
 }
 
+/// Treat only a missing entry as absent. Permission and confinement errors
+/// must still reach the caller.
+pub(crate) fn optional<T>(
+    result: Result<T, IOError>,
+) -> Result<Option<T>, IOError> {
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 pub fn canonicalize(path: impl AsRef<Path>) -> Result<PathBuf, IOError> {
     let path = path.as_ref();
 

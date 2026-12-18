@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} は {dependencyProject} の {version} に依存しています"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, other {# 日}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, other {# 時間}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, other {# 分}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "グラフから {name} を非表示にする"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "あなたのプロジェクト"
   },
-  "analytics.query.filter.add": {
-    "message": "条件を追加"
-  },
   "analytics.query.label.breakdown": {
     "message": "分析："
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "選択範囲"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, other {#日}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, other {#時間}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, =1 {#分} other {#分}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "該当するアナリティクスデータがありません"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "バージョン履歴"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "バージョン番号"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "​バージョン番号は、このバージョンを他のバージョンと区別するためのものです。"
@@ -2222,23 +2198,8 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "納税申告書に記入して下さい"
   },
-  "discover.install.back-to-server": {
-    "message": "サーバーに戻る"
-  },
-  "discover.install.back-to-setup": {
-    "message": "セットアップに戻る"
-  },
-  "discover.install.cancel-reset": {
-    "message": "リセットを取り消す"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "インストール可能なサーバーのワールドがありません。"
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "このコンテンツタイプは、Discoverからサーバーにインストールできません。"
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "リセット後にインストールするコンテンツを選択"
   },
   "discover.seo.description": {
     "message": "Modrinth で何千ものMinecraft {projectType} を検索し、正確な検索結果を表示します。私たちのフィルターは最高のMinecraft {projectType}をすばやく見つけるのに役立ちます。"
@@ -2996,9 +2957,6 @@
   "layout.nav.search": {
     "message": "検索"
   },
-  "layout.nav.switch-account": {
-    "message": "アカウント切り替え"
-  },
   "layout.nav.switch-account-failed": {
     "message": "アカウントの切り替えに失敗しました。 再度お試しください。"
   },
@@ -3085,9 +3043,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "AIによって生成されたファイルが見つかりません。"
-  },
-  "moderation.exclude-technical-review": {
-    "message": "TRを除外"
   },
   "moderation.keybinds.change": {
     "message": "{setting}: {binding}。有効にするには割り当てを変更します。"
@@ -3196,9 +3151,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "これらのキー割り当ては、保存したモデレーション設定で使用可能なスペースを超過しています。カスタムの割り当ての数を減らして、もう一度試してください。"
-  },
-  "moderation.moderate": {
-    "message": "適度"
   },
   "moderation.page.delphi-rules": {
     "message": "Delphiルール"
@@ -5227,18 +5179,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "古いバージョンのシェーダーパックでも、新しいバージョンでおおむね問題なく動作し、ちょっとした不具合が起きる程度でしょう。"
-  },
-  "search.filter.locked.server": {
-    "message": "サーバーによる条件"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "ゲームバージョンはサーバによる条件です"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "ローダーはサーバーによる条件です"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "サーバーと同期"
   },
   "servers.manage.content.title": {
     "message": "コンテンツ - {serverName} - Modrinth"

@@ -152,9 +152,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Vybrané projekty ještě nejsou nainstalované"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "Na stránku:"
-  },
   "button.accept": {
     "defaultMessage": "Přijmout"
   },
@@ -452,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Smazat {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Vypnout {itemType}"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Tento obsah může být nekompatibilní"
   },
@@ -680,18 +674,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Instalovat tento obsah na váš server."
   },
-  "content.filter.disabled": {
-    "defaultMessage": "Vypnutý"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "Zapnutý"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "Aktualizace"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "Varování"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Vytvářim zálohu..."
   },
@@ -794,17 +776,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Dodatečný obsah"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Prozkoumat"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Před úpravou obsahu prosím počkej, až se operace dokončí."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Pro začátek prozkoumej nebo nahraj {contentType}"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Přidejte další obsah k tomuto modpacku"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Není nainstalován žádný obsah"
@@ -815,15 +788,6 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Nepodařilo se načíst obsah"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Nepodařilo se načíst seznam změn"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Třídit podle"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "Načítání obsahu..."
-  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Nebyl nalezen obsah."
   },
@@ -833,41 +797,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Prohledat {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "Názvy souboru"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "Sdílet"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "Markdown odkazy"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "Odkazy projektu"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "Názvy projektů"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "Název (A-Z)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "Název (Z-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "Od nejnovějších"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Od nejstarších"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "Seřadit {mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Aktualizovat vše"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Nahrát soubory"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Všechen vybraný obsah je již vypnutý"
@@ -907,9 +838,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Aktualizování {contentType}..."
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} vybráno"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} vybráno"
@@ -974,9 +902,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Vybrat verzi hry"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Hledat verzi hry..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Přizpůsobit"
   },
@@ -1012,9 +937,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Zadej název instance"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Žádné dostupné verze"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Další nastavení"
@@ -1142,9 +1064,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Najít název instance"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Zrušit vše"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Procházet modpacky"
   },
@@ -1153,9 +1072,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Už víš modpack, který chceš nainstalovat?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Nenalezeny žádné výsledky"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Hledat modpack"
@@ -1168,9 +1084,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Nainstalovat modpack"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Nenalezeny žádné výsledky"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Hledat mody, modpacky a další..."
@@ -1667,9 +1580,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extrakce zahájena"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} vybráno"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Máte neuložené změny."
   },
@@ -1691,9 +1601,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "Drobečková navigace"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "Vytvořit novou..."
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "Navigace souborů"
   },
@@ -1714,12 +1621,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "Sdílet na mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "Nahrát soubor"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "Nahrát ze souboru .zip"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Nahrát ze souboru .zip URL"
@@ -1762,9 +1663,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "Vytvořit ZIP"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# předmět} few {# předměty} other {# předmětů}}"
   },
   "files.table-header.created": {
     "defaultMessage": "Vytvořeno"
@@ -2009,9 +1907,6 @@
   "hosting.content.failed-to-load-modpack-content": {
     "defaultMessage": "Obsah modpacku se nepodařilo načíst"
   },
-  "hosting.content.failed-to-load-versions": {
-    "defaultMessage": "Verze se nepodařilo načíst"
-  },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "Obsah se nepodařilo odebrat"
   },
@@ -2029,9 +1924,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Nepodařilo se změnit verzi modpacku"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Nepodařilo se načíst verze"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Nepodařilo se přeinstalovat modpack"
@@ -2269,9 +2161,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Ukládání..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Hledat verzi hry..."
   },
   "installation-settings.type.instance": {
     "defaultMessage": "instance"
@@ -4019,9 +3908,6 @@
   "search.filter.included_content.remove_project.tooltip": {
     "defaultMessage": "Odebrat projekt"
   },
-  "search.filter.included_projects": {
-    "defaultMessage": "Obsahuje: {projects}"
-  },
   "search.filter.locked.default": {
     "defaultMessage": "Filtr uzamčen"
   },
@@ -4078,12 +3964,6 @@
   },
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "Zobrazit všechny verze"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licence"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Zobrazit zdroj"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Načítač"
@@ -4262,9 +4142,6 @@
   "servers.access-page.activity-log-filter.action.startup-command-modified": {
     "defaultMessage": "Změnil/a spouštěcí příkaz"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Přidat filtr"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Vymazat filtry"
   },
@@ -4297,12 +4174,6 @@
   },
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "Pozvánka odeslána"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Vše"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Role: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Editor"
@@ -4574,9 +4445,6 @@
   "servers.grant-access-modal.suggestion-avatar-alt": {
     "defaultMessage": "Avatar uživatele {username}"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Vyhledávání..."
-  },
   "servers.list-empty.already-have-server-label": {
     "defaultMessage": "Už máte server?"
   },
@@ -4646,9 +4514,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Žádné servery ve vlastnictví neodpovídají tvému vyhledávání."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Žádné servery nenalzeny."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Žádné sdílené servery neodpovídají tvému vyhledávání."
   },
@@ -4660,12 +4525,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
-  },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Sdílené servery"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Vaše servery"
   },
   "servers.medal-listing.new-server-label": {
     "defaultMessage": "Nový server"
@@ -5379,4 +5238,3 @@
     "defaultMessage": "Typ"
   }
 }
-

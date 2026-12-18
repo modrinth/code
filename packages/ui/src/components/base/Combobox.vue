@@ -2,20 +2,10 @@
 	<div ref="containerRef" class="relative inline-block w-full">
 		<!-- Searchable mode: input trigger -->
 		<div v-if="searchable" class="relative w-full rounded-xl">
-			<!-- Selection mirror must match InputFrame's leading and trailing slot geometry. -->
-			<div
-				v-if="searchSelectionOverlayVisible"
-				class="pointer-events-none absolute inset-y-0 left-0 right-0 z-[2] flex min-w-0 items-center gap-2 font-medium text-primary"
-				:class="[showSearchIcon ? 'pl-10' : 'pl-3', showChevron ? 'pr-10' : 'pr-3']"
-				aria-hidden="true"
-			>
-				<span class="min-w-0 truncate">{{ searchQuery }}</span>
-				<slot name="search-selection-affix" :option="selectedOption" />
-			</div>
 			<Input
 				ref="searchTriggerRef"
 				v-model="searchQuery"
-				:icon="showSearchIcon ? SearchIcon : undefined"
+				:icon="resolvedSearchIcon"
 				:type="searchType"
 				:name="searchName"
 				:placeholder="searchPlaceholder || placeholder"
@@ -26,9 +16,10 @@
 				:autocapitalize="searchAutocapitalize"
 				:spellcheck="searchSpellcheck"
 				:inputmode="searchInputmode"
-				:input-attrs="searchInputAttrs"
+				:input-attrs="{ 'aria-labelledby': ariaLabelledby, ...searchInputAttrs }"
 				:appearance="searchInputVariant"
-				wrapper-class="w-full"
+				:size="searchInputSize"
+				:wrapper-class="searchWrapperClass ? `w-full ${searchWrapperClass}` : 'w-full'"
 				:input-class="resolvedSearchInputClass"
 				class="relative z-[1]"
 				@input="handleSearchInput"
@@ -38,6 +29,18 @@
 				@click="handleSearchClick"
 				@clear="handleSearchClear"
 			>
+				<template v-if="$slots.prefix" #prefix>
+					<slot name="prefix" />
+				</template>
+				<template v-if="$slots.suffix" #suffix>
+					<slot name="suffix" />
+				</template>
+				<template v-if="searchSelectionOverlayVisible" #control-overlay>
+					<div class="flex min-w-0 items-center gap-2">
+						<span class="min-w-0 truncate">{{ searchQuery }}</span>
+						<slot name="search-selection-affix" :option="selectedOption" />
+					</div>
+				</template>
 				<template v-if="showChevron" #trailing>
 					<button
 						type="button"
@@ -65,6 +68,7 @@
 		<!-- Standard mode: button trigger -->
 		<ButtonFrame
 			v-else
+			:id="triggerId"
 			ref="triggerRef"
 			as="button"
 			native-type="button"
@@ -80,6 +84,7 @@
 			:aria-expanded="isOpen"
 			:aria-haspopup="listbox ? 'listbox' : 'menu'"
 			:aria-disabled="disabled || undefined"
+			:aria-labelledby="ariaLabelledby ? `${ariaLabelledby} ${triggerId}` : undefined"
 			@click="handleTriggerClick($event)"
 			@keydown="handleTriggerKeydown"
 		>
@@ -104,7 +109,7 @@
 				<slot name="suffix"></slot>
 				<ChevronLeftIcon
 					v-if="showChevron"
-					class="size-5 shrink-0 transition-transform duration-150"
+					class="size-5 shrink-0 text-primary transition-transform duration-150"
 					:class="isOpen ? (openDirection === 'down' ? 'rotate-90' : '-rotate-90') : '-rotate-90'"
 				/>
 			</div>
@@ -115,10 +120,17 @@
 				<div
 					v-if="shouldRenderDropdown"
 					ref="dropdownRef"
-					class="fixed z-[100005] flex flex-col overflow-hidden rounded-[14px] bg-surface-4 border border-surface-5"
+					class="fixed z-[100005] flex flex-col overflow-hidden rounded-[14px]"
 					:class="[
+						menuDropdown
+							? 'bg-surface-3 shadow-lg ring-1 ring-surface-5'
+							: 'border border-surface-5 bg-surface-4',
 						props.dropdownClass,
-						openDirection === 'up' ? 'shadow-[0_-25px_50px_-12px_rgb(0,0,0,0.25)]' : 'shadow-2xl',
+						menuDropdown
+							? ''
+							: openDirection === 'up'
+								? 'shadow-[0_-25px_50px_-12px_rgb(0,0,0,0.25)]'
+								: 'shadow-2xl',
 					]"
 					:style="[dropdownStyle, { transformOrigin: dropdownTransformOrigin }]"
 					:role="listbox ? 'listbox' : 'menu'"
@@ -129,7 +141,8 @@
 					<div
 						v-if="filteredOptions.length > 0"
 						ref="optionsScrollbarRef"
-						class="combobox-options-scrollbar bg-surface-4"
+						class="combobox-options-scrollbar"
+						:class="menuDropdown ? 'bg-surface-3' : 'bg-surface-4'"
 						data-overlayscrollbars-initialize
 						@mousedown.prevent.stop
 					>
@@ -139,7 +152,11 @@
 							:style="{ maxHeight: `${maxHeight}px` }"
 							data-overlayscrollbars-viewport
 						>
-							<div ref="optionsListRef" class="relative flex flex-col">
+							<div
+								ref="optionsListRef"
+								class="relative flex flex-col"
+								:class="{ 'p-2': menuDropdown }"
+							>
 								<template v-for="(item, index) in filteredOptions" :key="item.key">
 									<div v-if="item.type === 'divider'" class="h-px bg-surface-5"></div>
 									<component
@@ -152,8 +169,11 @@
 										:aria-selected="listbox && item.value === modelValue"
 										:aria-disabled="item.disabled || undefined"
 										:data-focused="focusedIndex === index"
-										class="group/option flex items-center gap-2.5 cursor-pointer px-4 py-3 text-left transition-all duration-150"
-										:class="getOptionClasses(item, index)"
+										class="group/option flex items-center gap-2.5 cursor-pointer text-left transition-all duration-150"
+										:class="[
+											menuDropdown ? 'min-h-9 rounded-[10px] px-3 py-1.5' : 'px-4 py-3',
+											getOptionClasses(item, index),
+										]"
 										tabindex="-1"
 										@mousedown.prevent
 										@click="handleOptionClick(item, index)"
@@ -198,7 +218,11 @@
 						</div>
 					</div>
 
-					<div v-else-if="searchQuery" class="p-4 text-center text-sm text-secondary">
+					<div
+						v-else-if="searchQuery"
+						class="text-center text-sm text-secondary"
+						:class="menuDropdown ? 'px-3 py-2.5' : 'p-4'"
+					>
 						{{ noOptionsMessage }}
 					</div>
 
@@ -223,6 +247,7 @@ import {
 	onUnmounted,
 	ref,
 	shallowRef,
+	useId,
 	useSlots,
 	watch,
 } from 'vue'
@@ -236,6 +261,7 @@ import type {
 	ButtonType,
 } from './buttons/types'
 import Input from './inputs/Input.vue'
+import type { InputSize } from './inputs/types'
 
 export interface ComboboxOption<T> {
 	value: T
@@ -251,7 +277,7 @@ export interface ComboboxOption<T> {
 	searchTerms?: string[]
 }
 
-export type ComboboxSearchInputVariant = 'surface' | 'button'
+export type ComboboxSearchInputVariant = 'surface' | 'button' | 'transparent'
 
 type OverlayScrollbarsInstance = NonNullable<ReturnType<typeof OverlayScrollbars>>
 type ViewportRect = {
@@ -296,6 +322,7 @@ const props = withDefaults(
 		disabled?: boolean
 		searchable?: boolean
 		clearable?: boolean
+		closeOnSelect?: boolean
 		searchPlaceholder?: string
 		listbox?: boolean
 		showChevron?: boolean
@@ -309,6 +336,7 @@ const props = withDefaults(
 		triggerSize?: ButtonSize
 		triggerInteraction?: ButtonInteraction
 		dropdownClass?: string
+		dropdownVariant?: 'default' | 'menu'
 		animateDropdown?: boolean
 		/** Additional selectors to ignore when detecting outside clicks */
 		outsideClickIgnore?: string[]
@@ -328,6 +356,8 @@ const props = withDefaults(
 		selectSearchTextOnFocus?: boolean
 		/** Show a search icon in the searchable input */
 		showSearchIcon?: boolean
+		/** Custom leading icon for the searchable input */
+		searchIcon?: Component
 		searchType?: 'text' | 'search'
 		searchName?: string
 		searchInputmode?: 'text' | 'search'
@@ -337,12 +367,16 @@ const props = withDefaults(
 		searchSpellcheck?: boolean
 		searchInputAttrs?: Record<string, string | number | boolean | undefined>
 		searchInputVariant?: ComboboxSearchInputVariant
+		searchWrapperClass?: string
+		searchInputSize?: InputSize
+		ariaLabelledby?: string
 	}>(),
 	{
 		placeholder: 'Select an option',
 		disabled: false,
 		searchable: false,
 		clearable: false,
+		closeOnSelect: true,
 		searchPlaceholder: 'Search...',
 		listbox: true,
 		showChevron: true,
@@ -355,12 +389,15 @@ const props = withDefaults(
 		showSearchIcon: false,
 		searchType: 'text',
 		searchInputVariant: 'surface',
+		searchInputSize: 'standard',
 		triggerType: 'base',
 		triggerSize: 'md',
 		triggerInteraction: 'surface',
 		animateDropdown: true,
+		dropdownVariant: 'default',
 		dropdownAlign: 'left',
 		outsideClickIgnore: () => [],
+		ariaLabelledby: undefined,
 	},
 )
 
@@ -376,12 +413,14 @@ const emit = defineEmits<{
 
 const slots = useSlots()
 
+const menuDropdown = computed(() => props.dropdownVariant === 'menu')
 const isOpen = ref(false)
 const searchQuery = ref('')
 const userHasTyped = ref(false)
 const focusedIndex = ref(-1)
 const containerRef = ref<HTMLElement>()
 const triggerRef = ref<ButtonElementHandle>()
+const triggerId = useId()
 const searchTriggerRef = ref<InstanceType<typeof Input>>()
 const dropdownRef = ref<HTMLElement>()
 const dropdownDocument = shallowRef<Document>()
@@ -447,6 +486,10 @@ const searchSelectionOverlayVisible = computed(() => {
 	return true
 })
 
+const resolvedSearchIcon = computed(
+	() => props.searchIcon ?? (props.showSearchIcon ? SearchIcon : undefined),
+)
+
 const resolvedSearchInputClass = computed(() => {
 	const parts: string[] = []
 	if (searchSelectionOverlayVisible.value) {
@@ -509,6 +552,18 @@ const shouldRenderDropdown = computed(() => {
 function getOptionClasses(item: ComboboxOption<T> & { key: string }, _index: number) {
 	const isSelected = props.listbox && item.value === props.modelValue
 
+	if (menuDropdown.value) {
+		return [
+			item.class,
+			{
+				'text-contrast hover:bg-surface-4 focus:bg-surface-4 data-[focused=true]:bg-surface-4':
+					!isSelected,
+				'bg-highlight-green text-green': isSelected,
+				'cursor-not-allowed opacity-50 pointer-events-none': item.disabled,
+			},
+		]
+	}
+
 	return [
 		item.class,
 		{
@@ -562,10 +617,10 @@ function scrollOptionIntoView(index: number, block: 'center' | 'nearest') {
 }
 
 function estimateDropdownHeight(): number {
-	const optionHeight = 44
-	const optionWithSubLabelHeight = 68
+	const optionHeight = menuDropdown.value ? 36 : 44
+	const optionWithSubLabelHeight = menuDropdown.value ? 60 : 68
 	const dividerHeight = 1
-	let height = 0
+	let height = menuDropdown.value && filteredOptions.value.length > 0 ? 16 : 0
 
 	if (filteredOptions.value.length === 0) {
 		if (searchQuery.value) {
@@ -849,7 +904,7 @@ function handleOptionClick(option: ComboboxOption<T>, index: number) {
 
 	emit('select', option)
 
-	if (option.type !== 'link') {
+	if (option.type !== 'link' && props.closeOnSelect) {
 		if (props.searchable) {
 			searchQuery.value = props.syncWithSelection ? option.label : ''
 		}
@@ -954,6 +1009,7 @@ function handleDropdownKeydown(event: KeyboardEvent) {
 
 function handleSearchKeydown(event: KeyboardEvent) {
 	if (event.key === 'Escape') {
+		if (!isOpen.value) return
 		event.preventDefault()
 		closeDropdown()
 	} else if (event.key === 'ArrowDown') {
@@ -1123,6 +1179,9 @@ onUnmounted(() => {
 })
 
 watch(filteredOptions, () => {
+	if (focusedIndex.value >= filteredOptions.value.length) {
+		focusedIndex.value = filteredOptions.value.length - 1
+	}
 	if (isOpen.value) {
 		updateDropdownPosition()
 		if (filteredOptions.value.length > 0) {

@@ -98,7 +98,7 @@
 				v-if="!showEmptyState"
 				class="relative flex h-fit w-full flex-col mb-4 items-center justify-between md:flex-row"
 			>
-				<h1 class="w-full text-2xl m-0 font-extrabold text-contrast">
+				<h1 class="m-0 w-full text-2xl font-semibold text-contrast">
 					{{ formatMessage(messages.serversTitle) }}
 				</h1>
 				<div class="flex w-full flex-row items-center justify-end gap-2 md:mb-0">
@@ -106,15 +106,20 @@
 						id="search"
 						v-model="searchInput"
 						:icon="SearchIcon"
-						type="search"
+						type="text"
 						name="search"
 						autocomplete="off"
+						:spellcheck="false"
+						size="medium"
 						:disabled="showServersListLoading"
 						:placeholder="formatMessage(messages.searchPlaceholder, { count: filteredData.length })"
-						wrapper-class="w-full md:w-72"
+						wrapper-class="w-full md:w-72 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+						input-class="!text-sm"
+						clearable
+						:clear-label="formatMessage(commonMessages.clearButton)"
 					/>
-					<Button type="colored" color="brand" @click="openPurchaseModal">
-						<PlusIcon />
+					<Button type="colored" color="brand" size="lg" @click="openPurchaseModal">
+						<PlusIcon aria-hidden="true" />
 						{{ formatMessage(messages.newServerButton) }}
 					</Button>
 				</div>
@@ -223,10 +228,6 @@
 							{{ formatMessage(messages.noSharedServersFound) }}
 						</div>
 					</section>
-
-					<div v-if="filteredData.length === 0 && !isPollingForNewServers">
-						{{ formatMessage(messages.noServersFound) }}
-					</div>
 				</div>
 			</Transition>
 		</template>
@@ -268,6 +269,7 @@ import MedalServerListing from '#ui/components/servers/marketing/MedalServerList
 import ServerListing from '#ui/components/servers/ServerListing.vue'
 import { serverKeys, serverListQueryOptions } from '#ui/composables/server-queries'
 import { createHostingPurchaseIntentContext, provideHostingPurchaseIntent } from '#ui/providers'
+import { commonMessages } from '#ui/utils/common-messages'
 
 const props = defineProps<{
 	stripePublishableKey: string
@@ -327,7 +329,6 @@ const messages = defineMessages({
 		id: 'servers.manage.checking-for-new-servers',
 		defaultMessage: 'Checking for new servers...',
 	},
-	noServersFound: { id: 'servers.manage.no-servers-found', defaultMessage: 'No servers found.' },
 	noOwnedServersFound: {
 		id: 'servers.manage.no-owned-servers-found',
 		defaultMessage: 'No servers you own match your search.',

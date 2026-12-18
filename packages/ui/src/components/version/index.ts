@@ -1,5 +1,6 @@
 import type { Labrinth } from '@modrinth/api-client'
 
+export * from './version-sort'
 export { default as VersionChannelIndicator } from './VersionChannelIndicator.vue'
 export { default as VersionDependencyItem } from './VersionDependencyItem.vue'
 export { default as VersionFilterControl } from './VersionFilterControl.vue'

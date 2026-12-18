@@ -27,7 +27,7 @@ defineExpose({ show })
 		ref="modal"
 		header="New copyright archive"
 		width="860px"
-		max-width="calc(100vw - 2rem)"
+		max-width="860px"
 		:close-on-click-outside="false"
 		:disable-close="saving"
 	>

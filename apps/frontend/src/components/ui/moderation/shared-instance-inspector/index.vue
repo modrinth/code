@@ -16,18 +16,18 @@ import {
 	Combobox,
 	type ComboboxOption,
 	ConfirmLeaveModal,
-	ContentCardTable,
+	ContentTable,
 	CopyCode,
 	FilterPills,
 	IconButton,
 	injectModrinthClient,
 	Input,
 	NewModal,
+	ScrollFade,
 	SplitButton,
 	Tabs,
 	type TabsTab,
 	type TabsValue,
-	useScrollIndicator,
 } from '@modrinth/ui'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
@@ -86,8 +86,6 @@ const tabs: TabsTab[] = [
 	{ value: 'owner', label: 'Owner info' },
 ]
 const isVersionTab = computed(() => activeTab.value === 'content' || activeTab.value === 'files')
-const tableScroll = ref<HTMLElement | null>(null)
-const { showTopFade, showBottomFade } = useScrollIndicator(tableScroll)
 
 const {
 	data: details,
@@ -245,13 +243,7 @@ defineExpose({ show, hide })
 </script>
 
 <template>
-	<NewModal
-		ref="modal"
-		no-padding
-		max-width="1180px"
-		width="calc(100vw - 2rem)"
-		:on-hide="() => emit('hide')"
-	>
+	<NewModal ref="modal" no-padding max-width="1180px" width="1180px" :on-hide="() => emit('hide')">
 		<template #title>
 			<div class="flex min-w-0 flex-wrap items-center gap-3">
 				<Avatar
@@ -332,7 +324,10 @@ defineExpose({ show, hide })
 				</template>
 			</Admonition>
 		</div>
-		<div v-else-if="details" class="flex h-[min(720px,calc(95vh-8rem))] flex-col overflow-hidden">
+		<div
+			v-else-if="details"
+			class="flex h-[min(720px,calc(100dvh-17rem))] flex-col overflow-hidden"
+		>
 			<section aria-label="Shared instance details" class="flex min-h-0 min-w-0 flex-1 flex-col">
 				<div class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4">
 					<Tabs v-model:value="activeTab" :tabs="tabs" size="large" />
@@ -400,21 +395,14 @@ defineExpose({ show, hide })
 						<div v-else-if="!visibleRows.length" class="p-8 text-center text-secondary">
 							No content matches your search.
 						</div>
-						<div v-else class="relative min-h-0 flex-1">
-							<div ref="tableScroll" class="h-full overflow-y-auto px-6 pb-6 @container">
-								<ContentCardTable class="mt-4" :items="tableItems" @delete="handleDelete" />
-							</div>
-							<div
-								v-if="showTopFade"
-								aria-hidden="true"
-								class="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-surface-3 to-transparent"
+						<ScrollFade v-else class="min-h-0 flex-1 px-6 pb-6 @container">
+							<ContentTable
+								class="mt-4"
+								:sections="[{ id: 'content', items: tableItems }]"
+								:columns="{ actions: ['remove'] }"
+								@remove="handleDelete"
 							/>
-							<div
-								v-if="showBottomFade"
-								aria-hidden="true"
-								class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-surface-3 to-transparent"
-							/>
-						</div>
+						</ScrollFade>
 					</template>
 					<SharedInstanceFilesPanel
 						v-if="openedTabs.has('files')"

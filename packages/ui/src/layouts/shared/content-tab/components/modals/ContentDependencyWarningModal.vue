@@ -25,122 +25,54 @@
 
 			<div v-if="visibleItems.length > 0" class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">{{ formatMessage(messages.deletingLabel) }}</span>
-				<div class="relative">
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-2"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-2"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showDeletingTopFade"
-							class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-2 bg-gradient-to-b from-bg-raised to-transparent"
+				<ScrollFade class="flex flex-col gap-2 max-h-[212px]" size="0.5rem">
+					<div v-for="item in visibleItems" :key="item.id" :class="modalContentCardClasses">
+						<ContentItemSummary
+							:project="item.project"
+							:project-type="item.projectType"
+							:project-link="item.projectLink"
+							:version="item.version"
+							:version-link="item.versionLink"
+							:owner="item.owner"
 						/>
-					</Transition>
-					<div
-						ref="deletingListRef"
-						class="flex flex-col gap-2 overflow-y-auto max-h-[212px]"
-						@scroll="checkDeletingScrollState"
-					>
-						<div v-for="item in visibleItems" :key="item.id" :class="modalContentCardClasses">
-							<ContentCardItem
-								:project="item.project"
-								:project-type="item.projectType"
-								:project-link="item.projectLink"
-								:version="item.version"
-								:version-link="item.versionLink"
-								:owner="item.owner"
-								hide-actions
-								inline
-							/>
-						</div>
 					</div>
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-2"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-2"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showDeletingBottomFade"
-							class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-2 bg-gradient-to-t from-bg-raised to-transparent"
-						/>
-					</Transition>
-				</div>
+				</ScrollFade>
 			</div>
 
 			<div v-if="visibleDependents.length > 0" class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">{{
 					formatMessage(messages.affectedDependentsLabel, { count: visibleDependents.length })
 				}}</span>
-				<div class="relative">
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-2"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-2"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showDependentTopFade"
-							class="pointer-events-none absolute left-0 right-0 top-0 z-10 h-2 bg-gradient-to-b from-bg-raised to-transparent"
-						/>
-					</Transition>
+				<ScrollFade class="flex max-h-[212px] flex-col gap-2" size="0.5rem">
 					<div
-						ref="dependentListRef"
-						class="flex max-h-[212px] flex-col gap-2 overflow-y-auto"
-						@scroll="checkDependentScrollState"
+						v-for="dependent in visibleDependents"
+						:key="dependent.item.id"
+						:class="modalContentCardClasses"
 					>
-						<div
-							v-for="dependent in visibleDependents"
-							:key="dependent.item.id"
-							:class="modalContentCardClasses"
+						<ContentItemSummary
+							:project="dependent.item.project"
+							:project-type="dependent.item.projectType"
+							:project-link="dependent.item.projectLink"
+							:version="dependent.item.version"
+							:version-link="dependent.item.versionLink"
+							:owner="dependent.item.owner"
 						>
-							<ContentCardItem
-								:project="dependent.item.project"
-								:project-type="dependent.item.projectType"
-								:project-link="dependent.item.projectLink"
-								:version="dependent.item.version"
-								:version-link="dependent.item.versionLink"
-								:owner="dependent.item.owner"
-								hide-actions
-								inline
-							>
-								<template #title-badges>
-									<span class="flex min-w-0 flex-wrap items-center gap-1">
-										<span
-											v-for="dependency in dependent.dependencies"
-											:key="dependency.id"
-											:title="dependency.project.title"
+							<template #title-badges>
+								<span class="flex min-w-0 flex-wrap items-center gap-1">
+									<span
+										v-for="dependency in dependent.dependencies"
+										:key="dependency.id"
+										:title="dependency.project.title"
+									>
+										<span class="truncate text-xs text-secondary mr-0.5"
+											>({{ dependency.project.title }})</span
 										>
-											<span class="truncate text-xs text-secondary mr-0.5"
-												>({{ dependency.project.title }})</span
-											>
-										</span>
 									</span>
-								</template>
-							</ContentCardItem>
-						</div>
+								</span>
+							</template>
+						</ContentItemSummary>
 					</div>
-					<Transition
-						enter-active-class="transition-all duration-200 ease-out"
-						enter-from-class="opacity-0 max-h-0"
-						enter-to-class="opacity-100 max-h-2"
-						leave-active-class="transition-all duration-200 ease-in"
-						leave-from-class="opacity-100 max-h-2"
-						leave-to-class="opacity-0 max-h-0"
-					>
-						<div
-							v-if="showDependentBottomFade"
-							class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-2 bg-gradient-to-t from-bg-raised to-transparent"
-						/>
-					</Transition>
-				</div>
+				</ScrollFade>
 			</div>
 
 			<div class="flex flex-col gap-4">
@@ -200,23 +132,23 @@ import { computed, nextTick, ref } from 'vue'
 import Admonition from '#ui/components/base/Admonition.vue'
 import { Button } from '#ui/components/base/buttons'
 import Checkbox from '#ui/components/base/Checkbox.vue'
+import ScrollFade from '#ui/components/base/ScrollFade.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { useScrollIndicator } from '#ui/composables/scroll-indicator'
 import { commonMessages, formatContentTypeSentence } from '#ui/utils/common-messages'
 
-import type { ContentCardTableItem } from '../../types'
-import ContentCardItem from '../ContentCardItem.vue'
+import type { ContentTableItem } from '../../types'
+import ContentItemSummary from '../ContentItemSummary.vue'
 import InlineBackupCreator from './InlineBackupCreator.vue'
 
 export interface ContentDependencyWarningDependent {
-	item: ContentCardTableItem
-	dependencies: ContentCardTableItem[]
+	item: ContentTableItem
+	dependencies: ContentTableItem[]
 }
 
 const props = withDefaults(
 	defineProps<{
-		items?: ContentCardTableItem[]
+		items?: ContentTableItem[]
 		dependents?: ContentDependencyWarningDependent[]
 		itemType: string
 		variant?: 'instance' | 'server'
@@ -303,26 +235,12 @@ const messages = defineMessages({
 
 const modal = ref<InstanceType<typeof NewModal>>()
 const backupCreator = ref<InstanceType<typeof InlineBackupCreator>>()
-const deletingListRef = ref<HTMLElement | null>(null)
-const dependentListRef = ref<HTMLElement | null>(null)
-const visibleItems = ref<ContentCardTableItem[]>(props.items)
+const visibleItems = ref<ContentTableItem[]>(props.items)
 const visibleDependents = ref<ContentDependencyWarningDependent[]>(props.dependents)
 const visibleItemType = ref(props.itemType)
 const disableDependentsAfterDeleting = ref(false)
 const buttonsDisabled = ref(false)
 const modalContentCardClasses = 'rounded-xl border border-surface-5 p-4 !bg-surface-2'
-const {
-	showTopFade: showDeletingTopFade,
-	showBottomFade: showDeletingBottomFade,
-	checkScrollState: checkDeletingScrollState,
-	forceCheck: forceCheckDeletingScroll,
-} = useScrollIndicator(deletingListRef)
-const {
-	showTopFade: showDependentTopFade,
-	showBottomFade: showDependentBottomFade,
-	checkScrollState: checkDependentScrollState,
-	forceCheck: forceCheckDependentScroll,
-} = useScrollIndicator(dependentListRef)
 
 const contextLabel = computed(() =>
 	formatMessage(props.variant === 'server' ? messages.serverContext : messages.instanceContext),
@@ -353,9 +271,6 @@ async function show() {
 	disableDependentsAfterDeleting.value = false
 	buttonsDisabled.value = false
 	modal.value?.show()
-	await nextTick()
-	forceCheckDeletingScroll()
-	forceCheckDependentScroll()
 }
 
 function hide() {

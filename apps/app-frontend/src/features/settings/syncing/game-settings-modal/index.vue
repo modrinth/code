@@ -324,8 +324,8 @@ defineExpose({ show, hide })
 		:before-tab-change="changeCategory"
 		:hide-tab-selection="search.trim().length > 0"
 		:on-after-hide="reset"
-		max-width="min(1080px, calc(95vw - 2rem))"
-		width="min(1080px, calc(95vw - 2rem))"
+		max-width="1080px"
+		width="1080px"
 	>
 		<template #sidebar-header>
 			<div class="pb-4">

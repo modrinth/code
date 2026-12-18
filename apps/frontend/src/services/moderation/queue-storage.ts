@@ -1,3 +1,4 @@
+import type { ModerationQueueSelection } from '../../helpers/moderation-queue'
 import { dbDelete, dbGet, dbPut } from './db.ts'
 
 export interface PersistedModerationQueueState {
@@ -10,6 +11,7 @@ export interface PersistedModerationQueueState {
 		total: number
 		completed: string[]
 		history?: string[]
+		selection?: ModerationQueueSelection
 		activeProjectId?: string | null
 		lastUpdated: string
 		skipProcessedIds?: boolean

@@ -66,11 +66,7 @@ impl ReadIo {
         &self,
         path: &Path,
     ) -> Result<Option<Metadata>, IOError> {
-        match self.symlink_metadata(path) {
-            Ok(metadata) => Ok(Some(metadata)),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-            Err(error) => Err(error),
-        }
+        super::optional(self.symlink_metadata(path))
     }
 
     pub fn read_dir(&self, path: &Path) -> Result<fs::ReadDir, IOError> {

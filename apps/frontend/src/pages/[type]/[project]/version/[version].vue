@@ -672,15 +672,12 @@ const {
 	refetch: refetchVersion,
 	error: versionError,
 	isPending: versionPending,
-} = useQuery({
-	queryKey: computed(
-		() => ['project', project.value.id, 'version', 'v3', versionLookupKey.value] as const,
-	),
-	queryFn: () =>
-		client.labrinth.versions_v3.getVersionFromIdOrNumber(project.value.id, versionLookupKey.value!),
-	enabled: computed(() => !!project.value.id && !!versionLookupKey.value),
-	staleTime: STALE_TIME,
-})
+} = useQuery(
+	computed(() => ({
+		...versionQueryOptions.fromProject(project.value.id, versionLookupKey.value ?? '', client),
+		enabled: !!project.value.id && !!versionLookupKey.value,
+	})),
+)
 
 const showVersionSkeleton = computed(() => import.meta.client && versionPending.value)
 

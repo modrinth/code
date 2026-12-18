@@ -44,9 +44,6 @@
   "browse.selected-projects-floating-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# projekt valgt} other {# projekter valgt}}"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "Vis:"
-  },
   "button.accept": {
     "defaultMessage": "Accepter"
   },
@@ -320,12 +317,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} opdateret"
   },
-  "content.filter.updates": {
-    "defaultMessage": "Opdateringer"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "Advarsler"
-  },
   "content.inline-backup.instance-label": {
     "defaultMessage": "instans"
   },
@@ -335,23 +326,8 @@
   "content.page-layout.please-wait": {
     "defaultMessage": "Vent venligst"
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "Filnavne"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "Del"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Ældst først"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "Sorter efter {mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Opdater alle"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Upload filer"
   },
   "content.selection-bar.bulk.deleting-waiting": {
     "defaultMessage": "Sletter {contentType}..."
@@ -364,9 +340,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Opdatere {contentType}..."
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} valgt"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} valgt"
@@ -443,12 +416,6 @@
   "creation-flow.modal.import-instance.action.add": {
     "defaultMessage": "Tilføj"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Ryd alle"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Ingen resultater fundet"
-  },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Søg efter modpack"
   },
@@ -520,12 +487,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "Del til mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "Upload fil"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "Upload fra .zip fil"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Upload fra .zip URL"
@@ -1772,12 +1733,6 @@
   "search.filter_type.game_version.all_versions": {
     "defaultMessage": "Vis alle versioner"
   },
-  "search.filter_type.license": {
-    "defaultMessage": "License"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Open source"
-  },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Loader"
   },
@@ -1838,12 +1793,6 @@
   "servers.access-page.notification.invite-sent.title": {
     "defaultMessage": "Invitation sendt"
   },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alle"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rolle: {role}"
-  },
   "servers.access-table.column.role": {
     "defaultMessage": "Rolle"
   },
@@ -1873,9 +1822,6 @@
   },
   "servers.grant-access-modal.invite": {
     "defaultMessage": "Inviter"
-  },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Søger..."
   },
   "servers.installing-banner.error.header": {
     "defaultMessage": "Installering fejlede"
@@ -2139,4 +2085,3 @@
     "defaultMessage": "Du har ændringer, der ikke er gemt"
   }
 }
-

@@ -37,7 +37,7 @@
 							<span class="text-brand-red">*</span>
 						</span>
 					</label>
-					<Chips
+					<SegmentedControl
 						v-model="isUSCitizen"
 						:items="['yes', 'no']"
 						:format-label="
@@ -46,8 +46,6 @@
 									? formatMessage(commonMessages.yesLabel)
 									: formatMessage(commonMessages.noLabel)
 						"
-						:never-empty="false"
-						:capitalize="true"
 					/>
 				</div>
 
@@ -66,7 +64,7 @@
 								<span class="text-brand-red">*</span>
 							</span>
 						</label>
-						<Chips
+						<SegmentedControl
 							v-model="entityType"
 							:items="['private-individual', 'foreign-entity']"
 							:format-label="
@@ -75,8 +73,6 @@
 										? formatMessage(messages.privateIndividual)
 										: formatMessage(messages.foreignEntity)
 							"
-							:never-empty="false"
-							:capitalize="false"
 							class="mt-2"
 						/>
 						<span class="text-md mt-2 leading-tight">
@@ -167,13 +163,13 @@ import {
 import {
 	Admonition,
 	Button,
-	Chips,
 	commonMessages,
 	defineMessages,
 	injectNotificationManager,
 	IntlFormatted,
 	NewModal,
 	normalizeChildren,
+	SegmentedControl,
 	useVIntl,
 } from '@modrinth/ui'
 
@@ -413,9 +409,9 @@ watch(isUSCitizen, (newValue) => {
 
 <style>
 dialog[open]:has(> iframe[src*='form_embed']) {
-	width: min(960px, calc(100vw - 2rem)) !important;
-	max-width: 100% !important;
-	height: min(95vh, max(640px, 75vh)) !important;
+	width: min(960px, calc(100vw - 6rem)) !important;
+	max-width: calc(100vw - 6rem) !important;
+	height: min(1024px, calc(100dvh - 6rem)) !important;
 	background: var(--color-raised-bg) !important;
 	border: 1px solid var(--color-button-border) !important;
 	border-radius: var(--radius-lg) !important;
@@ -436,6 +432,7 @@ dialog[open] > iframe[src*='form_embed'] {
 @media (max-width: 640px) {
 	dialog[open]:has(> iframe[src*='form_embed']) {
 		width: calc(100vw - 1rem) !important;
+		max-width: calc(100vw - 1rem) !important;
 		height: 95vh !important;
 		border-radius: var(--radius-md) !important;
 	}

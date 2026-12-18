@@ -95,9 +95,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Valittuja töitä ei vielä asennettu"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "Hakutulokset per sivu:"
-  },
   "button.accept": {
     "defaultMessage": "Hyväksy"
   },
@@ -371,9 +368,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "Poista {itemType}"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "Poista käytöstä {itemType}"
-  },
   "content.confirm-modpack-update.admonition-body": {
     "defaultMessage": "{action, select, downgrade {Taaksepäin päivittäminen} other {Päivittäminen}} voi aiheuttaa yhteensopivuusongelmia. Modit, tai muu sisältö, mitä olet lisännyt modipaketin päälle pidetään, mutta saattavat olla yhteensopimattomia uuden version kanssa."
   },
@@ -515,18 +509,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} päivitetty"
   },
-  "content.filter.disabled": {
-    "defaultMessage": "Pois käytöstä"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "Käytössä"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "Päivitykset"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "Varoitukset"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Luodaan varmuuskopiota..."
   },
@@ -632,17 +614,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Lisäsisältö"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Selaa sisältöä"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Odota toiminnon valmistumista ennen sisällön muokkausta."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Selaa tai lataa {contentType} aloittaaksesi"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Lisää lisäsisältöä modipaketin päälle"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Ei asennettua sisältöä"
@@ -653,17 +626,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Sisällön lataus epäonnistui"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Muutosluettelon lataus epäonnistui"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Saatavilla olevien päivitysten lataus epäonnistui"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Suodatin"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "Ladataan sisältöä..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Sisältöä ei löytynyt."
@@ -674,38 +638,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Etsi {count, number} {contentType}..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "Tiedostonimet"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "Jaa"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "Markdown -linkit"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "Projektilinkit"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "Projektinimet"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "Nimi (A-Ö)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "Nimi (Ö-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "Uusin ensin"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Vanhin ensin"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Päivitä kaikki"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Lisää tiedostoja"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Kaikki valittu sisältö on jo pois käytöstä"
@@ -748,9 +682,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "Päivitetään {contentType}..."
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} valittu"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} valittu"
@@ -1170,4 +1101,3 @@
     "defaultMessage": "Sinulla on tallentamattomia muutoksia."
   }
 }
-

@@ -60,6 +60,71 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 		)
 	}
 
+	public async queryQueue(
+		body: Labrinth.Moderation.Internal.QueueRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueResponse>('/moderation/queue', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'QUERY',
+			body,
+			signal,
+			timeout: 20 * 1000,
+		})
+	}
+
+	/** Queries the moderation queue for matching project IDs instead of full project cards. */
+	public async queryQueueIds(
+		body: Labrinth.Moderation.Internal.QueueRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>('/moderation/queue', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'QUERY',
+			body: { ...body, only_ids: true },
+			signal,
+			timeout: 20 * 1000,
+		})
+	}
+
+	/** Queries projects whose review outcome changed recently, newest first by default. */
+	public async queryRecentlyChanged(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.RecentlyChangedResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.RecentlyChangedResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body,
+				signal,
+				timeout: 20 * 1000,
+			},
+		)
+	}
+
+	/** Queries recently changed projects for matching project IDs instead of full project cards. */
+	public async queryRecentlyChangedIds(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body: { ...body, only_ids: true },
+				signal,
+				timeout: 20 * 1000,
+			},
+		)
+	}
+
 	public async acquireLock(
 		projectId: string,
 	): Promise<Labrinth.Moderation.Internal.LockAcquireResponse> {

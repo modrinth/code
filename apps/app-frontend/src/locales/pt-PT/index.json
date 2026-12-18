@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Inspecionar detalhes"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Abrir instância"
-  },
   "app.action-bar.install.retry": {
     "message": "Tentar novamente"
   },
@@ -299,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Adicionar conteúdo pode impedi-lo de entrar neste servidor. Qualquer conteúdo que adicione será removido quando o conteúdo do servidor gerido for atualizado."
   },
-  "app.browse.server.installing": {
-    "message": "Instalação"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Nenhuma versão disponível corresponde a {compatibilityLabel}. Selecione uma versão para instalar mesmo assim. As dependências não serão instaladas automaticamente."
   },
@@ -347,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Cancelando a instalação…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Limpar tudo"
-  },
   "app.download-manager.clear-completed": {
     "message": "Limpar todas as tarefas concluídas"
   },
@@ -379,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Instalação do modpack"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Nova instância"
   },
   "app.download-manager.no-tasks": {
     "message": "Sem tarefas"
@@ -443,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Nome do Modpack"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Número da versão"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -485,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "Mostrar o seletor de temas na barra lateral"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Mostrar o separador «Mundos» nas instâncias"
-  },
   "app.features-settings.sidebar.title": {
     "message": "Barra lateral"
   },
@@ -523,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Nunca joguei"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Nova instância"
   },
   "app.home.jump-back-in.resize": {
     "message": "Arraste para redimensionar"
@@ -761,9 +740,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Instância"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "projeto"
-  },
   "app.instance.mods.freeze-content": {
     "message": "Bloquear versão"
   },
@@ -775,12 +751,6 @@
   },
   "app.instance.mods.projects-were-added": {
     "message": "{count} foram adicionados projetos"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Dá uma vista de olhos nos projetos que estou a usar no meu modpack!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Partilhar conteúdo do modpack"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "Carregado com sucesso"
@@ -841,9 +811,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "Não conectado"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Alterar conta"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Conta errada"
@@ -941,9 +908,6 @@
   "app.instance.tab.share": {
     "message": "Partilhar"
   },
-  "app.instance.tab.worlds": {
-    "message": "Mundos"
-  },
   "app.instance.worlds.add-server": {
     "message": "Adicionar servidor"
   },
@@ -979,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Sem servidores ou mundos adicionados"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "A atualizar..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Remover servidor"
@@ -1079,23 +1040,8 @@
   "app.library.actions.label": {
     "message": "Ações da biblioteca"
   },
-  "app.library.filter.add": {
-    "message": "Adicionar filtro"
-  },
-  "app.library.filter.clear": {
-    "message": "Limpar filtros"
-  },
   "app.library.filter.game-version": {
     "message": "Versão do jogo"
-  },
-  "app.library.filter.install-state": {
-    "message": "Estado de instalação"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Instalado"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Não instalado"
   },
   "app.library.filter.instance-type": {
     "message": "Tipo de instância"
@@ -1108,9 +1054,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "Servidor"
-  },
-  "app.library.filter.label": {
-    "message": "Filtrar por"
   },
   "app.library.filter.loader": {
     "message": "Carregador"
@@ -1142,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "Tipo de instância"
   },
-  "app.library.group-by.label": {
-    "message": "Agrupar por"
-  },
   "app.library.group-by.loader": {
     "message": "Carregador"
   },
-  "app.library.group-by.none": {
-    "message": "Sem agrupamento"
-  },
   "app.library.group.actions.label": {
     "message": "Ações de grupo"
-  },
-  "app.library.group.collapse": {
-    "message": "Recolher grupo"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Adicionar ao grupo"
@@ -1166,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "Cancelar"
   },
-  "app.library.group.delete": {
-    "message": "Eliminar grupo"
-  },
   "app.library.group.delete-description": {
     "message": "As instâncias deste grupo deixarão de estar agrupadas."
   },
@@ -1177,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "Arrasta e larga para adicionar instâncias."
-  },
-  "app.library.group.expand": {
-    "message": "Expandir grupo"
   },
   "app.library.group.favorites": {
     "message": "Favoritos"
@@ -1205,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Adicionar instâncias a \"{groupName}\""
   },
-  "app.library.group.move-down": {
-    "message": "Mover grupo para baixo"
-  },
-  "app.library.group.move-up": {
-    "message": "Mover grupo para cima"
-  },
   "app.library.group.name": {
     "message": "Nome do grupo"
   },
@@ -1226,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "Os nomes de grupos não podem ter mais de {maxLength} caracteres."
   },
-  "app.library.group.new": {
-    "message": "Novo grupo"
-  },
   "app.library.group.no-instances-found": {
     "message": "Nenhuma instância encontrada"
   },
@@ -1237,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Pesquisar instância"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Sem grupo"
   },
   "app.library.group.unknown": {
     "message": "Grupo desconhecido"
@@ -1316,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "Instância está a carregar..."
   },
-  "app.library.instance.new": {
-    "message": "Nova instância"
-  },
   "app.library.instance.open-with-name": {
     "message": "Abrir {name}"
   },
@@ -1358,26 +1271,14 @@
   "app.library.search.no-results.title": {
     "message": "Nenhuma instância corresponde à sua pesquisa."
   },
-  "app.library.search.placeholder": {
-    "message": "Pesquisar"
-  },
   "app.library.selection.aria-label": {
     "message": "Instâncias selecionadas"
   },
   "app.library.selection.deleting": {
     "message": "Excluindo instâncias selecionadas"
   },
-  "app.library.selection.new-group": {
-    "message": "Novo grupo"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Remover do grupo"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Removendo instâncias compartilhadas selecionadas"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} selecionados"
   },
   "app.library.sort.date-created": {
     "message": "Data de criação"
@@ -1390,9 +1291,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "Horas jogadas"
-  },
-  "app.library.sort.label": {
-    "message": "Ordenar por"
   },
   "app.library.sort.last-played": {
     "message": "Último jogo disputado"
@@ -1544,20 +1442,8 @@
   "app.screenshots.group.custom": {
     "message": "Grupo personalizado"
   },
-  "app.screenshots.group.new": {
-    "message": "Novo grupo"
-  },
-  "app.screenshots.group.none": {
-    "message": "Sem agrupamento"
-  },
   "app.screenshots.heading": {
     "message": "Capturas de ecrã"
-  },
-  "app.screenshots.search": {
-    "message": "Pesquisar"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} selecionados"
   },
   "app.screenshots.sort.name": {
     "message": "Nome"
@@ -2021,9 +1907,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "exemplo.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "Seleciona uma opção"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "Versão incompatível {version}"
   },
@@ -2042,23 +1925,8 @@
   "friends.action.add-friend": {
     "message": "Adicionar um amigo"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} {count, plural,one {pedido} other {pedidos}} de amizade"
-  },
-  "friends.add-friend.submit": {
-    "message": "Enviar pedido de amizade"
-  },
   "friends.add-friend.title": {
     "message": "Adicionar um amigo"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Pode ser diferente do nome no Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Insere o nome do utilizador no Modrinth..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "Qual é o nome de utilizador do teu amigo no Modrinth?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Adiciona amigos</link> para ver o que estão a jogar!"
@@ -2095,9 +1963,6 @@
   },
   "friends.search-friends-placeholder": {
     "message": "Procurar amigos..."
-  },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
   },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Inicia a sessão com uma conta Modrinth</link> para adicionar amigos e ver o que estão a jogar!"

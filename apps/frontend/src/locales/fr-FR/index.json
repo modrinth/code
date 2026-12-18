@@ -176,15 +176,6 @@
   "analytics.chart.tooltip.dependent-project-version": {
     "message": "{dependentProject} dépend de {dependencyProject}, {version}"
   },
-  "analytics.chart.tooltip.duration.days": {
-    "message": "{count, plural, one {# jour} other {# jours}}"
-  },
-  "analytics.chart.tooltip.duration.hours": {
-    "message": "{count, plural, one {# heure} other {# heures}}"
-  },
-  "analytics.chart.tooltip.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
-  },
   "analytics.chart.tooltip.hide-entry": {
     "message": "Masquer {name} dans le graphique"
   },
@@ -398,9 +389,6 @@
   "analytics.project.your": {
     "message": "Vos projets"
   },
-  "analytics.query.filter.add": {
-    "message": "Ajouter un filtre"
-  },
   "analytics.query.label.breakdown": {
     "message": "Répartition :"
   },
@@ -463,15 +451,6 @@
   },
   "analytics.table.csv.selected-range": {
     "message": "Plage sélectionnée"
-  },
-  "analytics.table.duration.days": {
-    "message": "{count, plural, one {# jour} other {# jours}}"
-  },
-  "analytics.table.duration.hours": {
-    "message": "{count, plural, one {# heure} other {# heures}}"
-  },
-  "analytics.table.duration.minutes": {
-    "message": "{count, plural, one {# minute} other {# minutes}}"
   },
   "analytics.table.empty.no-matching-rows": {
     "message": "Aucune ligne d’analyse correspondante"
@@ -1258,9 +1237,6 @@
   },
   "create-project-version.create-modal.stage.details.version-changelog": {
     "message": "Journal des modifications de la version"
-  },
-  "create-project-version.create-modal.stage.details.version-number": {
-    "message": "Numéro de version"
   },
   "create-project-version.create-modal.stage.details.version-number-description": {
     "message": "Le numéro de version différencie cette version en particulier des autres."
@@ -2225,23 +2201,8 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Veuillez remplir le formulaire fiscal"
   },
-  "discover.install.back-to-server": {
-    "message": "Retour au serveur"
-  },
-  "discover.install.back-to-setup": {
-    "message": "Retour au setup"
-  },
-  "discover.install.cancel-reset": {
-    "message": "Annuler la réinitialisation"
-  },
-  "discover.install.error.no-server-world": {
-    "message": "Aucun monde serveur n'est disponible pour l'installation."
-  },
   "discover.install.error.unsupported-content-type": {
     "message": "Ce type de contenu ne peut pas être installé sur un serveur depuis Découvrir."
-  },
-  "discover.install.heading.reset-modpack": {
-    "message": "Sélection du contenu à installer après la réinitialisation"
   },
   "discover.seo.description": {
     "message": "Recherchez et explorez des milliers de {projectType} Minecraft sur Modrinth avec des résultats instantanés et précis. Nos filtres vous aident à trouver rapidement les meilleurs {projectType}."
@@ -2999,9 +2960,6 @@
   "layout.nav.search": {
     "message": "Rechercher"
   },
-  "layout.nav.switch-account": {
-    "message": "Changer de compte"
-  },
   "layout.nav.switch-account-failed": {
     "message": "Impossible de changer de compte. Veuillez essayer à nouveau."
   },
@@ -3088,9 +3046,6 @@
   },
   "moderation.c2pa-scan.no-ai-files": {
     "message": "Aucun fichier généré par IA trouvé."
-  },
-  "moderation.exclude-technical-review": {
-    "message": "Exclure la révision technique"
   },
   "moderation.keybinds.change": {
     "message": "{setting} : {binding}. Activer pour modifier la touche."
@@ -3199,9 +3154,6 @@
   },
   "moderation.keybinds.transfer.too-large": {
     "message": "Ces raccourcis dépassent l'espace disponible dans vos paramètres de modération enregistrés. Réduisez le nombre de liaisons personnalisées et réessayez."
-  },
-  "moderation.moderate": {
-    "message": "Modérer"
   },
   "moderation.page.delphi-rules": {
     "message": "Règles Delphi"
@@ -5227,18 +5179,6 @@
   },
   "search.filter.game-version-shader-message": {
     "message": "Les packs de shaders pour des versions antérieures ont moins de dysfonctionnements dans les versions supérieures."
-  },
-  "search.filter.locked.server": {
-    "message": "Fournis par le serveur"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "La version du jeu est fournie par l'instance"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Le chargeur est fourni par le serveur"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synchroniser avec le serveur"
   },
   "servers.manage.content.title": {
     "message": "Contenu - {serverName} - Modrinth"

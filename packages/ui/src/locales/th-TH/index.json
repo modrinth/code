@@ -107,9 +107,6 @@
   "billing.resubscribe-modal.title": {
     "defaultMessage": "สมัครบริการโฮสติ้ง Modrinth อีกครั้ง"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "ดู:"
-  },
   "button.accept": {
     "defaultMessage": "ยอมรับ"
   },
@@ -232,9 +229,6 @@
   },
   "content.page-layout.update-all": {
     "defaultMessage": "อัปเดตทั้งหมด"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "อัปโหลดไฟล์"
   },
   "content.selection-bar.bulk.deleting": {
     "defaultMessage": "กำลังลบ {progress}/{total}{contentType}..."
@@ -975,4 +969,3 @@
     "defaultMessage": "ผู้รับ Shader กลุ่มแรก"
   }
 }
-

@@ -8,6 +8,8 @@ use xredis::RedisPool;
 use super::{ApiError, oauth_clients::get_user_clients};
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::routes::internal::globals::GLOBALS;
+use crate::routes::internal::statuses::broadcast_friends_message;
+use crate::sync::friends::RedisFriendsMessage;
 use crate::util::error::Context;
 use crate::{
     auth::{
@@ -38,7 +40,9 @@ use serde::{Deserialize, Serialize};
 use validator::Validate;
 
 use crate::database::models::user_preferences_item::DBUserPreferences;
-use crate::models::v3::preferences::{PartialUserPreferences, UserPreferences};
+use crate::models::v3::preferences::{
+    ActivityPrivacy, PartialUserPreferences, UserPreferences,
+};
 
 pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
     cfg.service(user_auth_get_route)
@@ -516,7 +520,9 @@ pub async fn edit_user_preferences(
         .internal_context("failed to fetch user preferences")?;
 
     let mut preferences = UserPreferences::resolve(stored);
+    let previous_activity_privacy = preferences.social.activity_privacy.clone();
     body.into_inner().apply_to(&mut preferences);
+    let activity_privacy = preferences.social.activity_privacy.clone();
 
     let overrides = preferences.into_diff_from(&UserPreferences::default());
     DBUserPreferences::upsert(target.id, &overrides, &mut txn)
@@ -526,6 +532,19 @@ pub async fn edit_user_preferences(
     txn.commit()
         .await
         .internal_context("committing database transaction")?;
+
+    if activity_privacy != previous_activity_privacy
+        && let Err(err) = broadcast_friends_message(
+            &redis,
+            RedisFriendsMessage::ActivityPrivacyChanged {
+                user: target.id.into(),
+                hidden: activity_privacy == ActivityPrivacy::None,
+            },
+        )
+        .await
+    {
+        tracing::warn!("failed to broadcast activity privacy change: {err:#}");
+    }
 
     let preferences = UserPreferences::resolve(Some(overrides));
 

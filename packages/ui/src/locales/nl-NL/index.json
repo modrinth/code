@@ -152,9 +152,6 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Geselecteerde projecten die nog niet zijn geïnstalleerd"
   },
-  "browse.view-prefix": {
-    "defaultMessage": "Bekijk:"
-  },
   "button.accept": {
     "defaultMessage": "Accepteer"
   },
@@ -452,9 +449,6 @@
   "content.confirm-deletion.header": {
     "defaultMessage": "{itemType} verwijderen"
   },
-  "content.confirm-disable.header": {
-    "defaultMessage": "{itemType} uitschakelen"
-  },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Deze inhoud is mogelijk niet compatibel"
   },
@@ -683,18 +677,6 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Installeer deze inhoud op uw server."
   },
-  "content.filter.disabled": {
-    "defaultMessage": "Uitgeschakeld"
-  },
-  "content.filter.enabled": {
-    "defaultMessage": "Ingeschakeld"
-  },
-  "content.filter.updates": {
-    "defaultMessage": "Updates"
-  },
-  "content.filter.warnings": {
-    "defaultMessage": "Waarschuwingen"
-  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Backup aan het maken..."
   },
@@ -812,17 +794,8 @@
   "content.page-layout.additional-content": {
     "defaultMessage": "Extra inhoud"
   },
-  "content.page-layout.browse-content": {
-    "defaultMessage": "Inhoud doorbladeren"
-  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Wacht alsjeblieft tot de bewerking is voltooid voordat je de inhoud bewerkt."
-  },
-  "content.page-layout.empty.hint": {
-    "defaultMessage": "Blader door of upload {contentType} om aan de slag te gaan"
-  },
-  "content.page-layout.empty.modpack-hint": {
-    "defaultMessage": "Voeg extra inhoud toe aan dit modpack"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Geen inhoud geïnstalleerd"
@@ -833,17 +806,8 @@
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Laden van inhoud is mislukt"
   },
-  "content.page-layout.failed-to-load-changelog": {
-    "defaultMessage": "Fout bij het laden van de changelog"
-  },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Fout bij het laden van beschikbare updates"
-  },
-  "content.page-layout.filter.add": {
-    "defaultMessage": "Filter"
-  },
-  "content.page-layout.loading": {
-    "defaultMessage": "Inhoud aan het laden..."
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Geen inhoud gevonden."
@@ -854,41 +818,8 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "{count, number} {contentType} zoeken..."
   },
-  "content.page-layout.share.file-names": {
-    "defaultMessage": "Bestandsnamen"
-  },
-  "content.page-layout.share.label": {
-    "defaultMessage": "Deel"
-  },
-  "content.page-layout.share.markdown-links": {
-    "defaultMessage": "Link insluiten"
-  },
-  "content.page-layout.share.project-links": {
-    "defaultMessage": "Project links"
-  },
-  "content.page-layout.share.project-names": {
-    "defaultMessage": "Projectnamen"
-  },
-  "content.page-layout.sort.alphabetical-ascending": {
-    "defaultMessage": "Naam (A-Z)"
-  },
-  "content.page-layout.sort.alphabetical-descending": {
-    "defaultMessage": "Naam (Z-A)"
-  },
-  "content.page-layout.sort.date-added-newest": {
-    "defaultMessage": "Nieuwste eerst"
-  },
-  "content.page-layout.sort.date-added-oldest": {
-    "defaultMessage": "Oudste eerst"
-  },
-  "content.page-layout.sort.label": {
-    "defaultMessage": "Sorteer op {mode}"
-  },
   "content.page-layout.update-all": {
     "defaultMessage": "Werk alles bij"
-  },
-  "content.page-layout.upload-files": {
-    "defaultMessage": "Upload bestanden"
   },
   "content.selection-bar.all-already-disabled": {
     "defaultMessage": "Alle geselecteerde inhoud is al uitgeschakeld"
@@ -931,9 +862,6 @@
   },
   "content.selection-bar.bulk.updating-waiting": {
     "defaultMessage": "{contentType} aan het bijwerken..."
-  },
-  "content.selection-bar.selected-count": {
-    "defaultMessage": "{count, number} {contentType} geselecteerd"
   },
   "content.selection-bar.selected-count-simple": {
     "defaultMessage": "{count, number} geselecteerd"
@@ -1037,9 +965,6 @@
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Selecteer game versie"
   },
-  "creation-flow.modal.custom-setup.game-version.search-placeholder": {
-    "defaultMessage": "Spelversie zoeken..."
-  },
   "creation-flow.modal.custom-setup.icon.customize": {
     "defaultMessage": "Aanpassen"
   },
@@ -1075,9 +1000,6 @@
   },
   "creation-flow.modal.custom-setup.name.placeholder": {
     "defaultMessage": "Naam van instantie invoeren"
-  },
-  "creation-flow.modal.custom-setup.options.no-versions-available": {
-    "defaultMessage": "Geen versies beschikbaar"
   },
   "creation-flow.modal.final-config.additional-settings.title": {
     "defaultMessage": "Extra instellingen"
@@ -1205,9 +1127,6 @@
   "creation-flow.modal.import-instance.search.placeholder": {
     "defaultMessage": "Op naam van instantie zoeken"
   },
-  "creation-flow.modal.import-instance.selection.clear-all": {
-    "defaultMessage": "Alles wissen"
-  },
   "creation-flow.modal.modpack.action.browse": {
     "defaultMessage": "Modpacks bekijken"
   },
@@ -1216,9 +1135,6 @@
   },
   "creation-flow.modal.modpack.known-modpack.prompt": {
     "defaultMessage": "Weet je al welk modpack je wilt installeren?"
-  },
-  "creation-flow.modal.modpack.search.no-results": {
-    "defaultMessage": "Geen resultaten gevonden"
   },
   "creation-flow.modal.modpack.search.placeholder": {
     "defaultMessage": "Modpack zoeken"
@@ -1231,9 +1147,6 @@
   },
   "creation-flow.modal.project.search.install-modpack": {
     "defaultMessage": "Modpack installeren"
-  },
-  "creation-flow.modal.project.search.no-results": {
-    "defaultMessage": "Geen resultaten gevonden"
   },
   "creation-flow.modal.project.search.placeholder": {
     "defaultMessage": "Zoek naar mods, modpacks, en meer..."
@@ -1784,9 +1697,6 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Begonnen met uitpakken"
   },
-  "files.layout.selected-count": {
-    "defaultMessage": "{count} Geselecteerd"
-  },
   "files.layout.unsaved-changes": {
     "defaultMessage": "Er zijn wijzigingen die nog niet zijn opgeslagen."
   },
@@ -1808,9 +1718,6 @@
   "files.navbar.breadcrumb-navigation": {
     "defaultMessage": "Broodkruimelnavigatie"
   },
-  "files.navbar.create-new": {
-    "defaultMessage": "Nieuw aanmaken..."
-  },
   "files.navbar.file-navigation": {
     "defaultMessage": "Bestandsnavigatie"
   },
@@ -1831,12 +1738,6 @@
   },
   "files.navbar.share-to-mclogs": {
     "defaultMessage": "Delen op mclo.gs"
-  },
-  "files.navbar.upload-file": {
-    "defaultMessage": "Bestand uploaden"
-  },
-  "files.navbar.upload-from-zip": {
-    "defaultMessage": "Uploaden vanuit een .zip-bestand"
   },
   "files.navbar.upload-from-zip-url": {
     "defaultMessage": "Uploaden via een .zip-URL"
@@ -1876,9 +1777,6 @@
   },
   "files.row.create-zip": {
     "defaultMessage": "ZIP maken"
-  },
-  "files.row.item-count": {
-    "defaultMessage": "{count, plural, one {# item} other {# items}}"
   },
   "files.row.parent-folder": {
     "defaultMessage": "Bovenliggende map"
@@ -2144,9 +2042,6 @@
   "hosting.content.failed-to-load-modpack-content": {
     "defaultMessage": "Het laden van de modpack-inhoud is mislukt"
   },
-  "hosting.content.failed-to-load-versions": {
-    "defaultMessage": "Het laden van versies is mislukt"
-  },
   "hosting.content.failed-to-remove": {
     "defaultMessage": "Het verwijderen van inhoud is mislukt"
   },
@@ -2170,9 +2065,6 @@
   },
   "hosting.loader.failed-to-change-version": {
     "defaultMessage": "Het is niet gelukt om de versie van het modpack te wijzigen"
-  },
-  "hosting.loader.failed-to-load-versions": {
-    "defaultMessage": "Kan versies niet laden"
   },
   "hosting.loader.failed-to-reinstall": {
     "defaultMessage": "Het opnieuw installeren van het modpack is mislukt"
@@ -2506,9 +2398,6 @@
   },
   "installation-settings.saving": {
     "defaultMessage": "Aan het opslaan..."
-  },
-  "installation-settings.search-game-version": {
-    "defaultMessage": "Zoek de spelversie..."
   },
   "installation-settings.shared-instance.title": {
     "defaultMessage": "Instantie terugtrekken"
@@ -4568,9 +4457,6 @@
   "project.versions.filter.channel": {
     "defaultMessage": "Kanaal"
   },
-  "project.versions.filter.selected-count": {
-    "defaultMessage": "{count, number} geselecteerd"
-  },
   "project.versions.filter.toggle-tooltip": {
     "defaultMessage": "Filter voor {filter} in- of uitschakelen"
   },
@@ -4655,38 +4541,20 @@
   "s.bg": {
     "defaultMessage": "Achtergrondtaak wordt uitgevoerd"
   },
-  "search.filter.dependency_type.any": {
-    "defaultMessage": "Elk type afhankelijkheid"
-  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "Ingesloten"
   },
   "search.filter.dependency_type.optional": {
     "defaultMessage": "Optioneel"
   },
-  "search.filter.dependency_type.optional_or_embedded": {
-    "defaultMessage": "Optioneel of ingesloten"
-  },
   "search.filter.dependency_type.required": {
     "defaultMessage": "Vereist"
-  },
-  "search.filter.dependency_type.required_or_embedded": {
-    "defaultMessage": "Vereist of ingesloten"
-  },
-  "search.filter.dependency_type.required_or_optional": {
-    "defaultMessage": "Vereist of optioneel"
-  },
-  "search.filter.dependent_project": {
-    "defaultMessage": "Afhankelijk van {project}"
   },
   "search.filter.dependent_project.clear": {
     "defaultMessage": "Afhankelijke filter wissen"
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "Zoek naar een project..."
-  },
-  "search.filter.excluded_projects": {
-    "defaultMessage": "Exclusief: {projects}"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "Uitsluiten"
@@ -4702,9 +4570,6 @@
   },
   "search.filter.included_content.search_placeholder": {
     "defaultMessage": "Inhoud zoeken..."
-  },
-  "search.filter.included_projects": {
-    "defaultMessage": "Exclusief: {projects}"
   },
   "search.filter.locked.default": {
     "defaultMessage": "Filter vergrendeld"
@@ -4741,9 +4606,6 @@
   },
   "search.filter.option.sub_options.expand.tooltip": {
     "defaultMessage": "Toon meer opties"
-  },
-  "search.filter_type.advanced": {
-    "defaultMessage": "Geavanceerde uitsluitingen"
   },
   "search.filter_type.advanced.disclosure.advertisements": {
     "defaultMessage": "Advertenties"
@@ -4795,12 +4657,6 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Inbegrepen inhoud"
-  },
-  "search.filter_type.license": {
-    "defaultMessage": "Licentie"
-  },
-  "search.filter_type.license.open_source": {
-    "defaultMessage": "Open source"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Lader"
@@ -5006,9 +4862,6 @@
   "servers.access-page.activity-log-filter.action.user-removed": {
     "defaultMessage": "Toegang ingetrokken"
   },
-  "servers.access-page.activity-log-filter.add": {
-    "defaultMessage": "Filter toevoegen"
-  },
   "servers.access-page.activity-log-filter.clear": {
     "defaultMessage": "Filters verwijderen"
   },
@@ -5077,12 +4930,6 @@
   },
   "servers.access-page.notification.role-update-failed.title": {
     "defaultMessage": "Rol kon niet worden bijgewerkt"
-  },
-  "servers.access-page.role-filter.all": {
-    "defaultMessage": "Alle"
-  },
-  "servers.access-page.role-filter.selected": {
-    "defaultMessage": "Rol: {role}"
   },
   "servers.access-page.role.editor": {
     "defaultMessage": "Redacteur"
@@ -5585,9 +5432,6 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Voer Modrinth-gebruikersnaam in"
   },
-  "servers.grant-access-modal.target.searching": {
-    "defaultMessage": "Bezig met zoeken..."
-  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Je installatiewijzigingen toepassen..."
   },
@@ -5786,9 +5630,6 @@
   "servers.manage.no-owned-servers-found": {
     "defaultMessage": "Geen servers in je bezit voldoen aan je zoekopdracht."
   },
-  "servers.manage.no-servers-found": {
-    "defaultMessage": "Er zijn geen servers gevonden."
-  },
   "servers.manage.no-shared-servers-found": {
     "defaultMessage": "Geen gedeelde servers voldoen aan je zoekopdracht."
   },
@@ -5824,12 +5665,6 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
-  },
-  "servers.manage.shared-servers-title": {
-    "defaultMessage": "Gedeelde servers"
-  },
-  "servers.manage.your-servers-title": {
-    "defaultMessage": "Jouw servers"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {day} other {days}} <hours-count>{hours}</hours-count> {hours, plural, one {hour} other {hours}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {minute} other {minutes}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {second} other {seconds}} Resterend..."
@@ -6466,9 +6301,6 @@
   },
   "sharing.invite-players-modal.search-placeholder": {
     "defaultMessage": "Voer Modrinth-gebruikersnaam in"
-  },
-  "sharing.invite-players-modal.searching": {
-    "defaultMessage": "Bezig met zoeken..."
   },
   "sharing.invite-players-modal.update-invite-link-failed-title": {
     "defaultMessage": "Het bijwerken van de uitnodigingslink is mislukt"

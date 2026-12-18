@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "Переглянути подробиці"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Відкрити примірник"
-  },
   "app.action-bar.install.retry": {
     "message": "Повторити"
   },
@@ -299,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "Додавання вмісту може завадити вам приєднатися до цього сервера. Будь-який доданий вміст буде видалено під час оновлення керованого вмісту сервера."
   },
-  "app.browse.server.installing": {
-    "message": "Установлення"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "Жодна доступна версія не сумісна з {compatibilityLabel}. Виберіть версію, щоб усе одно встановити. Залежності не встановлюватимуться автоматично."
   },
@@ -347,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "Скасування встановлення…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Очистити все"
-  },
   "app.download-manager.clear-completed": {
     "message": "Очистити всі завершені завдання"
   },
@@ -379,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Установлення збірки"
-  },
-  "app.download-manager.new-instance": {
-    "message": "Новий примірник"
   },
   "app.download-manager.no-tasks": {
     "message": "Немає завдань"
@@ -443,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Назва збірки"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Номер версії"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -485,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "Показувати «Вибір скіна» на бічній панелі"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Показувати вкладку «Світи» в примірниках"
-  },
   "app.features-settings.sidebar.title": {
     "message": "Бічна панель"
   },
@@ -523,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "Не запускалось"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Новий примірник"
   },
   "app.home.jump-back-in.resize": {
     "message": "Перетягніть для зміни розміру"
@@ -761,9 +740,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "Примірник"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "проєкт"
-  },
   "app.instance.mods.freeze-content": {
     "message": "Заморозити версію"
   },
@@ -775,12 +751,6 @@
   },
   "app.instance.mods.projects-were-added": {
     "message": "{count} проєктів було додано"
-  },
-  "app.instance.mods.share-text": {
-    "message": "Погляньте на проєкти, які я використовую у своїй збірці!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "Поширення вмісту збірки"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "Успішно вивантажено"
@@ -841,9 +811,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "Вхід не виконано"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Змінити обліковий запис"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Неправильний обліковий запис"
@@ -941,9 +908,6 @@
   "app.instance.tab.share": {
     "message": "Поділитися"
   },
-  "app.instance.tab.worlds": {
-    "message": "Світи"
-  },
   "app.instance.worlds.add-server": {
     "message": "Додати сервер"
   },
@@ -979,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Сервера або світи не додано"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "Оновлення..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Видалити сервер"
@@ -1079,23 +1040,8 @@
   "app.library.actions.label": {
     "message": "Дії з бібліотекою"
   },
-  "app.library.filter.add": {
-    "message": "Додати фільтр"
-  },
-  "app.library.filter.clear": {
-    "message": "Очистити фільтри"
-  },
   "app.library.filter.game-version": {
     "message": "Версія гри"
-  },
-  "app.library.filter.install-state": {
-    "message": "Статус установки"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Установлено"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Не встановлено"
   },
   "app.library.filter.instance-type": {
     "message": "Тип примірника"
@@ -1108,9 +1054,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "Сервер"
-  },
-  "app.library.filter.label": {
-    "message": "Упорядковувати за"
   },
   "app.library.filter.loader": {
     "message": "Завантажувач"
@@ -1142,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "Тип примірника"
   },
-  "app.library.group-by.label": {
-    "message": "Групування"
-  },
   "app.library.group-by.loader": {
     "message": "Завантажувач"
   },
-  "app.library.group-by.none": {
-    "message": "Без групування"
-  },
   "app.library.group.actions.label": {
     "message": "Дії з групою"
-  },
-  "app.library.group.collapse": {
-    "message": "Згорнути групу"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Додати до групи"
@@ -1166,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "Скасувати"
   },
-  "app.library.group.delete": {
-    "message": "Видалити групу"
-  },
   "app.library.group.delete-description": {
     "message": "Примірники в цій групі буде розгруповано."
   },
@@ -1177,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "Перетягніть, щоб додати примірники."
-  },
-  "app.library.group.expand": {
-    "message": "Розгорнути групу"
   },
   "app.library.group.favorites": {
     "message": "Обране"
@@ -1205,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Додати примірники до «{groupName}»"
   },
-  "app.library.group.move-down": {
-    "message": "Перемістити групу вниз"
-  },
-  "app.library.group.move-up": {
-    "message": "Перемістити групу вгору"
-  },
   "app.library.group.name": {
     "message": "Назва групи"
   },
@@ -1226,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "Назви груп не можуть бути довшими за {maxLength} символів."
   },
-  "app.library.group.new": {
-    "message": "Нова група"
-  },
   "app.library.group.no-instances-found": {
     "message": "Примірників не знайдено"
   },
@@ -1237,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "Пошук примірників"
-  },
-  "app.library.group.ungrouped": {
-    "message": "Без групи"
   },
   "app.library.group.unknown": {
     "message": "Невідома група"
@@ -1316,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "Примірник завантажується..."
   },
-  "app.library.instance.new": {
-    "message": "Новий примірник"
-  },
   "app.library.instance.open-with-name": {
     "message": "Відкрити {name}"
   },
@@ -1358,26 +1271,14 @@
   "app.library.search.no-results.title": {
     "message": "За вашим запитом не знайдено жодного примірника."
   },
-  "app.library.search.placeholder": {
-    "message": "Пошук"
-  },
   "app.library.selection.aria-label": {
     "message": "Виділені примірники"
   },
   "app.library.selection.deleting": {
     "message": "Видалення виділених примірників"
   },
-  "app.library.selection.new-group": {
-    "message": "Нова група"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Видалити з групи"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "Видалення вибраних спільних примірників"
-  },
-  "app.library.selection.selected-count": {
-    "message": "Вибрано {count}"
   },
   "app.library.sort.date-created": {
     "message": "Час створення"
@@ -1390,9 +1291,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "Годин зіграно"
-  },
-  "app.library.sort.label": {
-    "message": "Упорядкування"
   },
   "app.library.sort.last-played": {
     "message": "Востаннє зіграно"
@@ -1586,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Увійти до Modrinth"
   },
-  "app.nav.switch-account": {
-    "message": "Змінити обліковий запис"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Покращитися до Modrinth+"
   },
@@ -1709,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "Перейти до примірника"
   },
-  "app.screenshots.group-by": {
-    "message": "Тип групування"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Усі знімки"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "Згорнути групу"
   },
   "app.screenshots.group.custom": {
     "message": "Своя група"
   },
   "app.screenshots.group.date": {
     "message": "Дата"
-  },
-  "app.screenshots.group.delete": {
-    "message": "Видалити групу"
   },
   "app.screenshots.group.delete-description": {
     "message": "Знімки в цій групі будуть розгруповані."
@@ -1736,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "Перетягніть, щоб додати знімки."
   },
-  "app.screenshots.group.expand": {
-    "message": "Розгорнути групу"
-  },
   "app.screenshots.group.instance": {
     "message": "Примірник"
-  },
-  "app.screenshots.group.new": {
-    "message": "Нова група"
-  },
-  "app.screenshots.group.none": {
-    "message": "Без групування"
   },
   "app.screenshots.group.this-month": {
     "message": "Цього місяця"
@@ -1756,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "Сьогодні"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "Без групи"
   },
   "app.screenshots.group.yesterday": {
     "message": "Учора"
@@ -1777,9 +1651,6 @@
   },
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
-  },
-  "app.screenshots.search": {
-    "message": "Пошук"
   },
   "app.screenshots.select": {
     "message": "Вибрати {name}"
@@ -1805,29 +1676,14 @@
   "app.screenshots.selection.instance-export-filename": {
     "message": "Знімки {instance}.zip"
   },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "Вилучити з групи"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count} вибрано"
-  },
   "app.screenshots.selection.zip-archive": {
     "message": "Архів ZIP"
   },
   "app.screenshots.show-in-folder": {
     "message": "Показати в теці"
   },
-  "app.screenshots.sort-by": {
-    "message": "Сортування"
-  },
   "app.screenshots.sort.name": {
     "message": "Назва"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "Найновіші"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "Найстаріші"
   },
   "app.server-sharing-update.notification.description": {
     "message": "Запросіть друзів зіграти в примірнику вашого сервера."
@@ -3551,12 +3407,6 @@
   "app.sidebar.playing-as": {
     "message": "Ігровий профіль"
   },
-  "app.skins.add-button": {
-    "message": "Додати скін"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "Перетягніть сюди"
-  },
   "app.skins.apply-button": {
     "message": "Застосувати"
   },
@@ -3872,23 +3722,14 @@
   "app.welcome-screen.import-prompt": {
     "message": "Змінили запускач?"
   },
-  "app.welcome-screen.more-options": {
-    "message": "Додаткові опції"
-  },
   "app.welcome-screen.quick-create-hint": {
     "message": "Натисніть <shortcut>N</shortcut> для створення примірника"
-  },
-  "app.welcome-screen.skip": {
-    "message": "Пропустити"
   },
   "app.welcome-screen.title": {
     "message": "Вітаємо в Modrinth"
   },
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
-  },
-  "app.world.server-modal.select-an-option": {
-    "message": "Виберіть опцію"
   },
   "app.world.world-item.incompatible-version": {
     "message": "Несумісна версія {version}"
@@ -3938,23 +3779,8 @@
   "friends.action.add-friend": {
     "message": "Додати друга"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count} запит{count, plural, one { у} few {и в} many {ів у} other {у в}} друзі"
-  },
-  "friends.add-friend.submit": {
-    "message": "Надіслати запит у друзі"
-  },
   "friends.add-friend.title": {
     "message": "Додавання друга"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Може не збігатися з іменем користувача Minecraft!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Уведіть ім’я користувача…"
-  },
-  "friends.add-friend.username.title": {
-    "message": "Яке ім’я користувача Modrinth у вашого друга?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>Додайте друзів</link>, щоб бачити, у що вони грають!"
@@ -3995,9 +3821,6 @@
   "friends.search-friends-placeholder": {
     "message": "Пошук друзів…"
   },
-  "friends.section.heading": {
-    "message": "{title} — {count}"
-  },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Увійдіть в обліковий запис Modrinth</link>, щоб додати друзів і бачити, у що вони грають!"
   },
@@ -4018,9 +3841,6 @@
   },
   "hosting.play.world-changed": {
     "message": "Цей світ уже не активний або не є спільним. Відкрийте панель сервера та натисніть «Грати на сервері» знову."
-  },
-  "installation-settings.advanced.title": {
-    "message": "Розширені"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "Знову приєднати спільний примірник"
@@ -4253,9 +4073,6 @@
   "instance.settings.tabs.behavior.screenshots.required": {
     "message": "Вкладку знімків неможливо приховати, поки загальна сторінка вимкнена."
   },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "Показати вкладку Світів"
-  },
   "instance.settings.tabs.general": {
     "message": "Загальні"
   },
@@ -4303,9 +4120,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Вибрати значок"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "Значок"
   },
   "instance.settings.tabs.general.name": {
     "message": "Назва"
@@ -4610,12 +4424,6 @@
   "instance.worlds.desync-server.description": {
     "message": "Ви хочете залишити цей сервер в інших синхронізованих примірниках чи ні?"
   },
-  "instance.worlds.desync-server.keep": {
-    "message": "Залишити"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "Видалити"
-  },
   "instance.worlds.desync-server.title": {
     "message": "Розсинхронізування сервера"
   },
@@ -4775,20 +4583,8 @@
   "search.filter.locked.instance.sync": {
     "message": "Синхронізувати з примірником"
   },
-  "search.filter.locked.server": {
-    "message": "Надано сервером"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "До примірника сервера можна додавати лише клієнтські моди"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Версія гри надана сервером"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Завантажувач наданий сервером"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Синхронізувати із сервером"
   },
   "settings.sidebar.label.account": {
     "message": "Обліковий запис"

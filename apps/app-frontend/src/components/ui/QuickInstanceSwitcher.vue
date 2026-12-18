@@ -23,12 +23,12 @@ import {
 	QUICK_INSTANCE_LIMIT_MAX,
 	useQuickInstanceLimit,
 } from '@/composables/use-quick-instance-limit.ts'
+import { instanceListQueryOptions } from '@/features/instances/queries'
 import { useInstanceMenu } from '@/features/instances/use-instance-menu'
 import { useHiddenInstances } from '@/features/library/hidden-instances/use-hidden-instances'
 import { getInstanceIconUrl, kill, run } from '@/helpers/instance'
 import { get_all } from '@/helpers/process'
 import { showInstanceInFolder } from '@/helpers/utils'
-import { instanceListQueryOptions } from '@/pages/instance/query-options'
 
 const ITEM_SIZE = 52
 const SYNC_DEBOUNCE_MS = 1000
@@ -38,6 +38,24 @@ const { updatePreferences } = injectUserPreferences()
 const appSettings = useAppSettings()
 const instancesQuery = useQuery(instanceListQueryOptions())
 const router = useRouter()
+
+function instancePath(instanceId) {
+	return `/instance/${encodeURIComponent(instanceId)}`
+}
+
+function isInstanceRoute(route, instanceId) {
+	const path = decodeURIComponent(route.path)
+	const base = `/instance/${instanceId}`
+	return path === base || path.startsWith(`${base}/`)
+}
+
+function isInstanceBrowseRoute(route, instanceId) {
+	return (
+		(route.path.startsWith('/browse') || route.path.startsWith('/project')) &&
+		route.query.i === instanceId
+	)
+}
+
 const instanceOptions = ref()
 const { getInstanceOptions } = useInstanceMenu()
 const runningInstances = ref([])
@@ -334,7 +352,9 @@ function handleInstanceKeydown(event, instance) {
 					:key="instance.id"
 					v-tooltip.right="instance.name"
 					class="quick-instance-item relative"
-					:to="`/instance/${encodeURIComponent(instance.id)}`"
+					:to="instancePath(instance.id)"
+					:is-primary="(r) => isInstanceRoute(r, instance.id)"
+					:is-subpage="(r) => isInstanceBrowseRoute(r, instance.id)"
 					@contextmenu.prevent.stop="(event) => openContextMenu(event, instance)"
 					@keydown="(event) => handleInstanceKeydown(event, instance)"
 				>
@@ -372,16 +392,19 @@ function handleInstanceKeydown(event, instance) {
 			@keydown.up.prevent="nudgeLimit(-1)"
 			@keydown.down.prevent="nudgeLimit(1)"
 		>
-			<div
-				class="h-px w-8 transition-colors duration-200"
-				:class="
-					showOverdrag
-						? 'bg-red'
-						: canDrag
-							? 'bg-surface-5 group-hover:bg-secondary group-focus-visible:bg-secondary'
-							: 'bg-surface-5'
-				"
-			></div>
+			<div v-if="canDrag" class="flex flex-col gap-0.5">
+				<span
+					v-for="line in 2"
+					:key="line"
+					class="h-px w-8 transition-colors duration-200"
+					:class="
+						showOverdrag
+							? 'bg-red'
+							: 'bg-surface-5 group-hover:bg-secondary group-focus-visible:bg-secondary'
+					"
+				/>
+			</div>
+			<div v-else class="h-px w-8 bg-surface-5"></div>
 		</div>
 		<div ref="footer" class="flex shrink-0 flex-col items-center">
 			<slot />

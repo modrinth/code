@@ -1,0 +1,5 @@
+export { default as SegmentedControl } from './SegmentedControl.vue'
+export { default as TabFrame } from './TabFrame.vue'
+export type { ToolbarTab } from './ToolbarTabs.vue'
+export { default as ToolbarTabs } from './ToolbarTabs.vue'
+export type { TabFrameColor, TabFrameSize } from './types'

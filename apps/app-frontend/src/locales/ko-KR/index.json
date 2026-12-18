@@ -23,9 +23,6 @@
   "app.action-bar.install.inspect-details": {
     "message": "상세 정보 보기"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "인스턴스 열기"
-  },
   "app.action-bar.install.retry": {
     "message": "재시도"
   },
@@ -299,9 +296,6 @@
   "app.browse.server-instance-content-warning": {
     "message": "콘텐츠를 추가하면 이 서버에 접속하지 못할 수 있습니다. 관리되는 서버 콘텐츠가 업데이트되면 직접 추가한 모든 콘텐츠가 삭제됩니다."
   },
-  "app.browse.server.installing": {
-    "message": "설치 중"
-  },
   "app.content-install.no-compatible-versions": {
     "message": "{compatibilityLabel} 버전과 일치하는 버전이 없지만, 그래도 계속하려면 버전을 선택하세요. 그러나 의존성은 자동으로 설치되지 않습니다."
   },
@@ -347,9 +341,6 @@
   "app.download-manager.canceling": {
     "message": "설치 취소 중..."
   },
-  "app.download-manager.clear-all": {
-    "message": "모두 비우기"
-  },
   "app.download-manager.clear-completed": {
     "message": "완료된 작업 모두 비우기"
   },
@@ -379,9 +370,6 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "모드팩 설치"
-  },
-  "app.download-manager.new-instance": {
-    "message": "새 인스턴스"
   },
   "app.download-manager.no-tasks": {
     "message": "작업 없음"
@@ -443,9 +431,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "모드팩 이름"
   },
-  "app.export-modal.version-number-label": {
-    "message": "버전 번호"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -485,9 +470,6 @@
   "app.features-settings.show-skin-selector.title": {
     "message": "측면 패널에서 스킨 선택기 보이기"
   },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "세계 탭 보이기"
-  },
   "app.features-settings.sidebar.title": {
     "message": "측면 패널"
   },
@@ -523,9 +505,6 @@
   },
   "app.home.jump-back-in.never-played": {
     "message": "플레이하지 않음"
-  },
-  "app.home.jump-back-in.new-instance": {
-    "message": "새 인스턴스"
   },
   "app.home.jump-back-in.resize": {
     "message": "끌어서 크기 조절"
@@ -761,9 +740,6 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "인스턴스"
   },
-  "app.instance.mods.content-type-project": {
-    "message": "프로젝트"
-  },
   "app.instance.mods.freeze-content": {
     "message": "버전 고정"
   },
@@ -775,12 +751,6 @@
   },
   "app.instance.mods.projects-were-added": {
     "message": "프로젝트 {count}개 추가됨"
-  },
-  "app.instance.mods.share-text": {
-    "message": "제 모드팩에 사용 중인 프로젝트를 확인해 보세요!"
-  },
-  "app.instance.mods.share-title": {
-    "message": "모드팩 콘텐츠 공유"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "업로드 성공"
@@ -841,9 +811,6 @@
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "로그인되지 않음"
-  },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "계정 전환"
   },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "잘못된 계정"
@@ -941,9 +908,6 @@
   "app.instance.tab.share": {
     "message": "공유"
   },
-  "app.instance.tab.worlds": {
-    "message": "세계"
-  },
   "app.instance.worlds.add-server": {
     "message": "서버 추가"
   },
@@ -979,9 +943,6 @@
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "추가된 서버 또는 세계 없음"
-  },
-  "app.instance.worlds.refreshing": {
-    "message": "새로고침 중..."
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "서버 제거"
@@ -1079,23 +1040,8 @@
   "app.library.actions.label": {
     "message": "라이브러리 동작"
   },
-  "app.library.filter.add": {
-    "message": "필터 추가"
-  },
-  "app.library.filter.clear": {
-    "message": "필터 초기화"
-  },
   "app.library.filter.game-version": {
     "message": "게임 버전"
-  },
-  "app.library.filter.install-state": {
-    "message": "설치 상태"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "설치됨"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "설치되지 않음"
   },
   "app.library.filter.instance-type": {
     "message": "인스턴스 유형"
@@ -1108,9 +1054,6 @@
   },
   "app.library.filter.instance-type.server": {
     "message": "서버"
-  },
-  "app.library.filter.label": {
-    "message": "필터링 기준"
   },
   "app.library.filter.loader": {
     "message": "로더"
@@ -1142,20 +1085,11 @@
   "app.library.group-by.instance-type": {
     "message": "인스턴스 유형"
   },
-  "app.library.group-by.label": {
-    "message": "그룹화 기준"
-  },
   "app.library.group-by.loader": {
     "message": "로더"
   },
-  "app.library.group-by.none": {
-    "message": "그룹 없음"
-  },
   "app.library.group.actions.label": {
     "message": "그룹 동작"
-  },
-  "app.library.group.collapse": {
-    "message": "그룹 접기"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "그룹에 추가"
@@ -1166,9 +1100,6 @@
   "app.library.group.create.cancel": {
     "message": "취소"
   },
-  "app.library.group.delete": {
-    "message": "그룹 삭제"
-  },
   "app.library.group.delete-description": {
     "message": "이 그룹에 속한 인스턴스는 그룹에서 제외됩니다."
   },
@@ -1177,9 +1108,6 @@
   },
   "app.library.group.empty": {
     "message": "끌어다 놓아 인스턴스를 추가합니다."
-  },
-  "app.library.group.expand": {
-    "message": "그룹 펼치기"
   },
   "app.library.group.favorites": {
     "message": "즐겨찾기"
@@ -1205,12 +1133,6 @@
   "app.library.group.instances-modal.title": {
     "message": "“{groupName}”에 인스턴스 추가"
   },
-  "app.library.group.move-down": {
-    "message": "아래로 그룹 이동"
-  },
-  "app.library.group.move-up": {
-    "message": "위로 그룹 이동"
-  },
   "app.library.group.name": {
     "message": "그룹 이름"
   },
@@ -1226,9 +1148,6 @@
   "app.library.group.name-too-long": {
     "message": "그룹 이름은 {maxLength}글자 이하여야 합니다."
   },
-  "app.library.group.new": {
-    "message": "새 그룹"
-  },
   "app.library.group.no-instances-found": {
     "message": "찾은 인스턴스 없음"
   },
@@ -1237,9 +1156,6 @@
   },
   "app.library.group.search-instance": {
     "message": "인스턴스 검색"
-  },
-  "app.library.group.ungrouped": {
-    "message": "그룹 해제"
   },
   "app.library.group.unknown": {
     "message": "알 수 없는 그룹"
@@ -1316,9 +1232,6 @@
   "app.library.instance.loading": {
     "message": "인스턴스 불러오는 중..."
   },
-  "app.library.instance.new": {
-    "message": "새 인스턴스"
-  },
   "app.library.instance.open-with-name": {
     "message": "{name} 열기"
   },
@@ -1358,26 +1271,14 @@
   "app.library.search.no-results.title": {
     "message": "검색과 일치하는 인스턴스가 없어요."
   },
-  "app.library.search.placeholder": {
-    "message": "검색"
-  },
   "app.library.selection.aria-label": {
     "message": "선택한 인스턴스"
   },
   "app.library.selection.deleting": {
     "message": "선택한 인스턴스 삭제 중"
   },
-  "app.library.selection.new-group": {
-    "message": "새 그룹"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "그룹에서 제거"
-  },
   "app.library.selection.removing-shared-instances": {
     "message": "선택한 공유 인스턴스 제거"
-  },
-  "app.library.selection.selected-count": {
-    "message": "{count} 선택됨"
   },
   "app.library.sort.date-created": {
     "message": "생성일"
@@ -1390,9 +1291,6 @@
   },
   "app.library.sort.hours-played": {
     "message": "플레이한 시간"
-  },
-  "app.library.sort.label": {
-    "message": "정렬 기준"
   },
   "app.library.sort.last-played": {
     "message": "마지막 플레이"
@@ -1586,9 +1484,6 @@
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Modrinth에 로그인"
   },
-  "app.nav.switch-account": {
-    "message": "계정 변경"
-  },
   "app.nav.upgrade-to-modrinth-plus": {
     "message": "Modrinth+ 로 업그레이드"
   },
@@ -1709,23 +1604,14 @@
   "app.screenshots.go-to-instance": {
     "message": "인스턴스로 이동"
   },
-  "app.screenshots.group-by": {
-    "message": "그룹 기준"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "모든 스크린샷"
-  },
-  "app.screenshots.group.collapse": {
-    "message": "그룹 접기"
   },
   "app.screenshots.group.custom": {
     "message": "사용자 지정 그룹"
   },
   "app.screenshots.group.date": {
     "message": "날짜"
-  },
-  "app.screenshots.group.delete": {
-    "message": "그룹 삭제"
   },
   "app.screenshots.group.delete-description": {
     "message": "이 그룹에 있는 스크린샷은 그룹에서 제외됩니다."
@@ -1736,17 +1622,8 @@
   "app.screenshots.group.empty": {
     "message": "끌어다 놓아 스크린샷을 추가합니다."
   },
-  "app.screenshots.group.expand": {
-    "message": "그룹 펼치기"
-  },
   "app.screenshots.group.instance": {
     "message": "인스턴스"
-  },
-  "app.screenshots.group.new": {
-    "message": "새 그룹"
-  },
-  "app.screenshots.group.none": {
-    "message": "그룹화 없음"
   },
   "app.screenshots.group.this-month": {
     "message": "이번 달"
@@ -1756,9 +1633,6 @@
   },
   "app.screenshots.group.today": {
     "message": "오늘"
-  },
-  "app.screenshots.group.ungrouped": {
-    "message": "그룹 없음"
   },
   "app.screenshots.group.yesterday": {
     "message": "어제"
@@ -1777,9 +1651,6 @@
   },
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
-  },
-  "app.screenshots.search": {
-    "message": "검색"
   },
   "app.screenshots.select": {
     "message": "{name} 선택"
@@ -1805,29 +1676,14 @@
   "app.screenshots.selection.instance-export-filename": {
     "message": "{instance} 스크린샷.zip"
   },
-  "app.screenshots.selection.remove-from-group": {
-    "message": "그룹에서 제거"
-  },
-  "app.screenshots.selection.selected-count": {
-    "message": "{count}개 선택됨"
-  },
   "app.screenshots.selection.zip-archive": {
     "message": "ZIP 압축 파일"
   },
   "app.screenshots.show-in-folder": {
     "message": "폴더에서 보기"
   },
-  "app.screenshots.sort-by": {
-    "message": "정렬 기준"
-  },
   "app.screenshots.sort.name": {
     "message": "이름"
-  },
-  "app.screenshots.sort.newest": {
-    "message": "최신"
-  },
-  "app.screenshots.sort.oldest": {
-    "message": "오래됨"
   },
   "app.server-sharing-update.notification.description": {
     "message": "서버로 관리되는 인스턴스에서 함께 플레이할 친구를 초대하세요."
@@ -3551,12 +3407,6 @@
   "app.sidebar.playing-as": {
     "message": "플레이 중인 계정은"
   },
-  "app.skins.add-button": {
-    "message": "스킨 추가"
-  },
-  "app.skins.add-button.drag-and-drop": {
-    "message": "드레그 엔 드롭"
-  },
   "app.skins.apply-button": {
     "message": "적용"
   },
@@ -3872,23 +3722,14 @@
   "app.welcome-screen.import-prompt": {
     "message": "다른 런처에서 오셨나요?"
   },
-  "app.welcome-screen.more-options": {
-    "message": "더 많은 옵션"
-  },
   "app.welcome-screen.quick-create-hint": {
     "message": "<shortcut>N</shortcut> 키를 눌러 인스턴스를 빠르게 생성합니다"
-  },
-  "app.welcome-screen.skip": {
-    "message": "건너뛰기"
   },
   "app.welcome-screen.title": {
     "message": "Modrinth에 오신 것을 환영합니다"
   },
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
-  },
-  "app.world.server-modal.select-an-option": {
-    "message": "옵션 선택"
   },
   "app.world.world-item.incompatible-version": {
     "message": "{version} 버전에 호환되지 않음"
@@ -3938,23 +3779,8 @@
   "friends.action.add-friend": {
     "message": "친구 추가"
   },
-  "friends.action.view-friend-requests": {
-    "message": "{count}건의 친구 요청"
-  },
-  "friends.add-friend.submit": {
-    "message": "친구 요청 보내기"
-  },
   "friends.add-friend.title": {
     "message": "친구 추가 중"
-  },
-  "friends.add-friend.username.description": {
-    "message": "Minecraft 사용자명과 다를 수 있습니다!"
-  },
-  "friends.add-friend.username.placeholder": {
-    "message": "Modrinth 사용자명 입력..."
-  },
-  "friends.add-friend.username.title": {
-    "message": "친구의 Modrinth 사용자명이 무엇인가요?"
   },
   "friends.add-friends-to-share": {
     "message": "<link>친구 추가</link>를 통해 친구들이 무엇을 하는지 확인해 보세요!"
@@ -3995,9 +3821,6 @@
   "friends.search-friends-placeholder": {
     "message": "친구 검색 중..."
   },
-  "friends.section.heading": {
-    "message": "{title} - {count}"
-  },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Modrinth 계정으로 로그인</link>하여 친구를 초대하고 무엇을 플레이 중인지 확인하세요!"
   },
@@ -4018,9 +3841,6 @@
   },
   "hosting.play.world-changed": {
     "message": "세계를 더 이상 사용할 수 없거나 공유되지 않았습니다. 서버 패널을 열고 서버 플레이를 다시 눌러주세요."
-  },
-  "installation-settings.advanced.title": {
-    "message": "고급"
   },
   "installation-settings.relink-shared-instance.button": {
     "message": "공유 인스턴스 재연동"
@@ -4253,9 +4073,6 @@
   "instance.settings.tabs.behavior.screenshots.required": {
     "message": "전역 스크린샷 페이지가 꺼져 있으면 스크린샷 탭을 숨길 수 없습니다."
   },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "세계 탭 보이기"
-  },
   "instance.settings.tabs.general": {
     "message": "일반"
   },
@@ -4303,9 +4120,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "아이콘 선택"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "아이콘"
   },
   "instance.settings.tabs.general.name": {
     "message": "이름"
@@ -4610,12 +4424,6 @@
   "instance.worlds.desync-server.description": {
     "message": "이 서버를 동기화된 다른 인스턴스에서 유지합니까, 아니면 제거합니까?"
   },
-  "instance.worlds.desync-server.keep": {
-    "message": "유지"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "제거"
-  },
   "instance.worlds.desync-server.title": {
     "message": "서버 동기화 해제"
   },
@@ -4775,20 +4583,8 @@
   "search.filter.locked.instance.sync": {
     "message": "인스턴스와 동기화"
   },
-  "search.filter.locked.server": {
-    "message": "서버에 의해 관리됨"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "서버 인스턴스에는 클라이언트 전용 모드만 추가할 수 있습니다"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "게임 버전은 서버에서 제공됩니다"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "로더는 서버에서 제공됩니다"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "서버와 동기화"
   },
   "settings.sidebar.label.account": {
     "message": "계정"
