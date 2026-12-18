@@ -17,7 +17,9 @@ use temporalio_sdk::{
 };
 use temporalio_workflow::ContinueAsNewOptions;
 
-use super::{PROJECT_FLAG_TASK_QUEUE, ai_scan, image_scan, run_rules};
+use super::{
+    PROJECT_FLAG_TASK_QUEUE, ai_scan, heartbeat, image_scan, run_rules,
+};
 use crate::{
     database::{
         PgPool, ReadOnlyPgPool,
@@ -307,6 +309,7 @@ impl ProjectFlagRunWorkflow {
                     input.id,
                     super::activity_options(
                         super::LONG_ACTIVITY_TIMEOUT,
+                        super::LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
                         super::ACTIVITY_ATTEMPTS,
                     ),
                 )
@@ -337,6 +340,7 @@ impl ProjectFlagRunBatchWorkflow {
                 input.clone(),
                 super::activity_options(
                     super::ACTIVITY_TIMEOUT,
+                    super::ACTIVITY_HEARTBEAT_TIMEOUT,
                     super::ACTIVITY_ATTEMPTS,
                 ),
             )
@@ -368,7 +372,11 @@ impl ProjectFlagRunBatchWorkflow {
                     run: input,
                     ai_scan_errors,
                 },
-                super::activity_options(BATCH_TIMEOUT, BATCH_ATTEMPTS),
+                super::activity_options(
+                    BATCH_TIMEOUT,
+                    super::LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
+                    BATCH_ATTEMPTS,
+                ),
             )
             .await?;
         Ok(scanned_any)
@@ -432,7 +440,7 @@ pub struct RunActivities {
 
 /// Fails an activity without retrying, for runs which were deleted while the
 /// workflow was still running.
-fn run_deleted() -> ActivityError {
+pub(super) fn run_deleted() -> ActivityError {
     ActivityError::application(ApplicationFailure::non_retryable(anyhow!(
         "project flag run was deleted"
     )))
@@ -449,6 +457,11 @@ impl RunActivities {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
         }
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Finalizing),
+        )
+        .await?;
         let mut transaction = self
             .pool
             .begin()
@@ -462,6 +475,11 @@ impl RunActivities {
                 .await?;
         DBProjectFlagRun::mark_completed(id, &summary, &mut transaction)
             .await?;
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::Finalizing),
+        )
+        .await?;
         transaction
             .commit()
             .await
@@ -478,6 +496,11 @@ impl RunActivities {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
         }
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch),
+        )
+        .await?;
         let (ruleset_id, projects) = DBProjectFlagRun::batch(
             input.id,
             input.offset,
@@ -489,6 +512,12 @@ impl RunActivities {
         if projects.is_empty() {
             return Ok(None);
         }
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch)
+                .with_position(projects.len(), BATCH_SIZE as usize),
+        )
+        .await?;
         let snapshot = crate::database::models::project_flag_item::project_flag_ruleset_snapshot(&self.pool, ruleset_id)
             .await?.context("project flag run snapshot missing")?;
         let questions = snapshot
@@ -513,6 +542,11 @@ impl RunActivities {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
         }
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch),
+        )
+        .await?;
         let (ruleset_id, projects) = DBProjectFlagRun::batch(
             input.run.id,
             input.run.offset,

@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ProjectFlagRuleRef } from '@modrinth/api-client'
 import { LoaderCircleIcon } from '@modrinth/assets'
 import { Button, injectModrinthClient, Input } from '@modrinth/ui'
 import { useMutation } from '@tanstack/vue-query'
@@ -107,6 +108,7 @@ const props = defineProps<{
 	disabled?: boolean
 	patternErrors: string[]
 	decisionQuestionsErrors: string[]
+	rule?: ProjectFlagRuleRef | null
 }>()
 const client = injectModrinthClient()
 const projectIdsInput = ref<string | number | undefined>('')
@@ -180,6 +182,7 @@ function evaluate() {
 			scan_files_for: scanFilesFor.value,
 			decision_questions: decisionQuestionsMap.value,
 		},
+		rule: props.rule ?? undefined,
 	})
 }
 

@@ -14,6 +14,7 @@ import type {
 	ProjectFlagRuleSchemaResponse,
 	ProjectFlagRun,
 	ProjectFlagRunActivity,
+	ProjectFlagRunApply,
 	ProjectFlagRunExport,
 	ProjectFlagRunResults,
 	SaveProjectFlagModuleRequest,
@@ -187,6 +188,13 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 	public async deployRun(id: string): Promise<ProjectFlagDeployment> {
 		return this.client.request<ProjectFlagDeployment>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/deploy`,
+			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
+		)
+	}
+
+	public async applyRun(id: string): Promise<ProjectFlagRunApply> {
+		return this.client.request<ProjectFlagRunApply>(
+			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/apply`,
 			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
 		)
 	}

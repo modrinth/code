@@ -76,6 +76,8 @@ export interface CreateProjectFlagRuleRequest {
 export interface EvalProjectFlagRuleRequest {
 	project_ids: string[]
 	params: CreateProjectFlagRuleRequest['params']
+	/** Identity attributed to evaluated flags, when testing a saved rule. */
+	rule?: ProjectFlagRuleRef
 }
 
 export type ProjectFlagRuleSchemaResponse = Record<string, ProjectFlagValue>
@@ -103,14 +105,25 @@ export type FlagOutcome =
 	| 'withhold'
 	| 'manual_review_low'
 
+export interface ProjectFlagRuleRef {
+	id: string
+	name: string
+}
+
 export interface ProjectFlag {
 	key: string
+	/** Rule that produced this flag, when known. */
+	rule?: ProjectFlagRuleRef
 	flag_outcome: FlagOutcome
 	reason: string | null
 	retain_when_resolved: boolean
 	/** Thread issues applied when this flag withholds or rejects the project. */
 	apply_issues?: Labrinth.Threads.v3.NewThreadIssue[]
-	[field: string]: ProjectFlagValue | Labrinth.Threads.v3.NewThreadIssue[] | undefined
+	[field: string]:
+		| ProjectFlagValue
+		| Labrinth.Threads.v3.NewThreadIssue[]
+		| ProjectFlagRuleRef
+		| undefined
 }
 
 export interface PersistedProjectFlag extends ProjectFlag {
@@ -131,6 +144,11 @@ export interface ProjectFlagDeployment {
 	ruleset_id: string
 	deployed_by: string | null
 	deployed_at: string
+}
+
+export interface ProjectFlagRunApply {
+	ruleset_id: string
+	total_projects: number
 }
 
 export interface ProjectFlagRun {
