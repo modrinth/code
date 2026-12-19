@@ -11,6 +11,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Không thể tải cài đặt máy chủ"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Dùng gần đây nhất"
+  },
   "badge.alpha": {
     "defaultMessage": "Alpha"
   },

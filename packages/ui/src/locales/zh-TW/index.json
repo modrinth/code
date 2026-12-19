@@ -29,6 +29,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "無法載入伺服器設定"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "上次使用"
+  },
   "badge.alpha": {
     "defaultMessage": "Alpha 版"
   },

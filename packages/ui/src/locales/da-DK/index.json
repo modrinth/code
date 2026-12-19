@@ -5,6 +5,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Kunne ikke indlæse server indstillinger"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "Sidst brugt"
+  },
   "badge.alpha": {
     "defaultMessage": "Alfa"
   },

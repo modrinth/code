@@ -29,6 +29,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "서버 설정 불러오기 실패"
   },
+  "auth.sign-in.last-sign-in": {
+    "defaultMessage": "마지막으로 사용됨"
+  },
   "badge.alpha": {
     "defaultMessage": "알파"
   },
