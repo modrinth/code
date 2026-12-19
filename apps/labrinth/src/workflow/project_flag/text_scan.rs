@@ -418,20 +418,24 @@ pub(super) async fn scan_questions(
     questions.dedup();
     let question_count = questions.len();
     for (index, question) in questions.into_iter().enumerate() {
-        heartbeat::record(
-            ctx,
+        let checking =
             heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
                 .with_project(project_id)
-                .with_position(index + 1, question_count),
-        )
-        .await?;
+                .with_position(index + 1, question_count)
+                .with_detail("checking cached decision answer");
+        heartbeat::record(ctx, checking.clone()).await?;
         let hash = text_input_hash(content, &question)?;
-        if let Some(result) = load_scan(
-            pool,
-            ProjectFlagScanKind::Text,
-            project_db_id,
-            hash.as_bytes(),
-            version,
+        if let Some(result) = heartbeat::keepalive(
+            ctx,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || checking.clone(),
+            load_scan(
+                pool,
+                ProjectFlagScanKind::Text,
+                project_db_id,
+                hash.as_bytes(),
+                version,
+            ),
         )
         .await?
         {
@@ -445,32 +449,46 @@ pub(super) async fn scan_questions(
     }
     let missing_count = missing.len();
     for (index, (question, hash)) in missing.into_iter().enumerate() {
-        heartbeat::record(
-            ctx,
+        let scanning =
             heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
                 .with_project(project_id)
-                .with_position(index + 1, missing_count),
-        )
-        .await?;
-        let Some(probability) = scanner
-            .scan_text_content(
+                .with_position(index + 1, missing_count)
+                .with_detail("answering decision question");
+        heartbeat::record(ctx, scanning.clone()).await?;
+        let Some(probability) = heartbeat::keepalive(
+            ctx,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || scanning.clone(),
+            scanner.scan_text_content(
                 project_id,
                 content.select(&question),
                 &question.question,
-            )
-            .await?
+            ),
+        )
+        .await?
         else {
             return Ok(None);
         };
         let result = serde_json::to_value(TextScanResult { probability })
             .context("encoding text scan result")?;
-        let result = persist_scan(
-            pool,
-            ProjectFlagScanKind::Text,
-            project_db_id,
-            hash.as_bytes(),
-            version,
-            &result,
+        let persisting =
+            heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
+                .with_project(project_id)
+                .with_position(index + 1, missing_count)
+                .with_detail("persisting decision answer");
+        heartbeat::record(ctx, persisting.clone()).await?;
+        let result = heartbeat::keepalive(
+            ctx,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || persisting.clone(),
+            persist_scan(
+                pool,
+                ProjectFlagScanKind::Text,
+                project_db_id,
+                hash.as_bytes(),
+                version,
+                &result,
+            ),
         )
         .await?;
         results.push(decode_result(result)?);
