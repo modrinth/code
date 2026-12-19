@@ -133,15 +133,17 @@
 							</span>
 						</slot>
 						<div class="flex shrink-0 items-center gap-1.5">
-							<button
+							<span
 								v-if="preview.count > 0"
-								type="button"
+								role="button"
+								tabindex="0"
 								class="flex cursor-pointer items-center justify-center rounded border-none bg-transparent p-0.5 text-secondary transition-colors hover:text-contrast"
 								:aria-label="formatMessage(messages.clearNamedFilter, { name: preview.label })"
 								@click.stop="clearFilterCategory(preview.key)"
+								@keydown.enter.space.stop.prevent="clearFilterCategory(preview.key)"
 							>
 								<XIcon class="size-4 text-primary" />
-							</button>
+							</span>
 							<div v-if="preview.count > 0" class="h-5 w-[1px] shrink-0 bg-surface-5"></div>
 							<ChevronLeftIcon
 								class="size-5 shrink-0 text-secondary transition-transform duration-150"
