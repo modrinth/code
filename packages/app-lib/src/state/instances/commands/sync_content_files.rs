@@ -1,13 +1,12 @@
 use crate::State;
+use crate::instance::Resource;
 use crate::state::content_store::{
     FileContent, InstanceFileStatus, InstanceFileStorage, content_file_path,
     file_path_on_disk,
 };
 use crate::state::instances::adapters::{filesystem, sqlite};
 use crate::state::instances::{Instance, InstanceFile};
-use crate::state::{
-    CachedEntry, InstanceInstallStage, ProjectType, file_hash_cache_key,
-};
+use crate::state::{CachedEntry, ProjectType, file_hash_cache_key};
 use crate::util::io;
 use chrono::Utc;
 use std::collections::{HashMap, HashSet};
@@ -36,20 +35,35 @@ pub(crate) async fn sync_instance_content_files(
     instance: &Instance,
     state: &State,
 ) -> crate::Result<Vec<InstanceFile>> {
+    Ok(sync_with_changes(instance, state).await?.0)
+}
+
+pub(crate) async fn sync_with_changes(
+    instance: &Instance,
+    state: &State,
+) -> crate::Result<(Vec<InstanceFile>, bool)> {
+    state
+        .scans
+        .content
+        .run(&instance.id, "content", || scan(instance, state))
+        .await
+}
+
+async fn scan(
+    instance: &Instance,
+    state: &State,
+) -> crate::Result<(Vec<InstanceFile>, bool)> {
     let (snapshot, known_files, known_bindings) = {
         let instance_content =
             InstanceContent::lock(&instance.id, state).await?;
         let instance = instance_content.instance();
-        if matches!(
-            instance.install_stage,
-            InstanceInstallStage::MinecraftInstalling
-                | InstanceInstallStage::PackInstalling
-        ) {
+        if state.scans.defer_if_installing(instance, Resource::Content) {
             return sqlite::content_rows::get_instance_files(
                 &instance.id,
                 &state.pool,
             )
-            .await;
+            .await
+            .map(|files| (files, false));
         }
 
         let snapshot = filesystem::scan_content_files(
@@ -65,14 +79,8 @@ pub(crate) async fn sync_instance_content_files(
             sqlite::content_rows::get_instance_files(&instance.id, &state.pool)
                 .await?;
 
-        let known_bindings = crate::state::content_store::instance_storage(
-            &state.pool,
-            &instance.id,
-        )
-        .await?
-        .into_iter()
-        .map(|binding| (binding.file_id.clone(), binding))
-        .collect::<HashMap<_, _>>();
+        let known_bindings =
+            state.content_store.instance_bindings(instance).await?;
         (snapshot, known_files, known_bindings)
     };
 
@@ -127,16 +135,13 @@ pub(crate) async fn sync_instance_content_files(
 
     let instance_content = InstanceContent::lock(&instance.id, state).await?;
     let instance = instance_content.instance();
-    if matches!(
-        instance.install_stage,
-        InstanceInstallStage::MinecraftInstalling
-            | InstanceInstallStage::PackInstalling
-    ) {
+    if state.scans.defer_if_installing(instance, Resource::Content) {
         return sqlite::content_rows::get_instance_files(
             &instance.id,
             &state.pool,
         )
-        .await;
+        .await
+        .map(|files| (files, false));
     }
     let running =
         crate::state::instance_has_running_process(&instance.id, state).await?;
@@ -145,14 +150,7 @@ pub(crate) async fn sync_instance_content_files(
     let mut existing =
         sqlite::content_rows::get_instance_files(&instance.id, &state.pool)
             .await?;
-    let mut bindings = crate::state::content_store::instance_storage(
-        &state.pool,
-        &instance.id,
-    )
-    .await?
-    .into_iter()
-    .map(|binding| (binding.file_id.clone(), binding))
-    .collect::<HashMap<_, _>>();
+    let mut bindings = state.content_store.instance_bindings(instance).await?;
 
     let scanned = filesystem::scan_content_files(
         &state.directories.instances_dir(),
@@ -321,15 +319,12 @@ pub(crate) async fn sync_instance_content_files(
         || !unbound.is_empty()
         || !missing.is_empty()
         || files.iter().any(|file| {
-            existing
-                .iter()
-                .find(|previous| previous.id == file.id)
-                .is_none_or(|previous| {
-                    previous.missing != file.missing
-                        || previous.enabled != file.enabled
-                        || previous.sha1 != file.sha1
-                        || previous.relative_path != file.relative_path
-                })
+            existing_by_id.get(file.id.as_str()).is_none_or(|previous| {
+                previous.missing != file.missing
+                    || previous.enabled != file.enabled
+                    || previous.sha1 != file.sha1
+                    || previous.relative_path != file.relative_path
+            })
         });
     let mut tx = state.pool.begin_with("BEGIN IMMEDIATE").await?;
     for file_id in &unbound {
@@ -366,7 +361,7 @@ pub(crate) async fn sync_instance_content_files(
         super::mark_shared_instance_stale(&instance.id, &state.pool).await?;
         crate::api::instance::queue_game_locale_index();
     }
-    Ok(stored)
+    Ok((stored, changed))
 }
 
 async fn changed_outside_app(
@@ -403,14 +398,7 @@ pub(crate) async fn reconcile_instance_renames(
     let files =
         sqlite::content_rows::get_instance_files(&instance.id, &state.pool)
             .await?;
-    let bindings = crate::state::content_store::instance_storage(
-        &state.pool,
-        &instance.id,
-    )
-    .await?
-    .into_iter()
-    .map(|binding| (binding.file_id.clone(), binding))
-    .collect::<HashMap<_, _>>();
+    let bindings = state.content_store.instance_bindings(instance).await?;
     let mut missing = Vec::new();
 
     for file in &files {
@@ -558,10 +546,7 @@ fn is_content_unchanged(
 pub(super) async fn normalize_legacy_content_files(
     instance: &Instance,
     existing: &[InstanceFile],
-    bindings: &HashMap<
-        String,
-        crate::state::content_store::InstanceFileStorage,
-    >,
+    bindings: &HashMap<String, InstanceFileStorage>,
     scanned: &[filesystem::ScannedContentFile],
     state: &State,
 ) -> crate::Result<bool> {

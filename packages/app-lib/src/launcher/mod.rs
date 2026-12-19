@@ -787,6 +787,7 @@ async fn install_minecraft_inner(
 					instance.id
 				);
 			}
+			state.scans.installation_finished(&instance.id).await;
 			emit_instance(&instance.id, InstancePayloadType::Edited).await?;
 		}
 		if let Some(loading_bar) = &loading_bar {
@@ -1233,6 +1234,14 @@ pub async fn launch_minecraft(
         );
     }
 
+    crate::instance::reconcile(
+        &instance.id,
+        &[crate::instance::Resource::Content],
+        crate::instance::RefreshTrigger::Launch,
+    )
+    .await
+    .context("syncing instance content files")?;
+
     if let Err(error) =
         crate::api::instance::sync_game_options_before_launch(&instance.id)
             .await
@@ -1249,9 +1258,6 @@ pub async fn launch_minecraft(
     )
     .await?;
 
-    crate::state::instances::commands::sync_content_files(&instance.id, state)
-        .await
-        .context("syncing instance content files")?;
     let profile = credentials.maybe_online_profile().await;
     let _instance_content_lock =
         state.instance_locks.lock_content(&instance.id).await;

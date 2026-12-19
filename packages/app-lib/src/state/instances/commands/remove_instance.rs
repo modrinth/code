@@ -104,6 +104,7 @@ pub(crate) async fn remove_instance(
         return Err(error);
     }
 
+    state.scans.forget(instance_id);
     super::super::watcher::unwatch_instance_folder(
         &instance.id,
         &instance.path,

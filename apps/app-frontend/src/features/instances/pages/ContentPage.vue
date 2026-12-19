@@ -1,6 +1,6 @@
 <template>
 	<ReadyTransition :pending="loading">
-		<ContentPageLayout :highlighted-item-id="highlightedItemId">
+		<ContentPageLayout :highlighted-item-id="highlightedItemId" show-refresh-when-empty>
 			<template #modals="{ switchVersion }">
 				<SyncedContentModal ref="syncedContentModal" />
 				<UnknownFileWarningModal

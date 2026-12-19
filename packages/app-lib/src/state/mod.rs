@@ -110,6 +110,7 @@ pub struct State {
     pub api_semaphore: FetchSemaphore,
     pub(crate) installs: Installs,
     pub(crate) instance_locks: InstanceLocks,
+    pub(crate) scans: crate::api::instance::Scans,
     pub(crate) synced_options: SyncedOptions,
 
     pub presence: Presence,
@@ -395,6 +396,7 @@ impl State {
             api_semaphore,
             installs: Installs::new(),
             instance_locks: InstanceLocks::default(),
+            scans: crate::instance::Scans::default(),
             synced_options: SyncedOptions::default(),
             presence,
             analytics,

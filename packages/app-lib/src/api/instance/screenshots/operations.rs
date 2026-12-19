@@ -61,7 +61,7 @@ pub async fn list_screenshots(
             .await?
             .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
 
-    list_source_screenshots(&state, source).await
+    Ok(list_source_screenshots(&state, source).await?.0)
 }
 
 pub async fn list_synced_screenshots() -> crate::Result<Vec<InstanceScreenshot>>
@@ -89,7 +89,9 @@ async fn list_source_screenshot_sets(
 ) -> crate::Result<Vec<InstanceScreenshot>> {
     let mut screenshots =
         stream::iter(sources.into_iter().map(|source| async move {
-            list_source_screenshots(state, source).await
+            list_source_screenshots(state, source)
+                .await
+                .map(|result| result.0)
         }))
         .buffer_unordered(SCREENSHOT_SCAN_CONCURRENCY)
         .try_collect::<Vec<Vec<InstanceScreenshot>>>()
@@ -366,7 +368,7 @@ pub async fn save_edited_screenshot(
 
     let scanned = scan_source_screenshots(&state.directories, &source).await?;
 
-    let current =
+    let (current, _) =
         reconcile_source_screenshots(&state, &source, scanned).await?;
 
     let source_screenshot = current
@@ -467,7 +469,7 @@ pub async fn save_edited_screenshot(
 
     let scanned = scan_source_screenshots(&state.directories, &source).await?;
 
-    let reconciled =
+    let (reconciled, _) =
         reconcile_source_screenshots(&state, &source, scanned).await?;
 
     let mut saved = reconciled

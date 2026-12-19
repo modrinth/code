@@ -17,17 +17,29 @@ pub(crate) async fn scan_content_files(
     instances_dir: &Path,
     instance_path: &str,
 ) -> crate::Result<Vec<ScannedContentFile>> {
+    scan_project_folders(instances_dir, instance_path, ProjectType::iterator())
+        .await
+}
+
+pub(crate) async fn scan_project_folders(
+    instances_dir: &Path,
+    instance_path: &str,
+    types: impl Iterator<Item = ProjectType> + Send + 'static,
+) -> crate::Result<Vec<ScannedContentFile>> {
     let instances_dir = instances_dir.to_owned();
     let instance_path = instance_path.to_owned();
 
-    io::read_batch(move |fs| scan_projects(fs, &instances_dir, &instance_path))
-        .await
+    io::read_batch(move |fs| {
+        scan_projects(fs, &instances_dir, &instance_path, types)
+    })
+    .await
 }
 
 fn scan_projects(
     fs: &io::ReadIo,
     instances_dir: &Path,
     instance_path: &str,
+    types: impl Iterator<Item = ProjectType>,
 ) -> crate::Result<Vec<ScannedContentFile>> {
     crate::state::content_store::validate_instance_path(instance_path)?;
 
@@ -38,24 +50,19 @@ fn scan_projects(
 
     let mut files = Vec::new();
 
-    for project_type in ProjectType::iterator() {
+    for project_type in types {
         let folder = project_type.get_folder();
         let folder_path = instance_dir.join(folder);
-        let has_linked_parent = linked_instance
-            || fs
-                .symlink_metadata(&folder_path)
-                .is_ok_and(|metadata| metadata.file_type().is_symlink());
-
-        if !folder_path.exists() {
+        let Some(folder_metadata) =
+            fs.symlink_metadata_if_exists(&folder_path)?
+        else {
             continue;
-        }
+        };
+        let has_linked_parent =
+            linked_instance || folder_metadata.file_type().is_symlink();
 
         for entry in fs.read_dir(&folder_path)? {
             let path = entry?.path();
-
-            if !path.is_file() {
-                continue;
-            }
 
             let Some(file_name) =
                 path.file_name().and_then(|value| value.to_str())
@@ -68,6 +75,9 @@ fn scan_projects(
             }
 
             let metadata = fs.metadata(&path)?;
+            if !metadata.is_file() {
+                continue;
+            }
             let is_symlink = fs.symlink_metadata(&path)?.is_symlink();
             let size = metadata.len();
             let modified_at_ns = file_modified_at_ns(&metadata)?;
