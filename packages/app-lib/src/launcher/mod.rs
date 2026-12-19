@@ -1225,6 +1225,10 @@ pub async fn launch_minecraft(
         quick_play_version,
     )?;
 
+    if let Err(error) = crate::instance::prepare_launch(&instance.id).await {
+        tracing::warn!(instance_id = instance.id, %error, "Could not prepare shared settings");
+    }
+
     if let Err(error) =
         crate::api::instance::reconcile_synced_packs(&instance.id).await
     {

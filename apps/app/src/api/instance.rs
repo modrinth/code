@@ -1165,13 +1165,22 @@ pub async fn instance_upload_synced_pack(
 pub async fn instance_set_synced_pack_enabled(
     pack_id: &str,
     enabled: bool,
+    instance_id: Option<&str>,
 ) -> Result<()> {
-    Ok(theseus::instance::set_synced_pack_enabled(pack_id, enabled).await?)
+    Ok(theseus::instance::set_synced_pack_enabled(
+        pack_id,
+        enabled,
+        instance_id,
+    )
+    .await?)
 }
 
 #[tauri::command]
-pub async fn instance_remove_synced_pack(pack_id: &str) -> Result<()> {
-    Ok(theseus::instance::remove_synced_pack(pack_id).await?)
+pub async fn instance_remove_synced_pack(
+    pack_id: &str,
+    instance_id: Option<&str>,
+) -> Result<()> {
+    Ok(theseus::instance::remove_synced_pack(pack_id, instance_id).await?)
 }
 
 #[tauri::command]

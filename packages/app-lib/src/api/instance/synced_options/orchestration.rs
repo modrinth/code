@@ -25,8 +25,7 @@ use super::hotbars::{
     empty_hotbar_root, ensure_hotbar, generated_hotbar_path, hotbar_family,
     hotbar_state_exists, increment_hotbar_revision,
     instance_hotbars_differ_from_synced, merge_hotbar_family,
-    read_hotbar_state, reconcile_hotbar, regenerate_hotbars,
-    write_hotbar_state,
+    read_hotbar_state, reconcile_hotbar, write_hotbar_state,
 };
 use super::pending::{self, PendingAction, PendingChange};
 use super::{COMMAND_HISTORY_FILE, HOTBAR_FILE};
@@ -919,15 +918,132 @@ async fn apply_pending_changes(state: &State) -> crate::Result<()> {
     Ok(())
 }
 
+/// Called under the shared settings lock. Only the requesting instance may
+/// materialize shared values. Source checkpoints describe the bytes we read.
+pub(crate) async fn capture_sources(
+    state: &State,
+    requested: &[SyncedOption],
+) -> crate::Result<()> {
+    let global = get_global_options_with_state(state).await?;
+    if !requested.iter().any(|option| global.get(*option)) {
+        return Ok(());
+    }
+    let mut instances = crate::state::list_instances(&state.pool).await?;
+    instances.sort_by(|a, b| a.instance.id.cmp(&b.instance.id));
+    let mut pack_sources = Vec::new();
+    for metadata in &instances {
+        if sync_files_are_protected(metadata) {
+            continue;
+        }
+        for &option in requested {
+            if option == SyncedOption::Screenshots
+                || (option == SyncedOption::MultiplayerServers
+                    && is_linked_server_project(&metadata.link))
+                || !global.get(option)
+                || !instance_option_enabled(metadata, option)
+                || pending::contains(&metadata.instance.id, option, state)
+                    .await?
+            {
+                continue;
+            }
+            let result = match option {
+                SyncedOption::GameOptions => {
+                    super::game_options::import_unsynced_instance_changes(
+                        metadata, state,
+                    )
+                    .await
+                    .map(|_| ())
+                }
+                SyncedOption::ResourcePacks => {
+                    pack_sources.push(metadata);
+                    continue;
+                }
+                SyncedOption::CommandHistory => {
+                    super::command_history::capture_history(metadata, state)
+                        .await
+                }
+                SyncedOption::CreativeHotbars => {
+                    super::hotbars::sync_hotbar(metadata, state, false).await
+                }
+                SyncedOption::MultiplayerServers => {
+                    synced_servers::sync_servers(metadata, state, false).await
+                }
+                SyncedOption::DataPacks | SyncedOption::Screenshots => continue,
+            };
+            if let Err(error) = result {
+                tracing::warn!(instance_id = metadata.instance.id, ?option, %error, "Could not capture shared file");
+            }
+        }
+    }
+    if !pack_sources.is_empty()
+        && let Err(error) =
+            synced_packs::capture_peer_packs(&pack_sources, state).await
+    {
+        tracing::warn!(%error, "Could not capture shared packs");
+    }
+    Ok(())
+}
+
+pub(crate) fn prepare_launch(
+    id: &str,
+) -> impl Future<Output = crate::Result<()>> + Send + '_ {
+    Box::pin(async move {
+        let state = State::get().await?;
+        let _guard = state.synced_options.lock().await;
+        apply_pending_changes(&state).await?;
+        let Some(target) = crate::state::get_instance(id, &state.pool).await?
+        else {
+            return Ok(());
+        };
+        if sync_files_are_protected(&target) {
+            return Ok(());
+        }
+        let global = get_global_options_with_state(&state).await?;
+        let requested = SyncedOption::ALL
+            .into_iter()
+            .filter(|option| {
+                *option != SyncedOption::Screenshots
+                    && global.get(*option)
+                    && instance_option_enabled(&target, *option)
+            })
+            .collect::<Vec<_>>();
+        capture_sources(&state, &requested).await?;
+        for option in requested {
+            if matches!(
+                option,
+                SyncedOption::CreativeHotbars
+                    | SyncedOption::CommandHistory
+                    | SyncedOption::MultiplayerServers
+            ) && let Err(error) =
+                reconcile_option(&target, option, &state).await
+            {
+                tracing::warn!(instance_id=id, ?option, %error, "Could not prepare shared file");
+            }
+        }
+        Ok(())
+    })
+}
+
+pub(crate) async fn recover_pending_options() -> crate::Result<()> {
+    let state = State::get().await?;
+    let _guard = state.synced_options.lock().await;
+    apply_pending_changes(&state).await
+}
+
 pub async fn reconcile_all() -> crate::Result<()> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
     create_synced_directories(&state).await?;
     apply_pending_changes(&state).await?;
+    capture_sources(&state, &SyncedOption::ALL).await?;
     let instances = crate::state::list_instances(&state.pool).await?;
     for metadata in instances {
-        if let Err(error) =
-            reconcile_instance_with_state(&metadata, &state, false).await
+        if let Err(error) = reconcile_instance_with_state(
+            &metadata,
+            &state,
+            ReconcileMode::Rebuild,
+        )
+        .await
         {
             tracing::warn!(
                 "Failed to reconcile synced options for {}: {error}",
@@ -998,7 +1114,8 @@ async fn reconcile_instance_inner(instance_id: &str) -> crate::Result<()> {
     let metadata = crate::state::get_instance(instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    reconcile_instance_with_state(&metadata, &state, false).await
+    reconcile_instance_with_state(&metadata, &state, ReconcileMode::Normal)
+        .await
 }
 
 pub(crate) async fn reconcile_instance_after_pack_update(
@@ -1009,7 +1126,8 @@ pub(crate) async fn reconcile_instance_after_pack_update(
     let metadata = crate::state::get_instance(instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    reconcile_instance_with_state(&metadata, &state, true).await
+    reconcile_instance_with_state(&metadata, &state, ReconcileMode::PackUpdate)
+        .await
 }
 
 pub(crate) async fn prepare_instance_update(
@@ -1053,12 +1171,19 @@ pub(crate) async fn prepare_instance_update(
     Ok(())
 }
 
+#[derive(PartialEq, Eq)]
+enum ReconcileMode {
+    Normal,
+    Rebuild,
+    PackUpdate,
+}
+
 async fn reconcile_instance_with_state(
     metadata: &InstanceMetadata,
     state: &State,
-    allow_protected: bool,
+    mode: ReconcileMode,
 ) -> crate::Result<()> {
-    if !allow_protected && sync_files_are_protected(metadata) {
+    if mode != ReconcileMode::PackUpdate && sync_files_are_protected(metadata) {
         return Ok(());
     }
     let running = instance_is_running(metadata, state).await?;
@@ -1078,7 +1203,9 @@ async fn reconcile_instance_with_state(
             .await
         {
             CapabilityStatus::Supported => {
-                if option == SyncedOption::GameOptions {
+                if option == SyncedOption::GameOptions
+                    && (mode != ReconcileMode::Rebuild || running)
+                {
                     continue;
                 }
                 let result = reconcile_option(metadata, option, state).await;
@@ -1122,7 +1249,8 @@ async fn reconcile_option(
             synced_servers::reconcile_servers(metadata, state).await
         }
         SyncedOption::ResourcePacks | SyncedOption::DataPacks => {
-            synced_packs::reconcile(metadata, option, state).await
+            synced_packs::queue_reconciliation(&metadata.instance.id);
+            Ok(())
         }
         SyncedOption::Screenshots => Ok(()),
     }
@@ -1329,7 +1457,6 @@ pub(super) async fn seed_from_instance(
                 increment_hotbar_revision(&mut sync_state);
             }
             write_hotbar_state(state, &sync_state).await?;
-            regenerate_hotbars(state).await?;
         }
         SyncedOption::MultiplayerServers => {
             synced_servers::seed_servers(metadata, state).await?;
@@ -1360,7 +1487,8 @@ async fn ensure_option(
             synced_servers::ensure_servers(metadata, state).await
         }
         SyncedOption::ResourcePacks | SyncedOption::DataPacks => {
-            synced_packs::reconcile(metadata, option, state).await
+            synced_packs::queue_reconciliation(&metadata.instance.id);
+            Ok(())
         }
         SyncedOption::Screenshots => Ok(()),
     }

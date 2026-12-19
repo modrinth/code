@@ -3,7 +3,7 @@
 use super::InstanceScreenshot;
 use crate::ErrorKind;
 use crate::state::instances::{adapters::sqlite::instance_rows, commands};
-use crate::state::{Instance, InstanceFile, State};
+use crate::state::{Instance, InstanceFile, InstanceInstallStage, State};
 use dashmap::DashMap;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -29,6 +29,7 @@ pub enum RefreshTrigger {
 #[derive(Default)]
 pub(crate) struct Scans {
     deferred: DashMap<String, Vec<Resource>>,
+    packs: SingleFlight<()>,
     pub(super) screenshots: SingleFlight<(Vec<InstanceScreenshot>, bool)>,
     pub(crate) content: SingleFlight<(Vec<InstanceFile>, bool)>,
     pub(crate) worlds: SingleFlight<Vec<crate::worlds::World>>,
@@ -144,6 +145,33 @@ pub async fn reconcile(
             commands::sync_with_changes(&instance, &state).await?;
         if updated {
             changed.push(Resource::Content);
+        }
+        if instance.install_stage == InstanceInstallStage::Installed
+            && matches!(
+                trigger,
+                RefreshTrigger::View
+                    | RefreshTrigger::Manual
+                    | RefreshTrigger::Mutation
+            )
+            && let Some(metadata) =
+                crate::state::get_instance(instance_id, &state.pool).await?
+            && metadata.synced_options.resource_packs
+            && super::get_global_synced_options().await?.resource_packs
+        {
+            state
+                .scans
+                .packs
+                .run(instance_id, "resource_packs", || async {
+                    let _guard = state.synced_options.lock().await;
+                    super::capture_sources(
+                        &state,
+                        &[crate::state::SyncedOption::ResourcePacks],
+                    )
+                    .await?;
+                    super::queue_synced_pack_reconciliation(instance_id);
+                    Ok(())
+                })
+                .await?;
         }
     }
     if resources.contains(&Resource::Screenshots) {

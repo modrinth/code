@@ -14,8 +14,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref, watch } from 'vue'
 
 import SyncedContentModal from '@/components/ui/instance/SyncedContentModal.vue'
-import { useAppEvent } from '@/composables/use-app-event'
-import { instanceKeys } from '@/features/instances/queries'
 import {
 	isSyncedPackTypeAvailable,
 	remove_synced_pack,
@@ -63,10 +61,7 @@ const mutation = useMutation({
 	mutationFn: (operation: () => Promise<void>) => operation(),
 	onError: (error) => handleError(error),
 	onSettled: async () => {
-		await Promise.all([
-			queryClient.invalidateQueries({ queryKey: syncedPackKeys.all }),
-			queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-		])
+		await queryClient.invalidateQueries({ queryKey: syncedPackKeys.all })
 	},
 })
 
@@ -75,11 +70,6 @@ watch([packsQuery.data, packsQuery.isPending], ([items, pending]) => {
 })
 watch(packsQuery.error, (error) => {
 	if (error) handleError(error)
-})
-useAppEvent('instance', (event) => {
-	if (isOpen.value && event.event === 'synced') {
-		void queryClient.invalidateQueries({ queryKey: syncedPackKeys.all })
-	}
 })
 
 async function show(type: SyncedPackType) {

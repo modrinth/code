@@ -27,6 +27,7 @@ mod screenshot_groups;
 mod screenshots;
 mod shared;
 mod synced_options;
+pub(crate) use synced_options::capture_sources;
 pub(crate) mod synced_packs;
 pub(crate) mod synced_servers;
 
@@ -147,8 +148,7 @@ pub use self::synced_options::game_options::{
     sync_before_launch as sync_game_options_before_launch,
 };
 pub(crate) use self::synced_options::game_options::{
-    GameLocaleIndexer, queue_game_locale_index, shared_fullscreen_value,
-    start_game_locale_indexer, sync_all_participating_instances,
+    GameLocaleIndexer, shared_fullscreen_value, start_game_locale_indexer,
     update_shared_fullscreen_from_app,
 };
 pub use self::synced_options::{
@@ -162,9 +162,10 @@ pub use self::synced_options::{
     set_command_history, set_global_option as set_global_synced_option,
 };
 pub(crate) use self::synced_options::{
-    monitor_persisted_processes, prepare_instance_update,
+    monitor_persisted_processes, prepare_instance_update, prepare_launch,
     reconcile_changed_file as reconcile_synced_option_file,
-    reconcile_instance_after_pack_update, remove_generated_instance_files,
+    reconcile_instance_after_pack_update, recover_pending_options,
+    remove_generated_instance_files,
 };
 pub use self::synced_options::{
     reconcile_all as reconcile_all_synced_options,

@@ -16,6 +16,7 @@ pub(super) use self::files::{
     option_can_apply_while_running, read_nbt, read_nbt_file, safe_instance_id,
     sync_files_are_protected,
 };
+pub(crate) use self::orchestration::capture_sources;
 pub(super) use self::orchestration::instance_option_supported;
 pub use self::orchestration::{
     GlobalSyncedOptions, SyncedOptionCapability, SyncedOptionJoinAction,
@@ -26,6 +27,7 @@ pub use self::orchestration::{
     set_global_option, set_instance_option, synced_options_path,
 };
 pub(crate) use self::orchestration::{
-    monitor_persisted_processes, prepare_instance_update,
-    reconcile_instance_after_pack_update, remove_generated_instance_files,
+    monitor_persisted_processes, prepare_instance_update, prepare_launch,
+    reconcile_instance_after_pack_update, recover_pending_options,
+    remove_generated_instance_files,
 };

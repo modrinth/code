@@ -629,9 +629,7 @@ pub async fn complete_success(
         )));
     }
 
-    let record = commit_job(id, transaction).await?;
-    crate::api::instance::queue_game_locale_index();
-    Ok(Some(record))
+    commit_job(id, transaction).await.map(Some)
 }
 
 pub async fn dismiss(id: Uuid, pool: &SqlitePool) -> crate::Result<()> {

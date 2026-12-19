@@ -197,6 +197,10 @@ pub async fn get_recent_worlds(
     display_statuses: EnumSet<DisplayStatus>,
 ) -> Result<Vec<WorldWithInstance>> {
     let state = State::get().await?;
+    {
+        let _guard = state.synced_options.lock().await;
+        crate::instance::synced_servers::capture_server_changes(&state).await?;
+    }
     let instances_dir = state.directories.instances_dir();
 
     let mut instances = crate::state::list_instances(&state.pool).await?;
@@ -254,6 +258,16 @@ pub async fn get_recent_worlds(
 }
 
 pub async fn get_instance_worlds(instance_id: &str) -> Result<Vec<World>> {
+    let state = State::get().await?;
+    if let Some(metadata) =
+        crate::state::get_instance(instance_id, &state.pool).await?
+        && metadata.synced_options.multiplayer_servers
+    {
+        let _guard = state.synced_options.lock().await;
+        crate::instance::synced_servers::capture_server_changes(&state).await?;
+        crate::instance::synced_servers::reconcile_servers(&metadata, &state)
+            .await?;
+    }
     get_all_worlds_in_instance(instance_id, &get_full_path(instance_id).await?)
         .await
 }

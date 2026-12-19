@@ -295,11 +295,15 @@ async fn fingerprint(
     let directory = state.directories.instances_dir();
     let instance_path = metadata.instance.path.clone();
 
-    let mut files = filesystem::scan_content_files(&directory, &instance_path)
-        .await?
-        .into_iter()
-        .map(|file| (file.relative_path, file.hash_cache_key))
-        .collect::<Vec<_>>();
+    let mut files = filesystem::scan_project_folders(
+        &directory,
+        &instance_path,
+        std::iter::once(crate::state::ProjectType::ResourcePack),
+    )
+    .await?
+    .into_iter()
+    .map(|file| (file.relative_path, file.hash_cache_key))
+    .collect::<Vec<_>>();
 
     let options = instance_dir(metadata, state).join("options.txt");
 

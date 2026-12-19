@@ -16,6 +16,11 @@ const COMMAND_HISTORY_LIMIT: usize = 50;
 pub async fn get_command_history() -> crate::Result<String> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
+    super::orchestration::capture_sources(
+        &state,
+        &[SyncedOption::CommandHistory],
+    )
+    .await?;
     let path = command_history_path(&state);
     if !path.exists() {
         return Ok(String::new());
@@ -26,10 +31,14 @@ pub async fn get_command_history() -> crate::Result<String> {
 pub async fn set_command_history(contents: &str) -> crate::Result<String> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
+    super::orchestration::capture_sources(
+        &state,
+        &[SyncedOption::CommandHistory],
+    )
+    .await?;
     create_synced_directories(&state).await?;
     let normalized = normalize_command_history(contents);
     io::write(command_history_path(&state), normalized.as_bytes()).await?;
-    refresh_command_history_links(&state).await?;
     Ok(normalized)
 }
 
@@ -79,12 +88,23 @@ pub(super) async fn reconcile_command_history(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> crate::Result<()> {
-    if !option_effective(metadata, SyncedOption::CommandHistory, state).await? {
+    if option_effective(metadata, SyncedOption::CommandHistory, state).await? {
+        capture_history(metadata, state).await?;
+        ensure_command_history(metadata, state).await?;
+    }
+    Ok(())
+}
+
+pub(super) async fn capture_history(
+    metadata: &InstanceMetadata,
+    state: &State,
+) -> crate::Result<()> {
+    if super::files::instance_is_running(metadata, state).await? {
         return Ok(());
     }
     let local = instance_dir(metadata, state).join(COMMAND_HISTORY_FILE);
-    if !local.exists() {
-        return ensure_command_history(metadata, state).await;
+    if !local.try_exists()? {
+        return Ok(());
     }
     let symlink = tokio::fs::symlink_metadata(&local)
         .await
@@ -98,41 +118,38 @@ pub(super) async fn reconcile_command_history(
     )
     .await?;
 
-    if current_checkpoint
-        .as_ref()
-        .is_some_and(|value| value.status == CheckpointStatus::Pending)
+    if symlink
+        || current_checkpoint
+            .as_ref()
+            .is_none_or(|value| value.status == CheckpointStatus::Pending)
     {
-        return ensure_command_history(metadata, state).await;
+        return Ok(());
     }
-
     let (_, actual) = io::sha1_file(&local).await?;
-
-    let expected = current_checkpoint.map(|value| value.expected_sha1);
-
-    if !symlink && expected.as_deref() != Some(actual.as_str()) {
-        let contents =
-            String::from_utf8_lossy(&io::read(&local).await?).into_owned();
-
+    if current_checkpoint.is_some_and(|c| c.expected_sha1 != actual) {
+        let bytes = io::read(&local).await?;
         io::write(
             command_history_path(state),
-            normalize_command_history(&contents),
+            normalize_command_history(&String::from_utf8_lossy(&bytes)),
         )
         .await?;
-        refresh_command_history_links(state).await?;
-    } else {
-        ensure_command_history(metadata, state).await?;
-    }
-    Ok(())
-}
-
-async fn refresh_command_history_links(state: &State) -> crate::Result<()> {
-    let instances = crate::state::list_instances(&state.pool).await?;
-    for metadata in instances {
-        if option_effective(&metadata, SyncedOption::CommandHistory, state)
-            .await?
-        {
-            ensure_command_history(&metadata, state).await?;
-        }
+        begin_checkpoint(
+            &metadata.instance.id,
+            SyncedOption::CommandHistory,
+            "default",
+            &actual,
+            None,
+            0,
+            state,
+        )
+        .await?;
+        super::files::finish_plain_checkpoint(
+            &metadata.instance.id,
+            SyncedOption::CommandHistory,
+            "default",
+            state,
+        )
+        .await?;
     }
     Ok(())
 }
@@ -183,7 +200,6 @@ pub(super) async fn merge_command_history_from_instance(
     let merged = normalize_command_history(&imported.join("\n"));
     if merged != normalize_command_history(&canonical) {
         io::write(&canonical_path, merged).await?;
-        refresh_command_history_links(state).await?;
     }
     Ok(())
 }

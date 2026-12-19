@@ -224,7 +224,7 @@ impl State {
             }
 
             if let Err(error) =
-                crate::api::instance::reconcile_all_synced_options().await
+                crate::api::instance::recover_pending_options().await
             {
                 tracing::error!(
                     "Failed to reconcile instance synced options during startup: {error}"

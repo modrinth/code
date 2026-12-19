@@ -181,15 +181,6 @@ pub struct SaveGameSettingsResult {
     pub conflicts: Vec<String>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum SyncOutcome {
-    Applied,
-    Migrated,
-    Unchanged,
-    Deferred,
-    WaitingForFile,
-}
-
 pub(super) fn canonical_values_equal(
     left: &CanonicalValue,
     right: &CanonicalValue,

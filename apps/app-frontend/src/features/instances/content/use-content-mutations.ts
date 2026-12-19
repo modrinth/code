@@ -115,7 +115,7 @@ export function useContentMutations({
 				targets.map(async ({ mod, originalFilePath }) => {
 					const option = mod.project_type === 'resourcepack' ? 'resource_packs' : 'data_packs'
 					if (mod.synced_pack && instance.value.synced_options[option]) {
-						await set_synced_pack_enabled(mod.synced_pack.id, enabled)
+						await set_synced_pack_enabled(mod.synced_pack.id, enabled, instanceId)
 						return null
 					}
 					return toggle_disable_project(instanceId, originalFilePath, enabled)
