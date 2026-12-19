@@ -1,3 +1,4 @@
+use crate::install::control::CURRENT_INSTALL;
 use crate::state::{
     InstanceInstallStage, LauncherFeatureVersion, ReleaseChannel,
 };
@@ -80,6 +81,24 @@ pub struct Instance {
     pub last_played: Option<DateTime<Utc>>,
     pub submitted_time_played: u64,
     pub recent_time_played: u64,
+}
+
+impl Instance {
+    pub(crate) fn ensure_content_unlocked(&self) -> crate::Result<()> {
+        if matches!(
+            self.install_stage,
+            InstanceInstallStage::MinecraftInstalling
+                | InstanceInstallStage::PackInstalling
+        ) && !CURRENT_INSTALL
+            .try_with(|control| control.targets(&self.id))
+            .unwrap_or(false)
+        {
+            anyhow::bail!(crate::ErrorKind::InputError(
+                "content cannot be changed while this instance is installing or updating".to_string(),
+            ));
+        }
+        Ok(())
+    }
 }
 
 pub(crate) fn playtime_to_storage(

@@ -63,6 +63,7 @@ async fn resolve(
     }
     validate_relative(path)?;
     if writing {
+        instance.ensure_content_unlocked()?;
         ManagedPaths::load(state, instance_id)
             .await?
             .ensure_writable(path)?;
