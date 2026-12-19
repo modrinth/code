@@ -11,6 +11,12 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
+		date: `2026-12-19T02:36:41+00:00`,
+		product: 'web',
+		body: `## Changed
+- Updated Mastodon link from floss.social to mastodon.social.`,
+	},
+	{
 		date: `2026-12-18T18:39:21+00:00`,
 		product: 'app',
 		version: '0.25.0',
