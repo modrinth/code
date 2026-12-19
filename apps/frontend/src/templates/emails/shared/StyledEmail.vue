@@ -27,7 +27,7 @@ const socialLinks = Object.freeze<readonly SocialLink[]>([
 		src: 'https://cdn.modrinth.com/email/bluesky.png',
 	},
 	{
-		href: 'https://floss.social/@modrinth',
+		href: 'https://mastodon.social/@modrinth',
 		alt: 'Mastodon',
 		src: 'https://cdn.modrinth.com/email/mastodon.png',
 	},
