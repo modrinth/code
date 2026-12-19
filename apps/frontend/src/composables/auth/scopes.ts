@@ -682,6 +682,12 @@ export const scopeAccent = (scope: string) => {
 	return null
 }
 
+export const getEnglishScopeDescription = (scope: string) => {
+	const desc = scopeDefinitions.find((scopeDefinition) => scopeDefinition.id === scope)?.desc
+	if (!desc) return scope
+	return typeof desc === 'string' ? desc : (desc.defaultMessage ?? scope)
+}
+
 export const getScopeValue = (scope: string) => {
 	return Scopes[scope]
 }
