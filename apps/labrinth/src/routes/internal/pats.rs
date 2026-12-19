@@ -439,10 +439,10 @@ pub async fn self_revoke_pat(
     req: HttpRequest,
     pool: Data<PgPool>,
     redis: Data<RedisPool>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<(), ApiError> {
     revoke_bearer_token(&req, &pool, &redis)
         .await
         .auth_context("revoking bearer token")?;
 
-    Ok(HttpResponse::NoContent().finish())
+    Ok(())
 }
