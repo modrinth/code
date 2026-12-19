@@ -1,4 +1,4 @@
-const SERVER_RESUBSCRIBE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
+const SERVER_RESUBSCRIBE_WINDOW_MS = 8 * 7 * 24 * 60 * 60 * 1000
 
 export function isWithinServerResubscribeWindow(
 	cancellationDate: string | number | Date | null | undefined,
