@@ -19,6 +19,7 @@ pub mod search;
 pub mod server_ping;
 pub mod session;
 pub mod statuses;
+pub mod tokens;
 
 pub use super::ApiError;
 use super::SecurityAddon;
@@ -36,6 +37,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .configure(session::config)
             .configure(flows::config)
             .configure(pats::config)
+            .configure(tokens::config)
             .configure(oauth_clients::config)
             .service(
                 web::scope("/analytics-event")
@@ -104,6 +106,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 		pats::create_pat,
 		pats::edit_pat,
 		pats::delete_pat,
+		tokens::revoke_self,
 
         moderation::get_project_auto_approve,
 		moderation::project_flag::module::list_modules,
@@ -178,6 +181,8 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 		admin::user_payout_restriction::set_payout_restriction,
 		admin::user_payout_restriction::delete_payout_restriction,
 		admin::user_sessions::revoke_user_sessions,
+		admin::pats::lookup_pat,
+		admin::pats::revoke_pat,
 		campaign::tiltify_webhook,
 		campaign::pride_26,
 		search::tasks,
