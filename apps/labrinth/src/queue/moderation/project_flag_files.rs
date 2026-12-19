@@ -1,6 +1,8 @@
 use std::collections::{BTreeMap, HashMap};
+use std::future::Future;
 use std::io::{Cursor, Read};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, ensure};
 use futures::future::BoxFuture;
@@ -71,10 +73,83 @@ pub(crate) struct ProjectScanFile {
     pub size: i64,
 }
 
-/// Reports a file about to be downloaded and scanned.
-pub(crate) type FileScanProgress = dyn Fn(&ProjectScanFile, usize, usize) -> BoxFuture<'static, Result<()>>
+/// Reports which project file or archive entry is currently being processed.
+pub(crate) struct FileScanProgressEvent<'a> {
+    pub file_index: usize,
+    pub file_total: usize,
+    pub path: &'a str,
+    pub detail: &'a str,
+}
+
+pub(crate) type FileScanProgress = dyn for<'a> Fn(FileScanProgressEvent<'a>) -> BoxFuture<'static, Result<()>>
     + Send
     + Sync;
+
+type ScanProgressState = Arc<Mutex<(String, String)>>;
+
+const PROGRESS_INTERVAL: Duration = Duration::from_secs(30);
+
+fn progress_state(path: &str, detail: &str) -> ScanProgressState {
+    Arc::new(Mutex::new((path.to_owned(), detail.to_owned())))
+}
+
+async fn report_file_progress(
+    progress: Option<&FileScanProgress>,
+    file_index: usize,
+    file_total: usize,
+    path: &str,
+    detail: &str,
+) -> Result<()> {
+    if let Some(progress) = progress {
+        progress(FileScanProgressEvent {
+            file_index,
+            file_total,
+            path,
+            detail,
+        })
+        .await?;
+    }
+    Ok(())
+}
+
+async fn with_file_progress<T, F>(
+    progress: Option<&FileScanProgress>,
+    file_index: usize,
+    file_total: usize,
+    state: ScanProgressState,
+    future: F,
+) -> Result<T>
+where
+    F: Future<Output = Result<T>>,
+{
+    let snapshot = |state: &ScanProgressState| {
+        let state = state.lock().unwrap_or_else(|error| error.into_inner());
+        (state.0.clone(), state.1.clone())
+    };
+    let (path, detail) = snapshot(&state);
+    report_file_progress(progress, file_index, file_total, &path, &detail)
+        .await?;
+    tokio::pin!(future);
+    let mut ticker = tokio::time::interval(PROGRESS_INTERVAL);
+    ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    ticker.tick().await;
+    loop {
+        tokio::select! {
+            result = &mut future => return result,
+            _ = ticker.tick() => {
+                let (path, detail) = snapshot(&state);
+                report_file_progress(
+                    progress,
+                    file_index,
+                    file_total,
+                    &path,
+                    &detail,
+                )
+                .await?;
+            }
+        }
+    }
+}
 
 pub(super) async fn load_project_files(
     project_ids: &[DBProjectId],
@@ -130,10 +205,19 @@ pub(super) async fn scan_project_files(
     let mut archives = BTreeMap::new();
     let mut budget = Budget::default();
     let patterns = Arc::new(patterns.clone());
+    let downloads = Arc::clone(downloads);
     for (index, file) in files.iter().enumerate() {
-        if let Some(progress) = progress {
-            progress(file, index + 1, files.len()).await?;
-        }
+        let file_index = index + 1;
+        let file_total = files.len();
+        let path = format!("{}/{}", file.version_id.0, file.filename);
+        report_file_progress(
+            progress,
+            file_index,
+            file_total,
+            &path,
+            "checking artifact",
+        )
+        .await?;
         (file.size >= 0 && file.size as u64 <= config.max_artifact_bytes)
             .then_some(())
             .ok_or_else(|| {
@@ -164,16 +248,38 @@ pub(super) async fn scan_project_files(
                 && key.split('/').all(|part| !matches!(part, "" | "." | "..")),
             "invalid project file storage key"
         );
-        let permit = Arc::clone(downloads)
-            .acquire_owned()
-            .await
-            .context("acquiring project file download permit")?;
-        let data = file_host
-            .read_file(&key, FileHostPublicity::Public)
-            .await
-            .with_context(|| {
-            format!("reading project file {} from storage", file.file_id.0)
-        })?;
+        let download_sem = Arc::clone(&downloads);
+        let permit = with_file_progress(
+            progress,
+            file_index,
+            file_total,
+            progress_state(&path, "waiting for download permit"),
+            async move {
+                download_sem
+                    .acquire_owned()
+                    .await
+                    .context("acquiring project file download permit")
+            },
+        )
+        .await?;
+        let data = with_file_progress(
+            progress,
+            file_index,
+            file_total,
+            progress_state(&path, "downloading artifact"),
+            async {
+                file_host
+                    .read_file(&key, FileHostPublicity::Public)
+                    .await
+                    .with_context(|| {
+                        format!(
+                            "reading project file {} from storage",
+                            file.file_id.0
+                        )
+                    })
+            },
+        )
+        .await?;
 
         (data.len() as u64 <= config.max_artifact_bytes)
             .then_some(())
@@ -186,30 +292,41 @@ pub(super) async fn scan_project_files(
                 )
             })?;
         budget.consume(data.len() as u64, config)?;
-        let path = format!("{}/{}", file.version_id.0, file.filename);
         let archive = is_archive(&data, &path);
         let archive_prefix = format!("{path}!/");
         let patterns = Arc::clone(&patterns);
         let config = config.clone();
+        let scan_state = progress_state(&path, "scanning artifact");
+        let blocking_scan_state = Arc::clone(&scan_state);
         let (artifact_leaves, artifact_hashes, next_budget) =
-            tokio::task::spawn_blocking(move || {
-                let _permit = permit;
-                let mut leaves = Vec::new();
-                let mut hashes = Vec::new();
-                scan_contents(
-                    &data,
-                    &path,
-                    0,
-                    &patterns,
-                    &mut budget,
-                    &mut leaves,
-                    &mut hashes,
-                    &config,
-                )?;
-                anyhow::Ok((leaves, hashes, budget))
-            })
-            .await
-            .context("joining project file content scan")??;
+            with_file_progress(
+                progress,
+                file_index,
+                file_total,
+                scan_state,
+                async move {
+                    tokio::task::spawn_blocking(move || {
+                        let _permit = permit;
+                        let mut leaves = Vec::new();
+                        let mut hashes = Vec::new();
+                        scan_contents(
+                            &data,
+                            &path,
+                            0,
+                            &patterns,
+                            &mut budget,
+                            &mut leaves,
+                            &mut hashes,
+                            &config,
+                            Some(&blocking_scan_state),
+                        )?;
+                        anyhow::Ok((leaves, hashes, budget))
+                    })
+                    .await
+                    .context("joining project file content scan")?
+                },
+            )
+            .await?;
         budget = next_budget;
         if archive {
             archives.insert(
@@ -374,6 +491,21 @@ fn is_text_prefix(data: &[u8]) -> bool {
     })
 }
 
+fn set_scan_progress(
+    progress: Option<&ScanProgressState>,
+    path: &str,
+    detail: &str,
+) {
+    if let Some(progress) = progress {
+        let mut progress =
+            progress.lock().unwrap_or_else(|error| error.into_inner());
+        progress.0.clear();
+        progress.0.push_str(path);
+        progress.1.clear();
+        progress.1.push_str(detail);
+    }
+}
+
 fn scan_contents(
     data: &[u8],
     path: &str,
@@ -383,9 +515,20 @@ fn scan_contents(
     leaves: &mut Vec<ScannedLeaf>,
     hashes: &mut Vec<HashedLeaf>,
     config: &ArchiveScan,
+    progress: Option<&ScanProgressState>,
 ) -> Result<()> {
+    let is_zip = is_archive(data, path);
+    set_scan_progress(
+        progress,
+        path,
+        if is_zip {
+            "scanning archive"
+        } else {
+            "scanning artifact"
+        },
+    );
     hashes.push((path.to_owned(), Sha512::digest(data).into()));
-    if is_archive(data, path) {
+    if is_zip {
         (depth < config.max_depth)
             .then_some(())
             .ok_or_else(|| {
@@ -413,6 +556,7 @@ fn scan_contents(
             if entry.is_dir() {
                 continue;
             }
+            set_scan_progress(progress, &entry_path, "scanning archive entry");
             let mut contents = Vec::new();
             let mut prefix = [0; PREFIX_BYTES];
             while contents.len() < PREFIX_BYTES {
@@ -483,9 +627,11 @@ fn scan_contents(
                 leaves,
                 hashes,
                 config,
+                progress,
             )?;
         }
     } else if is_text_prefix(&data[..data.len().min(PREFIX_BYTES)]) {
+        set_scan_progress(progress, path, "scanning text file");
         (data.len() as u64 <= config.max_text_bytes)
             .then_some(())
             .ok_or_else(|| anyhow!("text size budget exceeded at {path}"))

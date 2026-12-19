@@ -7,7 +7,7 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
-use futures::{StreamExt, TryStreamExt, stream};
+use futures::{StreamExt, TryStreamExt, future::BoxFuture, stream};
 use regex::Regex;
 use rhai::packages::Package;
 use rhai_chrono::ChronoPackage;
@@ -16,7 +16,9 @@ use xredis::RedisPool;
 
 pub use super::project_flag_attribution::FlagAttributionGroup;
 use super::project_flag_attribution::load_attributions;
-pub(crate) use super::project_flag_files::{FileScanProgress, ProjectScanFile};
+pub(crate) use super::project_flag_files::{
+    FileScanProgress, FileScanProgressEvent, ProjectScanFile,
+};
 use super::project_flag_files::{
     load_project_files, match_copyright_archives, scan_project_files,
 };
@@ -62,6 +64,34 @@ const USER_MODERATION_CONCURRENCY: usize = 8;
 enum ContextSource {
     Cached,
     Authoritative,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct ContextLoadProgressEvent {
+    pub detail: String,
+    pub project_id: Option<DBProjectId>,
+    pub file: Option<String>,
+}
+
+pub(crate) type ContextLoadProgress = dyn Fn(ContextLoadProgressEvent) -> BoxFuture<'static, Result<()>>
+    + Send
+    + Sync;
+
+async fn report_context_progress(
+    progress: Option<&ContextLoadProgress>,
+    detail: impl Into<String>,
+    project_id: Option<DBProjectId>,
+    file: Option<String>,
+) -> Result<()> {
+    if let Some(progress) = progress {
+        progress(ContextLoadProgressEvent {
+            detail: detail.into(),
+            project_id,
+            file,
+        })
+        .await?;
+    }
+    Ok(())
 }
 
 pub(crate) fn sort_versions_newest_first(versions: &mut [Version]) {
@@ -624,18 +654,21 @@ impl ProjectFlagEngine {
         project_ids: &[DBProjectId],
     ) -> Result<HashMap<DBProjectId, FlagContext>> {
         let rules = DBProjectFlagRule::all(&self.ro_pool).await?;
-        self.load_contexts_for_rules(project_ids, &rules).await
+        self.load_contexts_for_rules(project_ids, &rules, None)
+            .await
     }
 
     pub(crate) async fn load_contexts_for_rules(
         &self,
         project_ids: &[DBProjectId],
         rules: &[DBProjectFlagRule],
+        progress: Option<&ContextLoadProgress>,
     ) -> Result<HashMap<DBProjectId, FlagContext>> {
         self.load_contexts_from_source(
             project_ids,
             rules,
             ContextSource::Cached,
+            progress,
         )
         .await
     }
@@ -645,10 +678,13 @@ impl ProjectFlagEngine {
         project_ids: &[DBProjectId],
         rules: &[DBProjectFlagRule],
         source: ContextSource,
+        progress: Option<&ContextLoadProgress>,
     ) -> Result<HashMap<DBProjectId, FlagContext>> {
         if project_ids.is_empty() {
             return Ok(HashMap::new());
         }
+        report_context_progress(progress, "loading project rows", None, None)
+            .await?;
         let projects = match source {
             ContextSource::Cached => {
                 DBProject::get_many_ids(
@@ -669,6 +705,8 @@ impl ProjectFlagEngine {
             }
         }
         .context("fetching projects for flag evaluation")?;
+        report_context_progress(progress, "loading version ids", None, None)
+            .await?;
         let ids = project_ids.iter().map(|id| id.0).collect::<Vec<_>>();
         let version_ids = sqlx::query_scalar!(
             r#"SELECT id FROM versions WHERE mod_id = ANY($1) ORDER BY date_published DESC, id DESC"#,
@@ -676,6 +714,13 @@ impl ProjectFlagEngine {
         ).fetch_all(&*self.ro_pool).await
             .context("fetching version IDs for flag evaluation")?
             .into_iter().map(DBVersionId).collect::<Vec<_>>();
+        report_context_progress(
+            progress,
+            format!("loading {} versions", version_ids.len()),
+            None,
+            None,
+        )
+        .await?;
         let mut versions = HashMap::<_, Vec<Version>>::new();
         let loaded_versions = match source {
             ContextSource::Cached => {
@@ -701,6 +746,13 @@ impl ProjectFlagEngine {
         for versions in versions.values_mut() {
             sort_versions_newest_first(versions);
         }
+        report_context_progress(
+            progress,
+            "loading project disclosures",
+            None,
+            None,
+        )
+        .await?;
         let mut disclosures = HashMap::<_, Vec<ProjectDisclosureData>>::new();
         for disclosure in DBProjectDisclosure::get_many_for_projects(
             project_ids,
@@ -715,8 +767,22 @@ impl ProjectFlagEngine {
                 .or_default()
                 .push(ProjectDisclosureData::from_db(disclosure, true, true));
         }
+        report_context_progress(
+            progress,
+            "loading project attributions",
+            None,
+            None,
+        )
+        .await?;
         let mut attributions =
             load_attributions(project_ids, &self.ro_pool).await?;
+        report_context_progress(
+            progress,
+            format!("loading {} moderation threads", projects.len()),
+            None,
+            None,
+        )
+        .await?;
         let thread_ids = projects
             .iter()
             .map(|project| project.thread_id)
@@ -733,6 +799,13 @@ impl ProjectFlagEngine {
             .collect::<Vec<_>>();
         organization_ids.sort_unstable_by_key(|id| id.0);
         organization_ids.dedup();
+        report_context_progress(
+            progress,
+            format!("loading {} organizations", organization_ids.len()),
+            None,
+            None,
+        )
+        .await?;
         let organizations = DBOrganization::get_many_ids(
             &organization_ids,
             &*self.ro_pool,
@@ -750,6 +823,13 @@ impl ProjectFlagEngine {
             .collect::<Vec<_>>();
         team_ids.sort_unstable_by_key(|id| id.0);
         team_ids.dedup();
+        report_context_progress(
+            progress,
+            format!("loading members of {} teams", team_ids.len()),
+            None,
+            None,
+        )
+        .await?;
         let members = DBTeamMember::get_from_team_full_many(
             &team_ids,
             &*self.ro_pool,
@@ -761,6 +841,13 @@ impl ProjectFlagEngine {
             members.iter().map(|m| m.user_id).collect::<Vec<_>>();
         user_ids.sort_unstable_by_key(|id| id.0);
         user_ids.dedup();
+        report_context_progress(
+            progress,
+            format!("loading {} users", user_ids.len()),
+            None,
+            None,
+        )
+        .await?;
         let users =
             DBUser::get_many_ids(&user_ids, &*self.ro_pool, &self.redis)
                 .await
@@ -777,6 +864,13 @@ impl ProjectFlagEngine {
                 })
                 .collect::<HashMap<_, _>>();
         let ghost = DBUserId::from(DELETED_USER);
+        report_context_progress(
+            progress,
+            format!("loading moderation history for {} users", user_ids.len()),
+            None,
+            None,
+        )
+        .await?;
         let user_moderation =
             stream::iter(
                 user_ids.iter().copied().filter(|&user_id| user_id != ghost),
@@ -814,6 +908,13 @@ impl ProjectFlagEngine {
             .collect::<Vec<_>>();
         owner_ids.sort_unstable();
         owner_ids.dedup();
+        report_context_progress(
+            progress,
+            "loading owner project ids",
+            None,
+            None,
+        )
+        .await?;
         let ownership = sqlx::query!(
             r#"
             SELECT tm.user_id, m.id
@@ -835,6 +936,13 @@ impl ProjectFlagEngine {
             .collect::<Vec<_>>();
         owned_project_ids.sort_unstable_by_key(|id| id.0);
         owned_project_ids.dedup();
+        report_context_progress(
+            progress,
+            format!("loading {} owner projects", owned_project_ids.len()),
+            None,
+            None,
+        )
+        .await?;
         let owned_projects = DBProject::get_many_ids(
             &owned_project_ids,
             &*self.ro_pool,
@@ -856,6 +964,13 @@ impl ProjectFlagEngine {
             .collect::<Vec<_>>();
         owned_thread_ids.sort_unstable_by_key(|id| id.0);
         owned_thread_ids.dedup();
+        report_context_progress(
+            progress,
+            format!("loading {} owner project threads", owned_thread_ids.len()),
+            None,
+            None,
+        )
+        .await?;
         let project_threads =
             DBThread::get_many(&owned_thread_ids, &*self.ro_pool)
                 .await
@@ -915,6 +1030,13 @@ impl ProjectFlagEngine {
                 .or_default()
                 .push(TeamMember::from_model(member, user, true).into());
         }
+        report_context_progress(
+            progress,
+            "building project contexts",
+            None,
+            None,
+        )
+        .await?;
         let mut contexts = HashMap::new();
         for project in projects {
             let id = project.inner.id;
@@ -1026,7 +1148,14 @@ impl ProjectFlagEngine {
         }
 
         for (id, context) in &mut contexts {
-            self.load_ai(context, *id, rules).await?;
+            report_context_progress(
+                progress,
+                "loading project AI context",
+                Some(*id),
+                None,
+            )
+            .await?;
+            self.load_ai(context, *id, rules, progress).await?;
         }
         Ok(contexts)
     }
@@ -1089,11 +1218,13 @@ impl ProjectFlagEngine {
         &self,
         project_ids: &[DBProjectId],
         rules: &[DBProjectFlagRule],
+        progress: Option<&ContextLoadProgress>,
     ) -> Result<HashMap<DBProjectId, FlagContext>> {
         self.load_contexts_from_source(
             project_ids,
             rules,
             ContextSource::Authoritative,
+            progress,
         )
         .await
     }
@@ -1162,6 +1293,7 @@ impl ProjectFlagEngine {
         context: &mut FlagContext,
         id: DBProjectId,
         rules: &[DBProjectFlagRule],
+        progress: Option<&ContextLoadProgress>,
     ) -> Result<()> {
         use crate::workflow::project_flag::{
             image_scan::{
@@ -1173,10 +1305,24 @@ impl ProjectFlagEngine {
         };
         context.ai = FlagAiContext::default();
         context.images = FlagImages::default();
+        report_context_progress(
+            progress,
+            "loading project images",
+            Some(id),
+            None,
+        )
+        .await?;
         for image in project_images(&self.ro_pool, id.into())
             .await
             .map_err(|e| anyhow!("{e:#}"))?
         {
+            report_context_progress(
+                progress,
+                "loading image scan cache",
+                Some(id),
+                Some(image.url.to_string()),
+            )
+            .await?;
             let mut ai = FlagImageAi::default();
             for (kind, version, target) in [
                 (
@@ -1254,6 +1400,13 @@ impl ProjectFlagEngine {
             }
         }
         for rule in rules {
+            report_context_progress(
+                progress,
+                format!("loading decision answers for rule {}", rule.name),
+                Some(id),
+                None,
+            )
+            .await?;
             context.ai.decisions_by_rule.insert(
                 crate::models::ids::ProjectFlagRuleId::from(rule.id)
                     .to_string(),
@@ -1292,6 +1445,18 @@ impl ProjectFlagEngine {
         )
         .await?;
         context.archives = scan.archives;
+        if let (Some(progress), Some((index, file))) =
+            (progress, files.iter().enumerate().last())
+        {
+            let path = format!("{}/{}", file.version_id.0, file.filename);
+            progress(FileScanProgressEvent {
+                file_index: index + 1,
+                file_total: files.len(),
+                path: &path,
+                detail: "matching copyright archives",
+            })
+            .await?;
+        }
         context.copyright_matches =
             match_copyright_archives(&scan.hashed_files, &self.ro_pool).await?;
         context.scanned_files = scan.scanned_files;
@@ -1391,7 +1556,7 @@ impl ProjectFlagEngine {
             Duration::from_millis(ENV.PROJECT_FLAG_RULE_TIMEOUT),
             async {
                 let mut context = self
-                    .load_contexts_for_rules(&[project_id], &[])
+                    .load_contexts_for_rules(&[project_id], &[], None)
                     .await?
                     .remove(&project_id)
                     .ok_or_else(|| anyhow!("project not found"))?;
