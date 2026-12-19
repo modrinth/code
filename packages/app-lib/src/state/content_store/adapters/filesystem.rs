@@ -20,38 +20,25 @@ pub(in crate::state::content_store) async fn move_instance_file(
     source: &Path,
     target: &Path,
 ) -> crate::Result<()> {
-    let (source, target) = (source.to_owned(), target.to_owned());
-
-    io::write_batch(move |fs| {
-        if fs.symlink_metadata(&source)?.is_dir() {
+    let parent = destination_parent(target)?;
+    io::commit(|fs| -> crate::Result<()> {
+        if fs.symlink_metadata(source)?.is_dir() {
             bail!(ErrorKind::ContentStoreError(
                 "refusing to move a directory as content".into()
             ));
         }
 
-        let parent = destination_parent(&target)?;
-
         fs.create_dir_all(parent)?;
-
-        if fs.symlink_metadata_if_exists(&target)?.is_some() {
-            bail!(ErrorKind::ContentStoreError(
-                "content destination already exists".into()
-            ));
-        }
-
-        fs.rename(&source, &target)?;
-
-        if let Some(source_parent) = source.parent()
-            && source_parent != parent
-        {
-            fs.sync_directory(source_parent)?;
-        }
-
-        fs.sync_directory(parent)?;
-
+        fs.rename_noreplace(source, target)?;
         Ok(())
     })
-    .await
+    .await?;
+    if let Some(source_parent) = source.parent()
+        && source_parent != parent
+    {
+        io::sync_directory(source_parent).await?;
+    }
+    io::sync_directory(parent).await
 }
 
 #[cfg(windows)]
@@ -63,10 +50,8 @@ pub(crate) fn link_unavailable(error: &Error) -> bool {
 }
 
 pub(crate) async fn remove_instance_file(path: &Path) -> crate::Result<()> {
-    let path = path.to_owned();
-
-    io::write_batch(move |fs| {
-        let metadata = fs.symlink_metadata(&path)?;
+    io::commit(|fs| -> crate::Result<()> {
+        let metadata = fs.symlink_metadata(path)?;
 
         if metadata.is_dir() {
             bail!(ErrorKind::ContentStoreError(
@@ -83,7 +68,7 @@ pub(crate) async fn remove_instance_file(path: &Path) -> crate::Result<()> {
 
             let file = std::fs::OpenOptions::new()
                 .access_mode(FILE_READ_ATTRIBUTES.0 | FILE_WRITE_ATTRIBUTES.0)
-                .open(&path)?;
+                .open(path)?;
 
             let original = file.metadata()?.permissions();
             let mut writable = original.clone();
@@ -91,24 +76,24 @@ pub(crate) async fn remove_instance_file(path: &Path) -> crate::Result<()> {
             writable.set_readonly(false);
             file.set_permissions(writable)?;
 
-            let removed = fs.remove_file(&path);
+            let removed = fs.remove_file(path);
             file.set_permissions(original)?;
 
             removed?;
         } else {
-            fs.remove_file(&path)?;
+            fs.remove_file(path)?;
         }
 
         #[cfg(not(windows))]
-        fs.remove_file(&path)?;
-
-        if let Some(parent) = path.parent() {
-            fs.sync_directory(parent)?;
-        }
+        fs.remove_file(path)?;
 
         Ok(())
     })
-    .await
+    .await?;
+    if let Some(parent) = path.parent() {
+        io::sync_directory(parent).await?;
+    }
+    Ok(())
 }
 
 pub(crate) async fn validate_parent_directories(
@@ -214,24 +199,25 @@ pub(crate) async fn create_instance_file(
     source: &Path,
     target: &Path,
 ) -> crate::Result<FileStorageKind> {
-    let source = source.to_owned();
-    let destination = target.to_owned();
-
-    let temporary = io::write_batch(move |fs| -> crate::Result<_> {
-        let parent = destination_parent(&destination)?;
-
-        if fs.symlink_metadata_if_exists(&destination)?.is_some() {
+    let parent = destination_parent(target)?;
+    io::commit(|fs| -> crate::Result<_> {
+        if fs.symlink_metadata_if_exists(target)?.is_some() {
             bail!(ErrorKind::ContentStoreError(
                 "content destination already exists".into()
             ));
         }
-
-        Ok(fs.temporary_copy(&source, parent)?)
+        fs.create_dir_all(parent)?;
+        Ok(())
     })
     .await?;
 
+    let source = source.to_owned();
+    let directory = parent.to_owned();
+    let temporary =
+        io::write_batch(move |fs| fs.temporary_copy(&source, &directory))
+            .await?;
     io::persist(temporary, target, true).await?;
-    io::sync_directory(destination_parent(target)?).await?;
+    io::sync_directory(parent).await?;
 
     Ok(FileStorageKind::Copy)
 }
@@ -262,13 +248,10 @@ pub(in crate::state::content_store) async fn quarantine_file(
 ) -> crate::Result<()> {
     let quarantine = root.join("quarantine");
     let target = quarantine.join(format!("{sha512}-{}", uuid::Uuid::new_v4()));
-    let path = path.to_owned();
-
-    io::write_batch(move |fs| {
-        if fs.symlink_metadata_if_exists(&path)?.is_some() {
+    io::commit(|fs| {
+        if fs.symlink_metadata_if_exists(path)?.is_some() {
             fs.create_dir_all(&quarantine)?;
-
-            fs.rename(&path, &target)?;
+            fs.rename_noreplace(path, &target)?;
         }
 
         Ok(())
@@ -298,49 +281,64 @@ pub(crate) async fn remove_abandoned_staging(
     .await
 }
 
+pub(super) async fn mark_readonly(
+    path: &Path,
+    metadata: Metadata,
+) -> crate::Result<i64> {
+    if metadata.permissions().readonly() {
+        return Ok(crate::state::file_modified_at_ns(&metadata)? as i64);
+    }
+    io::commit(|_| mark_readonly_sync(path, metadata)).await
+}
+
+fn mark_readonly_sync(path: &Path, metadata: Metadata) -> crate::Result<i64> {
+    let mut permissions = metadata.permissions();
+    if !permissions.readonly() {
+        permissions.set_readonly(true);
+        set_permissions(path, permissions)?;
+    }
+    Ok(crate::state::file_modified_at_ns(&metadata)? as i64)
+}
+
 pub(in crate::state::content_store) async fn publish_staged_file(
     root: &Path,
     destination: &Path,
     temporary: TempPath,
     hash: &str,
 ) -> crate::Result<i64> {
+    let parent = destination_parent(destination)?;
     let hash = hash.to_owned();
-    let root = root.to_owned();
-    let destination = destination.to_owned();
-
-    io::write_batch(move |fs| {
-        let parent = destination.parent().ok_or_else(|| {
-            ErrorKind::ContentStoreError("invalid store path".into())
-        })?;
-
-        check_parents(fs, &root, &destination)?;
-
-        fs.create_dir_all(parent)?;
-        check_parents(fs, &root, &destination)?;
-
-        if let Some(metadata) = fs.symlink_metadata_if_exists(&destination)? {
-            if !metadata.is_file()
-                || io::copy_sha512(fs.open(&destination)?, sink(), |_| {})?.sha512 != hash
-            {
-                bail!(ErrorKind::ContentStoreError(format!(
-                    "content object {hash} needs repair before it can be replaced"
-                )));
-            }
-        } else {
-            fs.persist(temporary, &destination, true)?;
+    let directory = root.to_owned();
+    let path = destination.to_owned();
+    let existing = io::read_batch(move |fs| -> crate::Result<_> {
+        check_parents(fs, &directory, &path)?;
+        let Some(metadata) = fs.symlink_metadata_if_exists(&path)? else {
+            return Ok(None);
+        };
+        if !metadata.is_file()
+            || io::copy_sha512(fs.open(&path)?, sink(), |_| {})?.sha512 != hash
+        {
+            bail!(ErrorKind::ContentStoreError(format!(
+                "content object {hash} needs repair before it can be replaced"
+            )));
         }
-
-        let metadata = fs.metadata(&destination)?;
-        let mut permissions = metadata.permissions();
-        permissions.set_readonly(true);
-
-        set_permissions(&destination, permissions)?;
-
-        fs.sync_directory(parent)?;
-
-        Ok(crate::state::file_modified_at_ns(&metadata)? as i64)
+        Ok(Some(metadata))
     })
-    .await
+    .await?;
+    if let Some(metadata) = existing {
+        return mark_readonly(destination, metadata).await;
+    }
+
+    let modified = io::commit(|fs| -> crate::Result<_> {
+        check_parents(fs, root, destination)?;
+        fs.create_dir_all(parent)?;
+        check_parents(fs, root, destination)?;
+        fs.persist(temporary, destination, true)?;
+        mark_readonly_sync(destination, fs.metadata(destination)?)
+    })
+    .await?;
+    io::sync_directory(parent).await?;
+    Ok(modified)
 }
 
 pub(in crate::state::content_store) async fn quarantined_files(
