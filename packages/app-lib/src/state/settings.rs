@@ -500,17 +500,17 @@ impl Theme {
 }
 
 /// Minecraft memory settings
-#[derive(Serialize, Deserialize, Debug, Clone, Copy)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MemorySettings {
     pub maximum: u32,
 }
 
 /// Game window size
-#[derive(Serialize, Deserialize, Debug, Clone, Copy)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WindowSize(pub u16, pub u16);
 
 /// Game initialization hooks
-#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
 #[serde_with::serde_as]
 pub struct Hooks {
     #[serde_as(as = "serde_with::NoneAsEmptyString")]

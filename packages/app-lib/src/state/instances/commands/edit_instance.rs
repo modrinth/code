@@ -128,7 +128,7 @@ pub(crate) async fn edit_instance(
         || patch.icon_config.is_some()
         || patch.update_channel.is_some()
         || patch.install_stage.is_some();
-    let _content = if modifies_install {
+    let _content = if modifies_install || patch.launch_overrides.is_some() {
         Some(state.instance_locks.lock_content(instance_id).await)
     } else {
         None
