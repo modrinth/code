@@ -122,21 +122,24 @@ import {
 	Avatar,
 	Button,
 	ConfirmModal,
+	formatRelativeTime as formatRelativeTimeWith,
 	injectModrinthClient,
 	injectNotificationManager,
 	Input,
-	useFormatDateTime,
-	useRelativeTime,
 } from '@modrinth/ui'
 import { useMutation } from '@tanstack/vue-query'
 
-import { decodeScopes, getScopeValue, scopeAccent, useScopes } from '~/composables/auth/scopes.ts'
+import { decodeScopes, getEnglishScopeDescription, scopeAccent } from '~/composables/auth/scopes.ts'
 
 const client = injectModrinthClient()
 const { addNotification } = injectNotificationManager()
-const { scopesToDefinitions } = useScopes()
-const formatRelativeTime = useRelativeTime()
-const formatDateTime = useFormatDateTime({ timeStyle: 'short', dateStyle: 'long' })
+const relativeTimeFormatter = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' })
+const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
+	timeStyle: 'short',
+	dateStyle: 'long',
+})
+const formatRelativeTime = (value: string) => formatRelativeTimeWith(value, relativeTimeFormatter)
+const formatDateTime = (value: string) => dateTimeFormatter.format(new Date(value))
 
 const token = ref('')
 const result = ref<Labrinth.Pats.Internal.PatLookup | null>(null)
@@ -211,7 +214,7 @@ const scopes = computed(() => {
 	if (!result.value) return []
 	return decodeScopes(BigInt(result.value.pat.scopes)).map((scope) => ({
 		id: scope,
-		text: scopesToDefinitions(getScopeValue(scope))[0],
+		text: getEnglishScopeDescription(scope),
 		accent: scopeAccent(scope),
 	}))
 })
