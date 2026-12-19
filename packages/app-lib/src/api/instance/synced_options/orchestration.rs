@@ -351,8 +351,11 @@ pub async fn set_global_option(
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
     pending::cancel(option, None, &state).await?;
-    set_global_option_with_state(option, enabled, base_instance_id, &state)
-        .await
+    let result =
+        set_global_option_with_state(option, enabled, base_instance_id, &state)
+            .await;
+    state.file_watcher.settings_changed();
+    result
 }
 
 async fn set_global_option_with_state(
@@ -759,6 +762,7 @@ pub async fn set_instance_option(
         detach_option(&metadata, option, &state).await?;
     }
 
+    state.file_watcher.settings_changed();
     crate::state::get_instance(instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()).into())
@@ -1062,6 +1066,7 @@ pub(crate) async fn monitor_persisted_processes() -> crate::Result<()> {
             .await?;
     for instance_id in instance_ids {
         tokio::spawn(async move {
+            let mut session = None;
             loop {
                 let Ok(state) = State::get().await else {
                     break;
@@ -1073,17 +1078,23 @@ pub(crate) async fn monitor_persisted_processes() -> crate::Result<()> {
                 };
                 match instance_is_running(&metadata, &state).await {
                     Ok(true) => {
+                        if session.is_none() {
+                            session = Some(
+                                state
+                                    .file_watcher
+                                    .session(
+                                        &instance_id,
+                                        instance_dir(&metadata, &state),
+                                    )
+                                    .await,
+                            );
+                        }
                         tokio::time::sleep(std::time::Duration::from_secs(5))
                             .await;
                     }
                     Ok(false) => {
-                        if let Err(error) =
-                            reconcile_instance(&instance_id).await
-                        {
-                            tracing::warn!(
-                                "Failed to reconcile synced options after closing {instance_id}: {error}"
-                            );
-                        }
+                        drop(session);
+                        after_game_exit(&instance_id, &state).await;
                         break;
                     }
                     Err(error) => {
@@ -1098,6 +1109,21 @@ pub(crate) async fn monitor_persisted_processes() -> crate::Result<()> {
         });
     }
     Ok(())
+}
+
+pub(crate) async fn after_game_exit(id: &str, state: &State) {
+    if !matches!(
+        crate::state::instance_has_running_process(id, state).await,
+        Ok(false)
+    ) {
+        return;
+    }
+    if let Err(error) = capture_options_file(id).await {
+        tracing::warn!(instance_id = id, %error, "Could not capture final game settings");
+    }
+    if let Err(error) = reconcile_instance(id).await {
+        tracing::warn!(instance_id = id, %error, "Could not reconcile options after exit");
+    }
 }
 
 /// Keeps reconciliation state on the heap so callers do not inherit its size.
@@ -1256,10 +1282,13 @@ async fn reconcile_option(
     }
 }
 
-pub async fn reconcile_changed_file(
+pub(crate) fn capture_options_file(
     instance_id: &str,
-    file_name: &str,
-) -> crate::Result<()> {
+) -> impl Future<Output = crate::Result<()>> + Send + '_ {
+    Box::pin(capture_options_file_inner(instance_id))
+}
+
+async fn capture_options_file_inner(instance_id: &str) -> crate::Result<()> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
     apply_pending_changes(&state).await?;
@@ -1270,43 +1299,18 @@ pub async fn reconcile_changed_file(
     if sync_files_are_protected(&metadata) {
         return Ok(());
     }
-    match file_name {
-        "options.txt" => {
-            let participates = option_participates(
-                &metadata,
-                SyncedOption::GameOptions,
-                &state,
-            )
+    if option_participates(&metadata, SyncedOption::GameOptions, &state).await?
+    {
+        super::game_options::capture_instance_file_change(&metadata, &state)
             .await?;
-            if participates {
-                super::game_options::capture_instance_file_change(
-                    &metadata, &state,
-                )
-                .await?;
-            }
-            let resource_packs_participate = option_participates(
-                &metadata,
-                SyncedOption::ResourcePacks,
-                &state,
-            )
-            .await?;
-            if resource_packs_participate {
-                synced_packs::capture_resource_pack_selection_change(
-                    &metadata, &state,
-                )
-                .await?;
-            }
-            Ok(())
-        }
-        COMMAND_HISTORY_FILE => {
-            reconcile_command_history(&metadata, &state).await
-        }
-        HOTBAR_FILE => reconcile_hotbar(&metadata, &state).await,
-        "servers.dat" => {
-            synced_servers::reconcile_servers(&metadata, &state).await
-        }
-        _ => Ok(()),
     }
+    if option_participates(&metadata, SyncedOption::ResourcePacks, &state)
+        .await?
+    {
+        synced_packs::capture_resource_pack_selection_change(&metadata, &state)
+            .await?;
+    }
+    Ok(())
 }
 
 pub fn synced_options_path(state: &State) -> PathBuf {

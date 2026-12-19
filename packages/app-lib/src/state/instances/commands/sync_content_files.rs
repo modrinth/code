@@ -88,9 +88,7 @@ async fn scan(
     let mut changed_outside = HashSet::new();
     for file in &known_files {
         if let Some(binding) = known_bindings.get(&file.id)
-            && changed_outside_app(instance, file, binding, state)
-                .await
-                .unwrap_or(false)
+            && changed_outside_app(instance, file, binding, state).await?
         {
             changed_outside.insert(file.id.clone());
         }
@@ -143,6 +141,31 @@ async fn scan(
         .await
         .map(|files| (files, false));
     }
+    let scanned = filesystem::scan_content_files(
+        &state.directories.instances_dir(),
+        &instance.path,
+    )
+    .await?;
+    if scanned.len() != snapshot.len()
+        || scanned
+            .iter()
+            .any(|file| snapshot.get(&file.relative_path) != Some(file))
+    {
+        anyhow::bail!("Instance content changed during the scan");
+    }
+    let hash_for = |key: &str| {
+        hashes_by_key
+            .get(key.trim_end_matches(".disabled"))
+            .ok_or_else(|| {
+                crate::ErrorKind::ContentStoreError(format!(
+                    "Missing file hash for {key}"
+                ))
+            })
+    };
+    for key in cache_keys {
+        hash_for(key)?;
+    }
+
     let running =
         crate::state::instance_has_running_process(&instance.id, state).await?;
     let renamed =
@@ -151,13 +174,6 @@ async fn scan(
         sqlite::content_rows::get_instance_files(&instance.id, &state.pool)
             .await?;
     let mut bindings = state.content_store.instance_bindings(instance).await?;
-
-    let scanned = filesystem::scan_content_files(
-        &state.directories.instances_dir(),
-        &instance.path,
-    )
-    .await?;
-
     let normalized = normalize_legacy_content_files(
         instance, &existing, &bindings, &scanned, state,
     )
@@ -257,26 +273,7 @@ async fn scan(
             }
             continue;
         }
-        let Some(hash) = hashes_by_key
-            .get(scanned.hash_cache_key.trim_end_matches(".disabled"))
-            .filter(|_| {
-                snapshot
-                    .get(&scanned.relative_path)
-                    .is_some_and(|previous| {
-                        previous.hash_cache_key == scanned.hash_cache_key
-                            && previous.is_symlink == scanned.is_symlink
-                            && previous.has_linked_parent
-                                == scanned.has_linked_parent
-                    })
-            })
-        else {
-            if let Some(previous) = previous {
-                let mut file = previous.clone();
-                file.missing = false;
-                files.push(file);
-            }
-            continue;
-        };
+        let hash = hash_for(&scanned.hash_cache_key)?;
         let mut file = InstanceFile {
             id: previous
                 .map(|file| file.id.clone())

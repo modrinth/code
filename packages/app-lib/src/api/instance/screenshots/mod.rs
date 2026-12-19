@@ -8,4 +8,3 @@ pub use self::operations::{
     move_screenshots, save_edited_screenshot,
 };
 pub(super) use self::reconciliation::list_source_screenshots;
-pub(crate) use self::reconciliation::reconcile_screenshots;

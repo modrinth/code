@@ -50,7 +50,6 @@ modrinth-content-management = { workspace = true }
 modrinth-sandbox = { workspace = true }
 modrinth-skin-rendering = { workspace = true, features = ["serde"] }
 notify = { workspace = true }
-notify-debouncer-full = { workspace = true }
 p256 = { workspace = true, features = ["ecdsa"] }
 parking_lot = { workspace = true }
 paste = { workspace = true }

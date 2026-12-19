@@ -23,11 +23,12 @@ pub use self::orchestration::{
     SyncedOptionJoinPreview, SyncedOptionJoinResolution, SyncedOptionsOverview,
     get_capabilities, get_global_options, get_initialized_options,
     get_instance_option_join_preview, get_overview, get_synced_options_folder,
-    reconcile_all, reconcile_changed_file, reconcile_instance,
-    set_global_option, set_instance_option, synced_options_path,
+    reconcile_all, reconcile_instance, set_global_option, set_instance_option,
+    synced_options_path,
 };
 pub(crate) use self::orchestration::{
-    monitor_persisted_processes, prepare_instance_update, prepare_launch,
+    after_game_exit, capture_options_file, monitor_persisted_processes,
+    prepare_instance_update, prepare_launch,
     reconcile_instance_after_pack_update, recover_pending_options,
     remove_generated_instance_files,
 };

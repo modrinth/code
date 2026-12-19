@@ -107,9 +107,12 @@ async fn capture_items(
             placement.path = item.file_path.clone();
             placement.sha1 = item.id.clone();
             placement.enabled = item.enabled;
-        } else if !instance_dir(metadata, state)
-            .join(file_path_on_disk(&placement.path, placement.enabled))
-            .exists()
+        } else if io::symlink_metadata_if_exists(
+            &instance_dir(metadata, state)
+                .join(file_path_on_disk(&placement.path, placement.enabled)),
+        )
+        .await?
+        .is_none()
         {
             placement.excluded = true;
         }

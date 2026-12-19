@@ -86,7 +86,7 @@ pub use self::screenshot_groups::{
     list_screenshot_groups, rename_screenshot_group,
     set_screenshot_group_memberships,
 };
-pub(crate) use self::screenshots::reconcile_screenshots;
+
 pub use self::screenshots::{
     InstanceScreenshot, ScreenshotEditSaveMode, ScreenshotKey,
     delete_screenshots, export_screenshots, get_screenshot_path,
@@ -162,8 +162,8 @@ pub use self::synced_options::{
     set_command_history, set_global_option as set_global_synced_option,
 };
 pub(crate) use self::synced_options::{
-    monitor_persisted_processes, prepare_instance_update, prepare_launch,
-    reconcile_changed_file as reconcile_synced_option_file,
+    after_game_exit, capture_options_file, monitor_persisted_processes,
+    prepare_instance_update, prepare_launch,
     reconcile_instance_after_pack_update, recover_pending_options,
     remove_generated_instance_files,
 };

@@ -10,6 +10,7 @@ use crate::state::instances::adapters::sqlite::content_rows;
 use crate::state::{
     ContentSourceKind, InstanceMetadata, ProjectType, State, SyncedOption,
 };
+use crate::util::io;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -384,7 +385,9 @@ pub(super) async fn apply(
             if !path.is_empty()
                 && ProjectType::get_from_parent_folder(path)
                     == Some(ProjectType::ResourcePack)
-                && !directory.join(path).exists()
+                && io::symlink_metadata_if_exists(&directory.join(path))
+                    .await?
+                    .is_none()
                 && let Some(entry) = option_entry(path)
             {
                 managed.insert(

@@ -208,13 +208,6 @@ impl State {
 
         tokio::task::spawn(async move {
             crate::api::instance::start_game_locale_indexer(Arc::clone(state));
-            instances::watcher::watch_instances_init(
-                &state.file_watcher,
-                &state.directories,
-                &state.pool,
-            )
-            .await;
-
             if let Err(error) =
                 crate::api::instance::monitor_persisted_processes().await
             {
@@ -376,9 +369,6 @@ impl State {
 
         let analytics = app_analytics::init(&pool, settings.telemetry).await;
 
-        tracing::info!("Initializing file watcher");
-        let file_watcher = instances::watcher::init_watcher().await?;
-
         let process_manager = ProcessManager::new();
 
         let sandbox_env = SandboxEnv::new().await.map_err(|error| {
@@ -403,7 +393,7 @@ impl State {
             process_manager,
             restart_after_pending_update: AtomicBool::new(false),
             pool,
-            file_watcher,
+            file_watcher: FileWatcher::default(),
             sandbox_env,
             sandbox_env_noop,
         }))

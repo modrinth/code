@@ -2,7 +2,7 @@ use crate::state::{ProjectType, file_hash_cache_key, file_modified_at_ns};
 use crate::util::io;
 use std::path::{Path, PathBuf};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ScannedContentFile {
     pub relative_path: String,
     pub file_name: String,

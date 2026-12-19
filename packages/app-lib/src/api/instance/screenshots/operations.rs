@@ -10,7 +10,6 @@ use zip::{CompressionMethod, ZipWriter};
 
 use super::reconciliation::{
     list_source_screenshots, reconcile_source_screenshots,
-    scan_source_screenshots,
 };
 use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
@@ -366,10 +365,7 @@ pub async fn save_edited_screenshot(
 
     let _lock = state.instance_locks.lock_screenshots(&source.id).await;
 
-    let scanned = scan_source_screenshots(&state.directories, &source).await?;
-
-    let (current, _) =
-        reconcile_source_screenshots(&state, &source, scanned).await?;
+    let (current, _) = reconcile_source_screenshots(&state, &source).await?;
 
     let source_screenshot = current
         .iter()
@@ -467,10 +463,7 @@ pub async fn save_edited_screenshot(
         tx.commit().await?;
     }
 
-    let scanned = scan_source_screenshots(&state.directories, &source).await?;
-
-    let (reconciled, _) =
-        reconcile_source_screenshots(&state, &source, scanned).await?;
+    let (reconciled, _) = reconcile_source_screenshots(&state, &source).await?;
 
     let mut saved = reconciled
         .into_iter()
@@ -630,7 +623,7 @@ fn ensure_unique_keys(keys: &[ScreenshotKey]) -> crate::Result<()> {
     ))
 }
 
-fn validate_file_name(file_name: &str) -> crate::Result<()> {
+pub(super) fn validate_file_name(file_name: &str) -> crate::Result<()> {
     let path = Path::new(file_name);
     let mut components = path.components();
     let is_single_file =

@@ -365,7 +365,7 @@ impl ProcessManager {
 
         clear_log_buffer(instance_id);
 
-        let log_file = open_log(instance_dir, relative_log_path, instance_path)
+        let log_file = open_log(instance_dir.clone(), relative_log_path, instance_path)
             .await
             .map(Arc::new)
             .inspect_err(|error| {
@@ -402,6 +402,8 @@ impl ProcessManager {
 
         info!("spawning Minecraft process using sandbox {sandbox_env:?}");
 
+        let session =
+            state.file_watcher.session(instance_id, instance_dir).await;
         let mc_proc = sandbox_env
             .spawn(command)
             .await
@@ -581,6 +583,7 @@ impl ProcessManager {
             persisted_process,
             log_file,
             Arc::clone(state),
+            session,
         );
         let uuid = metadata.uuid;
         tokio::spawn(async move {
@@ -1138,6 +1141,7 @@ impl Process {
         persisted_process: Option<(i64, i64)>,
         log_file: Option<Arc<File>>,
         state: Arc<State>,
+        session: Arc<watch::Sender<()>>,
     ) -> crate::Result<()> {
         async fn update_playtime(
             last_updated_playtime: &mut Instant,
@@ -1202,19 +1206,13 @@ impl Process {
         drop(child);
         state.process_manager.processes.remove(&uuid);
         clear_persisted_process(&state.pool, persisted_process).await;
+        drop(session);
         exit.send_replace(true);
         let sync_instance_id = instance_id.clone();
+        let sync_state = Arc::clone(&state);
         tokio::spawn(async move {
-            if let Err(error) =
-                crate::api::instance::reconcile_instance_synced_options(
-                    &sync_instance_id,
-                )
-                .await
-            {
-                tracing::warn!(
-                    "Failed to reconcile synced options after closing {sync_instance_id}: {error}"
-                );
-            }
+            crate::instance::after_game_exit(&sync_instance_id, &sync_state)
+                .await;
         });
         emit_process(
             &instance_id,

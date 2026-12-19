@@ -344,7 +344,7 @@ async fn read_worlds(
             for (kind, id) in attached_data.keys() {
                 if *kind == WorldType::Singleplayer
                     && !present.contains(id)
-                    && matches!(io::symlink_metadata(instance_dir.join("saves").join(id)).await, Err(e) if e.kind() == IoErrorKind::NotFound)
+                    && world_was_deleted(instance_dir, id).await
                 {
                     AttachedWorldData::remove_for_world(
                         instance_id,
@@ -404,6 +404,14 @@ async fn singleplayer_world_paths(
         Ok((paths, complete.then_some(present)))
     })
     .await
+}
+
+async fn world_was_deleted(instance_dir: &Path, id: &str) -> bool {
+    let saves = instance_dir.join("saves");
+    matches!(
+        io::symlink_metadata_if_exists(&saves.join(id)).await,
+        Ok(None)
+    ) && io::metadata(saves).await.is_ok_and(|dir| dir.is_dir())
 }
 
 async fn get_singleplayer_worlds_in_instance(
