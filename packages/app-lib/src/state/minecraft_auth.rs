@@ -5,7 +5,6 @@ use base64::Engine;
 use base64::prelude::{BASE64_STANDARD, BASE64_URL_SAFE_NO_PAD};
 use chrono::{DateTime, Duration, TimeZone, Utc};
 use dashmap::DashMap;
-use futures::TryStreamExt;
 use heck::ToTitleCase;
 use modrinth_app_analytics_sdk::types::enums::{
     MinecraftAuthErrorCode, MinecraftAuthStep as AnalyticsAuthStep,
@@ -794,8 +793,11 @@ impl Credentials {
             FROM minecraft_users
             "
         )
-        .fetch(exec)
-        .try_fold(DashMap::new(), |acc, x| {
+        .fetch_all(exec)
+        .await?;
+
+        let users = DashMap::new();
+        for x in res {
             let uuid = Uuid::parse_str(&x.uuid).unwrap_or_default();
             let mut credentials = Self {
                 offline_profile: MinecraftProfile {
@@ -812,16 +814,10 @@ impl Credentials {
                 active: x.active == 1,
             };
 
-            async move {
-                credentials.refresh(exec).await.ok();
-                acc.insert(uuid, credentials);
-
-                Ok(acc)
-            }
-        })
-        .await?;
-
-        Ok(res)
+            credentials.refresh(exec).await.ok();
+            users.insert(uuid, credentials);
+        }
+        Ok(users)
     }
 
     pub async fn upsert(

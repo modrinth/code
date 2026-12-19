@@ -242,7 +242,7 @@ impl State {
                 }
             });
 
-            let res = tokio::try_join!(
+            let (discord, instances, settings, auth) = tokio::join!(
                 state.presence.discord_rpc.clear_to_default(
                     true,
                     &state.pool,
@@ -256,8 +256,15 @@ impl State {
                 ),
             );
 
-            if let Err(e) = res {
-                tracing::error!("Error running discord RPC: {e}");
+            for (operation, result) in [
+                ("Discord RPC", discord),
+                ("instance refresh", instances),
+                ("settings migration", settings),
+                ("credential refresh", auth),
+            ] {
+                if let Err(error) = result {
+                    tracing::error!(operation, %error, "Startup task failed");
+                }
             }
 
             let _ = state
@@ -330,17 +337,17 @@ impl State {
 
         let mut settings = Settings::get(&pool).await?;
 
-        let fetch_semaphore =
-            FetchSemaphore(Semaphore::new(settings.max_concurrent_downloads));
+        let download_limit = settings
+            .max_concurrent_downloads
+            .clamp(1, Semaphore::MAX_PERMITS);
+        let fetch_semaphore = FetchSemaphore(Semaphore::new(download_limit));
+        let api_semaphore = FetchSemaphore(Semaphore::new(download_limit));
 
         let io_semaphore = Arc::new(Semaphore::new(
             settings
                 .max_concurrent_writes
                 .clamp(1, Semaphore::MAX_PERMITS),
         ));
-
-        let api_semaphore =
-            FetchSemaphore(Semaphore::new(settings.max_concurrent_downloads));
 
         tracing::info!("Initializing directories");
         DirectoryInfo::move_launcher_directory(
