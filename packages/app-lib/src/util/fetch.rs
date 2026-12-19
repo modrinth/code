@@ -442,25 +442,26 @@ impl DownloadedFile {
     }
 
     pub async fn copy_to(&self, path: &Path) -> crate::Result<()> {
+        if path.parent().is_none() {
+            bail!(ErrorKind::InputError(
+                "download destination has no parent directory".to_string()
+            ));
+        }
         let source = self.clone();
-        let path = path.to_owned();
+        let destination = path.to_owned();
 
-        io::write_batch_labelled("copy_download", move |fs| {
-            let parent = path.parent().ok_or(ErrorKind::InputError(
-                "download destination has no parent directory".to_string(),
-            ))?;
-
-            fs.create_dir_all(parent)?;
-
-            let temporary = fs.temporary_for(&path)?.into_temp_path();
-
-            fs.copy_writable(source.path(), &temporary)?;
-
-            fs.persist(temporary, &path, false)?;
-
-            Ok(())
-        })
-        .await
+        let temporary = io::write_batch_labelled(
+            "copy_download",
+            move |fs| -> crate::Result<_> {
+                let temporary = fs
+                    .temporary_for_with_parents(&destination)?
+                    .into_temp_path();
+                fs.copy_writable(source.path(), &temporary)?;
+                Ok(temporary)
+            },
+        )
+        .await?;
+        Ok(io::persist(temporary, path, false).await?)
     }
 }
 

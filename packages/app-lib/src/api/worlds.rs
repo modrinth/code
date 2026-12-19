@@ -20,24 +20,20 @@ use chrono::{DateTime, Local, TimeZone, Utc};
 use either::Either;
 use enumset::{EnumSet, EnumSetType};
 use fs4::tokio::AsyncFileExt;
+use futures::{StreamExt, stream};
 
 use quartz_nbt::{NbtCompound, NbtTag};
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::cmp::Reverse;
-use std::fs as stdfs;
-use std::io::{
-    Cursor, Error as IoError, ErrorKind as IoErrorKind, Read, Write,
-};
+use std::io::{Error as IoError, ErrorKind as IoErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::Instant;
 use tokio::fs::File as AsyncFile;
 use tokio::io::AsyncWriteExt;
-use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
-use tracing::Instrument;
 use url::Url;
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
@@ -320,32 +316,47 @@ async fn get_all_worlds_in_instance(
     Ok(worlds)
 }
 
+async fn singleplayer_world_paths(saves_dir: PathBuf) -> Result<Vec<PathBuf>> {
+    io::read_batch(move |fs| -> Result<_> {
+        let Some(entries) = io::optional(fs.read_dir(&saves_dir))? else {
+            return Ok(Vec::new());
+        };
+
+        let entries = entries.inspect(|entry| {
+            if let Err(error) = entry {
+                tracing::warn!(
+                    path = %saves_dir.display(),
+                    %error,
+                    "Skipping unreadable save entry"
+                );
+            }
+        });
+        let mut paths = Vec::new();
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if fs.exists(&path.join("level.dat")).unwrap_or(false) {
+                paths.push(path);
+            }
+        }
+        Ok(paths)
+    })
+    .await
+}
+
 async fn get_singleplayer_worlds_in_instance(
     instance_dir: &Path,
     worlds: &mut Vec<World>,
 ) -> Result<()> {
+    const WORLD_READ_CONCURRENCY: usize = 8;
     let saves_dir = instance_dir.join("saves");
-    if !saves_dir.exists() {
-        return Ok(());
-    }
-    let mut entries = io::read_dir(&saves_dir).await?;
-    let mut tasks = JoinSet::new();
-    while let Some(world_dir) = entries.next_entry().await? {
-        let world_path = world_dir.path();
-        if !world_path.join("level.dat").exists() {
-            continue;
-        }
-        tasks.spawn(read_singleplayer_world(world_path).in_current_span());
-    }
-    while let Some(result) = tasks.join_next().await {
+    let paths = singleplayer_world_paths(saves_dir).await?;
+    let mut reads = stream::iter(paths)
+        .map(read_singleplayer_world)
+        .buffer_unordered(WORLD_READ_CONCURRENCY);
+    while let Some(result) = reads.next().await {
         match result {
-            Ok(Ok(world)) => worlds.push(world),
-            Ok(Err(e)) => {
-                tracing::warn!("Skipping unreadable world: {e}");
-            }
-            Err(e) => {
-                tracing::warn!("World read task panicked: {e}");
-            }
+            Ok(world) => worlds.push(world),
+            Err(error) => tracing::warn!("Skipping unreadable world: {error}"),
         }
     }
 
@@ -389,16 +400,23 @@ async fn read_singleplayer_world(world_path: PathBuf) -> Result<World> {
     }
 }
 
+async fn read_level_data(path: PathBuf) -> Result<NbtCompound> {
+    io::read_batch(move |fs| {
+        let mut file = fs.open(&path)?;
+        let (root, _) = quartz_nbt::io::read_nbt(
+            &mut file,
+            quartz_nbt::io::Flavor::GzCompressed,
+        )?;
+        Ok(root)
+    })
+    .await
+}
+
 async fn read_singleplayer_world_maybe_locked(
     world_path: PathBuf,
     locked: bool,
 ) -> Result<World> {
-    let raw = io::read(world_path.join("level.dat")).await?;
-    let (root, _) = quartz_nbt::io::read_nbt(
-        &mut Cursor::new(raw),
-        quartz_nbt::io::Flavor::GzCompressed,
-    )?;
-
+    let root = read_level_data(world_path.join("level.dat")).await?;
     let data =
         root.get::<_, &NbtCompound>("Data")
             .context(ErrorKind::InputError(
@@ -560,11 +578,7 @@ pub async fn rename_world(
     }
     let _lock = get_world_session_lock(&world).await?;
 
-    let level_data = io::read(&level_dat_path).await?;
-    let (mut root_data, _) = quartz_nbt::io::read_nbt(
-        &mut Cursor::new(level_data),
-        quartz_nbt::io::Flavor::GzCompressed,
-    )?;
+    let mut root_data = read_level_data(level_dat_path.clone()).await?;
     let data = root_data.get_mut::<_, &mut NbtCompound>("Data")?;
 
     data.insert(
@@ -601,9 +615,7 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
     let cancel = CancellationToken::new();
     let _cancel_guard = cancel.clone().drop_guard();
 
-    io::write_batch(move |fs| {
-        let _lock = lock;
-
+    let backup = io::write_batch(move |fs| -> Result<_> {
         fs.create_dir_all(&backups_dir)?;
 
         let name_base = {
@@ -629,7 +641,7 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
         let mut buffer = vec![0; 256 * 1024];
 
         while let Some(directory) = directories.pop() {
-            for entry in stdfs::read_dir(&directory)? {
+            for entry in fs.read_dir(&directory)? {
                 ensure!(!cancel.is_cancelled(), "world backup cancelled");
 
                 let entry = entry?;
@@ -656,7 +668,7 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
 
                 writer.start_file(zip_filename, options)?;
 
-                let mut source = stdfs::File::open(&path)?;
+                let mut source = fs.open(&path)?;
 
                 loop {
                     ensure!(!cancel.is_cancelled(), "world backup cancelled");
@@ -678,11 +690,12 @@ pub async fn backup_world(instance: &Path, world: &str) -> Result<u64> {
 
         ensure!(!cancel.is_cancelled(), "world backup cancelled");
 
-        fs.persist(temporary.into_temp_path(), &output_path, true)?;
-
-        Ok(size)
+        Ok((temporary.into_temp_path(), output_path, size, lock))
     })
-    .await
+    .await?;
+    let (temporary, output_path, size, _lock) = backup;
+    io::persist(temporary, &output_path, true).await?;
+    Ok(size)
 }
 
 fn find_available_name(dir: &Path, file_name: &str, extension: &str) -> String {
@@ -768,9 +781,12 @@ pub async fn delete_world(instance: &Path, world: &str) -> Result<()> {
         }
     }
 
-    drop(lock);
-    io::remove_file(lock_path).await?;
-    io::remove_dir(world).await?;
+    io::commit(|fs| {
+        drop(lock);
+        fs.remove_file(&lock_path)?;
+        fs.remove_dir(&world)
+    })
+    .await?;
 
     Ok(())
 }

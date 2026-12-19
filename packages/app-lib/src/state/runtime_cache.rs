@@ -10,8 +10,9 @@ use anyhow::bail;
 use minecraft_meta_manifest::minecraft::{AssetsIndex, LoggingConfiguration};
 use serde::de::DeserializeOwned;
 use std::collections::{HashMap, HashSet};
-use std::fs;
-use std::io::{BufReader, ErrorKind as IoErrorKind};
+#[cfg(windows)]
+use std::fs::set_permissions;
+use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -56,36 +57,33 @@ impl RuntimeStorage {
 
         let mut dirs = state.directories.clone();
 
-        io::read_batch(move |_| {
-            dirs.config_dir = fs::canonicalize(&dirs.config_dir)?;
+        io::read_batch(move |fs| {
+            dirs.config_dir = io::canonicalize(&dirs.config_dir)?;
 
-            Self::scan(dirs, contexts, java, incomplete)
+            Self::scan(fs, dirs, contexts, java, incomplete)
         })
         .await
     }
 
     fn scan(
+        fs: &io::ReadIo,
         dirs: DirectoryInfo,
         contexts: Vec<InstanceLaunchContext>,
         java: HashMap<u32, JavaVersion>,
         incomplete: bool,
     ) -> crate::Result<Self> {
         let root = dirs.metadata_dir();
-        match fs::symlink_metadata(&root) {
-            Ok(metadata) if metadata.is_dir() => {}
-            Ok(_) => {
-                bail!(ErrorKind::InputError(
-                    "runtime storage must be a directory, not a symlink"
-                        .to_string(),
-                ));
-            }
-            Err(error) if error.kind() == IoErrorKind::NotFound => {
-                return Ok(Self {
-                    root,
-                    files: Vec::new(),
-                });
-            }
-            Err(error) => return Err(error.into()),
+        let Some(metadata) = fs.symlink_metadata_if_exists(&root)? else {
+            return Ok(Self {
+                root,
+                files: Vec::new(),
+            });
+        };
+        if !metadata.is_dir() {
+            bail!(ErrorKind::InputError(
+                "runtime storage must be a directory, not a symlink"
+                    .to_string(),
+            ));
         }
 
         let mut references = References::default();
@@ -110,12 +108,8 @@ impl RuntimeStorage {
         ];
 
         while let Some(path) = pending.pop() {
-            let metadata = match fs::symlink_metadata(&path) {
-                Ok(metadata) => metadata,
-                Err(error) if error.kind() == IoErrorKind::NotFound => {
-                    continue;
-                }
-                Err(error) => return Err(error.into()),
+            let Some(metadata) = fs.symlink_metadata_if_exists(&path)? else {
+                continue;
             };
 
             if metadata.is_symlink() && path.parent() == Some(root.as_path()) {
@@ -123,7 +117,7 @@ impl RuntimeStorage {
             }
 
             if metadata.is_dir() {
-                for entry in fs::read_dir(&path)? {
+                for entry in fs.read_dir(&path)? {
                     pending.push(entry?.path());
                 }
             } else if metadata.is_file() || metadata.is_symlink() {
@@ -315,7 +309,7 @@ impl References {
             .into_iter()
             .chain(java.get(&major).map(|java| java.path.as_str()));
         for selected in selected {
-            let selected = fs::canonicalize(selected)?;
+            let selected = io::canonicalize(selected)?;
             if let Ok(relative) =
                 selected.strip_prefix(dirs.java_versions_dir())
                 && let Some(distribution) = relative.components().next()
@@ -328,25 +322,27 @@ impl References {
 }
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> crate::Result<T> {
-    Ok(serde_json::from_reader(BufReader::new(fs::File::open(
-        path,
-    )?))?)
+    let file = io::ReadIo.open(path)?;
+    Ok(serde_json::from_reader(BufReader::new(file))?)
 }
 
 pub(crate) async fn remove_file(
     file: RuntimeFile,
     root: &Path,
 ) -> crate::Result<u64> {
-    let root = root.to_owned();
-
-    io::write_batch(move |fs| remove_entry(fs, &file, &root)).await
+    let (size, discarded) =
+        io::commit(|fs| remove_entry(fs, &file, root)).await?;
+    if let Some(path) = discarded {
+        io::remove_discarded(path).await?;
+    }
+    Ok(size)
 }
 
 fn remove_entry(
     fs: &io::WriteIo,
     file: &RuntimeFile,
     root: &Path,
-) -> crate::Result<u64> {
+) -> crate::Result<(u64, Option<PathBuf>)> {
     let path = &file.path;
     let mut parent = path.parent();
 
@@ -368,7 +364,7 @@ fn remove_entry(
     }
 
     let Some(metadata) = fs.symlink_metadata_if_exists(path)? else {
-        return Ok(0);
+        return Ok((0, None));
     };
 
     if metadata.is_dir() != file.directory {
@@ -378,9 +374,7 @@ fn remove_entry(
     }
 
     if file.directory {
-        fs.remove_dir_all(path)?;
-
-        return Ok(file.size);
+        return Ok((file.size, Some(fs.discard_dir(path)?)));
     }
 
     #[cfg(windows)]
@@ -388,7 +382,7 @@ fn remove_entry(
         let mut permissions = metadata.permissions();
         permissions.set_readonly(false);
 
-        fs::set_permissions(path, permissions)?;
+        set_permissions(path, permissions)?;
     }
 
     fs.remove_file(path)?;
@@ -403,9 +397,10 @@ fn remove_entry(
         parent = directory.parent();
     }
 
-    Ok(if metadata.is_file() {
+    let size = if metadata.is_file() {
         metadata.len()
     } else {
         0
-    })
+    };
+    Ok((size, None))
 }

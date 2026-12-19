@@ -24,6 +24,7 @@ use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
@@ -311,16 +312,18 @@ pub async fn export_mrpack(
     )
     .await?;
 
+    let loading_bar = Arc::new(loading_bar);
+    let progress = Arc::clone(&loading_bar);
     let data = serde_json::to_vec_pretty(&packfile)?;
 
-    io::write_batch(move |fs| {
-        let file = fs.create(&export_path)?;
-
+    io::write_export(export_path, move |file| {
         write_mrpack_archive(file, override_files, &data, |bytes_written| {
-            emit_loading(&loading_bar, bytes_written as f64, None)
+            emit_loading(&progress, bytes_written as f64, None)
         })
     })
-    .await
+    .await?;
+
+    emit_loading(&loading_bar, 1.0, None)
 }
 
 fn ensure_standard_zip_file_size(size: u64) -> crate::Result<()> {
@@ -347,7 +350,7 @@ where
     let mut writer = ZipWriter::new(writer);
     let mut buffer = vec![0_u8; EXPORT_COPY_BUFFER_SIZE];
 
-    for (content, relative_path, _) in override_files {
+    for (content, relative_path, mut remaining) in override_files {
         let path = content.path();
 
         writer.start_file(format!("overrides/{relative_path}"), options)?;
@@ -363,7 +366,13 @@ where
 
             writer.write_all(&buffer[..bytes_read])?;
 
-            emit_progress(bytes_read as u64)?;
+            let increment = remaining.min(bytes_read as u64);
+            remaining -= increment;
+            emit_progress(increment)?;
+        }
+
+        if remaining > 0 {
+            emit_progress(remaining)?;
         }
     }
 
@@ -371,8 +380,6 @@ where
 
     writer.write_all(packfile_data)?;
     writer.finish()?;
-
-    emit_progress(1)?;
 
     Ok(())
 }

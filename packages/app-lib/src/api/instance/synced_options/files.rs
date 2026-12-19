@@ -5,7 +5,7 @@ use quartz_nbt::NbtCompound;
 #[cfg(windows)]
 use std::fs::hard_link;
 use std::fs::read_link;
-use std::io::{Cursor, ErrorKind as IoErrorKind};
+use std::io::{BufReader, Read};
 #[cfg(unix)]
 use std::os::unix::fs::symlink;
 #[cfg(windows)]
@@ -122,46 +122,51 @@ pub(in crate::api::instance) async fn ensure_link(
     source: &Path,
     target: &Path,
 ) -> crate::Result<LinkMode> {
-    let (source, target) = (source.to_owned(), target.to_owned());
-
-    io::write_batch(move |fs| {
-        if let Some(parent) = target.parent() {
-            fs.create_dir_all(parent)?;
+    io::commit(|fs| {
+        if read_link(target).is_ok_and(|link| link == source) {
+            return Ok(LinkMode::Symbolic);
         }
 
-        if let Some(metadata) = fs.symlink_metadata_if_exists(&target)? {
-            if metadata.is_symlink()
-                && read_link(&target).is_ok_and(|current| current == source)
-            {
-                return Ok(LinkMode::Symbolic);
-            }
+        let parent = target
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
 
-            fs.remove_file(&target)?;
-        }
+        fs.create_dir_all(parent)?;
+        let staging = fs.temporary_dir_in(parent)?;
+        let staged = staging.path().join("link");
 
-        #[cfg(unix)]
-        {
-            symlink(source, target)?;
-
-            Ok(LinkMode::Symbolic)
-        }
-
-        #[cfg(windows)]
-        {
-            if symlink_file(&source, &target).is_ok() {
-                return Ok(LinkMode::Symbolic);
-            }
-
-            if hard_link(&source, &target).is_ok() {
-                return Ok(LinkMode::Hard);
-            }
-
-            fs.copy(&source, &target)?;
-
-            Ok(LinkMode::Copy)
-        }
+        let mode = stage_link(fs, source, &staged)?;
+        fs.rename(&staged, target)?;
+        Ok(mode)
     })
     .await
+}
+
+#[cfg(unix)]
+fn stage_link(
+    _fs: &io::WriteIo,
+    source: &Path,
+    dest: &Path,
+) -> crate::Result<LinkMode> {
+    symlink(source, dest)?;
+    Ok(LinkMode::Symbolic)
+}
+
+#[cfg(windows)]
+fn stage_link(
+    fs: &io::WriteIo,
+    source: &Path,
+    dest: &Path,
+) -> crate::Result<LinkMode> {
+    if symlink_file(source, dest).is_ok() {
+        return Ok(LinkMode::Symbolic);
+    }
+    if hard_link(source, dest).is_ok() {
+        return Ok(LinkMode::Hard);
+    }
+    fs.copy(source, dest)?;
+    Ok(LinkMode::Copy)
 }
 
 /// Replaces the link with a local copy.
@@ -171,34 +176,30 @@ pub(in crate::api::instance) async fn detach_link(
     target: &Path,
     state: &State,
 ) -> crate::Result<()> {
-    let (source, target) = (source.to_owned(), target.to_owned());
+    let Some(metadata) = io::symlink_metadata_if_exists(target).await? else {
+        return Ok(());
+    };
+
+    let source = source.to_owned();
+    let path = target.to_owned();
     let synced_dir = state.directories.synced_options_dir();
 
-    io::write_batch(move |fs| {
-        let Some(metadata) = fs.symlink_metadata_if_exists(&target)? else {
-            return Ok(());
-        };
-
+    let temporary = io::write_batch(move |fs| -> crate::Result<_> {
         let contents = if metadata.is_symlink() {
-            let linked = read_link(&target).unwrap_or_default();
+            let linked = read_link(&path).unwrap_or_default();
             let synced_path = [linked.as_path(), &source]
                 .into_iter()
                 .find_map(|path| path.strip_prefix(&synced_dir).ok());
 
-            match synced_path
-                .map(|path| fs.read_no_follow(&synced_dir, path))
-                .transpose()
-            {
-                Ok(contents) => contents,
-                Err(error) if error.kind() == IoErrorKind::NotFound => None,
-                Err(error) => return Err(error.into()),
-            }
+            synced_path.map_or(Ok(None), |path| {
+                io::optional(fs.read_no_follow(&synced_dir, path))
+            })?
         } else {
-            let (Some(dir), Some(name)) = (target.parent(), target.file_name())
+            let (Some(dir), Some(name)) = (path.parent(), path.file_name())
             else {
                 return Err(ErrorKind::InputError(format!(
                     "invalid link path {}",
-                    target.display()
+                    path.display()
                 ))
                 .into());
             };
@@ -206,15 +207,18 @@ pub(in crate::api::instance) async fn detach_link(
             Some(fs.read_no_follow(dir, Path::new(name))?)
         };
 
-        fs.remove_file(&target)?;
-
-        if let Some(contents) = contents {
-            fs.write(&target, &contents)?;
-        }
-
-        Ok(())
+        Ok(contents
+            .map(|bytes| fs.stage_bytes(&path, &bytes))
+            .transpose()?)
     })
-    .await
+    .await?;
+
+    if let Some(temporary) = temporary {
+        io::persist(temporary, target, false).await?;
+    } else {
+        io::remove_file(target).await?;
+    }
+    Ok(())
 }
 
 pub(in crate::api::instance) async fn begin_checkpoint(
@@ -338,9 +342,15 @@ pub(in crate::api::instance) async fn checkpoint(
 pub(in crate::api::instance) async fn read_nbt_file(
     path: &Path,
 ) -> crate::Result<NbtCompound> {
-    let bytes = io::read(path).await?;
+    let path = path.to_owned();
+    io::read_batch(move |fs| read_nbt(BufReader::new(fs.open(&path)?))).await
+}
+
+pub(in crate::api::instance) fn read_nbt(
+    mut reader: impl Read,
+) -> crate::Result<NbtCompound> {
     let (root, _) = quartz_nbt::io::read_nbt(
-        &mut Cursor::new(bytes),
+        &mut reader,
         quartz_nbt::io::Flavor::Uncompressed,
     )?;
     Ok(root)
@@ -362,9 +372,5 @@ pub(in crate::api::instance) fn nbt_to_bytes(
 pub(in crate::api::instance) fn nbt_from_bytes(
     bytes: Vec<u8>,
 ) -> crate::Result<NbtCompound> {
-    let (root, _) = quartz_nbt::io::read_nbt(
-        &mut Cursor::new(bytes),
-        quartz_nbt::io::Flavor::Uncompressed,
-    )?;
-    Ok(root)
+    read_nbt(bytes.as_slice())
 }

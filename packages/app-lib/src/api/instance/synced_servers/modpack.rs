@@ -1,6 +1,8 @@
-use super::super::synced_options::{instance_dir, instance_is_running};
+use super::super::synced_options::{
+    instance_dir, instance_is_running, read_nbt,
+};
 use super::SERVERS_FILE;
-use super::codec::{read_servers, servers_from_bytes, write_servers};
+use super::codec::{read_servers, servers_from_root, write_servers};
 use super::operations::{compose_instance, effective, participating};
 use super::storage::{load_local, write_local_rows};
 use super::types::{LocalServer, ServerSource};
@@ -8,7 +10,7 @@ use crate::state::{CachedEntry, InstanceLink, InstanceMetadata};
 use crate::util::fetch::{DownloadMeta, DownloadReason, fetch_mirrors};
 use crate::{ErrorKind, State};
 use quartz_nbt::NbtCompound;
-use std::io::{Cursor, Read};
+use std::io::{BufReader, Cursor};
 use uuid::Uuid;
 
 pub(crate) const MODPACK_SERVER_PATHS: [&str; 3] = [
@@ -228,9 +230,11 @@ pub(super) async fn reconstruct_modpack_servers(
             }
         }
         if let Some(index) = selected {
-            let mut bytes = Vec::new();
-            archive.by_index(index)?.read_to_end(&mut bytes)?;
-            servers_from_bytes(bytes)
+            let mut entry = BufReader::new(archive.by_index(index)?);
+            let root = read_nbt(&mut entry)?;
+            // ZIP verifies the checksum at EOF, after the last NBT tag.
+            std::io::copy(&mut entry, &mut std::io::sink())?;
+            servers_from_root(root)
         } else {
             Ok(Vec::new())
         }

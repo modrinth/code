@@ -239,16 +239,21 @@ impl Drop for LoadingBarId {
             if let Some((_, bar)) =
                 event_state.loading_bars.remove(&loader_uuid)
             {
+                let failed =
+                    matches!(bar.bar_type, LoadingBarType::PackExport { .. })
+                        && bar.current < bar.total;
+
                 #[cfg(feature = "tauri")]
                 {
                     let loader_uuid = bar.loading_bar_uuid;
                     let event = bar.bar_type.clone();
                     let fraction = bar.current / bar.total;
+                    let message = if failed { "Failed" } else { "Completed" };
 
                     let _ =
                         event_state.send(AppEvent::Loading(LoadingPayload {
                             fraction: None,
-                            message: "Completed".to_string(),
+                            message: message.to_string(),
                             event,
                             loader_uuid: loader_uuid.to_string(),
                         }));
@@ -262,7 +267,11 @@ impl Drop for LoadingBarId {
                 #[cfg(feature = "cli")]
                 {
                     let cli_progress_bar = bar.cli_progress_bar;
-                    cli_progress_bar.finish();
+                    if failed {
+                        cli_progress_bar.abandon();
+                    } else {
+                        cli_progress_bar.finish();
+                    }
                 }
             }
 
