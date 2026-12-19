@@ -359,6 +359,8 @@ impl State {
 
         let directories =
             DirectoryInfo::init(settings.custom_dir, &app_identifier).await?;
+        instances::commands::recover_pending_deletions(&directories, &pool)
+            .await?;
         let content_store = content_store::ContentStore::new(
             &directories,
             pool.clone(),
