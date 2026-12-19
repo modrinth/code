@@ -1,4 +1,4 @@
-use crate::api::Result;
+use crate::api::{CommandError, Result};
 use anyhow::{Context, anyhow};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap};
@@ -73,6 +73,7 @@ pub enum ExtractResult {
     },
     Extracted {
         roots: BTreeSet<String>,
+        error: Option<CommandError>,
     },
 }
 
@@ -217,21 +218,25 @@ pub async fn file_extract_zip(
     dry_run: bool,
 ) -> Result<ExtractResult> {
     let mut roots = BTreeSet::new();
-    let conflicts = theseus::instance::extract_instance_zip(
+    let result = theseus::instance::extract_instance_zip(
         instance_id,
         file_path,
         override_conflicts,
         dry_run,
         &mut roots,
     )
-    .await?;
-    Ok(match conflicts {
-        Some(conflicting_files) => ExtractResult::Preview {
+    .await;
+    match result {
+        Ok(Some(conflicting_files)) => Ok(ExtractResult::Preview {
             modpack_name: None,
             conflicting_files,
-        },
-        None => ExtractResult::Extracted { roots },
-    })
+        }),
+        Err(error) if roots.is_empty() => Err(error.into()),
+        result => Ok(ExtractResult::Extracted {
+            roots,
+            error: result.err().map(Into::into),
+        }),
+    }
 }
 
 #[tauri::command]
