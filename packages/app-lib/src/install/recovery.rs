@@ -1,5 +1,4 @@
 use super::control;
-use super::events::emit_install_job;
 use super::model::{
     InstallCleanup, InstallErrorView, InstallInterruptReason,
     InstallJobDisplay, InstallJobEventKind, InstallJobState, InstallJobStatus,
@@ -705,7 +704,7 @@ async fn recover_interrupted_job_inner(
         {
             store::dismiss(job.id, &state.pool).await?;
             clear_staging_dir(&record, state).await;
-            emit_install_job(&record.snapshot()).await?;
+            record.emit();
         }
 
         return Ok(());
@@ -765,7 +764,7 @@ async fn recover_interrupted_job_inner(
         if cleanup_succeeded {
             clear_staging_dir(&record, state).await;
         }
-        emit_install_job(&record.snapshot()).await?;
+        record.emit();
     }
 
     Ok(())

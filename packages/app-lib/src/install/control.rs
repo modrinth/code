@@ -1,4 +1,3 @@
-use super::events::emit_install_job;
 use super::model::{InstallJobSnapshot, InstallJobStatus};
 use parking_lot::Mutex;
 use std::collections::HashMap;
@@ -125,11 +124,8 @@ impl InstallControl {
                 *mode = Mode::Running { _permit: permit };
                 true
             });
-            if admitted
-                && let Some(snapshot) = super::store::live_snapshot(self.job_id)
-                && snapshot.status == InstallJobStatus::Running
-            {
-                emit_install_job(&snapshot).await?;
+            if admitted {
+                super::store::emit_live_job(self.job_id);
             }
         }
     }

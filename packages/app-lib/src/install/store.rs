@@ -69,12 +69,22 @@ impl InstallJobRecord {
         if self.status.is_finished() {
             return self.stored_snapshot();
         }
-        if let Some(snapshot) = live_snapshot(self.id) {
-            return snapshot;
-        }
-        let mut snapshot = self.stored_snapshot();
+        let mut snapshot = LIVE_JOBS
+            .lock()
+            .get(&self.id)
+            .cloned()
+            .unwrap_or_else(|| self.stored_snapshot());
         super::control::set_controls(self.id, &mut snapshot);
         snapshot
+    }
+
+    pub(super) fn emit(&self) -> InstallJobSnapshot {
+        if self.status.is_finished() {
+            let snapshot = self.stored_snapshot();
+            super::events::emit_install_job(&snapshot);
+            return snapshot;
+        }
+        emit_live_job(self.id).unwrap_or_else(|| self.stored_snapshot())
     }
 
     fn stored_snapshot(&self) -> InstallJobSnapshot {
@@ -106,12 +116,6 @@ impl InstallJobRecord {
 static LIVE_JOBS: LazyLock<Mutex<HashMap<Uuid, InstallJobSnapshot>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
-pub(super) fn live_snapshot(id: Uuid) -> Option<InstallJobSnapshot> {
-    let mut snapshot = LIVE_JOBS.lock().get(&id)?.clone();
-    super::control::set_controls(id, &mut snapshot);
-    Some(snapshot)
-}
-
 fn track_live_job(record: &InstallJobRecord) {
     if record.status.is_finished() {
         LIVE_JOBS.lock().remove(&record.id);
@@ -120,20 +124,33 @@ fn track_live_job(record: &InstallJobRecord) {
     }
 }
 
-pub(super) fn update_live_progress(
+/// Keep the live snapshot locked through the synchronous send so a newer
+/// control or progress event cannot overtake it.
+pub(super) fn emit_live_job(id: Uuid) -> Option<InstallJobSnapshot> {
+    let jobs = LIVE_JOBS.lock();
+    Some(emit_live_snapshot(id, jobs.get(&id)?))
+}
+
+fn emit_live_snapshot(
     id: Uuid,
-    state: &InstallJobState,
-) -> Option<InstallJobSnapshot> {
-    let mut snapshot = {
-        let mut jobs = LIVE_JOBS.lock();
-        let job = jobs.get_mut(&id)?;
-        job.phase = state.progress.phase;
-        job.progress.clone_from(&state.progress.progress);
-        job.details.clone_from(&state.progress.details);
-        job.clone()
-    };
+    job: &InstallJobSnapshot,
+) -> InstallJobSnapshot {
+    let mut snapshot = job.clone();
     super::control::set_controls(id, &mut snapshot);
-    Some(snapshot)
+    super::events::emit_install_job(&snapshot);
+    snapshot
+}
+
+pub(super) fn update_live_progress(id: Uuid, state: &InstallJobState) -> bool {
+    let mut jobs = LIVE_JOBS.lock();
+    let Some(job) = jobs.get_mut(&id) else {
+        return false;
+    };
+    job.phase = state.progress.phase;
+    job.progress.clone_from(&state.progress.progress);
+    job.details.clone_from(&state.progress.details);
+    emit_live_snapshot(id, job);
+    true
 }
 
 pub async fn insert(

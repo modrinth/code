@@ -1,5 +1,5 @@
 use super::control::{self, InstallControl};
-use super::events::{InstallProgressReporter, emit_install_job};
+use super::events::InstallProgressReporter;
 use super::model::{
     InstallErrorContext, InstallErrorView, InstallInstanceIcon,
     InstallJobDisplay, InstallJobEventKind, InstallJobSnapshot,
@@ -358,12 +358,10 @@ async fn update_controls(
         ErrorKind::InputError("install worker is unavailable".to_string())
     })?;
     update(&control)?;
-    let snapshot = match store::live_snapshot(job_id) {
-        Some(snapshot) => snapshot,
-        None => get_job(job_id).await?,
-    };
-    emit_install_job(&snapshot).await?;
-    Ok(snapshot)
+    match store::emit_live_job(job_id) {
+        Some(snapshot) => Ok(snapshot),
+        None => get_job(job_id).await,
+    }
 }
 
 /// The caller holds the instance admission lock through deletion.
@@ -386,7 +384,7 @@ pub(crate) async fn cancel_jobs_for_instance_deletion(
             if !jobs.contains(&job.id) {
                 jobs.push(job.id);
             }
-            emit_install_job(&record.snapshot()).await?;
+            record.emit();
         }
     }
     Ok(jobs)
@@ -457,7 +455,7 @@ async fn run_worker(
     };
     let id = record.id;
     let setup = control::CURRENT_INSTALL.scope(control.clone(), async {
-        emit_install_job(&record.snapshot()).await?;
+        record.emit();
         let _preparation =
             control::acquire(|| state.installs.preparation_semaphore.acquire())
                 .await??;
@@ -467,16 +465,13 @@ async fn run_worker(
             })
             .await?;
         control.finish_preparation()?;
-        let snapshot = prepared.snapshot();
-        emit_install_job(&snapshot).await?;
-        Ok::<_, crate::Error>(snapshot)
+        Ok::<_, crate::Error>(prepared.emit())
     });
     match setup.await {
         Ok(snapshot) => {
             let _ = ready.send(Ok(snapshot));
-            drop(request);
             diagnostics::install_step(id, "run_job", || {
-                run_job(record.state, &control, &state)
+                run_job(&request, record.state, &control, &state)
             })
             .await
         }
@@ -503,7 +498,7 @@ async fn prepare_instance(
     job_state: &mut InstallJobState,
     state: &State,
 ) -> crate::Result<store::InstallJobRecord> {
-    match request.clone() {
+    match request {
         InstallRequest::CreateInstance {
             name,
             game_version,
@@ -517,22 +512,17 @@ async fn prepare_instance(
                 job_id,
                 "prepare_new_instance",
                 || async {
-                    let metadata = Box::pin(crate::api::instance::create(
-                        name,
-                        game_version,
-                        loader,
-                        loader_version,
-                        icon_path,
-                        icon_config,
-                        link,
-                    ))
+                    let metadata = crate::api::instance::create(
+                        name.clone(),
+                        game_version.clone(),
+                        *loader,
+                        loader_version.clone(),
+                        icon_path.clone(),
+                        icon_config.clone(),
+                        link.clone(),
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    job_state.set_new_instance_id(Some(metadata.instance.id));
+                    job_state.set_created_instance(metadata.instance);
                     Ok(())
                 },
             )
@@ -548,9 +538,11 @@ async fn prepare_instance(
                 || async {
                     let preview = match location {
                         CreatePackLocation::FromFile { path } => {
-                            get_local_pack_instance(&path)
+                            get_local_pack_instance(path)
                         }
-                        location => get_instance_from_pack(location).await?,
+                        location => {
+                            get_instance_from_pack(location.clone()).await?
+                        }
                     };
                     let name = post_install_edit
                         .as_ref()
@@ -572,7 +564,7 @@ async fn prepare_instance(
                         .and_then(|edit| edit.link.clone())
                         .or_else(|| preview.link.clone())
                         .unwrap_or(InstanceLink::Unmanaged);
-                    let metadata = Box::pin(crate::api::instance::create(
+                    let metadata = crate::api::instance::create(
                         name,
                         preview.game_version,
                         preview.modloader,
@@ -580,14 +572,9 @@ async fn prepare_instance(
                         icon_path,
                         None,
                         link,
-                    ))
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    job_state.set_new_instance_id(Some(metadata.instance.id));
+                    job_state.set_created_instance(metadata.instance);
                     Ok(())
                 },
             )
@@ -601,7 +588,7 @@ async fn prepare_instance(
                     let shared_link =
                         shared_instance_link(data.modpack.as_ref());
                     let linked_icon = if data.linked_server.is_some() {
-                        Some(linked_server_icon(&data, state).await?)
+                        Some(linked_server_icon(data, state).await?)
                     } else {
                         None
                     };
@@ -639,7 +626,7 @@ async fn prepare_instance(
                                     .or_else(|| data.instance_icon_url.clone()),
                             )
                         };
-                    let metadata = Box::pin(crate::api::instance::create(
+                    let metadata = crate::api::instance::create(
                         data.name.clone(),
                         game_version,
                         loader,
@@ -647,18 +634,13 @@ async fn prepare_instance(
                         icon_path,
                         icon_config,
                         shared_link,
-                    ))
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    let instance_id = metadata.instance.id;
-                    job_state.set_new_instance_id(Some(instance_id.clone()));
+                    let instance_id = metadata.instance.id.clone();
+                    job_state.set_created_instance(metadata.instance);
                     attach_pending_shared_instance(
                         &instance_id,
-                        &data,
+                        data,
                         &state.pool,
                     )
                     .await?;
@@ -676,22 +658,17 @@ async fn prepare_instance(
                 job_id,
                 "prepare_import_instance",
                 || async {
-                    let metadata = Box::pin(crate::api::instance::create(
-                        instance_folder,
+                    let metadata = crate::api::instance::create(
+                        instance_folder.clone(),
                         "1.19.4".to_string(),
                         ModLoader::Vanilla,
                         Some("latest".to_string()),
                         None,
                         None,
                         InstanceLink::Unmanaged,
-                    ))
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    job_state.set_new_instance_id(Some(metadata.instance.id));
+                    job_state.set_created_instance(metadata.instance);
                     Ok(())
                 },
             )
@@ -707,7 +684,7 @@ async fn prepare_instance(
                 "prepare_duplicate_instance",
                 || async {
                     let metadata = crate::state::get_instance(
-                        &source_instance_id,
+                        source_instance_id,
                         &state.pool,
                     )
                     .await?
@@ -715,17 +692,18 @@ async fn prepare_instance(
                         "unknown instance".to_string(),
                     ))?;
                     let name = name
+                        .as_ref()
                         .map(|value| value.trim().to_string())
                         .filter(|value| !value.is_empty())
                         .unwrap_or_else(|| metadata.instance.name.clone());
                     let (icon_path, icon_config) = match icon {
-                        Some(icon) => (icon.path, icon.config),
+                        Some(icon) => (icon.path.clone(), icon.config.clone()),
                         None => (
                             metadata.instance.icon_path.clone(),
                             metadata.icon_config.clone(),
                         ),
                     };
-                    let created = Box::pin(crate::api::instance::create(
+                    let created = crate::api::instance::create(
                         name,
                         metadata.applied_content_set.game_version,
                         metadata.applied_content_set.loader,
@@ -733,14 +711,9 @@ async fn prepare_instance(
                         icon_path,
                         icon_config,
                         metadata.link,
-                    ))
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        created.instance.name,
-                        created.instance.icon_path,
-                    );
-                    job_state.set_new_instance_id(Some(created.instance.id));
+                    job_state.set_created_instance(created.instance);
                     Ok(())
                 },
             )
@@ -856,6 +829,7 @@ async fn spawn_job(
 }
 
 async fn run_job(
+    request: &InstallRequest,
     mut job_state: InstallJobState,
     control: &Arc<InstallControl>,
     state: &State,
@@ -865,7 +839,6 @@ async fn run_job(
         let view = job_error_view(control, &job_state, &error);
         return terminalize_failed_job(job_id, job_state, view, state).await;
     }
-    let request = store::get_required_request(job_id, &state.pool).await?;
     job_state.record_event(InstallJobEventKind::JobStarted);
     let Some(record) = store::update_status(
         job_id,
@@ -878,16 +851,18 @@ async fn run_job(
     else {
         return Ok(());
     };
-    emit_install_job(&record.snapshot()).await?;
+    record.emit();
 
     let mut result = match control.checkpoint().await {
         Ok(()) => {
             control::CURRENT_INSTALL
                 .scope(
                     control.clone(),
-                    diagnostics::install_step(job_id, "run_request", || {
-                        run_request(job_id, &request, &mut job_state, state)
-                    }),
+                    diagnostics::install_step(
+                        job_id,
+                        request.kind().as_str(),
+                        || run_request(job_id, request, &mut job_state, state),
+                    ),
                 )
                 .await
         }
@@ -938,7 +913,7 @@ async fn run_job(
 					)).await;
                 }
                 recovery::clear_staging_dir(&record, state).await;
-                track_instance_created(&request, &instance_id, state).await;
+                track_instance_created(request, &instance_id, state).await;
                 if let Err(error) =
                     emit_instance(&instance_id, InstancePayloadType::Edited)
                         .await
@@ -947,7 +922,7 @@ async fn run_job(
                         "Failed to emit completed instance {instance_id}: {error}"
                     );
                 }
-                emit_install_job(&record.snapshot()).await?;
+                record.emit();
             }
         }
         Err(error) => {
@@ -1064,7 +1039,7 @@ async fn terminalize_failed_job_inner(
         if cleanup_succeeded {
             recovery::clear_staging_dir(&record, state).await;
         }
-        emit_install_job(&record.snapshot()).await?;
+        record.emit();
     }
 
     Ok(())
@@ -1077,404 +1052,287 @@ async fn run_request(
     state: &State,
 ) -> crate::Result<String> {
     let instance_id = job_state.require_instance_id()?.to_owned();
-    match request.clone() {
+    match request {
         InstallRequest::CreateInstance {
             name,
             game_version,
             loader,
             ..
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "create_instance",
-                || async move {
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::PreparingInstance,
-                        InstallPhaseDetails::Instance { name: name.clone() },
-                    )
-                    .await?;
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::DownloadingMinecraft,
-                        InstallPhaseDetails::Minecraft {
-                            game_version,
-                            loader,
-                        },
-                    )
-                    .await?;
-                    let context =
-                crate::state::instances::commands::get_instance_launch_context(
-                    &instance_id,
-                    &state.pool,
-                )
-                .await?
-                .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-                    crate::launcher::install_minecraft_with_reporter(
-                        &context,
-                        false,
-                        Some(InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        )),
-                        state,
-                    )
-                    .await?;
-                    Ok(instance_id)
+                job_state,
+                &state.pool,
+                InstallPhaseId::PreparingInstance,
+                InstallPhaseDetails::Instance { name: name.clone() },
+            )
+            .await?;
+            update_progress(
+                job_id,
+                job_state,
+                &state.pool,
+                InstallPhaseId::DownloadingMinecraft,
+                InstallPhaseDetails::Minecraft {
+                    game_version: game_version.clone(),
+                    loader: *loader,
                 },
             )
-            .await
+            .await?;
+            install_minecraft(job_id, job_state, false, state).await?;
         }
         InstallRequest::CreateModpackInstance {
             location,
             post_install_edit,
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "create_modpack_instance",
-                || async move {
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::ResolvingPack,
-                        modpack_details(&location),
-                    )
-                    .await?;
-                    install_pack(
-                        job_id,
-                        job_state,
-                        location,
-                        instance_id.clone(),
-                        DownloadReason::Modpack,
-                        false,
-                        &state.pool,
-                        false,
-                        false,
-                    )
-                    .await?;
-                    apply_post_install_edit(
-                        &instance_id,
-                        post_install_edit,
-                        state,
-                    )
-                    .await?;
-                    Ok(instance_id)
-                },
+                job_state,
+                &state.pool,
+                InstallPhaseId::ResolvingPack,
+                modpack_details(location),
             )
-            .await
+            .await?;
+            install_pack(
+                job_id,
+                job_state,
+                location.clone(),
+                instance_id.clone(),
+                DownloadReason::Modpack,
+                false,
+                &state.pool,
+                false,
+                false,
+            )
+            .await?;
+            apply_post_install_edit(
+                &instance_id,
+                post_install_edit.clone(),
+                state,
+            )
+            .await?;
         }
         InstallRequest::CreateSharedInstance { data } => {
-            diagnostics::install_step(
+            apply_shared_instance_content(
                 job_id,
-                "create_shared_instance",
-                || async move {
-                    apply_shared_instance_content(
-                        job_id,
-                        job_state,
-                        state,
-                        &instance_id,
-                        &data,
-                    )
-                    .await?;
-
-                    finalize_shared_instance_attachment(
-                        &instance_id,
-                        &data,
-                        state,
-                    )
-                    .await?;
-                    emit_instance(&instance_id, InstancePayloadType::Edited)
-                        .await?;
-
-                    Ok(instance_id)
-                },
+                job_state,
+                state,
+                &instance_id,
+                data,
             )
-            .await
+            .await?;
+
+            finalize_shared_instance_attachment(&instance_id, data, state)
+                .await?;
+            emit_instance(&instance_id, InstancePayloadType::Edited).await?;
         }
         InstallRequest::ImportInstance {
             launcher_type,
             base_path,
             instance_folder,
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "import_instance",
-                || async move {
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::PreparingInstance,
-                        InstallPhaseDetails::Import {
-                            launcher_type,
-                            instance_folder: instance_folder.clone(),
-                        },
-                    )
-                    .await?;
-                    Box::pin(
-                        crate::api::pack::import::import_instance_with_reporter(
-                            &instance_id,
-                            launcher_type,
-                            base_path,
-                            instance_folder,
-                            InstallProgressReporter::new(
-                                job_id,
-                                job_state.clone(),
-                                state.pool.clone(),
-                            ),
-                        ),
-                    )
-                    .await?;
-                    Ok(instance_id)
+                job_state,
+                &state.pool,
+                InstallPhaseId::PreparingInstance,
+                InstallPhaseDetails::Import {
+                    launcher_type: *launcher_type,
+                    instance_folder: instance_folder.clone(),
                 },
             )
-            .await
+            .await?;
+            crate::api::pack::import::import_instance_with_reporter(
+                &instance_id,
+                *launcher_type,
+                base_path.clone(),
+                instance_folder.clone(),
+                InstallProgressReporter::new(
+                    job_id,
+                    job_state.clone(),
+                    state.pool.clone(),
+                ),
+            )
+            .await?;
         }
         InstallRequest::DuplicateInstance {
             source_instance_id, ..
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "duplicate_instance",
-                || async move {
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::PreparingInstance,
-                        InstallPhaseDetails::Empty,
-                    )
-                    .await?;
-                    Box::pin(
+                job_state,
+                &state.pool,
+                InstallPhaseId::PreparingInstance,
+                InstallPhaseDetails::Empty,
+            )
+            .await?;
+            let source =
+                crate::api::instance::get_full_path(source_instance_id).await?;
             crate::api::pack::import::copy_dotminecraft_with_reporter(
                 &instance_id,
-                crate::api::instance::get_full_path(&source_instance_id)
-                    .await?,
+                source,
                 InstallProgressReporter::new(
                     job_id,
                     job_state.clone(),
                     state.pool.clone(),
                 ),
                 InstallPhaseDetails::Empty,
-				),
             )
             .await?;
-                    let context =
-                crate::state::instances::commands::get_instance_launch_context(
-                    &instance_id,
-                    &state.pool,
-                )
-                .await?
-                .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-                    crate::launcher::install_minecraft_with_reporter(
-                        &context,
-                        false,
-                        Some(InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        )),
-                        state,
-                    )
-                    .await?;
-                    emit_instance(&instance_id, InstancePayloadType::Edited)
-                        .await?;
-                    Ok(instance_id)
-                },
-            )
-            .await
+            install_minecraft(job_id, job_state, false, state).await?;
+            emit_instance(&instance_id, InstancePayloadType::Edited).await?;
         }
         InstallRequest::InstallExistingInstance { force, .. } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "install_existing_instance",
-                || async move {
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::DownloadingMinecraft,
-                        InstallPhaseDetails::Empty,
-                    )
-                    .await?;
-                    let context =
-                crate::state::instances::commands::get_instance_launch_context(
-                    &instance_id,
-                    &state.pool,
-                )
-                .await?
-                .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-                    crate::launcher::install_minecraft_with_reporter(
-                        &context,
-                        force,
-                        Some(InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        )),
-                        state,
-                    )
-                    .await?;
-                    Ok(instance_id)
-                },
+                job_state,
+                &state.pool,
+                InstallPhaseId::DownloadingMinecraft,
+                InstallPhaseDetails::Empty,
             )
-            .await
+            .await?;
+            install_minecraft(job_id, job_state, *force, state).await?;
         }
         InstallRequest::InstallPackToExistingInstance {
             location,
             post_install_edit,
             ..
         } => {
-            diagnostics::install_step(
+            prepare_update_backup(job_id, request, None, job_state, state)
+                .await?;
+            crate::api::instance::prepare_instance_update(&instance_id).await?;
+            let preserve_icon =
+                !instance_icon_is_replaceable(&instance_id, state).await?;
+            let disabled_project_ids = remove_existing_pack_content(
                 job_id,
-                "install_pack_to_existing_instance",
-                || async move {
-                    prepare_update_backup(
-                        job_id, request, None, job_state, state,
-                    )
-                    .await?;
-                    crate::api::instance::prepare_instance_update(&instance_id)
-                        .await?;
-                    let preserve_icon =
-                        !instance_icon_is_replaceable(&instance_id, state)
-                            .await?;
-                    let disabled_project_ids = remove_existing_pack_content(
-                        job_id,
-                        job_state,
-                        state,
-                        &instance_id,
-                    )
-                    .await?;
-                    install_pack(
-                        job_id,
-                        job_state,
-                        location,
-                        instance_id.clone(),
-                        DownloadReason::Modpack,
-                        false,
-                        &state.pool,
-                        false,
-                        preserve_icon,
-                    )
-                    .await?;
-                    restore_disabled_projects(
-                        &instance_id,
-                        disabled_project_ids,
-                        state,
-                    )
-                    .await?;
-                    apply_post_install_edit(
-                        &instance_id,
-                        post_install_edit,
-                        state,
-                    )
-                    .await?;
-                    Ok(instance_id)
-                },
+                job_state,
+                state,
+                &instance_id,
             )
-            .await
+            .await?;
+            install_pack(
+                job_id,
+                job_state,
+                location.clone(),
+                instance_id.clone(),
+                DownloadReason::Modpack,
+                false,
+                &state.pool,
+                false,
+                preserve_icon,
+            )
+            .await?;
+            restore_disabled_projects(
+                &instance_id,
+                disabled_project_ids,
+                state,
+            )
+            .await?;
+            apply_post_install_edit(
+                &instance_id,
+                post_install_edit.clone(),
+                state,
+            )
+            .await?;
         }
         InstallRequest::BulkUpdateContent { updates, .. } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "bulk_update_content",
-                || async move {
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::ResolvingPack,
-                        InstallPhaseDetails::Empty,
-                    )
-                    .await?;
-                    let plan = Box::pin(
-                        crate::state::instances::commands::plan_bulk_update(
-                            &instance_id,
-                            &updates,
-                            state,
-                        ),
-                    )
-                    .await?;
-                    prepare_update_backup(
-                        job_id, request, None, job_state, state,
-                    )
-                    .await?;
-                    crate::state::instances::commands::apply_bulk_update(
-                        &instance_id,
-                        plan,
-                        InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        ),
-                        state,
-                    )
-                    .await?;
-                    Ok(instance_id)
-                },
+                job_state,
+                &state.pool,
+                InstallPhaseId::ResolvingPack,
+                InstallPhaseDetails::Empty,
             )
-            .await
+            .await?;
+            let plan =
+                Box::pin(crate::state::instances::commands::plan_bulk_update(
+                    &instance_id,
+                    updates,
+                    state,
+                ))
+                .await?;
+            prepare_update_backup(job_id, request, None, job_state, state)
+                .await?;
+            crate::state::instances::commands::apply_bulk_update(
+                &instance_id,
+                plan,
+                InstallProgressReporter::new(
+                    job_id,
+                    job_state.clone(),
+                    state.pool.clone(),
+                ),
+                state,
+            )
+            .await?;
         }
         InstallRequest::UpdateSharedInstance { .. } => {
-            diagnostics::install_step(
+            let data = diagnostics::install_step(
                 job_id,
-                "update_shared_instance",
-                || async move {
-                    let data = diagnostics::install_step(
-                        job_id,
-                        "resolve_shared_instance_update",
-                        || {
-                            crate::api::instance::shared_instance_update_data(
-                                &instance_id,
-                                state,
-                            )
-                        },
-                    )
-                    .await?;
-                    prepare_update_backup(
-                        job_id,
-                        request,
-                        Some(&data),
-                        job_state,
-                        state,
-                    )
-                    .await?;
-                    let disabled_project_ids =
-                        disabled_project_ids(&instance_id, state).await?;
-                    apply_shared_instance_update(
-                        job_id,
-                        job_state,
-                        state,
+                "resolve_shared_instance_update",
+                || {
+                    crate::api::instance::shared_instance_update_data(
                         &instance_id,
-                        &data,
-                    )
-                    .await?;
-                    restore_disabled_projects(
-                        &instance_id,
-                        disabled_project_ids,
                         state,
                     )
-                    .await?;
-                    finalize_shared_instance_attachment(
-                        &instance_id,
-                        &data,
-                        state,
-                    )
-                    .await?;
-                    emit_instance(&instance_id, InstancePayloadType::Edited)
-                        .await?;
-                    Ok(instance_id)
                 },
             )
-            .await
+            .await?;
+            prepare_update_backup(
+                job_id,
+                request,
+                Some(&data),
+                job_state,
+                state,
+            )
+            .await?;
+            let disabled_project_ids =
+                disabled_project_ids(&instance_id, state).await?;
+            apply_shared_instance_update(
+                job_id,
+                job_state,
+                state,
+                &instance_id,
+                &data,
+            )
+            .await?;
+            restore_disabled_projects(
+                &instance_id,
+                disabled_project_ids,
+                state,
+            )
+            .await?;
+            finalize_shared_instance_attachment(&instance_id, &data, state)
+                .await?;
+            emit_instance(&instance_id, InstancePayloadType::Edited).await?;
         }
     }
+    Ok(instance_id)
+}
+
+async fn install_minecraft(
+    job_id: Uuid,
+    job_state: &InstallJobState,
+    force: bool,
+    state: &State,
+) -> crate::Result<()> {
+    let context =
+        crate::state::instances::commands::get_instance_launch_context(
+            job_state.require_instance_id()?,
+            &state.pool,
+        )
+        .await?
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+    let reporter = InstallProgressReporter::new(
+        job_id,
+        job_state.clone(),
+        state.pool.clone(),
+    );
+    crate::launcher::install_minecraft_with_reporter(
+        &context,
+        force,
+        Some(reporter),
+        state,
+    )
+    .await
 }
 
 async fn apply_post_install_edit(
@@ -1902,7 +1760,7 @@ async fn prepare_update_backup(
         .await?;
     job_state.paths.staging_dir = Some(staging_dir);
     let record = store::update_state(job_id, job_state, &state.pool).await?;
-    emit_install_job(&record.snapshot()).await?;
+    record.emit();
     control::checkpoint(job_id).await
 }
 
@@ -2101,7 +1959,7 @@ pub(super) async fn update_progress(
     control::checkpoint(job_id).await?;
     job_state.set_progress(phase, None, details);
     let record = store::update_state(job_id, job_state, pool).await?;
-    emit_install_job(&record.snapshot()).await?;
+    record.emit();
     Ok(())
 }
 
@@ -2127,22 +1985,11 @@ pub(super) async fn update_content_progress_with_bytes(
     bytes: Option<InstallProgressSecondary>,
 ) -> crate::Result<()> {
     control::checkpoint(job_id).await?;
-    let phase_started =
-        job_state.progress.phase != InstallPhaseId::DownloadingContent;
-    job_state.progress.phase = InstallPhaseId::DownloadingContent;
-    job_state.progress.progress = Some(InstallProgress {
-        current,
-        total,
-        secondary: bytes,
-    });
-    job_state.progress.details = InstallPhaseDetails::Empty;
-    if !phase_started
-        && let Some(snapshot) = store::update_live_progress(job_id, job_state)
-    {
-        return emit_install_job(&snapshot).await;
+    if update_live_content_progress(job_id, job_state, current, total, bytes) {
+        return Ok(());
     }
     let record = store::update_state(job_id, job_state, pool).await?;
-    emit_install_job(&record.snapshot()).await?;
+    record.emit();
     Ok(())
 }
 
@@ -2156,13 +2003,15 @@ pub(super) async fn update_content_progress_with_bytes(
 /// "database is locked". Waiting on a paused checkpoint here would likewise
 /// keep that lock held for the whole pause. Persist the phase with
 /// [`update_content_progress_with_bytes`] before starting the installs.
-pub(super) async fn update_live_content_progress(
+pub(super) fn update_live_content_progress(
     job_id: Uuid,
     job_state: &mut InstallJobState,
     current: u64,
     total: u64,
     bytes: Option<InstallProgressSecondary>,
-) -> crate::Result<()> {
+) -> bool {
+    let phase_started =
+        job_state.progress.phase != InstallPhaseId::DownloadingContent;
     job_state.progress.phase = InstallPhaseId::DownloadingContent;
     job_state.progress.progress = Some(InstallProgress {
         current,
@@ -2170,10 +2019,7 @@ pub(super) async fn update_live_content_progress(
         secondary: bytes,
     });
     job_state.progress.details = InstallPhaseDetails::Empty;
-    match store::update_live_progress(job_id, job_state) {
-        Some(snapshot) => emit_install_job(&snapshot).await,
-        None => Ok(()),
-    }
+    !phase_started && store::update_live_progress(job_id, job_state)
 }
 
 fn set_display(

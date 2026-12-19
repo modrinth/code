@@ -1490,8 +1490,7 @@ async fn report_shared_instance_installs(
                     *completed,
                     total,
                     Some(bytes.progress()),
-                )
-                .await?;
+                );
             }
         }
     }

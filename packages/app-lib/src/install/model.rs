@@ -2,7 +2,7 @@ use crate::LabrinthError;
 use crate::api::pack::import::ImportLauncherType;
 use crate::api::pack::install_from::{CreatePackInstance, CreatePackLocation};
 use crate::state::{
-    IconConfig, InstanceInstallStage, InstanceLink, InstanceMetadata,
+    IconConfig, Instance, InstanceInstallStage, InstanceLink, InstanceMetadata,
     ModLoader, SharedInstanceRole,
 };
 use anyhow::bail;
@@ -96,6 +96,14 @@ impl InstallJobState {
         })
     }
 
+    pub(super) fn set_created_instance(&mut self, instance: Instance) {
+        self.display = Some(InstallJobDisplay {
+            title: instance.name,
+            icon: instance.icon_path,
+        });
+        self.set_new_instance_id(Some(instance.id));
+    }
+
     pub(super) fn set_new_instance_id(&mut self, id: Option<String>) {
         if let InstallTarget::NewInstance { instance_id } = &mut self.target {
             instance_id.clone_from(&id);
@@ -120,11 +128,11 @@ impl InstallJobState {
         phase: InstallPhaseId,
         progress: Option<InstallProgress>,
         details: InstallPhaseDetails,
-    ) {
-        if self.progress.phase != phase
+    ) -> bool {
+        let phase_started = self.progress.phase != phase
             || matches!(&self.progress.details, InstallPhaseDetails::Empty)
-                && !matches!(&details, InstallPhaseDetails::Empty)
-        {
+                && !matches!(&details, InstallPhaseDetails::Empty);
+        if phase_started {
             self.record_event(InstallJobEventKind::PhaseStarted {
                 phase,
                 details: details.clone(),
@@ -134,6 +142,7 @@ impl InstallJobState {
         self.progress.phase = phase;
         self.progress.progress = progress;
         self.progress.details = details;
+        phase_started
     }
 }
 
