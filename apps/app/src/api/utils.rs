@@ -10,9 +10,10 @@ use crate::api::Result;
 use crate::api::oauth_utils::auth_code_reply::{
     normalize_deep_link_command, parse_auth_deeplink, submit_deeplink,
 };
+use anyhow::anyhow;
 use dashmap::DashMap;
 use std::path::{Path, PathBuf};
-use theseus::prelude::canonicalize;
+use theseus::prelude::io;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
@@ -160,7 +161,7 @@ pub async fn show_app_db_backups_folder<R: Runtime>(
     app: tauri::AppHandle<R>,
 ) -> Result<()> {
     let path = app_db_backup_dir()?;
-    tokio::fs::create_dir_all(&path).await?;
+    io::create_dir_all(&path).await?;
     open_path(app, path).await;
     Ok(())
 }
@@ -178,17 +179,16 @@ pub async fn export_debug_info<R: Runtime>(
 ) -> Result<bool> {
     let key = (window.label().to_string(), id);
     let cancel = CancellationToken::new();
+
     match state.0.entry(key.clone()) {
         dashmap::mapref::entry::Entry::Vacant(entry) => {
             entry.insert(cancel.clone());
         }
         dashmap::mapref::entry::Entry::Occupied(_) => {
-            return Err(std::io::Error::other(
-                "Debug info export is already running",
-            )
-            .into());
+            return Err(anyhow!("Debug info export is already running").into());
         }
     }
+
     let send_progress =
         move |progress: theseus::debug_info::DebugInfoExportProgress| {
             let _ = on_progress.send(progress);
@@ -297,13 +297,13 @@ async fn accept_auth_deeplink(command: &str) -> bool {
 }
 
 // Remove when (and if) https://github.com/tauri-apps/tauri/issues/12022 is implemented
-pub(crate) fn tauri_convert_file_src(path: &Path) -> Result<Url> {
+pub(crate) fn tauri_convert_file_src(path: &Path) -> anyhow::Result<Url> {
     #[cfg(any(windows, target_os = "android"))]
     const BASE: &str = "http://asset.localhost/";
     #[cfg(not(any(windows, target_os = "android")))]
     const BASE: &str = "asset://localhost/";
 
-    let path = canonicalize(path)?;
+    let path = io::canonicalize(path)?;
     let path = path.to_string_lossy();
     let encoded = urlencoding::encode(&path);
 

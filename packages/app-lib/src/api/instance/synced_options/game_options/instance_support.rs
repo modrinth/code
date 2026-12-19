@@ -4,13 +4,12 @@ use super::super as synced_options;
 use super::CATALOG_REVISION;
 use super::api_types::*;
 use super::catalog::*;
-use super::options_file::{
-    GameOptionsDocument, options_path, read_document, sha1_bytes,
-};
+use super::options_file::{GameOptionsDocument, options_path, read_document};
 use crate::state::{
     CanonicalValue, InstanceMetadata, State, StoredOption,
     game_options_sync_is_enabled,
 };
+use crate::util::io;
 use std::collections::BTreeMap;
 
 /// The instance data needed to decide whether a setting can be synced.
@@ -111,8 +110,10 @@ pub(super) fn summary_revision(
             "fullscreen-shared"
         });
     }
-    sha1_bytes(summary.as_bytes())
+
+    io::sha1_bytes(summary.as_bytes())
 }
+
 /// Counts which instances can receive a setting now, later, or not at all.
 ///
 /// The settings screen uses these results for its preview, and the file writer uses

@@ -1,7 +1,8 @@
 use super::sync_content_files::{
     project_type_for_file, sync_instance_content_files,
 };
-use crate::pack::install_from::{PackFileHash, PackFormat};
+use crate::pack::install_from::PackFileHash;
+use crate::pack::install_mrpack::{is_override_file, scan_mrpack};
 use crate::state::content_store::content_file_path;
 use crate::state::instances::adapters::sqlite;
 use crate::state::instances::{
@@ -16,11 +17,13 @@ use crate::state::{
     VersionV3,
 };
 use crate::util::fetch::{DownloadMeta, DownloadReason, FetchSemaphore};
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::{Context, bail};
 use dashmap::DashMap;
 use sqlx::SqlitePool;
 use std::collections::{HashMap, HashSet};
+use std::io::{Error as IoError, ErrorKind as IoErrorKind};
 
 #[derive(Clone, Debug)]
 struct ResolvedContentScope {
@@ -1565,15 +1568,18 @@ async fn get_modpack_identifiers(
             .iter()
             .map(String::as_str)
             .collect::<Vec<_>>();
+
         let files =
             CachedEntry::get_file_many(&hash_refs, None, pool, fetch_semaphore)
                 .await?;
+
         let project_ids = files
             .iter()
             .map(|file| file.project_id.clone())
             .collect::<HashSet<_>>()
             .into_iter()
             .collect::<Vec<_>>();
+
         CachedEntry::cache_modpack_files(
             version_id,
             cached.file_hashes.clone(),
@@ -1595,6 +1601,7 @@ async fn get_modpack_identifiers(
             .ok_or(ErrorKind::InputError(format!(
                 "modpack version {version_id} not found"
             )))?;
+
     let primary_file = version
         .files
         .iter()
@@ -1603,12 +1610,14 @@ async fn get_modpack_identifiers(
         .ok_or(ErrorKind::InputError(format!(
             "no files found for modpack version {version_id}"
         )))?;
+
     let download_meta = DownloadMeta {
         reason: DownloadReason::Modpack,
         game_version: content_set.game_version.clone(),
         loader: content_set.loader.as_str().to_string(),
         dependent_on: Some(version_id.to_string()),
     };
+
     let mrpack_file = crate::util::fetch::fetch_content_file(
         state,
         &[&primary_file.url],
@@ -1618,45 +1627,36 @@ async fn get_modpack_identifiers(
         None,
     )
     .await?;
+
     let mrpack_path = mrpack_file.path().to_path_buf();
     let cancel = tokio_util::sync::CancellationToken::new();
     let _cancel_guard = cancel.clone().drop_guard();
-    let (hashes, project_ids) =
-        tokio::task::spawn_blocking(move || -> crate::Result<_> {
-            use std::io::{BufReader, Read};
 
-            let mut archive = zip::ZipArchive::new(BufReader::new(
-                std::fs::File::open(mrpack_path)?,
-            ))
-            .context(ErrorKind::InputError(
-                "failed to read modpack zip".to_string(),
-            ))?;
-            let mut manifest_idx = None;
-            for index in 0..archive.len() {
+    let (hashes, project_ids) = io::read_batch_labelled(
+        "hash_modpack",
+        move |fs| -> crate::Result<_> {
+            let check_cancelled = || {
                 if cancel.is_cancelled() {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::Interrupted,
+                    return Err(IoError::new(
+                        IoErrorKind::Interrupted,
                         "modpack hashing cancelled",
-                    )
-                    .into());
+                    ));
                 }
-                if archive
-                    .by_index_raw(index)?
-                    .name()
-                    .is_ok_and(|name| name == "modrinth.index.json")
-                {
-                    manifest_idx = Some(index);
-                    break;
-                }
-            }
-            let manifest_idx = manifest_idx.ok_or(ErrorKind::InputError(
-                "no modrinth.index.json found in mrpack".to_string(),
-            ))?;
-            let mut manifest = String::new();
-            archive
-                .by_index(manifest_idx)?
-                .read_to_string(&mut manifest)?;
-            let pack: PackFormat = serde_json::from_str(&manifest)?;
+
+                Ok(())
+            };
+
+            let archive = fs.open_zip(&mrpack_path).context(
+                ErrorKind::InputError("failed to read modpack zip".to_string()),
+            )?;
+
+            let (pack, overrides) = scan_mrpack(
+                archive,
+                "no modrinth.index.json found in mrpack",
+                |name| is_override_file(name).then_some(()),
+                check_cancelled,
+            )?;
+
             let mut hashes = pack
                 .files
                 .iter()
@@ -1664,6 +1664,7 @@ async fn get_modpack_identifiers(
                     file.hashes.get(&PackFileHash::Sha1).cloned()
                 })
                 .collect::<Vec<_>>();
+
             let project_ids = pack
                 .files
                 .iter()
@@ -1678,48 +1679,13 @@ async fn get_modpack_identifiers(
                 .collect::<HashSet<_>>()
                 .into_iter()
                 .collect::<Vec<_>>();
-            let mut buffer = vec![0_u8; 256 * 1024];
-            for index in 0..archive.len() {
-                if cancel.is_cancelled() {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::Interrupted,
-                        "modpack hashing cancelled",
-                    )
-                    .into());
-                }
-                let is_override = {
-                    let entry = archive.by_index_raw(index)?;
-                    entry.name().is_ok_and(|filename| {
-                        (filename.starts_with("overrides/")
-                            || filename.starts_with("client-overrides/")
-                            || filename.starts_with("server-overrides/"))
-                            && !filename.ends_with('/')
-                    })
-                };
-                if !is_override {
-                    continue;
-                }
-                let mut reader = archive.by_index(index)?;
-                let mut hasher = sha1_smol::Sha1::new();
-                loop {
-                    if cancel.is_cancelled() {
-                        return Err(std::io::Error::new(
-                            std::io::ErrorKind::Interrupted,
-                            "modpack hashing cancelled",
-                        )
-                        .into());
-                    }
-                    let read = reader.read(&mut buffer)?;
-                    if read == 0 {
-                        break;
-                    }
-                    hasher.update(&buffer[..read]);
-                }
-                hashes.push(hasher.hexdigest());
-            }
+
+            hashes.extend(overrides.into_iter().map(|(_, hash)| hash));
+
             Ok((hashes, project_ids))
-        })
-        .await??;
+        },
+    )
+    .await?;
 
     CachedEntry::cache_modpack_files(
         version_id,

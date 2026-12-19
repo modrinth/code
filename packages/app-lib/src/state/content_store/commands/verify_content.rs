@@ -1,13 +1,14 @@
 use crate::state::content_store::adapters::downloads;
 use crate::state::content_store::adapters::filesystem;
-use crate::state::content_store::adapters::filesystem::symlink_metadata_if_exists;
 use crate::state::content_store::{
     ContentStore, FileStorageKind, InstanceFileStatus, StoredFileHandle,
     StoredFileMetadata, content_file_path,
 };
 use crate::state::instances;
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::bail;
+use bytes::Bytes;
 
 impl ContentStore {
     pub(crate) async fn import_file(
@@ -16,25 +17,58 @@ impl ContentStore {
         state: &State,
     ) -> crate::Result<StoredFileHandle> {
         let staged = self.stage_file(source).await?;
+
+        self.import_staged_file(staged, state).await
+    }
+
+    pub(crate) async fn import_bytes(
+        &self,
+        bytes: Bytes,
+        expected_sha1: Option<&str>,
+        state: &State,
+    ) -> crate::Result<StoredFileHandle> {
+        let staged = self.stage_bytes(bytes, true).await?;
+
+        if expected_sha1.is_some_and(|expected| staged.sha1 != expected) {
+            bail!(ErrorKind::InputError(
+                "content bytes do not match the expected hash".to_string(),
+            ));
+        }
+
+        self.import_staged_file(staged, state).await
+    }
+
+    async fn import_staged_file(
+        &self,
+        staged: io::StagedFile,
+        state: &State,
+    ) -> crate::Result<StoredFileHandle> {
         let hash = staged.sha512.clone();
         let _files_lock = self.files_lock.lock().await;
+
         let mut repaired = false;
+
         if let Some(stored_file) = self.get_file_record(&hash).await?
             && !self.is_healthy(&stored_file.metadata, true).await?
         {
             repaired = true;
+
             if self.any_instance_running(state).await? {
                 bail!(ErrorKind::ContentStoreError(
                     "stop Minecraft instances before re-importing damaged shared content".into(),
                 ));
             }
+
             filesystem::quarantine_file(&self.root, &stored_file.path, &hash)
                 .await?;
         }
+
         let stored_file = self.save_staged_file(staged, &[]).await?;
+
         if repaired {
             self.restore_quarantined_hardlinks(&stored_file).await?;
         }
+
         Ok(stored_file)
     }
 
@@ -79,12 +113,19 @@ impl ContentStore {
                             ),
                         )
                         .await?;
-                    if symlink_metadata_if_exists(&opposite).await?.is_some() {
+
+                    if io::symlink_metadata_if_exists(&opposite)
+                        .await?
+                        .is_some()
+                    {
                         restoration_pending = true;
+
                         continue;
                     }
+
                     if !filesystem::is_regular_file(&path, false).await? {
                         restoration_pending = true;
+
                         continue;
                     }
                     let is_quarantined =

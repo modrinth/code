@@ -1,3 +1,6 @@
+use super::install_mrpack::{
+    external_file_hashing_size, get_external_files_from_mrpack, open_pack,
+};
 use crate::data::ModLoader;
 use crate::event::LoadingBarType;
 use crate::event::emit::{emit_loading, init_loading};
@@ -11,8 +14,8 @@ use crate::state::{
 };
 use crate::util::fetch::{
     DownloadMeta, DownloadReason, FetchProgressFn, fetch,
-    sha1_file_async_with_progress,
 };
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::bail;
 use path_util::SafeRelativeUtf8UnixPathBuf;
@@ -197,19 +200,21 @@ pub async fn get_instance_from_pack(
         }),
         CreatePackLocation::FromFile { path } => {
             let mut instance = get_local_pack_instance(&path);
-            let file_size = tokio::fs::metadata(&path).await?.len();
+            let file_size = io::metadata(&path).await?.len();
             let hashes_archive = file_size <= MAX_LOCAL_FILE_HASH_LOOKUP_SIZE;
             let archive_hashing_bytes =
                 if hashes_archive { file_size } else { 0 };
-            let pack_file = CreatePackFile::Path(path.clone());
+
+            let mut archive =
+                open_pack(&CreatePackFile::Path(path.clone())).await?;
+
             let external_file_hashing_bytes =
-                super::install_mrpack::get_external_file_hashing_size_from_mrpack(
-                    &pack_file,
-                )
-                .await?;
+                external_file_hashing_size(&archive);
+
             let inspection_total_bytes = archive_hashing_bytes
                 .saturating_add(external_file_hashing_bytes)
                 .max(1);
+
             let inspection = init_loading(
                 LoadingBarType::PackImport {
                     pack_name: instance.name.clone(),
@@ -219,6 +224,7 @@ pub async fn get_instance_from_pack(
             )
             .await
             .ok();
+
             let min_delta = (inspection_total_bytes / 200).max(256 * 1024);
             let mut reported_bytes = 0_u64;
             let mut report_progress =
@@ -226,7 +232,9 @@ pub async fn get_instance_from_pack(
                     let target = offset
                         .saturating_add(current)
                         .min(inspection_total_bytes);
+
                     let increment = target.saturating_sub(reported_bytes);
+
                     if target < inspection_total_bytes && increment < min_delta
                     {
                         return;
@@ -239,17 +247,20 @@ pub async fn get_instance_from_pack(
                             Some(message),
                         );
                     }
+
                     reported_bytes = target;
                 };
 
             let is_known_file = if hashes_archive {
                 let state = State::get().await?;
-                let (_, hash) =
-                    sha1_file_async_with_progress(&path, |current, _| {
-                        report_progress(current, 0, "Hashing local modpack");
-                        Ok(())
-                    })
-                    .await?;
+
+                let (_, hash) = io::sha1_file_with_progress(&path, |current| {
+                    report_progress(current, 0, "Hashing local modpack");
+
+                    Ok(())
+                })
+                .await?;
+
                 match CachedEntry::get_file_many(
                     &[&hash],
                     Some(CacheBehaviour::StaleWhileRevalidateSkipOffline),
@@ -265,6 +276,7 @@ pub async fn get_instance_from_pack(
                             path.display(),
                             err
                         );
+
                         false
                     }
                 }
@@ -273,18 +285,17 @@ pub async fn get_instance_from_pack(
             };
 
             let external_files_in_modpack =
-                super::install_mrpack::get_external_files_from_mrpack(
-                    &pack_file,
-                    |current, _| {
-                        report_progress(
-                            current,
-                            archive_hashing_bytes,
-                            "Inspecting modpack files",
-                        );
-                        Ok(())
-                    },
-                )
+                get_external_files_from_mrpack(&mut archive, |current, _| {
+                    report_progress(
+                        current,
+                        archive_hashing_bytes,
+                        "Inspecting modpack files",
+                    );
+
+                    Ok(())
+                })
                 .await?;
+
             report_progress(
                 inspection_total_bytes,
                 0,
@@ -293,6 +304,7 @@ pub async fn get_instance_from_pack(
 
             instance.unknown_file = !is_known_file;
             instance.external_files_in_modpack = external_files_in_modpack;
+
             Ok(instance)
         }
     }

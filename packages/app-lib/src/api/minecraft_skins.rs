@@ -56,7 +56,7 @@ use anyhow::{Context, anyhow, bail};
 pub use bytes::Bytes;
 use futures::{StreamExt, TryStreamExt, stream};
 use serde::{Deserialize, Serialize};
-use sha2::Digest;
+use sha2::{Digest, Sha256};
 use tokio::sync::Mutex;
 use url::Url;
 use uuid::Uuid;
@@ -70,6 +70,7 @@ use crate::{
             CustomMinecraftSkin, CustomMinecraftSkinInsertPosition, mojang_api,
         },
     },
+    util::io,
 };
 
 use super::data::Credentials;
@@ -1357,9 +1358,7 @@ fn get_fallback_default_skin() -> crate::Result<&'static Skin> {
 fn local_skin_texture_key(texture_blob: &[u8]) -> Arc<str> {
     Arc::from(format!(
         "local-{}",
-        crate::util::content_hash::encode_hex(
-            sha2::Sha256::digest(texture_blob).as_slice(),
-        ),
+        io::encode_hex(Sha256::digest(texture_blob).as_slice()),
     ))
 }
 

@@ -4,11 +4,11 @@ use super::client::{
 use super::diff::shared_external_file_key;
 use super::publish::dedupe_strings;
 use super::*;
-use crate::api::pack::install_from::{
-    EnvType, PackDependency, PackFileHash, PackFormat,
-};
+use crate::api::pack::install_from::{EnvType, PackDependency, PackFileHash};
+use crate::api::pack::install_mrpack::{client_override_path, scan_mrpack};
 use crate::state::{DependencyType, SideType};
 use crate::util::fetch::{DownloadMeta, DownloadReason};
+use crate::util::io;
 use std::collections::BTreeMap;
 
 const CONFIG_VERSION_FETCH_CONCURRENCY: usize = 4;
@@ -155,6 +155,7 @@ pub(crate) async fn shared_modpack_files(
     .ok_or(crate::ErrorKind::InputError(
         "shared instance modpack version was not found".to_string(),
     ))?;
+
     let file = version
         .files
         .iter()
@@ -163,6 +164,7 @@ pub(crate) async fn shared_modpack_files(
         .ok_or(crate::ErrorKind::InputError(
             "shared instance modpack has no files".to_string(),
         ))?;
+
     let download_meta = DownloadMeta {
         reason: DownloadReason::Modpack,
         game_version: version
@@ -173,6 +175,7 @@ pub(crate) async fn shared_modpack_files(
         loader: version.loaders.first().cloned().unwrap_or_default(),
         dependent_on: Some(modpack_id.to_string()),
     };
+
     let archive = crate::util::fetch::fetch_content_file(
         state,
         &[&file.url],
@@ -182,57 +185,23 @@ pub(crate) async fn shared_modpack_files(
         None,
     )
     .await?;
-    let archive_path = archive.path().to_path_buf();
-    let (manifest, override_hashes) =
-        tokio::task::spawn_blocking(move || -> crate::Result<_> {
-            use std::io::Read;
 
-            let mut zip = zip::ZipArchive::new(std::io::BufReader::new(
-                std::fs::File::open(archive_path)?,
-            ))?;
-            let mut manifest_index = None;
-            let mut overrides = Vec::new();
-            for index in 0..zip.len() {
-                let entry = zip.by_index_raw(index)?;
-                let Ok(filename) = entry.name() else {
-                    continue;
-                };
-                if filename == "modrinth.index.json" {
-                    manifest_index.get_or_insert(index);
-                } else if let Some(path) = filename
-                    .strip_prefix("overrides/")
-                    .or_else(|| filename.strip_prefix("client-overrides/"))
-                    && is_content_path(path)
-                {
-                    overrides.push((index, path.to_string()));
-                }
-            }
-            let manifest_index =
-                manifest_index.ok_or(crate::ErrorKind::InputError(
-                    "no modrinth.index.json found in shared modpack"
-                        .to_string(),
-                ))?;
-            let mut manifest = String::new();
-            zip.by_index(manifest_index)?
-                .read_to_string(&mut manifest)?;
-            let mut buffer = vec![0_u8; 256 * 1024];
-            let mut override_hashes = Vec::with_capacity(overrides.len());
-            for (index, path) in overrides {
-                let mut reader = zip.by_index(index)?;
-                let mut hash = sha1_smol::Sha1::new();
-                loop {
-                    let read = reader.read(&mut buffer)?;
-                    if read == 0 {
-                        break;
-                    }
-                    hash.update(&buffer[..read]);
-                }
-                override_hashes.push((path, hash.hexdigest()));
-            }
-            Ok((manifest, override_hashes))
-        })
-        .await??;
-    let pack: PackFormat = serde_json::from_str(&manifest)?;
+    let archive_path = archive.path().to_path_buf();
+
+    let (pack, override_hashes) = io::read_batch(move |fs| {
+        scan_mrpack(
+            fs.open_zip(&archive_path)?,
+            "no modrinth.index.json found in shared modpack",
+            |name| {
+                client_override_path(name)
+                    .filter(|path| is_content_path(path))
+                    .map(str::to_owned)
+            },
+            || Ok(()),
+        )
+    })
+    .await?;
+
     let default_parent = if pack
         .dependencies
         .keys()
@@ -242,6 +211,7 @@ pub(crate) async fn shared_modpack_files(
     } else {
         "datapacks"
     };
+
     let unresolved_basenames = version
         .dependencies
         .iter()
@@ -252,14 +222,18 @@ pub(crate) async fn shared_modpack_files(
         .filter_map(|dependency| dependency.file_name.as_deref())
         .filter(|filename| !filename.contains('/'))
         .collect::<HashSet<_>>();
+
     let mut files = BTreeMap::new();
+
     for file in pack.files {
         if file.env.as_ref().is_some_and(|env| {
             env.get(&EnvType::Client) == Some(&SideType::Unsupported)
         }) {
             continue;
         }
+
         let path = file.path.as_str();
+
         if is_content_path(path) {
             files.insert(
                 path.to_string(),
@@ -267,13 +241,16 @@ pub(crate) async fn shared_modpack_files(
             );
         }
     }
+
     for (path, hash) in override_hashes {
         files.insert(path, Some(hash));
     }
+
     let hashes = files
         .values()
         .filter_map(|hash| hash.as_deref())
         .collect::<Vec<_>>();
+
     let metadata = CachedEntry::get_file_many(
         &hashes,
         Some(CacheBehaviour::MustRevalidate),
@@ -284,10 +261,12 @@ pub(crate) async fn shared_modpack_files(
     .into_iter()
     .map(|file| (file.hash.clone(), file))
     .collect::<HashMap<_, _>>();
+
     Ok(files
         .into_iter()
         .map(|(relative_path, hash)| {
             let metadata = hash.as_ref().and_then(|hash| metadata.get(hash));
+
             // Hosting uses the loader's default directory when Labrinth supplies only an unresolved basename.
             let removed_path_alias =
                 relative_path.rsplit_once('/').and_then(|(_, filename)| {

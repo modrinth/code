@@ -11,7 +11,6 @@ use crate::state::{InstanceMetadata, State};
 use crate::util::io;
 use anyhow::bail;
 use encoding_rs::{Encoding, UTF_8, UTF_16BE, UTF_16LE};
-use sha1_smol::Sha1;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -347,25 +346,25 @@ pub(super) fn options_path(
     synced_options::instance_dir(metadata, state).join(OPTIONS_FILE)
 }
 
-pub(super) fn sha1_bytes(bytes: &[u8]) -> String {
-    Sha1::from(bytes).digest().to_string()
-}
-
 /// Reads an `options.txt` only when it is safe to rewrite.
 ///
 /// The parser keeps its text encoding, line endings, comments, and duplicate keys.
 pub(super) async fn read_document(
     path: &Path,
 ) -> crate::Result<(GameOptionsDocument, Vec<u8>)> {
-    let metadata = tokio::fs::symlink_metadata(path)
-        .await
-        .map_err(|error| io::IOError::with_path(error, path))?;
-    if metadata.file_type().is_symlink() {
-        bail!(ErrorKind::InputError(
-            "refusing to sync a symlinked options.txt".to_string()
-        ));
-    }
-    let bytes = io::read(path).await?;
-    let document = GameOptionsDocument::parse(&bytes)?;
-    Ok((document, bytes))
+    let path = path.to_owned();
+
+    io::read_batch(move |fs| {
+        if fs.symlink_metadata(&path)?.is_symlink() {
+            bail!(ErrorKind::InputError(
+                "refusing to sync a symlinked options.txt".to_string()
+            ));
+        }
+
+        let bytes = fs.read(&path)?;
+        let document = GameOptionsDocument::parse(&bytes)?;
+
+        Ok((document, bytes))
+    })
+    .await
 }
