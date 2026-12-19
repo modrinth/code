@@ -82,9 +82,10 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 		handleError(error)
 	}
 
-	function invalidateWorlds(context: WorldsMutationContext | undefined) {
+	function invalidateWorlds(context: WorldsMutationContext | undefined, servers = false) {
 		if (!context) return
-		return queryClient.invalidateQueries({ queryKey: context.key })
+		const keys = [context.key, worldKeys.recent(), ...(servers ? [instanceKeys.installedProjectIds(context.key[1], 'worlds'), syncedOptionsKeys.servers] : [])]
+		return Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({queryKey})))
 	}
 
 	const addServerMutation = useMutation({
@@ -104,7 +105,7 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 				},
 			]),
 		onError: (error, _values, context) => rollback(error, context),
-		onSettled: (_data, _error, _values, context) => invalidateWorlds(context),
+		onSettled: (_data, _error, _values, context) => invalidateWorlds(context, true),
 	})
 
 	const editServerMutation = useMutation({
@@ -134,7 +135,7 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 			)
 		},
 		onError: (error, _values, context) => rollback(error, context),
-		onSettled: (_data, _error, _values, context) => invalidateWorlds(context),
+		onSettled: (_data, _error, _values, context) => invalidateWorlds(context, true),
 	})
 
 	const editWorldMutation = useMutation({
@@ -200,7 +201,7 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 					queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instance(id) }),
 				])
 			}
-			await invalidateWorlds(context)
+			await invalidateWorlds(context, values.world.type === 'server')
 		},
 	})
 
@@ -213,7 +214,7 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 		},
 		onMutate: (values) => applyOptimistic(values),
 		onError: (error, _values, context) => rollback(error, context),
-		onSettled: (_data, _error, _values, context) => invalidateWorlds(context),
+		onSettled: (_data, _error, _values, context) => invalidateWorlds(context, true),
 	})
 
 	return {

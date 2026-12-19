@@ -31,6 +31,7 @@ pub(crate) struct Scans {
     deferred: DashMap<String, Vec<Resource>>,
     pub(super) screenshots: SingleFlight<(Vec<InstanceScreenshot>, bool)>,
     pub(crate) content: SingleFlight<(Vec<InstanceFile>, bool)>,
+    pub(crate) worlds: SingleFlight<Vec<crate::worlds::World>>,
 }
 
 impl Scans {

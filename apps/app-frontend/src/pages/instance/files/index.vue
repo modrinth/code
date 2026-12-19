@@ -15,13 +15,17 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { invoke } from '@tauri-apps/api/core'
 import { computed, ref, watch } from 'vue'
 
-import { useAppEvent } from '@/composables/use-app-event'
+import { worldKeys } from '@/features/worlds/queries'
+import { gameSettingsKeys } from '@/helpers/game-options'
 import { injectInstancePage } from '@/features/instances/instance-context'
-import { instanceKeys } from '@/features/instances/queries'
+import { instanceKeys, screenshotKeys, invalidateInstanceContent } from '@/features/instances/queries'
 import { get_full_path } from '@/helpers/instance'
+import { syncedOptionsKeys } from '@/helpers/synced-options'
 import { highlightInFolder } from '@/helpers/utils'
+import { reconcileInstance } from '@/platform/app-lib/instances/commands'
 
 const instancePage = injectInstancePage()
+const queryClient = useQueryClient()
 const instanceId = instancePage.instanceId
 
 const { formatMessage } = useVIntl()
@@ -84,15 +88,13 @@ async function writeBytes(path: string, bytes: Uint8Array, createOnly = false) {
 	})
 }
 
-const queryClient = useQueryClient()
-
 const directoryQuery = useQuery(
 	computed(() => ({
 		queryKey: instanceKeys.files(instancePage.instanceId.value, currentPath.value),
 		networkMode: 'always' as const,
 		queryFn: () => listDirectory(currentPath.value),
 		enabled: !!instanceRoot.value,
-		staleTime: 30_000,
+		staleTime: 0,
 	})),
 )
 
@@ -110,11 +112,11 @@ watch(directoryQuery.isFetching, (fetching) => {
 })
 watch(directoryQuery.error, (queryError) => {
 	error.value = queryError
-	if (queryError) items.value = []
+	if (queryError && !directoryQuery.data.value) items.value = []
 })
 
 await instanceRootQuery.suspense()
-await directoryQuery.refetch()
+await directoryQuery.refetch({ cancelRefetch: false })
 firstPaintPending.value = false
 
 async function refresh() {
@@ -133,7 +135,7 @@ async function handleCreateItem(name: string, type: 'file' | 'directory') {
 		} else {
 			await writeBytes(targetPath, new Uint8Array(), true)
 		}
-		await refresh()
+		await changed(targetPath)
 	} catch (e) {
 		addNotification({
 			title: formatMessage(commonMessages.createFailedLabel),
@@ -152,7 +154,7 @@ async function handleRenameItem(path: string, newName: string) {
 			source: path,
 			destination: newPath,
 		})
-		await refresh()
+		await changed(path, newPath)
 	} catch (e) {
 		addNotification({
 			title: formatMessage(commonMessages.renameFailedLabel),
@@ -165,7 +167,7 @@ async function handleRenameItem(path: string, newName: string) {
 async function handleMoveItem(source: string, destination: string) {
 	try {
 		await invoke('plugin:files|file_rename', { instanceId: instanceId.value, source, destination })
-		await refresh()
+		await changed(source, destination)
 	} catch (e) {
 		addNotification({
 			title: formatMessage(commonMessages.moveFailedLabel),
@@ -178,7 +180,7 @@ async function handleMoveItem(source: string, destination: string) {
 async function handleDeleteItem(path: string, recursive: boolean) {
 	try {
 		await invoke('plugin:files|file_delete', { instanceId: instanceId.value, path, recursive })
-		await refresh()
+		await changed(path)
 	} catch (e) {
 		addNotification({
 			title: formatMessage(commonMessages.deleteFailedLabel),
@@ -206,6 +208,7 @@ async function handleReadFileAsBlob(path: string): Promise<Blob> {
 
 async function handleWriteFile(path: string, content: string) {
 	await writeBytes(path, new TextEncoder().encode(content))
+	await changed(path)
 }
 
 async function handleDownloadFile(path: string, _fileName: string) {
@@ -255,18 +258,22 @@ async function handleUploadFiles(files: File[]) {
 		})
 	} finally {
 		uploadState.value.isUploading = false
-		await refresh()
+		await changed(...files.map((file) => [currentPath.value, file.name].filter(Boolean).join('/')))
 	}
 }
 
 async function handleExtractFile(path: string, override: boolean, dry: boolean) {
 	try {
-		return await invoke('plugin:files|file_extract_zip', {
+		const result = await invoke<
+			{ modpack_name: string | null; conflicting_files: string[] } | { roots: string[] }
+		>('plugin:files|file_extract_zip', {
 			instanceId: instanceId.value,
 			filePath: path,
 			overrideConflicts: override,
 			dryRun: dry,
 		})
+		if ('roots' in result) await changed(...result.roots)
+		else return result
 	} catch (e) {
 		addNotification({
 			title: formatMessage(commonMessages.extractFailedLabel),
@@ -276,19 +283,37 @@ async function handleExtractFile(path: string, override: boolean, dry: boolean) 
 	}
 }
 
-useAppEvent('instance', async (event) => {
-	debug('app event: instance =', event.event, 'path =', event.instance_id)
-	if (event.instance_id === instanceId.value && event.event === 'synced') {
-		debug('app event: synced instance matched, calling refresh')
-		await refresh()
+async function changed(...paths: string[]) {
+	const id = instanceId.value
+	const roots = new Set(paths.map((path) => path.replace(/^\/+/, '').split('/')[0].toLowerCase()))
+	const affects = (...names: string[]) => names.some((name) => roots.has(name))
+	await refresh()
+	if (affects('mods', 'resourcepacks', 'shaderpacks', 'datapacks')) {
+		await reconcileInstance(id, ['content'], 'mutation')
+		await invalidateInstanceContent(queryClient, id)
 	}
-})
+	if (affects('screenshots')) {
+		await queryClient.invalidateQueries({ queryKey: screenshotKeys.instance(id) })
+		await queryClient.invalidateQueries({ queryKey: screenshotKeys.global() })
+	}
+	if (affects('saves', 'servers.dat')) {
+		await queryClient.invalidateQueries({ queryKey: worldKeys.instance(id) })
+		await queryClient.invalidateQueries({ queryKey: worldKeys.recent() })
+	}
+	if (affects('servers.dat'))
+		await queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.servers })
+	if (affects('options.txt')) {
+		await queryClient.invalidateQueries({ queryKey: gameSettingsKeys.synced })
+		await queryClient.invalidateQueries({ queryKey: gameSettingsKeys.local(id) })
+	}
+	if (affects('command_history.txt')) {
+		await queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.commandHistory })
+	}
+}
 
-watch(instanceId, async () => {
+watch(instanceId, () => {
 	debug('watch instance.id: changed to', instanceId.value)
 	firstPaintPending.value = true
-	await instanceRootQuery.refetch()
-	await refresh()
 })
 
 provideFileManager({

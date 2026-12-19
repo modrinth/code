@@ -41,8 +41,7 @@ export function recentWorldsQueryOptions(limit: number) {
 		networkMode: 'always',
 		queryFn: () =>
 			traceStartupStep('Load recent worlds', () => getRecentWorlds(limit, HOME_DISPLAY_STATUSES)),
-		staleTime: 30_000,
-		refetchOnWindowFocus: false,
+		staleTime: 0,
 	})
 }
 

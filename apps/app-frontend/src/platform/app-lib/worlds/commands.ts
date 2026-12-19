@@ -6,7 +6,6 @@ import type {
 	ProtocolVersion,
 	ServerPackStatus,
 	ServerStatus,
-	SingleplayerWorld,
 	World,
 	WorldType,
 	WorldWithInstance,
@@ -21,10 +20,6 @@ export function getRecentWorlds(
 
 export function getInstanceWorlds(instanceId: string): Promise<World[]> {
 	return invoke('plugin:worlds|get_instance_worlds', { instanceId })
-}
-
-export function getSingleplayerWorld(instance: string, world: string): Promise<SingleplayerWorld> {
-	return invoke('plugin:worlds|get_singleplayer_world', { instance, world })
 }
 
 export function setWorldDisplayStatus(

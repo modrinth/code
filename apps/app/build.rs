@@ -490,7 +490,6 @@ fn main() {
                     .commands(&[
                         "get_recent_worlds",
                         "get_instance_worlds",
-                        "get_singleplayer_world",
                         "set_world_display_status",
                         "rename_world",
                         "reset_world_icon",

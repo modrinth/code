@@ -2,11 +2,8 @@ use crate::State;
 use crate::api::instance::CONFIG_DIRECTORY;
 use crate::event::InstancePayloadType;
 use crate::event::emit::{emit_instance, emit_warning};
-use crate::state::{
-    DirectoryInfo, InstanceInstallStage, ProjectType, attached_world_data,
-};
+use crate::state::{DirectoryInfo, InstanceInstallStage, ProjectType};
 use crate::util::io;
-use crate::worlds::WorldType;
 use dashmap::{DashMap, mapref::entry::Entry};
 use notify::event::{AccessKind, AccessMode};
 use notify::{
@@ -307,21 +304,6 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                                         .unwrap()
                                         .to_string_lossy()
                                         .to_string();
-                                    if !event_path.is_file() {
-                                        let instance_id = instance_id.clone();
-                                        let world = world.clone();
-                                        let pool = state.pool.clone();
-                                        tokio::spawn(async move {
-                                            if let Err(e) = attached_world_data::AttachedWorldData::remove_for_world(
-												&instance_id,
-												WorldType::Singleplayer,
-												&world,
-												&pool
-											).await {
-												tracing::warn!("Failed to remove AttachedWorldData for '{world}': {e}")
-											}
-                                        });
-                                    }
                                     Some(InstancePayloadType::WorldUpdated {
                                         world,
                                     })
