@@ -76,6 +76,34 @@ impl InstallJobState {
         }
     }
 
+    pub(super) fn instance_id(&self) -> Option<&str> {
+        match &self.target {
+            InstallTarget::NewInstance { instance_id } => {
+                instance_id.as_deref()
+            }
+            InstallTarget::ExistingInstance { instance_id } => {
+                Some(instance_id)
+            }
+        }
+    }
+
+    pub(super) fn require_instance_id(&self) -> crate::Result<&str> {
+        self.instance_id().ok_or_else(|| {
+            crate::ErrorKind::InputError(
+                "install job is missing its instance id".to_string(),
+            )
+            .into()
+        })
+    }
+
+    pub(super) fn set_new_instance_id(&mut self, id: Option<String>) {
+        if let InstallTarget::NewInstance { instance_id } = &mut self.target {
+            instance_id.clone_from(&id);
+            self.cleanup =
+                InstallCleanup::DeleteNewInstance { instance_id: id };
+        }
+    }
+
     pub fn record_event(&mut self, kind: InstallJobEventKind) {
         self.events.push(InstallJobEvent {
             at: Utc::now(),

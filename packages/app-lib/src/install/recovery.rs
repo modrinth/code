@@ -2,7 +2,7 @@ use super::events::emit_install_job;
 use super::model::{
     InstallCleanup, InstallErrorView, InstallInterruptReason,
     InstallJobDisplay, InstallJobEventKind, InstallJobState, InstallJobStatus,
-    InstallPhaseDetails, InstallPhaseId, InstallRequest, InstallTarget,
+    InstallPhaseDetails, InstallPhaseId, InstallRequest,
 };
 use super::store;
 use crate::ErrorKind;
@@ -307,6 +307,14 @@ async fn restore_instance_update(
         ));
     }
 
+    let path = instance_rows::get_instance_path_by_id(instance_id, &state.pool)
+        .await?;
+    if path.as_ref() != Some(&rollback.instance.instance.path) {
+        bail!(ErrorKind::InputError(
+            "the original instance no longer owns the backup destination"
+                .to_string(),
+        ));
+    }
     state.content_store.recover(Some(instance_id)).await?;
 
     let snapshot = serde_json::from_slice::<SharedInstanceUpdateRollback>(
@@ -412,7 +420,20 @@ async fn restore_instance_metadata(
 ) -> crate::Result<()> {
     let content_set_id = metadata.applied_content_set.id.as_str();
     let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
-    instance_rows::update_instance(&metadata.instance, &mut tx).await?;
+    let saved = &metadata.instance;
+    let mut instance = instance_rows::get_instance_by_id(&saved.id, &mut *tx)
+        .await?
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+    instance.install_stage = saved.install_stage;
+    instance.name.clone_from(&saved.name);
+    instance.icon_path.clone_from(&saved.icon_path);
+    instance_rows::update_instance(&instance, &mut tx).await?;
+    instance_rows::update_instance_icon_config(
+        &saved.id,
+        metadata.icon_config.as_ref(),
+        &mut tx,
+    )
+    .await?;
     content_rows::update_content_set(&metadata.applied_content_set, &mut tx)
         .await?;
     instance_rows::upsert_instance_link(
@@ -424,17 +445,6 @@ async fn restore_instance_metadata(
     instance_rows::set_shared_instance_attachment(
         &metadata.instance.id,
         metadata.shared_instance.as_ref(),
-        &mut tx,
-    )
-    .await?;
-    instance_rows::replace_instance_groups(
-        &metadata.instance.id,
-        &metadata.group_ids,
-        &mut tx,
-    )
-    .await?;
-    instance_rows::upsert_instance_launch_overrides(
-        &metadata.launch_overrides,
         &mut tx,
     )
     .await?;
@@ -692,28 +702,13 @@ async fn recover_interrupted_job_inner(
             .and_then(|request| display_from_request(request, &job.state));
     }
 
-    if let Some(instance_id) = target_instance_id(&job.state.target)
+    if let Some(instance_id) = job.state.instance_id()
         && instance_rows::get_instance_by_id(instance_id, &state.pool)
             .await?
             .is_none()
     {
-        let canceled_phase = job.state.progress.phase;
-        job.state.error = Some(InstallErrorView::from_message(
-            "canceled",
-            canceled_phase,
-            "Install canceled because the instance was deleted",
-        ));
-        job.state.record_event(InstallJobEventKind::JobCanceled {
-            phase: canceled_phase,
-        });
-
-        if let Some(record) = store::finish_active(
-            job.id,
-            InstallJobStatus::Canceled,
-            &job.state,
-            &state.pool,
-        )
-        .await?
+        if let Some(record) =
+            job.cancel_for_instance_deletion(&state.pool).await?
         {
             store::dismiss(job.id, &state.pool).await?;
             clear_staging_dir(&job.state, &state.content_store).await;
@@ -745,7 +740,7 @@ async fn recover_interrupted_job_inner(
         Ok(()) => {
             job.state
                 .record_event(InstallJobEventKind::RollbackCompleted);
-            clear_deleted_new_instance_id(&mut job.state);
+            job.state.set_new_instance_id(None);
             true
         }
         Err(error) => {
@@ -781,21 +776,6 @@ async fn recover_interrupted_job_inner(
     }
 
     Ok(())
-}
-
-fn target_instance_id(target: &InstallTarget) -> Option<&str> {
-    match target {
-        InstallTarget::NewInstance { instance_id } => instance_id.as_deref(),
-        InstallTarget::ExistingInstance { instance_id } => Some(instance_id),
-    }
-}
-
-fn clear_deleted_new_instance_id(job_state: &mut InstallJobState) {
-    if matches!(job_state.cleanup, InstallCleanup::DeleteNewInstance { .. }) {
-        job_state.target = InstallTarget::NewInstance { instance_id: None };
-        job_state.cleanup =
-            InstallCleanup::DeleteNewInstance { instance_id: None };
-    }
 }
 
 fn display_from_request(

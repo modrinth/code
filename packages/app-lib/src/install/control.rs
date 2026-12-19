@@ -1,6 +1,10 @@
+use super::model::InstallJobSnapshot;
+use parking_lot::Mutex;
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Mutex};
-use tokio::sync::watch;
+use std::collections::hash_map::Entry;
+use std::sync::{Arc, LazyLock, OnceLock};
+use tokio::sync::{Semaphore, SemaphorePermit, watch};
+use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 static CONTROLS: LazyLock<Mutex<HashMap<Uuid, Arc<InstallControl>>>> =
@@ -12,6 +16,7 @@ tokio::task_local! {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
+    Preparing,
     Running,
     Paused,
     Canceling,
@@ -20,72 +25,115 @@ enum Mode {
 
 #[derive(Debug)]
 pub(crate) struct InstallControl {
+    pub(super) job_id: Uuid,
+    instance_id: OnceLock<String>,
+    pub(super) finished: CancellationToken,
     mode: watch::Sender<Mode>,
 }
 
 impl InstallControl {
-    pub(super) fn set_paused(&self, paused: bool) -> crate::Result<()> {
-        let mut accepted = false;
-        self.mode.send_modify(|mode| {
-            if matches!(mode, Mode::Running | Mode::Paused) {
-                *mode = if paused { Mode::Paused } else { Mode::Running };
-                accepted = true;
+    pub(crate) fn targets(&self, instance_id: &str) -> bool {
+        self.instance_id.get().is_some_and(|id| id == instance_id)
+    }
+
+    pub(super) fn set_instance(
+        &self,
+        instance_id: String,
+    ) -> crate::Result<()> {
+        self.instance_id
+            .set(instance_id)
+            .map_err(|_| anyhow::anyhow!("install already has a target"))
+    }
+
+    fn transition(&self, from: Mode, to: Mode) -> bool {
+        self.mode.send_if_modified(|mode| {
+            if *mode != from {
+                return false;
             }
+            *mode = to;
+            true
+        })
+    }
+
+    pub(super) fn finish_preparation(&self) {
+        self.transition(Mode::Preparing, Mode::Running);
+    }
+
+    pub(super) fn set_paused(&self, paused: bool) -> crate::Result<()> {
+        let next = if paused { Mode::Paused } else { Mode::Running };
+        let mut accepted = false;
+        self.mode.send_if_modified(|mode| {
+            accepted = matches!(mode, Mode::Running | Mode::Paused);
+            if !accepted || *mode == next {
+                return false;
+            }
+            *mode = next;
+            true
         });
-        if accepted { Ok(()) } else { Err(unavailable()) }
+        accepted.then_some(()).ok_or_else(unavailable)
     }
 
     pub(super) fn cancel(&self) -> crate::Result<()> {
-        let mut accepted = false;
-        self.mode.send_modify(|mode| {
-            if *mode != Mode::Finishing {
-                *mode = Mode::Canceling;
-                accepted = true;
+        let accepted = self.mode.send_if_modified(|mode| {
+            if *mode == Mode::Finishing {
+                return false;
             }
+            *mode = Mode::Canceling;
+            true
         });
-        if accepted { Ok(()) } else { Err(unavailable()) }
+        accepted.then_some(()).ok_or_else(unavailable)
     }
 
     pub(super) fn is_canceling(&self) -> bool {
         *self.mode.borrow() == Mode::Canceling
     }
 
-    pub(crate) async fn checkpoint(&self) -> crate::Result<()> {
+    /// Pausing a queued job withdraws its request for a slot.
+    pub(super) async fn acquire_permit<'a>(
+        &self,
+        slots: &'a Semaphore,
+    ) -> crate::Result<SemaphorePermit<'a>> {
         let mut mode = self.mode.subscribe();
         loop {
-            let current = *mode.borrow_and_update();
-            match current {
-                Mode::Running => return Ok(()),
-                Mode::Canceling => return Err(canceled()),
-                Mode::Finishing => return Err(unavailable()),
-                Mode::Paused => {}
+            Self::wait_while_paused(&mut mode).await?;
+            tokio::select! {
+                biased;
+                _ = mode.changed() => continue,
+                permit = slots.acquire() => return Ok(permit?),
             }
-            mode.changed().await.map_err(|_| unavailable())?;
         }
     }
 
-    pub(super) async fn canceled(&self) {
-        let mut mode = self.mode.subscribe();
-        loop {
-            if *mode.borrow_and_update() == Mode::Canceling {
-                return;
-            }
-            if mode.changed().await.is_err() {
-                return;
-            }
+    pub(crate) async fn checkpoint(&self) -> crate::Result<()> {
+        Self::wait_while_paused(&mut self.mode.subscribe()).await
+    }
+
+    async fn wait_while_paused(
+        mode: &mut watch::Receiver<Mode>,
+    ) -> crate::Result<()> {
+        let current = *mode
+            .wait_for(|mode| *mode != Mode::Paused)
+            .await
+            .map_err(|_| unavailable())?;
+        match current {
+            Mode::Canceling => Err(canceled()),
+            Mode::Finishing => Err(unavailable()),
+            _ => Ok(()),
         }
+    }
+
+    async fn canceled(&self) {
+        let _ = self
+            .mode
+            .subscribe()
+            .wait_for(|mode| *mode == Mode::Canceling)
+            .await;
     }
 
     pub(super) async fn finish_work(&self) -> crate::Result<()> {
         loop {
             self.checkpoint().await?;
-            if self.mode.send_if_modified(|mode| {
-                if *mode != Mode::Running {
-                    return false;
-                }
-                *mode = Mode::Finishing;
-                true
-            }) {
+            if self.transition(Mode::Running, Mode::Finishing) {
                 return Ok(());
             }
         }
@@ -101,51 +149,51 @@ impl InstallControl {
 }
 
 pub(super) struct Registration {
-    job_id: Uuid,
     pub control: Arc<InstallControl>,
 }
 
 impl Drop for Registration {
     fn drop(&mut self) {
-        let mut controls =
-            CONTROLS.lock().unwrap_or_else(|error| error.into_inner());
-        if controls
-            .get(&self.job_id)
-            .is_some_and(|current| Arc::ptr_eq(current, &self.control))
-        {
-            controls.remove(&self.job_id);
-        }
+        CONTROLS.lock().remove(&self.control.job_id);
+        self.control.finished.cancel();
     }
 }
 
-pub(super) fn register(job_id: Uuid) -> Registration {
-    let (mode, _) = watch::channel(Mode::Running);
-    let control = Arc::new(InstallControl { mode });
-    CONTROLS
-        .lock()
-        .unwrap_or_else(|error| error.into_inner())
-        .insert(job_id, control.clone());
-    Registration { job_id, control }
+pub(super) fn register(job_id: Uuid) -> crate::Result<Registration> {
+    let mut controls = CONTROLS.lock();
+    let Entry::Vacant(entry) = controls.entry(job_id) else {
+        anyhow::bail!(crate::ErrorKind::InputError(
+            "install job is already active".to_string()
+        ));
+    };
+    let control = Arc::new(InstallControl {
+        job_id,
+        instance_id: OnceLock::new(),
+        finished: CancellationToken::new(),
+        mode: watch::channel(Mode::Preparing).0,
+    });
+    entry.insert(control.clone());
+    Ok(Registration { control })
 }
 
-pub(super) fn get(job_id: Uuid) -> Option<Arc<InstallControl>> {
+pub(super) fn for_instance(instance_id: &str) -> Option<Arc<InstallControl>> {
     CONTROLS
         .lock()
-        .unwrap_or_else(|error| error.into_inner())
-        .get(&job_id)
+        .values()
+        .find(|control| control.targets(instance_id))
         .cloned()
 }
 
-pub(super) fn snapshot(job_id: Uuid) -> (bool, bool, bool) {
-    let Some(control) = get(job_id) else {
-        return (false, false, false);
-    };
-    let mode = *control.mode.borrow();
-    (
-        mode == Mode::Paused,
-        mode == Mode::Canceling,
-        matches!(mode, Mode::Running | Mode::Paused),
-    )
+pub(super) fn get(job_id: Uuid) -> Option<Arc<InstallControl>> {
+    CONTROLS.lock().get(&job_id).cloned()
+}
+
+pub(super) fn set_controls(job_id: Uuid, snapshot: &mut InstallJobSnapshot) {
+    let mode = get(job_id).map(|control| *control.mode.borrow());
+    snapshot.paused = mode == Some(Mode::Paused);
+    snapshot.canceling = mode == Some(Mode::Canceling);
+    snapshot.can_pause = matches!(mode, Some(Mode::Running | Mode::Paused));
+    snapshot.can_cancel = snapshot.can_pause;
 }
 
 pub(super) async fn checkpoint(job_id: Uuid) -> crate::Result<()> {
