@@ -179,15 +179,18 @@ async fn record_unsynced_changes(
 pub(in crate::api::instance) async fn import_unsynced_instance_changes(
     metadata: &InstanceMetadata,
     state: &State,
-) -> crate::Result<bool> {
+) -> crate::Result<()> {
+    if synced_options::instance_is_running(metadata, state).await? {
+        return capture_instance_file_change(metadata, state).await;
+    }
     if synced_options::sync_files_are_protected(metadata)
         || !sync_is_active_for_instance(metadata, state).await?
     {
-        return Ok(false);
+        return Ok(());
     }
     let path = options_path(metadata, state);
     if !path.exists() {
-        return Ok(false);
+        return Ok(());
     }
     let (document, contents) = read_document(&path).await?;
     if document.value("version").is_none()
@@ -195,14 +198,12 @@ pub(in crate::api::instance) async fn import_unsynced_instance_changes(
             &metadata.applied_content_set.game_version,
         )
     {
-        return Ok(false);
+        return Ok(());
     }
-    let changed =
-        record_unsynced_changes(metadata, &document, &contents, state).await?;
-    if changed {
+    if record_unsynced_changes(metadata, &document, &contents, state).await? {
         remember_synced_file(&metadata.instance.id, &contents, state).await?;
     }
-    Ok(changed)
+    Ok(())
 }
 
 pub(super) async fn apply_shared_settings_to_instance(

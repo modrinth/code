@@ -562,7 +562,7 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 				>
 					<template #actions>
 						<Button
-v-if="showRefreshWhenEmpty"
+							v-if="showRefreshWhenEmpty"
 							type="quiet"
 							size="lg"
 							:disabled="refreshing || isContentOperating"

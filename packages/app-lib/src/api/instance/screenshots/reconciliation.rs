@@ -78,18 +78,17 @@ fn resolve_scanned_screenshot(
 
 pub(in crate::api::instance) async fn list_source_screenshots(
     state: &State,
-    source: InstanceScreenshotSource,
+    source: &InstanceScreenshotSource,
 ) -> crate::Result<(Vec<InstanceScreenshot>, bool)> {
-    let id = source.id.clone();
     state
         .scans
         .screenshots
-        .run(&id, "screenshots", || async {
+        .run(&source.id, "screenshots", || async {
             let _lock = state.instance_locks.lock_screenshots(&source.id).await;
-            if state.scans.screenshots_protected(&id, state).await? {
-                return cached_screenshots(state, &source).await;
+            if state.scans.screenshots_protected(&source.id, state).await? {
+                return cached_screenshots(state, source).await;
             }
-            reconcile_source_screenshots(state, &source).await
+            reconcile_source_screenshots(state, source).await
         })
         .await
 }

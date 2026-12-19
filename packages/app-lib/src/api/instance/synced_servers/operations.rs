@@ -6,6 +6,7 @@ use super::super::synced_options::{
 };
 use crate::state::{InstanceMetadata, SyncedOption};
 use crate::util::io;
+use crate::worlds::ServerTarget;
 use crate::{ErrorKind, State};
 use anyhow::bail;
 use quartz_nbt::NbtCompound;
@@ -701,134 +702,113 @@ pub(crate) async fn add_user_server(
     Ok(id)
 }
 
-async fn update_server_locked(
-    metadata: &InstanceMetadata,
-    server_id: &str,
-    data: NbtCompound,
-    state: &State,
-) -> crate::Result<()> {
-    if participating(metadata, state).await? {
-        let records = compose_records(metadata, state).await?;
-        let record = records
-            .iter()
-            .find(|record| record.id == server_id)
-            .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
-        if record.source == ServerSource::UserSynced {
-            let mut canonical = read_canonical(state).await?;
-            let server = canonical
-                .iter_mut()
-                .find(|server| server.id == server_id)
-                .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
-            server.data = data;
-            commit_server_state(Some(&canonical), None, state).await?;
-            apply_to_target(metadata, state).await?;
-        } else {
-            let mut locals = load_local(&metadata.instance.id, state).await?;
-            let server = locals
-                .iter_mut()
-                .find(|server| server.id == server_id)
-                .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
-            server.data = data;
-            write_local(&metadata.instance.id, &locals, state).await?;
-            compose_instance(metadata, state).await?;
-        }
-        return Ok(());
+impl ServerTarget {
+    async fn synced_record(
+        &self,
+        metadata: &InstanceMetadata,
+        state: &State,
+    ) -> crate::Result<ServerRecord> {
+        capture_server_changes(state).await?;
+        compose_records(metadata, state)
+            .await?
+            .into_iter()
+            .find(|record| {
+                Some(&record.id) == self.server_id.as_ref() && !record.hidden()
+            })
+            .ok_or_else(|| {
+                ErrorKind::InputError("unknown server".to_string()).into()
+            })
     }
-    bail!(ErrorKind::InputError(
-        "stable server editing requires multiplayer syncing for this instance"
-            .to_string(),
-    ))
+
+    fn local_record<'a>(
+        &self,
+        servers: &'a mut [NbtCompound],
+    ) -> crate::Result<&'a mut NbtCompound> {
+        servers
+            .get_mut(self.index)
+            .filter(|data| {
+                !server_hidden(data)
+                    && server_address(data) == self.address
+                    && data.get::<_, &str>("name").unwrap_or_default()
+                        == self.name
+            })
+            .ok_or_else(|| {
+                ErrorKind::InputError(format!(
+                    "server at index {} changed",
+                    self.index
+                ))
+                .into()
+            })
+    }
 }
 
-pub(crate) async fn update_server_by_index(
+pub(crate) async fn update_server(
     metadata: &InstanceMetadata,
-    index: usize,
+    target: ServerTarget,
     name: String,
     address: String,
     accept_textures: Option<bool>,
     state: &State,
 ) -> crate::Result<()> {
     let _guard = state.synced_options.lock().await;
-    capture_server_changes(state).await?;
-    if participating(metadata, state).await? {
-        let records = list_server_records_locked(metadata, state).await?;
-        let record = records
-            .get(index)
-            .filter(|record| !record.hidden())
-            .ok_or(ErrorKind::InputError(format!(
-                "no editable server at index {index}"
-            )))?;
-        let mut data = record.data.clone();
-        update_server_data(&mut data, name, address, accept_textures);
-        return update_server_locked(metadata, &record.id, data, state).await;
-    }
-    let path = instance_dir(metadata, state).join(SERVERS_FILE);
-    let mut servers = read_servers(&path).await?;
-    let server = servers
-        .get_mut(index)
-        .filter(|server| !server_hidden(server))
-        .ok_or(ErrorKind::InputError(format!(
-            "no editable server at index {index}"
-        )))?;
-    update_server_data(server, name, address, accept_textures);
-    write_servers(&path, &servers).await
-}
-
-async fn remove_server_locked(
-    metadata: &InstanceMetadata,
-    server_id: &str,
-    state: &State,
-) -> crate::Result<()> {
     if !participating(metadata, state).await? {
-        bail!(ErrorKind::InputError(
-            "stable server removal requires multiplayer syncing for this instance"
-                .to_string(),
-        ));
+        let path = instance_dir(metadata, state).join(SERVERS_FILE);
+        let mut servers = read_servers(&path).await?;
+        update_server_data(
+            target.local_record(&mut servers)?,
+            name,
+            address,
+            accept_textures,
+        );
+        return write_servers(&path, &servers).await;
     }
-    let records = compose_records(metadata, state).await?;
-    let record = records
-        .iter()
-        .find(|record| record.id == server_id)
-        .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
+
+    let record = target.synced_record(metadata, state).await?;
     if record.source == ServerSource::UserSynced {
         let mut canonical = read_canonical(state).await?;
-        canonical.retain(|server| server.id != server_id);
+        let server = canonical
+            .iter_mut()
+            .find(|server| server.id == record.id)
+            .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
+        update_server_data(&mut server.data, name, address, accept_textures);
         commit_server_state(Some(&canonical), None, state).await?;
-        apply_to_target(metadata, state).await
     } else {
         let mut locals = load_local(&metadata.instance.id, state).await?;
-        locals.retain(|server| server.id != server_id);
+        let server = locals
+            .iter_mut()
+            .find(|server| server.id == record.id)
+            .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
+        update_server_data(&mut server.data, name, address, accept_textures);
         write_local(&metadata.instance.id, &locals, state).await?;
-        compose_instance(metadata, state).await
     }
+    apply_to_target(metadata, state).await
 }
 
-pub(crate) async fn remove_server_by_index(
+pub(crate) async fn remove_server(
     metadata: &InstanceMetadata,
-    index: usize,
+    target: ServerTarget,
     state: &State,
 ) -> crate::Result<()> {
     let _guard = state.synced_options.lock().await;
-    capture_server_changes(state).await?;
-    if participating(metadata, state).await? {
-        let records = list_server_records_locked(metadata, state).await?;
-        let record = records
-            .get(index)
-            .filter(|record| !record.hidden())
-            .ok_or(ErrorKind::InputError(format!(
-                "no removable server at index {index}"
-            )))?;
-        return remove_server_locked(metadata, &record.id, state).await;
+    if !participating(metadata, state).await? {
+        let path = instance_dir(metadata, state).join(SERVERS_FILE);
+        let mut servers = read_servers(&path).await?;
+        target.local_record(&mut servers)?;
+        servers.remove(target.index);
+        return write_servers(&path, &servers).await;
     }
-    let path = instance_dir(metadata, state).join(SERVERS_FILE);
-    let mut servers = read_servers(&path).await?;
-    if servers.get(index).is_none_or(server_hidden) {
-        bail!(ErrorKind::InputError(format!(
-            "no removable server at index {index}"
-        )));
+
+    let record = target.synced_record(metadata, state).await?;
+    if record.source == ServerSource::UserSynced {
+        let mut canonical = read_canonical(state).await?;
+        canonical.retain(|server| server.id != record.id);
+        commit_server_state(Some(&canonical), None, state).await?;
+    } else {
+        let mut locals = load_local(&metadata.instance.id, state).await?;
+        locals.retain(|server| server.id != record.id);
+        write_local(&metadata.instance.id, &locals, state).await?;
     }
-    servers.remove(index);
-    write_servers(&path, &servers).await
+    apply_to_target(metadata, state).await
 }
 
 pub async fn desync_server(
@@ -967,11 +947,7 @@ pub(super) async fn compose_instance(
 
     let generated = generated_path(state, &metadata.instance.id);
 
-    if let Some(parent) = generated.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    io::write(&generated, &bytes).await?;
+    io::write_atomic(&generated, bytes).await?;
 
     let target = instance_dir(metadata, state).join(SERVERS_FILE);
     let mode = ensure_link(&generated, &target).await?;

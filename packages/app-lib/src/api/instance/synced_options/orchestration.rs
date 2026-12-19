@@ -134,8 +134,9 @@ pub async fn get_initialized_options() -> crate::Result<GlobalSyncedOptions> {
 
 pub async fn get_synced_options_folder() -> crate::Result<PathBuf> {
     let state = State::get().await?;
-    create_synced_directories(&state).await?;
-    Ok(synced_options_path(&state))
+    let path = synced_options_path(&state);
+    io::create_dir_all(&path).await?;
+    Ok(path)
 }
 
 async fn get_global_options_with_state(
@@ -956,7 +957,6 @@ pub(crate) async fn capture_sources(
                         metadata, state,
                     )
                     .await
-                    .map(|_| ())
                 }
                 SyncedOption::ResourcePacks => {
                     pack_sources.push(metadata);
@@ -1037,7 +1037,6 @@ pub(crate) async fn recover_pending_options() -> crate::Result<()> {
 pub async fn reconcile_all() -> crate::Result<()> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
-    create_synced_directories(&state).await?;
     apply_pending_changes(&state).await?;
     capture_sources(&state, &SyncedOption::ALL).await?;
     let instances = crate::state::list_instances(&state.pool).await?;
@@ -1340,20 +1339,6 @@ pub(crate) async fn remove_generated_instance_files(
     Ok(())
 }
 
-pub(super) async fn create_synced_directories(
-    state: &State,
-) -> crate::Result<()> {
-    for path in [
-        synced_options_path(state),
-        synced_options_path(state).join("hotbars/generated/legacy"),
-        synced_options_path(state).join("hotbars/generated/components"),
-        synced_options_path(state).join("servers/generated"),
-    ] {
-        io::create_dir_all(path).await?;
-    }
-    Ok(())
-}
-
 async fn backup_instance_option_file(
     metadata: &InstanceMetadata,
     option: SyncedOption,
@@ -1415,7 +1400,6 @@ pub(super) async fn seed_from_instance(
     option: SyncedOption,
     state: &State,
 ) -> crate::Result<()> {
-    create_synced_directories(state).await?;
     let instance_dir = instance_dir(metadata, state);
     match option {
         SyncedOption::GameOptions => {
@@ -1431,8 +1415,8 @@ pub(super) async fn seed_from_instance(
             } else {
                 String::new()
             };
-            io::write(
-                command_history_path(state),
+            io::write_atomic(
+                &command_history_path(state),
                 normalize_command_history(&contents),
             )
             .await?;

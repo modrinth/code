@@ -2,6 +2,7 @@
 //! (directory listings, logs and worlds) are read directly by their consumers.
 use super::InstanceScreenshot;
 use crate::ErrorKind;
+use crate::event::{InstancePayloadType, emit::emit_instance};
 use crate::state::instances::{adapters::sqlite::instance_rows, commands};
 use crate::state::{Instance, InstanceFile, InstanceInstallStage, State};
 use dashmap::DashMap;
@@ -61,11 +62,24 @@ impl Scans {
         };
         self.content.invalidate(id);
         self.screenshots.invalidate(id);
-        if let Err(error) =
-            Box::pin(reconcile(id, &resources, RefreshTrigger::Installation))
-                .await
-        {
-            tracing::warn!(instance_id = id, %error, "Deferred file refresh failed");
+        for resource in resources {
+            let request = [resource];
+            let refresh = reconcile(id, &request, RefreshTrigger::Installation);
+            match Box::pin(refresh).await {
+                Ok(changed) if changed.is_empty() => continue,
+                Ok(_) => {}
+                Err(error) => {
+                    tracing::warn!(instance_id = id, ?resource, %error, "Deferred file refresh failed");
+                    continue;
+                }
+            }
+            let event = match resource {
+                Resource::Content => InstancePayloadType::Synced,
+                Resource::Screenshots => {
+                    InstancePayloadType::ScreenshotsUpdated
+                }
+            };
+            let _ = emit_instance(id, event).await;
         }
     }
 
@@ -168,7 +182,10 @@ pub async fn reconcile(
                         &[crate::state::SyncedOption::ResourcePacks],
                     )
                     .await?;
-                    super::queue_synced_pack_reconciliation(instance_id);
+                    super::synced_packs::queue_indexed(
+                        instance_id,
+                        state.clone(),
+                    );
                     Ok(())
                 })
                 .await?;
@@ -184,7 +201,7 @@ pub async fn reconcile(
         )
         .await?
         .ok_or_else(|| ErrorKind::InputError("unknown instance".to_owned()))?;
-        if super::screenshots::list_source_screenshots(&state, source)
+        if super::screenshots::list_source_screenshots(&state, &source)
             .await?
             .1
         {

@@ -3,9 +3,7 @@ use super::files::{
     CheckpointStatus, begin_checkpoint, checkpoint, ensure_link,
     finish_checkpoint, instance_dir,
 };
-use super::orchestration::{
-    create_synced_directories, option_effective, synced_options_path,
-};
+use super::orchestration::{option_effective, synced_options_path};
 use crate::State;
 use crate::state::{InstanceMetadata, SyncedOption};
 use crate::util::io;
@@ -36,9 +34,8 @@ pub async fn set_command_history(contents: &str) -> crate::Result<String> {
         &[SyncedOption::CommandHistory],
     )
     .await?;
-    create_synced_directories(&state).await?;
     let normalized = normalize_command_history(contents);
-    io::write(command_history_path(&state), normalized.as_bytes()).await?;
+    io::write_atomic(&command_history_path(&state), normalized.clone()).await?;
     Ok(normalized)
 }
 
@@ -46,7 +43,6 @@ pub(super) async fn ensure_command_history(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> crate::Result<()> {
-    create_synced_directories(state).await?;
     let canonical = command_history_path(state);
     if !canonical.exists() {
         let local = instance_dir(metadata, state).join(COMMAND_HISTORY_FILE);
@@ -56,7 +52,8 @@ pub(super) async fn ensure_command_history(
             String::new()
         };
 
-        io::write(&canonical, normalize_command_history(&contents)).await?;
+        io::write_atomic(&canonical, normalize_command_history(&contents))
+            .await?;
     }
 
     let target = instance_dir(metadata, state).join(COMMAND_HISTORY_FILE);
@@ -128,8 +125,8 @@ pub(super) async fn capture_history(
     let (_, actual) = io::sha1_file(&local).await?;
     if current_checkpoint.is_some_and(|c| c.expected_sha1 != actual) {
         let bytes = io::read(&local).await?;
-        io::write(
-            command_history_path(state),
+        io::write_atomic(
+            &command_history_path(state),
             normalize_command_history(&String::from_utf8_lossy(&bytes)),
         )
         .await?;
@@ -199,7 +196,7 @@ pub(super) async fn merge_command_history_from_instance(
     imported.extend(canonical_lines);
     let merged = normalize_command_history(&imported.join("\n"));
     if merged != normalize_command_history(&canonical) {
-        io::write(&canonical_path, merged).await?;
+        io::write_atomic(&canonical_path, merged).await?;
     }
     Ok(())
 }

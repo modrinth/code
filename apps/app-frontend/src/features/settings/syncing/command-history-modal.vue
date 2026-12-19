@@ -81,13 +81,13 @@ defineExpose({ show })
 <template>
 	<NewModal
 		ref="modal"
-		@hide="isOpen = false"
 		:header="formatMessage(messages.commandHistoryEditorTitle)"
 		:disable-close="saveMutation.isPending.value"
 		no-padding
 		actions-divider
 		max-width="700px"
 		width="700px"
+		@hide="isOpen = false"
 	>
 		<CommandHistoryEditor
 			v-model="commandHistory"

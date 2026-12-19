@@ -15,11 +15,15 @@ import { type QueryKey, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { invoke } from '@tauri-apps/api/core'
 import { computed, ref, watch } from 'vue'
 
+import { injectInstancePage } from '@/features/instances/instance-context'
+import {
+	instanceKeys,
+	invalidateInstanceContent,
+	screenshotKeys,
+} from '@/features/instances/queries'
 import { worldKeys } from '@/features/worlds/queries'
 import { toError } from '@/helpers/errors'
 import { gameSettingsKeys } from '@/helpers/game-options'
-import { injectInstancePage } from '@/features/instances/instance-context'
-import { instanceKeys, screenshotKeys, invalidateInstanceContent } from '@/features/instances/queries'
 import { get_full_path } from '@/helpers/instance'
 import { syncedOptionsKeys } from '@/helpers/synced-options'
 import { highlightInFolder } from '@/helpers/utils'
@@ -303,7 +307,8 @@ async function changed(id: string, ...paths: string[]) {
 	const keys: QueryKey[] = [instanceKeys.allFiles(id)]
 	if (affects('screenshots')) keys.push(screenshotKeys.instance(id), screenshotKeys.global())
 	if (affects('saves', 'servers.dat')) keys.push(worldKeys.instance(id), worldKeys.recent())
-	if (affects('servers.dat')) keys.push(syncedOptionsKeys.servers, instanceKeys.installedProjectIds(id, 'worlds'))
+	if (affects('servers.dat'))
+		keys.push(syncedOptionsKeys.servers, instanceKeys.installedProjectIds(id, 'worlds'))
 	if (affects('options.txt')) keys.push(gameSettingsKeys.synced, gameSettingsKeys.local(id))
 	if (affects('command_history.txt')) keys.push(syncedOptionsKeys.commandHistory)
 

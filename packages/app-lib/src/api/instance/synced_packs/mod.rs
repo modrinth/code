@@ -20,6 +20,7 @@ pub(super) use reconciliation::{
     decorate_content, detach, prepare_instance_update, schedule_reconciliation,
 };
 pub(crate) use worker::flush;
+pub(super) use worker::queue_indexed;
 
 use crate::state::{
     ContentItem, InstanceMetadata, ProjectType, SyncedOption, Version,

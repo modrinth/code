@@ -8,7 +8,8 @@ import { worldKeys } from './queries'
 export function useRecentWorldsRefresh(enabled: MaybeRefOrGetter<boolean>) {
 	const queryClient = useQueryClient()
 	function refresh() {
-		if (toValue(enabled)) void queryClient.invalidateQueries({ queryKey: worldKeys.recent() }, { cancelRefetch: false })
+		if (toValue(enabled))
+			void queryClient.invalidateQueries({ queryKey: worldKeys.recent() }, { cancelRefetch: false })
 	}
 
 	useAppEvent('process', (event) => {

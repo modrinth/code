@@ -6,6 +6,7 @@ import type {
 	ProtocolVersion,
 	ServerPackStatus,
 	ServerStatus,
+	ServerWorld,
 	World,
 	WorldType,
 	WorldWithInstance,
@@ -70,24 +71,31 @@ export function addServerToInstance(
 	})
 }
 
+function serverTarget({ server_id, index, name, address }: ServerWorld) {
+	return { server_id, index, name, address }
+}
+
 export function editServerInInstance(
 	instanceId: string,
-	index: number,
+	server: ServerWorld,
 	name: string,
 	address: string,
 	packStatus: ServerPackStatus,
 ): Promise<void> {
 	return invoke('plugin:worlds|edit_server_in_instance', {
 		instanceId,
-		index,
+		server: serverTarget(server),
 		name,
 		address,
 		packStatus,
 	})
 }
 
-export function removeServerFromInstance(instanceId: string, index: number): Promise<void> {
-	return invoke('plugin:worlds|remove_server_from_instance', { instanceId, index })
+export function removeServerFromInstance(instanceId: string, server: ServerWorld): Promise<void> {
+	return invoke('plugin:worlds|remove_server_from_instance', {
+		instanceId,
+		server: serverTarget(server),
+	})
 }
 
 export function ensureManagedServerInInstance(

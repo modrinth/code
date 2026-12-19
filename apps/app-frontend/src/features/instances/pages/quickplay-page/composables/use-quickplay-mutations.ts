@@ -84,8 +84,14 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 
 	function invalidateWorlds(context: WorldsMutationContext | undefined, servers = false) {
 		if (!context) return
-		const keys = [context.key, worldKeys.recent(), ...(servers ? [instanceKeys.installedProjectIds(context.key[1], 'worlds'), syncedOptionsKeys.servers] : [])]
-		return Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({queryKey})))
+		const keys = [
+			context.key,
+			worldKeys.recent(),
+			...(servers
+				? [instanceKeys.installedProjectIds(context.key[1], 'worlds'), syncedOptionsKeys.servers]
+				: []),
+		]
+		return Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
 	}
 
 	const addServerMutation = useMutation({
@@ -113,7 +119,7 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 		mutationFn: async (values: EditServerValues) => {
 			const { server, name, address, packStatus, displayStatus } = values
 			const id = targetOf(values)
-			await editServerInInstance(id, server.index, name, address, packStatus)
+			await editServerInInstance(id, server, name, address, packStatus)
 			if (displayStatus !== server.display_status) {
 				await setWorldDisplayStatus(id, 'server', address, displayStatus)
 			}
@@ -181,7 +187,7 @@ export function useQuickplayMutations(instanceId: ComputedRef<string>) {
 				const updated = await set_synced_option(id, 'multiplayer_servers', false)
 				queryClient.setQueryData(instanceKeys.detail(id), updated)
 			}
-			await removeServerFromInstance(id, world.index)
+			await removeServerFromInstance(id, world)
 		},
 		onMutate: (values) =>
 			applyOptimistic(values, (worlds) =>

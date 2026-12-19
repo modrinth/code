@@ -170,14 +170,14 @@ pub async fn ensure_managed_server_in_instance(
 #[tauri::command]
 pub async fn edit_server_in_instance(
     instance_id: &str,
-    index: usize,
+    server: worlds::ServerTarget,
     name: String,
     address: String,
     pack_status: ServerPackStatus,
 ) -> Result<()> {
     worlds::edit_server_in_instance(
         instance_id,
-        index,
+        server,
         name,
         address,
         pack_status,
@@ -189,9 +189,9 @@ pub async fn edit_server_in_instance(
 #[tauri::command]
 pub async fn remove_server_from_instance(
     instance_id: &str,
-    index: usize,
+    server: worlds::ServerTarget,
 ) -> Result<()> {
-    worlds::remove_server_from_instance(instance_id, index).await?;
+    worlds::remove_server_from_instance(instance_id, server).await?;
     Ok(())
 }
 

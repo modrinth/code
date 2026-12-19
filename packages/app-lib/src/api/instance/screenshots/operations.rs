@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use futures::stream::{self, StreamExt, TryStreamExt};
+use futures::stream::{self, StreamExt};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::io::{BufReader, Cursor, ErrorKind as IoErrorKind, copy};
@@ -15,8 +15,7 @@ use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
 use crate::state::InstanceLocks;
 use crate::state::instances::adapters::sqlite::{
-    instance_rows::{self, InstanceScreenshotSource},
-    screenshot_rows,
+    instance_rows, screenshot_rows,
 };
 use crate::util::io;
 use crate::{ErrorKind, State};
@@ -60,7 +59,7 @@ pub async fn list_screenshots(
             .await?
             .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
 
-    Ok(list_source_screenshots(&state, source).await?.0)
+    Ok(list_source_screenshots(&state, &source).await?.0)
 }
 
 pub async fn list_synced_screenshots() -> crate::Result<Vec<InstanceScreenshot>>
@@ -71,33 +70,29 @@ pub async fn list_synced_screenshots() -> crate::Result<Vec<InstanceScreenshot>>
     {
         return Ok(Vec::new());
     }
-    let state = State::get().await?;
-    let sources = instance_rows::list_screenshot_sources(&state.pool).await?;
-    list_source_screenshot_sets(&state, sources).await
+    list_all_screenshots().await
 }
 
 pub async fn list_all_screenshots() -> crate::Result<Vec<InstanceScreenshot>> {
     let state = State::get().await?;
     let sources = instance_rows::list_screenshot_sources(&state.pool).await?;
-    list_source_screenshot_sets(&state, sources).await
-}
-
-async fn list_source_screenshot_sets(
-    state: &State,
-    sources: Vec<InstanceScreenshotSource>,
-) -> crate::Result<Vec<InstanceScreenshot>> {
-    let mut screenshots =
-        stream::iter(sources.into_iter().map(|source| async move {
-            list_source_screenshots(state, source)
-                .await
-                .map(|result| result.0)
-        }))
-        .buffer_unordered(SCREENSHOT_SCAN_CONCURRENCY)
-        .try_collect::<Vec<Vec<InstanceScreenshot>>>()
-        .await?
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>();
+    let mut scans = stream::iter(sources.into_iter().map(|source| {
+        let state = &state;
+        async move {
+            let result = list_source_screenshots(state, &source).await;
+            (source.id, result)
+        }
+    }))
+    .buffer_unordered(SCREENSHOT_SCAN_CONCURRENCY);
+    let mut screenshots = Vec::new();
+    while let Some((id, result)) = scans.next().await {
+        match result {
+            Ok((items, _)) => screenshots.extend(items),
+            Err(error) => {
+                tracing::warn!(instance_id = id, %error, "Could not load instance screenshots")
+            }
+        }
+    }
 
     sort_screenshots(&mut screenshots);
     Ok(screenshots)

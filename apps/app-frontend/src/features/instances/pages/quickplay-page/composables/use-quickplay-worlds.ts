@@ -115,7 +115,8 @@ export function useQuickplayWorlds() {
 	)
 
 	useAppEvent('process', (event) => {
-		if (event.instance_id === instanceId.value && event.event === 'finished') void invalidateWorlds()
+		if (event.instance_id === instanceId.value && event.event === 'finished')
+			void invalidateWorlds()
 	})
 
 	useAppEvent('instance', (event) => {

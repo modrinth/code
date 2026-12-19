@@ -987,9 +987,17 @@ pub async fn ensure_managed_server_in_instance(
     .await
 }
 
+#[derive(Deserialize)]
+pub struct ServerTarget {
+    pub(crate) index: usize,
+    pub(crate) server_id: Option<String>,
+    pub(crate) name: String,
+    pub(crate) address: String,
+}
+
 pub async fn edit_server_in_instance(
     instance_id: &str,
-    index: usize,
+    server: ServerTarget,
     name: String,
     address: String,
     pack_status: ServerPackStatus,
@@ -1000,9 +1008,9 @@ pub async fn edit_server_in_instance(
     let metadata = crate::state::get_instance(&instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    crate::api::instance::synced_servers::update_server_by_index(
+    crate::api::instance::synced_servers::update_server(
         &metadata,
-        index,
+        server,
         name,
         address,
         pack_status.into(),
@@ -1013,7 +1021,7 @@ pub async fn edit_server_in_instance(
 
 pub async fn remove_server_from_instance(
     instance_id: &str,
-    index: usize,
+    server: ServerTarget,
 ) -> Result<()> {
     let state = State::get().await?;
     let (instance_id, _) =
@@ -1021,8 +1029,8 @@ pub async fn remove_server_from_instance(
     let metadata = crate::state::get_instance(&instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    crate::api::instance::synced_servers::remove_server_by_index(
-        &metadata, index, &state,
+    crate::api::instance::synced_servers::remove_server(
+        &metadata, server, &state,
     )
     .await
 }

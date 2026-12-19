@@ -24,7 +24,12 @@ import { useManagedContentPolicy } from '@/composables/instances/use-managed-con
 import { useSyncedPackActions } from '@/composables/instances/use-synced-pack-actions'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { injectInstancePage } from '@/features/instances/instance-context'
-import { instanceContentQueryOptions, instanceKeys, instanceContentSyncQueryOptions, invalidateInstanceContent } from '@/features/instances/queries'
+import {
+	instanceContentQueryOptions,
+	instanceContentSyncQueryOptions,
+	instanceKeys,
+	invalidateInstanceContent,
+} from '@/features/instances/queries'
 import { injectSharedInstance } from '@/features/instances/shared-instance-context'
 import { get_version_many } from '@/helpers/cache.js'
 import { install_bulk_update_content } from '@/helpers/install'
@@ -103,37 +108,37 @@ export function useInstanceContentManager() {
 		if (error) handleError(error)
 	})
 
-const contentSync = useQuery(
-	computed(() => ({
-		...instanceContentSyncQueryOptions(instancePage.instanceId.value, queryClient),
-		enabled: instance.value?.install_stage === 'installed',
-	})),
-)
-watch(contentSync.error, (error) => {
-	if (error) handleError(error)
-})
-useQuery(
-	computed(() => {
-		const id = instancePage.instanceId.value
-		return {
-			queryKey: instanceKeys.contentUpdateCheck(id),
-			queryFn: async () => {
-				await refresh_content_updates(id)
-				await invalidateInstanceContent(queryClient, id)
-				return id
-			},
-			enabled:
-				!instancePage.offline.value &&
-				instance.value?.install_stage === 'installed' &&
-				contentSync.data.value === id &&
-				contentSync.isSuccess.value &&
-				!contentSync.isFetching.value,
-			staleTime: 10 * 60_000,
-			gcTime: 30 * 60_000,
-			retry: false,
-		}
-	}),
-)
+	const contentSync = useQuery(
+		computed(() => ({
+			...instanceContentSyncQueryOptions(instancePage.instanceId.value, queryClient),
+			enabled: instance.value?.install_stage === 'installed',
+		})),
+	)
+	watch(contentSync.error, (error) => {
+		if (error) handleError(error)
+	})
+	useQuery(
+		computed(() => {
+			const id = instancePage.instanceId.value
+			return {
+				queryKey: instanceKeys.contentUpdateCheck(id),
+				queryFn: async () => {
+					await refresh_content_updates(id)
+					await invalidateInstanceContent(queryClient, id)
+					return id
+				},
+				enabled:
+					!instancePage.offline.value &&
+					instance.value?.install_stage === 'installed' &&
+					contentSync.data.value === id &&
+					contentSync.isSuccess.value &&
+					!contentSync.isFetching.value,
+				staleTime: 10 * 60_000,
+				gcTime: 30 * 60_000,
+				retry: false,
+			}
+		}),
+	)
 
 	const contentData = computed(() =>
 		contentQuery.data.value?.path === instance.value.id ? contentQuery.data.value : undefined,
@@ -375,15 +380,15 @@ useQuery(
 		loading,
 		error: ref(null),
 		refresh: async () => {
-		const id = instancePage.instanceId.value
-		try {
-			await queryClient.fetchQuery(instanceContentSyncQueryOptions(id, queryClient, 'manual'))
-			if (instancePage.instanceId.value === id && !instancePage.offline.value)
-				await refreshContentState('must_revalidate')
-		} catch (error) {
-			if (!contentSync.isError.value) handleError(error as Error)
-		}
-	},
+			const id = instancePage.instanceId.value
+			try {
+				await queryClient.fetchQuery(instanceContentSyncQueryOptions(id, queryClient, 'manual'))
+				if (instancePage.instanceId.value === id && !instancePage.offline.value)
+					await refreshContentState('must_revalidate')
+			} catch (error) {
+				if (!contentSync.isError.value) handleError(error as Error)
+			}
+		},
 		types: contentTypes,
 		target: computed(() => ({
 			kind: 'instance' as const,

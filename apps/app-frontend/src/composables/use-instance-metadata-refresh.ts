@@ -1,9 +1,12 @@
 import { useQueryClient } from '@tanstack/vue-query'
 
-import { instanceKeys, instanceListQueryOptions } from '@/features/instances/queries'
+import {
+	instanceKeys,
+	instanceListQueryOptions,
+	invalidateInstanceContent,
+} from '@/features/instances/queries'
 import type { InstancePayload } from '@/generated/app-events/InstancePayload'
 import { installJobInstanceId, isInstallJobFinished } from '@/helpers/install'
-import { invalidateInstanceContent } from '@/features/instances/queries'
 import { syncedPackKeys } from '@/helpers/synced-packs'
 import type { AppEvents } from '@/providers/app-events'
 

@@ -231,10 +231,12 @@ export function linkedModpackContentCountsQueryOptions(instanceId: string) {
 }
 
 export async function invalidateInstanceContent(client: QueryClient, instanceId: string) {
-	await client.cancelQueries({ queryKey: instanceKeys.content(instanceId), exact: true })
+	const queryKey = instanceKeys.content(instanceId)
+	const refetchType = client.isMutating({ mutationKey: queryKey }) ? 'none' : 'active'
+	if (refetchType === 'active') await client.cancelQueries({ queryKey, exact: true })
 	await Promise.all([
-		client.invalidateQueries({ queryKey: instanceKeys.content(instanceId) }),
-		client.invalidateQueries({ queryKey: instanceKeys.linkedContent(instanceId) }),
+		client.invalidateQueries({ queryKey, refetchType }),
+		client.invalidateQueries({ queryKey: instanceKeys.linkedContent(instanceId), refetchType }),
 		client.invalidateQueries({ queryKey: instanceKeys.installedProjectIds(instanceId, 'content') }),
 	])
 }

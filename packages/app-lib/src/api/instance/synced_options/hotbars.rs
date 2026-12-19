@@ -5,8 +5,7 @@ use super::files::{
     read_nbt_file, safe_instance_id,
 };
 use super::orchestration::{
-    backup_bytes, create_synced_directories, option_effective,
-    seed_from_instance, synced_options_path,
+    backup_bytes, option_effective, seed_from_instance, synced_options_path,
 };
 use crate::state::{InstanceMetadata, SyncedOption};
 use crate::util::io;
@@ -104,7 +103,6 @@ pub(super) async fn ensure_hotbar(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> crate::Result<()> {
-    create_synced_directories(state).await?;
     if !hotbar_state_exists(state).await? {
         seed_from_instance(metadata, SyncedOption::CreativeHotbars, state)
             .await?;
@@ -475,11 +473,7 @@ async fn write_hotbar_projection(
     )
     .await?;
 
-    if let Some(parent) = generated.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    io::write(&generated, &bytes).await?;
+    io::write_atomic(&generated, bytes).await?;
 
     let local = instance_dir(metadata, state).join(HOTBAR_FILE);
     let mode = ensure_link(&generated, &local).await?;

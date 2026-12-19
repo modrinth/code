@@ -157,10 +157,10 @@ export function useSyncedPackActions(
 		return true
 	}
 
-	async function deleteSyncedItem(item: ContentItem) {
+	async function deleteSyncedItem(item: ContentItem, instanceId: string) {
 		if (!item.synced_pack) return false
 		if (deleteEverywhere.has(item.synced_pack.id)) {
-			await remove_synced_pack(item.synced_pack.id, instance.value.id)
+			await remove_synced_pack(item.synced_pack.id, instanceId)
 			return true
 		}
 		return false
