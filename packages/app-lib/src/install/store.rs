@@ -69,11 +69,10 @@ impl InstallJobRecord {
         if self.status.is_finished() {
             return self.stored_snapshot();
         }
-        let mut snapshot = LIVE_JOBS
-            .lock()
-            .get(&self.id)
-            .cloned()
-            .unwrap_or_else(|| self.stored_snapshot());
+        if let Some(snapshot) = live_snapshot(self.id) {
+            return snapshot;
+        }
+        let mut snapshot = self.stored_snapshot();
         super::control::set_controls(self.id, &mut snapshot);
         snapshot
     }
@@ -106,6 +105,12 @@ impl InstallJobRecord {
 /// Only committed state and worker progress can update the live snapshot.
 static LIVE_JOBS: LazyLock<Mutex<HashMap<Uuid, InstallJobSnapshot>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
+
+pub(super) fn live_snapshot(id: Uuid) -> Option<InstallJobSnapshot> {
+    let mut snapshot = LIVE_JOBS.lock().get(&id)?.clone();
+    super::control::set_controls(id, &mut snapshot);
+    Some(snapshot)
+}
 
 fn track_live_job(record: &InstallJobRecord) {
     if record.status.is_finished() {

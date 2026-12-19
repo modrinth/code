@@ -306,14 +306,16 @@ async fn queue_retry(
 
     if job.state.rollback_error.is_some() {
         recovery::apply_cleanup(&job.state, state).await?;
-        let recovered = job.state.clone();
         job.state.set_new_instance_id(None);
         job.state.rollback_error = None;
         job.state.paths.staging_dir = None;
         store::update_status(job_id, None, job.status, &job.state, &state.pool)
             .await?
             .context("install job disappeared during recovery")?;
-        recovery::clear_staging_dir(&recovered, &state.content_store).await;
+    }
+
+    if matches!(job.state.target, InstallTarget::ExistingInstance { .. }) {
+        recovery::remove_backup(job_id, state).await?;
     }
 
     let mut retry = InstallJobState::new(&request);
@@ -337,49 +339,29 @@ async fn queue_retry(
 }
 
 pub async fn pause_job(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
-    set_job_paused(job_id, true).await
+    update_controls(job_id, |control| control.set_paused(true)).await
 }
 
 pub async fn resume_job(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
-    set_job_paused(job_id, false).await
-}
-
-async fn set_job_paused(
-    job_id: Uuid,
-    paused: bool,
-) -> crate::Result<InstallJobSnapshot> {
-    let state = State::get().await?;
-    let job = store::get_required(job_id, &state.pool).await?;
-    if !job.snapshot().can_pause {
-        bail!(ErrorKind::InputError(
-            "install job cannot be paused or resumed".to_string(),
-        ));
-    }
-    let control = control::get(job_id).ok_or(ErrorKind::InputError(
-        "install worker is unavailable".to_string(),
-    ))?;
-    control.set_paused(paused)?;
-    let snapshot = store::get_required(job_id, &state.pool).await?.snapshot();
-    emit_install_job(&snapshot).await?;
-    Ok(snapshot)
+    update_controls(job_id, |control| control.set_paused(false)).await
 }
 
 pub async fn cancel_job(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
-    let state = State::get().await?;
-    let snapshot = store::get_required(job_id, &state.pool).await?.snapshot();
-    if snapshot.canceling {
-        return Ok(snapshot);
-    }
-    if !snapshot.can_cancel {
-        bail!(ErrorKind::InputError(
-            "install job cannot be canceled".to_string(),
-        ));
-    }
-    let control = control::get(job_id).ok_or(ErrorKind::InputError(
-        "install worker is unavailable".to_string(),
-    ))?;
-    control.cancel()?;
-    let snapshot = store::get_required(job_id, &state.pool).await?.snapshot();
+    update_controls(job_id, InstallControl::cancel).await
+}
+
+async fn update_controls(
+    job_id: Uuid,
+    update: impl FnOnce(&InstallControl) -> crate::Result<()>,
+) -> crate::Result<InstallJobSnapshot> {
+    let control = control::get(job_id).ok_or_else(|| {
+        ErrorKind::InputError("install worker is unavailable".to_string())
+    })?;
+    update(&control)?;
+    let snapshot = match store::live_snapshot(job_id) {
+        Some(snapshot) => snapshot,
+        None => get_job(job_id).await?,
+    };
     emit_install_job(&snapshot).await?;
     Ok(snapshot)
 }
@@ -476,13 +458,15 @@ async fn run_worker(
     let id = record.id;
     let setup = control::CURRENT_INSTALL.scope(control.clone(), async {
         emit_install_job(&record.snapshot()).await?;
-        control.checkpoint().await?;
+        let _preparation =
+            control::acquire(|| state.installs.preparation_semaphore.acquire())
+                .await??;
         let prepared =
             diagnostics::install_step(id, "prepare_instance", || {
                 prepare_instance(id, &request, &mut record.state, &state)
             })
             .await?;
-        control.finish_preparation();
+        control.finish_preparation()?;
         let snapshot = prepared.snapshot();
         emit_install_job(&snapshot).await?;
         Ok::<_, crate::Error>(snapshot)
@@ -773,7 +757,9 @@ async fn prepare_instance(
     }
 
     let instance_id = job_state.require_instance_id()?.to_owned();
-    let _content = state.instance_locks.lock_content(&instance_id).await;
+    let _content =
+        control::acquire(|| state.instance_locks.lock_content(&instance_id))
+            .await?;
     if crate::state::instance_has_running_process(&instance_id, state).await? {
         bail!(ErrorKind::InputError(
             "stop this instance before installing or updating its content"
@@ -839,7 +825,8 @@ async fn spawn_job(
     request: Option<InstallRequest>,
 ) -> crate::Result<InstallJobSnapshot> {
     let state = State::get().await?;
-    let registration = control::register(job_id)?;
+    let registration =
+        control::register(job_id, state.installs.job_semaphore.clone())?;
     let (ready, snapshot) = oneshot::channel();
     tracing::info!(%job_id, "Dispatching install worker");
     let worker = tokio::spawn(run_worker(
@@ -874,15 +861,10 @@ async fn run_job(
     state: &State,
 ) -> crate::Result<()> {
     let job_id = control.job_id;
-    let _permit =
-        match control.acquire_permit(&state.installs.job_semaphore).await {
-            Ok(permit) => permit,
-            Err(error) => {
-                let view = job_error_view(control, &job_state, &error);
-                return terminalize_failed_job(job_id, job_state, view, state)
-                    .await;
-            }
-        };
+    if let Err(error) = control.checkpoint().await {
+        let view = job_error_view(control, &job_state, &error);
+        return terminalize_failed_job(job_id, job_state, view, state).await;
+    }
     let request = store::get_required_request(job_id, &state.pool).await?;
     job_state.record_event(InstallJobEventKind::JobStarted);
     let Some(record) = store::update_status(
@@ -955,8 +937,7 @@ async fn run_job(
 						&instance_id,
 					)).await;
                 }
-                recovery::clear_staging_dir(&job_state, &state.content_store)
-                    .await;
+                recovery::clear_staging_dir(&record, state).await;
                 track_instance_created(&request, &instance_id, state).await;
                 if let Err(error) =
                     emit_instance(&instance_id, InstancePayloadType::Edited)
@@ -1081,7 +1062,7 @@ async fn terminalize_failed_job_inner(
     .await?
     {
         if cleanup_succeeded {
-            recovery::clear_staging_dir(&job_state, &state.content_store).await;
+            recovery::clear_staging_dir(&record, state).await;
         }
         emit_install_job(&record.snapshot()).await?;
     }

@@ -1,9 +1,10 @@
-use super::model::InstallJobSnapshot;
+use super::events::emit_install_job;
+use super::model::{InstallJobSnapshot, InstallJobStatus};
 use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::sync::{Arc, LazyLock, OnceLock};
-use tokio::sync::{Semaphore, SemaphorePermit, watch};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, watch};
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
@@ -14,13 +15,20 @@ tokio::task_local! {
     pub(crate) static CURRENT_INSTALL: Arc<InstallControl>;
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Debug)]
 enum Mode {
     Preparing,
-    Running,
+    Queued,
+    Running { _permit: OwnedSemaphorePermit },
     Paused,
     Canceling,
     Finishing,
+}
+
+impl Mode {
+    fn can_run(&self) -> bool {
+        matches!(self, Self::Preparing | Self::Running { .. })
+    }
 }
 
 #[derive(Debug)]
@@ -28,6 +36,8 @@ pub(crate) struct InstallControl {
     pub(super) job_id: Uuid,
     instance_id: OnceLock<String>,
     pub(super) finished: CancellationToken,
+    slots: Arc<Semaphore>,
+    admission: tokio::sync::Mutex<()>,
     mode: watch::Sender<Mode>,
 }
 
@@ -45,37 +55,37 @@ impl InstallControl {
             .map_err(|_| anyhow::anyhow!("install already has a target"))
     }
 
-    fn transition(&self, from: Mode, to: Mode) -> bool {
-        self.mode.send_if_modified(|mode| {
-            if *mode != from {
+    pub(super) fn finish_preparation(&self) -> crate::Result<()> {
+        let prepared = self.mode.send_if_modified(|mode| {
+            if !matches!(mode, Mode::Preparing) {
                 return false;
             }
-            *mode = to;
+            *mode = Mode::Queued;
             true
-        })
-    }
-
-    pub(super) fn finish_preparation(&self) {
-        self.transition(Mode::Preparing, Mode::Running);
+        });
+        prepared.then_some(()).ok_or_else(canceled)
     }
 
     pub(super) fn set_paused(&self, paused: bool) -> crate::Result<()> {
-        let next = if paused { Mode::Paused } else { Mode::Running };
-        let mut accepted = false;
+        let mut result = Ok(());
         self.mode.send_if_modified(|mode| {
-            accepted = matches!(mode, Mode::Running | Mode::Paused);
-            if !accepted || *mode == next {
-                return false;
-            }
-            *mode = next;
+            *mode = match (&*mode, paused) {
+                (Mode::Running { .. } | Mode::Queued, true) => Mode::Paused,
+                (Mode::Paused, false) => Mode::Queued,
+                (Mode::Preparing | Mode::Canceling | Mode::Finishing, _) => {
+                    result = Err(unavailable());
+                    return false;
+                }
+                _ => return false,
+            };
             true
         });
-        accepted.then_some(()).ok_or_else(unavailable)
+        result
     }
 
     pub(super) fn cancel(&self) -> crate::Result<()> {
         let accepted = self.mode.send_if_modified(|mode| {
-            if *mode == Mode::Finishing {
+            if matches!(mode, Mode::Finishing) {
                 return false;
             }
             *mode = Mode::Canceling;
@@ -85,55 +95,55 @@ impl InstallControl {
     }
 
     pub(super) fn is_canceling(&self) -> bool {
-        *self.mode.borrow() == Mode::Canceling
+        matches!(*self.mode.borrow(), Mode::Canceling)
     }
 
-    /// Pausing a queued job withdraws its request for a slot.
-    pub(super) async fn acquire_permit<'a>(
-        &self,
-        slots: &'a Semaphore,
-    ) -> crate::Result<SemaphorePermit<'a>> {
+    /// One waiter per install joins the queue, even when many files resume at once.
+    pub(crate) async fn checkpoint(&self) -> crate::Result<()> {
+        if self.mode.borrow().can_run() {
+            return Ok(());
+        }
+        let _admission = self.admission.lock().await;
         let mut mode = self.mode.subscribe();
         loop {
-            Self::wait_while_paused(&mut mode).await?;
-            tokio::select! {
+            let queued = match &*mode.borrow_and_update() {
+                Mode::Preparing | Mode::Running { .. } => return Ok(()),
+                Mode::Canceling => return Err(canceled()),
+                Mode::Finishing => return Err(unavailable()),
+                Mode::Paused => false,
+                Mode::Queued => true,
+            };
+            let permit = tokio::select! {
                 biased;
                 _ = mode.changed() => continue,
-                permit = slots.acquire() => return Ok(permit?),
+                permit = self.slots.clone().acquire_owned(), if queued => permit?,
+            };
+            let admitted = self.mode.send_if_modified(|mode| {
+                if !matches!(mode, Mode::Queued) {
+                    return false;
+                }
+                *mode = Mode::Running { _permit: permit };
+                true
+            });
+            if admitted
+                && let Some(snapshot) = super::store::live_snapshot(self.job_id)
+                && snapshot.status == InstallJobStatus::Running
+            {
+                emit_install_job(&snapshot).await?;
             }
         }
-    }
-
-    pub(crate) async fn checkpoint(&self) -> crate::Result<()> {
-        Self::wait_while_paused(&mut self.mode.subscribe()).await
-    }
-
-    async fn wait_while_paused(
-        mode: &mut watch::Receiver<Mode>,
-    ) -> crate::Result<()> {
-        let current = *mode
-            .wait_for(|mode| *mode != Mode::Paused)
-            .await
-            .map_err(|_| unavailable())?;
-        match current {
-            Mode::Canceling => Err(canceled()),
-            Mode::Finishing => Err(unavailable()),
-            _ => Ok(()),
-        }
-    }
-
-    async fn canceled(&self) {
-        let _ = self
-            .mode
-            .subscribe()
-            .wait_for(|mode| *mode == Mode::Canceling)
-            .await;
     }
 
     pub(super) async fn finish_work(&self) -> crate::Result<()> {
         loop {
             self.checkpoint().await?;
-            if self.transition(Mode::Running, Mode::Finishing) {
+            if self.mode.send_if_modified(|mode| {
+                if !matches!(mode, Mode::Running { .. }) {
+                    return false;
+                }
+                *mode = Mode::Finishing;
+                true
+            }) {
                 return Ok(());
             }
         }
@@ -141,7 +151,7 @@ impl InstallControl {
 
     pub(super) fn finish_failed(&self) {
         self.mode.send_modify(|mode| {
-            if *mode != Mode::Canceling {
+            if !matches!(mode, Mode::Canceling) {
                 *mode = Mode::Finishing;
             }
         });
@@ -159,7 +169,10 @@ impl Drop for Registration {
     }
 }
 
-pub(super) fn register(job_id: Uuid) -> crate::Result<Registration> {
+pub(super) fn register(
+    job_id: Uuid,
+    slots: Arc<Semaphore>,
+) -> crate::Result<Registration> {
     let mut controls = CONTROLS.lock();
     let Entry::Vacant(entry) = controls.entry(job_id) else {
         anyhow::bail!(crate::ErrorKind::InputError(
@@ -170,6 +183,8 @@ pub(super) fn register(job_id: Uuid) -> crate::Result<Registration> {
         job_id,
         instance_id: OnceLock::new(),
         finished: CancellationToken::new(),
+        slots,
+        admission: tokio::sync::Mutex::new(()),
         mode: watch::channel(Mode::Preparing).0,
     });
     entry.insert(control.clone());
@@ -189,11 +204,23 @@ pub(super) fn get(job_id: Uuid) -> Option<Arc<InstallControl>> {
 }
 
 pub(super) fn set_controls(job_id: Uuid, snapshot: &mut InstallJobSnapshot) {
-    let mode = get(job_id).map(|control| *control.mode.borrow());
-    snapshot.paused = mode == Some(Mode::Paused);
-    snapshot.canceling = mode == Some(Mode::Canceling);
-    snapshot.can_pause = matches!(mode, Some(Mode::Running | Mode::Paused));
-    snapshot.can_cancel = snapshot.can_pause;
+    let control = get(job_id);
+    let mode = control.as_ref().map(|control| control.mode.borrow());
+    if matches!(mode.as_deref(), Some(Mode::Queued)) {
+        snapshot.status = InstallJobStatus::Queued;
+    }
+    snapshot.paused = matches!(mode.as_deref(), Some(Mode::Paused));
+    snapshot.canceling = matches!(mode.as_deref(), Some(Mode::Canceling));
+    snapshot.can_pause = matches!(
+        mode.as_deref(),
+        Some(Mode::Queued | Mode::Running { .. } | Mode::Paused)
+    );
+    snapshot.can_cancel =
+        snapshot.can_pause || matches!(mode.as_deref(), Some(Mode::Preparing));
+}
+
+pub(crate) fn is_install() -> bool {
+    CURRENT_INSTALL.try_with(|_| ()).is_ok()
 }
 
 pub(super) async fn checkpoint(job_id: Uuid) -> crate::Result<()> {
@@ -214,23 +241,52 @@ fn canceled() -> crate::Error {
     crate::ErrorKind::InputError("install was canceled".to_string()).into()
 }
 
-/// Boxes the download before polling so cancellation does not inherit its size.
-pub(crate) fn download_step<F: std::future::Future>(
+/// Stops polling a transfer on pause so the caller can release its resources.
+pub(crate) async fn until_paused<F: Future>(
     future: F,
-) -> impl std::future::Future<Output = crate::Result<F::Output>> {
-    let future = Box::pin(future);
-    async move {
-        let Ok(control) = CURRENT_INSTALL.try_with(Clone::clone) else {
-            return Ok(future.await);
-        };
-        control.checkpoint().await?;
-        tokio::select! {
-            biased;
-            () = control.canceled() => Err(canceled()),
-            output = future => {
-                control.checkpoint().await?;
-                Ok(output)
+) -> crate::Result<Option<F::Output>> {
+    let Ok(mut mode) =
+        CURRENT_INSTALL.try_with(|control| control.mode.subscribe())
+    else {
+        return Ok(Some(future.await));
+    };
+    tokio::select! {
+        biased;
+        change = mode.wait_for(|mode| !mode.can_run()) => {
+            match &*change.map_err(|_| unavailable())? {
+                Mode::Canceling => Err(canceled()),
+                Mode::Finishing => Err(unavailable()),
+                _ => Ok(None),
             }
+        }
+        output = future => Ok(Some(output)),
+    }
+}
+
+/// Release a shared resource on pause, leaving the work free to finish
+/// pending writes or wait at its own checkpoint.
+pub(crate) async fn release_on_pause<T, R>(
+    guard: &mut Option<T>,
+    work: impl Future<Output = crate::Result<R>>,
+) -> crate::Result<R> {
+    let mut work = std::pin::pin!(work);
+    if let Some(result) = until_paused(&mut work).await? {
+        return result;
+    }
+    *guard = None;
+    work.await
+}
+
+/// Wait for a job slot before joining a shared resource's queue.
+pub(crate) async fn acquire<F: Future>(
+    acquire: impl Fn() -> F,
+) -> crate::Result<F::Output> {
+    loop {
+        if let Ok(control) = CURRENT_INSTALL.try_with(Clone::clone) {
+            control.checkpoint().await?;
+        }
+        if let Some(output) = until_paused(acquire()).await? {
+            return Ok(output);
         }
     }
 }

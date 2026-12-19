@@ -303,6 +303,7 @@ export function useInstallJobDisplay() {
 		}
 		if (job.canceling) return formatMessage(messages.canceling)
 		if (job.paused) return formatMessage(messages.paused)
+		if (job.status === 'queued') return formatMessage(phaseMessages.preparing_instance)
 		if (job.phase === 'preparing_java' && job.details.type === 'java') {
 			return formatMessage(javaStepMessages[job.details.step], {
 				version: job.details.major_version,
