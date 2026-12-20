@@ -6338,9 +6338,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Twoje pliki nie zostaną usunięte przez <days-remaining>{daysRemaining} {daysRemaining, plural, one {dzień} other {dni}}</days-remaining>. Skontaktuj się ze wsparciem technicznym, aby pobrać pliki przed ich usunięciem."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Twoje pliki zostaną zachowane na okres 30 dni po anulowaniu subskrybcji."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Twój serwer został zawieszony poprzez działania moderatorskie."
   },

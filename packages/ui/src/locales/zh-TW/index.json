@@ -6341,9 +6341,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "你的檔案還會保留 <days-remaining>{daysRemaining} {daysRemaining, plural, other {天}}</days-remaining>。請在檔案被刪除前聯絡支援團隊以進行下載。"
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "取消服務後，你的檔案將保留 30 天。"
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "由於違反管理規範，你的伺服器已遭停權。"
   },

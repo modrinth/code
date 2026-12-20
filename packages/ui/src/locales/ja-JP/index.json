@@ -6350,9 +6350,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "あなたのファイルは <days-remaining>{daysRemaining} {daysRemaining, plural, one {日} other {日}}</days-remaining>間保持されます。 削除される前にサポートに問い合わせし、ファイルのダウンロードをしてください。"
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "キャンセル後あなたのファイルは30日間保持されます。"
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "モデレーション措置により、あなたのサーバーは停止されました。"
   },

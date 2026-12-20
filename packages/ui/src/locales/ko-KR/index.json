@@ -6347,9 +6347,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "파일은 앞으로 <days-remaining>{daysRemaining}{daysRemaining, plural, one {일} other {일}}</days-remaining> 동안 더 보관됩니다. 파일이 삭제되기 전에 다운로드하려면 고객 지원팀에 문의해 주세요."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "취소 후 30일 동안 파일이 보존됩니다."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "사용자의 서버가 중재 조치로 인해 정지되었습니다."
   },

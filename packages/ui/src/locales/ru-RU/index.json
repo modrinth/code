@@ -6266,9 +6266,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Ваши файлы будут храниться еще <days-remaining>{daysRemaining} {daysRemaining, plural, one {день} few {дня} other {дней}}</days-remaining>. Обратитесь в службу поддержки, чтобы скачать файлы до их удаления."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Ваши файлы будут храниться в течение 30 дней после отмены."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Ваш сервер был заблокирован модерацией."
   },

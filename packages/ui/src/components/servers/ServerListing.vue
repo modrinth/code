@@ -360,7 +360,7 @@ const messages = defineMessages({
 		defaultMessage: 'Your subscription is set to cancel on <date>{formattedDate}</date>. ',
 	},
 	filesPreservedAfterCancellation: {
-		id: 'servers.listing.notice.files-preserved-after-cancellation',
+		id: 'servers.listing.notice.files-preserved-after-cancellation-8-weeks',
 		defaultMessage: 'Your files will be preserved for 8 weeks after cancellation.',
 	},
 	moderatedNotice: {

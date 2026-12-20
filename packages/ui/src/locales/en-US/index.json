@@ -6671,7 +6671,7 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Your files will be kept for <days-remaining>{daysRemaining} more {daysRemaining, plural, one {day} other {days}}</days-remaining>. Contact support to download the files before they are deleted."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
     "defaultMessage": "Your files will be preserved for 8 weeks after cancellation."
   },
   "servers.listing.notice.moderated": {

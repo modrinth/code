@@ -6347,9 +6347,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Deine Dateien werden noch <days-remaining>{daysRemaining} {daysRemaining, plural, one {weiteren Tag} other {weitere Tage}}</days-remaining> aufbewahrt. Wende dich an den Support, um die Dateien herunterzuladen, bevor sie gelöscht werden."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Deine Dateien werden nach der Kündigung noch 30 Tage lang aufbewahrt."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Dein Server wurde aufgrund einer Moderationsmaßnahme deaktiviert."
   },
