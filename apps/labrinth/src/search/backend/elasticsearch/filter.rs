@@ -45,8 +45,61 @@ pub(super) fn serialize_filter(
 fn plan(filter: &FilterExpr, inner_hits_index: &mut usize) -> Result<Value> {
     match filter_scope(filter) {
         FilterScope::Project => lower(filter),
-        FilterScope::Version => version_query(lower(filter)?, inner_hits_index),
+        FilterScope::Version => {
+            // A negated version predicate must negate the whole join: "no version
+            // matches X" is not the same as "some version does not match X".
+            if contains_negative(filter) {
+                let clauses = to_dnf(filter)?;
+                clauses
+                    .into_iter()
+                    .map(|clause| plan_clause(clause, inner_hits_index))
+                    .collect::<Result<Vec<_>>>()
+                    .map(or_query)
+            } else {
+                version_query(lower(filter)?, inner_hits_index)
+            }
+        }
         FilterScope::Mixed => plan_mixed(filter, inner_hits_index),
+    }
+}
+
+fn is_negative(predicate: &FilterPredicate) -> bool {
+    match &predicate.condition {
+        FilterCondition::Compare { comparison, .. } => {
+            *comparison == FilterComparison::NotEqual
+        }
+        FilterCondition::In { negated, .. }
+        | FilterCondition::Exists { negated } => *negated,
+    }
+}
+
+fn positive_form(predicate: &FilterPredicate) -> FilterPredicate {
+    let condition = match &predicate.condition {
+        FilterCondition::Compare { value, .. } => FilterCondition::Compare {
+            comparison: FilterComparison::Equal,
+            value: value.clone(),
+        },
+        FilterCondition::In { values, .. } => FilterCondition::In {
+            values: values.clone(),
+            negated: false,
+        },
+        FilterCondition::Exists { .. } => {
+            FilterCondition::Exists { negated: false }
+        }
+    };
+    FilterPredicate {
+        field: predicate.field.clone(),
+        condition,
+    }
+}
+
+fn contains_negative(filter: &FilterExpr) -> bool {
+    match filter {
+        FilterExpr::Predicate(predicate) => is_negative(predicate),
+        FilterExpr::And(expressions) | FilterExpr::Or(expressions) => {
+            expressions.iter().any(contains_negative)
+        }
+        FilterExpr::Not(expression) => contains_negative(expression),
     }
 }
 
@@ -87,7 +140,18 @@ fn plan_partitioned_and(
     for expression in expressions {
         match filter_scope(expression) {
             FilterScope::Project => project.push(lower(expression)?),
-            FilterScope::Version => version.push(lower(expression)?),
+            FilterScope::Version => match expression {
+                FilterExpr::Predicate(predicate) if is_negative(predicate) => {
+                    project.push(not_query(version_query(
+                        predicate_query(&positive_form(predicate))?,
+                        inner_hits_index,
+                    )?));
+                }
+                _ if contains_negative(expression) => {
+                    project.push(plan(expression, inner_hits_index)?);
+                }
+                _ => version.push(lower(expression)?),
+            },
             FilterScope::Mixed => {
                 return Err(anyhow!("could not partition mixed search filter"));
             }
@@ -106,11 +170,19 @@ fn plan_clause(
     let mut project = Vec::new();
     let mut version = Vec::new();
     for predicate in predicates {
-        let query = predicate_query(predicate)?;
-        if is_version_filter_field(predicate.field.as_str()) {
-            version.push(query);
+        if is_version_filter_field(predicate.field.as_str())
+            && is_negative(predicate)
+        {
+            // Exclude projects where any version matches, rather than asking
+            // for a version that does not match inside the join.
+            project.push(not_query(version_query(
+                predicate_query(&positive_form(predicate))?,
+                inner_hits_index,
+            )?));
+        } else if is_version_filter_field(predicate.field.as_str()) {
+            version.push(predicate_query(predicate)?);
         } else {
-            project.push(query);
+            project.push(predicate_query(predicate)?);
         }
     }
     if !version.is_empty() {
@@ -390,6 +462,37 @@ mod tests {
             "(license = MIT OR categories = fabric) AND game_versions = 1.21",
         );
         assert_eq!(query.to_string().matches("has_child").count(), 2);
+    }
+
+    #[test]
+    fn negated_version_filters_negate_the_join() {
+        let query = serialize("categories NOT IN [folia]");
+        // The must_not must wrap the whole has_child join ("no version supports
+        // folia"), not sit inside it ("some version lacks folia").
+        let negated = &query["bool"]["must_not"][0];
+        assert_eq!(
+            negated["has_child"]["query"]["terms"]["categories"][0],
+            "folia"
+        );
+    }
+
+    #[test]
+    fn mixed_include_and_exclude_loaders_keep_them_apart() {
+        let query =
+            serialize("categories = paper AND categories NOT IN [folia]");
+        let text = query.to_string();
+        assert_eq!(text.matches("has_child").count(), 2);
+        assert!(text.contains("must_not"));
+    }
+
+    #[test]
+    fn not_equal_version_filters_negate_the_join() {
+        let query = serialize("game_versions != '1.21'");
+        let negated = &query["bool"]["must_not"][0];
+        assert_eq!(
+            negated["has_child"]["query"]["term"]["game_versions"]["value"],
+            "1.21"
+        );
     }
 
     #[test]
