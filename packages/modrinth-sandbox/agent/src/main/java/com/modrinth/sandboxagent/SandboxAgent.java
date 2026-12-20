@@ -57,11 +57,7 @@ public class SandboxAgent {
             // Replaces realms url generation to point to sandbox api
             RealmsTransformation.register(transformerMap, minecraftVersionInfo);
             // Modifies auth code on older versions of Minecraft to use our proxy
-            AuthTransformation.register(transformerMap);
-        }
-        boolean transformRealPathFix = System.getProperty("modrinth.sandboxagent.transform.windowsrealpathfix", "").equals("true");
-        if (transformRealPathFix) {
-            WindowsRealPathFixTransformation.register(transformerMap);
+            AuthTransformation.register(transformerMap, minecraftVersionInfo);
         }
 
         inst.addTransformer(transformerMap, true);
@@ -71,19 +67,7 @@ public class SandboxAgent {
             try {
                 inst.retransformClasses(ProcessBuilder.class);
             } catch (Throwable t) {
-                System.err.println("Unable to retransform ProcessBuilder");
-                t.printStackTrace();
-            }
-        }
-
-        if (transformRealPathFix) {
-            // WindowsLinkSupport might have been loaded before our transformer was added
-            try {
-                Class<?> clazz = Class.forName("sun.nio.fs.WindowsLinkSupport", false, null);
-                inst.retransformClasses(clazz);
-            } catch (ClassNotFoundException ignored) {
-            } catch (Throwable t) {
-                System.err.println("Unable to retransform WindowsLinkSupport");
+                System.err.println("Unable to transform ProcessBuilder");
                 t.printStackTrace();
             }
         }
