@@ -265,16 +265,12 @@ const processesQuery = useQuery(
 )
 const playing = computed(() => (processesQuery.data.value?.length ?? 0) > 0)
 
-async function ensureCriticalInstanceData(targetInstanceId: string) {
-	await queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId))
-}
-
 function isUnmanagedInstanceError(error: unknown) {
 	return error instanceof Error && error.message.includes('is not managed')
 }
 
 try {
-	await ensureCriticalInstanceData(instanceId.value)
+	await queryClient.ensureQueryData(instanceDetailQueryOptions(instanceId.value))
 } catch (error) {
 	if (isUnmanagedInstanceError(error)) await router.replace('/')
 	else handleError(toError(error))
@@ -286,7 +282,7 @@ onBeforeRouteUpdate(async (to, from) => {
 	if (!targetInstanceId || targetInstanceId === currentInstanceId) return
 
 	try {
-		await ensureCriticalInstanceData(targetInstanceId)
+		await queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId))
 		instanceId.value = targetInstanceId
 	} catch (error) {
 		if (isUnmanagedInstanceError(error)) return { path: '/' }

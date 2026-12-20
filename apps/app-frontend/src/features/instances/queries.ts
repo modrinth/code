@@ -241,16 +241,12 @@ export async function invalidateInstanceContent(client: QueryClient, instanceId:
 	])
 }
 
-export function instanceContentSyncQueryOptions(
-	instanceId: string,
-	client: QueryClient,
-	trigger: 'view' | 'manual' = 'view',
-) {
+export function instanceContentSyncQueryOptions(instanceId: string, client: QueryClient) {
 	return queryOptions({
 		queryKey: instanceKeys.contentSync(instanceId),
 		networkMode: 'always',
 		queryFn: async () => {
-			const changed = await reconcileInstance(instanceId, ['content'], trigger)
+			const changed = await reconcileInstance(instanceId, ['content'], 'view')
 			if (changed.includes('content')) await invalidateInstanceContent(client, instanceId)
 			return instanceId
 		},

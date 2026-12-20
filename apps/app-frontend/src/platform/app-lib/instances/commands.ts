@@ -29,7 +29,7 @@ export type InstanceResource = 'content' | 'screenshots'
 export function reconcileInstance(
 	instanceId: string,
 	resources: InstanceResource[],
-	trigger: 'view' | 'manual' | 'mutation',
+	trigger: 'view' | 'mutation',
 ): Promise<InstanceResource[]> {
 	return invoke('plugin:instance|instance_reconcile', { instanceId, resources, trigger })
 }

@@ -219,7 +219,8 @@ pub async fn get_recent_worlds(
         let instance_path = &instance.instance.path;
         let instance_dir = instances_dir.join(instance_path);
         let instance_worlds =
-            get_all_worlds_in_instance(instance_id, &instance_dir).await;
+            get_all_worlds_in_instance(instance_id, &instance_dir, &state)
+                .await;
         if let Err(e) = instance_worlds {
             tracing::error!(
                 "Failed to get worlds for instance {}: {}",
@@ -268,8 +269,12 @@ pub async fn get_instance_worlds(instance_id: &str) -> Result<Vec<World>> {
         crate::instance::synced_servers::reconcile_servers(&metadata, &state)
             .await?;
     }
-    get_all_worlds_in_instance(instance_id, &get_full_path(instance_id).await?)
-        .await
+    get_all_worlds_in_instance(
+        instance_id,
+        &get_full_path(instance_id).await?,
+        &state,
+    )
+    .await
 }
 
 async fn resolve_instance_id(instance: &str, state: &State) -> Result<String> {
@@ -305,20 +310,6 @@ async fn resolve_instance_identity(
 
 #[tracing::instrument(name = "worlds_instance", skip_all, fields(instance_id))]
 async fn get_all_worlds_in_instance(
-    instance_id: &str,
-    instance_dir: &Path,
-) -> Result<Vec<World>> {
-    let state = State::get().await?;
-    state
-        .scans
-        .worlds
-        .run(instance_id, "worlds", || {
-            read_worlds(instance_id, instance_dir, &state)
-        })
-        .await
-}
-
-async fn read_worlds(
     instance_id: &str,
     instance_dir: &Path,
     state: &State,
@@ -435,30 +426,6 @@ async fn get_singleplayer_worlds_in_instance(
     }
 
     Ok(present)
-}
-
-pub async fn get_singleplayer_world(
-    instance: &str,
-    world: &str,
-) -> Result<World> {
-    let state = State::get().await?;
-    let (instance_id, instance_path) =
-        resolve_instance_identity(instance, &state).await?;
-    let instance_dir = state.directories.instances_dir().join(instance_path);
-    let mut world =
-        read_singleplayer_world(get_world_dir(&instance_dir, world)).await?;
-
-    if let Some(data) = AttachedWorldData::get_for_world(
-        &instance_id,
-        world.world_type(),
-        world.world_id(),
-        &state.pool,
-    )
-    .await?
-    {
-        attach_world_data_to_world(&mut world, &data);
-    }
-    Ok(world)
 }
 
 #[tracing::instrument(

@@ -382,7 +382,7 @@ export function useInstanceContentManager() {
 		refresh: async () => {
 			const id = instancePage.instanceId.value
 			try {
-				await queryClient.fetchQuery(instanceContentSyncQueryOptions(id, queryClient, 'manual'))
+				await queryClient.fetchQuery(instanceContentSyncQueryOptions(id, queryClient))
 				if (instancePage.instanceId.value === id && !instancePage.offline.value)
 					await refreshContentState('must_revalidate')
 			} catch (error) {

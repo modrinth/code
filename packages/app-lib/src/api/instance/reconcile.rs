@@ -21,7 +21,6 @@ pub enum Resource {
 #[serde(rename_all = "snake_case")]
 pub enum RefreshTrigger {
     View,
-    Manual,
     Mutation,
     Launch,
     Installation,
@@ -33,7 +32,6 @@ pub(crate) struct Scans {
     packs: SingleFlight<()>,
     pub(super) screenshots: SingleFlight<(Vec<InstanceScreenshot>, bool)>,
     pub(crate) content: SingleFlight<(Vec<InstanceFile>, bool)>,
-    pub(crate) worlds: SingleFlight<Vec<crate::worlds::World>>,
 }
 
 impl Scans {
@@ -163,9 +161,7 @@ pub async fn reconcile(
         if instance.install_stage == InstanceInstallStage::Installed
             && matches!(
                 trigger,
-                RefreshTrigger::View
-                    | RefreshTrigger::Manual
-                    | RefreshTrigger::Mutation
+                RefreshTrigger::View | RefreshTrigger::Mutation
             )
             && let Some(metadata) =
                 crate::state::get_instance(instance_id, &state.pool).await?
