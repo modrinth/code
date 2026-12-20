@@ -201,7 +201,9 @@ fn spawn(
 
     // Note: Windows itself will also change a few environment variables, notably: LOCALAPPDATA, TEMP and TMP
     // It might be tempting to try changing APPDATA to point to an isolated directory, but this is wrong
-    // Windows relies on the APPDATA variable in order to set up the appcontainer correctly
+    // Windows relies on the APPDATA variable in order to set up the appcontainer correctly.
+    // We redirect HOME since some mods might have dependencies which write temp files to home, e.g.
+    // Flashback's javacpp dependency writes to $HOME/.javacpp
     command.extra_environment.extend([
         ("HOME".into(), home.clone().into()),
         ("USERPROFILE".into(), home.clone().into()),
