@@ -194,7 +194,7 @@ async fn plan_tree(
                 pending.push((entry.path(), target.join(entry.file_name())));
             }
             plan.directories.push(target);
-        } else if metadata.is_file() {
+        } else if metadata.is_file() && !source.ends_with(".DS_Store") {
             plan.add_file(source, target, metadata.len()).await;
         }
     }
