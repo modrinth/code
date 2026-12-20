@@ -1,21 +1,36 @@
 package com.modrinth.sandboxagent;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.instrument.Instrumentation;
-import java.nio.charset.StandardCharsets;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Enumeration;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+import java.util.jar.JarOutputStream;
 
+import com.modrinth.sandboxagent.bootstrapimpl.SandboxApi;
 import com.modrinth.sandboxagent.transformation.*;
 import com.modrinth.sandboxagent.transformer.TransformerMap;
 
 public class SandboxAgent {
-	public static void premain(String agentArgs, Instrumentation inst) {
-		instrument(inst);
-	}
+    public static void premain(String agentArgs, Instrumentation inst) {
+        instrument(inst);
+    }
 
-	private static void instrument(Instrumentation inst) {
+    private static void instrument(Instrumentation inst) {
+        try {
+            JarFile jarFile = createImplementationJarFile();
+            inst.appendToBootstrapClassLoaderSearch(jarFile);
+        } catch (Exception e) {
+            System.err.println("Unable to add implementation package to bootstrap classpath");
+            e.printStackTrace();
+            return;
+        }
+
         TransformerMap transformerMap = new TransformerMap();
 
         String minecraftVersionJson = readResourceToString("/version.json");
@@ -28,7 +43,7 @@ public class SandboxAgent {
             // Replaces running open commands (xdg-open, rundll32, etc.) with sandbox api call
             ProcessBuilderTransformation.register(transformerMap);
             // Replaces awt Desktop#browse/open with sandbox api call
-            DesktopTransformation.register(transformerMap);
+            AwtDesktopTransformation.register(transformerMap);
         }
         if (System.getProperty("modrinth.sandboxagent.transform.dragdrop", "").equals("true")) {
             // Requests access to certain files outside the sandbox when drag-dropping
@@ -45,7 +60,7 @@ public class SandboxAgent {
             AuthTransformation.register(transformerMap, minecraftVersionInfo);
         }
 
-		inst.addTransformer(transformerMap, true);
+        inst.addTransformer(transformerMap, true);
 
         if (transformOpenUri) {
             // ProcessBuilder might have been loaded before our transformer was added
@@ -56,27 +71,54 @@ public class SandboxAgent {
                 t.printStackTrace();
             }
         }
-	}
+    }
+
+    public static JarFile createImplementationJarFile() throws URISyntaxException, IOException {
+        File fullJarFile = new File(SandboxAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+
+        Path tempImplementationJar = Files.createTempFile("modrinth-sandbox-agent-implementation-", ".jar");
+        tempImplementationJar.toFile().deleteOnExit();
+
+        try (JarFile jarInput = new JarFile(fullJarFile);
+            JarOutputStream jarOutput = new JarOutputStream(Files.newOutputStream(tempImplementationJar))
+        ) {
+            byte[] buffer = new byte[4096];
+
+            Enumeration<JarEntry> entries = jarInput.entries();
+            while (entries.hasMoreElements()) {
+                JarEntry entry = entries.nextElement();
+
+                String name = entry.getName();
+                if (!name.startsWith("com/modrinth/sandboxagent/bootstrapimpl/")) {
+                    continue;
+                }
+
+                jarOutput.putNextEntry(new JarEntry(name));
+
+                try (InputStream is = jarInput.getInputStream(entry)) {
+                    // is.transferTo(jarOutput)
+                    int read;
+                    while ((read = is.read(buffer, 0, buffer.length)) >= 0) {
+                        jarOutput.write(buffer, 0, read);
+                    }
+                }
+
+                jarOutput.closeEntry();
+            }
+        }
+
+        return new JarFile(tempImplementationJar.toFile());
+    }
 
     public static String readResourceToString(String file) {
         try (InputStream is = SandboxAgent.class.getResourceAsStream(file)) {
             if (is == null) {
                 return null;
             }
-            return readInputStreamToString(is);
+            return SandboxApi.readInputStreamToString(is);
         } catch (IOException ignored) {}
         return null;
     }
 
-    public static String readInputStreamToString(InputStream is) throws IOException {
-        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            byte[] chunk = new byte[8192];
-            int read;
-            while ((read = is.read(chunk)) != -1) {
-                baos.write(chunk, 0, read);
-            }
-            return new String(baos.toByteArray(), StandardCharsets.UTF_8);
-        }
-    }
 
 }

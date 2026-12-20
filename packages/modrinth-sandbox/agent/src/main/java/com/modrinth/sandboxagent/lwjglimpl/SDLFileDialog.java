@@ -1,6 +1,6 @@
-package com.modrinth.sandboxagent.implementation;
+package com.modrinth.sandboxagent.lwjglimpl;
 
-import com.modrinth.sandboxagent.SandboxApi;
+import com.modrinth.sandboxagent.bootstrapimpl.SandboxApi;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.sdl.*;
 import org.lwjgl.system.Callback;
@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class SDLFileDialog {
 
-    public static void handleSdlOpen(long callback, long userdata, long window, long filters, int nfilters, long default_location, boolean allow_many) {
+    public static void modrinthSandboxAgent$handleSdlOpen(long callback, long userdata, long window, long filters, int nfilters, long default_location, boolean allow_many) {
         int props = SDLProperties.SDL_CreateProperties();
 
         SDLProperties.SDL_SetPointerProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_FILTERS_POINTER, filters);
@@ -24,12 +24,12 @@ public class SDLFileDialog {
         SDLProperties.SDL_SetStringProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_LOCATION_STRING, MemoryUtil.memUTF8Safe(default_location));
         SDLProperties.SDL_SetBooleanProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_MANY_BOOLEAN, allow_many);
 
-        handleSdlWithProperties(SDLDialog.SDL_FILEDIALOG_OPENFILE, callback, userdata, props);
+        modrinthSandboxAgent$handleSdlWithProperties(SDLDialog.SDL_FILEDIALOG_OPENFILE, callback, userdata, props);
 
         SDLProperties.SDL_DestroyProperties(props);
     }
 
-    public static void handleSdlSave(long callback, long userdata, long window, long filters, int nfilters, long default_location) {
+    public static void modrinthSandboxAgent$handleSdlSave(long callback, long userdata, long window, long filters, int nfilters, long default_location) {
         int props = SDLProperties.SDL_CreateProperties();
 
         SDLProperties.SDL_SetPointerProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_FILTERS_POINTER, filters);
@@ -37,24 +37,24 @@ public class SDLFileDialog {
         SDLProperties.SDL_SetPointerProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         SDLProperties.SDL_SetStringProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_LOCATION_STRING, MemoryUtil.memUTF8Safe(default_location));
 
-        handleSdlWithProperties(SDLDialog.SDL_FILEDIALOG_SAVEFILE, callback, userdata, props);
+        modrinthSandboxAgent$handleSdlWithProperties(SDLDialog.SDL_FILEDIALOG_SAVEFILE, callback, userdata, props);
 
         SDLProperties.SDL_DestroyProperties(props);
     }
 
-    public static void handleSdlFolder(long callback, long userdata, long window, long default_location, boolean allow_many) {
+    public static void modrinthSandboxAgent$handleSdlFolder(long callback, long userdata, long window, long default_location, boolean allow_many) {
         int props = SDLProperties.SDL_CreateProperties();
 
         SDLProperties.SDL_SetPointerProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         SDLProperties.SDL_SetStringProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_LOCATION_STRING, MemoryUtil.memUTF8Safe(default_location));
         SDLProperties.SDL_SetBooleanProperty(props, SDLDialog.SDL_PROP_FILE_DIALOG_MANY_BOOLEAN, allow_many);
 
-        handleSdlWithProperties(SDLDialog.SDL_FILEDIALOG_OPENFOLDER, callback, userdata, props);
+        modrinthSandboxAgent$handleSdlWithProperties(SDLDialog.SDL_FILEDIALOG_OPENFOLDER, callback, userdata, props);
 
         SDLProperties.SDL_DestroyProperties(props);
     }
 
-    public static void handleSdlWithProperties(int type, long callback, long userdata, int props) {
+    public static void modrinthSandboxAgent$handleSdlWithProperties(int type, long callback, long userdata, int props) {
         System.out.println("Using launcher SandboxApi to handle file dialog");
 
         boolean save = type == SDLDialog.SDL_FILEDIALOG_SAVEFILE;

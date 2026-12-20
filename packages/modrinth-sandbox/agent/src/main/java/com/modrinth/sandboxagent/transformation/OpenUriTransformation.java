@@ -1,7 +1,8 @@
 package com.modrinth.sandboxagent.transformation;
 
 import com.modrinth.sandboxagent.MinecraftVersionInfo;
-import com.modrinth.sandboxagent.SandboxApi;
+import com.modrinth.sandboxagent.bootstrapimpl.OpenUriImpl;
+import com.modrinth.sandboxagent.bootstrapimpl.SandboxApi;
 import com.modrinth.sandboxagent.transformer.TransformerMap;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
@@ -45,24 +46,8 @@ public class OpenUriTransformation {
     }
 
     private static boolean transform(ListIterator<AbstractInsnNode> it, boolean isStatic) {
-        final LabelNode after = new LabelNode();
-        it.add(new VarInsnNode(Opcodes.ALOAD, isStatic ? 0 : 1));
-        it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/modrinth/sandboxagent/transformation/OpenUriTransformation",
-                "openUri", "(Ljava/net/URI;)Z"));
-        it.add(new JumpInsnNode(Opcodes.IFEQ, after)); // If false, jump to after to skip early return
-        it.add(new InsnNode(Opcodes.RETURN));
-        it.add(after);
+        Transformation.overwriteConditional(it, isStatic, OpenUriImpl.class.getName(), "openUri", "(Ljava/net/URI;)V");
         return true;
-    }
-
-    public static boolean openUri(URI uri) {
-        String scheme = uri.getScheme();
-        if ("http".equals(scheme) || "https".equals(scheme) || "file".equals(scheme) || "steam".equals(scheme)
-                || "signalrgb".equals(scheme)) {
-            CompletableFuture.runAsync(() -> SandboxApi.getOrInit().openUri(uri));
-            return true;
-        }
-        return false;
     }
 
 }

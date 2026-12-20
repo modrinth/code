@@ -1,7 +1,7 @@
 package com.modrinth.sandboxagent.transformation;
 
 import com.modrinth.sandboxagent.MinecraftVersionInfo;
-import com.modrinth.sandboxagent.SandboxApi;
+import com.modrinth.sandboxagent.bootstrapimpl.SandboxApi;
 import com.modrinth.sandboxagent.transformer.TransformerMap;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
@@ -42,21 +42,14 @@ public class RealmsTransformation {
         final LabelNode after = new LabelNode();
         it.add(new VarInsnNode(Opcodes.ALOAD, isStatic ? 0 : 1));
         it.add(new VarInsnNode(Opcodes.ALOAD, isStatic ? 1 : 2));
-        it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/modrinth/sandboxagent/transformation/RealmsTransformation",
+        it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/modrinth/sandboxagent/bootstrapimpl/RealmsImpl",
                 "createUrl", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"));
         it.add(new InsnNode(Opcodes.DUP));
         it.add(new JumpInsnNode(Opcodes.IFNULL, after)); // If null, jump to after to skip early return
         it.add(new InsnNode(Opcodes.ARETURN));
         it.add(after);
+        it.add(new InsnNode(Opcodes.POP)); // pop the extra stack value that would have been returned by ARETURN
         return true;
-    }
-
-    public static String createUrl(String path, String query) {
-        String url = SandboxApi.getOrInit().getBaseUrl() + "/sandboxrealms/" + path;
-        if (query != null) {
-            url += "?" + query;
-        }
-        return url;
     }
 
 }
