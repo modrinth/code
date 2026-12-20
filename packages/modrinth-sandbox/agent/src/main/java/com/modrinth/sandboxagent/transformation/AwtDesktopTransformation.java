@@ -2,13 +2,6 @@ package com.modrinth.sandboxagent.transformation;
 
 import com.modrinth.sandboxagent.bootstrapimpl.AwtDesktopImpl;
 import com.modrinth.sandboxagent.transformer.TransformerMap;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.tree.*;
-
-import java.io.File;
-import java.net.URI;
-import java.util.ListIterator;
-import java.util.function.Predicate;
 
 public class AwtDesktopTransformation {
 

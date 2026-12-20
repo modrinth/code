@@ -2,14 +2,10 @@ package com.modrinth.sandboxagent.transformation;
 
 import com.modrinth.sandboxagent.MinecraftVersionInfo;
 import com.modrinth.sandboxagent.bootstrapimpl.OpenUriImpl;
-import com.modrinth.sandboxagent.bootstrapimpl.SandboxApi;
 import com.modrinth.sandboxagent.transformer.TransformerMap;
-import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 
-import java.net.URI;
 import java.util.ListIterator;
-import java.util.concurrent.CompletableFuture;
 
 public class OpenUriTransformation {
 
