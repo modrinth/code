@@ -5,15 +5,16 @@
 	>
 		<TimerIcon class="size-5 shrink-0 text-blue" aria-hidden="true" />
 		<span class="min-w-0 grow break-words text-contrast">
-			Project will be
+			Project {{ due ? 'is scheduled to be' : 'will be' }}
 			<span class="font-semibold" :class="outcomeTextClasses[outcome]">{{
 				scheduledOutcomeLabels[outcome]
 			}}</span
-			>{{ ' ' }}
-			<template v-if="due">soon</template>
-			<time v-else :datetime="deadline" :title="formatDateTime(deadline)">
-				{{ formatRelativeTime(deadline) }}
-			</time>
+			><template v-if="!due"
+				>{{ ' ' }}
+				<time :datetime="deadline" :title="formatDateTime(deadline)">
+					{{ formatRelativeTime(deadline) }}
+				</time></template
+			>
 		</span>
 		<Button
 			v-tooltip="cancelScheduledOutcomeLabel(outcome)"
@@ -68,7 +69,7 @@ function promptCancel(event: MouseEvent) {
 			name: props.project.name,
 			icon_url: props.project.icon_url,
 			outcome: props.outcome,
-			deadline: props.due ? undefined : props.deadline,
+			deadline: props.deadline,
 		},
 		event,
 	)

@@ -10,19 +10,16 @@
 				<div class="flex min-w-0 flex-col">
 					<span class="truncate font-semibold text-contrast">{{ target.name }}</span>
 					<span class="truncate text-sm text-secondary">
-						Will be
+						{{ deadlinePassed ? 'Scheduled to be' : 'Will be' }}
 						<span class="font-semibold" :class="outcomeTextClasses[target.outcome]">{{
 							scheduledOutcomeLabels[target.outcome]
 						}}</span
-						>{{ ' ' }}
-						<time
-							v-if="target.deadline"
-							:datetime="target.deadline"
-							:title="formatDateTime(target.deadline)"
+						><template v-if="target.deadline && !deadlinePassed"
+							>{{ ' ' }}
+							<time :datetime="target.deadline" :title="formatDateTime(target.deadline)">
+								{{ formatRelativeTime(target.deadline) }}
+							</time></template
 						>
-							{{ formatRelativeTime(target.deadline) }}
-						</time>
-						<template v-else>soon</template>
 					</span>
 				</div>
 			</div>
@@ -77,7 +74,6 @@ export type CancelScheduledOutcomeTarget = {
 	name: string
 	icon_url: string | null | undefined
 	outcome: ScheduledOutcome
-	/** Absent when the outcome is already due. */
 	deadline: string | null | undefined
 }
 
@@ -90,6 +86,10 @@ const outcomeTextClasses: Record<ScheduledOutcome, string> = {
 const modal = ref<InstanceType<typeof NewModal> | null>(null)
 const target = ref<CancelScheduledOutcomeTarget>()
 const noun = computed(() => (target.value ? scheduledOutcomeNouns[target.value.outcome] : ''))
+const deadlinePassed = computed(() => {
+	const deadline = target.value?.deadline
+	return !!deadline && new Date(deadline).getTime() <= Date.now()
+})
 
 const cancel = useCancelScheduledOutcome()
 const formatRelativeTime = createRelativeTimeFormatter()

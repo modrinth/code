@@ -3,68 +3,73 @@
 		v-if="project && heldBy"
 		:disabled="pending || advancingAction !== undefined"
 	/>
-	<ScheduledOutcomeCard
-		v-else-if="project && upcomingSchedule"
-		:project="project"
-		:outcome="upcomingSchedule.outcome"
-		:deadline="upcomingSchedule.deadline"
-		:due="upcomingSchedule.due"
-		:disabled="pending || advancingAction !== undefined"
-	/>
-	<div v-else-if="project" class="flex shrink-0 flex-wrap gap-1.5">
-		<span v-if="sendIssuesAsThreadMessage" class="w-full text-xs text-secondary">
-			Send issues as thread message
-		</span>
-		<Tooltip
-			v-for="action in actions"
-			:key="action.id"
-			:delay="750"
-			:disabled="!actionTooltip(action.id) && techReviewMode && action.id !== 'reject'"
-			class="flex grow"
-			:class="{ 'basis-0': techReviewMode }"
-		>
-			<template #popper>
-				<span v-if="actionTooltip(action.id)">
-					{{ actionTooltip(action.id) }}
-				</span>
-				<div
-					v-else-if="'keybind' in action && (!techReviewMode || action.id === 'reject')"
-					class="flex items-center gap-2"
-				>
-					<KbdChip :keybind="action.keybind" tooltip-content />
-				</div>
-			</template>
-			<Button
-				class="grow"
-				:type="action.type"
-				:color="action.color"
-				:disabled="!actionAvailable(action.id)"
-				@click="submitDecisionAndContinue(action.id)"
+	<div v-else-if="project" class="flex shrink-0 flex-col gap-2.5">
+		<div class="flex flex-wrap gap-1.5">
+			<span v-if="sendIssuesAsThreadMessage" class="w-full text-xs text-secondary">
+				Send issues as thread message
+			</span>
+			<Tooltip
+				v-for="action in actions"
+				:key="action.id"
+				:delay="750"
+				:disabled="!actionTooltip(action.id) && techReviewMode && action.id !== 'reject'"
+				class="flex grow"
+				:class="{ 'basis-0': techReviewMode }"
 			>
-				<SpinnerIcon
-					v-if="loadingAction === action.id || advancingAction === action.id"
-					class="animate-spin"
-					aria-hidden="true"
-				/>
-				<ShieldCheckIcon v-else-if="action.id === 'tech-review-pass'" aria-hidden="true" />
-				<ShieldAlertIcon v-else-if="techReviewMode && action.id === 'reject'" aria-hidden="true" />
-				{{ action.label }}
-			</Button>
-		</Tooltip>
-		<Tooltip
-			v-if="techReviewMode"
-			:text="actionTooltip('reject')"
-			:disabled="!actionTooltip('reject')"
-			class="flex grow basis-0"
-		>
-			<Button class="grow" :disabled="!actionAvailable('reject')" @click="failLater">
-				<span>Fail later</span>
-				<ChevronRightIcon class="-mr-2" aria-hidden="true" />
-			</Button>
-		</Tooltip>
-		<TeleportOverflowMenu label="More options" :options="overflowActions" :circular="false">
-			<MoreHorizontalIcon aria-hidden="true" />
-		</TeleportOverflowMenu>
+				<template #popper>
+					<span v-if="actionTooltip(action.id)">
+						{{ actionTooltip(action.id) }}
+					</span>
+					<div
+						v-else-if="'keybind' in action && (!techReviewMode || action.id === 'reject')"
+						class="flex items-center gap-2"
+					>
+						<KbdChip :keybind="action.keybind" tooltip-content />
+					</div>
+				</template>
+				<Button
+					class="grow"
+					:type="action.type"
+					:color="action.color"
+					:disabled="!actionAvailable(action.id)"
+					@click="submitDecisionAndContinue(action.id)"
+				>
+					<SpinnerIcon
+						v-if="loadingAction === action.id || advancingAction === action.id"
+						class="animate-spin"
+						aria-hidden="true"
+					/>
+					<ShieldCheckIcon v-else-if="action.id === 'tech-review-pass'" aria-hidden="true" />
+					<ShieldAlertIcon
+						v-else-if="techReviewMode && action.id === 'reject'"
+						aria-hidden="true"
+					/>
+					{{ action.label }}
+				</Button>
+			</Tooltip>
+			<Tooltip
+				v-if="techReviewMode"
+				:text="actionTooltip('reject')"
+				:disabled="!actionTooltip('reject')"
+				class="flex grow basis-0"
+			>
+				<Button class="grow" :disabled="!actionAvailable('reject')" @click="failLater">
+					<span>Fail later</span>
+					<ChevronRightIcon class="-mr-2" aria-hidden="true" />
+				</Button>
+			</Tooltip>
+			<TeleportOverflowMenu label="More options" :options="overflowActions" :circular="false">
+				<MoreHorizontalIcon aria-hidden="true" />
+			</TeleportOverflowMenu>
+		</div>
+		<ScheduledOutcomeCard
+			v-if="upcomingSchedule"
+			:project="project"
+			:outcome="upcomingSchedule.outcome"
+			:deadline="upcomingSchedule.deadline"
+			:due="upcomingSchedule.due"
+			:disabled="pending || advancingAction !== undefined"
+		/>
 	</div>
 </template>
 
@@ -301,7 +306,6 @@ function alreadyInState(outcome: OutcomeAction) {
 }
 
 function actionAvailable(outcome: OutcomeAction) {
-	if (upcomingSchedule.value) return false
 	if (outcome === 'tech-review-pass' || outcome === 'tech-review-fail')
 		return (
 			(techReviewMode.value || inTechReview.value) &&

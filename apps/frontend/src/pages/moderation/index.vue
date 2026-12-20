@@ -220,26 +220,9 @@
 				<template #cell-actions="{ row: project }">
 					<div class="flex items-center justify-end gap-2">
 						<CopyCode v-tooltip="'Copy project ID'" :text="project.id" />
-						<CopyLinkButton
-							copy-label="Copy project link"
-							:url="`https://modrinth.com/project/${project.id}`"
-						/>
-						<ButtonLink
-							v-tooltip="'Open in Modview'"
-							:href="modviewLink(project.id)"
-							aria-label="Open in Modview"
-							:disabled="startingQueue"
-							circular
-							icon-only
-							@click.exact.prevent="startFilteredQueue(selection, project.id)"
-						>
-							<ScaleIcon aria-hidden="true" />
-						</ButtonLink>
 						<IconButton
 							v-if="scheduled && project.scheduled_outcome"
 							v-tooltip="cancelScheduledOutcomeLabel(project.scheduled_outcome)"
-							type="colored"
-							color="orange"
 							:label="cancelScheduledOutcomeLabel(project.scheduled_outcome)"
 							:disabled="cancelModal?.pending"
 							@click="
@@ -262,6 +245,21 @@
 							/>
 							<TimerOffIcon v-else aria-hidden="true" />
 						</IconButton>
+						<CopyLinkButton
+							copy-label="Copy project link"
+							:url="`https://modrinth.com/project/${project.id}`"
+						/>
+						<ButtonLink
+							v-tooltip="'Open in Modview'"
+							:href="modviewLink(project.id)"
+							aria-label="Open in Modview"
+							:disabled="startingQueue"
+							circular
+							icon-only
+							@click.exact.prevent="startFilteredQueue(selection, project.id)"
+						>
+							<ScaleIcon aria-hidden="true" />
+						</ButtonLink>
 					</div>
 				</template>
 				<template #empty-state>
