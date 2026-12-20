@@ -408,8 +408,10 @@ fn spawn(
     if let Some(app_container_parent) = app_container_folder.parent() {
         parents_to_add.insert(app_container_parent.to_path_buf());
     }
-    if let Ok(canonical_app_container_folder) = app_container_folder.canonicalize()
-        && let Some(canonical_app_container_parent) = canonical_app_container_folder.parent()
+    if let Ok(canonical_app_container_folder) =
+        app_container_folder.canonicalize()
+        && let Some(canonical_app_container_parent) =
+            canonical_app_container_folder.parent()
     {
         parents_to_add.insert(canonical_app_container_parent.to_path_buf());
     }

@@ -452,7 +452,9 @@ pub async fn setup_minecraft_command(
             .into_iter()
             .map(|(variable, dir)| (variable.into(), dir.into())),
     );
-    extra_environment.entry("__GL_THREADED_OPTIMIZATIONS".into()).or_insert("0".into());
+    extra_environment
+        .entry("__GL_THREADED_OPTIMIZATIONS".into())
+        .or_insert("0".into());
 
     let mut read_write_paths = vec![
         // .minecraft dir

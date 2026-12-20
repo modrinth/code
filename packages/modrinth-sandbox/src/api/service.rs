@@ -110,7 +110,7 @@ impl SandboxApiChild {
         for (transform, allowed) in [
             ("dragdrop", ALLOW_REQUEST_ACCESS),
             ("filedialog", ALLOW_OPEN_FILE_DIALOG),
-            ("windowsrealpathfix", cfg!(windows))
+            ("windowsrealpathfix", cfg!(windows)),
         ] {
             if allowed {
                 args.push(format!(
