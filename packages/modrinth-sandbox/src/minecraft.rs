@@ -266,6 +266,7 @@ const MINECRAFT_PASSTHROUGH_ENVIRONMENT: &[&str] = &[
     "GLFW_IM_MODULE",
     "XMODIFIERS",
     "SDL_IM_MODULE",
+    "LD_LIBRARY_PATH",
 ];
 
 /// Environment variables which are set to a folder in
@@ -451,6 +452,7 @@ pub async fn setup_minecraft_command(
             .into_iter()
             .map(|(variable, dir)| (variable.into(), dir.into())),
     );
+    extra_environment.entry("__GL_THREADED_OPTIMIZATIONS".into()).or_insert("0".into());
 
     let mut read_write_paths = vec![
         // .minecraft dir
