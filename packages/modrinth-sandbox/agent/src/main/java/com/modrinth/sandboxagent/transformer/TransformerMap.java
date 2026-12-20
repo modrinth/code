@@ -68,6 +68,7 @@ public class TransformerMap implements ClassFileTransformer {
                     if (!field.name.startsWith("modrinthSandboxAgent$")) {
                         throw new RuntimeException("Merge class has field without prefix: " + field.name);
                     }
+                    field.access &= ~(Opcodes.ACC_FINAL);
                     classNode.fields.add(field);
                     modified = true;
                 }
