@@ -100,7 +100,7 @@ use crate::{
 };
 
 use super::{
-    WindowsChild,
+    NamedSlotGuard, WindowsChild,
     acl::{AppliedAclLedger, Grant, GrantKind, PermissionType, paths_equal},
     drag_intercept::DragInterceptHandle,
     linking::try_link_from_real_to_sandbox,
@@ -150,8 +150,12 @@ fn spawn(
     env: &AppContainerEnv,
     mut command: SandboxCommand,
 ) -> Result<crate::SandboxChild> {
+    let (effective_sandbox_name, slot_guard) =
+        acquire_app_container_name(command.sandbox_name.as_os_str())
+            .context("acquiring AppContainer name")?;
+    command.on_finish.push(Box::new(move || drop(slot_guard)));
     let app_container_sid = create_app_container(
-        command.sandbox_name.as_os_str(),
+        effective_sandbox_name.as_os_str(),
         command.sandbox_description.as_os_str(),
     )
     .context("creating app container profile")?;
@@ -722,7 +726,7 @@ fn spawn(
         || need_set_network_isolation_elevated
     {
         let mut arguments = Vec::<SandboxArg>::new();
-        arguments.push(command.sandbox_name.clone());
+        arguments.push(effective_sandbox_name.clone());
         arguments.push(if need_set_network_isolation_elevated {
             "true".into()
         } else {
@@ -1090,6 +1094,27 @@ fn get_app_container_folder(app_container_sid: &OsStr) -> Result<PathBuf> {
     Ok(PathBuf::from(OsString::from_wide(unsafe {
         folder.as_wide()
     })))
+}
+
+fn acquire_app_container_name(
+    sandbox_name: &OsStr,
+) -> Result<(SandboxArg, NamedSlotGuard)> {
+    for slot in 0..16 {
+        let mut name = sandbox_name.to_owned();
+        if slot > 0 {
+            name.push(format!("-{slot}"));
+        }
+        let mut slot_name =
+            OsString::from(r"Global\MinecraftSandboxContainer-");
+        slot_name.push(&name);
+        if let Some(guard) = NamedSlotGuard::try_acquire(&to_wide(&slot_name))
+            .with_context(|| {
+            format!("acquiring AppContainer slot {slot}")
+        })? {
+            return Ok((name.into(), guard));
+        }
+    }
+    bail!("all AppContainers for {sandbox_name:?} are in use")
 }
 
 fn create_app_container(
