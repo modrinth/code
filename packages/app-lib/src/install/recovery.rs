@@ -858,6 +858,7 @@ pub async fn apply_cleanup(
                     )
                     .await?;
                 }
+                state.scans.installation_finished(instance_id).await;
                 if let Err(error) =
                     emit_instance(instance_id, InstancePayloadType::Edited)
                         .await
