@@ -8,6 +8,7 @@ import { LOADER_FILTER_TYPES } from '#ui/utils/search'
 
 import { injectBrowseFilters } from '../../providers/browse-filters'
 import AdvancedFiltersPersistenceNote from '../AdvancedFiltersPersistenceNote.vue'
+import ExclusionScopeControl from './ExclusionScopeControl.vue'
 
 const props = withDefaults(
 	defineProps<{
@@ -127,6 +128,10 @@ function setAdvancedCollapsed(filterId: string, collapsed: boolean) {
 					@update:model-value="filters.notifyChange()"
 				/>
 			</label>
+		</div>
+
+		<div v-if="filters.showExclusionScope.value" :class="filterClass">
+			<ExclusionScopeControl />
 		</div>
 
 		<SearchSidebarFilter

@@ -18,8 +18,8 @@ use crate::database::PgPool;
 use crate::env::ENV;
 use crate::routes::ApiError;
 use crate::search::backend::{
-    SearchIndex, combined_search_filters, parse_search_index,
-    parse_search_request,
+    SearchIndex, combined_search_filters, parse_exclusion_scope,
+    parse_search_index, parse_search_request,
 };
 use crate::search::filter::{
     FilterExpr, from_legacy_v2_facets_json, normalize, parse_expression,
@@ -379,10 +379,12 @@ impl Elasticsearch {
             .transpose()
             .request_context("failed to parse filters")?;
 
+        let exclusion_scope = parse_exclusion_scope(info)?;
+
         FilterExpr::and([facet_part, filter_part].into_iter().flatten())
             .map(normalize)
             .map(|filter| {
-                serialize_filter(&filter)
+                serialize_filter(&filter, exclusion_scope)
                     .request_context("failed to build search filter")
             })
             .transpose()

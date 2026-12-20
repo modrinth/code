@@ -103,6 +103,7 @@ function parseSearchParams(requestParams: string): Labrinth.Search.SearchParams 
 		index: params.get('index') ?? undefined,
 		limit: params.get('limit') ?? undefined,
 		new_filters: params.get('new_filters') ?? undefined,
+		exclusion_scope: params.get('exclusion_scope') === 'project' ? 'project' : undefined,
 	}
 }
 

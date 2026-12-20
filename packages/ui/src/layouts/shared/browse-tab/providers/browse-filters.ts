@@ -1,7 +1,7 @@
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 
 import { createContext } from '#ui/providers/create-context'
-import type { FilterOption, FilterType, FilterValue } from '#ui/utils/search'
+import type { ExclusionScope, FilterOption, FilterType, FilterValue } from '#ui/utils/search'
 
 import type { BrowseLockedFilterMessages, BrowseToggle } from '../types'
 
@@ -25,6 +25,8 @@ export interface BrowseFilterManager {
 	isServerType: ComputedRef<boolean>
 	sections: ComputedRef<BrowseFilterSection[]>
 	selected: WritableComputedRef<FilterValue[]>
+	exclusionScope: WritableComputedRef<ExclusionScope>
+	showExclusionScope: ComputedRef<boolean>
 	toggledGroups: WritableComputedRef<string[]>
 	overriddenTypes: Ref<string[]>
 	provided: ComputedRef<FilterValue[]>

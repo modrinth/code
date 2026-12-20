@@ -96,6 +96,13 @@ export function findParentFilterOption(
 
 export type FilterMode = 'include' | 'exclude'
 
+/**
+ * How excluded version-scoped filters (loaders, game versions, ...) apply:
+ * `version` keeps projects with a version satisfying the exclusion, while
+ * `project` hides projects where any version matches an excluded value.
+ */
+export type ExclusionScope = 'version' | 'project'
+
 export type FilterType = {
 	id: string
 	formatted_name: string
@@ -462,6 +469,7 @@ export function useSearch(
 	const currentPage = ref(1)
 
 	const currentFilters: Ref<FilterValue[]> = ref<FilterValue[]>([])
+	const exclusionScope: Ref<ExclusionScope> = ref('version')
 	const toggledGroups = ref<string[]>([])
 	const overriddenProvidedFilterTypes = ref<string[]>([])
 
@@ -1016,6 +1024,10 @@ export function useSearch(
 			params.push(`new_filters=${encodeURIComponent(newFilters.value)}`)
 		}
 
+		if (exclusionScope.value === 'project') {
+			params.push('exclusion_scope=project')
+		}
+
 		const offset = (currentPage.value - 1) * maxResults.value
 		if (currentPage.value !== 1) {
 			params.push(`offset=${offset}`)
@@ -1093,6 +1105,12 @@ export function useSearch(
 			query.value = String(queryVal).slice(0, MAX_SEARCH_QUERY_LENGTH)
 			readParams.add('q')
 		})
+		loadQueryParam(['exclusion_scope'], (scope) => {
+			if (scope === 'project') {
+				exclusionScope.value = 'project'
+			}
+			readParams.add('exclusion_scope')
+		})
 
 		for (const key of Object.keys(route.query).filter((key) => !readParams.has(key))) {
 			const types = filters.value.filter((type) => type.query_param === key)
@@ -1167,6 +1185,9 @@ export function useSearch(
 			}
 		})
 
+		if (exclusionScope.value === 'project') {
+			items.exclusion_scope = ['project']
+		}
 		if (currentSortType.value.name !== 'relevance') {
 			items.s = [currentSortType.value.name]
 		}
@@ -1215,6 +1236,7 @@ export function useSearch(
 		query,
 		currentSortType,
 		currentFilters,
+		exclusionScope,
 		toggledGroups,
 		currentPage,
 		maxResults,

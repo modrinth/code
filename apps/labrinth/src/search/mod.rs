@@ -41,6 +41,7 @@ pub struct SearchQuery {
     pub limit: Option<String>,
 
     pub new_filters: Option<String>,
+    pub exclusion_scope: Option<String>,
 
     // TODO: Deprecated values below. WILL BE REMOVED V3!
     pub facets: Option<String>,
@@ -64,6 +65,7 @@ pub struct SearchRequest {
     pub show_metadata: bool,
 
     pub new_filters: Option<String>,
+    pub exclusion_scope: Option<String>,
 
     pub facets: Option<String>,
     pub filters: Option<String>,
@@ -79,6 +81,7 @@ impl From<SearchQuery> for SearchRequest {
             limit: query.limit,
             show_metadata: false,
             new_filters: query.new_filters,
+            exclusion_scope: query.exclusion_scope,
             facets: query.facets,
             filters: query.filters,
             version: query.version,

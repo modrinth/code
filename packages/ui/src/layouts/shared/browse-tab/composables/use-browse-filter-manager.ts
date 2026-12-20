@@ -152,6 +152,18 @@ export function useBrowseFilterManager(ctx: BrowseManagerContext): BrowseFilterM
 		isServerType: view.isServerType,
 		sections,
 		selected: view.filters,
+		exclusionScope: computed({
+			get: () => view.exclusionScope.value,
+			set: (scope) => {
+				view.exclusionScope.value = scope
+			},
+		}),
+		showExclusionScope: computed(
+			() =>
+				!view.isServerType.value &&
+				(view.exclusionScope.value === 'project' ||
+					view.filters.value.some((filter) => filter.negative)),
+		),
 		toggledGroups: view.toggledGroups,
 		overriddenTypes: view.overriddenProvidedFilterTypes,
 		provided,

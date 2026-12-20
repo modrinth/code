@@ -1200,6 +1200,7 @@ export namespace Labrinth {
 				query?: string
 				facets?: string[][] // in the format of [["categories:forge"],["versions:1.17.1"]]
 				new_filters?: string
+				exclusion_scope?: 'version' | 'project'
 				filters?: string
 				index?: 'relevance' | 'downloads' | 'follows' | 'newest' | 'updated'
 				offset?: number
@@ -2253,6 +2254,7 @@ export namespace Labrinth {
 			index?: string
 			limit?: string | number
 			new_filters?: string
+			exclusion_scope?: 'version' | 'project'
 			facets?: string[][]
 			filters?: string
 			version?: string

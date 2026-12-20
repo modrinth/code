@@ -565,4 +565,35 @@ impl ApiV3 {
         assert_status!(&resp, StatusCode::OK);
         test::read_body_json(resp).await
     }
+
+    pub async fn search_with_filters_deserialized(
+        &self,
+        query: Option<&str>,
+        new_filters: &str,
+        exclusion_scope: Option<&str>,
+        pat: Option<&str>,
+    ) -> SearchResults {
+        let query_field = if let Some(query) = query {
+            format!("&query={}", urlencoding::encode(query))
+        } else {
+            "".to_string()
+        };
+        let filters_field =
+            format!("&new_filters={}", urlencoding::encode(new_filters));
+        let scope_field = if let Some(scope) = exclusion_scope {
+            format!("&exclusion_scope={}", urlencoding::encode(scope))
+        } else {
+            "".to_string()
+        };
+
+        let req = test::TestRequest::get()
+            .uri(&format!(
+                "/v3/search?limit=100{query_field}{filters_field}{scope_field}"
+            ))
+            .append_pat(pat)
+            .to_request();
+        let resp = self.call(req).await;
+        assert_status!(&resp, StatusCode::OK);
+        test::read_body_json(resp).await
+    }
 }

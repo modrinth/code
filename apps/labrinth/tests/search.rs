@@ -188,6 +188,58 @@ async fn search_projects() {
 }
 
 #[actix_rt::test]
+async fn search_exclusion_scopes() {
+    with_test_environment(
+        Some(10),
+        |test_env: TestEnvironment<ApiV3>| async move {
+            let id_conversion = setup_search_projects(&test_env).await;
+            let api = &test_env.api;
+            let test_name = test_env.db.database_name.clone();
+
+            // Project 7 has a forge 1.20.2 version and a fabric version;
+            // every other fabric dummy project has no forge version.
+            // Including fabric while excluding forge therefore separates
+            // the two scopes on project 7 alone.
+            let filters = "categories = fabric AND categories NOT IN [forge]";
+            let fabric_projects = vec![0, 1, 2, 3, 4, 5, 6, 7, 9];
+            let fabric_without_forge = vec![0, 1, 2, 3, 4, 5, 6, 9];
+
+            let cases: Vec<(Option<&str>, Vec<u64>)> = vec![
+                // Default and explicit version scope keep project 7: its
+                // fabric version satisfies the exclusion.
+                (None, fabric_projects.clone()),
+                (Some("version"), fabric_projects),
+                // Project scope hides it: some version uses forge.
+                (Some("project"), fabric_without_forge),
+            ];
+
+            for (scope, mut expected) in cases {
+                let projects = api
+                    .search_with_filters_deserialized(
+                        Some(&format!("&{test_name}")),
+                        filters,
+                        scope,
+                        USER_USER_PAT,
+                    )
+                    .await;
+                let mut found: Vec<u64> = projects
+                    .hits
+                    .iter()
+                    .map(|p| {
+                        id_conversion[&parse_base62(&p.project_id).unwrap()]
+                    })
+                    .collect();
+                expected.sort();
+                found.sort();
+                assert_eq!(found, expected, "exclusion_scope={scope:?}");
+                assert_eq!(projects.total_hits, expected.len());
+            }
+        },
+    )
+    .await;
+}
+
+#[actix_rt::test]
 async fn index_swaps() {
     with_test_environment(
         Some(10),

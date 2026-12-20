@@ -1911,6 +1911,7 @@ pub async fn edit_project_categories(
         ("facets" = Option<String>, Query, description = "Search facets JSON"),
         ("filters" = Option<String>, Query, description = "Search filters JSON"),
         ("new_filters" = Option<String>, Query, description = "Search filters JSON"),
+        ("exclusion_scope" = Option<String>, Query, description = "How negated version-scoped filters (e.g. loaders in `categories NOT IN [...]`) exclude projects: `version` (default) matches projects with a version satisfying the exclusion, `project` hides projects where any version matches the excluded value"),
         ("index" = Option<String>, Query, description = "Search index to use"),
         ("offset" = Option<String>, Query, description = "Search result offset"),
         ("limit" = Option<String>, Query, description = "Maximum number of search results"),

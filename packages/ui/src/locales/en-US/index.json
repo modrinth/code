@@ -131,6 +131,21 @@
   "browse.filters.exclude": {
     "defaultMessage": "Exclude {option}"
   },
+  "browse.filters.exclusion-scope": {
+    "defaultMessage": "Exclusion scope"
+  },
+  "browse.filters.exclusion-scope.project": {
+    "defaultMessage": "Entire projects"
+  },
+  "browse.filters.exclusion-scope.project-description": {
+    "defaultMessage": "Hide projects that support any excluded loader or category, even if other versions match your search."
+  },
+  "browse.filters.exclusion-scope.version": {
+    "defaultMessage": "Matching versions"
+  },
+  "browse.filters.exclusion-scope.version-description": {
+    "defaultMessage": "Exclusions apply to versions that match your other filters."
+  },
   "browse.filters.hide-options": {
     "defaultMessage": "Hide {option} options"
   },

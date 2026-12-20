@@ -64,6 +64,7 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
         ("limit" = Option<String>, Query, description = "Maximum number of search results"),
         ("show_metadata" = Option<bool>, Query, description = "Whether to include search metadata"),
         ("new_filters" = Option<String>, Query, description = "Search filters"),
+        ("exclusion_scope" = Option<String>, Query, description = "How negated version-scoped filters (e.g. loaders in `categories NOT IN [...]`) exclude projects: `version` (default) matches projects with a version satisfying the exclusion, `project` hides projects where any version matches the excluded value"),
         ("filters" = Option<String>, Query, description = "Legacy search filters"),
         ("version" = Option<String>, Query, description = "Legacy search version")
     ),

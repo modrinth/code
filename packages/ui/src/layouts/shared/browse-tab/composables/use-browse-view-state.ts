@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import type {
 	EnvironmentSearchOverride,
+	ExclusionScope,
 	FilterType,
 	FilterValue,
 	ProjectType,
@@ -53,6 +54,7 @@ export interface BrowseViewState {
 	sort: WritableComputedRef<SortType>
 	filterTypes: ComputedRef<FilterType[]>
 	filters: WritableComputedRef<FilterValue[]>
+	exclusionScope: Ref<ExclusionScope>
 	toggledGroups: WritableComputedRef<string[]>
 	overriddenProvidedFilterTypes: Ref<string[]>
 	maxResults: Ref<number>
@@ -91,7 +93,13 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 		providedFilters,
 		computed(() => options.environmentOverride?.value),
 	)
-	const { query, maxResults, currentPage: page, overriddenProvidedFilterTypes } = projectSearch
+	const {
+		query,
+		maxResults,
+		currentPage: page,
+		overriddenProvidedFilterTypes,
+		exclusionScope,
+	} = projectSearch
 
 	const serverSearch = useServerSearch({
 		tags: computed(() => options.tags.value),
@@ -339,6 +347,7 @@ export function useBrowseViewState(options: BrowseViewStateOptions): BrowseViewS
 		sort,
 		filterTypes,
 		filters,
+		exclusionScope,
 		toggledGroups,
 		overriddenProvidedFilterTypes,
 		maxResults,

@@ -14,6 +14,7 @@ import type { FilterOption, FilterType, FilterValue } from '#ui/utils/search'
 
 import { type BrowseFilterSection, injectBrowseFilters } from '../../providers/browse-filters'
 import AdvancedFiltersPersistenceNote from '../AdvancedFiltersPersistenceNote.vue'
+import ExclusionScopeControl from './ExclusionScopeControl.vue'
 import {
 	filterOptionIcon,
 	filterOptionLabel,
@@ -115,7 +116,10 @@ const advancedExcludedCount = computed(
 
 const cards = computed(() => props.variant === 'cards')
 
-const hasLead = computed(() => toggles.value.length > 0 || serverEnvironment.shown.value)
+const hasLead = computed(
+	() =>
+		toggles.value.length > 0 || serverEnvironment.shown.value || filters.showExclusionScope.value,
+)
 
 const groups = computed<SidebarGroup[]>(() => {
 	const sectionGroups = [
@@ -264,6 +268,8 @@ function revealOpenedAdvanced(event: TransitionEvent) {
 							/>
 						</label>
 					</div>
+
+					<ExclusionScopeControl v-if="filters.showExclusionScope.value" />
 
 					<FilterSection
 						v-if="serverEnvironment.shown.value"
