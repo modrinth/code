@@ -101,14 +101,14 @@ public class TransformerMap implements ClassFileTransformer {
 
                 boolean isStatic = (method.access & Opcodes.ACC_STATIC) != 0;
 
-                modified |= transformer.transformMethod(method.instructions.iterator(), isStatic);
+                modified |= transformer.transformMethod(method, (classNode.version & 0xFFFF) >= 50, isStatic);
             }
 
             if (!modified) {
                 return null;
             }
 
-            ClassWriter classWriter = new ClassWriter(reader, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+            ClassWriter classWriter = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
             classNode.accept(classWriter);
             return classWriter.toByteArray();
         } catch (Throwable t) {

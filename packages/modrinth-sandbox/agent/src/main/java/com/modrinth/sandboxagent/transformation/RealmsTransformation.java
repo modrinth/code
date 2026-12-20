@@ -38,7 +38,8 @@ public class RealmsTransformation {
                 minecraftVersionInfo, "/com/modrinth/sandboxagent/method_68464.csv");
     }
 
-    private static boolean transform(ListIterator<AbstractInsnNode> it, boolean isStatic) {
+    private static boolean transform(MethodNode method, boolean needsFrames, boolean isStatic) {
+        ListIterator<AbstractInsnNode> it = method.instructions.iterator();
         final LabelNode after = new LabelNode();
         it.add(new VarInsnNode(Opcodes.ALOAD, isStatic ? 0 : 1));
         it.add(new VarInsnNode(Opcodes.ALOAD, isStatic ? 1 : 2));
@@ -48,6 +49,7 @@ public class RealmsTransformation {
         it.add(new JumpInsnNode(Opcodes.IFNULL, after)); // If null, jump to after to skip early return
         it.add(new InsnNode(Opcodes.ARETURN));
         it.add(after);
+        if (needsFrames) it.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{"java/lang/String"}));
         it.add(new InsnNode(Opcodes.POP)); // pop the extra stack value that would have been returned by ARETURN
         return true;
     }

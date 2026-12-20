@@ -75,8 +75,11 @@ public class Transformation {
     // Register a method to be unconditionally overwritten by a static handler with the same descriptor
     public static void registerOverwrite(TransformerMap transformerMap, String className, String method, String descriptor, Class<?> owner, String handlerName) {
         String ownerName = owner != null ? owner.getName() : className;
-        transformerMap.registerMethod(className, method, descriptor, (it, isStatic) -> {
-            overwrite(it, isStatic, ownerName, handlerName, descriptor);
+        transformerMap.registerMethod(className, method, descriptor, (it, needsFrames, isStatic) -> {
+            it.instructions.clear();
+            it.tryCatchBlocks.clear();
+            it.localVariables.clear();
+            overwrite(it.instructions.iterator(), isStatic, ownerName, handlerName, descriptor);
             return true;
         });
     }
@@ -84,8 +87,8 @@ public class Transformation {
     // Register a method to be conditionally overwritten, see overwriteConditional for the handler's return type
     public static void registerOverwriteConditional(TransformerMap transformerMap, String className, String method, String descriptor, Class<?> owner, String handlerName) {
         String ownerName = owner != null ? owner.getName() : className;
-        transformerMap.registerMethod(className, method, descriptor, (it, isStatic) -> {
-            overwriteConditional(it, isStatic, ownerName, handlerName, descriptor);
+        transformerMap.registerMethod(className, method, descriptor, (it, needsFrames, isStatic) -> {
+            overwriteConditional(it.instructions.iterator(), needsFrames, isStatic, ownerName, handlerName, descriptor);
             return true;
         });
     }
@@ -103,7 +106,7 @@ public class Transformation {
     // Conditionally overwrite method by inserting an early return depending on the handler's result
     // void methods: the handler returns a boolean, true to return early
     // int methods: the handler returns an OptionalInt, present to return early with that value
-    public static void overwriteConditional(ListIterator<AbstractInsnNode> it, boolean isStatic, String ownerName, String name, String descriptor) {
+    public static void overwriteConditional(ListIterator<AbstractInsnNode> it, boolean needsFrames, boolean isStatic, String ownerName, String name, String descriptor) {
         ownerName = ownerName.replace('.', '/');
         Type methodType = Type.getMethodType(descriptor);
         Type returnType = methodType.getReturnType();
@@ -129,12 +132,14 @@ public class Transformation {
             it.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, optionalInt, "getAsInt", "()I"));
             it.add(new InsnNode(Opcodes.IRETURN));
             it.add(empty);
+            if (needsFrames) it.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{optionalInt}));
             it.add(new InsnNode(Opcodes.POP));
         } else {
             throw new RuntimeException("overwriteConditional can only be used with void or int methods");
         }
 
         it.add(after);
+        if (needsFrames) it.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
     }
 
     private static void loadArguments(ListIterator<AbstractInsnNode> it, boolean isStatic, Type methodType) {

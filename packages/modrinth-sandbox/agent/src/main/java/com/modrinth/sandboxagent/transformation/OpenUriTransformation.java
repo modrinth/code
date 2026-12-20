@@ -45,8 +45,9 @@ public class OpenUriTransformation {
                 minecraftVersionInfo, "/com/modrinth/sandboxagent/method_2221.csv");
     }
 
-    private static boolean transform(ListIterator<AbstractInsnNode> it, boolean isStatic) {
-        Transformation.overwriteConditional(it, isStatic, OpenUriImpl.class.getName(), "openUri", "(Ljava/net/URI;)V");
+    private static boolean transform(MethodNode method, boolean needsFrames, boolean isStatic) {
+        ListIterator<AbstractInsnNode> it = method.instructions.iterator();
+        Transformation.overwriteConditional(it, needsFrames, isStatic, OpenUriImpl.class.getName(), "openUri", "(Ljava/net/URI;)V");
         return true;
     }
 

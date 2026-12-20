@@ -14,7 +14,8 @@ public class AuthTransformation {
         transformerMap.registerMethod("com/mojang/authlib/HttpAuthenticationService", "constantURL", "(Ljava/lang/String;)Ljava/net/URL;", AuthTransformation::transform);
     }
 
-    private static boolean transform(ListIterator<AbstractInsnNode> it, boolean isStatic) {
+    private static boolean transform(MethodNode method, boolean needsFrames, boolean isStatic) {
+        ListIterator<AbstractInsnNode> it = method.instructions.iterator();
         it.add(new VarInsnNode(Opcodes.ALOAD, isStatic ? 0 : 1));
         it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/modrinth/sandboxagent/bootstrapimpl/AuthImpl",
                 "modifyConstantUrl", "(Ljava/lang/String;)Ljava/lang/String;"));

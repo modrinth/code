@@ -37,7 +37,8 @@ public class DropFileTransformation {
                 minecraftVersionInfo, "/com/modrinth/sandboxagent/method_29616.csv");
     }
 
-    private static boolean transform(ListIterator<AbstractInsnNode> it, boolean isStatic) {
+    private static boolean transform(MethodNode method, boolean needsFrames, boolean isStatic) {
+        ListIterator<AbstractInsnNode> it = method.instructions.iterator();
         it.add(new VarInsnNode(Opcodes.ALOAD, isStatic ? 2 : 3));
         it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/modrinth/sandboxagent/bootstrapimpl/DropFileImpl",
                 "accessPaths", "(Ljava/util/List;)Ljava/util/List;"));

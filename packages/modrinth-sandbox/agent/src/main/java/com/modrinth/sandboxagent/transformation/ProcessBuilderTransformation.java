@@ -13,7 +13,8 @@ public class ProcessBuilderTransformation {
         transformerMap.registerMethod("java/lang/ProcessBuilder", "start", "()Ljava/lang/Process;", ProcessBuilderTransformation::transform);
     }
 
-    private static boolean transform(ListIterator<AbstractInsnNode> it, boolean isStatic) {
+    private static boolean transform(MethodNode method, boolean needsFrames, boolean isStatic) {
+        ListIterator<AbstractInsnNode> it = method.instructions.iterator();
         final LabelNode after = new LabelNode();
         it.add(new VarInsnNode(Opcodes.ALOAD, 0));
         it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/modrinth/sandboxagent/bootstrapimpl/ProcessBuilderImpl", "redirectProcessBuilder", "(Ljava/lang/ProcessBuilder;)Ljava/lang/Process;"));
@@ -21,6 +22,7 @@ public class ProcessBuilderTransformation {
         it.add(new JumpInsnNode(Opcodes.IFNULL, after)); // If null, jump to after to start the process normally
         it.add(new InsnNode(Opcodes.ARETURN));
         it.add(after);
+        if (needsFrames) it.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{"java/lang/Process"}));
         it.add(new InsnNode(Opcodes.POP)); // pop the extra stack value that would have been returned by ARETURN
         return true;
     }
