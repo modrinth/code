@@ -1,6 +1,5 @@
 package com.modrinth.sandboxagent.transformation;
 
-import com.modrinth.sandboxagent.MinecraftVersionInfo;
 import com.modrinth.sandboxagent.transformer.TransformerMap;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
@@ -9,7 +8,7 @@ import java.util.ListIterator;
 
 public class AuthTransformation {
 
-    public static void register(TransformerMap transformerMap, MinecraftVersionInfo minecraftVersionInfo) {
+    public static void register(TransformerMap transformerMap) {
         // Transform authlib 1.x
         transformerMap.registerMethod("com/mojang/authlib/HttpAuthenticationService", "constantURL", "(Ljava/lang/String;)Ljava/net/URL;", AuthTransformation::transform);
     }
