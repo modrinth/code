@@ -481,6 +481,22 @@ fn spawn(
     let mut prepared = locked_acl_ledger
         .prepare(instance_grants)
         .context("preparing AppContainer ACL instance")?;
+
+    // Now that we have the mutex, clean up temp folder if there are no other running instances
+    if prepared.is_only_alive_instance()
+        && let Ok(read_dir) = std::fs::read_dir(&temp)
+    {
+        for entry in read_dir {
+            let Ok(entry) = entry else {
+                break;
+            };
+            let path = entry.path();
+            if std::fs::remove_dir_all(&path).is_err() {
+                _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+
     let mut parents_to_elevate = Vec::new();
     let mut read_paths_to_elevate = Vec::new();
     let mut write_paths_to_elevate = Vec::new();
