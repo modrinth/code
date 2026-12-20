@@ -154,7 +154,16 @@ async fn persist_process(
     Ok((pid, start_time))
 }
 
+fn transient_wait_error(error: &anyhow::Error) -> bool {
+    use std::io::ErrorKind::{Interrupted, WouldBlock};
+
+    error
+        .downcast_ref::<std::io::Error>()
+        .is_some_and(|e| matches!(e.kind(), Interrupted | WouldBlock))
+}
+
 async fn cleanup_failed_launch(
+    mut launch: LaunchReservation,
     mut child: SandboxChild,
     pool: SqlitePool,
     persisted_process: Option<(i64, i64)>,
@@ -174,7 +183,12 @@ async fn cleanup_failed_launch(
                 .ok()
         }
     };
-    clear_persisted_process(&pool, persisted_process).await;
+    if status.is_some() {
+        clear_persisted_process(&pool, persisted_process).await;
+    } else if persisted_process.is_none() {
+        // Without a PID there is no independent way to check for exit.
+        launch.release_on_drop = false;
+    }
     status
 }
 
@@ -277,20 +291,23 @@ pub(crate) async fn instance_has_running_process(
     Ok(running)
 }
 
-pub(crate) struct LaunchReservation<'a> {
-    manager: &'a ProcessManager,
-    instance_id: &'a str,
+pub(crate) struct LaunchReservation {
+    launching: Arc<dashmap::DashSet<String>>,
+    instance_id: String,
+    release_on_drop: bool,
 }
 
-impl Drop for LaunchReservation<'_> {
+impl Drop for LaunchReservation {
     fn drop(&mut self) {
-        self.manager.launching.remove(self.instance_id);
+        if self.release_on_drop {
+            self.launching.remove(&self.instance_id);
+        }
     }
 }
 
 #[derive(Default)]
 pub struct ProcessManager {
-    launching: dashmap::DashSet<String>,
+    launching: Arc<dashmap::DashSet<String>>,
     processes: DashMap<Uuid, Process>,
 }
 
@@ -299,25 +316,26 @@ impl ProcessManager {
         Self::default()
     }
 
-    pub(crate) fn reserve_launch<'a>(
-        &'a self,
-        instance_id: &'a str,
-    ) -> crate::Result<LaunchReservation<'a>> {
+    pub(crate) fn reserve_launch(
+        &self,
+        instance_id: &str,
+    ) -> crate::Result<LaunchReservation> {
         if !self.launching.insert(instance_id.to_owned()) {
             anyhow::bail!(crate::ErrorKind::LauncherError(format!(
                 "instance {instance_id} is already launching"
             )));
         }
         Ok(LaunchReservation {
-            manager: self,
-            instance_id,
+            launching: Arc::clone(&self.launching),
+            instance_id: instance_id.to_owned(),
+            release_on_drop: true,
         })
     }
 
     #[allow(clippy::too_many_arguments)]
     pub(crate) async fn insert_new_process(
         &self,
-        launch: LaunchReservation<'_>,
+        launch: LaunchReservation,
         instance_path: &str,
         instance_name: &str,
         sandbox_env: &SandboxEnv,
@@ -333,7 +351,7 @@ impl ProcessManager {
             &RpcServer,
         ) -> crate::Result<()>,
     ) -> crate::Result<ProcessMetadata> {
-        let instance_id = launch.instance_id;
+        let instance_id = launch.instance_id.as_str();
         let executable = mc_command
             .jre_path
             .join("bin/java")
@@ -398,10 +416,18 @@ impl ProcessManager {
         };
 
         // A dropped launch future must also reap its child. Only clear a row we wrote.
-        let mut pending = scopeguard::guard((mc_proc, None), |(child, key)| {
-            tokio::spawn(cleanup_failed_launch(child, state.pool.clone(), key));
-        });
-        let (mc_proc, persisted_process) = &mut *pending;
+        let mut pending = scopeguard::guard(
+            (launch, mc_proc, None),
+            |(launch, child, key)| {
+                tokio::spawn(cleanup_failed_launch(
+                    launch,
+                    child,
+                    state.pool.clone(),
+                    key,
+                ));
+            },
+        );
+        let (_, mc_proc, persisted_process) = &mut *pending;
         let rpc_address = rpc_server.address();
         let mut readers = Vec::with_capacity(2);
         let initialization_result: crate::Result<()> = async {
@@ -483,11 +509,12 @@ impl ProcessManager {
         }
         .await;
 
-        let (mc_proc, persisted_process) =
+        let (launch, mc_proc, persisted_process) =
             scopeguard::ScopeGuard::into_inner(pending);
         if let Err(error) = initialization_result {
             tracing::error!("Failed to launch Minecraft: {error:#}");
             let exit_status = tokio::spawn(cleanup_failed_launch(
+                launch,
                 mc_proc,
                 state.pool.clone(),
                 persisted_process,
@@ -514,7 +541,7 @@ impl ProcessManager {
                 tracing::warn!("Failed to write exit status to log file: {e}");
             }
 
-            let output = get_log_buffer(instance_id);
+            let output = get_log_buffer(&metadata.instance_id);
             let output_tail = output
                 .iter()
                 .skip(output.len().saturating_sub(LAUNCH_FAILURE_OUTPUT_LINES))
@@ -563,7 +590,7 @@ impl ProcessManager {
         });
 
         emit_process(
-            instance_id,
+            &metadata.instance_id,
             metadata.uuid,
             ProcessPayloadType::Launched,
             "Launched Minecraft",
@@ -1151,9 +1178,15 @@ impl Process {
             let delay = match child.try_wait() {
                 Ok(Some(status)) => break status,
                 Ok(None) => Duration::from_millis(50),
-                Err(error) => {
-                    tracing::warn!(%uuid, %error, "Cannot confirm Minecraft exit, retrying");
+                Err(error) if transient_wait_error(&error) => {
                     Duration::from_secs(5)
+                }
+                Err(error) => {
+                    // Closing the exit channel fails waiters. Keep protection until exit can be verified.
+                    if persisted_process.is_some() {
+                        state.process_manager.processes.remove(&uuid);
+                    }
+                    return Err(error.context("Cannot monitor Minecraft exit"));
                 }
             };
             tokio::select! {
