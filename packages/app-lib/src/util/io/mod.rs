@@ -15,8 +15,8 @@ pub use executor::{
 pub(crate) use hash::sha512_bytes;
 pub(crate) use hash::{
     FileHashes, StagedFile, StagedHasher, copy_and_hash, copy_sha512,
-    encode_hex, hash_file, hash_file_with_progress, sha1, sha1_async,
-    sha1_bytes, sha1_file, sha1_file_with_progress, sha1_reader,
+    encode_hex, hash_file, hash_file_with_progress, read_chunks, sha1,
+    sha1_async, sha1_bytes, sha1_file, sha1_file_with_progress, sha1_reader,
 };
 pub(crate) use stream::BUFFER_SIZE;
 pub use stream::TempWriter;

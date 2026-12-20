@@ -8,7 +8,7 @@ use crate::{ErrorKind, State};
 use anyhow::{Context, bail};
 use serde::Serialize;
 use std::collections::HashSet;
-use std::io::ErrorKind as IoErrorKind;
+use std::io::{ErrorKind as IoErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -403,8 +403,16 @@ pub async fn extract_instance_zip(
             continue;
         };
         let temporary = archive
-            .write_entry(index, None, move |_, entry, _| {
-                std::io::copy(entry, &mut file)?;
+            .write_entry(index, None, move |_, entry, sender| {
+                let mut buffer = vec![0; io::BUFFER_SIZE];
+                io::read_chunks(entry, &mut buffer, |chunk, _| {
+                    if sender.is_closed() {
+                        return Err(std::io::Error::other(
+                            "extraction cancelled",
+                        ));
+                    }
+                    file.write_all(chunk)
+                })?;
                 file.as_file().sync_all()?;
                 Ok(file.into_temp_path())
             })
