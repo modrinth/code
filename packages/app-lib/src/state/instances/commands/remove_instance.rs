@@ -1,9 +1,9 @@
 use crate::ErrorKind;
+use crate::state::content_store::ContentStore;
 use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{DirectoryInfo, State};
 use crate::util::io;
 use anyhow::{Context, bail};
-use sqlx::SqlitePool;
 use std::io::ErrorKind as IoErrorKind;
 use std::path::Path;
 use uuid::Uuid;
@@ -11,16 +11,13 @@ use uuid::Uuid;
 /// The instance row determines whether the directory rename committed.
 pub(crate) async fn recover_pending_deletions(
     directories: &DirectoryInfo,
-    pool: &SqlitePool,
+    store: &ContentStore,
 ) -> crate::Result<()> {
-    let mut entries =
-        match io::read_dir(directories.pending_deletions_dir()).await {
-            Ok(entries) => entries,
-            Err(error) if error.kind() == IoErrorKind::NotFound => {
-                return Ok(());
-            }
-            Err(error) => return Err(error.into()),
-        };
+    let Some(mut entries) =
+        io::optional(io::read_dir(&store.pending_deletions).await)?
+    else {
+        return Ok(());
+    };
     while let Some(entry) = entries.next_entry().await? {
         if !entry.file_type().await?.is_dir()
             || Uuid::parse_str(&entry.file_name().to_string_lossy()).is_err()
@@ -34,7 +31,7 @@ pub(crate) async fn recover_pending_deletions(
             let id =
                 io::read_batch(move |fs| fs.read_to_string(&id_path)).await?;
             if let Some(instance) =
-                instance_rows::get_instance_by_id(&id, pool).await?
+                instance_rows::get_instance_by_id(&id, &store.pool).await?
             {
                 let path = directories.instances_dir().join(instance.path);
                 io::rename_noreplace(&files, &path).await.with_context(|| {
@@ -82,8 +79,8 @@ pub(crate) async fn remove_instance(
     state.content_store.recover(Some(instance_id)).await?;
     let path = state.directories.instances_dir().join(&instance.path);
     let pending = state
-        .directories
-        .pending_deletions_dir()
+        .content_store
+        .pending_deletions
         .join(Uuid::new_v4().to_string());
     let files = pending.join("files");
     let exists = io::symlink_metadata_if_exists(&path).await?.is_some();

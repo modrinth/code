@@ -18,6 +18,7 @@ pub struct ContentStore {
     pub(crate) root: PathBuf,
     pub(crate) staging: PathBuf,
     pub(crate) profiles: PathBuf,
+    pub(crate) pending_deletions: PathBuf,
     pub(crate) pool: SqlitePool,
     pub(super) cleanup_lock: Arc<RwLock<()>>,
     pub(crate) runtime_cache_lock: RwLock<()>,
@@ -68,7 +69,19 @@ impl ContentStore {
         } else {
             None
         };
+        let owner = match super::setting(&pool, "deletion_owner").await? {
+            Some(id) => uuid::Uuid::parse_str(&id)?,
+            None => {
+                let id = uuid::Uuid::new_v4();
+                super::set_setting(&pool, "deletion_owner", &id.to_string())
+                    .await?;
+                id
+            }
+        };
         Ok(Self {
+            pending_deletions: dirs
+                .pending_deletions_dir()
+                .join(format!("db-{owner}")),
             root: fs::canonicalize(dirs.content_store_dir()).await?,
             staging: fs::canonicalize(dirs.store_staging_dir()).await?,
             profiles: fs::canonicalize(dirs.instances_dir()).await?,

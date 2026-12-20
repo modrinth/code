@@ -234,9 +234,9 @@ pub(crate) async fn instance_has_running_process(
     if state.process_manager.launching.contains(instance_id)
         || state
             .process_manager
-            .get_all()
+            .processes
             .iter()
-            .any(|process| process.instance_id == instance_id)
+            .any(|process| process.metadata.instance_id == instance_id)
     {
         return Ok(true);
     }
@@ -288,23 +288,15 @@ impl Drop for LaunchReservation<'_> {
     }
 }
 
+#[derive(Default)]
 pub struct ProcessManager {
     launching: dashmap::DashSet<String>,
     processes: DashMap<Uuid, Process>,
 }
 
-impl Default for ProcessManager {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 impl ProcessManager {
     pub fn new() -> Self {
-        Self {
-            processes: DashMap::new(),
-            launching: dashmap::DashSet::new(),
-        }
+        Self::default()
     }
 
     pub(crate) fn reserve_launch<'a>(
@@ -1155,22 +1147,20 @@ impl Process {
             ..
         } = metadata;
         let mut last_updated_playtime = Instant::now();
-        let status = loop {
-            match child.try_wait() {
-                Ok(Some(status)) => break Ok(status),
-                Ok(None) => {}
-                Err(error) => break Err(error),
-            }
+        let mc_exit_status = loop {
+            let delay = match child.try_wait() {
+                Ok(Some(status)) => break status,
+                Ok(None) => Duration::from_millis(50),
+                Err(error) => {
+                    tracing::warn!(%uuid, %error, "Cannot confirm Minecraft exit, retrying");
+                    Duration::from_secs(5)
+                }
+            };
             tokio::select! {
                 Some(reply) = requests.recv() => {
-                    let result = child.kill().await;
-                    let stopping = result.is_ok();
-                    let _ = reply.send(result);
-                    if stopping {
-                        break child.wait().await;
-                    }
+                    let _ = reply.send(child.kill().await);
                 }
-                _ = tokio::time::sleep(Duration::from_millis(50)) => {
+                _ = tokio::time::sleep(delay) => {
                     update_playtime(&mut last_updated_playtime, &instance_id, false, &state.pool).await;
                 }
             }
@@ -1179,7 +1169,6 @@ impl Process {
         drop(child);
         state.process_manager.processes.remove(&uuid);
         clear_persisted_process(&state.pool, persisted_process).await;
-        let mc_exit_status = status.context("waiting for Minecraft to exit")?;
         exit.send_replace(true);
         let sync_instance_id = instance_id.clone();
         tokio::spawn(async move {

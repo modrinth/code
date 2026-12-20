@@ -359,8 +359,6 @@ impl State {
 
         let directories =
             DirectoryInfo::init(settings.custom_dir, &app_identifier).await?;
-        instances::commands::recover_pending_deletions(&directories, &pool)
-            .await?;
         let content_store = content_store::ContentStore::new(
             &directories,
             pool.clone(),
@@ -368,6 +366,11 @@ impl State {
         )
         .await?;
 
+        instances::commands::recover_pending_deletions(
+            &directories,
+            &content_store,
+        )
+        .await?;
         let presence = Presence::init()?;
 
         let analytics = app_analytics::init(&pool, settings.telemetry).await;
