@@ -205,28 +205,42 @@ impl ApplyRunActivities {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
         }
-        heartbeat::record(
+        let loading_batch =
+            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch)
+                .with_position(0, BATCH_SIZE as usize)
+                .with_offset(input.offset)
+                .with_detail("loading batch project ids");
+        heartbeat::record(&ctx, loading_batch.clone()).await?;
+        let (ruleset_id, projects) = heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch),
-        )
-        .await?;
-        let (_, projects) = DBProjectFlagRun::batch(
-            input.id,
-            input.offset,
-            BATCH_SIZE,
-            &self.pool,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || loading_batch.clone(),
+            DBProjectFlagRun::batch(
+                input.id,
+                input.offset,
+                BATCH_SIZE,
+                &self.pool,
+            ),
         )
         .await?
         .ok_or_else(run_deleted)?;
         if projects.is_empty() {
             return Ok(None);
         }
+        let project_ids = projects
+            .into_iter()
+            .map(ProjectId::from)
+            .collect::<Vec<_>>();
         heartbeat::record(
             &ctx,
             heartbeat::Progress::new(heartbeat::Stage::LoadingBatch)
-                .with_position(projects.len(), BATCH_SIZE as usize),
+                .with_position(project_ids.len(), BATCH_SIZE as usize)
+                .with_offset(input.offset)
+                .with_ruleset_id(ruleset_id)
+                .with_projects(project_ids.iter().copied())
+                .with_detail("loaded batch project ids"),
         )
         .await?;
-        Ok(Some(projects.into_iter().map(ProjectId::from).collect()))
+        Ok(Some(project_ids))
     }
 }
