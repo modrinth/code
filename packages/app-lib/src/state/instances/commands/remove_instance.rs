@@ -24,7 +24,7 @@ pub(crate) async fn remove_instance(
     crate::api::instance::remove_generated_instance_files(instance_id, state)
         .await?;
 
-    delete_instance_row_and_locks(&instance.id, state).await?;
+    instance_rows::delete_instance_by_id(instance_id, &state.pool).await?;
     super::super::watcher::unwatch_instance_folder(
         &instance.id,
         &instance.path,
@@ -37,17 +37,6 @@ pub(crate) async fn remove_instance(
     if path.exists() {
         io::remove_dir_all(&path).await?;
     }
-
-    Ok(())
-}
-
-async fn delete_instance_row_and_locks(
-    instance_id: &str,
-    state: &State,
-) -> crate::Result<()> {
-    // Keep these together so deleted instances cannot leave stale entries in the per-instance lock maps.
-    instance_rows::delete_instance_by_id(instance_id, &state.pool).await?;
-    state.instance_locks.remove(instance_id);
 
     Ok(())
 }

@@ -2,7 +2,7 @@ use crate::LabrinthError;
 use crate::api::pack::import::ImportLauncherType;
 use crate::api::pack::install_from::{CreatePackInstance, CreatePackLocation};
 use crate::state::{
-    IconConfig, InstanceInstallStage, InstanceLink, InstanceMetadata,
+    IconConfig, Instance, InstanceInstallStage, InstanceLink, InstanceMetadata,
     ModLoader, SharedInstanceRole,
 };
 use anyhow::bail;
@@ -76,6 +76,42 @@ impl InstallJobState {
         }
     }
 
+    pub(super) fn instance_id(&self) -> Option<&str> {
+        match &self.target {
+            InstallTarget::NewInstance { instance_id } => {
+                instance_id.as_deref()
+            }
+            InstallTarget::ExistingInstance { instance_id } => {
+                Some(instance_id)
+            }
+        }
+    }
+
+    pub(super) fn require_instance_id(&self) -> crate::Result<&str> {
+        self.instance_id().ok_or_else(|| {
+            crate::ErrorKind::InputError(
+                "install job is missing its instance id".to_string(),
+            )
+            .into()
+        })
+    }
+
+    pub(super) fn set_created_instance(&mut self, instance: Instance) {
+        self.display = Some(InstallJobDisplay {
+            title: instance.name,
+            icon: instance.icon_path,
+        });
+        self.set_new_instance_id(Some(instance.id));
+    }
+
+    pub(super) fn set_new_instance_id(&mut self, id: Option<String>) {
+        if let InstallTarget::NewInstance { instance_id } = &mut self.target {
+            instance_id.clone_from(&id);
+            self.cleanup =
+                InstallCleanup::DeleteNewInstance { instance_id: id };
+        }
+    }
+
     pub fn record_event(&mut self, kind: InstallJobEventKind) {
         self.events.push(InstallJobEvent {
             at: Utc::now(),
@@ -92,11 +128,11 @@ impl InstallJobState {
         phase: InstallPhaseId,
         progress: Option<InstallProgress>,
         details: InstallPhaseDetails,
-    ) {
-        if self.progress.phase != phase
+    ) -> bool {
+        let phase_started = self.progress.phase != phase
             || matches!(&self.progress.details, InstallPhaseDetails::Empty)
-                && !matches!(&details, InstallPhaseDetails::Empty)
-        {
+                && !matches!(&details, InstallPhaseDetails::Empty);
+        if phase_started {
             self.record_event(InstallJobEventKind::PhaseStarted {
                 phase,
                 details: details.clone(),
@@ -106,6 +142,7 @@ impl InstallJobState {
         self.progress.phase = phase;
         self.progress.progress = progress;
         self.progress.details = details;
+        phase_started
     }
 }
 

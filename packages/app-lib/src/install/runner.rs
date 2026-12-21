@@ -1,6 +1,7 @@
-use super::events::{InstallProgressReporter, emit_install_job};
+use super::control::{self, InstallControl};
+use super::events::InstallProgressReporter;
 use super::model::{
-    InstallCleanup, InstallErrorContext, InstallErrorView, InstallInstanceIcon,
+    InstallErrorContext, InstallErrorView, InstallInstanceIcon,
     InstallJobDisplay, InstallJobEventKind, InstallJobSnapshot,
     InstallJobState, InstallJobStatus, InstallJobSupportDetails,
     InstallPhaseDetails, InstallPhaseId, InstallPostInstallEdit,
@@ -37,11 +38,11 @@ use crate::util::fetch::DownloadReason;
 use crate::util::io;
 use anyhow::{Context, bail};
 use sqlx::SqlitePool;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::future::Future;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, LazyLock, Mutex, Weak};
-use tokio::sync::{Mutex as AsyncMutex, MutexGuard, OwnedMutexGuard};
+use std::sync::Arc;
+use tokio::sync::{OwnedMutexGuard, oneshot};
 use uuid::Uuid;
 
 /// Game settings files that pack updates prepare, detach or replace.
@@ -52,37 +53,25 @@ const SYNCED_OPTION_FILES: [&str; 4] = [
     "command_history.txt",
 ];
 
-static INSTALL_TARGETS: LazyLock<Mutex<HashMap<String, Weak<AsyncMutex<()>>>>> =
-    LazyLock::new(|| Mutex::new(HashMap::new()));
-
-fn target_lock(instance_id: &str) -> Arc<AsyncMutex<()>> {
-    let mut targets = INSTALL_TARGETS
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
-    targets.retain(|_, lock| lock.strong_count() > 0);
-    if let Some(lock) = targets.get(instance_id).and_then(Weak::upgrade) {
-        return lock;
-    }
-    let lock = Arc::new(AsyncMutex::new(()));
-    targets.insert(instance_id.to_string(), Arc::downgrade(&lock));
-    lock
-}
-
-fn reserve_target(
-    target: &InstallTarget,
-) -> crate::Result<Option<OwnedMutexGuard<()>>> {
-    let instance_id = match target {
-        InstallTarget::ExistingInstance { instance_id }
-        | InstallTarget::NewInstance {
-            instance_id: Some(instance_id),
-        } => instance_id,
-        InstallTarget::NewInstance { instance_id: None } => return Ok(None),
-    };
-    target_lock(instance_id).try_lock_owned().map(Some).context(
-        ErrorKind::InputError(
+/// Serialize admission with deletion only until the job is visible to both.
+async fn admit_target(
+    instance_id: &str,
+    job_id: Uuid,
+    state: &State,
+) -> crate::Result<OwnedMutexGuard<()>> {
+    let guard = state.instance_locks.lock_install(instance_id).await;
+    if control::for_instance(instance_id).is_some()
+        || !store::list_active_for_instance(instance_id, &state.pool)
+            .await?
+            .is_empty()
+    {
+        bail!(ErrorKind::InputError(
             "this instance already has an active install job".to_string(),
-        ),
-    )
+        ));
+    }
+    store::ensure_no_pending_recovery(instance_id, Some(job_id), &state.pool)
+        .await?;
+    Ok(guard)
 }
 
 pub async fn create_instance(
@@ -195,29 +184,25 @@ pub(crate) async fn wait_for_job(
     job_id: Uuid,
     pool: &SqlitePool,
 ) -> crate::Result<()> {
-    let completion = store::completion_notification(job_id);
-    loop {
-        // Register before reading so completion during the query cannot be missed.
-        let notified = completion.notified();
-        tokio::pin!(notified);
-        notified.as_mut().enable();
-        let job = store::get_required(job_id, pool).await?;
-        if job.status == InstallJobStatus::Succeeded {
-            return Ok(());
-        }
-        if job.status.is_finished() {
-            bail!(ErrorKind::LauncherError(
-                job.state
-                    .rollback_error
-                    .or(job.state.error)
-                    .map(|error| error.message)
-                    .unwrap_or_else(|| {
-                        format!("installation {}", job.status.as_str())
-                    }),
-            ));
-        }
-        notified.await;
+    if let Some(control) = control::get(job_id) {
+        control.finished.cancelled().await;
     }
+    let job = store::get_required(job_id, pool).await?;
+    if job.status == InstallJobStatus::Succeeded {
+        return Ok(());
+    }
+    if !job.status.is_finished() {
+        bail!(ErrorKind::LauncherError(format!(
+            "install worker stopped before completing job {job_id}"
+        )));
+    }
+    bail!(ErrorKind::LauncherError(
+        job.state
+            .rollback_error
+            .or(job.state.error)
+            .map(|error| error.message)
+            .unwrap_or_else(|| format!("installation {}", job.status.as_str())),
+    ));
 }
 
 pub async fn install_pack_to_existing_instance(
@@ -287,17 +272,19 @@ pub fn retry_job(
     job_id: Uuid,
 ) -> impl std::future::Future<Output = crate::Result<InstallJobSnapshot>> + Send
 {
-    Box::pin(retry_job_inner(job_id))
+    Box::pin(spawn_job(job_id, None))
 }
 
-async fn retry_job_inner(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
-    let state = State::get().await?;
-    let _admission = state.installs.admission.lock().await;
+async fn queue_retry(
+    control: &InstallControl,
+    state: &State,
+) -> crate::Result<(store::InstallJobRecord, InstallRequest)> {
+    let job_id = control.job_id;
     let mut job = store::get_required(job_id, &state.pool).await?;
     tracing::info!(
         %job_id,
         kind = ?job.kind,
-        instance_id = ?current_instance_id(&job.state),
+        instance_id = ?job.state.instance_id(),
         "Retrying install"
     );
 
@@ -312,227 +299,95 @@ async fn retry_job_inner(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
     }
     let request = store::get_required_request(job_id, &state.pool).await?;
 
-    if let Some(instance_id) = current_instance_id(&job.state) {
-        store::ensure_no_pending_recovery(
-            &instance_id,
-            Some(job_id),
-            &state.pool,
-        )
-        .await?;
-    }
-
-    let cleanup_target_guard = reserve_target(&job.state.target)?;
+    let _admission = match job.state.instance_id() {
+        Some(id) => Some(admit_target(id, job_id, state).await?),
+        None => None,
+    };
 
     if job.state.rollback_error.is_some() {
-        recovery::apply_cleanup(&job.state, &state).await?;
-        let recovered = job.state.clone();
+        recovery::apply_cleanup(&job.state, state).await?;
+        job.state.set_new_instance_id(None);
         job.state.rollback_error = None;
         job.state.paths.staging_dir = None;
-        store::update_status(job_id, job.status, &job.state, &state.pool)
-            .await?;
-        recovery::clear_staging_dir(&recovered, &state.content_store).await;
+        store::update_status(job_id, None, job.status, &job.state, &state.pool)
+            .await?
+            .context("install job disappeared during recovery")?;
     }
 
-    drop(cleanup_target_guard);
-    let mut target_guard = reserve_target(&request.target())?;
-    job.state.target = request.target();
-    job.state.cleanup = request.cleanup();
-    job.state.rollback = None;
-    job.state.paths.staging_dir = None;
-    job.state.error = None;
-    job.state.rollback_error = None;
-    job.state.context = None;
-    job.state.progress.phase = InstallPhaseId::PreparingInstance;
-    job.state.progress.progress = None;
-    job.state.progress.details = InstallPhaseDetails::Empty;
-    job.state.record_event(InstallJobEventKind::JobQueued {
-        kind: request.kind(),
-    });
+    if matches!(job.state.target, InstallTarget::ExistingInstance { .. }) {
+        recovery::remove_backup(job_id, state).await?;
+    }
 
-    let record = match store::update_status(
+    let mut retry = InstallJobState::new(&request);
+    if let Some(instance_id) = retry.instance_id() {
+        control.set_instance(instance_id.to_owned())?;
+    }
+    retry.display = job.state.display;
+    job.state.events.append(&mut retry.events);
+    retry.events = job.state.events;
+
+    let record = store::update_status(
         job_id,
+        None,
         InstallJobStatus::Queued,
-        &job.state,
+        &retry,
         &state.pool,
     )
-    .await
-    {
-        Ok(record) => record,
-        Err(error) => {
-            if let Err(cleanup_error) =
-                recovery::apply_cleanup(&job.state, &state).await
-            {
-                tracing::error!(
-                    "Error cleaning up unqueued install job {job_id}: {cleanup_error}"
-                );
-            }
-            return Err(error);
-        }
-    };
-    emit_install_job(&record.snapshot()).await?;
-
-    if let Err(error) =
-        diagnostics::install_step(job_id, "prepare_instance", || {
-            prepare_initial_instance(job_id, &request, &mut job.state, &state)
-        })
-        .await
-    {
-        let error_view = install_error_view(
-            job.state.progress.phase,
-            &error,
-            job.state.context.clone(),
-        );
-        if let Err(terminal_error) =
-            terminalize_failed_job(job_id, job.state, error_view, &state).await
-        {
-            tracing::error!(
-                "Failed to terminalize retried install job {job_id}: {terminal_error}"
-            );
-        }
-        return Err(error);
-    }
-    let record = match store::update_state(job_id, &job.state, &state.pool)
-        .await
-    {
-        Ok(record) => record,
-        Err(error) => {
-            let error_view = install_error_view(
-                job.state.progress.phase,
-                &error,
-                job.state.context.clone(),
-            );
-            if let Err(terminal_error) =
-                terminalize_failed_job(job_id, job.state, error_view, &state)
-                    .await
-            {
-                tracing::error!(
-                    "Failed to terminalize retried install job {job_id}: {terminal_error}"
-                );
-            }
-            return Err(error);
-        }
-    };
-    if target_guard.is_none() {
-        target_guard = reserve_target(&job.state.target)?;
-    }
-    if let Err(error) = lock_install_target(&job.state, &state).await {
-        let error_view = install_error_view(
-            job.state.progress.phase,
-            &error,
-            job.state.context.clone(),
-        );
-        if let Err(terminal_error) =
-            terminalize_failed_job(job_id, job.state, error_view, &state).await
-        {
-            tracing::error!(
-                "Failed to terminalize retried install job {job_id}: {terminal_error}"
-            );
-        }
-        return Err(error);
-    }
-    let registration = super::control::register(job_id);
-    emit_install_job(&record.snapshot()).await?;
-    spawn_job(job_id, registration, target_guard, Arc::clone(&state));
-
-    Ok(record.snapshot())
+    .await?
+    .context("install job disappeared during retry")?;
+    Ok((record, request))
 }
 
 pub async fn pause_job(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
-    set_job_paused(job_id, true).await
+    update_controls(job_id, |control| control.set_paused(true)).await
 }
 
 pub async fn resume_job(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
-    set_job_paused(job_id, false).await
-}
-
-async fn set_job_paused(
-    job_id: Uuid,
-    paused: bool,
-) -> crate::Result<InstallJobSnapshot> {
-    let state = State::get().await?;
-    let job = store::get_required(job_id, &state.pool).await?;
-    if !job.snapshot().can_pause {
-        bail!(ErrorKind::InputError(
-            "install job cannot be paused or resumed".to_string(),
-        ));
-    }
-    let control = super::control::get(job_id).ok_or(ErrorKind::InputError(
-        "install worker is unavailable".to_string(),
-    ))?;
-    control.set_paused(paused)?;
-    let snapshot = store::get_required(job_id, &state.pool).await?.snapshot();
-    emit_install_job(&snapshot).await?;
-    Ok(snapshot)
+    update_controls(job_id, |control| control.set_paused(false)).await
 }
 
 pub async fn cancel_job(job_id: Uuid) -> crate::Result<InstallJobSnapshot> {
-    let state = State::get().await?;
-    let job = store::get_required(job_id, &state.pool).await?;
-    if job.snapshot().canceling {
-        return Ok(job.snapshot());
-    }
-    if !job.snapshot().can_cancel {
-        bail!(ErrorKind::InputError(
-            "install job cannot be canceled".to_string(),
-        ));
-    }
-    let control = super::control::get(job_id).ok_or(ErrorKind::InputError(
-        "install worker is unavailable".to_string(),
-    ))?;
-    control.cancel()?;
-    let snapshot = store::get_required(job_id, &state.pool).await?.snapshot();
-    emit_install_job(&snapshot).await?;
-    Ok(snapshot)
+    update_controls(job_id, InstallControl::cancel).await
 }
 
-/// The caller must retain both guards until the instance has been removed.
-/// This prevents a new install from starting after cancellation has finished.
-pub(crate) async fn cancel_jobs_for_instance_deletion<'a>(
-    instance_id: &str,
-    state: &'a State,
-) -> crate::Result<(MutexGuard<'a, ()>, OwnedMutexGuard<()>)> {
-    let admission = state.installs.admission.lock().await;
-    let jobs =
-        store::list_active_for_instance(instance_id, &state.pool).await?;
-    for job in &jobs {
-        if let Some(control) = super::control::get(job.id) {
-            // A finishing worker cannot be canceled, but must still finish before deletion.
-            let _ = control.cancel();
-        }
+async fn update_controls(
+    job_id: Uuid,
+    update: impl FnOnce(&InstallControl) -> crate::Result<()>,
+) -> crate::Result<InstallJobSnapshot> {
+    let control = control::get(job_id).ok_or_else(|| {
+        ErrorKind::InputError("install worker is unavailable".to_string())
+    })?;
+    update(&control)?;
+    match store::emit_live_job(job_id) {
+        Some(snapshot) => Ok(snapshot),
+        None => get_job(job_id).await,
     }
-    let target_guard = target_lock(instance_id).lock_owned().await;
+}
+
+/// The caller holds the instance admission lock through deletion.
+pub(crate) async fn cancel_jobs_for_instance_deletion(
+    instance_id: &str,
+    state: &State,
+) -> crate::Result<Vec<Uuid>> {
+    let mut jobs = Vec::new();
+    if let Some(control) = control::for_instance(instance_id) {
+        jobs.push(control.job_id);
+        let _ = control.cancel();
+        control.finished.cancelled().await;
+    }
     for mut job in
         store::list_active_for_instance(instance_id, &state.pool).await?
     {
-        let canceled_phase = job.state.progress.phase;
-        job.state.error = Some(InstallErrorView::from_message(
-            "canceled",
-            canceled_phase,
-            "Install canceled because the instance was deleted",
-        ));
-        job.state.record_event(InstallJobEventKind::JobCanceled {
-            phase: canceled_phase,
-        });
-
-        let Some(record) = store::finish_active(
-            job.id,
-            InstallJobStatus::Canceled,
-            &job.state,
-            &state.pool,
-        )
-        .await?
-        else {
-            continue;
-        };
-
-        store::dismiss(job.id, &state.pool).await?;
-        emit_install_job(&record.snapshot()).await?;
+        if let Some(record) =
+            job.cancel_for_instance_deletion(&state.pool).await?
+        {
+            if !jobs.contains(&job.id) {
+                jobs.push(job.id);
+            }
+            record.emit();
+        }
     }
-
-    for job in jobs {
-        store::dismiss(job.id, &state.pool).await?;
-    }
-    Ok((admission, target_guard))
+    Ok(jobs)
 }
 
 pub async fn dismiss_job(job_id: Uuid) -> crate::Result<()> {
@@ -546,25 +401,27 @@ fn start(
     request: InstallRequest,
 ) -> impl std::future::Future<Output = crate::Result<InstallJobSnapshot>> + Send
 {
-    Box::pin(start_inner(request))
+    Box::pin(spawn_job(Uuid::new_v4(), Some(request)))
 }
 
-async fn start_inner(
+async fn queue_install(
     request: InstallRequest,
-) -> crate::Result<InstallJobSnapshot> {
-    let state = State::get().await?;
-    let _admission = state.installs.admission.lock().await;
-    let mut target_guard = reserve_target(&request.target())?;
-    if let InstallTarget::ExistingInstance { instance_id } = request.target() {
-        store::ensure_no_pending_recovery(&instance_id, None, &state.pool)
-            .await?;
-    }
-    let id = Uuid::new_v4();
+    control: &InstallControl,
+    state: &State,
+) -> crate::Result<(store::InstallJobRecord, InstallRequest)> {
+    let id = control.job_id;
     let mut job_state = InstallJobState::new(&request);
+    let _admission = if let Some(instance_id) = job_state.instance_id() {
+        let guard = admit_target(instance_id, id, state).await?;
+        control.set_instance(instance_id.to_owned())?;
+        Some(guard)
+    } else {
+        None
+    };
     tracing::info!(
         job_id = %id,
         kind = ?request.kind(),
-        instance_id = ?current_instance_id(&job_state),
+        instance_id = ?job_state.instance_id(),
         "Queuing install"
     );
     set_initial_display(&request, &mut job_state);
@@ -576,77 +433,72 @@ async fn start_inner(
         &state.pool,
     )
     .await?;
-    emit_install_job(&record.snapshot()).await?;
-
-    if let Err(error) =
-        diagnostics::install_step(id, "prepare_instance", || {
-            prepare_initial_instance(id, &request, &mut job_state, &state)
-        })
-        .await
-    {
-        let error_view = install_error_view(
-            job_state.progress.phase,
-            &error,
-            job_state.context.clone(),
-        );
-        if let Err(terminal_error) =
-            terminalize_failed_job(id, job_state, error_view, &state).await
-        {
-            tracing::error!(
-                "Failed to terminalize install job {id} after setup error: {terminal_error}"
-            );
-        }
-        return Err(error);
-    }
-    let record = match store::update_state(id, &job_state, &state.pool).await {
-        Ok(record) => record,
-        Err(error) => {
-            let error_view = install_error_view(
-                job_state.progress.phase,
-                &error,
-                job_state.context.clone(),
-            );
-            if let Err(terminal_error) =
-                terminalize_failed_job(id, job_state, error_view, &state).await
-            {
-                tracing::error!(
-                    "Failed to terminalize install job {id} after setup error: {terminal_error}"
-                );
-            }
-            return Err(error);
-        }
-    };
-    if target_guard.is_none() {
-        target_guard = reserve_target(&job_state.target)?;
-    }
-    if let Err(error) = lock_install_target(&job_state, &state).await {
-        let error_view = install_error_view(
-            job_state.progress.phase,
-            &error,
-            job_state.context.clone(),
-        );
-        if let Err(terminal_error) =
-            terminalize_failed_job(id, job_state, error_view, &state).await
-        {
-            tracing::error!(
-                "Failed to terminalize install job {id} after setup error: {terminal_error}"
-            );
-        }
-        return Err(error);
-    }
-    let registration = super::control::register(id);
-    emit_install_job(&record.snapshot()).await?;
-    spawn_job(id, registration, target_guard, Arc::clone(&state));
-    Ok(record.snapshot())
+    Ok((record, request))
 }
 
-async fn prepare_initial_instance(
+async fn run_worker(
+    request: Option<InstallRequest>,
+    control: Arc<InstallControl>,
+    state: Arc<State>,
+    ready: oneshot::Sender<crate::Result<InstallJobSnapshot>>,
+) -> crate::Result<()> {
+    let queued = match request {
+        Some(request) => queue_install(request, &control, &state).await,
+        None => queue_retry(&control, &state).await,
+    };
+    let (mut record, request) = match queued {
+        Ok(queued) => queued,
+        Err(error) => {
+            let _ = ready.send(Err(error));
+            return Ok(());
+        }
+    };
+    let id = record.id;
+    let setup = control::CURRENT_INSTALL.scope(control.clone(), async {
+        record.emit();
+        let _preparation =
+            control::acquire(|| state.installs.preparation_semaphore.acquire())
+                .await??;
+        let prepared =
+            diagnostics::install_step(id, "prepare_instance", || {
+                prepare_instance(id, &request, &mut record.state, &state)
+            })
+            .await?;
+        control.finish_preparation()?;
+        Ok::<_, crate::Error>(prepared.emit())
+    });
+    match setup.await {
+        Ok(snapshot) => {
+            let _ = ready.send(Ok(snapshot));
+            diagnostics::install_step(id, "run_job", || {
+                run_job(&request, record.state, &control, &state)
+            })
+            .await
+        }
+        Err(error) => {
+            control.finish_failed();
+            let view = job_error_view(&control, &record.state, &error);
+            let cleanup = async {
+                if record.state.instance_id().is_none() {
+                    record.state =
+                        store::get_required(id, &state.pool).await?.state;
+                }
+                terminalize_failed_job(id, record.state, view, &state).await
+            }
+            .await;
+            let _ = ready.send(Err(error));
+            cleanup
+        }
+    }
+}
+
+async fn prepare_instance(
     job_id: Uuid,
     request: &InstallRequest,
     job_state: &mut InstallJobState,
     state: &State,
-) -> crate::Result<()> {
-    match request.clone() {
+) -> crate::Result<store::InstallJobRecord> {
+    match request {
         InstallRequest::CreateInstance {
             name,
             game_version,
@@ -659,23 +511,18 @@ async fn prepare_initial_instance(
             diagnostics::install_step(
                 job_id,
                 "prepare_new_instance",
-                || async move {
-                    let metadata = Box::pin(crate::api::instance::create(
-                        name,
-                        game_version,
-                        loader,
-                        loader_version,
-                        icon_path,
-                        icon_config,
-                        link,
-                    ))
+                || async {
+                    let metadata = crate::api::instance::create(
+                        name.clone(),
+                        game_version.clone(),
+                        *loader,
+                        loader_version.clone(),
+                        icon_path.clone(),
+                        icon_config.clone(),
+                        link.clone(),
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    set_instance_id(job_state, metadata.instance.id);
+                    job_state.set_created_instance(metadata.instance);
                     Ok(())
                 },
             )
@@ -688,12 +535,14 @@ async fn prepare_initial_instance(
             diagnostics::install_step(
                 job_id,
                 "prepare_modpack_instance",
-                || async move {
+                || async {
                     let preview = match location {
                         CreatePackLocation::FromFile { path } => {
-                            get_local_pack_instance(&path)
+                            get_local_pack_instance(path)
                         }
-                        location => get_instance_from_pack(location).await?,
+                        location => {
+                            get_instance_from_pack(location.clone()).await?
+                        }
                     };
                     let name = post_install_edit
                         .as_ref()
@@ -715,7 +564,7 @@ async fn prepare_initial_instance(
                         .and_then(|edit| edit.link.clone())
                         .or_else(|| preview.link.clone())
                         .unwrap_or(InstanceLink::Unmanaged);
-                    let metadata = Box::pin(crate::api::instance::create(
+                    let metadata = crate::api::instance::create(
                         name,
                         preview.game_version,
                         preview.modloader,
@@ -723,14 +572,9 @@ async fn prepare_initial_instance(
                         icon_path,
                         None,
                         link,
-                    ))
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    set_instance_id(job_state, metadata.instance.id);
+                    job_state.set_created_instance(metadata.instance);
                     Ok(())
                 },
             )
@@ -740,11 +584,11 @@ async fn prepare_initial_instance(
             diagnostics::install_step(
                 job_id,
                 "prepare_shared_instance",
-                || async move {
+                || async {
                     let shared_link =
                         shared_instance_link(data.modpack.as_ref());
                     let linked_icon = if data.linked_server.is_some() {
-                        Some(linked_server_icon(&data, state).await?)
+                        Some(linked_server_icon(data, state).await?)
                     } else {
                         None
                     };
@@ -782,7 +626,7 @@ async fn prepare_initial_instance(
                                     .or_else(|| data.instance_icon_url.clone()),
                             )
                         };
-                    let metadata = Box::pin(crate::api::instance::create(
+                    let metadata = crate::api::instance::create(
                         data.name.clone(),
                         game_version,
                         loader,
@@ -790,18 +634,13 @@ async fn prepare_initial_instance(
                         icon_path,
                         icon_config,
                         shared_link,
-                    ))
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    let instance_id = metadata.instance.id;
-                    set_instance_id(job_state, instance_id.clone());
+                    let instance_id = metadata.instance.id.clone();
+                    job_state.set_created_instance(metadata.instance);
                     attach_pending_shared_instance(
                         &instance_id,
-                        &data,
+                        data,
                         &state.pool,
                     )
                     .await?;
@@ -818,23 +657,18 @@ async fn prepare_initial_instance(
             diagnostics::install_step(
                 job_id,
                 "prepare_import_instance",
-                || async move {
-                    let metadata = Box::pin(crate::api::instance::create(
-                        instance_folder,
+                || async {
+                    let metadata = crate::api::instance::create(
+                        instance_folder.clone(),
                         "1.19.4".to_string(),
                         ModLoader::Vanilla,
                         Some("latest".to_string()),
                         None,
                         None,
                         InstanceLink::Unmanaged,
-                    ))
+                    )
                     .await?;
-                    set_display(
-                        job_state,
-                        metadata.instance.name,
-                        metadata.instance.icon_path,
-                    );
-                    set_instance_id(job_state, metadata.instance.id);
+                    job_state.set_created_instance(metadata.instance);
                     Ok(())
                 },
             )
@@ -848,9 +682,9 @@ async fn prepare_initial_instance(
             diagnostics::install_step(
                 job_id,
                 "prepare_duplicate_instance",
-                || async move {
+                || async {
                     let metadata = crate::state::get_instance(
-                        &source_instance_id,
+                        source_instance_id,
                         &state.pool,
                     )
                     .await?
@@ -858,17 +692,18 @@ async fn prepare_initial_instance(
                         "unknown instance".to_string(),
                     ))?;
                     let name = name
+                        .as_ref()
                         .map(|value| value.trim().to_string())
                         .filter(|value| !value.is_empty())
                         .unwrap_or_else(|| metadata.instance.name.clone());
                     let (icon_path, icon_config) = match icon {
-                        Some(icon) => (icon.path, icon.config),
+                        Some(icon) => (icon.path.clone(), icon.config.clone()),
                         None => (
                             metadata.instance.icon_path.clone(),
                             metadata.icon_config.clone(),
                         ),
                     };
-                    let created = Box::pin(crate::api::instance::create(
+                    let created = crate::api::instance::create(
                         name,
                         metadata.applied_content_set.game_version,
                         metadata.applied_content_set.loader,
@@ -876,45 +711,52 @@ async fn prepare_initial_instance(
                         icon_path,
                         icon_config,
                         metadata.link,
-                    ))
-                    .await?;
-                    set_display(
-                        job_state,
-                        created.instance.name,
-                        created.instance.icon_path,
-                    );
-                    set_instance_id(job_state, created.instance.id);
-                    Ok(())
-                },
-            )
-            .await?
-        }
-        InstallRequest::InstallExistingInstance { instance_id, .. }
-        | InstallRequest::InstallPackToExistingInstance {
-            instance_id, ..
-        }
-        | InstallRequest::BulkUpdateContent { instance_id, .. }
-        | InstallRequest::UpdateSharedInstance { instance_id, .. } => {
-            diagnostics::install_step(
-                job_id,
-                "prepare_existing_instance",
-                || async move {
-                    prepare_existing_rollback(
-                        job_id,
-                        request,
-                        job_state,
-                        &state.pool,
-                        &instance_id,
                     )
                     .await?;
+                    job_state.set_created_instance(created.instance);
                     Ok(())
                 },
             )
             .await?
         }
+        InstallRequest::InstallExistingInstance { .. }
+        | InstallRequest::InstallPackToExistingInstance { .. }
+        | InstallRequest::BulkUpdateContent { .. }
+        | InstallRequest::UpdateSharedInstance { .. } => {}
     }
 
-    Ok(())
+    if matches!(job_state.target, InstallTarget::NewInstance { .. }) {
+        return store::update_state(job_id, job_state, &state.pool).await;
+    }
+
+    let instance_id = job_state.require_instance_id()?.to_owned();
+    let _content =
+        control::acquire(|| state.instance_locks.lock_content(&instance_id))
+            .await?;
+    if crate::state::instance_has_running_process(&instance_id, state).await? {
+        bail!(ErrorKind::InputError(
+            "stop this instance before installing or updating its content"
+                .to_string(),
+        ));
+    }
+    prepare_existing_rollback(
+        job_id,
+        request,
+        job_state,
+        &state.pool,
+        &instance_id,
+    )
+    .await?;
+    let prepared = store::update_state(job_id, job_state, &state.pool).await?;
+    control::checkpoint(job_id).await?;
+    crate::state::instances::commands::set_instance_install_stage(
+        &instance_id,
+        InstanceInstallStage::MinecraftInstalling,
+        &state.pool,
+    )
+    .await?;
+    emit_instance(&instance_id, InstancePayloadType::Edited).await?;
+    Ok(prepared)
 }
 
 /// Queues an `InstanceCreated` analytics event for the instance a
@@ -950,72 +792,57 @@ async fn track_instance_created(
     }
 }
 
-fn spawn_job(
+/// Queue the job inside its worker so dropping the caller cannot strand a queued job.
+async fn spawn_job(
     job_id: Uuid,
-    registration: super::control::Registration,
-    target_guard: Option<OwnedMutexGuard<()>>,
-    state: Arc<State>,
-) {
+    request: Option<InstallRequest>,
+) -> crate::Result<InstallJobSnapshot> {
+    let state = State::get().await?;
+    let registration =
+        control::register(job_id, state.installs.job_semaphore.clone())?;
+    let (ready, snapshot) = oneshot::channel();
     tracing::info!(%job_id, "Dispatching install worker");
+    let worker = tokio::spawn(run_worker(
+        request,
+        registration.control.clone(),
+        state.clone(),
+        ready,
+    ));
+
     tokio::spawn(async move {
-        let _target_guard = target_guard;
-        if let Err(error) = diagnostics::install_step(job_id, "run_job", || {
-            run_job(job_id, &registration.control, &state)
-        })
-        .await
+        let failure = match worker.await {
+            Ok(Ok(())) => return,
+            Ok(Err(error)) => error.to_string(),
+            Err(error) => error.to_string(),
+        };
+        registration.control.finish_failed();
+        tracing::error!("Install job {job_id} terminated: {failure}");
+        if let Err(error) =
+            terminalize_stranded_job(job_id, failure, &state).await
         {
-            let failure = error.to_string();
-            tracing::error!("Install job {job_id} terminated: {failure}");
-            if let Err(error) =
-                terminalize_stranded_job(job_id, failure, &state).await
-            {
-                tracing::error!(
-                    "Failed to terminalize stranded install job {job_id}: {error}"
-                );
-            }
+            tracing::error!(
+                "Failed to terminalize stranded install job {job_id}: {error}"
+            );
         }
     });
+    snapshot.await?
 }
 
-fn run_job<'a>(
-    job_id: Uuid,
-    control: &'a std::sync::Arc<super::control::InstallControl>,
-    state: &'a State,
-) -> impl Future<Output = crate::Result<()>> + Send + 'a {
-    Box::pin(run_job_inner(job_id, control, state))
-}
-
-async fn run_job_inner(
-    job_id: Uuid,
-    control: &std::sync::Arc<super::control::InstallControl>,
+async fn run_job(
+    request: &InstallRequest,
+    mut job_state: InstallJobState,
+    control: &Arc<InstallControl>,
     state: &State,
 ) -> crate::Result<()> {
-    let mut job = store::get_required(job_id, &state.pool).await?;
-
-    if job.status != InstallJobStatus::Queued {
-        return Ok(());
+    let job_id = control.job_id;
+    if let Err(error) = control.checkpoint().await {
+        let view = job_error_view(control, &job_state, &error);
+        return terminalize_failed_job(job_id, job_state, view, state).await;
     }
-
-    let _install_permit = if control.checkpoint().await.is_ok() {
-        tokio::select! {
-            permit = state.installs.job_semaphore.acquire() => Some(permit?),
-            () = control.canceled() => None,
-        }
-    } else {
-        None
-    };
-    job = store::get_required(job_id, &state.pool).await?;
-
-    if job.status != InstallJobStatus::Queued {
-        return Ok(());
-    }
-
-    let request = store::get_required_request(job_id, &state.pool).await?;
-    let mut job_state = job.state.clone();
     job_state.record_event(InstallJobEventKind::JobStarted);
-    let Some(record) = store::update_status_if(
+    let Some(record) = store::update_status(
         job_id,
-        InstallJobStatus::Queued,
+        Some(InstallJobStatus::Queued),
         InstallJobStatus::Running,
         &job_state,
         &state.pool,
@@ -1024,16 +851,18 @@ async fn run_job_inner(
     else {
         return Ok(());
     };
-    emit_install_job(&record.snapshot()).await?;
+    record.emit();
 
     let mut result = match control.checkpoint().await {
         Ok(()) => {
-            super::control::CURRENT_INSTALL
+            control::CURRENT_INSTALL
                 .scope(
                     control.clone(),
-                    diagnostics::install_step(job_id, "run_request", || {
-                        run_request(job_id, &request, &mut job_state, state)
-                    }),
+                    diagnostics::install_step(
+                        job_id,
+                        request.kind().as_str(),
+                        || run_request(job_id, request, &mut job_state, state),
+                    ),
                 )
                 .await
         }
@@ -1053,18 +882,6 @@ async fn run_job_inner(
             return Ok(());
         }
     }
-
-    let result = match result {
-        Ok(Some(instance_id)) => {
-            set_instance_id(&mut job_state, instance_id.clone());
-            Ok(instance_id)
-        }
-        Ok(None) => Err(ErrorKind::InputError(
-            "install job completed without an instance id".to_string(),
-        )
-        .into()),
-        Err(error) => Err(error),
-    };
 
     match result {
         Ok(instance_id) => {
@@ -1095,9 +912,8 @@ async fn run_job_inner(
 						&instance_id,
 					)).await;
                 }
-                recovery::clear_staging_dir(&job_state, &state.content_store)
-                    .await;
-                track_instance_created(&request, &instance_id, state).await;
+                recovery::clear_staging_dir(&record, state).await;
+                track_instance_created(request, &instance_id, state).await;
                 if let Err(error) =
                     emit_instance(&instance_id, InstancePayloadType::Edited)
                         .await
@@ -1106,24 +922,12 @@ async fn run_job_inner(
                         "Failed to emit completed instance {instance_id}: {error}"
                     );
                 }
-                emit_install_job(&record.snapshot()).await?;
+                record.emit();
             }
         }
         Err(error) => {
             tracing::error!("Install job {job_id} failed: {error}");
-            let error_view = if control.is_canceling() {
-                InstallErrorView::from_message(
-                    "canceled",
-                    job_state.progress.phase,
-                    "install was canceled",
-                )
-            } else {
-                install_error_view(
-                    job_state.progress.phase,
-                    &error,
-                    job_state.context.clone(),
-                )
-            };
+            let error_view = job_error_view(control, &job_state, &error);
             terminalize_failed_job(job_id, job_state, error_view, state)
                 .await?;
         }
@@ -1201,7 +1005,7 @@ async fn terminalize_failed_job_inner(
     {
         Ok(()) => {
             job_state.record_event(InstallJobEventKind::RollbackCompleted);
-            clear_deleted_new_instance_id(&mut job_state);
+            job_state.set_new_instance_id(None);
             true
         }
         Err(rollback_error) => {
@@ -1233,9 +1037,9 @@ async fn terminalize_failed_job_inner(
     .await?
     {
         if cleanup_succeeded {
-            recovery::clear_staging_dir(&job_state, &state.content_store).await;
+            recovery::clear_staging_dir(&record, state).await;
         }
-        emit_install_job(&record.snapshot()).await?;
+        record.emit();
     }
 
     Ok(())
@@ -1246,474 +1050,289 @@ async fn run_request(
     request: &InstallRequest,
     job_state: &mut InstallJobState,
     state: &State,
-) -> crate::Result<Option<String>> {
-    match request.clone() {
+) -> crate::Result<String> {
+    let instance_id = job_state.require_instance_id()?.to_owned();
+    match request {
         InstallRequest::CreateInstance {
             name,
             game_version,
             loader,
-            loader_version: _,
-            icon_path: _,
-            icon_config: _,
-            link: _,
+            ..
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "create_instance",
-                || async move {
-                    let Some(instance_id) = current_instance_id(job_state)
-                    else {
-                        bail!(ErrorKind::InputError(
-                            "install job is missing its instance id"
-                                .to_string(),
-                        ));
-                    };
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::PreparingInstance,
-                        InstallPhaseDetails::Instance { name: name.clone() },
-                    )
-                    .await?;
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::DownloadingMinecraft,
-                        InstallPhaseDetails::Minecraft {
-                            game_version,
-                            loader,
-                        },
-                    )
-                    .await?;
-                    let context =
-                crate::state::instances::commands::get_instance_launch_context(
-                    &instance_id,
-                    &state.pool,
-                )
-                .await?
-                .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-                    crate::launcher::install_minecraft_with_reporter(
-                        &context,
-                        false,
-                        Some(InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        )),
-                        state,
-                    )
-                    .await?;
-                    Ok(Some(instance_id))
+                job_state,
+                &state.pool,
+                InstallPhaseId::PreparingInstance,
+                InstallPhaseDetails::Instance { name: name.clone() },
+            )
+            .await?;
+            update_progress(
+                job_id,
+                job_state,
+                &state.pool,
+                InstallPhaseId::DownloadingMinecraft,
+                InstallPhaseDetails::Minecraft {
+                    game_version: game_version.clone(),
+                    loader: *loader,
                 },
             )
-            .await
+            .await?;
+            install_minecraft(job_id, job_state, false, state).await?;
         }
         InstallRequest::CreateModpackInstance {
             location,
             post_install_edit,
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "create_modpack_instance",
-                || async move {
-                    let Some(instance_id) = current_instance_id(job_state)
-                    else {
-                        bail!(ErrorKind::InputError(
-                            "install job is missing its instance id"
-                                .to_string(),
-                        ));
-                    };
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::ResolvingPack,
-                        modpack_details(&location),
-                    )
-                    .await?;
-                    install_pack(
-                        job_id,
-                        job_state,
-                        location,
-                        instance_id.clone(),
-                        DownloadReason::Modpack,
-                        false,
-                        &state.pool,
-                        false,
-                        false,
-                    )
-                    .await?;
-                    apply_post_install_edit(
-                        &instance_id,
-                        post_install_edit,
-                        state,
-                    )
-                    .await?;
-                    Ok(Some(instance_id))
-                },
+                job_state,
+                &state.pool,
+                InstallPhaseId::ResolvingPack,
+                modpack_details(location),
             )
-            .await
+            .await?;
+            install_pack(
+                job_id,
+                job_state,
+                location.clone(),
+                instance_id.clone(),
+                DownloadReason::Modpack,
+                false,
+                &state.pool,
+                false,
+                false,
+            )
+            .await?;
+            apply_post_install_edit(
+                &instance_id,
+                post_install_edit.clone(),
+                state,
+            )
+            .await?;
         }
         InstallRequest::CreateSharedInstance { data } => {
-            diagnostics::install_step(
+            apply_shared_instance_content(
                 job_id,
-                "create_shared_instance",
-                || async move {
-                    let Some(instance_id) = current_instance_id(job_state)
-                    else {
-                        bail!(ErrorKind::InputError(
-                            "install job is missing its instance id"
-                                .to_string(),
-                        ));
-                    };
-                    apply_shared_instance_content(
-                        job_id,
-                        job_state,
-                        state,
-                        &instance_id,
-                        &data,
-                    )
-                    .await?;
-
-                    finalize_shared_instance_attachment(
-                        &instance_id,
-                        &data,
-                        state,
-                    )
-                    .await?;
-                    emit_instance(&instance_id, InstancePayloadType::Edited)
-                        .await?;
-
-                    Ok(Some(instance_id))
-                },
+                job_state,
+                state,
+                &instance_id,
+                data,
             )
-            .await
+            .await?;
+
+            finalize_shared_instance_attachment(&instance_id, data, state)
+                .await?;
+            emit_instance(&instance_id, InstancePayloadType::Edited).await?;
         }
         InstallRequest::ImportInstance {
             launcher_type,
             base_path,
             instance_folder,
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "import_instance",
-                || async move {
-                    let Some(instance_id) = current_instance_id(job_state)
-                    else {
-                        bail!(ErrorKind::InputError(
-                            "install job is missing its instance id"
-                                .to_string(),
-                        ));
-                    };
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::PreparingInstance,
-                        InstallPhaseDetails::Import {
-                            launcher_type,
-                            instance_folder: instance_folder.clone(),
-                        },
-                    )
-                    .await?;
-                    Box::pin(
-                        crate::api::pack::import::import_instance_with_reporter(
-                            &instance_id,
-                            launcher_type,
-                            base_path,
-                            instance_folder,
-                            InstallProgressReporter::new(
-                                job_id,
-                                job_state.clone(),
-                                state.pool.clone(),
-                            ),
-                        ),
-                    )
-                    .await?;
-                    Ok(Some(instance_id))
+                job_state,
+                &state.pool,
+                InstallPhaseId::PreparingInstance,
+                InstallPhaseDetails::Import {
+                    launcher_type: *launcher_type,
+                    instance_folder: instance_folder.clone(),
                 },
             )
-            .await
+            .await?;
+            crate::api::pack::import::import_instance_with_reporter(
+                &instance_id,
+                *launcher_type,
+                base_path.clone(),
+                instance_folder.clone(),
+                InstallProgressReporter::new(
+                    job_id,
+                    job_state.clone(),
+                    state.pool.clone(),
+                ),
+            )
+            .await?;
         }
         InstallRequest::DuplicateInstance {
             source_instance_id, ..
         } => {
-            diagnostics::install_step(
+            update_progress(
                 job_id,
-                "duplicate_instance",
-                || async move {
-                    let Some(instance_id) = current_instance_id(job_state)
-                    else {
-                        bail!(ErrorKind::InputError(
-                            "install job is missing its instance id"
-                                .to_string(),
-                        ));
-                    };
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::PreparingInstance,
-                        InstallPhaseDetails::Empty,
-                    )
-                    .await?;
-                    Box::pin(
+                job_state,
+                &state.pool,
+                InstallPhaseId::PreparingInstance,
+                InstallPhaseDetails::Empty,
+            )
+            .await?;
+            let source =
+                crate::api::instance::get_full_path(source_instance_id).await?;
             crate::api::pack::import::copy_dotminecraft_with_reporter(
                 &instance_id,
-                crate::api::instance::get_full_path(&source_instance_id)
-                    .await?,
+                source,
                 InstallProgressReporter::new(
                     job_id,
                     job_state.clone(),
                     state.pool.clone(),
                 ),
                 InstallPhaseDetails::Empty,
-				),
             )
             .await?;
-                    let context =
-                crate::state::instances::commands::get_instance_launch_context(
-                    &instance_id,
-                    &state.pool,
-                )
-                .await?
-                .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-                    crate::launcher::install_minecraft_with_reporter(
-                        &context,
-                        false,
-                        Some(InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        )),
-                        state,
-                    )
-                    .await?;
-                    emit_instance(&instance_id, InstancePayloadType::Edited)
-                        .await?;
-                    Ok(Some(instance_id))
-                },
-            )
-            .await
+            install_minecraft(job_id, job_state, false, state).await?;
+            emit_instance(&instance_id, InstancePayloadType::Edited).await?;
         }
-        InstallRequest::InstallExistingInstance { instance_id, force } => {
-            diagnostics::install_step(
+        InstallRequest::InstallExistingInstance { force, .. } => {
+            update_progress(
                 job_id,
-                "install_existing_instance",
-                || async move {
-                    prepare_existing_rollback(
-                        job_id,
-                        request,
-                        job_state,
-                        &state.pool,
-                        &instance_id,
-                    )
-                    .await?;
-                    lock_instance(&instance_id, state).await?;
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::DownloadingMinecraft,
-                        InstallPhaseDetails::Empty,
-                    )
-                    .await?;
-                    let context =
-                crate::state::instances::commands::get_instance_launch_context(
-                    &instance_id,
-                    &state.pool,
-                )
-                .await?
-                .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-                    crate::launcher::install_minecraft_with_reporter(
-                        &context,
-                        force,
-                        Some(InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        )),
-                        state,
-                    )
-                    .await?;
-                    Ok(Some(instance_id))
-                },
+                job_state,
+                &state.pool,
+                InstallPhaseId::DownloadingMinecraft,
+                InstallPhaseDetails::Empty,
             )
-            .await
+            .await?;
+            install_minecraft(job_id, job_state, *force, state).await?;
         }
         InstallRequest::InstallPackToExistingInstance {
-            instance_id,
             location,
             post_install_edit,
+            ..
         } => {
-            diagnostics::install_step(
+            prepare_update_backup(job_id, request, None, job_state, state)
+                .await?;
+            crate::api::instance::prepare_instance_update(&instance_id).await?;
+            let preserve_icon =
+                !instance_icon_is_replaceable(&instance_id, state).await?;
+            let disabled_project_ids = remove_existing_pack_content(
                 job_id,
-                "install_pack_to_existing_instance",
-                || async move {
-                    prepare_existing_rollback(
-                        job_id,
-                        request,
-                        job_state,
-                        &state.pool,
-                        &instance_id,
-                    )
-                    .await?;
-                    lock_instance(&instance_id, state).await?;
-                    prepare_update_backup(
-                        job_id, request, None, job_state, state,
-                    )
-                    .await?;
-                    crate::api::instance::prepare_instance_update(&instance_id)
-                        .await?;
-                    let preserve_icon =
-                        !instance_icon_is_replaceable(&instance_id, state)
-                            .await?;
-                    let disabled_project_ids = remove_existing_pack_content(
-                        job_id,
-                        job_state,
-                        state,
-                        &instance_id,
-                    )
-                    .await?;
-                    install_pack(
-                        job_id,
-                        job_state,
-                        location,
-                        instance_id.clone(),
-                        DownloadReason::Modpack,
-                        false,
-                        &state.pool,
-                        false,
-                        preserve_icon,
-                    )
-                    .await?;
-                    restore_disabled_projects(
-                        &instance_id,
-                        disabled_project_ids,
-                        state,
-                    )
-                    .await?;
-                    apply_post_install_edit(
-                        &instance_id,
-                        post_install_edit,
-                        state,
-                    )
-                    .await?;
-                    Ok(Some(instance_id))
-                },
+                job_state,
+                state,
+                &instance_id,
             )
-            .await
+            .await?;
+            install_pack(
+                job_id,
+                job_state,
+                location.clone(),
+                instance_id.clone(),
+                DownloadReason::Modpack,
+                false,
+                &state.pool,
+                false,
+                preserve_icon,
+            )
+            .await?;
+            restore_disabled_projects(
+                &instance_id,
+                disabled_project_ids,
+                state,
+            )
+            .await?;
+            apply_post_install_edit(
+                &instance_id,
+                post_install_edit.clone(),
+                state,
+            )
+            .await?;
         }
-        InstallRequest::BulkUpdateContent {
-            instance_id,
-            updates,
-        } => {
-            diagnostics::install_step(
+        InstallRequest::BulkUpdateContent { updates, .. } => {
+            update_progress(
                 job_id,
-                "bulk_update_content",
-                || async move {
-                    lock_instance(&instance_id, state).await?;
-                    update_progress(
-                        job_id,
-                        job_state,
-                        &state.pool,
-                        InstallPhaseId::ResolvingPack,
-                        InstallPhaseDetails::Empty,
-                    )
-                    .await?;
-                    let plan = Box::pin(
-                        crate::state::instances::commands::plan_bulk_update(
-                            &instance_id,
-                            &updates,
-                            state,
-                        ),
-                    )
-                    .await?;
-                    prepare_update_backup(
-                        job_id, request, None, job_state, state,
-                    )
-                    .await?;
-                    crate::state::instances::commands::apply_bulk_update(
-                        &instance_id,
-                        plan,
-                        InstallProgressReporter::new(
-                            job_id,
-                            job_state.clone(),
-                            state.pool.clone(),
-                        ),
-                        state,
-                    )
-                    .await?;
-                    Ok(Some(instance_id))
-                },
+                job_state,
+                &state.pool,
+                InstallPhaseId::ResolvingPack,
+                InstallPhaseDetails::Empty,
             )
-            .await
+            .await?;
+            let plan =
+                Box::pin(crate::state::instances::commands::plan_bulk_update(
+                    &instance_id,
+                    updates,
+                    state,
+                ))
+                .await?;
+            prepare_update_backup(job_id, request, None, job_state, state)
+                .await?;
+            crate::state::instances::commands::apply_bulk_update(
+                &instance_id,
+                plan,
+                InstallProgressReporter::new(
+                    job_id,
+                    job_state.clone(),
+                    state.pool.clone(),
+                ),
+                state,
+            )
+            .await?;
         }
-        InstallRequest::UpdateSharedInstance { instance_id } => {
-            diagnostics::install_step(
+        InstallRequest::UpdateSharedInstance { .. } => {
+            let data = diagnostics::install_step(
                 job_id,
-                "update_shared_instance",
-                || async move {
-                    prepare_existing_rollback(
-                        job_id,
-                        request,
-                        job_state,
-                        &state.pool,
+                "resolve_shared_instance_update",
+                || {
+                    crate::api::instance::shared_instance_update_data(
                         &instance_id,
-                    )
-                    .await?;
-                    lock_instance(&instance_id, state).await?;
-                    let data = diagnostics::install_step(
-                        job_id,
-                        "resolve_shared_instance_update",
-                        || {
-                            crate::api::instance::shared_instance_update_data(
-                                &instance_id,
-                                state,
-                            )
-                        },
-                    )
-                    .await?;
-                    prepare_update_backup(
-                        job_id,
-                        request,
-                        Some(&data),
-                        job_state,
                         state,
                     )
-                    .await?;
-                    let disabled_project_ids =
-                        disabled_project_ids(&instance_id, state).await?;
-                    apply_shared_instance_update(
-                        job_id,
-                        job_state,
-                        state,
-                        &instance_id,
-                        &data,
-                    )
-                    .await?;
-                    restore_disabled_projects(
-                        &instance_id,
-                        disabled_project_ids,
-                        state,
-                    )
-                    .await?;
-                    finalize_shared_instance_attachment(
-                        &instance_id,
-                        &data,
-                        state,
-                    )
-                    .await?;
-                    emit_instance(&instance_id, InstancePayloadType::Edited)
-                        .await?;
-                    Ok(Some(instance_id))
                 },
             )
-            .await
+            .await?;
+            prepare_update_backup(
+                job_id,
+                request,
+                Some(&data),
+                job_state,
+                state,
+            )
+            .await?;
+            let disabled_project_ids =
+                disabled_project_ids(&instance_id, state).await?;
+            apply_shared_instance_update(
+                job_id,
+                job_state,
+                state,
+                &instance_id,
+                &data,
+            )
+            .await?;
+            restore_disabled_projects(
+                &instance_id,
+                disabled_project_ids,
+                state,
+            )
+            .await?;
+            finalize_shared_instance_attachment(&instance_id, &data, state)
+                .await?;
+            emit_instance(&instance_id, InstancePayloadType::Edited).await?;
         }
     }
+    Ok(instance_id)
+}
+
+async fn install_minecraft(
+    job_id: Uuid,
+    job_state: &InstallJobState,
+    force: bool,
+    state: &State,
+) -> crate::Result<()> {
+    let context =
+        crate::state::instances::commands::get_instance_launch_context(
+            job_state.require_instance_id()?,
+            &state.pool,
+        )
+        .await?
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+    let reporter = InstallProgressReporter::new(
+        job_id,
+        job_state.clone(),
+        state.pool.clone(),
+    );
+    crate::launcher::install_minecraft_with_reporter(
+        &context,
+        force,
+        Some(reporter),
+        state,
+    )
+    .await
 }
 
 async fn apply_post_install_edit(
@@ -2074,10 +1693,6 @@ async fn prepare_existing_rollback(
     pool: &SqlitePool,
     instance_id: &str,
 ) -> crate::Result<()> {
-    if job_state.rollback.is_some() {
-        return Ok(());
-    }
-
     tracing::info!(%job_id, instance_id, "Loading install rollback metadata");
     let instance =
         diagnostics::install_step(job_id, "load_rollback_metadata", || {
@@ -2109,9 +1724,6 @@ async fn prepare_existing_rollback(
         instance,
         install_stage,
     });
-    job_state.cleanup = InstallCleanup::RestoreExistingInstance {
-        instance_id: instance_id.to_string(),
-    };
 
     Ok(())
 }
@@ -2123,7 +1735,7 @@ async fn prepare_update_backup(
     job_state: &mut InstallJobState,
     state: &State,
 ) -> crate::Result<()> {
-    super::control::checkpoint(job_id).await?;
+    control::checkpoint(job_id).await?;
     let scoped_paths =
         update_backup_scope(job_id, request, shared_update, job_state, state)
             .await?;
@@ -2148,8 +1760,8 @@ async fn prepare_update_backup(
         .await?;
     job_state.paths.staging_dir = Some(staging_dir);
     let record = store::update_state(job_id, job_state, &state.pool).await?;
-    emit_install_job(&record.snapshot()).await?;
-    super::control::checkpoint(job_id).await
+    record.emit();
+    control::checkpoint(job_id).await
 }
 
 /// Instance-relative paths an update job can change, so its backup can leave out
@@ -2337,42 +1949,6 @@ fn missing_pack_version_error() -> crate::Error {
     ErrorKind::InputError("invalid version ID specified".to_string()).into()
 }
 
-async fn lock_install_target(
-    job_state: &InstallJobState,
-    state: &State,
-) -> crate::Result<()> {
-    match &job_state.target {
-        InstallTarget::NewInstance {
-            instance_id: Some(instance_id),
-        }
-        | InstallTarget::ExistingInstance { instance_id } => {
-            lock_instance(instance_id, state).await?;
-        }
-        InstallTarget::NewInstance { instance_id: None } => {}
-    }
-
-    Ok(())
-}
-
-async fn lock_instance(instance_id: &str, state: &State) -> crate::Result<()> {
-    let _content_lock = state.instance_locks.lock_content(instance_id).await;
-    if crate::state::instance_has_running_process(instance_id, state).await? {
-        bail!(ErrorKind::InputError(
-            "stop this instance before installing or updating its content"
-                .to_string(),
-        ));
-    }
-    crate::state::instances::commands::set_instance_install_stage(
-        instance_id,
-        InstanceInstallStage::MinecraftInstalling,
-        &state.pool,
-    )
-    .await?;
-    emit_instance(instance_id, InstancePayloadType::Edited).await?;
-
-    Ok(())
-}
-
 pub(super) async fn update_progress(
     job_id: Uuid,
     job_state: &mut InstallJobState,
@@ -2380,10 +1956,10 @@ pub(super) async fn update_progress(
     phase: InstallPhaseId,
     details: InstallPhaseDetails,
 ) -> crate::Result<()> {
-    super::control::checkpoint(job_id).await?;
+    control::checkpoint(job_id).await?;
     job_state.set_progress(phase, None, details);
     let record = store::update_state(job_id, job_state, pool).await?;
-    emit_install_job(&record.snapshot()).await?;
+    record.emit();
     Ok(())
 }
 
@@ -2408,23 +1984,12 @@ pub(super) async fn update_content_progress_with_bytes(
     total: u64,
     bytes: Option<InstallProgressSecondary>,
 ) -> crate::Result<()> {
-    super::control::checkpoint(job_id).await?;
-    let phase_started =
-        job_state.progress.phase != InstallPhaseId::DownloadingContent;
-    job_state.progress.phase = InstallPhaseId::DownloadingContent;
-    job_state.progress.progress = Some(InstallProgress {
-        current,
-        total,
-        secondary: bytes,
-    });
-    job_state.progress.details = InstallPhaseDetails::Empty;
-    if !phase_started
-        && let Some(snapshot) = store::update_live_progress(job_id, job_state)
-    {
-        return emit_install_job(&snapshot).await;
+    control::checkpoint(job_id).await?;
+    if update_live_content_progress(job_id, job_state, current, total, bytes) {
+        return Ok(());
     }
     let record = store::update_state(job_id, job_state, pool).await?;
-    emit_install_job(&record.snapshot()).await?;
+    record.emit();
     Ok(())
 }
 
@@ -2438,13 +2003,15 @@ pub(super) async fn update_content_progress_with_bytes(
 /// "database is locked". Waiting on a paused checkpoint here would likewise
 /// keep that lock held for the whole pause. Persist the phase with
 /// [`update_content_progress_with_bytes`] before starting the installs.
-pub(super) async fn update_live_content_progress(
+pub(super) fn update_live_content_progress(
     job_id: Uuid,
     job_state: &mut InstallJobState,
     current: u64,
     total: u64,
     bytes: Option<InstallProgressSecondary>,
-) -> crate::Result<()> {
+) -> bool {
+    let phase_started =
+        job_state.progress.phase != InstallPhaseId::DownloadingContent;
     job_state.progress.phase = InstallPhaseId::DownloadingContent;
     job_state.progress.progress = Some(InstallProgress {
         current,
@@ -2452,41 +2019,7 @@ pub(super) async fn update_live_content_progress(
         secondary: bytes,
     });
     job_state.progress.details = InstallPhaseDetails::Empty;
-    match store::update_live_progress(job_id, job_state) {
-        Some(snapshot) => emit_install_job(&snapshot).await,
-        None => Ok(()),
-    }
-}
-
-fn set_instance_id(job_state: &mut InstallJobState, instance_id: String) {
-    job_state.target = match &job_state.target {
-        InstallTarget::ExistingInstance { .. } => {
-            InstallTarget::ExistingInstance {
-                instance_id: instance_id.clone(),
-            }
-        }
-        InstallTarget::NewInstance { .. } => InstallTarget::NewInstance {
-            instance_id: Some(instance_id.clone()),
-        },
-    };
-    job_state.cleanup = match &job_state.cleanup {
-        InstallCleanup::RestoreExistingInstance { .. } => {
-            InstallCleanup::RestoreExistingInstance { instance_id }
-        }
-        InstallCleanup::DeleteNewInstance { .. } => {
-            InstallCleanup::DeleteNewInstance {
-                instance_id: Some(instance_id),
-            }
-        }
-    };
-}
-
-fn clear_deleted_new_instance_id(job_state: &mut InstallJobState) {
-    if matches!(job_state.cleanup, InstallCleanup::DeleteNewInstance { .. }) {
-        job_state.target = InstallTarget::NewInstance { instance_id: None };
-        job_state.cleanup =
-            InstallCleanup::DeleteNewInstance { instance_id: None };
-    }
+    !phase_started && store::update_live_progress(job_id, job_state)
 }
 
 fn set_display(
@@ -2517,6 +2050,23 @@ fn set_initial_display(
 
     if let Some((title, icon)) = display {
         set_display(job_state, title, icon);
+    }
+}
+
+fn job_error_view(
+    control: &InstallControl,
+    state: &InstallJobState,
+    error: &crate::Error,
+) -> InstallErrorView {
+    let phase = state.progress.phase;
+    if control.is_canceling() {
+        InstallErrorView::from_message(
+            "canceled",
+            phase,
+            "install was canceled",
+        )
+    } else {
+        install_error_view(phase, error, state.context.clone())
     }
 }
 
@@ -2567,15 +2117,6 @@ fn install_error_code(
             ("metadata_error", PreparingJava) => "java_error",
             (code, _) => code,
         },
-    }
-}
-
-fn current_instance_id(job_state: &InstallJobState) -> Option<String> {
-    match &job_state.target {
-        InstallTarget::NewInstance { instance_id } => instance_id.clone(),
-        InstallTarget::ExistingInstance { instance_id } => {
-            Some(instance_id.clone())
-        }
     }
 }
 

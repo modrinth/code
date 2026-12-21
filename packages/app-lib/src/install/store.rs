@@ -1,40 +1,16 @@
+use super::control::InstallControl;
 use super::model::{
-    InstallJobKind, InstallJobSnapshot, InstallJobState, InstallJobStatus,
-    InstallProgressState, InstallRequest,
+    InstallErrorView, InstallJobEventKind, InstallJobKind, InstallJobSnapshot,
+    InstallJobState, InstallJobStatus, InstallRequest,
 };
 use crate::ErrorKind;
 use anyhow::{Context, bail};
 use chrono::{DateTime, TimeZone, Utc};
-use sqlx::SqlitePool;
+use parking_lot::Mutex;
+use sqlx::{Sqlite, SqliteExecutor, SqlitePool, Transaction};
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Weak};
-use tokio::sync::Notify;
+use std::sync::LazyLock;
 use uuid::Uuid;
-
-static COMPLETION_NOTIFICATIONS: LazyLock<Mutex<HashMap<Uuid, Weak<Notify>>>> =
-    LazyLock::new(|| Mutex::new(HashMap::new()));
-
-pub(super) fn completion_notification(id: Uuid) -> Arc<Notify> {
-    let mut notifications = COMPLETION_NOTIFICATIONS
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
-    notifications.retain(|_, notification| notification.strong_count() > 0);
-    if let Some(notification) = notifications.get(&id).and_then(Weak::upgrade) {
-        return notification;
-    }
-    let notification = Arc::new(Notify::new());
-    notifications.insert(id, Arc::downgrade(&notification));
-    notification
-}
-
-fn notify_completion(id: Uuid) {
-    let notifications = COMPLETION_NOTIFICATIONS
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
-    if let Some(notification) = notifications.get(&id).and_then(Weak::upgrade) {
-        notification.notify_waiters();
-    }
-}
 
 #[derive(Clone, Debug)]
 pub struct InstallJobRecord {
@@ -63,6 +39,22 @@ struct InstallJobRow {
 }
 
 impl InstallJobRecord {
+    pub(super) async fn cancel_for_instance_deletion(
+        &mut self,
+        pool: &SqlitePool,
+    ) -> crate::Result<Option<Self>> {
+        let phase = self.state.progress.phase;
+        self.state.error = Some(InstallErrorView::from_message(
+            "canceled",
+            phase,
+            "Install canceled because the instance was deleted",
+        ));
+        self.state
+            .record_event(InstallJobEventKind::JobCanceled { phase });
+        finish_active(self.id, InstallJobStatus::Canceled, &self.state, pool)
+            .await
+    }
+
     pub(crate) fn needs_recovery(&self) -> bool {
         self.instance_id.is_some()
             && matches!(
@@ -74,8 +66,29 @@ impl InstallJobRecord {
 
     /// Active jobs report their live progress, which can be newer than the stored one.
     pub fn snapshot(&self) -> InstallJobSnapshot {
-        let active = is_active(self.status);
-        let mut snapshot = InstallJobSnapshot {
+        if self.status.is_finished() {
+            return self.stored_snapshot();
+        }
+        let mut snapshot = LIVE_JOBS
+            .lock()
+            .get(&self.id)
+            .cloned()
+            .unwrap_or_else(|| self.stored_snapshot());
+        super::control::set_controls(self.id, &mut snapshot);
+        snapshot
+    }
+
+    pub(super) fn emit(&self) -> InstallJobSnapshot {
+        if self.status.is_finished() {
+            let snapshot = self.stored_snapshot();
+            super::events::emit_install_job(&snapshot);
+            return snapshot;
+        }
+        emit_live_job(self.id).unwrap_or_else(|| self.stored_snapshot())
+    }
+
+    fn stored_snapshot(&self) -> InstallJobSnapshot {
+        InstallJobSnapshot {
             content_count: self.state.content_count,
             job_id: self.id.to_string(),
             instance_id: self.instance_id.clone(),
@@ -95,91 +108,49 @@ impl InstallJobRecord {
             created: self.created.to_rfc3339(),
             modified: self.modified.to_rfc3339(),
             finished: self.finished.map(|finished| finished.to_rfc3339()),
-        };
-        set_controls(&mut snapshot, self.id, active);
-        if active && let Some(job) = live_jobs().get_mut(&self.id) {
-            job.apply_progress(&mut snapshot);
-            job.snapshot = Some(snapshot.clone());
         }
-        snapshot
     }
 }
 
-/// Progress of jobs running in this process. It changes far more often than the
-/// rest of a job, so it is kept here instead of rewriting the stored job on
-/// every update.
-static LIVE_JOBS: LazyLock<Mutex<HashMap<Uuid, LiveJob>>> =
+/// Only committed state and worker progress can update the live snapshot.
+static LIVE_JOBS: LazyLock<Mutex<HashMap<Uuid, InstallJobSnapshot>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
-struct LiveJob {
-    progress: InstallProgressState,
-    snapshot: Option<InstallJobSnapshot>,
-}
-
-impl LiveJob {
-    fn apply_progress(&self, snapshot: &mut InstallJobSnapshot) {
-        snapshot.phase = self.progress.phase;
-        snapshot.progress = self.progress.progress.clone();
-        snapshot.details = self.progress.details.clone();
-    }
-}
-
-fn live_jobs() -> MutexGuard<'static, HashMap<Uuid, LiveJob>> {
-    LIVE_JOBS.lock().unwrap_or_else(|error| error.into_inner())
-}
-
-fn is_active(status: InstallJobStatus) -> bool {
-    matches!(status, InstallJobStatus::Queued | InstallJobStatus::Running)
-}
-
-fn set_controls(snapshot: &mut InstallJobSnapshot, id: Uuid, active: bool) {
-    let (paused, canceling, controllable) = super::control::snapshot(id);
-    snapshot.paused = active && paused;
-    snapshot.canceling = active && canceling;
-    snapshot.can_pause = active && controllable;
-    snapshot.can_cancel = active && controllable;
-}
-
-/// Keeps the live progress of a job in step with what was just stored for it.
 fn track_live_job(record: &InstallJobRecord) {
-    let mut jobs = live_jobs();
-    if !is_active(record.status) {
-        jobs.remove(&record.id);
-        return;
+    if record.status.is_finished() {
+        LIVE_JOBS.lock().remove(&record.id);
+    } else {
+        LIVE_JOBS.lock().insert(record.id, record.stored_snapshot());
     }
-    let progress = record.state.progress.clone();
-    jobs.entry(record.id)
-        .and_modify(|job| job.progress = progress.clone())
-        .or_insert(LiveJob {
-            progress,
-            snapshot: None,
-        });
 }
 
-/// Updates the progress of a running job without storing it. Returns `None`
-/// when the job has no snapshot to update yet, so the caller should store it.
-pub(super) fn update_live_progress(
-    id: Uuid,
-    state: &InstallJobState,
-) -> Option<InstallJobSnapshot> {
-    let mut jobs = live_jobs();
-    let job = jobs.get_mut(&id)?;
-    let mut snapshot = job.snapshot.clone()?;
-    job.progress = state.progress.clone();
-    job.apply_progress(&mut snapshot);
-    set_controls(&mut snapshot, id, true);
-    job.snapshot = Some(snapshot.clone());
-    Some(snapshot)
+/// Keep the live snapshot locked through the synchronous send so a newer
+/// control or progress event cannot overtake it.
+pub(super) fn emit_live_job(id: Uuid) -> Option<InstallJobSnapshot> {
+    let jobs = LIVE_JOBS.lock();
+    Some(emit_live_snapshot(id, jobs.get(&id)?))
 }
 
-/// Reads back a job that was just written.
-async fn get_written(
+fn emit_live_snapshot(
     id: Uuid,
-    pool: &SqlitePool,
-) -> crate::Result<InstallJobRecord> {
-    let record = get_required(id, pool).await?;
-    track_live_job(&record);
-    Ok(record)
+    job: &InstallJobSnapshot,
+) -> InstallJobSnapshot {
+    let mut snapshot = job.clone();
+    super::control::set_controls(id, &mut snapshot);
+    super::events::emit_install_job(&snapshot);
+    snapshot
+}
+
+pub(super) fn update_live_progress(id: Uuid, state: &InstallJobState) -> bool {
+    let mut jobs = LIVE_JOBS.lock();
+    let Some(job) = jobs.get_mut(&id) else {
+        return false;
+    };
+    job.phase = state.progress.phase;
+    job.progress.clone_from(&state.progress.progress);
+    job.details.clone_from(&state.progress.details);
+    emit_live_snapshot(id, job);
+    true
 }
 
 pub async fn insert(
@@ -195,7 +166,7 @@ pub async fn insert(
     let request_json = serde_json::to_string(request)?;
     let status_value = status.as_str();
     let kind_value = kind.as_str();
-    let instance_id = instance_id(state);
+    let instance_id = state.instance_id();
     let id_value = id.to_string();
     let created = now.timestamp();
     let modified = created;
@@ -228,11 +199,7 @@ pub async fn insert(
     )
     .execute(&mut *transaction)
     .await?;
-    transaction.commit().await?;
-
-    get(id, pool)
-        .await?
-        .context(format!("install job {id} was not inserted"))
+    commit_job(id, transaction).await
 }
 
 /// The request a job was started with. Jobs that succeeded or were canceled
@@ -270,35 +237,35 @@ pub async fn get_required_request(
     )
 }
 
-/// Jobs that succeeded or were canceled cannot be retried, so their request is
-/// no longer needed.
-async fn release_request(
+/// Commit the job and its request together before updating live progress.
+async fn commit_job(
     id: Uuid,
-    status: InstallJobStatus,
-    pool: &SqlitePool,
-) -> crate::Result<()> {
-    if !matches!(
-        status,
+    mut transaction: Transaction<'_, Sqlite>,
+) -> crate::Result<InstallJobRecord> {
+    let record = get_required(id, &mut *transaction).await?;
+    if matches!(
+        record.status,
         InstallJobStatus::Succeeded | InstallJobStatus::Canceled
     ) {
-        return Ok(());
-    }
-    let id = id.to_string();
-    sqlx::query!(
-        "
+        let id = id.to_string();
+        sqlx::query!(
+            "
 		DELETE FROM install_job_requests
 		WHERE job_id = ?
 		",
-        id,
-    )
-    .execute(pool)
-    .await?;
-    Ok(())
+            id,
+        )
+        .execute(&mut *transaction)
+        .await?;
+    }
+    transaction.commit().await?;
+    track_live_job(&record);
+    Ok(record)
 }
 
 pub async fn get(
     id: Uuid,
-    pool: &SqlitePool,
+    exec: impl SqliteExecutor<'_>,
 ) -> crate::Result<Option<InstallJobRecord>> {
     let id = id.to_string();
     let row = sqlx::query_as!(
@@ -319,7 +286,7 @@ pub async fn get(
 		",
         id,
     )
-    .fetch_optional(pool)
+    .fetch_optional(exec)
     .await?;
 
     row.map(row_to_record).transpose()
@@ -384,11 +351,22 @@ pub(crate) async fn ensure_no_pending_recovery(
     except_job: Option<Uuid>,
     pool: &SqlitePool,
 ) -> crate::Result<()> {
-    if list_all(pool).await?.iter().any(|job| {
-        job.instance_id.as_deref() == Some(instance_id)
-            && Some(job.id) != except_job
-            && job.needs_recovery()
-    }) {
+    let except_job = except_job.map(|id| id.to_string());
+    let pending = sqlx::query_scalar!(
+        r#"
+        SELECT EXISTS (
+            SELECT 1 FROM install_jobs
+            WHERE instance_id = ? AND id IS NOT ?
+                AND status IN ('failed', 'interrupted')
+                AND json_extract(state, '$.rollback_error') IS NOT NULL
+        ) AS "pending!: bool"
+        "#,
+        instance_id,
+        except_job,
+    )
+    .fetch_one(pool)
+    .await?;
+    if pending {
         bail!(ErrorKind::InputError(
             "retry the failed installation to recover this instance before changing its content"
                 .to_string(),
@@ -428,11 +406,45 @@ pub async fn list_active_for_instance(
     instance_id: &str,
     pool: &SqlitePool,
 ) -> crate::Result<Vec<InstallJobRecord>> {
-    Ok(list_interrupted_candidates(pool)
-        .await?
-        .into_iter()
-        .filter(|job| job.instance_id.as_deref() == Some(instance_id))
-        .collect())
+    let rows = sqlx::query_as!(
+        InstallJobRow,
+        r#"
+        SELECT id AS "id!: String", instance_id, kind AS "kind!: String",
+               status AS "status!: String", json(state) AS "state!: String",
+               created AS "created!: i64", modified AS "modified!: i64",
+               finished, dismissed AS "dismissed!: i64"
+        FROM install_jobs
+        WHERE instance_id = ? AND status IN ('queued', 'running')
+        ORDER BY created ASC
+        "#,
+        instance_id,
+    )
+    .fetch_all(pool)
+    .await?;
+    Ok(deserialize_rows(rows))
+}
+
+/// Publish the new instance and its rollback target in the same transaction.
+pub(crate) async fn attach_created_instance(
+    control: &InstallControl,
+    instance_id: &str,
+    tx: &mut Transaction<'_, Sqlite>,
+) -> crate::Result<()> {
+    control.set_instance(instance_id.to_owned())?;
+    let id = control.job_id.to_string();
+    let result = sqlx::query!(
+        "UPDATE install_jobs
+         SET instance_id = $1,
+             state = json_set(state, '$.target.instance_id', $1, '$.cleanup.instance_id', $1)
+         WHERE id = $2 AND status = 'queued' AND instance_id IS NULL",
+        instance_id, id,
+    ).execute(&mut **tx).await?;
+    if result.rows_affected() != 1 {
+        bail!(ErrorKind::InputError(
+            "install job is no longer queued".into()
+        ));
+    }
+    Ok(())
 }
 
 pub async fn update_state(
@@ -442,7 +454,7 @@ pub async fn update_state(
 ) -> crate::Result<InstallJobRecord> {
     let now = Utc::now();
     let json = serde_json::to_string(state)?;
-    let instance_id = instance_id(state);
+    let instance_id = state.instance_id();
     let id_value = id.to_string();
     let modified = now.timestamp();
 
@@ -470,102 +482,51 @@ pub async fn update_state(
         )));
     }
 
-    get_written(id, pool).await
+    let record = get_required(id, pool).await?;
+    track_live_job(&record);
+    Ok(record)
 }
 
 pub async fn update_status(
     id: Uuid,
-    status: InstallJobStatus,
-    state: &InstallJobState,
-    pool: &SqlitePool,
-) -> crate::Result<InstallJobRecord> {
-    let now = Utc::now();
-    let finished = status.is_finished().then_some(now.timestamp());
-    let json = serde_json::to_string(state)?;
-    let status_value = status.as_str();
-    let instance_id = instance_id(state);
-    let id_value = id.to_string();
-    let modified = now.timestamp();
-
-    sqlx::query!(
-        "
-		UPDATE install_jobs
-		SET
-			instance_id = ?,
-			status = ?,
-			state = ?,
-			modified = ?,
-			finished = ?,
-			support_paste_url = NULL
-		WHERE id = ?
-		",
-        instance_id,
-        status_value,
-        json,
-        modified,
-        finished,
-        id_value,
-    )
-    .execute(pool)
-    .await?;
-
-    release_request(id, status, pool).await?;
-    if status.is_finished() {
-        notify_completion(id);
-    }
-
-    get_written(id, pool).await
-}
-
-pub async fn update_status_if(
-    id: Uuid,
-    expected_status: InstallJobStatus,
+    expected: Option<InstallJobStatus>,
     status: InstallJobStatus,
     state: &InstallJobState,
     pool: &SqlitePool,
 ) -> crate::Result<Option<InstallJobRecord>> {
-    let now = Utc::now();
-    let finished = status.is_finished().then_some(now.timestamp());
+    let now = Utc::now().timestamp();
+    let finished = status.is_finished().then_some(now);
     let json = serde_json::to_string(state)?;
-    let status_value = status.as_str();
-    let expected_status_value = expected_status.as_str();
-    let instance_id = instance_id(state);
+    let status = status.as_str();
+    let expected = expected.map(InstallJobStatus::as_str);
+    let instance_id = state.instance_id();
     let id_value = id.to_string();
-    let modified = now.timestamp();
 
-    let result = sqlx::query(
+    let mut transaction = pool.begin_with("BEGIN IMMEDIATE").await?;
+    let result = sqlx::query!(
         "
-		UPDATE install_jobs
-		SET
-			instance_id = ?,
-			status = ?,
-			state = ?,
-			modified = ?,
-			finished = ?,
-			support_paste_url = NULL
-		WHERE id = ? AND status = ?
-		",
+        UPDATE install_jobs
+        SET instance_id = ?, status = ?, state = ?, modified = ?,
+            finished = ?, support_paste_url = NULL
+        WHERE id = ? AND (? IS NULL OR status = ?)
+        ",
+        instance_id,
+        status,
+        json,
+        now,
+        finished,
+        id_value,
+        expected,
+        expected,
     )
-    .bind(instance_id)
-    .bind(status_value)
-    .bind(json)
-    .bind(modified)
-    .bind(finished)
-    .bind(id_value)
-    .bind(expected_status_value)
-    .execute(pool)
+    .execute(&mut *transaction)
     .await?;
 
     if result.rows_affected() == 0 {
         return Ok(None);
     }
 
-    release_request(id, status, pool).await?;
-    if status.is_finished() {
-        notify_completion(id);
-    }
-
-    get_written(id, pool).await.map(Some)
+    commit_job(id, transaction).await.map(Some)
 }
 
 pub async fn finish_active(
@@ -578,10 +539,11 @@ pub async fn finish_active(
     let finished = now.timestamp();
     let json = serde_json::to_string(state)?;
     let status_value = status.as_str();
-    let instance_id = instance_id(state);
+    let instance_id = state.instance_id();
     let id_value = id.to_string();
     let modified = finished;
 
+    let mut transaction = pool.begin_with("BEGIN IMMEDIATE").await?;
     let result = sqlx::query(
         "
 		UPDATE install_jobs
@@ -601,19 +563,14 @@ pub async fn finish_active(
     .bind(modified)
     .bind(finished)
     .bind(id_value)
-    .execute(pool)
+    .execute(&mut *transaction)
     .await?;
 
     if result.rows_affected() == 0 {
         return Ok(None);
     }
 
-    release_request(id, status, pool).await?;
-    if status.is_finished() {
-        notify_completion(id);
-    }
-
-    get_written(id, pool).await.map(Some)
+    commit_job(id, transaction).await.map(Some)
 }
 
 pub async fn complete_success(
@@ -621,11 +578,7 @@ pub async fn complete_success(
     state: &InstallJobState,
     pool: &SqlitePool,
 ) -> crate::Result<Option<InstallJobRecord>> {
-    let Some(instance_id) = instance_id(state) else {
-        bail!(ErrorKind::InputError(
-            "install job is missing its instance id".to_string(),
-        ));
-    };
+    let instance_id = state.require_instance_id()?;
     let now = Utc::now().timestamp();
     let json = serde_json::to_string(state)?;
     let id_value = id.to_string();
@@ -644,7 +597,7 @@ pub async fn complete_success(
 		WHERE id = ? AND status = 'running'
 		",
     )
-    .bind(&instance_id)
+    .bind(instance_id)
     .bind(json)
     .bind(now)
     .bind(now)
@@ -665,7 +618,7 @@ pub async fn complete_success(
 		",
     )
     .bind(now)
-    .bind(&instance_id)
+    .bind(instance_id)
     .execute(&mut *transaction)
     .await?;
 
@@ -676,11 +629,9 @@ pub async fn complete_success(
         )));
     }
 
-    transaction.commit().await?;
-    release_request(id, InstallJobStatus::Succeeded, pool).await?;
-    notify_completion(id);
+    let record = commit_job(id, transaction).await?;
     crate::api::instance::queue_game_locale_index();
-    get_written(id, pool).await.map(Some)
+    Ok(Some(record))
 }
 
 pub async fn dismiss(id: Uuid, pool: &SqlitePool) -> crate::Result<()> {
@@ -752,9 +703,9 @@ pub async fn set_support_paste_url(
 
 pub async fn get_required(
     id: Uuid,
-    pool: &SqlitePool,
+    exec: impl SqliteExecutor<'_>,
 ) -> crate::Result<InstallJobRecord> {
-    get(id, pool).await?.ok_or(
+    get(id, exec).await?.ok_or(
         ErrorKind::InputError(format!("unknown install job {id}")).into(),
     )
 }
@@ -790,17 +741,6 @@ fn deserialize_rows(rows: Vec<InstallJobRow>) -> Vec<InstallJobRecord> {
             }
         })
         .collect()
-}
-
-fn instance_id(state: &InstallJobState) -> Option<String> {
-    match &state.target {
-        super::model::InstallTarget::NewInstance { instance_id } => {
-            instance_id.clone()
-        }
-        super::model::InstallTarget::ExistingInstance { instance_id } => {
-            Some(instance_id.clone())
-        }
-    }
 }
 
 fn timestamp(value: i64) -> DateTime<Utc> {

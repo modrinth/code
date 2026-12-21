@@ -1,0 +1,117 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        SELECT id AS \"id!: String\", instance_id, kind AS \"kind!: String\",\n               status AS \"status!: String\", json(state) AS \"state!: String\",\n               created AS \"created!: i64\", modified AS \"modified!: i64\",\n               finished, dismissed AS \"dismissed!: i64\"\n        FROM install_jobs\n        WHERE instance_id = ? AND status IN ('queued', 'running')\n        ORDER BY created ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!: String",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "instance_id",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "instance_id"
+          }
+        }
+      },
+      {
+        "name": "kind!: String",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "name": "status!: String",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "name": "state!: String",
+        "ordinal": 4,
+        "type_info": "Null",
+        "origin": "Expression"
+      },
+      {
+        "name": "created!: i64",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "created"
+          }
+        }
+      },
+      {
+        "name": "modified!: i64",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "modified"
+          }
+        }
+      },
+      {
+        "name": "finished",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "finished"
+          }
+        }
+      },
+      {
+        "name": "dismissed!: i64",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "install_jobs",
+            "name": "dismissed"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      null,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "d3551d2815f20f1a4b3c445dd5ef106cb7575c535ff6341d3b5fb13464865d53"
+}
