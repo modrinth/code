@@ -5132,9 +5132,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Tệp của bạn vẫn được giữ trong vòng <days-remaining>{daysRemaining} ngày{daysRemaining, plural, other {nữa}}</days-remaining>. liên hệ với bên hỗ trợ để tải tệp về trước khi chúng bị xóa."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Tệp của bạn sẽ được giữ trong vòng 30 ngày trước khi bị xóa."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Máy chủ của bạn đã bị đình chỉ do hành động bên kiểm duyệt."
   },

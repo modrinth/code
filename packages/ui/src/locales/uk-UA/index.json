@@ -6347,9 +6347,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Ваші файли зберігатимуться ще <days-remaining>{daysRemaining} {daysRemaining, plural, one {день} few {дні} many {днів} other {днів} }</days-remaining>. Зверніться до підтримки, щоб завантажити файли, перш ніж їх буде видалено."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Ваші файли зберігатимуться протягом 30 днів після скасування."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Ваш сервер призупинено модерацією."
   },

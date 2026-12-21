@@ -6344,9 +6344,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Seus arquivos serão mantidos por <days-remaining>mais {daysRemaining} {daysRemaining, plural, one {dia} other {dias}}</days-remaining>. Entre em contato com o suporte para baixar os arquivos antes que sejam excluídos."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Seus arquivos serão preservados por 30 dias após o cancelamento."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Seu servidor foi suspenso por ação da moderação."
   },

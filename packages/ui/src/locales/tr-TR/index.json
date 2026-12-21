@@ -5162,9 +5162,6 @@
   "servers.listing.new-label": {
     "defaultMessage": "Yeni"
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Dosyalarınız iptal işleminden sonra 30 gün boyunca saklanacaktır."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Sunucunuz, moderasyon nedeniyle askıya alınmıştır."
   },
