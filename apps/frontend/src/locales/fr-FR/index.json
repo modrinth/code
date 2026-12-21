@@ -345,7 +345,7 @@
     "message": "{version} sortie"
   },
   "analytics.project-event.version-uploaded": {
-    "message": "Version téléversée"
+    "message": "Version publiée"
   },
   "analytics.project-status.approved": {
     "message": "Approuvé"
@@ -741,7 +741,7 @@
     "message": "Une Erreur est Survenue"
   },
   "auth.authorize.redirect-url": {
-    "message": "Vous serez redirigé vers <redirect-url>{url}</redirect-url>"
+    "message": "Vous serez redirigé·e vers <redirect-url>{url}</redirect-url>"
   },
   "auth.continue-with-provider": {
     "message": "Continuer avec {provider}"
@@ -816,7 +816,7 @@
     "message": "Continuer avec la clé d'accès"
   },
   "auth.reauthenticate.last-signed-in-with": {
-    "message": "Vous vous êtes connecté la dernière fois avec {method, select, password {un mot de passe} passkey {une clé d'accès} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
+    "message": "La dernière fois, vous vous êtiez connecté·e avec {method, select, password {un mot de passe} passkey {une clé d'accès} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}} }."
   },
   "auth.reauthenticate.page-title": {
     "message": "S'authentifier de nouveau"
@@ -1026,7 +1026,7 @@
     "message": "Ceci est une collection de..."
   },
   "collection.description.following": {
-    "message": "Collection générée automatiquement de tous vos projets favoris."
+    "message": "Collection générée automatiquement de tous les projets que vous suivez."
   },
   "collection.edit": {
     "message": "Modifier la collection"
@@ -1149,7 +1149,7 @@
     "message": "Répondre au fil"
   },
   "conversation-thread.reply-modal.help-center-note": {
-    "message": "Si vous devez entrer en contact avec l'équipe de modération, veuillez utiliser le <help-center-link>Modrinth Help Center</help-center-link> et cliquez sur la bulle bleue dans le coin inférieur droit pour contacter le support."
+    "message": "Si vous devez entrer en contact avec l'équipe de modération, veuillez utiliser le <help-center-link>Modrinth Help Center</help-center-link> et cliquez sur la bulle bleue tout en bas à droite pour contacter le support."
   },
   "conversation-thread.reply.addresses": {
     "message": "Cette réponse adresse les explications suivantes demandées :"
@@ -1386,7 +1386,7 @@
     "message": "Entrez le nom de l'organisation..."
   },
   "create.organization.ownership-info": {
-    "message": "Vous serez le propriétaire de cette organisation, mais vous pourrez inviter d'autres membres et transférer la propriété à tout moment."
+    "message": "Vous serez le/la propriétaire de cette organisation, mais vous pourrez inviter d'autres membres et transférer la propriété à tout moment."
   },
   "create.organization.summary-description": {
     "message": "Une ou deux phrases qui décrivent votre organisation."
@@ -1419,7 +1419,7 @@
     "message": "Icône de {name}"
   },
   "create.project.owner-description": {
-    "message": "Définissez le propriétaire du projet comme étant vous-même ou une organisation dont vous êtes membre."
+    "message": "Définissez le/la propriétaire du projet comme étant vous-même ou une organisation dont vous êtes membre."
   },
   "create.project.owner-label": {
     "message": "Propriétaire"
@@ -1569,7 +1569,7 @@
     "message": "Pratiques de sécurité"
   },
   "dashboard.creator-tax-form-modal.us-citizen.question": {
-    "message": "Êtes-vous un·e citoyen(ne) des États-Unis d'Amérique ?"
+    "message": "Êtes-vous citoyen·ne des États-Unis ?"
   },
   "dashboard.creator-withdraw-modal.complete-tax-form": {
     "message": "Remplissez le formulaire fiscal"
@@ -1830,7 +1830,7 @@
     "message": "Vous avez atteint votre limite de retrait de <b>{withdrawLimit}</b>. Vous devez remplir un formulaire fiscal pour effectuer un retrait supplémentaire."
   },
   "dashboard.discord-roles.banner.body": {
-    "message": "Vous êtes éligible pour l' {roles} {count, plural, one {rôle} other {rôles}} sur Discord. Associez votre compte Discord via Modrinth et nous synchroniserons {count, plural, one {ça} other {eux}} automatiquement."
+    "message": "Vous êtes éligible aux {count, plural, one {rôle} other {rôles}} {roles} sur Discord. Associez votre compte Discord via Modrinth et nous {count, plural, one {le} other {les}} synchroniserons automatiquement.\nTranslated with https://laratranslate.com"
   },
   "dashboard.discord-roles.banner.cta": {
     "message": "Associer Discord"
@@ -2030,6 +2030,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "Retiré"
   },
+  "dashboard.revenue.title": {
+    "message": "Revenu"
+  },
   "dashboard.revenue.tos": {
     "message": "En téléchargeant des projets sur Modrinth et en retirant de l'argent de votre compte, vous acceptez les <terms-link>Conditions du programme de récompenses</terms-link>. En savoir plus sur le <info-link>Programme de récompenses</info-link>."
   },
@@ -2201,6 +2204,12 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Veuillez remplir le formulaire fiscal"
   },
+  "discover.filters.show-results": {
+    "message": "Montrer {count, plural,one {# Résultat} other {# Résultats}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Montrer les résultats"
+  },
   "discover.install.error.unsupported-content-type": {
     "message": "Ce type de contenu ne peut pas être installé sur un serveur depuis Découvrir."
   },
@@ -2349,7 +2358,7 @@
     "message": "Sur quelle sorte de processeurs Modrinth Hosting exécute-t-il les serveurs ?"
   },
   "hosting-marketing.faq.cpu-kind.answer": {
-    "message": "Les serveurs de Modrinth Hosting sont équipés de processeurs AMD Ryzen 7950X et 9950X ou équivalents cadencés à plus de 5 GHz, associés à une mémoire DDR5."
+    "message": "Les serveurs de Modrinth Hosting sont propulsés par des processeurs équivalents à l'AMD Ryzen 7950X ou 9950X, associés à de la mémoire DDR5."
   },
   "hosting-marketing.faq.currency": {
     "message": "Dans quelle devise sont les prix ?"
@@ -2439,7 +2448,7 @@
     "message": "Gestionnaire de fichiers facile à utiliser"
   },
   "hosting-marketing.included.file-manager.description": {
-    "message": "Recherchez, gérez, modifiez et téléchargez des fichiers directement sur votre serveur avec facilité."
+    "message": "Recherchez, gérez, modifiez et téléversez des fichiers directement sur votre serveur avec facilité."
   },
   "hosting-marketing.included.heading": {
     "message": "Tous les boutons dont vous rêvez."
@@ -2571,7 +2580,7 @@
     "message": "Découvrir"
   },
   "landing.creator.feature.diverse-ecosystem.description": {
-    "message": "Intégrée à vos outils de build depuis Minautor pour des uploads automatiques dès que vous publiez une nouvelle version"
+    "message": "Intégrez-le à vos outils de compilation via Minotaur pour bénéficier de téléchargements automatiques dès la publication d'une nouvelle version"
   },
   "landing.creator.feature.diverse-ecosystem.title": {
     "message": "Écosystème divers"
@@ -3254,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Paramètres de recherche…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Revue technique"
+  },
   "moderation.settings.theme-border": {
     "message": "Thème orange (25% d'opacité)"
   },
   "moderation.settings.theme-default": {
     "message": "Thème orange"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Thème violet"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} par lot"
@@ -4173,7 +4188,7 @@
     "message": "Supprime définitivement ce projet de Modrinth. Les projets supprimés <emphasis>ne peuvent pas être récupérés</emphasis> par le personnel ou le support de Modrinth."
   },
   "project.settings.delete-project.description.2": {
-    "message": "Les fichiers téléchargés sur ce projet qui sont activement utilisés dans les Modpacks hébergés sur Modrinth peuvent continuer d'exister."
+    "message": "Les fichiers publiés sur ce projet qui sont activement utilisés dans les Modpacks hébergés sur Modrinth peuvent continuer d'exister."
   },
   "project.settings.delete-project.title": {
     "message": "Supprimer le projet"
@@ -4197,7 +4212,7 @@
     "message": "Ceci ne concerne pas la promotion discrète de contenu pertinent sans valeur financière directe (comme un lien vers un profil Modrinth dans votre propre menu de configuration), ni les publicités sur la page du projet comme les bannières sponsorisées dans la description."
   },
   "project.settings.disclosures.advertising.note-placeholder": {
-    "message": "par exemple ajoute automatiquement le Modrinth SMP à votre liste de serveurs."
+    "message": "Par exemple : Ajoute automatiquement le serveur multijoueur Modrinth à votre liste de serveurs."
   },
   "project.settings.disclosures.advertising.title": {
     "message": "Contient des publicités"
@@ -4362,7 +4377,7 @@
     "message": "Quelles données sont collectées ?"
   },
   "project.settings.disclosures.telemetry.data-placeholder": {
-    "message": "ex. Analyses anonymes de lancement pour suivre la version de Minecraft et le chargeur de mods utilisé."
+    "message": "Par exemple : Analyses anonymes de lancement pour suivre la version de Minecraft et le chargeur de mods utilisé."
   },
   "project.settings.disclosures.telemetry.description": {
     "message": "Vous devez activer cette option si votre projet envoie des données d'utilisation à vous-même ou à un tiers."
@@ -5535,7 +5550,7 @@
     "message": "Nouvelle application"
   },
   "settings.applications.button.upload-icon": {
-    "message": "Charger une icône"
+    "message": "Importer une icône"
   },
   "settings.applications.client-id": {
     "message": "Identifiant client"

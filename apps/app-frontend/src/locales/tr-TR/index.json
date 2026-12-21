@@ -749,9 +749,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" eklendi"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projeler eklendi"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Başarıyla yüklendi"
   },
@@ -938,12 +935,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Başlamak için bir sunucu ekleyin veya göz atın"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Eklenmiş sunucu veya dünya yok"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Sunucuyu kaldır"
   },
@@ -967,9 +958,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "{name} kaldırılıyor"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "{count} dünya ara..."
   },
   "app.java-detection.cancel": {
     "message": "İptal"
@@ -1309,9 +1297,6 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "Unpublishing and leaving shared instances"
-  },
-  "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Paylaşılan kurulumun paylaşımını kaldır {count} ve bunlardan ayrıl"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {Bu paylaşılan oturumu Modrinth sunucularından silecek. Modrinth App'te kullanan insanlar güncelleme almayı bırakacak ve senin kütüphanenden kaldırılacak.} other {Bu paylaşılan oturumları Modrinth sunucularından silecek. Modrinth App'te kullanan insanlar güncelleme almayı bırakacak ve senin kütüphanenden kaldırılacak.}}"
@@ -3161,9 +3146,6 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "Bu ayarı düzenlemeden önce bir senkronizasyon kaynağı seçin."
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "Oyun seçeneklerini sekronize et"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "Oyun ayarlarını düzenle"
   },
@@ -3587,9 +3569,6 @@
   "friends.action.add-friend": {
     "message": "Bir arkadaş ekle"
   },
-  "friends.add-friend.title": {
-    "message": "Arkadaş ekleme"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Arkadaş ekleyerek</link> ne oynadıklarını gör!"
   },
@@ -3611,17 +3590,11 @@
   "friends.heading": {
     "message": "Arkadaşlar"
   },
-  "friends.heading.active": {
-    "message": "Çevrimiçi"
-  },
   "friends.heading.offline": {
     "message": "Çevrimdışı"
   },
   "friends.heading.online": {
     "message": "Çevrim içi"
-  },
-  "friends.heading.pending": {
-    "message": "Bekleniyor"
   },
   "friends.no-friends-match": {
     "message": "''{query}'' ile eşleşen arkadaş yok"

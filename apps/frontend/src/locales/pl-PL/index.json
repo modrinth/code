@@ -1971,7 +1971,7 @@
     "message": "Akcje wybranych projektów"
   },
   "dashboard.projects.selection-bar.selected-count": {
-    "message": "{count, plural, one {# wybany projekt} few {# wybrane projekty} other {# wybranych projektów}}"
+    "message": "{count, plural, one {# wybrany projekt} few {# wybrane projekty} other {# wybranych projektów}}"
   },
   "dashboard.projects.table.id": {
     "message": "ID"
@@ -2023,6 +2023,9 @@
   },
   "dashboard.revenue.stats.withdrawn": {
     "message": "Wypłacone"
+  },
+  "dashboard.revenue.title": {
+    "message": "Przychód"
   },
   "dashboard.revenue.tos": {
     "message": "Udostępniając projekty na Modrinth i wypłacając pieniądze z konta, wyrażasz zgodę na <terms-link>Warunki programu wynagrodzenia</terms-link>. Dowiedz się więcej o <info-link>programie wynagrodzenia</info-link>."
@@ -2194,6 +2197,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Wypełnij formularz podatkowy"
+  },
+  "discover.filters.show-results": {
+    "message": "Pokaż {count, plural, one {# wynik} few {# wyniki} other {# wyników}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Pokaż wyniki"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Ten rodzaj zawartości nie może być zainstalowany na serwerze z widoku odkrywania."
@@ -3248,11 +3257,17 @@
   "moderation.settings.search": {
     "message": "Szukaj ustawień..."
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Przegląd techniczny"
+  },
   "moderation.settings.theme-border": {
     "message": "Kolor pomarańczowy motywu (25% przezroczystości)"
   },
   "moderation.settings.theme-default": {
     "message": "Kolor pomarańczowy motywu"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Kolor fioletowy motywu"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} na stronę"

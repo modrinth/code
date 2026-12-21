@@ -116,11 +116,11 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Ennek a hivatkozásnak a szűrői eltérnek a mentett speciális kizárásaitól"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "A speciális kizárások a munkamenetek között is megmaradnak. A szűrőket tartalmazó megosztott hivatkozások megnyitása felülírja őket."
-  },
   "browse.filter-results": {
     "defaultMessage": "Eredmények szűrése..."
+  },
+  "browse.filters.more": {
+    "defaultMessage": "Továbbiak"
   },
   "browse.no-results": {
     "defaultMessage": "A keresésre nem találtunk találatot!"
@@ -151,6 +151,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "A kiválasztott projektek nincsenek telepítve"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Nézet:"
   },
   "button.accept": {
     "defaultMessage": "Elfogadás"
@@ -2707,9 +2710,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Játékverzió"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Már telepített tartalom elrejtése"
   },
   "label.hide-selected-content": {
     "defaultMessage": "A kijelölt tartalom elrejtése"
@@ -7177,6 +7177,9 @@
   },
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "Összes elvetése"
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "Tudj meg többet"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "Ne mutasd ezt a figyelmeztetést mégegyszer"

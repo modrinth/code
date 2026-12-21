@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "이 링크의 필터는 기존에 저장한 고급 제외와 다릅니다"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "고급 제외는 세션 간에 저장됩니다. 필터가 적용된 공유 링크를 열면 기존의 설정이 재정의됩니다."
-  },
   "browse.filter-results": {
     "defaultMessage": "검색 결과..."
   },
@@ -151,6 +148,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "선택된 프로젝트가 아직 설치되지 않았습니다"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "보기:"
   },
   "button.accept": {
     "defaultMessage": "수락"
@@ -640,9 +640,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count}개 업데이트됨"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "콘텐츠가 활성화된 곳을 선택하세요. 동작 전환을 사용하여 전체적으로 활성화 또는 비활성화할 수 있습니다."
   },
   "content.enabled-for.label": {
     "defaultMessage": "활성 대상:"
@@ -3031,9 +3028,6 @@
   },
   "label.game-version": {
     "defaultMessage": "게임 버전"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "이미 설치한 콘텐츠 숨기기"
   },
   "label.hide-selected-content": {
     "defaultMessage": "선택된 콘텐츠 숨기기"
@@ -8568,3 +8562,4 @@
     "defaultMessage": "유형"
   }
 }
+

@@ -257,6 +257,9 @@
   "app.browse.back-to-instance": {
     "message": "回到實例"
   },
+  "app.browse.breadcrumb.hosting": {
+    "message": "Hosting"
+  },
   "app.browse.discover-project-type": {
     "message": "探索{projectType}"
   },
@@ -374,6 +377,12 @@
   "app.download-manager.no-tasks": {
     "message": "沒有工作"
   },
+  "app.download-manager.open-in-folder-label": {
+    "message": "在資料夾中開啟：{title}"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "開啟實例：{title}"
+  },
   "app.download-manager.pause": {
     "message": "暫停安裝"
   },
@@ -460,6 +469,9 @@
   },
   "app.features-settings.show-jump-in.title": {
     "message": "顯示「繼續遊玩」區塊"
+  },
+  "app.features-settings.show-quickplay-tab.title": {
+    "message": "在實例中顯示「快速遊玩」頁籤"
   },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "在實例中顯示「螢幕擷取畫面」頁籤"
@@ -750,7 +762,7 @@
     "message": "已新增「{name}」"
   },
   "app.instance.mods.projects-were-added": {
-    "message": "已新增 {count} 個專案"
+    "message": "{count, plural, other {已新增 # 個專案}}"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "已成功上傳"
@@ -902,6 +914,9 @@
   "app.instance.tab.logs": {
     "message": "紀錄"
   },
+  "app.instance.tab.quickplay": {
+    "message": "快速遊玩"
+  },
   "app.instance.tab.screenshots": {
     "message": "螢幕擷取畫面"
   },
@@ -938,11 +953,17 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "原版"
   },
+  "app.instance.worlds.no-servers-description": {
+    "message": "使用伺服器位址新增伺服器，或瀏覽伺服器即可開始。"
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "未新增任何伺服器"
+  },
   "app.instance.worlds.no-worlds-description": {
-    "message": "新增伺服器或瀏覽以開始使用"
+    "message": "你在這個實例中建立的單人遊戲世界將顯示在這裡。"
   },
   "app.instance.worlds.no-worlds-heading": {
-    "message": "未新增任何伺服器或世界"
+    "message": "目前還沒有世界"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "移除伺服器"
@@ -968,8 +989,23 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "即將移除「{name}」"
   },
+  "app.instance.worlds.search-servers-label": {
+    "message": "搜尋伺服器"
+  },
+  "app.instance.worlds.search-servers-placeholder": {
+    "message": "搜尋 {count, number} 個伺服器..."
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "搜尋世界"
+  },
   "app.instance.worlds.search-worlds-placeholder": {
-    "message": "搜尋 {count} 個世界..."
+    "message": "搜尋 {count, number} 個世界..."
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "世界"
+  },
+  "app.instance.worlds.tabs-label": {
+    "message": "快速遊玩類型"
   },
   "app.java-detection.cancel": {
     "message": "取消"
@@ -1039,6 +1075,27 @@
   },
   "app.library.actions.label": {
     "message": "遊戲庫動作"
+  },
+  "app.library.drag.already-in-group": {
+    "message": "已在此群組中"
+  },
+  "app.library.drag.duplicate-into-group": {
+    "message": "{count, plural, =1 {複製到群組} other {將 # 個實例複製到群組}}"
+  },
+  "app.library.drag.duplicate-to-group": {
+    "message": "複製到群組"
+  },
+  "app.library.empty.available.description": {
+    "message": "任何未安裝於此裝置上的共用執行個體，都會顯示在此處。"
+  },
+  "app.library.empty.available.heading": {
+    "message": "沒有可用的共用實例"
+  },
+  "app.library.empty.description": {
+    "message": "建立實例即可開始遊玩。"
+  },
+  "app.library.empty.heading": {
+    "message": "目前還沒有實例"
   },
   "app.library.filter.game-version": {
     "message": "遊戲版本"
@@ -1115,6 +1172,9 @@
   "app.library.group.instance.add": {
     "message": "加入"
   },
+  "app.library.group.instance.add-with-name": {
+    "message": "新增 {name}"
+  },
   "app.library.group.instance.added": {
     "message": "已加入"
   },
@@ -1132,6 +1192,9 @@
   },
   "app.library.group.instances-modal.title": {
     "message": "將實例加入「{groupName}」"
+  },
+  "app.library.group.instances-modal.title-ungrouped": {
+    "message": "將實例加入「未分組」"
   },
   "app.library.group.name": {
     "message": "群組名稱"
@@ -1235,6 +1298,9 @@
   "app.library.instance.open-with-name": {
     "message": "開啟「{name}」"
   },
+  "app.library.instance.pending-install": {
+    "message": "等待安裝"
+  },
   "app.library.instance.play": {
     "message": "遊玩"
   },
@@ -1267,6 +1333,12 @@
   },
   "app.library.leave-shared-instance.modal.header": {
     "message": "{count, plural, one {離開共用實例} other {離開 # 個共用實例}}"
+  },
+  "app.library.search.instances-placeholder": {
+    "message": "搜尋 {count, plural, other {# 個實例}}..."
+  },
+  "app.library.search.label": {
+    "message": "搜尋實例"
   },
   "app.library.search.no-results.title": {
     "message": "沒有實例符合你的搜尋字詞。"
@@ -1301,6 +1373,12 @@
   "app.library.sort.name": {
     "message": "名稱"
   },
+  "app.library.tabs.cloud": {
+    "message": "雲端"
+  },
+  "app.library.tabs.label": {
+    "message": "遊戲庫分類"
+  },
   "app.library.title": {
     "message": "遊戲庫"
   },
@@ -1311,7 +1389,7 @@
     "message": "取消發布並離開共用實例"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "取消發布並離開 {count} 個共用實例"
+    "message": "{count, plural, one {取消發布並保留 # 個共用執行個體} other {取消發布並保留 # 個共用執行個體}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, =1 {這將從 Modrinth 的伺服器中刪除這個共用實例。在 Modrinth App 中使用這個實例的使用者將不再收到更新，實例也會從你的遊戲庫中移除。} other {這將從 Modrinth 的伺服器中刪除這些共用實例。在 Modrinth App 中使用這些實例的使用者將不再收到更新，實例也會從你的遊戲庫中移除。}}"
@@ -1343,6 +1421,9 @@
   "app.modal.install-to-play.header": {
     "message": "安裝以遊玩"
   },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "接下來進行安裝與評測"
+  },
   "app.modal.install-to-play.install-anyway": {
     "message": "仍要安裝"
   },
@@ -1363,6 +1444,9 @@
   },
   "app.modal.install-to-play.owner-install-note": {
     "message": "這會下載你已推送的最新版本。若你在其他安裝環境中有變更但尚未推送，這些變更將不會包含在內。"
+  },
+  "app.modal.install-to-play.queue-header": {
+    "message": "安裝以遊玩（{current} / {total}）"
   },
   "app.modal.install-to-play.report-description": {
     "message": "用這個表單檢舉可能違反我們的《<rules-link>內容規範</rules-link>》或《<terms-link>使用條款</terms-link>》的實例。"
@@ -1402,6 +1486,9 @@
   },
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "這個共用實例包含未在 Modrinth 上發布的檔案。強烈建議你僅安裝來自信任來源的檔案。"
+  },
+  "app.modal.install-to-play.skip-button": {
+    "message": "略過"
   },
   "app.modal.install-to-play.unavailable-description": {
     "message": "這個伺服器所使用的模組包版本目前無法下載。該模組包可能已下架或正在審查中。請稍後再試，或聯絡伺服器擁有者。"
@@ -1652,6 +1739,12 @@
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
   },
+  "app.screenshots.search.label": {
+    "message": "搜尋擷圖"
+  },
+  "app.screenshots.search.placeholder": {
+    "message": "搜尋 {count, plural, other {# 張擷圖}}..."
+  },
   "app.screenshots.select": {
     "message": "選取 {name}"
   },
@@ -1681,6 +1774,9 @@
   },
   "app.screenshots.show-in-folder": {
     "message": "開啟資料夾"
+  },
+  "app.screenshots.sort.date": {
+    "message": "擷取日期"
   },
   "app.screenshots.sort.name": {
     "message": "名稱"
@@ -3183,7 +3279,7 @@
     "message": "請先選擇同步來源再編輯這項設定。"
   },
   "app.settings.synced-options.game-settings": {
-    "message": "同步遊戲選項"
+    "message": "同步遊戲設定"
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "編輯遊戲設定"
@@ -3198,7 +3294,7 @@
     "message": "當 Modrinth 在你的實例中找到模組新增的設定後，便會顯示在這裡。"
   },
   "app.settings.synced-options.game-settings.description": {
-    "message": "在所有實例中使用相同的遊戲選項。"
+    "message": "在所有實例中使用相同的遊戲設定。"
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "全部取消同步"
@@ -3428,6 +3524,9 @@
   "app.skins.demo.title": {
     "message": "正在用試用帳號編輯"
   },
+  "app.skins.drop-to-add": {
+    "message": "拖曳外觀檔案即可新增"
+  },
   "app.skins.dropped-file-error.text": {
     "message": "無法讀取拖曳的檔案。"
   },
@@ -3508,6 +3607,9 @@
   },
   "app.skins.reorder-error.title": {
     "message": "重新排序外觀失敗"
+  },
+  "app.skins.search-placeholder": {
+    "message": "搜尋外觀"
   },
   "app.skins.section.builders-and-biomes": {
     "message": "建造者＆生態域"
@@ -3779,6 +3881,30 @@
   "friends.action.add-friend": {
     "message": "新增好友"
   },
+  "friends.add-friend.description": {
+    "message": "查看朋友何時上線，以及他們正在玩什麼。"
+  },
+  "friends.add-friend.heading": {
+    "message": "與朋友保持聯繫"
+  },
+  "friends.add-friend.helper": {
+    "message": "搜尋對方的 Modrinth 使用者名稱，可能與 Minecraft 使用者名稱不同。"
+  },
+  "friends.add-friend.inline.no-results": {
+    "message": "沒有找到使用者"
+  },
+  "friends.add-friend.inline.placeholder": {
+    "message": "Modrinth 使用者名稱"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "移除 {username}"
+  },
+  "friends.add-friend.inline.send": {
+    "message": "傳送好友{count, plural, other {邀請}}"
+  },
+  "friends.add-friend.inline.send-short": {
+    "message": "傳送"
+  },
   "friends.add-friend.title": {
     "message": "新增好友"
   },
@@ -3791,11 +3917,29 @@
   "friends.friend.cancel-request": {
     "message": "取消請求"
   },
+  "friends.friend.ignore-request": {
+    "message": "忽略"
+  },
   "friends.friend.remove-friend": {
     "message": "移除好友"
   },
+  "friends.friend.request-received": {
+    "message": "想要成為好友"
+  },
   "friends.friend.request-sent": {
     "message": "已送出好友邀請"
+  },
+  "friends.friend.status.last-online": {
+    "message": "最後上線時： {time}"
+  },
+  "friends.friend.status.offline": {
+    "message": "離線"
+  },
+  "friends.friend.status.online": {
+    "message": "線上"
+  },
+  "friends.friend.status.playing": {
+    "message": "正在遊玩「{instance}」"
   },
   "friends.friend.view-profile": {
     "message": "查看個人檔案"
@@ -3804,7 +3948,7 @@
     "message": "好友"
   },
   "friends.heading.active": {
-    "message": "活躍中"
+    "message": "正在遊玩"
   },
   "friends.heading.offline": {
     "message": "離線"
@@ -3813,10 +3957,22 @@
     "message": "線上"
   },
   "friends.heading.pending": {
-    "message": "待處理"
+    "message": "已送出"
+  },
+  "friends.heading.requests": {
+    "message": "邀請"
   },
   "friends.no-friends-match": {
     "message": "找不到相符「{query}」的好友"
+  },
+  "friends.profile-card.friends-since": {
+    "message": "成為好友日期：{date}"
+  },
+  "friends.profile-card.joined": {
+    "message": "加入 Modrinth 日期：{date}"
+  },
+  "friends.profile-card.label": {
+    "message": "{username} 的個人檔案"
   },
   "friends.search-friends-placeholder": {
     "message": "搜尋好友..."
@@ -3989,6 +4145,18 @@
   "instance.files.save-as": {
     "message": "另存新檔..."
   },
+  "instance.header-badge.locked": {
+    "message": "已鎖定"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "已鎖定實例的資訊"
+  },
+  "instance.header-badge.shared": {
+    "message": "已共用"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "共用實例資訊"
+  },
   "instance.last-played": {
     "message": "最後遊玩時間："
   },
@@ -3997,6 +4165,12 @@
   },
   "instance.locked.play-tooltip": {
     "message": "這個實例已被鎖定"
+  },
+  "instance.metadata.loader-tooltip": {
+    "message": "模組載入器與 Minecraft 版本"
+  },
+  "instance.metadata.playtime-tooltip": {
+    "message": "總遊玩時數"
   },
   "instance.playtime.never-played": {
     "message": "從未遊玩"
@@ -4045,6 +4219,9 @@
   },
   "instance.settings.tabs.behavior.files": {
     "message": "顯示「檔案」頁籤"
+  },
+  "instance.settings.tabs.behavior.quickplay": {
+    "message": "顯示「快速遊玩」頁籤"
   },
   "instance.settings.tabs.behavior.screenshots": {
     "message": "顯示「螢幕擷取畫面」頁籤"
@@ -4259,11 +4436,116 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "使用同步的版本"
   },
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "指令紀錄"
+  },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "已儲存的創造模式快捷欄"
+  },
+  "instance.settings.tabs.synced-options.list.data-packs": {
+    "message": "資料包"
+  },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "遊戲設定"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "多人遊戲伺服器"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "資源包"
+  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "應用程式設定中已停用多人遊戲伺服器的同步功能。"
   },
+  "instance.settings.tabs.synced-options.resync.button": {
+    "message": "重新同步"
+  },
+  "instance.settings.tabs.synced-options.resync.title": {
+    "message": "要重新同步這個實例嗎？"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-body": {
+    "message": "將恢復使用同步的 {list}，自停止同步以來在這裡所做的所有變更都將被覆寫。"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "這個實例的同步資料將會被取代"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "同步指令紀錄"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "在這個實例中使用同步的指令紀錄。"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "同步已儲存的創造模式快捷欄"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "在這個實例中使用同步的創造模式快捷欄。"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs": {
+    "message": "同步資料包"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs.description": {
+    "message": "在這個實例中使用同步的資料包。"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings": {
+    "message": "同步遊戲設定"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings.description": {
+    "message": "在這個實例中使用同步的 options.txt。"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers": {
+    "message": "同步多人遊戲伺服器"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers.description": {
+    "message": "在這個實例中使用同步的伺服器清單。"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs": {
+    "message": "同步資源包"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs.description": {
+    "message": "在這個實例中使用同步的資源包。"
+  },
+  "instance.settings.tabs.synced-options.syncing-off-in-app": {
+    "message": "應用程式設定中已關閉同步功能。"
+  },
   "instance.settings.tabs.syncing": {
     "message": "同步"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.copy": {
+    "message": "複製內容清單"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.description": {
+    "message": "複製一個列出實例中安裝的所有內容的連結，可在尋求協助時使用。"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.file-names": {
+    "message": "檔案名稱"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.link-copied.title": {
+    "message": "內容清單連結已複製"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.markdown-links": {
+    "message": "Markdown 連結"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.more-options": {
+    "message": "更多清單格式"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-links": {
+    "message": "專案連結"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-names": {
+    "message": "專案名稱"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
+    "message": "無法建立鏈接，因此列表被複製為文字。"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
+    "message": "內容清單已複製"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.title": {
+    "message": "內容清單"
+  },
+  "instance.settings.tabs.troubleshooting.debug-info.description": {
+    "message": "將此執行個體的記錄檔與診斷資料匯出為 ZIP 檔案，以便分享。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "全螢幕"
@@ -4372,6 +4654,12 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "你要在其他已同步的實例中保留這個伺服器，還是一併將它移除？"
+  },
+  "instance.worlds.desync-server.keep-elsewhere": {
+    "message": "在其他實例中保留"
+  },
+  "instance.worlds.desync-server.remove-elsewhere": {
+    "message": "從其他實例中移除"
   },
   "instance.worlds.desync-server.title": {
     "message": "取消同步伺服器"
@@ -4513,6 +4801,15 @@
   },
   "onboarding-checklist.title": {
     "message": "開始使用"
+  },
+  "project.creators.card.organization": {
+    "message": "組織"
+  },
+  "project.creators.card.organization-label": {
+    "message": "{name} 組織"
+  },
+  "project.creators.card.view-organization": {
+    "message": "查看組織"
   },
   "project.server.status.offline": {
     "message": "離線"

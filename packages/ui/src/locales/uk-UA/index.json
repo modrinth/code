@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Фільтри цього посилання відрізняються від ваших збережених розширених виключень"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Розширені виключення зберігаються між сесіями. Відкриття спільного посилання з фільтрами перезапише їх."
-  },
   "browse.filter-results": {
     "defaultMessage": "Результати фільтра…"
   },
@@ -151,6 +148,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Вибрані проєкти ще не встановлено"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Показувати:"
   },
   "button.accept": {
     "defaultMessage": "Прийняти"
@@ -640,9 +640,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} оновлено"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "Виберіть, де ввімкнути цей уміст. Використайте перемикач у колонці дій, щоб повністю ввімкнути або вимкнути його."
   },
   "content.enabled-for.label": {
     "defaultMessage": "Увімкнено для"
@@ -2441,6 +2438,15 @@
   "installation-settings.verifying": {
     "defaultMessage": "Перевірка…"
   },
+  "instance-icon-picker.customize": {
+    "defaultMessage": "Змінити"
+  },
+  "instance-icon-picker.randomize": {
+    "defaultMessage": "Випадковий"
+  },
+  "instance-icon-picker.upload": {
+    "defaultMessage": "Завантажити"
+  },
   "instance.confirm-reinstall.admonition-body": {
     "defaultMessage": "Перевстановлення скине ввесь доданий або модифікований уміст до наданого збіркою, прибираючи будь-які додатково встановлені вами моди чи вміст."
   },
@@ -3031,9 +3037,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Версія гри"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Приховати вже встановлений уміст"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Приховати вибраний уміст"
@@ -8568,3 +8571,4 @@
     "defaultMessage": "Тип"
   }
 }
+

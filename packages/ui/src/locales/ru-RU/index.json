@@ -117,16 +117,76 @@
     "defaultMessage": "Фильтры ссылки не содержат ваши настройки исключений"
   },
   "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Особые исключения остаются между сеансами. Чужая ссылка с фильтрами перезапишет их."
+    "defaultMessage": "Сохранено между сеансами"
+  },
+  "browse.change-display-mode": {
+    "defaultMessage": "Изменить режим отображения"
   },
   "browse.filter-results": {
     "defaultMessage": "Фильтры..."
+  },
+  "browse.filters.advanced": {
+    "defaultMessage": "Расширенные"
+  },
+  "browse.filters.exclude": {
+    "defaultMessage": "Исключать {option}"
+  },
+  "browse.filters.hide-options": {
+    "defaultMessage": "Скрыть «{option}»"
+  },
+  "browse.filters.locked-by": {
+    "defaultMessage": "Заблокировано для совпадения с «{name}»"
+  },
+  "browse.filters.may-not-run": {
+    "defaultMessage": "Результаты могут не работать в {name}"
+  },
+  "browse.filters.more": {
+    "defaultMessage": "Ещё"
+  },
+  "browse.filters.remove": {
+    "defaultMessage": "Удалить {option}"
+  },
+  "browse.filters.show-options": {
+    "defaultMessage": "Показать «{option}»"
+  },
+  "browse.filters.unlock": {
+    "defaultMessage": "Разблокировать"
+  },
+  "browse.install.back-to-server": {
+    "defaultMessage": "Вернуться к серверу"
+  },
+  "browse.install.back-to-setup": {
+    "defaultMessage": "Вернуться к установке"
+  },
+  "browse.install.cancel-reset": {
+    "defaultMessage": "Отменить сброс"
+  },
+  "browse.install.choose-version": {
+    "defaultMessage": "Выбор версии"
+  },
+  "browse.install.error.no-server-world": {
+    "defaultMessage": "Отсутствует мир сервера для установки."
+  },
+  "browse.install.error.setup-modal-unavailable": {
+    "defaultMessage": "Настройка сервера недоступна."
+  },
+  "browse.install.heading.reset-modpack": {
+    "defaultMessage": "Выбор контента после переустановки"
   },
   "browse.no-results": {
     "defaultMessage": "Ничего не найдено по вашему запросу."
   },
   "browse.offline": {
     "defaultMessage": "Вы не в сети. Подключитесь к интернету, чтобы искать на Modrinth."
+  },
+  "browse.project-types": {
+    "defaultMessage": "Типы проекта"
+  },
+  "browse.results-per-page": {
+    "defaultMessage": "Результатов на странице"
+  },
+  "browse.results-per-page.current": {
+    "defaultMessage": "Результатов на странице: {count}"
   },
   "browse.search.placeholder": {
     "defaultMessage": "Искать {projectType}..."
@@ -152,11 +212,23 @@
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Проекты не установлены"
   },
+  "browse.sort.current": {
+    "defaultMessage": "Сортировка: {mode}"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Вид:"
+  },
   "button.accept": {
     "defaultMessage": "Принять"
   },
+  "button.add": {
+    "defaultMessage": "Добавить"
+  },
   "button.add-another": {
     "defaultMessage": "Добавить ещё"
+  },
+  "button.add-filter": {
+    "defaultMessage": "Добавить фильтр"
   },
   "button.add-server-to-instance": {
     "defaultMessage": "Добавить сервер в сборку"
@@ -174,6 +246,9 @@
     "defaultMessage": "Сменить версию"
   },
   "button.clear": {
+    "defaultMessage": "Очистить"
+  },
+  "button.clear-all": {
     "defaultMessage": "Очистить"
   },
   "button.close": {
@@ -251,6 +326,9 @@
   "button.move": {
     "defaultMessage": "Переместить"
   },
+  "button.new-instance": {
+    "defaultMessage": "Новая сборка"
+  },
   "button.next": {
     "defaultMessage": "Далее"
   },
@@ -317,6 +395,12 @@
   "button.show-file": {
     "defaultMessage": "Показать файл"
   },
+  "button.show-less": {
+    "defaultMessage": "Свернуть"
+  },
+  "button.show-more-count": {
+    "defaultMessage": "Ещё {count}"
+  },
   "button.sign-in": {
     "defaultMessage": "Войти"
   },
@@ -328,6 +412,9 @@
   },
   "button.stop": {
     "defaultMessage": "Остановить"
+  },
+  "button.switch-account": {
+    "defaultMessage": "Сменить аккаунт"
   },
   "button.switch-to-version": {
     "defaultMessage": "Сменить на версию"
@@ -343,6 +430,9 @@
   },
   "button.update": {
     "defaultMessage": "Обновить"
+  },
+  "button.upload-files": {
+    "defaultMessage": "Добавить файлы"
   },
   "button.upload-image": {
     "defaultMessage": "Загрузить изображение"
@@ -407,6 +497,9 @@
   "content.card.frozen": {
     "defaultMessage": "Этот проект заблокирован на его текущей версии до разморозки."
   },
+  "content.card.installing-progress": {
+    "defaultMessage": "Установка... ({progress, number}%)"
+  },
   "content.card.override-file": {
     "defaultMessage": "Файл переопределения"
   },
@@ -445,6 +538,9 @@
   },
   "content.confirm-deletion.header": {
     "defaultMessage": "Удалить {itemType}"
+  },
+  "content.confirm-disable.header-by-type": {
+    "defaultMessage": "Отключение {itemType, select, mod {{count, plural, =1 {мода} other {модов}}} plugin {{count, plural, =1 {плагина} other {плагинов}}} resourcepack {{count, plural, =1 {набора ресурсов} other {наборов ресурсов}}} datapack {{count, plural, =1 {набора данных} other {наборов даннных}}} shader {{count, plural, =1 {шейдера} other {шейдеров}}} other {{count, plural, =1 {проекта} other {проектов}}}}"
   },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "Этот контент может быть несовместим"
@@ -618,7 +714,7 @@
     "defaultMessage": "Неизвестно"
   },
   "content.enabled-for.description": {
-    "defaultMessage": "Выберите, где контент включён. Переключайте его через «Действия»."
+    "defaultMessage": "Выберите, будет ли контент установлен на сервер или включён в сборку."
   },
   "content.enabled-for.label": {
     "defaultMessage": "Включено для"
@@ -652,6 +748,12 @@
   },
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Установите этот контент на сервер."
+  },
+  "content.groups.delete-description": {
+    "defaultMessage": "Контент в «{name}» будет разгруппирован. Ничего не будет удалено из сборки."
+  },
+  "content.groups.rename": {
+    "defaultMessage": "Переименовать группу"
   },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Создание резервной копии..."
@@ -722,11 +824,17 @@
   "content.managed-card.view-content": {
     "defaultMessage": "Посмотреть контент"
   },
+  "content.metadata-filter.category": {
+    "defaultMessage": "Категория"
+  },
   "content.metadata-filter.environment": {
     "defaultMessage": "Среда"
   },
   "content.metadata-filter.open-source": {
     "defaultMessage": "Открытый код"
+  },
+  "content.metadata-filter.quick.updates": {
+    "defaultMessage": "Обновления"
   },
   "content.metadata-filter.shared-content": {
     "defaultMessage": "Совместный контент"
@@ -764,11 +872,20 @@
   "content.metadata-filter.warnings": {
     "defaultMessage": "Предупреждения"
   },
+  "content.page-layout.add-content": {
+    "defaultMessage": "Добавить проекты"
+  },
   "content.page-layout.additional-content": {
     "defaultMessage": "Дополнительный контент"
   },
   "content.page-layout.busy-description": {
     "defaultMessage": "Пожалуйста, дождитесь завершения операции перед редактированием."
+  },
+  "content.page-layout.empty.browse-content": {
+    "defaultMessage": "Найти проекты"
+  },
+  "content.page-layout.empty.browse-type": {
+    "defaultMessage": "Найти {contentType, select, mod {моды} plugin {плагины} resourcepack {наборы ресурсов} datapack {наборы данных} shader {шейдеры} other {контент}}"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Нет контента"
@@ -776,17 +893,65 @@
   "content.page-layout.empty.no-extra-content-installed": {
     "defaultMessage": "Нет дополнительного контента"
   },
+  "content.page-layout.empty.no-type-installed": {
+    "defaultMessage": "Нет {contentType, select, mod {модов} plugin {плагинов} resourcepack {наборов ресурсов} datapack {наборов данных} shader {шейдеров} other {контента}}"
+  },
+  "content.page-layout.empty.projects-hint": {
+    "defaultMessage": "Загрузите или найдите контент, чтобы начать."
+  },
+  "content.page-layout.empty.type-hint": {
+    "defaultMessage": "Загрузите или найдите {contentType, select, mod {моды} plugin {плагины} resourcepack {наборы ресурсов} datapack {наборы данных} shader {шейдеры} other {контент}}, чтобы начать."
+  },
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Не удалось загрузить контент"
   },
   "content.page-layout.failed-to-load-updates": {
     "defaultMessage": "Не удалось загрузить обновления"
   },
+  "content.page-layout.group-by.custom": {
+    "defaultMessage": "Свои группы"
+  },
+  "content.page-layout.group-by.environment": {
+    "defaultMessage": "Среда"
+  },
+  "content.page-layout.groups.empty": {
+    "defaultMessage": "Перетащите сюда контент, чтобы добавить его в группу"
+  },
+  "content.page-layout.more-add-options": {
+    "defaultMessage": "Дополнительные способы добавления контента"
+  },
   "content.page-layout.no-content-found": {
     "defaultMessage": "Ничего не найдено."
   },
   "content.page-layout.please-wait": {
     "defaultMessage": "Подождите"
+  },
+  "content.page-layout.sort.direction.alphabetical-ascending": {
+    "defaultMessage": "А–Я"
+  },
+  "content.page-layout.sort.direction.alphabetical-descending": {
+    "defaultMessage": "Я–А"
+  },
+  "content.page-layout.sort.direction.date-ascending": {
+    "defaultMessage": "Сначала старые"
+  },
+  "content.page-layout.sort.direction.date-descending": {
+    "defaultMessage": "Сначала новые"
+  },
+  "content.page-layout.sort.direction.label": {
+    "defaultMessage": "Порядок сортировки"
+  },
+  "content.page-layout.sort.field.added": {
+    "defaultMessage": "Дата добавления"
+  },
+  "content.page-layout.sort.field.author": {
+    "defaultMessage": "Автор"
+  },
+  "content.page-layout.sort.field.updated": {
+    "defaultMessage": "Дата обновления"
+  },
+  "content.page-layout.type-tabs.label": {
+    "defaultMessage": "Типы контента"
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Обновить всё"
@@ -910,6 +1075,9 @@
   },
   "creation-flow.modal.custom-setup.content-loader.label": {
     "defaultMessage": "Загрузчик"
+  },
+  "creation-flow.modal.custom-setup.content-loader.locked": {
+    "defaultMessage": "{projectType} доступен только на {loader}"
   },
   "creation-flow.modal.custom-setup.game-version.placeholder": {
     "defaultMessage": "Выберите версию игры"
@@ -1156,6 +1324,18 @@
   },
   "creation-flow.title.set-up-server": {
     "defaultMessage": "Установка сервера"
+  },
+  "duration.days": {
+    "defaultMessage": "{count, plural, one {# день} few {# дня} other {# дней}}"
+  },
+  "duration.hours": {
+    "defaultMessage": "{count, plural, one {# час} few {# часа} other {# часов}}"
+  },
+  "duration.minutes": {
+    "defaultMessage": "{count, plural, one {# минута} few {# минуты} other {# минут}}"
+  },
+  "duration.seconds": {
+    "defaultMessage": "{count, plural, one {# секунда} few {# секунды} other {# секунд}}"
   },
   "empty-state.upload-versions.description": {
     "defaultMessage": "Возвращайтесь, как только вы загрузите свои версии."
@@ -1457,6 +1637,9 @@
   "file-button.file-too-large.title": {
     "defaultMessage": "Файл слишком большой"
   },
+  "files.conflict-modal.checking-conflicts": {
+    "defaultMessage": "Проверка на наличие конфликтов..."
+  },
   "files.conflict-modal.header": {
     "defaultMessage": "Итоги распаковки"
   },
@@ -1661,6 +1844,9 @@
   "files.navbar.home": {
     "defaultMessage": "Начало"
   },
+  "files.navbar.more-create-options": {
+    "defaultMessage": "Дополнительные способы добавления файлов"
+  },
   "files.navbar.new-file": {
     "defaultMessage": "Новый файл"
   },
@@ -1705,6 +1891,9 @@
   },
   "files.operations.modpack-from-url": {
     "defaultMessage": "сборки из URL"
+  },
+  "files.operations.starting-extraction": {
+    "defaultMessage": "Извлечение..."
   },
   "files.rename-modal.header": {
     "defaultMessage": "Переименование {name}"
@@ -1924,6 +2113,42 @@
   },
   "format.bytes.4": {
     "defaultMessage": "{count, number} ТиБ"
+  },
+  "group-menu.label": {
+    "defaultMessage": "Группировка:"
+  },
+  "grouping.collapse": {
+    "defaultMessage": "Свернуть группу"
+  },
+  "grouping.default-name": {
+    "defaultMessage": "Группа {number}"
+  },
+  "grouping.delete": {
+    "defaultMessage": "Удалить группу"
+  },
+  "grouping.expand": {
+    "defaultMessage": "Развернуть группу"
+  },
+  "grouping.group": {
+    "defaultMessage": "Группа"
+  },
+  "grouping.move-down": {
+    "defaultMessage": "Опустить группу"
+  },
+  "grouping.move-up": {
+    "defaultMessage": "Поднять группу"
+  },
+  "grouping.new-group": {
+    "defaultMessage": "Новая группа"
+  },
+  "grouping.none": {
+    "defaultMessage": "Без группировки"
+  },
+  "grouping.ungroup": {
+    "defaultMessage": "Разгруппировать"
+  },
+  "grouping.ungrouped": {
+    "defaultMessage": "Без группы"
   },
   "header.category.category": {
     "defaultMessage": "Категория"
@@ -2222,6 +2447,9 @@
   "image-viewer.previous": {
     "defaultMessage": "Предыдущее изображение"
   },
+  "input.search-game-version.placeholder": {
+    "defaultMessage": "Поиск версии игры..."
+  },
   "input.search-version.placeholder": {
     "defaultMessage": "Поиск версии..."
   },
@@ -2368,6 +2596,15 @@
   },
   "installation-settings.verifying": {
     "defaultMessage": "Проверка..."
+  },
+  "instance-icon-picker.customize": {
+    "defaultMessage": "Изменить"
+  },
+  "instance-icon-picker.randomize": {
+    "defaultMessage": "Случайная"
+  },
+  "instance-icon-picker.upload": {
+    "defaultMessage": "Файл"
   },
   "instance.confirm-reinstall.admonition-body": {
     "defaultMessage": "Переустановка сбросит установленное содержимое к исходному состоянию, удалив добавленные вами моды и контент."
@@ -2765,6 +3002,9 @@
   "instances.content-install.show-unavailable": {
     "defaultMessage": "Показать недоступные"
   },
+  "instances.content-install.unsupported-loader-tooltip": {
+    "defaultMessage": "Этот проект не поддерживает этот загрузчик."
+  },
   "instances.managed-content-modal.disabled": {
     "defaultMessage": "Отключено"
   },
@@ -2833,6 +3073,9 @@
   },
   "instances.updater-modal.install-anyway": {
     "defaultMessage": "Всё равно установить"
+  },
+  "instances.updater-modal.install-version": {
+    "defaultMessage": "Установить {version}"
   },
   "instances.updater-modal.loading-changelog": {
     "defaultMessage": "Загрузка списка изменений..."
@@ -2948,6 +3191,12 @@
   "label.extract-failed": {
     "defaultMessage": "Распаковка не удалась"
   },
+  "label.failed-to-load-changelog": {
+    "defaultMessage": "Не удалось загрузить изменения"
+  },
+  "label.failed-to-load-versions": {
+    "defaultMessage": "Не удалось загрузить версии"
+  },
   "label.filter-by": {
     "defaultMessage": "Фильтровать по"
   },
@@ -2981,6 +3230,9 @@
   "label.installing-content": {
     "defaultMessage": "Установка контента"
   },
+  "label.item-count": {
+    "defaultMessage": "{count, plural, one {# элемент} few {# элемента} other {# элементов}}"
+  },
   "label.loading": {
     "defaultMessage": "Загрузка..."
   },
@@ -2993,11 +3245,23 @@
   "label.move-failed": {
     "defaultMessage": "Перемещение не удалось"
   },
+  "label.name": {
+    "defaultMessage": "Название"
+  },
   "label.no": {
     "defaultMessage": "Нет"
   },
   "label.no-items": {
     "defaultMessage": "Нет элементов"
+  },
+  "label.no-results-found": {
+    "defaultMessage": "Ничего не найдено"
+  },
+  "label.no-versions-available": {
+    "defaultMessage": "Нет доступных версий"
+  },
+  "label.no-versions-found": {
+    "defaultMessage": "Версии не найдены"
   },
   "label.notifications": {
     "defaultMessage": "Уведомления"
@@ -3038,6 +3302,9 @@
   "label.public": {
     "defaultMessage": "Публичная"
   },
+  "label.refreshing": {
+    "defaultMessage": "Перезагрузка..."
+  },
   "label.rejected": {
     "defaultMessage": "Отклонена"
   },
@@ -3058,6 +3325,9 @@
   },
   "label.search": {
     "defaultMessage": "Поиск"
+  },
+  "label.searching": {
+    "defaultMessage": "Поиск..."
   },
   "label.select-all": {
     "defaultMessage": "Выбрать всё"
@@ -3115,6 +3385,9 @@
   },
   "label.version": {
     "defaultMessage": "Версия"
+  },
+  "label.version-number": {
+    "defaultMessage": "Номер версии"
   },
   "label.view": {
     "defaultMessage": "Вид"
@@ -4028,6 +4301,9 @@
   "project.about.compatibility.environments": {
     "defaultMessage": "Поддерживаемые среды"
   },
+  "project.about.compatibility.environments-title": {
+    "defaultMessage": "Среды"
+  },
   "project.about.compatibility.environments.client-and-server": {
     "defaultMessage": "Клиент и сервер"
   },
@@ -4046,8 +4322,17 @@
   "project.about.compatibility.environments.singleplayer-only": {
     "defaultMessage": "Только одиночная игра"
   },
+  "project.about.compatibility.game-versions": {
+    "defaultMessage": "Версии игры"
+  },
   "project.about.compatibility.game.minecraftJava": {
     "defaultMessage": "Minecraft: Java Edition"
+  },
+  "project.about.compatibility.loaders": {
+    "defaultMessage": "Загрузчики"
+  },
+  "project.about.compatibility.no-mod-loader": {
+    "defaultMessage": "Без загрузчика"
   },
   "project.about.compatibility.platforms": {
     "defaultMessage": "Платформы"
@@ -4763,6 +5048,15 @@
   "project.versions.platform.modloader.short": {
     "defaultMessage": "ModLoader"
   },
+  "project.versions.search-placeholder": {
+    "defaultMessage": "Поиск по {count, plural, one {# версии} other {# версиям}}..."
+  },
+  "project.versions.sort.downloads": {
+    "defaultMessage": "Скачивания"
+  },
+  "project.versions.sort.published": {
+    "defaultMessage": "Дата публикации"
+  },
   "project.versions.version.withheld": {
     "defaultMessage": "На удержании"
   },
@@ -4856,6 +5150,9 @@
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "Поиск проекта..."
   },
+  "search.filter.excluded_category": {
+    "defaultMessage": "{name} (исключено)"
+  },
   "search.filter.included_content.exclude": {
     "defaultMessage": "Исключить"
   },
@@ -4885,6 +5182,18 @@
   },
   "search.filter.locked.default.unlock": {
     "defaultMessage": "Разблокировать"
+  },
+  "search.filter.locked.server": {
+    "defaultMessage": "Управляется сервером"
+  },
+  "search.filter.locked.server-game-version.title": {
+    "defaultMessage": "Версия игры управляется сервером"
+  },
+  "search.filter.locked.server-loader.title": {
+    "defaultMessage": "Загрузчик управляется сервером"
+  },
+  "search.filter.locked.server.sync": {
+    "defaultMessage": "Использовать с сервера"
   },
   "search.filter.option.exclusion.add.tooltip": {
     "defaultMessage": "Исключить"
@@ -4940,6 +5249,9 @@
   "search.filter_type.compatible_dependency_project_ids": {
     "defaultMessage": "Зависимость"
   },
+  "search.filter_type.disclosures": {
+    "defaultMessage": "Маркировка"
+  },
   "search.filter_type.environment": {
     "defaultMessage": "Среда"
   },
@@ -4949,6 +5261,9 @@
   "search.filter_type.environment.server": {
     "defaultMessage": "Сервер"
   },
+  "search.filter_type.file_types": {
+    "defaultMessage": "Дополнительные файлы"
+  },
   "search.filter_type.game_version": {
     "defaultMessage": "Версия игры"
   },
@@ -4957,6 +5272,9 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "Включает в себя"
+  },
+  "search.filter_type.license.osi_approved": {
+    "defaultMessage": "Лицензия, одобренная OSI"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Загрузчик"
@@ -4969,6 +5287,9 @@
   },
   "search.filter_type.plugin_platform": {
     "defaultMessage": "Платформа"
+  },
+  "search.filter_type.project_details": {
+    "defaultMessage": "Сведения о проекте"
   },
   "search.filter_type.project_id": {
     "defaultMessage": "ID проекта"
@@ -6113,6 +6434,12 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Введите имя пользователя Modrinth"
   },
+  "servers.header.address-copied.text": {
+    "defaultMessage": "Адрес сервера скопирован в буфер обмена."
+  },
+  "servers.header.linked-to": {
+    "defaultMessage": "Привязано к {project}"
+  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "Применение изменений..."
   },
@@ -6359,6 +6686,12 @@
   "servers.manage.confirm-leave.upload-in-progress": {
     "defaultMessage": "Выполняется добавление"
   },
+  "servers.manage.connection.error": {
+    "defaultMessage": "Произошла ошибка..."
+  },
+  "servers.manage.connection.reconnecting": {
+    "defaultMessage": "Подождите, идёт переподключение к серверу."
+  },
   "servers.manage.contact-support-button": {
     "defaultMessage": "Связаться с поддержкой Modrinth"
   },
@@ -6385,6 +6718,15 @@
   },
   "servers.manage.handle-error.title": {
     "defaultMessage": "Произошла ошибка"
+  },
+  "servers.manage.header.configuring": {
+    "defaultMessage": "Настройка сервера..."
+  },
+  "servers.manage.header.more-options": {
+    "defaultMessage": "Другие настройки сервера"
+  },
+  "servers.manage.header.server-settings": {
+    "defaultMessage": "Настройки сервера"
   },
   "servers.manage.lock-server": {
     "defaultMessage": "Заблокировать сервер"
@@ -6443,6 +6785,9 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
+  "servers.manage.shared-servers-title": {
+    "defaultMessage": "Совместные серверы"
+  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "Перейти в админ-панель оплаты"
   },
@@ -6463,6 +6808,9 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "Сервер разблокирован"
+  },
+  "servers.manage.your-servers-title": {
+    "defaultMessage": "Личные серверы"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {день} few {дня} other {дней}} <hours-count>{hours}</hours-count> {hours, plural, one {час} few {часа} other {часов}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {минута} few {минуты} other {минут}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {секунда} few {секунды} other {секунд}} осталось..."
@@ -7364,6 +7712,12 @@
   "settings.sessions.title": {
     "defaultMessage": "Сеансы"
   },
+  "settings.social.activity-status.description": {
+    "defaultMessage": "Настройте, кто может видеть, когда вы онлайн и во что играете."
+  },
+  "settings.social.activity-status.title": {
+    "defaultMessage": "Статус активности"
+  },
   "settings.social.blocked-users.column.actions": {
     "defaultMessage": "Действия"
   },
@@ -7570,6 +7924,15 @@
   },
   "skins.select-named": {
     "defaultMessage": "Выбрать {name}"
+  },
+  "sort-menu.current-mode": {
+    "defaultMessage": "Сортировка: {field}, {direction}"
+  },
+  "sort-menu.direction.numeric-ascending": {
+    "defaultMessage": "По возрастанию"
+  },
+  "sort-menu.direction.numeric-descending": {
+    "defaultMessage": "По убыванию"
   },
   "tag.category.128x": {
     "defaultMessage": "128x"

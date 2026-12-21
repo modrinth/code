@@ -749,9 +749,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" 추가됨"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "프로젝트 {count}개 추가됨"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "업로드 성공"
   },
@@ -938,12 +935,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "바닐라"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "서버를 추가하거나 탐색하여 시작"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "추가된 서버 또는 세계 없음"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "서버 제거"
   },
@@ -967,9 +958,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "{name} 제거 중"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "세계 {count}개 검색..."
   },
   "app.java-detection.cancel": {
     "message": "취소"
@@ -1309,9 +1297,6 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "게시 취소 및 공유 인스턴스 떠나기"
-  },
-  "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "게시 취소 및 {count}개의 공유 인스턴스 떠나기"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {이 작업을 수행하면 Modrinth 서버에서 공유 인스턴스가 삭제됩니다. Modrinth App에서 이를 사용 중인 사용자들은 더 이상 업데이트를 받지 못하게 되며, 해당 인스턴스는 라이브러리에서 삭제됩니다.} other {이 작업을 수행하면 Modrinth 서버에서 공유 인스턴스가 삭제됩니다. Modrinth App에서 이를 사용 중인 사용자들은 더 이상 업데이트를 받지 못하게 되며, 해당 인스턴스는 라이브러리에서 삭제됩니다.}}"
@@ -3182,9 +3167,6 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "이 설정을 편집하기 전에 먼저 동기화 원본을 선택하세요."
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "게임 옵션 동기화"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "게임 설정 편집"
   },
@@ -3196,9 +3178,6 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Modrinth가 인스턴스 중에 모드가 추가한 설정을 발견하면 여기에 나타납니다."
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "인스턴스 간에 동일한 게임 옵션을 사용합니다."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "모두 동기화 해제"
@@ -3779,9 +3758,6 @@
   "friends.action.add-friend": {
     "message": "친구 추가"
   },
-  "friends.add-friend.title": {
-    "message": "친구 추가 중"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>친구 추가</link>를 통해 친구들이 무엇을 하는지 확인해 보세요!"
   },
@@ -3803,17 +3779,11 @@
   "friends.heading": {
     "message": "친구"
   },
-  "friends.heading.active": {
-    "message": "활동 중"
-  },
   "friends.heading.offline": {
     "message": "오프라인"
   },
   "friends.heading.online": {
     "message": "온라인"
-  },
-  "friends.heading.pending": {
-    "message": "대기 중"
   },
   "friends.no-friends-match": {
     "message": "\"{query}\"과(와) 일치하는 친구 없음"
@@ -4240,9 +4210,6 @@
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "앱 설정에서 게임 설정 동기화가 꺼져 있습니다."
-  },
-  "instance.settings.tabs.synced-options.heading": {
-    "message": "동기화된 설정"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "교체되는 버전은 변경 전에 백업됩니다."

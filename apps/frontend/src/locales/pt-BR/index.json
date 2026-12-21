@@ -2204,6 +2204,12 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Por favor, complete seu formulário fiscal"
   },
+  "discover.filters.show-results": {
+    "message": "Ver {count, plural, one {# resultado} other {# resultados}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Mostrar resultados"
+  },
   "discover.install.error.unsupported-content-type": {
     "message": "Este tipo de conteúdo não pode ser instalado em um servidor pelo descobrir."
   },
@@ -3257,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Buscar configurações…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Revisão técnica"
+  },
   "moderation.settings.theme-border": {
     "message": "Tema laranja (25% de opacidade)"
   },
   "moderation.settings.theme-default": {
     "message": "Tema laranja"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Tema roxo"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} por lote"

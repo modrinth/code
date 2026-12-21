@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "此链接的过滤器不同于您保存的高级排除项"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "高级排除在会话之间保存，打开与过滤器的共享链接将覆盖它们。"
-  },
   "browse.filter-results": {
     "defaultMessage": "筛选结果……"
   },
@@ -151,6 +148,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "选定的项目尚未安装"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "显示数量："
   },
   "button.accept": {
     "defaultMessage": "接受"
@@ -640,9 +640,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "更新了 {count} 项"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "选择在何处启用此内容。使用“操作”开关可将其彻底启用或禁用。"
   },
   "content.enabled-for.label": {
     "defaultMessage": "启用对象"
@@ -3031,9 +3028,6 @@
   },
   "label.game-version": {
     "defaultMessage": "游戏版本"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "隐藏已安装的内容"
   },
   "label.hide-selected-content": {
     "defaultMessage": "隐藏所选内容"
@@ -8568,3 +8562,4 @@
     "defaultMessage": "类型"
   }
 }
+

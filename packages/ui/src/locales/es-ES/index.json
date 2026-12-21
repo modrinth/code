@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Los filtros de este link difieren de sus exclusiones avanzadas guardadas"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Las exclusiones avanzadas son guardadas a través de sesiones. Abrir un link compartido con los filtros los anulará."
-  },
   "browse.filter-results": {
     "defaultMessage": "Filtrar resultados..."
   },
@@ -151,6 +148,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Seleccionaste proyectos no instalados aún"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Ver:"
   },
   "button.accept": {
     "defaultMessage": "Aceptar"
@@ -640,9 +640,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} actualizado/s"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "Elige dónde se muestra este contenido. Usa el botón de alternancia de Acciones para activarlo o desactivarlo por completo."
   },
   "content.enabled-for.label": {
     "defaultMessage": "Habilitado para"
@@ -2441,6 +2438,15 @@
   "installation-settings.verifying": {
     "defaultMessage": "Verificando..."
   },
+  "instance-icon-picker.customize": {
+    "defaultMessage": "Personalizar"
+  },
+  "instance-icon-picker.randomize": {
+    "defaultMessage": "Aleatorizar"
+  },
+  "instance-icon-picker.upload": {
+    "defaultMessage": "Subir"
+  },
   "instance.confirm-reinstall.admonition-body": {
     "defaultMessage": "Al reinstalar el juego, todo el contenido instalado o modificado se restablecerá a la configuración original del modpack, lo que eliminará cualquier mod o contenido que hayas añadido a la instalación original."
   },
@@ -3028,9 +3034,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Versión del juego"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Esconder contenido ya instalado"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Ocultar contenido seleccionado"

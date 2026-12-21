@@ -710,6 +710,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Megosztott tartalom"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Megkettőzés"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Megkettőzés"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Személyre szabás"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Összekeverés"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Feltöltés"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Név"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "Ez a modcsomag már telepítve van a(z) <bold>{instanceName}</bold> példányban. Biztosan meg szeretnéd kettőzni?"
   },
@@ -730,9 +748,6 @@
   },
   "app.instance.mods.project-was-added": {
     "message": "„{name}” hozzá lett adva"
-  },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projekt került hozzáadásra"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "Sikeresen feltöltve"
@@ -920,12 +935,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Kezdéshez adj hozzá egy szervert, vagy böngéssz"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Még nincs hozzáadva szerver vagy világ"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Szerver eltávolítása"
   },
@@ -950,8 +959,11 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "{name} eltávolítása"
   },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Keresés {count} világ között..."
+  "app.instance.worlds.search-servers-label": {
+    "message": "Szerverek keresése"
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "Világok"
   },
   "app.java-detection.cancel": {
     "message": "Mégse"
@@ -1154,6 +1166,9 @@
   "app.library.instance.action.delete": {
     "message": "Törlés"
   },
+  "app.library.instance.action.duplicate": {
+    "message": "Megkettőzés"
+  },
   "app.library.instance.action.hide-from-library": {
     "message": "Elrejtés a könyvtárból"
   },
@@ -1171,6 +1186,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Eltávolítás a csoportból"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Beállítások"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Megjelenítés a könyvtárban"
@@ -2969,9 +2987,6 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "Válassz egy szinkronizálási forrást mielőtt szerkeszted ezt."
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "Játékbeállítások szinkronizálása"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "Játékbeállítások szerkesztése"
   },
@@ -2980,9 +2995,6 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "A modok által regisztrált beállítások itt fognak megjelenni amint a Modrinth érzékeli őket az egyik példányodban."
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "Használd ugyanazokat a játékbeállításokat az összes példányodban."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "Összes szinkronizálásának megszüntetése"
@@ -3545,9 +3557,6 @@
   "friends.action.add-friend": {
     "message": "Barát hozzáadása"
   },
-  "friends.add-friend.title": {
-    "message": "Barát hozzáadása"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Vegyél fel barátokat</link>, hogy lásd mivel játszanak!"
   },
@@ -3569,17 +3578,11 @@
   "friends.heading": {
     "message": "Barátok"
   },
-  "friends.heading.active": {
-    "message": "Aktív"
-  },
   "friends.heading.offline": {
     "message": "Offline"
   },
   "friends.heading.online": {
     "message": "Online"
-  },
-  "friends.heading.pending": {
-    "message": "Jóváhagyásra vár"
   },
   "friends.no-friends-match": {
     "message": "Nincsen \"{query}\" nevű barátod"

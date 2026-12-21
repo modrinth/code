@@ -1524,7 +1524,7 @@
     "message": "Nome (A-Z)"
   },
   "dashboard.collections.sort.recently-created": {
-    "message": "Data di creazione"
+    "message": "Creazione"
   },
   "dashboard.collections.sort.recently-updated": {
     "message": "Ultima modifica"
@@ -2203,6 +2203,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Compila il modulo fiscale"
+  },
+  "discover.filters.show-results": {
+    "message": "Mostra {count, plural, one {# risultato} other {# risultati}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Mostra risultati"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Questo tipo di contenuto non può essere installato da Esplora."
@@ -3257,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Cerca impostazioni…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Revisione tecnica"
+  },
   "moderation.settings.theme-border": {
     "message": "Tema arancione (opacità 25%)"
   },
   "moderation.settings.theme-default": {
     "message": "Tema arancione"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Tema viola"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} alla volta"
@@ -4641,7 +4653,7 @@
     "message": "Numero di file"
   },
   "project.settings.permissions.sort.recently-edited": {
-    "message": "Modificati di recente"
+    "message": "Modifica"
   },
   "project.settings.permissions.sort.rejected": {
     "message": "Rifiutati"

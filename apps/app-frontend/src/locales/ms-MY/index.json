@@ -257,9 +257,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" telah ditambahkan"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projek telah ditambahkan"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Berjaya dimuat naik"
   },
@@ -289,15 +286,6 @@
   },
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanila"
-  },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Tambah sebuah pelayan atau layari untuk bermula"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Tiada pelayan atau dunia ditambah"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Cari {count} dunia..."
   },
   "app.java-detection.cancel": {
     "message": "Batal"
@@ -1598,9 +1586,6 @@
   "friends.action.add-friend": {
     "message": "Tambah rakan"
   },
-  "friends.add-friend.title": {
-    "message": "Menambah rakan"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Tambah rakan</link> untuk melihat apa yang mereka mainkan!"
   },
@@ -1619,17 +1604,11 @@
   "friends.heading": {
     "message": "Rakan"
   },
-  "friends.heading.active": {
-    "message": "Aktif"
-  },
   "friends.heading.offline": {
     "message": "Luar Talian"
   },
   "friends.heading.online": {
     "message": "Dalam Talian"
-  },
-  "friends.heading.pending": {
-    "message": "Menunggu"
   },
   "friends.no-friends-match": {
     "message": "Tiada rakan yang sepadan dengan ''{query}''"

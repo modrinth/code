@@ -458,9 +458,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" blev tilføjet"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projekter blev tilføjet"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Uploadet"
   },
@@ -536,12 +533,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Tilføj en server, eller søg efter en for at komme i gang"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Ingen servere eller verdener tilføjet"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Fjern server"
   },
@@ -550,9 +541,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Fjerner {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Søg {count} verdener..."
   },
   "app.modal.install-to-play.additional-context": {
     "message": "Yderligere kontekst"
@@ -806,9 +794,6 @@
   "friends.action.add-friend": {
     "message": "Tilføj en ven"
   },
-  "friends.add-friend.title": {
-    "message": "Tilføjer en ven"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Tilføj venner</link> for at se hvad de spiller!"
   },
@@ -827,17 +812,11 @@
   "friends.heading": {
     "message": "Venner"
   },
-  "friends.heading.active": {
-    "message": "Aktiv"
-  },
   "friends.heading.offline": {
     "message": "Offline"
   },
   "friends.heading.online": {
     "message": "Online"
-  },
-  "friends.heading.pending": {
-    "message": "Afventer"
   },
   "friends.no-friends-match": {
     "message": "Ingen venner som matcher \"{query}\""

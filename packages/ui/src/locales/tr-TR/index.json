@@ -107,9 +107,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Bu bağlantının filtreleri, kayıtlı gelişmiş hariç tutmalarınızdan farklı."
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Gelişmiş hariç tutmalar oturumlar arasında saklanır. Filtre içeren paylaşılan bir bağlantıyı açmak bunların üzerine yazacaktır."
-  },
   "browse.filter-results": {
     "defaultMessage": "Filtre sonuçları..."
   },
@@ -142,6 +139,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Seçili projeler hala indirilmemiş"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Görüntüle:"
   },
   "button.accept": {
     "defaultMessage": "Kabul Et"
@@ -2476,9 +2476,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Oyun sürümü"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Daha önce indirilmiş dosyaları sakla"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Seçilmiş İçerikleri Gizle"

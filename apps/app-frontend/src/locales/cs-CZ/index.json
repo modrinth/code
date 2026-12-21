@@ -746,9 +746,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" bylo přidáno"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projektů bylo přidáno"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Úspěšně nahráno"
   },
@@ -935,12 +932,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Začněte přidáním serveru nebo procházením obsahu"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Nejsou přidané žádné servery nebo světy"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Odebrat server"
   },
@@ -964,9 +955,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Odebírání {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Hledat v {count} světech..."
   },
   "app.java-detection.cancel": {
     "message": "Zrušit"
@@ -1306,9 +1294,6 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "Zrušení zveřejnění a opuštění sdílených instancí"
-  },
-  "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Zrušit zveřejnění a ponechat {count} sdílených instancí"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {Odstraní sdílenou instanci ze serverů Modrinth. Lidé, kteří jej používají v Modrinth aplikaci, přestanou dostávat aktualizace, a budou odstraněni z vaší knihovny.} few {Odstraní tyto sdílené instance ze serverů Modrinthu. Lidé, kteří je používají v Modrinth aplikaci, přestanou dostávat aktualizace, a budou odstraněni z vaší knihovny.} many {Odstraní tyto sdílené instance ze serverů Modrinthu. Lidé, kteří je používají v Modrinth aplikaci, přestanou dostávat aktualizace, a budou odstraněni z vaší knihovny.} other {Odstraní tyto sdílené instance ze serverů Modrinthu. Lidé, kteří je používají v Modrinth aplikaci, přestanou dostávat aktualizace, a budou odstraněni z vaší knihovny.}}"
@@ -3050,9 +3035,6 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "Vyberte zdroj synchronizace před úpravou tohoto nastavení."
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "Synchronizovat možnosti hry"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "Upravit nastavení hry"
   },
@@ -3061,9 +3043,6 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Nastavení přidaná mody se objeví zde poté, co je Modrinth v jedné z vašich instancí najde."
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "Používejte stejné možnosti hry ve vašich instancích."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "Zrušit všechny synchronizace"
@@ -3341,9 +3320,6 @@
   "friends.action.add-friend": {
     "message": "Přidat přítele"
   },
-  "friends.add-friend.title": {
-    "message": "Přidání přítele"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Přidej si přátele</link>, abys viděl, co hrají!"
   },
@@ -3365,17 +3341,11 @@
   "friends.heading": {
     "message": "Přátelé"
   },
-  "friends.heading.active": {
-    "message": "Aktivní"
-  },
   "friends.heading.offline": {
     "message": "Offline"
   },
   "friends.heading.online": {
     "message": "Online"
-  },
-  "friends.heading.pending": {
-    "message": "Čeká na vyřízení"
   },
   "friends.no-friends-match": {
     "message": "Žádní přátelé neodpovídají ''{query}''"

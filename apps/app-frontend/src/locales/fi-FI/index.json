@@ -698,9 +698,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" lisättiin"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projektia lisättiin"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Ladattu onnistuneesti"
   },
@@ -830,12 +827,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Lisää palvelin tai selaa aloittaaksesi"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Ei palvelimia tai maailmoja lisättynä"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Poista palvelin"
   },
@@ -853,9 +844,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Poistetaan {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Hae {count} maailmasta..."
   },
   "app.java-detection.cancel": {
     "message": "Peruuta"
@@ -1160,9 +1148,6 @@
   "friends.action.add-friend": {
     "message": "Lisää ystävä"
   },
-  "friends.add-friend.title": {
-    "message": "Lisätään kaveria"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Lisää kavereita</link> nähdäksesi mitä he pelaavat!"
   },
@@ -1181,17 +1166,11 @@
   "friends.heading": {
     "message": "Ystävät"
   },
-  "friends.heading.active": {
-    "message": "Aktiiviset"
-  },
   "friends.heading.offline": {
     "message": "Offline-tilassa"
   },
   "friends.heading.online": {
     "message": "Online-tilassa"
-  },
-  "friends.heading.pending": {
-    "message": "Odotetaan"
   },
   "friends.no-friends-match": {
     "message": "Ei ystäviä, jotka vastaavat ''{query}''"

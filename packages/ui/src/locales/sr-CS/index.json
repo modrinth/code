@@ -50,9 +50,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Filteri ovog linka se razlikuju od vaših sačuvanih naprednih izuzeća"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Napredna izuzeća se čuvaju u svim sesijama. Otvaranjem deljenog linka sa filterima će se poništiti."
-  },
   "browse.filter-results": {
     "defaultMessage": "Filtriranje resultata..."
   },
@@ -85,6 +82,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Izabrani projekati još nisu instalirani"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Pogled:"
   },
   "button.accept": {
     "defaultMessage": "Prihvati"
@@ -2350,9 +2350,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Verzija igre"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Sakrij već instalirani sadržaj"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Sakrije izabrani sadržaj"
@@ -6030,3 +6027,4 @@
     "defaultMessage": "Tip"
   }
 }
+
