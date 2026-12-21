@@ -140,7 +140,7 @@ impl ContentStore {
         self.save_staged_file(staged, &[]).await
     }
 
-    pub(in crate::state::content_store) async fn save_staged_file(
+    pub(crate) async fn save_staged_file(
         &self,
         staged: io::StagedFile,
         sources: &[String],
@@ -203,29 +203,14 @@ impl ContentStore {
         })
     }
 
-    pub(crate) async fn store_bytes(
-        &self,
-        bytes: Bytes,
-    ) -> crate::Result<StoredFileHandle> {
-        let staged = self.stage_bytes(bytes, false).await?;
-
-        self.save_staged_file(staged, &[]).await
-    }
-
     pub(in crate::state::content_store) async fn stage_bytes(
         &self,
         bytes: Bytes,
-        check_space: bool,
     ) -> crate::Result<io::StagedFile> {
         let staging = self.staging.clone();
 
         io::write_batch(move |fs| {
-            if check_space {
-                filesystem::require_staging_space(
-                    &staging,
-                    bytes.len() as u64,
-                )?;
-            }
+            filesystem::require_staging_space(&staging, bytes.len() as u64)?;
 
             io::StagedFile::copy_from(
                 &bytes[..],
@@ -241,7 +226,7 @@ impl ContentStore {
         filesystem::require_staging_space(&self.staging, size)
     }
 
-    pub(in crate::state::content_store) async fn stage_file(
+    pub(crate) async fn stage_file(
         &self,
         source: &Path,
     ) -> crate::Result<io::StagedFile> {

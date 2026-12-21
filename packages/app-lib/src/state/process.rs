@@ -106,7 +106,7 @@ async fn open_log(
         chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
     );
 
-    io::write_batch_labelled("create_log", move |_| {
+    io::commit(|_| {
         io::open_no_follow(&instance_dir, &path, io::OpenMode::Truncate)
             .and_then(|mut file| {
                 file.write_all(header.as_bytes())?;
@@ -264,17 +264,16 @@ impl ProcessManager {
 
         clear_log_buffer(instance_id);
 
-        let log_file =
-            open_log(instance_dir, relative_log_path, instance_path)
-                .await
-                .map(Arc::new)
-                .inspect_err(|error| {
-                    tracing::warn!(
-                        "Unable to write launcher log {}: {error}",
-                        log_path.display()
-                    );
-                })
-                .ok();
+        let log_file = open_log(instance_dir, relative_log_path, instance_path)
+            .await
+            .map(Arc::new)
+            .inspect_err(|error| {
+                tracing::warn!(
+                    "Unable to write launcher log {}: {error}",
+                    log_path.display()
+                );
+            })
+            .ok();
 
         let mut command =
             modrinth_sandbox::minecraft::setup_minecraft_command(mc_command)

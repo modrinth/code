@@ -5,11 +5,9 @@ mod executor;
 mod hash;
 mod stream;
 
-pub(crate) use archive::{
-    ExtractProgressFn, ZipReader, extract_zip, read_zip_json,
-};
+pub(crate) use archive::{ExtractProgressFn, ZipReader, read_zip_json};
 pub use batch::{ReadIo, WriteIo};
-pub(crate) use executor::persist;
+pub(crate) use executor::{commit, persist};
 pub use executor::{
     read_batch, read_batch_labelled, write_batch, write_batch_labelled,
 };
@@ -17,8 +15,8 @@ pub use executor::{
 pub(crate) use hash::sha512_bytes;
 pub(crate) use hash::{
     FileHashes, StagedFile, StagedHasher, copy_and_hash, copy_sha512,
-    encode_hex, hash_file, hash_file_with_progress, sha1, sha1_async,
-    sha1_bytes, sha1_file, sha1_file_with_progress, sha1_reader,
+    encode_hex, hash_file, hash_file_with_progress, read_chunks, sha1,
+    sha1_async, sha1_bytes, sha1_file, sha1_file_with_progress, sha1_reader,
 };
 pub(crate) use stream::BUFFER_SIZE;
 pub use stream::TempWriter;
@@ -117,25 +115,90 @@ pub async fn read_dir(
 }
 
 macro_rules! async_path_operation {
-    ($batch:ident, $name:ident, $output:ty) => {
+    (read, $name:ident, $output:ty) => {
         #[instrument(level = "trace", skip_all)]
         pub async fn $name(path: impl AsRef<Path>) -> Result<$output, IOError> {
             let path = path.as_ref().to_owned();
-
-            $batch(move |fs| fs.$name(&path)).await
+            read_batch(move |fs| fs.$name(&path)).await
+        }
+    };
+    (commit, $name:ident) => {
+        #[instrument(level = "trace", skip_all)]
+        pub async fn $name(path: impl AsRef<Path>) -> Result<(), IOError> {
+            let path = path.as_ref();
+            commit(|fs| fs.$name(path)).await
         }
     };
 }
 
-async_path_operation!(read_batch, read, Vec<u8>);
-async_path_operation!(read_batch, exists, bool);
-async_path_operation!(read_batch, metadata, Metadata);
-async_path_operation!(read_batch, symlink_metadata, Metadata);
-async_path_operation!(write_batch, create_dir, ());
-async_path_operation!(write_batch, create_dir_all, ());
-async_path_operation!(write_batch, remove_file, ());
-async_path_operation!(write_batch, remove_dir, ());
-async_path_operation!(write_batch, remove_dir_all, ());
+async_path_operation!(read, read, Vec<u8>);
+async_path_operation!(read, exists, bool);
+async_path_operation!(read, metadata, Metadata);
+async_path_operation!(read, symlink_metadata, Metadata);
+async_path_operation!(commit, create_dir);
+async_path_operation!(commit, create_dir_all);
+async_path_operation!(commit, remove_file);
+async_path_operation!(commit, remove_dir);
+
+pub async fn remove_dir_all(path: impl AsRef<Path>) -> Result<(), IOError> {
+    let path = path.as_ref();
+    let discarded = commit(|fs| {
+        let metadata = fs.symlink_metadata(path)?;
+        if !metadata.is_dir() && !metadata.is_symlink() {
+            return Err(IOError::with_path(
+                ErrorKind::NotADirectory.into(),
+                path,
+            ));
+        }
+        fs.discard_dir(path)
+    })
+    .await?;
+    remove_discarded(discarded).await
+}
+
+/// Swaps a staged directory into place and restores the previous one on failure.
+/// The caller serializes installs to the same destination.
+pub(crate) async fn publish_directory(
+    staging: TempDir,
+    root: &Path,
+    name: &str,
+) -> crate::Result<()> {
+    let package = staging.path().join(name);
+    let install_dir = root.join(name);
+    let staging = commit(|fs| -> crate::Result<_> {
+        let previous = staging.path().join(uuid::Uuid::new_v4().to_string());
+        let replacing =
+            optional(fs.rename_noreplace(&install_dir, &previous))?.is_some();
+        if let Err(error) = fs.rename_noreplace(&package, &install_dir) {
+            if replacing
+                && let Err(restore) =
+                    fs.rename_noreplace(&previous, &install_dir)
+            {
+                let _ = staging.keep();
+                tracing::error!(
+                    path = %previous.display(),
+                    %restore,
+                    "Could not restore previous installation"
+                );
+            }
+            return Err(error.into());
+        }
+        Ok(staging)
+    })
+    .await?;
+
+    if let Err(error) = remove_discarded(staging.keep()).await {
+        tracing::warn!(%error, "Could not clean up staging directory");
+    }
+    Ok(())
+}
+
+/// Only for private directories that cannot be reused by another operation.
+pub(crate) async fn remove_discarded(path: PathBuf) -> Result<(), IOError> {
+    tokio::spawn(write_batch(move |fs| fs.remove_dir_all(&path)))
+        .await
+        .map_err(StdIoError::other)?
+}
 
 /// Detects the text encoding and replaces invalid sequences with U+FFFD.
 pub async fn read_any_encoding_to_string(
@@ -373,16 +436,27 @@ pub(crate) async fn sync_directory(path: &Path) -> crate::Result<()> {
     Ok(())
 }
 
+/// Publishes an export only after its writer has finished successfully.
+pub(crate) async fn write_export(
+    path: PathBuf,
+    write: impl FnOnce(&mut File) -> crate::Result<()> + Send + 'static,
+) -> crate::Result<()> {
+    let (temporary, destination) = write_batch(move |fs| -> crate::Result<_> {
+        let mut file = fs.temporary_for(&path)?;
+        write(file.as_file_mut())?;
+        Ok((file.into_temp_path(), path))
+    })
+    .await?;
+    Ok(persist(temporary, &destination, false).await?)
+}
+
 /// Atomically replaces a file in an existing directory.
 #[instrument(level = "trace", skip_all)]
 pub async fn write(
     path: impl AsRef<Path>,
     data: impl AsRef<[u8]>,
 ) -> Result<(), IOError> {
-    let path = path.as_ref().to_owned();
-    let data = data.as_ref().to_owned();
-
-    write_batch(move |fs| fs.write(&path, &data)).await
+    write_bytes(path.as_ref(), Bytes::copy_from_slice(data.as_ref())).await
 }
 
 /// Writes atomically, creating missing parent directories.
@@ -391,10 +465,17 @@ pub async fn write_atomic(
     path: &Path,
     data: impl Into<Bytes>,
 ) -> Result<(), IOError> {
-    let path = path.to_owned();
-    let data = data.into();
+    if let Some(parent) = path.parent() {
+        create_dir_all(parent).await?;
+    }
+    write_bytes(path, data.into()).await
+}
 
-    write_batch(move |fs| fs.write_atomic(&path, &data)).await
+async fn write_bytes(path: &Path, data: Bytes) -> Result<(), IOError> {
+    let destination = path.to_owned();
+    let temporary =
+        write_batch(move |fs| fs.stage_bytes(&destination, &data)).await?;
+    persist(temporary, path, false).await
 }
 
 pub fn is_same_disk(old_dir: &Path, new_dir: &Path) -> Result<bool> {
@@ -432,35 +513,42 @@ pub fn is_same_disk(old_dir: &Path, new_dir: &Path) -> Result<bool> {
     }
 }
 
-pub async fn rename_or_move(
-    from: impl AsRef<Path>,
-    to: impl AsRef<Path>,
-) -> Result<()> {
-    let (from, to) = (from.as_ref().to_owned(), to.as_ref().to_owned());
+pub(crate) async fn move_file(from: &Path, to: &Path) -> Result<()> {
+    match rename_noreplace(from, to).await {
+        Ok(()) => return Ok(()),
+        Err(error) if error.kind() == ErrorKind::CrossesDevices => {}
+        Err(error) => return Err(error.into()),
+    }
 
-    write_batch(move |fs| {
-        let parent = to
-            .parent()
-            .with_context(|| format!("getting parent of {to:?}"))?;
-
-        if is_same_disk(&from, parent)? {
-            fs.rename(&from, &to)?;
-        } else {
-            fs.move_recursive(&from, &to)?;
-        }
-
-        Ok(())
+    let (temporary, _) = stage_copy(from, to).await?;
+    commit(|fs| {
+        fs.persist(temporary, to, true)?;
+        fs.remove_file(from)
     })
-    .await
+    .await?;
+    Ok(())
 }
 
 pub async fn copy(
     from: impl AsRef<Path>,
     to: impl AsRef<Path>,
 ) -> Result<u64, IOError> {
-    let (from, to) = (from.as_ref().to_owned(), to.as_ref().to_owned());
+    let (temporary, size) = stage_copy(from.as_ref(), to.as_ref()).await?;
+    persist(temporary, to.as_ref(), false).await?;
+    Ok(size)
+}
 
-    write_batch(move |fs| fs.copy(&from, &to)).await
+async fn stage_copy(
+    from: &Path,
+    to: &Path,
+) -> Result<(TempPath, u64), IOError> {
+    let (from, to) = (from.to_owned(), to.to_owned());
+    write_batch(move |fs| {
+        let file = fs.temporary_for(&to)?.into_temp_path();
+        let size = fs.copy(&from, &file)?;
+        Ok((file, size))
+    })
+    .await
 }
 
 /// Creates a writable copy of the link target and syncs it to disk.
@@ -481,10 +569,10 @@ pub(crate) async fn copy_writable_synced(
 }
 
 pub async fn copy_with_parents(from: &Path, to: &Path) -> crate::Result<()> {
-    let (from, to) = (from.to_owned(), to.to_owned());
-
-    write_batch(move |fs| fs.copy_with_parents(&from, &to)).await?;
-
+    if let Some(parent) = to.parent() {
+        create_dir_all(parent).await?;
+    }
+    copy(from, to).await?;
     Ok(())
 }
 
@@ -498,9 +586,14 @@ pub(crate) fn clear_temporary_attribute(path: TempPath) -> IoResult<TempPath> {
 }
 
 pub async fn rename(from: &Path, to: &Path) -> Result<(), IOError> {
-    let (from, to) = (from.to_owned(), to.to_owned());
+    commit(|fs| fs.rename(from, to)).await
+}
 
-    write_batch(move |fs| fs.rename(&from, &to)).await
+pub(crate) async fn rename_noreplace(
+    from: &Path,
+    to: &Path,
+) -> Result<(), IOError> {
+    commit(|fs| fs.rename_noreplace(from, to)).await
 }
 
 /// Extracts a resource. Keep the returned directory alive while using it.

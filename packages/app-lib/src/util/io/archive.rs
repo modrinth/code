@@ -148,14 +148,10 @@ impl ZipReader {
         progress: Option<&mut ExtractProgressFn<'_>>,
     ) -> Result<(u64, String)> {
         let destination = path.to_owned();
-
+        let mut file =
+            super::commit(|fs| fs.temporary_for_with_parents(path)).await?;
         let (temporary, result) = self
-            .write_entry(index, progress, move |fs, entry, sender| {
-                if let Some(parent) = destination.parent() {
-                    fs.create_dir_all(parent)?;
-                }
-
-                let mut file = fs.temporary_for(&destination)?;
+            .write_entry(index, progress, move |_, entry, sender| {
                 let result =
                     copy_sha1(entry, &mut file, sender).with_context(|| {
                         format!("extracting {}", destination.display())
@@ -207,19 +203,6 @@ pub(crate) async fn read_zip_json<T: DeserializeOwned + Send + 'static>(
         }
 
         Ok((Some(serde_json::from_slice(&bytes)?), bytes.len()))
-    })
-    .await
-}
-
-/// Extracts the archive with the zip crate's safety checks.
-pub(crate) async fn extract_zip(path: &Path, destination: &Path) -> Result<()> {
-    let path = path.to_owned();
-    let destination = destination.to_owned();
-
-    write_batch(move |fs| {
-        fs.open_zip(&path)?.extract(destination)?;
-
-        Ok(())
     })
     .await
 }

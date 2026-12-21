@@ -6,12 +6,13 @@ use super::super::synced_options::{
 use super::reconciliation::{
     apply_all, apply_removal, participating, synced_instance_ids,
 };
-use super::storage::{cache_bytes, read_library, write_library};
+use super::storage::{cache_pack, read_library, write_library};
 use super::{
     PackLibrary, PackPlacement, PackSyncPreview, PackSyncTarget, SyncedPack,
     pack_option, version_compatible,
 };
 use crate::event::{InstancePayloadType, emit::emit_instance};
+use crate::state::content_store::ReadableContent;
 use crate::state::instances::commands;
 use crate::state::{
     CacheBehaviour, CachedEntry, ContentItem, ContentSourceKind,
@@ -20,8 +21,7 @@ use crate::state::{
 use crate::util::io;
 use crate::{ErrorKind, InvalidPack};
 use anyhow::{Context, bail};
-use bytes::Bytes;
-use std::io::{Cursor, Error as IoError, Read};
+use std::io::{Error as IoError, Read};
 use std::path::Path;
 use uuid::Uuid;
 
@@ -77,20 +77,6 @@ pub(super) async fn pack_from_item(
     }
     let file = crate::state::instances::adapters::sqlite::content_rows::get_instance_file_by_relative_path(&metadata.instance.id, &item.file_path, &state.pool).await?
 		.ok_or(ErrorKind::InvalidPack(InvalidPack::NotRegistered))?;
-    let source = state
-        .content_store
-        .read_path(&file, &metadata.instance.path)
-        .await?;
-
-    let bytes = Bytes::from(io::read(source.path()).await?);
-
-    drop(source);
-    let validation_bytes = bytes.clone();
-    let project_type = item.project_type;
-    tokio::task::spawn_blocking(move || {
-        validate_pack(&validation_bytes, project_type)
-    })
-    .await??;
     let game_versions = if let Some(version) = &item.version {
         CachedEntry::get_version(
             &version.id,
@@ -105,8 +91,12 @@ pub(super) async fn pack_from_item(
         vec![metadata.applied_content_set.game_version.clone()]
     };
 
-    let (sha1, sha512) = cache_bytes(bytes, state).await?;
-
+    let source = state
+        .content_store
+        .read_path(&file, &metadata.instance.path)
+        .await?;
+    let (sha1, sha512, size) =
+        cache_pack(source, item.project_type, state).await?;
     let selected = if item.project_type == ProjectType::ResourcePack {
         match super::selection::selected_in_instance(
             metadata,
@@ -128,6 +118,7 @@ pub(super) async fn pack_from_item(
         None
     };
     item.file_name = item.file_name.trim_end_matches(".disabled").to_string();
+    item.size = size;
     item.file_path.clear();
     item.synced_pack = None;
     item.locked = false;
@@ -143,14 +134,16 @@ pub(super) async fn pack_from_item(
     })
 }
 
-pub(super) fn validate_pack(
-    bytes: &[u8],
+pub(super) async fn validate_pack(
+    path: &Path,
     project_type: ProjectType,
 ) -> crate::Result<()> {
-    let mut archive = zip::ZipArchive::new(Cursor::new(bytes))
-        .context(ErrorKind::InvalidPack(InvalidPack::NotZip))?;
-    let mut metadata = String::new();
-    {
+    let path = path.to_owned();
+    io::read_batch(move |fs| -> crate::Result<()> {
+        let mut archive = fs
+            .open_zip(&path)
+            .context(ErrorKind::InvalidPack(InvalidPack::NotZip))?;
+        let mut metadata = String::new();
         let file = archive
             .by_name("pack.mcmeta")
             .context(ErrorKind::InvalidPack(InvalidPack::MissingMetadata))?;
@@ -158,26 +151,28 @@ pub(super) fn validate_pack(
             bail!(ErrorKind::InvalidPack(InvalidPack::MetadataTooLarge));
         }
         file.take(1024 * 1024 + 1).read_to_string(&mut metadata)?;
-    }
-    let value: serde_json::Value = serde_json::from_str(&metadata)?;
-    let (prefix, other_prefix) = match project_type {
-        ProjectType::ResourcePack => ("assets/", "data/"),
-        ProjectType::DataPack => ("data/", "assets/"),
-        _ => bail!(ErrorKind::InvalidPack(InvalidPack::UnsupportedType)),
-    };
-    let mut has_prefix = false;
-    let mut has_other_prefix = false;
-    for name in archive.file_names() {
-        let name = name?;
-        has_prefix |= name.starts_with(prefix);
-        has_other_prefix |= name.starts_with(other_prefix);
-    }
-    if !value.get("pack").is_some_and(serde_json::Value::is_object)
-        || (!has_prefix && has_other_prefix)
-    {
-        bail!(ErrorKind::InvalidPack(InvalidPack::WrongType));
-    }
-    Ok(())
+
+        let value: serde_json::Value = serde_json::from_str(&metadata)?;
+        let (prefix, other_prefix) = match project_type {
+            ProjectType::ResourcePack => ("assets/", "data/"),
+            ProjectType::DataPack => ("data/", "assets/"),
+            _ => bail!(ErrorKind::InvalidPack(InvalidPack::UnsupportedType)),
+        };
+        let mut has_prefix = false;
+        let mut has_other_prefix = false;
+        for name in archive.file_names() {
+            let name = name?;
+            has_prefix |= name.starts_with(prefix);
+            has_other_prefix |= name.starts_with(other_prefix);
+        }
+        if !value.get("pack").is_some_and(serde_json::Value::is_object)
+            || (!has_prefix && has_other_prefix)
+        {
+            bail!(ErrorKind::InvalidPack(InvalidPack::WrongType));
+        }
+        Ok(())
+    })
+    .await
 }
 
 fn existing_pack<'a>(
@@ -560,16 +555,12 @@ pub async fn upload_synced_pack(
         .ok_or(ErrorKind::InputError("invalid pack filename".to_string()))?
         .to_string();
 
-    let bytes = Bytes::from(io::read(path).await?);
-    let validation_bytes = bytes.clone();
-
-    tokio::task::spawn_blocking(move || {
-        validate_pack(&validation_bytes, project_type)
-    })
-    .await??;
-
-    let size = bytes.len() as u64;
-    let (sha1, sha512) = cache_bytes(bytes, &state).await?;
+    let (sha1, sha512, size) = cache_pack(
+        ReadableContent::Local(path.to_owned()),
+        project_type,
+        &state,
+    )
+    .await?;
 
     let _guard = state.synced_options.lock().await;
 

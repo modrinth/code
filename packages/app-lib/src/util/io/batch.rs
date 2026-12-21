@@ -2,7 +2,7 @@ use super::{IOError, OpenMode, open_no_follow};
 use std::fs::{self, File, Metadata};
 use std::io::{self, BufReader, Error, Read, Write};
 use std::ops::Deref;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tempfile::{Builder, NamedTempFile, TempDir, TempPath};
 use tokio::sync::OwnedSemaphorePermit;
 use zip::ZipArchive;
@@ -105,6 +105,13 @@ impl WriteIo {
         at_path(path, fs::remove_dir)
     }
 
+    pub(crate) fn discard_dir(&self, path: &Path) -> Result<PathBuf, IOError> {
+        let discarded =
+            path.with_file_name(format!(".discard-{}", uuid::Uuid::new_v4()));
+        self.rename_noreplace(path, &discarded)?;
+        Ok(discarded)
+    }
+
     pub fn remove_dir_all(&self, path: &Path) -> Result<(), IOError> {
         at_path(path, fs::remove_dir_all)
     }
@@ -117,44 +124,77 @@ impl WriteIo {
         fs::rename(from, to).map_err(|e| IOError::between(e, from, to))
     }
 
-    pub(super) fn move_recursive(
+    /// Atomically move a file or directory only if the destination is vacant.
+    pub(crate) fn rename_noreplace(
         &self,
         from: &Path,
         to: &Path,
     ) -> Result<(), IOError> {
-        if self.metadata(from)?.is_file() {
-            self.copy(from, to)?;
+        let between = |error| IOError::between(error, from, to);
 
-            return self.remove_file(from);
+        cfg_select! {
+            any(
+                target_vendor = "apple",
+                target_os = "linux",
+                target_os = "android"
+            ) => {
+                use rustix::fs::{CWD, RenameFlags, renameat_with};
+
+                let flags = RenameFlags::NOREPLACE;
+                let result = renameat_with(CWD, from, CWD, to, flags)
+                    .map_err(Error::from);
+            }
+
+            windows => {
+                use std::path::{Component, Prefix, absolute};
+                use windows::Win32::Foundation::{MAX_PATH, WIN32_ERROR};
+                use windows::Win32::Storage::FileSystem::MoveFileExW;
+                use windows_core::HSTRING;
+
+                let paths = [
+                    absolute(from).map_err(between)?,
+                    absolute(to).map_err(between)?,
+                ];
+                let [from, to] = paths.map(|path| {
+                    let wide = HSTRING::from(path.as_path());
+                    if wide.len() < MAX_PATH as usize {
+                        return wide;
+                    }
+
+                    let first = path.components().next();
+                    let Some(Component::Prefix(drive)) = first else {
+                        return wide;
+                    };
+                    let (prefix, rest) = match drive.kind() {
+                        Prefix::Disk(_) => (r"\\?\", &wide[..]),
+                        Prefix::UNC(..) => (r"\\?\UNC\", &wide[2..]),
+                        _ => return wide,
+                    };
+                    let mut long: Vec<_> = prefix.encode_utf16().collect();
+                    long.extend_from_slice(rest);
+                    HSTRING::from_wide(&long)
+                });
+
+                // SAFETY: Both strings stay valid and NUL-terminated.
+                let result = unsafe {
+                    MoveFileExW(&from, &to, Default::default())
+                }
+                .map_err(|error| match WIN32_ERROR::from_error(&error) {
+                    Some(code) => Error::from_raw_os_error(code.0 as i32),
+                    None => Error::other(error),
+                });
+            }
+
+            _ => {
+                let result = Err(io::ErrorKind::Unsupported.into());
+            }
         }
 
-        self.create_dir(to)?;
-
-        for entry in self.read_dir(from)? {
-            let entry = entry.map_err(|e| IOError::with_path(e, from))?;
-
-            self.move_recursive(&entry.path(), &to.join(entry.file_name()))?;
-        }
-
-        Ok(())
+        result.map_err(between)
     }
 
     pub fn copy(&self, from: &Path, to: &Path) -> Result<u64, IOError> {
         fs::copy(from, to).map_err(|e| IOError::between(e, from, to))
-    }
-
-    pub fn copy_with_parents(
-        &self,
-        from: &Path,
-        to: &Path,
-    ) -> Result<(), IOError> {
-        if let Some(parent) = to.parent() {
-            self.create_dir_all(parent)?;
-        }
-
-        self.copy(from, to)?;
-
-        Ok(())
     }
 
     pub fn copy_writable(
@@ -207,8 +247,6 @@ impl WriteIo {
         source: &Path,
         directory: &Path,
     ) -> Result<TempPath, IOError> {
-        self.create_dir_all(directory)?;
-
         let temporary = Builder::new()
             .prefix(".modrinth-")
             .suffix(".tmp")
@@ -241,6 +279,13 @@ impl WriteIo {
         tempfile::tempdir().map_err(IOError::from)
     }
 
+    pub(crate) fn temporary_dir_in(
+        &self,
+        parent: &Path,
+    ) -> Result<TempDir, IOError> {
+        at_path(parent, tempfile::tempdir_in)
+    }
+
     pub fn temporary_file_in(
         &self,
         directory: &Path,
@@ -256,6 +301,16 @@ impl WriteIo {
         self.temporary_file_in(parent)
     }
 
+    pub(crate) fn temporary_for_with_parents(
+        &self,
+        path: &Path,
+    ) -> Result<NamedTempFile, IOError> {
+        if let Some(parent) = path.parent() {
+            self.create_dir_all(parent)?;
+        }
+        self.temporary_for(path)
+    }
+
     pub fn write_atomic(
         &self,
         path: &Path,
@@ -269,11 +324,19 @@ impl WriteIo {
     }
 
     pub fn write(&self, path: &Path, bytes: &[u8]) -> Result<(), IOError> {
+        self.persist(self.stage_bytes(path, bytes)?, path, false)
+    }
+
+    pub(crate) fn stage_bytes(
+        &self,
+        path: &Path,
+        bytes: &[u8],
+    ) -> Result<TempPath, IOError> {
         let mut file = self.temporary_for(path)?;
 
         file.write_all(bytes)
             .map_err(|e| IOError::with_path(e, path))?;
 
-        self.persist(file.into_temp_path(), path, false)
+        Ok(file.into_temp_path())
     }
 }

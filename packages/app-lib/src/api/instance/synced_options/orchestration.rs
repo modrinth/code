@@ -1227,30 +1227,44 @@ async fn backup_instance_option_file(
     option: SyncedOption,
     state: &State,
 ) -> crate::Result<()> {
-    let directory = instance_dir(metadata, state);
-    let path = match option {
-        SyncedOption::GameOptions => directory.join("options.txt"),
-        SyncedOption::CommandHistory => directory.join(COMMAND_HISTORY_FILE),
-        SyncedOption::CreativeHotbars => directory.join(HOTBAR_FILE),
-        SyncedOption::MultiplayerServers => directory.join("servers.dat"),
+    let file_name = match option {
+        SyncedOption::GameOptions => "options.txt",
+        SyncedOption::CommandHistory => COMMAND_HISTORY_FILE,
+        SyncedOption::CreativeHotbars => HOTBAR_FILE,
+        SyncedOption::MultiplayerServers => "servers.dat",
         SyncedOption::Screenshots
         | SyncedOption::ResourcePacks
         | SyncedOption::DataPacks => return Ok(()),
     };
-    if !path.exists() {
-        return Ok(());
+    let path = instance_dir(metadata, state).join(file_name);
+    let directory = backup_directory(&metadata.instance.id, state);
+    let destination = directory.join(file_name);
+    let exists = io::commit(|fs| -> Result<_, io::IOError> {
+        if !fs.exists(&path)? {
+            return Ok(false);
+        }
+        fs.create_dir_all(&directory)?;
+        Ok(true)
+    })
+    .await?;
+    if exists {
+        let temporary =
+            io::write_batch(move |fs| fs.temporary_copy(&path, &directory))
+                .await?;
+        io::persist(temporary, &destination, false).await?;
     }
-    let Some(file_name) = path.file_name().and_then(|value| value.to_str())
-    else {
-        return Ok(());
-    };
-    backup_bytes(
-        &metadata.instance.id,
-        file_name,
-        &io::read(&path).await?,
-        state,
-    )
-    .await
+    Ok(())
+}
+
+fn backup_directory(owner: &str, state: &State) -> PathBuf {
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    synced_options_path(state)
+        .join("backups")
+        .join(safe_instance_id(owner))
+        .join(timestamp.to_string())
 }
 
 pub(super) async fn backup_bytes(
@@ -1259,16 +1273,8 @@ pub(super) async fn backup_bytes(
     contents: &[u8],
     state: &State,
 ) -> crate::Result<()> {
-    let timestamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    let directory = synced_options_path(state)
-        .join("backups")
-        .join(safe_instance_id(owner))
-        .join(timestamp.to_string());
-    io::create_dir_all(&directory).await?;
-    io::write(directory.join(file_name), contents).await?;
+    let path = backup_directory(owner, state).join(file_name);
+    io::commit(|fs| fs.write_atomic(&path, contents)).await?;
     Ok(())
 }
 

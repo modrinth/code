@@ -1125,12 +1125,14 @@ pub async fn launch_minecraft(
         )));
     }
 
+    let natives_dir = state.directories.version_natives_dir(&version_jar);
     let missing_path = download::missing_runtime_file(
         state,
         &version_info,
         &java_version.architecture,
         minecraft_updated,
-    )?;
+    )
+    .await?;
     let stale_assets_index = missing_path.is_none()
         && !download::assets_index_is_current(state, &version_info).await;
     if missing_path.is_some() || stale_assets_index {
@@ -1147,12 +1149,11 @@ pub async fn launch_minecraft(
     }
     let _runtime_lease = runtime_lease;
 
-    let natives_dir = state.directories.version_natives_dir(&version_jar);
-    if !natives_dir.exists() {
-        io::create_dir_all(&natives_dir).await?;
-    }
-
-    io::create_dir_all(instance_path.join("mods")).await?;
+    io::commit(|fs| {
+        fs.create_dir_all(&natives_dir)?;
+        fs.create_dir_all(&instance_path.join("mods"))
+    })
+    .await?;
 
     let quick_play_version =
         QuickPlayVersion::find_version(version_index, &minecraft.versions);
