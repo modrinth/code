@@ -436,7 +436,6 @@ pub async fn setup_minecraft_command(
     args.push(minecraft.main_class);
     args.extend(minecraft.main_class_args);
 
-    let mut ensure_dirs_exist = vec![skins_path.clone()];
     ensure_dirs_exist
         .extend(persistent_environment.iter().map(|(_, dir)| dir.clone()));
 
