@@ -38,6 +38,18 @@ pub struct InstanceLaunchOverrides {
 }
 
 impl InstanceLaunchOverrides {
+    /// Tab visibility is stored with overrides but does not affect Minecraft.
+    pub(crate) fn same_launch_settings(&self, other: &Self) -> bool {
+        self.java_path == other.java_path
+            && self.extra_launch_args == other.extra_launch_args
+            && self.custom_env_vars == other.custom_env_vars
+            && self.memory == other.memory
+            && self.force_fullscreen == other.force_fullscreen
+            && self.game_resolution == other.game_resolution
+            && self.hooks == other.hooks
+            && self.sandbox == other.sandbox
+    }
+
     pub fn empty(instance_id: String) -> Self {
         Self {
             instance_id,

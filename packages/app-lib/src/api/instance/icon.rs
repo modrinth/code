@@ -197,18 +197,23 @@ pub async fn edit_generated_icon_if_empty(
     let icon_path =
         cache_generated_icon_with_state(config.clone(), symbol_bytes, &state)
             .await?;
-    let instance =
-        instance_rows::get_instance_display_info(instance_id, &state.pool)
-            .await?
-            .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
 
-    let applied = instance_rows::update_instance_icon_if_empty(
-        instance_id,
-        &icon_path,
-        &config,
-        &state.pool,
-    )
-    .await?;
+    let applied = {
+        let _content = state.instance_locks.lock_content(instance_id).await;
+        let instance =
+            instance_rows::get_instance_by_id(instance_id, &state.pool)
+                .await?
+                .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+        instance.ensure_content_unlocked()?;
+        instance_rows::update_instance_icon_if_empty(
+            instance_id,
+            &icon_path,
+            &config,
+            &state.pool,
+        )
+        .await?
+    };
+
     if !applied {
         return Ok(None);
     }
@@ -228,7 +233,7 @@ pub async fn edit_generated_icon_if_empty(
         );
     }
 
-    emit_instance(&instance.id, InstancePayloadType::Edited).await?;
+    emit_instance(instance_id, InstancePayloadType::Edited).await?;
 
     Ok(Some(icon_path))
 }

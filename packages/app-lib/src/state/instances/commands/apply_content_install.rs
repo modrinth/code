@@ -4,11 +4,10 @@ use crate::state::instances::{
     adapters::sqlite::{content_rows, instance_rows},
 };
 use crate::state::{
-    CacheBehaviour, CachedEntry, Dependency, DependencyType, DirectoryInfo,
-    ModLoader, ProjectType, ReleaseChannel, State, Version,
+    CacheBehaviour, CachedEntry, Dependency, DependencyType, ModLoader,
+    ProjectType, ReleaseChannel, State, Version,
 };
 use crate::util::fetch::{self, DownloadMeta, DownloadReason};
-use crate::util::io;
 use anyhow::bail;
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -18,7 +17,7 @@ use modrinth_content_management::{
     ResolvedContent,
 };
 use sqlx::SqlitePool;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use super::content_mutation::{
     ContentOrigin, InstallContent, install_stored_file,
@@ -319,16 +318,6 @@ pub(crate) async fn switch_project_version_with_dependencies(
             instance_id,
             dependency,
             DownloadReason::Dependency,
-            state,
-        )
-        .await?;
-    }
-
-    if new_path != project_path {
-        rename_project_companion_file(
-            instance_id,
-            project_path,
-            &new_path,
             state,
         )
         .await?;
@@ -683,6 +672,7 @@ pub(crate) async fn set_project_locked(
 ) -> crate::Result<()> {
     let _content_lock = state.instance_locks.lock_content(instance_id).await;
     let scope = resolve_content_scope(instance_id, None, &state.pool).await?;
+    scope.instance.ensure_content_unlocked()?;
     content_rows::set_instance_file_locked(
         &scope.instance.id,
         project_path,
@@ -690,43 +680,6 @@ pub(crate) async fn set_project_locked(
         &state.pool,
     )
     .await
-}
-
-pub(crate) async fn rename_project_companion_file(
-    instance_id: &str,
-    old_project_path: &str,
-    new_project_path: &str,
-    state: &State,
-) -> crate::Result<()> {
-    let project_type = ProjectType::get_from_parent_folder(new_project_path);
-    if project_type == Some(ProjectType::ShaderPack) {
-        let scope =
-            resolve_content_scope(instance_id, None, &state.pool).await?;
-        let base = instance_full_path(&state.directories, &scope.instance);
-
-        let old_txt_path = base.join(format!(
-            "{}.txt",
-            old_project_path.trim_end_matches(".disabled")
-        ));
-        let new_txt_path = base.join(format!(
-            "{}.txt",
-            new_project_path.trim_end_matches(".disabled")
-        ));
-
-        if old_txt_path.exists() {
-            if new_txt_path.exists()
-                && io::canonicalize(&old_txt_path)?
-                    == io::canonicalize(&new_txt_path)?
-            {
-                return Ok(());
-            }
-
-            io::copy(&old_txt_path, &new_txt_path).await?;
-            io::remove_file(&old_txt_path).await?;
-        }
-    }
-
-    Ok(())
 }
 
 pub(crate) async fn list_project_files(
@@ -755,13 +708,6 @@ pub(crate) async fn list_project_files(
             })
         })
         .collect())
-}
-
-pub(crate) fn instance_full_path(
-    directories: &DirectoryInfo,
-    instance: &Instance,
-) -> PathBuf {
-    directories.instances_dir().join(&instance.path)
 }
 
 pub(super) async fn upsert_entry_for_file(

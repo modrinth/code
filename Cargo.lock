@@ -14627,6 +14627,7 @@ dependencies = [
  "rustix 1.1.5",
  "rustls 0.23.46",
  "same-file",
+ "scopeguard",
  "serde",
  "serde-binhum",
  "serde_ini",

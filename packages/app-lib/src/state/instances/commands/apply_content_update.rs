@@ -26,7 +26,7 @@ use tokio::sync::Mutex;
 use super::apply_content_install::{
     DownloadedProjectVersion, add_downloaded_project_version,
     add_downloaded_project_version_with_enabled, download_project_version,
-    download_project_version_with_progress, rename_project_companion_file,
+    download_project_version_with_progress,
 };
 use super::check_content_updates::{ContentUpdate, check_content_updates};
 
@@ -128,7 +128,7 @@ async fn apply_content_update(
 
     validate_update_project(&downloaded, &update.project_id)?;
 
-    let new_path = add_downloaded_project_version_with_enabled(
+    add_downloaded_project_version_with_enabled(
         instance_id,
         downloaded,
         ContentSourceKind::Local,
@@ -136,19 +136,7 @@ async fn apply_content_update(
         Some(project_path),
         state,
     )
-    .await?;
-
-    if new_path != project_path {
-        rename_project_companion_file(
-            instance_id,
-            project_path,
-            &new_path,
-            state,
-        )
-        .await?;
-    }
-
-    Ok(new_path)
+    .await
 }
 
 pub(crate) async fn apply_bulk_update(
@@ -203,7 +191,7 @@ pub(crate) async fn apply_bulk_update(
                     )
                     .await?;
                 }
-                let new_path = add_downloaded_project_version_with_enabled(
+                add_downloaded_project_version_with_enabled(
                     instance_id,
                     downloaded,
                     ContentSourceKind::Local,
@@ -212,16 +200,6 @@ pub(crate) async fn apply_bulk_update(
                     state,
                 )
                 .await?;
-
-                if new_path != update.relative_path {
-                    rename_project_companion_file(
-                        instance_id,
-                        &update.relative_path,
-                        &new_path,
-                        state,
-                    )
-                    .await?;
-                }
             }
             DownloadedBulkProject::DependencyAddition(downloaded) => {
                 add_downloaded_project_version(

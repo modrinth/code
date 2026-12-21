@@ -30,6 +30,7 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 #[cfg(unix)]
 use tokio::net::unix::pipe::Receiver;
 use tokio::process::Command;
+use tokio::sync::{mpsc, oneshot, watch};
 use tracing::info;
 use uuid::Uuid;
 
@@ -117,6 +118,80 @@ async fn open_log(
     .await
 }
 
+async fn persist_process(
+    pool: &SqlitePool,
+    pid: u32,
+    metadata: &ProcessMetadata,
+    executable: &str,
+    post_exit_command: Option<&str>,
+) -> crate::Result<(i64, i64)> {
+    let pid = i64::from(pid);
+    let start_time = metadata.start_time.timestamp();
+    let instance_id = &metadata.instance_id;
+    let instance_name = &metadata.instance_name;
+    sqlx::query!(
+        "
+				INSERT INTO processes
+					(pid, start_time, name, executable, instance_id,
+					 post_exit_command)
+				VALUES (?, ?, ?, ?, ?, ?)
+				ON CONFLICT(pid) DO UPDATE SET
+					start_time = excluded.start_time,
+					name = excluded.name,
+					executable = excluded.executable,
+					instance_id = excluded.instance_id,
+					post_exit_command = excluded.post_exit_command
+				",
+        pid,
+        start_time,
+        instance_name,
+        executable,
+        instance_id,
+        post_exit_command,
+    )
+    .execute(pool)
+    .await?;
+    Ok((pid, start_time))
+}
+
+fn transient_wait_error(error: &anyhow::Error) -> bool {
+    use std::io::ErrorKind::{Interrupted, WouldBlock};
+
+    error
+        .downcast_ref::<std::io::Error>()
+        .is_some_and(|e| matches!(e.kind(), Interrupted | WouldBlock))
+}
+
+async fn cleanup_failed_launch(
+    mut launch: LaunchReservation,
+    mut child: SandboxChild,
+    pool: SqlitePool,
+    persisted_process: Option<(i64, i64)>,
+) -> Option<SandboxExitStatus> {
+    let status = match child.try_wait() {
+        Ok(Some(status)) => Some(status),
+        _ => {
+            if let Err(error) = child.kill().await {
+                tracing::warn!(%error, "Could not stop Minecraft after a failed launch");
+            }
+            child
+                .wait()
+                .await
+                .inspect_err(|error| {
+                    tracing::warn!(%error, "Could not reap Minecraft after a failed launch");
+                })
+                .ok()
+        }
+    };
+    if status.is_some() {
+        clear_persisted_process(&pool, persisted_process).await;
+    } else if persisted_process.is_none() {
+        // Without a PID there is no independent way to check for exit.
+        launch.release_on_drop = false;
+    }
+    status
+}
+
 async fn clear_persisted_process(
     pool: &SqlitePool,
     process: Option<(i64, i64)>,
@@ -170,11 +245,12 @@ pub(crate) async fn instance_has_running_process(
     instance_id: &str,
     state: &crate::State,
 ) -> crate::Result<bool> {
-    if state
-        .process_manager
-        .get_all()
-        .iter()
-        .any(|process| process.instance_id == instance_id)
+    if state.process_manager.launching.contains(instance_id)
+        || state
+            .process_manager
+            .processes
+            .iter()
+            .any(|process| process.metadata.instance_id == instance_id)
     {
         return Ok(true);
     }
@@ -215,27 +291,51 @@ pub(crate) async fn instance_has_running_process(
     Ok(running)
 }
 
-pub struct ProcessManager {
-    processes: DashMap<Uuid, Process>,
+pub(crate) struct LaunchReservation {
+    launching: Arc<dashmap::DashSet<String>>,
+    instance_id: String,
+    release_on_drop: bool,
 }
 
-impl Default for ProcessManager {
-    fn default() -> Self {
-        Self::new()
+impl Drop for LaunchReservation {
+    fn drop(&mut self) {
+        if self.release_on_drop {
+            self.launching.remove(&self.instance_id);
+        }
     }
+}
+
+#[derive(Default)]
+pub struct ProcessManager {
+    launching: Arc<dashmap::DashSet<String>>,
+    processes: DashMap<Uuid, Process>,
 }
 
 impl ProcessManager {
     pub fn new() -> Self {
-        Self {
-            processes: DashMap::new(),
+        Self::default()
+    }
+
+    pub(crate) fn reserve_launch(
+        &self,
+        instance_id: &str,
+    ) -> crate::Result<LaunchReservation> {
+        if !self.launching.insert(instance_id.to_owned()) {
+            anyhow::bail!(crate::ErrorKind::LauncherError(format!(
+                "instance {instance_id} is already launching"
+            )));
         }
+        Ok(LaunchReservation {
+            launching: Arc::clone(&self.launching),
+            instance_id: instance_id.to_owned(),
+            release_on_drop: true,
+        })
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub async fn insert_new_process(
+    pub(crate) async fn insert_new_process(
         &self,
-        instance_id: &str,
+        launch: LaunchReservation,
         instance_path: &str,
         instance_name: &str,
         sandbox_env: &SandboxEnv,
@@ -251,6 +351,7 @@ impl ProcessManager {
             &RpcServer,
         ) -> crate::Result<()>,
     ) -> crate::Result<ProcessMetadata> {
+        let instance_id = launch.instance_id.as_str();
         let executable = mc_command
             .jre_path
             .join("bin/java")
@@ -301,135 +402,77 @@ impl ProcessManager {
 
         info!("spawning Minecraft process using sandbox {sandbox_env:?}");
 
-        let mut mc_proc = sandbox_env
+        let mc_proc = sandbox_env
             .spawn(command)
             .await
             .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
 
-        let child_pid = mc_proc.id();
+        let metadata = ProcessMetadata {
+            uuid: Uuid::new_v4(),
+            start_time: Utc::now(),
+            instance_id: instance_id.to_string(),
+            instance_path: instance_path.to_string(),
+            instance_name: instance_name.to_string(),
+        };
 
-        let stdout = mc_proc
-            .stdout
-            .take()
-            .map(|reader| {
-                #[cfg(unix)]
-                {
-                    Receiver::from_owned_fd(reader.into())
-                }
-
-                #[cfg(windows)]
-                {
-                    Ok::<_, crate::Error>(Blocking::new(reader))
-                }
-            })
-            .expect("`stdout` is set to `Pipe` so should be available")?;
-
-        let stderr = mc_proc
-            .stderr
-            .take()
-            .map(|reader| {
-                #[cfg(unix)]
-                {
-                    Receiver::from_owned_fd(reader.into())
-                }
-
-                #[cfg(windows)]
-                {
-                    Ok::<_, crate::Error>(Blocking::new(reader))
-                }
-            })
-            .expect("`stderr` is set to `Pipe` so should be available")?;
-
-        let mut process = Process {
-            metadata: ProcessMetadata {
-                uuid: Uuid::new_v4(),
-                start_time: Utc::now(),
-                instance_id: instance_id.to_string(),
-                instance_path: instance_path.to_string(),
-                instance_name: instance_name.to_string(),
+        // A dropped launch future must also reap its child. Only clear a row we wrote.
+        let mut pending = scopeguard::guard(
+            (launch, mc_proc, None),
+            |(launch, child, key)| {
+                tokio::spawn(cleanup_failed_launch(
+                    launch,
+                    child,
+                    state.pool.clone(),
+                    key,
+                ));
             },
-            child: mc_proc,
-            rpc_server,
-        };
-        let metadata = process.metadata.clone();
-
-        let stdout_reader = {
-            let log_file = log_file.clone();
-            let instance_id = metadata.instance_id.clone();
-            let instance_path = metadata.instance_path.clone();
-            let pool = state.pool.clone();
-            tokio::spawn(async move {
-                Process::process_output(
-                    &instance_id,
-                    &instance_path,
-                    stdout,
-                    log_file,
-                    xml_logging,
-                    &pool,
-                )
-                .await;
-            })
-        };
-
-        let stderr_reader = {
-            let log_file = log_file.clone();
-            let instance_id = metadata.instance_id.clone();
-            let instance_path = metadata.instance_path.clone();
-            let pool = state.pool.clone();
-            tokio::spawn(async move {
-                Process::process_output(
-                    &instance_id,
-                    &instance_path,
-                    stderr,
-                    log_file,
-                    xml_logging,
-                    &pool,
-                )
-                .await;
-            })
-        };
-
-        let persisted_process = child_pid.map(|pid| {
-            (i64::from(pid), process.metadata.start_time.timestamp())
-        });
-        if let Some((pid, start_time)) = persisted_process {
-            let post_exit_command = post_exit_command.as_deref();
-            if let Err(error) = sqlx::query!(
-                "
-				INSERT INTO processes
-					(pid, start_time, name, executable, instance_id,
-					 post_exit_command)
-				VALUES (?, ?, ?, ?, ?, ?)
-				ON CONFLICT(pid) DO UPDATE SET
-					start_time = excluded.start_time,
-					name = excluded.name,
-					executable = excluded.executable,
-					instance_id = excluded.instance_id,
-					post_exit_command = excluded.post_exit_command
-				",
-                pid,
-                start_time,
-                instance_name,
-                executable,
-                instance_id,
-                post_exit_command,
-            )
-            .execute(&state.pool)
-            .await
-            {
-                let _ = process.child.kill().await;
-                return Err(error.into());
-            }
-        }
-
-        let rpc_address = process.rpc_server.address();
-        info!(
-            %rpc_address,
-            log_path = %log_path.display(),
-            "waiting for Minecraft launcher RPC initialization"
         );
+        let (_, mc_proc, persisted_process) = &mut *pending;
+        let rpc_address = rpc_server.address();
+        let mut readers = Vec::with_capacity(2);
+        let initialization_result: crate::Result<()> = async {
+            for pipe in [mc_proc.stdout.take(), mc_proc.stderr.take()] {
+                let pipe = pipe.context("missing Minecraft output pipe")?;
+                #[cfg(unix)]
+                let reader = Receiver::from_owned_fd(pipe.into())?;
+                #[cfg(windows)]
+                let reader = Blocking::new(pipe);
 
-        let post_process_result = {
+                let log_file = log_file.clone();
+                let instance_id = metadata.instance_id.clone();
+                let instance_path = metadata.instance_path.clone();
+                let pool = state.pool.clone();
+                readers.push(tokio::spawn(async move {
+                    Process::process_output(
+                        &instance_id,
+                        &instance_path,
+                        reader,
+                        log_file,
+                        xml_logging,
+                        &pool,
+                    )
+                    .await;
+                }));
+            }
+
+            if let Some(pid) = mc_proc.id() {
+                let key = persist_process(
+                    &state.pool,
+                    pid,
+                    &metadata,
+                    &executable,
+                    post_exit_command.as_deref(),
+                )
+                .await?;
+                *persisted_process = Some(key);
+            }
+
+            info!(
+                %rpc_address,
+                log_path = %log_path.display(),
+                "waiting for Minecraft launcher RPC initialization"
+            );
+
             let mut child_poll =
                 tokio::time::interval(Duration::from_millis(100));
             child_poll.set_missed_tick_behavior(
@@ -437,8 +480,7 @@ impl ProcessManager {
             );
             let timeout = tokio::time::sleep(LAUNCH_HANDSHAKE_TIMEOUT);
             tokio::pin!(timeout);
-            let initialization =
-                post_process_init(&process.metadata, &process.rpc_server);
+            let initialization = post_process_init(&metadata, &rpc_server);
             tokio::pin!(initialization);
 
             loop {
@@ -450,10 +492,8 @@ impl ProcessManager {
                             log_path.display(),
                         )).into());
                     }
-                    // TODO: it's not good that we're polling here. we should use `child.wait()`,
-                    // but that's not cancel-safe (bwrap's isnt cancel safe yet).
                     _ = child_poll.tick() => {
-                        match process.child.try_wait() {
+                        match mc_proc.try_wait() {
                             Ok(Some(status)) => {
                                 break Err(crate::ErrorKind::LauncherError(format!(
                                     "Minecraft launcher exited with {status} before initializing; see {}",
@@ -466,18 +506,24 @@ impl ProcessManager {
                     }
                 }
             }
-        };
-        if let Err(error) = post_process_result {
+        }
+        .await;
+
+        let (launch, mc_proc, persisted_process) =
+            scopeguard::ScopeGuard::into_inner(pending);
+        if let Err(error) = initialization_result {
             tracing::error!("Failed to launch Minecraft: {error:#}");
-            clear_persisted_process(&state.pool, persisted_process).await;
-            let exit_status = match process.child.try_wait() {
-                Ok(Some(status)) => Some(status),
-                _ => {
-                    let _ = process.child.kill().await;
-                    process.child.wait().await.ok()
-                }
-            };
-            let mut readers = [stdout_reader, stderr_reader];
+            let exit_status = tokio::spawn(cleanup_failed_launch(
+                launch,
+                mc_proc,
+                state.pool.clone(),
+                persisted_process,
+            ))
+            .await
+            .unwrap_or_else(|error| {
+                tracing::warn!(%error, "Minecraft cleanup task failed");
+                None
+            });
             let _ = tokio::time::timeout(
                 OUTPUT_DRAIN_TIMEOUT,
                 futures::future::join_all(readers.iter_mut()),
@@ -495,7 +541,7 @@ impl ProcessManager {
                 tracing::warn!("Failed to write exit status to log file: {e}");
             }
 
-            let output = get_log_buffer(instance_id);
+            let output = get_log_buffer(&metadata.instance_id);
             let output_tail = output
                 .iter()
                 .skip(output.len().saturating_sub(LAUNCH_FAILURE_OUTPUT_LINES))
@@ -512,21 +558,39 @@ impl ProcessManager {
         }
         info!(%rpc_address, "Minecraft launcher RPC initialization completed");
 
-        self.processes.insert(process.metadata.uuid, process);
+        let (exit, exited) = watch::channel(false);
+        let (stop, requests) = mpsc::channel(1);
+        self.processes.insert(
+            metadata.uuid,
+            Process {
+                metadata: metadata.clone(),
+                rpc_server,
+                stop,
+                exited,
+            },
+        );
+        drop(launch);
 
-        tokio::spawn(Process::sequential_process_manager(
-            instance_id.to_string(),
-            instance_path.to_string(),
+        let manager = Process::sequential_process_manager(
+            metadata.clone(),
+            mc_proc,
+            requests,
+            exit,
             post_exit_command,
             post_exit_env_vars,
-            metadata.uuid,
             persisted_process,
             log_file,
             Arc::clone(state),
-        ));
+        );
+        let uuid = metadata.uuid;
+        tokio::spawn(async move {
+            if let Err(error) = manager.await {
+                tracing::error!(%uuid, %error, "Process manager stopped unexpectedly");
+            }
+        });
 
         emit_process(
-            instance_id,
+            &metadata.instance_id,
             metadata.uuid,
             ProcessPayloadType::Launched,
             "Launched Minecraft",
@@ -551,44 +615,42 @@ impl ProcessManager {
             .collect()
     }
 
-    pub fn try_wait(
-        &self,
-        id: Uuid,
-    ) -> crate::Result<Option<Option<SandboxExitStatus>>> {
-        if let Some(mut process) = self.processes.get_mut(&id) {
-            Ok(Some(process.child.try_wait().map_err(|error| {
-                anyhow::Error::from_boxed(error.into())
-            })?))
-        } else {
-            Ok(None)
+    pub async fn wait_for(&self, id: Uuid) -> crate::Result<()> {
+        let exited = self
+            .processes
+            .get(&id)
+            .map(|process| process.exited.clone());
+        if let Some(exited) = exited {
+            Self::wait_for_exit(exited).await?;
         }
+        Ok(())
     }
 
-    pub async fn wait_for(&self, id: Uuid) -> crate::Result<()> {
-        if let Some(mut process) = self.processes.get_mut(&id) {
-            process
-                .child
-                .wait()
-                .await
-                .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
-        }
+    async fn wait_for_exit(
+        mut exited: watch::Receiver<bool>,
+    ) -> crate::Result<()> {
+        exited
+            .wait_for(|done| *done)
+            .await
+            .context("process monitor stopped before exit")?;
         Ok(())
     }
 
     pub async fn kill(&self, id: Uuid) -> crate::Result<()> {
-        if let Some(mut process) = self.processes.get_mut(&id) {
-            process
-                .child
-                .kill()
-                .await
-                .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
+        let Some((stop, exited)) = self
+            .processes
+            .get(&id)
+            .map(|process| (process.stop.clone(), process.exited.clone()))
+        else {
+            return Ok(());
+        };
+        let (reply, result) = oneshot::channel();
+        if stop.send(reply).await.is_ok()
+            && let Ok(Err(error)) = result.await
+        {
+            return Err(error);
         }
-
-        Ok(())
-    }
-
-    fn remove(&self, id: Uuid) {
-        self.processes.remove(&id);
+        Self::wait_for_exit(exited).await
     }
 }
 
@@ -601,10 +663,13 @@ pub struct ProcessMetadata {
     pub start_time: DateTime<Utc>,
 }
 
+type StopRequest = oneshot::Sender<anyhow::Result<()>>;
+
 #[derive(Debug)]
 struct Process {
     metadata: ProcessMetadata,
-    child: SandboxChild,
+    stop: mpsc::Sender<StopRequest>,
+    exited: watch::Receiver<bool>,
     rpc_server: RpcServer,
 }
 
@@ -1061,15 +1126,15 @@ impl Process {
         Ok(())
     }
 
-    // Spawns a new child process and inserts it into the hashmap
-    // Also, as the process ends, it spawns the follow-up process if it exists
-    // By convention, ExitStatus is last command's exit status, and we exit on the first non-zero exit status
+    /// One task owns the child. Stop requests and exit notifications never hold the process map lock.
+    #[allow(clippy::too_many_arguments)]
     async fn sequential_process_manager(
-        instance_id: String,
-        instance_path: String,
+        metadata: ProcessMetadata,
+        mut child: SandboxChild,
+        mut requests: mpsc::Receiver<StopRequest>,
+        exit: watch::Sender<bool>,
         post_exit_command: Option<String>,
         post_exit_env_vars: Vec<(String, String)>,
-        uuid: Uuid,
         persisted_process: Option<(i64, i64)>,
         log_file: Option<Arc<File>>,
         state: Arc<State>,
@@ -1102,36 +1167,42 @@ impl Process {
             *last_updated_playtime = Instant::now();
         }
 
-        // Wait on current Minecraft Child
-        let mc_exit_status;
+        let ProcessMetadata {
+            instance_id,
+            instance_path,
+            uuid,
+            ..
+        } = metadata;
         let mut last_updated_playtime = Instant::now();
-
-        loop {
-            if let Some(process) = state.process_manager.try_wait(uuid)? {
-                if let Some(t) = process {
-                    mc_exit_status = t;
-                    break;
+        let mc_exit_status = loop {
+            let delay = match child.try_wait() {
+                Ok(Some(status)) => break status,
+                Ok(None) => Duration::from_millis(50),
+                Err(error) if transient_wait_error(&error) => {
+                    Duration::from_secs(5)
                 }
-            } else {
-                mc_exit_status = SandboxExitStatus::default();
-                break;
+                Err(error) => {
+                    // Closing the exit channel fails waiters. Keep protection until exit can be verified.
+                    if persisted_process.is_some() {
+                        state.process_manager.processes.remove(&uuid);
+                    }
+                    return Err(error.context("Cannot monitor Minecraft exit"));
+                }
+            };
+            tokio::select! {
+                Some(reply) = requests.recv() => {
+                    let _ = reply.send(child.kill().await);
+                }
+                _ = tokio::time::sleep(delay) => {
+                    update_playtime(&mut last_updated_playtime, &instance_id, false, &state.pool).await;
+                }
             }
-
-            // sleep for 10ms
-            tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
-
-            // Auto-update playtime every minute
-            update_playtime(
-                &mut last_updated_playtime,
-                &instance_id,
-                false,
-                &state.pool,
-            )
-            .await;
-        }
-
-        state.process_manager.remove(uuid);
+        };
+        drop(requests);
+        drop(child);
+        state.process_manager.processes.remove(&uuid);
         clear_persisted_process(&state.pool, persisted_process).await;
+        exit.send_replace(true);
         let sync_instance_id = instance_id.clone();
         tokio::spawn(async move {
             if let Err(error) =
