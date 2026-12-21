@@ -448,6 +448,18 @@ components:
         - paid_features
         - archived
       example: ai_content_code
+    ProjectTypeEnum:
+      type: string
+      enum:
+        - mod
+        - modpack
+        - resourcepack
+        - shader
+        - plugin
+        - datapack
+        - minecraft_java_server
+      example: mod
+      description: The type of a project
     EnvironmentInputEnum:
       type: string
       enum:
@@ -675,15 +687,13 @@ components:
           description: The ID of the project, encoded as a base62 string
           example: AABBCCDD
         project_type:
-          type: string
-          enum: [mod, modpack, resourcepack, shader]
+          $ref: '#/components/schemas/ProjectTypeEnum'
           description: The project type of the project
           example: mod
         all_project_types:
           type: array
           items:
-            type: string
-            enum: [mod, resourcepack, datapack, shader, modpack, plugin]
+            $ref: '#/components/schemas/ProjectTypeEnum'
           description: All project types across every version of the project, unlike `project_type` which only reflects a version-specific type
           example: [mod, plugin, datapack]
         title:
@@ -1060,8 +1070,7 @@ components:
           description: The status of the project
           example: approved
         project_type:
-          type: string
-          enum: [mod, modpack, resourcepack, shader]
+          $ref: '#/components/schemas/ProjectTypeEnum'
           description: The project type of the project
           example: mod
         categories:
