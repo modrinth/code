@@ -22,6 +22,12 @@ public class SandboxAgent {
     }
 
     private static void instrument(Instrumentation inst) {
+        // We need to transform WindowsLinkSupport ASAP because Java calls toRealPath internally.
+        // Doing this later causes createImplementationJarFile to fail on Java 25
+        if (System.getProperty("modrinth.sandboxagent.transform.windowsrealpathfix", "").equals("true")) {
+            fixWindowsRealPath(inst);
+        }
+
         try {
             JarFile jarFile = createImplementationJarFile();
             inst.appendToBootstrapClassLoaderSearch(jarFile);
@@ -70,6 +76,21 @@ public class SandboxAgent {
                 System.err.println("Unable to transform ProcessBuilder");
                 t.printStackTrace();
             }
+        }
+    }
+
+    private static void fixWindowsRealPath(Instrumentation inst) {
+        TransformerMap transformerMap = new TransformerMap();
+        WindowsRealPathFixTransformation.register(transformerMap);
+        inst.addTransformer(transformerMap, true);
+
+        // WindowsLinkSupport might have been loaded before our transformer was added
+        try {
+            inst.retransformClasses(Class.forName("sun.nio.fs.WindowsLinkSupport", false, null));
+        } catch (ClassNotFoundException ignored) {
+        } catch (Throwable t) {
+            System.err.println("Unable to transform WindowsLinkSupport");
+            t.printStackTrace();
         }
     }
 
