@@ -14,14 +14,13 @@ use crate::state::{
     ReleaseChannel, SandboxOverrides, TeamMember, Theme, VersionFile,
     WindowSize,
 };
-use crate::util::fetch::{IoSemaphore, read_json};
+use crate::util::io;
 use chrono::{DateTime, Utc};
 use p256::ecdsa::SigningKey;
 use p256::pkcs8::DecodePrivateKey;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use tokio::sync::Semaphore;
 use uuid::Uuid;
 
 use super::MinecraftProfile;
@@ -39,13 +38,13 @@ where
     let Some(old_launcher_root) = default_settings_dir() else {
         return Ok(());
     };
+
     let old_launcher_root_str = old_launcher_root.to_string_lossy().to_string();
 
-    let io_semaphore = IoSemaphore(Semaphore::new(10));
     let settings_path = old_launcher_root.join("settings.json");
 
     if let Ok(legacy_settings) =
-        read_json::<LegacySettings>(&settings_path, &io_semaphore).await
+        io::read_json::<LegacySettings>(&settings_path).await
     {
         settings.max_concurrent_writes = legacy_settings.max_concurrent_writes;
         settings.max_concurrent_downloads =
@@ -97,11 +96,10 @@ where
 
         let modrinth_auth_path =
             old_launcher_root.join("caches/metadata/auth.json");
-        if let Ok(creds) = read_json::<LegacyModrinthCredentials>(
-            &modrinth_auth_path,
-            &io_semaphore,
-        )
-        .await
+
+        if let Ok(creds) =
+            io::read_json::<LegacyModrinthCredentials>(&modrinth_auth_path)
+                .await
         {
             ModrinthCredentials {
                 session: creds.session,
@@ -115,13 +113,13 @@ where
 
         let minecraft_auth_path =
             old_launcher_root.join("caches/metadata/minecraft_auth.json");
-        if let Ok(minecraft_auth) = read_json::<LegacyMinecraftAuthStore>(
-            &minecraft_auth_path,
-            &io_semaphore,
-        )
-        .await
+
+        if let Ok(minecraft_auth) =
+            io::read_json::<LegacyMinecraftAuthStore>(&minecraft_auth_path)
+                .await
         {
             let minecraft_users_len = minecraft_auth.users.len();
+
             for (uuid, legacy_credentials) in minecraft_auth.users {
                 Credentials {
                     offline_profile: MinecraftProfile {
@@ -179,11 +177,9 @@ where
 
                 let legacy_config_path = entry.path().join("profile.json");
 
-                let Ok(profile) = read_json::<LegacyInstanceConfig>(
-                    &legacy_config_path,
-                    &io_semaphore,
-                )
-                .await
+                let Ok(profile) =
+                    io::read_json::<LegacyInstanceConfig>(&legacy_config_path)
+                        .await
                 else {
                     continue;
                 };

@@ -1,13 +1,12 @@
-use super::filesystem::{
-    symlink_metadata_if_exists, validate_parent_directories,
-};
+use super::filesystem::validate_parent_directories;
 use crate::ErrorKind;
 use crate::state::content_store::{
     StoredFileMetadata, StoredFileStatus, validate_digest,
 };
-use crate::util::content_hash::{FileHashes, hash_file};
+use crate::util::io;
 use anyhow::Context;
 use std::collections::HashSet;
+use std::io::ErrorKind as IoErrorKind;
 use std::path::Path;
 use tokio::fs::{self, DirEntry, ReadDir};
 
@@ -25,13 +24,15 @@ impl UnregisteredFiles {
     ) -> crate::Result<Option<Self>> {
         let objects = root.join("objects");
         validate_parent_directories(root, &objects.join("object")).await?;
+
         let prefixes = match fs::read_dir(&objects).await {
             Ok(entries) => entries,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(error) if error.kind() == IoErrorKind::NotFound => {
                 return Ok(None);
             }
             Err(error) => return Err(error.into()),
         };
+
         Ok(Some(Self {
             prefixes,
             entries: None,
@@ -102,18 +103,25 @@ async fn adopt(
     {
         return Ok(None);
     }
+
     let path = entry.path();
-    let Some(metadata) = symlink_metadata_if_exists(&path).await? else {
+
+    let Some(metadata) = io::symlink_metadata_if_exists(&path).await? else {
         return Ok(None);
     };
+
     if !metadata.is_file() {
         return Ok(None);
     }
-    let FileHashes { sha512, size } = hash_file(&path).await?;
+
+    let io::FileHashes { sha512, size } = io::hash_file(&path).await?;
+
     if sha512 != hash {
         tracing::warn!(path = %path.display(), "Preserving an unregistered store object with an unexpected hash");
+
         return Ok(None);
     }
+
     let mut permissions = metadata.permissions();
     permissions.set_readonly(true);
     fs::set_permissions(&path, permissions).await?;

@@ -574,10 +574,10 @@ async fn apply_pack(
             prepared.owned_previous = false;
         }
     }
+
     let size = stored_file.metadata.size as u64;
-    let sha1 = crate::util::fetch::sha1_file_async(&stored_file.path)
-        .await?
-        .1;
+    let sha1 = stored_file.sha1().await?.to_owned();
+
     let path = commands::install_stored_file(
         instance_id,
         commands::InstallContent {

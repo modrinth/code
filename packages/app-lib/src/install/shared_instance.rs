@@ -23,12 +23,14 @@ use crate::state::{
     InstanceLink, ProjectType, SharedInstanceAttachmentInput, State,
 };
 use crate::util::fetch::{DownloadReason, REQWEST_CLIENT};
+use crate::util::io;
 use anyhow::{Context, bail};
 use futures::StreamExt;
 use path_util::SafeRelativeUtf8UnixPathBuf;
 use sqlx::SqlitePool;
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
+use std::io::{Cursor, Error as IoError};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -1157,20 +1159,26 @@ pub(super) async fn fresh_start_removed_paths(
     )
     .await?
     .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+
     let instance_path = state
         .directories
         .instances_dir()
         .join(metadata.instance.path);
-    let mut entries = crate::util::io::read_dir(&instance_path).await?;
+
+    let mut entries = io::read_dir(&instance_path).await?;
+
     let mut paths = Vec::new();
+
     while let Some(entry) = entries.next_entry().await? {
         let Some(name) = entry.file_name().to_str().map(str::to_string) else {
             continue;
         };
+
         if !FRESH_START_KEPT_PATHS.contains(&name.as_str()) {
             paths.push(name);
         }
     }
+
     Ok(paths)
 }
 
@@ -1188,24 +1196,29 @@ async fn clear_shared_instance_for_fresh_start(
         )
         .await?;
     }
+
     let metadata = crate::state::instances::commands::get_instance_metadata(
         instance_id,
         &state.pool,
     )
     .await?
     .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+
     let instance_path = state
         .directories
         .instances_dir()
         .join(metadata.instance.path);
+
     for name in fresh_start_removed_paths(instance_id, state).await? {
         let path = instance_path.join(name);
+
         if tokio::fs::symlink_metadata(&path).await?.is_dir() {
-            crate::util::io::remove_dir_all(&path).await?;
+            io::remove_dir_all(&path).await?;
         } else {
-            crate::util::io::remove_file(&path).await?;
+            io::remove_file(&path).await?;
         }
     }
+
     Ok(())
 }
 
@@ -1631,6 +1644,7 @@ async fn install_shared_instance_file(
             response.status()
         );
     }
+
     if response
         .content_length()
         .is_some_and(|content_length| content_length != file.file_size)
@@ -1643,12 +1657,14 @@ async fn install_shared_instance_file(
 
     let reader = tokio_util::io::StreamReader::new(
         response.bytes_stream().map(|chunk| {
-            let chunk = chunk
-                .map_err(|error| std::io::Error::other(error.to_string()))?;
+            let chunk = chunk.map_err(IoError::other)?;
+
             downloaded.add(chunk.len() as u64);
-            Ok::<_, std::io::Error>(chunk)
+
+            Ok::<_, IoError>(chunk)
         }),
     );
+
     writer
         .write_from_reader(state, &file.file_name, reader, file.file_size)
         .await
@@ -1666,18 +1682,22 @@ pub(crate) async fn instance_has_shared_file(
     let Some(expected_sha1) = sha1 else {
         return Ok(false);
     };
+
     let path = writer.destination(state, file_name).await?;
+
     let is_same_size =
         tokio::fs::symlink_metadata(&path)
             .await
             .is_ok_and(|metadata| {
                 metadata.is_file() && metadata.len() == file_size
             });
+
     if !is_same_size {
         return Ok(false);
     }
 
-    let (_, sha1) = crate::util::fetch::sha1_file_async(&path).await?;
+    let (_, sha1) = io::sha1_file(&path).await?;
+
     Ok(sha1.eq_ignore_ascii_case(expected_sha1))
 }
 
@@ -1709,41 +1729,49 @@ async fn install_shared_instance_config_bundle(
     let files =
         tokio::task::spawn_blocking(move || read_config_bundle(bytes.as_ref()))
             .await??;
+
     let metadata = crate::state::instances::commands::get_instance_metadata(
         instance_id,
         &state.pool,
     )
     .await?
     .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+
     let config_path = state
         .directories
         .instances_dir()
         .join(metadata.instance.path)
         .join(CONFIG_DIRECTORY);
-    crate::util::io::create_dir_all(&config_path).await?;
+
+    io::create_dir_all(&config_path).await?;
 
     for (relative_path, bytes) in files {
         let path = config_path.join(relative_path);
+
         if let Some(parent) = path.parent() {
-            crate::util::io::create_dir_all(parent).await?;
+            io::create_dir_all(parent).await?;
         }
-        crate::util::io::write(path, bytes).await?;
+
+        io::write(path, bytes).await?;
     }
 
     Ok(())
 }
 
 fn read_config_bundle(bytes: &[u8]) -> crate::Result<Vec<(PathBuf, Vec<u8>)>> {
-    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
-        .context(ErrorKind::InputError(
+    let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).context(
+        ErrorKind::InputError(
             "invalid shared instance config bundle".to_string(),
-        ))?;
+        ),
+    )?;
+
     if archive.len() > MAX_CONFIG_BUNDLE_ENTRIES {
         bail!(ErrorKind::InputError(
             "shared instance config bundle contains too many entries"
                 .to_string(),
         ));
     }
+
     let mut files = Vec::new();
     let mut total_size = 0;
 

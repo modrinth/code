@@ -3,6 +3,7 @@ use crate::State;
 use crate::state::SyncedOption;
 use crate::util::io;
 use serde::{Deserialize, Serialize};
+use std::io::ErrorKind as IoErrorKind;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
@@ -22,22 +23,19 @@ pub(super) struct PendingChange {
 
 pub(super) async fn read(state: &State) -> crate::Result<Vec<PendingChange>> {
     let path = synced_options_path(state).join("pending-changes.json");
+
     match tokio::fs::read(path).await {
         Ok(bytes) => Ok(serde_json::from_slice(&bytes)?),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            Ok(Vec::new())
-        }
+        Err(error) if error.kind() == IoErrorKind::NotFound => Ok(Vec::new()),
         Err(error) => Err(error.into()),
     }
 }
 
 async fn write(changes: &[PendingChange], state: &State) -> crate::Result<()> {
-    let directory = synced_options_path(state);
-    io::create_dir_all(&directory).await?;
-    let temporary = directory.join("pending-changes.json.tmp");
-    io::write(&temporary, serde_json::to_vec(changes)?).await?;
-    tokio::fs::rename(temporary, directory.join("pending-changes.json"))
-        .await?;
+    let path = synced_options_path(state).join("pending-changes.json");
+
+    io::write_atomic(&path, serde_json::to_vec(changes)?).await?;
+
     Ok(())
 }
 

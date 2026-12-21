@@ -603,20 +603,14 @@ pub(crate) async fn add_project_bytes(
             super::embedded_content_metadata::infer_project_type_bytes(&bytes)?
         }
     };
+
     if let Some(expected) = hash {
         crate::state::content_store::validate_digest(expected, 40)?;
-        if sha1_smol::Sha1::from(&bytes[..]).hexdigest() != expected {
-            bail!(ErrorKind::InputError(
-                "content bytes do not match the expected hash".to_string(),
-            ));
-        }
     }
-    let (mut output, temporary) = state.content_store.temporary().await?;
-    tokio::io::AsyncWriteExt::write_all(&mut output, &bytes).await?;
-    output.sync_all().await?;
-    drop(output);
+
     let stored_file =
-        state.content_store.import_file(&temporary, state).await?;
+        state.content_store.import_bytes(bytes, hash, state).await?;
+
     install_stored_file(
         instance_id,
         InstallContent {

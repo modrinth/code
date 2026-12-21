@@ -4,7 +4,9 @@ use crate::event::emit::{emit_instance, emit_process};
 use crate::event::{InstancePayloadType, ProcessPayloadType};
 #[cfg(feature = "tauri")]
 use crate::event::{LogEvent, LogPayload};
-use crate::util::io::{IOError, OpenMode, open_no_follow};
+#[cfg(windows)]
+use crate::util::blocking_reader::Blocking;
+use crate::util::io;
 use crate::util::rpc::RpcServer;
 use anyhow::Context;
 use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
@@ -25,6 +27,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, BufReader};
+#[cfg(unix)]
+use tokio::net::unix::pipe::Receiver;
 use tokio::process::Command;
 use tracing::info;
 use uuid::Uuid;
@@ -88,6 +92,29 @@ pub fn clear_log_buffer(instance_id: &str) {
 
 pub fn remove_log_buffer(instance_id: &str) {
     LOG_BUFFERS.remove(instance_id);
+}
+
+/// Starts a new launcher log for the instance.
+#[tracing::instrument(level = "trace", skip_all)]
+async fn open_log(
+    instance_dir: PathBuf,
+    path: PathBuf,
+    instance_path: &str,
+) -> Result<File, io::IOError> {
+    let header = format!(
+        "# Minecraft launcher log started at {}\n# Instance: {instance_path} \n\n\n",
+        chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
+    );
+
+    io::write_batch_labelled("create_log", move |_| {
+        io::open_no_follow(&instance_dir, &path, io::OpenMode::Truncate)
+            .and_then(|mut file| {
+                file.write_all(header.as_bytes())?;
+                Ok(file)
+            })
+            .map_err(|e| io::IOError::with_path(e, instance_dir.join(path)))
+    })
+    .await
 }
 
 async fn clear_persisted_process(
@@ -237,34 +264,28 @@ impl ProcessManager {
 
         clear_log_buffer(instance_id);
 
-        let log_header = format!(
-            "# Minecraft launcher log started at {}\n# Instance: {instance_path} \n\n\n",
-            chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
-        );
-        let log_file = open_no_follow(
-            &instance_dir,
-            &relative_log_path,
-            OpenMode::Truncate,
-        )
-        .and_then(|mut file| {
-            file.write_all(log_header.as_bytes())?;
-            Ok(Arc::new(file))
-        })
-        .inspect_err(|error| {
-            tracing::warn!(
-                "Unable to write launcher log {}: {error}",
-                log_path.display()
-            );
-        })
-        .ok();
+        let log_file =
+            open_log(instance_dir, relative_log_path, instance_path)
+                .await
+                .map(Arc::new)
+                .inspect_err(|error| {
+                    tracing::warn!(
+                        "Unable to write launcher log {}: {error}",
+                        log_path.display()
+                    );
+                })
+                .ok();
 
         let mut command =
             modrinth_sandbox::minecraft::setup_minecraft_command(mc_command)
                 .await
                 .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
+
         let synced_options_dir = state.directories.synced_options_dir();
+
         command.ensure_dirs_exist.push(synced_options_dir.clone());
         command.read_write_paths.push(synced_options_dir);
+
         if let Some(mut wrapper) = wrapper {
             let wrapper_executable = wrapper.remove(0);
             let java = std::mem::replace(
@@ -278,11 +299,14 @@ impl ProcessManager {
             args.append(&mut command.args);
             command.args = args;
         }
+
         info!("spawning Minecraft process using sandbox {sandbox_env:?}");
+
         let mut mc_proc = sandbox_env
             .spawn(command)
             .await
             .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
+
         let child_pid = mc_proc.id();
 
         let stdout = mc_proc
@@ -291,33 +315,28 @@ impl ProcessManager {
             .map(|reader| {
                 #[cfg(unix)]
                 {
-                    tokio::net::unix::pipe::Receiver::from_owned_fd(
-                        reader.into(),
-                    )
+                    Receiver::from_owned_fd(reader.into())
                 }
+
                 #[cfg(windows)]
                 {
-                    Ok::<_, std::io::Error>(
-                        crate::util::blocking_reader::Blocking::new(reader),
-                    )
+                    Ok::<_, crate::Error>(Blocking::new(reader))
                 }
             })
             .expect("`stdout` is set to `Pipe` so should be available")?;
+
         let stderr = mc_proc
             .stderr
             .take()
             .map(|reader| {
                 #[cfg(unix)]
                 {
-                    tokio::net::unix::pipe::Receiver::from_owned_fd(
-                        reader.into(),
-                    )
+                    Receiver::from_owned_fd(reader.into())
                 }
+
                 #[cfg(windows)]
                 {
-                    Ok::<_, std::io::Error>(
-                        crate::util::blocking_reader::Blocking::new(reader),
-                    )
+                    Ok::<_, crate::Error>(Blocking::new(reader))
                 }
             })
             .expect("`stderr` is set to `Pipe` so should be available")?;
@@ -933,11 +952,14 @@ impl Process {
     fn append_to_log_file(
         log_file: Option<&File>,
         line: &str,
-    ) -> std::io::Result<()> {
+    ) -> crate::Result<()> {
         let Some(mut log_file) = log_file else {
             return Ok(());
         };
-        log_file.write_all(line.as_bytes())
+
+        log_file
+            .write_all(line.as_bytes())
+            .context("writing process log")
     }
 
     async fn maybe_handle_server_join_logging(
@@ -1200,10 +1222,12 @@ impl Process {
 
                 if let Some(command) = cmd.next() {
                     let mut command = Command::new(command);
+
                     command.args(cmd).envs(post_exit_env_vars).current_dir(
                         state.directories.instances_dir().join(&instance_path),
                     );
-                    command.spawn().map_err(IOError::from)?;
+
+                    command.spawn().context("starting post-exit command")?;
                 }
             }
         }

@@ -2,8 +2,14 @@ use crate::state::{InstanceInstallStage, InstanceMetadata, SyncedOption};
 use crate::util::io;
 use crate::{ErrorKind, State};
 use quartz_nbt::NbtCompound;
-use sha1_smol::Sha1;
-use std::io::Cursor;
+#[cfg(windows)]
+use std::fs::hard_link;
+use std::fs::read_link;
+use std::io::{Cursor, ErrorKind as IoErrorKind};
+#[cfg(unix)]
+use std::os::unix::fs::symlink;
+#[cfg(windows)]
+use std::os::windows::fs::symlink_file;
 use std::path::{Path, PathBuf};
 
 pub(in crate::api::instance) struct SyncCheckpoint {
@@ -116,89 +122,99 @@ pub(in crate::api::instance) async fn ensure_link(
     source: &Path,
     target: &Path,
 ) -> crate::Result<LinkMode> {
-    if let Some(parent) = target.parent() {
-        io::create_dir_all(parent).await?;
-    }
-    if tokio::fs::symlink_metadata(target)
-        .await
-        .is_ok_and(|metadata| metadata.file_type().is_symlink())
-        && tokio::fs::read_link(target)
-            .await
-            .is_ok_and(|current| current == source)
-    {
-        return Ok(LinkMode::Symbolic);
-    }
-    if tokio::fs::symlink_metadata(target).await.is_ok() {
-        io::remove_file(target).await?;
-    }
+    let (source, target) = (source.to_owned(), target.to_owned());
 
-    #[cfg(unix)]
-    {
-        tokio::fs::symlink(source, target).await?;
-        Ok(LinkMode::Symbolic)
-    }
-    #[cfg(windows)]
-    {
-        if tokio::fs::symlink_file(source, target).await.is_ok() {
-            return Ok(LinkMode::Symbolic);
+    io::write_batch(move |fs| {
+        if let Some(parent) = target.parent() {
+            fs.create_dir_all(parent)?;
         }
-        if tokio::fs::hard_link(source, target).await.is_ok() {
-            return Ok(LinkMode::Hard);
+
+        if let Some(metadata) = fs.symlink_metadata_if_exists(&target)? {
+            if metadata.is_symlink()
+                && read_link(&target).is_ok_and(|current| current == source)
+            {
+                return Ok(LinkMode::Symbolic);
+            }
+
+            fs.remove_file(&target)?;
         }
-        io::copy(source, target).await?;
-        Ok(LinkMode::Copy)
-    }
+
+        #[cfg(unix)]
+        {
+            symlink(source, target)?;
+
+            Ok(LinkMode::Symbolic)
+        }
+
+        #[cfg(windows)]
+        {
+            if symlink_file(&source, &target).is_ok() {
+                return Ok(LinkMode::Symbolic);
+            }
+
+            if hard_link(&source, &target).is_ok() {
+                return Ok(LinkMode::Hard);
+            }
+
+            fs.copy(&source, &target)?;
+
+            Ok(LinkMode::Copy)
+        }
+    })
+    .await
 }
 
-/// Replaces a link to `source` with a copy of it.
-///
-/// The game can modify both of these, so `target` could be a link to something else,
-/// and `source` could also be a link.
+/// Replaces the link with a local copy.
+/// Both `source` and `target` may be untrusted symlinks.
 pub(in crate::api::instance) async fn detach_link(
     source: &Path,
     target: &Path,
     state: &State,
 ) -> crate::Result<()> {
-    let Ok(metadata) = tokio::fs::symlink_metadata(target).await else {
-        return Ok(());
-    };
-    let contents = if !metadata.is_symlink() {
-        let (Some(instance_dir), Some(file_name)) =
-            (target.parent(), target.file_name())
-        else {
-            return Err(ErrorKind::InputError(format!(
-                "invalid link path {}",
-                target.display()
-            ))
-            .into());
+    let (source, target) = (source.to_owned(), target.to_owned());
+    let synced_dir = state.directories.synced_options_dir();
+
+    io::write_batch(move |fs| {
+        let Some(metadata) = fs.symlink_metadata_if_exists(&target)? else {
+            return Ok(());
         };
-        Some(io::read_no_follow(instance_dir, Path::new(file_name)).await?)
-    } else {
-        let synced_options_dir = state.directories.synced_options_dir();
-        let linked = tokio::fs::read_link(target).await.unwrap_or_default();
-        let synced_path = [linked.as_path(), source]
-            .into_iter()
-            .find_map(|path| path.strip_prefix(&synced_options_dir).ok());
-        match synced_path {
-            Some(path) => {
-                match io::read_no_follow(&synced_options_dir, path).await {
-                    Ok(contents) => Some(contents),
-                    Err(error)
-                        if error.kind() == std::io::ErrorKind::NotFound =>
-                    {
-                        None
-                    }
-                    Err(error) => return Err(error.into()),
-                }
+
+        let contents = if metadata.is_symlink() {
+            let linked = read_link(&target).unwrap_or_default();
+            let synced_path = [linked.as_path(), &source]
+                .into_iter()
+                .find_map(|path| path.strip_prefix(&synced_dir).ok());
+
+            match synced_path
+                .map(|path| fs.read_no_follow(&synced_dir, path))
+                .transpose()
+            {
+                Ok(contents) => contents,
+                Err(error) if error.kind() == IoErrorKind::NotFound => None,
+                Err(error) => return Err(error.into()),
             }
-            None => None,
+        } else {
+            let (Some(dir), Some(name)) = (target.parent(), target.file_name())
+            else {
+                return Err(ErrorKind::InputError(format!(
+                    "invalid link path {}",
+                    target.display()
+                ))
+                .into());
+            };
+
+            Some(fs.read_no_follow(dir, Path::new(name))?)
+        };
+
+        fs.remove_file(&target)?;
+
+        if let Some(contents) = contents {
+            fs.write(&target, &contents)?;
         }
-    };
-    io::remove_file(target).await?;
-    if let Some(contents) = contents {
-        io::write(target, contents).await?;
-    }
-    Ok(())
+
+        Ok(())
+    })
+    .await
 }
 
 pub(in crate::api::instance) async fn begin_checkpoint(
@@ -317,16 +333,6 @@ pub(in crate::api::instance) async fn checkpoint(
         })
     })
     .transpose()
-}
-
-pub(in crate::api::instance) async fn sha1_file(
-    path: &Path,
-) -> crate::Result<String> {
-    Ok(Sha1::from(io::read(path).await?).digest().to_string())
-}
-
-pub(in crate::api::instance) fn sha1_bytes(bytes: &[u8]) -> String {
-    Sha1::from(bytes).digest().to_string()
 }
 
 pub(in crate::api::instance) async fn read_nbt_file(

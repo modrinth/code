@@ -3,14 +3,15 @@ use anyhow::{Context, anyhow};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::result::Result as StdResult;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tauri::{Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_http::reqwest;
 use theseus::ErrorKind;
-use tokio::io::AsyncWriteExt;
+use theseus::prelude::io;
 use tokio_util::sync::CancellationToken;
 
 pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
@@ -90,14 +91,16 @@ pub struct LocalFileInfo {
 #[tauri::command]
 pub async fn file_local_info(path: String) -> Result<LocalFileInfo> {
     let metadata = tokio::fs::metadata(&path).await?;
+
     if !metadata.is_file() {
         return Err(anyhow!("path is not a file").into());
     }
 
-    let name = std::path::Path::new(&path)
+    let name = Path::new(&path)
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "file".to_string());
+
     Ok(LocalFileInfo {
         name,
         size: metadata.len(),
@@ -373,7 +376,7 @@ pub async fn file_save_as<R: Runtime>(
     instance_id: &str,
     file_path: &str,
 ) -> Result<()> {
-    let source = std::path::Path::new(file_path);
+    let source = Path::new(file_path);
     let file_name = source
         .file_name()
         .unwrap_or_default()
@@ -389,8 +392,8 @@ pub async fn file_save_as<R: Runtime>(
         });
 
     if let Some(dest) = rx.await.unwrap_or(None) {
-        let dest_path =
-            std::path::PathBuf::try_from(dest).context("invalid save path")?;
+        let dest_path = PathBuf::try_from(dest).context("invalid save path")?;
+
         theseus::instance::save_instance_file_as(
             instance_id,
             file_path,
@@ -451,9 +454,9 @@ impl ExternalSaveError {
     }
 }
 
-impl From<std::io::Error> for ExternalSaveError {
-    fn from(error: std::io::Error) -> Self {
-        Self::new(error.to_string())
+impl From<anyhow::Error> for ExternalSaveError {
+    fn from(error: anyhow::Error) -> Self {
+        Self::new(format!("{error:#}"))
     }
 }
 
@@ -470,7 +473,7 @@ fn external_save_session<R: Runtime>(
     window: &tauri::Window<R>,
     state: &ExternalSaveSessions,
     save_id: &str,
-) -> std::result::Result<Arc<ExternalSaveSession>, ExternalSaveError> {
+) -> StdResult<Arc<ExternalSaveSession>, ExternalSaveError> {
     state
         .0
         .get(save_id)
@@ -485,13 +488,14 @@ pub async fn files_select_external<R: Runtime>(
     state: tauri::State<'_, ExternalSaveSessions>,
     filename: String,
     filter: Option<ExternalSaveFilter>,
-) -> std::result::Result<Option<String>, ExternalSaveError> {
+) -> StdResult<Option<String>, ExternalSaveError> {
     let file_name = filename
         .rsplit(['/', '\\'])
         .next()
         .filter(|name| !name.is_empty())
         .unwrap_or("download");
     let mut dialog = window.dialog().file().set_file_name(file_name);
+
     if let Some(filter) = filter {
         let extensions: Vec<&str> =
             filter.extensions.iter().map(String::as_str).collect();
@@ -504,8 +508,8 @@ pub async fn files_select_external<R: Runtime>(
     let Some(destination) = rx.await.unwrap_or(None) else {
         return Ok(None);
     };
-    let path = PathBuf::try_from(destination)
-        .map_err(|error| ExternalSaveError::new(error.to_string()))?;
+
+    let path = PathBuf::try_from(destination).context("invalid save path")?;
     let save_id = uuid::Uuid::new_v4().to_string();
     state.0.insert(
         save_id.clone(),
@@ -526,68 +530,80 @@ pub async fn files_save_external<R: Runtime>(
     save_id: String,
     request: ExternalSaveRequest,
     on_progress: tauri::ipc::Channel<ExternalSaveProgress>,
-) -> std::result::Result<String, ExternalSaveError> {
+) -> StdResult<String, ExternalSaveError> {
     let session = external_save_session(&window, &state, &save_id)?;
     let url = url::Url::parse(&request.url)
         .map_err(|_| ExternalSaveError::new("Invalid download URL"))?;
+
     if !matches!(url.scheme(), "http" | "https") {
         return Err(ExternalSaveError::new("Unsupported download URL"));
     }
+
     tokio::select! {
         _ = session.cancel.cancelled() => Err(ExternalSaveError::new("Download cancelled")),
         result = async {
             let _lock = session.lock.lock().await;
+
             let _ = on_progress.send(ExternalSaveProgress {
                 stage: "waiting",
                 downloaded_bytes: 0,
                 total_bytes: None,
             });
+
             let client = reqwest::Client::builder()
                 .connect_timeout(Duration::from_secs(30))
                 .read_timeout(Duration::from_secs(60))
                 .build()?;
+
             let mut download = client.get(url);
+
             for (name, value) in request.headers {
                 download = download.header(name, value);
             }
+
             let mut response = download.send().await?.error_for_status()?;
             let total_bytes = response.content_length();
             let mut downloaded_bytes = 0;
             let mut last_progress = Instant::now();
+
             let _ = on_progress.send(ExternalSaveProgress {
                 stage: "downloading",
                 downloaded_bytes,
                 total_bytes,
             });
+
             let parent = session.path.parent().ok_or_else(|| {
                 ExternalSaveError::new("Invalid save destination")
             })?;
-            let temporary = tempfile::NamedTempFile::new_in(parent)?;
-            let (file, temporary_path) = temporary.into_parts();
-            let mut file = tokio::fs::File::from_std(file);
+
+            let mut file = io::TempWriter::new(Some(parent))
+                .await
+                .context("creating temporary download file")?;
+
             while let Some(chunk) = response.chunk().await? {
-                file.write_all(&chunk).await?;
+                file = file.write(&chunk).await.context("writing download")?;
+
                 downloaded_bytes += chunk.len() as u64;
+
                 if last_progress.elapsed() >= Duration::from_millis(200) {
                     let _ = on_progress.send(ExternalSaveProgress {
                         stage: "downloading",
                         downloaded_bytes,
                         total_bytes,
                     });
+
                     last_progress = Instant::now();
                 }
             }
+
             let _ = on_progress.send(ExternalSaveProgress {
                 stage: "saving",
                 downloaded_bytes,
                 total_bytes,
             });
-            file.flush().await?;
-            file.sync_all().await?;
-            drop(file);
-            temporary_path
-                .persist(&session.path)
-                .map_err(|error| error.error)?;
+
+            file.finish_at(&session.path).await.context("saving download")?;
+
             Ok(session
                 .path
                 .file_name()
@@ -603,9 +619,11 @@ pub async fn files_release_external<R: Runtime>(
     window: tauri::Window<R>,
     state: tauri::State<'_, ExternalSaveSessions>,
     save_id: String,
-) -> std::result::Result<(), ExternalSaveError> {
+) -> StdResult<(), ExternalSaveError> {
     let session = external_save_session(&window, &state, &save_id)?;
+
     session.cancel.cancel();
     state.0.remove(&save_id);
+
     Ok(())
 }

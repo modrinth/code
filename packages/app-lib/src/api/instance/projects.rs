@@ -5,6 +5,7 @@ use crate::state::{
     CacheBehaviour, CachedEntry, ContentSourceKind, ProjectType, State,
 };
 use crate::util::fetch;
+use crate::util::io;
 use anyhow::bail;
 use modrinth_content_management::{
     ContentType, ResolutionPreferences, ResolveContentPlan,
@@ -229,7 +230,8 @@ pub async fn add_project_from_path(
 #[tracing::instrument]
 pub async fn is_file_on_modrinth(path: &Path) -> crate::Result<bool> {
     let state = State::get().await?;
-    let (_, hash) = fetch::sha1_file_async(path).await?;
+    let (_, hash) = io::sha1_file(path).await?;
+
     let files = CachedEntry::get_file_many(
         &[&hash],
         Some(CacheBehaviour::Bypass),

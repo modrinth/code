@@ -13,6 +13,7 @@ use dashmap::DashMap;
 use reqwest::Method;
 use serde::Deserialize;
 use std::future::Future;
+use std::io::Cursor;
 use std::path::{Component, Path, PathBuf};
 use std::pin::Pin;
 use sysinfo::{MemoryRefreshKind, RefreshKind};
@@ -205,13 +206,11 @@ fn macos_java_executable(install_dir: &Path) -> crate::Result<PathBuf> {
         return Ok(direct);
     }
 
-    let entries = std::fs::read_dir(install_dir)
-        .map_err(|err| io::IOError::with_path(err, install_dir))?;
     let mut candidate = None;
-    for entry in entries {
-        let entry =
-            entry.map_err(|err| io::IOError::with_path(err, install_dir))?;
-        let bundle = entry.path();
+
+    for entry in io::ReadIo.read_dir(install_dir)? {
+        let bundle = entry?.path();
+
         if bundle
             .extension()
             .is_some_and(|extension| extension == "jre")
@@ -299,13 +298,16 @@ async fn extract_java_archive(
 ) -> crate::Result<PathBuf> {
     let target = java_versions_dir.to_path_buf();
     let directory_name = directory_name.to_string();
-    tokio::task::spawn_blocking(move || {
+
+    io::write_batch(move |_| {
         if archive_type == "tar.gz" {
             let read_error = || {
                 ErrorKind::InputError("failed to read java tar.gz".to_string())
             };
+
             let mut archive =
                 tar::Archive::new(flate2::read::GzDecoder::new(file.as_ref()));
+
             for entry in archive.entries().with_context(read_error)? {
                 let entry = entry.with_context(read_error)?;
                 let kind = entry.header().entry_type();
@@ -327,10 +329,10 @@ async fn extract_java_archive(
                 ),
             )?;
         } else {
-            let mut archive = zip::ZipArchive::new(std::io::Cursor::new(file))
-                .context(ErrorKind::InputError(
-                    "failed to read java zip".to_string(),
-                ))?;
+            let mut archive = zip::ZipArchive::new(Cursor::new(file)).context(
+                ErrorKind::InputError("failed to read java zip".to_string()),
+            )?;
+
             for index in 0..archive.len() {
                 let entry = archive.by_index_raw(index).context(
                     ErrorKind::InputError(
@@ -344,13 +346,15 @@ async fn extract_java_archive(
                     ))?;
                 ensure_entry_in_package(&path, &directory_name)?;
             }
+
             archive.extract(&target).context(ErrorKind::InputError(
                 "failed to extract java zip".to_string(),
             ))?;
         }
+
         crate::Result::Ok(())
     })
-    .await??;
+    .await?;
 
     installed_java_executable(install_dir)
 }
@@ -571,8 +575,8 @@ async fn auto_install_java_inner(
             .filter(|dir| {
                 !dir.contains(['\\', ':'])
                     && matches!(
-                        std::path::Path::new(dir).components().next(),
-                        Some(std::path::Component::Normal(_))
+                        Path::new(dir).components().next(),
+                        Some(Component::Normal(_))
                     )
             })
             .context(ErrorKind::InputError(
@@ -680,7 +684,11 @@ mod tests {
     #[cfg(unix)]
     use bytes::Bytes;
     #[cfg(unix)]
-    use std::{io::Write, os::unix::fs::PermissionsExt, path::Path};
+    use std::{
+        io::{Cursor, Write},
+        os::unix::fs::PermissionsExt,
+        path::Path,
+    };
 
     #[cfg(unix)]
     const PACKAGE: &str = "zulu-test";
@@ -726,14 +734,16 @@ mod tests {
 
     #[cfg(unix)]
     fn zip_entries(entries: &[(&str, &[u8])]) -> Bytes {
-        let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
         let options = zip::write::SimpleFileOptions::default()
             .compression_method(zip::CompressionMethod::Stored)
             .unix_permissions(0o755);
+
         for (path, contents) in entries {
             writer.start_file(*path, options).unwrap();
             writer.write_all(contents).unwrap();
         }
+
         writer.finish().unwrap().into_inner().into()
     }
 

@@ -1,6 +1,6 @@
 //! Theseus state management system
 use crate::ErrorKind;
-use crate::util::fetch::{FetchSemaphore, IoSemaphore};
+use crate::util::fetch::FetchSemaphore;
 use anyhow::anyhow;
 use modrinth_sandbox::SandboxEnv;
 use std::sync::atomic::AtomicBool;
@@ -103,8 +103,8 @@ pub struct State {
 
     /// Semaphore used to limit concurrent network requests and avoid errors
     pub fetch_semaphore: FetchSemaphore,
-    /// Semaphore used to limit concurrent I/O and avoid errors
-    pub io_semaphore: IoSemaphore,
+    /// Limits simultaneous filesystem writes after initialization.
+    pub(crate) io_semaphore: Arc<Semaphore>,
     /// Semaphore to limit concurrent API requests. This is separate from the fetch semaphore
     /// to keep API functionality while the app is performing intensive tasks.
     pub api_semaphore: FetchSemaphore,
@@ -327,12 +327,18 @@ impl State {
         legacy_converter::migrate_legacy_data(&pool).await?;
 
         tracing::info!("Fetching app settings");
+
         let mut settings = Settings::get(&pool).await?;
 
         let fetch_semaphore =
             FetchSemaphore(Semaphore::new(settings.max_concurrent_downloads));
-        let io_semaphore =
-            IoSemaphore(Semaphore::new(settings.max_concurrent_writes));
+
+        let io_semaphore = Arc::new(Semaphore::new(
+            settings
+                .max_concurrent_writes
+                .clamp(1, Semaphore::MAX_PERMITS),
+        ));
+
         let api_semaphore =
             FetchSemaphore(Semaphore::new(settings.max_concurrent_downloads));
 
@@ -340,7 +346,6 @@ impl State {
         DirectoryInfo::move_launcher_directory(
             &mut settings,
             &pool,
-            &io_semaphore,
             &app_identifier,
         )
         .await?;

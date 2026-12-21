@@ -5,6 +5,7 @@ use crate::event::emit::{emit_instance, emit_warning};
 use crate::state::{
     DirectoryInfo, InstanceInstallStage, ProjectType, attached_world_data,
 };
+use crate::util::io;
 use crate::worlds::WorldType;
 use dashmap::{DashMap, mapref::entry::Entry};
 use notify::event::{AccessKind, AccessMode};
@@ -449,7 +450,7 @@ pub(crate) async fn watch_instance_folder(
 ) {
     let full_instance_path = dirs.instances_dir().join(instance_path);
 
-    let Ok(metadata) = tokio::fs::metadata(&full_instance_path).await else {
+    let Ok(metadata) = io::metadata(&full_instance_path).await else {
         return;
     };
 
@@ -458,21 +459,24 @@ pub(crate) async fn watch_instance_folder(
     }
 
     let mut to_watch = Vec::new();
+
     for sub_path in watched_subpaths() {
         let full_path = full_instance_path.join(sub_path);
 
-        let meta = tokio::fs::symlink_metadata(&full_path).await;
+        let meta = io::symlink_metadata(&full_path).await;
+
         let exists = meta.is_ok();
         let is_symlink = meta.ok().is_some_and(|m| m.file_type().is_symlink());
 
         if !exists
             && !is_symlink
             && !sub_path.contains(".")
-            && let Err(e) = crate::util::io::create_dir_all(&full_path).await
+            && let Err(e) = io::create_dir_all(&full_path).await
         {
             tracing::error!(
                 "Failed to create directory for watcher {full_path:?}: {e}"
             );
+
             return;
         }
 
