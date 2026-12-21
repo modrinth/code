@@ -866,9 +866,6 @@
   "auth.sign-in.forgot-password": {
     "message": "Glömt lösenord"
   },
-  "auth.sign-in.last-sign-in": {
-    "message": "Användes senast"
-  },
   "auth.sign-in.launcher.complete.go-to-website": {
     "message": "Gå till Modrinth.com"
   },
