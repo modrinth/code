@@ -85,13 +85,10 @@ pub struct Instance {
 
 impl Instance {
     pub(crate) fn ensure_content_unlocked(&self) -> crate::Result<()> {
-        if matches!(
-            self.install_stage,
-            InstanceInstallStage::MinecraftInstalling
-                | InstanceInstallStage::PackInstalling
-        ) && !CURRENT_INSTALL
-            .try_with(|control| control.targets(&self.id))
-            .unwrap_or(false)
+        if self.install_stage.is_installing()
+            && !CURRENT_INSTALL
+                .try_with(|control| control.targets(&self.id))
+                .unwrap_or(false)
         {
             anyhow::bail!(crate::ErrorKind::InputError(
                 "content cannot be changed while this instance is installing or updating".to_string(),

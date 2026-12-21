@@ -907,6 +907,7 @@ async fn run_job(
                         "Failed to reconcile synced options after installing {instance_id}: {error}"
                     );
                 }
+                state.scans.installation_finished(&instance_id).await;
                 if matches!(request, InstallRequest::BulkUpdateContent { .. }) {
                     Box::pin(crate::api::instance::synced_packs::reconcile_after_content_change(
 						&instance_id,

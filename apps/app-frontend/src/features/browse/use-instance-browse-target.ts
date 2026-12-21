@@ -189,9 +189,7 @@ export function useInstanceBrowseTarget({
 
 	useAppEvent('instance', async (event) => {
 		const listChanged = event.event === 'created' || event.event === 'removed'
-		const targetSynced =
-			!!instance.value && event.instance_id === instance.value.id && event.event === 'synced'
-		if ((listChanged && !instanceId.value) || targetSynced) {
+		if (listChanged && !instanceId.value) {
 			await installedIdsQuery.refetch()
 			if (event.event === 'removed' && projectType.value === 'modpack') syncHiddenIds()
 		}

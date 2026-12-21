@@ -6,16 +6,17 @@ use super::{
 use crate::ErrorKind;
 use crate::event::{InstancePayloadType, emit::emit_instance};
 use crate::state::content_store::{StoredFileHandle, file_path_on_disk};
-use crate::state::instances::commands;
+use crate::state::instances::adapters::sqlite::content_rows;
+use crate::state::instances::commands::{self, ContentReadMode};
 use crate::state::{
     CacheBehaviour, CachedEntry, ContentItem, ContentItemVersion,
     ContentSourceKind, InstanceMetadata, ProjectType, State, SyncedOption,
     SyncedPackInfo, Version,
 };
-use crate::util::fetch;
+use crate::util::{fetch, io};
 use anyhow::bail;
 use modrinth_content_management::ResolutionPreferences;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use super::super::synced_options::{
     GlobalSyncedOptions, get_global_options, instance_dir, instance_is_running,
@@ -107,9 +108,12 @@ async fn capture_items(
             placement.path = item.file_path.clone();
             placement.sha1 = item.id.clone();
             placement.enabled = item.enabled;
-        } else if !instance_dir(metadata, state)
-            .join(file_path_on_disk(&placement.path, placement.enabled))
-            .exists()
+        } else if io::symlink_metadata_if_exists(
+            &instance_dir(metadata, state)
+                .join(file_path_on_disk(&placement.path, placement.enabled)),
+        )
+        .await?
+        .is_none()
         {
             placement.excluded = true;
         }
@@ -137,7 +141,15 @@ async fn owns_file(
     if placement.path.is_empty() {
         return Ok(false);
     }
-    let Some(file) = crate::state::instances::adapters::sqlite::content_rows::get_instance_file_by_relative_path(&metadata.instance.id, &placement.path, &state.pool).await? else { return Ok(false); };
+    let Some(file) = content_rows::get_instance_file_by_relative_path(
+        &metadata.instance.id,
+        &placement.path,
+        &state.pool,
+    )
+    .await?
+    else {
+        return Ok(false);
+    };
     let kind = commands::content_source_kind_for_project_path(
         &metadata.instance.id,
         &placement.path,
@@ -636,6 +648,7 @@ async fn apply_pack(
 
 pub(super) async fn run_queued(
     instance_id: &str,
+    read_mode: ContentReadMode,
     state: &State,
 ) -> crate::Result<()> {
     let Some(metadata) =
@@ -653,21 +666,68 @@ pub(super) async fn run_queued(
         &metadata,
         &mut library,
         state,
-        None,
         &mut preparation,
+        read_mode,
     )
     .await?;
-    write_library(&library, state).await?;
-    emit_instance(instance_id, InstancePayloadType::Synced).await?;
-    Ok(())
+    write_library(&library, state).await
+}
+
+async fn placements_current(
+    metadata: &InstanceMetadata,
+    packs: &BTreeMap<String, SyncedPack>,
+    placements: &BTreeMap<String, PackPlacement>,
+    state: &State,
+) -> crate::Result<bool> {
+    if packs.len() != placements.len() {
+        return Ok(false);
+    }
+    let files =
+        content_rows::get_instance_files(&metadata.instance.id, &state.pool)
+            .await?;
+    let installed = files
+        .iter()
+        .filter(|file| {
+            !file.missing && super::is_pack_path(&file.relative_path)
+        })
+        .map(|file| {
+            (
+                file.relative_path.as_str(),
+                file.sha1.as_str(),
+                file.enabled,
+            )
+        })
+        .collect::<HashSet<_>>();
+    for (id, placement) in placements {
+        let Some(pack) = packs.get(id) else {
+            return Ok(false);
+        };
+        if placement.excluded {
+            continue;
+        }
+        if placement.pending
+            || placement.suspended
+            || placement.error.is_some()
+            || placement.content_set_id != metadata.applied_content_set.id
+            || placement.enabled != pack.item.enabled
+            || !installed.contains(&(
+                placement.path.as_str(),
+                placement.sha1.as_str(),
+                placement.enabled,
+            ))
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 async fn apply_instance_inner(
     metadata: &InstanceMetadata,
     library: &mut PackLibrary,
     state: &State,
-    removed_pack_id: Option<&str>,
     preparation: &mut super::worker::Preparation<'_>,
+    read_mode: ContentReadMode,
 ) -> crate::Result<()> {
     if super::super::synced_options::pending::contains(
         &metadata.instance.id,
@@ -686,17 +746,30 @@ async fn apply_instance_inner(
     }
     let running = instance_is_running(metadata, state).await?;
     let global = get_global_options().await?;
-    let has_packs = removed_pack_id.is_none()
-        && library
-            .packs
-            .values()
-            .any(|pack| participating(metadata, pack, global));
+    let has_packs = library
+        .packs
+        .values()
+        .any(|pack| participating(metadata, pack, global));
+    if has_packs
+        && matches!(read_mode, ContentReadMode::Indexed)
+        && let Some(placements) = library.instances.get(&metadata.instance.id)
+        && placements_current(metadata, &library.packs, placements, state)
+            .await?
+    {
+        let previous = placements.clone();
+        super::selection::capture(metadata, library, state).await?;
+        super::selection::apply(metadata, library, &previous, state).await?;
+        return Ok(());
+    }
     let (mut items, versions) = if has_packs {
         preparation
             .run(library, async {
-                let items =
-                    commands::list_pack_content(&metadata.instance.id, state)
-                        .await?;
+                let items = commands::list_pack_content_with_mode(
+                    &metadata.instance.id,
+                    read_mode,
+                    state,
+                )
+                .await?;
                 let ids = items
                     .iter()
                     .filter_map(|item| {
@@ -724,22 +797,15 @@ async fn apply_instance_inner(
             .get(&metadata.instance.id)
             .cloned()
             .unwrap_or_default();
-        if capture_items(metadata, library, state, placements, global, &items)
-            .await?
-        {
-            super::worker::queue_all();
-        }
+        capture_items(metadata, library, state, placements, global, &items)
+            .await?;
     }
     let previous_placements = library
         .instances
         .get(&metadata.instance.id)
         .cloned()
         .unwrap_or_default();
-    let packs = if removed_pack_id.is_none() {
-        library.packs.clone()
-    } else {
-        BTreeMap::default()
-    };
+    let packs = library.packs.clone();
     for (id, pack) in &packs {
         if !participating(metadata, pack, global) {
             continue;
@@ -884,10 +950,7 @@ async fn apply_instance_inner(
         .unwrap_or_default();
     let mut removed_ids = Vec::new();
     for (id, placement) in placements {
-        if running
-            || library.packs.contains_key(&id)
-            || removed_pack_id.is_some_and(|removed| removed != id)
-        {
+        if running || library.packs.contains_key(&id) {
             continue;
         }
         let included = ProjectType::get_from_parent_folder(&placement.path)
@@ -921,19 +984,14 @@ async fn apply_instance_inner(
             )
             .await?;
     }
-    let selection_result = if let Some(pack_id) = removed_pack_id {
-        super::selection::apply_removal(
-            metadata,
-            library,
-            previous_placements.get(pack_id),
-            state,
-        )
-        .await
-    } else {
-        super::selection::apply(metadata, library, &previous_placements, state)
-            .await
-    };
-    match selection_result {
+    match super::selection::apply(
+        metadata,
+        library,
+        &previous_placements,
+        state,
+    )
+    .await
+    {
         Ok(true) => {
             if let Some(placements) =
                 library.instances.get_mut(&metadata.instance.id)
@@ -952,16 +1010,7 @@ async fn apply_instance_inner(
     Ok(())
 }
 
-pub(super) async fn apply_removal(
-    pack_id: &str,
-    library: &mut PackLibrary,
-    state: &State,
-) -> crate::Result<()> {
-    library.resource_pack_order.retain(|id| id != pack_id);
-    apply_all(library, state).await
-}
-
-pub(super) async fn apply_all(
+pub(super) async fn save_library(
     library: &mut PackLibrary,
     state: &State,
 ) -> crate::Result<()> {
@@ -980,18 +1029,7 @@ pub(super) async fn apply_all(
     library
         .resource_pack_order
         .retain(|id| library.packs.contains_key(id));
-    write_library(library, state).await?;
-    super::worker::queue_all();
-    Ok(())
-}
-
-pub(in crate::api::instance) async fn reconcile(
-    metadata: &InstanceMetadata,
-    _option: SyncedOption,
-    _state: &State,
-) -> crate::Result<()> {
-    super::worker::queue_reconciliation(&metadata.instance.id);
-    Ok(())
+    write_library(library, state).await
 }
 
 async fn capture_after_change(instance_id: &str) -> crate::Result<()> {
@@ -1038,7 +1076,7 @@ async fn capture_after_change(instance_id: &str) -> crate::Result<()> {
     )
     .await?
     {
-        apply_all(&mut library, &state).await?;
+        save_library(&mut library, &state).await?;
     } else {
         write_library(&library, &state).await?;
         super::worker::queue_reconciliation(instance_id);
@@ -1052,7 +1090,7 @@ pub(in crate::api::instance) fn schedule_reconciliation() {
 
 pub(crate) async fn reconcile_after_content_change(instance_id: &str) {
     loop {
-        match capture_after_change(instance_id).await {
+        match Box::pin(capture_after_change(instance_id)).await {
             Err(error)
                 if matches!(
                     error.downcast_ref::<crate::ErrorKind>(),
@@ -1073,13 +1111,93 @@ pub(crate) async fn reconcile_after_content_change(instance_id: &str) {
     }
 }
 
+/// Inspect only known placements on peer instances, without scanning or
+/// applying their content sets. A missing file is local to that instance.
+pub(in crate::api::instance) async fn capture_peer_packs(
+    sources: &[&InstanceMetadata],
+    state: &State,
+) -> crate::Result<()> {
+    let mut library = read_library(state).await?;
+    let mut changed = false;
+    for metadata in sources {
+        match capture_placements(metadata, &mut library, state).await {
+            Ok(updated) => changed |= updated,
+            Err(error) => {
+                tracing::warn!(instance_id = metadata.instance.id, %error, "Could not capture resource packs")
+            }
+        }
+    }
+    if changed {
+        write_library(&library, state).await?;
+    }
+    Ok(())
+}
+
+async fn capture_placements(
+    metadata: &InstanceMetadata,
+    library: &mut PackLibrary,
+    state: &State,
+) -> crate::Result<bool> {
+    let Some(placements) = library.instances.get_mut(&metadata.instance.id)
+    else {
+        return Ok(false);
+    };
+    let mut changed = false;
+    if !instance_is_running(metadata, state).await? {
+        let root = instance_dir(metadata, state);
+        for (id, placement) in placements {
+            let Some(pack) = library.packs.get_mut(id) else {
+                continue;
+            };
+            if placement.pending
+                || placement.excluded
+                || placement.suspended
+                || placement.error.is_some()
+                || !crate::state::content_store::is_managed_content_path(
+                    &placement.path,
+                )
+                || ProjectType::get_from_parent_folder(&placement.path)
+                    != Some(ProjectType::ResourcePack)
+                || placement.content_set_id != metadata.applied_content_set.id
+                || pack.item.project_type != ProjectType::ResourcePack
+                || pack.item.enabled != placement.enabled
+            {
+                continue;
+            }
+            let current = root
+                .join(file_path_on_disk(&placement.path, placement.enabled));
+            let other = root
+                .join(file_path_on_disk(&placement.path, !placement.enabled));
+            if io::symlink_metadata_if_exists(&current).await?.is_none()
+                && io::symlink_metadata_if_exists(&other)
+                    .await?
+                    .is_some_and(|m| m.is_file())
+                && io::symlink_metadata(
+                    other.parent().expect("validated pack path"),
+                )
+                .await?
+                .is_dir()
+                && io::sha1_file(&other).await?.1 == placement.sha1
+            {
+                placement.enabled = !placement.enabled;
+                pack.item.enabled = placement.enabled;
+                changed = true;
+            }
+        }
+    }
+    Ok(super::selection::capture(metadata, library, state)
+        .await?
+        .is_some()
+        || changed)
+}
+
 pub(in crate::api::instance) async fn capture_resource_pack_selection_change(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> crate::Result<()> {
     let mut library = read_library(state).await?;
     match super::selection::capture(metadata, &mut library, state).await? {
-        Some(true) => apply_all(&mut library, state).await?,
+        Some(true) => save_library(&mut library, state).await?,
         Some(false) => write_library(&library, state).await?,
         None => {}
     }
@@ -1092,7 +1210,7 @@ pub(in crate::api::instance) async fn prepare_instance_update(
 ) -> crate::Result<()> {
     let mut library = read_library(state).await?;
     match super::selection::capture(metadata, &mut library, state).await {
-        Ok(Some(true)) => apply_all(&mut library, state).await?,
+        Ok(Some(true)) => save_library(&mut library, state).await?,
         Ok(_) => {}
         Err(error) => tracing::warn!(
             "Could not capture resource-pack selection before updating {}: {error}",

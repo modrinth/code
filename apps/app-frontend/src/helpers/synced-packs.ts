@@ -75,10 +75,14 @@ export function upload_synced_pack(
 	return invoke('plugin:instance|instance_upload_synced_pack', { path, projectType, gameVersions })
 }
 
-export function set_synced_pack_enabled(packId: string, enabled: boolean): Promise<void> {
-	return invoke('plugin:instance|instance_set_synced_pack_enabled', { packId, enabled })
+export function set_synced_pack_enabled(
+	packId: string,
+	enabled: boolean,
+	instanceId?: string,
+): Promise<void> {
+	return invoke('plugin:instance|instance_set_synced_pack_enabled', { packId, enabled, instanceId })
 }
 
-export function remove_synced_pack(packId: string): Promise<void> {
-	return invoke('plugin:instance|instance_remove_synced_pack', { packId })
+export function remove_synced_pack(packId: string, instanceId?: string): Promise<void> {
+	return invoke('plugin:instance|instance_remove_synced_pack', { packId, instanceId })
 }

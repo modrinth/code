@@ -4,7 +4,7 @@
 //! values. Each instance keeps its own `options.txt`; we update only the selected
 //! settings and leave modpack defaults, comments, and disabled settings alone.
 //!
-//! The watcher imports enabled values whenever `options.txt` changes. After the
+//! Running games report live saves. On-demand reads merge offline changes. After the
 //! app writes the file, it stores the file hash and ignores the matching watcher
 //! event. On conflict, the latest save is persisted.
 //!
@@ -50,9 +50,7 @@ pub use local_settings_editor::{
     get_config as get_local_config, preview_changes as preview_local_changes,
     save_changes as save_local_changes,
 };
-pub(crate) use locales::{
-    GameLocaleIndexer, queue_game_locale_index, start_game_locale_indexer,
-};
+pub(crate) use locales::{GameLocaleIndexer, start_game_locale_indexer};
 pub use locales::{GameSettingLocaleLabels, get_game_setting_locale_labels};
 pub use pack_updates::{GameOptionsPackSource, capture_pack_base};
 pub use settings_editor::{get_config, preview_changes, save_changes};
@@ -61,7 +59,7 @@ pub use source_selection::list_sync_sources;
 pub(crate) use fullscreen::{
     shared_fullscreen_value, update_shared_fullscreen_from_app,
 };
-pub(crate) use write_shared_settings::sync_all_participating_instances;
+pub(in crate::api::instance) use write_shared_settings::import_unsynced_instance_changes;
 
 pub(in crate::api::instance) use resource_pack_options::{
     ResourcePackOptionsUpdate, merge_resource_pack_entries,

@@ -254,9 +254,14 @@ pub(super) async fn current_shared_content(
     let entries = crate::state::instances::adapters::sqlite::content_rows::get_content_entries(
 		&metadata.applied_content_set.id, &state.pool,
 	).await?;
-    let files = crate::state::instances::adapters::sqlite::content_rows::get_instance_files(
-		&metadata.instance.id, &state.pool,
-	).await?.into_iter().map(|file| (file.id.clone(), file)).collect::<HashMap<_, _>>();
+    let files = crate::state::instances::commands::sync_content_files(
+        &metadata.instance.id,
+        state,
+    )
+    .await?
+    .into_iter()
+    .map(|file| (file.id.clone(), file))
+    .collect::<HashMap<_, _>>();
     let unresolved_hashes = entries
         .iter()
         .filter(|entry| {

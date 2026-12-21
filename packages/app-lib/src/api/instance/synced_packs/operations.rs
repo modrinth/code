@@ -3,9 +3,7 @@ use super::super::synced_options::{
     get_global_options, instance_is_running, instance_option_enabled,
     option_can_apply_while_running, sync_files_are_protected,
 };
-use super::reconciliation::{
-    apply_all, apply_removal, participating, synced_instance_ids,
-};
+use super::reconciliation::{participating, save_library, synced_instance_ids};
 use super::storage::{cache_pack, read_library, write_library};
 use super::{
     PackLibrary, PackPlacement, PackSyncPreview, PackSyncTarget, SyncedPack,
@@ -489,7 +487,7 @@ async fn sync_pack_once(
             "Could not read the source resource-pack order for {instance_id}: {error}"
         );
     }
-    apply_all(&mut library, &state).await?;
+    save_library(&mut library, &state).await?;
     emit_instance(instance_id, InstancePayloadType::Synced).await?;
     Ok(())
 }
@@ -497,8 +495,10 @@ async fn sync_pack_once(
 pub async fn list_synced_packs(
     project_type: ProjectType,
 ) -> crate::Result<Vec<ContentItem>> {
-    pack_option(project_type)?;
+    let option = pack_option(project_type)?;
     let state = State::get().await?;
+    let _guard = state.synced_options.lock().await;
+    super::super::synced_options::capture_sources(&state, &[option]).await?;
     let library = read_library(&state).await?;
     let global = get_global_options().await?;
     let instances = crate::state::list_instances(&state.pool).await?;
@@ -609,15 +609,30 @@ pub async fn upload_synced_pack(
             },
         },
     );
-    apply_all(&mut library, &state).await
+    save_library(&mut library, &state).await
+}
+
+async fn apply_requested_packs(instance_id: Option<&str>) -> crate::Result<()> {
+    if let Some(id) = instance_id {
+        super::worker::flush(id)
+            .await
+            .map_err(|error| anyhow::anyhow!("{error}"))?;
+    }
+    Ok(())
 }
 
 pub async fn set_synced_pack_enabled(
     pack_id: &str,
     enabled: bool,
+    instance_id: Option<&str>,
 ) -> crate::Result<()> {
     let state = State::get().await?;
-    let _guard = state.synced_options.lock().await;
+    let guard = state.synced_options.lock().await;
+    super::super::synced_options::capture_sources(
+        &state,
+        &[SyncedOption::ResourcePacks],
+    )
+    .await?;
     let mut library = read_library(&state).await?;
     let pack = library
         .packs
@@ -625,12 +640,22 @@ pub async fn set_synced_pack_enabled(
         .ok_or(ErrorKind::InputError("unknown synced pack".to_string()))?;
     pack_option(pack.item.project_type)?;
     pack.item.enabled = enabled;
-    apply_all(&mut library, &state).await
+    save_library(&mut library, &state).await?;
+    drop(guard);
+    apply_requested_packs(instance_id).await
 }
 
-pub async fn remove_synced_pack(pack_id: &str) -> crate::Result<()> {
+pub async fn remove_synced_pack(
+    pack_id: &str,
+    instance_id: Option<&str>,
+) -> crate::Result<()> {
     let state = State::get().await?;
-    let _guard = state.synced_options.lock().await;
+    let guard = state.synced_options.lock().await;
+    super::super::synced_options::capture_sources(
+        &state,
+        &[SyncedOption::ResourcePacks],
+    )
+    .await?;
     let mut library = read_library(&state).await?;
     let pack = library
         .packs
@@ -638,7 +663,9 @@ pub async fn remove_synced_pack(pack_id: &str) -> crate::Result<()> {
         .ok_or(ErrorKind::InputError("unknown synced pack".to_string()))?;
     pack_option(pack.item.project_type)?;
     library.packs.remove(pack_id);
-    apply_removal(pack_id, &mut library, &state).await
+    save_library(&mut library, &state).await?;
+    drop(guard);
+    apply_requested_packs(instance_id).await
 }
 
 pub async fn desync_pack(
@@ -674,7 +701,7 @@ pub async fn desync_pack(
     placement.excluded = true;
     if mode == DesyncServerMode::RemoveFromOtherInstances {
         library.packs.remove(pack_id);
-        apply_removal(pack_id, &mut library, &state).await?;
+        save_library(&mut library, &state).await?;
     } else {
         write_library(&library, &state).await?;
     }

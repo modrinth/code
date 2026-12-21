@@ -9,34 +9,6 @@ pub struct AttachedWorldData {
 }
 
 impl AttachedWorldData {
-    pub async fn get_for_world(
-        instance_id: &str,
-        world_type: WorldType,
-        world_id: &str,
-        exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite>,
-    ) -> crate::Result<Option<Self>> {
-        let world_type = world_type.as_str();
-
-        let attached_data = sqlx::query!(
-            "
-			SELECT display_status, project_id, content_kind
-			FROM attached_world_data
-			WHERE instance_id = ? and world_type = ? and world_id = ?
-			",
-            instance_id,
-            world_type,
-            world_id,
-        )
-        .fetch_optional(exec)
-        .await?;
-
-        Ok(attached_data.map(|row| AttachedWorldData {
-            display_status: DisplayStatus::from_string(&row.display_status),
-            project_id: row.project_id,
-            content_kind: row.content_kind,
-        }))
-    }
-
     pub async fn get_all_for_instance(
         instance_id: &str,
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite>,

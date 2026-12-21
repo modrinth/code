@@ -104,13 +104,7 @@ pub(crate) async fn remove_instance(
         return Err(error);
     }
 
-    super::super::watcher::unwatch_instance_folder(
-        &instance.id,
-        &instance.path,
-        &state.file_watcher,
-        &state.directories,
-    )
-    .await;
+    state.scans.forget(instance_id);
 
     if let Err(error) = crate::api::instance::remove_generated_instance_files(
         instance_id,

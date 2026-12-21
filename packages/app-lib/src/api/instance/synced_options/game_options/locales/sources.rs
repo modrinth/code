@@ -86,16 +86,14 @@ pub(super) async fn snapshot_instance(
         .join(&metadata.instance.path);
 
     let scanned =
-        crate::state::instances::adapters::filesystem::scan_content_files(
+        crate::state::instances::adapters::filesystem::scan_project_folders(
             &state.directories.instances_dir(),
             &metadata.instance.path,
+            std::iter::once(crate::state::ProjectType::Mod),
         )
         .await?;
 
-    let scanned: Vec<_> = scanned
-        .into_iter()
-        .filter(|f| f.enabled && f.relative_path.starts_with("mods/"))
-        .collect();
+    let scanned: Vec<_> = scanned.into_iter().filter(|f| f.enabled).collect();
 
     let keys: Vec<_> =
         scanned.iter().map(|f| f.hash_cache_key.as_str()).collect();

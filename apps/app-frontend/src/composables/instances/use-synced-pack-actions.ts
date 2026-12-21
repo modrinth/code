@@ -65,10 +65,7 @@ export function useSyncedPackActions(
 		mutationFn: (operation: () => Promise<void>) => operation(),
 		onError: (error) => handleError(error),
 		onSettled: async () => {
-			await Promise.all([
-				queryClient.invalidateQueries({ queryKey: syncedPackKeys.all }),
-				queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
-			])
+			await queryClient.invalidateQueries({ queryKey: syncedPackKeys.all })
 			await refresh()
 		},
 	})
@@ -140,7 +137,7 @@ export function useSyncedPackActions(
 			return false
 		} finally {
 			await Promise.all([
-				queryClient.invalidateQueries({ queryKey: instanceKeys.all }),
+				queryClient.invalidateQueries({ queryKey: instanceKeys.list() }),
 				queryClient.invalidateQueries({ queryKey: syncedOptionsKeys.instanceAll }),
 			])
 			await refresh()
@@ -160,10 +157,10 @@ export function useSyncedPackActions(
 		return true
 	}
 
-	async function deleteSyncedItem(item: ContentItem) {
+	async function deleteSyncedItem(item: ContentItem, instanceId: string) {
 		if (!item.synced_pack) return false
 		if (deleteEverywhere.has(item.synced_pack.id)) {
-			await remove_synced_pack(item.synced_pack.id)
+			await remove_synced_pack(item.synced_pack.id, instanceId)
 			return true
 		}
 		return false

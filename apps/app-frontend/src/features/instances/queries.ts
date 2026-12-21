@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/vue-query'
+import { type QueryClient, queryOptions } from '@tanstack/vue-query'
 
 import { get_project_v3 } from '@/helpers/cache.js'
 import { install_get_shared_instance_update_preview } from '@/helpers/install'
@@ -16,6 +16,7 @@ import type { CacheBehaviour, GameInstance } from '@/helpers/types'
 import {
 	getLinkedModpackContentCounts,
 	getRecommendedJavaVersion,
+	reconcileInstance,
 } from '@/platform/app-lib/instances/commands'
 import { refreshSharedInstanceLock } from '@/platform/app-lib/shared-instances/commands'
 
@@ -226,5 +227,32 @@ export function linkedModpackContentCountsQueryOptions(instanceId: string) {
 		networkMode: 'always',
 		queryFn: () => getLinkedModpackContentCounts(instanceId),
 		staleTime: 30_000,
+	})
+}
+
+export async function invalidateInstanceContent(client: QueryClient, instanceId: string) {
+	const queryKey = instanceKeys.content(instanceId)
+	const refetchType = client.isMutating({ mutationKey: queryKey }) ? 'none' : 'active'
+	if (refetchType === 'active') await client.cancelQueries({ queryKey, exact: true })
+	await Promise.all([
+		client.invalidateQueries({ queryKey, refetchType }),
+		client.invalidateQueries({ queryKey: instanceKeys.linkedContent(instanceId), refetchType }),
+		client.invalidateQueries({ queryKey: instanceKeys.installedProjectIds(instanceId, 'content') }),
+	])
+}
+
+export function instanceContentSyncQueryOptions(instanceId: string, client: QueryClient) {
+	return queryOptions({
+		queryKey: instanceKeys.contentSync(instanceId),
+		networkMode: 'always',
+		queryFn: async () => {
+			const changed = await reconcileInstance(instanceId, ['content'], 'view')
+			if (changed.includes('content')) await invalidateInstanceContent(client, instanceId)
+			return instanceId
+		},
+		staleTime: 0,
+		gcTime: 0,
+		refetchOnReconnect: false,
+		retry: false,
 	})
 }

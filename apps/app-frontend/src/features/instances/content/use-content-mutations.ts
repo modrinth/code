@@ -1,7 +1,7 @@
 import type { ContentItem, ManagedContentModal } from '@modrinth/ui'
 import { injectNotificationManager } from '@modrinth/ui'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import type { Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 
 import { instanceKeys } from '@/features/instances/queries'
 import { remove_project, set_project_locked, toggle_disable_project } from '@/helpers/instance'
@@ -11,8 +11,6 @@ import type { CacheBehaviour, GameInstance } from '@/helpers/types'
 
 import { fileNameFromPath, matchesContentItem } from './content-items'
 import type { ContentOperation, ContentOperations } from './use-content-operations'
-
-export const contentMutationKey = ['instances', 'content'] as const
 
 type ContentTarget = {
 	mod: ContentItem
@@ -24,7 +22,7 @@ type ContentTarget = {
 type SetEnabledVariables = {
 	instanceId: string
 	enabled: boolean
-	targets: Array<ContentTarget & { previousEnabled: boolean }>
+	targets: Array<ContentTarget & { previousEnabled: boolean; syncedPackId?: string }>
 }
 
 type RemoveVariables = {
@@ -43,7 +41,7 @@ export interface ContentMutationsOptions {
 	operations: ContentOperations
 	canMutateContent: (item: ContentItem) => boolean
 	managedContentModal: Readonly<Ref<InstanceType<typeof ManagedContentModal> | null | undefined>>
-	deleteSyncedItem: (item: ContentItem) => Promise<boolean>
+	deleteSyncedItem: (item: ContentItem, instanceId: string) => Promise<boolean>
 	refreshContentState: (cacheBehaviour?: CacheBehaviour) => Promise<void>
 	reconcileSharedInstancePublishState: () => Promise<void>
 }
@@ -59,6 +57,7 @@ export function useContentMutations({
 }: ContentMutationsOptions) {
 	const { handleError } = injectNotificationManager()
 	const queryClient = useQueryClient()
+	const mutationKey = computed(() => instanceKeys.content(instance.value.id))
 
 	function updateCachedItems(
 		instanceId: string,
@@ -104,7 +103,7 @@ export function useContentMutations({
 	}
 
 	const setEnabledMutation = useMutation({
-		mutationKey: [...contentMutationKey, 'set-enabled'],
+		mutationKey,
 		networkMode: 'always',
 		onMutate: async ({ instanceId, enabled, targets }: SetEnabledVariables) => {
 			await cancelContentQueries(instanceId)
@@ -112,10 +111,9 @@ export function useContentMutations({
 		},
 		mutationFn: ({ instanceId, enabled, targets }: SetEnabledVariables) =>
 			Promise.allSettled(
-				targets.map(async ({ mod, originalFilePath }) => {
-					const option = mod.project_type === 'resourcepack' ? 'resource_packs' : 'data_packs'
-					if (mod.synced_pack && instance.value.synced_options[option]) {
-						await set_synced_pack_enabled(mod.synced_pack.id, enabled)
+				targets.map(async ({ originalFilePath, syncedPackId }) => {
+					if (syncedPackId) {
+						await set_synced_pack_enabled(syncedPackId, enabled, instanceId)
 						return null
 					}
 					return toggle_disable_project(instanceId, originalFilePath, enabled)
@@ -157,7 +155,7 @@ export function useContentMutations({
 	})
 
 	const removeMutation = useMutation({
-		mutationKey: [...contentMutationKey, 'remove'],
+		mutationKey,
 		networkMode: 'always',
 		onMutate: async ({ instanceId, targets }: RemoveVariables) => {
 			await queryClient.cancelQueries({ queryKey: instanceKeys.content(instanceId) })
@@ -173,7 +171,8 @@ export function useContentMutations({
 		mutationFn: ({ instanceId, targets }: RemoveVariables) =>
 			Promise.allSettled(
 				targets.map(async ({ mod, originalFilePath }) => {
-					if (!(await deleteSyncedItem(mod))) await remove_project(instanceId, originalFilePath)
+					if (!(await deleteSyncedItem(mod, instanceId)))
+						await remove_project(instanceId, originalFilePath)
 				}),
 			),
 		onSuccess: async (results, { instanceId, targets }, { removedItems }) => {
@@ -220,7 +219,7 @@ export function useContentMutations({
 	})
 
 	const freezeMutation = useMutation({
-		mutationKey: [...contentMutationKey, 'freeze'],
+		mutationKey,
 		networkMode: 'always',
 		onMutate: async ({ instanceId, target, frozen }: FreezeVariables) => {
 			await cancelContentQueries(instanceId)
@@ -262,6 +261,11 @@ export function useContentMutations({
 		const targets = beginTargets(items, false).map((target) => ({
 			...target,
 			previousEnabled: target.mod.enabled,
+			syncedPackId: instance.value.synced_options[
+				target.mod.project_type === 'resourcepack' ? 'resource_packs' : 'data_packs'
+			]
+				? target.mod.synced_pack?.id
+				: undefined,
 		}))
 		if (targets.length === 0) return
 		try {

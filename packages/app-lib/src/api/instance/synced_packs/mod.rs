@@ -16,10 +16,11 @@ pub use operations::{
 pub(super) use operations::{seed_from_instance, sync_new_pack};
 pub(crate) use reconciliation::reconcile_after_content_change;
 pub(super) use reconciliation::{
-    capture_resource_pack_selection_change, decorate_content, detach,
-    prepare_instance_update, reconcile, schedule_reconciliation,
+    capture_peer_packs, capture_resource_pack_selection_change,
+    decorate_content, detach, prepare_instance_update, schedule_reconciliation,
 };
 pub(crate) use worker::flush;
+pub(super) use worker::queue_indexed;
 
 use crate::state::{
     ContentItem, InstanceMetadata, ProjectType, SyncedOption, Version,

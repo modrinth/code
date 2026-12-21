@@ -1,5 +1,6 @@
 //! Loads, previews, and saves the game settings shown in the app.
 
+use super::super::orchestration::capture_sources;
 use super::CATALOG_REVISION;
 use super::api_types::*;
 use super::catalog::*;
@@ -8,8 +9,8 @@ use super::instance_support::{
     describe_instance_support, find_common_local_value,
     load_participating_instances, summary_revision,
 };
-use super::write_shared_settings::sync_all_participating_instances;
 use crate::ErrorKind;
+use crate::state::SyncedOption;
 use crate::state::{
     CanonicalValue, GameOptionKind, State, StoredOption,
     game_options_sync_is_enabled, load_game_option_preferences,
@@ -196,6 +197,7 @@ pub(super) async fn load_settings_editor(
 pub async fn get_config() -> crate::Result<GameSettingsEditorState> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
+    capture_sources(&state, &[SyncedOption::GameOptions]).await?;
     load_settings_editor(&state).await
 }
 
@@ -284,6 +286,7 @@ pub async fn save_changes(
                 .to_string(),
         ));
     }
+    capture_sources(&state, &[SyncedOption::GameOptions]).await?;
     let current_editor = load_settings_editor(&state).await?;
     let UpdateGameSettingsRequest {
         expected_summary_revision,
@@ -510,22 +513,14 @@ pub async fn save_changes(
     }
     tx.commit().await?;
 
-    let write_result = if changed {
-        sync_all_participating_instances(&state).await
-    } else {
-        SaveGameSettingsResult {
-            state: None,
-            applied: 0,
-            migrated: 0,
-            deferred: 0,
-            unsupported: 0,
-            failed: 0,
-            conflicts: Vec::new(),
-        }
-    };
     Ok(SaveGameSettingsResult {
         state: Some(load_settings_editor(&state).await?),
         conflicts,
-        ..write_result
+        deferred: if changed {
+            current_editor.total_participating
+        } else {
+            0
+        },
+        ..Default::default()
     })
 }

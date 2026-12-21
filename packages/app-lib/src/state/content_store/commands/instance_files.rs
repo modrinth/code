@@ -168,16 +168,22 @@ impl ContentStore {
         Ok(self.inspect_instance_path(path).await?.status(sha512))
     }
 
+    pub(crate) async fn instance_bindings(
+        &self,
+        instance: &Instance,
+    ) -> crate::Result<HashMap<String, InstanceFileStorage>> {
+        Ok(catalog::instance_storage(&self.pool, &instance.id)
+            .await?
+            .into_iter()
+            .map(|binding| (binding.file_id.clone(), binding))
+            .collect())
+    }
+
     pub(in crate::state::content_store) async fn instance_files_with_storage(
         &self,
         instance: &Instance,
     ) -> crate::Result<Vec<(InstanceFile, InstanceFileStorage)>> {
-        let mut bindings: HashMap<_, _> =
-            catalog::instance_storage(&self.pool, &instance.id)
-                .await?
-                .into_iter()
-                .map(|binding| (binding.file_id.clone(), binding))
-                .collect();
+        let mut bindings = self.instance_bindings(instance).await?;
         Ok(content_rows::get_instance_files(&instance.id, &self.pool)
             .await?
             .into_iter()

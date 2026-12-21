@@ -1,7 +1,7 @@
-use crate::api::Result;
+use crate::api::{CommandError, Result};
 use anyhow::{Context, anyhow};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::result::Result as StdResult;
 use std::sync::Arc;
@@ -65,9 +65,16 @@ pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
 }
 
 #[derive(Serialize)]
-pub struct ExtractDryRunResult {
-    modpack_name: Option<String>,
-    conflicting_files: Vec<String>,
+#[serde(untagged)]
+pub enum ExtractResult {
+    Preview {
+        modpack_name: Option<String>,
+        conflicting_files: Vec<String>,
+    },
+    Extracted {
+        roots: BTreeSet<String>,
+        error: Option<CommandError>,
+    },
 }
 
 #[tauri::command]
@@ -209,18 +216,27 @@ pub async fn file_extract_zip(
     file_path: &str,
     override_conflicts: bool,
     dry_run: bool,
-) -> Result<Option<ExtractDryRunResult>> {
-    let conflicts = theseus::instance::extract_instance_zip(
+) -> Result<ExtractResult> {
+    let mut roots = BTreeSet::new();
+    let result = theseus::instance::extract_instance_zip(
         instance_id,
         file_path,
         override_conflicts,
         dry_run,
+        &mut roots,
     )
-    .await?;
-    Ok(conflicts.map(|conflicting_files| ExtractDryRunResult {
-        modpack_name: None,
-        conflicting_files,
-    }))
+    .await;
+    match result {
+        Ok(Some(conflicting_files)) => Ok(ExtractResult::Preview {
+            modpack_name: None,
+            conflicting_files,
+        }),
+        Err(error) if roots.is_empty() => Err(error.into()),
+        result => Ok(ExtractResult::Extracted {
+            roots,
+            error: result.err().map(Into::into),
+        }),
+    }
 }
 
 #[tauri::command]

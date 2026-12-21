@@ -133,13 +133,6 @@ pub(crate) async fn create_instance(
         }
         tx.commit().await?;
 
-        crate::state::instances::watcher::watch_instance_folder(
-            &instance.id,
-            &instance.path,
-            &state.file_watcher,
-            &state.directories,
-        )
-        .await;
         if install.is_none()
             && let Err(error) =
                 crate::api::instance::reconcile_instance_synced_options(

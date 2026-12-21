@@ -5,11 +5,12 @@ use super::PackLibrary;
 use super::storage::{read_library, write_library};
 use crate::ErrorKind;
 use crate::state::instances::adapters::{filesystem, sqlite::content_rows};
+use crate::state::instances::commands::ContentReadMode;
 use crate::state::{InstanceMetadata, State};
 use crate::util::io;
 use anyhow::{Context, bail};
 use parking_lot::Mutex;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::future::Future;
 use std::io::ErrorKind as IoErrorKind;
 use std::sync::Arc;
@@ -20,12 +21,18 @@ use tokio::time::Instant;
 
 #[derive(Default)]
 struct Queue {
-    instances: BTreeSet<String>,
+    instances: BTreeMap<String, ContentReadMode>,
     waiters:
         BTreeMap<String, Vec<oneshot::Sender<Result<(), Arc<crate::Error>>>>>,
     retry_at: BTreeMap<String, Instant>,
     all: bool,
     running: bool,
+}
+
+impl Queue {
+    fn reconcile(&mut self, id: String) {
+        self.instances.insert(id, ContentReadMode::Reconcile);
+    }
 }
 
 #[derive(Default)]
@@ -41,10 +48,24 @@ pub(crate) fn queue_reconciliation(instance_id: &str) {
             .packs
             .queue
             .lock()
-            .instances
-            .insert(instance_id.to_owned());
+            .reconcile(instance_id.to_owned());
         start(state);
     }
+}
+
+pub(in crate::api::instance) fn queue_indexed(
+    instance_id: &str,
+    state: Arc<State>,
+) {
+    state
+        .synced_options
+        .packs
+        .queue
+        .lock()
+        .instances
+        .entry(instance_id.to_owned())
+        .or_insert(ContentReadMode::Indexed);
+    start(state);
 }
 
 pub(super) fn queue_all() {
@@ -70,7 +91,7 @@ pub(crate) async fn flush(instance_id: &str) -> Result<(), Arc<crate::Error>> {
                 ));
             }
         }
-        queue.instances.insert(instance_id.to_owned());
+        queue.reconcile(instance_id.to_owned());
         queue
             .waiters
             .entry(instance_id.to_owned())
@@ -100,17 +121,10 @@ fn start(state: Arc<State>) {
             if all {
                 match crate::state::list_instances(&state.pool).await {
                     Ok(instances) => {
-                        state
-                            .synced_options
-                            .packs
-                            .queue
-                            .lock()
-                            .instances
-                            .extend(
-                                instances
-                                    .into_iter()
-                                    .map(|metadata| metadata.instance.id),
-                            );
+                        let mut queue = state.synced_options.packs.queue.lock();
+                        for metadata in instances {
+                            queue.reconcile(metadata.instance.id);
+                        }
                     }
                     Err(error) => {
                         tracing::warn!(
@@ -122,12 +136,12 @@ fn start(state: Arc<State>) {
                     }
                 }
             }
-            let (instance_id, mut pending) = {
+            let (instance_id, read_mode, mut pending) = {
                 let mut queue = state.synced_options.packs.queue.lock();
                 let next = queue
                     .waiters
                     .keys()
-                    .chain(queue.instances.iter())
+                    .chain(queue.instances.keys())
                     .find(|id| !queue.retry_at.contains_key(*id))
                     .cloned();
                 let Some(instance_id) = next else {
@@ -137,20 +151,26 @@ fn start(state: Arc<State>) {
                     queue.running = false;
                     break;
                 };
-                queue.instances.remove(&instance_id);
+                let read_mode = queue
+                    .instances
+                    .remove(&instance_id)
+                    .unwrap_or(ContentReadMode::Reconcile);
                 let pending =
                     queue.waiters.remove(&instance_id).unwrap_or_default();
-                (instance_id, pending)
+                (instance_id, read_mode, pending)
             };
-            let result =
-                super::reconciliation::run_queued(&instance_id, &state)
-                    .await
-                    .map_err(Arc::new);
+            let result = super::reconciliation::run_queued(
+                &instance_id,
+                read_mode,
+                &state,
+            )
+            .await
+            .map_err(Arc::new);
             if let Err(error) = &result {
                 match error.downcast_ref::<crate::ErrorKind>() {
                     Some(crate::ErrorKind::PackSyncChanged) => {
                         let mut queue = state.synced_options.packs.queue.lock();
-                        queue.instances.insert(instance_id.clone());
+                        queue.reconcile(instance_id.clone());
                         if !pending.is_empty() {
                             queue
                                 .waiters
@@ -166,7 +186,7 @@ fn start(state: Arc<State>) {
                         {
                             let mut queue =
                                 state.synced_options.packs.queue.lock();
-                            queue.instances.insert(instance_id.clone());
+                            queue.reconcile(instance_id.clone());
                             queue
                                 .retry_at
                                 .insert(instance_id.clone(), retry_at);
@@ -295,11 +315,15 @@ async fn fingerprint(
     let directory = state.directories.instances_dir();
     let instance_path = metadata.instance.path.clone();
 
-    let mut files = filesystem::scan_content_files(&directory, &instance_path)
-        .await?
-        .into_iter()
-        .map(|file| (file.relative_path, file.hash_cache_key))
-        .collect::<Vec<_>>();
+    let mut files = filesystem::scan_project_folders(
+        &directory,
+        &instance_path,
+        std::iter::once(crate::state::ProjectType::ResourcePack),
+    )
+    .await?
+    .into_iter()
+    .map(|file| (file.relative_path, file.hash_cache_key))
+    .collect::<Vec<_>>();
 
     let options = instance_dir(metadata, state).join("options.txt");
 

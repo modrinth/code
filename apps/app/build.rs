@@ -222,7 +222,7 @@ fn main() {
                         "instance_get_install_candidates",
                         "instance_content",
                         "instance_get_content_items",
-                        "instance_sync_content_files",
+                        "instance_reconcile",
                         "instance_refresh_content_updates",
                         "instance_get_dependencies_as_content_items",
                         "instance_get_linked_modpack_info",
@@ -490,7 +490,6 @@ fn main() {
                     .commands(&[
                         "get_recent_worlds",
                         "get_instance_worlds",
-                        "get_singleplayer_world",
                         "set_world_display_status",
                         "rename_world",
                         "reset_world_icon",

@@ -23,7 +23,7 @@ use std::collections::VecDeque;
 use std::fmt::Debug;
 use std::fs::File;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -98,8 +98,8 @@ pub fn remove_log_buffer(instance_id: &str) {
 /// Starts a new launcher log for the instance.
 #[tracing::instrument(level = "trace", skip_all)]
 async fn open_log(
-    instance_dir: PathBuf,
-    path: PathBuf,
+    instance_dir: &Path,
+    path: &Path,
     instance_path: &str,
 ) -> Result<File, io::IOError> {
     let header = format!(
@@ -108,7 +108,7 @@ async fn open_log(
     );
 
     io::commit(|_| {
-        io::open_no_follow(&instance_dir, &path, io::OpenMode::Truncate)
+        io::open_no_follow(instance_dir, path, io::OpenMode::Truncate)
             .and_then(|mut file| {
                 file.write_all(header.as_bytes())?;
                 Ok(file)
@@ -365,16 +365,17 @@ impl ProcessManager {
 
         clear_log_buffer(instance_id);
 
-        let log_file = open_log(instance_dir, relative_log_path, instance_path)
-            .await
-            .map(Arc::new)
-            .inspect_err(|error| {
-                tracing::warn!(
-                    "Unable to write launcher log {}: {error}",
-                    log_path.display()
-                );
-            })
-            .ok();
+        let log_file =
+            open_log(&instance_dir, &relative_log_path, instance_path)
+                .await
+                .map(Arc::new)
+                .inspect_err(|error| {
+                    tracing::warn!(
+                        "Unable to write launcher log {}: {error}",
+                        log_path.display()
+                    );
+                })
+                .ok();
 
         let mut command =
             modrinth_sandbox::minecraft::setup_minecraft_command(mc_command)
@@ -402,6 +403,8 @@ impl ProcessManager {
 
         info!("spawning Minecraft process using sandbox {sandbox_env:?}");
 
+        let session =
+            state.file_watcher.session(instance_id, instance_dir).await;
         let mc_proc = sandbox_env
             .spawn(command)
             .await
@@ -581,6 +584,7 @@ impl ProcessManager {
             persisted_process,
             log_file,
             Arc::clone(state),
+            session,
         );
         let uuid = metadata.uuid;
         tokio::spawn(async move {
@@ -1138,6 +1142,7 @@ impl Process {
         persisted_process: Option<(i64, i64)>,
         log_file: Option<Arc<File>>,
         state: Arc<State>,
+        session: Arc<watch::Sender<()>>,
     ) -> crate::Result<()> {
         async fn update_playtime(
             last_updated_playtime: &mut Instant,
@@ -1202,19 +1207,13 @@ impl Process {
         drop(child);
         state.process_manager.processes.remove(&uuid);
         clear_persisted_process(&state.pool, persisted_process).await;
+        drop(session);
         exit.send_replace(true);
         let sync_instance_id = instance_id.clone();
+        let sync_state = Arc::clone(&state);
         tokio::spawn(async move {
-            if let Err(error) =
-                crate::api::instance::reconcile_instance_synced_options(
-                    &sync_instance_id,
-                )
-                .await
-            {
-                tracing::warn!(
-                    "Failed to reconcile synced options after closing {sync_instance_id}: {error}"
-                );
-            }
+            crate::instance::after_game_exit(&sync_instance_id, &sync_state)
+                .await;
         });
         emit_process(
             &instance_id,

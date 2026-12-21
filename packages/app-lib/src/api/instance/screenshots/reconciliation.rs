@@ -1,10 +1,9 @@
 use super::operations::{
     InstanceScreenshot, has_png_extension, sort_screenshots,
-    source_screenshots_dir,
+    source_screenshots_dir, validate_file_name,
 };
-use crate::state::DirectoryInfo;
 use crate::state::instances::adapters::sqlite::{
-    instance_rows::{self, InstanceScreenshotSource},
+    instance_rows::InstanceScreenshotSource,
     screenshot_rows::{self, ScreenshotRow},
 };
 use crate::util::io;
@@ -19,7 +18,7 @@ use uuid::Uuid;
 
 const SCREENSHOT_HASH_CONCURRENCY: usize = 8;
 
-pub(super) struct ScannedScreenshot {
+struct ScannedScreenshot {
     file_name: String,
     created_at: DateTime<Utc>,
     modified_at: i64,
@@ -77,53 +76,56 @@ fn resolve_scanned_screenshot(
     }
 }
 
-pub(super) async fn list_source_screenshots(
+pub(in crate::api::instance) async fn list_source_screenshots(
     state: &State,
-    source: InstanceScreenshotSource,
-) -> crate::Result<Vec<InstanceScreenshot>> {
-    let _lock = state.instance_locks.lock_screenshots(&source.id).await;
-    let scanned = scan_source_screenshots(&state.directories, &source).await?;
-    reconcile_source_screenshots(state, &source, scanned).await
-}
-
-pub(crate) async fn reconcile_screenshots(
-    instance_id: &str,
-) -> crate::Result<()> {
-    let state = State::get().await?;
-    let Some(source) =
-        instance_rows::get_instance_screenshot_source(instance_id, &state.pool)
-            .await?
-    else {
-        return Ok(());
-    };
-
-    list_source_screenshots(&state, source).await?;
-    Ok(())
-}
-
-pub(super) async fn scan_source_screenshots(
-    directories: &DirectoryInfo,
     source: &InstanceScreenshotSource,
-) -> crate::Result<Vec<ScannedScreenshot>> {
-    let instance_dir = directories.instances_dir().join(&source.path);
+) -> crate::Result<(Vec<InstanceScreenshot>, bool)> {
+    state
+        .scans
+        .screenshots
+        .run(&source.id, "screenshots", || async {
+            let _lock = state.instance_locks.lock_screenshots(&source.id).await;
+            if state.scans.screenshots_protected(&source.id, state).await? {
+                return cached_screenshots(state, source).await;
+            }
+            reconcile_source_screenshots(state, source).await
+        })
+        .await
+}
 
-    io::read_batch(move |fs| {
-        if !fs.exists(&instance_dir)? {
-            return Ok(Vec::new());
-        }
-
-        scan_screenshots_dir(&source_screenshots_dir(&instance_dir)?)
-    })
-    .await
+async fn cached_screenshots(
+    state: &State,
+    source: &InstanceScreenshotSource,
+) -> crate::Result<(Vec<InstanceScreenshot>, bool)> {
+    let folder = source_screenshots_dir(
+        &state.directories.instances_dir().join(&source.path),
+    )?;
+    let mut cached = screenshot_rows::list_screenshots(&source.id, &state.pool)
+        .await?
+        .into_iter()
+        .map(|row| InstanceScreenshot {
+            id: row.id,
+            instance_id: source.id.clone(),
+            instance_name: source.name.clone(),
+            path: folder.join(&row.file_name),
+            file_name: row.file_name,
+            created_at: DateTime::from_timestamp_millis(row.created_at)
+                .unwrap_or_default(),
+            modified_at: row.modified_at,
+            group_id: row.group_id,
+        })
+        .collect::<Vec<_>>();
+    sort_screenshots(&mut cached);
+    Ok((cached, false))
 }
 
 fn scan_screenshots_dir(
     screenshots_dir: &Path,
-) -> crate::Result<Vec<ScannedScreenshot>> {
+) -> crate::Result<Option<Vec<ScannedScreenshot>>> {
     let entries = match io::ReadIo.read_dir(screenshots_dir) {
         Ok(entries) => entries,
         Err(error) if error.kind() == IoErrorKind::NotFound => {
-            return Ok(Vec::new());
+            return Ok(None);
         }
         Err(error) => return Err(error.into()),
     };
@@ -169,14 +171,22 @@ fn scan_screenshots_dir(
         });
     }
 
-    Ok(screenshots)
+    Ok(Some(screenshots))
 }
 
 pub(super) async fn reconcile_source_screenshots(
     state: &State,
     source: &InstanceScreenshotSource,
-    scanned: Vec<ScannedScreenshot>,
-) -> crate::Result<Vec<InstanceScreenshot>> {
+) -> crate::Result<(Vec<InstanceScreenshot>, bool)> {
+    let instance_dir = state.directories.instances_dir().join(&source.path);
+    let Some(scanned) = io::read_batch(move |fs| {
+        fs.metadata(&instance_dir)?;
+        scan_screenshots_dir(&source_screenshots_dir(&instance_dir)?)
+    })
+    .await?
+    else {
+        return Ok((Vec::new(), false));
+    };
     let existing =
         screenshot_rows::list_screenshots(&source.id, &state.pool).await?;
     let mut unmatched_by_name = existing
@@ -265,27 +275,57 @@ pub(super) async fn reconcile_source_screenshots(
         ));
     }
 
-    let mut tx = state.pool.begin_with("BEGIN IMMEDIATE").await?;
-    for row in unmatched_by_hash.into_values().flatten() {
-        screenshot_rows::delete_screenshot(&row.id, &mut tx).await?;
+    let mut removed = unmatched_by_hash
+        .into_values()
+        .flatten()
+        .collect::<Vec<_>>();
+    if !removed.is_empty() {
+        let instance_dir = state.directories.instances_dir().join(&source.path);
+        removed = io::read_batch(move |fs| -> crate::Result<_> {
+            let folder = source_screenshots_dir(&instance_dir)?;
+            let mut missing = Vec::new();
+            for row in removed {
+                validate_file_name(&row.file_name)?;
+                if fs
+                    .symlink_metadata_if_exists(&folder.join(&row.file_name))?
+                    .is_none()
+                {
+                    missing.push(row);
+                }
+            }
+            fs.metadata(&folder)?;
+            Ok(missing)
+        })
+        .await?;
     }
-    for screenshot in &resolved {
-        if !screenshot.is_new && screenshot.changed {
-            let mut row = screenshot.row.clone();
-            row.file_name = Uuid::new_v4().to_string();
-            screenshot_rows::update_screenshot(&row, &mut tx).await?;
+    let changed = !removed.is_empty()
+        || resolved.iter().any(|item| item.changed || item.is_new);
+    if changed {
+        if state.scans.screenshots_protected(&source.id, state).await? {
+            return cached_screenshots(state, source).await;
         }
-    }
-    for screenshot in &resolved {
-        if screenshot.is_new {
-            screenshot_rows::insert_screenshot(&screenshot.row, &mut tx)
-                .await?;
-        } else if screenshot.changed {
-            screenshot_rows::update_screenshot(&screenshot.row, &mut tx)
-                .await?;
+        let mut tx = state.pool.begin_with("BEGIN IMMEDIATE").await?;
+        for row in removed {
+            screenshot_rows::delete_screenshot(&row.id, &mut tx).await?;
         }
+        for screenshot in &resolved {
+            if !screenshot.is_new && screenshot.changed {
+                let mut row = screenshot.row.clone();
+                row.file_name = Uuid::new_v4().to_string();
+                screenshot_rows::update_screenshot(&row, &mut tx).await?;
+            }
+        }
+        for screenshot in &resolved {
+            if screenshot.is_new {
+                screenshot_rows::insert_screenshot(&screenshot.row, &mut tx)
+                    .await?;
+            } else if screenshot.changed {
+                screenshot_rows::update_screenshot(&screenshot.row, &mut tx)
+                    .await?;
+            }
+        }
+        tx.commit().await?;
     }
-    tx.commit().await?;
 
     let mut screenshots = resolved
         .into_iter()
@@ -301,5 +341,5 @@ pub(super) async fn reconcile_source_screenshots(
         })
         .collect::<Vec<_>>();
     sort_screenshots(&mut screenshots);
-    Ok(screenshots)
+    Ok((screenshots, changed))
 }

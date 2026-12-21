@@ -19,11 +19,12 @@ pub(crate) use self::game_options::*;
 
 mod list_content;
 pub(crate) use self::list_content::{
-    count_linked_modpack_content, dependencies_to_content_items,
-    get_content_projects, get_installed_project_ids_for_instance,
-    get_instance_install_candidates, get_linked_modpack_info, list_content,
-    list_content_sets, list_indexed_content, list_linked_modpack_content,
-    list_pack_content, refresh_linked_modpack_update,
+    ContentReadMode, count_linked_modpack_content,
+    dependencies_to_content_items, get_content_projects,
+    get_installed_project_ids_for_instance, get_instance_install_candidates,
+    get_linked_modpack_info, list_content, list_content_sets,
+    list_indexed_content, list_linked_modpack_content, list_pack_content,
+    list_pack_content_with_mode, refresh_linked_modpack_update,
 };
 
 mod embedded_content_metadata;
@@ -36,7 +37,7 @@ pub(crate) use self::refresh_instances::*;
 
 mod sync_content_files;
 pub(crate) use self::sync_content_files::{
-    reconcile_instance_renames, sync_content_files,
+    reconcile_instance_renames, sync_content_files, sync_with_changes,
 };
 
 mod launch_context;

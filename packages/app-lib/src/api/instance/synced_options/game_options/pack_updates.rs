@@ -256,7 +256,7 @@ pub(in crate::api::instance) async fn prepare_instance_update_with_state(
     .await?;
 
     if sync_is_active_for_instance(metadata, state).await? {
-        let _ = capture_instance_options(metadata, state, true).await?;
+        capture_instance_options(metadata, state, true).await?;
     }
 
     let path = options_path(metadata, state);

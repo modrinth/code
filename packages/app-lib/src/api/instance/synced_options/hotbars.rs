@@ -5,8 +5,7 @@ use super::files::{
     read_nbt_file, safe_instance_id,
 };
 use super::orchestration::{
-    backup_bytes, create_synced_directories, option_effective,
-    seed_from_instance, synced_options_path,
+    backup_bytes, option_effective, seed_from_instance, synced_options_path,
 };
 use crate::state::{InstanceMetadata, SyncedOption};
 use crate::util::io;
@@ -104,7 +103,6 @@ pub(super) async fn ensure_hotbar(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> crate::Result<()> {
-    create_synced_directories(state).await?;
     if !hotbar_state_exists(state).await? {
         seed_from_instance(metadata, SyncedOption::CreativeHotbars, state)
             .await?;
@@ -116,13 +114,25 @@ pub(super) async fn reconcile_hotbar(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> crate::Result<()> {
+    sync_hotbar(metadata, state, true).await
+}
+
+pub(super) async fn sync_hotbar(
+    metadata: &InstanceMetadata,
+    state: &State,
+    apply: bool,
+) -> crate::Result<()> {
     if !option_effective(metadata, SyncedOption::CreativeHotbars, state).await?
     {
         return Ok(());
     }
     let local = instance_dir(metadata, state).join(HOTBAR_FILE);
-    if !local.exists() {
-        return ensure_hotbar(metadata, state).await;
+    if !local.try_exists()? {
+        return if apply {
+            ensure_hotbar(metadata, state).await
+        } else {
+            Ok(())
+        };
     }
     let family = hotbar_family(metadata, state).await?;
     let current_checkpoint = checkpoint(
@@ -133,25 +143,26 @@ pub(super) async fn reconcile_hotbar(
     )
     .await?;
 
-    if current_checkpoint
+    let pending = current_checkpoint
         .as_ref()
-        .is_some_and(|value| value.status == CheckpointStatus::Pending)
-    {
+        .is_some_and(|c| c.status == CheckpointStatus::Pending);
+    if !apply && (current_checkpoint.is_none() || pending) {
+        return Ok(());
+    }
+    if pending {
         return write_hotbar_projection(metadata, state).await;
     }
 
     let (_, actual) = io::sha1_file(&local).await?;
-    let mut sync_state = read_hotbar_state(state).await?;
-
-    if current_checkpoint
+    let unchanged = current_checkpoint
         .as_ref()
-        .map(|value| value.expected_sha1.as_str())
-        == Some(actual.as_str())
-    {
-        if current_checkpoint
-            .as_ref()
-            .is_some_and(|value| value.source_revision == sync_state.revision)
-        {
+        .filter(|c| c.expected_sha1 == actual);
+    if !apply && unchanged.is_some() {
+        return Ok(());
+    }
+    let mut sync_state = read_hotbar_state(state).await?;
+    if let Some(previous) = unchanged {
+        if previous.source_revision == sync_state.revision {
             return Ok(());
         }
         return write_hotbar_projection(metadata, state).await;
@@ -195,7 +206,28 @@ pub(super) async fn reconcile_hotbar(
         increment_hotbar_revision(&mut sync_state);
         write_hotbar_state(state, &sync_state).await?;
     }
-    regenerate_hotbars(state).await
+    if apply {
+        write_hotbar_projection(metadata, state).await
+    } else {
+        let bytes = nbt_to_bytes(&changed)?;
+        begin_checkpoint(
+            &metadata.instance.id,
+            SyncedOption::CreativeHotbars,
+            family.as_str(),
+            &actual,
+            Some(&bytes),
+            -1,
+            state,
+        )
+        .await?;
+        super::files::finish_plain_checkpoint(
+            &metadata.instance.id,
+            SyncedOption::CreativeHotbars,
+            family.as_str(),
+            state,
+        )
+        .await
+    }
 }
 
 pub(super) async fn instance_hotbars_differ_from_synced(
@@ -418,18 +450,6 @@ fn family_data_versions_key(family: HotbarFamily) -> &'static str {
     }
 }
 
-pub(super) async fn regenerate_hotbars(state: &State) -> crate::Result<()> {
-    let instances = crate::state::list_instances(&state.pool).await?;
-    for metadata in instances {
-        if option_effective(&metadata, SyncedOption::CreativeHotbars, state)
-            .await?
-        {
-            write_hotbar_projection(&metadata, state).await?;
-        }
-    }
-    Ok(())
-}
-
 async fn write_hotbar_projection(
     metadata: &InstanceMetadata,
     state: &State,
@@ -453,11 +473,7 @@ async fn write_hotbar_projection(
     )
     .await?;
 
-    if let Some(parent) = generated.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    io::write(&generated, &bytes).await?;
+    io::write_atomic(&generated, bytes).await?;
 
     let local = instance_dir(metadata, state).join(HOTBAR_FILE);
     let mode = ensure_link(&generated, &local).await?;
