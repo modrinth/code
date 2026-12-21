@@ -5534,9 +5534,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Je bestanden worden nog <days-remaining>{daysRemaining} {daysRemaining, plural, one {dag} other {dagen}}</days-remaining> bewaard. Neem contact op met de klantenservice om de bestanden te downloaden voordat ze worden verwijderd."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Je bestanden blijven na opzegging nog 30 dagen bewaard."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Je server is opgeschort als gevolg van een moderatiemaatregel."
   },

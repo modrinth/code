@@ -5741,9 +5741,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "A fájljaid még <days-remaining>{daysRemaining} {daysRemaining, plural, one {napig} other {napig}}</days-remaining> lesznek letölthetők. A törlésük előtt vedd fel a kapcsolatot az ügyfélszolgálattal, hogy letölthesd őket."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "A fájlok a lemondást követően 30 napig megmaradnak."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "A szerveredet moderációs intézkedés miatt felfüggesztettük."
   },

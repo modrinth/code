@@ -4853,9 +4853,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Tvoje datoteke će biti zadržane za još <days-remaining>{daysRemaining} {daysRemaining, plural,one {dan}other {dana}}</days-remaining>. Kontaktiraj podršku da bi preuzeo datoteke pre nego što budu obrisane."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Tvoje datoteke će biti sačuvane 30 dana nakon otkazivanja."
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Tvoj server je suspendovan odlukom moderatora."
   },

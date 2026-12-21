@@ -6347,9 +6347,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "您的文件还将保留<days-remaining>{daysRemaining}{daysRemaining, plural, one {天} other {天}}</days-remaining>。请在文件被删除前联系客服下载数据。"
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "取消订阅后，你的文件将保留 30 天。"
-  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "你的服务器已被管理员暂停使用。"
   },

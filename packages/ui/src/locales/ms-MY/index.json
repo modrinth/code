@@ -3641,9 +3641,6 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Fail anda akan disimpan selama <days-remaining>{daysRemaining} {daysRemaining, plural, other {hari}} lagi</days-remaining>. Hubungi sokongan untuk memuat turun fail sebelum ia dipadamkan."
   },
-  "servers.listing.notice.files-preserved-after-cancellation": {
-    "defaultMessage": "Fail anda akan disimpan selama 30 hari selepas pembatalan."
-  },
   "servers.listing.notice.pending-change": {
     "defaultMessage": "Pelayan anda akan {verb, select, downgrade {diturunkan taraf} other {dinaikkan taraf}} kepada Pelan {planSize} pada <date>{formattedDate}</date>."
   },
