@@ -170,7 +170,7 @@ export function useTerminal(options: UseTerminalOptions): UseTerminalReturn {
 			scrollback: options.scrollback ?? Infinity,
 			convertEol: true,
 			smoothScrollDuration: 125,
-			fontFamily: 'monospace',
+			fontFamily: "'DejaVu Sans Mono', 'Noto Sans Mono', 'Liberation Mono', monospace",
 			fontSize: 14,
 			lineHeight: 1.5,
 			allowProposedApi: true,
