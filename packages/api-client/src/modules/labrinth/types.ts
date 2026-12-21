@@ -3581,6 +3581,13 @@ export namespace Labrinth {
 				expires?: string
 			}
 		}
+
+		export namespace Internal {
+			export type PatLookup = {
+				pat: Pats.v2.PersonalAccessToken
+				owner: Users.v3.User | null
+			}
+		}
 	}
 
 	export namespace Sessions {

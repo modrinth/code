@@ -21,6 +21,12 @@
 							shown: admin,
 						},
 						{
+							link: '/admin/pat_lookup',
+							label: 'PAT lookup',
+							icon: KeyIcon,
+							shown: admin,
+						},
+						{
 							type: 'heading',
 							label: 'Hosting',
 							shown: admin,
@@ -84,6 +90,7 @@ import {
 	ChartIcon,
 	FileSearchCornerIcon,
 	IssuesIcon,
+	KeyIcon,
 	LockIcon,
 	MailIcon,
 	ServerSearchIcon,

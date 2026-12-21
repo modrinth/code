@@ -236,6 +236,23 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 		})
 	}
 
+	public async lookupPat(token: string): Promise<Labrinth.Pats.Internal.PatLookup> {
+		return this.client.request<Labrinth.Pats.Internal.PatLookup>('/admin/pat/lookup', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'POST',
+			body: { token },
+		})
+	}
+
+	public async revokePat(patId: string): Promise<void> {
+		return this.client.request<void>(`/admin/pat/${patId}`, {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'DELETE',
+		})
+	}
+
 	public async forceUserPasswordReset(userId: string, email?: string): Promise<void> {
 		return this.client.request<void>(`/admin/user/${userId}/password-reset`, {
 			api: 'labrinth',

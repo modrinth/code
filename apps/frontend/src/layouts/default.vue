@@ -446,6 +446,14 @@
 							shown: isAdmin(auth.user),
 						},
 						{
+							id: 'pat-lookup',
+							label: 'PAT lookup',
+							icon: KeyIcon,
+							type: 'link',
+							to: '/admin/pat_lookup',
+							shown: isAdmin(auth.user),
+						},
+						{
 							type: 'divider',
 							shown: isAdmin(auth.user),
 						},
@@ -835,6 +843,7 @@ import {
 	HashIcon,
 	HomeIcon,
 	IssuesIcon,
+	KeyIcon,
 	LibraryIcon,
 	LogInIcon,
 	LogOutIcon,
