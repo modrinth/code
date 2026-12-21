@@ -792,7 +792,10 @@ pub async fn update_individual_files(
         .filter_map(|file| {
             let hash = file.hashes.get(&algorithm)?;
             let query_file =
-                update_data.hashes.iter().find(|x| &x.hash == hash)?;
+                update_data
+                    .hashes
+                    .iter()
+                    .find(|x| x.hash.eq_ignore_ascii_case(hash))?;
             Some(LatestVersionFilter {
                 hash,
                 project_id: file.project_id.0,
