@@ -317,9 +317,8 @@ components:
           description: A list of versions of Minecraft that this version supports
           example: ['1.16.5', '1.17.1']
         version_type:
-          type: string
+          $ref: '#/components/schemas/VersionTypeEnum'
           description: The release channel for this version
-          enum: [release, beta, alpha]
           example: release
         loaders:
           type: array
@@ -460,6 +459,48 @@ components:
         - minecraft_java_server
       example: mod
       description: The type of a project
+    ProjectStatusEnum:
+      type: string
+      enum:
+        - approved
+        - archived
+        - rejected
+        - draft
+        - unlisted
+        - processing
+        - withheld
+        - scheduled
+        - private
+        - unknown
+      example: approved
+      description: The status of a project
+    RequestedProjectStatusEnum:
+      type: string
+      enum:
+        - approved
+        - archived
+        - unlisted
+        - private
+        - draft
+      example: approved
+      description: The status requested for a project when submitting it for review or scheduling its release. Approved status refers to "Public" visibility.
+    SideTypeEnum:
+      type: string
+      enum:
+        - required
+        - optional
+        - unsupported
+        - unknown
+      example: required
+      description: Deprecated - use `environment` instead. The support of a project on the client or server side
+    VersionTypeEnum:
+      type: string
+      enum:
+        - release
+        - beta
+        - alpha
+      example: release
+      description: The release channel of a version
     EnvironmentInputEnum:
       type: string
       enum:
@@ -623,8 +664,7 @@ components:
         version_types:
           type: array
           items:
-            type: string
-            enum: [release, alpha, beta]
+            $ref: '#/components/schemas/VersionTypeEnum'
           example: [release]
       required:
         - loaders
@@ -672,8 +712,7 @@ components:
             version_types:
               type: array
               items:
-                type: string
-                enum: [release, alpha, beta]
+                $ref: '#/components/schemas/VersionTypeEnum'
               example: [release]
           required:
             - loaders
@@ -802,14 +841,14 @@ components:
           description: The RGB color of the project, automatically generated from the project icon
           nullable: true
         client_side:
-          type: string
-          enum: [required, optional, unsupported, unknown]
+          allOf:
+            - $ref: '#/components/schemas/SideTypeEnum'
           description: Deprecated - use `environment` instead. The client side support of the project
           example: required
           deprecated: true
         server_side:
-          type: string
-          enum: [required, optional, unsupported, unknown]
+          allOf:
+            - $ref: '#/components/schemas/SideTypeEnum'
           description: Deprecated - use `environment` instead. The server side support of the project
           example: optional
           deprecated: true
@@ -866,27 +905,14 @@ components:
           description: A list of additional categories that the project also has. These are supplementary to the featured categories, and does not include them again.
           example: [technology, adventure, fabric]
         status:
-          type: string
-          enum:
-            [
-              approved,
-              archived,
-              rejected,
-              draft,
-              unlisted,
-              processing,
-              withheld,
-              scheduled,
-              private,
-              unknown,
-            ]
+          $ref: '#/components/schemas/ProjectStatusEnum'
           description: The status of the project
           example: approved
         requested_status:
-          type: string
-          enum: [approved, archived, unlisted, private, draft]
+          allOf:
+            - $ref: '#/components/schemas/RequestedProjectStatusEnum'
+            - nullable: true
           description: The requested status when submitting for review or scheduling the project for release. Approved status refers to "Public" visibility.
-          nullable: true
         issues_url:
           type: string
           description: An optional link to where to submit bugs or issues with the project
@@ -913,14 +939,14 @@ components:
             $ref: '#/components/schemas/ProjectDonationURL'
           description: A list of donation links for the project
         client_side:
-          type: string
-          enum: [required, optional, unsupported]
+          allOf:
+            - $ref: '#/components/schemas/SideTypeEnum'
           description: Deprecated - use `environment` instead.
           example: required
           deprecated: true
         server_side:
-          type: string
-          enum: [required, optional, unsupported]
+          allOf:
+            - $ref: '#/components/schemas/SideTypeEnum'
           description: Deprecated - use `environment` instead.
           example: optional
           deprecated: true
@@ -1053,20 +1079,7 @@ components:
           description: A long form description of the project
           example: A long body describing my project in detail
         status:
-          type: string
-          enum:
-            [
-              approved,
-              archived,
-              rejected,
-              draft,
-              unlisted,
-              processing,
-              withheld,
-              scheduled,
-              private,
-              unknown,
-            ]
+          $ref: '#/components/schemas/ProjectStatusEnum'
           description: The status of the project
           example: approved
         project_type:
@@ -1148,10 +1161,10 @@ components:
           example: AABBCCDD
           nullable: true
         requested_status:
-          type: string
-          enum: [approved, archived, unlisted, private, draft]
+          allOf:
+            - $ref: '#/components/schemas/RequestedProjectStatusEnum'
+            - nullable: true
           description: The requested status when submitting for review or scheduling the project for release. Approved status refers to "Public" visibility.
-          nullable: true
         approved:
           type: string
           format: ISO-8601
@@ -1204,14 +1217,14 @@ components:
           description: A list of donation links for the project
           nullable: true
         client_side:
-          type: string
-          enum: [required, optional, unsupported, unknown]
+          allOf:
+            - $ref: '#/components/schemas/SideTypeEnum'
           description: Deprecated - use `environment` instead.
           example: required
           deprecated: true
         server_side:
-          type: string
-          enum: [required, optional, unsupported, unknown]
+          allOf:
+            - $ref: '#/components/schemas/SideTypeEnum'
           description: Deprecated - use `environment` instead.
           example: optional
           deprecated: true
@@ -1418,8 +1431,7 @@ components:
           format: ISO-8601
           example: '2023-02-05T19:39:55.551839Z'
         requested_status:
-          type: string
-          enum: [approved, archived, unlisted, private, draft]
+          $ref: '#/components/schemas/RequestedProjectStatusEnum'
           description: The requested status when scheduling the project for release
       required:
         - time
@@ -1803,37 +1815,11 @@ components:
           nullable: true
           example: SSTTUUVV
         old_status:
-          type: string
-          enum:
-            [
-              approved,
-              archived,
-              rejected,
-              draft,
-              unlisted,
-              processing,
-              withheld,
-              scheduled,
-              private,
-              unknown,
-            ]
+          $ref: '#/components/schemas/ProjectStatusEnum'
           description: The old status of the project. **Only present for `status_change` message type**
           example: processing
         new_status:
-          type: string
-          enum:
-            [
-              approved,
-              archived,
-              rejected,
-              draft,
-              unlisted,
-              processing,
-              withheld,
-              scheduled,
-              private,
-              unknown,
-            ]
+          $ref: '#/components/schemas/ProjectStatusEnum'
           description: The new status of the project. **Only present for `status_change` message type**
           example: approved
       required:
