@@ -13,9 +13,10 @@ use async_trait::async_trait;
 use windows::{
     Win32::{
         Foundation::{
-            DUPLICATE_SAME_ACCESS, DuplicateHandle, ERROR_INSUFFICIENT_BUFFER,
-            GENERIC_READ, GENERIC_WRITE, HANDLE, HANDLE_FLAG_INHERIT,
-            SetHandleInformation, TRUE,
+            DUPLICATE_SAME_ACCESS, DuplicateHandle, E_ACCESSDENIED,
+            ERROR_ALREADY_EXISTS, ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS,
+            GENERIC_READ, GENERIC_WRITE, GetLastError, HANDLE,
+            HANDLE_FLAG_INHERIT, SetHandleInformation, SetLastError, TRUE,
         },
         Security::SECURITY_ATTRIBUTES,
         Storage::FileSystem::{
@@ -33,7 +34,7 @@ use windows::{
                 JobObjectExtendedLimitInformation, SetInformationJobObject,
             },
             Threading::{
-                CREATE_UNICODE_ENVIRONMENT, CreateProcessW,
+                CREATE_UNICODE_ENVIRONMENT, CreateEventW, CreateProcessW,
                 DeleteProcThreadAttributeList, EXTENDED_STARTUPINFO_PRESENT,
                 GetCurrentProcess, InitializeProcThreadAttributeList,
                 LPPROC_THREAD_ATTRIBUTE_LIST,
@@ -45,7 +46,7 @@ use windows::{
             },
         },
     },
-    core::{Free, HRESULT},
+    core::{Free, HRESULT, PCWSTR},
 };
 
 use crate::{
@@ -650,5 +651,33 @@ pub fn to_owned_handle(handle: HANDLE) -> Result<OwnedHandle> {
         Ok(handle)
     } else {
         Err(anyhow!("cannot convert invalid handle to owned handle"))
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct NamedSlotGuard {
+    _handle: OwnedHandle,
+}
+
+impl NamedSlotGuard {
+    pub(crate) fn try_acquire(name: &[u16]) -> Result<Option<Self>> {
+        unsafe { SetLastError(ERROR_SUCCESS) };
+        let handle = match unsafe {
+            CreateEventW(None, true, false, PCWSTR(name.as_ptr()))
+        } {
+            Ok(handle) => {
+                to_owned_handle(handle).context("creating owned handle")?
+            }
+            Err(error) if error.code() == E_ACCESSDENIED => return Ok(None),
+            Err(error) => {
+                return Err(error)
+                    .context("calling CreateEventW to create slot guard");
+            }
+        };
+        if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+            Ok(None)
+        } else {
+            Ok(Some(Self { _handle: handle }))
+        }
     }
 }

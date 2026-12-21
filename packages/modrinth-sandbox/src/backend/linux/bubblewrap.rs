@@ -113,6 +113,7 @@ const SYSTEM_FILES_RO: &[&str] = &[
     "/etc/alternatives",
     "/etc/resolv.conf",
     "/run/systemd/resolve",
+    "/run/opengl-driver",
     "/usr/share/ca-certificates",
     "/etc/ca-certificates",
     "/etc/ssl",

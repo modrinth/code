@@ -421,6 +421,12 @@ impl PreparedInstance<'_> {
         self.id
     }
 
+    pub fn is_only_alive_instance(&self) -> bool {
+        self.ledger.state.instances.iter().all(|instance| {
+            instance.id == self.id || self.dead_instances.contains(&instance.id)
+        })
+    }
+
     pub fn old_effective(&self) -> &[Grant] {
         &self.old_effective
     }
