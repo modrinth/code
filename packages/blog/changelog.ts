@@ -11,6 +11,34 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
+		date: `2026-12-21T21:30:59+00:00`,
+		product: 'app',
+		version: '0.25.1',
+		body: `## Changed
+- Updated translations.
+- Updated analytics.
+- **(Hosting)** Improved support for downloading cancelled server files.
+- **(Hosting)** Increased the amount of time servers are listed after cancelling from 30 days to 8 weeks.
+- **(Hosting)** Improved unzipping large files.
+
+## Fixed
+- Instance settings will once again close when an instance is deleted.`,
+	},
+	{
+		date: `2026-12-21T21:30:59+00:00`,
+		product: 'web',
+		body: `## Changed
+- Updated translations.`,
+	},
+	{
+		date: `2026-12-21T21:30:59+00:00`,
+		product: 'hosting',
+		body: `## Changed
+- Improved support for downloading cancelled server files.
+- Increased the amount of time servers are listed after cancelling from 30 days to 8 weeks.
+- Improved unzipping large files.`,
+	},
+	{
 		date: `2026-12-19T02:36:41+00:00`,
 		product: 'web',
 		body: `## Changed
