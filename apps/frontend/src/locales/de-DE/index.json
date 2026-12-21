@@ -2204,6 +2204,12 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Bitte Steuerformular ausfüllen"
   },
+  "discover.filters.show-results": {
+    "message": "{count, plural, one {# Ergebnis} other {# Ergebnisse}} anzeigen"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Ergebnisse anzeigen"
+  },
   "discover.install.error.unsupported-content-type": {
     "message": "Dieser Inhaltstyp kann über Entdecken nicht auf einem Server installiert werden."
   },
@@ -3257,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Einstellungen durchsuchen…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Technische Überprüfung"
+  },
   "moderation.settings.theme-border": {
     "message": "Orange des Farbschemas (25 % Deckkraft)"
   },
   "moderation.settings.theme-default": {
     "message": "Orange des Farbschemas"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Design lila"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} pro Stapel"

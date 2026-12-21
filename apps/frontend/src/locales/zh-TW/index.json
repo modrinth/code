@@ -228,16 +228,16 @@
     "message": "次"
   },
   "analytics.empty.no-data": {
-    "message": "暫無可用數據"
+    "message": "沒有可用的數據"
   },
   "analytics.empty.no-data-for-analytics": {
-    "message": "暫無可供分析的數據"
+    "message": "沒有可供分析的數據"
   },
   "analytics.empty.no-projects": {
-    "message": "暫無可用專案"
+    "message": "沒有可用的專案"
   },
   "analytics.empty.no-projects-for-analytics": {
-    "message": "暫無可供分析的專案"
+    "message": "沒有可供分析的專案"
   },
   "analytics.empty.select-project": {
     "message": "請選擇至少一個專案以查看數據"
@@ -2030,6 +2030,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "提領"
   },
+  "dashboard.revenue.title": {
+    "message": "收益"
+  },
   "dashboard.revenue.tos": {
     "message": "透過上傳專案至 Modrinth 並從您的帳號中提領款項，即表示您同意我們的《<terms-link>獎勵計畫條款</terms-link>》。請了解更多關於《<info-link>獎勵計畫</info-link>》的資訊。"
   },
@@ -2200,6 +2203,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "請填寫稅務表單"
+  },
+  "discover.filters.show-results": {
+    "message": "顯示 {count, plural, other {# 個結果}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "顯示結果"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "無法從「探索」頁面將這類內容類型安裝至伺服器。"
@@ -3254,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "搜尋設定…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "技術審查"
+  },
   "moderation.settings.theme-border": {
     "message": "主題橘色（不透明度 25%）"
   },
   "moderation.settings.theme-default": {
     "message": "主題橘色"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "主題紫色"
   },
   "modpack-scan-modal.batch.label": {
     "message": "每批 {amount} 個"

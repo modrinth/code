@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Je {linkField, select, issues {issue-tracker} source {broncode} wiki {wiki} discord {Discord-uitnodiging} site {website} store {winkel} license {licentie} description {beschrijving} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donatie}} link kon niet worden geverifieerd. Controleer of deze online en toegankelijk is."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Uw issue tracker link kon niet worden geverifieerd. Check of het toegankelijk is en dat andere gebruikers issues kunnen maken."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Controleer beschikbaarheid van je link"
   },

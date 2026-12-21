@@ -2030,6 +2030,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "已提现"
   },
+  "dashboard.revenue.title": {
+    "message": "收益"
+  },
   "dashboard.revenue.tos": {
     "message": "通过将项目上传至 Modrinth 并从账户中提取资金，即表示你同意我们的<terms-link>激励计划条款</terms-link>。了解更多关于<info-link>激励计划</info-link>的信息。"
   },
@@ -2200,6 +2203,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "请完成税务表格"
+  },
+  "discover.filters.show-results": {
+    "message": "{count, plural,one {显示 # 条结果} other {显示 # 条结果}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "显示结果"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "此内容类型无法从 Discover 安装到服务器上。"
@@ -3254,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "在设置中搜索..."
   },
+  "moderation.settings.tech-review-section": {
+    "message": "技术审核"
+  },
   "moderation.settings.theme-border": {
     "message": "橘色主题（25% 透明度）"
   },
   "moderation.settings.theme-default": {
     "message": "橘色主题"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "紫色主题"
   },
   "modpack-scan-modal.batch.label": {
     "message": "每批 {amount}"

@@ -50,9 +50,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Filtrele acestui link diferă de excluderile avansate pe care le-ai salvat"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Excluderile avansate sunt salvate între sesiuni. Deschiderea unui link partajat cu filtre va suprascrie aceste setări."
-  },
   "browse.filter-results": {
     "defaultMessage": "Filtrează rezultatele..."
   },
@@ -85,6 +82,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Proiectele selectate nu sunt instalate încă"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Afișează:"
   },
   "button.accept": {
     "defaultMessage": "Acceptă"
@@ -490,9 +490,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} actualizat"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "Alegeți unde este activat acest conținut. Utilizați comutatorul „Acțiuni” pentru a-l activa sau dezactiva complet."
   },
   "content.enabled-for.label": {
     "defaultMessage": "Activat pentru"

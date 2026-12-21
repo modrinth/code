@@ -716,9 +716,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" lades till"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projekt lades till"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Uppladdning lyckades"
   },
@@ -899,12 +896,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Lägg till en server eller utforska för att komma igång"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Inga servrar eller världar tillagda"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Ta bort server"
   },
@@ -928,9 +919,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Tar bort {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Sök {count} världar..."
   },
   "app.java-detection.cancel": {
     "message": "Avbryt"
@@ -1258,9 +1246,6 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "Avpublicerar och lämnar delade instanser"
-  },
-  "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Avpublicera och lämna {count} delade instanser"
   },
   "app.modal.install-to-play.additional-context": {
     "message": "Ytterligare sammanhang"
@@ -2765,17 +2750,11 @@
   "app.settings.synced-options.data-packs.none-synced-yet": {
     "message": "Du har inte synkroniserat några datapaket än"
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "Synkronisera spelinställningar"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "Ändar spelinställningar"
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Inställningar tillagda av moddar kommer att synas här efter att Modrinth hittar dem i någon av dina instanser."
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "Använd samma spelinställningar mellan dina instanser."
   },
   "app.settings.synced-options.game-settings.disabled-tooltip": {
     "message": "Aktivera synkronisering av spelinställningar innan du väljer individuella inställningar."
@@ -3281,9 +3260,6 @@
   "friends.action.add-friend": {
     "message": "Lägg till en vän"
   },
-  "friends.add-friend.title": {
-    "message": "Lägga till en vän"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Lägg till vänner</link> för att se vad de spelar!"
   },
@@ -3305,17 +3281,11 @@
   "friends.heading": {
     "message": "Vänner"
   },
-  "friends.heading.active": {
-    "message": "Aktiva"
-  },
   "friends.heading.offline": {
     "message": "Offline"
   },
   "friends.heading.online": {
     "message": "Online"
-  },
-  "friends.heading.pending": {
-    "message": "Väntar"
   },
   "friends.no-friends-match": {
     "message": "Inga vänner matchar ''{query}''"

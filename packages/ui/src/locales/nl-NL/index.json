@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "De filters van deze link wijken af van je opgeslagen geavanceerde uitsluitingen"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Geavanceerde uitsluitingen worden tussen sessies door opgeslagen. Als je een gedeelde link met filters opent, worden deze overschreven."
-  },
   "browse.filter-results": {
     "defaultMessage": "Resultaten filteren..."
   },
@@ -151,6 +148,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Geselecteerde projecten die nog niet zijn geïnstalleerd"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Bekijk:"
   },
   "button.accept": {
     "defaultMessage": "Accepteer"
@@ -640,9 +640,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} bijgewerkt"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "Kies waar deze inhoud is ingeschakeld. Gebruik de Acties schakelaar om deze volledig in te schakelen of uit te schakelen."
   },
   "content.enabled-for.label": {
     "defaultMessage": "Ingeschakeld voor"
@@ -2884,9 +2881,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Spelversie"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Al geïnstalleerde inhoud verbergen"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Geselecteerde inhoud verbergen"

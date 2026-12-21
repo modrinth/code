@@ -59,9 +59,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Tämän linkin suodattimet poikkeavat tallennetuista tarkennetuista suodattimistasi"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Tarkennetut suodattimet tallennetaan istuntojen välillä. Suodattimellisen jaetun linkin avaaminen ohittaa ne."
-  },
   "browse.filter-results": {
     "defaultMessage": "Suodata tuloksia..."
   },
@@ -94,6 +91,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Valittuja töitä ei vielä asennettu"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Hakutulokset per sivu:"
   },
   "button.accept": {
     "defaultMessage": "Hyväksy"
@@ -1101,3 +1101,4 @@
     "defaultMessage": "Sinulla on tallentamattomia muutoksia."
   }
 }
+
