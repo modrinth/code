@@ -653,9 +653,6 @@
   "app.instance.mods.project-was-added": {
     "message": "เพิ่ม \"{name}\" เรียบร้อยแล้ว"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "เพิ่ม {count} โปรเจกต์เรียบร้อยแล้ว"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "อัปโหลดสำเร็จ"
   },
@@ -680,17 +677,8 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "วานิลลา"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "เพิ่มเซิร์ฟเวอร์หรือค้นหาเพื่อเริ่มต้น"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "ไม่มีเซิร์ฟเวอร์หรือโลกที่เพิ่มไว้"
-  },
   "app.instance.worlds.remove-server-modal.synced-description": {
     "message": "คุณสามารถลบออกได้เฉพาะชุดเซิร์ฟเวอร์นี้เท่านั้น หรือจะลบออกจากทุกชุดเซิร์ฟเวอร์ที่ซิงก์ไว้ก็ได้ การลบแค่ในชุดเซิร์ฟเวอร์นี้จะเปิดใช้งานการตั้งค่าทับ และชุดเซิร์ฟเวอร์นี้จะไม่รับการเปลี่ยนแปลงจากเซิร์ฟเวอร์ที่ซิงค์แล้วอีกต่อไป"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "ค้าหาโลกทั้งหมด {count} โลก"
   },
   "app.library.group.delete-description": {
     "message": "ชุดเซิร์ฟเวอร์ในกลุ่มนี้จะถูกแยกออกเป็นรายการเดี่ยวๆ"
@@ -802,9 +790,6 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "การตั้งค่าที่มาจากม็อดจะปรากฏในส่วนนี้หลังจากที่ Modrinth ค้นพบมันจากชุดเซิร์ฟเวอร์ใดชุดหนึ่งของคุณ"
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "ใช้ตัวเลือกเกมเดียวกันกับทุกชุดเซิร์ฟเวอร์"
   },
   "app.settings.synced-options.game-settings.sync-setting": {
     "message": "ซิงก์ {setting} ข้ามชุดเซิร์ฟเวอร์ทั้งหมด"
@@ -1034,9 +1019,6 @@
   "friends.action.add-friend": {
     "message": "เพิ่มเพื่อน"
   },
-  "friends.add-friend.title": {
-    "message": "กำลังเพิ่มเพื่อน"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>เพิ่มเพื่อน</link> เพื่อเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"
   },
@@ -1055,17 +1037,11 @@
   "friends.heading": {
     "message": "เพื่อน"
   },
-  "friends.heading.active": {
-    "message": "ออนไลน์"
-  },
   "friends.heading.offline": {
     "message": "ออฟไลน์"
   },
   "friends.heading.online": {
     "message": "ออนไลน์"
-  },
-  "friends.heading.pending": {
-    "message": "กําลังดำเนินการ"
   },
   "friends.no-friends-match": {
     "message": "ไม่มีรายชื่อเพื่อนที่ตรงกับ \"{query}\""

@@ -113,9 +113,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Los filtros de este enlace difieren de sus exclusiones avanzadas guardadas"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Las exclusiones avanzadas son guardadas a través de sesiones. Abrir un enlace compartido con los filtros los anulará."
-  },
   "browse.filter-results": {
     "defaultMessage": "Filtrar resultados..."
   },
@@ -148,6 +145,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Proyectos seleccionados aún no instalados"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Ver:"
   },
   "button.accept": {
     "defaultMessage": "Aceptar"
@@ -637,9 +637,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} actualizados"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "Elige dónde se muestra este contenido. Usa el botón de alternancia de Acciones para activarlo o desactivarlo por completo."
   },
   "content.enabled-for.label": {
     "defaultMessage": "Habilitado para"
@@ -2438,6 +2435,15 @@
   "installation-settings.verifying": {
     "defaultMessage": "Verificando..."
   },
+  "instance-icon-picker.customize": {
+    "defaultMessage": "Personalizar"
+  },
+  "instance-icon-picker.randomize": {
+    "defaultMessage": "Aleatorizar"
+  },
+  "instance-icon-picker.upload": {
+    "defaultMessage": "Subir"
+  },
   "instance.confirm-reinstall.admonition-body": {
     "defaultMessage": "Reinstalar restablecerá todo el contenido instalado o modificado al proporcionado por el modpack, eliminando cualquier mod o contenido que hayas agregado sobre la instalación original."
   },
@@ -3028,9 +3034,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Versión del juego"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Ocultar el contenido ya instalado"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Ocultar contenido seleccionado"

@@ -111,7 +111,7 @@
     "message": "ディスプレイ"
   },
   "analytics.chart.controls.modrinth-events": {
-    "message": "Modrinth"
+    "message": "Modrinthのイベント"
   },
   "analytics.chart.controls.no-modrinth-events": {
     "message": "Modrinthのイベントがありません。"
@@ -2027,6 +2027,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "出金済み"
   },
+  "dashboard.revenue.title": {
+    "message": "収益"
+  },
   "dashboard.revenue.tos": {
     "message": "Modrinthへのプロジェクトのアップロード、およびアカウントからの出金を行うことで、当サイトの<terms-link>報酬プログラム利用規約</terms-link>に同意したものとみなされます。詳細は<info-link>報酬プログラム</info-link>についてをご覧ください。"
   },
@@ -2197,6 +2200,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "納税申告書に記入して下さい"
+  },
+  "discover.filters.show-results": {
+    "message": "{count, plural, other {#件の結果}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "結果を表示"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "このコンテンツタイプは、Discoverからサーバーにインストールできません。"
@@ -3251,11 +3260,17 @@
   "moderation.settings.search": {
     "message": "設定を検索…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "技術レビュー"
+  },
   "moderation.settings.theme-border": {
     "message": "テーマオレンジ (25%不透明度)"
   },
   "moderation.settings.theme-default": {
     "message": "テーマオレンジ"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "テーマ 紫"
   },
   "modpack-scan-modal.batch.label": {
     "message": "一括処理ごとに{amount}"

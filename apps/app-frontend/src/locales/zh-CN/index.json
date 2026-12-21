@@ -257,6 +257,9 @@
   "app.browse.back-to-instance": {
     "message": "返回实例"
   },
+  "app.browse.breadcrumb.hosting": {
+    "message": "托管"
+  },
   "app.browse.discover-project-type": {
     "message": "探索{projectType}"
   },
@@ -374,6 +377,12 @@
   "app.download-manager.no-tasks": {
     "message": "无任务"
   },
+  "app.download-manager.open-in-folder-label": {
+    "message": "在文件夹中打开: {title}"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "打开实例: {title}"
+  },
   "app.download-manager.pause": {
     "message": "暂停安装"
   },
@@ -460,6 +469,9 @@
   },
   "app.features-settings.show-jump-in.title": {
     "message": "在节中显示跳转"
+  },
+  "app.features-settings.show-quickplay-tab.title": {
+    "message": "在此实例中显示快速游玩标签页"
   },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "在实例中显示截图栏"
@@ -750,7 +762,7 @@
     "message": "已添加 “{name}”"
   },
   "app.instance.mods.projects-were-added": {
-    "message": "已添加 {count} 个项目"
+    "message": "{count, plural,one {已添加 # 个项目} other {已添加 # 个项目}}"
   },
   "app.instance.mods.successfully-uploaded": {
     "message": "上传成功"
@@ -902,6 +914,9 @@
   "app.instance.tab.logs": {
     "message": "日志"
   },
+  "app.instance.tab.quickplay": {
+    "message": "快速游玩"
+  },
   "app.instance.tab.screenshots": {
     "message": "截图"
   },
@@ -938,11 +953,17 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "原版"
   },
+  "app.instance.worlds.no-servers-description": {
+    "message": "输入服务器地址，或浏览服务器来开始。"
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "尚未添加服务器"
+  },
   "app.instance.worlds.no-worlds-description": {
-    "message": "通过添加一个服务器或点击浏览以开始"
+    "message": "你在此实例创建的单人存档会显示在这。"
   },
   "app.instance.worlds.no-worlds-heading": {
-    "message": "未添加服务器或世界"
+    "message": "暂无存档"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "删除服务器"
@@ -968,8 +989,23 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "正在删除 {name}"
   },
+  "app.instance.worlds.search-servers-label": {
+    "message": "搜索服务器"
+  },
+  "app.instance.worlds.search-servers-placeholder": {
+    "message": "搜索 {count, number} 个服务器……"
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "搜索存档"
+  },
   "app.instance.worlds.search-worlds-placeholder": {
-    "message": "搜索 {count} 个世界……"
+    "message": "搜索 {count, number} 个存档……"
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "存档"
+  },
+  "app.instance.worlds.tabs-label": {
+    "message": "快速游玩分类"
   },
   "app.java-detection.cancel": {
     "message": "取消"
@@ -1039,6 +1075,27 @@
   },
   "app.library.actions.label": {
     "message": "实例库操作"
+  },
+  "app.library.drag.already-in-group": {
+    "message": "已在此分组内"
+  },
+  "app.library.drag.duplicate-into-group": {
+    "message": "{count, plural,one {复制到分组}other {复制 # 个实例到分组}}"
+  },
+  "app.library.drag.duplicate-to-group": {
+    "message": "复制到分组"
+  },
+  "app.library.empty.available.description": {
+    "message": "未在本机安装的共享实例会显示在这里"
+  },
+  "app.library.empty.available.heading": {
+    "message": "暂无可用共享实例"
+  },
+  "app.library.empty.description": {
+    "message": "创建实例以开始游戏。"
+  },
+  "app.library.empty.heading": {
+    "message": "暂无实例"
   },
   "app.library.filter.game-version": {
     "message": "游戏版本"
@@ -1115,6 +1172,9 @@
   "app.library.group.instance.add": {
     "message": "添加"
   },
+  "app.library.group.instance.add-with-name": {
+    "message": "添加 {name}"
+  },
   "app.library.group.instance.added": {
     "message": "已添加"
   },
@@ -1132,6 +1192,9 @@
   },
   "app.library.group.instances-modal.title": {
     "message": "将实例添加到 \"{groupName}\" 分组"
+  },
+  "app.library.group.instances-modal.title-ungrouped": {
+    "message": "将实例添加到“未分组”"
   },
   "app.library.group.name": {
     "message": "分组名称"
@@ -1235,6 +1298,9 @@
   "app.library.instance.open-with-name": {
     "message": "打开 {name}"
   },
+  "app.library.instance.pending-install": {
+    "message": "等待安装"
+  },
   "app.library.instance.play": {
     "message": "游玩"
   },
@@ -1267,6 +1333,12 @@
   },
   "app.library.leave-shared-instance.modal.header": {
     "message": "{count, plural, other {离开#个共享实例}}"
+  },
+  "app.library.search.instances-placeholder": {
+    "message": "搜索{count, plural, one {# 个实例} other {# 个实例}}……"
+  },
+  "app.library.search.label": {
+    "message": "搜索实例"
   },
   "app.library.search.no-results.title": {
     "message": "没有与搜索匹配的实例。"
@@ -1301,6 +1373,12 @@
   "app.library.sort.name": {
     "message": "实例名称"
   },
+  "app.library.tabs.cloud": {
+    "message": "云端"
+  },
+  "app.library.tabs.label": {
+    "message": "库分类"
+  },
   "app.library.title": {
     "message": "实例库"
   },
@@ -1311,7 +1389,7 @@
     "message": "取消发布并离开共享实例"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "取消发布并离开{count}个共享实例"
+    "message": "{count, plural,one {取消发布并保留 # 个共享实例} other {取消发布并保留 # 个实例}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, other {这将会删除Modrinth服务器上的共享实例。 在Modrinth App中的使用者将停止接收更新，该共享实例也将从您的库中删除。}}"
@@ -1343,6 +1421,9 @@
   "app.modal.install-to-play.header": {
     "message": "安装以游玩"
   },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "安装并审核下一个"
+  },
   "app.modal.install-to-play.install-anyway": {
     "message": "无视风险继续安装"
   },
@@ -1363,6 +1444,9 @@
   },
   "app.modal.install-to-play.owner-install-note": {
     "message": "此操作会下载您推送的最新版本。您未推送的其他设备的更改将不会被包括在内。"
+  },
+  "app.modal.install-to-play.queue-header": {
+    "message": "安装后游玩 ({current} / {total})"
   },
   "app.modal.install-to-play.report-description": {
     "message": "请使用此表单举报违反我们<rules-link>规则</rules-link>和<terms-link>使用条款</terms-link>的实例。"
@@ -1402,6 +1486,9 @@
   },
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "这实例里面有东西没有在modrinth。我们真的建议只安装你信任的文件源。"
+  },
+  "app.modal.install-to-play.skip-button": {
+    "message": "跳过"
   },
   "app.modal.install-to-play.unavailable-description": {
     "message": "当前无法下载此服务器使用的整合包版本。它可能已被取消发布或正在审核中。请稍后再试，或者联系服务器所有者。"
@@ -1652,6 +1739,12 @@
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
   },
+  "app.screenshots.search.label": {
+    "message": "搜索截图"
+  },
+  "app.screenshots.search.placeholder": {
+    "message": "搜索{count, plural,one {# 张截图……} other {# 张截图}}"
+  },
   "app.screenshots.select": {
     "message": "选中 {name}"
   },
@@ -1681,6 +1774,9 @@
   },
   "app.screenshots.show-in-folder": {
     "message": "在文件夹中显示"
+  },
+  "app.screenshots.sort.date": {
+    "message": "拍摄日期"
   },
   "app.screenshots.sort.name": {
     "message": "截图名"
@@ -3428,6 +3524,9 @@
   "app.skins.demo.title": {
     "message": "正在使用演示账号编辑"
   },
+  "app.skins.drop-to-add": {
+    "message": "拖入皮肤文件以添加"
+  },
   "app.skins.dropped-file-error.text": {
     "message": "无法读取拖放的文件。"
   },
@@ -3508,6 +3607,9 @@
   },
   "app.skins.reorder-error.title": {
     "message": "皮肤排序失败"
+  },
+  "app.skins.search-placeholder": {
+    "message": "搜索皮肤"
   },
   "app.skins.section.builders-and-biomes": {
     "message": "建造者与生物群系"
@@ -3779,8 +3881,32 @@
   "friends.action.add-friend": {
     "message": "添加好友"
   },
+  "friends.add-friend.description": {
+    "message": "看看你的朋友何时在线以及他们正在玩什么。"
+  },
+  "friends.add-friend.heading": {
+    "message": "关注好友动态"
+  },
+  "friends.add-friend.helper": {
+    "message": "搜索对方的Modrinth用户名，该名称可能与Minecraft用户名不同。"
+  },
+  "friends.add-friend.inline.no-results": {
+    "message": "未找到用户"
+  },
+  "friends.add-friend.inline.placeholder": {
+    "message": "Modrinth 用户名"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "移除 {username}"
+  },
+  "friends.add-friend.inline.send": {
+    "message": "发送好友 {count, plural,one {请求} other {请求}}"
+  },
+  "friends.add-friend.inline.send-short": {
+    "message": "发送"
+  },
   "friends.add-friend.title": {
-    "message": "添加好友"
+    "message": "添加一个朋友"
   },
   "friends.add-friends-to-share": {
     "message": "<link>添加好友</link> 来看看他们都在玩什么！"
@@ -3791,11 +3917,29 @@
   "friends.friend.cancel-request": {
     "message": "取消请求"
   },
+  "friends.friend.ignore-request": {
+    "message": "忽略"
+  },
   "friends.friend.remove-friend": {
     "message": "删除好友"
   },
+  "friends.friend.request-received": {
+    "message": "想要成为好友"
+  },
   "friends.friend.request-sent": {
     "message": "已发送好友申请"
+  },
+  "friends.friend.status.last-online": {
+    "message": "最后一次在线：{time}"
+  },
+  "friends.friend.status.offline": {
+    "message": "离线"
+  },
+  "friends.friend.status.online": {
+    "message": "在线"
+  },
+  "friends.friend.status.playing": {
+    "message": "正在游玩 {instance}"
   },
   "friends.friend.view-profile": {
     "message": "查看个人资料"
@@ -3804,7 +3948,7 @@
     "message": "好友"
   },
   "friends.heading.active": {
-    "message": "活跃"
+    "message": "游玩中"
   },
   "friends.heading.offline": {
     "message": "离线"
@@ -3813,10 +3957,22 @@
     "message": "在线"
   },
   "friends.heading.pending": {
-    "message": "待确认"
+    "message": "已发送"
+  },
+  "friends.heading.requests": {
+    "message": "请求"
   },
   "friends.no-friends-match": {
     "message": "没有对应名字“{query}”的好友"
+  },
+  "friends.profile-card.friends-since": {
+    "message": "于 {date} 成为你的好友"
+  },
+  "friends.profile-card.joined": {
+    "message": "于 {date} 加入Modrinth"
+  },
+  "friends.profile-card.label": {
+    "message": "{username} 的个人资料"
   },
   "friends.search-friends-placeholder": {
     "message": "搜索好友…"
@@ -3989,6 +4145,18 @@
   "instance.files.save-as": {
     "message": "保存为……"
   },
+  "instance.header-badge.locked": {
+    "message": "已锁定"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "已锁定实例信息"
+  },
+  "instance.header-badge.shared": {
+    "message": "已分享"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "分享实例消息"
+  },
   "instance.last-played": {
     "message": "上次游玩"
   },
@@ -3997,6 +4165,12 @@
   },
   "instance.locked.play-tooltip": {
     "message": "此实例已被锁定"
+  },
+  "instance.metadata.loader-tooltip": {
+    "message": "模组加载器和 Minecraft 版本"
+  },
+  "instance.metadata.playtime-tooltip": {
+    "message": "总游玩时间"
   },
   "instance.playtime.never-played": {
     "message": "从未玩过"
@@ -4045,6 +4219,9 @@
   },
   "instance.settings.tabs.behavior.files": {
     "message": "显示文件标签页"
+  },
+  "instance.settings.tabs.behavior.quickplay": {
+    "message": "显示快速游玩选项卡"
   },
   "instance.settings.tabs.behavior.screenshots": {
     "message": "显示截图标签页"
@@ -4242,7 +4419,7 @@
     "message": "游戏设置同步功能已在应用设置中关闭。"
   },
   "instance.settings.tabs.synced-options.heading": {
-    "message": "已经同步的设置"
+    "message": "同步设置"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "在进行任何变更前，被替换的版本将被自动备份。"
@@ -4259,11 +4436,80 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "使用已同步版本"
   },
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "指令历史"
+  },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "保存的创造模式快捷栏"
+  },
+  "instance.settings.tabs.synced-options.list.data-packs": {
+    "message": "数据包"
+  },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "游戏设置"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "多人游戏服务器"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "资源包"
+  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "多人游戏服务器同步功能已在应用设置中关闭。"
   },
+  "instance.settings.tabs.synced-options.resync.button": {
+    "message": "重新同步"
+  },
+  "instance.settings.tabs.synced-options.resync.title": {
+    "message": "重新同步此实例？"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "此实例的同步数据将会被替换"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "同步命令记录"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "在此实例中使用您同步的命令历史记录。"
+  },
+  "instance.settings.tabs.synced-options.syncing-off-in-app": {
+    "message": "您的应用设置已关闭同步功能。"
+  },
   "instance.settings.tabs.syncing": {
     "message": "同步"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.copy": {
+    "message": "复制内容列表"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.file-names": {
+    "message": "文件名称"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.link-copied.title": {
+    "message": "已复制内容列表链接"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.markdown-links": {
+    "message": "Markdown 链接"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.more-options": {
+    "message": "更多列表格式"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-links": {
+    "message": "项目链接"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-names": {
+    "message": "项目名称"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
+    "message": "无法创建链接，所以列表已被复制为文本。"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
+    "message": "已复制内容列表"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.title": {
+    "message": "内容列表"
+  },
+  "instance.settings.tabs.troubleshooting.debug-info.description": {
+    "message": "将此实例的日志和诊断数据导出到ZIP文件以共享。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "全屏"
@@ -4372,6 +4618,12 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "是否要在其他已同步的实例中保留此服务器，还是将它一并移除？"
+  },
+  "instance.worlds.desync-server.keep-elsewhere": {
+    "message": "保留在其它实例"
+  },
+  "instance.worlds.desync-server.remove-elsewhere": {
+    "message": "从其他实例中移除"
   },
   "instance.worlds.desync-server.title": {
     "message": "取消服务器同步"
@@ -4513,6 +4765,15 @@
   },
   "onboarding-checklist.title": {
     "message": "新手引导"
+  },
+  "project.creators.card.organization": {
+    "message": "组织"
+  },
+  "project.creators.card.organization-label": {
+    "message": "{name} 组织"
+  },
+  "project.creators.card.view-organization": {
+    "message": "查看组织"
   },
   "project.server.status.offline": {
     "message": "离线"

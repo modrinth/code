@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "המסננים בקישור זה שונים מההחרגות המתקדמות השמורות שלך"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "החרגות מתקדמות נשמרות בין הפעלות. פתיחת קישור משותף הכולל מסננים תדרוס אותן."
-  },
   "browse.filter-results": {
     "defaultMessage": "סנן תוצאות..."
   },
@@ -151,6 +148,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "הפרויקטים שנבחרו עוד לא הותקנו"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "לראות:"
   },
   "button.accept": {
     "defaultMessage": "קבל"
@@ -604,9 +604,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} עודכנו"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "בחר היכן תוכן זה יהיה זמין. השתמש במתג הפעולות כדי להפעיל או להשבית אותו לחלוטין."
   },
   "content.enabled-for.label": {
     "defaultMessage": "מופעל עבור"

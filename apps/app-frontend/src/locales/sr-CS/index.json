@@ -449,9 +449,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" je dodato"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} projekata je dodato"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Uspešno otpremljeno"
   },
@@ -548,12 +545,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanila"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Dodaj server ili pretraži da bi započeo"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Nema dodatih servera niti svetova"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Ukloni server"
   },
@@ -565,9 +556,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Uklanjanje {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Pretraži {count} svetova..."
   },
   "app.library.actions.label": {
     "message": "Akcije biblioteke"
@@ -836,9 +824,6 @@
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "Opozivanje objavljivanja i napuštanje deljenih instanci"
   },
-  "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Opozovi objavljivanje i napusti {count} deljenih instanci"
-  },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {Ovim će deljena instanca biti izbrisana sa Modrinthovih servera. Korisnici koji je koriste u aplikaciji Modrinth prestaće da dobijaju ažuriranja, a instanca će biti uklonjena iz tvoje biblioteke.} few {Ovim će deljene instance biti izbrisane sa Modrinthovih servera. Korisnici koji ih koriste u aplikaciji Modrinth prestaće da dobijaju ažuriranja, a instance će biti uklonjene iz tvoje biblioteke.} other {Ovim će deljene instance biti izbrisane sa Modrinthovih servera. Korisnici koji ih koriste u aplikaciji Modrinth prestaće da dobijaju ažuriranja, a instance će biti uklonjene iz tvoje biblioteke.}}"
   },
@@ -1100,9 +1085,6 @@
   "friends.action.add-friend": {
     "message": "Dodaj prijatelja/prijateljicu"
   },
-  "friends.add-friend.title": {
-    "message": "Dodavanje prijatelja"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Dodaj prijatelje</link> da vidiš šta igraju!"
   },
@@ -1121,17 +1103,11 @@
   "friends.heading": {
     "message": "Prijatelji"
   },
-  "friends.heading.active": {
-    "message": "Aktivan"
-  },
   "friends.heading.offline": {
     "message": "Oflajn"
   },
   "friends.heading.online": {
     "message": "Onlajn"
-  },
-  "friends.heading.pending": {
-    "message": "Na čekanju"
   },
   "friends.no-friends-match": {
     "message": "Nema prijatelja koji odgovaraju potragi ''{query}''"

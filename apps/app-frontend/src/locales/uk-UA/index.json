@@ -749,9 +749,6 @@
   "app.instance.mods.project-was-added": {
     "message": "«{name}» додано"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} проєктів було додано"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Успішно вивантажено"
   },
@@ -938,12 +935,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Стандартний"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Додайте сервер або знайдіть його, щоб почати"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Сервера або світи не додано"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Видалити сервер"
   },
@@ -967,9 +958,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Видалення «{name}»"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Пошук {count} світів…"
   },
   "app.java-detection.cancel": {
     "message": "Скасувати"
@@ -1309,9 +1297,6 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "Видалення публікації й вихід зі спільних примірників"
-  },
-  "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Видалення публікації й вихід із {count} спільних примірників"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {Це видалить вибраний спільний примірник із серверів Modrinth. Люди, які його використовують, більше не отримуватимуть оновлення, і його буде видалено з вашої бібліотеки.} other {Це видалить вибрані спільні примірники із серверів Modrinth. Люди, які їх використовують, більше не отримуватимуть оновлення, і їх буде видалено з вашої бібліотеки.}}"
@@ -3182,9 +3167,6 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "Виберіть джерело синхронізації перед редагуванням цього параметра."
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "Синхронізувати налаштування гри"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "Змінити налаштування гри"
   },
@@ -3196,9 +3178,6 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Додані модами налаштування будуть тут, коли Modrinth знайде їх в одному з ваших примірників."
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "Використовувати однакові налаштування гри у всіх примірниках."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "Розсинхронізувати все"
@@ -3779,9 +3758,6 @@
   "friends.action.add-friend": {
     "message": "Додати друга"
   },
-  "friends.add-friend.title": {
-    "message": "Додавання друга"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Додайте друзів</link>, щоб бачити, у що вони грають!"
   },
@@ -3803,17 +3779,11 @@
   "friends.heading": {
     "message": "Друзі"
   },
-  "friends.heading.active": {
-    "message": "Активний"
-  },
   "friends.heading.offline": {
     "message": "Поза мережею"
   },
   "friends.heading.online": {
     "message": "У мережі"
-  },
-  "friends.heading.pending": {
-    "message": "Очікується"
   },
   "friends.no-friends-match": {
     "message": "Немає друзів, які збігаються з «{query}»"
@@ -4240,9 +4210,6 @@
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Синхронізацію налаштувань гри вимкнено в налаштуваннях застосунку."
-  },
-  "instance.settings.tabs.synced-options.heading": {
-    "message": "Налаштування синхронізації"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "Замінена версія буде поміщена до резервної копії перед застосуванням змін."

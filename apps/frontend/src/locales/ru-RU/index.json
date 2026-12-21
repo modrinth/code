@@ -2198,6 +2198,12 @@
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Заполните налоговую форму"
   },
+  "discover.filters.show-results": {
+    "message": "Показать {count, plural, one {# результат} few {# результатa} other {# результатов}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Показать результаты"
+  },
   "discover.install.error.unsupported-content-type": {
     "message": "Контент этого типа нельзя установить на сервер из поиска."
   },
@@ -3251,11 +3257,17 @@
   "moderation.settings.search": {
     "message": "Поиск настроек…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Техпроверка"
+  },
   "moderation.settings.theme-border": {
     "message": "Оранжевая тема (25% прозрачности)"
   },
   "moderation.settings.theme-default": {
     "message": "Оранжевая тема"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Фиолетовая тема"
   },
   "modpack-scan-modal.batch.placeholder": {
     "message": "Файлов за раз"

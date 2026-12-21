@@ -395,9 +395,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" telah ditambahkan"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} proyek telah ditambahkan"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Berhasil diunggah"
   },
@@ -424,15 +421,6 @@
   },
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanila"
-  },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Tambah server atau telusuri untuk memulai"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Tidak ada server atau dunia yang ditambahkan"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Cari {count} dunia..."
   },
   "app.java-detection.no-installations-found": {
     "message": "Tidak ada instalasi Java yang ditemukan."
@@ -674,9 +662,6 @@
   "friends.action.add-friend": {
     "message": "Tambah teman"
   },
-  "friends.add-friend.title": {
-    "message": "Menambah teman"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Tambah teman</link> untuk melihat apa yang mereka mainkan!"
   },
@@ -695,17 +680,11 @@
   "friends.heading": {
     "message": "Teman"
   },
-  "friends.heading.active": {
-    "message": "Aktif"
-  },
   "friends.heading.offline": {
     "message": "Luring"
   },
   "friends.heading.online": {
     "message": "Daring"
-  },
-  "friends.heading.pending": {
-    "message": "Menunggu"
   },
   "friends.no-friends-match": {
     "message": "Tidak ada teman dengan nama \"{query}\""

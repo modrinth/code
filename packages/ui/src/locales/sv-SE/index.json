@@ -83,9 +83,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Den här länkens filter skiljer sig från dina sparade avancerade exkluderingar"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Avancerade exkluderingar sparas mellan sessioner. Att öppna en länk med filter i kommer att skriva över dem."
-  },
   "browse.filter-results": {
     "defaultMessage": "Filtrera resultat..."
   },
@@ -118,6 +115,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Valda projekt är inte installerade än"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Visa:"
   },
   "button.accept": {
     "defaultMessage": "Acceptera"
@@ -2548,9 +2548,6 @@
   },
   "label.game-version": {
     "defaultMessage": "Spelversion"
-  },
-  "label.hide-installed-content": {
-    "defaultMessage": "Dölj redan installerat innehåll"
   },
   "label.hide-selected-content": {
     "defaultMessage": "Göm valt innehåll"

@@ -218,6 +218,9 @@
   "app.behavior-settings.hidden-instances.title": {
     "message": "התקנים מוסתרים"
   },
+  "app.behavior-settings.refocus-on-game-close.title": {
+    "message": "התמקד באפלקצייה מחדש כMinecraft נסגר"
+  },
   "app.behavior-settings.startup-and-navigation.title": {
     "message": "הפעלה וניווט"
   },
@@ -250,6 +253,9 @@
   },
   "app.browse.back-to-instance": {
     "message": "חזרה לאקסמפלר"
+  },
+  "app.browse.breadcrumb.hosting": {
+    "message": "אירוח"
   },
   "app.browse.discover-project-type": {
     "message": "גלה {projectType}"
@@ -367,6 +373,9 @@
   },
   "app.download-manager.no-tasks": {
     "message": "אין משימות"
+  },
+  "app.download-manager.open-in-folder-label": {
+    "message": "פתח תיקייה {title}"
   },
   "app.download-manager.pause": {
     "message": "השהה את ההתקנה"
@@ -698,6 +707,18 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "תוכן משותף"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "שכפל"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "שכפל"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "העלה"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "שם"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "חבילת המודים הזו כבר מותקנת בתוך ההתקנה <bold>{instanceName}</bold>. האם אתה בטוח שברצונך לשכפל אותה?"
   },
@@ -719,9 +740,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" נוסף"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} פרויקטים נוספו"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "הועלה בהצלחה"
   },
@@ -730,6 +748,12 @@
   },
   "app.instance.navigation.back-to-instance": {
     "message": "חזרה להעתק"
+  },
+  "app.instance.server.offline.title": {
+    "message": "השרת באופליין - לא זמין"
+  },
+  "app.instance.server.status.unknown": {
+    "message": "הסטטוס לא ידוע"
   },
   "app.instance.share.empty.description": {
     "message": "אתם יכולים לשתף את ההעתק עם חברכם!"
@@ -887,11 +911,14 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "ונילה"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "הוספת שרת או עיון כדי להתחיל"
+  "app.instance.worlds.no-servers-description": {
+    "message": "הוסף שרת באמצעות הכתובת אתר שלו או עיין ברשימת השרתים כדי להתחיל."
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "שום שרת הוסף"
   },
   "app.instance.worlds.no-worlds-heading": {
-    "message": "אין שרתים אן עולמות שנוספו"
+    "message": "אין עולמות עדיין"
   },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "הסר שרת"
@@ -917,8 +944,14 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "מסיר את {name}"
   },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "חיפוש ב-{count} עולמות..."
+  "app.instance.worlds.search-servers-label": {
+    "message": "חיפוש שרתים"
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "חיפוש עולמות"
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "עולמות"
   },
   "app.java-detection.cancel": {
     "message": "ביטול"
@@ -947,6 +980,9 @@
   "app.java-selector.browse": {
     "message": "עיון"
   },
+  "app.java-selector.copy-failed-title": {
+    "message": "העתקה נכשלה"
+  },
   "app.java-selector.copy-path": {
     "message": "העתק מיקום"
   },
@@ -956,11 +992,17 @@
   "app.java-selector.edit-path": {
     "message": "עריכת נתיב"
   },
+  "app.java-selector.install-java": {
+    "message": "הורדה ג'ווה {version}"
+  },
   "app.java-selector.installing": {
     "message": "מתקין..."
   },
   "app.java-selector.invalid": {
     "message": "לא תקין"
+  },
+  "app.java-selector.path-copied-title": {
+    "message": "העתק מיקום"
   },
   "app.java-selector.path.placeholder": {
     "message": "/path/to/java"
@@ -970,6 +1012,12 @@
   },
   "app.library.actions.label": {
     "message": "פעולות ספרייה"
+  },
+  "app.library.drag.already-in-group": {
+    "message": "כבר בקבוצה הזאת"
+  },
+  "app.library.drag.duplicate-to-group": {
+    "message": "שכפל לקבוצה"
   },
   "app.library.filter.game-version": {
     "message": "גרסת משחק"
@@ -1046,6 +1094,9 @@
   "app.library.group.instance.add": {
     "message": "הוספה"
   },
+  "app.library.group.instance.add-with-name": {
+    "message": "להוסיף {name}"
+  },
   "app.library.group.instance.added": {
     "message": "נוסף"
   },
@@ -1106,6 +1157,9 @@
   "app.library.instance.action.delete": {
     "message": "מחק"
   },
+  "app.library.instance.action.duplicate": {
+    "message": "לשכפל"
+  },
   "app.library.instance.action.hide-from-library": {
     "message": "הסתר מהספרייה"
   },
@@ -1123,6 +1177,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "מחק מהקבוצה"
+  },
+  "app.library.instance.action.settings": {
+    "message": "הגדרות"
   },
   "app.library.instance.action.show-in-library": {
     "message": "הצג בספריה"
@@ -1216,6 +1273,9 @@
   },
   "app.library.sort.name": {
     "message": "שם"
+  },
+  "app.library.tabs.cloud": {
+    "message": "ענן"
   },
   "app.library.title": {
     "message": "ספרייה"
@@ -1493,11 +1553,17 @@
   "app.screenshots.group.this-month": {
     "message": "חודש זה"
   },
+  "app.screenshots.group.this-week": {
+    "message": "השבוע"
+  },
   "app.screenshots.group.today": {
     "message": "היום"
   },
   "app.screenshots.group.yesterday": {
     "message": "אתמול"
+  },
+  "app.screenshots.heading": {
+    "message": "צילומי מסך"
   },
   "app.screenshots.more-actions": {
     "message": "פעולות נוספות"
@@ -1574,6 +1640,9 @@
   "app.settings.game-options.category.language.label": {
     "message": "שפה"
   },
+  "app.settings.game-options.category.music-and-sound.label": {
+    "message": "מוזיקה ושמע"
+  },
   "app.settings.game-options.category.online.label": {
     "message": "מקוון"
   },
@@ -1588,6 +1657,9 @@
   },
   "app.settings.game-options.choice.chat": {
     "message": "צ'אט"
+  },
+  "app.settings.game-options.choice.commands-only": {
+    "message": "פקודות בלבד"
   },
   "app.settings.game-options.choice.constant": {
     "message": "קבוע"
@@ -1666,6 +1738,9 @@
   },
   "app.settings.game-options.choice.pause": {
     "message": "תפריט עצירה"
+  },
+  "app.settings.game-options.choice.power-saver": {
+    "message": "חוסך בחשמל"
   },
   "app.settings.game-options.choice.right": {
     "message": "ימין"
@@ -2144,9 +2219,6 @@
   "friends.action.add-friend": {
     "message": "הוספת חבר"
   },
-  "friends.add-friend.title": {
-    "message": "הוספת חבר"
-  },
   "friends.add-friends-to-share": {
     "message": "ניתן <link>להוסיף חברים</link> כדי לראות במה הם משחקים!"
   },
@@ -2165,17 +2237,11 @@
   "friends.heading": {
     "message": "חברים"
   },
-  "friends.heading.active": {
-    "message": "פעיל"
-  },
   "friends.heading.offline": {
     "message": "לא מקוון"
   },
   "friends.heading.online": {
     "message": "מחובר"
-  },
-  "friends.heading.pending": {
-    "message": "ממתין"
   },
   "friends.no-friends-match": {
     "message": "אין חברים התואמים ל \"{query}\""

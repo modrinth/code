@@ -2024,6 +2024,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "Retirar"
   },
+  "dashboard.revenue.title": {
+    "message": "Ingresos"
+  },
   "dashboard.revenue.tos": {
     "message": "Al subir proyectos a Modrinth y retirar dinero de tu cuenta, aceptas nuestros <terms-link>Términos del programa de recompensas</terms-link>. Más información sobre el <info-link>Programa de recompensas</info-link>."
   },
@@ -2194,6 +2197,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Por favor complete el formulario de impuestos"
+  },
+  "discover.filters.show-results": {
+    "message": "Mostrar {count, plural, one {# resultado} other {# resultados}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Mostrar resultados"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Este tipo de contenido no se puede instalar en un servidor desde Descubrir."
@@ -3245,11 +3254,17 @@
   "moderation.settings.search": {
     "message": "Buscar ajustes..."
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Reseña técnica"
+  },
   "moderation.settings.theme-border": {
     "message": "Tema naranja (25% de opacidad)"
   },
   "moderation.settings.theme-default": {
     "message": "Tema naranja"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Tema morado"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} por lote"

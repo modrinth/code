@@ -116,9 +116,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "Filtry tohoto odkazu se liší od vašich uložených pokročilých vyloučení"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "Pokročilá vyloučení zůstávají uložena i mezi relacemi. Otevřením sdíleného odkazu s filtry je přepíšete."
-  },
   "browse.filter-results": {
     "defaultMessage": "Filtrovat výsledky..."
   },
@@ -151,6 +148,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "Vybrané projekty ještě nejsou nainstalované"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "Na stránku:"
   },
   "button.accept": {
     "defaultMessage": "Přijmout"
@@ -637,9 +637,6 @@
   },
   "content.diff-modal.updated-count": {
     "defaultMessage": "Aktualizováno {count}"
-  },
-  "content.enabled-for.description": {
-    "defaultMessage": "Vyberte, kde má být tento obsah povolen. Pomocí přepínače v části Akce jej můžete zcela povolit nebo zakázat."
   },
   "content.enabled-for.label": {
     "defaultMessage": "Povoleno pro"
@@ -5238,3 +5235,4 @@
     "defaultMessage": "Typ"
   }
 }
+

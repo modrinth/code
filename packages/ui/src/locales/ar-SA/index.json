@@ -50,9 +50,6 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "تختلف عوامل التصفية في هذا الرابط عن الاستثناءات المتقدمة المحفوظة لديك"
   },
-  "browse.advanced-filters.persistence-note": {
-    "defaultMessage": "يتم حفظ الاستثناءات المتقدمة بين الجلسات. وسيؤدي فتح رابط مشترك يحتوي على عوامل تصفية إلى تجاوزها."
-  },
   "browse.filter-results": {
     "defaultMessage": "تصفية النتائج..."
   },
@@ -85,6 +82,9 @@
   },
   "browse.selected-projects-leave-modal.header": {
     "defaultMessage": "المشاريع المحددة لم يتم تثبيتها بعد"
+  },
+  "browse.view-prefix": {
+    "defaultMessage": "عرض:"
   },
   "button.accept": {
     "defaultMessage": "اقبل"
@@ -1758,3 +1758,4 @@
     "defaultMessage": "ماينكرافت: إصدار جافا"
   }
 }
+

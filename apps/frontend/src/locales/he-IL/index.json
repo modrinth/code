@@ -104,6 +104,9 @@
   "analytics.chart.controls.display": {
     "message": "תצוגה"
   },
+  "analytics.chart.controls.modrinth-events": {
+    "message": "אירועי Modrinth"
+  },
   "analytics.chart.controls.ratio": {
     "message": "יחס"
   },

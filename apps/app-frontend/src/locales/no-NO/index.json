@@ -557,9 +557,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" ble lagt til"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} prosjekter ble lagt til"
-  },
   "app.modal.install-to-play.header": {
     "message": "Installer for å spille"
   },
@@ -602,9 +599,6 @@
   "friends.action.add-friend": {
     "message": "Legg til en venn"
   },
-  "friends.add-friend.title": {
-    "message": "Legger til en venn"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Legg til venner</link> for å se hva de spiller!"
   },
@@ -623,17 +617,11 @@
   "friends.heading": {
     "message": "Venner"
   },
-  "friends.heading.active": {
-    "message": "Aktiv"
-  },
   "friends.heading.offline": {
     "message": "Av"
   },
   "friends.heading.online": {
     "message": "På"
-  },
-  "friends.heading.pending": {
-    "message": "Ventende"
   },
   "friends.no-friends-match": {
     "message": "Ingen venner som samsvarer \"{query}\""

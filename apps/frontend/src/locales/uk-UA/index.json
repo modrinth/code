@@ -2030,6 +2030,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "Знято"
   },
+  "dashboard.revenue.title": {
+    "message": "Дохід"
+  },
   "dashboard.revenue.tos": {
     "message": "Завантажуючи проєкт до Modrinth та знімаючи гроші зі свого рахунку, ви погоджуєтеся з нашими <terms-link>Умовами програми винагород</terms-link>. Дізнайтеся більше про <info-link>Програму винагород</info-link>."
   },
@@ -2200,6 +2203,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Заповніть податкову форму"
+  },
+  "discover.filters.show-results": {
+    "message": "Показати {count, plural, one {# результат} few {# результати} other {# результатів}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Показати результати"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Цей тип умісту не можна встановити на сервер через «Дослідити»."
@@ -3254,11 +3263,17 @@
   "moderation.settings.search": {
     "message": "Пошук налаштувань…"
   },
+  "moderation.settings.tech-review-section": {
+    "message": "Технічний огляд"
+  },
   "moderation.settings.theme-border": {
     "message": "Помаранчева тема (25% прозорости)"
   },
   "moderation.settings.theme-default": {
     "message": "Помаранчева тема"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "Фіолетова тема"
   },
   "modpack-scan-modal.batch.label": {
     "message": "{amount} на сторінку"

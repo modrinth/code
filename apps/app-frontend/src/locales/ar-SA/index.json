@@ -680,9 +680,6 @@
   "app.instance.mods.project-was-added": {
     "message": "تمت إضافة \"{name}\""
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "تمت إضافة {count} مشروع"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "تم الرفع بنجاح"
   },
@@ -842,12 +839,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "الأصلي"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "أضف خادما أو تصفح لكي تبدأ"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "لم تتم إضافة أي من الخوادم أو العوالم"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "إزالة الخادم"
   },
@@ -871,9 +862,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "إزالة {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "ابحث بين ال{count} عوالم..."
   },
   "app.java-detection.cancel": {
     "message": "إلغاء"
@@ -2735,9 +2723,6 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "اختر مصدر المزامنة قبل تعديل هذا الإعداد."
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "مزامنة خيارات اللعبة"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "تعديل إعدادات اللعبة"
   },
@@ -2746,9 +2731,6 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "ستظهر الإعدادات المضافة من قبل المودات هنا بعد أن يجدها مودرينث في واحدة من الحالات الخاصة بك."
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "استخدم نفس سجل الأوامر عبر النسخ الخاصة بك."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "إلغاء مزامنة الكل"
@@ -3311,9 +3293,6 @@
   "friends.action.add-friend": {
     "message": "إضافة صديق"
   },
-  "friends.add-friend.title": {
-    "message": "جار إضافة صديق"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>أضف أصدقاء</link> لمعرفة ما الذي يلعبونه!"
   },
@@ -3335,17 +3314,11 @@
   "friends.heading": {
     "message": "أصدقاء"
   },
-  "friends.heading.active": {
-    "message": "نشط"
-  },
   "friends.heading.offline": {
     "message": "غير متصل"
   },
   "friends.heading.online": {
     "message": "متصل"
-  },
-  "friends.heading.pending": {
-    "message": "قيد الانتظار"
   },
   "friends.no-friends-match": {
     "message": "لا يوجد أصدقاء يطابقون ‎''{query}''‎"

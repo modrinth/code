@@ -749,9 +749,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" foi adicionado"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} foram adicionados projetos"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Carregado com sucesso"
   },
@@ -938,12 +935,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Baunilha"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Adiciona um servidor ou procura um para começar"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Sem servidores ou mundos adicionados"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Remover servidor"
   },
@@ -967,9 +958,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Removendo {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Pesquisar {count} mundos..."
   },
   "app.java-detection.cancel": {
     "message": "Cancelar"
@@ -1309,9 +1297,6 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "Despublicando e saindo de instâncias compartilhadas"
-  },
-  "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Despublicando e saindo de {count} instâncias compartilhadas"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {Isto exclui a instância compartilhada dos servidores da Modrinth. Pessoas que o usam no Modrinth App pararão de receber atualizações e ele será removido da sua biblioteca.} other {Isto exclui estas instâncias compartilhadas dos servidores da Modrinth. Pessoas que os usam no aplicativo Modrinth pararão de receber atualizações e elas serão removidas da sua biblioteca.}}"
@@ -1721,12 +1706,6 @@
   "app.settings.synced-options.data-packs.none-synced-yet": {
     "message": "Ainda não sincronizaste nenhum pacote de dados"
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "Sincronizar opções do jogo"
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "Utilize as mesmas opções de jogo em todas as suas instâncias."
-  },
   "app.settings.synced-options.game-settings.no-options-to-edit": {
     "message": "Ainda não tens nenhuma opção para editar"
   },
@@ -1925,9 +1904,6 @@
   "friends.action.add-friend": {
     "message": "Adicionar um amigo"
   },
-  "friends.add-friend.title": {
-    "message": "Adicionar um amigo"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Adiciona amigos</link> para ver o que estão a jogar!"
   },
@@ -1946,17 +1922,11 @@
   "friends.heading": {
     "message": "Amigos"
   },
-  "friends.heading.active": {
-    "message": "Ativo"
-  },
   "friends.heading.offline": {
     "message": "Offline"
   },
   "friends.heading.online": {
     "message": "Online"
-  },
-  "friends.heading.pending": {
-    "message": "Pendente"
   },
   "friends.no-friends-match": {
     "message": "Nenhum amigo corresponde a \"{query}\""

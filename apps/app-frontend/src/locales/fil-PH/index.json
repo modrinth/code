@@ -305,9 +305,6 @@
   "app.instance.mods.project-was-added": {
     "message": "Ang \"{name}\" ay nadagdag"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} proyekto ang nadagdag"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Matagumpay na na-upload"
   },
@@ -328,15 +325,6 @@
   },
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
-  },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Maglagay ng server o mag-browse upang mag-simula"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Walang servers o worlds ang nalalagay"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Hanapin sa {count} mundo..."
   },
   "app.modal.install-to-play.header": {
     "message": "Mag-install upang malaro"
@@ -452,9 +440,6 @@
   "friends.action.add-friend": {
     "message": "Magdagdag ng kaibigan"
   },
-  "friends.add-friend.title": {
-    "message": "Pagdaragdag ng kaibigan"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Magdagdag ng mga kaibigan</link> upang makita ang kanilang nilalaro!"
   },
@@ -473,17 +458,11 @@
   "friends.heading": {
     "message": "Mga kaibigan"
   },
-  "friends.heading.active": {
-    "message": "Aktibo"
-  },
   "friends.heading.offline": {
     "message": "Offline"
   },
   "friends.heading.online": {
     "message": "Online"
-  },
-  "friends.heading.pending": {
-    "message": "Nakabinbin"
   },
   "friends.no-friends-match": {
     "message": "Walang kaibigang tumugma sa \"{query}\""

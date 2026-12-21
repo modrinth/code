@@ -527,14 +527,23 @@
   "app-marketing.download.download-appimage": {
     "message": "Download de AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "Download de AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "Download de bètaversie"
   },
   "app-marketing.download.download-deb": {
     "message": "Download het DEB-pakket"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "Download de DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "Download het RPM-pakket"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "Download de RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "Verkrijg het op Flathub"
@@ -814,6 +823,9 @@
   },
   "auth.reauthenticate.sign-in-with-provider": {
     "message": "Inloggen met {provider}"
+  },
+  "auth.reauthenticate.title": {
+    "message": "Log in als {name} om verder te gaan"
   },
   "auth.reset-password.method-choice.action": {
     "message": "Herstel email verzenden"
@@ -2009,6 +2021,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "Opgenomen"
   },
+  "dashboard.revenue.title": {
+    "message": "Inkomsten"
+  },
   "dashboard.revenue.tos": {
     "message": "Door projecten op Modrinth te uploaden en geld van je account op te nemen, ga je akkoord met onze <terms-link>voorwaarden voor het beloningsprogramma</terms-link>. Lees meer over het <info-link>beloningsprogramma</info-link>."
   },
@@ -2179,6 +2194,9 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "Gelieve het belastingformulier in te vullen"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "Laat resultaten zien"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "Dit inhoudstype kan niet vanuit Ontdekken op een server worden geïnstalleerd."
@@ -3916,6 +3934,9 @@
   },
   "project.settings.delete-project.title": {
     "message": "Verwijder project"
+  },
+  "project.settings.description.title": {
+    "message": "Descriptie"
   },
   "project.settings.disclosures.advertising.note-placeholder": {
     "message": "bijv: voegt de Modrinth SMP-server automatisch toe aan je serverlijst."

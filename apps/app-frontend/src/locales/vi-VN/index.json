@@ -749,9 +749,6 @@
   "app.instance.mods.project-was-added": {
     "message": "Đã thêm \"{name}\""
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "Đã thêm {count} dự án"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Đã tải lên thành công"
   },
@@ -938,12 +935,6 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
-  "app.instance.worlds.no-worlds-description": {
-    "message": "Thêm máy chủ hoặc duyệt để bắt đầu"
-  },
-  "app.instance.worlds.no-worlds-heading": {
-    "message": "Chưa thêm máy chủ hoặc thế giới nào"
-  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Bỏ khỏi danh sách"
   },
@@ -967,9 +958,6 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Đang xóa {name}"
-  },
-  "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Tìm kiếm trong {count} thế giới..."
   },
   "app.java-detection.cancel": {
     "message": "Hủy"
@@ -2873,9 +2861,6 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "Hãy chọn nguồn đồng bộ trước khi chỉnh sửa cài đặt này."
   },
-  "app.settings.synced-options.game-settings": {
-    "message": "Đồng bộ tùy chọn trò chơi"
-  },
   "app.settings.synced-options.game-settings.button": {
     "message": "Chỉnh sửa cài đặt trò chơi"
   },
@@ -2884,9 +2869,6 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Các cài đặt do mod thêm sẽ xuất hiện tại đây sau khi Modrinth tìm thấy chúng trong một bản cài đặt."
-  },
-  "app.settings.synced-options.game-settings.description": {
-    "message": "Dùng cùng các tùy chọn trò chơi trên các bản cài đặt."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "Ngừng đồng bộ tất cả"
@@ -3398,9 +3380,6 @@
   "friends.action.add-friend": {
     "message": "Thêm bạn"
   },
-  "friends.add-friend.title": {
-    "message": "Đang thêm bạn"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Thêm bạn</link> để xem họ đang chơi gì!"
   },
@@ -3422,17 +3401,11 @@
   "friends.heading": {
     "message": "Bạn bè"
   },
-  "friends.heading.active": {
-    "message": "Đang hoạt động"
-  },
   "friends.heading.offline": {
     "message": "Ngoại tuyến"
   },
   "friends.heading.online": {
     "message": "Trực tuyến"
-  },
-  "friends.heading.pending": {
-    "message": "Đang chờ"
   },
   "friends.no-friends-match": {
     "message": "Không có bạn bè nào khớp với ''{query}''"

@@ -683,9 +683,6 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" a fost adăugat"
   },
-  "app.instance.mods.projects-were-added": {
-    "message": "{count} proiecte au fost adăugate"
-  },
   "app.instance.mods.successfully-uploaded": {
     "message": "Încărcat cu succes"
   },
@@ -830,9 +827,6 @@
   "friends.action.add-friend": {
     "message": "Adaugă un prieten"
   },
-  "friends.add-friend.title": {
-    "message": "Adăugarea unui prieten"
-  },
   "friends.add-friends-to-share": {
     "message": "<link>Adaugă prieteni</link> pentru a vedea ce joacă!"
   },
@@ -851,17 +845,11 @@
   "friends.heading": {
     "message": "Prieteni"
   },
-  "friends.heading.active": {
-    "message": "Activ"
-  },
   "friends.heading.offline": {
     "message": "Inactiv"
   },
   "friends.heading.online": {
     "message": "Online"
-  },
-  "friends.heading.pending": {
-    "message": "În așteptare"
   },
   "friends.no-friends-match": {
     "message": "Nu există prieteni care să corespundă cu \"{query}”"
