@@ -316,12 +316,10 @@ pub async fn setup_minecraft_command(
         }
     }
 
-    let skins_path = minecraft.assets_path.join("skins");
     let mut classpath = minecraft.classpath;
     let mut read_only_paths = vec![
         minecraft.jre_path.clone(),
         minecraft.natives_path.clone(),
-        minecraft.assets_path,
     ];
 
     // Some java installations will contain symlinks to external folders (e.g. arch symlinks conf, legal and man)
@@ -459,9 +457,11 @@ pub async fn setup_minecraft_command(
     let mut read_write_paths = vec![
         // .minecraft dir
         instance_path.clone(),
-        // .minecraft assets/skins; assets/ is shared among instances,
-        // and so is the skin cache, but the game writes into the skin cache
-        skins_path,
+        // assets/skins is written by the vanilla game, so this needs to be rw.
+        // The flatpak backend has an issue where ro binds always shadow rw binds,
+        // so binding only the skins directory as rw breaks.
+        // The risk here is very low, a sandboxed instance modifying assets for other instances is fine
+        minecraft.assets_path.clone(),
     ];
     // global persistent dirs for all mods
     read_write_paths.extend(minecraft.persistent_dir);
