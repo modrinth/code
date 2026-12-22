@@ -287,12 +287,13 @@ const selectionBarTypeLabel = computed(() => {
 	)
 	return updateTypes.size === 1 ? [...updateTypes][0] : undefined
 })
-const searchPlaceholder = computed(() =>
-	formatMessage(messages.searchPlaceholder, {
-		count: typeItems.value.length,
-		contentType: formatContentTypeSentence(formatMessage, activeType.value, typeItems.value.length),
-	}),
-)
+const searchPlaceholder = computed(() => {
+	const count = visibleItems.value.length
+	return formatMessage(messages.searchPlaceholder, {
+		count,
+		contentType: formatContentTypeSentence(formatMessage, activeType.value, count),
+	})
+})
 
 const highlightedItem = computed(() => {
 	const id = props.highlightedItemId
