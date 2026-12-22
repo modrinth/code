@@ -310,7 +310,7 @@ async fn list_content_inner(
     content_files_to_content_items(
         &resolved.instance,
         resolved.content_set.loader,
-        &files,
+        files,
         cache_behaviour,
         state,
     )
@@ -347,7 +347,7 @@ pub(crate) async fn list_linked_modpack_content(
     content_files_to_content_items(
         &resolved.instance,
         resolved.content_set.loader,
-        &files,
+        files,
         cache_behaviour,
         state,
     )
@@ -956,6 +956,7 @@ async fn content_projects_for_scope_inner(
             file.relative_path.clone(),
             ContentFile {
                 on_disk_path: content_file_path(&file),
+                added_at: entry.map(|entry| entry.added_at),
                 update_version_id,
                 hash: file.sha1,
                 file_name: file.file_name,
@@ -1069,7 +1070,7 @@ fn file_update_cache_key(
 async fn content_files_to_content_items(
     instance: &Instance,
     loader: ModLoader,
-    files: &[(String, ContentFile)],
+    mut files: Vec<(String, ContentFile)>,
     cache_behaviour: Option<CacheBehaviour>,
     state: &State,
 ) -> crate::Result<Vec<ContentItem>> {
@@ -1099,34 +1100,23 @@ async fn content_files_to_content_items(
     .await?;
     let embedded_metadata =
         super::embedded_content_metadata::resolve_embedded_content_metadata(
-            instance, loader, files, state,
+            instance, loader, &files, state,
         )
         .await?;
-    let instance_path = state.directories.instances_dir().join(&instance.path);
-    let paths = files
-        .iter()
-        .map(|(_, file)| instance_path.join(&file.on_disk_path))
-        .collect::<Vec<_>>();
-    let modification_times: Vec<Option<String>> =
-        tokio::task::spawn_blocking(move || {
-            paths
-                .iter()
-                .map(|path| {
-                    std::fs::metadata(path)
-                        .and_then(|metadata| metadata.modified())
-                        .ok()
-                        .map(|time| {
-                            chrono::DateTime::<chrono::Utc>::from(time)
-                                .to_rfc3339()
-                        })
-                })
-                .collect()
+    if files.iter().any(|(_, file)| file.added_at.is_none()) {
+        let instance_path =
+            state.directories.instances_dir().join(&instance.path);
+        files = tokio::task::spawn_blocking(move || {
+            for (_, file) in &mut files {
+                fill_missing_date_added(file, &instance_path);
+            }
+            files
         })
         .await?;
+    }
     let mut items = files
         .iter()
-        .enumerate()
-        .map(|(index, (path, file))| {
+        .map(|(path, file)| {
             let project = file.metadata.as_ref().and_then(|metadata| {
                 meta.projects
                     .iter()
@@ -1167,7 +1157,7 @@ async fn content_files_to_content_items(
                 owner,
                 has_update: file.update_version_id.is_some(),
                 update_version_id: file.update_version_id.clone(),
-                date_added: modification_times[index].clone(),
+                date_added: file.added_at.map(|time| time.to_rfc3339()),
                 source_kind: file.source_kind,
                 embedded_metadata: embedded_metadata.get(&file.hash).cloned(),
             }
@@ -1176,6 +1166,19 @@ async fn content_files_to_content_items(
     sort_content_items(&mut items);
 
     Ok(items)
+}
+
+fn fill_missing_date_added(
+    file: &mut ContentFile,
+    instance_path: &std::path::Path,
+) {
+    if file.added_at.is_none() {
+        file.added_at =
+            std::fs::metadata(instance_path.join(&file.on_disk_path))
+                .and_then(|metadata| metadata.modified())
+                .ok()
+                .map(Into::into);
+    }
 }
 
 struct ResolvedMetadata {
@@ -1758,4 +1761,61 @@ fn sort_content_items(items: &mut [ContentItem]) {
             .cmp(&right_name.to_lowercase())
             .then_with(|| left.file_name.cmp(&right.file_name))
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::{DateTime, Utc};
+    use std::time::{Duration, UNIX_EPOCH};
+
+    fn mod_file(added_at: Option<DateTime<Utc>>) -> ContentFile {
+        ContentFile {
+            on_disk_path: "mod.jar.disabled".into(),
+            added_at,
+            hash: String::new(),
+            file_name: "mod.jar".into(),
+            enabled: false,
+            locked: false,
+            size: 0,
+            metadata: None,
+            update_version_id: None,
+            project_type: ProjectType::Mod,
+            source_kind: added_at.map(|_| ContentSourceKind::Local),
+        }
+    }
+
+    #[test]
+    fn date_added_survives_newer_file_modification_time() {
+        let dir = tempfile::tempdir().unwrap();
+        let installed = DateTime::from_timestamp(1_600_000_000, 0).unwrap();
+        let mut file = mod_file(Some(installed));
+        let replacement =
+            std::fs::File::create(dir.path().join(&file.on_disk_path)).unwrap();
+        replacement
+            .set_modified(UNIX_EPOCH + Duration::from_secs(1_700_000_000))
+            .unwrap();
+
+        fill_missing_date_added(&mut file, dir.path());
+
+        assert_eq!(file.added_at, Some(installed));
+    }
+
+    #[test]
+    fn date_added_for_untracked_files_uses_the_path_on_disk() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut file = mod_file(None);
+        fill_missing_date_added(&mut file, dir.path());
+        assert_eq!(file.added_at, None);
+
+        let modified = UNIX_EPOCH + Duration::from_secs(1_600_000_000);
+        std::fs::File::create(dir.path().join("mod.jar.disabled"))
+            .unwrap()
+            .set_modified(modified)
+            .unwrap();
+
+        fill_missing_date_added(&mut file, dir.path());
+
+        assert_eq!(file.added_at, Some(modified.into()));
+    }
 }
