@@ -377,8 +377,7 @@ html {
 	--hover-brightness: 1.25;
 }
 
-.oled-mode,
-:root[data-theme='dark'].oled-mode {
+.oled-mode {
 	--surface-1: #000000;
 	--surface-1-5: #050506;
 	--surface-2: #09090a;
