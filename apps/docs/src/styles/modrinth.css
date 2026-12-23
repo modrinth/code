@@ -6,50 +6,151 @@
 		Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Oxygen, Ubuntu, Roboto, Cantarell,
 		Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
 
-	--sl-color-white: var(--color-contrast); /* “white” */
+	--sl-color-white: var(--color-contrast);
 	--sl-color-gray-1: var(--color-base);
 	--sl-color-gray-2: var(--color-base);
-	--sl-color-gray-3: var(--color-base);
-	--sl-color-gray-4: var(--color-raised-bg);
-	--sl-color-gray-5: var(--color-button-bg);
-	--sl-color-gray-6: var(--color-raised-bg);
-	--sl-color-black: var(--color-accent-contrast);
+	--sl-color-gray-3: var(--color-secondary);
+	--sl-color-gray-4: var(--surface-5);
+	--sl-color-gray-5: var(--surface-5);
+	--sl-color-gray-6: var(--surface-3);
+	--sl-color-gray-7: var(--surface-2);
+	--sl-color-black: var(--surface-1);
 
-	--sl-color-accent-low: var(--color-green-highlight);
+	--sl-color-accent-low: var(--color-brand-highlight);
 	--sl-color-accent: var(--color-brand);
-	--sl-color-accent-high: var(--color-brand-highlight);
+	--sl-color-accent-high: var(--color-brand);
 
-	--sl-color-orange-low: var(--color-orange-highlight);
+	--sl-color-orange-low: var(--color-orange-bg);
 	--sl-color-orange: var(--color-orange);
-	--sl-color-orange-high: var(--color-orange-highlight);
+	--sl-color-orange-high: var(--color-orange);
 
-	--sl-color-green-low: var(--color-green-highlight);
+	--sl-color-green-low: var(--color-green-bg);
 	--sl-color-green: var(--color-green);
-	--sl-color-green-high: var(--color-green-highlight);
+	--sl-color-green-high: var(--color-green);
 
-	--sl-color-blue-low: var(--color-blue-highlight);
+	--sl-color-blue-low: var(--color-blue-bg);
 	--sl-color-blue: var(--color-blue);
-	--sl-color-blue-high: var(--color-blue-highlight);
+	--sl-color-blue-high: var(--color-blue);
 
-	--sl-color-purple-low: var(--color-purple-highlight);
+	--sl-color-purple-low: var(--color-purple-bg);
 	--sl-color-purple: var(--color-purple);
-	--sl-color-purple-high: var(--color-purple-highlight);
+	--sl-color-purple-high: var(--color-purple);
 
-	--sl-color-red-low: var(--color-red-highlight);
+	--sl-color-red-low: var(--color-red-bg);
 	--sl-color-red: var(--color-red);
-	--sl-color-red-high: var(--color-red-highlight);
+	--sl-color-red-high: var(--color-red);
 
 	--sl-color-text: var(--color-base);
 	--sl-color-text-accent: var(--color-brand);
 	--sl-color-text-invert: var(--color-accent-contrast);
-	--sl-color-bg: var(--color-bg);
-	--sl-color-bg-nav: var(--color-raised-bg);
-	--sl-color-bg-sidebar: var(--color-raised-bg);
-	--sl-color-bg-inline-code: var(--color-button-bg);
-	--sl-color-bg-accent: var(--color-brand-highlight);
+	--sl-color-bg: var(--surface-1);
+	--sl-color-bg-nav: var(--surface-1);
+	--sl-color-bg-sidebar: var(--surface-3);
+	--sl-color-bg-inline-code: var(--surface-2);
+	--sl-color-bg-accent: var(--color-brand);
+	--sl-color-hairline-light: var(--surface-5);
+	--sl-color-hairline: var(--surface-4);
+	--sl-color-hairline-shade: var(--surface-5);
+
+	--sl-shadow-sm: var(--shadow-card);
+	--sl-shadow-md: var(--shadow-card);
+	--sl-shadow-lg: var(--shadow-floating);
+
+	--sl-line-height: 1.5;
+	--sl-text-h1: 1.5rem;
+	--sl-text-h2: 1.25rem;
+	--sl-text-h3: 1rem;
+	--sl-text-h4: 1rem;
+	--sl-text-h5: 1rem;
+	--sl-text-h6: 0.875rem;
+	--sl-text-code-sm: 0.75rem;
+
+	--sl-content-width: 100%;
+	--docs-page-width: 90rem;
+	--docs-page-gap: 1.5rem;
+	--docs-toc-width: 14rem;
+	--docs-focus-ring: 0 0 0 4px var(--color-brand-shadow);
 }
 
-:root[data-theme='light'],
-[data-theme='light'] ::backdrop {
-	--sl-color-bg: var(--color-raised-bg);
+@media (min-width: 40rem) {
+	:root,
+	:root[data-theme='light'] {
+		--sl-text-h1: 2rem;
+		--sl-text-h2: 1.5rem;
+		--sl-text-h3: 1.125rem;
+	}
+}
+
+@media (min-width: 50rem) {
+	:root,
+	:root[data-theme='light'] {
+		--sl-nav-height: 4.25rem;
+		--sl-content-pad-x: 0rem;
+	}
+
+	:root:not([data-has-sidebar]) {
+		--sl-content-width: 100%;
+	}
+
+	:root[data-has-sidebar] {
+		--sl-content-inline-start: calc(
+			var(--sl-nav-pad-x) + var(--sl-sidebar-width) + var(--docs-page-gap)
+		);
+	}
+}
+
+@media (min-width: 72rem) {
+	:root,
+	:root[data-theme='light'] {
+		--sl-sidebar-width: 21.25rem;
+	}
+}
+
+html {
+	--scrollbar-thumb: var(--color-scrollbar);
+
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+	html {
+		scrollbar-width: auto;
+	}
+
+	::-webkit-scrollbar {
+		width: 0.75rem;
+		height: 0.75rem;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: var(--scrollbar-thumb);
+	}
+}
+
+:where(:is(a, summary):focus-visible) {
+	border-radius: var(--radius-sm);
+}
+
+/* The transparent outline stays visible in forced-colors mode, where box shadows are removed. */
+:is(a, button, input, select, summary):focus-visible {
+	outline: 2px solid transparent;
+	box-shadow: var(--docs-focus-ring);
+}
+
+@media print {
+	:root[data-theme]:is(:root) {
+		--surface-1: #ffffff;
+		--surface-2: #ffffff;
+		--surface-3: #ffffff;
+		--surface-4: #dddddd;
+		--surface-5: #cccccc;
+		--color-base: #2c2e31;
+		--color-secondary: #484d54;
+		--color-contrast: #1a202c;
+	}
 }

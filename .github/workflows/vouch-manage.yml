@@ -1,0 +1,50 @@
+name: Vouch (manage)
+
+on:
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created]
+
+permissions: {}
+
+jobs:
+  manage:
+    name: Update vouched list
+    if: >-
+      ${{
+        github.event.sender.type == 'User' &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+        (
+          startsWith(github.event.comment.body, '!vouch') ||
+          startsWith(github.event.comment.body, '!denounce') ||
+          startsWith(github.event.comment.body, '!unvouch')
+        )
+      }}
+    runs-on: namespace-profile-tiny-arm64
+    concurrency:
+      group: vouch-manage
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Check out vouched list
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: modrinth/vouched
+          token: ${{ secrets.VOUCH_GH_TOKEN }}
+          persist-credentials: true
+
+      - name: Update vouched list
+        uses: mitchellh/vouch/action/manage-by-issue@d66fa29a64600490892131ad87597c30c91fcac4 # v1.5.0
+        with:
+          repo: ${{ github.repository }}
+          issue-id: ${{ github.event.issue.number }}
+          comment-id: ${{ github.event.comment.id }}
+          vouched-file: VOUCHED.td
+          vouch-keyword: '!vouch'
+          denounce-keyword: '!denounce'
+          unvouch-keyword: '!unvouch'
+          roles: admin,maintain,write
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

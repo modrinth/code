@@ -1,0 +1,41 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro'
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro'
+
+import ThemeSelect from './ThemeSelect.astro'
+---
+
+<div class="header-inner">
+	<div class="title-wrapper sl-flex"><SiteTitle /></div>
+	<div class="search sl-flex print:hidden"><Search /></div>
+	<div class="actions sl-hidden md:sl-flex print:hidden"><ThemeSelect /></div>
+</div>
+
+<style>
+	.header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sl-nav-gap);
+		height: 100%;
+	}
+
+	.title-wrapper {
+		min-width: 0;
+	}
+
+	.actions {
+		justify-content: flex-end;
+	}
+
+	@media (min-width: 50rem) {
+		.header-inner {
+			display: grid;
+			grid-template-columns: 1fr minmax(0, 28rem) 1fr;
+			gap: 1rem;
+			max-width: var(--docs-page-width);
+			margin-inline: auto;
+			padding-inline: var(--sl-nav-pad-x);
+		}
+	}
+</style>
