@@ -15,9 +15,18 @@ jobs:
     name: Post changelog comment
     runs-on: namespace-profile-tiny-arm64
     permissions:
+      contents: read
       pull-requests: write
 
     steps:
+      - name: Check out comment template
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/templates/changelog-comment.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - name: Post or update changelog comment
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -25,23 +34,7 @@ jobs:
           script: |
             const marker = '<!-- changelog -->';
 
-            const sections = ['### Added', '', '### Changed', '', '### Deprecated', '', '### Removed', '', '### Fixed', '', '### Security'].join('\n');
-            const productBlock = (name) => `<details>\n<summary>${name}</summary>\n\n${sections}\n\n</details>`;
-
-            const template = [
-              marker,
-              '## Pull request changelog',
-              '',
-              '<!-- Fill in the changelog under each product area this PR affects.',
-              '     Empty sections are ignored. Leave a product collapsed/empty',
-              '     if it doesn\'t apply. -->',
-              '',
-              productBlock('App'),
-              '',
-              productBlock('Website'),
-              '',
-              productBlock('Hosting'),
-            ].join('\n');
+            const template = require('fs').readFileSync('.github/templates/changelog-comment.md', 'utf8').trimEnd();
 
             // Resolve PR number from event or workflow_dispatch input
             const prNumber = context.payload.pull_request?.number

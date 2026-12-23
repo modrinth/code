@@ -20,13 +20,14 @@ Check inner text, `alt`, `placeholder`, `aria-label`, buttons, tooltips, notific
 
 Do not change dynamic expressions, HTML tag names, CSS classes, internal identifiers, or log messages.
 
-1. Define stable message IDs with `defineMessage` or `defineMessages`.
-2. Replace simple text with `formatMessage()` calls.
-3. Use `<IntlFormatted>` for text that contains links or markup.
-4. Use ICU selections and plurals when grammar depends on a value.
-5. Add a space before `}}` when an ICU placeholder ends at the Vue delimiter.
-6. Do not change component logic, layout, or reactivity.
-7. Do not edit localization JSON files. The user maintains those files.
-8. Check the changed templates again for hard-coded English text.
+1. Define stable message IDs with `defineMessage` or `defineMessages`. Use a prefix based on the component path, such as `auth.welcome.title`.
+2. Keep each `defaultMessage` equal to the original English text.
+3. Replace simple text with `formatMessage()` calls.
+4. Use `<IntlFormatted>` for text that contains links or markup.
+5. Use ICU selections and plurals when grammar depends on a value.
+6. Add a space before `}}` when an ICU placeholder ends at the Vue delimiter.
+7. Do not change component logic, layout, or reactivity.
+8. Do not edit localization JSON files. The user maintains those files.
+9. Check the changed templates again for hard-coded English text.
 
 Run only the checks that the user or the applicable `AGENTS.md` permits.
