@@ -616,7 +616,7 @@
 					<ButtonLink
 						v-tooltip="formatMessage(commonMessages.settingsLabel)"
 						to="/settings"
-						class="!w-9 !rounded-full !px-0"
+						class="ms-1 !w-9 !rounded-full !px-0"
 					>
 						<SettingsIcon :aria-label="formatMessage(commonMessages.settingsLabel)" />
 					</ButtonLink>
