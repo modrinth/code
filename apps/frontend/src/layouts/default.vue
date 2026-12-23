@@ -570,8 +570,11 @@
 					:label="formatMessage(commonMessages.moreOptionsButton)"
 					class="btn-dropdown-animation !gap-1 !rounded-xl !px-2 !pr-1"
 					:options="userMenuOptions"
+					:arrow-anchor="profileAvatar"
 				>
-					<Avatar :src="auth.user.avatar_url" aria-hidden="true" circle />
+					<span ref="profileAvatar" class="flex shrink-0" aria-hidden="true">
+						<Avatar :src="auth.user.avatar_url" circle />
+					</span>
 					<DropdownIcon class="h-5 w-5 text-secondary" />
 					<template
 						v-for="account in accountSwitcherAccounts"
@@ -940,6 +943,7 @@ const { updatePreferences } = injectUserPreferences()
 
 const auth = await useAuth()
 const user = await useUser()
+const profileAvatar = useTemplateRef('profileAvatar')
 
 const cosmetics = useCosmetics()
 const flags = useFeatureFlags()
