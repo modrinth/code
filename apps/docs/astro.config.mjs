@@ -12,13 +12,6 @@ export default defineConfig({
 			editLink: {
 				baseUrl: 'https://github.com/modrinth/code/edit/main/apps/docs/',
 			},
-			social: {
-				github: 'https://github.com/modrinth/code',
-				discord: 'https://discord.modrinth.com',
-				'x.com': 'https://x.com/modrinth',
-				mastodon: 'https://mastodon.social/@modrinth',
-				threads: 'https://threads.net/@modrinth',
-			},
 			logo: {
 				light: './src/assets/light-logo.svg',
 				dark: './src/assets/dark-logo.svg',
@@ -28,7 +21,20 @@ export default defineConfig({
 				'@modrinth/assets/styles/variables.css',
 				'@modrinth/assets/styles/inter.css',
 				'./src/styles/modrinth.css',
+				'./src/styles/navigation.css',
+				'./src/styles/content.css',
+				'./src/styles/openapi.css',
 			],
+			components: {
+				Header: './src/components/Header.astro',
+				Hero: './src/components/Hero.astro',
+				MobileMenuFooter: './src/components/MobileMenuFooter.astro',
+				PageFrame: './src/components/PageFrame.astro',
+				Sidebar: './src/components/Sidebar.astro',
+				ThemeProvider: './src/components/ThemeProvider.astro',
+				ThemeSelect: './src/components/ThemeSelect.astro',
+				TwoColumnContent: './src/components/TwoColumnContent.astro',
+			},
 			plugins: [
 				// Generate the OpenAPI documentation pages.
 				starlightOpenAPI([

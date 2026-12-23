@@ -1,0 +1,83 @@
+---
+import MonitorIcon from '@modrinth/assets/icons/monitor.svg'
+import MoonIcon from '@modrinth/assets/icons/moon.svg'
+import SunIcon from '@modrinth/assets/icons/sun.svg'
+---
+
+<docs-theme-toggle>
+	<button type="button" aria-label="Change theme" title="Change theme">
+		<MonitorIcon class="system" aria-hidden="true" />
+		<SunIcon class="light" aria-hidden="true" />
+		<MoonIcon class="dark" aria-hidden="true" />
+	</button>
+</docs-theme-toggle>
+
+<script>
+	const themeLabels = { auto: 'system', light: 'Light', dark: 'Dark', oled: 'OLED' }
+
+	class DocsThemeToggle extends HTMLElement {
+		connectedCallback() {
+			const button = this.querySelector('button')!
+
+			const updateLabel = () => {
+				const label = `Switch to ${themeLabels[window.docsTheme.next()]} theme`
+				button.setAttribute('aria-label', label)
+				button.title = label
+			}
+
+			button.addEventListener('click', (event) => {
+				window.docsTheme.set(window.docsTheme.next(event.shiftKey))
+			})
+			document.addEventListener('docs-theme-change', updateLabel)
+			updateLabel()
+		}
+	}
+
+	customElements.define('docs-theme-toggle', DocsThemeToggle)
+</script>
+
+<style>
+	button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-md);
+		background-color: transparent;
+		color: var(--color-base);
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease-out,
+			transform 0.15s ease-out;
+	}
+
+	button:hover,
+	button:focus-visible {
+		background-color: var(--surface-4);
+		filter: brightness(var(--hover-brightness));
+	}
+
+	button:active {
+		transform: scale(0.97);
+	}
+
+	svg {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	.light,
+	.dark,
+	:global([data-theme-preference]:not([data-theme-preference='auto'])) .system {
+		display: none;
+	}
+
+	:global([data-theme-preference='light']) .light,
+	:global([data-theme-preference='dark']) .dark,
+	:global([data-theme-preference='oled']) .dark {
+		display: block;
+	}
+</style>

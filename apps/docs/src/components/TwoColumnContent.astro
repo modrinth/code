@@ -1,0 +1,45 @@
+<div class="columns">
+	{
+		Astro.locals.starlightRoute.toc && (
+			<aside class="right-sidebar-container print:hidden">
+				<div class="right-sidebar">
+					<slot name="right-sidebar" />
+				</div>
+			</aside>
+		)
+	}
+	<div class="main-pane"><slot /></div>
+</div>
+
+<style>
+	.main-pane {
+		min-width: 0;
+		isolation: isolate;
+	}
+
+	@media (min-width: 72rem) {
+		:global([data-has-toc]) .columns {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) var(--docs-toc-width);
+			column-gap: var(--docs-page-gap);
+		}
+
+		.right-sidebar-container {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		:global([data-has-toc]) .main-pane {
+			grid-column: 1;
+			grid-row: 1;
+		}
+
+		.right-sidebar {
+			position: sticky;
+			top: var(--sl-nav-height);
+			max-height: calc(100vh - var(--sl-nav-height));
+			overflow-y: auto;
+			scrollbar-width: none;
+		}
+	}
+</style>
