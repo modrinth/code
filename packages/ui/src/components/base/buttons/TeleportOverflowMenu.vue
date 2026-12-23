@@ -48,6 +48,8 @@ const props = withDefaults(
 		tooltip?: string
 		placement?: TeleportPlacement
 		distance?: number
+		/** Element the arrow points at. The trigger determines panel placement. */
+		arrowAnchor?: HTMLElement | null
 		hoverable?: boolean
 		animatePanelWidth?: boolean
 		matchTriggerWidth?: boolean
@@ -60,6 +62,7 @@ const props = withDefaults(
 		circular: true,
 		placement: 'bottom-end',
 		distance: 8,
+		arrowAnchor: null,
 		hoverable: false,
 		animatePanelWidth: false,
 		matchTriggerWidth: false,
@@ -80,6 +83,7 @@ const panelElement = computed(() => panel.value?.element ?? null)
 useAnimatedWidth(panelElement, { enabled: () => props.animatePanelWidth })
 const resolvedPlacement = toRef(props, 'placement')
 const resolvedDistance = toRef(props, 'distance')
+const arrowAnchor = toRef(props, 'arrowAnchor')
 const menuId = `button-overflow-${useId()}`
 const triggerComponent = computed(() => (props.iconOnly ? IconButton : Button))
 
@@ -92,7 +96,14 @@ const options = computed(() => visibleOptions(props.options))
 const rowOptions = computed(() => options.value.filter(isMenuRow))
 
 const { isOpen, panelStyle, anchorStyle, resolvedSide, expandOrigin, open, close } =
-	useAnchoredTeleport(triggerElement, panelElement, resolvedPlacement, resolvedDistance)
+	useAnchoredTeleport(
+		triggerElement,
+		panelElement,
+		resolvedPlacement,
+		resolvedDistance,
+		undefined,
+		arrowAnchor,
+	)
 
 const { focusedIndex, getItems, focusItem, handleKeydown, reset } = useMenuKeyboard({
 	panel: panelElement,

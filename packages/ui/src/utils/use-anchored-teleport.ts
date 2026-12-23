@@ -24,6 +24,7 @@ const viewportPadding = 8
 const anchorPadding = 18
 const defaultDistance = ref(8)
 const defaultAlignOffset = ref(0)
+const defaultArrowAnchor = ref<HTMLElement | null>(null)
 
 export function pointAnchor(x: number, y: number): AnchoredTeleportAnchor {
 	const rect = new DOMRect(x, y, 0, 0)
@@ -36,6 +37,7 @@ export function useAnchoredTeleport(
 	placement: Readonly<Ref<AnchoredTeleportPlacement>>,
 	distance: Readonly<Ref<number>> = defaultDistance,
 	alignOffset: Readonly<Ref<number>> = defaultAlignOffset,
+	arrowAnchor: Readonly<Ref<HTMLElement | null>> = defaultArrowAnchor,
 ) {
 	const isOpen = ref(false)
 	const panelStyle = ref<CSSProperties>({
@@ -128,7 +130,20 @@ export function useAnchoredTeleport(
 		const originX = isHorizontal
 			? (resolvedSide.value === 'right' ? triggerRect.right : triggerRect.left) - panelLeft
 			: triggerRect.left + triggerRect.width / 2 - panelLeft
-		expandOrigin.value = `${originX}px ${originY}px`
+
+		const arrowRect = arrowAnchor.value?.getBoundingClientRect()
+		const anchorRect = arrowRect ?? triggerRect
+		const anchorCenter = isHorizontal
+			? anchorRect.top + anchorRect.height / 2 - panelTop
+			: anchorRect.left + anchorRect.width / 2 - panelLeft
+		const anchorLength = isHorizontal ? panelRect.height : panelRect.width
+		const anchorPosition = Math.min(
+			Math.max(anchorCenter, anchorPadding),
+			Math.max(anchorPadding, anchorLength - anchorPadding),
+		)
+		const expandX = arrowRect && !isHorizontal ? anchorPosition : originX
+		const expandY = arrowRect && isHorizontal ? anchorPosition : originY
+		expandOrigin.value = `${expandX}px ${expandY}px`
 
 		panelStyle.value = {
 			top: `${panelTop}px`,
@@ -137,18 +152,8 @@ export function useAnchoredTeleport(
 			...(maxHeight !== undefined ? { maxHeight: `${maxHeight}px` } : {}),
 		}
 		anchorStyle.value = isHorizontal
-			? {
-					top: `${Math.min(
-						Math.max(triggerRect.top + triggerRect.height / 2 - panelTop, anchorPadding),
-						Math.max(anchorPadding, panelRect.height - anchorPadding),
-					)}px`,
-				}
-			: {
-					left: `${Math.min(
-						Math.max(triggerRect.left + triggerRect.width / 2 - panelLeft, anchorPadding),
-						Math.max(anchorPadding, panelRect.width - anchorPadding),
-					)}px`,
-				}
+			? { top: `${anchorPosition}px` }
+			: { left: `${anchorPosition}px` }
 	}
 
 	function triggerElement() {
@@ -166,6 +171,13 @@ export function useAnchoredTeleport(
 		close()
 	}
 
+	function observePositionTargets() {
+		const element = triggerElement()
+		if (element) resizeObserver?.observe(element)
+		if (panel.value) resizeObserver?.observe(panel.value)
+		if (arrowAnchor.value) resizeObserver?.observe(arrowAnchor.value)
+	}
+
 	function addListeners() {
 		listenerDocument = panel.value?.ownerDocument ?? document
 		listenerDocument.addEventListener('pointerdown', handlePointerDown)
@@ -174,9 +186,7 @@ export function useAnchoredTeleport(
 		listenerDocument.defaultView?.addEventListener('scroll', updatePosition, true)
 
 		resizeObserver = new ResizeObserver(updatePosition)
-		const element = triggerElement()
-		if (element) resizeObserver.observe(element)
-		if (panel.value) resizeObserver.observe(panel.value)
+		observePositionTargets()
 	}
 
 	function removeListeners() {
@@ -215,12 +225,10 @@ export function useAnchoredTeleport(
 	}
 
 	watch([placement, distance, alignOffset, trigger], updatePosition)
-	watch(panel, () => {
+	watch([panel, arrowAnchor], () => {
 		if (!isOpen.value) return
 		resizeObserver?.disconnect()
-		const element = triggerElement()
-		if (element) resizeObserver?.observe(element)
-		if (panel.value) resizeObserver?.observe(panel.value)
+		observePositionTargets()
 		updatePosition()
 	})
 
