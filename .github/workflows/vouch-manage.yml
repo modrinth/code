@@ -23,6 +23,7 @@ jobs:
     concurrency:
       group: vouch-manage
       cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       issues: write
