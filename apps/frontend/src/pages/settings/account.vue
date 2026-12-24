@@ -269,7 +269,7 @@
 							<label
 								id="verify-two-factor-label"
 								for="verify-code"
-								class="text-md font-semibold text-contrast"
+								class="text-md text-center font-semibold text-contrast"
 							>
 								{{ formatMessage(messages.twoFactorVerifyCodeLabel) }}
 							</label>
@@ -277,6 +277,7 @@
 								id="verify-code"
 								ref="twoFactorCodeInput"
 								v-model="twoFactorCode"
+								class="mx-auto"
 								:error="twoFactorIncorrect"
 								:readonly="twoFactorSubmitting"
 								aria-labelledby="verify-two-factor-label"
@@ -288,14 +289,14 @@
 								@update:model-value="twoFactorIncorrect = false"
 								@keydown.enter.prevent="verifyTwoFactorCode()"
 							/>
-							<span id="verify-two-factor-description" class="label__description">{{
+							<span id="verify-two-factor-description" class="label__description text-center">{{
 								formatMessage(messages.twoFactorVerifyCodeDescription)
 							}}</span>
 							<p
 								v-if="twoFactorIncorrect"
 								id="verify-two-factor-error"
 								role="alert"
-								class="m-0 min-h-0 text-red"
+								class="m-0 min-h-0 text-center text-red"
 							>
 								{{ formatMessage(messages.twoFactorIncorrectError) }}
 							</p>
