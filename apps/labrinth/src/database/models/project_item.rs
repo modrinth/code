@@ -207,6 +207,15 @@ impl DBModCategory {
     }
 }
 
+/// Detects a slug claimed by a concurrent request, since the existence checks
+/// before the write can't see uncommitted rows.
+pub fn is_slug_collision(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<sqlx::Error>()
+        .and_then(sqlx::Error::as_database_error)
+        .is_some_and(|error| error.constraint() == Some("mods_slug_key"))
+}
+
 #[derive(Clone)]
 pub struct ProjectBuilder {
     pub project_id: DBProjectId,

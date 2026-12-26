@@ -290,6 +290,7 @@ const props = defineProps<{
 
 const modal = ref<InstanceType<typeof NewModal>>()
 const hasHitLimit = ref(false)
+const isCreating = ref(false)
 const isRestricted = ref(false)
 
 const name = ref('')
@@ -337,6 +338,7 @@ const visibilities = ref<VisibilityOption[]>([
 const visibility = ref<VisibilityOption>(visibilities.value[0])
 
 const disableCreate = computed(() => {
+	if (isCreating.value) return true
 	if (hasHitLimit.value || isRestricted.value) return true
 	if (!name.value.trim() || !slug.value.trim()) return true
 	if (!manualSlug.value && checkingSlugSuggestions.value) return true
@@ -426,6 +428,7 @@ async function fetchOrganizations() {
 
 async function createProject() {
 	if (disableCreate.value) return
+	isCreating.value = true
 	startLoading()
 
 	const formData = new FormData()
@@ -502,6 +505,7 @@ async function createProject() {
 		})
 	}
 	stopLoading()
+	isCreating.value = false
 }
 
 async function show(event?: MouseEvent, options?: ShowOptions) {
