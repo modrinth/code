@@ -1226,6 +1226,21 @@ impl DBUser {
 
             sqlx::query!(
                 "
+                UPDATE users_subscriptions_credits
+                SET
+                    user_id = CASE WHEN user_id = $2 THEN $1 ELSE user_id END,
+                    creditor_id = CASE WHEN creditor_id = $2 THEN $1 ELSE creditor_id END
+                WHERE user_id = $2 OR creditor_id = $2
+                ",
+                deleted_user as DBUserId,
+                id as DBUserId,
+            )
+            .execute(&mut *transaction)
+            .await
+            .context("failed to update users_subscriptions_credits")?;
+
+            sqlx::query!(
+                "
                 DELETE FROM user_backup_codes
                 WHERE user_id = $1
                 ",
@@ -1289,17 +1304,6 @@ impl DBUser {
 
             sqlx::query!(
                 "
-				DELETE FROM users
-				WHERE id = $1
-				",
-                id as DBUserId,
-            )
-            .execute(&mut *transaction)
-            .await
-            .context("failed to delete user")?;
-
-            sqlx::query!(
-                "
 				DELETE FROM oauth_client_authorizations
 				WHERE user_id = $1
 				",
@@ -1308,6 +1312,17 @@ impl DBUser {
             .execute(&mut *transaction)
             .await
             .context("failed to delete oauth_client_authorizations")?;
+
+            sqlx::query!(
+                "
+                DELETE FROM users_redeemals
+                WHERE user_id = $1 AND status IN ('pending', 'processing')
+                ",
+                id as DBUserId,
+            )
+            .execute(&mut *transaction)
+            .await
+            .context("failed to delete unprocessed users_redeemals")?;
 
             sqlx::query!(
                 "
@@ -1321,19 +1336,6 @@ impl DBUser {
             .execute(&mut *transaction)
             .await
             .context("failed to delete users_redeemals")?;
-
-            sqlx::query!(
-                "
-				UPDATE users_compliance
-				SET user_id = $1
-				WHERE user_id = $2
-				",
-                deleted_user as DBUserId,
-                id as DBUserId,
-            )
-            .execute(&mut *transaction)
-            .await
-            .context("failed to delete users_compliance")?;
 
             sqlx::query!(
                 "
@@ -1367,6 +1369,17 @@ impl DBUser {
             .execute(&mut *transaction)
             .await
             .context("failed to delete moderation_locks")?;
+
+            sqlx::query!(
+                "
+				DELETE FROM users
+				WHERE id = $1
+				",
+                id as DBUserId,
+            )
+            .execute(&mut *transaction)
+            .await
+            .context("failed to delete user")?;
 
             Ok(Some(RevokedUserTokens { sessions, pats }))
         } else {
