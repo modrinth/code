@@ -40,13 +40,14 @@
 							organizationPermissions.MANAGE_INVITES,
 						)
 					"
-					@keypress.enter="() => onInviteTeamMember(organization.team, currentUsername)"
+					@keypress.enter="() => onInviteTeamMember(organization.team_id, currentUsername)"
 				/>
 				<label for="username" class="hidden">Username</label>
 				<Button
 					type="colored"
 					color="brand"
 					:disabled="
+						isInviting ||
 						!isPermission(
 							currentMember.organization_permissions,
 							organizationPermissions.MANAGE_INVITES,
@@ -267,6 +268,7 @@ const { organization, refresh: refreshOrganization, currentMember } = injectOrga
 const auth = await useAuth()
 
 const currentUsername = ref('')
+const isInviting = ref(false)
 const openTeamMembers = ref([])
 const transferTargetMember = ref(null)
 const transferModal = ref(null)
@@ -316,7 +318,7 @@ const leaveProject = async (teamId, uid) => {
 
 const onLeaveProject = useClientTry(leaveProject)
 
-const onInviteTeamMember = useClientTry(async (teamId, username) => {
+const inviteTeamMember = useClientTry(async (teamId, username) => {
 	const user = await useBaseFetch(`user/${username}`)
 	const data = {
 		user_id: user.id.trim(),
@@ -333,6 +335,13 @@ const onInviteTeamMember = useClientTry(async (teamId, username) => {
 		type: 'success',
 	})
 })
+
+const onInviteTeamMember = async (teamId, username) => {
+	if (isInviting.value) return
+	isInviting.value = true
+	await inviteTeamMember(teamId, username)
+	isInviting.value = false
+}
 
 const onRemoveMember = useClientTry(async (teamId, member) => {
 	await removeTeamMember(teamId, member.user.id)
