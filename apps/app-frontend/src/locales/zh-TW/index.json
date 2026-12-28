@@ -1077,7 +1077,7 @@
     "message": "遊戲庫動作"
   },
   "app.library.drag.already-in-group": {
-    "message": "已在此群組中"
+    "message": "已在這個群組中"
   },
   "app.library.drag.duplicate-into-group": {
     "message": "{count, plural, =1 {複製到群組} other {將 # 個實例複製到群組}}"
@@ -1086,7 +1086,7 @@
     "message": "複製到群組"
   },
   "app.library.empty.available.description": {
-    "message": "任何未安裝於此裝置上的共用執行個體，都會顯示在此處。"
+    "message": "任何未安裝在這部裝置上的共用實例都將顯示在這裡。"
   },
   "app.library.empty.available.heading": {
     "message": "沒有可用的共用實例"
@@ -1173,7 +1173,7 @@
     "message": "加入"
   },
   "app.library.group.instance.add-with-name": {
-    "message": "新增 {name}"
+    "message": "加入 {name}"
   },
   "app.library.group.instance.added": {
     "message": "已加入"
@@ -1299,7 +1299,7 @@
     "message": "開啟「{name}」"
   },
   "app.library.instance.pending-install": {
-    "message": "等待安裝"
+    "message": "正在等待安裝"
   },
   "app.library.instance.play": {
     "message": "遊玩"
@@ -1389,7 +1389,7 @@
     "message": "取消發布並離開共用實例"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "{count, plural, one {取消發布並保留 # 個共用執行個體} other {取消發布並保留 # 個共用執行個體}}"
+    "message": "{count, plural, other {取消發布並離開 # 個共用實例}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, =1 {這將從 Modrinth 的伺服器中刪除這個共用實例。在 Modrinth App 中使用這個實例的使用者將不再收到更新，實例也會從你的遊戲庫中移除。} other {這將從 Modrinth 的伺服器中刪除這些共用實例。在 Modrinth App 中使用這些實例的使用者將不再收到更新，實例也會從你的遊戲庫中移除。}}"
@@ -1422,7 +1422,7 @@
     "message": "安裝以遊玩"
   },
   "app.modal.install-to-play.install-and-review-next": {
-    "message": "接下來進行安裝與評測"
+    "message": "安裝並檢視下一個"
   },
   "app.modal.install-to-play.install-anyway": {
     "message": "仍要安裝"
@@ -3882,10 +3882,10 @@
     "message": "新增好友"
   },
   "friends.add-friend.description": {
-    "message": "查看朋友何時上線，以及他們正在玩什麼。"
+    "message": "查看好友何時上線，以及他們正在玩什麼。"
   },
   "friends.add-friend.heading": {
-    "message": "與朋友保持聯繫"
+    "message": "與好友保持聯繫"
   },
   "friends.add-friend.helper": {
     "message": "搜尋對方的 Modrinth 使用者名稱，可能與 Minecraft 使用者名稱不同。"
@@ -4536,7 +4536,7 @@
     "message": "專案名稱"
   },
   "instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
-    "message": "無法建立鏈接，因此列表被複製為文字。"
+    "message": "無法建立連結，因此清單已複製為純文字。"
   },
   "instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
     "message": "內容清單已複製"
@@ -4545,7 +4545,7 @@
     "message": "內容清單"
   },
   "instance.settings.tabs.troubleshooting.debug-info.description": {
-    "message": "將此執行個體的記錄檔與診斷資料匯出為 ZIP 檔案，以便分享。"
+    "message": "將這個實例的紀錄檔與診斷資料匯出為 ZIP 檔案，以便分享。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "全螢幕"

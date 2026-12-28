@@ -414,7 +414,7 @@
     "defaultMessage": "Stop"
   },
   "button.switch-account": {
-    "defaultMessage": "Account wechseln"
+    "defaultMessage": "Konto wechseln"
   },
   "button.switch-to-version": {
     "defaultMessage": "Zur Version wechseln"
@@ -6676,6 +6676,9 @@
   },
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Deine Dateien werden noch <days-remaining>{daysRemaining} {daysRemaining, plural, one {weiteren Tag} other {weitere Tage}}</days-remaining> aufbewahrt. Wende dich an den Support, um die Dateien herunterzuladen, bevor sie gelöscht werden."
+  },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "Deine Dateien werden nach der Stornierung noch 8 Wochen lang aufbewahrt."
   },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Dein Server wurde aufgrund einer Moderationsmaßnahme deaktiviert."

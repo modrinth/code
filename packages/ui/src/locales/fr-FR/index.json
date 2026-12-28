@@ -4437,7 +4437,7 @@
     "defaultMessage": "Soumis le {date}"
   },
   "project.about.details.updated": {
-    "defaultMessage": "Mis à jour le {date}"
+    "defaultMessage": "Mis à jour {date}"
   },
   "project.about.links.discord": {
     "defaultMessage": "Rejoindre le serveur Discord"
@@ -6674,6 +6674,9 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Vos fichiers seront conservés pendant encore <days-remaining>{daysRemaining} jour{daysRemaining, plural, one {} other {s}}</days-remaining>. Contactez le support pour les télécharger avant leur suppression."
   },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "Vos fichiers seront préservés pendant 8 semaines après l'annulation."
+  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Votre serveur a été suspendu par les actions de la modération."
   },
@@ -8877,10 +8880,10 @@
     "defaultMessage": "Rechercher le contenu..."
   },
   "version.section.dependencies.any-compatible-version": {
-    "defaultMessage": "N'importe quel version compatible"
+    "defaultMessage": "N'importe quelle version compatible"
   },
   "version.section.dependencies.any-version": {
-    "defaultMessage": "N'importe quel version"
+    "defaultMessage": "N'importe quelle version"
   },
   "version.section.dependencies.unavailable-version": {
     "defaultMessage": "Version non disponible"

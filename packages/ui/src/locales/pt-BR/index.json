@@ -696,7 +696,7 @@
     "defaultMessage": "Pasta da instância"
   },
   "content.diff-modal.loader-updated": {
-    "defaultMessage": "Loader"
+    "defaultMessage": "Carregador"
   },
   "content.diff-modal.modpack-linked": {
     "defaultMessage": "Pacote de mods vinculado"
@@ -1128,7 +1128,7 @@
     "defaultMessage": "Procurar número da build..."
   },
   "creation-flow.modal.custom-setup.content-loader.label": {
-    "defaultMessage": "Loader de conteúdo"
+    "defaultMessage": "Carregador de conteúdo"
   },
   "creation-flow.modal.custom-setup.content-loader.locked": {
     "defaultMessage": "Este {projectType} só está disponível para {loader}"
@@ -1155,16 +1155,16 @@
     "defaultMessage": "Estável"
   },
   "creation-flow.modal.custom-setup.loader-version.label": {
-    "defaultMessage": "Versão do loader"
+    "defaultMessage": "Versão do carregador"
   },
   "creation-flow.modal.custom-setup.loader-version.placeholder": {
-    "defaultMessage": "Selecionar versão do loader"
+    "defaultMessage": "Selecionar versão do carregador"
   },
   "creation-flow.modal.custom-setup.loader-version.search-placeholder": {
-    "defaultMessage": "Procurar versão do loader"
+    "defaultMessage": "Procurar versão do carregador..."
   },
   "creation-flow.modal.custom-setup.loader.label": {
-    "defaultMessage": "Loader"
+    "defaultMessage": "Carregador"
   },
   "creation-flow.modal.custom-setup.name.label": {
     "defaultMessage": "Nome"
@@ -1323,7 +1323,7 @@
     "defaultMessage": "Busque mods, pacotes de mods e muito mais..."
   },
   "creation-flow.modal.setup-type.option.custom-setup.description": {
-    "defaultMessage": "Comece do zero, escolhendo um loader e uma versão do jogo."
+    "defaultMessage": "Comece do zero, escolhendo um carregador e uma versão do jogo."
   },
   "creation-flow.modal.setup-type.option.custom-setup.title": {
     "defaultMessage": "Configuração personalizada"
@@ -6673,6 +6673,9 @@
   },
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "Seus arquivos serão mantidos por <days-remaining>mais {daysRemaining} {daysRemaining, plural, one {dia} other {dias}}</days-remaining>. Entre em contato com o suporte para baixar os arquivos antes que sejam excluídos."
+  },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "Seus arquivos serão preservados por 8 semanas após o cancelamento."
   },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Seu servidor foi suspenso por ação da moderação."

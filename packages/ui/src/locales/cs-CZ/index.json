@@ -119,6 +119,15 @@
   "browse.filter-results": {
     "defaultMessage": "Filtrovat výsledky..."
   },
+  "browse.filters.advanced": {
+    "defaultMessage": "Pokročilé"
+  },
+  "browse.filters.more": {
+    "defaultMessage": "Více"
+  },
+  "browse.filters.unlock": {
+    "defaultMessage": "Odemknout"
+  },
   "browse.no-results": {
     "defaultMessage": "Pro váš dotaz nebyly nalezeny žádné výsledky!"
   },

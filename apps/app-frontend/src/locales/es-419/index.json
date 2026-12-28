@@ -276,7 +276,7 @@
     "message": "Acciones del proyecto"
   },
   "app.browse.project-type.data-packs": {
-    "message": "Data Packs"
+    "message": "Paquete de Datos"
   },
   "app.browse.project-type.modpacks": {
     "message": "Modpacks"
@@ -306,7 +306,7 @@
     "message": "Desincronizar"
   },
   "app.content.sync-data-packs-disabled": {
-    "message": "Activa primero la sincronización con el datapack en la configuración de la aplicación."
+    "message": "Activa primero la sincronización con el paquete de datos en la configuración de la aplicación."
   },
   "app.content.sync-pack": {
     "message": "Sincronizar"
@@ -918,7 +918,7 @@
     "message": "Juego Rápido"
   },
   "app.instance.tab.screenshots": {
-    "message": "Screenshots"
+    "message": "Capturas de pantalla"
   },
   "app.instance.tab.share": {
     "message": "Compartir"
@@ -1566,7 +1566,7 @@
     "message": "Eliminar cuenta"
   },
   "app.nav.screenshots": {
-    "message": "Screenshots"
+    "message": "Capturas de pantalla"
   },
   "app.nav.sign-in-to-modrinth-account": {
     "message": "Inicia sesión en Modrinth"
@@ -3525,7 +3525,7 @@
     "message": "Editando con una cuenta de demostración"
   },
   "app.skins.drop-to-add": {
-    "message": "Suelta un archivo de aspecto para añadirlo"
+    "message": "Suela un archivo de skin para añadirlo"
   },
   "app.skins.dropped-file-error.text": {
     "message": "Error al leer el archivo arrastrado."
@@ -3609,7 +3609,7 @@
     "message": "Error al reordenar las skins"
   },
   "app.skins.search-placeholder": {
-    "message": "Buscar aspectos"
+    "message": "Buscar skins"
   },
   "app.skins.section.builders-and-biomes": {
     "message": "Constructores y Biomas"

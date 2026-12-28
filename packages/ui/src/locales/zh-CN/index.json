@@ -116,8 +116,17 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "此链接的过滤器不同于您保存的高级排除项"
   },
+  "browse.change-display-mode": {
+    "defaultMessage": "更改显示模式"
+  },
   "browse.filter-results": {
     "defaultMessage": "筛选结果……"
+  },
+  "browse.filters.advanced": {
+    "defaultMessage": "高级"
+  },
+  "browse.filters.exclude": {
+    "defaultMessage": "排除：{option}"
   },
   "browse.no-results": {
     "defaultMessage": "找不到你查询的结果！"

@@ -3195,7 +3195,7 @@
     "message": "L'isolement n'est pas disponible sur ce système ; les instances nécessitant le bac à sable ne se lanceront donc pas : {reason}"
   },
   "app.settings.sidebar.label.instance-defaults": {
-    "message": "Valeurs par défaut de l'instance"
+    "message": "Défauts d'instance"
   },
   "app.settings.sidebar.label.system": {
     "message": "Système"

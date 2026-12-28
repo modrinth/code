@@ -1263,7 +1263,7 @@
     "message": "Detalhes"
   },
   "create-project-version.create-modal.stage.metadata.detected-loaders": {
-    "message": "Loaders detectados"
+    "message": "Carregadores detectados"
   },
   "create-project-version.create-modal.stage.metadata.detected-versions": {
     "message": "Versões detectadas"
@@ -1278,13 +1278,13 @@
     "message": "Arquivos"
   },
   "create-project-version.create-modal.stage.metadata.loaders": {
-    "message": "Loaders"
+    "message": "Carregadores"
   },
   "create-project-version.create-modal.stage.metadata.metadata-tab": {
     "message": "Metadados"
   },
   "create-project-version.create-modal.stage.metadata.modpack-loaders-tooltip": {
-    "message": "Os loaders de pacotes de mods não podem ser editados"
+    "message": "Os carregadores de pacotes de mods não podem ser editados"
   },
   "create-project-version.create-modal.stage.metadata.modpack-versions-tooltip": {
     "message": "As versões do pacote de mods não podem ser editadas"
@@ -1296,10 +1296,10 @@
     "message": "Nenhum ambiente configurado."
   },
   "create-project-version.create-modal.stage.metadata.no-loaders-selected": {
-    "message": "Nenhum loader selecionado."
+    "message": "Nenhum carregador selecionado."
   },
   "create-project-version.create-modal.stage.metadata.no-mod-loader": {
-    "message": "Sem loader de mods"
+    "message": "Sem carregador de mods"
   },
   "create-project-version.create-modal.stage.metadata.no-versions-selected": {
     "message": "Nenhuma versão selecionada."
@@ -1308,7 +1308,7 @@
     "message": "Preenchido a partir de uma versão semelhante anterior"
   },
   "create-project-version.create-modal.stage.metadata.resource-pack-loaders-tooltip": {
-    "message": "Os loaders de pacotes de recursos não podem ser editados"
+    "message": "Os carregadores de pacotes de recursos não podem ser editados"
   },
   "create-project-version.create-modal.stage.metadata.suggested": {
     "message": "Sugerido"
@@ -3879,7 +3879,7 @@
     "message": "Esta versão do jogo é incompatível com o projeto base."
   },
   "project.download.base-loader-incompatible-tooltip": {
-    "message": "Este loader é incompatível com o projeto base."
+    "message": "Este carregador é incompatível com o projeto base."
   },
   "project.download.compatible-version-title": {
     "message": "Versões compatíveis"
@@ -3990,7 +3990,7 @@
     "message": "Baixar {title}"
   },
   "project.download.unknown-loader": {
-    "message": "Loader desconhecido"
+    "message": "Carregador desconhecido"
   },
   "project.download.zip-failed-text": {
     "message": "Um ou mais arquivos não puderam ser baixados. Por favor, tente novamente."
@@ -6336,19 +6336,19 @@
     "message": "Empacotar como mod"
   },
   "version.package-as-mod.description": {
-    "message": "Isso criará uma versão nova com suporte a loaders de mods selecionados. Você será redirecionada a nova versão e poderá editar como desejar."
+    "message": "Isso criará uma versão com suporte para os carregadores de mods selecionados. Você será redirecionado para a nova versão e poderá editá-la como quiser."
   },
   "version.package-as-mod.header": {
     "message": "Empacotar pacote de dados como mod"
   },
   "version.package-as-mod.mod-loaders": {
-    "message": "Loaders de mods"
+    "message": "Carregadores de mods"
   },
   "version.package-as-mod.mod-loaders.description": {
-    "message": "Os loaders de mods que deseja empacotar seus pacotes de dados."
+    "message": "Os carregadores de mods para os quais você gostaria de empacotar seu pacote de dados."
   },
   "version.package-as-mod.mod-loaders.placeholder": {
-    "message": "Escolher loaders de mods..."
+    "message": "Escolher carregadores de mods..."
   },
   "version.package-as-mod.submit-button": {
     "message": "Empacotar pacote de dados"

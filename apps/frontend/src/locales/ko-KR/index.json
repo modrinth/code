@@ -1521,7 +1521,7 @@
     "message": "모음집 검색..."
   },
   "dashboard.collections.sort.name-ascending": {
-    "message": "이름 (A-Z)"
+    "message": "이름 (오름차순)"
   },
   "dashboard.collections.sort.recently-created": {
     "message": "최근 생성"
@@ -2030,6 +2030,9 @@
   "dashboard.revenue.stats.withdrawn": {
     "message": "출금 완료"
   },
+  "dashboard.revenue.title": {
+    "message": "수익"
+  },
   "dashboard.revenue.tos": {
     "message": "Modrinth에 프로젝트를 업로드하고 계좌에서 자금을 출금함으로써 귀하는 당사의 <terms-link>리워드 프로그램 약관</terms-link>에 동의하는 것으로 간주됩니다. <info-link>리워드 프로그램</info-link>에 대해 자세히 알아보세요."
   },
@@ -2200,6 +2203,12 @@
   },
   "dashboard.withdraw.error.tax-form.title": {
     "message": "세금 신고서를 작성해 주세요"
+  },
+  "discover.filters.show-results": {
+    "message": "{count, plural, other {#개}}의 결과 표시"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "결과 표시"
   },
   "discover.install.error.unsupported-content-type": {
     "message": "이 콘텐츠 유형은 Discover를 통해 서버에 설치할 수 없습니다."
@@ -3251,11 +3260,17 @@
   "moderation.settings.search": {
     "message": "설정 검색..."
   },
+  "moderation.settings.tech-review-section": {
+    "message": "기술 검토"
+  },
   "moderation.settings.theme-border": {
     "message": "테마 주황(25% 불투명도)"
   },
   "moderation.settings.theme-default": {
     "message": "테마 주황"
+  },
+  "moderation.settings.theme-tech-review-boolean": {
+    "message": "테마 보라"
   },
   "modpack-scan-modal.batch.label": {
     "message": "배치당 {amount}개"
