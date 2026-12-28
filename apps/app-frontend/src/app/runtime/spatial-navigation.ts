@@ -1,30 +1,17 @@
-export type Direction = 'up' | 'down' | 'left' | 'right'
+export type Direction = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'
 
-const FOCUSABLE_SELECTOR = [
-	'a[href]:not([tabindex="-1"])',
-	'button:not([disabled]):not([tabindex="-1"])',
-	'input:not([disabled]):not([tabindex="-1"])',
-	'select:not([disabled]):not([tabindex="-1"])',
-	'textarea:not([disabled]):not([tabindex="-1"])',
-	'summary',
-	'[role="tab"]:not([disabled])',
-	'[tabindex]:not([tabindex="-1"])',
-].join(',')
+const FOCUSABLE_SELECTOR =
+	':is(a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, summary, [tabindex]):not([tabindex="-1"]), [role="tab"]:enabled'
 
 const EDGE_TOLERANCE = 4
 const CROSS_GAP_WEIGHT = 3
 const ALIGNMENT_WEIGHT = 0.1
 
 function getFocusableElements(scope: Element) {
-	return Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((element) => {
-		const rect = element.getBoundingClientRect()
-		return (
-			rect.width > 0 &&
-			rect.height > 0 &&
-			!element.closest('[inert]') &&
-			element.checkVisibility({ visibilityProperty: true })
-		)
-	})
+	return Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+		(element) =>
+			!element.closest('[inert]') && element.checkVisibility({ visibilityProperty: true }),
+	)
 }
 
 function intersects(a: DOMRect, b: DOMRect) {
@@ -41,8 +28,8 @@ function contains(outer: DOMRect, inner: DOMRect) {
 	)
 }
 
-/** Whether an element is hidden by a container that `from` is not inside of, and so can't scroll. */
-function isClipped(element: HTMLElement, from: Element | null) {
+/** Whether an element is scrolled or clipped out of view by a container that `from` is outside of. */
+function isClipped(element: HTMLElement, from?: Element) {
 	const rect = element.getBoundingClientRect()
 	for (let parent = element.parentElement; parent; parent = parent.parentElement) {
 		if (from && parent.contains(from)) return false
@@ -56,23 +43,23 @@ function isClipped(element: HTMLElement, from: Element | null) {
 	return false
 }
 
-/** Scores a candidate, where lower is closer. Returns null when it isn't in the given direction. */
+/** Scores a candidate, where lower is closer. Infinite when it isn't in the given direction. */
 function getScore(from: DOMRect, to: DOMRect, direction: Direction) {
 	// Controls inside a focusable card are entered with right and left again with left.
 	if (contains(from, to)) {
-		return direction === 'right' ? to.left - from.left + to.top - from.top : null
+		return direction === 'ArrowRight' ? to.left - from.left + to.top - from.top : Infinity
 	}
-	if (contains(to, from)) return direction === 'left' ? from.left - to.left : null
+	if (contains(to, from)) return direction === 'ArrowLeft' ? from.left - to.left : Infinity
 
 	const distance = {
-		up: from.top - to.bottom,
-		down: to.top - from.bottom,
-		left: from.left - to.right,
-		right: to.left - from.right,
+		ArrowUp: from.top - to.bottom,
+		ArrowDown: to.top - from.bottom,
+		ArrowLeft: from.left - to.right,
+		ArrowRight: to.left - from.right,
 	}[direction]
-	if (distance < -EDGE_TOLERANCE) return null
+	if (distance < -EDGE_TOLERANCE) return Infinity
 
-	const vertical = direction === 'up' || direction === 'down'
+	const vertical = direction === 'ArrowUp' || direction === 'ArrowDown'
 	const crossGap = vertical
 		? Math.max(0, to.left - from.right, from.left - to.right)
 		: Math.max(0, to.top - from.bottom, from.top - to.bottom)
@@ -81,32 +68,23 @@ function getScore(from: DOMRect, to: DOMRect, direction: Direction) {
 	return Math.max(0, distance) + crossGap * CROSS_GAP_WEIGHT + misalignment * ALIGNMENT_WEIGHT
 }
 
-export function isFocusable(element: Element | null) {
-	return !!element?.matches(FOCUSABLE_SELECTOR)
+export function isFocusable(element: Element) {
+	return element.matches(FOCUSABLE_SELECTOR)
 }
 
 export function findInitialFocus(scope: Element) {
-	const viewport = new DOMRect(0, 0, window.innerWidth, window.innerHeight)
-	return (
-		getFocusableElements(scope).find(
-			(element) =>
-				intersects(element.getBoundingClientRect(), viewport) && !isClipped(element, null),
-		) ?? null
-	)
+	return getFocusableElements(scope).find((element) => !isClipped(element))
 }
 
 export function findNextFocus(scope: Element, from: Element, direction: Direction) {
 	const fromRect = from.getBoundingClientRect()
-	const candidates = getFocusableElements(scope)
+	return getFocusableElements(scope)
 		.filter((element) => element !== from)
 		.map((element) => ({
 			element,
 			score: getScore(fromRect, element.getBoundingClientRect(), direction),
 		}))
-		.filter((candidate): candidate is { element: HTMLElement; score: number } => {
-			return candidate.score !== null
-		})
+		.filter(({ score }) => score < Infinity)
 		.sort((a, b) => a.score - b.score)
-
-	return candidates.find(({ element }) => !isClipped(element, from))?.element ?? null
+		.find(({ element }) => !isClipped(element, from))?.element
 }
