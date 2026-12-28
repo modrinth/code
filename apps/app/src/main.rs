@@ -74,6 +74,10 @@ fn show_window(app: tauri::AppHandle) {
         panic!("cannot display application window")
     } else {
         let _ = win.set_focus();
+        // Focusing the window doesn't focus the webview inside it.
+        if let Some(webview) = app.get_webview("main") {
+            let _ = webview.set_focus();
+        }
     }
 }
 

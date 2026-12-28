@@ -564,6 +564,7 @@ pub async fn init_ads_window<R: Runtime>(
                     // originates from a desktop app.
                     .user_agent(ADS_USER_AGENT)
                     .zoom_hotkeys_enabled(false)
+                    .focused(false)
                     .transparent(true)
                     .on_new_window(|_, _| {
                         tauri::webview::NewWindowResponse::Deny
