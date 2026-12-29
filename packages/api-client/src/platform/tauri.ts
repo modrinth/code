@@ -71,6 +71,7 @@ export class TauriModrinthClient extends XHRUploadClient {
 			const response = await tauriFetch(fullUrl, {
 				method: options.method ?? 'GET',
 				headers: options.headers,
+				signal: options.signal,
 				body,
 			})
 
