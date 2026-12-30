@@ -298,11 +298,34 @@ pub async fn get_instance_from_pack(
     }
 }
 
-#[tracing::instrument(skip(reporter))]
+/// Check both the requested source and the version that supplies the files
+/// against the link a shared modpack update will write.
+pub(crate) fn ensure_shared_pack_target(
+    link: &InstanceLink,
+    project_id: &str,
+    version_id: &str,
+) -> crate::Result<()> {
+    if let InstanceLink::SharedInstance {
+        modpack_project_id,
+        modpack_version_id,
+    } = link
+        && (modpack_project_id.as_deref() != Some(project_id)
+            || modpack_version_id.as_deref() != Some(version_id))
+    {
+        bail!(ErrorKind::InputError(
+            "modpack version does not match the shared instance target"
+                .to_string(),
+        ));
+    }
+    Ok(())
+}
+
+#[tracing::instrument(skip(reporter, resolved_version))]
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn generate_pack_from_version_id_with_reporter(
     project_id: String,
     version_id: String,
+    resolved_version: Option<&crate::state::Version>,
     title: String,
     icon_url: Option<String>,
     instance_id: String,
@@ -319,15 +342,21 @@ pub(crate) async fn generate_pack_from_version_id_with_reporter(
                 .build(),
         )
         .await?;
-    let Some(version) = CachedEntry::get_version(
-        &version_id,
-        Some(CacheBehaviour::Bypass),
-        &state.pool,
-        &state.api_semaphore,
-    )
-    .await?
-    else {
-        return Ok(None);
+    let fetched;
+    let version = if let Some(version) = resolved_version {
+        version
+    } else {
+        fetched = CachedEntry::get_version(
+            &version_id,
+            Some(CacheBehaviour::Bypass),
+            &state.pool,
+            &state.api_semaphore,
+        )
+        .await?;
+        let Some(version) = fetched.as_ref() else {
+            return Ok(None);
+        };
+        version
     };
 
     // Update instance with correct loader and game version from the API version metadata,

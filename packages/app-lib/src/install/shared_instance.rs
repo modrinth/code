@@ -970,6 +970,7 @@ async fn install_shared_instance_base(
             job_id,
             job_state,
             location,
+            None,
             instance_id.to_string(),
             DownloadReason::Modpack,
             true,

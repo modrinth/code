@@ -38,6 +38,7 @@ import { injectAppEvents } from '@/providers/app-events'
 import { provideInstanceBackup } from '@/providers/instance-backup'
 
 import { injectInstanceSettings } from './instance-settings-context.ts'
+import { getLinkedModpackIds } from './modpack-link.ts'
 import RelinkSharedInstanceSettings from './relink-shared-instance-settings.vue'
 import SharedInstanceInstallationSettingsControls from './shared-instance-installation-settings-controls.vue'
 
@@ -121,8 +122,8 @@ const isModrinthLinkedModpack = computed(
 		instance.value.link?.type === 'modrinth_modpack' ||
 		instance.value.link?.type === 'server_project_modpack' ||
 		(instance.value.link?.type === 'shared_instance' &&
-			!!instance.value.link.modpack_project_id &&
-			!!instance.value.link.modpack_version_id),
+			!!getLinkedModpackIds(instance.value.link).projectId &&
+			!!getLinkedModpackIds(instance.value.link).versionId),
 )
 const isImportedModpack = computed(() => instance.value.link?.type === 'imported_modpack')
 const isSharedInstanceManagedModpack = managedContentPolicy.isManagedModpack
@@ -418,10 +419,12 @@ provideInstallationSettings({
 
 	getCachedModpackVersions: () => null,
 	async fetchModpackVersions() {
+		const { projectId } = getLinkedModpackIds(instance.value.link)
 		debug('fetchModpackVersions: called', {
-			projectId: instance.value.link?.project_id,
+			projectId,
 		})
-		const versions = await get_project_versions(instance.value.link!.project_id!).catch(handleError)
+		if (!projectId) return []
+		const versions = await get_project_versions(projectId).catch(handleError)
 		debug('fetchModpackVersions: done', { count: versions?.length ?? 0 })
 		return (versions ?? []) as Labrinth.Versions.v2.Version[]
 	},
@@ -447,7 +450,7 @@ provideInstallationSettings({
 
 	updaterModalProps: computed(() => ({
 		isApp: true,
-		currentVersionId: instance.value.link?.version_id ?? '',
+		currentVersionId: getLinkedModpackIds(instance.value.link).versionId ?? '',
 		projectIconUrl: modpackInfo.value?.project?.icon_url,
 		projectName: modpackInfo.value?.project?.title ?? 'Modpack',
 		currentGameVersion: instance.value.game_version,
