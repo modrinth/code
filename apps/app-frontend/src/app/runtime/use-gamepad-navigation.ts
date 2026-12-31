@@ -23,6 +23,8 @@ const SCROLL_PIXELS_PER_MS = 1.5
 const REPEAT_DELAY_MS = 400
 const REPEAT_INTERVAL_MS = 120
 
+const CURSOR_HIDDEN_CLASS = 'cursor-hidden'
+
 /** Widgets that move through their own options with the arrow keys. */
 const ARROW_KEY_WIDGETS = '[aria-expanded="true"], [role="menu"] *, [role="listbox"] *'
 
@@ -88,6 +90,14 @@ function confirm() {
 	}
 }
 
+function hideCursor() {
+	document.documentElement.classList.add(CURSOR_HIDDEN_CLASS)
+}
+
+function showCursor() {
+	document.documentElement.classList.remove(CURSOR_HIDDEN_CLASS)
+}
+
 function findScrollContainer(element: Element | null): Element | null {
 	if (!element) return null
 	const scrollable =
@@ -104,7 +114,8 @@ function scroll(top: number) {
 
 /**
  * Lets the app be used with a controller. The D-pad and left stick move focus, A activates the
- * focused control, B closes what is open or else goes back, and the right stick scrolls.
+ * focused control, B closes what is open or else goes back, and the right stick scrolls. The cursor
+ * is hidden until the mouse moves again.
  */
 export function useGamepadNavigation(canNavigateBack: Readonly<Ref<boolean>>) {
 	const router = useRouter()
@@ -125,7 +136,10 @@ export function useGamepadNavigation(canNavigateBack: Readonly<Ref<boolean>>) {
 
 			function onPress(button: number, action: () => void) {
 				const pressed = gamepads.some(({ buttons }) => buttons[button]?.pressed)
-				if (pressed && !heldButtons.has(button) && focused) action()
+				if (pressed && !heldButtons.has(button) && focused) {
+					hideCursor()
+					action()
+				}
 				if (pressed) heldButtons.add(button)
 				else heldButtons.delete(button)
 			}
@@ -138,13 +152,19 @@ export function useGamepadNavigation(canNavigateBack: Readonly<Ref<boolean>>) {
 			if (changed || timestamp >= nextRepeatAt) {
 				heldDirection = direction
 				nextRepeatAt = timestamp + (changed ? REPEAT_DELAY_MS : REPEAT_INTERVAL_MS)
-				if (direction && focused) move(direction)
+				if (direction && focused) {
+					hideCursor()
+					move(direction)
+				}
 			}
 
 			const scrollAxis = gamepads
 				.map(({ axes }) => axes[AXIS_RIGHT_Y] ?? 0)
 				.find((value) => Math.abs(value) > SCROLL_DEADZONE)
-			if (scrollAxis && focused) scroll(scrollAxis * delta * SCROLL_PIXELS_PER_MS)
+			if (scrollAxis && focused) {
+				hideCursor()
+				scroll(scrollAxis * delta * SCROLL_PIXELS_PER_MS)
+			}
 		},
 		{ immediate: false },
 	)
@@ -152,5 +172,9 @@ export function useGamepadNavigation(canNavigateBack: Readonly<Ref<boolean>>) {
 	useEventListener(window, 'gamepadconnected', resume)
 	useEventListener(window, 'gamepaddisconnected', () => {
 		if (getGamepads().length === 0) pause()
+	})
+	useEventListener(window, 'mousemove', ({ movementX, movementY }) => {
+		// Scrolling content under a still cursor can also fire this event.
+		if (movementX || movementY) showCursor()
 	})
 }
