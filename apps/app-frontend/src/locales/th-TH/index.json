@@ -257,6 +257,9 @@
   "app.browse.back-to-instance": {
     "message": "กลับสู่อินสแตนซ์"
   },
+  "app.browse.breadcrumb.hosting": {
+    "message": "โฮสติ้ง"
+  },
   "app.browse.discover-project-type": {
     "message": "ค้นพบ {projectType}"
   },
@@ -374,6 +377,12 @@
   "app.download-manager.no-tasks": {
     "message": "ไม่มีการทำงานขณะนี้"
   },
+  "app.download-manager.open-in-folder-label": {
+    "message": "เปิดในโฟลเดอร์: {title}"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "เปิดอินสแตนซ์: {title}"
+  },
   "app.download-manager.pause": {
     "message": "หยุดการติดตั้งชั่วคราว"
   },
@@ -461,6 +470,9 @@
   "app.features-settings.show-jump-in.title": {
     "message": "แสดงการกระโดดในส่วนนั้น"
   },
+  "app.features-settings.show-quickplay-tab.title": {
+    "message": "แสดงแท็บ Quickplay ในอินสแตนซ์"
+  },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "แสดงแท็บภาพหน้าจอในส่วนของชุดเซิร์ฟเวอร์"
   },
@@ -542,6 +554,12 @@
   "app.install.phase.preparing_instance": {
     "message": "ถูกเพิ่มลงในคิวการติดตั้่งแล้ว"
   },
+  "app.install.phase.preparing_java": {
+    "message": "กำลังเตรียม Java"
+  },
+  "app.install.phase.preparing_java.downloading": {
+    "message": "กำลังดาวน์โหลด Java {version}"
+  },
   "app.install.phase.preparing_java.extracting": {
     "message": "กำลังแตกไฟล์ Java {version}"
   },
@@ -611,6 +629,69 @@
   "app.instance.admonitions.shared-instance.changes-body": {
     "message": "โปรไฟล์เกมบนเครื่องของคุณเป็นเวอร์ชันใหม่กว่าของผู้ใช้ที่คุณแชร์ด้วย"
   },
+  "app.instance.admonitions.shared-instance.changes-header": {
+    "message": "ยังไม่ได้แชร์การเปลี่ยนแปลงของคุณ"
+  },
+  "app.instance.admonitions.shared-instance.owner-update-body": {
+    "message": "คุณส่งการอัปเดตไปยังอินสแตนซ์ที่แชร์นี้จาก Modrinth App ที่ติดตั้งไว้ที่อื่น ดาวน์โหลดการเปลี่ยนแปลงล่าสุดเพื่อจัดการอินสแตนซ์นี้ต่อจากที่นี่"
+  },
+  "app.instance.admonitions.shared-instance.owner-update-button": {
+    "message": "ดาวน์โหลดการอัปเดต"
+  },
+  "app.instance.admonitions.shared-instance.owner-update-header": {
+    "message": "มีการอัปเดต"
+  },
+  "app.instance.admonitions.shared-instance.publish-button": {
+    "message": "ส่งการอัปเดต"
+  },
+  "app.instance.admonitions.shared-instance.publishing-button": {
+    "message": "กำลังส่ง..."
+  },
+  "app.instance.admonitions.shared-instance.removed-label": {
+    "message": "นำออกแล้ว"
+  },
+  "app.instance.admonitions.shared-instance.restored-body": {
+    "message": "อินสแตนซ์นี้ได้รับการกู้คืนจากเวอร์ชันล่าสุดที่คุณส่งไว้ สิ่งที่คุณยังไม่ได้ส่ง เช่น การเปลี่ยนแปลงการตั้งค่าหรือเนื้อหาในแอปที่ติดตั้งไว้อีกแห่ง จะไม่รวมอยู่ด้วย"
+  },
+  "app.instance.admonitions.shared-instance.restored-header": {
+    "message": "ดาวน์โหลดเฉพาะเนื้อหาที่ส่งไว้แล้ว"
+  },
+  "app.instance.admonitions.shared-instance.review-admonition-header": {
+    "message": "ส่งการอัปเดต"
+  },
+  "app.instance.admonitions.shared-instance.review-description": {
+    "message": "ตรวจสอบการเปลี่ยนแปลงเนื้อหาที่จะแชร์กับทุกคนที่ใช้อินสแตนซ์นี้"
+  },
+  "app.instance.admonitions.shared-instance.review-header": {
+    "message": "ตรวจสอบการเปลี่ยนแปลง"
+  },
+  "app.instance.admonitions.shared-instance.reviewing-button": {
+    "message": "กำลังตรวจสอบ..."
+  },
+  "app.instance.card.icon-alt": {
+    "message": "ไอคอนอินสแตนซ์"
+  },
+  "app.instance.card.installing": {
+    "message": "กำลังติดตั้ง..."
+  },
+  "app.instance.card.loading": {
+    "message": "กำลังโหลดอินสแตนซ์..."
+  },
+  "app.instance.card.never-played": {
+    "message": "ยังไม่เคยเล่น"
+  },
+  "app.instance.card.play": {
+    "message": "เล่น"
+  },
+  "app.instance.card.played": {
+    "message": "เล่นเมื่อ {relativeTime}"
+  },
+  "app.instance.card.repair": {
+    "message": "ซ่อมแซม"
+  },
+  "app.instance.card.stop": {
+    "message": "หยุด"
+  },
   "app.instance.confirm-delete.admonition-body": {
     "message": "ข้อมูลทั้งหมดที่ถูกเก็บไว้ในโปรไฟล์เกมจะถูกลบออกอย่างถาวร รวมถึงโลก การตั้งค่า และเนื้อหาอื่นที่ติดตั้งไว้ทั้งหมด"
   },
@@ -635,6 +716,30 @@
   "app.instance.confirm-delete.instances-label": {
     "message": "{count, plural, one {โลกม็อดแพ็ค} other {ชุดเซิร์ฟเวอร์รวมทั้งหมด({count})}}"
   },
+  "app.instance.content.managed-content.modpack-header": {
+    "message": "เนื้อหาม็อดแพ็ก"
+  },
+  "app.instance.content.managed-content.shared-header": {
+    "message": "เนื้อหาที่แชร์"
+  },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "ทำสำเนา"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "ทำสำเนา"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "ปรับแต่ง"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "สุ่ม"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "อัปโหลด"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "ชื่อ"
+  },
   "app.instance.modpack-already-installed.body": {
     "message": "แพ็กม็อดดังกล่าวติดตั้งไว้ใน <bold>{instanceName}</bold> อยู่แล้ว คุณแน่ใจหรือไม่ว่าต้องการจะทำซ้ำ?"
   },
@@ -647,23 +752,194 @@
   "app.instance.modpack-already-installed.instance": {
     "message": "โปรไฟล์เกม"
   },
+  "app.instance.mods.freeze-content": {
+    "message": "ตรึงเวอร์ชัน"
+  },
   "app.instance.mods.locked-content": {
     "message": "ไม่สามารถเปลี่ยนแปลงเนื้อหาในชุดเซิร์ฟเวอร์ที่ถูกล็อกได้"
   },
   "app.instance.mods.project-was-added": {
     "message": "เพิ่ม \"{name}\" เรียบร้อยแล้ว"
   },
+  "app.instance.mods.projects-were-added": {
+    "message": "{count, plural, other {เพิ่มโปรเจกต์ # รายการแล้ว}}"
+  },
   "app.instance.mods.successfully-uploaded": {
     "message": "อัปโหลดสำเร็จ"
   },
+  "app.instance.mods.unfreeze-content": {
+    "message": "ยกเลิกการตรึงเวอร์ชัน"
+  },
+  "app.instance.navigation.back-to-instance": {
+    "message": "กลับไปยังอินสแตนซ์"
+  },
+  "app.instance.server.offline.description": {
+    "message": "เซิร์ฟเวอร์นี้ออฟไลน์อยู่ คุณยังสามารถเปิด Minecraft ได้ แต่อาจเชื่อมต่อไม่ได้"
+  },
+  "app.instance.server.offline.launch-anyway": {
+    "message": "เปิดเกมต่อไป"
+  },
+  "app.instance.server.offline.title": {
+    "message": "เซิร์ฟเวอร์ออฟไลน์"
+  },
+  "app.instance.server.status.unknown": {
+    "message": "ไม่ทราบสถานะ"
+  },
+  "app.instance.share.empty.description": {
+    "message": "คุณสามารถแชร์อินสแตนซ์นี้กับเพื่อน ๆ ได้!"
+  },
+  "app.instance.share.empty.heading": {
+    "message": "ยังไม่มีเพื่อนที่ได้รับคำเชิญ"
+  },
+  "app.instance.share.empty.invite-friends-button": {
+    "message": "เชิญเพื่อน"
+  },
+  "app.instance.share.invite-friends": {
+    "message": "เชิญเพื่อน"
+  },
+  "app.instance.share.invite-modal.heading": {
+    "message": "แชร์ {name}"
+  },
+  "app.instance.share.invite-modal.user-limit-reached": {
+    "message": "อินสแตนซ์นี้มีผู้ใช้ครบจำนวนสูงสุด {limit} คนแล้ว"
+  },
+  "app.instance.share.limit-reached.description": {
+    "message": "คุณแชร์อินสแตนซ์ครบจำนวนสูงสุด {limit} รายการแล้ว"
+  },
+  "app.instance.share.limit-reached.heading": {
+    "message": "ถึงขีดจำกัดอินสแตนซ์ที่แชร์แล้ว"
+  },
+  "app.instance.share.limit-reached.manage-button": {
+    "message": "จัดการอินสแตนซ์ที่แชร์"
+  },
+  "app.instance.share.locked.empty-description-prefix": {
+    "message": "คุณต้องเข้าสู่ระบบด้วย"
+  },
+  "app.instance.share.locked.empty-description-suffix": {
+    "message": "เพื่อเข้าถึงหน้านี้"
+  },
+  "app.instance.share.locked.linked-account-fallback": {
+    "message": "บัญชีที่เชื่อมโยง"
+  },
+  "app.instance.share.locked.signed-out-heading": {
+    "message": "ยังไม่ได้เข้าสู่ระบบ"
+  },
+  "app.instance.share.locked.wrong-account-heading": {
+    "message": "บัญชีไม่ถูกต้อง"
+  },
+  "app.instance.share.remove-user-modal.effect-access": {
+    "message": "พวกเขาจะไม่ได้รับการอัปเดตสำหรับอินสแตนซ์ที่แชร์นี้อีกต่อไป"
+  },
+  "app.instance.share.remove-user-modal.effect-installed-copy": {
+    "message": "สำเนาที่พวกเขาติดตั้งไว้แล้วจะยังคงอยู่บนอุปกรณ์ของพวกเขา"
+  },
+  "app.instance.share.remove-user-modal.effect-invite-again": {
+    "message": "คุณสามารถเชิญพวกเขาอีกครั้งได้ในภายหลัง"
+  },
+  "app.instance.share.remove-user-modal.effect-last-user": {
+    "message": "นี่คือผู้ใช้คนสุดท้าย การแชร์อินสแตนซ์นี้จะถูกปิด"
+  },
+  "app.instance.share.remove-user-modal.effects-label": {
+    "message": "จะเกิดอะไรขึ้น?"
+  },
+  "app.instance.share.remove-user-modal.header": {
+    "message": "เพิกถอนสิทธิ์การเข้าถึง"
+  },
+  "app.instance.share.remove-user-modal.remove-button": {
+    "message": "เพิกถอนสิทธิ์การเข้าถึง"
+  },
+  "app.instance.share.remove-user-modal.user-avatar-alt": {
+    "message": "รูปประจำตัวของ {username}"
+  },
+  "app.instance.share.remove-user-modal.warning-body": {
+    "message": "หากคุณเพิกถอนสิทธิ์การเข้าถึงอินสแตนซ์ที่แชร์นี้ของ {username} คุณจะต้องเชิญพวกเขาอีกครั้งก่อนที่พวกเขาจะได้รับการอัปเดต"
+  },
+  "app.instance.share.sign-in.button": {
+    "message": "เข้าสู่ระบบ"
+  },
   "app.instance.share.unable-to-connect.description": {
     "message": "ขณะนี้ไม่สามารถเข้าถึงบริการสำหรับชุดเซิร์ฟเวอร์ที่แชร์ได้ โปรดลองใหม่อีกครั้งภายหลัง"
+  },
+  "app.instance.share.unable-to-connect.heading": {
+    "message": "ไม่สามารถเชื่อมต่อได้"
+  },
+  "app.instance.share.unlink.body": {
+    "message": "คุณต้องยกเลิกการเชื่อมโยงม็อดแพ็กนี้เพื่อแชร์อินสแตนซ์ของคุณ"
+  },
+  "app.instance.share.unlink.header": {
+    "message": "การแชร์ต้องยกเลิกการเชื่อมโยง"
+  },
+  "app.instance.shared-instance-already-installed.body": {
+    "message": "อินสแตนซ์ที่แชร์นี้ติดตั้งไว้แล้วในชื่อ <bold>{instanceName}</bold> คุณแน่ใจหรือไม่ว่าต้องการติดตั้งสำเนาอีกชุด?"
+  },
+  "app.instance.shared-instance-already-installed.header": {
+    "message": "ติดตั้งอินสแตนซ์ที่แชร์แล้ว"
+  },
+  "app.instance.shared-instance-already-installed.install-anyway": {
+    "message": "ติดตั้งต่อไป"
+  },
+  "app.instance.shared-instance-already-installed.instance": {
+    "message": "อินสแตนซ์"
+  },
+  "app.instance.shared-instance-wrong-account.fallback-username": {
+    "message": "บัญชีที่เชื่อมโยง"
+  },
+  "app.instance.shared-instance-wrong-account.owner-admonition-body-v2": {
+    "message": "เพื่อจัดการอินสแตนซ์ที่แชร์นี้ คุณจะไม่สามารถส่งการอัปเดตให้ผู้ใช้ได้"
+  },
+  "app.instance.shared-instance-wrong-account.sign-in-as-label": {
+    "message": "เข้าสู่ระบบด้วย"
+  },
+  "app.instance.shared-instance-wrong-account.signed-out-header": {
+    "message": "คุณต้องเข้าสู่ระบบ Modrinth"
+  },
+  "app.instance.shared-instance-wrong-account.user-admonition-body-v2": {
+    "message": "เพื่อรับการอัปเดตสำหรับอินสแตนซ์ที่แชร์นี้"
+  },
+  "app.instance.shared-instance-wrong-account.warning-header": {
+    "message": "คุณกำลังใช้บัญชี Modrinth ที่ไม่ถูกต้อง"
+  },
+  "app.instance.shortcut.created": {
+    "message": "สร้างทางลัดแล้ว"
+  },
+  "app.instance.shortcut.creation-error": {
+    "message": "เกิดข้อผิดพลาดในการสร้างทางลัด"
+  },
+  "app.instance.tab.content": {
+    "message": "เนื้อหา"
+  },
+  "app.instance.tab.files": {
+    "message": "ไฟล์"
+  },
+  "app.instance.tab.logs": {
+    "message": "บันทึกการทำงาน"
+  },
+  "app.instance.tab.quickplay": {
+    "message": "เล่นด่วน"
+  },
+  "app.instance.tab.screenshots": {
+    "message": "ภาพหน้าจอ"
+  },
+  "app.instance.tab.share": {
+    "message": "แชร์"
   },
   "app.instance.worlds.add-server": {
     "message": "เพิ่มเซิร์ฟเวอร์"
   },
   "app.instance.worlds.browse-servers": {
     "message": "ค้นหาเซิร์ฟเวอร์"
+  },
+  "app.instance.worlds.delete-world-modal.delete-button": {
+    "message": "ลบโลก"
+  },
+  "app.instance.worlds.delete-world-modal.title": {
+    "message": "ลบโลก"
+  },
+  "app.instance.worlds.delete-world-modal.warning-body": {
+    "message": "โลกนี้จะถูกลบออกจากอินสแตนซ์นี้อย่างถาวร การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+  },
+  "app.instance.worlds.delete-world-modal.warning-header": {
+    "message": "กำลังลบ {name}"
   },
   "app.instance.worlds.filter-modded": {
     "message": "ม็อด"
@@ -677,8 +953,32 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "วานิลลา"
   },
+  "app.instance.worlds.no-servers-description": {
+    "message": "เพิ่มเซิร์ฟเวอร์ด้วยที่อยู่ หรือเรียกดูเซิร์ฟเวอร์เพื่อเริ่มต้น"
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "ยังไม่ได้เพิ่มเซิร์ฟเวอร์"
+  },
+  "app.instance.worlds.no-worlds-description": {
+    "message": "โลกเล่นคนเดียวที่คุณสร้างในอินสแตนซ์นี้จะแสดงที่นี่"
+  },
+  "app.instance.worlds.no-worlds-heading": {
+    "message": "ยังไม่มีโลก"
+  },
+  "app.instance.worlds.remove-server-modal.remove-button": {
+    "message": "นำเซิร์ฟเวอร์ออก"
+  },
+  "app.instance.worlds.remove-server-modal.remove-everywhere": {
+    "message": "นำออกจากทุกที่"
+  },
+  "app.instance.worlds.remove-server-modal.remove-here": {
+    "message": "นำออกจากที่นี่"
+  },
   "app.instance.worlds.remove-server-modal.synced-description": {
     "message": "คุณสามารถลบออกได้เฉพาะชุดเซิร์ฟเวอร์นี้เท่านั้น หรือจะลบออกจากทุกชุดเซิร์ฟเวอร์ที่ซิงก์ไว้ก็ได้ การลบแค่ในชุดเซิร์ฟเวอร์นี้จะเปิดใช้งานการตั้งค่าทับ และชุดเซิร์ฟเวอร์นี้จะไม่รับการเปลี่ยนแปลงจากเซิร์ฟเวอร์ที่ซิงค์แล้วอีกต่อไป"
+  },
+  "app.instance.worlds.remove-server-modal.synced-header": {
+    "message": "เซิร์ฟเวอร์นี้ซิงค์แล้ว"
   },
   "app.library.group.delete-description": {
     "message": "ชุดเซิร์ฟเวอร์ในกลุ่มนี้จะถูกแยกออกเป็นรายการเดี่ยวๆ"
@@ -704,6 +1004,42 @@
   "app.library.group.no-instances-found": {
     "message": "ไม่พบชุดเซิร์ฟเวอร์ใดๆ"
   },
+  "app.library.instance.repair": {
+    "message": "ซ่อมแซม"
+  },
+  "app.library.instance.select": {
+    "message": "เลือกอินสแตนซ์"
+  },
+  "app.library.instance.select-with-name": {
+    "message": "เลือก {name}"
+  },
+  "app.library.instance.shared-by": {
+    "message": "แชร์โดย {name}"
+  },
+  "app.library.instance.shared-by-owner": {
+    "message": "แชร์โดย <owner>{name}</owner>"
+  },
+  "app.library.instance.shared-by-you": {
+    "message": "แชร์โดยคุณ"
+  },
+  "app.library.instance.stop": {
+    "message": "หยุด"
+  },
+  "app.library.leave-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, other {คุณจะสูญเสียสิทธิ์เข้าถึงอินสแตนซ์ที่แชร์ และอินสแตนซ์ดังกล่าวจะถูกนำออกจากคลังของคุณ คุณจะต้องได้รับคำเชิญใหม่เพื่อเข้าร่วมอีกครั้ง}}"
+  },
+  "app.library.leave-shared-instance.modal.admonition-header": {
+    "message": "{count, plural, other {กำลังออกจากอินสแตนซ์ที่แชร์ # รายการ}}"
+  },
+  "app.library.leave-shared-instance.modal.header": {
+    "message": "{count, plural, other {ออกจากอินสแตนซ์ที่แชร์ # รายการ}}"
+  },
+  "app.library.search.instances-placeholder": {
+    "message": "ค้นหา {count, plural, other {อินสแตนซ์ # รายการ}}..."
+  },
+  "app.library.search.label": {
+    "message": "ค้นหาอินสแตนซ์"
+  },
   "app.library.search.no-results.title": {
     "message": "ไม่พบชุดเซิร์ฟเวอร์ที่ตรงกับคำค้นหาของคุณ"
   },
@@ -713,20 +1049,164 @@
   "app.library.selection.deleting": {
     "message": "กำลังลบชุดเซิร์ฟเวอร์ที่เลือกอยู่"
   },
+  "app.library.selection.removing-shared-instances": {
+    "message": "กำลังนำอินสแตนซ์ที่แชร์ซึ่งเลือกไว้ออก"
+  },
+  "app.library.sort.date-created": {
+    "message": "วันที่สร้าง"
+  },
+  "app.library.sort.date-modified": {
+    "message": "วันที่แก้ไข"
+  },
+  "app.library.sort.game-version": {
+    "message": "เวอร์ชันเกม"
+  },
+  "app.library.sort.hours-played": {
+    "message": "ชั่วโมงที่เล่น"
+  },
+  "app.library.sort.last-played": {
+    "message": "เล่นล่าสุด"
+  },
+  "app.library.sort.loader": {
+    "message": "ตัวโหลด"
+  },
+  "app.library.sort.name": {
+    "message": "ชื่อ"
+  },
+  "app.library.tabs.cloud": {
+    "message": "คลาวด์"
+  },
+  "app.library.tabs.label": {
+    "message": "ส่วนต่าง ๆ ของคลัง"
+  },
+  "app.library.title": {
+    "message": "คลัง"
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.admonition-body": {
+    "message": "{unpublishCount, plural, other {อินสแตนซ์ที่แชร์ # รายการซึ่งคุณเป็นเจ้าของจะถูกลบออกจากเซิร์ฟเวอร์ของ Modrinth และผู้ที่ใช้งานอินสแตนซ์เหล่านั้น}}จะไม่ได้รับการอัปเดตอีกต่อไป {leaveCount, plural, other {คุณจะสูญเสียสิทธิ์เข้าถึงอินสแตนซ์ที่แชร์อื่นอีก # รายการ และต้องได้รับคำเชิญใหม่เพื่อเข้าร่วมอีกครั้ง}} ทั้งหมดจะถูกนำออกจากคลังของคุณ"
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
+    "message": "กำลังยกเลิกการเผยแพร่และออกจากอินสแตนซ์ที่แชร์"
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.header": {
+    "message": "{count, plural, other {ยกเลิกการเผยแพร่และออกจากอินสแตนซ์ที่แชร์ # รายการ}}"
+  },
+  "app.library.unpublish-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, other {การดำเนินการนี้จะลบอินสแตนซ์ที่แชร์ออกจากเซิร์ฟเวอร์ของ Modrinth ผู้ที่ใช้งานอินสแตนซ์เหล่านี้ผ่านแอป Modrinth จะไม่ได้รับการอัปเดตอีกต่อไป และอินสแตนซ์ดังกล่าวจะถูกนำออกจากคลังของคุณ}}"
+  },
+  "app.library.unpublish-shared-instance.modal.admonition-header": {
+    "message": "{count, plural, other {กำลังยกเลิกการเผยแพร่อินสแตนซ์ที่แชร์ # รายการ}}"
+  },
+  "app.library.unpublish-shared-instance.modal.header": {
+    "message": "{count, plural, other {ยกเลิกการเผยแพร่อินสแตนซ์ที่แชร์ # รายการ}}"
+  },
+  "app.modal.install-to-play.additional-context": {
+    "message": "บริบทเพิ่มเติม"
+  },
+  "app.modal.install-to-play.additional-context-placeholder": {
+    "message": "แนบลิงก์และรูปภาพหากทำได้และเกี่ยวข้อง"
+  },
+  "app.modal.install-to-play.block-user": {
+    "message": "บล็อกผู้ใช้"
+  },
+  "app.modal.install-to-play.content-you-are-reporting": {
+    "message": "อินสแตนซ์ที่คุณกำลังรายงาน"
+  },
+  "app.modal.install-to-play.delete-instance": {
+    "message": "ลบอินสแตนซ์"
+  },
+  "app.modal.install-to-play.external-files-dont-install": {
+    "message": "ไม่ต้องติดตั้ง"
+  },
   "app.modal.install-to-play.header": {
     "message": "ติดตั้งเพื่อเล่น"
+  },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "ติดตั้งและตรวจสอบรายการถัดไป"
+  },
+  "app.modal.install-to-play.install-anyway": {
+    "message": "ติดตั้งต่อไป"
   },
   "app.modal.install-to-play.install-button": {
     "message": "ติดตั้ง"
   },
+  "app.modal.install-to-play.invite-warning": {
+    "message": "คำเชิญนี้สร้างโดยผู้ใช้ Modrinth คนอื่น ไม่ใช่ Modrinth โปรดยอมรับคำเชิญจากบุคคลที่คุณไว้วางใจเท่านั้น"
+  },
+  "app.modal.install-to-play.invite-warning-with-creator": {
+    "message": "คำเชิญนี้สร้างโดย <creator>{username}</creator> ไม่ใช่ Modrinth โปรดยอมรับคำเชิญจากบุคคลที่คุณไว้วางใจเท่านั้น"
+  },
+  "app.modal.install-to-play.managed-content.modpack-header": {
+    "message": "เนื้อหาม็อดแพ็ก"
+  },
   "app.modal.install-to-play.mod-count": {
     "message": "{count, plural, other {# ม็อด}}"
+  },
+  "app.modal.install-to-play.owner-install-note": {
+    "message": "การดำเนินการนี้จะดาวน์โหลดเวอร์ชันล่าสุดที่คุณส่งขึ้นไป การเปลี่ยนแปลงในการติดตั้งอื่นที่คุณยังไม่ได้ส่งขึ้นไปจะไม่รวมอยู่ด้วย"
+  },
+  "app.modal.install-to-play.queue-header": {
+    "message": "ติดตั้งเพื่อเล่น ({current} จาก {total})"
   },
   "app.modal.install-to-play.report-description": {
     "message": "ใช้แบบฟอร์มนี้เพื่อรายงานชุดเซิร์ฟเวอร์ที่อาจละเมิด <rules-link>กฎ</rules-link> หรือ <terms-link>ข้อกำหนดการใช้งาน</terms-link> ของเรา"
   },
+  "app.modal.install-to-play.report-image-invalid-type": {
+    "message": "ไฟล์ไม่ใช่ประเภทรูปภาพที่รองรับ"
+  },
+  "app.modal.install-to-play.report-image-too-large": {
+    "message": "ไฟล์มีขนาดเกินขีดจำกัด 1 MiB"
+  },
+  "app.modal.install-to-play.report-legal-claims": {
+    "message": "สำหรับการแจ้ง DMCA หรือข้อเรียกร้องทางกฎหมายอื่น โปรดดู <copyright-link>นโยบายลิขสิทธิ์</copyright-link> ของเรา"
+  },
+  "app.modal.install-to-play.report-reason": {
+    "message": "อินสแตนซ์นี้ละเมิดกฎข้อใด?"
+  },
+  "app.modal.install-to-play.report-shared-instance-header": {
+    "message": "รายงานอินสแตนซ์ที่แชร์"
+  },
+  "app.modal.install-to-play.report-submitted": {
+    "message": "ส่งรายงานแล้ว"
+  },
+  "app.modal.install-to-play.report-support-and-bugs": {
+    "message": "สำหรับคำขอความช่วยเหลือ โปรดติดต่อ <support-link>ทีมสนับสนุน</support-link> ของเรา หากต้องการรายงานบั๊ก ให้เปิด <github-link>issue บน GitHub</github-link>"
+  },
+  "app.modal.install-to-play.reviewed-files": {
+    "message": "ไฟล์ที่ไม่ได้เผยแพร่บน Modrinth จะไม่ได้รับการตรวจสอบ"
+  },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "แยกในแซนด์บ็อกซ์และติดตั้ง"
+  },
   "app.modal.install-to-play.shared-instance": {
     "message": "โปรไฟล์เกมที่มีร่วมกัน"
+  },
+  "app.modal.install-to-play.shared-instance-content": {
+    "message": "เนื้อหาของอินสแตนซ์ที่แชร์"
+  },
+  "app.modal.install-to-play.shared-instance-unknown-files-description": {
+    "message": "อินสแตนซ์ที่แชร์นี้มีไฟล์ที่ไม่ได้เผยแพร่บน Modrinth เราขอแนะนำอย่างยิ่งให้ติดตั้งไฟล์จากแหล่งที่คุณไว้วางใจเท่านั้น"
+  },
+  "app.modal.install-to-play.skip-button": {
+    "message": "ข้าม"
+  },
+  "app.modal.install-to-play.unavailable-description": {
+    "message": "เวอร์ชันม็อดแพ็กที่เซิร์ฟเวอร์นี้ใช้ไม่สามารถดาวน์โหลดได้ในขณะนี้ อาจถูกยกเลิกการเผยแพร่หรืออยู่ระหว่างการตรวจสอบ โปรดลองอีกครั้งภายหลังหรือติดต่อเจ้าของเซิร์ฟเวอร์"
+  },
+  "app.modal.install-to-play.unavailable-header": {
+    "message": "ม็อดแพ็กของเซิร์ฟเวอร์นี้ไม่พร้อมใช้งาน"
+  },
+  "app.modal.install-to-play.unknown-files-description": {
+    "message": "ม็อดแพ็กของเซิร์ฟเวอร์นี้มีไฟล์ที่ไม่ได้เผยแพร่บน Modrinth เราขอแนะนำอย่างยิ่งให้ติดตั้งไฟล์จากแหล่งที่คุณไว้วางใจเท่านั้น"
+  },
+  "app.modal.install-to-play.unknown-files-warning": {
+    "message": "คำเตือนเกี่ยวกับไฟล์ที่ไม่รู้จัก"
+  },
+  "app.modal.install-to-play.unrecognized-files": {
+    "message": "ไฟล์ที่ไม่รู้จัก"
+  },
+  "app.modal.install-to-play.user-blocked": {
+    "message": "บล็อกผู้ใช้แล้ว"
   },
   "app.modal.install-to-play.view-contents": {
     "message": "ดูเนื้อหา"
@@ -734,11 +1214,131 @@
   "app.modal.update-to-play.header": {
     "message": "อัปเดตเพื่อเล่น"
   },
+  "app.modal.update-to-play.owner-admonition-header": {
+    "message": "ส่งขึ้นไปจากการติดตั้งอื่น"
+  },
+  "app.modal.update-to-play.owner-description": {
+    "message": "การเปลี่ยนแปลงเหล่านี้ถูกส่งขึ้นไปจากการติดตั้ง Modrinth App อีกแห่ง การเปลี่ยนแปลงเนื้อหาที่แชร์ในการติดตั้งนี้ซึ่งยังไม่ได้ส่งขึ้นไปจะถูกแทนที่"
+  },
+  "app.modal.update-to-play.owner-header": {
+    "message": "มีการอัปเดต"
+  },
+  "app.modal.update-to-play.removed": {
+    "message": "ลบแล้ว"
+  },
+  "app.modal.update-to-play.server-modpack-unknown-files-description": {
+    "message": "การอัปเดตม็อดแพ็กของเซิร์ฟเวอร์นี้มีไฟล์ที่ไม่ได้เผยแพร่บน Modrinth เราขอแนะนำอย่างยิ่งให้ติดตั้งไฟล์จากแหล่งที่คุณไว้วางใจเท่านั้น"
+  },
+  "app.modal.update-to-play.shared-instance-added-label": {
+    "message": "เพิ่มแล้ว"
+  },
+  "app.modal.update-to-play.shared-instance-removed-label": {
+    "message": "ลบแล้ว"
+  },
+  "app.modal.update-to-play.shared-instance-unknown-files-description": {
+    "message": "การอัปเดตอินสแตนซ์ที่แชร์นี้มีไฟล์ที่ไม่ได้เผยแพร่บน Modrinth เราขอแนะนำอย่างยิ่งให้ติดตั้งไฟล์จากแหล่งที่คุณไว้วางใจเท่านั้น"
+  },
+  "app.modal.update-to-play.update-required": {
+    "message": "ต้องอัปเดต"
+  },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "ต้องอัปเดตเพื่อเล่น <name>{name}</name> โปรดอัปเดตเป็นเวอร์ชันล่าสุดเพื่อเปิดเกม"
+  },
+  "app.nav.add-account": {
+    "message": "เพิ่มบัญชี"
+  },
+  "app.nav.create-new-instance": {
+    "message": "สร้างอินสแตนซ์ใหม่"
+  },
+  "app.nav.home": {
+    "message": "หน้าแรก"
+  },
+  "app.nav.loading-profile": {
+    "message": "กำลังโหลดโปรไฟล์..."
+  },
+  "app.nav.modrinth-account": {
+    "message": "บัญชี Modrinth"
+  },
+  "app.nav.modrinth-hosting": {
+    "message": "โฮสติ้ง Modrinth"
+  },
+  "app.nav.remove-account": {
+    "message": "นำบัญชีออก"
+  },
+  "app.nav.screenshots": {
+    "message": "ภาพหน้าจอ"
+  },
+  "app.nav.sign-in-to-modrinth-account": {
+    "message": "ลงชื่อเข้าใช้ Modrinth"
+  },
+  "app.nav.upgrade-to-modrinth-plus": {
+    "message": "อัปเกรดเป็น Modrinth+"
+  },
+  "app.nav.view-profile": {
+    "message": "ดูโปรไฟล์"
+  },
+  "app.navigation.go-back": {
+    "message": "ย้อนกลับ"
+  },
+  "app.navigation.go-forward": {
+    "message": "ไปข้างหน้า"
+  },
+  "app.navigation.home": {
+    "message": "หน้าแรก"
+  },
+  "app.navigation.next-image": {
+    "message": "ภาพถัดไป"
+  },
+  "app.news.title": {
+    "message": "ข่าวสาร"
+  },
+  "app.news.view-all": {
+    "message": "ดูข่าวสารทั้งหมด"
+  },
+  "app.notification.warning": {
+    "message": "คำเตือน"
+  },
+  "app.project.actions.label": {
+    "message": "การดำเนินการของโปรเจกต์"
+  },
+  "app.project.coming-soon": {
+    "message": "เร็ว ๆ นี้"
+  },
   "app.project.install-button.already-installed": {
     "message": "โปรเจคนี้ถูกติดตั้งแล้ว"
   },
+  "app.project.install-button.switch-version": {
+    "message": "เปลี่ยนเวอร์ชัน"
+  },
   "app.project.install-context.back-to-browse": {
     "message": "กลับไปที่หน้าค้นหา"
+  },
+  "app.project.install-context.back-to-instance": {
+    "message": "กลับไปยังอินสแตนซ์"
+  },
+  "app.project.load-error": {
+    "message": "ไม่สามารถโหลดข้อมูลโปรเจกต์ได้"
+  },
+  "app.project.more-options": {
+    "message": "ตัวเลือกเพิ่มเติม"
+  },
+  "app.project.tab.description": {
+    "message": "คำอธิบาย"
+  },
+  "app.project.tab.gallery": {
+    "message": "แกลเลอรี"
+  },
+  "app.project.tab.versions": {
+    "message": "เวอร์ชัน"
+  },
+  "app.project.version.all-versions": {
+    "message": "ทุกเวอร์ชัน"
+  },
+  "app.project.version.download-in-browser": {
+    "message": "ดาวน์โหลดในเบราว์เซอร์"
+  },
+  "app.project.version.installing": {
+    "message": "กำลังติดตั้ง"
   },
   "app.quick-instance-switcher.drag-show-tooltip": {
     "message": "ลากเพื่อแสดงโลกม็อดแพ็คที่เล่นล่าสุด"
@@ -755,14 +1355,614 @@
   "app.settings.downloading": {
     "message": "ดาวน์โหลดเวอร์ชัน {version}"
   },
+  "app.settings.game-options.choice.crosshair": {
+    "message": "เป้าเล็ง"
+  },
+  "app.settings.game-options.choice.custom": {
+    "message": "กำหนดเอง"
+  },
+  "app.settings.game-options.choice.decreased": {
+    "message": "ลดลง"
+  },
+  "app.settings.game-options.choice.default": {
+    "message": "ค่าเริ่มต้น"
+  },
+  "app.settings.game-options.choice.fabulous": {
+    "message": "ยอดเยี่ยม"
+  },
+  "app.settings.game-options.choice.fancy": {
+    "message": "สวยงาม"
+  },
+  "app.settings.game-options.choice.far": {
+    "message": "ไกล"
+  },
+  "app.settings.game-options.choice.fast": {
+    "message": "เร็ว"
+  },
+  "app.settings.game-options.choice.frequent": {
+    "message": "บ่อย"
+  },
+  "app.settings.game-options.choice.hidden": {
+    "message": "ซ่อน"
+  },
+  "app.settings.game-options.choice.hotbar": {
+    "message": "แถบลัด"
+  },
+  "app.settings.game-options.choice.left": {
+    "message": "ซ้าย"
+  },
+  "app.settings.game-options.choice.limited": {
+    "message": "จำกัด"
+  },
+  "app.settings.game-options.choice.max-fps": {
+    "message": "FPS สูงสุด"
+  },
+  "app.settings.game-options.choice.maximum": {
+    "message": "สูงสุด"
+  },
+  "app.settings.game-options.choice.minimal": {
+    "message": "น้อยที่สุด"
+  },
+  "app.settings.game-options.choice.minimum": {
+    "message": "ต่ำสุด"
+  },
+  "app.settings.game-options.choice.nearby": {
+    "message": "ใกล้เคียง"
+  },
+  "app.settings.game-options.choice.never": {
+    "message": "ไม่เลย"
+  },
+  "app.settings.game-options.choice.none": {
+    "message": "ไม่มี"
+  },
+  "app.settings.game-options.choice.normal": {
+    "message": "ปกติ"
+  },
+  "app.settings.game-options.choice.off": {
+    "message": "ปิด"
+  },
+  "app.settings.game-options.choice.on": {
+    "message": "เปิด"
+  },
+  "app.settings.game-options.choice.opengl": {
+    "message": "OpenGL"
+  },
+  "app.settings.game-options.choice.pause": {
+    "message": "เมนูหยุดชั่วคราว"
+  },
+  "app.settings.game-options.choice.pause-and-toast": {
+    "message": "เมนูหยุดชั่วคราวและการแจ้งเตือน"
+  },
+  "app.settings.game-options.choice.power-saver": {
+    "message": "ประหยัดพลังงาน"
+  },
+  "app.settings.game-options.choice.right": {
+    "message": "ขวา"
+  },
+  "app.settings.game-options.choice.short": {
+    "message": "สั้น"
+  },
+  "app.settings.game-options.choice.shown": {
+    "message": "แสดง"
+  },
+  "app.settings.game-options.choice.system": {
+    "message": "ระบบ"
+  },
+  "app.settings.game-options.choice.tiny": {
+    "message": "เล็กมาก"
+  },
+  "app.settings.game-options.choice.vulkan": {
+    "message": "Vulkan"
+  },
+  "app.settings.game-options.choice.when-minimized": {
+    "message": "เมื่อย่อหน้าต่าง"
+  },
+  "app.settings.game-options.choice.while-afk": {
+    "message": "ขณะ AFK"
+  },
   "app.settings.game-options.compatibility.none": {
     "message": "ชุดเซิร์ฟเวอร์บางรายการของคุณไม่สามารถใช้การตั้งค่านี้ได้"
+  },
+  "app.settings.game-options.compatibility.reason.launcher-controlled": {
+    "message": "การตั้งค่านี้จัดการโดยการตั้งค่าการเปิดเกมของ Modrinth"
+  },
+  "app.settings.game-options.custom-value.placeholder": {
+    "message": "ป้อนค่า"
+  },
+  "app.settings.game-options.keybind.assigned-status": {
+    "message": "กำหนด {setting} ให้ใช้ {binding} แล้ว"
+  },
+  "app.settings.game-options.keybind.cancelled-status": {
+    "message": "ยกเลิกการเปลี่ยนปุ่มลัดแล้ว"
+  },
+  "app.settings.game-options.keybind.change": {
+    "message": "{setting}, {binding} เลือกเพื่อเปลี่ยนปุ่มที่กำหนด"
+  },
+  "app.settings.game-options.keybind.choose": {
+    "message": "เลือกปุ่ม"
+  },
+  "app.settings.game-options.keybind.conflict-description": {
+    "message": "ปุ่มนี้ถูกใช้โดย {settings} อยู่แล้ว"
+  },
+  "app.settings.game-options.keybind.key.arrow-down": {
+    "message": "ลูกศรลง"
+  },
+  "app.settings.game-options.keybind.key.arrow-left": {
+    "message": "ลูกศรซ้าย"
+  },
+  "app.settings.game-options.keybind.key.arrow-right": {
+    "message": "ลูกศรขวา"
+  },
+  "app.settings.game-options.keybind.key.arrow-up": {
+    "message": "ลูกศรขึ้น"
+  },
+  "app.settings.game-options.keybind.key.backspace": {
+    "message": "Backspace"
+  },
+  "app.settings.game-options.keybind.key.caps-lock": {
+    "message": "Caps Lock"
+  },
+  "app.settings.game-options.keybind.key.delete": {
+    "message": "Delete"
+  },
+  "app.settings.game-options.keybind.key.end": {
+    "message": "End"
+  },
+  "app.settings.game-options.keybind.key.enter": {
+    "message": "Enter"
+  },
+  "app.settings.game-options.keybind.key.escape": {
+    "message": "Escape"
+  },
+  "app.settings.game-options.keybind.key.home": {
+    "message": "Home"
+  },
+  "app.settings.game-options.keybind.key.insert": {
+    "message": "Insert"
+  },
+  "app.settings.game-options.keybind.key.keypad-key": {
+    "message": "แป้นตัวเลข {key}"
+  },
+  "app.settings.game-options.keybind.key.left-alt": {
+    "message": "Alt ซ้าย"
+  },
+  "app.settings.game-options.keybind.key.left-command": {
+    "message": "Command ซ้าย"
+  },
+  "app.settings.game-options.keybind.key.left-control": {
+    "message": "Ctrl ซ้าย"
+  },
+  "app.settings.game-options.keybind.key.left-shift": {
+    "message": "Shift ซ้าย"
+  },
+  "app.settings.game-options.keybind.key.left-super": {
+    "message": "Super ซ้าย"
+  },
+  "app.settings.game-options.keybind.key.menu": {
+    "message": "เมนู"
+  },
+  "app.settings.game-options.keybind.key.num-lock": {
+    "message": "Num Lock"
+  },
+  "app.settings.game-options.keybind.key.page-down": {
+    "message": "Page Down"
+  },
+  "app.settings.game-options.keybind.key.page-up": {
+    "message": "Page Up"
+  },
+  "app.settings.game-options.keybind.key.pause": {
+    "message": "Pause"
+  },
+  "app.settings.game-options.keybind.key.print-screen": {
+    "message": "Print Screen"
+  },
+  "app.settings.game-options.keybind.key.right-alt": {
+    "message": "Alt ขวา"
+  },
+  "app.settings.game-options.keybind.key.right-command": {
+    "message": "Command ขวา"
+  },
+  "app.settings.game-options.keybind.key.right-control": {
+    "message": "Ctrl ขวา"
+  },
+  "app.settings.game-options.keybind.key.right-shift": {
+    "message": "Shift ขวา"
+  },
+  "app.settings.game-options.keybind.key.right-super": {
+    "message": "Super ขวา"
+  },
+  "app.settings.game-options.keybind.key.scroll-lock": {
+    "message": "Scroll Lock"
+  },
+  "app.settings.game-options.keybind.key.space": {
+    "message": "เว้นวรรค"
+  },
+  "app.settings.game-options.keybind.key.tab": {
+    "message": "Tab"
+  },
+  "app.settings.game-options.keybind.key.unbound": {
+    "message": "ไม่ได้กำหนดปุ่ม"
+  },
+  "app.settings.game-options.keybind.key.unknown": {
+    "message": "ปุ่มที่ไม่รู้จัก"
+  },
+  "app.settings.game-options.keybind.listen": {
+    "message": "กดปุ่ม..."
+  },
+  "app.settings.game-options.keybind.listening-status": {
+    "message": "กำลังรอการกดแป้นหรือปุ่มเมาส์ กด Escape เพื่อล้างการกำหนดปุ่มนี้"
   },
   "app.settings.game-options.keybind.mixed": {
     "message": "แตกต่างกันไปในแต่ละโลกม็อดแพ็ค"
   },
+  "app.settings.game-options.keybind.modifier.alt": {
+    "message": "Alt"
+  },
+  "app.settings.game-options.keybind.modifier.command": {
+    "message": "Command"
+  },
+  "app.settings.game-options.keybind.modifier.control": {
+    "message": "Ctrl"
+  },
+  "app.settings.game-options.keybind.modifier.shift": {
+    "message": "Shift"
+  },
+  "app.settings.game-options.keybind.modifier.super": {
+    "message": "Super"
+  },
+  "app.settings.game-options.keybind.mouse.button": {
+    "message": "ปุ่มเมาส์ {button}"
+  },
+  "app.settings.game-options.keybind.mouse.left": {
+    "message": "ปุ่มเมาส์ซ้าย"
+  },
+  "app.settings.game-options.keybind.mouse.middle": {
+    "message": "ปุ่มเมาส์กลาง"
+  },
+  "app.settings.game-options.keybind.mouse.right": {
+    "message": "ปุ่มเมาส์ขวา"
+  },
+  "app.settings.game-options.keybind.recording-label": {
+    "message": "{setting}: กำลังรอการกดแป้นหรือปุ่มเมาส์ กด Escape เพื่อล้างการกำหนดปุ่มนี้"
+  },
+  "app.settings.game-options.keybind.scancode": {
+    "message": "รหัสสแกน {code}"
+  },
+  "app.settings.game-options.keybind.unsupported-status": {
+    "message": "Minecraft ไม่สามารถใช้อินพุตนั้นได้ กดปุ่มอื่น"
+  },
+  "app.settings.game-options.setting.advanced-opengl.label": {
+    "message": "OpenGL ขั้นสูง"
+  },
+  "app.settings.game-options.setting.allow-cursor-changes.label": {
+    "message": "อนุญาตให้เปลี่ยนเคอร์เซอร์"
+  },
+  "app.settings.game-options.setting.allow-server-listing.description": {
+    "message": "อนุญาตให้ชื่อผู้เล่นปรากฏในรายการเซิร์ฟเวอร์"
+  },
+  "app.settings.game-options.setting.allow-server-listing.label": {
+    "message": "รายการเซิร์ฟเวอร์"
+  },
+  "app.settings.game-options.setting.alternate-blocks.label": {
+    "message": "บล็อกสลับรูปแบบ"
+  },
+  "app.settings.game-options.setting.ambient-occlusion.label": {
+    "message": "แสงนุ่มนวล"
+  },
+  "app.settings.game-options.setting.ambient-volume.label": {
+    "message": "บรรยากาศ/สิ่งแวดล้อม"
+  },
+  "app.settings.game-options.setting.anaglyph-3d.label": {
+    "message": "ภาพ 3 มิติแบบแอนากลิฟ"
+  },
+  "app.settings.game-options.setting.anisotropic-filtering.label": {
+    "message": "การกรองแบบแอนไอโซทรอปิก"
+  },
+  "app.settings.game-options.setting.anisotropy.label": {
+    "message": "แอนไอโซทรอปี"
+  },
+  "app.settings.game-options.setting.key-debug-reload-resource-packs.label": {
+    "message": "โหลดชุดทรัพยากรใหม่"
+  },
+  "app.settings.game-options.setting.key-debug-spectate.label": {
+    "message": "ชมเอนทิตี"
+  },
+  "app.settings.game-options.setting.key-debug-switch-game-mode.label": {
+    "message": "สลับโหมดเกม"
+  },
+  "app.settings.game-options.setting.key-drop.label": {
+    "message": "ทิ้งไอเท็ม"
+  },
+  "app.settings.game-options.setting.key-forward.label": {
+    "message": "เดินไปข้างหน้า"
+  },
+  "app.settings.game-options.setting.key-friends.label": {
+    "message": "เพื่อน"
+  },
+  "app.settings.game-options.setting.key-fullscreen.label": {
+    "message": "สลับโหมดเต็มหน้าจอ"
+  },
+  "app.settings.game-options.setting.key-hotbar-1.label": {
+    "message": "ช่องแถบลัด 1"
+  },
+  "app.settings.game-options.setting.key-hotbar-2.label": {
+    "message": "ช่องแถบลัด 2"
+  },
+  "app.settings.game-options.setting.key-hotbar-3.label": {
+    "message": "ช่องแถบลัด 3"
+  },
+  "app.settings.game-options.setting.key-hotbar-4.label": {
+    "message": "ช่องแถบลัด 4"
+  },
+  "app.settings.game-options.setting.key-hotbar-5.label": {
+    "message": "ช่องแถบลัด 5"
+  },
+  "app.settings.game-options.setting.key-hotbar-6.label": {
+    "message": "ช่องแถบลัด 6"
+  },
+  "app.settings.game-options.setting.key-hotbar-7.label": {
+    "message": "ช่องแถบลัด 7"
+  },
+  "app.settings.game-options.setting.key-hotbar-8.label": {
+    "message": "ช่องแถบลัด 8"
+  },
+  "app.settings.game-options.setting.key-hotbar-9.label": {
+    "message": "ช่องแถบลัด 9"
+  },
+  "app.settings.game-options.setting.key-inventory.label": {
+    "message": "ช่องเก็บของ"
+  },
+  "app.settings.game-options.setting.key-jump.label": {
+    "message": "กระโดด"
+  },
+  "app.settings.game-options.setting.key-left.label": {
+    "message": "เคลื่อนที่ไปทางซ้าย"
+  },
+  "app.settings.game-options.setting.key-load-toolbar.label": {
+    "message": "โหลดแถบเครื่องมือ"
+  },
+  "app.settings.game-options.setting.key-perspective.label": {
+    "message": "เปลี่ยนมุมมอง"
+  },
+  "app.settings.game-options.setting.key-pick-item.label": {
+    "message": "เลือกบล็อก"
+  },
+  "app.settings.game-options.setting.key-player-list.label": {
+    "message": "รายชื่อผู้เล่น"
+  },
+  "app.settings.game-options.setting.key-quick-actions.label": {
+    "message": "การดำเนินการด่วน"
+  },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "ทำสูตรคราฟต์/แลกเปลี่ยนซ้ำ"
+  },
+  "app.settings.game-options.setting.key-right.label": {
+    "message": "เคลื่อนที่ไปทางขวา"
+  },
+  "app.settings.game-options.setting.key-save-toolbar.label": {
+    "message": "บันทึกแถบเครื่องมือ"
+  },
+  "app.settings.game-options.setting.key-screenshot.label": {
+    "message": "ถ่ายภาพหน้าจอ"
+  },
+  "app.settings.game-options.setting.key-smooth-camera.label": {
+    "message": "สลับกล้องแบบภาพยนตร์"
+  },
+  "app.settings.game-options.setting.key-sneak.label": {
+    "message": "ย่อง"
+  },
+  "app.settings.game-options.setting.key-social-interactions.label": {
+    "message": "การโต้ตอบทางสังคม"
+  },
+  "app.settings.game-options.setting.key-spectator-hotbar.label": {
+    "message": "แถบลัดผู้ชม"
+  },
+  "app.settings.game-options.setting.key-spectator-outlines.label": {
+    "message": "เน้นผู้ชม"
+  },
+  "app.settings.game-options.setting.key-sprint.label": {
+    "message": "วิ่ง"
+  },
+  "app.settings.game-options.setting.key-swap-offhand.label": {
+    "message": "สลับไอเท็มในมือรอง"
+  },
+  "app.settings.game-options.setting.key-toggle-gui.label": {
+    "message": "สลับการแสดง HUD"
+  },
   "app.settings.game-options.setting.key-toggle-spectator-shader.label": {
     "message": "สลับ spectator shader"
+  },
+  "app.settings.game-options.setting.key-use.label": {
+    "message": "ใช้ไอเท็ม"
+  },
+  "app.settings.game-options.setting.language.label": {
+    "message": "ภาษา"
+  },
+  "app.settings.game-options.setting.left-pants-leg.label": {
+    "message": "ขากางเกงซ้าย"
+  },
+  "app.settings.game-options.setting.left-sleeve.label": {
+    "message": "แขนเสื้อซ้าย"
+  },
+  "app.settings.game-options.setting.legacy-framerate-limit.label": {
+    "message": "จำกัดอัตราเฟรม"
+  },
+  "app.settings.game-options.setting.legacy-view-distance.label": {
+    "message": "ระยะการมองเห็น"
+  },
+  "app.settings.game-options.setting.mac-fullscreen-menu.label": {
+    "message": "แสดงเมนู macOS ในโหมดเต็มหน้าจอ"
+  },
+  "app.settings.game-options.setting.main-hand.description": {
+    "message": "เลือกว่ามือหลักเป็นมือซ้ายหรือมือขวา"
+  },
+  "app.settings.game-options.setting.main-hand.label": {
+    "message": "มือหลัก"
+  },
+  "app.settings.game-options.setting.master-volume.label": {
+    "message": "ระดับเสียงหลัก"
+  },
+  "app.settings.game-options.setting.max-framerate.label": {
+    "message": "อัตราเฟรมสูงสุด"
+  },
+  "app.settings.game-options.setting.menu-background-blur.label": {
+    "message": "ความเบลอของพื้นหลังเมนู"
+  },
+  "app.settings.game-options.setting.mipmap-levels.description": {
+    "message": "ปรับพื้นผิวที่อยู่ไกลให้เรียบเนียน"
+  },
+  "app.settings.game-options.setting.mipmap-levels.label": {
+    "message": "ระดับมิปแมป"
+  },
+  "app.settings.game-options.setting.mouse-wheel-sensitivity.label": {
+    "message": "ความไวของล้อเมาส์"
+  },
+  "app.settings.game-options.setting.music-frequency.label": {
+    "message": "ความถี่ของเพลง"
+  },
+  "app.settings.game-options.setting.music-toast.description": {
+    "message": "เลือกว่าจะแสดงชื่อเพลงในเมนูหยุดชั่วคราวและในการแจ้งเตือนป๊อปอัปหรือไม่"
+  },
+  "app.settings.game-options.setting.music-toast.label": {
+    "message": "การแจ้งเตือนเพลง"
+  },
+  "app.settings.game-options.setting.music-volume.label": {
+    "message": "เพลง"
+  },
+  "app.settings.game-options.setting.narrator-hotkey.label": {
+    "message": "ปุ่มลัดตัวอ่านออกเสียง"
+  },
+  "app.settings.game-options.setting.narrator.description": {
+    "message": "เลือกสิ่งที่ตัวอ่านออกเสียงจะอ่าน"
+  },
+  "app.settings.game-options.setting.narrator.label": {
+    "message": "ตัวอ่านออกเสียง"
+  },
+  "app.settings.game-options.setting.neutral-volume.label": {
+    "message": "สิ่งมีชีวิตเป็นมิตร"
+  },
+  "app.settings.game-options.setting.notification-time.description": {
+    "message": "ระยะเวลาที่การแจ้งเตือนป๊อปอัปแสดงอยู่"
+  },
+  "app.settings.game-options.setting.notification-time.label": {
+    "message": "ระยะเวลาการแจ้งเตือน"
+  },
+  "app.settings.game-options.setting.operator-items-tab.label": {
+    "message": "แท็บไอเท็มผู้ดูแล"
+  },
+  "app.settings.game-options.setting.panorama-speed.label": {
+    "message": "ความเร็วภาพพาโนรามา"
+  },
+  "app.settings.game-options.setting.particles.label": {
+    "message": "อนุภาค"
+  },
+  "app.settings.game-options.setting.players-volume.label": {
+    "message": "ผู้เล่น"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "ใช้ DXGI Present เป็นหลัก"
+  },
+  "app.settings.game-options.setting.prioritize-chunk-updates.label": {
+    "message": "จัดลำดับความสำคัญการอัปเดตชังก์"
+  },
+  "app.settings.game-options.setting.quit-shortcuts.label": {
+    "message": "ปุ่มลัดออกจากเกม"
+  },
+  "app.settings.game-options.setting.raw-mouse-input.label": {
+    "message": "รับข้อมูลเมาส์โดยตรง"
+  },
+  "app.settings.game-options.setting.realms-notifications.label": {
+    "message": "การแจ้งเตือน Realms"
+  },
+  "app.settings.game-options.setting.record-volume.label": {
+    "message": "ตู้เพลง/บล็อกโน้ต"
+  },
+  "app.settings.game-options.setting.reduced-debug-info.label": {
+    "message": "ลดข้อมูลการดีบัก"
+  },
+  "app.settings.game-options.setting.render-distance.label": {
+    "message": "ระยะการเรนเดอร์"
+  },
+  "app.settings.game-options.setting.right-pants-leg.label": {
+    "message": "ขากางเกงขวา"
+  },
+  "app.settings.game-options.setting.right-sleeve.label": {
+    "message": "แขนเสื้อขวา"
+  },
+  "app.settings.game-options.setting.rotate-with-minecart.label": {
+    "message": "หมุนตามรถราง"
+  },
+  "app.settings.game-options.setting.save-chat-drafts.label": {
+    "message": "บันทึกข้อความแชทฉบับร่าง"
+  },
+  "app.settings.game-options.setting.screen-effects.label": {
+    "message": "เอฟเฟกต์หน้าจอ"
+  },
+  "app.settings.game-options.setting.secure-chat-only.label": {
+    "message": "แสดงเฉพาะแชทที่ปลอดภัย"
+  },
+  "app.settings.game-options.setting.sensitivity.label": {
+    "message": "ความไวเมาส์"
+  },
+  "app.settings.game-options.setting.server-textures.label": {
+    "message": "พื้นผิวจากเซิร์ฟเวอร์"
+  },
+  "app.settings.game-options.setting.share-presence.label": {
+    "message": "แชร์สถานะ"
+  },
+  "app.settings.game-options.setting.simulation-distance.description": {
+    "message": "ระยะที่เอนทิตีอัปเดต และบล็อกกับของเหลวทำงานตามทิก"
+  },
+  "app.settings.game-options.setting.simulation-distance.label": {
+    "message": "ระยะการจำลอง"
+  },
+  "app.settings.game-options.setting.snooper.label": {
+    "message": "การเก็บข้อมูลการใช้งาน"
+  },
+  "app.settings.game-options.setting.sprint-window.label": {
+    "message": "ช่วงเวลากดสองครั้งเพื่อวิ่ง"
+  },
+  "app.settings.game-options.setting.subtitles.description": {
+    "message": "แสดงคำบรรยายสำหรับเสียงที่เล่นในเกม"
+  },
+  "app.settings.game-options.setting.subtitles.label": {
+    "message": "คำบรรยาย"
+  },
+  "app.settings.game-options.setting.text-background-opacity.label": {
+    "message": "ความทึบของพื้นหลังข้อความ"
+  },
+  "app.settings.game-options.setting.texture-filtering.label": {
+    "message": "การกรองพื้นผิว"
+  },
+  "app.settings.game-options.setting.toggle-attack.label": {
+    "message": "สลับการโจมตี"
+  },
+  "app.settings.game-options.setting.toggle-crouch.description": {
+    "message": "กดครั้งเดียวเพื่อหมอบค้าง"
+  },
+  "app.settings.game-options.setting.toggle-crouch.label": {
+    "message": "สลับการหมอบ"
+  },
+  "app.settings.game-options.setting.toggle-sprint.description": {
+    "message": "กดครั้งเดียวเพื่อวิ่งต่อเนื่อง"
+  },
+  "app.settings.game-options.setting.toggle-sprint.label": {
+    "message": "สลับการวิ่ง"
+  },
+  "app.settings.game-options.setting.toggle-use.label": {
+    "message": "สลับการใช้"
+  },
+  "app.settings.game-options.setting.touchscreen.label": {
+    "message": "โหมดหน้าจอสัมผัส"
+  },
+  "app.settings.game-options.setting.ui-volume.label": {
+    "message": "ส่วนติดต่อผู้ใช้"
+  },
+  "app.settings.game-options.setting.unfocused-chat-height.label": {
+    "message": "ความสูงแชทเมื่อไม่ได้โฟกัส"
+  },
+  "app.settings.game-options.setting.use-vbo.label": {
+    "message": "ใช้ VBOs"
   },
   "app.settings.game-options.validation.no-compatible-instances": {
     "message": "ชุดเซิร์ฟเวอร์บางรายการไม่รองรับการตั้งค่านี้"
@@ -773,29 +1973,173 @@
   "app.settings.resource-management.store.description": {
     "message": "ประหยัดพื้นที่ด้วยการนำชุดติดตั้งเกม ม็อด และแพ็กที่เคยใช้แล้วมาใช้ซ้ำกับหลายๆ โลกม็อดแพ็คของคุณ"
   },
+  "app.settings.sandbox.instance.description": {
+    "message": "เปิดอินสแตนซ์นี้ในแซนด์บ็อกซ์เพื่อจำกัดสิ่งที่ม็อดเข้าถึงได้"
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "เรียกใช้อินสแตนซ์ในแซนด์บ็อกซ์"
+  },
+  "app.settings.sandbox.network": {
+    "message": "เข้าถึงเครือข่าย"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "อนุญาตให้เชื่อมต่ออินเทอร์เน็ต เซิร์ฟเวอร์ผู้เล่นหลายคน และบริการออนไลน์"
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "การตั้งค่าแซนด์บ็อกซ์"
+  },
+  "app.settings.sandbox.title": {
+    "message": "ใช้งานอินสแตนซ์ในแซนด์บ็อกซ์"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "ระบบนี้ไม่สามารถใช้แซนด์บ็อกซ์ได้ จึงไม่สามารถเปิดอินสแตนซ์ที่ต้องใช้แซนด์บ็อกซ์ได้: {reason}"
+  },
+  "app.settings.sidebar.label.instance-defaults": {
+    "message": "ค่าเริ่มต้นของอินสแตนซ์"
+  },
+  "app.settings.sidebar.label.system": {
+    "message": "ระบบ"
+  },
+  "app.settings.synced-options.choose-sync-source.command-history-description": {
+    "message": "เลือกอินสแตนซ์ที่จะคัดลอกประวัติคำสั่ง ประวัตินี้ใช้สำหรับการซิงก์ครั้งแรกเท่านั้น และคุณสามารถแก้ไขจากอินสแตนซ์ใดก็ได้ในภายหลัง"
+  },
+  "app.settings.synced-options.choose-sync-source.command-history-title": {
+    "message": "เลือกแหล่งประวัติคำสั่ง"
+  },
+  "app.settings.synced-options.choose-sync-source.creative-hotbars-description": {
+    "message": "เลือกอินสแตนซ์ที่จะคัดลอกแถบลัดโหมดสร้างสรรค์ที่บันทึกไว้ แถบลัดเหล่านี้ใช้สำหรับการซิงก์ครั้งแรกเท่านั้น และคุณสามารถแก้ไขจากอินสแตนซ์ใดก็ได้ในภายหลัง"
+  },
+  "app.settings.synced-options.choose-sync-source.creative-hotbars-title": {
+    "message": "เลือกแหล่งแถบลัดโหมดสร้างสรรค์"
+  },
+  "app.settings.synced-options.choose-sync-source.data-packs-title": {
+    "message": "เลือกแหล่งดาต้าแพ็ก"
+  },
+  "app.settings.synced-options.choose-sync-source.game-settings-description": {
+    "message": "เลือกอินสแตนซ์ที่จะคัดลอกการตั้งค่าเกม การตั้งค่าเหล่านี้ใช้สำหรับการซิงก์ครั้งแรกเท่านั้น และคุณสามารถแก้ไขจากอินสแตนซ์ใดก็ได้ในภายหลัง"
+  },
+  "app.settings.synced-options.choose-sync-source.game-settings-title": {
+    "message": "เลือกแหล่งการตั้งค่าเกม"
+  },
+  "app.settings.synced-options.choose-sync-source.ineligible": {
+    "message": "ไม่สามารถเลือกอินสแตนซ์นี้เป็นแหล่งซิงก์ได้"
+  },
+  "app.settings.synced-options.choose-sync-source.load-error": {
+    "message": "ไม่สามารถโหลดแหล่งซิงก์ได้ โปรดลองอีกครั้ง"
+  },
+  "app.settings.synced-options.choose-sync-source.multiplayer-servers-description": {
+    "message": "เลือกอินสแตนซ์ที่จะคัดลอกเซิร์ฟเวอร์ผู้เล่นหลายคน เซิร์ฟเวอร์เหล่านี้ใช้สำหรับการซิงก์ครั้งแรกเท่านั้น และคุณสามารถแก้ไขจากอินสแตนซ์ใดก็ได้ในภายหลัง"
+  },
+  "app.settings.synced-options.choose-sync-source.multiplayer-servers-title": {
+    "message": "เลือกแหล่งเซิร์ฟเวอร์ผู้เล่นหลายคน"
+  },
   "app.settings.synced-options.choose-sync-source.no-instances-found": {
     "message": "ไม่พบชุดเซิร์ฟเวอร์ใดๆ"
+  },
+  "app.settings.synced-options.choose-sync-source.resource-packs-title": {
+    "message": "เลือกแหล่งรีซอร์ซแพ็ก"
+  },
+  "app.settings.synced-options.choose-sync-source.retry": {
+    "message": "ลองอีกครั้ง"
+  },
+  "app.settings.synced-options.choose-sync-source.search-placeholder": {
+    "message": "ค้นหาอินสแตนซ์"
+  },
+  "app.settings.synced-options.choose-sync-source.sync": {
+    "message": "ซิงก์"
+  },
+  "app.settings.synced-options.command-history": {
+    "message": "ซิงค์ประวัติคำสั่ง"
   },
   "app.settings.synced-options.command-history.description": {
     "message": "ใช้ประวัติคำสั่งเดียวกันกับทุกชุดเซิร์ฟเวอร์ของคุณ"
   },
+  "app.settings.synced-options.command-history.editor-title": {
+    "message": "แก้ไขประวัติคำสั่ง"
+  },
+  "app.settings.synced-options.creative-hotbars": {
+    "message": "ซิงค์แถบลัดโหมดสร้างสรรค์ที่บันทึกไว้"
+  },
   "app.settings.synced-options.creative-hotbars.description": {
     "message": "ใช้แถบเครื่องมือสร้างสรรค์ที่บันทึกไว้ร่วมกันในทุกชุดเซิร์ฟเวอร์ของคุณ"
+  },
+  "app.settings.synced-options.data-packs": {
+    "message": "ซิงค์ดาต้าแพ็ก"
   },
   "app.settings.synced-options.data-packs.description": {
     "message": "ใช้แพ็กข้อมูลเดียวกันกับทุกชุดเซิร์ฟเวอร์"
   },
+  "app.settings.synced-options.data-packs.none-synced-yet": {
+    "message": "คุณยังไม่ได้ซิงค์ดาต้าแพ็กใดเลย"
+  },
   "app.settings.synced-options.edit.no-instances": {
     "message": "เพิ่มชุดเซิร์ฟเวอร์ก่อนแก้ไขข้อมูลที่ซิงก์แล้ว"
+  },
+  "app.settings.synced-options.edit.no-synced-data": {
+    "message": "เลือกแหล่งที่มาสำหรับการซิงค์ก่อนแก้ไขการตั้งค่านี้"
+  },
+  "app.settings.synced-options.game-settings": {
+    "message": "ซิงค์การตั้งค่าเกม"
+  },
+  "app.settings.synced-options.game-settings.button": {
+    "message": "แก้ไขการตั้งค่าเกม"
+  },
+  "app.settings.synced-options.game-settings.conflict-text": {
+    "message": "โหลดการตั้งค่าล่าสุดแล้ว ตรวจสอบการเปลี่ยนแปลงของคุณและลองอีกครั้ง"
+  },
+  "app.settings.synced-options.game-settings.conflict-title": {
+    "message": "การตั้งค่าเหล่านี้มีการเปลี่ยนแปลงจากที่อื่น"
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "การตั้งค่าที่มาจากม็อดจะปรากฏในส่วนนี้หลังจากที่ Modrinth ค้นพบมันจากชุดเซิร์ฟเวอร์ใดชุดหนึ่งของคุณ"
   },
+  "app.settings.synced-options.game-settings.description": {
+    "message": "ใช้การตั้งค่าเกมเดียวกันกับอินสแตนซ์ทั้งหมดของคุณ"
+  },
+  "app.settings.synced-options.game-settings.disable-all": {
+    "message": "ยกเลิกการซิงค์ทั้งหมด"
+  },
+  "app.settings.synced-options.game-settings.disabled-tooltip": {
+    "message": "เปิดการซิงค์การตั้งค่าเกมก่อนเลือกการตั้งค่าแต่ละรายการ"
+  },
+  "app.settings.synced-options.game-settings.empty": {
+    "message": "ไม่มีการตั้งค่าที่ตรงกับคำค้นหาหรือตัวกรองของคุณ"
+  },
+  "app.settings.synced-options.game-settings.enable-all": {
+    "message": "ซิงค์ทั้งหมด"
+  },
+  "app.settings.synced-options.game-settings.load-failed": {
+    "message": "ไม่สามารถโหลดการตั้งค่าเกมของคุณได้"
+  },
+  "app.settings.synced-options.game-settings.loading": {
+    "message": "กำลังโหลดการตั้งค่า..."
+  },
+  "app.settings.synced-options.game-settings.no-options-to-edit": {
+    "message": "คุณยังไม่มีตัวเลือกใดให้แก้ไข"
+  },
+  "app.settings.synced-options.game-settings.not-being-synced": {
+    "message": "ไม่ได้ซิงค์"
+  },
+  "app.settings.synced-options.game-settings.retry": {
+    "message": "ลองอีกครั้ง"
+  },
+  "app.settings.synced-options.game-settings.search": {
+    "message": "ค้นหาการตั้งค่า..."
+  },
+  "app.settings.synced-options.game-settings.sync-description": {
+    "message": "ตัวเลือกที่ซิงค์จะมีผลกับทุกอินสแตนซ์และแทนที่ค่าที่มาพร้อมมอดแพ็ก"
+  },
   "app.settings.synced-options.game-settings.sync-setting": {
     "message": "ซิงก์ {setting} ข้ามชุดเซิร์ฟเวอร์ทั้งหมด"
   },
+  "app.settings.synced-options.game-settings.sync-title": {
+    "message": "ซิงค์การตั้งค่าเกม"
+  },
   "app.settings.synced-options.game-settings.synced-across-instances": {
     "message": "ซิงค์ข้ามชุดเซิร์ฟเวอร์แล้ว"
+  },
+  "app.settings.synced-options.game-settings.title": {
+    "message": "การตั้งค่าเกม"
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "หยุดการซิงก์ {setting} ข้ามชุดเซิร์ฟเวอร์"
@@ -803,14 +2147,86 @@
   "app.settings.synced-options.game-settings.value-mixed": {
     "message": "แตกต่างกันในแต่ละโลกม็อดแพ็ค"
   },
+  "app.settings.synced-options.game-settings.value-off": {
+    "message": "ปิด"
+  },
+  "app.settings.synced-options.game-settings.value-on": {
+    "message": "เปิด"
+  },
+  "app.settings.synced-options.game-settings.value-unset": {
+    "message": "เลือกค่า"
+  },
+  "app.settings.synced-options.multiplayer-servers": {
+    "message": "ซิงค์เซิร์ฟเวอร์ผู้เล่นหลายคน"
+  },
+  "app.settings.synced-options.multiplayer-servers.address": {
+    "message": "ที่อยู่เซิร์ฟเวอร์"
+  },
+  "app.settings.synced-options.multiplayer-servers.copy-address": {
+    "message": "คัดลอกที่อยู่"
+  },
+  "app.settings.synced-options.multiplayer-servers.count": {
+    "message": "{count, plural, other {# เซิร์ฟเวอร์}}"
+  },
   "app.settings.synced-options.multiplayer-servers.description": {
     "message": "ใช้เซิร์ฟเวอร์แบบผู้เล่นหลายคนเดียวกันกับทุกชุดเซิร์ฟเวอร์ของคุณ"
+  },
+  "app.settings.synced-options.multiplayer-servers.editor-title": {
+    "message": "แก้ไขเซิร์ฟเวอร์ที่ซิงค์"
+  },
+  "app.settings.synced-options.multiplayer-servers.empty": {
+    "message": "ขณะนี้ไม่มีเซิร์ฟเวอร์ที่ผู้ใช้เพิ่มไว้ซึ่งซิงค์อยู่"
+  },
+  "app.settings.synced-options.multiplayer-servers.filter-offline": {
+    "message": "ออฟไลน์"
+  },
+  "app.settings.synced-options.multiplayer-servers.filter-online": {
+    "message": "ออนไลน์"
+  },
+  "app.settings.synced-options.multiplayer-servers.more-options": {
+    "message": "ตัวเลือกเซิร์ฟเวอร์เพิ่มเติม"
+  },
+  "app.settings.synced-options.multiplayer-servers.name": {
+    "message": "ชื่อเซิร์ฟเวอร์"
+  },
+  "app.settings.synced-options.multiplayer-servers.no-results": {
+    "message": "ไม่มีเซิร์ฟเวอร์ที่ซิงค์แล้วตรงกับคำค้นหาหรือตัวกรองของคุณ"
+  },
+  "app.settings.synced-options.multiplayer-servers.none-synced-yet": {
+    "message": "คุณยังไม่ได้ซิงค์เซิร์ฟเวอร์ใดเลย"
+  },
+  "app.settings.synced-options.multiplayer-servers.players-online": {
+    "message": "ออนไลน์ {count, number} คน"
+  },
+  "app.settings.synced-options.multiplayer-servers.search": {
+    "message": "ค้นหาเซิร์ฟเวอร์ที่ซิงค์ {count, number} {count, plural, other {รายการ}}..."
+  },
+  "app.settings.synced-options.multiplayer-servers.status": {
+    "message": "สถานะ"
+  },
+  "app.settings.synced-options.packs.disabled": {
+    "message": "เปิดการซิงค์ก่อนแก้ไขแพ็กที่แชร์"
+  },
+  "app.settings.synced-options.resource-packs": {
+    "message": "ซิงค์ชุดทรัพยากร"
   },
   "app.settings.synced-options.resource-packs.description": {
     "message": "ใช้แพ็กทรัพยากรเดียวกันกับทุกชุดเซิร์ฟเวอร์ของคุณ"
   },
+  "app.settings.synced-options.resource-packs.none-synced-yet": {
+    "message": "คุณยังไม่ได้ซิงค์ชุดทรัพยากรใดเลย"
+  },
   "app.settings.tabs.appearance": {
     "message": "หน้าตา"
+  },
+  "app.settings.tabs.behavior": {
+    "message": "พฤติกรรม"
+  },
+  "app.settings.tabs.features": {
+    "message": "คุณสมบัติ"
+  },
+  "app.settings.tabs.java-and-memory": {
+    "message": "Java และหน่วยความจำ"
   },
   "app.settings.tabs.java-installations": {
     "message": "การจัดการ Java ที่ติดตั้ง"
@@ -818,8 +2234,74 @@
   "app.settings.tabs.language": {
     "message": "ภาษา"
   },
+  "app.settings.tabs.launch-hooks": {
+    "message": "ฮุกการเปิดเกม"
+  },
   "app.settings.tabs.privacy": {
     "message": "ความเป็นส่วนตัว"
+  },
+  "app.settings.tabs.resources": {
+    "message": "ทรัพยากร"
+  },
+  "app.settings.tabs.sandbox": {
+    "message": "การแยกในแซนด์บ็อกซ์"
+  },
+  "app.settings.tabs.syncing": {
+    "message": "การซิงค์"
+  },
+  "app.settings.tabs.troubleshooting": {
+    "message": "การแก้ไขปัญหา"
+  },
+  "app.settings.tabs.window": {
+    "message": "หน้าต่าง"
+  },
+  "app.settings.troubleshooting.clear-cache": {
+    "message": "ล้างแคช"
+  },
+  "app.settings.troubleshooting.clear-cache.confirm.title": {
+    "message": "ล้างแคชของแอปหรือไม่?"
+  },
+  "app.settings.troubleshooting.report-ad.copied": {
+    "message": "คัดลอกแล้ว"
+  },
+  "app.settings.troubleshooting.report-ad.copy": {
+    "message": "คัดลอกรายละเอียดโฆษณา"
+  },
+  "app.settings.troubleshooting.report-ad.description": {
+    "message": "พบโฆษณาที่ไม่เหมาะสมหรือมีเนื้อหาที่น่ารังเกียจใช่ไหม? คัดลอกรายละเอียดขณะที่โฆษณากำลังแสดงและส่งไปยัง <support>ฝ่ายสนับสนุน Modrinth</support> เราจะตรวจสอบและนำออก"
+  },
+  "app.settings.troubleshooting.report-ad.no-ad.text": {
+    "message": "รอให้โฆษณาโหลด แล้วลองอีกครั้ง"
+  },
+  "app.settings.troubleshooting.report-ad.no-ad.title": {
+    "message": "ไม่พบโฆษณา"
+  },
+  "app.settings.troubleshooting.report-ad.title": {
+    "message": "รายงานโฆษณา"
+  },
+  "app.shared-instance-publish.preparing": {
+    "message": "กำลังเตรียมการอัปเดต..."
+  },
+  "app.shared-instance-publish.pushed": {
+    "message": "ส่งการอัปเดตแล้ว"
+  },
+  "app.shared-instance-publish.uploading": {
+    "message": "กำลังส่งการอัปเดต..."
+  },
+  "app.shared-instance.lock-notice.delete-instance": {
+    "message": "ลบอินสแตนซ์"
+  },
+  "app.shared-instance.lock-notice.more-actions": {
+    "message": "การดำเนินการเพิ่มเติมสำหรับอินสแตนซ์"
+  },
+  "app.shared-instance.lock-notice.reason": {
+    "message": "เหตุผล"
+  },
+  "app.shared-instance.lock-notice.title": {
+    "message": "อินสแตนซ์ที่แชร์ถูกล็อก"
+  },
+  "app.sidebar.playing-as": {
+    "message": "เล่นในชื่อ"
   },
   "app.skins.apply-button": {
     "message": "นำไปใช้"
@@ -833,11 +2315,26 @@
   "app.skins.delete-modal.title": {
     "message": "คุณแน่ใจหรือว่าต้องการที่จะลบสกินนี้?"
   },
+  "app.skins.demo.apply-tooltip": {
+    "message": "เข้าสู่ระบบเพื่อใช้สกิน"
+  },
+  "app.skins.demo.description": {
+    "message": "เข้าสู่ระบบบัญชี Minecraft ของคุณเพื่อบันทึกและใช้สกิน!"
+  },
+  "app.skins.demo.title": {
+    "message": "กำลังแก้ไขด้วยบัญชีทดลอง"
+  },
+  "app.skins.drop-to-add": {
+    "message": "ลากไฟล์สกินมาวางเพื่อเพิ่ม"
+  },
   "app.skins.dropped-file-error.text": {
     "message": "ไม่สามารถอ่านไฟล์ที่ถูกลากและวางได้"
   },
   "app.skins.dropped-file-error.title": {
     "message": "ข้อผิดพลาดในการประมวลผลไฟล์"
+  },
+  "app.skins.ears-feature-notice": {
+    "message": "สกินนี้ใช้คุณสมบัติจากม็อด {ears}"
   },
   "app.skins.edit-button": {
     "message": "แก้ไขสกิน"
@@ -862,6 +2359,9 @@
   },
   "app.skins.modal.cape-section": {
     "message": "ผ้าคลุม"
+  },
+  "app.skins.modal.demo-save-tooltip": {
+    "message": "เข้าสู่ระบบเพื่อบันทึกสกิน"
   },
   "app.skins.modal.edit-title": {
     "message": "แก้ไขสกิน"
@@ -1052,6 +2552,54 @@
   "friends.sign-in-to-add-friends": {
     "message": "<link>ล็อกอินเข้าบัญชี Modrinth</link> เพื่อเพิ่มเพื่อนและเห็นว่าพวกเขากำลังเล่นอะไรอยู่!"
   },
+  "installation-settings.shared-instance.unlink-button": {
+    "message": "ยกเลิกการเชื่อมโยงอินสแตนซ์ที่แชร์"
+  },
+  "installation-settings.shared-instance.unlink-description": {
+    "message": "ตัดการเชื่อมต่ออินสแตนซ์ในเครื่องนี้จากการอัปเดตที่แชร์ในอนาคต"
+  },
+  "installation-settings.shared-instance.unlinking-button": {
+    "message": "กำลังยกเลิกการเชื่อมโยง..."
+  },
+  "installation-settings.shared-instance.unpublish-description": {
+    "message": "นำอินสแตนซ์ที่แชร์นี้ออกจาก Modrinth และหยุดส่งการอัปเดตให้ผู้ที่ใช้งาน อินสแตนซ์ในเครื่องของคุณจะไม่ได้รับผลกระทบ"
+  },
+  "installation-settings.unlink-shared-instance.modal.admonition-body": {
+    "message": "การดำเนินการนี้มีผลเฉพาะกับอินสแตนซ์ในเครื่องของคุณ เนื้อหาที่ติดตั้งไว้จะยังคงอยู่ในอุปกรณ์นี้ และจะไม่ส่งผลต่ออินสแตนซ์ที่แชร์หรือผู้ใช้อื่น"
+  },
+  "installation-settings.unlink-shared-instance.modal.admonition-header": {
+    "message": "การยกเลิกการเชื่อมโยงอินสแตนซ์ที่แชร์"
+  },
+  "installation-settings.unlink-shared-instance.modal.header": {
+    "message": "ยกเลิกการเชื่อมโยงอินสแตนซ์ที่แชร์"
+  },
+  "installation-settings.unpublish-shared-instance.modal.admonition-body": {
+    "message": "การดำเนินการนี้จะลบอินสแตนซ์ที่แชร์ออกจากเซิร์ฟเวอร์ของ Modrinth ผู้ที่ใช้งานในแอป Modrinth จะไม่ได้รับการอัปเดตอีก แต่อินสแตนซ์ในเครื่องและเนื้อหาของคุณจะยังคงอยู่ในอุปกรณ์นี้"
+  },
+  "instance.action.create-shortcut": {
+    "message": "สร้างทางลัด"
+  },
+  "instance.action.export-modpack": {
+    "message": "ส่งออกม็อดแพ็ก"
+  },
+  "instance.action.launch-instance": {
+    "message": "เปิดอินสแตนซ์"
+  },
+  "instance.action.more-actions": {
+    "message": "การดำเนินการเพิ่มเติม"
+  },
+  "instance.action.repair": {
+    "message": "ซ่อมแซม"
+  },
+  "instance.action.settings": {
+    "message": "การตั้งค่าอินสแตนซ์"
+  },
+  "instance.action.starting": {
+    "message": "กำลังเริ่ม..."
+  },
+  "instance.action.stopping": {
+    "message": "กำลังหยุด..."
+  },
   "instance.add-server.add-and-play": {
     "message": "เพิ่มและเล่นทันที"
   },
@@ -1091,8 +2639,41 @@
   "instance.files.adding-files": {
     "message": "กำลังเพิ่มไฟล์ ({completed}/{total})"
   },
+  "instance.files.managed-content-read-only": {
+    "message": "จัดการเนื้อหาที่ติดตั้งผ่านแท็บเนื้อหา"
+  },
   "instance.files.save-as": {
     "message": "บันทึกเป็น..."
+  },
+  "instance.header-badge.locked": {
+    "message": "ล็อกแล้ว"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "ข้อมูลอินสแตนซ์ที่ล็อก"
+  },
+  "instance.header-badge.shared": {
+    "message": "แชร์แล้ว"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "ข้อมูลอินสแตนซ์ที่แชร์"
+  },
+  "instance.last-played": {
+    "message": "เล่นล่าสุด"
+  },
+  "instance.locked.delete-button": {
+    "message": "ลบอินสแตนซ์"
+  },
+  "instance.locked.play-tooltip": {
+    "message": "อินสแตนซ์นี้ถูกล็อกแล้ว"
+  },
+  "instance.metadata.loader-tooltip": {
+    "message": "ตัวโหลดม็อดและเวอร์ชัน Minecraft"
+  },
+  "instance.metadata.playtime-tooltip": {
+    "message": "เวลาเล่นทั้งหมด"
+  },
+  "instance.playtime.never-played": {
+    "message": "ยังไม่เคยเล่น"
   },
   "instance.server-modal.address": {
     "message": "ที่อยู่เซิร์ฟเวอร์"
@@ -1105,6 +2686,48 @@
   },
   "instance.server-modal.resource-pack": {
     "message": "รีซอร์ซแพ็ก"
+  },
+  "instance.settings.sidebar.label.game": {
+    "message": "เกม"
+  },
+  "instance.settings.sidebar.label.instance": {
+    "message": "อินสแตนซ์"
+  },
+  "instance.settings.source.app-settings": {
+    "message": "การตั้งค่าแอป"
+  },
+  "instance.settings.source.customize": {
+    "message": "ปรับแต่ง"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "รีเซ็ตเป็นค่าเริ่มต้นของแอป"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "กำลังใช้ค่าเริ่มต้นจากการตั้งค่าแอปของคุณ"
+  },
+  "instance.settings.source.using-custom": {
+    "message": "กำลังใช้การตั้งค่าที่กำหนดเองสำหรับอินสแตนซ์นี้"
+  },
+  "instance.settings.synced-options.data-packs.disabled": {
+    "message": "การซิงค์ดาต้าแพ็กถูกปิดไว้ในการตั้งค่าแอป"
+  },
+  "instance.settings.synced-options.resource-packs.disabled": {
+    "message": "การซิงค์รีซอร์สแพ็กถูกปิดไว้ในการตั้งค่าแอป"
+  },
+  "instance.settings.tabs.behavior.description": {
+    "message": "เลือกแท็บที่จะแสดงในอินสแตนซ์นี้"
+  },
+  "instance.settings.tabs.behavior.files": {
+    "message": "แสดงแท็บไฟล์"
+  },
+  "instance.settings.tabs.behavior.quickplay": {
+    "message": "แสดงแท็บเล่นด่วน"
+  },
+  "instance.settings.tabs.behavior.screenshots": {
+    "message": "แสดงแท็บภาพหน้าจอ"
+  },
+  "instance.settings.tabs.behavior.screenshots.required": {
+    "message": "ไม่สามารถซ่อนแท็บภาพหน้าจอได้ขณะที่หน้าภาพหน้าจอส่วนกลางปิดอยู่"
   },
   "instance.settings.tabs.general": {
     "message": "ทั่วไป"
@@ -1127,11 +2750,23 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "ไม่สามารถทำซ้ำได้ขณะติดตั้ง"
   },
+  "instance.settings.tabs.general.duplicate-button.tooltip.locked": {
+    "message": "ไม่สามารถทำสำเนาอินสแตนซ์ที่ล็อกได้"
+  },
+  "instance.settings.tabs.general.duplicate-instance": {
+    "message": "ทำสำเนา"
+  },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "สร้างสำเนาของโปรไฟล์เกมนี้ รวมถึงโลก การตั้งค่า ม็อด และอื่น ๆ"
   },
   "instance.settings.tabs.general.edit-icon": {
     "message": "แก้ไขสัญลักษณ์"
+  },
+  "instance.settings.tabs.general.edit-icon.create": {
+    "message": "สร้างไอคอน"
+  },
+  "instance.settings.tabs.general.edit-icon.edit-created": {
+    "message": "แก้ไขไอคอน"
   },
   "instance.settings.tabs.general.edit-icon.remove": {
     "message": "ลบสัญลักษณ์"
@@ -1144,6 +2779,33 @@
   },
   "instance.settings.tabs.general.name": {
     "message": "ชื่อ"
+  },
+  "instance.settings.tabs.general.update-channel": {
+    "message": "ช่องทางการอัปเดต"
+  },
+  "instance.settings.tabs.general.update-channel.alpha": {
+    "message": "อัลฟา"
+  },
+  "instance.settings.tabs.general.update-channel.alpha.description": {
+    "message": "เวอร์ชันรีลีส เบตา และอัลฟาจะแสดงเป็นอัปเดตที่พร้อมใช้งาน"
+  },
+  "instance.settings.tabs.general.update-channel.beta": {
+    "message": "เบตา"
+  },
+  "instance.settings.tabs.general.update-channel.beta.description": {
+    "message": "เวอร์ชันรีลีสและเบตาจะแสดงเป็นอัปเดตที่พร้อมใช้งาน"
+  },
+  "instance.settings.tabs.general.update-channel.release": {
+    "message": "รีลีส"
+  },
+  "instance.settings.tabs.general.update-channel.release.description": {
+    "message": "จะแสดงเฉพาะเวอร์ชันรีลีสเป็นอัปเดตที่พร้อมใช้งาน"
+  },
+  "instance.settings.tabs.general.update-channel.select": {
+    "message": "เลือกช่องทางการอัปเดต"
+  },
+  "instance.settings.tabs.hooks.label": {
+    "message": "ฮุกการเปิดเกม"
   },
   "instance.settings.tabs.hooks.post-exit": {
     "message": "Post-exit"
@@ -1163,6 +2825,30 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "ป้อนคำสั่ง..."
   },
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "การตั้งค่าฮุกการเปิดเกม"
+  },
+  "instance.settings.tabs.hooks.variables.description": {
+    "message": "ฮุกทำงานในไดเรกทอรีทำงานของอินสแตนซ์ โดยมีตัวแปรดังต่อไปนี้:"
+  },
+  "instance.settings.tabs.hooks.variables.inst-dir.description": {
+    "message": "$INST_DIR: เส้นทางสัมบูรณ์ไปยังโฟลเดอร์ของอินสแตนซ์"
+  },
+  "instance.settings.tabs.hooks.variables.inst-id.description": {
+    "message": "$INST_ID: ชื่อโฟลเดอร์ของอินสแตนซ์"
+  },
+  "instance.settings.tabs.hooks.variables.inst-java-args.description": {
+    "message": "$INST_JAVA_ARGS: อาร์กิวเมนต์ JVM ที่ส่งให้เกม"
+  },
+  "instance.settings.tabs.hooks.variables.inst-java.description": {
+    "message": "$INST_JAVA: เส้นทางสัมบูรณ์ไปยังไฟล์ไบนารี Java"
+  },
+  "instance.settings.tabs.hooks.variables.inst-mc-dir.description": {
+    "message": "$INST_MC_DIR: ชื่อแทนของ $INST_DIR"
+  },
+  "instance.settings.tabs.hooks.variables.inst-name.description": {
+    "message": "$INST_NAME: ชื่อของอินสแตนซ์"
+  },
   "instance.settings.tabs.hooks.wrapper": {
     "message": "Wrapper"
   },
@@ -1178,11 +2864,125 @@
   "instance.settings.tabs.installation.loader-version": {
     "message": "เวอร์ชัน {loader}"
   },
+  "instance.settings.tabs.installation.locked": {
+    "message": "ไม่สามารถใช้การตั้งค่าการติดตั้งได้ขณะที่อินสแตนซ์นี้ถูกล็อก"
+  },
+  "instance.settings.tabs.java.enter-environment-variables": {
+    "message": "ป้อนตัวแปรสภาพแวดล้อม..."
+  },
+  "instance.settings.tabs.java.enter-java-arguments": {
+    "message": "ป้อนอาร์กิวเมนต์ Java..."
+  },
+  "instance.settings.tabs.java.environment-variables": {
+    "message": "ตัวแปรสภาพแวดล้อม"
+  },
   "instance.settings.tabs.java.hooks": {
     "message": "Hook"
   },
+  "instance.settings.tabs.java.java-arguments": {
+    "message": "อาร์กิวเมนต์ Java"
+  },
+  "instance.settings.tabs.java.java-installation": {
+    "message": "การติดตั้ง Java"
+  },
+  "instance.settings.tabs.java.java-memory": {
+    "message": "การจัดสรรหน่วยความจำ"
+  },
+  "instance.settings.tabs.java.java-path-placeholder": {
+    "message": "/path/to/java"
+  },
+  "instance.settings.tabs.java.label": {
+    "message": "Java และหน่วยความจำ"
+  },
+  "instance.settings.tabs.java.recommended-java-version": {
+    "message": "แนะนำให้ใช้ Java {version} สำหรับเวอร์ชัน Minecraft ของอินสแตนซ์นี้"
+  },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "การตั้งค่า Java และหน่วยความจำ"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "การแยกในแซนด์บ็อกซ์"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "การตั้งค่าการแยกในแซนด์บ็อกซ์"
+  },
+  "instance.settings.tabs.sharing": {
+    "message": "การแชร์"
+  },
+  "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
+    "message": "การซิงค์ประวัติคำสั่งถูกปิดในการตั้งค่าแอป"
+  },
+  "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
+    "message": "การซิงค์แถบลัดโหมดสร้างสรรค์ที่บันทึกไว้ถูกปิดในการตั้งค่าแอป"
+  },
+  "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
+    "message": "การซิงค์การตั้งค่าเกมถูกปิดในการตั้งค่าแอป"
+  },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "การตั้งค่าการซิงค์"
+  },
+  "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
+    "message": "เวอร์ชันที่จะถูกแทนที่จะได้รับการสำรองก่อนที่จะมีการเปลี่ยนแปลงใด ๆ"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.description": {
     "message": "{instance} และชุดเซิร์ฟเวอร์ที่ซิงก์ของคุณมีแถบเครื่องมือสร้างสรรค์ต่างกัน โปรดเลือกว่าจะใช้แบบใดข้ามทุกชุดเซิร์ฟเวอร์ของคุณ"
+  },
+  "instance.settings.tabs.synced-options.hotbars-conflict.title": {
+    "message": "เลือกแถบลัดโหมดสร้างสรรค์"
+  },
+  "instance.settings.tabs.synced-options.hotbars-conflict.use-instance": {
+    "message": "เขียนทับรายการอื่น"
+  },
+  "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
+    "message": "ใช้ข้อมูลที่ซิงค์แล้ว"
+  },
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "ประวัติคำสั่ง"
+  },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "แถบลัดโหมดสร้างสรรค์ที่บันทึกไว้"
+  },
+  "instance.settings.tabs.synced-options.list.data-packs": {
+    "message": "ดาต้าแพ็ก"
+  },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "การตั้งค่าเกม"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "เซิร์ฟเวอร์ผู้เล่นหลายคน"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "รีซอร์สแพ็ก"
+  },
+  "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
+    "message": "การซิงค์เซิร์ฟเวอร์ผู้เล่นหลายคนถูกปิดในการตั้งค่าแอป"
+  },
+  "instance.settings.tabs.synced-options.resync.button": {
+    "message": "ซิงค์อีกครั้ง"
+  },
+  "instance.settings.tabs.synced-options.resync.title": {
+    "message": "ซิงค์อินสแตนซ์นี้อีกครั้งใช่ไหม?"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-body": {
+    "message": "อินสแตนซ์นี้จะกลับไปใช้ {list} ที่ซิงค์ไว้ และการเปลี่ยนแปลงใด ๆ ที่ทำในอินสแตนซ์นี้ตั้งแต่หยุดซิงค์จะถูกเขียนทับ"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "ข้อมูลที่ซิงค์ของอินสแตนซ์นี้จะถูกแทนที่"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "ซิงค์ประวัติคำสั่ง"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "ใช้ประวัติคำสั่งที่ซิงค์ไว้ในอินสแตนซ์นี้"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "ซิงค์แถบลัดโหมดสร้างสรรค์ที่บันทึกไว้"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "ใช้แถบลัดโหมดสร้างสรรค์ที่ซิงค์ไว้ในอินสแตนซ์นี้"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs": {
+    "message": "ซิงค์ดาต้าแพ็ก"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "เต็มหน้าจอ"

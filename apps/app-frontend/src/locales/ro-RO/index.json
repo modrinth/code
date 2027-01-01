@@ -215,6 +215,9 @@
   "app.behavior-settings.hidden-instances.not-installed": {
     "message": "Nu este instalat"
   },
+  "app.behavior-settings.hidden-instances.title": {
+    "message": "Instanțe ascunse"
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Afișează aplicația Modrinth în prim-plan la închiderea Minecraft."
   },
@@ -254,6 +257,9 @@
   "app.browse.back-to-instance": {
     "message": "Înapoi la instanță"
   },
+  "app.browse.breadcrumb.hosting": {
+    "message": "Găzduire"
+  },
   "app.browse.discover-project-type": {
     "message": "Descoperă {projectType}"
   },
@@ -277,6 +283,9 @@
   },
   "app.browse.project-type.mods": {
     "message": "Moduri"
+  },
+  "app.browse.project-type.plugins": {
+    "message": "Pluginuri"
   },
   "app.browse.project-type.resource-packs": {
     "message": "Resource Pack-uri"
@@ -350,6 +359,9 @@
   "app.download-manager.eta": {
     "message": "Timpul estimat rămas pentru această descărcare"
   },
+  "app.download-manager.hide-tasks": {
+    "message": "Ascunde sarcinile"
+  },
   "app.download-manager.imported-instance": {
     "message": "Instanță importată"
   },
@@ -361,6 +373,15 @@
   },
   "app.download-manager.modpack-installation": {
     "message": "Instalarea unui modpack"
+  },
+  "app.download-manager.no-tasks": {
+    "message": "Nicio sarcină"
+  },
+  "app.download-manager.open-in-folder-label": {
+    "message": "Deschide în folder: {title}"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "Deschide instanța: {title}"
   },
   "app.download-manager.pause": {
     "message": "Întrerupe instalarea"
@@ -380,11 +401,20 @@
   "app.download-manager.shared-instance-update": {
     "message": "Actualizare instanță partajată"
   },
+  "app.download-manager.show-tasks": {
+    "message": "Afișează sarcinile"
+  },
   "app.download-manager.tasks": {
     "message": "Sarcini"
   },
   "app.download-manager.title": {
     "message": "Manager de descărcări"
+  },
+  "app.error.copied-debug-info": {
+    "message": "Copiat"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Inspectează informațiile de depanare"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Deschideți folderul de copii de rezervă"
@@ -440,6 +470,9 @@
   "app.features-settings.show-jump-in.title": {
     "message": "Afișează salt in secțiune"
   },
+  "app.features-settings.show-quickplay-tab.title": {
+    "message": "Afișează fila Quickplay în instanțe"
+  },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "Afișează fila Capturi de ecran în instanțe"
   },
@@ -460,6 +493,9 @@
   },
   "app.features-settings.sync-across-devices.title": {
     "message": "Funcții de sincronizare între dispozitive"
+  },
+  "app.file-download.canceling": {
+    "message": "Anularea descărcării…"
   },
   "app.home.jump-back-in.actions.label": {
     "message": "Acțiuni în instanță"

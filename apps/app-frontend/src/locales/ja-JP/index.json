@@ -1421,6 +1421,9 @@
   "app.modal.install-to-play.header": {
     "message": "インストールしてプレイ"
   },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "インストールして、次に確認する"
+  },
   "app.modal.install-to-play.install-anyway": {
     "message": "インストールを続行"
   },
@@ -1771,6 +1774,9 @@
   },
   "app.screenshots.show-in-folder": {
     "message": "フォルダーで表示"
+  },
+  "app.screenshots.sort.date": {
+    "message": "撮影日"
   },
   "app.screenshots.sort.name": {
     "message": "名前順"
@@ -3272,6 +3278,9 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "この設定を編集する前に同期ソースを選択してください。"
   },
+  "app.settings.synced-options.game-settings": {
+    "message": "ゲームの同期設定"
+  },
   "app.settings.synced-options.game-settings.button": {
     "message": "ゲーム設定を編集"
   },
@@ -3283,6 +3292,9 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "ModrinthがいずれかのインスタンスでModsによって追加された設定を見つけると、ここに表示されます。"
+  },
+  "app.settings.synced-options.game-settings.description": {
+    "message": "すべてのインスタンスで同じゲーム設定を使用してください。"
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "すべての同期解除"
@@ -3511,6 +3523,9 @@
   },
   "app.skins.demo.title": {
     "message": "デモアカウントで編集"
+  },
+  "app.skins.drop-to-add": {
+    "message": "スキンファイルをドロップして追加します"
   },
   "app.skins.dropped-file-error.text": {
     "message": "ドロップされたファイルの読み込みに失敗しました。"
@@ -3866,11 +3881,23 @@
   "friends.action.add-friend": {
     "message": "フレンドを追加"
   },
+  "friends.add-friend.description": {
+    "message": "フレンドがオンラインで何をプレイしているかを確認できます。"
+  },
+  "friends.add-friend.heading": {
+    "message": "フレンドと一緒に続ける"
+  },
+  "friends.add-friend.helper": {
+    "message": "その人のModrinthのユーザー名を検索してください。Minecraftのユーザー名とは異なる場合があります。"
+  },
   "friends.add-friend.inline.no-results": {
     "message": "ユーザーが見つかりませんでした"
   },
   "friends.add-friend.inline.placeholder": {
     "message": "Modrinthのユーザー名"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "{username} を削除する"
   },
   "friends.add-friend.inline.send": {
     "message": "{count, plural, one {件} other {件}}のフレンドリクエストを送信"
@@ -3896,8 +3923,14 @@
   "friends.friend.remove-friend": {
     "message": "フレンドを削除"
   },
+  "friends.friend.request-received": {
+    "message": "フレンド申請を受け取りました"
+  },
   "friends.friend.request-sent": {
     "message": "フレンド申請が送信されました"
+  },
+  "friends.friend.status.last-online": {
+    "message": "最後にオンラインだった時間は{time}です"
   },
   "friends.friend.status.offline": {
     "message": "オフライン"
@@ -3923,14 +3956,23 @@
   "friends.heading.online": {
     "message": "オンライン"
   },
+  "friends.heading.pending": {
+    "message": "送る"
+  },
   "friends.heading.requests": {
     "message": "リクエスト"
   },
   "friends.no-friends-match": {
     "message": "フレンド「{query}」は見つかりませんでした"
   },
+  "friends.profile-card.friends-since": {
+    "message": "{date}から友達"
+  },
   "friends.profile-card.joined": {
     "message": "{date} から、Modrinthを使い始めました"
+  },
+  "friends.profile-card.label": {
+    "message": "{username} のプロフィール"
   },
   "friends.search-friends-placeholder": {
     "message": "フレンドを検索…"
@@ -4103,6 +4145,18 @@
   "instance.files.save-as": {
     "message": "名前をつけて保存…"
   },
+  "instance.header-badge.locked": {
+    "message": "ロック済み"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "ロックされたインスタンス情報"
+  },
+  "instance.header-badge.shared": {
+    "message": "共有済み"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "共有されたインスタンス情報"
+  },
   "instance.last-played": {
     "message": "最終プレイ"
   },
@@ -4111,6 +4165,9 @@
   },
   "instance.locked.play-tooltip": {
     "message": "このインスタンスはロックされています"
+  },
+  "instance.metadata.loader-tooltip": {
+    "message": "ModローダーとMinecraftバージョン"
   },
   "instance.metadata.playtime-tooltip": {
     "message": "合計プレイ時間"
@@ -4162,6 +4219,9 @@
   },
   "instance.settings.tabs.behavior.files": {
     "message": "ファイルタブを表示"
+  },
+  "instance.settings.tabs.behavior.quickplay": {
+    "message": "クイックプレイタブを表示"
   },
   "instance.settings.tabs.behavior.screenshots": {
     "message": "スクリーンショットタブを表示"
@@ -4379,6 +4439,9 @@
   "instance.settings.tabs.synced-options.list.command-history": {
     "message": "コマンド履歴"
   },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "保存済みのクリエイティブ用ホットバー"
+  },
   "instance.settings.tabs.synced-options.list.data-packs": {
     "message": "データパック"
   },
@@ -4400,11 +4463,89 @@
   "instance.settings.tabs.synced-options.resync.title": {
     "message": "このインスタンスを再同期しますか？"
   },
+  "instance.settings.tabs.synced-options.resync.warning-body": {
+    "message": "同期された{list}の使用に戻ります。同期が停止してからこのインスタンスで行われた変更はすべて上書きされます。"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "このインスタンスの同期済みデータが上書きされます"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "コマンド履歴を同期"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "このインスタンスで同期されたコマンド履歴を使用します。"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "保存したクリエイティブホットバーの同期"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "このインスタンスで同期されたクリエイティブホットバーを使用します。"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs": {
+    "message": "データパックを同期"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs.description": {
+    "message": "このインスタンスで同期されたデータ パックを使用します。"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings": {
+    "message": "ゲーム設定を同期"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings.description": {
+    "message": "このインスタンスで同期された options.txt を使用します。"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers": {
+    "message": "マルチプレイサーバーの同期"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers.description": {
+    "message": "このインスタンスで同期されたサーバーリストを使用します。"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs": {
+    "message": "リソースパックの同期"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs.description": {
+    "message": "このインスタンスで同期されたリソースパックを使用します。"
+  },
+  "instance.settings.tabs.synced-options.syncing-off-in-app": {
+    "message": "アプリの設定で同期がオフになっています。"
+  },
   "instance.settings.tabs.syncing": {
     "message": "同期中"
   },
+  "instance.settings.tabs.troubleshooting.content-list.copy": {
+    "message": "コンテンツリストをコピー"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.description": {
+    "message": "このインスタンスにインストールされているすべてのリンク一覧をコピーすると、ヘルプを求めるときに便利です。"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.file-names": {
+    "message": "ファイル名"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.link-copied.title": {
+    "message": "コンテンツリストのリンクをコピーしました"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.markdown-links": {
+    "message": "マークダウンリンク"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.more-options": {
+    "message": "その他のリスト形式"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-links": {
+    "message": "プロジェクトリンク"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-names": {
+    "message": "プロジェクト名"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
+    "message": "リンクを作成できなかったため、リストはテキストとしてコピーされました。"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
+    "message": "コンテンツリストをコピーしました"
+  },
   "instance.settings.tabs.troubleshooting.content-list.title": {
     "message": "コンテンツリスト"
+  },
+  "instance.settings.tabs.troubleshooting.debug-info.description": {
+    "message": "このインスタンスのログと診断データをZIPファイルにエクスポートして共有します。"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "フルスクリーン"
@@ -4513,6 +4654,12 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "このサーバーを他のインスタンスでは保持しますか？それとも削除しますか？"
+  },
+  "instance.worlds.desync-server.keep-elsewhere": {
+    "message": "他のインスタンスにも保持"
+  },
+  "instance.worlds.desync-server.remove-elsewhere": {
+    "message": "他のインスタンスから削除する"
   },
   "instance.worlds.desync-server.title": {
     "message": "サーバーの同期を解除"
@@ -4657,6 +4804,12 @@
   },
   "project.creators.card.organization": {
     "message": "組織"
+  },
+  "project.creators.card.organization-label": {
+    "message": "{name} の組織"
+  },
+  "project.creators.card.view-organization": {
+    "message": "組織を表示"
   },
   "project.server.status.offline": {
     "message": "オフライン"

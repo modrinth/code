@@ -206,6 +206,9 @@
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Váš odkaz na {linkField, select, issues {sledovač problémů} source {zdrojový kód} wiki {wiki} discord {Discord pozvánka} site {webová stránka} store {obchod} license {licence} description {popis} patreon {Patreon} bmac {Kupte Mi Kávu} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {darování}} využívá zakázanou doménu. Tento odkaz odstraňte nebo nahraďte."
   },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Váš odkaz na následování problémů nemohl být ověřen. Ozkoušejte jestly je přístupný a že uživatelé mohou vytvořit problémy."
+  },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Zkontrolovat dostupnost odkazů"
   },

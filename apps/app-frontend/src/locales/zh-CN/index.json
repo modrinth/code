@@ -4472,6 +4472,21 @@
   "instance.settings.tabs.synced-options.sync-command-history.description": {
     "message": "在此实例中使用您同步的命令历史记录。"
   },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "同步保存的创造模式物品栏"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "在此实例中使用您同步的创造模式物品栏。"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs.description": {
+    "message": "\t在此实例中使用你已同步的数据包。"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs": {
+    "message": "同步资源包"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs.description": {
+    "message": "在此实例中使用您同步的资源包。"
+  },
   "instance.settings.tabs.synced-options.syncing-off-in-app": {
     "message": "您的应用设置已关闭同步功能。"
   },
@@ -4480,6 +4495,9 @@
   },
   "instance.settings.tabs.troubleshooting.content-list.copy": {
     "message": "复制内容列表"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.description": {
+    "message": "复制一个列出了已安装资源信息的列表，对于请求帮助时很有用。"
   },
   "instance.settings.tabs.troubleshooting.content-list.file-names": {
     "message": "文件名称"

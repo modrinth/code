@@ -935,6 +935,9 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Baunilha"
   },
+  "app.instance.worlds.no-worlds-heading": {
+    "message": "Sem mundos"
+  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "Remover servidor"
   },
@@ -958,6 +961,24 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Removendo {name}"
+  },
+  "app.instance.worlds.search-servers-label": {
+    "message": "Pesquisar servidores"
+  },
+  "app.instance.worlds.search-servers-placeholder": {
+    "message": "Pesquisar {count, number} servidores..."
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "Pesquisar  mundos"
+  },
+  "app.instance.worlds.search-worlds-placeholder": {
+    "message": "Pesquisar {count} mundos..."
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "Mundos"
+  },
+  "app.instance.worlds.tabs-label": {
+    "message": "Tipos de Quickplay"
   },
   "app.java-detection.cancel": {
     "message": "Cancelar"
@@ -1027,6 +1048,15 @@
   },
   "app.library.actions.label": {
     "message": "Ações da biblioteca"
+  },
+  "app.library.drag.already-in-group": {
+    "message": "Já está neste grupo"
+  },
+  "app.library.drag.duplicate-into-group": {
+    "message": "{count, plural, one {Duplique para o grupo} other {Duplique # instâncias para o grupo}}"
+  },
+  "app.library.drag.duplicate-to-group": {
+    "message": "Duplicar para o grupo"
   },
   "app.library.filter.game-version": {
     "message": "Versão do jogo"

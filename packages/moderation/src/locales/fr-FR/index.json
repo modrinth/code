@@ -261,10 +261,10 @@
     "defaultMessage": "Examiner la description"
   },
   "nags.project-description-non-english.description": {
-    "defaultMessage": "La description de votre projet doit être rédigée en anglais ou inclure une traduction en anglais."
+    "defaultMessage": "La description de votre projet doit être en anglais ou inclure une traduction."
   },
   "nags.project-description-non-english.title": {
-    "defaultMessage": "Traduire la description"
+    "defaultMessage": "Traduire la description en anglais"
   },
   "nags.project-description-non-standard-text.description": {
     "defaultMessage": "L'utilisation excessive de caractères spéciaux ou stylisés, comme le « texte Unicode » ou « Zalgo », n'est pas autorisée dans la description de votre projet."
@@ -303,10 +303,10 @@
     "defaultMessage": "Supprimer les liens du résumé"
   },
   "nags.project-summary-non-english.description": {
-    "defaultMessage": "Le résumé de votre projet doit être en anglais ou inclure une version anglaise."
+    "defaultMessage": "Le résumé de votre projet doit être en anglais ou inclure une traduction."
   },
   "nags.project-summary-non-english.title": {
-    "defaultMessage": "Traduire le résumé"
+    "defaultMessage": "Traduire le résumé en anglais"
   },
   "nags.project-summary-non-standard-text.description": {
     "defaultMessage": "Les caractères spéciaux ou stylisés, comme le « texte Unicode » ou « Zalgo », ne sont pas autorisés dans le résumé."

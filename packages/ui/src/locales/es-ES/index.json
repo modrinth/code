@@ -119,6 +119,12 @@
   "browse.filter-results": {
     "defaultMessage": "Filtrar resultados..."
   },
+  "browse.install.cancel-reset": {
+    "defaultMessage": "Cancelar petición"
+  },
+  "browse.install.choose-version": {
+    "defaultMessage": "Elige versiones"
+  },
   "browse.no-results": {
     "defaultMessage": "¡No se encontraron resultados para su consulta!"
   },

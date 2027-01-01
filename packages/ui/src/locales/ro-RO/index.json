@@ -524,6 +524,12 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Instalează acest conținut pe serverul tău."
   },
+  "content.groups.delete-description": {
+    "defaultMessage": "Conținutul din \"{name}\" va deveni negrupat. Nimic nu va fi eliminat din instanță."
+  },
+  "content.groups.rename": {
+    "defaultMessage": "Redenumire grup"
+  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Se creează o copie de rezervă..."
   },
@@ -596,11 +602,17 @@
   "content.managed-card.view-content": {
     "defaultMessage": "Vizualizează conținutul"
   },
+  "content.metadata-filter.category": {
+    "defaultMessage": "Categorie"
+  },
   "content.metadata-filter.environment": {
     "defaultMessage": "Mediu"
   },
   "content.metadata-filter.open-source": {
     "defaultMessage": "Cod sursă public"
+  },
+  "content.metadata-filter.quick.updates": {
+    "defaultMessage": "Actualizări"
   },
   "content.metadata-filter.shared-content": {
     "defaultMessage": "Share content"
@@ -638,17 +650,26 @@
   "content.metadata-filter.warnings": {
     "defaultMessage": "Avertismente"
   },
+  "content.page-layout.add-content": {
+    "defaultMessage": "Adaugă conținut"
+  },
   "content.page-layout.additional-content": {
     "defaultMessage": "Conținut suplimentar"
   },
   "content.page-layout.busy-description": {
     "defaultMessage": "Vă rugăm să așteptați finalizarea operațiunii înainte de a edita conținutul."
   },
+  "content.page-layout.empty.browse-content": {
+    "defaultMessage": "Navigare conținut"
+  },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Niciun conținut instalat"
   },
   "content.page-layout.empty.no-extra-content-installed": {
     "defaultMessage": "Nu este instalat niciun conținut suplimentar"
+  },
+  "content.page-layout.empty.projects-hint": {
+    "defaultMessage": "Încarcă sau răsfoiește conținut pentru a începe."
   },
   "content.page-layout.failed-to-load": {
     "defaultMessage": "Încărcarea conținutului a eșuat"
@@ -664,6 +685,15 @@
   },
   "content.page-layout.search-placeholder": {
     "defaultMessage": "Caută {count, number} {contentType}..."
+  },
+  "content.page-layout.sort.direction.alphabetical-ascending": {
+    "defaultMessage": "A-Z"
+  },
+  "content.page-layout.sort.direction.alphabetical-descending": {
+    "defaultMessage": "Z-A"
+  },
+  "content.page-layout.sort.direction.date-ascending": {
+    "defaultMessage": "Cele vechi primele"
   },
   "content.page-layout.update-all": {
     "defaultMessage": "Actualizează tot"
@@ -746,6 +776,45 @@
   "creation-flow.curseforge.ftb-installer": {
     "defaultMessage": "Această versiune include programul de instalare a serverului de la FTB, pe care îl vom folosi pentru a configura serverul."
   },
+  "creation-flow.curseforge.lookup-failed": {
+    "defaultMessage": "Nu am putut ajunge la CurseForge. Vă rugăm să încercați din nou."
+  },
+  "creation-flow.curseforge.minecraft-version": {
+    "defaultMessage": "Minecraft {version}"
+  },
+  "creation-flow.curseforge.not-found": {
+    "defaultMessage": "Nu am putut găsi acest modpack pe CurseForge."
+  },
+  "creation-flow.curseforge.or-upload": {
+    "defaultMessage": "Sau încărcați dvs"
+  },
+  "creation-flow.curseforge.processing-file": {
+    "defaultMessage": "Se procesează..."
+  },
+  "creation-flow.curseforge.remove-file": {
+    "defaultMessage": "Șterge {filename}"
+  },
+  "creation-flow.curseforge.selected-file-label": {
+    "defaultMessage": "Fișier modpack"
+  },
+  "creation-flow.curseforge.server-pack-available": {
+    "defaultMessage": "Este disponibil un Server Pack pentru această versiune. Vom instala {filename} pe server."
+  },
+  "creation-flow.curseforge.server-pack-closest": {
+    "defaultMessage": "Un Server Pack nu este disponibil pentru această versiune. Cea mai apropiată versiune cu un Server Pack este <link>{version}</link>."
+  },
+  "creation-flow.curseforge.server-pack-description": {
+    "defaultMessage": "Opțional, puteți adăuga un Server Pack pentru a determina mai ușor ce trebuie instalat pe server."
+  },
+  "creation-flow.curseforge.server-pack-label": {
+    "defaultMessage": "Server Pack <optional>(opțional)</optional>"
+  },
+  "creation-flow.curseforge.server-pack-none": {
+    "defaultMessage": "Nu am putut găsi un Server Pack pentru nicio versiune a acestui proiect. Vă recomandăm să alegeți un pachet diferit sau să încărcați manual un Server Pack."
+  },
+  "creation-flow.curseforge.title": {
+    "defaultMessage": "Încarcă un modpack CurseForge"
+  },
   "creation-flow.modal.custom-setup.loader-version-type.other": {
     "defaultMessage": "Altele"
   },
@@ -772,6 +841,21 @@
   },
   "creation-flow.modal.final-config.difficulty.easy": {
     "defaultMessage": "Ușor"
+  },
+  "creation-flow.modal.final-config.generate-structures.description": {
+    "defaultMessage": "Controlează dacă satele, bastioanele și alte structuri se generează in chunk-uri noi."
+  },
+  "creation-flow.modal.final-config.generate-structures.label": {
+    "defaultMessage": "Generează structuri"
+  },
+  "creation-flow.modal.final-config.generator-settings-json.placeholder": {
+    "defaultMessage": "Introduceți setările generatorului JSON"
+  },
+  "creation-flow.modal.final-config.generator-settings.custom": {
+    "defaultMessage": "Personalizat"
+  },
+  "creation-flow.modal.final-config.generator-settings.default": {
+    "defaultMessage": "Default"
   },
   "creation-flow.modal.import-instance.custom-launcher.name": {
     "defaultMessage": "Ușor"

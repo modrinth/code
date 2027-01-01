@@ -116,6 +116,9 @@
   "browse.advanced-filters.link-overriding-preferences": {
     "defaultMessage": "このリンクのフィルターは保存された高度な除外と異なります"
   },
+  "browse.advanced-filters.persistence-note": {
+    "defaultMessage": "\t\nブラウズセッション間で保存されます"
+  },
   "browse.change-display-mode": {
     "defaultMessage": "表示モードを変更する"
   },
@@ -138,7 +141,7 @@
     "defaultMessage": "{name} では結果が表示されない場合があります"
   },
   "browse.filters.more": {
-    "defaultMessage": "もっと表示する"
+    "defaultMessage": "もっと表示"
   },
   "browse.filters.remove": {
     "defaultMessage": "{option} を削除する"
@@ -146,8 +149,29 @@
   "browse.filters.show-options": {
     "defaultMessage": "{option}設定を表示する"
   },
+  "browse.filters.unlock": {
+    "defaultMessage": "解除"
+  },
+  "browse.install.back-to-server": {
+    "defaultMessage": "サーバーに戻る"
+  },
+  "browse.install.back-to-setup": {
+    "defaultMessage": "セットアップに戻る"
+  },
+  "browse.install.cancel-reset": {
+    "defaultMessage": "リセットをキャンセル"
+  },
   "browse.install.choose-version": {
     "defaultMessage": "バージョンを選択してください"
+  },
+  "browse.install.error.no-server-world": {
+    "defaultMessage": "インストール可能なサーバーのワールドがありません。"
+  },
+  "browse.install.error.setup-modal-unavailable": {
+    "defaultMessage": "\tサーバー設定は利用できません。"
+  },
+  "browse.install.heading.reset-modpack": {
+    "defaultMessage": "リセット後にインストールするコンテンツを選択"
   },
   "browse.no-results": {
     "defaultMessage": "検索が見つかりませんでした！"
@@ -375,7 +399,7 @@
     "defaultMessage": "少なくする"
   },
   "button.show-more-count": {
-    "defaultMessage": "{count}個表示する"
+    "defaultMessage": "他{count}件"
   },
   "button.sign-in": {
     "defaultMessage": "ログイン"
@@ -465,7 +489,7 @@
     "defaultMessage": "コンテンツ"
   },
   "content-type.item.lowercase": {
-    "defaultMessage": "{count, plural, one {項目} other {項目}}"
+    "defaultMessage": "{count, plural, other {項目}}"
   },
   "content.card.external-file": {
     "defaultMessage": "外部ファイル"
@@ -517,6 +541,9 @@
   },
   "content.confirm-deletion.header": {
     "defaultMessage": "{itemType}を削除"
+  },
+  "content.confirm-disable.header-by-type": {
+    "defaultMessage": "{itemType, select, mod {{count, plural, one {mod} other {mods}}} plugin {{count, plural, one {plugin} other {plugins}}} resourcepack {{count, plural, one {resource pack} other {resource packs}}} datapack {{count, plural, one {data pack} other {data packs}}} shader {{count, plural, one {shader} other {shaders}}} other {{count, plural, one {project} other {projects}}}} を無効化"
   },
   "content.confirm-environment.admonition-title": {
     "defaultMessage": "このコンテンツは互換性がない可能性があります"
@@ -710,6 +737,9 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} 件更新されました"
   },
+  "content.enabled-for.description": {
+    "defaultMessage": "このコンテンツの配置先を選択してください。サーバーにインストールするか、プレイヤーがダウンロードするインスタンスに含めるかを選択します。"
+  },
   "content.enabled-for.label": {
     "defaultMessage": "有効化する"
   },
@@ -742,6 +772,9 @@
   },
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "このコンテンツをサーバーにインストールします。"
+  },
+  "content.groups.delete-description": {
+    "defaultMessage": "{name} 内のコンテンツはグループから外されます。インスタンスから削除されるものはありません。"
   },
   "content.groups.rename": {
     "defaultMessage": "グループ名を変更"
@@ -867,7 +900,7 @@
     "defaultMessage": "警告"
   },
   "content.page-layout.add-content": {
-    "defaultMessage": "コンテストを追加する"
+    "defaultMessage": "コンテンツを追加する"
   },
   "content.page-layout.additional-content": {
     "defaultMessage": "追加のコンテンツ"
@@ -876,13 +909,25 @@
     "defaultMessage": "コンテンツを編集する前に、操作の完了をお待ちください。"
   },
   "content.page-layout.empty.browse-content": {
-    "defaultMessage": "コンテストを参照する"
+    "defaultMessage": "コンテンツを参照する"
+  },
+  "content.page-layout.empty.browse-type": {
+    "defaultMessage": "{contentType, select, mod {mods} plugin {plugins} resourcepack {resource packs} datapack {data packs} shader {shaders} other {content}} を参照"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "コンテンツがインストールされていません"
   },
   "content.page-layout.empty.no-extra-content-installed": {
     "defaultMessage": "追加のコンテンツがインストールされていません"
+  },
+  "content.page-layout.empty.no-type-installed": {
+    "defaultMessage": "{contentType, select, mod {mods} plugin {plugins} resourcepack {resource packs} datapack {data packs} shader {shaders} other {content}} がインストールされていません"
+  },
+  "content.page-layout.empty.projects-hint": {
+    "defaultMessage": "コンテンツをアップロードまたは参照して開始してください。"
+  },
+  "content.page-layout.empty.type-hint": {
+    "defaultMessage": "開始するには、{contentType, select, mod {mods} plugin {plugins} resourcepack {resource packs} datapack {data packs} shader {shaders} other {content}} をアップロードまたは参照してください。"
   },
   "content.page-layout.failed-to-load": {
     "defaultMessage": "コンテンツの読み込みに失敗しました"
@@ -1646,6 +1691,9 @@
   "file-button.file-too-large.title": {
     "defaultMessage": "ファイルが大きすぎます"
   },
+  "files.conflict-modal.checking-conflicts": {
+    "defaultMessage": "競合ファイルを確認中…"
+  },
   "files.conflict-modal.header": {
     "defaultMessage": "概要を書き出す"
   },
@@ -1912,6 +1960,9 @@
   },
   "files.operations.modpack-from-url": {
     "defaultMessage": "modpackのURL"
+  },
+  "files.operations.starting-extraction": {
+    "defaultMessage": "展開を開始中…"
   },
   "files.rename-modal.header": {
     "defaultMessage": "名前変更 {name}"
@@ -3251,6 +3302,9 @@
   "label.installing-content": {
     "defaultMessage": "コンテンツのインストール"
   },
+  "label.item-count": {
+    "defaultMessage": "{count, plural, other {#項目}}"
+  },
   "label.loading": {
     "defaultMessage": "読み込み中…"
   },
@@ -3403,6 +3457,9 @@
   },
   "label.version": {
     "defaultMessage": "バージョン"
+  },
+  "label.version-number": {
+    "defaultMessage": "バージョン番号"
   },
   "label.view": {
     "defaultMessage": "表示"
@@ -5072,6 +5129,9 @@
   "project.versions.platform.modloader.short": {
     "defaultMessage": "Modローダー"
   },
+  "project.versions.search-placeholder": {
+    "defaultMessage": "{count, number} 件のバージョンを検索…"
+  },
   "project.versions.sort.downloads": {
     "defaultMessage": "ダウンロード数"
   },
@@ -5156,6 +5216,9 @@
   "s.bg": {
     "defaultMessage": "バックグラウンドタスクが実行中です"
   },
+  "search.filter.dependency_type.count": {
+    "defaultMessage": "{count} 種類"
+  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "埋め込み型"
   },
@@ -5170,6 +5233,9 @@
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "プロジェクトを検索…"
+  },
+  "search.filter.excluded_category": {
+    "defaultMessage": "{name}（除外）"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "除外"
@@ -5200,6 +5266,18 @@
   },
   "search.filter.locked.default.unlock": {
     "defaultMessage": "フィルターを解除"
+  },
+  "search.filter.locked.server": {
+    "defaultMessage": "サーバーによって提供されています"
+  },
+  "search.filter.locked.server-game-version.title": {
+    "defaultMessage": "ゲームバージョンはサーバーによって提供されています"
+  },
+  "search.filter.locked.server-loader.title": {
+    "defaultMessage": "ローダーはサーバーによって提供されています"
+  },
+  "search.filter.locked.server.sync": {
+    "defaultMessage": "サーバーと同期"
   },
   "search.filter.option.exclusion.add.tooltip": {
     "defaultMessage": "除外"
@@ -5253,7 +5331,7 @@
     "defaultMessage": "データの遠隔収集"
   },
   "search.filter_type.compatible_dependency_project_ids": {
-    "defaultMessage": "以下に依存"
+    "defaultMessage": "次に依存"
   },
   "search.filter_type.disclosures": {
     "defaultMessage": "開示事項"
@@ -6599,6 +6677,9 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "あなたのファイルは <days-remaining>{daysRemaining} {daysRemaining, plural, one {日} other {日}}</days-remaining>間保持されます。 削除される前にサポートに問い合わせし、ファイルのダウンロードをしてください。"
   },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "キャンセル後、ファイルは8週間保持されます。"
+  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "モデレーション措置により、あなたのサーバーは停止されました。"
   },
@@ -6787,6 +6868,9 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth ホスティング"
+  },
+  "servers.manage.shared-servers-title": {
+    "defaultMessage": "共有サーバー"
   },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "管理者用の請求情報を開く"
@@ -7715,6 +7799,12 @@
   "settings.sessions.title": {
     "defaultMessage": "セッション"
   },
+  "settings.social.activity-status.description": {
+    "defaultMessage": "オンライン状態やプレイ中のゲームを誰に表示するか制御します。"
+  },
+  "settings.social.activity-status.title": {
+    "defaultMessage": "アクティビティステータス"
+  },
   "settings.social.blocked-users.column.actions": {
     "defaultMessage": "アクション"
   },
@@ -7924,6 +8014,15 @@
   },
   "skins.select-named": {
     "defaultMessage": "{name}を選択してください"
+  },
+  "sort-menu.current-mode": {
+    "defaultMessage": "並べ替え: {field}, {direction}"
+  },
+  "sort-menu.direction.numeric-ascending": {
+    "defaultMessage": "低い順"
+  },
+  "sort-menu.direction.numeric-descending": {
+    "defaultMessage": "高い順"
   },
   "tag.category.128x": {
     "defaultMessage": "128x"

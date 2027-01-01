@@ -815,6 +815,21 @@
   "content.page-layout.search-placeholder": {
     "defaultMessage": "{count, number}개의 {contentType} 검색..."
   },
+  "content.page-layout.sort.direction.alphabetical-ascending": {
+    "defaultMessage": "오름차순"
+  },
+  "content.page-layout.sort.direction.alphabetical-descending": {
+    "defaultMessage": "내림차순"
+  },
+  "content.page-layout.sort.direction.date-ascending": {
+    "defaultMessage": "오래된 순"
+  },
+  "content.page-layout.sort.direction.date-descending": {
+    "defaultMessage": "최신순"
+  },
+  "content.page-layout.sort.field.author": {
+    "defaultMessage": "작성자"
+  },
   "content.page-layout.update-all": {
     "defaultMessage": "모두 업데이트"
   },
@@ -2437,6 +2452,9 @@
   },
   "installation-settings.verifying": {
     "defaultMessage": "확인 중..."
+  },
+  "instance-icon-picker.randomize": {
+    "defaultMessage": "무작위"
   },
   "instance.confirm-reinstall.admonition-body": {
     "defaultMessage": "재설치하면 설치하거나 수정된 모든 콘텐츠가 모드팩에서 제공하는 기본 상태로 초기화되며, 본인이 추가한 모드나 콘텐츠는 모두 삭제됩니다."
@@ -4916,6 +4934,9 @@
   "s.bg": {
     "defaultMessage": "백그라운드 작업 실행 중"
   },
+  "search.filter.dependency_type.count": {
+    "defaultMessage": "{count}개의 유형"
+  },
   "search.filter.dependency_type.embedded": {
     "defaultMessage": "내장됨"
   },
@@ -4930,6 +4951,9 @@
   },
   "search.filter.dependent_project.search_placeholder": {
     "defaultMessage": "프로젝트 검색..."
+  },
+  "search.filter.excluded_category": {
+    "defaultMessage": "{name} (포함됨)"
   },
   "search.filter.included_content.exclude": {
     "defaultMessage": "제외"
@@ -4960,6 +4984,18 @@
   },
   "search.filter.locked.default.unlock": {
     "defaultMessage": "필터 잠금 해제"
+  },
+  "search.filter.locked.server": {
+    "defaultMessage": "서버에 의해 관리됨"
+  },
+  "search.filter.locked.server-game-version.title": {
+    "defaultMessage": "게임 버전은 서버에서 제공됩니다"
+  },
+  "search.filter.locked.server-loader.title": {
+    "defaultMessage": "로더는 서버에서 제공됩니다"
+  },
+  "search.filter.locked.server.sync": {
+    "defaultMessage": "서버와 동기화"
   },
   "search.filter.option.exclusion.add.tooltip": {
     "defaultMessage": "제외"
@@ -5015,6 +5051,9 @@
   "search.filter_type.compatible_dependency_project_ids": {
     "defaultMessage": "의존 대상"
   },
+  "search.filter_type.disclosures": {
+    "defaultMessage": "고지 사항"
+  },
   "search.filter_type.environment": {
     "defaultMessage": "실행 환경"
   },
@@ -5024,6 +5063,9 @@
   "search.filter_type.environment.server": {
     "defaultMessage": "서버"
   },
+  "search.filter_type.file_types": {
+    "defaultMessage": "추가 파일"
+  },
   "search.filter_type.game_version": {
     "defaultMessage": "게임 버전"
   },
@@ -5032,6 +5074,9 @@
   },
   "search.filter_type.included_content": {
     "defaultMessage": "포함된 콘텐츠"
+  },
+  "search.filter_type.license.osi_approved": {
+    "defaultMessage": "OSI 승인 라이선스"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "로더"
@@ -5044,6 +5089,9 @@
   },
   "search.filter_type.plugin_platform": {
     "defaultMessage": "플랫폼"
+  },
+  "search.filter_type.project_details": {
+    "defaultMessage": "프로젝트 세부 정보"
   },
   "search.filter_type.project_id": {
     "defaultMessage": "프로젝트 ID"
@@ -6188,6 +6236,12 @@
   "servers.grant-access-modal.target.placeholder": {
     "defaultMessage": "Modrinth 사용자명 입력"
   },
+  "servers.header.address-copied.text": {
+    "defaultMessage": "서버 주소를 클립보드에 복사했습니다."
+  },
+  "servers.header.linked-to": {
+    "defaultMessage": "{project} 프로젝트로 연결됨"
+  },
   "servers.installing-banner.description.applying": {
     "defaultMessage": "설치 변경 사항을 적용하고 있어요..."
   },
@@ -6341,6 +6395,9 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "파일은 앞으로 <days-remaining>{daysRemaining}{daysRemaining, plural, one {일} other {일}}</days-remaining> 동안 더 보관됩니다. 파일이 삭제되기 전에 다운로드하려면 고객 지원팀에 문의해 주세요."
   },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "취소 후 8주 동안 파일이 보존됩니다."
+  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "사용자의 서버가 중재 조치로 인해 정지되었습니다."
   },
@@ -6431,6 +6488,12 @@
   "servers.manage.confirm-leave.upload-in-progress": {
     "defaultMessage": "업로드 진행 중"
   },
+  "servers.manage.connection.error": {
+    "defaultMessage": "무언가 잘못되었습니다..."
+  },
+  "servers.manage.connection.reconnecting": {
+    "defaultMessage": "기다려 보세요. 서버에 다시 연결하고 있습니다."
+  },
   "servers.manage.contact-support-button": {
     "defaultMessage": "Modrinth 지원팀에 문의하세요."
   },
@@ -6457,6 +6520,15 @@
   },
   "servers.manage.handle-error.title": {
     "defaultMessage": "오류가 발생했습니다"
+  },
+  "servers.manage.header.configuring": {
+    "defaultMessage": "서버 구성 중..."
+  },
+  "servers.manage.header.more-options": {
+    "defaultMessage": "더 많은 서버 옵션"
+  },
+  "servers.manage.header.server-settings": {
+    "defaultMessage": "서버 설정"
   },
   "servers.manage.lock-server": {
     "defaultMessage": "서버 잠그기"
@@ -6515,6 +6587,9 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
+  "servers.manage.shared-servers-title": {
+    "defaultMessage": "공유된 서버"
+  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "관리 결제로 이동"
   },
@@ -6535,6 +6610,9 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "서버 잠금 해제됨"
+  },
+  "servers.manage.your-servers-title": {
+    "defaultMessage": "내 서버"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {일} other {일}} <hours-count>{hours}</hours-count> {hours, plural, one {시간} other {시간}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {분} other {분}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {초} other {초}} 남음..."
@@ -7439,6 +7517,12 @@
   "settings.sessions.title": {
     "defaultMessage": "세션"
   },
+  "settings.social.activity-status.description": {
+    "defaultMessage": "내가 온라인 상태인지, 어떤 게임을 하고 있는지를 누가 볼 수 있는지 제어하세요."
+  },
+  "settings.social.activity-status.title": {
+    "defaultMessage": "활동 상태"
+  },
   "settings.social.blocked-users.column.actions": {
     "defaultMessage": "작업"
   },
@@ -7648,6 +7732,15 @@
   },
   "skins.select-named": {
     "defaultMessage": "{name} 선택"
+  },
+  "sort-menu.current-mode": {
+    "defaultMessage": "분류: {field}, {direction}"
+  },
+  "sort-menu.direction.numeric-ascending": {
+    "defaultMessage": "낮은 순"
+  },
+  "sort-menu.direction.numeric-descending": {
+    "defaultMessage": "높은 순"
   },
   "tag.category.128x": {
     "defaultMessage": "128x"

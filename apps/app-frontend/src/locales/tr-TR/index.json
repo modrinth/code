@@ -210,7 +210,7 @@
     "message": "Henüz herhangi bir oturum gizlemedin."
   },
   "app.behavior-settings.hidden-instances.more-options": {
-    "message": "Diğer seçenekler"
+    "message": "Daha fazla seçenek"
   },
   "app.behavior-settings.hidden-instances.not-installed": {
     "message": "Yüklü değil"
@@ -675,7 +675,7 @@
     "message": "{relativeTime} oynandı"
   },
   "app.instance.card.repair": {
-    "message": "Onar"
+    "message": "Düzelt"
   },
   "app.instance.card.stop": {
     "message": "Durdur"
@@ -958,6 +958,9 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "{name} kaldırılıyor"
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "Dünyalar"
   },
   "app.java-detection.cancel": {
     "message": "İptal"
@@ -1388,6 +1391,9 @@
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "Bu paylaşımlı örnek Modrinth'te paylaşılmayan dosyalar içeriyor. Yalnızca güvendiğiniz kaynaklardan gelen dosyaları yüklemenizi şiddetle tavsiye ederiz."
   },
+  "app.modal.install-to-play.skip-button": {
+    "message": "Atla"
+  },
   "app.modal.install-to-play.unavailable-description": {
     "message": "Bu sunucunun kullandığı mod paketi verisyonu şuanda indirilemez. Muhtemelen yayınlanmadı veya hala inceleme altında. Sonra tekrar deneyiniz ya da Sunucu sahibi ile iletişime geçiniz."
   },
@@ -1636,6 +1642,9 @@
   },
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
+  },
+  "app.screenshots.search.label": {
+    "message": "Ekran görüntülerinde ara"
   },
   "app.screenshots.select": {
     "message": "{name} seç"
@@ -3284,6 +3293,12 @@
   "app.settings.troubleshooting.report-ad.copy": {
     "message": "Detayları kopyala"
   },
+  "app.settings.troubleshooting.report-ad.no-ad.title": {
+    "message": "Reklam bulunamadı"
+  },
+  "app.settings.troubleshooting.report-ad.title": {
+    "message": "Reklamı raporla"
+  },
   "app.shared-instance-publish.preparing": {
     "message": "Güncellemeye hazırlanıyor…"
   },
@@ -3464,6 +3479,9 @@
   "app.survey.title": {
     "message": "Merhaba Modrinth kullanıcısı!"
   },
+  "app.synced-content.desync.remove": {
+    "message": "Kaldır"
+  },
   "app.update-popup.body.download-complete": {
     "message": "Modrinth App v{version} indirildi. Güncellemek için yeniden başlatın veya Modrinth App’i kapattığınızda otomatik olarak güncellenecektir."
   },
@@ -3569,6 +3587,15 @@
   "friends.action.add-friend": {
     "message": "Bir arkadaş ekle"
   },
+  "friends.add-friend.inline.no-results": {
+    "message": "Kullanıcı bulunamadı"
+  },
+  "friends.add-friend.inline.send-short": {
+    "message": "Gönder"
+  },
+  "friends.add-friend.title": {
+    "message": "Arkadaş ekle"
+  },
   "friends.add-friends-to-share": {
     "message": "<link>Arkadaş ekleyerek</link> ne oynadıklarını gör!"
   },
@@ -3578,11 +3605,26 @@
   "friends.friend.cancel-request": {
     "message": "İsteği iptal et"
   },
+  "friends.friend.ignore-request": {
+    "message": "Görmezden gel"
+  },
   "friends.friend.remove-friend": {
     "message": "Arkadaşı çıkar"
   },
+  "friends.friend.request-received": {
+    "message": "Arkadaş olmak istiyor"
+  },
   "friends.friend.request-sent": {
     "message": "Arkadaşlık isteği gönderildi"
+  },
+  "friends.friend.status.offline": {
+    "message": "Çevrimdışı"
+  },
+  "friends.friend.status.online": {
+    "message": "Çevrimiçi"
+  },
+  "friends.friend.status.playing": {
+    "message": "{instance} Oynuyor"
   },
   "friends.friend.view-profile": {
     "message": "Profili görüntüle"
@@ -3590,11 +3632,20 @@
   "friends.heading": {
     "message": "Arkadaşlar"
   },
+  "friends.heading.active": {
+    "message": "Oynuyor"
+  },
   "friends.heading.offline": {
     "message": "Çevrimdışı"
   },
   "friends.heading.online": {
     "message": "Çevrim içi"
+  },
+  "friends.heading.pending": {
+    "message": "Gönderildi"
+  },
+  "friends.heading.requests": {
+    "message": "İstekler"
   },
   "friends.no-friends-match": {
     "message": "''{query}'' ile eşleşen arkadaş yok"
@@ -3698,6 +3749,9 @@
   "instance.files.save-as": {
     "message": "Farklı kaydet..."
   },
+  "instance.header-badge.shared": {
+    "message": "Paylaşıldı"
+  },
   "instance.last-played": {
     "message": "Son oynanış:"
   },
@@ -3706,6 +3760,9 @@
   },
   "instance.locked.play-tooltip": {
     "message": "Bu örnek kilitlendi"
+  },
+  "instance.metadata.playtime-tooltip": {
+    "message": "Toplam oynama zamanı"
   },
   "instance.playtime.never-played": {
     "message": "Hiç oynanmadı"
@@ -3721,6 +3778,18 @@
   },
   "instance.server-modal.resource-pack": {
     "message": "Kaynak paketi"
+  },
+  "instance.settings.sidebar.label.game": {
+    "message": "Oyun"
+  },
+  "instance.settings.source.app-settings": {
+    "message": "Uygulama ayarları"
+  },
+  "instance.settings.source.customize": {
+    "message": "Özelleştir"
+  },
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Uygulama ayarlarını varsayılana sıfırla"
   },
   "instance.settings.tabs.behavior.description": {
     "message": "Bu örnekte hangi sekmelerin görüneceğini seçin."
@@ -3899,8 +3968,20 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Senkronize edileni kullan"
   },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "oyun ayarları"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "çok oyunculu sunucular"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "kaynak paketleri"
+  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Uygulama ayarlarında çok oyunculu sunucu senkronizasyonu kapalı."
+  },
+  "instance.settings.tabs.syncing": {
+    "message": "Senkronize ediliyor"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Tam Ekran"

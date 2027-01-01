@@ -1667,6 +1667,9 @@
   "file-button.file-too-large.title": {
     "defaultMessage": "檔案過大"
   },
+  "files.conflict-modal.checking-conflicts": {
+    "defaultMessage": "正在檢查衝突檔案…"
+  },
   "files.conflict-modal.header": {
     "defaultMessage": "解壓縮摘要"
   },
@@ -1933,6 +1936,9 @@
   },
   "files.operations.modpack-from-url": {
     "defaultMessage": "來自網址的模組包"
+  },
+  "files.operations.starting-extraction": {
+    "defaultMessage": "即將開始解壓縮..."
   },
   "files.rename-modal.header": {
     "defaultMessage": "重新命名 {name}"
@@ -3159,7 +3165,7 @@
     "defaultMessage": "變更已儲存"
   },
   "label.client-only-dependency-on-server-warning": {
-    "defaultMessage": "此僅限用戶端的模組已作為相依性安裝在伺服器上，可能會導致伺服器無法啟動。"
+    "defaultMessage": "此僅限用戶端的模組已作為相依項安裝在伺服器上，可能會導致伺服器無法啟動。"
   },
   "label.client-only-mod-on-server-warning": {
     "defaultMessage": "此僅限用戶端的模組已安裝在伺服器上，可能會導致伺服器無法啟動。"
@@ -3227,6 +3233,12 @@
   "label.extract-failed": {
     "defaultMessage": "解壓縮失敗"
   },
+  "label.failed-to-load-changelog": {
+    "defaultMessage": "無法載入更新日誌"
+  },
+  "label.failed-to-load-versions": {
+    "defaultMessage": "無法載入版本"
+  },
   "label.filter-by": {
     "defaultMessage": "篩選依據"
   },
@@ -3238,6 +3250,9 @@
   },
   "label.game-version": {
     "defaultMessage": "遊戲版本"
+  },
+  "label.hide-installed-content": {
+    "defaultMessage": "隱藏已安裝的內容"
   },
   "label.hide-selected-content": {
     "defaultMessage": "隱藏已選取的內容"
@@ -3257,6 +3272,9 @@
   "label.installing-content": {
     "defaultMessage": "正在安裝內容"
   },
+  "label.item-count": {
+    "defaultMessage": "{count, plural, other {# 個項目}}"
+  },
   "label.loading": {
     "defaultMessage": "載入中..."
   },
@@ -3269,14 +3287,23 @@
   "label.move-failed": {
     "defaultMessage": "移動失敗"
   },
+  "label.name": {
+    "defaultMessage": "名稱"
+  },
   "label.no": {
     "defaultMessage": "否"
   },
   "label.no-items": {
     "defaultMessage": "沒有項目"
   },
+  "label.no-results-found": {
+    "defaultMessage": "找不到結果"
+  },
   "label.no-versions-available": {
     "defaultMessage": "沒有可用的版本"
+  },
+  "label.no-versions-found": {
+    "defaultMessage": "找不到版本"
   },
   "label.notifications": {
     "defaultMessage": "通知"
@@ -3317,6 +3344,9 @@
   "label.public": {
     "defaultMessage": "公開"
   },
+  "label.refreshing": {
+    "defaultMessage": "正在重新整理..."
+  },
   "label.rejected": {
     "defaultMessage": "已拒絕"
   },
@@ -3324,7 +3354,7 @@
     "defaultMessage": "重新命名失敗"
   },
   "label.requires-client-only-dependency-warning": {
-    "defaultMessage": "此模組需要僅限用戶端的相依性，可能會導致伺服器無法啟動。"
+    "defaultMessage": "此模組需要僅限用戶端的相依項，可能會導致伺服器無法啟動。"
   },
   "label.rewards-program-terms-agreement": {
     "defaultMessage": "我同意《<terms-link>獎勵計畫條款</terms-link>》"
@@ -3337,6 +3367,9 @@
   },
   "label.search": {
     "defaultMessage": "搜尋"
+  },
+  "label.searching": {
+    "defaultMessage": "正在搜尋..."
   },
   "label.select-all": {
     "defaultMessage": "選擇全部"
@@ -6599,6 +6632,9 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "你的檔案還會保留 <days-remaining>{daysRemaining} {daysRemaining, plural, other {天}}</days-remaining>。請在檔案被刪除前聯絡支援團隊以進行下載。"
   },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "取消服務後，你的檔案將保留 8 週。"
+  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "由於違反管理規範，你的伺服器已遭停權。"
   },
@@ -6689,6 +6725,12 @@
   "servers.manage.confirm-leave.upload-in-progress": {
     "defaultMessage": "上傳中"
   },
+  "servers.manage.connection.error": {
+    "defaultMessage": "出了點狀況..."
+  },
+  "servers.manage.connection.reconnecting": {
+    "defaultMessage": "請稍等，我們正在重新連線到你的伺服器。"
+  },
   "servers.manage.contact-support-button": {
     "defaultMessage": "聯絡 Modrinth 客服"
   },
@@ -6715,6 +6757,15 @@
   },
   "servers.manage.handle-error.title": {
     "defaultMessage": "發生錯誤"
+  },
+  "servers.manage.header.configuring": {
+    "defaultMessage": "正在設定伺服器..."
+  },
+  "servers.manage.header.more-options": {
+    "defaultMessage": "更多伺服器選項"
+  },
+  "servers.manage.header.server-settings": {
+    "defaultMessage": "伺服器設定"
   },
   "servers.manage.lock-server": {
     "defaultMessage": "鎖定伺服器"
@@ -6773,6 +6824,9 @@
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
   },
+  "servers.manage.shared-servers-title": {
+    "defaultMessage": "共享伺服器"
+  },
   "servers.manage.suspended.go-to-admin-billing": {
     "defaultMessage": "前往帳務管理"
   },
@@ -6793,6 +6847,9 @@
   },
   "servers.manage.unlock.success-title": {
     "defaultMessage": "伺服器已解除鎖定"
+  },
+  "servers.manage.your-servers-title": {
+    "defaultMessage": "你的伺服器"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "剩餘 <days-count>{days}</days-count> {days, plural, other {天}} <hours-count>{hours}</hours-count> {hours, plural, other {小時}} <minutes-count>{minutes}</minutes-count> {minutes, plural, other {分鐘}} <seconds-count>{seconds}</seconds-count> {seconds, plural, other {秒}}..."
@@ -7696,6 +7753,12 @@
   },
   "settings.sessions.title": {
     "defaultMessage": "工作階段"
+  },
+  "settings.social.activity-status.description": {
+    "defaultMessage": "控制誰可以看見你何時在線上以及正在遊玩的內容。"
+  },
+  "settings.social.activity-status.title": {
+    "defaultMessage": "活動狀態"
   },
   "settings.social.blocked-users.column.actions": {
     "defaultMessage": "動作"

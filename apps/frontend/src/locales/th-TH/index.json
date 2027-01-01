@@ -299,6 +299,30 @@
   "analytics.project-status.draft": {
     "message": "แบบร่าง"
   },
+  "analytics.project-status.other": {
+    "message": "อื่น ๆ"
+  },
+  "analytics.project-status.private": {
+    "message": "ส่วนตัว"
+  },
+  "analytics.project-status.rejected": {
+    "message": "ถูกปฏิเสธ"
+  },
+  "analytics.project-status.unlisted": {
+    "message": "ไม่แสดงในรายการ"
+  },
+  "analytics.project-status.withheld": {
+    "message": "ถูกระงับการเผยแพร่"
+  },
+  "analytics.project.all": {
+    "message": "โปรเจกต์ทั้งหมด"
+  },
+  "analytics.project.count": {
+    "message": "{count, plural, other {# โปรเจกต์}}"
+  },
+  "analytics.project.icon-alt": {
+    "message": "ไอคอน {name}"
+  },
   "analytics.project.select": {
     "message": "เลือกโปรเจกต์"
   },
@@ -347,8 +371,98 @@
   "analytics.stat.revenue": {
     "message": "รายได้"
   },
+  "analytics.stat.revenue-value": {
+    "message": "${value}"
+  },
+  "analytics.stat.unavailable": {
+    "message": "ไม่มีข้อมูล"
+  },
+  "analytics.stat.unavailable-tooltip": {
+    "message": "ไม่มีสถิติสำหรับการค้นหาปัจจุบัน"
+  },
+  "analytics.stat.views": {
+    "message": "ยอดเข้าชม"
+  },
+  "analytics.table.csv.date-range": {
+    "message": "{start} ถึง {end}"
+  },
+  "analytics.table.csv.filename": {
+    "message": "สถิติ Modrinth รายละเอียด {breakdown} - {dateRange}"
+  },
+  "analytics.table.csv.header.playtime-seconds": {
+    "message": "เวลาเล่น (วินาที)"
+  },
+  "analytics.table.csv.selected-range": {
+    "message": "ช่วงที่เลือก"
+  },
+  "analytics.table.empty.no-matching-rows": {
+    "message": "ไม่พบแถวสถิติที่ตรงกัน"
+  },
+  "analytics.table.export-csv": {
+    "message": "ส่งออก CSV"
+  },
+  "analytics.table.export.cumulative": {
+    "message": "สะสม"
+  },
+  "analytics.table.export.grouped": {
+    "message": "จัดกลุ่มตาม {groupBy}"
+  },
+  "analytics.table.pagination.summary": {
+    "message": "แสดง {start} ถึง {end} จาก {total}"
+  },
+  "analytics.table.search.placeholder": {
+    "message": "ค้นหา..."
+  },
+  "analytics.threshold.countries-above": {
+    "message": "ประเทศที่มียอดดาวน์โหลดเกิน"
+  },
+  "analytics.threshold.country-downloads-aria": {
+    "message": "เกณฑ์จำนวนดาวน์โหลดต่อประเทศ"
+  },
+  "analytics.threshold.game-version-downloads-aria": {
+    "message": "เกณฑ์จำนวนดาวน์โหลดต่อเวอร์ชันเกม"
+  },
+  "analytics.threshold.game-versions-above": {
+    "message": "เวอร์ชันเกมที่มียอดดาวน์โหลดเกิน"
+  },
+  "analytics.threshold.project-downloads-aria": {
+    "message": "เกณฑ์จำนวนดาวน์โหลดต่อโปรเจกต์"
+  },
+  "analytics.threshold.project-version-downloads-aria": {
+    "message": "เกณฑ์จำนวนดาวน์โหลดต่อเวอร์ชันโปรเจกต์"
+  },
   "analytics.threshold.project-versions-above": {
     "message": ""
+  },
+  "analytics.threshold.projects-above": {
+    "message": "โปรเจกต์ที่มียอดดาวน์โหลดเกิน"
+  },
+  "analytics.title": {
+    "message": "สถิติ"
+  },
+  "analytics.value.monetized": {
+    "message": "สร้างรายได้"
+  },
+  "analytics.value.no-dependent": {
+    "message": "ไม่มี"
+  },
+  "analytics.value.no-dependent-tooltip": {
+    "message": "ดาวน์โหลดด้วยเหตุผลอื่นที่ไม่ใช่การเป็นสิ่งที่โปรเจกต์อื่นต้องพึ่งพา"
+  },
+  "analytics.value.none": {
+    "message": "ไม่มี"
+  },
+  "analytics.value.other": {
+    "message": "อื่น ๆ"
+  },
+  "analytics.value.unknown": {
+    "message": "ไม่ทราบ"
+  },
+  "analytics.value.unknown-dependent-tooltip": {
+    "message": "ไม่มีข้อมูลเมตาที่ใช้ระบุได้ว่าการดาวน์โหลดนี้เกิดจากโปรเจกต์ใดที่พึ่งพาโปรเจกต์นี้"
+  },
+  "analytics.value.unmonetized": {
+    "message": "ไม่สร้างรายได้"
   },
   "app-marketing.download.description": {
     "message": "แอปเดสก์ท็อปของเราพร้อมใช้งานบนทุกแพลตฟอร์ม เลือกเวอร์ชันที่คุณต้องการได้เลย"
@@ -356,14 +470,23 @@
   "app-marketing.download.download-appimage": {
     "message": "โหลดไฟล์ AppImage"
   },
+  "app-marketing.download.download-appimage-arm64": {
+    "message": "ดาวน์โหลด AppImage (ARM64)"
+  },
   "app-marketing.download.download-beta": {
     "message": "โหลดตัวเบต้า"
   },
   "app-marketing.download.download-deb": {
     "message": "โหลดไฟล์ DEB"
   },
+  "app-marketing.download.download-deb-arm64": {
+    "message": "ดาวน์โหลด DEB (ARM64)"
+  },
   "app-marketing.download.download-rpm": {
     "message": "โหลดไฟล์ RPM"
+  },
+  "app-marketing.download.download-rpm-arm64": {
+    "message": "ดาวน์โหลด RPM (ARM64)"
   },
   "app-marketing.download.flathub": {
     "message": "เอามันบน Flathub"
@@ -398,6 +521,15 @@
   "app-marketing.features.importing.multimc-alt": {
     "message": "MultiMC"
   },
+  "app-marketing.features.importing.title": {
+    "message": "การนำเข้าอินสแตนซ์"
+  },
+  "app-marketing.features.manage-skins.description": {
+    "message": "สลับระหว่างสกิน Minecraft ทั้งหมดของคุณได้จากในแอปโดยตรง"
+  },
+  "app-marketing.features.manage-skins.title": {
+    "message": "ตัวเลือกสกิน"
+  },
   "app-marketing.features.mod-management.actions": {
     "message": "การกระทำ"
   },
@@ -422,6 +554,9 @@
   "app-marketing.features.mod-management.version": {
     "message": "เวอร์ชัน"
   },
+  "app-marketing.features.open-source.description": {
+    "message": "แอป Modrinth เป็นโอเพนซอร์สทั้งหมด คุณสามารถดูซอร์สโค้ดได้บน <github-link>GitHub</github-link> ของเรา!"
+  },
   "app-marketing.features.open-source.title": {
     "message": "โอเพนซอร์ส"
   },
@@ -431,8 +566,14 @@
   "app-marketing.features.performance.cpu-percent": {
     "message": "% CPU"
   },
+  "app-marketing.features.performance.description": {
+    "message": "แอป Modrinth มีประสิทธิภาพดีกว่าตัวจัดการม็อดชั้นนำหลายตัว!"
+  },
   "app-marketing.features.performance.discord": {
     "message": "Discord"
+  },
+  "app-marketing.features.performance.good-performance": {
+    "message": "ประสิทธิภาพดี"
   },
   "app-marketing.features.performance.google-chrome": {
     "message": "Google Chrome"
@@ -442,6 +583,9 @@
   },
   "app-marketing.features.performance.one-billion-percent": {
     "message": "1 พันล้าน %"
+  },
+  "app-marketing.features.performance.process-name": {
+    "message": "ชื่อกระบวนการ"
   },
   "app-marketing.features.performance.ram": {
     "message": "RAM"
@@ -461,6 +605,12 @@
   "app-marketing.features.settings-sync.description": {
     "message": "ใช้ตัวเลือก แพ็กทรัพยากร และอื่นๆ เดียวกันในทุกชุดเซิร์ฟเวอร์ของคุณ"
   },
+  "app-marketing.features.settings-sync.title": {
+    "message": "ซิงค์การตั้งค่าของคุณ"
+  },
+  "app-marketing.features.sharing.description": {
+    "message": "สร้าง แชร์ และเล่นม็อดแพ็กโดยเลือกใช้ม็อดและม็อดแพ็กนับพันที่โฮสต์อยู่บน Modrinth"
+  },
   "app-marketing.features.sharing.modpack": {
     "message": "ม็อดแพ็ก"
   },
@@ -473,8 +623,20 @@
   "app-marketing.features.unlike-any-launcher": {
     "message": "Launcher ที่ไม่ซ้ำใคร"
   },
+  "app-marketing.features.website.description": {
+    "message": "แอป Modrinth ผสานเข้ากับเว็บไซต์อย่างสมบูรณ์ คุณจึงเข้าถึงโปรเจกต์โปรดทั้งหมดได้จากแอป!"
+  },
+  "app-marketing.features.website.title": {
+    "message": "การผสานกับเว็บไซต์"
+  },
   "app-marketing.features.youve-used-before": {
     "message": "คุณใช้มันมาก่อน"
+  },
+  "app-marketing.hero.app-screenshot-alt": {
+    "message": "ภาพหน้าจอแอป Modrinth ที่เปิดอินสแตนซ์ Cobblemon อยู่ในหน้า 'เนื้อหา'"
+  },
+  "app-marketing.hero.description": {
+    "message": "แอป Modrinth เป็นตัวเรียกใช้งานโอเพนซอร์สที่โดดเด่น ให้คุณเล่นม็อดโปรดและอัปเดตให้เป็นเวอร์ชันล่าสุดได้ ทั้งหมดรวมอยู่ในแพ็กเกจเดียวที่ใช้งานสะดวก"
   },
   "app-marketing.hero.download-button": {
     "message": "ดาวน์โหลดแอป Modrinth"
@@ -485,11 +647,17 @@
   "app-marketing.hero.download-modrinth-app-for-os": {
     "message": "ดาวน์โหลดแอป Modrinth สำหรับ {os}"
   },
+  "app-marketing.hero.minecraft-screenshot-alt": {
+    "message": "ภาพหน้าจอเมนูหลักของอินสแตนซ์ Cobblemon"
+  },
   "app-marketing.hero.more-download-options": {
     "message": "ตัวเลือกการดาวน์โหลดเพิ่มเติม"
   },
   "app-marketing.hide-other-packages": {
     "message": "ซ่อนแพ็คเกจอื่นๆ"
+  },
+  "app-marketing.not-recommended": {
+    "message": "เราไม่แนะนำให้ใช้สิ่งเหล่านี้ เว้นแต่คุณจะทราบว่ากำลังทำอะไรอยู่"
   },
   "app-marketing.show-other-packages": {
     "message": "แสดงแพ็คเกจอื่นๆ"
@@ -506,14 +674,110 @@
   "auth.authorize.authorize-app-name": {
     "message": "อนุญาตให้ {appName}"
   },
+  "auth.authorize.error.missing-parameters": {
+    "message": "พารามิเตอร์คิวรี OAuth ที่จำเป็นขาดหายไป"
+  },
   "auth.authorize.error.no-redirect-url": {
     "message": "ไม่พบตำแหน่งที่จะเปลี่ยนเส้นทางในคำตอบ"
+  },
+  "auth.authorize.errro-title": {
+    "message": "เกิดข้อผิดพลาด"
   },
   "auth.authorize.redirect-url": {
     "message": "คุณจะถูกส่งไปยัง <redirect-url> {url} </redirect-url>"
   },
+  "auth.continue-with-provider": {
+    "message": "ดำเนินการต่อด้วย {provider}"
+  },
+  "auth.create-account.age-requirement.warning-title": {
+    "message": "ข้อกำหนดด้านอายุ"
+  },
+  "auth.create-account.complete-sign-up": {
+    "message": "ลงทะเบียนให้เสร็จสิ้น"
+  },
+  "auth.create-account.date-of-birth.invalid.text": {
+    "message": "โปรดระบุวันเกิดที่ถูกต้อง ปีต้องไม่เป็น 0000"
+  },
+  "auth.create-account.date-of-birth.invalid.title": {
+    "message": "วันเกิดไม่ถูกต้อง"
+  },
+  "auth.create-account.date-of-birth.label": {
+    "message": "วันเกิด"
+  },
+  "auth.create-account.date-of-birth.not-meet-age-requirement": {
+    "message": "คุณมีอายุไม่ถึงเกณฑ์ในการสร้างบัญชี Modrinth"
+  },
+  "auth.create-account.date-of-birth.placeholder": {
+    "message": "เลือกวันเกิดของคุณ"
+  },
+  "auth.create-account.date-of-birth.required.text": {
+    "message": "โปรดระบุวันเกิดของคุณก่อนดำเนินการต่อ"
+  },
+  "auth.create-account.date-of-birth.required.title": {
+    "message": "ต้องระบุวันเกิด"
+  },
+  "auth.create-account.date-of-birth.under13-helper": {
+    "message": "คุณไม่สามารถสร้างบัญชี Modrinth ได้ เว้นแต่คุณจะมีอายุมากกว่า 13 ปี"
+  },
+  "auth.create-account.info-panel.source-code-link": {
+    "message": "ซอร์สโค้ดที่เกี่ยวข้อง"
+  },
+  "auth.create-account.info-panel.text": {
+    "message": "เราไม่จัดเก็บวันเกิดของคุณ เราใช้ข้อมูลนี้เฉพาะระหว่างการลงทะเบียนเพื่อตรวจสอบการปฏิบัติตาม COPPA"
+  },
+  "auth.create-account.page-title": {
+    "message": "สร้างบัญชี"
+  },
+  "auth.create-account.security-check.label": {
+    "message": "การตรวจสอบความปลอดภัย"
+  },
+  "auth.create-account.subscribe.label": {
+    "message": "แจ้งข่าวทางอีเมลเกี่ยวกับสิ่งเจ๋ง ๆ ที่ Modrinth กำลังพัฒนา"
+  },
+  "auth.create-account.title": {
+    "message": "สร้างบัญชี"
+  },
+  "auth.create-account.username.label": {
+    "message": "ชื่อผู้ใช้"
+  },
+  "auth.create-account.username.placeholder": {
+    "message": "ป้อนชื่อผู้ใช้"
+  },
+  "auth.oauth.opening.description": {
+    "message": "เข้าสู่ระบบบน {provider} ให้เสร็จสิ้น"
+  },
+  "auth.oauth.opening.title": {
+    "message": "กำลังเปิด {provider}..."
+  },
+  "auth.reauthenticate.2fa.description": {
+    "message": "ป้อนรหัส 6 หลักจากแอปยืนยันตัวตน หรือรหัสสำรองหนึ่งรหัสของคุณ"
+  },
+  "auth.reauthenticate.2fa.label": {
+    "message": "การยืนยันตัวตนสองปัจจัย"
+  },
+  "auth.reauthenticate.continue-with-passkey": {
+    "message": "ดำเนินการต่อด้วยพาสคีย์"
+  },
+  "auth.reauthenticate.last-signed-in-with": {
+    "message": "คุณเข้าสู่ระบบครั้งล่าสุดด้วย {method, select, password {รหัสผ่าน} passkey {พาสคีย์} github {GitHub} discord {Discord} google {Google} microsoft {Microsoft} gitlab {GitLab} steam {Steam} paypal {PayPal} other {{method}}}."
+  },
+  "auth.reauthenticate.page-title": {
+    "message": "ยืนยันตัวตนอีกครั้ง"
+  },
+  "auth.reauthenticate.sign-in-another-way": {
+    "message": "เข้าสู่ระบบด้วยวิธีอื่น"
+  },
+  "auth.reauthenticate.sign-in-with-provider": {
+    "message": "เข้าสู่ระบบด้วย {provider}"
+  },
+  "auth.reauthenticate.title": {
+    "message": "เข้าสู่ระบบในชื่อ {name} เพื่อดำเนินการต่อ"
+  },
   "auth.reset-password.method-choice.action": {
     "message": "ส่งอีเมลสำหรับกู้คืน"
+  },
+  "auth.reset-password.method-choice.description": {
+    "message": "ป้อนอีเมลของคุณด้านล่าง แล้วเราจะส่งลิงก์สำหรับกู้คืนบัญชีให้คุณ"
   },
   "auth.reset-password.notification.email-sent.text": {
     "message": "อีเมลพร้อมกับคำแนะนำได้ถูกส่งไปยังอีเมลของคุณแล้ว"
@@ -541,6 +805,42 @@
   },
   "auth.reset-password.title.long": {
     "message": "ตั้งรหัสผ่านของคุณใหม่"
+  },
+  "auth.sign-in.2fa.description": {
+    "message": "ป้อนรหัส 6 หลักจากแอปยืนยันตัวตน หรือรหัสสำรองหนึ่งรหัสของคุณ"
+  },
+  "auth.sign-in.2fa.label": {
+    "message": "การยืนยันตัวตนสองปัจจัย"
+  },
+  "auth.sign-in.add-account": {
+    "message": "เพิ่มบัญชี"
+  },
+  "auth.sign-in.choose-account": {
+    "message": "เลือกบัญชีที่จะใช้ใน Modrinth App"
+  },
+  "auth.sign-in.choose-existing-account": {
+    "message": "ใช้บัญชีที่มีอยู่"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "ลิงก์เข้าสู่ระบบนี้ไม่ถูกต้องหรือหมดอายุแล้ว โปรดลองอีกครั้ง"
+  },
+  "auth.sign-in.continue-with-email": {
+    "message": "ดำเนินการต่อด้วยอีเมล"
+  },
+  "auth.sign-in.continue-with-passkey": {
+    "message": "ดำเนินการต่อด้วยพาสคีย์"
+  },
+  "auth.sign-in.create-account": {
+    "message": "ลงทะเบียน"
+  },
+  "auth.sign-in.forgot-password": {
+    "message": "ลืมรหัสผ่าน"
+  },
+  "auth.sign-in.last-sign-in": {
+    "message": "ใช้ล่าสุด"
+  },
+  "auth.sign-in.launcher.callback.title": {
+    "message": "การเรียกกลับสำหรับเข้าสู่ระบบ Modrinth App"
   },
   "auth.sign-in.title": {
     "message": "ลงชื่อเข้าใช้"
@@ -620,6 +920,51 @@
   "collection.title": {
     "message": "{name} คอลเลกชัน"
   },
+  "create-project-version.create-modal.stage.metadata.loaders": {
+    "message": "ตัวโหลด"
+  },
+  "create-project-version.create-modal.stage.metadata.metadata-tab": {
+    "message": "ข้อมูลเมตา"
+  },
+  "create-project-version.create-modal.stage.metadata.modpack-loaders-tooltip": {
+    "message": "ไม่สามารถแก้ไขตัวโหลดของม็อดแพ็กได้"
+  },
+  "create-project-version.create-modal.stage.metadata.modpack-versions-tooltip": {
+    "message": "ไม่สามารถแก้ไขเวอร์ชันของม็อดแพ็กได้"
+  },
+  "create-project-version.create-modal.stage.metadata.no-dependencies-added": {
+    "message": "ยังไม่ได้เพิ่มโปรเจกต์ที่ต้องพึ่งพา"
+  },
+  "create-project-version.create-modal.stage.metadata.no-environment-set": {
+    "message": "ยังไม่ได้กำหนดสภาพแวดล้อม"
+  },
+  "create-project-version.create-modal.stage.metadata.no-loaders-selected": {
+    "message": "ยังไม่ได้เลือกตัวโหลด"
+  },
+  "create-project-version.create-modal.stage.metadata.no-mod-loader": {
+    "message": "ไม่มีตัวโหลดม็อด"
+  },
+  "create-project-version.create-modal.stage.metadata.no-versions-selected": {
+    "message": "ยังไม่ได้เลือกเวอร์ชัน"
+  },
+  "create-project-version.create-modal.stage.metadata.prefilled-environment-tooltip": {
+    "message": "กรอกไว้ล่วงหน้าจากเวอร์ชันก่อนหน้าที่คล้ายกัน"
+  },
+  "create-project-version.create-modal.stage.metadata.resource-pack-loaders-tooltip": {
+    "message": "ไม่สามารถแก้ไขตัวโหลดของรีซอร์สแพ็กได้"
+  },
+  "create-project-version.create-modal.stage.metadata.suggested": {
+    "message": "แนะนำ"
+  },
+  "create-project-version.create-modal.stage.metadata.uploaded-files": {
+    "message": "ไฟล์ที่อัปโหลด"
+  },
+  "create-project-version.create-modal.stage.metadata.versions": {
+    "message": "เวอร์ชัน"
+  },
+  "create.collection.collection-info": {
+    "message": "คอลเลกชันใหม่ของคุณจะถูกสร้างเป็นคอลเลกชันสาธารณะ โดย{count, plural, =0 {ไม่มีโปรเจกต์} other {มีโปรเจกต์ # รายการ}}"
+  },
   "create.collection.create-collection": {
     "message": "สร้างคอลเลกชัน"
   },
@@ -637,6 +982,30 @@
   },
   "create.collection.summary-placeholder": {
     "message": ""
+  },
+  "create.collection.title": {
+    "message": "การสร้างคอลเลกชัน"
+  },
+  "create.limit-alert.approaching-limit": {
+    "message": "ใกล้ถึงขีดจำกัดของ {type} ({current}/{max})"
+  },
+  "create.limit-alert.approaching-limit-description": {
+    "message": "คุณกำลังจะถึงขีดจำกัดของ {type} โปรดติดต่อฝ่ายสนับสนุนหากต้องการ {typePlural} มากกว่า {max}"
+  },
+  "create.limit-alert.contact-support": {
+    "message": "ติดต่อฝ่ายสนับสนุน"
+  },
+  "create.limit-alert.limit-reached": {
+    "message": "ถึงขีดจำกัดของ {type} แล้ว"
+  },
+  "create.limit-alert.limit-reached-description": {
+    "message": "คุณถึงขีดจำกัดของ {type} ที่ {max} แล้ว โปรดติดต่อฝ่ายสนับสนุนเพื่อเพิ่มขีดจำกัด"
+  },
+  "create.limit-alert.type-collection": {
+    "message": "คอลเลกชัน"
+  },
+  "create.limit-alert.type-organization": {
+    "message": "องค์กร"
   },
   "create.limit-alert.type-plural-collection": {
     "message": "คอลเลกชัน"
@@ -656,11 +1025,23 @@
   "create.organization.name-label": {
     "message": ""
   },
+  "create.organization.name-placeholder": {
+    "message": "ป้อนชื่อองค์กร..."
+  },
   "create.organization.ownership-info": {
     "message": "คุณจะเป็นเจ้าของในการจัดการต่างๆ และคุณก็สามารถเพิ่มสมาชิกได้ และ ย้ายเจ้าของตอนไหนก็ได้"
   },
+  "create.organization.summary-description": {
+    "message": "ข้อความหนึ่งหรือสองประโยคที่อธิบายองค์กรของคุณ"
+  },
   "create.organization.summary-label": {
     "message": "สรุป"
+  },
+  "create.organization.summary-placeholder": {
+    "message": "องค์กรสำหรับ..."
+  },
+  "create.organization.title": {
+    "message": "การสร้างองค์กร"
   },
   "create.organization.url-label": {
     "message": "URL"
@@ -668,11 +1049,20 @@
   "create.project.create-project": {
     "message": "สร้างโปรเจ็ก"
   },
+  "create.project.missing-fields-tooltip": {
+    "message": "ช่องที่ยังไม่ได้กรอก: {fields}"
+  },
   "create.project.name-label": {
     "message": "ชื่อ"
   },
   "create.project.name-placeholder": {
     "message": "ใส่ชื่อโปรเจ็ก"
+  },
+  "create.project.organization-icon-alt": {
+    "message": "ไอคอน {name}"
+  },
+  "create.project.owner-description": {
+    "message": "กำหนดเจ้าของโปรเจกต์เป็นตัวคุณเองหรือองค์กรที่คุณเป็นสมาชิก"
   },
   "create.project.owner-label": {
     "message": "เจ้าของ"
@@ -680,8 +1070,14 @@
   "create.project.server-project-title": {
     "message": "สร้าง เซิร์ฟเวอร์โปรเจ็ก"
   },
+  "create.project.summary-description": {
+    "message": "ข้อความหนึ่งหรือสองประโยคที่อธิบายโปรเจกต์ของคุณ"
+  },
   "create.project.summary-label": {
     "message": "สรุป"
+  },
+  "create.project.summary-placeholder": {
+    "message": "โปรเจกต์นี้เพิ่ม..."
   },
   "create.project.title": {
     "message": "สร้างโปรเจ็ก"
@@ -695,8 +1091,17 @@
   "create.project.type-server": {
     "message": "เซิร์ฟเวอร์"
   },
+  "create.project.unknown-user": {
+    "message": "ผู้ใช้ที่ไม่รู้จัก"
+  },
   "create.project.url-label": {
     "message": "URL"
+  },
+  "create.project.user-avatar-alt": {
+    "message": "รูปประจำตัวผู้ใช้"
+  },
+  "create.project.visibility-description": {
+    "message": "การมองเห็นโปรเจกต์ของคุณหลังจากได้รับการอนุมัติ"
   },
   "create.project.visibility-private": {
     "message": "ส่วนตัว"
@@ -704,14 +1109,116 @@
   "create.project.visibility-public": {
     "message": "สาธารณะ"
   },
+  "create.project.visibility-unlisted": {
+    "message": "ไม่แสดงในรายการ"
+  },
+  "create.restricted-alert.description": {
+    "message": "ผู้ดูแลได้ถอนสิทธิ์นี้ออกจากบัญชีของคุณ"
+  },
+  "create.restricted-alert.header": {
+    "message": "การดำเนินการถูกจำกัด"
+  },
+  "create.restricted-alert.view-standing": {
+    "message": "ดูสถานะบัญชี"
+  },
+  "create.version.restricted-text": {
+    "message": "ผู้ดูแลได้ถอนสิทธิ์นี้ออกจากบัญชีของคุณ ดูสถานะบัญชีในการตั้งค่าบัญชีของคุณเพื่อดูรายละเอียด"
+  },
+  "create.version.restricted-title": {
+    "message": "การดำเนินการถูกจำกัด"
+  },
+  "dashboard.analytics.from-projects": {
+    "message": "จากโปรเจกต์ {count} {count, plural, other {รายการ}}"
+  },
+  "dashboard.analytics.total-downloads": {
+    "message": "ยอดดาวน์โหลดทั้งหมด"
+  },
+  "dashboard.analytics.total-followers": {
+    "message": "ผู้ติดตามทั้งหมด"
+  },
   "dashboard.collections.button.create-new": {
     "message": "สร้างใหม่"
+  },
+  "dashboard.collections.empty.get-started-hint": {
+    "message": "สร้างคอลเลกชันแรกของคุณเพื่อเริ่มต้น!"
+  },
+  "dashboard.collections.empty.no-collections": {
+    "message": "คุณยังไม่มีคอลเลกชัน"
+  },
+  "dashboard.collections.empty.no-match": {
+    "message": "ไม่มีคอลเลกชันที่ตรงกับการค้นหาของคุณ"
+  },
+  "dashboard.collections.empty.no-match-hint": {
+    "message": "ลองปรับตัวกรองหรือคำค้นหาของคุณ"
+  },
+  "dashboard.collections.label.projects-count": {
+    "message": "{countPlural, plural, other {โปรเจกต์}} {count} รายการ"
+  },
+  "dashboard.collections.label.search-input": {
+    "message": "ค้นหาคอลเลกชันของคุณ"
+  },
+  "dashboard.collections.long-title": {
+    "message": "คอลเลกชันของคุณ"
+  },
+  "dashboard.collections.placeholder.search": {
+    "message": "ค้นหาคอลเลกชัน..."
+  },
+  "dashboard.collections.sort.name-ascending": {
+    "message": "ชื่อ (A-Z)"
+  },
+  "dashboard.collections.sort.recently-created": {
+    "message": "สร้างล่าสุด"
+  },
+  "dashboard.collections.sort.recently-updated": {
+    "message": "อัปเดตล่าสุด"
   },
   "dashboard.creator-tax-form-modal.confirmation.download-button": {
     "message": "ดาวโหลด {formType}"
   },
+  "dashboard.creator-tax-form-modal.confirmation.success": {
+    "message": "ส่งแบบฟอร์มภาษี {formType} ของคุณเรียบร้อยแล้ว!"
+  },
+  "dashboard.creator-tax-form-modal.confirmation.support-text": {
+    "message": "ตอนนี้คุณสามารถถอนเงินได้อย่างอิสระ หากมีคำถามหรือต้องการอัปเดตข้อมูล กรุณา<support-link>ติดต่อฝ่ายสนับสนุน</support-link>"
+  },
   "dashboard.creator-tax-form-modal.confirmation.title": {
     "message": "คุณพร้อมแล้ว! 🎉"
+  },
+  "dashboard.creator-tax-form-modal.entity.description": {
+    "message": "กิจการต่างประเทศหมายถึงองค์กรธุรกิจที่จัดตั้งขึ้นนอกสหรัฐอเมริกา (เช่น บริษัท ห้างหุ้นส่วน หรือ LLC ที่ไม่ใช่ของสหรัฐฯ)"
+  },
+  "dashboard.creator-tax-form-modal.entity.foreign-entity": {
+    "message": "กิจการต่างประเทศ"
+  },
+  "dashboard.creator-tax-form-modal.entity.private-individual": {
+    "message": "บุคคลธรรมดา"
+  },
+  "dashboard.creator-tax-form-modal.entity.question": {
+    "message": "คุณเป็นบุคคลธรรมดาหรือเป็นส่วนหนึ่งของกิจการต่างประเทศ?"
+  },
+  "dashboard.creator-tax-form-modal.header": {
+    "message": "แบบฟอร์มภาษี"
+  },
+  "dashboard.creator-tax-form-modal.incomplete.text": {
+    "message": "คุณยังกรอกแบบฟอร์มภาษีไม่เสร็จ โปรดลองอีกครั้ง"
+  },
+  "dashboard.creator-tax-form-modal.incomplete.title": {
+    "message": "แบบฟอร์มภาษียังไม่สมบูรณ์"
+  },
+  "dashboard.creator-tax-form-modal.security.description": {
+    "message": "Modrinth ใช้ผู้ให้บริการบุคคลที่สาม Track1099 เพื่อรวบรวมและจัดเก็บแบบฟอร์มภาษีของคุณอย่างปลอดภัย <security-link>เรียนรู้เพิ่มเติมที่นี่</security-link>"
+  },
+  "dashboard.creator-tax-form-modal.security.header": {
+    "message": "แนวปฏิบัติด้านความปลอดภัย"
+  },
+  "dashboard.creator-tax-form-modal.us-citizen.question": {
+    "message": "คุณเป็นพลเมืองสหรัฐฯ หรือไม่?"
+  },
+  "dashboard.creator-withdraw-modal.complete-tax-form": {
+    "message": "กรอกแบบฟอร์มภาษีให้เสร็จ"
+  },
+  "dashboard.creator-withdraw-modal.continue-with-limit": {
+    "message": "ดำเนินการต่อโดยมีวงเงินจำกัด"
   },
   "dashboard.creator-withdraw-modal.details-label": {
     "message": "รายละเอียด"
@@ -719,20 +1226,413 @@
   "dashboard.creator-withdraw-modal.fee-breakdown-amount": {
     "message": "ปริมาณ"
   },
+  "dashboard.creator-withdraw-modal.fee-breakdown-exchange-rate": {
+    "message": "อัตราแลกเปลี่ยน"
+  },
+  "dashboard.creator-withdraw-modal.fee-breakdown-fee": {
+    "message": "ค่าธรรมเนียม"
+  },
+  "dashboard.creator-withdraw-modal.fee-breakdown-gift-card-value": {
+    "message": "มูลค่าบัตรของขวัญ"
+  },
+  "dashboard.creator-withdraw-modal.fee-breakdown-net-amount": {
+    "message": "จำนวนเงินสุทธิ"
+  },
+  "dashboard.creator-withdraw-modal.fee-breakdown-usd-equivalent": {
+    "message": "มูลค่าเทียบเท่าในสกุล USD"
+  },
+  "dashboard.creator-withdraw-modal.kyc.blocked-region-body": {
+    "message": "เนื่องจากข้อจำกัดด้านการปฏิบัติตามข้อกำหนด เราไม่สามารถส่งเงินไปยัง {region} ได้"
+  },
+  "dashboard.creator-withdraw-modal.kyc.blocked-region-header": {
+    "message": "ไม่รองรับการถอนเงินในภูมิภาคนี้"
+  },
+  "dashboard.creator-withdraw-modal.kyc.business-entity": {
+    "message": "นิติบุคคลทางธุรกิจ"
+  },
+  "dashboard.creator-withdraw-modal.kyc.date-of-birth-placeholder": {
+    "message": "เลือกวันเกิด"
+  },
+  "dashboard.creator-withdraw-modal.kyc.entity-description": {
+    "message": "นิติบุคคลทางธุรกิจหมายถึงองค์กรที่จดทะเบียน เช่น บริษัท ห้างหุ้นส่วน หรือ LLC"
+  },
+  "dashboard.creator-withdraw-modal.kyc.entity-question": {
+    "message": "คุณกำลังถอนเงินในฐานะบุคคลธรรมดาหรือธุรกิจ?"
+  },
+  "dashboard.creator-withdraw-modal.kyc.private-individual": {
+    "message": "บุคคลธรรมดา"
+  },
+  "dashboard.creator-withdraw-modal.kyc.search-countries-placeholder": {
+    "message": "ค้นหาประเทศ..."
+  },
+  "dashboard.creator-withdraw-modal.kyc.search-subdivisions-placeholder": {
+    "message": "ค้นหาเขตการปกครอง..."
+  },
   "dashboard.creator-withdraw-modal.method-selection.country-placeholder": {
     "message": "เลือกประเทศของคุณ"
   },
   "dashboard.creator-withdraw-modal.method-selection.country-search-placeholder": {
     "message": "ค้นหาประเทศ"
   },
+  "dashboard.creator-withdraw-modal.method-selection.error-text": {
+    "message": "ไม่สามารถดึงวิธีการชำระเงินที่ใช้ได้ โปรดลองอีกครั้งในภายหลัง"
+  },
+  "dashboard.creator-withdraw-modal.method-selection.error-title": {
+    "message": "โหลดวิธีการชำระเงินไม่สำเร็จ"
+  },
   "dashboard.creator-withdraw-modal.method-selection.region": {
     "message": "ภูมิถาค"
+  },
+  "dashboard.creator-withdraw-modal.method-selection.region-tooltip": {
+    "message": "วิธีรับเงินบางวิธีไม่พร้อมใช้งานในบางภูมิภาค"
+  },
+  "dashboard.creator-withdraw-modal.method-selection.select-method": {
+    "message": "เลือกวิธีถอนเงิน"
+  },
+  "dashboard.creator-withdraw-modal.method-selection.tax-limit-warning": {
+    "message": "วงเงินถอนของคุณคือ <b>{amount}</b> <tax-link>กรอกแบบฟอร์มภาษีให้ครบ</tax-link> เพื่อถอนเงินเพิ่ม"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.account-owner": {
+    "message": "เจ้าของบัญชี"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.bank-account-owner": {
+    "message": "เจ้าของบัญชีธนาคาร"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.bank-account-owner-description": {
+    "message": "ป้อนชื่อบุคคลที่ได้รับมอบอำนาจให้จัดการบัญชีธนาคารนี้ในนามของธุรกิจ"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.coin": {
+    "message": "เหรียญ"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.crypto-warning-header": {
+    "message": "ยืนยันที่อยู่กระเป๋าเงินของคุณ"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.document-number-national-id": {
+    "message": "หมายเลขประจำตัวประชาชน"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.document-number-national-id-placeholder": {
+    "message": "ป้อนหมายเลขประจำตัวประชาชน"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.document-number-passport": {
+    "message": "หมายเลขหนังสือเดินทาง"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.document-number-passport-placeholder": {
+    "message": "ป้อนหมายเลขหนังสือเดินทาง"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.document-number-resident-id": {
+    "message": "หมายเลขประจำตัวผู้พำนัก"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.document-number-resident-id-placeholder": {
+    "message": "ป้อนหมายเลขประจำตัวผู้พำนัก"
+  },
+  "dashboard.creator-withdraw-modal.muralpay-details.document-number-ruc": {
+    "message": "หมายเลข RUC"
   },
   "dashboard.creator-withdraw-modal.paypal-details.account": {
     "message": "บัญชี"
   },
+  "dashboard.projects.table.status": {
+    "message": "สถานะ"
+  },
+  "dashboard.projects.table.type": {
+    "message": "ประเภท"
+  },
+  "dashboard.report.title": {
+    "message": "รายงาน {id}"
+  },
+  "dashboard.reports.active-title": {
+    "message": "รายงานที่กำลังดำเนินการ"
+  },
+  "dashboard.reports.title": {
+    "message": "รายงาน"
+  },
+  "dashboard.revenue.available-now": {
+    "message": "พร้อมใช้งานแล้ว"
+  },
+  "dashboard.revenue.estimated-tooltip.msg1": {
+    "message": "รายได้โดยประมาณอาจเปลี่ยนแปลงได้จนกว่าจะพร้อมใช้งาน"
+  },
+  "dashboard.revenue.estimated-tooltip.msg2": {
+    "message": "คลิกเพื่ออ่านเกี่ยวกับวิธีที่ Modrinth จัดการรายได้ของคุณ"
+  },
+  "dashboard.revenue.estimated-with-date": {
+    "message": "ประมาณการ {date}"
+  },
+  "dashboard.revenue.processing": {
+    "message": "กำลังประมวลผล"
+  },
+  "dashboard.revenue.processing.tooltip": {
+    "message": "รายได้จะอยู่ระหว่างประมวลผลจนถึงสิ้นเดือน จากนั้นจะพร้อมใช้งานในอีก 60 วัน"
+  },
+  "dashboard.revenue.stats.received": {
+    "message": "ได้รับแล้ว"
+  },
+  "dashboard.revenue.stats.transactions": {
+    "message": "ธุรกรรม"
+  },
+  "dashboard.revenue.stats.withdrawn": {
+    "message": "ถอนแล้ว"
+  },
+  "dashboard.revenue.title": {
+    "message": "รายได้"
+  },
+  "dashboard.revenue.tos": {
+    "message": "การอัปโหลดโปรเจกต์ไปยัง Modrinth และถอนเงินจากบัญชีของคุณถือว่าคุณยอมรับ <terms-link>ข้อกำหนดของโปรแกรมรางวัล</terms-link> ดูข้อมูลเพิ่มเติมเกี่ยวกับ <info-link>โปรแกรมรางวัล</info-link>"
+  },
+  "dashboard.revenue.transactions.btn.download-csv": {
+    "message": "ดาวน์โหลดเป็น CSV"
+  },
+  "dashboard.revenue.transactions.head-title": {
+    "message": "ประวัติธุรกรรม"
+  },
+  "dashboard.revenue.transactions.header": {
+    "message": "ธุรกรรม"
+  },
+  "dashboard.revenue.transactions.none": {
+    "message": "ไม่มีธุรกรรม"
+  },
+  "dashboard.revenue.transactions.none.desc": {
+    "message": "รายการจ่ายเงินและการถอนเงินของคุณจะแสดงที่นี่"
+  },
+  "dashboard.revenue.transactions.period.last-month": {
+    "message": "เดือนที่แล้ว"
+  },
+  "dashboard.revenue.transactions.period.this-month": {
+    "message": "เดือนนี้"
+  },
+  "dashboard.revenue.transactions.see-all": {
+    "message": "ดูทั้งหมด"
+  },
+  "dashboard.revenue.transactions.year.all": {
+    "message": "ทุกปี"
+  },
+  "dashboard.revenue.withdraw.blocked-tin-mismatch": {
+    "message": "การถอนเงินของคุณถูกล็อกชั่วคราวเนื่องจาก TIN หรือ SSN ของคุณไม่ตรงกับข้อมูลของ IRS โปรดติดต่อฝ่ายสนับสนุนเพื่อรีเซ็ตและส่งแบบฟอร์มภาษีอีกครั้ง"
+  },
+  "dashboard.revenue.withdraw.card.description": {
+    "message": "ถอนจากยอดเงินที่พร้อมใช้งานไปยังวิธีรับเงินใดก็ได้"
+  },
+  "dashboard.revenue.withdraw.card.title": {
+    "message": "ถอนเงิน"
+  },
+  "dashboard.revenue.withdraw.header": {
+    "message": "ถอนเงิน"
+  },
+  "dashboard.sidebar.label.activeReports": {
+    "message": "รายงานที่กำลังดำเนินการ"
+  },
+  "dashboard.sidebar.label.analytics": {
+    "message": "การวิเคราะห์"
+  },
+  "dashboard.sidebar.label.creators": {
+    "message": "ผู้สร้าง"
+  },
+  "dashboard.sidebar.label.dashboard": {
+    "message": "แดชบอร์ด"
+  },
+  "dashboard.sidebar.label.notifications": {
+    "message": "การแจ้งเตือน"
+  },
+  "dashboard.sidebar.label.organizations": {
+    "message": "องค์กร"
+  },
+  "dashboard.sidebar.label.overview": {
+    "message": "ภาพรวม"
+  },
+  "dashboard.sidebar.label.projects": {
+    "message": "โปรเจกต์"
+  },
+  "dashboard.sidebar.label.revenue": {
+    "message": "รายได้"
+  },
+  "dashboard.withdraw.completion.account": {
+    "message": "บัญชี"
+  },
+  "dashboard.withdraw.completion.amount": {
+    "message": "จำนวนเงิน"
+  },
+  "dashboard.withdraw.completion.date": {
+    "message": "วันที่"
+  },
+  "dashboard.withdraw.completion.email-confirmation": {
+    "message": "คุณจะได้รับอีเมลที่ <b>{email}</b> พร้อมคำแนะนำในการรับเงินที่ถอน"
+  },
+  "dashboard.withdraw.completion.exchange-rate": {
+    "message": "อัตราแลกเปลี่ยน"
+  },
+  "dashboard.withdraw.completion.fee": {
+    "message": "ค่าธรรมเนียม"
+  },
+  "dashboard.withdraw.completion.method": {
+    "message": "วิธีการ"
+  },
+  "dashboard.withdraw.completion.net-amount": {
+    "message": "จำนวนเงินสุทธิ"
+  },
+  "dashboard.withdraw.completion.recipient": {
+    "message": "ผู้รับ"
+  },
+  "dashboard.withdraw.completion.title": {
+    "message": "ถอนเงินเสร็จสมบูรณ์"
+  },
+  "dashboard.withdraw.completion.transactions-button": {
+    "message": "ธุรกรรม"
+  },
+  "dashboard.withdraw.completion.wallet": {
+    "message": "กระเป๋าเงิน"
+  },
+  "dashboard.withdraw.error.account-not-linked.text": {
+    "message": "โปรดเชื่อมโยงบัญชีการชำระเงินก่อนถอนเงิน"
+  },
+  "dashboard.withdraw.error.account-not-linked.title": {
+    "message": "ยังไม่ได้เชื่อมโยงบัญชี"
+  },
+  "dashboard.withdraw.error.email-verification.text": {
+    "message": "คุณต้องยืนยันที่อยู่อีเมลก่อนถอนเงิน"
+  },
+  "dashboard.withdraw.error.email-verification.title": {
+    "message": "ต้องยืนยันอีเมล"
+  },
+  "dashboard.withdraw.error.generic.text": {
+    "message": "ไม่สามารถส่งคำขอถอนเงินของคุณได้ โปรดตรวจสอบข้อมูลหรือติดต่อฝ่ายสนับสนุน\n{error}"
+  },
+  "dashboard.withdraw.error.generic.title": {
+    "message": "ไม่สามารถถอนเงินได้"
+  },
+  "dashboard.withdraw.error.insufficient-balance.text": {
+    "message": "คุณมีเงินไม่เพียงพอสำหรับการถอนครั้งนี้"
+  },
+  "dashboard.withdraw.error.insufficient-balance.title": {
+    "message": "ยอดเงินไม่เพียงพอ"
+  },
+  "dashboard.withdraw.error.invalid-address.text": {
+    "message": "ไม่สามารถยืนยันที่อยู่ที่คุณระบุได้ โปรดตรวจสอบรายละเอียดที่อยู่"
+  },
+  "dashboard.withdraw.error.invalid-address.title": {
+    "message": "การยืนยันที่อยู่ล้มเหลว"
+  },
+  "dashboard.withdraw.error.invalid-bank.text": {
+    "message": "รายละเอียดบัญชีธนาคารที่คุณระบุไม่ถูกต้อง โปรดตรวจสอบข้อมูลของคุณ"
+  },
+  "dashboard.withdraw.error.invalid-bank.title": {
+    "message": "ข้อมูลธนาคารไม่ถูกต้อง"
+  },
+  "dashboard.withdraw.error.invalid-wallet.text": {
+    "message": "ที่อยู่กระเป๋าเงินคริปโตที่คุณระบุไม่ถูกต้อง โปรดตรวจสอบอีกครั้งและลองใหม่"
+  },
+  "dashboard.withdraw.error.invalid-wallet.title": {
+    "message": "ที่อยู่กระเป๋าเงินไม่ถูกต้อง"
+  },
+  "dashboard.withdraw.error.minimum-not-met.text": {
+    "message": "จำนวนเงินที่ถอน (หลังหักค่าธรรมเนียม) ไม่ถึงขั้นต่ำ โปรดเพิ่มจำนวนเงินที่ถอน"
+  },
+  "dashboard.withdraw.error.minimum-not-met.title": {
+    "message": "จำนวนเงินต่ำเกินไป"
+  },
+  "dashboard.withdraw.error.payout-method-disabled.text": {
+    "message": "วิธีรับเงินนี้ถูกปิดใช้งานโดยผู้ให้บริการชำระเงิน โปรดใช้วิธีรับเงินอื่นหรือติดต่อฝ่ายสนับสนุน"
+  },
+  "dashboard.withdraw.error.payout-method-disabled.title": {
+    "message": "วิธีรับเงินใช้งานไม่ได้"
+  },
+  "dashboard.withdraw.error.paypal-country-mismatch.text": {
+    "message": "โปรดใช้ตัวเลือกการโอน PayPal ที่ถูกต้องสำหรับภูมิภาคของคุณ (สหรัฐฯ หรือระหว่างประเทศ)"
+  },
+  "dashboard.withdraw.error.paypal-country-mismatch.title": {
+    "message": "ภูมิภาค PayPal ไม่ตรงกัน"
+  },
+  "dashboard.withdraw.error.tax-form.text": {
+    "message": "คุณต้องกรอกแบบฟอร์มภาษีก่อนส่งคำขอถอนเงิน"
+  },
+  "dashboard.withdraw.error.tax-form.title": {
+    "message": "โปรดกรอกแบบฟอร์มภาษี"
+  },
+  "discover.filters.show-results": {
+    "message": "แสดง {count, plural, other {# ผลลัพธ์}}"
+  },
+  "discover.filters.show-results-uncounted": {
+    "message": "แสดงผลลัพธ์"
+  },
+  "discover.install.error.unsupported-content-type": {
+    "message": "ไม่สามารถติดตั้งเนื้อหาประเภทนี้ลงในเซิร์ฟเวอร์จากหน้าค้นพบได้"
+  },
+  "discover.seo.description": {
+    "message": "ค้นหาและเรียกดู {projectType} ของ Minecraft นับพันรายการบน Modrinth ด้วยผลการค้นหาที่รวดเร็วและแม่นยำ ตัวกรองของเราช่วยให้คุณค้นหา {projectType} ของ Minecraft ที่ดีที่สุดได้อย่างรวดเร็ว"
+  },
+  "discover.seo.title": {
+    "message": "ค้นหา {projectType}"
+  },
+  "discover.seo.title-with-query": {
+    "message": "ค้นหา {projectType} | {query}"
+  },
+  "error.collection.404.list_item.1": {
+    "message": "คุณอาจพิมพ์ URL ของคอลเลกชันผิด"
+  },
+  "error.collection.404.list_item.2": {
+    "message": "คอลเลกชันอาจเป็นแบบส่วนตัว"
+  },
+  "error.collection.404.list_item.3": {
+    "message": "คอลเลกชันอาจถูกทีมดูแลของ Modrinth นำออกเนื่องจากละเมิด <tou-link>ข้อกำหนดการใช้งาน</tou-link> ของเรา"
+  },
+  "error.collection.404.list_title": {
+    "message": "ทำไม?"
+  },
+  "error.collection.404.title": {
+    "message": "ไม่พบคอลเลกชัน"
+  },
+  "error.generic.401.signed-in-as": {
+    "message": "ขณะนี้คุณเข้าสู่ระบบในชื่อ:"
+  },
+  "error.generic.401.switch-account": {
+    "message": "หรือสลับไปใช้บัญชีอื่น:"
+  },
+  "error.generic.401.switch-account-failed": {
+    "message": "ไม่สามารถสลับบัญชีได้ โปรดลองอีกครั้ง"
+  },
+  "error.generic.401.title": {
+    "message": "คุณไม่มีสิทธิ์เข้าถึงหน้านี้"
+  },
+  "error.generic.404.subtitle": {
+    "message": "ดูเหมือนว่าหน้าที่คุณกำลังค้นหาไม่มีอยู่"
+  },
+  "error.generic.404.title": {
+    "message": "ไม่พบหน้า"
+  },
+  "error.generic.451.subtitle": {
+    "message": "หน้านี้ถูกบล็อกด้วยเหตุผลทางกฎหมาย เช่น การเซ็นเซอร์โดยรัฐบาลหรือกระบวนการทางกฎหมายที่ยังดำเนินอยู่"
+  },
+  "error.generic.451.title": {
+    "message": "ไม่สามารถเข้าถึงเนื้อหาได้ด้วยเหตุผลทางกฎหมาย"
+  },
+  "error.generic.default.list_item.1": {
+    "message": "ตรวจสอบว่า Modrinth ล่มหรือไม่ที่ <status-link>หน้าสถานะ</status-link> ของเรา"
+  },
+  "error.generic.default.list_item.support": {
+    "message": "หากปัญหานี้เกิดขึ้นเรื่อย ๆ คุณอาจแจ้งทีม Modrinth ผ่าน <support-link>พอร์ทัลช่วยเหลือ</support-link> ของเรา"
+  },
+  "error.generic.default.list_title": {
+    "message": "โปรดลองอีกครั้งในอีกไม่กี่นาที"
+  },
   "error.generic.default.subtitle": {
     "message": ""
+  },
+  "error.generic.default.title": {
+    "message": "แย่แล้ว!"
+  },
+  "error.organization.404.list_item.1": {
+    "message": "คุณอาจพิมพ์ URL ขององค์กรผิด"
+  },
+  "error.organization.404.list_item.2": {
+    "message": "เจ้าขององค์กรอาจเปลี่ยน URL หรือลบองค์กรแล้ว"
+  },
+  "error.organization.404.list_item.3": {
+    "message": "องค์กรอาจถูกทีมดูแลของ Modrinth นำออกเนื่องจากละเมิด <tou-link>ข้อกำหนดการใช้งาน</tou-link> ของเรา"
+  },
+  "error.organization.404.list_title": {
+    "message": "ทำไม?"
+  },
+  "error.organization.404.title": {
+    "message": "ไม่พบองค์กร"
   },
   "error.project.404.title": {
     "message": "ไม่พบโปรเจค"
@@ -848,14 +1748,788 @@
   "landing.notifications.received-time": {
     "message": ""
   },
+  "layout.action.new-collection": {
+    "message": "คอลเลกชันใหม่"
+  },
+  "layout.action.new-organization": {
+    "message": "องค์กรใหม่"
+  },
+  "layout.action.new-project": {
+    "message": "โปรเจกต์ใหม่"
+  },
+  "layout.action.new-server-project": {
+    "message": "โปรเจกต์เซิร์ฟเวอร์ใหม่"
+  },
+  "layout.action.publish": {
+    "message": "เผยแพร่"
+  },
+  "layout.action.reports": {
+    "message": "ตรวจสอบรายงาน"
+  },
+  "layout.action.review-projects": {
+    "message": "ตรวจสอบโปรเจกต์"
+  },
+  "layout.action.user-lookup": {
+    "message": "ค้นหาผู้ใช้"
+  },
+  "layout.avatar.alt": {
+    "message": "รูปโปรไฟล์ของคุณ"
+  },
+  "layout.banner.account-action": {
+    "message": "ต้องดำเนินการเกี่ยวกับบัญชี"
+  },
+  "layout.banner.add-email.button": {
+    "message": "ไปที่การตั้งค่าบัญชี"
+  },
+  "layout.banner.add-email.description": {
+    "message": "เพื่อความปลอดภัย Modrinth ต้องการให้คุณลงทะเบียนที่อยู่อีเมลกับบัญชีของคุณ"
+  },
+  "layout.banner.build-fail.always-ignore": {
+    "message": "ละเว้นเสมอ"
+  },
+  "layout.banner.build-fail.description": {
+    "message": "การติดตั้งฟรอนต์เอนด์ของ Modrinth ครั้งนี้ไม่สามารถสร้างสถานะจาก API ได้ อาจเกิดจากระบบขัดข้องหรือข้อผิดพลาดในการกำหนดค่า โปรดบิลด์ใหม่เมื่อ API พร้อมใช้งาน รหัสข้อผิดพลาด: {errors} URL ของ API ปัจจุบันคือ: {url}"
+  },
+  "layout.banner.build-fail.ignore": {
+    "message": "ละเว้น"
+  },
+  "layout.banner.build-fail.title": {
+    "message": "เกิดข้อผิดพลาดในการสร้างสถานะจาก API ขณะบิลด์"
+  },
+  "layout.banner.preview.description": {
+    "message": "หากคุณต้องการเข้าถึงเว็บไซต์ Modrinth อย่างเป็นทางการ โปรดไปที่ {url} เว็บไซต์ตัวอย่างนี้ใช้โดยทีมงาน Modrinth เพื่อการทดสอบ โดยบิลด์จาก {ref}"
+  },
+  "layout.banner.preview.title": {
+    "message": "นี่คือเว็บไซต์ Modrinth รุ่นตัวอย่าง"
+  },
+  "layout.banner.staging.description": {
+    "message": "สภาพแวดล้อม staging แยกจากฐานข้อมูล Modrinth ที่ใช้งานจริงโดยสมบูรณ์ ใช้สำหรับการทดสอบและแก้ไขข้อบกพร่อง และอาจใช้แบ็กเอนด์หรือฟรอนต์เอนด์ของ Modrinth รุ่นที่กำลังพัฒนาซึ่งใหม่กว่ารุ่นที่ใช้งานจริง"
+  },
+  "layout.banner.staging.title": {
+    "message": "คุณกำลังดูสภาพแวดล้อม staging ของ Modrinth"
+  },
+  "layout.banner.subscription-payment-failed.button": {
+    "message": "อัปเดตข้อมูลการเรียกเก็บเงิน"
+  },
+  "layout.banner.subscription-payment-failed.description": {
+    "message": "การต่ออายุการสมัครใช้บริการอย่างน้อยหนึ่งรายการล้มเหลว โปรดอัปเดตวิธีการชำระเงินเพื่อป้องกันการสูญเสียสิทธิ์เข้าถึง"
+  },
+  "layout.banner.subscription-payment-failed.title": {
+    "message": "ต้องดำเนินการเกี่ยวกับการเรียกเก็บเงิน"
+  },
+  "layout.banner.tax.action": {
+    "message": "กรอกแบบฟอร์มภาษีให้ครบ"
+  },
+  "layout.banner.tax.description": {
+    "message": "คุณถอนเงินจาก Modrinth เกิน {threshold} แล้วในปีนี้ เพื่อให้เป็นไปตามข้อกำหนดด้านภาษี คุณต้องกรอกแบบฟอร์มภาษี การถอนเงินของคุณจะถูกระงับไว้จนกว่าจะส่งแบบฟอร์มนี้"
+  },
+  "layout.banner.tax.title": {
+    "message": "ต้องกรอกแบบฟอร์มภาษี"
+  },
+  "layout.banner.tin-mismatch.action": {
+    "message": "ติดต่อฝ่ายสนับสนุน"
+  },
+  "layout.banner.tin-mismatch.description": {
+    "message": "การถอนเงินของคุณถูกระงับชั่วคราวเนื่องจาก TIN หรือ SSN ของคุณไม่ตรงกับข้อมูลของ IRS โปรดติดต่อฝ่ายสนับสนุนเพื่อรีเซ็ตและส่งแบบฟอร์มภาษีอีกครั้ง"
+  },
+  "layout.banner.tin-mismatch.title": {
+    "message": "แบบฟอร์มภาษีไม่ผ่าน"
+  },
+  "layout.banner.verify-email.action": {
+    "message": "ส่งอีเมลยืนยันอีกครั้ง"
+  },
+  "layout.banner.verify-email.description": {
+    "message": "เพื่อความปลอดภัย Modrinth ต้องการให้คุณยืนยันที่อยู่อีเมลที่เชื่อมโยงกับบัญชีของคุณ"
+  },
+  "layout.footer.about": {
+    "message": "เกี่ยวกับ"
+  },
+  "layout.footer.about.careers": {
+    "message": "ร่วมงานกับเรา"
+  },
+  "layout.footer.about.changelog": {
+    "message": "บันทึกการเปลี่ยนแปลง"
+  },
+  "layout.footer.about.news": {
+    "message": "ข่าว"
+  },
+  "layout.footer.about.rewards-program": {
+    "message": "โปรแกรมรางวัล"
+  },
+  "layout.footer.about.status": {
+    "message": "สถานะ"
+  },
+  "layout.footer.based-on-label": {
+    "message": "อ้างอิงจาก"
+  },
+  "layout.footer.developer-mode-activated.text": {
+    "message": "เปิดใช้งานโหมดนักพัฒนาแล้ว"
+  },
+  "layout.footer.developer-mode-activated.title": {
+    "message": "เปิดใช้งานโหมดนักพัฒนาแล้ว"
+  },
+  "layout.footer.developer-mode-deactivated.text": {
+    "message": "ปิดใช้งานโหมดนักพัฒนาแล้ว"
+  },
+  "layout.footer.developer-mode-deactivated.title": {
+    "message": "ปิดใช้งานโหมดนักพัฒนาแล้ว"
+  },
+  "layout.footer.legal": {
+    "message": "ข้อมูลด้านกฎหมาย"
+  },
+  "layout.footer.legal-disclaimer": {
+    "message": "ไม่ใช่บริการ Minecraft อย่างเป็นทางการ ไม่ได้รับการรับรองจากหรือเกี่ยวข้องกับ Mojang หรือ Microsoft"
+  },
+  "layout.footer.legal.copyright-policy": {
+    "message": "นโยบายลิขสิทธิ์และ DMCA"
+  },
+  "layout.footer.legal.privacy-policy": {
+    "message": "นโยบายความเป็นส่วนตัว"
+  },
+  "layout.footer.legal.rules": {
+    "message": "กฎเกี่ยวกับเนื้อหา"
+  },
+  "layout.footer.legal.security-notice": {
+    "message": "ประกาศด้านความปลอดภัย"
+  },
+  "layout.footer.legal.terms-of-use": {
+    "message": "ข้อกำหนดการใช้งาน"
+  },
+  "layout.footer.modrinth-information": {
+    "message": "ข้อมูล Modrinth"
+  },
+  "layout.footer.open-source": {
+    "message": "Modrinth เป็น<github-link>ซอฟต์แวร์โอเพนซอร์ส</github-link>"
+  },
+  "layout.footer.products": {
+    "message": "ผลิตภัณฑ์"
+  },
+  "layout.footer.products.app": {
+    "message": "แอป Modrinth"
+  },
+  "layout.footer.products.plus": {
+    "message": "Modrinth+"
+  },
+  "layout.footer.products.servers": {
+    "message": "โฮสติ้ง Modrinth"
+  },
+  "layout.footer.resources": {
+    "message": "แหล่งข้อมูล"
+  },
+  "layout.footer.resources.api-docs": {
+    "message": "เอกสาร API"
+  },
+  "layout.footer.resources.help-center": {
+    "message": "ศูนย์ช่วยเหลือ"
+  },
+  "layout.footer.resources.report-issues": {
+    "message": "รายงานปัญหา"
+  },
+  "layout.footer.resources.translate": {
+    "message": "แปลภาษา"
+  },
+  "layout.footer.social.bluesky": {
+    "message": "Bluesky"
+  },
+  "layout.footer.social.discord": {
+    "message": "Discord"
+  },
+  "layout.footer.social.mastodon": {
+    "message": "Mastodon"
+  },
+  "layout.footer.social.reddit": {
+    "message": "Reddit"
+  },
+  "layout.footer.social.x": {
+    "message": "X"
+  },
+  "layout.footer.social.youtube": {
+    "message": "YouTube"
+  },
+  "layout.footer.unknown-commit": {
+    "message": "ไม่ทราบ"
+  },
+  "layout.menu-toggle.action": {
+    "message": "เปิด/ปิดเมนู"
+  },
   "layout.meta.description": {
     "message": "ดาวน์โหลด Minecraft mods, plugins, datapacks, shaders, resourcepacks, และ modpacks บน Modrinth ค้นพบและเผยแพร่โครงการบน Modrinth ด้วยส่วนต่อประสานและ API ที่ทันสมัย ใช้งานง่าย"
+  },
+  "layout.meta.og-description": {
+    "message": "ค้นพบและเผยแพร่เนื้อหา Minecraft!"
+  },
+  "layout.mobile.close-menu": {
+    "message": "ปิดเมนู"
+  },
+  "layout.mobile.open-menu": {
+    "message": "เปิดเมนู"
+  },
+  "layout.nav.active-reports": {
+    "message": "รายงานที่กำลังดำเนินการ"
+  },
+  "layout.nav.add-account": {
+    "message": "เพิ่มบัญชี"
+  },
+  "layout.nav.discover": {
+    "message": "ค้นพบ"
+  },
+  "layout.nav.get-modrinth-app": {
+    "message": "ดาวน์โหลดแอป Modrinth"
+  },
+  "layout.nav.home": {
+    "message": "หน้าแรก"
+  },
+  "layout.nav.host-a-server": {
+    "message": "โฮสต์เซิร์ฟเวอร์"
+  },
+  "layout.nav.modrinth-app": {
+    "message": "แอป Modrinth"
+  },
+  "layout.nav.modrinth-home-page": {
+    "message": "หน้าแรก Modrinth"
+  },
+  "layout.nav.my-servers": {
+    "message": "เซิร์ฟเวอร์ของฉัน"
+  },
+  "layout.nav.organizations": {
+    "message": "องค์กร"
+  },
+  "layout.nav.profile": {
+    "message": "โปรไฟล์"
+  },
+  "layout.nav.projects": {
+    "message": "โปรเจกต์"
+  },
+  "layout.nav.remove-account": {
+    "message": "นำบัญชีออก"
+  },
+  "layout.nav.revenue": {
+    "message": "รายได้"
+  },
+  "layout.nav.saved-projects": {
+    "message": "โปรเจกต์ที่บันทึกไว้"
+  },
+  "layout.nav.search": {
+    "message": "ค้นหา"
+  },
+  "layout.nav.switch-account-failed": {
+    "message": "ไม่สามารถสลับบัญชีได้ โปรดลองอีกครั้ง"
+  },
+  "layout.nav.upgrade-to-modrinth-plus": {
+    "message": "อัปเกรดเป็น Modrinth+"
+  },
+  "layout.nav.use-signed-out": {
+    "message": "ใช้งานโดยไม่เข้าสู่ระบบ"
+  },
+  "layout.publish.email-verification-required.description": {
+    "message": "คุณต้องยืนยันอีเมลก่อนเผยแพร่บน Modrinth"
+  },
+  "layout.publish.email-verification-required.title": {
+    "message": "ต้องยืนยันอีเมล"
+  },
+  "messages.noResults": {
+    "message": "ไม่พบผลการค้นหาของคุณ!"
+  },
+  "modal.shared-instance.open-in-app.benefit.install": {
+    "message": "ติดตั้งทุกอย่างที่พวกเขากำลังเล่นโดยอัตโนมัติ"
+  },
+  "modal.shared-instance.open-in-app.benefit.join": {
+    "message": "เล่นเนื้อหาเดียวกับเพื่อนของคุณ"
+  },
+  "modal.shared-instance.open-in-app.benefit.update": {
+    "message": "อัปเดตเนื้อหาที่แชร์ให้เป็นปัจจุบันเมื่อมีการเปลี่ยนแปลง"
+  },
+  "modal.shared-instance.open-in-app.get-app": {
+    "message": "ดาวน์โหลดแอป Modrinth"
+  },
+  "modal.shared-instance.open-in-app.managed-by": {
+    "message": "จัดการโดย"
+  },
+  "modal.shared-instance.open-in-app.opening-automatically": {
+    "message": "แอป Modrinth จะเปิดโดยอัตโนมัติ..."
+  },
+  "modal.shared-instance.open-in-app.title": {
+    "message": "กำลังเปิดแอป Modrinth"
+  },
+  "modpack-scan-modal.not-scanned": {
+    "message": "ยังไม่ได้สแกน"
+  },
+  "modpack-scan-modal.override-files": {
+    "message": "ไฟล์โอเวอร์ไรด์ ({count})"
+  },
+  "modpack-scan-modal.pack-file-name": {
+    "message": "ชื่อไฟล์แพ็ก"
+  },
+  "modpack-scan-modal.scan-all-files": {
+    "message": "สแกนไฟล์ทั้งหมด"
+  },
+  "modpack-scan-modal.scan-error": {
+    "message": "ไม่สามารถสแกนบางไฟล์ได้:\n\n{error}"
+  },
+  "modpack-scan-modal.scanning": {
+    "message": "กำลังสแกน..."
+  },
+  "modpack-scan-modal.title": {
+    "message": "สแกนม็อดแพ็ก ({scanned}/{total} ไฟล์)"
+  },
+  "muralpay.account-type.checking": {
+    "message": "บัญชีกระแสรายวัน"
+  },
+  "muralpay.account-type.savings": {
+    "message": "บัญชีออมทรัพย์"
+  },
+  "muralpay.blocked-region.crimea": {
+    "message": "ไครเมีย"
+  },
+  "muralpay.blocked-region.donetsk": {
+    "message": "โดเนตสก์"
+  },
+  "muralpay.blocked-region.luhansk": {
+    "message": "ลูฮันสก์"
+  },
+  "muralpay.blocked-region.sevastopol": {
+    "message": "เซวาสโตปอล"
+  },
+  "muralpay.country.at": {
+    "message": "ออสเตรีย"
+  },
+  "muralpay.country.be": {
+    "message": "เบลเยียม"
+  },
+  "muralpay.country.cy": {
+    "message": "ไซปรัส"
+  },
+  "muralpay.country.de": {
+    "message": "เยอรมนี"
+  },
+  "muralpay.country.ee": {
+    "message": "เอสโตเนีย"
+  },
+  "muralpay.country.es": {
+    "message": "สเปน"
+  },
+  "muralpay.country.fi": {
+    "message": "ฟินแลนด์"
+  },
+  "muralpay.country.fr": {
+    "message": "ฝรั่งเศส"
+  },
+  "muralpay.country.gr": {
+    "message": "กรีซ"
+  },
+  "muralpay.country.ie": {
+    "message": "ไอร์แลนด์"
+  },
+  "muralpay.country.it": {
+    "message": "อิตาลี"
+  },
+  "muralpay.country.lt": {
+    "message": "ลิทัวเนีย"
+  },
+  "muralpay.country.lu": {
+    "message": "ลักเซมเบิร์ก"
+  },
+  "muralpay.country.lv": {
+    "message": "ลัตเวีย"
+  },
+  "muralpay.country.mt": {
+    "message": "มอลตา"
+  },
+  "muralpay.country.nl": {
+    "message": "เนเธอร์แลนด์"
+  },
+  "muralpay.country.pt": {
+    "message": "โปรตุเกส"
+  },
+  "muralpay.country.sk": {
+    "message": "สโลวาเกีย"
+  },
+  "muralpay.document-type.national-id": {
+    "message": "บัตรประจำตัวประชาชน"
+  },
+  "muralpay.document-type.passport": {
+    "message": "หนังสือเดินทาง"
+  },
+  "muralpay.document-type.resident-id": {
+    "message": "บัตรประจำตัวผู้พำนัก"
+  },
+  "muralpay.document-type.ruc": {
+    "message": "RUC"
+  },
+  "muralpay.document-type.tax-id": {
+    "message": "เลขประจำตัวผู้เสียภาษี"
+  },
+  "muralpay.field.account-number": {
+    "message": "เลขที่บัญชี"
+  },
+  "muralpay.field.account-number-cbu-cvu": {
+    "message": "เลขที่บัญชี (CBU/CVU)"
+  },
+  "muralpay.field.account-number-cci": {
+    "message": "เลขที่บัญชี (CCI)"
+  },
+  "muralpay.field.account-number-type": {
+    "message": "ประเภทเลขที่บัญชี"
+  },
+  "muralpay.field.account-type": {
+    "message": "ประเภทบัญชี"
+  },
+  "muralpay.field.bank-account-number": {
+    "message": "เลขที่บัญชี"
+  },
+  "muralpay.field.clabe": {
+    "message": "CLABE"
+  },
+  "muralpay.field.country": {
+    "message": "ประเทศ"
+  },
+  "muralpay.field.cpf-cnpj": {
+    "message": "CPF/CNPJ"
+  },
+  "muralpay.field.cuit-cuil": {
+    "message": "CUIT/CUIL"
+  },
+  "muralpay.field.document-type": {
+    "message": "ประเภทเอกสาร"
+  },
+  "muralpay.field.iban": {
+    "message": "IBAN"
+  },
+  "muralpay.field.phone-number": {
+    "message": "หมายเลขโทรศัพท์"
+  },
+  "muralpay.field.pix-email": {
+    "message": "อีเมล PIX"
+  },
+  "muralpay.field.pix-key-type": {
+    "message": "ประเภทคีย์ PIX"
+  },
+  "muralpay.field.pix-phone": {
+    "message": "หมายเลขโทรศัพท์ PIX"
+  },
+  "muralpay.field.random-key": {
+    "message": "คีย์สุ่ม"
+  },
+  "muralpay.field.routing-number": {
+    "message": "หมายเลข Routing"
+  },
+  "muralpay.field.swift-bic": {
+    "message": "SWIFT/BIC"
+  },
+  "muralpay.field.wallet-address": {
+    "message": "ที่อยู่กระเป๋าเงิน"
+  },
+  "muralpay.help.cbu-cvu": {
+    "message": "รหัสบัญชีธนาคารมาตรฐาน หรือรหัสบัญชีเสมือนมาตรฐาน"
+  },
+  "muralpay.help.cci": {
+    "message": "รหัสบัญชีระหว่างธนาคาร"
+  },
+  "muralpay.help.clabe": {
+    "message": "รหัสบัญชีธนาคารมาตรฐาน (เลขที่บัญชีธนาคารเม็กซิโก)"
+  },
+  "muralpay.help.cpf-cnpj": {
+    "message": "เลขประจำตัวผู้เสียภาษีบราซิล"
+  },
+  "muralpay.help.cuit-cuil": {
+    "message": "เลขประจำตัวผู้เสียภาษีอาร์เจนตินา"
+  },
+  "muralpay.help.iban": {
+    "message": "เลขที่บัญชีธนาคารระหว่างประเทศ"
+  },
+  "muralpay.help.swift-bic": {
+    "message": "รหัสระบุธนาคาร"
+  },
+  "muralpay.pix-type.bank-account": {
+    "message": "บัญชีธนาคาร"
+  },
+  "muralpay.pix-type.document": {
+    "message": "CPF/CNPJ"
+  },
+  "muralpay.pix-type.email": {
+    "message": "อีเมล"
+  },
+  "muralpay.pix-type.phone": {
+    "message": "หมายเลขโทรศัพท์"
+  },
+  "muralpay.placeholder.account-number": {
+    "message": "กรอกเลขบัญชี"
+  },
+  "muralpay.placeholder.cbu-cvu": {
+    "message": "กรอก CBU หรือ CVU"
+  },
+  "muralpay.placeholder.cbu-cvu-type": {
+    "message": "CBU หรือ CVU"
+  },
+  "muralpay.placeholder.cci": {
+    "message": "กรอก CCI 20 หลัก"
+  },
+  "muralpay.placeholder.cuit-cuil": {
+    "message": "กรอก CUIT หรือ CUIL"
+  },
+  "muralpay.placeholder.enter-account-number": {
+    "message": "กรอกเลขบัญชี"
+  },
+  "muralpay.placeholder.enter-clabe": {
+    "message": "กรอก CLABE 18 หลัก"
+  },
+  "muralpay.placeholder.enter-cpf-cnpj": {
+    "message": "กรอก CPF หรือ CNPJ"
+  },
+  "muralpay.placeholder.enter-iban": {
+    "message": "กรอก IBAN"
+  },
+  "muralpay.placeholder.enter-pix-email": {
+    "message": "กรอกอีเมล PIX"
+  },
+  "muralpay.placeholder.enter-random-key": {
+    "message": "กรอกคีย์สุ่ม"
+  },
+  "muralpay.placeholder.enter-routing-number": {
+    "message": "กรอกหมายเลข Routing 9 หลัก"
+  },
+  "muralpay.placeholder.enter-swift-bic": {
+    "message": "กรอกรหัส SWIFT/BIC"
+  },
+  "muralpay.placeholder.iban-crc": {
+    "message": "กรอก IBAN ของคอสตาริกา"
+  },
+  "muralpay.placeholder.phone-cop": {
+    "message": "+57..."
+  },
+  "muralpay.placeholder.pix-phone": {
+    "message": "+55..."
+  },
+  "muralpay.placeholder.wallet-address-eth": {
+    "message": "0x..."
+  },
+  "muralpay.rail.fiat-ars.name": {
+    "message": "โอนเงินผ่านธนาคาร (ARS)"
+  },
+  "muralpay.rail.fiat-brl.name": {
+    "message": "โอนเงินผ่าน PIX (BRL)"
+  },
+  "muralpay.rail.fiat-clp.name": {
+    "message": "โอนเงินผ่านธนาคาร (CLP)"
+  },
+  "muralpay.rail.fiat-cop.name": {
+    "message": "โอนเงินผ่านธนาคาร (COP)"
+  },
+  "muralpay.rail.fiat-crc.name": {
+    "message": "โอนเงินผ่านธนาคาร (CRC)"
+  },
+  "muralpay.rail.fiat-eur.name": {
+    "message": "โอนเงินผ่านธนาคาร (EUR)"
+  },
+  "muralpay.rail.fiat-mxn.name": {
+    "message": "โอนเงินผ่านธนาคาร (MXN)"
+  },
+  "muralpay.rail.fiat-pen.name": {
+    "message": "โอนเงินผ่านธนาคาร (PEN)"
+  },
+  "muralpay.rail.fiat-usd-peru.name": {
+    "message": "โอนเงินผ่านธนาคาร (USD - เปรู)"
+  },
+  "muralpay.rail.fiat-usd.name": {
+    "message": "โอนเงินผ่านธนาคาร (USD)"
+  },
+  "muralpay.rail.fiat-zar.name": {
+    "message": "โอนเงินผ่านธนาคาร (ZAR)"
+  },
+  "muralpay.rail.usdc-base.name": {
+    "message": "USDC (Base)"
+  },
+  "muralpay.rail.usdc-celo.name": {
+    "message": "USDC (Celo)"
+  },
+  "muralpay.rail.usdc-ethereum.name": {
+    "message": "USDC (Ethereum)"
+  },
+  "muralpay.rail.usdc-polygon.name": {
+    "message": "คริปโต (USDC)"
+  },
+  "muralpay.warning.wallet-address": {
+    "message": "ตรวจสอบที่อยู่กระเป๋าเงินอีกครั้ง เงินที่ส่งไปยังที่อยู่ที่ไม่ถูกต้องไม่สามารถกู้คืนได้"
   },
   "project-type.shader.plural": {
     "message": "Shaders"
   },
   "project-type.shader.singular": {
     "message": "Shader"
+  },
+  "project.download.dependency-resource-pack-admonition": {
+    "message": "โปรเจกต์นี้มีสิ่งที่ต้องพึ่งพาซึ่งเป็นรีซอร์สแพ็กที่จำเป็น ดาวน์โหลดและวางไว้ในโฟลเดอร์ {folder} ของคุณ"
+  },
+  "project.download.dependency-unavailable": {
+    "message": "ไม่สามารถดาวน์โหลดสิ่งที่ต้องพึ่งพานี้ได้"
+  },
+  "project.download.download": {
+    "message": "ดาวน์โหลด"
+  },
+  "project.download.download-as-zip": {
+    "message": "ดาวน์โหลดเป็น .zip"
+  },
+  "project.download.download-version": {
+    "message": "ดาวน์โหลด {version}"
+  },
+  "project.download.download-with-dependencies": {
+    "message": "ดาวน์โหลดพร้อมสิ่งที่ต้องพึ่งพา"
+  },
+  "project.download.download-with-recommended": {
+    "message": "ดาวน์โหลดพร้อมรายการที่แนะนำ"
+  },
+  "project.download.download-with-recommended-as-zip": {
+    "message": "ดาวน์โหลดพร้อมรายการที่แนะนำเป็น .zip"
+  },
+  "project.download.duplicate-dependencies-hidden": {
+    "message": "ซ่อนสิ่งที่ต้องพึ่งพาซ้ำกัน"
+  },
+  "project.download.file-unavailable": {
+    "message": "ไม่สามารถดาวน์โหลดไฟล์นี้ได้"
+  },
+  "project.download.game-version-unsupported-tooltip": {
+    "message": "{title} ไม่รองรับ {gameVersion} สำหรับ {platform}"
+  },
+  "project.download.install-with-app": {
+    "message": "ติดตั้งด้วยแอป Modrinth"
+  },
+  "project.download.manually": {
+    "message": "ดาวน์โหลดด้วยตนเอง"
+  },
+  "project.download.no-app": {
+    "message": "ยังไม่มีแอป Modrinth ใช่ไหม?"
+  },
+  "project.download.no-game-versions-found": {
+    "message": "ไม่พบเวอร์ชันเกม"
+  },
+  "project.download.no-versions-available": {
+    "message": "ไม่มีเวอร์ชันที่รองรับ {gameVersion} และ {platform}"
+  },
+  "project.download.platform-unsupported-tooltip": {
+    "message": "{title} ไม่รองรับ {platform} สำหรับ {gameVersion}"
+  },
+  "project.download.recommended-title": {
+    "message": "แนะนำ"
+  },
+  "project.download.required-resource-pack-admonition": {
+    "message": "ดาต้าแพ็กนี้ต้องใช้รีซอร์สแพ็กด้วย ดาวน์โหลดและนำไปไว้ในโฟลเดอร์ {folder} ของคุณ"
+  },
+  "project.download.required-resource-pack-short": {
+    "message": "รีซอร์สแพ็ก"
+  },
+  "project.download.search-game-versions": {
+    "message": "เลือกเวอร์ชันเกม"
+  },
+  "project.download.select-game-version": {
+    "message": "เลือกเวอร์ชันเกม"
+  },
+  "project.download.select-platform": {
+    "message": "เลือกแพลตฟอร์ม"
+  },
+  "project.download.show-all-versions": {
+    "message": "แสดงทุกเวอร์ชัน"
+  },
+  "project.download.title": {
+    "message": "ดาวน์โหลด {title}"
+  },
+  "project.download.unknown-loader": {
+    "message": "ไม่ทราบตัวโหลด"
+  },
+  "project.download.zip-failed-text": {
+    "message": "ไม่สามารถดาวน์โหลดไฟล์อย่างน้อยหนึ่งไฟล์ได้ โปรดลองอีกครั้ง"
+  },
+  "project.download.zip-failed-title": {
+    "message": "ไม่สามารถดาวน์โหลดไฟล์ได้"
+  },
+  "project.environment.migration-no-permission.message": {
+    "message": "เราเพิ่งปรับปรุงระบบสภาพแวดล้อมบน Modrinth และมีตัวเลือกใหม่ให้ใช้งาน คุณไม่มีสิทธิ์แก้ไขการตั้งค่าเหล่านี้ แต่โปรดแจ้งสมาชิกคนอื่นของโปรเจกต์ว่าต้องตรวจสอบข้อมูลเมตาของสภาพแวดล้อม"
+  },
+  "project.environment.migration-no-permission.title": {
+    "message": "ต้องตรวจสอบข้อมูลเมตาของสภาพแวดล้อม"
+  },
+  "project.environment.migration.learn-more": {
+    "message": "เรียนรู้เพิ่มเติมเกี่ยวกับการเปลี่ยนแปลงนี้"
+  },
+  "project.environment.migration.message": {
+    "message": "เราเพิ่งปรับปรุงระบบสภาพแวดล้อมบน Modrinth และมีตัวเลือกใหม่ให้ใช้งาน โปรดตรวจสอบว่าข้อมูลเมตาถูกต้อง"
+  },
+  "project.environment.migration.review-button": {
+    "message": "ตรวจสอบการตั้งค่าสภาพแวดล้อม"
+  },
+  "project.environment.migration.title": {
+    "message": "โปรดตรวจสอบข้อมูลเมตาของสภาพแวดล้อม"
+  },
+  "project.error.loading": {
+    "message": "เกิดข้อผิดพลาดขณะโหลดข้อมูลโปรเจกต์{message}"
+  },
+  "project.error.page-not-found": {
+    "message": "ไม่พบหน้านี้"
+  },
+  "project.error.project-not-found": {
+    "message": "ไม่พบโปรเจกต์"
+  },
+  "project.gallery.title": {
+    "message": "แกลเลอรี"
+  },
+  "project.install-context.back-to-discover": {
+    "message": "กลับไปสำรวจ"
+  },
+  "project.moderation.admonition.approved.body.private": {
+    "message": "โปรเจกต์ของคุณเป็นส่วนตัว ซึ่งหมายความว่ามีเพียงคุณและคนที่คุณเชิญเท่านั้นที่เข้าถึงได้"
+  },
+  "project.moderation.admonition.approved.body.public": {
+    "message": "โปรเจกต์ของคุณเผยแพร่แล้วและค้นพบได้บน Modrinth"
+  },
+  "project.moderation.admonition.approved.body.unlisted": {
+    "message": "โปรเจกต์ของคุณไม่แสดงในรายการ ซึ่งหมายความว่าสามารถเข้าถึงได้ด้วยลิงก์โดยตรงเท่านั้น และไม่ปรากฏในการค้นหาบน Modrinth"
+  },
+  "project.moderation.admonition.approved.body.visibility-message": {
+    "message": "คุณสามารถเปลี่ยนการมองเห็นโปรเจกต์ได้ในการ <visibility-settings-link>ตั้งค่าการมองเห็น</visibility-settings-link> ของโปรเจกต์"
+  },
+  "project.moderation.admonition.approved.header": {
+    "message": "โปรเจกต์ได้รับการอนุมัติแล้ว"
+  },
+  "project.moderation.admonition.draft.body": {
+    "message": "นี่คือโปรเจกต์ฉบับร่างที่ผู้อื่นไม่สามารถมองเห็นได้จนกว่าจะส่งให้ตรวจสอบและได้รับอนุมัติจากทีมดูแลของ Modrinth"
+  },
+  "project.moderation.admonition.draft.header": {
+    "message": "โปรเจกต์ฉบับร่าง"
+  },
+  "project.moderation.admonition.draft.submit-for-review": {
+    "message": "เมื่อคุณทำตามขั้นตอนที่จำเป็นทั้งหมดและตรวจสอบว่าโปรเจกต์ของคุณสอดคล้องกับ <rules-link>กฎเนื้อหา</rules-link> ของ Modrinth แล้ว คุณสามารถส่งโปรเจกต์เพื่อตรวจสอบได้"
+  },
+  "project.moderation.admonition.rejected.address-all-concerns": {
+    "message": "โปรดแก้ไขข้อกังวลทั้งหมดของทีมดูแล รวมถึงปัญหาที่ระบุไว้ในข้อความด้านล่าง ก่อนส่งโปรเจกต์นี้อีกครั้ง"
+  },
+  "project.moderation.admonition.rejected.header": {
+    "message": "มีคำขอให้แก้ไข"
+  },
+  "project.moderation.admonition.rejected.spam-notice": {
+    "message": "การส่งโปรเจกต์ซ้ำโดยไม่แก้ไขข้อกังวลทั้งหมดของทีมดูแลก่อนอาจทำให้บัญชีถูกระงับ"
+  },
+  "project.moderation.admonition.under-review.body.1": {
+    "message": "โปรเจกต์ของคุณอยู่ในคิวรอการตรวจสอบโดยทีมดูแลของ Modrinth"
+  },
+  "project.moderation.admonition.under-review.body.2": {
+    "message": "โปรเจกต์ของคุณจะถูกสแกนและตรวจสอบโดยผู้ดูแล เพื่อให้แน่ใจว่าสอดคล้องกับ <rules-link>กฎเนื้อหา</rules-link> และ <terms-link>ข้อกำหนดการใช้งาน</terms-link> ของ Modrinth"
+  },
+  "project.moderation.admonition.under-review.body.3": {
+    "message": "คุณยังสามารถแก้ไขโปรเจกต์ได้ โดยจะไม่กระทบลำดับของคุณในคิว"
+  },
+  "project.moderation.admonition.under-review.body.4": {
+    "message": "เรามุ่งตรวจสอบรายการที่ส่งภายใน 24–48 ชั่วโมง แต่บางโปรเจกต์อาจล่าช้าได้ ซึ่งไม่ได้หมายความว่ารายการที่คุณส่งมีปัญหา"
+  },
+  "project.moderation.admonition.under-review.body.4.alt-week": {
+    "message": "เรามุ่งตรวจสอบรายการที่ส่งภายในหนึ่งสัปดาห์ แต่บางโปรเจกต์อาจล่าช้าได้ ซึ่งไม่ได้หมายความว่ารายการที่คุณส่งมีปัญหา"
+  },
+  "project.moderation.admonition.under-review.body.5": {
+    "message": "<emphasis>ขอบคุณที่อดทนรอระหว่างที่ทีมดูแลของเราทำงานอย่างเต็มที่เพื่อให้ Modrinth ปลอดภัย และเรายินดีที่จะช่วยคุณแบ่งปันเนื้อหา! 💚</emphasis>"
+  },
+  "project.moderation.admonition.under-review.header": {
+    "message": "โปรเจกต์อยู่ระหว่างการตรวจสอบ"
+  },
+  "project.moderation.admonition.withheld.body": {
+    "message": "โปรเจกต์ของคุณจะไม่ปรากฏต่อสาธารณะและเข้าถึงได้ผ่านลิงก์โดยตรงเท่านั้น {requestedStatus, select, unlisted {จาก<visibility-settings-link>การตั้งค่าการมองเห็น</visibility-settings-link>ที่คุณเลือก ส่วนใหญ่อาจไม่ต้องดำเนินการใด ๆ} other {โปรดแก้ไขข้อกังวลทั้งหมดของทีมดูแล รวมถึงปัญหาที่ระบุไว้ในข้อความด้านล่าง ก่อนส่งโปรเจกต์นี้อีกครั้ง}}"
   },
   "search.filter.game-version-shader-message": {
     "message": "Shader packs สำหรับเวอร์ชันที่เก่ากว่ามักจะใช้ได้กับเวอร์ชันที่ใหม่กว่าโดยมีปัญหาเล็กน้อยเท่านั้น"

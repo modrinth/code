@@ -276,7 +276,7 @@
     "message": "Ações do projeto"
   },
   "app.browse.project-type.data-packs": {
-    "message": "Pacotes de Dados"
+    "message": "Pacote de dados"
   },
   "app.browse.project-type.modpacks": {
     "message": "Pacotes de mods"
@@ -288,7 +288,7 @@
     "message": "Plugins"
   },
   "app.browse.project-type.resource-packs": {
-    "message": "Pacotes de Recursos"
+    "message": "Pacote de recursos"
   },
   "app.browse.project-type.servers": {
     "message": "Servidores"
@@ -4710,7 +4710,7 @@
     "message": "Falha em criar atalho"
   },
   "instance.worlds.synced_server": {
-    "message": "Sincronizar através das instâncias"
+    "message": "Sincronizado entre instâncias"
   },
   "instance.worlds.view_instance": {
     "message": "Ver instância"
@@ -4824,7 +4824,7 @@
     "message": "A versão do jogo é fornecida pela instância"
   },
   "search.filter.locked.instance-loader.title": {
-    "message": "O loader é fornecido pela instância"
+    "message": "O carregador é fornecido pela instância"
   },
   "search.filter.locked.instance.sync": {
     "message": "Sincronizar com a instância"

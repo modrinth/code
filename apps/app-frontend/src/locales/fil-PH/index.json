@@ -263,6 +263,9 @@
   "app.browse.project-type.mods": {
     "message": "Mods"
   },
+  "app.browse.server-instance-content-warning": {
+    "message": "Ang pag-dagdag ng content ay posibleng mapigilan ka sa pag-sali sa server. Anumang content na idadagdag mo ay matatanggal kapag na-update ang content ng pinamamahalaang server."
+  },
   "app.export-modal.description-placeholder": {
     "message": "Ilagay ang paglalarawan ng modpack..."
   },

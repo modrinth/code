@@ -1361,6 +1361,9 @@
   "file-button.file-too-large.title": {
     "defaultMessage": "Dosya çok büyük"
   },
+  "files.conflict-modal.checking-conflicts": {
+    "defaultMessage": "Çakışan dosyalar kontrol ediliyor…"
+  },
   "files.conflict-modal.header": {
     "defaultMessage": "Özeti ayıkla"
   },
@@ -1624,6 +1627,9 @@
   },
   "files.operations.modpack-from-url": {
     "defaultMessage": "URL'den mod paketi"
+  },
+  "files.operations.starting-extraction": {
+    "defaultMessage": "Ayıklama başlatılıyor..."
   },
   "files.rename-modal.header": {
     "defaultMessage": "{name} adını değiştir"
@@ -5159,6 +5165,9 @@
   "servers.listing.new-label": {
     "defaultMessage": "Yeni"
   },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "Dosyalarınız iptal işleminden sonra 8 hafta boyunca saklanacaktır."
+  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Sunucunuz, moderasyon nedeniyle askıya alınmıştır."
   },
@@ -5243,6 +5252,15 @@
   "servers.manage.handle-error.title": {
     "defaultMessage": "Bir hata oluştu"
   },
+  "servers.manage.header.configuring": {
+    "defaultMessage": "Sunucu yapılandırılıyor..."
+  },
+  "servers.manage.header.more-options": {
+    "defaultMessage": "Diğer sunucu seçenekleri"
+  },
+  "servers.manage.header.server-settings": {
+    "defaultMessage": "Sunucu ayarları"
+  },
   "servers.manage.new-server-button": {
     "defaultMessage": "Yeni sunucu"
   },
@@ -5284,6 +5302,12 @@
   },
   "servers.manage.servers-title": {
     "defaultMessage": "Modrinth Hosting"
+  },
+  "servers.manage.shared-servers-title": {
+    "defaultMessage": "Paylaşılan sunucular"
+  },
+  "servers.manage.your-servers-title": {
+    "defaultMessage": "Sunucularınız"
   },
   "servers.medal-listing.countdown.remaining": {
     "defaultMessage": "<days-count>{days}</days-count> {days, plural, one {gün} other {saat}} <hours-count>{hours}</hours-count> {hours, plural, one {saat} other {saat}} <minutes-count>{minutes}</minutes-count> {minutes, plural, one {dakika} other {dakika}} <seconds-count>{seconds}</seconds-count> {seconds, plural, one {saniye} other {saniye}} kaldı..."
@@ -5776,6 +5800,12 @@
   },
   "settings.sessions.title": {
     "defaultMessage": "Oturumlar"
+  },
+  "settings.social.activity-status.description": {
+    "defaultMessage": "Çevrimiçi olduğunuzu ve ne oynadığınızı kimlerin görebileceğini kontrol edin."
+  },
+  "settings.social.activity-status.title": {
+    "defaultMessage": "Etkinlik durumu"
   },
   "settings.social.blocked-users.column.actions": {
     "defaultMessage": "Eylemler"

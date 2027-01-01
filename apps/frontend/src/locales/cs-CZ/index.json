@@ -581,6 +581,9 @@
   "app-marketing.features.importing.title": {
     "message": "Nahrávání instance"
   },
+  "app-marketing.features.manage-skins.title": {
+    "message": "Výběr skinů"
+  },
   "app-marketing.features.mod-management.actions": {
     "message": "Akce"
   },
@@ -791,6 +794,9 @@
   "auth.reauthenticate.continue-with-passkey": {
     "message": "Pokračovat s přístupovým klíčem"
   },
+  "auth.reauthenticate.page-title": {
+    "message": "Znovu autentizovat"
+  },
   "auth.reauthenticate.sign-in-another-way": {
     "message": "Přihlásit se jiným způsobem"
   },
@@ -847,6 +853,9 @@
   },
   "auth.sign-in.choose-existing-account": {
     "message": "Použít existující účet"
+  },
+  "auth.sign-in.code-failed": {
+    "message": "Tento přihlašovací odkaz je buď neplatný nebo vypršel. Zkuste znovu."
   },
   "auth.sign-in.continue-with-email": {
     "message": "Pokračovat s Emailem"
@@ -916,6 +925,9 @@
   },
   "auth.sign-up.title.sign-up-with": {
     "message": "Vytvořit Účet"
+  },
+  "auth.two-factor.incorrect-code": {
+    "message": "Dvoufaktorový kód je nesprávný. Zkuste znovu nebo použijte záložní kód."
   },
   "auth.verify-email.action.account-settings": {
     "message": "Nastavení účtu"
@@ -1118,6 +1130,15 @@
   "conversation-thread.resubmit-modal.header.submitting": {
     "message": "Odesílání ke kontrole"
   },
+  "conversation-thread.resubmit-modal.reminder": {
+    "message": "Ujistěte se, že jste si přecětli všechny komentáře moderátorů."
+  },
+  "conversation-thread.resubmit-required-actions-tooltip": {
+    "message": "Musíte dokončit všechny požadované akce pro opětovné odeslání"
+  },
+  "conversation-thread.submit-modal.description": {
+    "message": "Odesíláte <project-title>{projectTitle}</project-title> k posouzení moderátory."
+  },
   "create-project-version.create-modal.stage.add-files.admonition": {
     "message": "Doplňkové soubory slouží jako podpůrné materiály (např. zdrojový kód), ne jako alternativní verze či varianty."
   },
@@ -1132,6 +1153,9 @@
   },
   "create-project-version.create-modal.stage.add-files.primary-file-label": {
     "message": "Primární soubor"
+  },
+  "create-project-version.create-modal.stage.add-files.supplementary-files-label": {
+    "message": "Doplňkové soubory"
   },
   "create-project-version.create-modal.stage.add-files.upload-additional-file-aria-label": {
     "message": "Nahrát další soubory"
@@ -1175,14 +1199,23 @@
   "create-project-version.create-modal.stage.metadata.details-tab": {
     "message": "Podrobnosti"
   },
+  "create-project-version.create-modal.stage.metadata.detected-loaders": {
+    "message": "Detekované zavaděče"
+  },
   "create-project-version.create-modal.stage.metadata.detected-versions": {
     "message": "Detekovat verze"
   },
   "create-project-version.create-modal.stage.metadata.edit-button": {
     "message": "Upravit"
   },
+  "create-project-version.create-modal.stage.metadata.environment": {
+    "message": "Prostředí"
+  },
   "create-project-version.create-modal.stage.metadata.files-tab": {
     "message": "Soubory"
+  },
+  "create-project-version.create-modal.stage.metadata.loaders": {
+    "message": "Zavaděče"
   },
   "create-project-version.create-modal.stage.metadata.metadata-tab": {
     "message": "Metadata"

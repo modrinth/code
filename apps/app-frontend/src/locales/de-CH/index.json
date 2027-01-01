@@ -471,7 +471,7 @@
     "message": "Loslegen-Bereich anzeigen"
   },
   "app.features-settings.show-quickplay-tab.title": {
-    "message": ""
+    "message": "Quickplay-Tab in Instanzen anzeigen"
   },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "Screenshots-Tab in Instanzen anzeigen"
@@ -999,13 +999,13 @@
     "message": "Welten durchsuchen"
   },
   "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Durchsuche {count} Welten..."
+    "message": "Durchsuche {count, number} Welten..."
   },
   "app.instance.worlds.tab.worlds": {
     "message": "Welten"
   },
   "app.instance.worlds.tabs-label": {
-    "message": "Quickplay-Types"
+    "message": "Quickplay-Typen"
   },
   "app.java-detection.cancel": {
     "message": "Abbrechen"
@@ -1815,7 +1815,7 @@
     "message": "Vollbild"
   },
   "app.settings.default-instance-options.height.description": {
-    "message": "Die Höhe des Spielfensters beim Starten"
+    "message": "Die Höhe des Spielfensters beim Starten."
   },
   "app.settings.default-instance-options.height.placeholder": {
     "message": "Höhe eingeben..."
@@ -2118,7 +2118,7 @@
     "message": "Pos 1"
   },
   "app.settings.game-options.keybind.key.insert": {
-    "message": "Einfg"
+    "message": "Einfügen"
   },
   "app.settings.game-options.keybind.key.keypad-key": {
     "message": "Numpad {key}"
@@ -2187,7 +2187,7 @@
     "message": "Unbekannte Taste"
   },
   "app.settings.game-options.keybind.listen": {
-    "message": "Drücke eine Taste …"
+    "message": "Drücke eine Taste…"
   },
   "app.settings.game-options.keybind.listening-status": {
     "message": "Warte auf eine Taste oder Maustaste. Drücke Esc, um diese Belegung zu löschen."

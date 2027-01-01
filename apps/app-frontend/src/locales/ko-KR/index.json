@@ -257,6 +257,9 @@
   "app.browse.back-to-instance": {
     "message": "인스턴스로 돌아가기"
   },
+  "app.browse.breadcrumb.hosting": {
+    "message": "호스팅"
+  },
   "app.browse.discover-project-type": {
     "message": "{projectType} 둘러보기"
   },
@@ -374,6 +377,12 @@
   "app.download-manager.no-tasks": {
     "message": "작업 없음"
   },
+  "app.download-manager.open-in-folder-label": {
+    "message": "이 폴더에서 열기: {title}"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "인스턴스 열기: {title}"
+  },
   "app.download-manager.pause": {
     "message": "설치 일시정지"
   },
@@ -460,6 +469,9 @@
   },
   "app.features-settings.show-jump-in.title": {
     "message": "빠른 플레이 영역 표시"
+  },
+  "app.features-settings.show-quickplay-tab.title": {
+    "message": "인스턴스에 퀵 플레이 탭 보이기"
   },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "스크린샷 탭 보이기"
@@ -749,6 +761,9 @@
   "app.instance.mods.project-was-added": {
     "message": "\"{name}\" 추가됨"
   },
+  "app.instance.mods.projects-were-added": {
+    "message": "{count, plural,one {# 프로젝트가 추가되었습니다}other {# 프로젝트가 추가되었습니다}}"
+  },
   "app.instance.mods.successfully-uploaded": {
     "message": "업로드 성공"
   },
@@ -899,6 +914,9 @@
   "app.instance.tab.logs": {
     "message": "로그"
   },
+  "app.instance.tab.quickplay": {
+    "message": "퀵 플레이"
+  },
   "app.instance.tab.screenshots": {
     "message": "스크린샷"
   },
@@ -935,6 +953,18 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "바닐라"
   },
+  "app.instance.worlds.no-servers-description": {
+    "message": "시작하려면 주소로 서버를 추가하거나 서버를 탐색하세요."
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "추가된 서버가 없습니다"
+  },
+  "app.instance.worlds.no-worlds-description": {
+    "message": "이 인스턴스에서 생성한 세계가 여기에 표시됩니다"
+  },
+  "app.instance.worlds.no-worlds-heading": {
+    "message": "아직 세계가 없습니다"
+  },
   "app.instance.worlds.remove-server-modal.remove-button": {
     "message": "서버 제거"
   },
@@ -958,6 +988,24 @@
   },
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "{name} 제거 중"
+  },
+  "app.instance.worlds.search-servers-label": {
+    "message": "서버 검색"
+  },
+  "app.instance.worlds.search-servers-placeholder": {
+    "message": "{count, number}개 서버 검색..."
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "세계 검색"
+  },
+  "app.instance.worlds.search-worlds-placeholder": {
+    "message": "{count, number}개 세계 검색..."
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "세계"
+  },
+  "app.instance.worlds.tabs-label": {
+    "message": "퀵 플레이 유형"
   },
   "app.java-detection.cancel": {
     "message": "취소"
@@ -1027,6 +1075,27 @@
   },
   "app.library.actions.label": {
     "message": "라이브러리 동작"
+  },
+  "app.library.drag.already-in-group": {
+    "message": "이미 이 그룹에 있습니다"
+  },
+  "app.library.drag.duplicate-into-group": {
+    "message": "{count, plural,one {그룹에 복사}other {그룹에 복사}}"
+  },
+  "app.library.drag.duplicate-to-group": {
+    "message": "그룹에 복사"
+  },
+  "app.library.empty.available.description": {
+    "message": "이 기기에 설치하지 않은 모든 공유 인스턴스가 여기에 표시됩니다."
+  },
+  "app.library.empty.available.heading": {
+    "message": "이용 가능한 공유 인스턴스가 없습니다"
+  },
+  "app.library.empty.description": {
+    "message": "플레이하기 위해 인스턴스를 만드세요."
+  },
+  "app.library.empty.heading": {
+    "message": "아직 인스턴스가 없습니다"
   },
   "app.library.filter.game-version": {
     "message": "게임 버전"
@@ -1103,6 +1172,9 @@
   "app.library.group.instance.add": {
     "message": "추가"
   },
+  "app.library.group.instance.add-with-name": {
+    "message": "{name} 추가"
+  },
   "app.library.group.instance.added": {
     "message": "추가됨"
   },
@@ -1120,6 +1192,9 @@
   },
   "app.library.group.instances-modal.title": {
     "message": "“{groupName}”에 인스턴스 추가"
+  },
+  "app.library.group.instances-modal.title-ungrouped": {
+    "message": "\"그룹 없음\"에 인스턴스 추가"
   },
   "app.library.group.name": {
     "message": "그룹 이름"
@@ -1223,6 +1298,9 @@
   "app.library.instance.open-with-name": {
     "message": "{name} 열기"
   },
+  "app.library.instance.pending-install": {
+    "message": "설치 보류 중"
+  },
   "app.library.instance.play": {
     "message": "플레이"
   },
@@ -1255,6 +1333,12 @@
   },
   "app.library.leave-shared-instance.modal.header": {
     "message": "{count, plural, one {공유 인스턴스에서 나가기} other {#개의 공유 인스턴스에서 나가기}}"
+  },
+  "app.library.search.instances-placeholder": {
+    "message": "{count, plural,one {# 인스턴스}other {# 인스턴스}} 검색..."
+  },
+  "app.library.search.label": {
+    "message": "인스턴스 검색"
   },
   "app.library.search.no-results.title": {
     "message": "검색과 일치하는 인스턴스가 없어요."
@@ -1289,6 +1373,12 @@
   "app.library.sort.name": {
     "message": "이름"
   },
+  "app.library.tabs.cloud": {
+    "message": "클라우드"
+  },
+  "app.library.tabs.label": {
+    "message": "라이브러리 섹션"
+  },
   "app.library.title": {
     "message": "라이브러리"
   },
@@ -1297,6 +1387,9 @@
   },
   "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
     "message": "게시 취소 및 공유 인스턴스 떠나기"
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.header": {
+    "message": "{count, plural,one {공유 인스턴스를 배포하지 않고 떠나기}other {공유 인스턴스를 배포하지 않고 떠나기}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {이 작업을 수행하면 Modrinth 서버에서 공유 인스턴스가 삭제됩니다. Modrinth App에서 이를 사용 중인 사용자들은 더 이상 업데이트를 받지 못하게 되며, 해당 인스턴스는 라이브러리에서 삭제됩니다.} other {이 작업을 수행하면 Modrinth 서버에서 공유 인스턴스가 삭제됩니다. Modrinth App에서 이를 사용 중인 사용자들은 더 이상 업데이트를 받지 못하게 되며, 해당 인스턴스는 라이브러리에서 삭제됩니다.}}"
@@ -1328,6 +1421,9 @@
   "app.modal.install-to-play.header": {
     "message": "설치하고 플레이"
   },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "설치하고 다음 검토하기"
+  },
   "app.modal.install-to-play.install-anyway": {
     "message": "무시하고 설치"
   },
@@ -1348,6 +1444,9 @@
   },
   "app.modal.install-to-play.owner-install-note": {
     "message": "사용자가 업로드한 최신 버전이 다운로드됩니다. 사용자가 업로드하지 않은 다른 설치 환경의 변경 사항은 포함되지 않습니다."
+  },
+  "app.modal.install-to-play.queue-header": {
+    "message": "플레이하기 위해 설치 ({total} 중 {current})"
   },
   "app.modal.install-to-play.report-description": {
     "message": "본 서식을 사용하여 당사의 <rules-link>규칙</rules-link> 또는 <terms-link>이용약관</terms-link> 위반 가능성이 있는 인스턴스를 신고하세요."
@@ -1387,6 +1486,9 @@
   },
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "이 공유 인스턴스에는 Modrinth에 게시되지 않은 파일이 포함되어 있습니다. 신뢰할 수 있는 출처의 파일만 설치하는 것을 강력히 권장합니다."
+  },
+  "app.modal.install-to-play.skip-button": {
+    "message": "건너뛰기"
   },
   "app.modal.install-to-play.unavailable-description": {
     "message": "이 서버에서 사용하는 모드팩 버전을 현재 다운로드할 수 없습니다. 아직 게시되지 않았거나 검토 중일 수 있습니다. 나중에 다시 시도하거나 서버 관리자에게 문의하세요."
@@ -1637,6 +1739,12 @@
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
   },
+  "app.screenshots.search.label": {
+    "message": "스크린샷 검색"
+  },
+  "app.screenshots.search.placeholder": {
+    "message": "{count, plural,one {#스크린샷}other {#스크린샷}}  검색..."
+  },
   "app.screenshots.select": {
     "message": "{name} 선택"
   },
@@ -1666,6 +1774,9 @@
   },
   "app.screenshots.show-in-folder": {
     "message": "폴더에서 보기"
+  },
+  "app.screenshots.sort.date": {
+    "message": "날짜순"
   },
   "app.screenshots.sort.name": {
     "message": "이름"
@@ -3167,6 +3278,9 @@
   "app.settings.synced-options.edit.no-synced-data": {
     "message": "이 설정을 편집하기 전에 먼저 동기화 원본을 선택하세요."
   },
+  "app.settings.synced-options.game-settings": {
+    "message": "게임 설정 동기화"
+  },
   "app.settings.synced-options.game-settings.button": {
     "message": "게임 설정 편집"
   },
@@ -3178,6 +3292,9 @@
   },
   "app.settings.synced-options.game-settings.custom-empty": {
     "message": "Modrinth가 인스턴스 중에 모드가 추가한 설정을 발견하면 여기에 나타납니다."
+  },
+  "app.settings.synced-options.game-settings.description": {
+    "message": "모든 인스턴스에 같은 게임 설정 사용"
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "모두 동기화 해제"
@@ -3407,6 +3524,9 @@
   "app.skins.demo.title": {
     "message": "시범 계정으로 편집 중"
   },
+  "app.skins.drop-to-add": {
+    "message": "스킨 파일을 여기에 놓으세요"
+  },
   "app.skins.dropped-file-error.text": {
     "message": "삭제된 파일을 읽는 데 실패했습니다."
   },
@@ -3468,7 +3588,7 @@
     "message": "스킨 파일"
   },
   "app.skins.modal.upload-skin-first-tooltip": {
-    "message": "먼저 스킨을 업로드하세요"
+    "message": "먼저 스킨을 업로드하세요!"
   },
   "app.skins.preview.edit-button": {
     "message": "스킨 수정"
@@ -3480,13 +3600,16 @@
     "message": "스킨을 너무 자주 변경하고 있습니다. Mojang 서버에서 일시적으로 추가 요청을 차단했습니다. 잠시 후 다시 시도해 주세요."
   },
   "app.skins.rate-limit.title": {
-    "message": "잠시 기다려주세요."
+    "message": "잠시 기다려주세요!"
   },
   "app.skins.reorder-error.text": {
     "message": "이 스킨 정렬은 저장되지 않습니다."
   },
   "app.skins.reorder-error.title": {
     "message": "스킨 재정렬 실패"
+  },
+  "app.skins.search-placeholder": {
+    "message": "스킨 검"
   },
   "app.skins.section.builders-and-biomes": {
     "message": "Builders & Biomes"
@@ -3758,6 +3881,33 @@
   "friends.action.add-friend": {
     "message": "친구 추가"
   },
+  "friends.add-friend.description": {
+    "message": "친구가 온라인일 때 무엇을 하는지 보기"
+  },
+  "friends.add-friend.heading": {
+    "message": "친구와 계속하세요"
+  },
+  "friends.add-friend.helper": {
+    "message": "마인크래프트와 다를 수도 있는 Modrinth 유저 이름 찾기."
+  },
+  "friends.add-friend.inline.no-results": {
+    "message": "유저를 찾을 수 없음"
+  },
+  "friends.add-friend.inline.placeholder": {
+    "message": "Modrinth 유저 이름"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "{username} 삭제"
+  },
+  "friends.add-friend.inline.send": {
+    "message": "친구에게 {count, plural,one {요청}other {요청}} 보내기"
+  },
+  "friends.add-friend.inline.send-short": {
+    "message": "보내기"
+  },
+  "friends.add-friend.title": {
+    "message": "친구 추가"
+  },
   "friends.add-friends-to-share": {
     "message": "<link>친구 추가</link>를 통해 친구들이 무엇을 하는지 확인해 보세요!"
   },
@@ -3767,11 +3917,29 @@
   "friends.friend.cancel-request": {
     "message": "요청 취소"
   },
+  "friends.friend.ignore-request": {
+    "message": "무시"
+  },
   "friends.friend.remove-friend": {
     "message": "친구 삭제"
   },
+  "friends.friend.request-received": {
+    "message": "받은 친구 추가 요청"
+  },
   "friends.friend.request-sent": {
     "message": "친구 요청 전송됨"
+  },
+  "friends.friend.status.last-online": {
+    "message": "마지막 접속: {time}"
+  },
+  "friends.friend.status.offline": {
+    "message": "오프라인"
+  },
+  "friends.friend.status.online": {
+    "message": "온라인"
+  },
+  "friends.friend.status.playing": {
+    "message": "{instance} 플레이 중"
   },
   "friends.friend.view-profile": {
     "message": "프로필 보기"
@@ -3779,14 +3947,32 @@
   "friends.heading": {
     "message": "친구"
   },
+  "friends.heading.active": {
+    "message": "플레이 중"
+  },
   "friends.heading.offline": {
     "message": "오프라인"
   },
   "friends.heading.online": {
     "message": "온라인"
   },
+  "friends.heading.pending": {
+    "message": "보냄"
+  },
+  "friends.heading.requests": {
+    "message": "요청"
+  },
   "friends.no-friends-match": {
     "message": "\"{query}\"과(와) 일치하는 친구 없음"
+  },
+  "friends.profile-card.friends-since": {
+    "message": "{date} 부터 친구"
+  },
+  "friends.profile-card.joined": {
+    "message": "{date}에 Modrinth에 가입함"
+  },
+  "friends.profile-card.label": {
+    "message": "{username}의 프로필"
   },
   "friends.search-friends-placeholder": {
     "message": "친구 검색 중..."
@@ -3959,6 +4145,18 @@
   "instance.files.save-as": {
     "message": "다른 이름으로 저장..."
   },
+  "instance.header-badge.locked": {
+    "message": "잠김"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "잠긴 인스턴스 정보"
+  },
+  "instance.header-badge.shared": {
+    "message": "공유됨"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "공유 인스턴스 정보"
+  },
   "instance.last-played": {
     "message": "마지막 플레이: "
   },
@@ -3967,6 +4165,12 @@
   },
   "instance.locked.play-tooltip": {
     "message": "이 인스턴스는 잠겼습니다"
+  },
+  "instance.metadata.loader-tooltip": {
+    "message": "모드 로더와 마인크래프트 버전"
+  },
+  "instance.metadata.playtime-tooltip": {
+    "message": "총 플레이 시간"
   },
   "instance.playtime.never-played": {
     "message": "플레이한 적 없음"
@@ -4015,6 +4219,9 @@
   },
   "instance.settings.tabs.behavior.files": {
     "message": "파일 탭 보이기"
+  },
+  "instance.settings.tabs.behavior.quickplay": {
+    "message": "퀵 플레이 탭 보이기"
   },
   "instance.settings.tabs.behavior.screenshots": {
     "message": "스크린샷 탭 보이기"
@@ -4211,6 +4418,9 @@
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "앱 설정에서 게임 설정 동기화가 꺼져 있습니다."
   },
+  "instance.settings.tabs.synced-options.heading": {
+    "message": "설정 동기화 중"
+  },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "교체되는 버전은 변경 전에 백업됩니다."
   },
@@ -4226,17 +4436,122 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "동기화된 항목 사용"
   },
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "명령어 기록"
+  },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "저장된 크리에이티브 모드 핫바"
+  },
+  "instance.settings.tabs.synced-options.list.data-packs": {
+    "message": "데이터 팩"
+  },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "게임 설정"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "멀티플레이 서버"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "리소스 팩"
+  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "앱 설정에서 멀티플레이 서버 동기화가 꺼져 있습니다."
   },
+  "instance.settings.tabs.synced-options.resync.button": {
+    "message": "다시 동기화"
+  },
+  "instance.settings.tabs.synced-options.resync.title": {
+    "message": "이 인스턴스를 다시 동기화 할까요?"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-body": {
+    "message": "동기화된 {list}을(를) 다시 사용하게 되며, 동기화가 중지된 이후 해당 인스턴스에서 변경된 내용은 덮어쓰여집니다."
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "이 인스턴스의 동기화 된 데이터가 대체됩니다"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "동기화 명령어 기록"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "이 인스턴스에서 동기화 된 명령어 기록 사용."
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "저장된 크리에이티브 모드 핫바 동기화"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "이 인스턴스에서 동기화 된 크리에이티브 모드 핫바 사용."
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs": {
+    "message": "데이터 팩 동기화"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs.description": {
+    "message": "이 인스턴스에서 동기화 된 데이터 팩 사용."
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings": {
+    "message": "게임 설정 동기화"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings.description": {
+    "message": "이 인스턴스에서 동기화 된 options.txt 파일 사용."
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers": {
+    "message": "멀티플레이 서버 동기화"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers.description": {
+    "message": "이 인스턴스에서 동기화 된 서버 목록 사용."
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs": {
+    "message": "리소스 팩 동기화"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs.description": {
+    "message": "이 인스턴스에서 동기화 된 리소스 팩 사용."
+  },
+  "instance.settings.tabs.synced-options.syncing-off-in-app": {
+    "message": "앱 설정에서 동기화가 꺼졌습니다."
+  },
   "instance.settings.tabs.syncing": {
     "message": "동기화"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.copy": {
+    "message": "컨텐츠 목록 복사"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.description": {
+    "message": "추후 도움을 요청할 때 편리하도록 해당 인스턴스에 설치된 모든 항목의 목록이 있는 링크를 복사해 두세요."
+  },
+  "instance.settings.tabs.troubleshooting.content-list.file-names": {
+    "message": "파일 이름"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.link-copied.title": {
+    "message": "컨텐츠 목록 복사됨"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.markdown-links": {
+    "message": "마크다운 링크"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.more-options": {
+    "message": "더 많은 목록 형식"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-links": {
+    "message": "프로젝트 링크"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-names": {
+    "message": "프로젝트 이름"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
+    "message": "링크를 생성할 수 없기에 텍스트가 복사되었습니다."
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
+    "message": "컨텐츠 목록 복사됨"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.title": {
+    "message": "컨텐츠 목록"
+  },
+  "instance.settings.tabs.troubleshooting.debug-info.description": {
+    "message": "이 인스턴스의 로그와 진단 데이터를 공유하기 위해 ZIP 파일로 압축하세요."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "전체 화면"
   },
   "instance.settings.tabs.window.fullscreen.description": {
-    "message": "게임을 전체 화면으로 시작합니다. (options.txt 사용)"
+    "message": "게임을 전체 화면으로 시작합니다. (options.txt 사용)."
   },
   "instance.settings.tabs.window.height": {
     "message": "높이"
@@ -4339,6 +4654,12 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "이 서버를 동기화된 다른 인스턴스에서 유지합니까, 아니면 제거합니까?"
+  },
+  "instance.worlds.desync-server.keep-elsewhere": {
+    "message": "다른 인스턴스에서도 유지"
+  },
+  "instance.worlds.desync-server.remove-elsewhere": {
+    "message": "다른 인스턴스에서 삭제"
   },
   "instance.worlds.desync-server.title": {
     "message": "서버 동기화 해제"
@@ -4480,6 +4801,15 @@
   },
   "onboarding-checklist.title": {
     "message": "시작하기"
+  },
+  "project.creators.card.organization": {
+    "message": "조직"
+  },
+  "project.creators.card.organization-label": {
+    "message": "{name} 조직"
+  },
+  "project.creators.card.view-organization": {
+    "message": "조직 보기"
   },
   "project.server.status.offline": {
     "message": "오프라인"

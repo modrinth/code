@@ -119,6 +119,9 @@
   "browse.filter-results": {
     "defaultMessage": "Resultaten filteren..."
   },
+  "browse.install.choose-version": {
+    "defaultMessage": "Versie kiezen"
+  },
   "browse.no-results": {
     "defaultMessage": "Geen resultaten gevonden voor je zoekopdracht!"
   },
@@ -674,6 +677,9 @@
   "content.enabled-for.server-tooltip": {
     "defaultMessage": "Installeer deze inhoud op uw server."
   },
+  "content.groups.rename": {
+    "defaultMessage": "Hernoem groep"
+  },
   "content.inline-backup.backing-up": {
     "defaultMessage": "Backup aan het maken..."
   },
@@ -793,6 +799,9 @@
   },
   "content.page-layout.busy-description": {
     "defaultMessage": "Wacht alsjeblieft tot de bewerking is voltooid voordat je de inhoud bewerkt."
+  },
+  "content.page-layout.empty.browse-content": {
+    "defaultMessage": "Blader door content"
   },
   "content.page-layout.empty.no-content-installed": {
     "defaultMessage": "Geen inhoud geïnstalleerd"
@@ -2635,6 +2644,9 @@
   },
   "instance.icon-editor.symbol.sculk-sensor": {
     "defaultMessage": "Sculk sensor"
+  },
+  "instance.settings.sharing.active-invites.revoke-with-code": {
+    "defaultMessage": "Uitnodiging {code} intrekken"
   },
   "instance.worlds.game_mode.adventure": {
     "defaultMessage": "Avontuurmodus"

@@ -6677,6 +6677,9 @@
   "servers.listing.notice.files-kept-for-download": {
     "defaultMessage": "I file saranno preservati ancora per <days-remaining>{daysRemaining} {daysRemaining, plural, one {giorno} other {giorni}}</days-remaining>. Contatta l'assistenza per scaricarli prima che verranno eliminati."
   },
+  "servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+    "defaultMessage": "I file saranno preservati per 8 settimane dopo l'annullamento."
+  },
   "servers.listing.notice.moderated": {
     "defaultMessage": "Il server è stato sospeso dal team di moderazione."
   },
