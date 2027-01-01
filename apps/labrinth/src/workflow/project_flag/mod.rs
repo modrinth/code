@@ -351,13 +351,17 @@ impl ProjectFlagActivities {
         ctx: ActivityContext,
         project_id: ProjectId,
     ) -> Result<bool, ActivityError> {
-        heartbeat::record(
+        let checking = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_project(project_id)
+            .with_detail("checking project review status");
+        heartbeat::record(&ctx, checking.clone()).await?;
+        Ok(heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(project_id),
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || checking.clone(),
+            project_in_review(&self.pool, project_id),
         )
-        .await?;
-        Ok(project_in_review(&self.pool, project_id).await?)
+        .await?)
     }
 
     #[activity]
@@ -366,15 +370,18 @@ impl ProjectFlagActivities {
         ctx: ActivityContext,
         _input: (),
     ) -> Result<Option<uuid::Uuid>, ActivityError> {
-        heartbeat::record(
+        let loading = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_detail("loading deployed ruleset");
+        heartbeat::record(&ctx, loading.clone()).await?;
+        heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting),
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || loading.clone(),
+            sqlx::query_scalar!(
+                r#"SELECT ruleset_id FROM project_flags_deployed WHERE singleton"#
+            )
+            .fetch_optional(&self.pool),
         )
-        .await?;
-        sqlx::query_scalar!(
-            r#"SELECT ruleset_id FROM project_flags_deployed WHERE singleton"#
-        )
-        .fetch_optional(&self.pool)
         .await
         .map_err(|error| ActivityError::from(anyhow::anyhow!(error)))
     }
@@ -388,7 +395,8 @@ impl ProjectFlagActivities {
         heartbeat::record(
             &ctx,
             heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(input.project_id()),
+                .with_project(input.project_id())
+                .with_detail("evaluating project flag rules"),
         )
         .await?;
         match run_rules::reconcile_rules(
@@ -402,17 +410,21 @@ impl ProjectFlagActivities {
         .await
         {
             Ok(()) => {
-                heartbeat::record(
-                    &ctx,
+                let publishing =
                     heartbeat::Progress::new(heartbeat::Stage::Publishing)
-                        .with_project(input.project_id()),
-                )
-                .await?;
-                crate::routes::v3::projects::mutation::publish_automatic_review_search_update(
-                    input.project_id().into(),
-                    &self.pool,
-                    &self.redis,
-                    self.kafka.clone(),
+                        .with_project(input.project_id())
+                        .with_detail("publishing search update");
+                heartbeat::record(&ctx, publishing.clone()).await?;
+                heartbeat::keepalive(
+                    &ctx,
+                    heartbeat::LONG_HEARTBEAT_INTERVAL,
+                    || publishing.clone(),
+                    crate::routes::v3::projects::mutation::publish_automatic_review_search_update(
+                        input.project_id().into(),
+                        &self.pool,
+                        &self.redis,
+                        self.kafka.clone(),
+                    ),
                 )
                 .await
                 .map_err(ActivityError::from)?;
@@ -435,18 +447,19 @@ impl ProjectFlagActivities {
         ctx: ActivityContext,
         input: ImageScanInput,
     ) -> Result<ImageScanResult, ActivityError> {
-        heartbeat::record(
+        let starting = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_project(input.project_id)
+            .with_file(input.url.as_str())
+            .with_detail("checking project images");
+        heartbeat::record(&ctx, starting.clone()).await?;
+        let images = heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(input.project_id)
-                .with_file(input.url.as_str()),
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || starting.clone(),
+            image_scan::project_images(&self.pool, input.project_id),
         )
         .await?;
-        if !image_scan::project_images(&self.pool, input.project_id)
-            .await?
-            .iter()
-            .any(|image| image.url == input.url)
-        {
+        if !images.iter().any(|image| image.url == input.url) {
             return Ok(ImageScanResult::default());
         }
         scan_image(&self.scanner, &self.pool, &ctx, input)
@@ -460,16 +473,20 @@ impl ProjectFlagActivities {
         ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<Option<ProjectTextScan>, ActivityError> {
-        heartbeat::record(
-            &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(input.project_id()),
-        )
-        .await?;
+        let starting = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_project(input.project_id())
+            .with_detail("loading project decision text");
+        heartbeat::record(&ctx, starting.clone()).await?;
         if self.scanner.decision_model_version()?.is_none() {
             return Ok(None);
         }
-        Ok(text_scan::project_text(&self.pool, &self.redis, input).await?)
+        Ok(heartbeat::keepalive(
+            &ctx,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || starting.clone(),
+            text_scan::project_text(&self.pool, &self.redis, input),
+        )
+        .await?)
     }
 
     #[activity]
@@ -478,14 +495,17 @@ impl ProjectFlagActivities {
         ctx: ActivityContext,
         input: TextScanInput,
     ) -> Result<Option<Vec<TextScanResult>>, ActivityError> {
-        heartbeat::record(
+        let checking = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_project(input.project_id)
+            .with_detail("checking text scan input");
+        heartbeat::record(&ctx, checking.clone()).await?;
+        if !heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(input.project_id),
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || checking.clone(),
+            text_scan::text_input_is_current(&self.pool, &self.redis, &input),
         )
-        .await?;
-        if !text_scan::text_input_is_current(&self.pool, &self.redis, &input)
-            .await?
+        .await?
         {
             return Ok(None);
         }
@@ -493,7 +513,8 @@ impl ProjectFlagActivities {
             &ctx,
             heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
                 .with_project(input.project_id)
-                .with_position(0, input.questions.len()),
+                .with_position(0, input.questions.len())
+                .with_detail("scanning text decision questions"),
         )
         .await?;
         text_scan::scan_text(&self.scanner, &self.pool, &ctx, input)
@@ -509,16 +530,19 @@ impl ProjectFlagActivities {
         ctx: ActivityContext,
         input: ai_scan::AiScanInput,
     ) -> Result<(), ActivityError> {
-        heartbeat::record(
+        let loading = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_project(input.project_id)
+            .with_detail("loading project decision text");
+        heartbeat::record(&ctx, loading.clone()).await?;
+        let Some(content) = heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(input.project_id),
-        )
-        .await?;
-        let Some(content) = text_scan::load_project_text(
-            &self.pool,
-            &self.redis,
-            input.project_id,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || loading.clone(),
+            text_scan::load_project_text(
+                &self.pool,
+                &self.redis,
+                input.project_id,
+            ),
         )
         .await?
         else {
@@ -528,7 +552,8 @@ impl ProjectFlagActivities {
             &ctx,
             heartbeat::Progress::new(heartbeat::Stage::ScanningQuestion)
                 .with_project(input.project_id)
-                .with_position(0, input.questions.len()),
+                .with_position(0, input.questions.len())
+                .with_detail("answering decision questions"),
         )
         .await?;
         text_scan::scan_questions(
@@ -550,12 +575,16 @@ impl ProjectFlagActivities {
         ctx: ActivityContext,
         project_id: ProjectId,
     ) -> Result<Vec<ImageScanInput>, ActivityError> {
-        heartbeat::record(
+        let loading = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_project(project_id)
+            .with_detail("loading project images");
+        heartbeat::record(&ctx, loading.clone()).await?;
+        Ok(heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(project_id),
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || loading.clone(),
+            image_scan::project_images(&self.pool, project_id),
         )
-        .await?;
-        Ok(image_scan::project_images(&self.pool, project_id).await?)
+        .await?)
     }
 }

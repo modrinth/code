@@ -12,7 +12,8 @@ use temporalio_client::{
 use temporalio_common::error::ApplicationFailure;
 use temporalio_macros::{activities, workflow, workflow_methods};
 use temporalio_sdk::{
-    ChildWorkflowOptions, WorkflowContext, WorkflowResult, WorkflowTermination,
+    ActivityExecutionError, ChildWorkflowExecutionError, ChildWorkflowOptions,
+    WorkflowContext, WorkflowResult, WorkflowTermination,
     activities::{ActivityContext, ActivityError},
 };
 use temporalio_workflow::ContinueAsNewOptions;
@@ -27,8 +28,8 @@ use crate::{
             DBProjectFlagRunId, DBProjectId, DBUserId,
             project_flag_item::{
                 DBProjectFlagRule, DBProjectFlagRun, DBProjectFlagRunResult,
-                DecisionQuestion, ProjectFlagRunOutcomeCounts,
-                ProjectFlagRunSummary,
+                DecisionQuestion, ProjectFlagRuleRef,
+                ProjectFlagRunOutcomeCounts, ProjectFlagRunSummary,
             },
         },
     },
@@ -44,8 +45,9 @@ const BATCHES_PER_EXECUTION: usize = 100;
 /// Start-to-close timeout for evaluating one batch of a run.
 const BATCH_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 
-/// Batches are not retried, so a failed batch fails the run.
-const BATCH_ATTEMPTS: u32 = 1;
+/// Batches are retried, then any remaining batch failure is recorded as a
+/// per-project error so the rest of the run can continue.
+const BATCH_ATTEMPTS: u32 = 5;
 
 /// Maximum number of AI scan workflows triggered concurrently per batch.
 const BATCH_AI_SCAN_CONCURRENCY: usize = 16;
@@ -302,7 +304,29 @@ impl ProjectFlagRunWorkflow {
                     )),
                 )
                 .await?;
-            let scanned_any = batch.result().await?;
+            let scanned_any = match batch.result().await {
+                Ok(scanned_any) => scanned_any,
+                Err(error) if error.as_cancelled().is_some() => {
+                    return Err(error.into());
+                }
+                Err(error @ ChildWorkflowExecutionError::Failed(_)) => {
+                    ctx.execute_activity(
+                        RunActivities::fail_batch,
+                        FailBatchInput {
+                            run: input.clone(),
+                            error: error.to_string(),
+                        },
+                        super::activity_options(
+                            super::LONG_ACTIVITY_TIMEOUT,
+                            super::LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
+                            super::ACTIVITY_ATTEMPTS,
+                        ),
+                    )
+                    .await?;
+                    true
+                }
+                Err(error) => return Err(error.into()),
+            };
             if !scanned_any {
                 ctx.execute_activity(
                     RunActivities::finalize,
@@ -334,7 +358,7 @@ impl ProjectFlagRunBatchWorkflow {
         ctx: &mut WorkflowContext<Self>,
         input: RunInput,
     ) -> WorkflowResult<bool> {
-        let plan = ctx
+        let plan = match ctx
             .execute_activity(
                 RunActivities::load_batch,
                 input.clone(),
@@ -344,7 +368,30 @@ impl ProjectFlagRunBatchWorkflow {
                     super::ACTIVITY_ATTEMPTS,
                 ),
             )
-            .await?;
+            .await
+        {
+            Ok(plan) => plan,
+            Err(error) if error.as_cancelled().is_some() => {
+                return Err(error.into());
+            }
+            Err(error @ ActivityExecutionError::Failed(_)) => {
+                ctx.execute_activity(
+                    RunActivities::fail_batch,
+                    FailBatchInput {
+                        run: input,
+                        error: error.to_string(),
+                    },
+                    super::activity_options(
+                        super::LONG_ACTIVITY_TIMEOUT,
+                        super::LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
+                        super::ACTIVITY_ATTEMPTS,
+                    ),
+                )
+                .await?;
+                return Ok(true);
+            }
+            Err(error) => return Err(error.into()),
+        };
         let Some(plan) = plan else {
             return Ok(false);
         };
@@ -365,11 +412,11 @@ impl ProjectFlagRunBatchWorkflow {
                 }
             }
         }
-        let scanned_any = ctx
+        let scanned_any = match ctx
             .execute_activity(
                 RunActivities::evaluate_batch,
                 EvaluateBatchInput {
-                    run: input,
+                    run: input.clone(),
                     ai_scan_errors,
                 },
                 super::activity_options(
@@ -378,7 +425,30 @@ impl ProjectFlagRunBatchWorkflow {
                     BATCH_ATTEMPTS,
                 ),
             )
-            .await?;
+            .await
+        {
+            Ok(scanned_any) => scanned_any,
+            Err(error) if error.as_cancelled().is_some() => {
+                return Err(error.into());
+            }
+            Err(error @ ActivityExecutionError::Failed(_)) => {
+                ctx.execute_activity(
+                    RunActivities::fail_batch,
+                    FailBatchInput {
+                        run: input,
+                        error: error.to_string(),
+                    },
+                    super::activity_options(
+                        super::LONG_ACTIVITY_TIMEOUT,
+                        super::LONG_ACTIVITY_HEARTBEAT_TIMEOUT,
+                        super::ACTIVITY_ATTEMPTS,
+                    ),
+                )
+                .await?;
+                true
+            }
+            Err(error) => return Err(error.into()),
+        };
         Ok(scanned_any)
     }
 }
@@ -433,6 +503,12 @@ pub struct EvaluateBatchInput {
     pub ai_scan_errors: Vec<(ProjectId, String)>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FailBatchInput {
+    pub run: RunInput,
+    pub error: String,
+}
+
 pub struct RunActivities {
     pub pool: PgPool,
     pub engine: ProjectFlagEngine,
@@ -446,6 +522,80 @@ pub(super) fn run_deleted() -> ActivityError {
     )))
 }
 
+async fn load_batch_plan(
+    ctx: &ActivityContext,
+    pool: &PgPool,
+    id: DBProjectFlagRunId,
+    offset: i32,
+) -> Result<Option<(Vec<DBProjectId>, RunSnapshot)>, ActivityError> {
+    let loading_batch =
+        heartbeat::Progress::new(heartbeat::Stage::LoadingBatch)
+            .with_position(0, BATCH_SIZE as usize)
+            .with_offset(offset)
+            .with_detail("loading batch project ids");
+    heartbeat::record(ctx, loading_batch.clone()).await?;
+    let (ruleset_id, projects) = heartbeat::keepalive(
+        ctx,
+        heartbeat::LONG_HEARTBEAT_INTERVAL,
+        || loading_batch.clone(),
+        DBProjectFlagRun::batch(id, offset, BATCH_SIZE, pool),
+    )
+    .await?
+    .ok_or_else(run_deleted)?;
+    if projects.is_empty() {
+        return Ok(None);
+    }
+    let project_ids = projects
+        .iter()
+        .copied()
+        .map(ProjectId::from)
+        .collect::<Vec<_>>();
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::LoadingBatch)
+            .with_position(projects.len(), BATCH_SIZE as usize)
+            .with_offset(offset)
+            .with_ruleset_id(ruleset_id)
+            .with_projects(project_ids.iter().copied())
+            .with_detail("loaded batch project ids"),
+    )
+    .await?;
+    let loading_ruleset =
+        heartbeat::Progress::new(heartbeat::Stage::LoadingRuleset)
+            .with_offset(offset)
+            .with_ruleset_id(ruleset_id)
+            .with_projects(project_ids.iter().copied())
+            .with_detail("loading ruleset snapshot");
+    heartbeat::record(ctx, loading_ruleset.clone()).await?;
+    let snapshot = heartbeat::keepalive(
+        ctx,
+        heartbeat::LONG_HEARTBEAT_INTERVAL,
+        || loading_ruleset.clone(),
+        async {
+            crate::database::models::project_flag_item::project_flag_ruleset_snapshot(
+                pool, ruleset_id,
+            )
+            .await?
+            .context("project flag run snapshot missing")
+        },
+    )
+    .await?;
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::LoadingRuleset)
+            .with_offset(offset)
+            .with_ruleset_id(ruleset_id)
+            .with_projects(project_ids.iter().copied())
+            .with_rules(snapshot.rules.iter().map(|rule| ProjectFlagRuleRef {
+                id: rule.id.into(),
+                name: rule.name.clone(),
+            }))
+            .with_detail("loaded ruleset snapshot"),
+    )
+    .await?;
+    Ok(Some((projects, snapshot)))
+}
+
 #[activities]
 impl RunActivities {
     #[activity]
@@ -457,33 +607,62 @@ impl RunActivities {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
         }
-        heartbeat::record(
+        let starting = heartbeat::Progress::new(heartbeat::Stage::Finalizing)
+            .with_detail("starting run summary transaction");
+        heartbeat::record(&ctx, starting.clone()).await?;
+        let mut transaction = heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Finalizing),
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || starting.clone(),
+            self.pool.begin(),
         )
-        .await?;
-        let mut transaction = self
-            .pool
-            .begin()
-            .await
-            .context("starting project flag summary transaction")?;
-        if !lock_run(&mut transaction, id).await? {
+        .await
+        .context("starting project flag summary transaction")?;
+        let locking = heartbeat::Progress::new(heartbeat::Stage::Finalizing)
+            .with_detail("locking run for finalization");
+        heartbeat::record(&ctx, locking.clone()).await?;
+        if !heartbeat::keepalive(
+            &ctx,
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || locking.clone(),
+            lock_run(&mut transaction, id),
+        )
+        .await?
+        {
             return Err(run_deleted());
         }
-        let summary =
-            DBProjectFlagRunResult::finalize_summary(id, &mut transaction)
-                .await?;
-        DBProjectFlagRun::mark_completed(id, &summary, &mut transaction)
-            .await?;
-        heartbeat::record(
+        let aggregating =
+            heartbeat::Progress::new(heartbeat::Stage::Finalizing)
+                .with_detail("aggregating run summary");
+        heartbeat::record(&ctx, aggregating.clone()).await?;
+        let summary = heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Finalizing),
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || aggregating.clone(),
+            DBProjectFlagRunResult::finalize_summary(id, &mut transaction),
         )
         .await?;
-        transaction
-            .commit()
-            .await
-            .context("committing project flag run summary")?;
+        let marking = heartbeat::Progress::new(heartbeat::Stage::Finalizing)
+            .with_detail("marking run completed");
+        heartbeat::record(&ctx, marking.clone()).await?;
+        heartbeat::keepalive(
+            &ctx,
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || marking.clone(),
+            DBProjectFlagRun::mark_completed(id, &summary, &mut transaction),
+        )
+        .await?;
+        let committing = heartbeat::Progress::new(heartbeat::Stage::Finalizing)
+            .with_detail("committing run summary");
+        heartbeat::record(&ctx, committing.clone()).await?;
+        heartbeat::keepalive(
+            &ctx,
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || committing.clone(),
+            transaction.commit(),
+        )
+        .await
+        .context("committing project flag run summary")?;
         Ok(())
     }
 
@@ -496,30 +675,11 @@ impl RunActivities {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
         }
-        heartbeat::record(
-            &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch),
-        )
-        .await?;
-        let (ruleset_id, projects) = DBProjectFlagRun::batch(
-            input.id,
-            input.offset,
-            BATCH_SIZE,
-            &self.pool,
-        )
-        .await?
-        .ok_or_else(run_deleted)?;
-        if projects.is_empty() {
+        let Some((projects, snapshot)) =
+            load_batch_plan(&ctx, &self.pool, input.id, input.offset).await?
+        else {
             return Ok(None);
-        }
-        heartbeat::record(
-            &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch)
-                .with_position(projects.len(), BATCH_SIZE as usize),
-        )
-        .await?;
-        let snapshot = crate::database::models::project_flag_item::project_flag_ruleset_snapshot(&self.pool, ruleset_id)
-            .await?.context("project flag run snapshot missing")?;
+        };
         let questions = snapshot
             .rules
             .iter()
@@ -529,6 +689,84 @@ impl RunActivities {
             projects: projects.into_iter().map(ProjectId::from).collect(),
             questions,
         }))
+    }
+
+    /// Persists a per-project error for every project in a batch whose
+    /// evaluation could not complete, so the run can continue.
+    #[activity]
+    pub async fn fail_batch(
+        self: Arc<Self>,
+        ctx: ActivityContext,
+        input: FailBatchInput,
+    ) -> Result<(), ActivityError> {
+        if ctx.is_cancelled() {
+            return Err(ActivityError::cancelled());
+        }
+        let loading = heartbeat::Progress::new(heartbeat::Stage::LoadingBatch)
+            .with_offset(input.run.offset)
+            .with_detail("loading failed batch project ids");
+        heartbeat::record(&ctx, loading.clone()).await?;
+        let (ruleset_id, projects) = heartbeat::keepalive(
+            &ctx,
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || loading.clone(),
+            DBProjectFlagRun::batch(
+                input.run.id,
+                input.run.offset,
+                BATCH_SIZE,
+                &self.pool,
+            ),
+        )
+        .await?
+        .ok_or_else(run_deleted)?;
+        if projects.is_empty() {
+            return Ok(());
+        }
+        let project_ids = projects
+            .iter()
+            .copied()
+            .map(ProjectId::from)
+            .collect::<Vec<_>>();
+        let error = format!("batch evaluation failed: {}", input.error);
+        let results = projects
+            .into_iter()
+            .map(|project_id| DBProjectFlagRunResult {
+                run_id: Some(input.run.id),
+                project_id,
+                rules: Default::default(),
+                proposed_review_outcome: None,
+                error: Some(error.clone()),
+            })
+            .collect::<Vec<_>>();
+        let count = results.len();
+        let persisting =
+            heartbeat::Progress::new(heartbeat::Stage::PersistingResults)
+                .with_position(count, BATCH_SIZE as usize)
+                .with_offset(input.run.offset)
+                .with_ruleset_id(ruleset_id)
+                .with_projects(project_ids.iter().copied())
+                .with_detail("persisting failed batch project results");
+        heartbeat::record(&ctx, persisting.clone()).await?;
+        heartbeat::keepalive(
+            &ctx,
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || persisting.clone(),
+            DBProjectFlagRunResult::upsert_many(results, &self.pool, || {
+                ctx.is_cancelled()
+            }),
+        )
+        .await?;
+        heartbeat::record(
+            &ctx,
+            heartbeat::Progress::new(heartbeat::Stage::PersistingResults)
+                .with_position(count, BATCH_SIZE as usize)
+                .with_offset(input.run.offset)
+                .with_ruleset_id(ruleset_id)
+                .with_projects(project_ids)
+                .with_detail("persisted failed batch project results"),
+        )
+        .await?;
+        Ok(())
     }
 
     /// Evaluates the batch of projects at the input's offset, returning whether
@@ -542,24 +780,12 @@ impl RunActivities {
         if ctx.is_cancelled() {
             return Err(ActivityError::cancelled());
         }
-        heartbeat::record(
-            &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::LoadingBatch),
-        )
-        .await?;
-        let (ruleset_id, projects) = DBProjectFlagRun::batch(
-            input.run.id,
-            input.run.offset,
-            BATCH_SIZE,
-            &self.pool,
-        )
-        .await?
-        .ok_or_else(run_deleted)?;
-        if projects.is_empty() {
+        let Some((projects, snapshot)) =
+            load_batch_plan(&ctx, &self.pool, input.run.id, input.run.offset)
+                .await?
+        else {
             return Ok(false);
-        }
-        let snapshot = crate::database::models::project_flag_item::project_flag_ruleset_snapshot(&self.pool, ruleset_id)
-            .await?.context("project flag run snapshot missing")?;
+        };
         let ai_scan_errors = input
             .ai_scan_errors
             .into_iter()

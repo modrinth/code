@@ -229,13 +229,11 @@ pub(super) async fn scan_image(
     let (explicit_version, ai_generated_version) =
         scanner.image_model_versions()?;
     let project_id = DBProjectId::from(input.project_id);
-    heartbeat::record(
-        ctx,
-        heartbeat::Progress::new(heartbeat::Stage::CheckingCache)
-            .with_project(input.project_id)
-            .with_file(input.url.as_str()),
-    )
-    .await?;
+    let checking = heartbeat::Progress::new(heartbeat::Stage::CheckingCache)
+        .with_project(input.project_id)
+        .with_file(input.url.as_str())
+        .with_detail("checking image scan cache");
+    heartbeat::record(ctx, checking.clone()).await?;
     let input_hash = image_input_hash(
         input.url.as_str(),
         ProjectFlagScanKind::Explicit,
@@ -262,9 +260,19 @@ pub(super) async fn scan_image(
         ),
     ] {
         if let Some(version) = version
-            && let Some(result) =
-                load_scan(pool, scan_kind, project_id, hash.as_bytes(), version)
-                    .await?
+            && let Some(result) = heartbeat::keepalive(
+                ctx,
+                heartbeat::SHORT_HEARTBEAT_INTERVAL,
+                || checking.clone(),
+                load_scan(
+                    pool,
+                    scan_kind,
+                    project_id,
+                    hash.as_bytes(),
+                    version,
+                ),
+            )
+            .await?
         {
             *probability = Some(image_scan_probability(&result)?);
         }
@@ -277,12 +285,17 @@ pub(super) async fn scan_image(
         explicit_version.is_some() || ai_generated_version.is_some();
     let metadata_hash = image_metadata_hash(input.url.as_str());
     let cached_metadata = if scan_enabled {
-        load_scan(
-            pool,
-            ProjectFlagScanKind::ImageMetadata,
-            project_id,
-            metadata_hash.as_bytes(),
-            IMAGE_METADATA_VERSION,
+        heartbeat::keepalive(
+            ctx,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || checking.clone(),
+            load_scan(
+                pool,
+                ProjectFlagScanKind::ImageMetadata,
+                project_id,
+                metadata_hash.as_bytes(),
+                IMAGE_METADATA_VERSION,
+            ),
         )
         .await?
     } else {
@@ -293,49 +306,78 @@ pub(super) async fn scan_image(
         return Ok(cached);
     }
 
-    heartbeat::record(
+    let reading = heartbeat::Progress::new(heartbeat::Stage::ReadingImage)
+        .with_project(input.project_id)
+        .with_file(input.url.as_str())
+        .with_detail("reading image from storage");
+    heartbeat::record(ctx, reading.clone()).await?;
+    let (bytes, content_type) = heartbeat::keepalive(
         ctx,
-        heartbeat::Progress::new(heartbeat::Stage::ReadingImage)
-            .with_project(input.project_id)
-            .with_file(input.url.as_str()),
+        heartbeat::SHORT_HEARTBEAT_INTERVAL,
+        || reading.clone(),
+        scanner.read_image(&input),
     )
     .await?;
-    let (bytes, content_type) = scanner.read_image(&input).await?;
     if needs_metadata {
+        let metadata_progress =
+            heartbeat::Progress::new(heartbeat::Stage::ReadingImage)
+                .with_project(input.project_id)
+                .with_file(input.url.as_str())
+                .with_detail("saving image metadata");
+        heartbeat::record(ctx, metadata_progress.clone()).await?;
         let (width, height) = read_image_dimensions(&bytes)?;
-        persist_scan(
-            pool,
-            ProjectFlagScanKind::ImageMetadata,
-            project_id,
-            metadata_hash.as_bytes(),
-            IMAGE_METADATA_VERSION,
-            &serde_json::json!({
-                "width": width.get(),
-                "height": height.get(),
-            }),
+        heartbeat::keepalive(
+            ctx,
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || metadata_progress.clone(),
+            persist_scan(
+                pool,
+                ProjectFlagScanKind::ImageMetadata,
+                project_id,
+                metadata_hash.as_bytes(),
+                IMAGE_METADATA_VERSION,
+                &serde_json::json!({
+                    "width": width.get(),
+                    "height": height.get(),
+                }),
+            ),
         )
         .await?;
     }
     let explicit = async {
         if let Some(version) = explicit_version.filter(|_| needs_explicit) {
-            heartbeat::record(
-                ctx,
+            let scanning =
                 heartbeat::Progress::new(heartbeat::Stage::ScanningExplicit)
                     .with_project(input.project_id)
-                    .with_file(input.url.as_str()),
+                    .with_file(input.url.as_str())
+                    .with_detail("scanning explicit image content");
+            heartbeat::record(ctx, scanning.clone()).await?;
+            let probability = heartbeat::keepalive(
+                ctx,
+                heartbeat::SHORT_HEARTBEAT_INTERVAL,
+                || scanning.clone(),
+                scanner.scan_image_explicit(input.project_id, &bytes),
             )
-            .await?;
-            let probability = scanner
-                .scan_image_explicit(input.project_id, &bytes)
-                .await?
-                .context("explicit image scanner is disabled")?;
-            return persist_image_scan(
-                pool,
-                project_id,
-                input_hash.as_bytes(),
-                ProjectFlagScanKind::Explicit,
-                version,
-                probability,
+            .await?
+            .context("explicit image scanner is disabled")?;
+            let persisting =
+                heartbeat::Progress::new(heartbeat::Stage::ScanningExplicit)
+                    .with_project(input.project_id)
+                    .with_file(input.url.as_str())
+                    .with_detail("persisting explicit image scan");
+            heartbeat::record(ctx, persisting.clone()).await?;
+            return heartbeat::keepalive(
+                ctx,
+                heartbeat::SHORT_HEARTBEAT_INTERVAL,
+                || persisting.clone(),
+                persist_image_scan(
+                    pool,
+                    project_id,
+                    input_hash.as_bytes(),
+                    ProjectFlagScanKind::Explicit,
+                    version,
+                    probability,
+                ),
             )
             .await
             .map(Some);
@@ -346,24 +388,42 @@ pub(super) async fn scan_image(
         if let Some(version) =
             ai_generated_version.filter(|_| needs_ai_generated)
         {
-            heartbeat::record(
-                ctx,
+            let scanning =
                 heartbeat::Progress::new(heartbeat::Stage::ScanningAiGenerated)
                     .with_project(input.project_id)
-                    .with_file(input.url.as_str()),
+                    .with_file(input.url.as_str())
+                    .with_detail("scanning AI-generated image content");
+            heartbeat::record(ctx, scanning.clone()).await?;
+            let probability = heartbeat::keepalive(
+                ctx,
+                heartbeat::SHORT_HEARTBEAT_INTERVAL,
+                || scanning.clone(),
+                scanner.scan_image_ai_generated(
+                    input.project_id,
+                    &bytes,
+                    content_type,
+                ),
             )
-            .await?;
-            let probability = scanner
-                .scan_image_ai_generated(input.project_id, &bytes, content_type)
-                .await?
-                .context("AI-generated image scanner is disabled")?;
-            return persist_image_scan(
-                pool,
-                project_id,
-                ai_input_hash.as_bytes(),
-                ProjectFlagScanKind::AiGenerated,
-                version,
-                probability,
+            .await?
+            .context("AI-generated image scanner is disabled")?;
+            let persisting =
+                heartbeat::Progress::new(heartbeat::Stage::ScanningAiGenerated)
+                    .with_project(input.project_id)
+                    .with_file(input.url.as_str())
+                    .with_detail("persisting AI-generated image scan");
+            heartbeat::record(ctx, persisting.clone()).await?;
+            return heartbeat::keepalive(
+                ctx,
+                heartbeat::SHORT_HEARTBEAT_INTERVAL,
+                || persisting.clone(),
+                persist_image_scan(
+                    pool,
+                    project_id,
+                    ai_input_hash.as_bytes(),
+                    ProjectFlagScanKind::AiGenerated,
+                    version,
+                    probability,
+                ),
             )
             .await
             .map(Some);

@@ -543,32 +543,38 @@ impl ScheduledOutcomeActivities {
         ctx: ActivityContext,
         input: ReconcileRulesInput,
     ) -> Result<(), ActivityError> {
-        heartbeat::record(
+        let scheduling = heartbeat::Progress::new(heartbeat::Stage::Starting)
+            .with_project(input.project_id)
+            .with_detail("recording scheduled outcome");
+        heartbeat::record(&ctx, scheduling.clone()).await?;
+        heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Starting)
-                .with_project(input.project_id),
-        )
-        .await?;
-        crate::routes::v3::projects::mutation::update_scheduled_outcome(
-            input.project_id.into(),
-            &self.pool,
-            &self.redis,
-            &self.config,
-            input.outcome_due && input.ruleset_id.is_none(),
+            heartbeat::SHORT_HEARTBEAT_INTERVAL,
+            || scheduling.clone(),
+            crate::routes::v3::projects::mutation::update_scheduled_outcome(
+                input.project_id.into(),
+                &self.pool,
+                &self.redis,
+                &self.config,
+                input.outcome_due && input.ruleset_id.is_none(),
+            ),
         )
         .await
         .map_err(ActivityError::from)?;
-        heartbeat::record(
+        let publishing = heartbeat::Progress::new(heartbeat::Stage::Publishing)
+            .with_project(input.project_id)
+            .with_detail("publishing search update");
+        heartbeat::record(&ctx, publishing.clone()).await?;
+        heartbeat::keepalive(
             &ctx,
-            heartbeat::Progress::new(heartbeat::Stage::Publishing)
-                .with_project(input.project_id),
-        )
-        .await?;
-        crate::routes::v3::projects::mutation::publish_automatic_review_search_update(
-            input.project_id.into(),
-            &self.pool,
-            &self.redis,
-            self.kafka.clone(),
+            heartbeat::LONG_HEARTBEAT_INTERVAL,
+            || publishing.clone(),
+            crate::routes::v3::projects::mutation::publish_automatic_review_search_update(
+                input.project_id.into(),
+                &self.pool,
+                &self.redis,
+                self.kafka.clone(),
+            ),
         )
         .await
         .map_err(ActivityError::from)?;
