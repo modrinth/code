@@ -23,7 +23,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 #[derive(Deserialize, utoipa::ToSchema)]
 pub struct SetPayoutRestrictionRequest {
     pub restriction: PayoutRestriction,
-    /// Why the restriction is being applied; recorded in the audit trail.
+    /// Why the restriction or exemption is being applied; recorded in the audit trail.
     pub reason: String,
 }
 
@@ -90,6 +90,8 @@ pub async fn get_payout_restriction(
 }
 
 /// Sets a user's payout restriction, replacing any existing one.
+///
+/// Use `exempt` to prevent the user from being automatically restricted.
 #[utoipa::path(
 	context_path = "/admin/user",
 	tag = "moderation",
@@ -117,7 +119,7 @@ pub async fn set_payout_restriction(
     let because = reason.trim().to_string();
     if because.is_empty() {
         return Err(ApiError::Request(anyhow!(
-            "a reason is required to restrict payouts"
+            "a reason is required to set a payout restriction"
         )));
     }
 

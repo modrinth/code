@@ -253,6 +253,10 @@ pub enum PayoutRestriction {
     /// User cannot withdraw payouts, nor earn payouts on projects.
     #[display("hard")]
     Hard,
+    /// User can withdraw and earn payouts as normal, and is never automatically
+    /// restricted. An admin can still replace this with a restriction.
+    #[display("exempt")]
+    Exempt,
 }
 
 impl PayoutRestriction {
@@ -260,6 +264,7 @@ impl PayoutRestriction {
         match self {
             PayoutRestriction::Soft => "soft",
             PayoutRestriction::Hard => "hard",
+            PayoutRestriction::Exempt => "exempt",
         }
     }
 
@@ -267,6 +272,7 @@ impl PayoutRestriction {
         match string {
             "soft" => Some(PayoutRestriction::Soft),
             "hard" => Some(PayoutRestriction::Hard),
+            "exempt" => Some(PayoutRestriction::Exempt),
             _ => None,
         }
     }

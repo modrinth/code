@@ -51,7 +51,7 @@ impl DBPayoutRestriction {
     }
 
     /// Soft-restricts payouts for a user. If the user already has any payout
-    /// restriction, the write does nothing. Returns `true` if the soft
+    /// restriction, or is exempt, the write does nothing. Returns `true` if the soft
     /// restriction was applied.
     pub async fn soft_restrict<'a, E>(
         user_id: DBUserId,

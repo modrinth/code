@@ -8,7 +8,7 @@ use crate::env::ENV;
 use crate::models::ids::PayoutId;
 use crate::models::pats::Scopes;
 use crate::models::payouts::{
-    PayoutMethod, PayoutMethodType, PayoutStatus, Withdrawal,
+    PayoutMethod, PayoutMethodType, PayoutRestriction, PayoutStatus, Withdrawal,
 };
 use crate::queue::payouts::PayoutsQueue;
 use crate::queue::session::AuthQueue;
@@ -590,7 +590,7 @@ pub async fn create_payout(
     if DBPayoutRestriction::get(DBUserId(user.id.0), &mut transaction)
         .await
         .internal_context("fetching payout restriction")?
-        .is_some()
+        .is_some_and(|restriction| restriction != PayoutRestriction::Exempt)
     {
         return Err(ApiError::Request(anyhow!(
             "account is restricted from withdrawing payouts"
