@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO payout_restrictions (user_id, restriction, why)\n            VALUES ($1, $2, $3)\n            ON CONFLICT (user_id) DO UPDATE\n            SET restriction = EXCLUDED.restriction,\n                why = EXCLUDED.why,\n                updated_at = now()\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c8db97f6ad0582ff4fd3c1774cf55fe9084da479bb3d18fd38d2e03a700d5021"
+}

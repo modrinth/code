@@ -1,6 +1,9 @@
 use std::{cmp, collections::HashMap, fmt};
 
-use crate::{models::ids::PayoutId, queue::payouts::mural::MuralPayoutRequest};
+use crate::{
+    models::ids::{PayoutId, SessionId},
+    queue::payouts::mural::MuralPayoutRequest,
+};
 use ariadne::ids::UserId;
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
@@ -286,9 +289,31 @@ impl PayoutRestriction {
 pub enum PayoutRestrictionReason {
     /// Automatically applied because the user logged in from a restricted
     /// country, region, or locale.
-    RestrictedCountry,
+    ///
+    /// Fields are `None` for restrictions applied before they were recorded.
+    RestrictedCountry {
+        /// Session created by the login. It may no longer exist.
+        session: Option<SessionId>,
+        /// Which restriction list the login matched.
+        matched: Option<PayoutRestrictionMatch>,
+        country: Option<String>,
+        /// Region code in ISO 3166-2 form (`<country>-<subdivision code>`).
+        region_code: Option<String>,
+        locale: Option<String>,
+    },
     /// Applied manually by a moderator, with the reason they provided.
     Manual { who: UserId, because: String },
+}
+
+/// The restriction list that a login matched.
+#[derive(
+    Serialize, Deserialize, Copy, Clone, Eq, PartialEq, Debug, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum PayoutRestrictionMatch {
+    Country,
+    RegionCode,
+    Locale,
 }
 
 #[derive(Serialize, Deserialize, Clone, utoipa::ToSchema)]

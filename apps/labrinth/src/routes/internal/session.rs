@@ -11,6 +11,7 @@ use crate::database::{PgPool, PgTransaction};
 use crate::env::ENV;
 use crate::env::StringCsv;
 use crate::models::pats::Scopes;
+use crate::models::payouts::{PayoutRestrictionMatch, PayoutRestrictionReason};
 use crate::models::sessions::Session;
 use crate::queue::session::AuthQueue;
 use crate::routes::ApiError;
@@ -114,14 +115,14 @@ pub async fn get_session_metadata(
     })
 }
 
-/// Whether the login location or locale matches any of the payout
-/// restriction lists (country, ISO 3166-2 region code, or locale).
-fn payout_restricted(
+/// Returns the first payout restriction list (country, ISO 3166-2 region code,
+/// or locale) that the login location or locale matches.
+fn match_payout_restriction(
     config: &crate::env::Config,
     country: Option<&str>,
     region_code: Option<&str>,
     locale: Option<&str>,
-) -> bool {
+) -> Option<PayoutRestrictionMatch> {
     let listed = |entries: &StringCsv, value: Option<&str>| {
         value.is_some_and(|value| {
             entries
@@ -132,9 +133,17 @@ fn payout_restricted(
 
     let restrictions = &config.payout_restrictions;
 
-    listed(&restrictions.countries, country)
-        || listed(&restrictions.region_codes, region_code)
-        || listed(&restrictions.locales, locale)
+    if listed(&restrictions.countries, country) {
+        return Some(PayoutRestrictionMatch::Country);
+    }
+    if listed(&restrictions.region_codes, region_code) {
+        return Some(PayoutRestrictionMatch::RegionCode);
+    }
+    if listed(&restrictions.locales, locale) {
+        return Some(PayoutRestrictionMatch::Locale);
+    }
+
+    None
 }
 
 pub async fn issue_session(
@@ -205,15 +214,22 @@ async fn issue_session_with_created(
     .await?;
 
     if let Some(config) = req.app_data::<web::Data<crate::env::Config>>()
-        && payout_restricted(
+        && let Some(matched) = match_payout_restriction(
             config,
             login_country.as_deref(),
             login_region_code.as_deref(),
             login_locale.as_deref(),
         )
     {
+        let why = PayoutRestrictionReason::RestrictedCountry {
+            session: Some(id.into()),
+            matched: Some(matched),
+            country: login_country.clone(),
+            region_code: login_region_code.clone(),
+            locale: login_locale.clone(),
+        };
         let applied =
-            DBPayoutRestriction::soft_restrict(user_id, &mut *transaction)
+            DBPayoutRestriction::soft_restrict(user_id, why, &mut *transaction)
                 .await?;
 
         if applied {
