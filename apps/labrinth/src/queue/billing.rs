@@ -910,10 +910,11 @@ async fn unprovision_subscriptions(
                         }
                     }))
                     .send()
-                    .await;
+                    .await
+                    .and_then(|res| res.error_for_status());
 
                 if let Err(e) = res {
-                    warn!("Error suspending pyro server: {:?}", e);
+                    warn!("Error suspending server {server_id}: {e:?}");
                     false
                 } else {
                     true
