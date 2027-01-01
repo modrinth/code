@@ -125,6 +125,7 @@ impl<'a> InstanceContent<'a> {
         &self,
         request: ContentChange<'_>,
     ) -> crate::Result<ContentChangeResult> {
+        self.instance.ensure_content_unlocked()?;
         let mut prepared = match request {
             ContentChange::Install(request) => {
                 self.prepare_install(request).await?
@@ -154,11 +155,19 @@ impl<'a> InstanceContent<'a> {
 
         if let PreparedChange::Install {
             project_type,
+            rename_from,
             origin,
             ..
         } = &prepared.change
             && let ContentChangeResult::File(file) = &output
         {
+            if *project_type == ProjectType::ShaderPack
+                && let Some(previous) = rename_from
+            {
+                self.rename_shader_settings(previous, &file.relative_path)
+                    .await?;
+            }
+
             if let Err(error) = self
                 .cache_install(file, *project_type, origin.as_ref())
                 .await
@@ -175,6 +184,31 @@ impl<'a> InstanceContent<'a> {
             }
         }
         Ok(output)
+    }
+
+    async fn rename_shader_settings(
+        &self,
+        previous: &str,
+        current: &str,
+    ) -> crate::Result<()> {
+        let base = self
+            .state
+            .directories
+            .instances_dir()
+            .join(&self.instance.path);
+        let source = base.join(format!("{previous}.txt"));
+        let target = base.join(format!("{current}.txt"));
+
+        io::commit(|fs| {
+            if fs
+                .symlink_metadata_if_exists(&source)?
+                .is_some_and(|meta| meta.is_file())
+            {
+                fs.rename(&source, &target)?;
+            }
+            Ok(())
+        })
+        .await
     }
 
     async fn prepare_install(

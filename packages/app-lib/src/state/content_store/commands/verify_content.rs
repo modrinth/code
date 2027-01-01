@@ -189,6 +189,16 @@ impl ContentStore {
                 "repair download has an unexpected hash or size".into(),
             ));
         }
+        let _files = self.files_lock.lock().await;
+        if self.any_instance_running(state).await? {
+            bail!(ErrorKind::ContentStoreError(
+                "stop Minecraft instances before repairing shared content"
+                    .into(),
+            ));
+        }
+        if self.is_healthy(stored_file, true).await? {
+            return Ok(());
+        }
         let path = self.path(stored_file)?;
         filesystem::quarantine_file(&self.root, &path, &stored_file.sha512)
             .await?;

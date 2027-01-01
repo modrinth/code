@@ -79,6 +79,7 @@ reqwest = { workspace = true, features = [
 rgb = { workspace = true }
 rustls = { workspace = true, features = ["logging", "ring", "std", "tls12"] }
 same-file = { workspace = true }
+scopeguard = { workspace = true }
 serde = { workspace = true, features = ["derive", "rc"] }
 serde-binhum = { workspace = true }
 serde_ini = { workspace = true }

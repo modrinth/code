@@ -86,6 +86,10 @@ impl DirectoryInfo {
         self.metadata_dir().join("install_job_backups")
     }
 
+    pub(crate) fn pending_deletions_dir(&self) -> PathBuf {
+        self.metadata_dir().join("pending_deletions")
+    }
+
     /// Get the Minecraft java versions metadata directory
     #[inline]
     pub fn java_versions_dir(&self) -> PathBuf {

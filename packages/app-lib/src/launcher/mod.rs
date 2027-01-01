@@ -1007,9 +1007,6 @@ pub async fn launch_minecraft(
 
     let mut runtime_lease = state.content_store.runtime_cache_lock.read().await;
 
-    let instance_path =
-        get_instance_full_path(&instance.path, &state.directories)
-            .context("resolving instance path")?;
     let assets_path = state.directories.assets_dir();
 
     let (minecraft, version_index) =
@@ -1149,11 +1146,7 @@ pub async fn launch_minecraft(
     }
     let _runtime_lease = runtime_lease;
 
-    io::commit(|fs| {
-        fs.create_dir_all(&natives_dir)?;
-        fs.create_dir_all(&instance_path.join("mods"))
-    })
-    .await?;
+    io::create_dir_all(&natives_dir).await?;
 
     let quick_play_version =
         QuickPlayVersion::find_version(version_index, &minecraft.versions);
@@ -1259,19 +1252,48 @@ pub async fn launch_minecraft(
     crate::state::instances::commands::sync_content_files(&instance.id, state)
         .await
         .context("syncing instance content files")?;
+    let profile = credentials.maybe_online_profile().await;
     let _instance_content_lock =
         state.instance_locks.lock_content(&instance.id).await;
     let current =
-		crate::state::instances::adapters::sqlite::instance_rows::get_instance_by_id(
-			&instance.id, &state.pool,
-		)
-		.await?
-		.ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    if current.install_stage != InstanceInstallStage::Installed {
+        crate::state::instances::commands::get_instance_launch_context(
+            &instance.id,
+            &state.pool,
+        )
+        .await?
+        .ok_or_else(|| ErrorKind::InputError("unknown instance".to_string()))?;
+    if current.instance.install_stage != InstanceInstallStage::Installed {
         bail!(ErrorKind::LauncherError(
-			"instance is not ready to launch; finish or recover its installation first".to_string(),
-		));
+            "Finish or recover the instance installation before launching."
+                .to_string(),
+        ));
     }
+
+    let applied = &current.applied_content_set;
+    let resolved_loader =
+        loader_version.as_ref().map(|loader| loader.id.as_str());
+
+    // A runtime repair can pin a symbolic loader version to the resolved ID.
+    let loader_matches = applied.loader_version == content_set.loader_version
+        || applied.loader_version.as_deref() == resolved_loader;
+    let settings_match = current
+        .launch_overrides
+        .same_launch_settings(&context.launch_overrides);
+
+    if current.instance.path != instance.path
+        || current.instance.name != instance.name
+        || applied.id != content_set.id
+        || applied.game_version != content_set.game_version
+        || applied.loader != content_set.loader
+        || !loader_matches
+        || !settings_match
+    {
+        bail!(ErrorKind::LauncherError(
+            "Instance settings changed during launch. Please launch again."
+                .to_string(),
+        ));
+    }
+
     crate::install::store::ensure_no_pending_recovery(
         &instance.id,
         None,
@@ -1292,15 +1314,17 @@ pub async fn launch_minecraft(
         )));
     }
 
-    let sandboxed = sandbox::should_sandbox(
-        sandbox_settings,
-        current
-            .applied_content_set_id
-            .as_deref()
-            .unwrap_or(&content_set.id),
-        &state.pool,
-    )
-    .await?;
+    let launch = state.process_manager.reserve_launch(&instance.id)?;
+    drop(_store_lock);
+
+    let instance_path =
+        get_instance_full_path(&instance.path, &state.directories)
+            .context("resolving instance path")?;
+    io::create_dir_all(instance_path.join("mods")).await?;
+
+    let sandboxed =
+        sandbox::should_sandbox(sandbox_settings, &applied.id, &state.pool)
+            .await?;
     if sandboxed && wrapper.is_some() {
         bail!(ErrorKind::LauncherError(
 			"Custom wrapper hooks are not supported for sandboxed launches. Remove the wrapper or turn off sandboxing for this instance."
@@ -1310,7 +1334,6 @@ pub async fn launch_minecraft(
     let sandbox_env = sandbox::select_env(state, sandboxed)?;
     tracing::info!(instance_id = %instance.id, sandboxed, "Resolved sandbox for launch");
 
-    let profile = credentials.maybe_online_profile().await;
     let sandbox_session = sandbox::prepare_session(
         profile.id,
         credentials.access_token.clone(),
@@ -1396,7 +1419,7 @@ pub async fn launch_minecraft(
     state
         .process_manager
         .insert_new_process(
-            &instance.id,
+            launch,
             &instance.path,
             &instance.name,
             &sandbox_env,
@@ -1412,7 +1435,7 @@ pub async fn launch_minecraft(
                 let instance_created_time = instance.created.to_rfc3339();
                 let instance_modified_time = instance.modified.to_rfc3339();
                 let (link_project_id, link_version_id) =
-                    link_project_and_version(&context.link);
+                    link_project_and_version(&current.link);
                 let system_properties = [
                     ("modrinth.process.startTime", Some(&process_start_time)),
                     ("modrinth.profile.created", Some(&instance_created_time)),

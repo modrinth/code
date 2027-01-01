@@ -498,26 +498,7 @@ pub(super) fn ensure_metadata_content_unlocked(
         bail!(quarantined_content_error());
     }
 
-    ensure_installation_content_unlocked(metadata.instance.install_stage)
-}
-
-pub(super) fn ensure_installation_content_unlocked(
-    stage: crate::state::InstanceInstallStage,
-) -> crate::Result<()> {
-    if matches!(
-        stage,
-        crate::state::InstanceInstallStage::MinecraftInstalling
-            | crate::state::InstanceInstallStage::PackInstalling
-    ) && crate::install::control::CURRENT_INSTALL
-        .try_with(|_| ())
-        .is_err()
-    {
-        bail!(ErrorKind::InputError(
-            "content cannot be changed while this instance is installing or updating"
-                .to_string(),
-        ));
-    }
-    Ok(())
+    metadata.instance.ensure_content_unlocked()
 }
 
 fn quarantined_content_error() -> ErrorKind {

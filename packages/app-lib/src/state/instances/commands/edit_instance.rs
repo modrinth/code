@@ -122,6 +122,17 @@ pub(crate) async fn edit_instance(
     };
     let modifies_content =
         patch.link.is_some() || patch.content_set_patch.is_some();
+    let modifies_install = modifies_content
+        || patch.name.is_some()
+        || patch.icon_path.is_some()
+        || patch.icon_config.is_some()
+        || patch.update_channel.is_some()
+        || patch.install_stage.is_some();
+    let _content = if modifies_install || patch.launch_overrides.is_some() {
+        Some(state.instance_locks.lock_content(instance_id).await)
+    } else {
+        None
+    };
     let should_mark_shared_instance_stale = patch.link.is_some()
         || patch.content_set_patch.as_ref().is_some_and(|patch| {
             patch.source_kind.is_some()
@@ -129,9 +140,6 @@ pub(crate) async fn edit_instance(
                 || patch.loader.is_some()
                 || patch.loader_version.is_some()
         });
-    let mut instance = instance_rows::get_instance_by_id(instance_id, pool)
-        .await?
-        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
     if modifies_content
         && crate::state::get_instance(instance_id, pool)
             .await?
@@ -141,6 +149,13 @@ pub(crate) async fn edit_instance(
             "content in quarantined instances cannot be changed".to_string(),
         ));
     }
+    let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
+    let mut instance = instance_rows::get_instance_by_id(instance_id, &mut *tx)
+        .await?
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+    if modifies_install {
+        instance.ensure_content_unlocked()?;
+    }
     let now = Utc::now();
 
     apply_instance_patch(&mut instance, &patch, now);
@@ -148,7 +163,7 @@ pub(crate) async fn edit_instance(
     let mut content_set = match patch.content_set_patch {
         Some(content_set_patch) => {
             let applied_content_set =
-                content_rows::get_applied_content_set(&instance.id, pool)
+                content_rows::get_applied_content_set(&instance.id, &mut *tx)
                     .await?
                     .ok_or(ErrorKind::InputError(format!(
                         "instance {} has no applied content set",
@@ -166,7 +181,7 @@ pub(crate) async fn edit_instance(
         Some(launch_patch) => {
             let current = instance_rows::get_instance_launch_overrides(
                 &instance.id,
-                pool,
+                &mut *tx,
             )
             .await?
             .unwrap_or_else(|| {
@@ -177,7 +192,6 @@ pub(crate) async fn edit_instance(
         None => None,
     };
 
-    let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
     instance_rows::update_instance(&instance, &mut tx).await?;
 
     if let Some(content_set) = content_set.as_mut() {

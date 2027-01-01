@@ -366,6 +366,11 @@ impl State {
         )
         .await?;
 
+        instances::commands::recover_pending_deletions(
+            &directories,
+            &content_store,
+        )
+        .await?;
         let presence = Presence::init()?;
 
         let analytics = app_analytics::init(&pool, settings.telemetry).await;
