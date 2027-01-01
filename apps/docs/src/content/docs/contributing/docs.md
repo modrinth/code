@@ -1,25 +1,23 @@
 ---
-title: Docs
+title: Modrinth Docs (docs)
 description: Guide for contributing to Modrinth's developer documentation
 ---
 
-This project is part of our [monorepo](https://github.com/modrinth/code). You can find it in the `apps/docs` directory.
+The [docs] are the site you're looking at right now. They help developers and contributors work with Modrinth's codebase and API. They're part of our [monorepo](https://github.com/modrinth/code), in the `apps/docs` directory.
 
-[Docs] are the very site you are looking at right now.
-They are here to help developers and contributors work with Modrinth's codebase and API.
+## Setup
 
-To set up a development environment, you will need to install [pnpm] and run the following commands:
+Install [Node.js](https://nodejs.org) 24.15 or later and [pnpm](https://pnpm.io), then run these in the workspace root folder:
 
-```bash
+```sh
 pnpm install
-pnpm run docs:dev
+pnpm docs:dev
 ```
 
-When ready, you will have a hot-reloading environment of the docs site running on port 4321.
+The docs will be available at `http://localhost:4321` with hot reloading.
 
 ## Ready to open a PR?
 
-While there is no linting requirement on Docs, we do ask that you quickly check your writing before contributing.
+Before opening a pull request, proofread your changes and run `pnpm --filter @modrinth/docs lint` in the workspace root folder.
 
 [docs]: https://github.com/modrinth/code/tree/main/apps/docs
-[pnpm]: https://pnpm.io

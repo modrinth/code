@@ -114,17 +114,26 @@ jobs:
     runs-on: namespace-profile-tiny-arm64
     needs: [metadata, deploy, deploy-storybook]
     permissions:
+      contents: read
       pull-requests: write
     steps:
+      - name: Check out comment template
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/templates/frontend-preview-comment.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - name: Download deployment URLs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: deployment-url-*
           merge-multiple: true
 
-      - name: Read deployment URLs
-        id: urls
+      - name: Render comment
         env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMIT_URL: ${{ github.event.pull_request.head.repo.html_url }}/commit/${{ github.event.pull_request.head.sha }}
           BRANCH_ALIAS: ${{ needs.metadata.outputs.branch-alias }}
           STORYBOOK_RESULT: ${{ needs.deploy-storybook.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -140,11 +149,15 @@ jobs:
             STORYBOOK_BRANCH_URL="⚠️ Deployment $STORYBOOK_RESULT ([logs]($RUN_URL))"
           fi
 
-          echo "staging-sha-url=$STAGING_SHA_URL" >> $GITHUB_OUTPUT
-          echo "production-sha-url=$PRODUCTION_SHA_URL" >> $GITHUB_OUTPUT
-          echo "staging-branch-url=$STAGING_BRANCH_URL" >> $GITHUB_OUTPUT
-          echo "production-branch-url=$PRODUCTION_BRANCH_URL" >> $GITHUB_OUTPUT
-          echo "storybook-branch-url=$STORYBOOK_BRANCH_URL" >> $GITHUB_OUTPUT
+          sed \
+            -e "s|{head_sha}|$HEAD_SHA|g" \
+            -e "s|{commit_url}|$COMMIT_URL|g" \
+            -e "s|{staging_branch_url}|$STAGING_BRANCH_URL|g" \
+            -e "s|{production_branch_url}|$PRODUCTION_BRANCH_URL|g" \
+            -e "s|{storybook_branch_url}|$STORYBOOK_BRANCH_URL|g" \
+            -e "s|{staging_sha_url}|$STAGING_SHA_URL|g" \
+            -e "s|{production_sha_url}|$PRODUCTION_SHA_URL|g" \
+            .github/templates/frontend-preview-comment.md > frontend-preview-comment.md
 
       - name: Find comment
         if: github.event_name == 'pull_request'
@@ -162,23 +175,5 @@ jobs:
           token: ${{ github.token }}
           issue-number: ${{ github.event.pull_request.number }}
           comment-id: ${{ steps.fc.outputs.comment-id }}
-          body: |
-            ## Frontend previews
-
-            Last deployed commit is [${{ github.event.pull_request.head.sha }}](${{ github.event.pull_request.head.repo.html_url }}/commit/${{ github.event.pull_request.head.sha }})
-
-            ### Persistent
-
-            | Environment | URL |
-            |-------------|-----|
-            | staging     | ${{ steps.urls.outputs.staging-branch-url }} |
-            | production  | ${{ steps.urls.outputs.production-branch-url }} |
-            | storybook   | ${{ steps.urls.outputs.storybook-branch-url }} |
-
-            ### Latest commit
-
-            | Environment | URL |
-            |-------------|-----|
-            | staging     | ${{ steps.urls.outputs.staging-sha-url }} |
-            | production  | ${{ steps.urls.outputs.production-sha-url }} |
+          body-path: frontend-preview-comment.md
           edit-mode: replace

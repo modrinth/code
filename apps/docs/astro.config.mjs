@@ -42,7 +42,21 @@ export default defineConfig({
 			sidebar: [
 				{
 					label: 'Contributing to Modrinth',
-					autogenerate: { directory: 'contributing' },
+					items: [
+						'contributing/getting-started',
+						{
+							label: 'Project setup',
+							items: [
+								'contributing/knossos',
+								'contributing/theseus',
+								'contributing/labrinth',
+								'contributing/minecraft-meta',
+								'contributing/minotaur',
+								'contributing/docs',
+							],
+						},
+						'contributing/frontend-work',
+					],
 				},
 				{
 					label: 'Guides',
