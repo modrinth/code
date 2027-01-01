@@ -6,9 +6,7 @@ use super::api_types::{
     GameOptionMappingKind, SaveGameSettingsResult, SyncOutcome,
 };
 use super::catalog::*;
-use super::options_file::{
-    GameOptionsDocument, options_path, read_document, sha1_bytes,
-};
+use super::options_file::{GameOptionsDocument, options_path, read_document};
 use super::pack_updates::materialize_pack_options_if_missing;
 use super::read_instance_changes::{
     InstanceEdits, read_instance_changes_into_shared_settings,
@@ -47,16 +45,18 @@ pub(super) async fn remember_synced_file(
 ) -> crate::Result<()> {
     let (canonical_revision, _) =
         load_game_options_sync_state(&state.pool, CATALOG_REVISION).await?;
+
     synced_options::begin_checkpoint(
         instance_id,
         SyncedOption::GameOptions,
         "default",
-        &sha1_bytes(contents),
+        &io::sha1_bytes(contents),
         Some(contents),
         canonical_revision as i64,
         state,
     )
     .await?;
+
     synced_options::finish_plain_checkpoint(
         instance_id,
         SyncedOption::GameOptions,
@@ -193,16 +193,19 @@ async fn record_unsynced_changes(
     else {
         return Ok(false);
     };
-    if checkpoint.expected_sha1 == sha1_bytes(contents)
+
+    if checkpoint.expected_sha1 == io::sha1_bytes(contents)
         || !crate::state::shared_game_options_exist(&state.pool).await?
     {
         return Ok(false);
     }
+
     let Some(last_synced) =
         last_synced_document(checkpoint.merge_base.as_deref())
     else {
         return Ok(false);
     };
+
     read_instance_changes_into_shared_settings(
         metadata,
         document,
@@ -310,11 +313,14 @@ pub(super) async fn capture_instance_options(
     }
 
     let path = options_path(metadata, state);
+
     if !path.exists() {
         return Ok(SyncOutcome::WaitingForFile);
     }
+
     let (document, input_bytes) = read_document(&path).await?;
-    let input_sha1 = sha1_bytes(&input_bytes);
+    let input_sha1 = io::sha1_bytes(&input_bytes);
+
     let checkpoint = synced_options::checkpoint(
         &metadata.instance.id,
         SyncedOption::GameOptions,

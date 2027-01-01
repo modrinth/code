@@ -13,7 +13,6 @@ anyhow = { workspace = true }
 ariadne = { workspace = true }
 async-compression = { workspace = true, features = ["tokio", "zstd"] }
 async-minecraft-ping = { workspace = true, features = ["srv"] }
-async-recursion = { workspace = true }
 async-trait = { workspace = true }
 async-tungstenite = { workspace = true, features = ["tokio-runtime", "tokio-rustls-webpki-roots"] }
 async-walkdir = { workspace = true }

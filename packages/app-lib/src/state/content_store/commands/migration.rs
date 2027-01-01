@@ -9,86 +9,90 @@ use crate::state::dirs::move_app_directory::{
 };
 use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{Instance, InstanceFile, InstanceInstallStage, State};
+use crate::util::io;
 use anyhow::bail;
 use futures::{StreamExt, stream};
-use std::io::{Read, Write};
+use std::fs;
 use std::path::Path;
 use std::time::Instant;
+use tempfile::TempPath;
 
 const COPY_CONCURRENCY: usize = 4;
 
 struct PreparedCopy {
-    temporary: tempfile::TempPath,
-    source: std::fs::File,
-    metadata: std::fs::Metadata,
-    hashes: crate::util::content_hash::FileHashes,
+    temporary: TempPath,
+    source: fs::File,
+    metadata: fs::Metadata,
+    hashes: io::FileHashes,
 }
 
 async fn prepare_copy(path: &Path) -> crate::Result<PreparedCopy> {
     let path = path.to_path_buf();
-    tokio::task::spawn_blocking(move || -> crate::Result<PreparedCopy> {
+
+    io::write_batch(move |fs| {
         let parent = path.parent().ok_or_else(|| {
             ErrorKind::ContentStoreError("invalid content path".into())
         })?;
-        let mut source = std::fs::File::open(&path)?;
+
+        let mut source = fs.open(&path)?;
         let metadata = source.metadata()?;
+
         if !metadata.is_file()
-            || std::fs::symlink_metadata(&path)?.file_type().is_symlink()
+            || fs::symlink_metadata(&path)?.file_type().is_symlink()
         {
             bail!(ErrorKind::ContentStoreError(
                 "managed content is not a regular file".into()
             ));
         }
+
         filesystem::require_staging_space(parent, metadata.len())?;
+
         let (mut output, temporary) =
-            tempfile::NamedTempFile::new_in(parent)?.into_parts();
+            fs.temporary_file_in(parent)?.into_parts();
+
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            output.set_permissions(std::fs::Permissions::from_mode(
+
+            output.set_permissions(fs::Permissions::from_mode(
                 metadata.permissions().mode() | 0o200,
             ))?;
         }
-        let mut hasher = crate::util::content_hash::ContentHasher::default();
-        let mut buffer = vec![0; 256 * 1024];
-        let mut size = 0;
-        loop {
-            let read = source.read(&mut buffer)?;
-            if read == 0 {
-                break;
-            }
-            output.write_all(&buffer[..read])?;
-            hasher.update(&buffer[..read]);
-            size += read as u64;
-        }
+
+        let hashes = io::copy_sha512(&mut source, &mut output, |_| {})?;
+
         output.sync_all()?;
+
         Ok(PreparedCopy {
             temporary,
             source,
             metadata,
-            hashes: hasher.finish(size),
+            hashes,
         })
     })
-    .await?
+    .await
 }
 
 fn source_unchanged(
     prepared: &PreparedCopy,
     path: &Path,
 ) -> crate::Result<bool> {
-    let current = std::fs::symlink_metadata(path)?;
+    let current = fs::symlink_metadata(path)?;
+
     if !current.is_file()
         || current.len() != prepared.metadata.len()
         || current.modified()? != prepared.metadata.modified()?
     {
         return Ok(false);
     }
+
     Ok(same_file::Handle::from_file(prepared.source.try_clone()?)?
         == same_file::Handle::from_path(path)?)
 }
 
 pub(crate) async fn migrate(state: &State) -> crate::Result<()> {
     let store = &state.content_store;
+
     if catalog::setting(&state.pool, "game_locales_layout_version")
         .await?
         .as_deref()
@@ -96,19 +100,22 @@ pub(crate) async fn migrate(state: &State) -> crate::Result<()> {
     {
         let source = state.directories.metadata_dir().join("game-locales");
         let destination = state.directories.caches_dir().join("game-locales");
+
         relocate_tree(&source, &destination).await?;
-        if filesystem::path_exists(&source).await?
-            && filesystem::path_exists(&destination).await?
-        {
+
+        if io::exists(&source).await? && io::exists(&destination).await? {
             remove_migrated_tree(&source).await?;
         }
+
         catalog::set_setting(&state.pool, "game_locales_layout_version", "1")
             .await?;
     }
+
     catalog::set_setting(&state.pool, "store_layout_version", "1").await?;
+
     for owner in catalog::retained_owners(&state.pool, "rollback").await? {
         if uuid::Uuid::parse_str(&owner).is_ok()
-            && !filesystem::path_exists(
+            && !io::exists(
                 &state.directories.install_backups_dir().join(&owner),
             )
             .await?
@@ -116,12 +123,15 @@ pub(crate) async fn migrate(state: &State) -> crate::Result<()> {
             store.release("rollback", &owner).await?;
         }
     }
+
     if let Err(error) = store.remove_abandoned_staging().await {
         tracing::warn!("Abandoned staging cleanup deferred: {error}");
     }
+
     if let Err(error) = store.recover_unregistered_files().await {
         tracing::warn!("Unregistered content recovery deferred: {error}");
     }
+
     Ok(())
 }
 
@@ -319,14 +329,18 @@ async fn migrate_file_copy(
     let temporary = prepared.temporary;
     let publishing = Instant::now();
     let destination = path.clone();
+
     tokio::task::spawn_blocking(move || {
         replace_file_copy(temporary, &destination)
     })
     .await??;
-    filesystem::sync_directory(parent).await?;
+
+    io::sync_directory(parent).await?;
+
     let replace_ms = publishing.elapsed().as_millis() as u64;
     let committing = Instant::now();
     let mut tx = state.pool.begin_with("BEGIN IMMEDIATE").await?;
+
     catalog::set_file_storage(
         &mut tx,
         &file.id,
@@ -338,36 +352,43 @@ async fn migrate_file_copy(
     tracing::info!(instance_id = %instance.id, file_id = %file.id, bytes, copy_ms,
 		lock_wait_ms, replace_ms, commit_ms = committing.elapsed().as_millis() as u64,
 		elapsed_ms = started.elapsed().as_millis() as u64, "Content copy migration file completed");
+
     Ok(true)
 }
 
 fn replace_file_copy(
-    temporary: tempfile::TempPath,
-    destination: &std::path::Path,
-) -> std::io::Result<()> {
-    let mut temporary = tempfile::TempPath::try_from_path(
-        temporary.keep().map_err(|error| error.error)?,
-    )?;
+    temporary: TempPath,
+    destination: &Path,
+) -> crate::Result<()> {
+    let mut temporary = io::clear_temporary_attribute(temporary)?;
+
     #[cfg(windows)]
     let original = {
         use std::os::windows::fs::OpenOptionsExt;
         use windows::Win32::Storage::FileSystem::{
             FILE_READ_ATTRIBUTES, FILE_WRITE_ATTRIBUTES,
         };
-        let file = std::fs::OpenOptions::new()
+
+        let file = fs::OpenOptions::new()
             .access_mode(FILE_READ_ATTRIBUTES.0 | FILE_WRITE_ATTRIBUTES.0)
             .open(destination)?;
+
         let permissions = file.metadata()?.permissions();
         let mut writable = permissions.clone();
+
         writable.set_readonly(false);
         file.set_permissions(writable)?;
         (file, permissions)
     };
-    let result = std::fs::rename(&temporary, destination);
+
+    let result = fs::rename(&temporary, destination);
+
     if result.is_ok() {
         temporary.disable_cleanup(true);
     }
+
     #[cfg(windows)]
     original.0.set_permissions(original.1)?;
-    result
+
+    Ok(result?)
 }

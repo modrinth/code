@@ -34,6 +34,7 @@ use crate::state::{
     InstanceLink, ModLoader, ProjectType, State,
 };
 use crate::util::fetch::DownloadReason;
+use crate::util::io;
 use anyhow::{Context, bail};
 use sqlx::SqlitePool;
 use std::collections::{HashMap, HashSet};
@@ -1463,7 +1464,6 @@ async fn run_request(
                 &instance_id,
                 crate::api::instance::get_full_path(&source_instance_id)
                     .await?,
-                &state.io_semaphore,
                 InstallProgressReporter::new(
                     job_id,
                     job_state.clone(),
@@ -1923,12 +1923,14 @@ async fn instance_icon_is_replaceable(
         pack_icons
             .push(crate::api::instance::cache_remote_icon(&icon_url).await);
     }
+
     let override_icon = state
         .directories
         .instances_dir()
         .join(&metadata.instance.path)
         .join("icon.png");
-    if tokio::fs::try_exists(&override_icon).await.unwrap_or(false) {
+
+    if io::exists(&override_icon).await.unwrap_or(false) {
         pack_icons.push(
             crate::api::instance::cache_icon_from_path(&override_icon, state)
                 .await,

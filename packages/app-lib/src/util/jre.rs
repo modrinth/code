@@ -2,12 +2,12 @@ use super::io;
 use crate::state::JavaVersion;
 use futures::prelude::*;
 use std::env;
+use std::io::Error as IoError;
 use std::path::PathBuf;
 use std::process::Command;
 use std::{collections::HashSet, path::Path};
 use tokio::task::JoinError;
 
-use crate::get_resource_file;
 #[cfg(target_os = "windows")]
 use winreg::{
     RegKey,
@@ -92,14 +92,16 @@ pub fn get_paths_from_jre_winregkey(jre_key: RegKey) -> HashSet<PathBuf> {
                 [r"JavaHome", r"InstallationPath", r"\\hotspot\\MSI"];
 
             for subkey_value in subkey_value_names {
-                let path: Result<String, std::io::Error> =
+                let path: Result<String, IoError> =
                     subkey.get_value(subkey_value);
+
                 let Ok(path) = path else { continue };
 
                 jre_paths.insert(PathBuf::from(path).join("bin"));
             }
         }
     }
+
     jre_paths
 }
 
@@ -271,8 +273,11 @@ pub async fn check_java_at_filepath(path: &Path) -> crate::Result<JavaVersion> {
         return Err(JREError::NoExecutable(java).into());
     };
 
-    let (_temp, file_path) =
-        get_resource_file!(env "JAVA_JARS_DIR" / "theseus.jar")?;
+    let (_temp, file_path) = io::resource_file(
+        "theseus.jar",
+        include_bytes!(concat!(env!("JAVA_JARS_DIR"), "/theseus.jar")),
+    )
+    .await?;
 
     let output = Command::new(&java)
         .arg("-cp")
@@ -347,7 +352,7 @@ pub fn extract_java_version(version: &str) -> Result<u32, JREError> {
 #[derive(thiserror::Error, Debug)]
 pub enum JREError {
     #[error("Command error: {0}")]
-    IOError(#[from] std::io::Error),
+    IOError(#[from] IoError),
 
     #[error("Env error: {0}")]
     EnvError(#[from] env::VarError),

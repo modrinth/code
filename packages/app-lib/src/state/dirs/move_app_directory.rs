@@ -30,17 +30,17 @@ use crate::{ErrorKind, LoadingBarType};
 mod managed_content;
 
 use crate::state::content_store::{
-    FileHashes, hash_file, normalize, relative_link, remove_instance_file,
-    sync_directory,
+    normalize, relative_link, remove_instance_file,
 };
 use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{Instance, JavaVersion};
-use crate::util::content_hash::{copy_and_hash, hash_file_with_progress};
+use crate::util::io;
 use anyhow::bail;
 use futures::stream::{self, StreamExt, TryStreamExt};
 use serde_json::Value;
 use sqlx::SqlitePool;
 use std::collections::HashSet;
+use std::io::ErrorKind as IoErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
@@ -87,29 +87,35 @@ const MOVED_APP_DIRECTORIES: [&str; 6] = [
     "synced-options",
 ];
 pub(crate) async fn relocate_tree(from: &Path, to: &Path) -> crate::Result<()> {
-    if !fs::try_exists(from).await? {
+    if !io::exists(from).await? {
         return Ok(());
     }
+
     if fs::symlink_metadata(from).await?.file_type().is_symlink() {
         bail!(ErrorKind::InputError(
             "a shared-data root must not be a symlink during migration"
                 .to_string(),
         ));
     }
+
     if let Some(parent) = to.parent() {
         fs::create_dir_all(parent).await?;
     }
-    if !fs::try_exists(to).await?
-        && crate::util::io::is_same_disk(from, to.parent().unwrap_or(to))
-            .unwrap_or(false)
+
+    if !io::exists(to).await?
+        && io::is_same_disk(from, to.parent().unwrap_or(to)).unwrap_or(false)
     {
         fs::rename(from, to).await?;
+
         if let Some(parent) = to.parent() {
-            sync_directory(parent).await?;
+            io::sync_directory(parent).await?;
         }
+
         return Ok(());
     }
+
     let mut plan = MovePlan::default();
+
     plan_tree(
         from,
         to,
@@ -118,6 +124,7 @@ pub(crate) async fn relocate_tree(from: &Path, to: &Path) -> crate::Result<()> {
         &mut plan,
     )
     .await?;
+
     copy_planned(&plan, to, &|_| {}).await
 }
 
@@ -157,12 +164,15 @@ async fn plan_tree(
                 {
                     continue;
                 }
+
                 if existing.is_file()
                     && !existing.file_type().is_symlink()
-                    && hash_file(&resolved).await? == hash_file(&target).await?
+                    && io::hash_file(&resolved).await?
+                        == io::hash_file(&target).await?
                 {
                     continue;
                 }
+
                 bail!(ErrorKind::InputError(format!(
                     "migration destination conflicts with {}",
                     target.display()
@@ -184,7 +194,7 @@ async fn plan_tree(
                 pending.push((entry.path(), target.join(entry.file_name())));
             }
             plan.directories.push(target);
-        } else if metadata.is_file() {
+        } else if metadata.is_file() && !source.ends_with(".DS_Store") {
             plan.add_file(source, target, metadata.len()).await;
         }
     }
@@ -254,10 +264,7 @@ async fn copy_planned(
         .collect::<Vec<_>>();
     stream::iter(paths)
         .map(|path| async move {
-            Ok::<_, crate::Error>(
-                tokio::task::spawn_blocking(move || flush_path(&path))
-                    .await??,
-            )
+            tokio::task::spawn_blocking(move || flush_path(&path)).await?
         })
         .buffer_unordered(PARALLEL_FILES)
         .try_collect::<Vec<_>>()
@@ -275,61 +282,84 @@ async fn copy_file(
     protected: bool,
     replace: bool,
     on_progress: ProgressFn<'_>,
-) -> crate::Result<Option<FileHashes>> {
+) -> crate::Result<Option<io::FileHashes>> {
     let metadata = fs::symlink_metadata(source).await?;
+
     if let Ok(existing) = fs::symlink_metadata(target).await {
         let replace = replace && !protected;
+
         if !existing.is_file()
             || (!replace
                 && (protected || !is_copied_file(&metadata, &existing))
-                && hash_file(source).await? != hash_file(target).await?)
+                && io::hash_file(source).await?
+                    != io::hash_file(target).await?)
         {
             bail!(ErrorKind::InputError(format!(
                 "migration would overwrite different data at {}",
                 target.display()
             )));
         }
+
         if !replace {
             on_progress(metadata.len());
+
             return Ok(None);
         }
+
         remove_instance_file(target).await?;
     }
+
     let parent = target.parent().ok_or(ErrorKind::InputError(
         "invalid migration target".to_string(),
     ))?;
-    let temporary =
-        parent.join(format!(".modrinth-move-{}.tmp", uuid::Uuid::new_v4()));
+
     let modified = metadata.modified()?;
-    let mut output = fs::File::create(&temporary).await?;
-    let hashes =
-        copy_and_hash(fs::File::open(source).await?, &mut output, on_progress)
-            .await?;
+    let (output, temporary) =
+        io::temporary_file(Some(parent)).await?.into_parts();
+
+    let mut output = fs::File::from_std(output);
+
+    let hashes = io::copy_and_hash(
+        fs::File::open(source).await?,
+        &mut output,
+        on_progress,
+    )
+    .await?;
+
     output.flush().await?;
+
     output.into_std().await.set_modified(modified)?;
+
+    let mut temporary = io::clear_temporary_attribute(temporary)?;
     fs::set_permissions(&temporary, metadata.permissions()).await?;
+
     let after = fs::metadata(source).await?;
+
     if after.len() != hashes.size || after.modified()? != modified {
         bail!(ErrorKind::InputError(format!(
             "{} changed during the app directory move",
             source.display()
         )));
     }
+
     fs::rename(&temporary, target).await?;
+    temporary.disable_cleanup(true);
+
     Ok(Some(hashes))
 }
 
 async fn verify_file(
     source: &Path,
     target: &Path,
-    hashes: Option<FileHashes>,
+    hashes: Option<io::FileHashes>,
     on_progress: ProgressFn<'_>,
 ) -> crate::Result<bool> {
     let expected = match hashes {
         Some(hashes) => hashes,
-        None => hash_file(source).await?,
+        None => io::hash_file(source).await?,
     };
-    Ok(hash_file_with_progress(target, on_progress)
+
+    Ok(io::hash_file_with_progress(target, on_progress)
         .await
         .is_ok_and(|actual| actual == expected))
 }
@@ -339,13 +369,15 @@ async fn verify_file(
 ///   drive's cache. `copy_planned` issues it once after every path is flushed.
 /// - Windows: `sync_all` (`FlushFileBuffers`) on files. Directories can't be
 ///   flushed there and are skipped.
-fn flush_path(path: &Path) -> std::io::Result<()> {
+fn flush_path(path: &Path) -> crate::Result<()> {
     #[cfg(unix)]
     {
         let file = std::fs::File::open(path)?;
         rustix::fs::fsync(&file)?;
+
         Ok(())
     }
+
     #[cfg(windows)]
     {
         let metadata = std::fs::metadata(path)?;
@@ -365,7 +397,8 @@ fn flush_path(path: &Path) -> std::io::Result<()> {
         if permissions.readonly() {
             std::fs::set_permissions(path, permissions)?;
         }
-        result
+
+        Ok(result?)
     }
 }
 
@@ -373,13 +406,15 @@ fn flush_path(path: &Path) -> std::io::Result<()> {
 /// path, and `game-locales`, whose snapshots saved settings reference.
 async fn rebuildable_cache_entries(root: &Path) -> crate::Result<Vec<PathBuf>> {
     let mut entries = Vec::new();
+
     let mut caches = match fs::read_dir(root.join("caches")).await {
         Ok(caches) => caches,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+        Err(error) if error.kind() == IoErrorKind::NotFound => {
             return Ok(entries);
         }
         Err(error) => return Err(error.into()),
     };
+
     while let Some(entry) = caches.next_entry().await? {
         if !PRESERVED_CACHE_ENTRIES
             .iter()
@@ -411,8 +446,10 @@ async fn create_link(
     #[cfg(unix)]
     {
         let _ = original;
+
         fs::symlink(link, target).await?;
     }
+
     #[cfg(windows)]
     {
         if fs::metadata(original).await?.is_dir() {
@@ -425,17 +462,11 @@ async fn create_link(
                         &error,
                     ) =>
                 {
-                    crate::state::content_store::writable_copy(
-                        original, target,
-                    )
-                    .await?;
-                    fs::File::options()
-                        .write(true)
-                        .open(target)
-                        .await?
-                        .sync_all()
-                        .await?;
-                    if hash_file(original).await? != hash_file(target).await? {
+                    io::copy_writable_synced(original, target).await?;
+
+                    if io::hash_file(original).await?
+                        != io::hash_file(target).await?
+                    {
                         bail!(ErrorKind::InputError(
                             "symlink fallback copy changed during migration"
                                 .to_string(),
@@ -446,6 +477,7 @@ async fn create_link(
             }
         }
     }
+
     Ok(())
 }
 
@@ -678,11 +710,12 @@ pub(crate) async fn move_app_directory(
                 )));
             }
             Ok(_) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(error) if error.kind() == IoErrorKind::NotFound => {
                 continue;
             }
             Err(error) => return Err(error.into()),
         }
+
         plan_tree(
             &source,
             &to.join(directory),
@@ -769,20 +802,24 @@ pub(crate) async fn finish_app_directory_move(
                 .to_string(),
         ));
     }
+
     tracing::info!(from = %from.display(), "Removing old app directory data");
     let started = Instant::now();
+
     managed_content::commit(pool).await?;
+
     for directory in MOVED_APP_DIRECTORIES {
         let source = from.join(directory);
-        if fs::try_exists(&source).await?
-            && fs::try_exists(to.join(directory)).await?
-        {
+
+        if io::exists(&source).await? && io::exists(to.join(directory)).await? {
             remove_migrated_tree(&source).await?;
         }
     }
+
     content_store::set_setting(pool, "store_directory_move", "").await?;
     content_store::set_setting(pool, "store_directory_move_copied", "").await?;
     content_store::set_setting(pool, PROTECTED_TARGETS_KEY, "").await?;
+
     managed_content::clear_checkpoint(pool).await?;
     tracing::info!(elapsed = ?started.elapsed(), "Finished app directory move");
     Ok(())

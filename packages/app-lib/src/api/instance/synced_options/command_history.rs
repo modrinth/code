@@ -1,7 +1,7 @@
 use super::COMMAND_HISTORY_FILE;
 use super::files::{
     CheckpointStatus, begin_checkpoint, checkpoint, ensure_link,
-    finish_checkpoint, instance_dir, sha1_bytes, sha1_file,
+    finish_checkpoint, instance_dir,
 };
 use super::orchestration::{
     create_synced_directories, option_effective, synced_options_path,
@@ -46,11 +46,14 @@ pub(super) async fn ensure_command_history(
         } else {
             String::new()
         };
+
         io::write(&canonical, normalize_command_history(&contents)).await?;
     }
+
     let target = instance_dir(metadata, state).join(COMMAND_HISTORY_FILE);
     let canonical_bytes = io::read(&canonical).await?;
-    let expected = sha1_bytes(&canonical_bytes);
+    let expected = io::sha1_bytes(&canonical_bytes);
+
     begin_checkpoint(
         &metadata.instance.id,
         SyncedOption::CommandHistory,
@@ -94,17 +97,22 @@ pub(super) async fn reconcile_command_history(
         state,
     )
     .await?;
+
     if current_checkpoint
         .as_ref()
         .is_some_and(|value| value.status == CheckpointStatus::Pending)
     {
         return ensure_command_history(metadata, state).await;
     }
-    let actual = sha1_file(&local).await?;
+
+    let (_, actual) = io::sha1_file(&local).await?;
+
     let expected = current_checkpoint.map(|value| value.expected_sha1);
+
     if !symlink && expected.as_deref() != Some(actual.as_str()) {
         let contents =
             String::from_utf8_lossy(&io::read(&local).await?).into_owned();
+
         io::write(
             command_history_path(state),
             normalize_command_history(&contents),

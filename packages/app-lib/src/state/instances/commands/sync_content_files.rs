@@ -8,8 +8,10 @@ use crate::state::instances::{Instance, InstanceFile};
 use crate::state::{
     CachedEntry, InstanceInstallStage, ProjectType, file_hash_cache_key,
 };
+use crate::util::io;
 use chrono::Utc;
 use std::collections::{HashMap, HashSet};
+use std::io::ErrorKind as IoErrorKind;
 use uuid::Uuid;
 
 use super::content_mutation::{
@@ -49,16 +51,20 @@ pub(crate) async fn sync_instance_content_files(
             )
             .await;
         }
+
         let snapshot = filesystem::scan_content_files(
             &state.directories.instances_dir(),
             &instance.path,
-        )?
+        )
+        .await?
         .into_iter()
         .map(|file| (file.relative_path.clone(), file))
         .collect::<HashMap<_, _>>();
+
         let known_files =
             sqlite::content_rows::get_instance_files(&instance.id, &state.pool)
                 .await?;
+
         let known_bindings = crate::state::content_store::instance_storage(
             &state.pool,
             &instance.id,
@@ -147,14 +153,18 @@ pub(crate) async fn sync_instance_content_files(
     .into_iter()
     .map(|binding| (binding.file_id.clone(), binding))
     .collect::<HashMap<_, _>>();
+
     let scanned = filesystem::scan_content_files(
         &state.directories.instances_dir(),
         &instance.path,
-    )?;
+    )
+    .await?;
+
     let normalized = normalize_legacy_content_files(
         instance, &existing, &bindings, &scanned, state,
     )
     .await?;
+
     if normalized {
         existing =
             sqlite::content_rows::get_instance_files(&instance.id, &state.pool)
@@ -402,14 +412,16 @@ pub(crate) async fn reconcile_instance_renames(
     .map(|binding| (binding.file_id.clone(), binding))
     .collect::<HashMap<_, _>>();
     let mut missing = Vec::new();
+
     for file in &files {
         if let Some(binding) = bindings.get(&file.id) {
             let path = state
                 .content_store
                 .instance_path(&instance.path, &content_file_path(file))
                 .await?;
+
             match tokio::fs::symlink_metadata(path).await {
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                Err(error) if error.kind() == IoErrorKind::NotFound => {
                     missing.push((file, binding));
                 }
                 Err(error) => return Err(error.into()),
@@ -417,14 +429,19 @@ pub(crate) async fn reconcile_instance_renames(
             }
         }
     }
+
     if missing.is_empty() {
         return Ok(false);
     }
+
     let scanned = filesystem::scan_content_files(
         &state.directories.instances_dir(),
         &instance.path,
-    )?;
+    )
+    .await?;
+
     let mut renames = Vec::new();
+
     for candidate in &scanned {
         if candidate.is_symlink
             || candidate.has_linked_parent
@@ -456,15 +473,19 @@ pub(crate) async fn reconcile_instance_renames(
         if possible.is_empty() {
             continue;
         }
+
         let path = state
             .content_store
             .instance_path(&instance.path, &candidate.relative_path)
             .await?;
-        let hash = crate::state::content_store::hash_file(&path).await?.sha512;
+
+        let hash = io::hash_file(&path).await?.sha512;
+
         let matches = possible
             .into_iter()
             .filter(|(_, binding)| binding.blob_sha512 == hash)
             .collect::<Vec<_>>();
+
         if matches.len() != 1 {
             continue;
         }
@@ -568,11 +589,13 @@ pub(super) async fn normalize_legacy_content_files(
             .instances_dir()
             .join(&instance.path)
             .join(opposite);
+
         match tokio::fs::symlink_metadata(opposite).await {
             Ok(_) => continue,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) if error.kind() == IoErrorKind::NotFound => {}
             Err(error) => return Err(error.into()),
         }
+
         renames.push((
             source,
             canonical,

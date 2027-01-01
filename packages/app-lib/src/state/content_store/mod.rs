@@ -4,11 +4,8 @@ mod domain;
 mod model;
 mod store;
 
-use crate::util::content_hash::hash_file_with_progress;
-pub(crate) use crate::util::content_hash::{FileHashes, hash_file};
 pub(crate) use adapters::filesystem::{
-    remove_instance_file, sync_directory, validate_parent_directories,
-    writable_copy,
+    remove_instance_file, validate_parent_directories,
 };
 pub(crate) use adapters::sqlite::{
     find_file, instance_storage, remove_file_storage, retained_owners,

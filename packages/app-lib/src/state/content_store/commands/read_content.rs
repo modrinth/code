@@ -1,21 +1,21 @@
 use crate::ErrorKind;
 use crate::state::content_store::adapters::filesystem;
-use crate::state::content_store::adapters::filesystem::{
-    symlink_metadata_if_exists, validate_parent_directories,
-};
+use crate::state::content_store::adapters::filesystem::validate_parent_directories;
 use crate::state::content_store::adapters::sqlite as catalog;
 use crate::state::content_store::{
     ContentStore, FileContent, InstanceFileStorage, ReadableContent,
     StoredFileHandle, StoredFileMetadata, StoredFileRecord, StoredFileStatus,
-    content_file_path, hash_file_with_progress, validate_digest,
-    validate_instance_path, validate_relative,
+    content_file_path, validate_digest, validate_instance_path,
+    validate_relative,
 };
 use crate::state::{InstanceFile, file_modified_at_ns};
+use crate::util::io;
 use anyhow::bail;
 use itertools::Itertools;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use tokio::sync::OwnedRwLockReadGuard;
+use tokio::sync::{OnceCell, OwnedRwLockReadGuard};
+
 impl ContentStore {
     pub(in crate::state::content_store) fn path(
         &self,
@@ -49,13 +49,16 @@ impl ContentStore {
         let Some(sha512) = sha512 else {
             return Ok(None);
         };
+
         let Some(stored_file) = catalog::find_file(&self.pool, sha512).await?
         else {
             return Ok(None);
         };
+
         if !self.is_healthy(&stored_file, false).await? {
             return Ok(None);
         }
+
         if let Some(expected_size) = size
             && expected_size != stored_file.size as u64
         {
@@ -66,8 +69,11 @@ impl ContentStore {
                 "Cached content matches SHA-512 but differs from the declared size; using its actual size"
             );
         }
+
         catalog::mark_file_used(&self.pool, &stored_file.sha512).await?;
+
         Ok(Some(StoredFileHandle {
+            sha1: OnceCell::new(),
             path: self.path(&stored_file)?,
             metadata: stored_file,
             _guard: guard,
@@ -92,30 +98,41 @@ impl ContentStore {
         if stored_file.status != StoredFileStatus::Ready && !verify {
             return Ok(false);
         }
+
         let path = self.path(stored_file)?;
-        self.validate_object_parent(&path).await?;
-        let Some(metadata) = symlink_metadata_if_exists(&path).await? else {
+
+        let Some(metadata) =
+            filesystem::object_metadata(&self.root, &path).await?
+        else {
             return self.quarantine(stored_file).await;
         };
+
         if !metadata.is_file() {
             return self.quarantine(stored_file).await;
         }
+
         let modified_at_ns = file_modified_at_ns(&metadata)? as i64;
+
         if !verify
             && metadata.len() == stored_file.size as u64
             && modified_at_ns == stored_file.modified_as
         {
             return Ok(true);
         }
-        let hashes = hash_file_with_progress(&path, on_read).await?;
+
+        let hashes = io::hash_file_with_progress(&path, on_read).await?;
+
         if hashes.sha512 != stored_file.sha512
             || hashes.size != stored_file.size as u64
         {
             return self.quarantine(stored_file).await;
         }
+
         let mut verified = stored_file.clone();
+
         verified.modified_as = modified_at_ns;
         catalog::save_file(&self.pool, &verified).await?;
+
         Ok(true)
     }
 

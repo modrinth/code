@@ -2,7 +2,6 @@
 pub(crate) mod move_app_directory;
 use crate::ErrorKind;
 use crate::state::{Settings, State};
-use crate::util::fetch::IoSemaphore;
 use anyhow::Context;
 use std::path::PathBuf;
 use tokio::fs;
@@ -230,11 +229,10 @@ impl DirectoryInfo {
         std::env::var_os(name).map(PathBuf::from)
     }
 
-    #[tracing::instrument(skip(settings, pool, _io_semaphore))]
+    #[tracing::instrument(skip(settings, pool))]
     pub async fn move_launcher_directory(
         settings: &mut Settings,
         pool: &sqlx::SqlitePool,
-        _io_semaphore: &IoSemaphore,
         app_identifier: &str,
     ) -> crate::Result<()> {
         Self::try_move_launcher_directory(settings, pool, app_identifier)

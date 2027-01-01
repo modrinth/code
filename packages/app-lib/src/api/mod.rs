@@ -55,7 +55,7 @@ pub mod prelude {
         onboarding_checklist, pack, process, settings,
         state::{ReleaseChannel, db_backup::app_db_backup_dir},
         util::{
-            io::{IOError, canonicalize},
+            io,
             network::{is_network_metered, tcp_listen_any_loopback},
         },
     };

@@ -1,7 +1,6 @@
 use crate::ErrorKind;
 use crate::state::content_store::adapters::filesystem;
 use crate::state::content_store::adapters::filesystem::remove_instance_file;
-use crate::state::content_store::adapters::filesystem::symlink_metadata_if_exists;
 use crate::state::content_store::adapters::sqlite as catalog;
 use crate::state::content_store::model::InstancePathContent;
 use crate::state::content_store::{
@@ -10,6 +9,7 @@ use crate::state::content_store::{
 };
 use crate::state::instances as content_rows;
 use crate::state::{Instance, InstanceFile};
+use crate::util::io;
 use anyhow::bail;
 use std::collections::HashMap;
 use std::path::Path;
@@ -48,14 +48,17 @@ impl ContentStore {
                 &file_path_on_disk(&file.relative_path, !file.enabled),
             )
             .await?;
-        if symlink_metadata_if_exists(&opposite).await?.is_some() {
+
+        if io::symlink_metadata_if_exists(&opposite).await?.is_some() {
             return Ok(InstanceFileStatus::Conflict);
         }
+
         let path = self
             .instance_path(&instance.path, &content_file_path(file))
             .await?;
+
         if use_cached_hash {
-            let content = match symlink_metadata_if_exists(&path).await? {
+            let content = match io::symlink_metadata_if_exists(&path).await? {
                 None => InstancePathContent::Missing,
                 Some(metadata) if metadata.is_file() => {
                     InstancePathContent::File(
@@ -64,8 +67,10 @@ impl ContentStore {
                 }
                 Some(_) => InstancePathContent::Conflict,
             };
+
             return Ok(content.status(&binding.blob_sha512));
         }
+
         self.check_instance_path(&path, &binding.blob_sha512).await
     }
 

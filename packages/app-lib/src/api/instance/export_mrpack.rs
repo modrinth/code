@@ -1,4 +1,5 @@
 use super::content::get_projects;
+use super::files::check_export_destination;
 use super::get::get;
 use super::paths::get_full_path;
 use crate::ErrorKind;
@@ -15,7 +16,7 @@ use crate::state::{
     CacheBehaviour, CachedEntry, InstanceMetadata, ModLoader, SideType, State,
     VersionEnvironment,
 };
-use crate::util::io::{self, IOError};
+use crate::util::io;
 use anyhow::{Context, anyhow, bail};
 use futures::{StreamExt, stream};
 use path_util::SafeRelativeUtf8UnixPathBuf;
@@ -181,49 +182,50 @@ pub async fn export_mrpack(
     name: Option<String>,
 ) -> crate::Result<()> {
     let state = State::get().await?;
+
     let destination = Path::new(&export_path);
     let parent = destination.parent().ok_or(ErrorKind::InputError(
         "invalid export destination".to_string(),
     ))?;
-    let parent = tokio::fs::canonicalize(parent).await?;
-    let store = tokio::fs::canonicalize(state.directories.store_dir()).await?;
-    let profiles =
-        tokio::fs::canonicalize(state.directories.instances_dir()).await?;
-    if parent.starts_with(store)
-        || parent.starts_with(profiles)
-        || tokio::fs::symlink_metadata(destination)
-            .await
-            .is_ok_and(|metadata| metadata.file_type().is_symlink())
-    {
+
+    let (managed, symlink) =
+        check_export_destination(&state, parent, destination).await?;
+
+    if managed || symlink {
         bail!(ErrorKind::InputError(
             "export to a regular file outside the store and instance directories"
                 .to_string(),
         ));
     }
-    let _permit: tokio::sync::SemaphorePermit =
-        state.io_semaphore.0.acquire().await?;
+
     let metadata = get(instance_id).await?.context(format!(
         "tried to export a nonexistent instance {instance_id}"
     ))?;
+
     let export_selection = ExportSelection::new(
         included_export_candidates,
         excluded_export_candidates,
     );
 
     let instance_base_path = get_full_path(instance_id).await?;
+
     let version_id = version_id.unwrap_or("1.0.0".to_string());
     let mut packfile =
         create_mrpack_json(&metadata, version_id, description).await?;
+
     if let Some(name) = name.filter(|name| !name.trim().is_empty()) {
         packfile.name = name;
     }
+
     packfile.files.retain(|f| {
         let logical = SafeRelativeUtf8UnixPathBuf::try_from(
             f.path.as_str().trim_end_matches(".disabled").to_string(),
         );
+
         is_path_exportable(&f.path)
             && logical.is_ok_and(|path| export_selection.is_included(&path))
     });
+
     let packfile_paths = packfile
         .files
         .iter()
@@ -236,39 +238,47 @@ pub async fn export_mrpack(
             .into_iter()
             .map(|file| (content_file_path(&file), file))
             .collect::<HashMap<_, _>>();
+
     let mut override_files = Vec::new();
     let mut directories = vec![instance_base_path.clone()];
+
     while let Some(directory) = directories.pop() {
-        let mut read_dir = io::read_dir(&directory).await?;
-        while let Some(entry) = read_dir
-            .next_entry()
-            .await
-            .map_err(|e| IOError::with_path(e, &directory))?
-        {
-            let path = entry.path();
+        let entries = io::read_batch(move |fs| -> crate::Result<_> {
+            fs.read_dir(&directory)?
+                .map(|entry| {
+                    let entry = entry?;
+
+                    Ok((entry.path(), entry.file_type()?))
+                })
+                .collect::<crate::Result<Vec<_>>>()
+        })
+        .await?;
+
+        for (path, file_type) in entries {
             let relative_path =
                 pack_get_relative_path(&instance_base_path, &path)?;
+
             if !is_path_exportable(&relative_path) {
                 continue;
             }
 
-            let file_type = entry
-                .file_type()
-                .await
-                .map_err(|e| IOError::with_path(e, &path))?;
             if file_type.is_dir() {
                 if export_selection.should_visit_directory(&relative_path) {
                     directories.push(path);
                 }
+
                 continue;
             }
+
             let logical_path = logical_content_path(&relative_path)?;
+
             if (!file_type.is_file() && !file_type.is_symlink())
                 || !export_selection.is_included(&logical_path)
                 || packfile_paths.contains(relative_path.as_str())
             {
                 continue;
             }
+
             let Some(content) = export_content(
                 &state,
                 stored_files.get(relative_path.as_str()),
@@ -279,8 +289,10 @@ pub async fn export_mrpack(
             else {
                 continue;
             };
-            let size = tokio::fs::metadata(content.path()).await?.len();
+
+            let size = io::metadata(content.path()).await?.len();
             ensure_standard_zip_file_size(size)?;
+
             override_files.push((content, relative_path, size));
         }
     }
@@ -288,6 +300,7 @@ pub async fn export_mrpack(
     let total_bytes = override_files
         .iter()
         .fold(1_u64, |total, (_, _, size)| total.saturating_add(*size));
+
     let loading_bar = init_loading(
         LoadingBarType::PackExport {
             instance_id: metadata.instance.id.clone(),
@@ -297,17 +310,17 @@ pub async fn export_mrpack(
         "Exporting instance to .mrpack",
     )
     .await?;
+
     let data = serde_json::to_vec_pretty(&packfile)?;
-    tokio::task::spawn_blocking(move || {
-        let file = std::fs::File::create(&export_path)
-            .map_err(|error| IOError::with_path(error, &export_path))?;
+
+    io::write_batch(move |fs| {
+        let file = fs.create(&export_path)?;
+
         write_mrpack_archive(file, override_files, &data, |bytes_written| {
             emit_loading(&loading_bar, bytes_written as f64, None)
         })
     })
-    .await??;
-
-    Ok(())
+    .await
 }
 
 fn ensure_standard_zip_file_size(size: u64) -> crate::Result<()> {
@@ -330,33 +343,35 @@ where
 {
     let options = SimpleFileOptions::default()
         .compression_method(CompressionMethod::Deflated);
+
     let mut writer = ZipWriter::new(writer);
     let mut buffer = vec![0_u8; EXPORT_COPY_BUFFER_SIZE];
 
     for (content, relative_path, _) in override_files {
         let path = content.path();
-        writer
-            .start_file(format!("overrides/{relative_path}"), options)
-            .map_err(std::io::Error::from)?;
-        let mut source = std::fs::File::open(path)
-            .map_err(|error| IOError::with_path(error, path))?;
+
+        writer.start_file(format!("overrides/{relative_path}"), options)?;
+
+        let mut source = io::ReadIo.open(path)?;
+
         loop {
-            let bytes_read = source
-                .read(&mut buffer)
-                .map_err(|error| IOError::with_path(error, path))?;
+            let bytes_read = source.read(&mut buffer)?;
+
             if bytes_read == 0 {
                 break;
             }
+
             writer.write_all(&buffer[..bytes_read])?;
+
             emit_progress(bytes_read as u64)?;
         }
     }
 
-    writer
-        .start_file("modrinth.index.json", options)
-        .map_err(std::io::Error::from)?;
+    writer.start_file("modrinth.index.json", options)?;
+
     writer.write_all(packfile_data)?;
-    writer.finish().map_err(std::io::Error::from)?;
+    writer.finish()?;
+
     emit_progress(1)?;
 
     Ok(())
@@ -395,6 +410,7 @@ pub async fn get_pack_export_candidates_for_parent(
     parent: Option<SafeRelativeUtf8UnixPathBuf>,
 ) -> crate::Result<Vec<PackExportCandidate>> {
     let instance_base_dir = get_full_path(instance_id).await?;
+
     let parent_dir = if let Some(parent) = parent {
         if parent.as_str().is_empty() || !is_path_exportable(&parent) {
             return Ok(Vec::new());
@@ -404,24 +420,30 @@ pub async fn get_pack_export_candidates_for_parent(
     } else {
         instance_base_dir.clone()
     };
-    let parent_dir = io::canonicalize(parent_dir)?;
-    if !parent_dir.starts_with(&instance_base_dir) {
-        return Ok(Vec::new());
-    }
 
-    let mut paths = Vec::new();
-    let mut read_dir = io::read_dir(&parent_dir).await?;
-    while let Some(entry) = read_dir
-        .next_entry()
-        .await
-        .map_err(|e| IOError::with_path(e, &parent_dir))?
-    {
-        paths.push(entry.path());
-    }
+    let base = instance_base_dir.clone();
+
+    let paths = io::read_batch(move |fs| -> crate::Result<_> {
+        let parent_dir = io::canonicalize(parent_dir)?;
+
+        if !parent_dir.starts_with(&base) {
+            return Ok(Vec::new());
+        }
+
+        let mut paths = Vec::new();
+
+        for entry in fs.read_dir(&parent_dir)? {
+            paths.push(entry?.path());
+        }
+
+        Ok(paths)
+    })
+    .await?;
 
     let candidates = stream::iter(paths)
         .map(|path| {
             let instance_base_dir = &instance_base_dir;
+
             async move {
                 build_pack_export_candidate(
                     instance_id,
@@ -434,7 +456,9 @@ pub async fn get_pack_export_candidates_for_parent(
         .buffer_unordered(EXPORT_CANDIDATE_METADATA_CONCURRENCY)
         .collect::<Vec<_>>()
         .await;
+
     let mut path_list = Vec::with_capacity(candidates.len());
+
     for candidate in candidates {
         if let Some(candidate) = candidate? {
             path_list.push(candidate);
@@ -450,14 +474,15 @@ async fn build_pack_export_candidate(
     path: &PathBuf,
 ) -> crate::Result<Option<PackExportCandidate>> {
     let relative_path = pack_get_relative_path(instance_base_dir, path)?;
+
     if !is_path_exportable(&relative_path) {
         return Ok(None);
     }
 
     let state = State::get().await?;
-    let metadata = tokio::fs::symlink_metadata(path)
-        .await
-        .map_err(|error| IOError::with_path(error, path))?;
+
+    let metadata = io::symlink_metadata(path).await?;
+
     let content = if metadata.is_dir() {
         ReadableContent::Local(path.clone())
     } else {
@@ -468,6 +493,7 @@ async fn build_pack_export_candidate(
             &state.pool,
         )
         .await?;
+
         let Some(content) = export_content(
             &state,
             file.as_ref(),
@@ -478,14 +504,18 @@ async fn build_pack_export_candidate(
         else {
             return Ok(None);
         };
+
         content
     };
-    let metadata = tokio::fs::metadata(content.path()).await?;
+
+    let metadata = io::metadata(content.path()).await?;
+
     let relative_path = if metadata.is_file() {
         logical_content_path(&relative_path)?
     } else {
         relative_path
     };
+
     if !metadata.is_dir() && !metadata.is_file() {
         return Ok(None);
     }
@@ -495,12 +525,14 @@ async fn build_pack_export_candidate(
     } else {
         PackExportCandidateType::File
     };
+
     let size = metadata.is_file().then_some(metadata.len());
     let modified = metadata
         .modified()
         .ok()
         .and_then(|modified| modified.duration_since(UNIX_EPOCH).ok())
         .map(|duration| duration.as_secs());
+
     let default_selected = is_default_selected_export_candidate(&relative_path);
 
     Ok(Some(PackExportCandidate {

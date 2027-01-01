@@ -46,7 +46,6 @@ ariadne = { path = "packages/ariadne" }
 ashpd = { version = "0.11.0", default-features = false, features = ["tokio"] }
 async-compression = "0.4.32"
 async-minecraft-ping = { path = "packages/async-minecraft-ping" }
-async-recursion = "1.2.0"
 async-stripe = { version = "=1.0.0-rc.10", default-features = false, features = [
   "rustls-aws-lc-rs",
   "rustls-tls-webpki-roots",

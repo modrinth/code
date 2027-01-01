@@ -3,6 +3,7 @@ use crate::state::{
     EmbeddedContentMetadata, ModLoader, ProjectType, SharedInstanceRole,
 };
 use crate::util::fetch::{FetchSemaphore, fetch_json};
+use crate::util::io;
 use anyhow::{Context, bail};
 use chrono::{DateTime, Utc};
 use dashmap::DashSet;
@@ -450,7 +451,7 @@ pub struct KnownModrinthFile<'a> {
 /// another and cast back to the correct negative `i64`.
 pub(crate) fn file_modified_at_ns(
     metadata: &std::fs::Metadata,
-) -> std::io::Result<u64> {
+) -> crate::Result<u64> {
     let signed_ns = match metadata
         .modified()?
         .duration_since(std::time::UNIX_EPOCH)
@@ -1721,24 +1722,21 @@ impl CachedEntry {
 
                     let full_path = instances_dir.join(path);
 
-                    let mut file = tokio::fs::File::open(&full_path).await?;
-                    let metadata = file.metadata().await?;
+                    let project_type =
+                        ProjectType::get_from_parent_folder(&full_path);
+
+                    let (metadata, hash) =
+                        io::read_batch(move |fs| -> crate::Result<_> {
+                            let file = fs.open(&full_path)?;
+                            let metadata = file.metadata()?;
+                            let (_, hash) = io::sha1(file)?;
+
+                            Ok((metadata, hash))
+                        })
+                        .await?;
+
                     let size = metadata.len();
                     let modified_at_ns = file_modified_at_ns(&metadata)?;
-
-                    let mut hasher = sha1_smol::Sha1::new();
-
-                    let mut buffer = vec![0u8; 262144]; // 256KiB
-                    loop {
-                        use tokio::io::AsyncReadExt;
-                        let bytes_read = file.read(&mut buffer).await?;
-                        if bytes_read == 0 {
-                            break;
-                        }
-                        hasher.update(&buffer[..bytes_read]);
-                    }
-
-                    let hash = hasher.digest().to_string();
 
                     Ok((
                         CacheValue::FileHash(CachedFileHash {
@@ -1746,9 +1744,7 @@ impl CachedEntry {
                             size,
                             modified_at_ns,
                             hash,
-                            project_type: ProjectType::get_from_parent_folder(
-                                &full_path,
-                            ),
+                            project_type,
                             project_id: None,
                             version_id: None,
                         })

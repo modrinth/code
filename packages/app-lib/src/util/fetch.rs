@@ -1,9 +1,8 @@
 //! Functions for fetching information from the Internet
-use super::io::{self, IOError};
+use super::io;
 use crate::event::LoadingBarId;
 use crate::event::emit::emit_loading;
 use crate::state::content_store::ContentStore;
-use crate::util::content_hash::{ContentHasher, temporary_file};
 use crate::{ErrorKind, LabrinthError};
 use anyhow::{Context, bail};
 use bytes::Bytes;
@@ -23,7 +22,6 @@ use std::pin::Pin;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant, SystemTime};
 use tokio::sync::Semaphore;
-use tokio::{fs::File, io::AsyncReadExt, io::AsyncWriteExt};
 use tracing::{debug, info, warn};
 
 pub const DOWNLOAD_META_HEADER: &str = "modrinth-download-meta";
@@ -52,8 +50,6 @@ impl DownloadMeta {
     }
 }
 
-#[derive(Debug)]
-pub struct IoSemaphore(pub Semaphore);
 #[derive(Debug)]
 pub struct FetchSemaphore(pub Semaphore);
 
@@ -394,14 +390,14 @@ pub struct DownloadedFile {
 
 #[derive(Clone, Debug)]
 enum DownloadedFilePath {
-    Temporary(Arc<tempfile::TempPath>),
+    Temporary(Arc<io::StagedFile>),
     Stored(crate::state::content_store::StoredFileHandle),
 }
 
 impl DownloadedFile {
     pub fn path(&self) -> &Path {
         match &self.path {
-            DownloadedFilePath::Temporary(path) => path.as_ref().as_ref(),
+            DownloadedFilePath::Temporary(staged) => &staged.file,
             DownloadedFilePath::Stored(stored_file) => &stored_file.path,
         }
     }
@@ -418,23 +414,19 @@ impl DownloadedFile {
         }
     }
 
-    pub(crate) fn into_staged(self) -> crate::Result<StagedDownload> {
-        let DownloadedFilePath::Temporary(path) = self.path else {
+    pub(crate) fn into_staged(self) -> crate::Result<io::StagedFile> {
+        let DownloadedFilePath::Temporary(file) = self.path else {
             bail!(ErrorKind::InputError(
                 "stored content cannot be staged again".to_string(),
             ));
         };
-        let path = Arc::try_unwrap(path).map_err(|_| {
+
+        Ok(Arc::try_unwrap(file).map_err(|_| {
             ErrorKind::InputError(
                 "downloaded content is still in use and cannot be published"
                     .to_string(),
             )
-        })?;
-        Ok(StagedDownload {
-            path,
-            size: self.size,
-            sha512: self.sha512,
-        })
+        })?)
     }
 
     pub(crate) async fn store_file(
@@ -449,40 +441,27 @@ impl DownloadedFile {
         }
     }
 
-    pub async fn copy_to(
-        &self,
-        path: &Path,
-        semaphore: &IoSemaphore,
-    ) -> crate::Result<()> {
-        let _permit = semaphore.0.acquire().await?;
-        let parent = path.parent().ok_or(ErrorKind::InputError(
-            "download destination has no parent directory".to_string(),
-        ))?;
-        io::create_dir_all(parent).await?;
-        let parent = parent.to_path_buf();
-        let temporary = tokio::task::spawn_blocking(move || {
-            tempfile::NamedTempFile::new_in(parent)
-                .map(|file| file.into_temp_path())
-        })
-        .await??;
-        crate::state::content_store::writable_copy(self.path(), &temporary)
-            .await?;
-        let path = path.to_path_buf();
-        tokio::task::spawn_blocking(move || {
-            temporary
-                .persist(&path)
-                .map_err(|error| IOError::with_path(error.error, &path))
-        })
-        .await??;
-        Ok(())
-    }
-}
+    pub async fn copy_to(&self, path: &Path) -> crate::Result<()> {
+        let source = self.clone();
+        let path = path.to_owned();
 
-#[derive(Debug)]
-pub(crate) struct StagedDownload {
-    pub(crate) path: tempfile::TempPath,
-    pub(crate) size: u64,
-    pub(crate) sha512: String,
+        io::write_batch_labelled("copy_download", move |fs| {
+            let parent = path.parent().ok_or(ErrorKind::InputError(
+                "download destination has no parent directory".to_string(),
+            ))?;
+
+            fs.create_dir_all(parent)?;
+
+            let temporary = fs.temporary_for(&path)?.into_temp_path();
+
+            fs.copy_writable(source.path(), &temporary)?;
+
+            fs.persist(temporary, &path, false)?;
+
+            Ok(())
+        })
+        .await
+    }
 }
 
 enum FetchBody {
@@ -576,30 +555,36 @@ async fn read_file_response(
     staging: Option<&Path>,
 ) -> crate::Result<DownloadedFile> {
     use futures::StreamExt;
-    let (mut file, path) = temporary_file(staging).await?;
+
+    let mut file = io::TempWriter::new(staging).await?;
     let total = response.content_length().unwrap_or(0);
     let mut stream = response.bytes_stream();
-    let mut hasher = ContentHasher::default();
+
+    let mut hasher = io::StagedHasher::default();
     let mut size = 0_u64;
+
     while let Some(chunk) =
         crate::install::control::download_step(stream.next()).await?
     {
         let chunk = chunk?;
-        file.write_all(&chunk).await?;
+
+        file = file.write(&chunk).await?;
         hasher.update(&chunk);
+
         size += chunk.len() as u64;
+
         if let Some(progress) = progress.as_mut() {
             progress(size, total).await?;
         }
     }
-    file.sync_all().await?;
-    drop(file);
-    let hashes = hasher.finish(size);
+
+    let staged = hasher.finish(file.finish().await?, size);
+
     Ok(DownloadedFile {
-        path: DownloadedFilePath::Temporary(Arc::new(path)),
         reused: false,
         size,
-        sha512: hashes.sha512,
+        sha512: staged.sha512.clone(),
+        path: DownloadedFilePath::Temporary(Arc::new(staged)),
     })
 }
 
@@ -1113,12 +1098,18 @@ async fn fetch_advanced_with_target(
                     if let Some(sha1) = sha1 {
                         let hash = match &bytes {
                             FetchBody::Memory(bytes) => {
-                                sha1_async(bytes.clone()).await?
+                                io::sha1_async(bytes.clone()).await?
                             }
-                            FetchBody::File(file) => {
-                                sha1_file_async(file.path()).await?.1
-                            }
+                            FetchBody::File(file) => match &file.path {
+                                DownloadedFilePath::Temporary(staged) => {
+                                    staged.sha1.clone()
+                                }
+                                DownloadedFilePath::Stored(stored) => {
+                                    stored.sha1().await?.to_owned()
+                                }
+                            },
                         };
+
                         if &*hash != sha1 {
                             if attempt <= FETCH_ATTEMPTS {
                                 continue;
@@ -1208,146 +1199,6 @@ pub async fn post_json(
 
     req.send().await?.error_for_status()?;
     Ok(())
-}
-
-pub async fn read_json<T>(
-    path: &Path,
-    semaphore: &IoSemaphore,
-) -> crate::Result<T>
-where
-    T: DeserializeOwned,
-{
-    let _permit = semaphore.0.acquire().await?;
-
-    let json = io::read(path).await?;
-    let json = serde_json::from_slice::<T>(&json)?;
-
-    Ok(json)
-}
-
-#[tracing::instrument(skip(bytes, semaphore))]
-pub async fn write(
-    path: &Path,
-    bytes: &[u8],
-    semaphore: &IoSemaphore,
-) -> crate::Result<()> {
-    let _permit = semaphore.0.acquire().await?;
-
-    if let Some(parent) = path.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    let mut file = File::create(path)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    file.write_all(bytes)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    tracing::trace!("Done writing file {}", path.display());
-    Ok(())
-}
-
-pub async fn write_atomic(
-    path: &Path,
-    bytes: &[u8],
-    semaphore: &IoSemaphore,
-) -> crate::Result<()> {
-    let _permit = semaphore.0.acquire().await?;
-    let parent = path.parent().ok_or(ErrorKind::InputError(
-        "write destination has no parent directory".to_string(),
-    ))?;
-    io::create_dir_all(parent).await?;
-
-    let (mut file, temporary) = temporary_file(Some(parent)).await?;
-    file.write_all(bytes)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    file.flush()
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    drop(file);
-
-    let path = path.to_path_buf();
-    tokio::task::spawn_blocking(move || {
-        temporary
-            .persist(&path)
-            .map_err(|error| IOError::with_path(error.error, &path))
-    })
-    .await??;
-    Ok(())
-}
-
-pub async fn copy(
-    src: impl AsRef<Path>,
-    dest: impl AsRef<Path>,
-    semaphore: &IoSemaphore,
-) -> crate::Result<()> {
-    let src: &Path = src.as_ref();
-    let dest = dest.as_ref();
-
-    let _permit = semaphore.0.acquire().await?;
-
-    if let Some(parent) = dest.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    io::copy(src, dest).await?;
-    tracing::trace!(
-        "Done copying file {} to {}",
-        src.display(),
-        dest.display()
-    );
-    Ok(())
-}
-
-pub async fn sha1_async(bytes: Bytes) -> crate::Result<String> {
-    let hash = tokio::task::spawn_blocking(move || {
-        sha1_smol::Sha1::from(bytes).hexdigest()
-    })
-    .await?;
-
-    Ok(hash)
-}
-
-pub async fn sha1_file_async(
-    path: impl AsRef<Path>,
-) -> crate::Result<(u64, String)> {
-    sha1_file_async_with_progress(path, |_, _| Ok(())).await
-}
-
-pub async fn sha1_file_async_with_progress(
-    path: impl AsRef<Path>,
-    mut progress: impl FnMut(u64, u64) -> crate::Result<()>,
-) -> crate::Result<(u64, String)> {
-    let path = path.as_ref();
-    // Local files can be multi-gigabyte .mrpacks, so hash them without materializing bytes.
-    let mut file = File::open(path)
-        .await
-        .map_err(|e| IOError::with_path(e, path))?;
-    let total = file
-        .metadata()
-        .await
-        .map_err(|e| IOError::with_path(e, path))?
-        .len();
-    let mut hasher = sha1_smol::Sha1::new();
-    let mut size = 0;
-    let mut buffer = vec![0; 262144];
-
-    loop {
-        let bytes_read = file
-            .read(&mut buffer)
-            .await
-            .map_err(|e| IOError::with_path(e, path))?;
-        if bytes_read == 0 {
-            break;
-        }
-
-        hasher.update(&buffer[..bytes_read]);
-        size += bytes_read as u64;
-        progress(size, total)?;
-    }
-
-    Ok((size, hasher.digest().to_string()))
 }
 
 #[cfg(test)]

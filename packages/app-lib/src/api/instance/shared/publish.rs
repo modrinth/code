@@ -4,9 +4,11 @@ use super::install::*;
 use super::report::{PublishReport, PublishReportFile};
 use super::types::*;
 use super::*;
+use crate::util::io;
 use async_walkdir::{Filtering, WalkDir};
 use futures::{FutureExt, StreamExt, TryStreamExt};
 use sha2::Digest;
+use std::io::Result as IoResult;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -787,15 +789,18 @@ pub(super) async fn publish_current_content(
             file.file_name.clone()
         ));
     }
+
     let total_size = hashed_files
         .iter()
         .fold(0_u64, |total, file| total.saturating_add(file.size));
+
     if total_size > MAX_SHARED_FILES_TOTAL_SIZE {
         bail!(crate::ErrorKind::InputError(format!(
             "files exceed the {} limit for a shared instance version",
-            crate::util::io::format_bytes(MAX_SHARED_FILES_TOTAL_SIZE)
+            io::format_bytes(MAX_SHARED_FILES_TOTAL_SIZE)
         )));
     }
+
     let external_file_data = hashed_files
         .iter()
         .map(|file| ExternalFileData {
@@ -974,16 +979,20 @@ async fn shared_file_candidates(
     let instance_path = state.directories.instances_dir().join(instance_path);
     let mut total_size = 0_u64;
     let mut candidates = Vec::with_capacity(selected_paths.len());
+
     for path in selected_paths {
         let source = instance_path.join(path);
-        let size = crate::util::io::metadata(&source).await?.len();
+        let size = io::metadata(&source).await?.len();
+
         total_size = total_size.saturating_add(size);
+
         if total_size > MAX_SHARED_FILES_TOTAL_SIZE {
             bail!(crate::ErrorKind::InputError(format!(
                 "selected files exceed the {} limit for a shared instance version",
-                crate::util::io::format_bytes(MAX_SHARED_FILES_TOTAL_SIZE)
+                io::format_bytes(MAX_SHARED_FILES_TOTAL_SIZE)
             )));
         }
+
         candidates.push(ExternalFileCandidate {
             file_name: path.to_string(),
             file_type: CONFIG_FILE_TYPE.to_string(),
@@ -1082,16 +1091,21 @@ async fn hash_external_file(
 
     let content = external_file_source(instance_path, candidate, state).await?;
     let mut file = tokio::fs::File::open(content.path()).await?;
+
     let mut hasher = sha2::Sha512::new();
     let mut buffer = vec![0_u8; 64 * 1024];
     let mut head = Vec::with_capacity(FILE_SCAN_HEAD_SIZE);
     let mut size = 0_u64;
+
     loop {
         let read = file.read(&mut buffer).await?;
+
         if read == 0 {
             break;
         }
+
         hasher.update(&buffer[..read]);
+
         let remaining = FILE_SCAN_HEAD_SIZE - head.len();
         head.extend_from_slice(&buffer[..read.min(remaining)]);
         size += read as u64;
@@ -1102,9 +1116,7 @@ async fn hash_external_file(
         file_type: candidate.file_type.clone(),
         content,
         size,
-        sha512: crate::util::content_hash::encode_hex(
-            hasher.finalize().as_slice(),
-        ),
+        sha512: io::encode_hex(hasher.finalize().as_slice()),
         executable: is_executable_content(&head),
     })
 }
@@ -1260,11 +1272,10 @@ async fn send_external_file_batch(
             .collect::<Vec<_>>(),
     }))?;
 
-    let chunk =
-        |data: Vec<u8>| -> BoxStream<'static, std::io::Result<bytes::Bytes>> {
-            futures::stream::once(futures::future::ready(Ok(data.into())))
-                .boxed()
-        };
+    let chunk = |data: Vec<u8>| -> BoxStream<'static, IoResult<bytes::Bytes>> {
+        futures::stream::once(futures::future::ready(Ok(data.into()))).boxed()
+    };
+
     let part_header = |name: &str, content_type: &str| {
         chunk(
             format!(

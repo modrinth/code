@@ -10,10 +10,10 @@ use crate::state::{
     KnownModrinthFile, ProjectType, State, cache_file_hash_metadata,
     file_modified_at_ns,
 };
+use crate::util::io;
 use anyhow::bail;
 use chrono::Utc;
 use std::path::Path;
-use tokio::fs;
 use tokio::sync::{MutexGuard, OwnedMutexGuard};
 
 #[derive(Clone, Copy)]
@@ -247,16 +247,18 @@ impl<'a> InstanceContent<'a> {
             .content_store
             .instance_path(&self.instance.path, request.requested_path)
             .await?;
+
         let legacy_path =
             if previous_path.is_some_and(|path| path != relative_path) {
                 previous_path
             } else if existing.is_none()
-                && fs::symlink_metadata(&requested_source).await.is_ok()
+                && io::symlink_metadata(&requested_source).await.is_ok()
             {
                 Some(request.requested_path)
             } else {
                 None
             };
+
         let file_change = self
             .state
             .content_store
@@ -426,13 +428,16 @@ impl<'a> InstanceContent<'a> {
                     .content_store
                     .instance_path(&self.instance.path, &physical_path)
                     .await?;
-                if fs::symlink_metadata(&path).await?.file_type().is_symlink() {
+
+                if io::symlink_metadata(&path).await?.file_type().is_symlink() {
                     bail!(ErrorKind::ContentStoreError(
                         "cannot adopt an external symlink".into()
                     ));
                 }
+
                 let stored_file =
                     self.state.content_store.store_file(&path).await?;
+
                 self.state
                     .content_store
                     .prepare_file_change(
@@ -510,13 +515,12 @@ impl<'a> InstanceContent<'a> {
         prepared: &PendingContentChange,
     ) -> crate::Result<ContentChangeResult> {
         let legacy_sha1 = match &prepared.change {
-            PreparedChange::Install { stored_file, .. } => Some(
-                crate::util::fetch::sha1_file_async(&stored_file.path)
-                    .await?
-                    .1,
-            ),
+            PreparedChange::Install { stored_file, .. } => {
+                Some(stored_file.sha1().await?)
+            }
             _ => None,
         };
+
         let stale_state = super::shared_instance::stale_sync_state(
             &self.instance.id,
             &self.state.pool,
@@ -554,7 +558,6 @@ impl<'a> InstanceContent<'a> {
                         file_name,
                         enabled: *enabled,
                         sha1: legacy_sha1
-                            .as_deref()
                             .expect("install requires a legacy file hash"),
                         size: stored_file.metadata.size as u64,
                         missing: false,
@@ -632,13 +635,14 @@ impl<'a> InstanceContent<'a> {
         origin: Option<&(String, String)>,
     ) -> crate::Result<()> {
         let physical_path = content_file_path(file);
-        let metadata = fs::metadata(
+        let metadata = io::metadata(
             self.state
                 .content_store
                 .instance_path(&self.instance.path, &physical_path)
                 .await?,
         )
         .await?;
+
         cache_file_hash_metadata(
             &self.instance.path,
             &physical_path,

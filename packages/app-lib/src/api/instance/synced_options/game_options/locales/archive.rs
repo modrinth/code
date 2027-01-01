@@ -1,5 +1,5 @@
-use super::super::options_file::sha1_bytes;
 use crate::ErrorKind;
+use crate::util::io;
 use anyhow::{Context, bail};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -88,32 +88,26 @@ pub(super) fn inspect(
     path: &Path,
     expected_hash: &str,
 ) -> crate::Result<ArchiveIndex> {
-    let mut file =
-        std::fs::File::open(path).map_err(crate::util::io::IOError::from)?;
-    let mut hasher = sha1_smol::Sha1::new();
-    let mut buffer = vec![0; 64 * 1024].into_boxed_slice();
-    loop {
-        let count = file
-            .read(&mut buffer)
-            .map_err(crate::util::io::IOError::from)?;
-        if count == 0 {
-            break;
-        }
-        hasher.update(&buffer[..count]);
-    }
-    if hasher.digest().to_string() != expected_hash {
+    let mut file = io::ReadIo.open(path)?;
+
+    if io::sha1(&mut file)?.1 != expected_hash {
         bail!(ErrorKind::InputError(
             "locale source changed before it could be indexed".to_string(),
         ));
     }
-    file.rewind().map_err(crate::util::io::IOError::from)?;
+
+    file.rewind()?;
+
     let mut index = ArchiveIndex {
         version: 2,
         ..Default::default()
     };
+
     let mut budget = MAX_TOTAL_BYTES;
     let mut entries = MAX_ARCHIVE_ENTRIES;
+
     inspect_archive(file, "", 0, &mut budget, &mut entries, &mut index)?;
+
     Ok(index)
 }
 
@@ -129,24 +123,30 @@ fn read_entry<R: Read + Seek>(
             .context(ErrorKind::InputError(format!(
                 "could not read locale archive entry {name}"
             )))?;
+
     let limit = limit.min(*budget);
+
     if entry.size() > limit as u64 {
         bail!(ErrorKind::InputError(
             "locale archive entry exceeds size limit".to_string()
         ));
     }
+
     let mut bytes = Vec::new();
+
     entry
         .by_ref()
         .take(limit as u64 + 1)
-        .read_to_end(&mut bytes)
-        .map_err(crate::util::io::IOError::from)?;
+        .read_to_end(&mut bytes)?;
+
     if bytes.len() > limit {
         bail!(ErrorKind::InputError(
             "locale archive entry exceeds size limit".to_string()
         ));
     }
+
     *budget -= bytes.len();
+
     Ok(bytes)
 }
 
@@ -283,10 +283,11 @@ pub(super) fn checked_bytes(
     bytes: Vec<u8>,
     hash: &str,
 ) -> crate::Result<Vec<u8>> {
-    if sha1_bytes(&bytes) != hash {
+    if io::sha1_bytes(&bytes) != hash {
         bail!(ErrorKind::InputError(
             "Minecraft locale resource checksum mismatch".to_string()
         ));
     }
+
     Ok(bytes)
 }

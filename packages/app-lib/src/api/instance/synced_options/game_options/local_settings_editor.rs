@@ -6,8 +6,7 @@ use super::api_types::*;
 use super::catalog::*;
 use super::launch_overrides::currently_launcher_owned_keys;
 use super::options_file::{
-    GameOptionsDocument, options_path, read_document, sha1_bytes,
-    validate_raw_key_value,
+    GameOptionsDocument, options_path, read_document, validate_raw_key_value,
 };
 use super::read_instance_changes::custom_setting_id;
 use crate::ErrorKind;
@@ -66,11 +65,11 @@ fn categories(settings: &[EditableGameSetting]) -> Vec<GameSettingCategory> {
 }
 
 fn editor_revision(metadata: &InstanceMetadata, input_bytes: &[u8]) -> String {
-    sha1_bytes(
+    io::sha1_bytes(
         format!(
             "{CATALOG_REVISION}:{}:{}",
             metadata.applied_content_set.game_version,
-            sha1_bytes(input_bytes)
+            io::sha1_bytes(input_bytes)
         )
         .as_bytes(),
     )

@@ -4,12 +4,14 @@ use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{
     DirectoryInfo, InstanceLaunchContext, JavaVersion, ModLoader,
 };
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::bail;
 use minecraft_meta_manifest::minecraft::{AssetsIndex, LoggingConfiguration};
 use serde::de::DeserializeOwned;
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::io::{BufReader, ErrorKind as IoErrorKind};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -30,6 +32,7 @@ impl RuntimeStorage {
     pub async fn read(state: &State) -> crate::Result<Self> {
         let mut contexts = Vec::new();
         let mut incomplete = false;
+
         for instance in instance_rows::list_instances(&state.pool).await? {
             match instance_rows::get_instance_launch_context(
                 &instance.id,
@@ -45,16 +48,20 @@ impl RuntimeStorage {
                 }
             }
         }
+
         let java = JavaVersion::get_all(&state.pool)
             .await?
             .into_iter()
             .collect::<HashMap<_, _>>();
+
         let mut dirs = state.directories.clone();
-        dirs.config_dir = tokio::fs::canonicalize(&dirs.config_dir).await?;
-        tokio::task::spawn_blocking(move || {
+
+        io::read_batch(move |_| {
+            dirs.config_dir = fs::canonicalize(&dirs.config_dir)?;
+
             Self::scan(dirs, contexts, java, incomplete)
         })
-        .await?
+        .await
     }
 
     fn scan(
@@ -72,7 +79,7 @@ impl RuntimeStorage {
                         .to_string(),
                 ));
             }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(error) if error.kind() == IoErrorKind::NotFound => {
                 return Ok(Self {
                     root,
                     files: Vec::new(),
@@ -101,17 +108,20 @@ impl RuntimeStorage {
             dirs.log_configs_dir(),
             dirs.legacy_assets_dir(),
         ];
+
         while let Some(path) = pending.pop() {
             let metadata = match fs::symlink_metadata(&path) {
                 Ok(metadata) => metadata,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                Err(error) if error.kind() == IoErrorKind::NotFound => {
                     continue;
                 }
                 Err(error) => return Err(error.into()),
             };
+
             if metadata.is_symlink() && path.parent() == Some(root.as_path()) {
                 continue;
             }
+
             if metadata.is_dir() {
                 for entry in fs::read_dir(&path)? {
                     pending.push(entry?.path());
@@ -318,62 +328,81 @@ impl References {
 }
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> crate::Result<T> {
-    Ok(serde_json::from_reader(std::io::BufReader::new(
-        fs::File::open(path)?,
-    ))?)
+    Ok(serde_json::from_reader(BufReader::new(fs::File::open(
+        path,
+    )?))?)
 }
 
 pub(crate) async fn remove_file(
+    file: RuntimeFile,
+    root: &Path,
+) -> crate::Result<u64> {
+    let root = root.to_owned();
+
+    io::write_batch(move |fs| remove_entry(fs, &file, &root)).await
+}
+
+fn remove_entry(
+    fs: &io::WriteIo,
     file: &RuntimeFile,
     root: &Path,
 ) -> crate::Result<u64> {
     let path = &file.path;
     let mut parent = path.parent();
+
     while let Some(directory) = parent {
         if !directory.starts_with(root)
-            || tokio::fs::symlink_metadata(directory).await?.is_symlink()
+            || fs.symlink_metadata(directory)?.is_symlink()
         {
             bail!(ErrorKind::InputError(
                 "runtime cache path is outside the managed storage directory"
                     .to_string(),
             ));
         }
+
         if directory == root {
             break;
         }
+
         parent = directory.parent();
     }
-    let metadata = match tokio::fs::symlink_metadata(path).await {
-        Ok(metadata) => metadata,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Ok(0);
-        }
-        Err(error) => return Err(error.into()),
+
+    let Some(metadata) = fs.symlink_metadata_if_exists(path)? else {
+        return Ok(0);
     };
+
     if metadata.is_dir() != file.directory {
         bail!(ErrorKind::InputError(
             "runtime cache entry changed during cleanup".to_string()
         ));
     }
+
     if file.directory {
-        tokio::fs::remove_dir_all(path).await?;
+        fs.remove_dir_all(path)?;
+
         return Ok(file.size);
     }
+
     #[cfg(windows)]
     if metadata.is_file() && metadata.permissions().readonly() {
         let mut permissions = metadata.permissions();
         permissions.set_readonly(false);
-        tokio::fs::set_permissions(path, permissions).await?;
+
+        fs::set_permissions(path, permissions)?;
     }
-    tokio::fs::remove_file(path).await?;
+
+    fs.remove_file(path)?;
+
     let mut parent = path.parent();
+
     while let Some(directory) = parent {
-        if directory == root || tokio::fs::remove_dir(directory).await.is_err()
-        {
+        if directory == root || fs.remove_dir(directory).is_err() {
             break;
         }
+
         parent = directory.parent();
     }
+
     Ok(if metadata.is_file() {
         metadata.len()
     } else {

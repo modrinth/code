@@ -1,7 +1,6 @@
 use crate::ErrorKind;
 use crate::state::content_store::InstanceFileStatus;
 use crate::state::content_store::adapters::filesystem;
-use crate::state::content_store::adapters::filesystem::symlink_metadata_if_exists;
 use crate::state::content_store::adapters::filesystem::{
     move_instance_file, remove_instance_file,
 };
@@ -11,6 +10,7 @@ use crate::state::content_store::domain::{journal_move, journal_noop};
 use crate::state::content_store::model::FileChangeJournal;
 use crate::state::content_store::{ContentStore, FileStorageKind};
 use crate::state::instances as content_rows;
+use crate::util::io;
 use anyhow::bail;
 
 impl ContentStore {
@@ -79,11 +79,13 @@ impl ContentStore {
                 }
                 None => true,
             };
+
             let path = self
                 .instance_path(&journal.instance_path, &before.relative_path)
                 .await?;
+
             if unmanaged
-                && symlink_metadata_if_exists(&path)
+                && io::symlink_metadata_if_exists(&path)
                     .await?
                     .is_some_and(|metadata| metadata.is_file())
             {

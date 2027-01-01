@@ -1,15 +1,17 @@
 use super::super::synced_options::{
-    get_global_options, instance_dir, instance_is_running, sha1_bytes,
+    get_global_options, instance_dir, instance_is_running,
 };
 use super::PackLibrary;
 use super::storage::{read_library, write_library};
 use crate::ErrorKind;
 use crate::state::instances::adapters::{filesystem, sqlite::content_rows};
 use crate::state::{InstanceMetadata, State};
+use crate::util::io;
 use anyhow::{Context, bail};
 use parking_lot::Mutex;
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
+use std::io::ErrorKind as IoErrorKind;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -292,27 +294,33 @@ async fn fingerprint(
 ) -> crate::Result<Vec<(String, String)>> {
     let directory = state.directories.instances_dir();
     let instance_path = metadata.instance.path.clone();
-    let mut files = tokio::task::spawn_blocking(move || {
-        filesystem::scan_content_files(&directory, &instance_path)
-    })
-    .await??
-    .into_iter()
-    .map(|file| (file.relative_path, file.hash_cache_key))
-    .collect::<Vec<_>>();
+
+    let mut files = filesystem::scan_content_files(&directory, &instance_path)
+        .await?
+        .into_iter()
+        .map(|file| (file.relative_path, file.hash_cache_key))
+        .collect::<Vec<_>>();
+
     let options = instance_dir(metadata, state).join("options.txt");
-    match tokio::fs::read(options).await {
-        Ok(bytes) => files.push(("options.txt".to_owned(), sha1_bytes(&bytes))),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+
+    match io::read(options).await {
+        Ok(bytes) => {
+            files.push(("options.txt".to_owned(), io::sha1_bytes(&bytes)))
+        }
+        Err(error) if error.kind() == IoErrorKind::NotFound => {}
         Err(error) => return Err(error.into()),
     }
+
     files.push((
         "global-options".to_owned(),
         serde_json::to_string(&get_global_options().await?)?,
     ));
+
     files.push((
         "running".to_owned(),
         instance_is_running(metadata, state).await?.to_string(),
     ));
+
     files.push((
         "pending".to_owned(),
         super::super::synced_options::pending::contains(
@@ -323,6 +331,7 @@ async fn fingerprint(
         .await?
         .to_string(),
     ));
+
     for id in content_rows::get_locked_instance_file_ids(
         &metadata.instance.id,
         &state.pool,
@@ -331,17 +340,21 @@ async fn fingerprint(
     {
         files.push(("locked-file".to_owned(), id));
     }
+
     let entries = content_rows::get_content_entries(
         &metadata.applied_content_set.id,
         &state.pool,
     )
     .await?;
+
     for entry in entries {
         files.push((
             format!("source:{}", entry.id),
             format!("{:?}:{}", entry.file_id, entry.source_kind.as_str()),
         ));
     }
+
     files.sort();
+
     Ok(files)
 }

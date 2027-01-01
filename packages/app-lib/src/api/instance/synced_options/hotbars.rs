@@ -2,7 +2,7 @@ use super::HOTBAR_FILE;
 use super::files::{
     CheckpointStatus, begin_checkpoint, checkpoint, ensure_link,
     finish_checkpoint, instance_dir, nbt_from_bytes, nbt_to_bytes,
-    read_nbt_file, safe_instance_id, sha1_bytes, sha1_file,
+    read_nbt_file, safe_instance_id,
 };
 use super::orchestration::{
     backup_bytes, create_synced_directories, option_effective,
@@ -132,14 +132,17 @@ pub(super) async fn reconcile_hotbar(
         state,
     )
     .await?;
+
     if current_checkpoint
         .as_ref()
         .is_some_and(|value| value.status == CheckpointStatus::Pending)
     {
         return write_hotbar_projection(metadata, state).await;
     }
-    let actual = sha1_file(&local).await?;
+
+    let (_, actual) = io::sha1_file(&local).await?;
     let mut sync_state = read_hotbar_state(state).await?;
+
     if current_checkpoint
         .as_ref()
         .map(|value| value.expected_sha1.as_str())
@@ -433,10 +436,12 @@ async fn write_hotbar_projection(
 ) -> crate::Result<()> {
     let sync_state = read_hotbar_state(state).await?;
     let family = hotbar_family(metadata, state).await?;
+
     let root = hotbar_family_root(&sync_state.nbt, family);
     let bytes = nbt_to_bytes(&root)?;
-    let expected = sha1_bytes(&bytes);
+    let expected = io::sha1_bytes(&bytes);
     let generated = generated_hotbar_path(state, family, &metadata.instance.id);
+
     begin_checkpoint(
         &metadata.instance.id,
         SyncedOption::CreativeHotbars,
@@ -447,12 +452,16 @@ async fn write_hotbar_projection(
         state,
     )
     .await?;
+
     if let Some(parent) = generated.parent() {
         io::create_dir_all(parent).await?;
     }
+
     io::write(&generated, &bytes).await?;
+
     let local = instance_dir(metadata, state).join(HOTBAR_FILE);
     let mode = ensure_link(&generated, &local).await?;
+
     finish_checkpoint(
         &metadata.instance.id,
         SyncedOption::CreativeHotbars,
@@ -461,6 +470,7 @@ async fn write_hotbar_projection(
         state,
     )
     .await?;
+
     remove_other_hotbar_checkpoint(&metadata.instance.id, family, state).await
 }
 

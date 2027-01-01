@@ -1,5 +1,4 @@
 use crate::ErrorKind;
-use crate::state::content_store::adapters::filesystem::symlink_metadata_if_exists;
 use crate::state::content_store::adapters::filesystem::{
     move_instance_file, remove_instance_file,
 };
@@ -14,6 +13,7 @@ use crate::state::content_store::{
 };
 use crate::state::instances as content_rows;
 use crate::state::{Instance, InstanceFile};
+use crate::util::io;
 use anyhow::bail;
 use sqlx::{Sqlite, Transaction};
 
@@ -70,26 +70,32 @@ impl ContentStore {
         let target_relative = file_path_on_disk(canonical_path, enabled);
         let source =
             self.instance_path(&instance.path, &source_relative).await?;
+
         let target =
             self.instance_path(&instance.path, &target_relative).await?;
+
         if stored_file.is_some()
             && source != target
-            && symlink_metadata_if_exists(&target).await?.is_some()
+            && io::symlink_metadata_if_exists(&target).await?.is_some()
         {
             bail!(ErrorKind::ContentStoreError(format!(
                 "both {source_relative} and {target_relative} exist; resolve the duplicate before continuing"
             )));
         }
+
         let binding = match &existing {
             Some(file) => catalog::file_storage(&self.pool, &file.id).await?,
             None => None,
         };
-        let metadata = symlink_metadata_if_exists(&source).await?;
+
+        let metadata = io::symlink_metadata_if_exists(&source).await?;
+
         if previous_content.is_some() && metadata.is_none() {
             bail!(ErrorKind::ContentStoreError(
                 "legacy content disappeared before it could be adopted".into(),
             ));
         }
+
         let mut previous_lease = None;
         let before = if let Some(metadata) = &metadata {
             if metadata.file_type().is_symlink() {
@@ -294,18 +300,22 @@ impl PendingFileChange {
                     &after.relative_path,
                 )
                 .await?;
+
             if !store.instance_file_matches(&source, &before.sha512).await? {
                 bail!(ErrorKind::ContentStoreError(
                     "content changed before the toggle could be applied".into(),
                 ));
             }
-            if symlink_metadata_if_exists(&target).await?.is_some() {
+
+            if io::symlink_metadata_if_exists(&target).await?.is_some() {
                 bail!(ErrorKind::ContentStoreError(
                     "the content toggle destination already exists".into(),
                 ));
             }
+
             *mutation_started = true;
             move_instance_file(&source, &target).await?;
+
             return Ok(());
         }
         if let Some(before) = &self.journal.before {

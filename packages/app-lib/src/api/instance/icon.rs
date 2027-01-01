@@ -3,7 +3,6 @@ use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
 use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{EditInstance, IconConfig, State};
-use crate::util::fetch::{sha1_async, write_atomic};
 use crate::util::io;
 use anyhow::{Context, bail};
 use bytes::Bytes;
@@ -66,38 +65,49 @@ pub async fn cache_remote_icon(source: &str) -> crate::Result<PathBuf> {
             "remote icons must use https".to_string(),
         ));
     }
+
     let state = State::get().await?;
+
     let icons = state.directories.caches_dir().join("icons");
-    let source_hash =
-        sha1_async(Bytes::copy_from_slice(source.as_bytes())).await?;
+    let source_hash = io::sha1_bytes(source.as_bytes());
     let mapping = icons.join(format!("remote-{source_hash}.txt"));
-    if let Ok(metadata) = tokio::fs::metadata(&mapping).await
-        && let Ok(filename) = tokio::fs::read_to_string(&mapping).await
-        && is_cached_icon_filename(&filename)
-    {
-        let path = icons.join(filename);
-        if tokio::fs::try_exists(&path).await? {
-            let fresh = metadata
-                .modified()
-                .ok()
-                .and_then(|modified| modified.elapsed().ok())
-                .is_some_and(|age| age < REMOTE_ICON_MAX_AGE);
-            if !fresh {
-                let source = source.to_string();
-                tokio::spawn(async move {
-                    if let Err(error) =
-                        refresh_remote_icon(&source, &mapping).await
-                    {
-                        tracing::warn!(
-                            source,
-                            %error,
-                            "Could not refresh cached icon"
-                        );
-                    }
-                });
+    let file = mapping.clone();
+
+    let cached = io::read_batch(move |fs| -> crate::Result<_> {
+        if let Ok(metadata) = fs.metadata(&file)
+            && let Ok(filename) = fs.read_to_string(&file)
+            && is_cached_icon_filename(&filename)
+        {
+            let path = icons.join(filename);
+
+            if fs.exists(&path)? {
+                let fresh = metadata
+                    .modified()
+                    .ok()
+                    .and_then(|modified| modified.elapsed().ok())
+                    .is_some_and(|age| age < REMOTE_ICON_MAX_AGE);
+
+                return Ok(Some((io::canonicalize(path)?, fresh)));
             }
-            return Ok(io::canonicalize(path)?);
         }
+
+        Ok(None)
+    })
+    .await?;
+
+    if let Some((path, fresh)) = cached {
+        if !fresh {
+            let source = source.to_string();
+
+            tokio::spawn(async move {
+                if let Err(error) = refresh_remote_icon(&source, &mapping).await
+                {
+                    tracing::warn!(source, %error, "Could not refresh cached icon");
+                }
+            });
+        }
+
+        return Ok(path);
     }
 
     refresh_remote_icon(source, &mapping).await
@@ -111,13 +121,16 @@ async fn refresh_remote_icon(
     let _permit = REMOTE_ICON_DOWNLOADS.acquire().await?;
     let bytes = download_remote_icon(source).await?;
     let path = cache_icon(bytes, &state).await?;
+
     let filename = path
         .file_name()
         .ok_or(ErrorKind::InputError(
             "cached icon has no filename".to_string(),
         ))?
         .to_string_lossy();
-    write_atomic(mapping, filename.as_bytes(), &state.io_semaphore).await?;
+
+    io::write_atomic(mapping, filename.into_owned()).await?;
+
     Ok(path)
 }
 
@@ -148,7 +161,7 @@ async fn download_remote_icon(source: &str) -> crate::Result<Bytes> {
     Ok(Bytes::from(bytes))
 }
 
-fn is_cached_icon_filename(filename: &str) -> bool {
+pub(super) fn is_cached_icon_filename(filename: &str) -> bool {
     filename.strip_suffix(".png").is_some_and(|hash| {
         hash.len() == 40 && hash.bytes().all(|byte| byte.is_ascii_hexdigit())
     })
@@ -411,20 +424,21 @@ async fn write_cached_icon(
         return Err(icon_too_large_error());
     }
 
-    let hash = sha1_async(bytes.clone()).await?;
-    let path = state
-        .directories
-        .caches_dir()
-        .join("icons")
-        .join(format!("{hash}.png"));
-    let already_cached = tokio::fs::metadata(&path)
-        .await
-        .is_ok_and(|metadata| metadata.len() == bytes.len() as u64);
-    if !already_cached {
-        write_atomic(&path, &bytes, &state.io_semaphore).await?;
-    }
+    let icons = state.directories.caches_dir().join("icons");
 
-    Ok(io::canonicalize(path)?)
+    io::write_batch(move |fs| {
+        let path = icons.join(format!("{}.png", io::sha1_bytes(&bytes)));
+
+        if !fs
+            .metadata(&path)
+            .is_ok_and(|metadata| metadata.len() == bytes.len() as u64)
+        {
+            fs.write_atomic(&path, &bytes)?;
+        }
+
+        Ok(io::canonicalize(path)?)
+    })
+    .await
 }
 
 fn normalize_raster<R>(reader: R) -> crate::Result<Bytes>

@@ -3,12 +3,11 @@ use crate::state::InstanceLaunchOverrides;
 use crate::state::db_backup::{
     copy_db_files, create_sqlite_snapshot, remove_partial_backup,
 };
-use crate::util::io::IOError;
+use crate::util::io::{self, IOError};
 use crate::util::redactions::{Redactor, scrub_database_snapshot};
 use crate::{ErrorKind, State};
 use flate2::read::GzDecoder;
 use serde::Serialize;
-use std::fs::File;
 use std::io::{BufRead, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -85,7 +84,7 @@ pub async fn export_debug_info(
     };
     let directories = state.directories.clone();
     let redactor = Redactor::load(&state.pool).await?;
-    let database_files = tempfile::tempdir()?;
+    let database_files = io::temporary_dir().await?;
     let database_snapshot = database_files.path().join("app.db");
     let mut connection = tokio::select! {
         _ = cancel.cancelled() => return Ok(false),
@@ -161,16 +160,10 @@ pub async fn export_debug_info(
                 )?;
             }
             let instances_dir = directories.instances_dir();
-            let entries = match std::fs::read_dir(&instances_dir) {
-                Ok(entries) => entries,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                    return Ok(());
-                }
-                Err(error) => {
-                    return Err(
-                        IOError::with_path(error, &instances_dir).into()
-                    );
-                }
+            let Some(entries) =
+                io::optional(io::ReadIo.read_dir(&instances_dir))?
+            else {
+                return Ok(());
             };
             for entry in entries {
                 if cancel.is_cancelled() {
@@ -295,10 +288,8 @@ pub async fn export_instance_debug_info(
                 )?;
                 files.extend(configs.into_iter().filter(is_config_file));
             }
-            if let Some(path) = launcher_logs_dir
-                .as_deref()
-                .and_then(latest_file)
-                .transpose()?
+            if let Some(directory) = launcher_logs_dir
+                && let Some(path) = latest_file(&directory)?
             {
                 let name = path
                     .file_name()
@@ -404,27 +395,22 @@ fn is_config_file(file: &ExportFile) -> bool {
             })
 }
 
-fn latest_file(directory: &Path) -> Option<crate::Result<PathBuf>> {
-    let entries = match std::fs::read_dir(directory) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return None;
-        }
-        Err(error) => {
-            return Some(Err(IOError::with_path(error, directory).into()));
-        }
+fn latest_file(directory: &Path) -> crate::Result<Option<PathBuf>> {
+    let Some(entries) = io::optional(io::ReadIo.read_dir(directory))? else {
+        return Ok(None);
     };
-    entries
+    Ok(entries
         .filter_map(Result::ok)
         .filter_map(|entry| {
-            let metadata = entry
-                .metadata()
-                .ok()
-                .filter(|metadata| metadata.is_file())?;
-            Some((metadata.modified().ok()?, entry.path()))
+            let path = entry.path();
+            let metadata = io::ReadIo.symlink_metadata(&path).ok()?;
+            if !metadata.is_file() {
+                return None;
+            }
+            Some((metadata.modified().ok()?, path))
         })
         .max_by_key(|(modified, _)| *modified)
-        .map(|(_, path)| Ok(path))
+        .map(|(_, path)| path))
 }
 
 fn collect_instance_logs(
@@ -444,14 +430,8 @@ fn collect_instance_logs(
             cancel,
         )?;
     }
-    let entries = match std::fs::read_dir(instance_dir) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Ok(());
-        }
-        Err(error) => {
-            return Err(IOError::with_path(error, instance_dir).into());
-        }
+    let Some(entries) = io::optional(io::ReadIo.read_dir(instance_dir))? else {
+        return Ok(());
     };
     for file in entries {
         if cancel.is_cancelled() {
@@ -489,17 +469,13 @@ async fn write_archive(
     + Send
     + 'static,
 ) -> crate::Result<bool> {
-    let mut buffer = vec![0; 64 * 1024];
-
-    tokio::task::spawn_blocking(move || -> crate::Result<bool> {
+    io::write_batch(move |fs| {
+        let mut buffer = vec![0; io::BUFFER_SIZE];
         let _source_files = source_files;
-        let parent = export_path.parent().ok_or(ErrorKind::InputError(
-            "export path has no parent directory".to_string(),
-        ))?;
-        let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
+        let mut temporary = fs.temporary_for(&export_path)?;
         let excluded_paths = [
-            std::fs::canonicalize(temporary.path())?,
-            std::fs::canonicalize(&export_path)
+            io::canonicalize(temporary.path())?,
+            io::canonicalize(&export_path)
                 .unwrap_or_else(|_| export_path.clone()),
         ];
         let mut files = Vec::new();
@@ -522,16 +498,10 @@ async fn write_archive(
             if cancel.is_cancelled() {
                 return Ok(false);
             }
-            let input = match File::open(&file.path) {
-                Ok(input) => input,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                    progress.total_bytes =
-                        progress.total_bytes.map(|total| total - file.length);
-                    continue;
-                }
-                Err(error) => {
-                    return Err(IOError::with_path(error, &file.path).into());
-                }
+            let Some(input) = io::optional(fs.open(&file.path))? else {
+                progress.total_bytes =
+                    progress.total_bytes.map(|total| total - file.length);
+                continue;
             };
             let mut input = input.take(file.length);
             if file.redaction != Redaction::None {
@@ -553,21 +523,16 @@ async fn write_archive(
                         );
                         continue;
                     };
-                    archive
-                        .start_file(&file.name, file_options())
-                        .map_err(std::io::Error::from)?;
+                    archive.start_file(&file.name, file_options())?;
                     archive.write_all(&contents)?;
                     continue;
                 }
-                archive
-                    .start_file(
-                        &file.name,
-                        file_options().large_file(
-                            file.gzip
-                                || file.length >= zip::ZIP64_BYTES_THR / 2,
-                        ),
-                    )
-                    .map_err(std::io::Error::from)?;
+                archive.start_file(
+                    &file.name,
+                    file_options().large_file(
+                        file.gzip || file.length >= zip::ZIP64_BYTES_THR / 2,
+                    ),
+                )?;
                 let mut line = Vec::new();
                 loop {
                     if cancel.is_cancelled() {
@@ -599,19 +564,17 @@ async fn write_archive(
                 }
                 continue;
             }
-            archive
-                .start_file(
-                    &file.name,
-                    file_options()
-                        .large_file(file.length >= zip::ZIP64_BYTES_THR),
-                )
-                .map_err(std::io::Error::from)?;
+            archive.start_file(
+                &file.name,
+                file_options().large_file(file.length >= zip::ZIP64_BYTES_THR),
+            )?;
             let mut copied = 0;
             loop {
                 if cancel.is_cancelled() {
                     return Ok(false);
                 }
-                let count = std::io::Read::read(&mut input, &mut buffer)
+                let count = input
+                    .read(&mut buffer)
                     .map_err(|error| IOError::with_path(error, &file.path))?;
                 if count == 0 {
                     break;
@@ -634,22 +597,18 @@ async fn write_archive(
         progress.stage = DebugInfoExportStage::Finishing;
         on_progress(progress);
         for entry in entries {
-            archive
-                .start_file(entry.name, file_options())
-                .map_err(std::io::Error::from)?;
+            archive.start_file(entry.name, file_options())?;
             archive.write_all(&entry.contents)?;
         }
-        archive.finish().map_err(std::io::Error::from)?.flush()?;
+        archive.finish()?.flush()?;
         temporary.as_file().sync_all()?;
         if cancel.is_cancelled() {
             return Ok(false);
         }
-        temporary
-            .persist(&export_path)
-            .map_err(|error| IOError::with_path(error.error, &export_path))?;
+        fs.persist(temporary.into_temp_path(), &export_path, false)?;
         Ok(true)
     })
-    .await?
+    .await
 }
 
 fn file_options() -> SimpleFileOptions {
@@ -669,17 +628,11 @@ fn collect_files(
     if cancel.is_cancelled() {
         return Ok(());
     }
-    let metadata = match std::fs::symlink_metadata(path) {
-        Ok(metadata) => metadata,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Ok(());
-        }
-        Err(error) => return Err(IOError::with_path(error, path).into()),
+    let Some(metadata) = io::ReadIo.symlink_metadata_if_exists(path)? else {
+        return Ok(());
     };
     if metadata.is_dir() {
-        let entries = std::fs::read_dir(path)
-            .map_err(|error| IOError::with_path(error, path))?;
-        for entry in entries {
+        for entry in io::ReadIo.read_dir(path)? {
             if cancel.is_cancelled() {
                 return Ok(());
             }
@@ -697,7 +650,7 @@ fn collect_files(
             )?;
         }
     } else if metadata.is_file()
-        && !std::fs::canonicalize(path)
+        && !io::canonicalize(path)
             .is_ok_and(|path| excluded_paths.contains(&path))
     {
         let gzip_name = archive_name

@@ -1,9 +1,10 @@
 use super::super::synced_options::{
     CheckpointStatus, checkpoint, detach_link, ensure_link, finish_checkpoint,
     instance_dir, instance_is_running, instance_option_enabled,
-    instance_option_supported, sha1_bytes, sha1_file, sync_files_are_protected,
+    instance_option_supported, sync_files_are_protected,
 };
 use crate::state::{InstanceMetadata, SyncedOption};
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::bail;
 use quartz_nbt::NbtCompound;
@@ -198,14 +199,17 @@ pub(in crate::api::instance) async fn reconcile_servers(
         state,
     )
     .await?;
+
     if checkpoint
         .as_ref()
         .is_some_and(|value| value.status == CheckpointStatus::Pending)
     {
         return compose_instance(metadata, state).await;
     }
-    let actual = sha1_file(&local_path).await?;
+
+    let (_, actual) = io::sha1_file(&local_path).await?;
     let revision = server_revision(state).await?;
+
     if checkpoint
         .as_ref()
         .map(|value| value.expected_sha1.as_str())
@@ -893,14 +897,17 @@ pub(super) async fn compose_instance(
     state: &State,
 ) -> crate::Result<()> {
     let records = compose_records(metadata, state).await?;
+
     let bytes = servers_to_bytes(
         &records
             .iter()
             .map(|record| record.data.clone())
             .collect::<Vec<_>>(),
     )?;
-    let expected = sha1_bytes(&bytes);
+
+    let expected = io::sha1_bytes(&bytes);
     let revision = server_revision(state).await?;
+
     begin_server_checkpoint(
         &metadata.instance.id,
         &records,
@@ -909,13 +916,18 @@ pub(super) async fn compose_instance(
         state,
     )
     .await?;
+
     let generated = generated_path(state, &metadata.instance.id);
+
     if let Some(parent) = generated.parent() {
-        crate::util::io::create_dir_all(parent).await?;
+        io::create_dir_all(parent).await?;
     }
-    crate::util::io::write(&generated, &bytes).await?;
+
+    io::write(&generated, &bytes).await?;
+
     let target = instance_dir(metadata, state).join(SERVERS_FILE);
     let mode = ensure_link(&generated, &target).await?;
+
     finish_checkpoint(
         &metadata.instance.id,
         SyncedOption::MultiplayerServers,

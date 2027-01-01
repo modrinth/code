@@ -3,6 +3,7 @@ use crate::state::content_store::adapters::sqlite as catalog;
 use crate::state::content_store::{
     ContentStore, FileStorageKind, StoreUsage, StoredFileStatus,
 };
+use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::{Context, bail};
 use std::collections::{HashMap, HashSet};
@@ -227,12 +228,14 @@ impl ContentStore {
             ) {
                 return Ok(reclaimed);
             }
+
             if let Some(backup) = job.state.paths.staging_dir
-                && filesystem::path_exists(&backup).await?
+                && io::exists(&backup).await?
             {
                 return Ok(reclaimed);
             }
         }
+
         let mut unused_runtime = runtime
             .files
             .into_iter()
@@ -249,12 +252,15 @@ impl ContentStore {
             {
                 continue;
             }
+
             let removed =
-                crate::state::runtime_cache::remove_file(&file, &runtime.root)
+                crate::state::runtime_cache::remove_file(file, &runtime.root)
                     .await?;
+
             unused = unused.saturating_sub(removed);
             reclaimed += removed;
         }
+
         Ok(reclaimed)
     }
 }
