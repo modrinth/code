@@ -1,3 +1,4 @@
+use crate::install::control::CURRENT_INSTALL;
 use crate::launcher::get_loader_version_from_profile;
 use crate::state::instances::{
     ContentSet, ContentSetStatus, ContentSourceKind, Instance,
@@ -12,7 +13,6 @@ use crate::util::fetch;
 use crate::util::io;
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
-use sqlx::SqlitePool;
 use tracing::{info, trace};
 use uuid::Uuid;
 
@@ -37,7 +37,6 @@ pub(crate) async fn create_instance(
     let (path, full_path) =
         resolve_instance_path(&input.name, input.path.as_deref(), state)
             .await?;
-    io::create_dir_all(&full_path).await?;
 
     let result = async {
         info!(
@@ -63,11 +62,16 @@ pub(crate) async fn create_instance(
         let now = Utc::now();
         let instance_id = format!("local:{}", Uuid::new_v4());
         let content_set_id = format!("content-set:{}", Uuid::new_v4());
+        let install = CURRENT_INSTALL.try_with(Clone::clone).ok();
         let instance = Instance {
             id: instance_id.clone(),
             path: path.clone(),
             applied_content_set_id: Some(content_set_id.clone()),
-            install_stage: InstanceInstallStage::NotInstalled,
+            install_stage: if install.is_some() {
+                InstanceInstallStage::MinecraftInstalling
+            } else {
+                InstanceInstallStage::NotInstalled
+            },
             launcher_feature_version: LauncherFeatureVersion::MOST_RECENT,
             update_channel: ReleaseChannel::Release,
             name: input.name,
@@ -119,6 +123,14 @@ pub(crate) async fn create_instance(
             &mut tx,
         )
         .await?;
+        if let Some(control) = &install {
+            crate::install::store::attach_created_instance(
+                control,
+                &instance_id,
+                &mut tx,
+            )
+            .await?;
+        }
         tx.commit().await?;
 
         crate::state::instances::watcher::watch_instance_folder(
@@ -128,11 +140,12 @@ pub(crate) async fn create_instance(
             &state.directories,
         )
         .await;
-        if let Err(error) =
-            crate::api::instance::reconcile_instance_synced_options(
-                &instance.id,
-            )
-            .await
+        if install.is_none()
+            && let Err(error) =
+                crate::api::instance::reconcile_instance_synced_options(
+                    &instance.id,
+                )
+                .await
         {
             tracing::warn!(
                 "Failed to reconcile synced options for newly created instance {}: {error}",
@@ -160,38 +173,26 @@ async fn resolve_instance_path(
         .map(ToOwned::to_owned)
         .unwrap_or_else(|| sanitize_instance_name(name));
     crate::state::content_store::validate_relative(&base_path)?;
+    let root = state.directories.instances_dir();
+    io::create_dir_all(&root).await?;
     let mut path = base_path.clone();
-    let mut full_path = state.directories.instances_dir().join(&path);
-
-    if path_available(&path, &full_path, &state.pool).await? {
-        return Ok((path, full_path));
-    }
-
-    let mut which = 1;
+    let mut suffix = 1;
     loop {
-        path = format!("{base_path} ({which})");
-        full_path = state.directories.instances_dir().join(&path);
-
-        if path_available(&path, &full_path, &state.pool).await? {
-            return Ok((path, full_path));
+        if instance_rows::get_instance_by_path(&path, &state.pool)
+            .await?
+            .is_none()
+        {
+            let full_path = root.join(&path);
+            match io::create_dir(&full_path).await {
+                Ok(()) => return Ok((path, full_path)),
+                Err(error)
+                    if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(error) => return Err(error.into()),
+            }
         }
-
-        which += 1;
+        path = format!("{base_path} ({suffix})");
+        suffix += 1;
     }
-}
-
-async fn path_available(
-    path: &str,
-    full_path: &std::path::Path,
-    pool: &SqlitePool,
-) -> crate::Result<bool> {
-    if full_path.exists() {
-        return Ok(false);
-    }
-
-    Ok(instance_rows::get_instance_by_path(path, pool)
-        .await?
-        .is_none())
 }
 
 pub(crate) async fn resolve_icon_path(

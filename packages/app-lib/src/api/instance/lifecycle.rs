@@ -143,17 +143,20 @@ pub async fn remove(instance_id: &str) -> crate::Result<()> {
     let instance =
         instance_rows::get_instance_display_info(instance_id, &state.pool)
             .await?;
-    let _install_guards =
-        crate::install::runner::cancel_jobs_for_instance_deletion(
-            instance_id,
-            &state,
-        )
-        .await?;
+    let _admission = state.instance_locks.lock_install(instance_id).await;
+    let jobs = crate::install::runner::cancel_jobs_for_instance_deletion(
+        instance_id,
+        &state,
+    )
+    .await?;
     if instance_rows::get_instance_by_id(instance_id, &state.pool)
         .await?
         .is_some()
     {
         crate::state::remove_instance(instance_id, &state).await?;
+    }
+    for job in jobs {
+        crate::install::store::dismiss(job, &state.pool).await?;
     }
     crate::state::hidden_instances::forget_instance(instance_id, &state.pool)
         .await?;

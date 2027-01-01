@@ -200,6 +200,31 @@ pub(crate) async fn remove_discarded(path: PathBuf) -> Result<(), IOError> {
         .map_err(StdIoError::other)?
 }
 
+/// Moves directories into staging so a cancelled recursive delete cannot
+/// remove a replacement at the original path.
+pub(crate) async fn remove_path(
+    path: &Path,
+    staging_dir: &Path,
+) -> Result<(), IOError> {
+    let discarded = staging_dir.join(uuid::Uuid::new_v4().to_string());
+    let moved = commit(|fs| {
+        let Some(metadata) = fs.symlink_metadata_if_exists(path)? else {
+            return Ok::<_, IOError>(false);
+        };
+        if !metadata.is_dir() {
+            fs.remove_file(path)?;
+            return Ok(false);
+        }
+        fs.rename_noreplace(path, &discarded)?;
+        Ok(true)
+    })
+    .await?;
+    if moved {
+        remove_discarded(discarded).await?;
+    }
+    Ok(())
+}
+
 /// Detects the text encoding and replaces invalid sequences with U+FFFD.
 pub async fn read_any_encoding_to_string(
     path: impl AsRef<Path>,

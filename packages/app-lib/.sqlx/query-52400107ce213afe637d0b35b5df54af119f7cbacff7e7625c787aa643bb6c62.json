@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE install_jobs\n         SET instance_id = $1,\n             state = json_set(state, '$.target.instance_id', $1, '$.cleanup.instance_id', $1)\n         WHERE id = $2 AND status = 'queued' AND instance_id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "52400107ce213afe637d0b35b5df54af119f7cbacff7e7625c787aa643bb6c62"
+}

@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        SELECT EXISTS (\n            SELECT 1 FROM install_jobs\n            WHERE instance_id = ? AND id IS NOT ?\n                AND status IN ('failed', 'interrupted')\n                AND json_extract(state, '$.rollback_error') IS NOT NULL\n        ) AS \"pending!: bool\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "name": "pending!: bool",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "67e7fdab589188ccb8aec15e2fdf4bb5fe32292fe2a3e76d265f74e84cf5f08f"
+}

@@ -1,14 +1,14 @@
-use super::events::emit_install_job;
+use super::control;
 use super::model::{
     InstallCleanup, InstallErrorView, InstallInterruptReason,
     InstallJobDisplay, InstallJobEventKind, InstallJobState, InstallJobStatus,
-    InstallPhaseDetails, InstallPhaseId, InstallRequest, InstallTarget,
+    InstallPhaseDetails, InstallPhaseId, InstallRequest,
 };
 use super::store;
 use crate::ErrorKind;
 use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
-use crate::state::content_store::{ContentStore, normalize, relative_link};
+use crate::state::content_store::{normalize, relative_link};
 use crate::state::instances::adapters::sqlite::{content_rows, instance_rows};
 use crate::state::{
     ContentEntry, ContentSetRemoteRef, ContentSetRemoteRefType,
@@ -58,12 +58,47 @@ pub(super) async fn prepare_instance_update_backup(
     scoped_paths: Option<Vec<String>>,
     state: &State,
 ) -> crate::Result<PathBuf> {
-    let _lease = state.content_store.lease().await;
-    let _content_lock = state
-        .instance_locks
-        .lock_content(&metadata.instance.id)
+    let staging_dir = instance_update_backup_dir(job_id, &state.directories);
+    let scoped_paths = scoped_paths.map(outermost_paths);
+
+    loop {
+        let result = try_prepare_backup(
+            job_id,
+            metadata,
+            scoped_paths.as_deref(),
+            &staging_dir,
+            state,
+        )
         .await;
-    let _store_lock = state.content_store.files_lock.lock().await;
+        match result {
+            Ok(true) => return Ok(staging_dir),
+            Ok(false) => remove_backup(job_id, state).await?,
+            Err(error) => {
+                let _ = remove_backup(job_id, state).await;
+                return Err(error);
+            }
+        }
+    }
+}
+
+/// A pause discards the partial snapshot and releases the locks before waiting.
+async fn try_prepare_backup(
+    job_id: Uuid,
+    metadata: &InstanceMetadata,
+    scoped_paths: Option<&[String]>,
+    staging_dir: &Path,
+    state: &State,
+) -> crate::Result<bool> {
+    let (_content, _files, _lease) = control::acquire(|| async {
+        let content = state
+            .instance_locks
+            .lock_content(&metadata.instance.id)
+            .await;
+        let files = state.content_store.files_lock.lock().await;
+        let lease = state.content_store.lease().await;
+        (content, files, lease)
+    })
+    .await?;
     if crate::state::instance_has_running_process(&metadata.instance.id, state)
         .await?
     {
@@ -72,21 +107,13 @@ pub(super) async fn prepare_instance_update_backup(
         ));
     }
 
-    let owner = job_id.to_string();
-    let staging_dir = instance_update_backup_dir(job_id, &state.directories);
+    crate::state::instances::commands::reconcile_instance_renames(
+        &metadata.instance,
+        state,
+    )
+    .await?;
 
-    if io::exists(&staging_dir).await? {
-        io::remove_dir_all(&staging_dir).await?;
-    }
-
-    io::create_dir_all(&staging_dir).await?;
-
-    let result = async {
-        crate::state::instances::commands::reconcile_instance_renames(
-            &metadata.instance,
-            state,
-        )
-        .await?;
+    let retained = control::until_paused(async {
         let mut files = content_rows::get_instance_files(
             &metadata.instance.id,
             &state.pool,
@@ -146,15 +173,15 @@ pub(super) async fn prepare_instance_update_backup(
             .iter()
             .map(|binding| binding.blob_sha512.clone())
             .collect::<Vec<_>>();
-        let scoped_paths = scoped_paths.map(outermost_paths);
         let instance_path = state
             .directories
             .instances_dir()
             .join(&metadata.instance.path);
         let backup_path =
             staging_dir.join(SHARED_INSTANCE_ROLLBACK_INSTANCE_DIR);
-        match &scoped_paths {
+        match scoped_paths {
             Some(paths) => {
+                io::create_dir_all(&backup_path).await?;
                 for path in paths {
                     let prefix = format!("{path}/");
                     let skipped = skipped
@@ -181,7 +208,7 @@ pub(super) async fn prepare_instance_update_backup(
             bindings,
             missing_file_ids,
             copied_file_ids,
-            scoped_paths,
+            scoped_paths: scoped_paths.map(ToOwned::to_owned),
         };
 
         io::write(
@@ -190,23 +217,18 @@ pub(super) async fn prepare_instance_update_backup(
         )
         .await?;
 
-        state
-            .content_store
-            .retain("rollback", &owner, &retained)
-            .await?;
+        Ok::<_, crate::Error>(retained)
+    })
+    .await?;
 
-        Ok::<(), crate::Error>(())
-    }
-    .await;
-
-    if result.is_err() {
-        let _ = io::remove_dir_all(&staging_dir).await;
-        let _ = state.content_store.release("rollback", &owner).await;
-    }
-
-    result?;
-
-    Ok(staging_dir)
+    let Some(retained) = retained.transpose()? else {
+        return Ok(false);
+    };
+    state
+        .content_store
+        .retain("rollback", &job_id.to_string(), &retained)
+        .await?;
+    Ok(true)
 }
 
 fn instance_update_backup_dir(
@@ -253,42 +275,32 @@ async fn recover_unrecorded_instance_update_backup(
     if snapshot.is_some() {
         job.state.paths.staging_dir = Some(staging_dir);
     } else {
-        io::remove_dir_all(&staging_dir).await?;
-
-        state
-            .content_store
-            .release("rollback", &job.id.to_string())
-            .await?;
+        remove_backup(job.id, state).await?;
     }
 
     Ok(())
 }
 
+pub(super) async fn remove_backup(
+    job_id: Uuid,
+    state: &State,
+) -> crate::Result<()> {
+    let path = instance_update_backup_dir(job_id, &state.directories);
+    io::optional(io::remove_dir_all(&path).await)?;
+    state
+        .content_store
+        .release("rollback", &job_id.to_string())
+        .await
+}
+
 pub(super) async fn clear_staging_dir(
-    job_state: &InstallJobState,
-    content_store: &ContentStore,
+    job: &store::InstallJobRecord,
+    state: &State,
 ) {
-    let Some(staging_dir) = &job_state.paths.staging_dir else {
-        return;
-    };
-
-    if let Err(error) = io::remove_dir_all(staging_dir).await
-        && error.kind() != IoErrorKind::NotFound
+    if job.state.paths.staging_dir.is_some()
+        && let Err(error) = remove_backup(job.id, state).await
     {
-        tracing::warn!(
-            path = %staging_dir.display(),
-            "Failed to remove install rollback backup: {error}"
-        );
-
-        return;
-    }
-
-    if let Some(owner) = staging_dir.file_name().and_then(|name| name.to_str())
-        && let Err(error) = content_store.release("rollback", owner).await
-    {
-        tracing::warn!(
-            "Could not release rollback content references: {error}"
-        );
+        tracing::warn!(job_id = %job.id, %error, "Failed to clean up install backup");
     }
 }
 
@@ -307,6 +319,14 @@ async fn restore_instance_update(
         ));
     }
 
+    let path = instance_rows::get_instance_path_by_id(instance_id, &state.pool)
+        .await?;
+    if path.as_ref() != Some(&rollback.instance.instance.path) {
+        bail!(ErrorKind::InputError(
+            "the original instance no longer owns the backup destination"
+                .to_string(),
+        ));
+    }
     state.content_store.recover(Some(instance_id)).await?;
 
     let snapshot = serde_json::from_slice::<SharedInstanceUpdateRollback>(
@@ -369,15 +389,13 @@ async fn restore_instance_update(
             for path in paths {
                 let target = instance_path.join(path);
 
-                remove_path(&target).await?;
+                io::remove_path(&target, staging_dir).await?;
                 copy_path(&backup_path.join(path), &target, &HashSet::new())
                     .await?;
             }
         }
         None => {
-            if io::exists(&instance_path).await? {
-                io::remove_dir_all(&instance_path).await?;
-            }
+            io::remove_path(&instance_path, staging_dir).await?;
 
             copy_directory(&backup_path, &instance_path, &HashSet::new())
                 .await?;
@@ -412,7 +430,20 @@ async fn restore_instance_metadata(
 ) -> crate::Result<()> {
     let content_set_id = metadata.applied_content_set.id.as_str();
     let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
-    instance_rows::update_instance(&metadata.instance, &mut tx).await?;
+    let saved = &metadata.instance;
+    let mut instance = instance_rows::get_instance_by_id(&saved.id, &mut *tx)
+        .await?
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+    instance.install_stage = saved.install_stage;
+    instance.name.clone_from(&saved.name);
+    instance.icon_path.clone_from(&saved.icon_path);
+    instance_rows::update_instance(&instance, &mut tx).await?;
+    instance_rows::update_instance_icon_config(
+        &saved.id,
+        metadata.icon_config.as_ref(),
+        &mut tx,
+    )
+    .await?;
     content_rows::update_content_set(&metadata.applied_content_set, &mut tx)
         .await?;
     instance_rows::upsert_instance_link(
@@ -424,17 +455,6 @@ async fn restore_instance_metadata(
     instance_rows::set_shared_instance_attachment(
         &metadata.instance.id,
         metadata.shared_instance.as_ref(),
-        &mut tx,
-    )
-    .await?;
-    instance_rows::replace_instance_groups(
-        &metadata.instance.id,
-        &metadata.group_ids,
-        &mut tx,
-    )
-    .await?;
-    instance_rows::upsert_instance_launch_overrides(
-        &metadata.launch_overrides,
         &mut tx,
     )
     .await?;
@@ -499,22 +519,6 @@ fn outermost_paths(paths: Vec<String>) -> Vec<String> {
     outermost
 }
 
-/// Removes a file, folder or symlink without following symlinks.
-async fn remove_path(path: &Path) -> crate::Result<()> {
-    let path = path.to_owned();
-
-    io::write_batch(move |fs| {
-        match fs.symlink_metadata_if_exists(&path)? {
-            Some(metadata) if metadata.is_file() => fs.remove_file(&path)?,
-            Some(_) => fs.remove_dir_all(&path)?,
-            None => {}
-        }
-
-        Ok(())
-    })
-    .await
-}
-
 /// Copies a file, folder or symlink. Missing paths are skipped.
 async fn copy_path(
     source: &Path,
@@ -575,9 +579,7 @@ async fn copy_directory(
 }
 
 async fn copy_symlink(source: &Path, target: &Path) -> crate::Result<()> {
-    let (source, target) = (source.to_owned(), target.to_owned());
-
-    io::write_batch(move |fs| {
+    io::commit(|fs| {
         let parent = target.parent().ok_or(ErrorKind::InputError(
             "invalid backup target".to_string(),
         ))?;
@@ -588,7 +590,7 @@ async fn copy_symlink(source: &Path, target: &Path) -> crate::Result<()> {
             "invalid backup symlink".to_string(),
         ))?;
 
-        let absolute = normalize(&source_parent.join(read_link(&source)?));
+        let absolute = normalize(&source_parent.join(read_link(source)?));
 
         let link_target = relative_link(&absolute, parent);
 
@@ -596,7 +598,7 @@ async fn copy_symlink(source: &Path, target: &Path) -> crate::Result<()> {
         symlink(link_target, target)?;
 
         #[cfg(windows)]
-        if fs.metadata(&source)?.is_dir() {
+        if fs.metadata(source)?.is_dir() {
             symlink_dir(link_target, target)?;
         } else {
             symlink_file(link_target, target)?;
@@ -692,32 +694,17 @@ async fn recover_interrupted_job_inner(
             .and_then(|request| display_from_request(request, &job.state));
     }
 
-    if let Some(instance_id) = target_instance_id(&job.state.target)
+    if let Some(instance_id) = job.state.instance_id()
         && instance_rows::get_instance_by_id(instance_id, &state.pool)
             .await?
             .is_none()
     {
-        let canceled_phase = job.state.progress.phase;
-        job.state.error = Some(InstallErrorView::from_message(
-            "canceled",
-            canceled_phase,
-            "Install canceled because the instance was deleted",
-        ));
-        job.state.record_event(InstallJobEventKind::JobCanceled {
-            phase: canceled_phase,
-        });
-
-        if let Some(record) = store::finish_active(
-            job.id,
-            InstallJobStatus::Canceled,
-            &job.state,
-            &state.pool,
-        )
-        .await?
+        if let Some(record) =
+            job.cancel_for_instance_deletion(&state.pool).await?
         {
             store::dismiss(job.id, &state.pool).await?;
-            clear_staging_dir(&job.state, &state.content_store).await;
-            emit_install_job(&record.snapshot()).await?;
+            clear_staging_dir(&record, state).await;
+            record.emit();
         }
 
         return Ok(());
@@ -745,7 +732,7 @@ async fn recover_interrupted_job_inner(
         Ok(()) => {
             job.state
                 .record_event(InstallJobEventKind::RollbackCompleted);
-            clear_deleted_new_instance_id(&mut job.state);
+            job.state.set_new_instance_id(None);
             true
         }
         Err(error) => {
@@ -775,27 +762,12 @@ async fn recover_interrupted_job_inner(
     .await?
     {
         if cleanup_succeeded {
-            clear_staging_dir(&job.state, &state.content_store).await;
+            clear_staging_dir(&record, state).await;
         }
-        emit_install_job(&record.snapshot()).await?;
+        record.emit();
     }
 
     Ok(())
-}
-
-fn target_instance_id(target: &InstallTarget) -> Option<&str> {
-    match target {
-        InstallTarget::NewInstance { instance_id } => instance_id.as_deref(),
-        InstallTarget::ExistingInstance { instance_id } => Some(instance_id),
-    }
-}
-
-fn clear_deleted_new_instance_id(job_state: &mut InstallJobState) {
-    if matches!(job_state.cleanup, InstallCleanup::DeleteNewInstance { .. }) {
-        job_state.target = InstallTarget::NewInstance { instance_id: None };
-        job_state.cleanup =
-            InstallCleanup::DeleteNewInstance { instance_id: None };
-    }
 }
 
 fn display_from_request(

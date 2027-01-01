@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        UPDATE install_jobs\n        SET instance_id = ?, status = ?, state = ?, modified = ?,\n            finished = ?, support_paste_url = NULL\n        WHERE id = ? AND (? IS NULL OR status = ?)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 8
+    },
+    "nullable": []
+  },
+  "hash": "249e8dd67d8f3979c6c19d600d09b12fa226c1ddcee853f73b1db88ff048e21b"
+}

@@ -2,6 +2,7 @@
 use super::io;
 use crate::event::LoadingBarId;
 use crate::event::emit::emit_loading;
+use crate::install::control;
 use crate::state::content_store::ContentStore;
 use crate::{ErrorKind, LabrinthError};
 use anyhow::{Context, bail};
@@ -21,7 +22,7 @@ use std::path::Path;
 use std::pin::Pin;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant, SystemTime};
-use tokio::sync::Semaphore;
+use tokio::sync::{Semaphore, SemaphorePermit};
 use tracing::{debug, info, warn};
 
 pub const DOWNLOAD_META_HEADER: &str = "modrinth-download-meta";
@@ -52,6 +53,74 @@ impl DownloadMeta {
 
 #[derive(Debug)]
 pub struct FetchSemaphore(pub Semaphore);
+
+const READ_TIMEOUT: Duration = Duration::from_secs(30);
+
+pub(crate) struct Download<'a> {
+    semaphore: &'a FetchSemaphore,
+    permit: Option<SemaphorePermit<'a>>,
+}
+
+impl<'a> Download<'a> {
+    pub(crate) async fn acquire(
+        semaphore: &'a FetchSemaphore,
+    ) -> crate::Result<Self> {
+        let permit = control::acquire(|| semaphore.0.acquire()).await??;
+        Ok(Self {
+            semaphore,
+            permit: Some(permit),
+        })
+    }
+
+    /// Keep the request alive across pauses. Only time spent waiting on the
+    /// network counts toward the read timeout.
+    async fn read<T>(
+        &mut self,
+        work: impl Future<Output = reqwest::Result<T>>,
+    ) -> crate::Result<T> {
+        if !control::is_install() {
+            return Ok(work.await?);
+        }
+        let mut work = std::pin::pin!(work);
+        loop {
+            if self.permit.is_none() {
+                *self = Self::acquire(self.semaphore).await?;
+            }
+            let read = tokio::time::timeout(READ_TIMEOUT, &mut work);
+            if let Some(result) = control::until_paused(read).await? {
+                return Ok(result.context("download timed out")??);
+            }
+            self.permit = None;
+        }
+    }
+
+    async fn report_progress(
+        &mut self,
+        progress: &mut Option<&mut FetchProgressFn<'_>>,
+        current: u64,
+        total: u64,
+    ) -> crate::Result<()> {
+        if let Some(report) = progress {
+            control::release_on_pause(&mut self.permit, report(current, total))
+                .await?;
+        }
+        Ok(())
+    }
+
+    pub(crate) async fn send(
+        &mut self,
+        request: reqwest::RequestBuilder,
+    ) -> crate::Result<reqwest::Response> {
+        self.read(request.send()).await
+    }
+
+    pub(crate) async fn chunk(
+        &mut self,
+        response: &mut reqwest::Response,
+    ) -> crate::Result<Option<Bytes>> {
+        self.read(response.chunk()).await
+    }
+}
 
 struct FetchFence {
     inner: Mutex<HashMap<&'static str, FenceInner>>,
@@ -332,7 +401,7 @@ fn parse_retry_after(value: &str, now: SystemTime) -> Option<Duration> {
 }
 
 fn reqwest_client_builder_with_timeout() -> reqwest::ClientBuilder {
-    reqwest_client_builder().read_timeout(Duration::from_secs(30))
+    reqwest_client_builder().read_timeout(READ_TIMEOUT)
 }
 
 fn reqwest_client_builder() -> reqwest::ClientBuilder {
@@ -370,6 +439,23 @@ pub static NO_TIMEOUT_REQWEST_CLIENT: LazyLock<reqwest::Client> =
             .build()
             .expect("client configuration should be valid")
     });
+
+/// Install downloads manage their read timeout at each pause boundary.
+pub(crate) fn download_client() -> &'static reqwest::Client {
+    if control::is_install() {
+        &NO_TIMEOUT_REQWEST_CLIENT
+    } else {
+        &REQWEST_CLIENT
+    }
+}
+
+fn insecure_download_client() -> &'static reqwest::Client {
+    if control::is_install() {
+        &INSECURE_NO_TIMEOUT_REQWEST_CLIENT
+    } else {
+        &INSECURE_REQWEST_CLIENT
+    }
+}
 
 const FETCH_ATTEMPTS: usize = 2;
 
@@ -493,7 +579,7 @@ pub async fn fetch_file(
         uri_path,
         semaphore,
         exec,
-        &INSECURE_REQWEST_CLIENT,
+        insecure_download_client(),
         progress,
         true,
         Some(staging),
@@ -532,7 +618,7 @@ pub(crate) async fn fetch_file_mirrors_in(
             uri_path,
             semaphore,
             exec,
-            &REQWEST_CLIENT,
+            download_client(),
             progress.as_deref_mut(),
             true,
             staging,
@@ -551,32 +637,24 @@ pub(crate) async fn fetch_file_mirrors_in(
 }
 
 async fn read_file_response(
-    response: reqwest::Response,
+    download: &mut Download<'_>,
+    mut response: reqwest::Response,
     mut progress: Option<&mut FetchProgressFn<'_>>,
     staging: Option<&Path>,
 ) -> crate::Result<DownloadedFile> {
-    use futures::StreamExt;
-
     let mut file = io::TempWriter::new(staging).await?;
     let total = response.content_length().unwrap_or(0);
-    let mut stream = response.bytes_stream();
 
     let mut hasher = io::StagedHasher::default();
     let mut size = 0_u64;
 
-    while let Some(chunk) =
-        crate::install::control::download_step(stream.next()).await?
-    {
-        let chunk = chunk?;
-
+    while let Some(chunk) = download.chunk(&mut response).await? {
         file = file.write(&chunk).await?;
         hasher.update(&chunk);
 
         size += chunk.len() as u64;
 
-        if let Some(progress) = progress.as_mut() {
-            progress(size, total).await?;
-        }
+        download.report_progress(&mut progress, size, total).await?;
     }
 
     let staged = hasher.finish(file.finish().await?, size);
@@ -615,31 +693,27 @@ pub(crate) async fn fetch_content_file(
 }
 
 async fn read_memory_response(
-    response: reqwest::Response,
+    download: &mut Download<'_>,
+    mut response: reqwest::Response,
     url: &str,
     loading_bar: Option<(&LoadingBarId, f64)>,
     mut progress: Option<&mut FetchProgressFn<'_>>,
 ) -> crate::Result<Bytes> {
     let total_size = response.content_length();
     if ((loading_bar.is_none() && progress.is_none()) || total_size.is_none())
-        && crate::install::control::CURRENT_INSTALL
-            .try_with(|_| ())
-            .is_err()
+        && !control::is_install()
     {
         return response.bytes().await.with_context(|| {
             format!("failed to read response body from {url}")
         });
     }
-    use futures::StreamExt;
     let total_size = total_size.unwrap_or(0);
-    let mut stream = response.bytes_stream();
     let mut bytes = Vec::new();
-    while let Some(chunk) =
-        crate::install::control::download_step(stream.next()).await?
+    while let Some(chunk) = download
+        .chunk(&mut response)
+        .await
+        .with_context(|| format!("failed to read response body from {url}"))?
     {
-        let chunk = chunk.with_context(|| {
-            format!("failed to read response body from {url}")
-        })?;
         bytes.extend_from_slice(&chunk);
         if let Some((bar, total)) = loading_bar
             && total_size > 0
@@ -650,9 +724,9 @@ async fn read_memory_response(
                 None,
             )?;
         }
-        if let Some(progress) = progress.as_mut() {
-            progress(bytes.len() as u64, total_size).await?;
-        }
+        download
+            .report_progress(&mut progress, bytes.len() as u64, total_size)
+            .await?;
     }
     Ok(Bytes::from(bytes))
 }
@@ -756,7 +830,7 @@ pub async fn fetch_advanced(
         uri_path,
         semaphore,
         exec,
-        &INSECURE_REQWEST_CLIENT,
+        insecure_download_client(),
     )
     .await
 }
@@ -784,7 +858,7 @@ pub async fn fetch_advanced_bytes(
         uri_path,
         semaphore,
         exec,
-        &INSECURE_REQWEST_CLIENT,
+        insecure_download_client(),
         None,
     )
     .await
@@ -817,7 +891,7 @@ pub async fn fetch_advanced_with_progress(
         uri_path,
         semaphore,
         exec,
-        &INSECURE_REQWEST_CLIENT,
+        insecure_download_client(),
         progress,
     )
     .await
@@ -932,9 +1006,7 @@ async fn fetch_advanced_with_target(
         || url.starts_with(env!("MODRINTH_API_URL_V3"));
     let fence_key = if is_api_url { uri_path } else { None };
     let wait_for_local_rate_limit = is_api_url
-        && (crate::install::control::CURRENT_INSTALL
-            .try_with(|_| ())
-            .is_ok()
+        && (control::is_install()
             || WAIT_FOR_LOCAL_API_RATE_LIMIT.try_with(|_| ()).is_ok());
     let mut rate_limit_deadline = None;
 
@@ -960,10 +1032,8 @@ async fn fetch_advanced_with_target(
             ));
         }
 
-        let _permit = loop {
-            let permit =
-                crate::install::control::download_step(semaphore.0.acquire())
-                    .await??;
+        let mut download = loop {
+            let download = Download::acquire(semaphore).await?;
             if is_api_url && let Err(error) = GLOBAL_API_RATE_LIMIT.check() {
                 let retry_after =
                     GLOBAL_API_RATE_LIMIT.retry_in().unwrap_or_default();
@@ -975,11 +1045,9 @@ async fn fetch_advanced_with_target(
                     if retry_after
                         <= deadline.saturating_duration_since(Instant::now())
                     {
-                        drop(permit);
-                        crate::install::control::download_step(
-                            tokio::time::sleep(retry_after),
-                        )
-                        .await?;
+                        drop(download);
+                        control::until_paused(tokio::time::sleep(retry_after))
+                            .await?;
                         continue;
                     }
                 }
@@ -999,7 +1067,7 @@ async fn fetch_advanced_with_target(
                     GLOBAL_FETCH_FENCE.latest_block_minutes(),
                 ));
             }
-            break permit;
+            break download;
         };
 
         let mut req = client.request(method.clone(), url);
@@ -1023,18 +1091,7 @@ async fn fetch_advanced_with_target(
             req = req.header(name.as_str(), value.as_str());
         }
 
-        let result = crate::install::control::download_step(async {
-            if let Some(fence_key) = fence_key
-                && GLOBAL_FETCH_FENCE.is_blocked(fence_key)
-            {
-                bail!(ErrorKind::ApiIsDownError(
-                    GLOBAL_FETCH_FENCE.latest_block_minutes(),
-                ));
-            }
-            Ok::<_, crate::Error>(req.send().await)
-        })
-        .await??;
-        match result {
+        match download.send(req).await {
             Ok(resp) => {
                 if is_api_url
                     && let Some(error) =
@@ -1066,7 +1123,9 @@ async fn fetch_advanced_with_target(
                 {
                     let status = resp.status();
                     let backup_error = resp.error_for_status_ref().unwrap_err();
-                    if let Ok(mut error) = resp.json::<LabrinthError>().await {
+                    if let Ok(mut error) =
+                        download.read(resp.json::<LabrinthError>()).await
+                    {
                         error.status = Some(status.as_u16());
                         error.method = Some(method.as_str().to_string());
                         error.url = Some(url.to_string());
@@ -1078,6 +1137,7 @@ async fn fetch_advanced_with_target(
 
                 let bytes = if to_file {
                     read_file_response(
+                        &mut download,
                         resp,
                         progress.as_deref_mut(),
                         file_staging,
@@ -1086,6 +1146,7 @@ async fn fetch_advanced_with_target(
                     .map(FetchBody::File)
                 } else {
                     read_memory_response(
+                        &mut download,
                         resp,
                         url,
                         loading_bar,
@@ -1094,6 +1155,7 @@ async fn fetch_advanced_with_target(
                     .await
                     .map(FetchBody::Memory)
                 };
+                drop(download);
 
                 if let Ok(bytes) = bytes {
                     if let Some(sha1) = sha1 {
@@ -1137,9 +1199,7 @@ async fn fetch_advanced_with_target(
                 }
             }
             Err(_) if attempt <= FETCH_ATTEMPTS => continue,
-            Err(err) => {
-                return Err(err.into());
-            }
+            Err(err) => return Err(err),
         }
     }
 
@@ -1168,7 +1228,7 @@ pub async fn fetch_mirrors(
             uri_path,
             semaphore,
             exec,
-            &REQWEST_CLIENT,
+            download_client(),
         )
         .await;
 

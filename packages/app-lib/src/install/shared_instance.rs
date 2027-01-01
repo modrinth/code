@@ -22,7 +22,7 @@ use crate::state::{
     CacheBehaviour, CachedEntry, ContentSetSyncStatus, ContentSourceKind,
     InstanceLink, ProjectType, SharedInstanceAttachmentInput, State,
 };
-use crate::util::fetch::{DownloadReason, REQWEST_CLIENT};
+use crate::util::fetch::{Download, DownloadReason, download_client};
 use crate::util::io;
 use anyhow::{Context, bail};
 use futures::StreamExt;
@@ -31,7 +31,7 @@ use sqlx::SqlitePool;
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use std::io::{Cursor, Error as IoError};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use uuid::Uuid;
@@ -412,7 +412,13 @@ async fn reinstall_shared_instance(
 ) -> crate::Result<()> {
     crate::api::instance::prepare_instance_update(instance_id).await?;
     if data.fresh_start {
-        clear_shared_instance_for_fresh_start(instance_id, state).await?;
+        let staging_dir = job_state
+            .paths
+            .staging_dir
+            .as_deref()
+            .context("missing shared instance backup")?;
+        clear_shared_instance_for_fresh_start(instance_id, staging_dir, state)
+            .await?;
     } else {
         remove_existing_shared_instance_content(
             instance_id,
@@ -1184,6 +1190,7 @@ pub(super) async fn fresh_start_removed_paths(
 
 async fn clear_shared_instance_for_fresh_start(
     instance_id: &str,
+    staging_dir: &Path,
     state: &State,
 ) -> crate::Result<()> {
     for file in
@@ -1210,13 +1217,7 @@ async fn clear_shared_instance_for_fresh_start(
         .join(metadata.instance.path);
 
     for name in fresh_start_removed_paths(instance_id, state).await? {
-        let path = instance_path.join(name);
-
-        if tokio::fs::symlink_metadata(&path).await?.is_dir() {
-            io::remove_dir_all(&path).await?;
-        } else {
-            io::remove_file(&path).await?;
-        }
+        io::remove_path(&instance_path.join(name), staging_dir).await?;
     }
 
     Ok(())
@@ -1489,8 +1490,7 @@ async fn report_shared_instance_installs(
                     *completed,
                     total,
                     Some(bytes.progress()),
-                )
-                .await?;
+                );
             }
         }
     }
@@ -1503,6 +1503,42 @@ async fn report_shared_instance_installs(
         Some(bytes.progress()),
     )
     .await
+}
+
+async fn download_shared_file<'a>(
+    file: &SharedInstanceExternalFileData,
+    state: &'a State,
+    downloaded: &'a DownloadedBytes,
+) -> crate::Result<impl futures::Stream<Item = crate::Result<bytes::Bytes>> + 'a>
+{
+    let mut download = Download::acquire(&state.fetch_semaphore).await?;
+    let response = download.send(download_client().get(&file.url)).await?;
+    if !response.status().is_success() {
+        bail!(
+            "shared instance file download failed with status {}",
+            response.status()
+        );
+    }
+    if response
+        .content_length()
+        .is_some_and(|size| size != file.file_size)
+    {
+        bail!(
+            "shared instance file {} has an unexpected size",
+            file.file_name
+        );
+    }
+
+    Ok(futures::stream::try_unfold(
+        (download, response),
+        move |(mut download, mut response)| async move {
+            let Some(chunk) = download.chunk(&mut response).await? else {
+                return Ok(None);
+            };
+            downloaded.add(chunk.len() as u64);
+            Ok(Some((chunk, (download, response))))
+        },
+    ))
 }
 
 async fn install_shared_instance_external_file(
@@ -1527,26 +1563,8 @@ async fn install_shared_instance_external_file(
         )));
     }
 
-    let response = REQWEST_CLIENT.get(&file.url).send().await?;
-
-    if !response.status().is_success() {
-        bail!(
-            "shared instance external file download failed with status {}",
-            response.status()
-        );
-    }
-
-    if response
-        .content_length()
-        .is_some_and(|content_length| content_length != file.file_size)
-    {
-        bail!(
-            "shared instance external file {} has an unexpected size",
-            file.file_name
-        );
-    }
-
-    let mut stream = response.bytes_stream();
+    let mut stream =
+        std::pin::pin!(download_shared_file(file, state, downloaded).await?);
     let initial_capacity = usize::try_from(
         file.file_size.min(MAX_SHARED_INSTANCE_INITIAL_BUFFER_SIZE),
     )
@@ -1569,7 +1587,6 @@ async fn install_shared_instance_external_file(
                 file.file_name
             );
         }
-        downloaded.add(chunk.len() as u64);
         bytes.extend_from_slice(&chunk);
     }
 
@@ -1637,32 +1654,10 @@ async fn install_shared_instance_file(
         return Ok(());
     }
 
-    let response = REQWEST_CLIENT.get(&file.url).send().await?;
-    if !response.status().is_success() {
-        bail!(
-            "shared instance file download failed with status {}",
-            response.status()
-        );
-    }
-
-    if response
-        .content_length()
-        .is_some_and(|content_length| content_length != file.file_size)
-    {
-        bail!(
-            "shared instance file {} has an unexpected size",
-            file.file_name
-        );
-    }
-
+    let stream =
+        std::pin::pin!(download_shared_file(file, state, downloaded).await?);
     let reader = tokio_util::io::StreamReader::new(
-        response.bytes_stream().map(|chunk| {
-            let chunk = chunk.map_err(IoError::other)?;
-
-            downloaded.add(chunk.len() as u64);
-
-            Ok::<_, IoError>(chunk)
-        }),
+        stream.map(|chunk| chunk.map_err(IoError::other)),
     );
 
     writer

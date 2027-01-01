@@ -63,7 +63,7 @@ export function createInstallJobProgressTracker() {
 		const continuing = previous?.status === 'running' || previous?.status === 'queued'
 		let progress = continuing ? previous.progress : 0
 
-		if (job.status === 'queued') {
+		if (job.status === 'queued' && job.phase === 'preparing_instance') {
 			progress = 0
 		} else if (job.status === 'succeeded') {
 			progress = 1

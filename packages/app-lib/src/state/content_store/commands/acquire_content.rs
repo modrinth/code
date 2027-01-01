@@ -1,4 +1,5 @@
 use crate::ErrorKind;
+use crate::install::control;
 use crate::state::content_store::adapters::downloads;
 use crate::state::content_store::adapters::filesystem;
 use crate::state::content_store::adapters::sqlite as catalog;
@@ -30,20 +31,24 @@ impl ContentStore {
             )
         })?;
         validate_digest(sha512, 128)?;
-        let _acquisition = self.download_lock(sha512).lock().await;
+        let lock = self.download_lock(sha512);
+        let mut guard = Some(control::acquire(|| lock.lock()).await?);
         if let Some(stored_file) = self.lookup(Some(sha512), size).await? {
             return Ok(GetFileResult {
                 stored_file,
                 reused: true,
             });
         }
-        let download = downloads::download(
-            &self.staging,
-            &self.pool,
-            mirrors,
-            download_meta,
-            semaphore,
-            progress,
+        let download = control::release_on_pause(
+            &mut guard,
+            downloads::download(
+                &self.staging,
+                &self.pool,
+                mirrors,
+                download_meta,
+                semaphore,
+                progress,
+            ),
         )
         .await?;
         if sha512 != download.sha512 {

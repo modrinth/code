@@ -1,18 +1,22 @@
-use dashmap::DashMap;
-use std::sync::Arc;
+use parking_lot::Mutex as SyncMutex;
+use std::collections::HashMap;
+use std::sync::{Arc, Weak};
 use tokio::sync::{Mutex, OwnedMutexGuard};
+
+type Locks = SyncMutex<HashMap<String, Weak<Mutex<()>>>>;
 
 /// Serializes concurrent changes per instance.
 #[derive(Default)]
 pub(crate) struct InstanceLocks {
     /// Serializes filesystem reconciliation and content mutations per instance.
-    content: DashMap<String, Arc<Mutex<()>>>,
-    screenshots: DashMap<String, Arc<Mutex<()>>>,
+    content: Locks,
+    install: Locks,
+    screenshots: Locks,
     /// Serializes shared instance attachment and recipient mutations per instance.
-    shared: DashMap<String, Arc<Mutex<()>>>,
+    shared: Locks,
     /// Serializes relinking local instances to a shared instance, keyed by
     /// the shared instance's ID, so it never gets two owner instances.
-    relink: DashMap<String, Arc<Mutex<()>>>,
+    relink: Locks,
 }
 
 impl InstanceLocks {
@@ -21,6 +25,13 @@ impl InstanceLocks {
         instance_id: &str,
     ) -> OwnedMutexGuard<()> {
         lock(&self.content, instance_id).await
+    }
+
+    pub(crate) async fn lock_install(
+        &self,
+        instance_id: &str,
+    ) -> OwnedMutexGuard<()> {
+        lock(&self.install, instance_id).await
     }
 
     pub(crate) async fn lock_screenshots(
@@ -43,22 +54,22 @@ impl InstanceLocks {
     ) -> OwnedMutexGuard<()> {
         lock(&self.relink, shared_instance_id).await
     }
-
-    pub(crate) fn remove(&self, instance_id: &str) {
-        let _ = self.content.remove(instance_id);
-        let _ = self.screenshots.remove(instance_id);
-        let _ = self.shared.remove(instance_id);
-    }
 }
 
-async fn lock(
-    locks: &DashMap<String, Arc<Mutex<()>>>,
-    instance_id: &str,
-) -> OwnedMutexGuard<()> {
-    let lock = locks
-        .entry(instance_id.to_string())
-        .or_insert_with(|| Arc::new(Mutex::new(())))
-        .clone();
-
+/// Holders and queued waiters share the same lock, even during instance deletion.
+async fn lock(locks: &Locks, id: &str) -> OwnedMutexGuard<()> {
+    let lock = {
+        let mut locks = locks.lock();
+        if let Some(lock) = locks.get(id).and_then(Weak::upgrade) {
+            lock
+        } else {
+            if locks.len() == locks.capacity() {
+                locks.retain(|_, lock| lock.strong_count() > 0);
+            }
+            let lock = Arc::new(Mutex::new(()));
+            locks.insert(id.to_owned(), Arc::downgrade(&lock));
+            lock
+        }
+    };
     lock.lock_owned().await
 }

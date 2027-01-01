@@ -81,21 +81,23 @@ impl InstallProgressReporter {
             return Ok(());
         }
 
-        let record =
-            store::update_state(self.job_id, &state.job, &self.pool).await?;
-        state.mark_emitted();
-        emit_install_job(&record.snapshot()).await
+        self.persist_locked(&mut state).await?;
+        Ok(())
     }
 
     pub async fn persist(&self) -> crate::Result<InstallJobSnapshot> {
         let mut state = self.state.lock().await;
+        self.persist_locked(&mut state).await
+    }
 
+    async fn persist_locked(
+        &self,
+        state: &mut InstallProgressReporterState,
+    ) -> crate::Result<InstallJobSnapshot> {
         let record =
             store::update_state(self.job_id, &state.job, &self.pool).await?;
         state.mark_emitted();
-        let snapshot = record.snapshot();
-        emit_install_job(&snapshot).await?;
-        Ok(snapshot)
+        Ok(record.emit())
     }
 
     pub async fn persist_failure_context(&self, context: InstallErrorContext) {
@@ -129,15 +131,8 @@ impl InstallProgressReporter {
     ) -> crate::Result<()> {
         super::control::checkpoint(self.job_id).await?;
         let mut state = self.state.lock().await;
-        let phase_started = state.job.progress.phase != phase
-            || matches!(
-                &state.job.progress.details,
-                InstallPhaseDetails::Empty
-            ) && !matches!(&details, InstallPhaseDetails::Empty);
-
+        let phase_started = state.job.set_progress(phase, progress, details);
         let persist = phase_started || !events.is_empty();
-
-        state.job.set_progress(phase, progress, details);
         for event in events {
             state.job.record_event(event);
         }
@@ -146,18 +141,14 @@ impl InstallProgressReporter {
             if !state.should_emit() {
                 return Ok(());
             }
-            if let Some(snapshot) =
-                store::update_live_progress(self.job_id, &state.job)
-            {
+            if store::update_live_progress(self.job_id, &state.job) {
                 state.mark_emitted();
-                return emit_install_job(&snapshot).await;
+                return Ok(());
             }
         }
 
-        let record =
-            store::update_state(self.job_id, &state.job, &self.pool).await?;
-        state.mark_emitted();
-        emit_install_job(&record.snapshot()).await
+        self.persist_locked(&mut state).await?;
+        Ok(())
     }
 }
 
@@ -200,25 +191,14 @@ impl InstallProgressReporterState {
 }
 
 #[allow(unused_variables)]
-pub async fn emit_install_job(
-    snapshot: &InstallJobSnapshot,
-) -> crate::Result<()> {
+pub(super) fn emit_install_job(snapshot: &InstallJobSnapshot) {
     #[cfg(feature = "tauri")]
-    {
-        let result: crate::Result<()> = (|| {
-            let event_state = crate::EventState::get();
-            event_state.send(crate::event::AppEvent::InstallJob(
-                std::sync::Arc::new(snapshot.clone()),
-            ))?;
-            Ok(())
-        })();
-        if let Err(error) = result {
-            tracing::warn!(
-                "Failed to emit install job {} update: {error}",
-                snapshot.job_id
-            );
-        }
+    if let Err(error) = crate::EventState::get().send(
+        crate::event::AppEvent::InstallJob(Arc::new(snapshot.clone())),
+    ) {
+        tracing::warn!(
+            "Failed to emit install job {} update: {error}",
+            snapshot.job_id
+        );
     }
-
-    Ok(())
 }
