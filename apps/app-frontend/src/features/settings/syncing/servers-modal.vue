@@ -43,7 +43,13 @@ const queryClient = useQueryClient()
 const serverEditorModal = ref<InstanceType<typeof NewModal> | null>(null)
 const editServerModal = ref<InstanceType<typeof NewModal> | null>(null)
 const editedServer = ref<SyncedServer | null>(null)
-const serversQuery = useQuery(syncedServersQueryOptions())
+const isOpen = ref(false)
+const serversQuery = useQuery({
+	...syncedServersQueryOptions(),
+	enabled: isOpen,
+	staleTime: Infinity,
+	refetchOnWindowFocus: 'always',
+})
 const syncedServers = computed(() => serversQuery.data.value ?? [])
 const serverData = ref<Record<string, ServerData>>({})
 const serverSearch = ref('')
@@ -228,6 +234,7 @@ async function show() {
 	serverSearch.value = ''
 	selectedServerFilters.value = []
 	serverData.value = {}
+	isOpen.value = true
 	serverEditorModal.value?.show()
 	refreshAllSyncedServers()
 }
@@ -299,6 +306,7 @@ defineExpose({ show })
 		no-padding
 		max-width="928px"
 		width="928px"
+		@hide="isOpen = false"
 	>
 		<div class="flex max-h-[min(600px,calc(100dvh-17rem))] flex-col">
 			<div class="flex shrink-0 flex-col gap-4 border-0 border-b border-surface-4 px-6 py-4">

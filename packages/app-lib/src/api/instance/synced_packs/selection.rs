@@ -10,6 +10,7 @@ use crate::state::instances::adapters::sqlite::content_rows;
 use crate::state::{
     ContentSourceKind, InstanceMetadata, ProjectType, State, SyncedOption,
 };
+use crate::util::io;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -200,7 +201,6 @@ pub(super) async fn capture(
     else {
         return Ok(None);
     };
-    let sources = local_sources(metadata, state).await?;
     let entries = options.entries;
     let mut game_format = None;
     let previous = library
@@ -212,6 +212,18 @@ pub(super) async fn capture(
         .get(&metadata.instance.id)
         .cloned()
         .unwrap_or_default();
+    if previous.as_ref() == Some(&entries)
+        && previous_incompatible == options.incompatible
+        && placements.keys().all(|id| {
+            library
+                .packs
+                .get(id)
+                .is_none_or(|pack| pack.selected.is_some())
+        })
+    {
+        return Ok(None);
+    }
+    let sources = local_sources(metadata, state).await?;
     let mut shared_changed = false;
     let mut initialized = false;
     let mut known_entries = BTreeMap::new();
@@ -345,56 +357,6 @@ pub(super) async fn capture(
 }
 
 /// Returns false when the selection update must be deferred.
-pub(super) async fn apply_removal(
-    metadata: &InstanceMetadata,
-    library: &mut PackLibrary,
-    placement: Option<&PackPlacement>,
-    state: &State,
-) -> crate::Result<bool> {
-    let Some(placement) = placement else {
-        return Ok(true);
-    };
-    if placement.excluded
-        || placement.suspended
-        || placement.error.is_some()
-        || !metadata.synced_options.resource_packs
-        || !get_global_options().await?.get(SyncedOption::ResourcePacks)
-    {
-        return Ok(true);
-    }
-    let directory = instance_dir(metadata, state);
-    let mut managed = BTreeSet::new();
-    for path in std::iter::once(&placement.path)
-        .chain(placement.resource_pack_selection_path.iter())
-    {
-        if !path.is_empty()
-            && ProjectType::get_from_parent_folder(path)
-                == Some(ProjectType::ResourcePack)
-            && !directory.join(path).exists()
-            && let Some(entry) = option_entry(path)
-        {
-            managed.insert(
-                entry.strip_prefix("file/").unwrap_or(&entry).to_string(),
-            );
-            managed.insert(entry);
-        }
-    }
-    if !managed.is_empty() {
-        library
-            .resource_pack_observations
-            .remove(&metadata.instance.id);
-        library
-            .resource_pack_incompatible_observations
-            .remove(&metadata.instance.id);
-        return Ok(matches!(
-            merge_resource_pack_entries(metadata, &managed, &[], state).await?,
-            ResourcePackOptionsUpdate::Applied(_)
-        ));
-    }
-    Ok(true)
-}
-
-/// Returns false when the selection update must be deferred.
 pub(super) async fn apply(
     metadata: &InstanceMetadata,
     library: &mut PackLibrary,
@@ -423,7 +385,9 @@ pub(super) async fn apply(
             if !path.is_empty()
                 && ProjectType::get_from_parent_folder(path)
                     == Some(ProjectType::ResourcePack)
-                && !directory.join(path).exists()
+                && io::symlink_metadata_if_exists(&directory.join(path))
+                    .await?
+                    .is_none()
                 && let Some(entry) = option_entry(path)
             {
                 managed.insert(

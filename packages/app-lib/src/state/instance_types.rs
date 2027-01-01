@@ -14,6 +14,10 @@ pub enum InstanceInstallStage {
 }
 
 impl InstanceInstallStage {
+    pub(crate) fn is_installing(self) -> bool {
+        matches!(self, Self::MinecraftInstalling | Self::PackInstalling)
+    }
+
     pub fn as_str(&self) -> &'static str {
         match *self {
             Self::Installed => "installed",

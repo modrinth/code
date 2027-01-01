@@ -1,10 +1,12 @@
 use super::super::synced_options::{
-    CheckpointStatus, checkpoint, detach_link, ensure_link, finish_checkpoint,
-    instance_dir, instance_is_running, instance_option_enabled,
-    instance_option_supported, sync_files_are_protected,
+    CheckpointStatus, capture_sources, checkpoint, detach_link, ensure_link,
+    finish_checkpoint, instance_dir, instance_is_running,
+    instance_option_enabled, instance_option_supported, read_nbt_file,
+    sync_files_are_protected,
 };
 use crate::state::{InstanceMetadata, SyncedOption};
 use crate::util::io;
+use crate::worlds::ServerTarget;
 use crate::{ErrorKind, State};
 use anyhow::bail;
 use quartz_nbt::NbtCompound;
@@ -93,7 +95,7 @@ pub(in crate::api::instance) async fn seed_servers(
         })
         .collect::<Vec<_>>();
     commit_server_state(Some(&canonical), None, state).await?;
-    regenerate_servers(state).await
+    Ok(())
 }
 
 pub(in crate::api::instance) async fn merge_servers_from_instance(
@@ -135,9 +137,7 @@ pub(in crate::api::instance) async fn merge_servers_from_instance(
             });
         }
     }
-    if commit_server_state(Some(&canonical), None, state).await? {
-        regenerate_servers(state).await?;
-    }
+    commit_server_state(Some(&canonical), None, state).await?;
     Ok(())
 }
 
@@ -181,16 +181,35 @@ pub(in crate::api::instance) async fn detach_servers(
     detach_link(&generated, &local, state).await
 }
 
-pub(in crate::api::instance) async fn reconcile_servers(
+/// Capture peer edits while the caller holds the shared settings lock.
+pub(crate) async fn capture_server_changes(state: &State) -> crate::Result<()> {
+    capture_sources(state, &[SyncedOption::MultiplayerServers]).await
+}
+
+pub(crate) async fn reconcile_servers(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> crate::Result<()> {
-    if !effective(metadata, state).await? {
+    sync_servers(metadata, state, true).await
+}
+
+pub(in crate::api::instance) async fn sync_servers(
+    metadata: &InstanceMetadata,
+    state: &State,
+    apply: bool,
+) -> crate::Result<()> {
+    if (apply && !effective(metadata, state).await?)
+        || (!apply && instance_is_running(metadata, state).await?)
+    {
         return Ok(());
     }
     let local_path = instance_dir(metadata, state).join(SERVERS_FILE);
-    if !local_path.exists() {
-        return compose_instance(metadata, state).await;
+    if !local_path.try_exists()? {
+        return if apply {
+            compose_instance(metadata, state).await
+        } else {
+            Ok(())
+        };
     }
     let checkpoint = checkpoint(
         &metadata.instance.id,
@@ -200,25 +219,24 @@ pub(in crate::api::instance) async fn reconcile_servers(
     )
     .await?;
 
-    if checkpoint
+    let pending = checkpoint
         .as_ref()
-        .is_some_and(|value| value.status == CheckpointStatus::Pending)
-    {
+        .is_some_and(|c| c.status == CheckpointStatus::Pending);
+    if !apply && (checkpoint.is_none() || pending) {
+        return Ok(());
+    }
+    if pending {
         return compose_instance(metadata, state).await;
     }
 
     let (_, actual) = io::sha1_file(&local_path).await?;
+    let unchanged = checkpoint.as_ref().filter(|c| c.expected_sha1 == actual);
+    if !apply && unchanged.is_some() {
+        return Ok(());
+    }
     let revision = server_revision(state).await?;
-
-    if checkpoint
-        .as_ref()
-        .map(|value| value.expected_sha1.as_str())
-        == Some(actual.as_str())
-    {
-        if checkpoint
-            .as_ref()
-            .is_some_and(|value| value.source_revision == revision)
-        {
+    if let Some(previous) = unchanged {
+        if previous.source_revision == revision {
             let projections =
                 load_projection_entries(&metadata.instance.id, state).await?;
             let records = compose_records(metadata, state).await?;
@@ -242,7 +260,8 @@ pub(in crate::api::instance) async fn reconcile_servers(
         return compose_instance(metadata, state).await;
     }
 
-    let current = read_servers(&local_path).await?;
+    let current =
+        super::codec::servers_from_root(read_nbt_file(&local_path).await?)?;
     let projections =
         load_projection_entries(&metadata.instance.id, state).await?;
     let projection_matches = match_projection_entries(&current, &projections);
@@ -250,12 +269,22 @@ pub(in crate::api::instance) async fn reconcile_servers(
     let mut canonical = read_canonical(state).await?;
     let mut locals = load_local(&metadata.instance.id, state).await?;
 
+    let mut observed = Vec::new();
     let mut canonical_order = Vec::new();
 
     for ((position, data), projection) in
         current.into_iter().enumerate().zip(projection_matches)
     {
         if let Some(projection) = projection {
+            observed.push(ServerRecord {
+                id: projection.id.clone(),
+                source: if projection.owner == ProjectionOwner::Synced {
+                    ServerSource::UserSynced
+                } else {
+                    ServerSource::LocalDesynced
+                },
+                data: data.clone(),
+            });
             matched.insert(projection.id.clone());
             match projection.owner {
                 ProjectionOwner::Synced => {
@@ -282,6 +311,11 @@ pub(in crate::api::instance) async fn reconcile_servers(
             }
         } else {
             let id = Uuid::new_v4().to_string();
+            observed.push(ServerRecord {
+                id: id.clone(),
+                source: ServerSource::UserSynced,
+                data: data.clone(),
+            });
             canonical_order.push(id.clone());
             canonical.push(CanonicalServer { id, data });
         }
@@ -317,16 +351,30 @@ pub(in crate::api::instance) async fn reconcile_servers(
             *server = next;
         }
     }
-    let canonical_changed = commit_server_state(
+    commit_server_state(
         Some(&canonical),
         Some((&metadata.instance.id, &locals)),
         state,
     )
     .await?;
-    if canonical_changed {
-        regenerate_servers(state).await
-    } else {
+    if apply {
         compose_instance(metadata, state).await
+    } else {
+        begin_server_checkpoint(
+            &metadata.instance.id,
+            &observed,
+            &actual,
+            revision,
+            state,
+        )
+        .await?;
+        super::super::synced_options::finish_plain_checkpoint(
+            &metadata.instance.id,
+            SyncedOption::MultiplayerServers,
+            "default",
+            state,
+        )
+        .await
     }
 }
 
@@ -631,6 +679,7 @@ pub(crate) async fn add_user_server(
     state: &State,
 ) -> crate::Result<String> {
     let _guard = state.synced_options.lock().await;
+    capture_server_changes(state).await?;
     let id = Uuid::new_v4().to_string();
     if participating(metadata, state).await? {
         let mut canonical = read_canonical(state).await?;
@@ -639,7 +688,7 @@ pub(crate) async fn add_user_server(
             data,
         });
         commit_server_state(Some(&canonical), None, state).await?;
-        regenerate_servers(state).await?;
+        apply_to_target(metadata, state).await?;
     } else {
         let path = instance_dir(metadata, state).join(SERVERS_FILE);
         let mut servers = read_servers(&path).await?;
@@ -653,132 +702,113 @@ pub(crate) async fn add_user_server(
     Ok(id)
 }
 
-async fn update_server_locked(
-    metadata: &InstanceMetadata,
-    server_id: &str,
-    data: NbtCompound,
-    state: &State,
-) -> crate::Result<()> {
-    if participating(metadata, state).await? {
-        let records = compose_records(metadata, state).await?;
-        let record = records
-            .iter()
-            .find(|record| record.id == server_id)
-            .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
-        if record.source == ServerSource::UserSynced {
-            let mut canonical = read_canonical(state).await?;
-            let server = canonical
-                .iter_mut()
-                .find(|server| server.id == server_id)
-                .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
-            server.data = data;
-            commit_server_state(Some(&canonical), None, state).await?;
-            regenerate_servers(state).await?;
-        } else {
-            let mut locals = load_local(&metadata.instance.id, state).await?;
-            let server = locals
-                .iter_mut()
-                .find(|server| server.id == server_id)
-                .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
-            server.data = data;
-            write_local(&metadata.instance.id, &locals, state).await?;
-            compose_instance(metadata, state).await?;
-        }
-        return Ok(());
+impl ServerTarget {
+    async fn synced_record(
+        &self,
+        metadata: &InstanceMetadata,
+        state: &State,
+    ) -> crate::Result<ServerRecord> {
+        capture_server_changes(state).await?;
+        compose_records(metadata, state)
+            .await?
+            .into_iter()
+            .find(|record| {
+                Some(&record.id) == self.server_id.as_ref() && !record.hidden()
+            })
+            .ok_or_else(|| {
+                ErrorKind::InputError("unknown server".to_string()).into()
+            })
     }
-    bail!(ErrorKind::InputError(
-        "stable server editing requires multiplayer syncing for this instance"
-            .to_string(),
-    ))
+
+    fn local_record<'a>(
+        &self,
+        servers: &'a mut [NbtCompound],
+    ) -> crate::Result<&'a mut NbtCompound> {
+        servers
+            .get_mut(self.index)
+            .filter(|data| {
+                !server_hidden(data)
+                    && server_address(data) == self.address
+                    && data.get::<_, &str>("name").unwrap_or_default()
+                        == self.name
+            })
+            .ok_or_else(|| {
+                ErrorKind::InputError(format!(
+                    "server at index {} changed",
+                    self.index
+                ))
+                .into()
+            })
+    }
 }
 
-pub(crate) async fn update_server_by_index(
+pub(crate) async fn update_server(
     metadata: &InstanceMetadata,
-    index: usize,
+    target: ServerTarget,
     name: String,
     address: String,
     accept_textures: Option<bool>,
     state: &State,
 ) -> crate::Result<()> {
     let _guard = state.synced_options.lock().await;
-    if participating(metadata, state).await? {
-        let records = list_server_records_locked(metadata, state).await?;
-        let record = records
-            .get(index)
-            .filter(|record| !record.hidden())
-            .ok_or(ErrorKind::InputError(format!(
-                "no editable server at index {index}"
-            )))?;
-        let mut data = record.data.clone();
-        update_server_data(&mut data, name, address, accept_textures);
-        return update_server_locked(metadata, &record.id, data, state).await;
-    }
-    let path = instance_dir(metadata, state).join(SERVERS_FILE);
-    let mut servers = read_servers(&path).await?;
-    let server = servers
-        .get_mut(index)
-        .filter(|server| !server_hidden(server))
-        .ok_or(ErrorKind::InputError(format!(
-            "no editable server at index {index}"
-        )))?;
-    update_server_data(server, name, address, accept_textures);
-    write_servers(&path, &servers).await
-}
-
-async fn remove_server_locked(
-    metadata: &InstanceMetadata,
-    server_id: &str,
-    state: &State,
-) -> crate::Result<()> {
     if !participating(metadata, state).await? {
-        bail!(ErrorKind::InputError(
-            "stable server removal requires multiplayer syncing for this instance"
-                .to_string(),
-        ));
+        let path = instance_dir(metadata, state).join(SERVERS_FILE);
+        let mut servers = read_servers(&path).await?;
+        update_server_data(
+            target.local_record(&mut servers)?,
+            name,
+            address,
+            accept_textures,
+        );
+        return write_servers(&path, &servers).await;
     }
-    let records = compose_records(metadata, state).await?;
-    let record = records
-        .iter()
-        .find(|record| record.id == server_id)
-        .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
+
+    let record = target.synced_record(metadata, state).await?;
     if record.source == ServerSource::UserSynced {
         let mut canonical = read_canonical(state).await?;
-        canonical.retain(|server| server.id != server_id);
+        let server = canonical
+            .iter_mut()
+            .find(|server| server.id == record.id)
+            .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
+        update_server_data(&mut server.data, name, address, accept_textures);
         commit_server_state(Some(&canonical), None, state).await?;
-        regenerate_servers(state).await
     } else {
         let mut locals = load_local(&metadata.instance.id, state).await?;
-        locals.retain(|server| server.id != server_id);
+        let server = locals
+            .iter_mut()
+            .find(|server| server.id == record.id)
+            .ok_or(ErrorKind::InputError("unknown server".to_string()))?;
+        update_server_data(&mut server.data, name, address, accept_textures);
         write_local(&metadata.instance.id, &locals, state).await?;
-        compose_instance(metadata, state).await
     }
+    apply_to_target(metadata, state).await
 }
 
-pub(crate) async fn remove_server_by_index(
+pub(crate) async fn remove_server(
     metadata: &InstanceMetadata,
-    index: usize,
+    target: ServerTarget,
     state: &State,
 ) -> crate::Result<()> {
     let _guard = state.synced_options.lock().await;
-    if participating(metadata, state).await? {
-        let records = list_server_records_locked(metadata, state).await?;
-        let record = records
-            .get(index)
-            .filter(|record| !record.hidden())
-            .ok_or(ErrorKind::InputError(format!(
-                "no removable server at index {index}"
-            )))?;
-        return remove_server_locked(metadata, &record.id, state).await;
+    if !participating(metadata, state).await? {
+        let path = instance_dir(metadata, state).join(SERVERS_FILE);
+        let mut servers = read_servers(&path).await?;
+        target.local_record(&mut servers)?;
+        servers.remove(target.index);
+        return write_servers(&path, &servers).await;
     }
-    let path = instance_dir(metadata, state).join(SERVERS_FILE);
-    let mut servers = read_servers(&path).await?;
-    if servers.get(index).is_none_or(server_hidden) {
-        bail!(ErrorKind::InputError(format!(
-            "no removable server at index {index}"
-        )));
+
+    let record = target.synced_record(metadata, state).await?;
+    if record.source == ServerSource::UserSynced {
+        let mut canonical = read_canonical(state).await?;
+        canonical.retain(|server| server.id != record.id);
+        commit_server_state(Some(&canonical), None, state).await?;
+    } else {
+        let mut locals = load_local(&metadata.instance.id, state).await?;
+        locals.retain(|server| server.id != record.id);
+        write_local(&metadata.instance.id, &locals, state).await?;
     }
-    servers.remove(index);
-    write_servers(&path, &servers).await
+    apply_to_target(metadata, state).await
 }
 
 pub async fn desync_server(
@@ -788,6 +818,7 @@ pub async fn desync_server(
 ) -> crate::Result<()> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
+    capture_server_changes(&state).await?;
     let metadata = crate::state::get_instance(instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
@@ -823,15 +854,9 @@ pub async fn desync_server(
     if mode == DesyncServerMode::RemoveFromOtherInstances {
         canonical.retain(|candidate| candidate.id != server_id);
     }
-    let canonical_changed = commit_server_state(
-        Some(&canonical),
-        Some((instance_id, &locals)),
-        &state,
-    )
-    .await?;
-    if canonical_changed {
-        regenerate_servers(&state).await?;
-    } else {
+    commit_server_state(Some(&canonical), Some((instance_id, &locals)), &state)
+        .await?;
+    if effective(&metadata, &state).await? {
         compose_instance(&metadata, &state).await?;
     }
     Ok(())
@@ -840,6 +865,7 @@ pub async fn desync_server(
 pub async fn list_synced_servers() -> crate::Result<Vec<SyncedServer>> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
+    capture_server_changes(&state).await?;
     Ok(read_canonical(&state)
         .await?
         .into_iter()
@@ -864,6 +890,7 @@ pub async fn list_synced_servers() -> crate::Result<Vec<SyncedServer>> {
 pub async fn update_synced_server(server: SyncedServer) -> crate::Result<()> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
+    capture_server_changes(&state).await?;
     let mut canonical = read_canonical(&state).await?;
     let target = canonical
         .iter_mut()
@@ -876,12 +903,13 @@ pub async fn update_synced_server(server: SyncedServer) -> crate::Result<()> {
         server.accept_textures,
     );
     commit_server_state(Some(&canonical), None, &state).await?;
-    regenerate_servers(&state).await
+    Ok(())
 }
 
 pub async fn remove_synced_server(server_id: &str) -> crate::Result<()> {
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
+    capture_server_changes(&state).await?;
     let mut canonical = read_canonical(&state).await?;
     let previous_len = canonical.len();
     canonical.retain(|server| server.id != server_id);
@@ -889,7 +917,7 @@ pub async fn remove_synced_server(server_id: &str) -> crate::Result<()> {
         bail!(ErrorKind::InputError("unknown synced server".to_string()));
     }
     commit_server_state(Some(&canonical), None, &state).await?;
-    regenerate_servers(&state).await
+    Ok(())
 }
 
 pub(super) async fn compose_instance(
@@ -919,11 +947,7 @@ pub(super) async fn compose_instance(
 
     let generated = generated_path(state, &metadata.instance.id);
 
-    if let Some(parent) = generated.parent() {
-        io::create_dir_all(parent).await?;
-    }
-
-    io::write(&generated, &bytes).await?;
+    io::write_atomic(&generated, bytes).await?;
 
     let target = instance_dir(metadata, state).join(SERVERS_FILE);
     let mode = ensure_link(&generated, &target).await?;
@@ -982,11 +1006,12 @@ fn merge_server_records(
     records
 }
 
-async fn regenerate_servers(state: &State) -> crate::Result<()> {
-    for metadata in crate::state::list_instances(&state.pool).await? {
-        if effective(&metadata, state).await? {
-            compose_instance(&metadata, state).await?;
-        }
+async fn apply_to_target(
+    metadata: &InstanceMetadata,
+    state: &State,
+) -> crate::Result<()> {
+    if effective(metadata, state).await? {
+        compose_instance(metadata, state).await?;
     }
     Ok(())
 }

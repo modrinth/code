@@ -27,6 +27,7 @@ use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::cmp::Reverse;
+use std::collections::HashSet;
 use std::io::{Error as IoError, ErrorKind as IoErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -196,6 +197,10 @@ pub async fn get_recent_worlds(
     display_statuses: EnumSet<DisplayStatus>,
 ) -> Result<Vec<WorldWithInstance>> {
     let state = State::get().await?;
+    {
+        let _guard = state.synced_options.lock().await;
+        crate::instance::synced_servers::capture_server_changes(&state).await?;
+    }
     let instances_dir = state.directories.instances_dir();
 
     let mut instances = crate::state::list_instances(&state.pool).await?;
@@ -214,7 +219,8 @@ pub async fn get_recent_worlds(
         let instance_path = &instance.instance.path;
         let instance_dir = instances_dir.join(instance_path);
         let instance_worlds =
-            get_all_worlds_in_instance(instance_id, &instance_dir).await;
+            get_all_worlds_in_instance(instance_id, &instance_dir, &state)
+                .await;
         if let Err(e) = instance_worlds {
             tracing::error!(
                 "Failed to get worlds for instance {}: {}",
@@ -253,8 +259,22 @@ pub async fn get_recent_worlds(
 }
 
 pub async fn get_instance_worlds(instance_id: &str) -> Result<Vec<World>> {
-    get_all_worlds_in_instance(instance_id, &get_full_path(instance_id).await?)
-        .await
+    let state = State::get().await?;
+    if let Some(metadata) =
+        crate::state::get_instance(instance_id, &state.pool).await?
+        && metadata.synced_options.multiplayer_servers
+    {
+        let _guard = state.synced_options.lock().await;
+        crate::instance::synced_servers::capture_server_changes(&state).await?;
+        crate::instance::synced_servers::reconcile_servers(&metadata, &state)
+            .await?;
+    }
+    get_all_worlds_in_instance(
+        instance_id,
+        &get_full_path(instance_id).await?,
+        &state,
+    )
+    .await
 }
 
 async fn resolve_instance_id(instance: &str, state: &State) -> Result<String> {
@@ -292,11 +312,11 @@ async fn resolve_instance_identity(
 async fn get_all_worlds_in_instance(
     instance_id: &str,
     instance_dir: &Path,
+    state: &State,
 ) -> Result<Vec<World>> {
     let mut worlds = vec![];
-    get_singleplayer_worlds_in_instance(instance_dir, &mut worlds).await?;
-    let state = State::get().await?;
-
+    let present =
+        get_singleplayer_worlds_in_instance(instance_dir, &mut worlds).await?;
     get_server_worlds_in_instance(instance_id, instance_dir, &mut worlds)
         .await?;
 
@@ -304,6 +324,29 @@ async fn get_all_worlds_in_instance(
         AttachedWorldData::get_all_for_instance(instance_id, &state.pool)
             .await?;
     if !attached_data.is_empty() {
+        if let Some(present) = present
+            && !crate::state::instance_has_running_process(instance_id, state)
+                .await?
+            && let Some(metadata) =
+                crate::state::get_instance(instance_id, &state.pool).await?
+            && metadata.instance.install_stage
+                == InstanceInstallStage::Installed
+        {
+            for (kind, id) in attached_data.keys() {
+                if *kind == WorldType::Singleplayer
+                    && !present.contains(id)
+                    && world_was_deleted(instance_dir, id).await
+                {
+                    AttachedWorldData::remove_for_world(
+                        instance_id,
+                        *kind,
+                        id,
+                        &state.pool,
+                    )
+                    .await?;
+                }
+            }
+        }
         for world in &mut worlds {
             if let Some(data) = attached_data
                 .get(&(world.world_type(), world.world_id().to_owned()))
@@ -316,75 +359,73 @@ async fn get_all_worlds_in_instance(
     Ok(worlds)
 }
 
-async fn singleplayer_world_paths(saves_dir: PathBuf) -> Result<Vec<PathBuf>> {
+async fn singleplayer_world_paths(
+    saves_dir: PathBuf,
+) -> Result<(Vec<PathBuf>, Option<HashSet<String>>)> {
     io::read_batch(move |fs| -> Result<_> {
         let Some(entries) = io::optional(fs.read_dir(&saves_dir))? else {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), None));
         };
-
-        let entries = entries.inspect(|entry| {
-            if let Err(error) = entry {
-                tracing::warn!(
-                    path = %saves_dir.display(),
-                    %error,
-                    "Skipping unreadable save entry"
-                );
-            }
-        });
+        let mut present = HashSet::new();
         let mut paths = Vec::new();
-        for entry in entries.flatten() {
+        let mut complete = true;
+        for entry in entries {
+            let entry = match entry {
+                Ok(entry) => entry,
+                Err(error) => {
+                    complete = false;
+                    tracing::warn!(%error, "Skipping unreadable save entry");
+                    continue;
+                }
+            };
+            present.insert(entry.file_name().to_string_lossy().into_owned());
+            if entry.file_type()?.is_file() {
+                continue;
+            }
             let path = entry.path();
-            if fs.exists(&path.join("level.dat")).unwrap_or(false) {
-                paths.push(path);
+            match fs.exists(&path.join("level.dat")) {
+                Ok(true) => paths.push(path),
+                Ok(false) => {}
+                Err(error) => {
+                    complete = false;
+                    tracing::warn!(%error, "Could not check world metadata");
+                }
             }
         }
-        Ok(paths)
+        Ok((paths, complete.then_some(present)))
     })
     .await
+}
+
+async fn world_was_deleted(instance_dir: &Path, id: &str) -> bool {
+    let saves = instance_dir.join("saves");
+    matches!(
+        io::symlink_metadata_if_exists(&saves.join(id)).await,
+        Ok(None)
+    ) && io::metadata(saves).await.is_ok_and(|dir| dir.is_dir())
 }
 
 async fn get_singleplayer_worlds_in_instance(
     instance_dir: &Path,
     worlds: &mut Vec<World>,
-) -> Result<()> {
+) -> Result<Option<HashSet<String>>> {
     const WORLD_READ_CONCURRENCY: usize = 8;
-    let saves_dir = instance_dir.join("saves");
-    let paths = singleplayer_world_paths(saves_dir).await?;
+    let (paths, mut present) =
+        singleplayer_world_paths(instance_dir.join("saves")).await?;
     let mut reads = stream::iter(paths)
         .map(read_singleplayer_world)
         .buffer_unordered(WORLD_READ_CONCURRENCY);
     while let Some(result) = reads.next().await {
         match result {
             Ok(world) => worlds.push(world),
-            Err(error) => tracing::warn!("Skipping unreadable world: {error}"),
+            Err(error) => {
+                present = None;
+                tracing::warn!("Skipping unreadable world: {error}");
+            }
         }
     }
 
-    Ok(())
-}
-
-pub async fn get_singleplayer_world(
-    instance: &str,
-    world: &str,
-) -> Result<World> {
-    let state = State::get().await?;
-    let (instance_id, instance_path) =
-        resolve_instance_identity(instance, &state).await?;
-    let instance_dir = state.directories.instances_dir().join(instance_path);
-    let mut world =
-        read_singleplayer_world(get_world_dir(&instance_dir, world)).await?;
-
-    if let Some(data) = AttachedWorldData::get_for_world(
-        &instance_id,
-        world.world_type(),
-        world.world_id(),
-        &state.pool,
-    )
-    .await?
-    {
-        attach_world_data_to_world(&mut world, &data);
-    }
-    Ok(world)
+    Ok(present)
 }
 
 #[tracing::instrument(
@@ -913,9 +954,17 @@ pub async fn ensure_managed_server_in_instance(
     .await
 }
 
+#[derive(Deserialize)]
+pub struct ServerTarget {
+    pub(crate) index: usize,
+    pub(crate) server_id: Option<String>,
+    pub(crate) name: String,
+    pub(crate) address: String,
+}
+
 pub async fn edit_server_in_instance(
     instance_id: &str,
-    index: usize,
+    server: ServerTarget,
     name: String,
     address: String,
     pack_status: ServerPackStatus,
@@ -926,9 +975,9 @@ pub async fn edit_server_in_instance(
     let metadata = crate::state::get_instance(&instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    crate::api::instance::synced_servers::update_server_by_index(
+    crate::api::instance::synced_servers::update_server(
         &metadata,
-        index,
+        server,
         name,
         address,
         pack_status.into(),
@@ -939,7 +988,7 @@ pub async fn edit_server_in_instance(
 
 pub async fn remove_server_from_instance(
     instance_id: &str,
-    index: usize,
+    server: ServerTarget,
 ) -> Result<()> {
     let state = State::get().await?;
     let (instance_id, _) =
@@ -947,8 +996,8 @@ pub async fn remove_server_from_instance(
     let metadata = crate::state::get_instance(&instance_id, &state.pool)
         .await?
         .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    crate::api::instance::synced_servers::remove_server_by_index(
-        &metadata, index, &state,
+    crate::api::instance::synced_servers::remove_server(
+        &metadata, server, &state,
     )
     .await
 }

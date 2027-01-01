@@ -30,6 +30,7 @@ pub(crate) struct InstanceContentSnapshot {
 
 impl InstanceContentSnapshot {
     pub(crate) async fn load(instance_id: &str) -> crate::Result<Self> {
+        super::sync_content_files(instance_id).await?;
         let (content, linked_modpack, modpack_content) = tokio::try_join!(
             super::get_content_items(instance_id, None),
             super::get_linked_modpack_info(instance_id, None),

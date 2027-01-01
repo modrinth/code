@@ -110,6 +110,7 @@ pub struct State {
     pub api_semaphore: FetchSemaphore,
     pub(crate) installs: Installs,
     pub(crate) instance_locks: InstanceLocks,
+    pub(crate) scans: crate::api::instance::Scans,
     pub(crate) synced_options: SyncedOptions,
 
     pub presence: Presence,
@@ -207,13 +208,6 @@ impl State {
 
         tokio::task::spawn(async move {
             crate::api::instance::start_game_locale_indexer(Arc::clone(state));
-            instances::watcher::watch_instances_init(
-                &state.file_watcher,
-                &state.directories,
-                &state.pool,
-            )
-            .await;
-
             if let Err(error) =
                 crate::api::instance::monitor_persisted_processes().await
             {
@@ -223,7 +217,7 @@ impl State {
             }
 
             if let Err(error) =
-                crate::api::instance::reconcile_all_synced_options().await
+                crate::api::instance::recover_pending_options().await
             {
                 tracing::error!(
                     "Failed to reconcile instance synced options during startup: {error}"
@@ -375,9 +369,6 @@ impl State {
 
         let analytics = app_analytics::init(&pool, settings.telemetry).await;
 
-        tracing::info!("Initializing file watcher");
-        let file_watcher = instances::watcher::init_watcher().await?;
-
         let process_manager = ProcessManager::new();
 
         let sandbox_env = SandboxEnv::new().await.map_err(|error| {
@@ -395,13 +386,14 @@ impl State {
             api_semaphore,
             installs: Installs::new(),
             instance_locks: InstanceLocks::default(),
+            scans: crate::instance::Scans::default(),
             synced_options: SyncedOptions::default(),
             presence,
             analytics,
             process_manager,
             restart_after_pending_update: AtomicBool::new(false),
             pool,
-            file_watcher,
+            file_watcher: FileWatcher::default(),
             sandbox_env,
             sandbox_env_noop,
         }))

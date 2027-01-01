@@ -6,7 +6,7 @@ import type {
 	ProtocolVersion,
 	ServerPackStatus,
 	ServerStatus,
-	SingleplayerWorld,
+	ServerWorld,
 	World,
 	WorldType,
 	WorldWithInstance,
@@ -21,10 +21,6 @@ export function getRecentWorlds(
 
 export function getInstanceWorlds(instanceId: string): Promise<World[]> {
 	return invoke('plugin:worlds|get_instance_worlds', { instanceId })
-}
-
-export function getSingleplayerWorld(instance: string, world: string): Promise<SingleplayerWorld> {
-	return invoke('plugin:worlds|get_singleplayer_world', { instance, world })
 }
 
 export function setWorldDisplayStatus(
@@ -75,24 +71,31 @@ export function addServerToInstance(
 	})
 }
 
+function serverTarget({ server_id, index, name, address }: ServerWorld) {
+	return { server_id, index, name, address }
+}
+
 export function editServerInInstance(
 	instanceId: string,
-	index: number,
+	server: ServerWorld,
 	name: string,
 	address: string,
 	packStatus: ServerPackStatus,
 ): Promise<void> {
 	return invoke('plugin:worlds|edit_server_in_instance', {
 		instanceId,
-		index,
+		server: serverTarget(server),
 		name,
 		address,
 		packStatus,
 	})
 }
 
-export function removeServerFromInstance(instanceId: string, index: number): Promise<void> {
-	return invoke('plugin:worlds|remove_server_from_instance', { instanceId, index })
+export function removeServerFromInstance(instanceId: string, server: ServerWorld): Promise<void> {
+	return invoke('plugin:worlds|remove_server_from_instance', {
+		instanceId,
+		server: serverTarget(server),
+	})
 }
 
 export function ensureManagedServerInInstance(

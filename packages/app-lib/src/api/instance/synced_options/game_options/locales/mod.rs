@@ -23,6 +23,7 @@ use tokio::sync::Notify;
 #[derive(Default)]
 pub(crate) struct GameLocaleIndexer {
     notify: Notify,
+    requests: parking_lot::Mutex<std::collections::BTreeSet<Option<String>>>,
     started: AtomicBool,
 }
 
@@ -78,16 +79,6 @@ struct Candidate {
     keys: BTreeMap<String, String>,
 }
 
-pub(crate) fn queue_game_locale_index() {
-    if let Some(state) = State::get_if_initialized() {
-        state.synced_options.locales.notify.notify_one();
-    } else {
-        tracing::warn!(
-            "Game setting locales: cannot queue indexing before state initialization"
-        );
-    }
-}
-
 pub(crate) fn start_game_locale_indexer(state: Arc<State>) {
     if state
         .synced_options
@@ -97,12 +88,18 @@ pub(crate) fn start_game_locale_indexer(state: Arc<State>) {
     {
         return;
     }
-    state.synced_options.locales.notify.notify_one();
     tokio::spawn(async move {
         loop {
             state.synced_options.locales.notify.notified().await;
             tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-            if let Err(error) = index_installed_sources(&state).await {
+            let requests = std::mem::take(
+                &mut *state.synced_options.locales.requests.lock(),
+            );
+            if requests.is_empty() {
+                continue;
+            }
+            if let Err(error) = index_installed_sources(&state, &requests).await
+            {
                 tracing::warn!(%error, "Game setting locales: indexing failed");
             }
             #[cfg(feature = "tauri")]
@@ -135,17 +132,7 @@ fn document_keys(document: &GameOptionsDocument) -> BTreeMap<String, String> {
         .collect()
 }
 
-pub(super) fn has_localizable_mod_settings(
-    document: &GameOptionsDocument,
-) -> bool {
-    document
-        .effective_entries()
-        .keys()
-        .any(|key| mod_translation_key(key).is_some())
-}
-
-/// Records mod JAR hashes before saving new options.
-pub(super) async fn capture_observation(
+async fn capture_observation(
     metadata: &InstanceMetadata,
     state: &State,
 ) -> Option<String> {
@@ -155,35 +142,6 @@ pub(super) async fn capture_observation(
             tracing::warn!(%error, instance_id = metadata.instance.id,
 				"Game setting locales: snapshot capture failed");
             None
-        }
-    }
-}
-
-pub(super) async fn record_observations(
-    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
-    metadata: &InstanceMetadata,
-    document: &GameOptionsDocument,
-    snapshot: Option<&str>,
-) {
-    let Some(snapshot) = snapshot else {
-        return;
-    };
-    for (id, raw_key) in document_keys(document) {
-        let observation = Observation {
-            snapshot: snapshot.to_owned(),
-            raw_key,
-        };
-        if let Err(error) = storage::observe(
-            tx,
-            "",
-            &id,
-            &metadata.instance.id,
-            &metadata.applied_content_set.game_version,
-            &observation,
-        )
-        .await
-        {
-            tracing::warn!(%error, "Could not record game-setting translation provenance");
         }
     }
 }
@@ -205,13 +163,20 @@ async fn cached_archive(
 }
 
 #[tracing::instrument(skip_all, err)]
-async fn index_installed_sources(state: &State) -> crate::Result<()> {
+async fn index_installed_sources(
+    state: &State,
+    requests: &std::collections::BTreeSet<Option<String>>,
+) -> crate::Result<()> {
     let mut instances = crate::state::list_instances(&state.pool).await?;
     instances.sort_by(|a, b| a.instance.id.cmp(&b.instance.id));
     let mut candidates = Vec::new();
     let mut resolver = origins::OriginResolver::default();
     for metadata in instances {
-        if super::super::sync_files_are_protected(&metadata) {
+        let shared =
+            requests.contains(&None) && metadata.synced_options.game_options;
+        if !(requests.contains(&Some(metadata.instance.id.clone())) || shared)
+            || super::super::sync_files_are_protected(&metadata)
+        {
             continue;
         }
         let document = match read_document(&options_path(&metadata, state))
@@ -272,6 +237,19 @@ async fn index_installed_sources(state: &State) -> crate::Result<()> {
                 &observation,
             )
             .await?;
+            if shared
+                && let Err(error) = storage::observe(
+                    &mut tx,
+                    "",
+                    id,
+                    &metadata.instance.id,
+                    &metadata.applied_content_set.game_version,
+                    &observation,
+                )
+                .await
+            {
+                tracing::warn!(%error, "Could not record game-setting translation provenance");
+            }
         }
         tx.commit().await?;
         candidates.push(Candidate {
@@ -282,6 +260,11 @@ async fn index_installed_sources(state: &State) -> crate::Result<()> {
     }
     let rows = storage::load(&state.pool, None).await?;
     for row in rows {
+        if !requests
+            .contains(&(!row.scope.is_empty()).then(|| row.scope.clone()))
+        {
+            continue;
+        }
         if row.origin.is_some() {
             continue;
         }
@@ -387,7 +370,13 @@ pub async fn get_game_setting_locale_labels(
     }
     let state = State::get().await?;
     if refresh_sources {
-        queue_game_locale_index();
+        state
+            .synced_options
+            .locales
+            .requests
+            .lock()
+            .insert(instance_id.map(str::to_owned));
+        state.synced_options.locales.notify.notify_one();
     }
     let scope = instance_id.unwrap_or("");
     let mut rows = storage::load(&state.pool, Some(scope)).await?;

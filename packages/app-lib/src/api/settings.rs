@@ -68,17 +68,15 @@ pub async fn set(settings: Settings) -> crate::Result<()> {
     } else {
         current_settings.force_fullscreen
     };
-    let fullscreen_changed = current_fullscreen != settings.force_fullscreen;
-    let shared_fullscreen_changed =
-        if game_options_sync_enabled && fullscreen_changed {
-            crate::api::instance::update_shared_fullscreen_from_app(
-                &state,
-                settings.force_fullscreen,
-            )
-            .await?
-        } else {
-            false
-        };
+    if game_options_sync_enabled
+        && current_fullscreen != settings.force_fullscreen
+    {
+        crate::api::instance::update_shared_fullscreen_from_app(
+            &state,
+            settings.force_fullscreen,
+        )
+        .await?;
+    }
     settings.update(&state.pool).await?;
 
     if !settings.telemetry {
@@ -94,18 +92,6 @@ pub async fn set(settings: Settings) -> crate::Result<()> {
         && let Some(analytics) = &state.analytics
     {
         analytics.opt_in(installation_id);
-    }
-
-    if shared_fullscreen_changed {
-        let result =
-            crate::api::instance::sync_all_participating_instances(&state)
-                .await;
-        if result.failed > 0 {
-            tracing::warn!(
-                "Fullscreen was saved, but {} synced instance(s) could not be updated",
-                result.failed
-            );
-        }
     }
 
     Ok(())

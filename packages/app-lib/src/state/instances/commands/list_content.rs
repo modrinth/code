@@ -32,7 +32,7 @@ struct ResolvedContentScope {
 }
 
 #[derive(Clone, Copy)]
-enum ContentReadMode {
+pub(crate) enum ContentReadMode {
     Indexed,
     Reconcile,
 }
@@ -236,15 +236,16 @@ pub(crate) async fn list_pack_content(
     instance_id: &str,
     state: &State,
 ) -> crate::Result<Vec<ContentItem>> {
-    list_content_inner(
-        instance_id,
-        None,
-        None,
-        true,
-        ContentReadMode::Reconcile,
-        state,
-    )
-    .await
+    list_pack_content_with_mode(instance_id, ContentReadMode::Reconcile, state)
+        .await
+}
+
+pub(crate) async fn list_pack_content_with_mode(
+    instance_id: &str,
+    read_mode: ContentReadMode,
+    state: &State,
+) -> crate::Result<Vec<ContentItem>> {
+    list_content_inner(instance_id, None, None, true, read_mode, state).await
 }
 
 async fn list_content_inner(

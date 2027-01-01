@@ -5,6 +5,7 @@ import {
 	DownloadIcon,
 	FolderOpenIcon,
 	MinusIcon,
+	RefreshCwIcon,
 	SquarePlusIcon,
 	TrashIcon,
 } from '@modrinth/assets'
@@ -55,6 +56,7 @@ const props = withDefaults(
 	defineProps<{
 		bottomPadding?: boolean
 		highlightedItemId?: string
+		showRefreshWhenEmpty?: boolean
 	}>(),
 	{
 		bottomPadding: true,
@@ -559,6 +561,16 @@ async function setEnabledFor(id: string, side: ContentSide, enabled: boolean) {
 					:description="formatMessage(messages.emptyHint)"
 				>
 					<template #actions>
+						<Button
+							v-if="showRefreshWhenEmpty"
+							type="quiet"
+							size="lg"
+							:disabled="refreshing || isContentOperating"
+							@click="refresh"
+						>
+							<RefreshCwIcon :class="refreshing ? 'animate-spin' : ''" />
+							{{ formatMessage(commonMessages.refreshButton) }}
+						</Button>
 						<Button
 							v-tooltip="addTooltip"
 							type="outlined"

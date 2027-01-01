@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, onScopeDispose, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { useAppEvent } from '@/composables/use-app-event'
 import { injectInstancePage } from '@/features/instances/instance-context'
@@ -10,10 +10,7 @@ import {
 } from '@/features/worlds/managed-server'
 import { instanceWorldsQueryOptions, worldKeys } from '@/features/worlds/queries'
 import { sortWorlds } from '@/features/worlds/world-utils'
-import { getSingleplayerWorld } from '@/platform/app-lib/worlds/commands'
 import type { ServerWorld, SingleplayerWorld, World } from '@/platform/app-lib/worlds/types'
-
-const LOCKED_WORLD_REFRESH_DELAY_MS = 1000
 
 function dedupeServers(worlds: World[], isManaged: (world: World) => boolean) {
 	const visibleWorlds: World[] = []
@@ -117,26 +114,14 @@ export function useQuickplayWorlds() {
 		{ immediate: true },
 	)
 
-	async function refreshSingleplayerWorld(id: string, path: string) {
-		try {
-			const world = await getSingleplayerWorld(id, path)
-			updateWorlds(id, (current) => [
-				...current.filter((existing) => existing.type !== 'singleplayer' || existing.path !== path),
-				world,
-			])
-		} catch {
-			await queryClient.invalidateQueries({ queryKey: worldKeys.instance(id) })
-		}
-	}
+	useAppEvent('process', (event) => {
+		if (event.instance_id === instanceId.value && event.event === 'finished')
+			void invalidateWorlds()
+	})
 
-	useAppEvent('instance', async (event) => {
+	useAppEvent('instance', (event) => {
 		if (event.instance_id !== instanceId.value) return
-
-		if (event.event === 'servers_updated') {
-			await invalidateWorlds()
-		} else if (event.event === 'world_updated') {
-			await refreshSingleplayerWorld(event.instance_id, event.world)
-		} else if (event.event === 'server_joined') {
+		if (event.event === 'server_joined') {
 			updateWorlds(event.instance_id, (current) =>
 				current.map((world) =>
 					world.type === 'server' && matchesJoinedServer(world, event.host, event.port)
@@ -146,18 +131,6 @@ export function useQuickplayWorlds() {
 			)
 		}
 	})
-
-	let lockedWorldRefreshTimer: ReturnType<typeof setTimeout> | undefined
-
-	watch(instancePage.playing, (playing) => {
-		if (playing) return
-		clearTimeout(lockedWorldRefreshTimer)
-		lockedWorldRefreshTimer = setTimeout(() => {
-			if (singleplayerWorlds.value.some((world) => world.locked)) void invalidateWorlds()
-		}, LOCKED_WORLD_REFRESH_DELAY_MS)
-	})
-
-	onScopeDispose(() => clearTimeout(lockedWorldRefreshTimer))
 
 	return {
 		worldsQuery,

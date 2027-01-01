@@ -16,7 +16,6 @@ pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             get_recent_worlds,
             get_instance_worlds,
-            get_singleplayer_world,
             set_world_display_status,
             rename_world,
             reset_world_icon,
@@ -62,17 +61,6 @@ pub async fn get_instance_worlds<R: Runtime>(
         adapt_world_icon(&app_handle, world);
     }
     Ok(result)
-}
-
-#[tauri::command]
-pub async fn get_singleplayer_world<R: Runtime>(
-    app_handle: AppHandle<R>,
-    instance: &str,
-    world: &str,
-) -> Result<World> {
-    let mut world = worlds::get_singleplayer_world(instance, world).await?;
-    adapt_world_icon(&app_handle, &mut world);
-    Ok(world)
 }
 
 fn adapt_world_icon<R: Runtime>(app_handle: &AppHandle<R>, world: &mut World) {
@@ -182,14 +170,14 @@ pub async fn ensure_managed_server_in_instance(
 #[tauri::command]
 pub async fn edit_server_in_instance(
     instance_id: &str,
-    index: usize,
+    server: worlds::ServerTarget,
     name: String,
     address: String,
     pack_status: ServerPackStatus,
 ) -> Result<()> {
     worlds::edit_server_in_instance(
         instance_id,
-        index,
+        server,
         name,
         address,
         pack_status,
@@ -201,9 +189,9 @@ pub async fn edit_server_in_instance(
 #[tauri::command]
 pub async fn remove_server_from_instance(
     instance_id: &str,
-    index: usize,
+    server: worlds::ServerTarget,
 ) -> Result<()> {
-    worlds::remove_server_from_instance(instance_id, index).await?;
+    worlds::remove_server_from_instance(instance_id, server).await?;
     Ok(())
 }
 

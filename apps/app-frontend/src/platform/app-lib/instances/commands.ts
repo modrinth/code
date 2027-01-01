@@ -23,3 +23,13 @@ export interface ContentListOptions {
 export function getContentList(instanceId: string, options: ContentListOptions): Promise<string> {
 	return invoke('plugin:instance|instance_get_content_list', { instanceId, options })
 }
+
+export type InstanceResource = 'content' | 'screenshots'
+
+export function reconcileInstance(
+	instanceId: string,
+	resources: InstanceResource[],
+	trigger: 'view' | 'mutation',
+): Promise<InstanceResource[]> {
+	return invoke('plugin:instance|instance_reconcile', { instanceId, resources, trigger })
+}

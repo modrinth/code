@@ -9,7 +9,7 @@ import {
 	useVIntl,
 } from '@modrinth/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { defineAsyncComponent, nextTick, ref } from 'vue'
+import { defineAsyncComponent, nextTick, ref, watch } from 'vue'
 
 import { set_command_history } from '@/helpers/instance'
 import { commandHistoryQueryOptions, syncedOptionsKeys } from '@/helpers/synced-options'
@@ -19,7 +19,16 @@ const { handleError } = injectNotificationManager()
 const queryClient = useQueryClient()
 const modal = ref<InstanceType<typeof NewModal> | null>(null)
 const commandHistory = ref('')
-const historyQuery = useQuery({ ...commandHistoryQueryOptions(), enabled: false })
+const isOpen = ref(false)
+const historyQuery = useQuery({
+	...commandHistoryQueryOptions(),
+	enabled: isOpen,
+	staleTime: Infinity,
+	refetchOnWindowFocus: 'always',
+})
+watch(historyQuery.data, (history, previous) => {
+	if (history !== undefined && commandHistory.value === previous) commandHistory.value = history
+})
 const CommandHistoryEditor = defineAsyncComponent(async () => {
 	const [editor] = await Promise.all([
 		import('@modrinth/ui/src/components/base/AceEditor.vue'),
@@ -51,6 +60,7 @@ async function show() {
 	}
 	if (!result.isSuccess) return
 	commandHistory.value = result.data
+	isOpen.value = true
 	modal.value?.show()
 }
 
@@ -77,6 +87,7 @@ defineExpose({ show })
 		actions-divider
 		max-width="700px"
 		width="700px"
+		@hide="isOpen = false"
 	>
 		<CommandHistoryEditor
 			v-model="commandHistory"

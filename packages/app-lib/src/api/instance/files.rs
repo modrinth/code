@@ -7,7 +7,7 @@ use crate::util::io;
 use crate::{ErrorKind, State};
 use anyhow::{Context, bail};
 use serde::Serialize;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::io::{ErrorKind as IoErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -344,11 +344,13 @@ async fn instance_file_write_path(
 }
 
 /// Checks every destination before extracting. A dry run only returns conflicts.
+/// Each published file records its root even if a later entry fails.
 pub async fn extract_instance_zip(
     instance_id: &str,
     path: &str,
     override_conflicts: bool,
     dry_run: bool,
+    roots: &mut BTreeSet<String>,
 ) -> crate::Result<Option<Vec<String>>> {
     let state = State::get().await?;
     let source = instance_file_write_path(&state, instance_id, path).await?;
@@ -425,6 +427,9 @@ pub async fn extract_instance_zip(
         let destination =
             instance_file_write_path(&state, instance_id, &target).await?;
         io::persist(temporary, &destination, !override_conflicts).await?;
+        if let Some(root) = target.split('/').next() {
+            roots.insert(root.to_owned());
+        }
     }
     Ok(None)
 }

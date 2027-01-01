@@ -1,4 +1,4 @@
-use crate::state::{InstanceInstallStage, InstanceMetadata, SyncedOption};
+use crate::state::{InstanceMetadata, SyncedOption};
 use crate::util::io;
 use crate::{ErrorKind, State};
 use quartz_nbt::NbtCompound;
@@ -73,11 +73,7 @@ pub(in crate::api::instance) fn instance_dir(
 pub(in crate::api::instance) fn sync_files_are_protected(
     metadata: &InstanceMetadata,
 ) -> bool {
-    matches!(
-        metadata.instance.install_stage,
-        InstanceInstallStage::MinecraftInstalling
-            | InstanceInstallStage::PackInstalling
-    )
+    metadata.instance.install_stage.is_installing()
 }
 
 pub(in crate::api::instance) async fn instance_is_running(

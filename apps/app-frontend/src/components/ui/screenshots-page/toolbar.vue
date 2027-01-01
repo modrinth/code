@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { SquarePlusIcon } from '@modrinth/assets'
+import { RefreshCwIcon, SquarePlusIcon } from '@modrinth/assets'
 import {
 	Button,
+	commonMessages,
 	defineMessages,
 	groupingMessages,
 	GroupMenu,
@@ -17,6 +18,7 @@ import { computed } from 'vue'
 import type { ScreenshotGroupBy, ScreenshotSortField } from './types'
 
 const props = defineProps<{
+	refreshing: boolean
 	heading?: string
 	screenshotCount: number
 	showInstanceGrouping: boolean
@@ -28,6 +30,7 @@ const group = defineModel<ScreenshotGroupBy>('group', { required: true })
 
 const emit = defineEmits<{
 	newGroup: []
+	refresh: []
 }>()
 
 const { formatMessage } = useVIntl()
@@ -90,6 +93,10 @@ const searchPlaceholder = computed(() =>
 			:search-placeholder="searchPlaceholder"
 		>
 			<template #controls>
+				<Button type="quiet" :disabled="refreshing" @click="emit('refresh')">
+					<RefreshCwIcon :class="refreshing ? 'animate-spin' : ''" />
+					{{ formatMessage(commonMessages.refreshButton) }}
+				</Button>
 				<SortMenu v-model="sort" :fields="sortFields" />
 				<GroupMenu v-model="group" :options="groupOptions" />
 			</template>

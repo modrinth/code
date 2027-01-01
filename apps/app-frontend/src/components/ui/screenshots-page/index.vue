@@ -1510,6 +1510,8 @@ onBeforeUnmount(() => {
 				:heading="showHeading ? formatMessage(messages.heading) : undefined"
 				:screenshot-count="screenshots.length"
 				:show-instance-grouping="isGlobal"
+				:refreshing="screenshotsQuery.isFetching.value"
+				@refresh="screenshotsQuery.refetch()"
 				@new-group="createCustomGroup"
 			/>
 		</template>
@@ -1533,7 +1535,13 @@ onBeforeUnmount(() => {
 				:icon="CameraIcon"
 				:heading="formatMessage(messages.emptyHeading)"
 				:description="formatMessage(messages.emptyDescription)"
-			/>
+			>
+				<template #actions>
+					<Button :loading="screenshotsQuery.isFetching.value" @click="screenshotsQuery.refetch()">
+						{{ formatMessage(commonMessages.refreshButton) }}
+					</Button>
+				</template>
+			</EmptyState>
 			<EmptyState
 				v-else-if="filteredScreenshots.length === 0 && !groupIdPendingNameEdit"
 				:icon="FilterXIcon"

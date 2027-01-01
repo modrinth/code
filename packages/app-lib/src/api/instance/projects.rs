@@ -47,7 +47,7 @@ pub async fn update_project(
         super::synced_packs::reconcile_after_content_change(instance_id).await;
     }
     if !skip_send_event.unwrap_or(false) {
-        emit_instance(instance_id, InstancePayloadType::Edited).await?;
+        emit_instance(instance_id, InstancePayloadType::Synced).await?;
     }
 
     Ok(path)
@@ -73,7 +73,7 @@ pub async fn add_project_from_version(
         )
         .await?;
     super::synced_packs::sync_new_pack(instance_id, &project_path).await;
-    emit_instance(instance_id, InstancePayloadType::Edited).await?;
+    emit_instance(instance_id, InstancePayloadType::Synced).await?;
 
     Ok(project_path)
 }
@@ -127,14 +127,6 @@ pub async fn install_project_with_dependencies(
                 {
                     tracing::error!(
                         "Failed to emit content install finished event: {error}"
-                    );
-                }
-                if let Err(error) =
-                    emit_instance(&instance_id, InstancePayloadType::Edited)
-                        .await
-                {
-                    tracing::error!(
-                        "Failed to emit instance edited event after content install: {error}"
                     );
                 }
             }
@@ -200,7 +192,7 @@ pub async fn switch_project_version_with_dependencies(
     {
         super::synced_packs::reconcile_after_content_change(instance_id).await;
     }
-    emit_instance(&metadata.instance.id, InstancePayloadType::Edited).await?;
+    emit_instance(&metadata.instance.id, InstancePayloadType::Synced).await?;
 
     Ok(path)
 }
@@ -222,7 +214,7 @@ pub async fn add_project_from_path(
         )
         .await?;
     super::synced_packs::sync_new_pack(instance_id, &project_path).await;
-    emit_instance(instance_id, InstancePayloadType::Edited).await?;
+    emit_instance(instance_id, InstancePayloadType::Synced).await?;
 
     Ok(project_path)
 }
@@ -262,7 +254,7 @@ pub async fn toggle_disable_project(
     if super::synced_packs::is_pack_path(project) {
         super::synced_packs::reconcile_after_content_change(instance_id).await;
     }
-    emit_instance(instance_id, InstancePayloadType::Edited).await?;
+    emit_instance(instance_id, InstancePayloadType::Synced).await?;
 
     Ok(res)
 }
@@ -284,7 +276,7 @@ pub async fn remove_project(
     if super::synced_packs::is_pack_path(project) {
         super::synced_packs::reconcile_after_content_change(instance_id).await;
     }
-    emit_instance(instance_id, InstancePayloadType::Edited).await?;
+    emit_instance(instance_id, InstancePayloadType::Synced).await?;
 
     Ok(())
 }
@@ -305,7 +297,7 @@ pub async fn set_project_locked(
         &state,
     )
     .await?;
-    emit_instance(instance_id, InstancePayloadType::Edited).await?;
+    emit_instance(instance_id, InstancePayloadType::Synced).await?;
 
     Ok(())
 }

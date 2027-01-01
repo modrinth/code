@@ -74,6 +74,10 @@ export function useGameSettingsEditor(
 		computed(() => ({
 			...gameSettingsQueryOptions(editorInstanceId.value),
 			enabled: active.value,
+			refetchOnWindowFocus: () =>
+				inFlightEdits.value.length === 0 && pendingValues.value.size === 0
+					? ('always' as const)
+					: false,
 		})),
 	)
 

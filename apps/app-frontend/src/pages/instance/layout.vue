@@ -144,12 +144,10 @@ import { provideInstancePage } from '@/features/instances/instance-context'
 import { injectInstanceLaunchState } from '@/features/instances/launch-state'
 import { useLinkedServer } from '@/features/instances/linked-server/use-linked-server'
 import {
-	instanceContentQueryOptions,
 	instanceDetailQueryOptions,
 	instanceKeys,
 	instanceLinkedProjectQueryOptions,
 	instanceProcessesQueryOptions,
-	linkedModpackContentCountsQueryOptions,
 } from '@/features/instances/queries'
 import {
 	createSharedInstanceContext,
@@ -166,14 +164,7 @@ import {
 	isSharedInstanceUnavailableError,
 	type SharedInstanceUnavailableReason,
 } from '@/helpers/install'
-import {
-	getInstanceIconUrl,
-	kill,
-	refresh_content_updates,
-	remove,
-	run,
-	sync_content_files,
-} from '@/helpers/instance'
+import { getInstanceIconUrl, kill, remove, run } from '@/helpers/instance'
 import { useSharedInstanceErrors } from '@/helpers/shared-instance-errors'
 import type { GameInstance } from '@/helpers/types'
 import { showInstanceInFolder } from '@/helpers/utils.js'
@@ -247,70 +238,11 @@ const instanceQuery = useQuery(
 		enabled: !!instanceId.value,
 	})),
 )
-useQuery(
-	computed(() => ({
-		...instanceContentQueryOptions(instanceId.value, (error) => handleError(toError(error))),
-		enabled: !!instanceId.value,
-	})),
-)
 const instance = computed(() => instanceQuery.data.value)
 const { target: contentHeaderTarget, browseTransition } = useContentHeaderHost(
 	(route) => route.path.startsWith('/browse') && route.query.i === instanceId.value,
 )
 
-async function invalidateContent(targetInstanceId: string) {
-	await Promise.all([
-		queryClient.invalidateQueries({ queryKey: instanceKeys.content(targetInstanceId) }),
-		queryClient.invalidateQueries({ queryKey: instanceKeys.linkedContent(targetInstanceId) }),
-	])
-}
-
-const contentSyncQuery = useQuery(
-	computed(() => {
-		const targetInstanceId = instanceId.value
-		return {
-			queryKey: instanceKeys.contentSync(targetInstanceId),
-			queryFn: async () => {
-				try {
-					await sync_content_files(targetInstanceId)
-					await invalidateContent(targetInstanceId)
-					return targetInstanceId
-				} catch (error) {
-					handleError(toError(error))
-					throw error
-				}
-			},
-			enabled: !!targetInstanceId && instance.value?.install_stage === 'installed',
-			networkMode: 'always' as const,
-			staleTime: 0,
-			gcTime: 0,
-			refetchOnWindowFocus: false,
-			refetchOnReconnect: false,
-			retry: false,
-		}
-	}),
-)
-useQuery(
-	computed(() => ({
-		queryKey: instanceKeys.contentUpdateCheck(instanceId.value),
-		queryFn: async () => {
-			const targetInstanceId = instanceId.value
-			await refresh_content_updates(targetInstanceId)
-			await invalidateContent(targetInstanceId)
-			return targetInstanceId
-		},
-		enabled:
-			!!instanceId.value &&
-			!offline.value &&
-			instance.value?.install_stage === 'installed' &&
-			contentSyncQuery.isSuccess.value &&
-			!contentSyncQuery.isFetching.value &&
-			contentSyncQuery.data.value === instanceId.value,
-		staleTime: 10 * 60_000,
-		gcTime: 30 * 60_000,
-		retry: false,
-	})),
-)
 const linkedProjectId = computed(
 	() => instance.value?.link?.server_project_id ?? instance.value?.link?.project_id ?? '',
 )
@@ -333,32 +265,12 @@ const processesQuery = useQuery(
 )
 const playing = computed(() => (processesQuery.data.value?.length ?? 0) > 0)
 
-async function ensureCriticalContent(targetInstanceId: string) {
-	await queryClient.ensureQueryData(
-		instanceContentQueryOptions(targetInstanceId, (error) => handleError(toError(error))),
-	)
-}
-
-async function prefetchLinkedContentCounts(targetInstanceId: string) {
-	const instance = await queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId))
-	if (!instance.link || instance.install_stage !== 'installed') return
-	await queryClient.prefetchQuery(linkedModpackContentCountsQueryOptions(targetInstanceId))
-}
-
-async function ensureCriticalInstanceData(targetInstanceId: string) {
-	await Promise.all([
-		queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId)),
-		ensureCriticalContent(targetInstanceId),
-		prefetchLinkedContentCounts(targetInstanceId),
-	])
-}
-
 function isUnmanagedInstanceError(error: unknown) {
 	return error instanceof Error && error.message.includes('is not managed')
 }
 
 try {
-	await ensureCriticalInstanceData(instanceId.value)
+	await queryClient.ensureQueryData(instanceDetailQueryOptions(instanceId.value))
 } catch (error) {
 	if (isUnmanagedInstanceError(error)) await router.replace('/')
 	else handleError(toError(error))
@@ -370,7 +282,7 @@ onBeforeRouteUpdate(async (to, from) => {
 	if (!targetInstanceId || targetInstanceId === currentInstanceId) return
 
 	try {
-		await ensureCriticalInstanceData(targetInstanceId)
+		await queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId))
 		instanceId.value = targetInstanceId
 	} catch (error) {
 		if (isUnmanagedInstanceError(error)) return { path: '/' }

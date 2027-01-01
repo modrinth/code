@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use futures::stream::{self, StreamExt, TryStreamExt};
+use futures::stream::{self, StreamExt};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::io::{BufReader, Cursor, ErrorKind as IoErrorKind, copy};
@@ -10,14 +10,12 @@ use zip::{CompressionMethod, ZipWriter};
 
 use super::reconciliation::{
     list_source_screenshots, reconcile_source_screenshots,
-    scan_source_screenshots,
 };
 use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
 use crate::state::InstanceLocks;
 use crate::state::instances::adapters::sqlite::{
-    instance_rows::{self, InstanceScreenshotSource},
-    screenshot_rows,
+    instance_rows, screenshot_rows,
 };
 use crate::util::io;
 use crate::{ErrorKind, State};
@@ -61,7 +59,7 @@ pub async fn list_screenshots(
             .await?
             .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
 
-    list_source_screenshots(&state, source).await
+    Ok(list_source_screenshots(&state, &source).await?.0)
 }
 
 pub async fn list_synced_screenshots() -> crate::Result<Vec<InstanceScreenshot>>
@@ -72,31 +70,29 @@ pub async fn list_synced_screenshots() -> crate::Result<Vec<InstanceScreenshot>>
     {
         return Ok(Vec::new());
     }
-    let state = State::get().await?;
-    let sources = instance_rows::list_screenshot_sources(&state.pool).await?;
-    list_source_screenshot_sets(&state, sources).await
+    list_all_screenshots().await
 }
 
 pub async fn list_all_screenshots() -> crate::Result<Vec<InstanceScreenshot>> {
     let state = State::get().await?;
     let sources = instance_rows::list_screenshot_sources(&state.pool).await?;
-    list_source_screenshot_sets(&state, sources).await
-}
-
-async fn list_source_screenshot_sets(
-    state: &State,
-    sources: Vec<InstanceScreenshotSource>,
-) -> crate::Result<Vec<InstanceScreenshot>> {
-    let mut screenshots =
-        stream::iter(sources.into_iter().map(|source| async move {
-            list_source_screenshots(state, source).await
-        }))
-        .buffer_unordered(SCREENSHOT_SCAN_CONCURRENCY)
-        .try_collect::<Vec<Vec<InstanceScreenshot>>>()
-        .await?
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>();
+    let mut scans = stream::iter(sources.into_iter().map(|source| {
+        let state = &state;
+        async move {
+            let result = list_source_screenshots(state, &source).await;
+            (source.id, result)
+        }
+    }))
+    .buffer_unordered(SCREENSHOT_SCAN_CONCURRENCY);
+    let mut screenshots = Vec::new();
+    while let Some((id, result)) = scans.next().await {
+        match result {
+            Ok((items, _)) => screenshots.extend(items),
+            Err(error) => {
+                tracing::warn!(instance_id = id, %error, "Could not load instance screenshots")
+            }
+        }
+    }
 
     sort_screenshots(&mut screenshots);
     Ok(screenshots)
@@ -364,10 +360,7 @@ pub async fn save_edited_screenshot(
 
     let _lock = state.instance_locks.lock_screenshots(&source.id).await;
 
-    let scanned = scan_source_screenshots(&state.directories, &source).await?;
-
-    let current =
-        reconcile_source_screenshots(&state, &source, scanned).await?;
+    let (current, _) = reconcile_source_screenshots(&state, &source).await?;
 
     let source_screenshot = current
         .iter()
@@ -465,10 +458,7 @@ pub async fn save_edited_screenshot(
         tx.commit().await?;
     }
 
-    let scanned = scan_source_screenshots(&state.directories, &source).await?;
-
-    let reconciled =
-        reconcile_source_screenshots(&state, &source, scanned).await?;
+    let (reconciled, _) = reconcile_source_screenshots(&state, &source).await?;
 
     let mut saved = reconciled
         .into_iter()
@@ -628,7 +618,7 @@ fn ensure_unique_keys(keys: &[ScreenshotKey]) -> crate::Result<()> {
     ))
 }
 
-fn validate_file_name(file_name: &str) -> crate::Result<()> {
+pub(super) fn validate_file_name(file_name: &str) -> crate::Result<()> {
     let path = Path::new(file_name);
     let mut components = path.components();
     let is_single_file =
