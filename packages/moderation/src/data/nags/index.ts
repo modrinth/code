@@ -63,11 +63,15 @@ export function getProjectNagValues(
 	nag: Labrinth.Projects.v3.ProjectNag,
 	projectType?: string,
 ): Record<string, string | number | boolean> {
+	const kind = normalizeProjectNagKind(nag.kind)
 	const details = nag.details ?? {}
 	const camelCaseKey = (key: string) =>
 		key.replaceAll(/_([a-z])/g, (_, letter) => letter.toUpperCase())
 	const values = Array.isArray(details.values)
-		? details.values.join(', ')
+		? (kind === 'long-headers'
+				? details.values.map((heading) => `“${heading}”`)
+				: details.values
+			).join(', ')
 		: typeof details.values === 'string' || typeof details.values === 'number'
 			? details.values
 			: undefined
@@ -91,7 +95,7 @@ export function getProjectNagValues(
 
 	return {
 		...formatted,
-		...(normalizeProjectNagKind(nag.kind) === 'link-validation'
+		...(kind === 'link-validation'
 			? {
 					linkField: details.field === 'ko-fi' ? 'kofi' : String(details.field ?? 'other'),
 					otherLinkField:
