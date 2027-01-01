@@ -971,6 +971,8 @@ const creatorFeatureMessages = defineMessages({
 					height: 55%;
 				}
 
+				--sort-option-bg: var(--color-button-bg);
+
 				.demo-search {
 					height: max-content;
 					--color-button-bg: var(--brand-gradient-button);
@@ -989,6 +991,10 @@ const creatorFeatureMessages = defineMessages({
 						& :deep(.selected) {
 							border: 1px solid var(--surface-5);
 							box-shadow: none;
+						}
+
+						& :deep(.option:not(.selected-option)) {
+							background-color: var(--sort-option-bg);
 						}
 
 						.sort-by {
