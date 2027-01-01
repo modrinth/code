@@ -10,7 +10,7 @@ The general flow of the metadata service is:
   - Take the JSON blobs and extract structured information out of them, useful for our purposes, and save that in our database.
   - Do other extraction, like reading JSON manifests embedded in installer JAR files, and save that in our database.
   - Download required Maven artifacts, or extract them from installer JARs, into content-addressed storage. Record their hashes alongside the structured metadata.
-  - If an upstream's downloads fail, keep its previous structured metadata and continue with other upstreams. Commit new structured metadata only after its required artifacts are stored. Report failures at the end of the run.
+  - If an upstream's downloads fail, keep its previous structured metadata and continue with other upstreams. Commit new structured metadata only after its required artifacts are stored. Log failures as an error at the end of the run (reported to Sentry if configured), but still exit successfully so that export runs for the other upstreams.
 - Export
   - Read all entries in our database, and turn them into manifests used by the app.
   - Upload these manifests, and stored Maven artifacts, into the local filesystem or S3. Export never downloads from upstream sources.
