@@ -1,5 +1,6 @@
 import { AbstractModule } from '../../../core/abstract-module'
 import { ModrinthApiError } from '../../../core/errors'
+import type { RequestOptions } from '../../../types'
 import type { Labrinth } from '../types'
 
 export class LabrinthProjectsV3Module extends AbstractModule {
@@ -11,6 +12,7 @@ export class LabrinthProjectsV3Module extends AbstractModule {
 	 * Get a project by ID or slug (v3)
 	 *
 	 * @param id - Project ID or slug (e.g., 'sodium' or 'AANobbMI')
+	 * @param options - Request options
 	 * @returns Promise resolving to the v3 project data
 	 *
 	 * @example
@@ -19,11 +21,15 @@ export class LabrinthProjectsV3Module extends AbstractModule {
 	 * console.log(project.project_types) // v3 field
 	 * ```
 	 */
-	public async get(id: string): Promise<Labrinth.Projects.v3.Project> {
+	public async get(
+		id: string,
+		options?: Pick<RequestOptions, 'signal'>,
+	): Promise<Labrinth.Projects.v3.Project> {
 		return this.client.request<Labrinth.Projects.v3.Project>(`/project/${id}`, {
 			api: 'labrinth',
 			version: 3,
 			method: 'GET',
+			...options,
 		})
 	}
 
@@ -68,6 +74,7 @@ export class LabrinthProjectsV3Module extends AbstractModule {
 	 * Get multiple projects by IDs (v3)
 	 *
 	 * @param ids - Array of project IDs or slugs
+	 * @param options - Request options
 	 * @returns Promise resolving to array of v3 projects
 	 *
 	 * @example
@@ -75,12 +82,16 @@ export class LabrinthProjectsV3Module extends AbstractModule {
 	 * const projects = await client.labrinth.projects_v3.getMultiple(['sodium', 'lithium'])
 	 * ```
 	 */
-	public async getMultiple(ids: string[]): Promise<Labrinth.Projects.v3.Project[]> {
+	public async getMultiple(
+		ids: string[],
+		options?: Pick<RequestOptions, 'signal'>,
+	): Promise<Labrinth.Projects.v3.Project[]> {
 		return this.client.request<Labrinth.Projects.v3.Project[]>(`/projects`, {
 			api: 'labrinth',
 			version: 3,
 			method: 'GET',
 			params: { ids: JSON.stringify(ids) },
+			...options,
 		})
 	}
 
@@ -88,23 +99,22 @@ export class LabrinthProjectsV3Module extends AbstractModule {
 	 * Search projects (v3)
 	 *
 	 * @param params - Search parameters
+	 * @param options - Request options
 	 * @returns Promise resolving to v3 search results
 	 */
 	public async search(
 		params: Labrinth.Search.SearchParams,
-		options?: {
-			headers?: Record<string, string>
-		},
+		options?: Pick<RequestOptions, 'headers' | 'signal'>,
 	): Promise<Labrinth.Search.v3.SearchResults> {
 		return this.client.request<Labrinth.Search.v3.SearchResults>(`/search`, {
 			api: 'labrinth',
 			version: 3,
 			method: 'GET',
-			headers: options?.headers,
 			params: {
 				...params,
 				facets: params.facets ? JSON.stringify(params.facets) : undefined,
 			},
+			...options,
 		})
 	}
 
