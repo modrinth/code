@@ -278,7 +278,7 @@ pub(crate) fn copy_sha512(
     })
 }
 
-fn read_chunks(
+pub(crate) fn read_chunks(
     mut reader: impl Read,
     buffer: &mut [u8],
     mut consume: impl FnMut(&[u8], u64) -> io::Result<()>,

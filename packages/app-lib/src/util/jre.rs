@@ -2,11 +2,13 @@ use super::io;
 use crate::state::JavaVersion;
 use futures::prelude::*;
 use std::env;
-use std::io::Error as IoError;
+use std::io::{Error as IoError, ErrorKind};
 use std::path::PathBuf;
-use std::process::Command;
 use std::{collections::HashSet, path::Path};
+use tokio::process::Command;
+use tokio::sync::Semaphore;
 use tokio::task::JoinError;
+use tokio::time::{Duration, timeout};
 
 #[cfg(target_os = "windows")]
 use winreg::{
@@ -14,18 +16,55 @@ use winreg::{
     enums::{HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY},
 };
 
-// Entrypoint function (Windows)
-// Returns a Vec of unique JavaVersions from the PATH, Windows Registry Keys and common Java locations
-#[cfg(target_os = "windows")]
 #[tracing::instrument]
 pub async fn get_all_jre(
     java_versions_dir: &Path,
-) -> Result<Vec<JavaVersion>, JREError> {
-    let mut jre_paths = HashSet::new();
+) -> crate::Result<Vec<JavaVersion>> {
+    let java_versions_dir = java_versions_dir.to_owned();
+    let paths = io::read_batch(move |fs| -> crate::Result<_> {
+        let mut paths = env::var("PATH")
+            .map(|path| env::split_paths(&path).collect())
+            .unwrap_or_default();
 
-    // Add JRES directly on PATH
-    jre_paths.extend(get_all_jre_path().await);
-    jre_paths.extend(get_all_autoinstalled_jre_path(java_versions_dir));
+        add_installed_jres(fs, &java_versions_dir, &mut paths);
+        add_system_jres(fs, &mut paths);
+        Ok(paths)
+    })
+    .await?;
+
+    let versions: HashSet<_> = stream::iter(paths)
+        .map(|path| async move { check_java_at_filepath(&path).await })
+        .buffer_unordered(JAVA_CHECK_CONCURRENCY)
+        .filter_map(async |result| result.ok())
+        .collect()
+        .await;
+
+    Ok(versions.into_iter().collect())
+}
+
+fn add_installed_jres(
+    fs: &io::ReadIo,
+    base_path: &Path,
+    paths: &mut HashSet<PathBuf>,
+) {
+    let Ok(entries) = fs.read_dir(base_path) else {
+        return;
+    };
+
+    for entry in entries.flatten() {
+        let bin = entry.path().join("bin");
+        if let Ok(contents) = fs.read_to_string(&bin) {
+            paths.insert(entry.path().join(contents));
+            continue;
+        }
+
+        #[cfg(not(target_os = "macos"))]
+        paths.insert(bin.join(JAVA_BIN));
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn add_system_jres(fs: &io::ReadIo, jre_paths: &mut HashSet<PathBuf>) {
     if let Ok(java_home) = env::var("JAVA_HOME") {
         jre_paths.insert(PathBuf::from(java_home));
     }
@@ -38,7 +77,7 @@ pub async fn get_all_jre(
         r"C:\Program Files (x86)\Eclipse Adoptium",
     ];
     for java_path in java_paths {
-        let Ok(java_subpaths) = std::fs::read_dir(java_path) else {
+        let Ok(java_subpaths) = fs.read_dir(Path::new(java_path)) else {
             continue;
         };
         for java_subpath in java_subpaths.flatten() {
@@ -71,16 +110,8 @@ pub async fn get_all_jre(
             jre_paths.extend(get_paths_from_jre_winregkey(jre_key));
         }
     }
-
-    // Get JRE versions from potential paths concurrently
-    let j = check_java_at_filepaths(jre_paths)
-        .await
-        .into_iter()
-        .collect();
-    Ok(j)
 }
 
-// Gets paths rather than search directly as RegKeys should not be passed asynchronously (do not impl Send)
 #[cfg(target_os = "windows")]
 #[tracing::instrument]
 pub fn get_paths_from_jre_winregkey(jre_key: RegKey) -> HashSet<PathBuf> {
@@ -105,21 +136,8 @@ pub fn get_paths_from_jre_winregkey(jre_key: RegKey) -> HashSet<PathBuf> {
     jre_paths
 }
 
-// Entrypoint function (Mac)
-// Returns a Vec of unique JavaVersions from the PATH, and common Java locations
 #[cfg(target_os = "macos")]
-#[tracing::instrument]
-pub async fn get_all_jre(
-    java_versions_dir: &Path,
-) -> Result<Vec<JavaVersion>, JREError> {
-    // Use HashSet to avoid duplicates
-    let mut jre_paths = HashSet::new();
-
-    // Add JREs directly on PATH
-    jre_paths.extend(get_all_jre_path().await);
-    jre_paths.extend(get_all_autoinstalled_jre_path(java_versions_dir));
-
-    // Hard paths for locations for commonly installed .exes
+fn add_system_jres(fs: &io::ReadIo, jre_paths: &mut HashSet<PathBuf>) {
     let java_paths = [
         r"/Applications/Xcode.app/Contents/Applications/Application Loader.app/Contents/MacOS/itms/java",
         r"/Library/Internet Plug-Ins/JavaAppletPlugin.plugin/Contents/Home",
@@ -130,36 +148,16 @@ pub async fn get_all_jre(
     }
     // Iterate over JavaVirtualMachines/(something)/Contents/Home/bin
     let base_path = PathBuf::from("/Library/Java/JavaVirtualMachines/");
-    if let Ok(dir) = std::fs::read_dir(base_path) {
+    if let Ok(dir) = fs.read_dir(&base_path) {
         for entry in dir.flatten() {
             let entry = entry.path().join("Contents/Home/bin");
             jre_paths.insert(entry);
         }
     }
-
-    // Get JRE versions from potential paths concurrently
-    let j = check_java_at_filepaths(jre_paths)
-        .await
-        .into_iter()
-        .collect();
-    Ok(j)
 }
 
-// Entrypoint function (Linux)
-// Returns a Vec of unique JavaVersions from the PATH, and common Java locations
 #[cfg(target_os = "linux")]
-#[tracing::instrument]
-pub async fn get_all_jre(
-    java_versions_dir: &Path,
-) -> Result<Vec<JavaVersion>, JREError> {
-    // Use HashSet to avoid duplicates
-    let mut jre_paths = HashSet::new();
-
-    // Add JREs directly on PATH
-    jre_paths.extend(get_all_jre_path().await);
-    jre_paths.extend(get_all_autoinstalled_jre_path(java_versions_dir));
-
-    // Hard paths for locations for commonly installed locations
+fn add_system_jres(fs: &io::ReadIo, jre_paths: &mut HashSet<PathBuf>) {
     let java_paths = [
         r"/usr",
         r"/usr/java",
@@ -170,9 +168,9 @@ pub async fn get_all_jre(
     ];
     for path in java_paths {
         let path = PathBuf::from(path);
-        jre_paths.insert(PathBuf::from(&path).join("jre").join("bin"));
-        jre_paths.insert(PathBuf::from(&path).join("bin"));
-        if let Ok(dir) = std::fs::read_dir(path) {
+        jre_paths.insert(path.join("jre").join("bin"));
+        jre_paths.insert(path.join("bin"));
+        if let Ok(dir) = fs.read_dir(&path) {
             for entry in dir.flatten() {
                 let entry_path = entry.path();
                 jre_paths.insert(entry_path.join("jre").join("bin"));
@@ -180,49 +178,6 @@ pub async fn get_all_jre(
             }
         }
     }
-
-    // Get JRE versions from potential paths concurrently
-    let j = check_java_at_filepaths(jre_paths)
-        .await
-        .into_iter()
-        .collect();
-    Ok(j)
-}
-
-// Gets all JREs from the PATH env variable
-#[tracing::instrument]
-fn get_all_autoinstalled_jre_path(base_path: &Path) -> HashSet<PathBuf> {
-    let mut jre_paths = HashSet::new();
-
-    if base_path.is_dir()
-        && let Ok(dir) = std::fs::read_dir(base_path)
-    {
-        for entry in dir.flatten() {
-            let file_path = entry.path().join("bin");
-
-            if let Ok(contents) = std::fs::read_to_string(file_path.clone()) {
-                let entry = entry.path().join(contents);
-                jre_paths.insert(entry);
-            } else {
-                #[cfg(not(target_os = "macos"))]
-                {
-                    let file_path = file_path.join(JAVA_BIN);
-                    jre_paths.insert(file_path);
-                }
-            }
-        }
-    }
-
-    jre_paths
-}
-
-// Gets all JREs from the PATH env variable
-#[tracing::instrument]
-async fn get_all_jre_path() -> HashSet<PathBuf> {
-    // Iterate over values in PATH variable, where accessible JREs are referenced
-    let paths =
-        env::var("PATH").map(|x| env::split_paths(&x).collect::<HashSet<_>>());
-    paths.unwrap_or_else(|_| HashSet::new())
 }
 
 pub const JAVA_BIN: &str = if cfg!(target_os = "windows") {
@@ -231,23 +186,8 @@ pub const JAVA_BIN: &str = if cfg!(target_os = "windows") {
     "java"
 };
 
+const JAVA_CHECK_CONCURRENCY: usize = 4;
 const MAX_JAVA_CHECK_STDERR_CHARS: usize = 500;
-
-// For each example filepath in 'paths', perform check_java_at_filepath, checking each one concurrently
-// and returning a JavaVersion for every valid path that points to a java bin
-#[tracing::instrument]
-pub async fn check_java_at_filepaths(
-    paths: HashSet<PathBuf>,
-) -> HashSet<JavaVersion> {
-    stream::iter(paths.into_iter())
-        .map(|p: PathBuf| {
-            tokio::task::spawn(async move { check_java_at_filepath(&p).await })
-        })
-        .buffer_unordered(64)
-        .filter_map(async |x| x.ok().and_then(Result::ok))
-        .collect()
-        .await
-}
 
 // For example filepath 'path', attempt to resolve it and get a Java version at this path
 // If no such path exists, or no such valid java at this path exists, returns None
@@ -273,18 +213,32 @@ pub async fn check_java_at_filepath(path: &Path) -> crate::Result<JavaVersion> {
         return Err(JREError::NoExecutable(java).into());
     };
 
+    static JAVA_CHECKS: Semaphore =
+        Semaphore::const_new(JAVA_CHECK_CONCURRENCY);
+    let _permit = JAVA_CHECKS.acquire().await?;
     let (_temp, file_path) = io::resource_file(
         "theseus.jar",
         include_bytes!(concat!(env!("JAVA_JARS_DIR"), "/theseus.jar")),
     )
     .await?;
 
-    let output = Command::new(&java)
-        .arg("-cp")
-        .arg(file_path)
-        .arg("com.modrinth.theseus.JavaInfo")
-        .env_remove("_JAVA_OPTIONS")
-        .output()?;
+    let output = timeout(
+        Duration::from_secs(15),
+        Command::new(&java)
+            .kill_on_drop(true)
+            .arg("-cp")
+            .arg(file_path)
+            .arg("com.modrinth.theseus.JavaInfo")
+            .env_remove("_JAVA_OPTIONS")
+            .output(),
+    )
+    .await
+    .map_err(|_| {
+        io::IOError::with_path(
+            IoError::new(ErrorKind::TimedOut, "Java version check timed out"),
+            &java,
+        )
+    })??;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
 

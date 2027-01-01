@@ -1,15 +1,15 @@
+use super::operations::validate_pack;
 use super::{PackLibrary, SyncedPack};
 use crate::ErrorKind;
 use crate::state::content_store::{
-    StoredFileHandle, content_file_path, validate_digest,
+    ReadableContent, StoredFileHandle, content_file_path, validate_digest,
     validate_instance_path, validate_relative,
 };
 use crate::state::instances::adapters::sqlite::{content_rows, instance_rows};
-use crate::state::{CachedEntry, State};
+use crate::state::{CachedEntry, ProjectType, State};
 use crate::util::io;
 use anyhow::bail;
-use bytes::Bytes;
-use std::io::{ErrorKind as IoErrorKind, Write};
+use std::io::ErrorKind as IoErrorKind;
 use std::path::PathBuf;
 use std::slice::from_ref;
 use std::sync::atomic::Ordering;
@@ -102,22 +102,18 @@ pub(super) async fn write_library(
             ).await?;
         }
 
-        io::create_dir_all(directory(state)).await?;
-
-        let destination = directory(state).join("packs.json");
+        let parent = directory(state);
+        io::create_dir_all(&parent).await?;
+        let destination = parent.join("packs.json");
         let bytes = serde_json::to_vec(&library)?;
 
         if !io::read(&destination).await.is_ok_and(|current| current == bytes) {
-            io::write_batch(move |fs| {
-                let mut file = fs.temporary_for(&destination)?;
-
-                file.write_all(&bytes)?;
-                file.as_file().sync_all()?;
-
-                fs.persist(file.into_temp_path(), &destination, false)?;
-
-                crate::Result::Ok(())
-            }).await?;
+            io::TempWriter::new(Some(&parent))
+                .await?
+                .write(&bytes)
+                .await?
+                .finish_at(&destination)
+                .await?;
 
             renamed = true;
 
@@ -125,7 +121,7 @@ pub(super) async fn write_library(
                 .fetch_add(1, Ordering::Release);
         }
 
-        io::sync_directory(&directory(state)).await?;
+        io::sync_directory(&parent).await?;
 
         for id in previous.packs.keys().filter(|id| !library.packs.contains_key(*id)) {
             state.content_store.release("synced-pack", id).await?;
@@ -181,11 +177,22 @@ pub(super) async fn write_library(
     result
 }
 
-pub(super) async fn cache_bytes(
-    bytes: Bytes,
+pub(super) async fn cache_pack(
+    source: ReadableContent,
+    project_type: ProjectType,
     state: &State,
-) -> crate::Result<(String, String)> {
-    let stored_file = state.content_store.store_bytes(bytes).await?;
+) -> crate::Result<(String, String, u64)> {
+    let stored_file = match source {
+        ReadableContent::Stored(file) => {
+            validate_pack(&file.path, project_type).await?;
+            file
+        }
+        ReadableContent::Local(path) => {
+            let staged = state.content_store.stage_file(&path).await?;
+            validate_pack(&staged.file, project_type).await?;
+            state.content_store.save_staged_file(staged, &[]).await?
+        }
+    };
 
     state
         .content_store
@@ -199,6 +206,7 @@ pub(super) async fn cache_bytes(
     Ok((
         stored_file.sha1().await?.to_owned(),
         stored_file.metadata.sha512,
+        stored_file.metadata.size as u64,
     ))
 }
 
@@ -513,10 +521,9 @@ async fn cleanup_legacy_cache(state: &State) -> crate::Result<bool> {
                 let target =
                     quarantine.join(format!("{name}-{}", uuid::Uuid::new_v4()));
 
-                io::write_batch(move |fs| {
+                io::commit(|fs| {
                     fs.create_dir_all(&quarantine)?;
-
-                    fs.rename(&path, &target)
+                    fs.rename_noreplace(&path, &target)
                 })
                 .await?;
             } else {

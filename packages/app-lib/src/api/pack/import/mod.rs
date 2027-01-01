@@ -618,7 +618,7 @@ async fn copy_dotminecraft_with_reporter_inner(
                 .instance_path(&target_instance.path, &relative)
                 .await?;
 
-            io::write_batch(move |fs| -> crate::Result<()> {
+            let should_copy = io::commit(|fs| -> crate::Result<bool> {
                 if fs
                     .symlink_metadata(&target)
                     .is_ok_and(|metadata| metadata.is_symlink())
@@ -631,14 +631,20 @@ async fn copy_dotminecraft_with_reporter_inner(
                 if fs.exists(&target)?
                     && same_file::is_same_file(&source, &target)?
                 {
-                    return Ok(());
+                    return Ok(false);
                 }
 
-                fs.copy_with_parents(&source, &target)?;
+                if let Some(parent) = target.parent() {
+                    fs.create_dir_all(parent)?;
+                }
 
-                Ok(())
+                Ok(true)
             })
             .await?;
+
+            if should_copy {
+                io::copy(source, target).await?;
+            }
         }
 
         reporter

@@ -2,7 +2,6 @@ use crate::api::Result;
 use anyhow::{Context, anyhow};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::result::Result as StdResult;
 use std::sync::Arc;
@@ -10,7 +9,6 @@ use std::time::{Duration, Instant};
 use tauri::{Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_http::reqwest;
-use theseus::ErrorKind;
 use theseus::prelude::io;
 use tokio_util::sync::CancellationToken;
 
@@ -212,99 +210,17 @@ pub async fn file_extract_zip(
     override_conflicts: bool,
     dry_run: bool,
 ) -> Result<Option<ExtractDryRunResult>> {
-    theseus::instance::validate_instance_file_write(instance_id, file_path)
-        .await?;
-    let parent = file_path
-        .trim_start_matches('/')
-        .rsplit_once('/')
-        .map_or("", |(parent, _)| parent);
-    let file_bytes =
-        theseus::instance::read_instance_file(instance_id, file_path).await?;
-    let (mut zip_reader, names) = tokio::task::spawn_blocking(move || {
-        let mut archive = zip::ZipArchive::new(Cursor::new(file_bytes))
-            .context("failed to read zip file")?;
-        let mut names = Vec::new();
-        for index in 0..archive.len() {
-            let entry = archive
-                .by_index_raw(index)
-                .context("failed to read archive entry")?;
-            let name = entry
-                .name()
-                .context(ErrorKind::InputError(
-                    "invalid archive entry name".to_string(),
-                ))?
-                .into_owned();
-            names.push((index, name));
-        }
-        Ok::<_, anyhow::Error>((archive, names))
-    })
-    .await
-    .context("failed to read zip file")??;
-    let mut entries = Vec::new();
-    for (index, name) in names {
-        if name.ends_with('/') {
-            continue;
-        }
-        if name.starts_with('/') || name.contains('\\') {
-            return Err(ErrorKind::InputError(
-                "invalid archive path".to_string(),
-            )
-            .into());
-        }
-        let target = if parent.is_empty() {
-            name.to_string()
-        } else {
-            format!("{parent}/{name}")
-        };
-        let resolved = theseus::instance::validate_instance_file_write(
-            instance_id,
-            &target,
-        )
-        .await?;
-        entries.push((index, target, resolved));
-    }
-    if dry_run {
-        let conflicting_files = entries
-            .iter()
-            .filter(|(_, _, path)| path.exists())
-            .map(|(_, name, _)| name.clone())
-            .collect();
-        return Ok(Some(ExtractDryRunResult {
-            modpack_name: None,
-            conflicting_files,
-        }));
-    }
-
-    for (index, path, resolved) in entries {
-        if !override_conflicts && resolved.exists() {
-            continue;
-        }
-        let entry_path = path.clone();
-        let (archive, bytes) = tokio::task::spawn_blocking(move || {
-            let mut bytes = Vec::new();
-            {
-                let mut reader =
-                    zip_reader.by_index(index).with_context(|| {
-                        format!("failed to read archive entry {entry_path}")
-                    })?;
-                reader.read_to_end(&mut bytes).with_context(|| {
-                    format!("failed to read archive entry {entry_path}")
-                })?;
-            }
-            Ok::<_, anyhow::Error>((zip_reader, bytes))
-        })
-        .await
-        .with_context(|| format!("failed to read archive entry {path}"))??;
-        zip_reader = archive;
-        theseus::instance::write_instance_file(
-            instance_id,
-            &path,
-            &bytes,
-            !override_conflicts,
-        )
-        .await?;
-    }
-    Ok(None)
+    let conflicts = theseus::instance::extract_instance_zip(
+        instance_id,
+        file_path,
+        override_conflicts,
+        dry_run,
+    )
+    .await?;
+    Ok(conflicts.map(|conflicting_files| ExtractDryRunResult {
+        modpack_name: None,
+        conflicting_files,
+    }))
 }
 
 #[tauri::command]

@@ -1,7 +1,6 @@
-use super::super::synced_options::{
-    nbt_from_bytes, nbt_to_bytes, read_nbt_file,
-};
+use super::super::synced_options::{nbt_to_bytes, read_nbt_file};
 use crate::ErrorKind;
+use crate::util::io;
 use anyhow::Context;
 use quartz_nbt::{NbtCompound, NbtList, NbtTag};
 use std::path::Path;
@@ -15,13 +14,9 @@ pub(crate) async fn read_servers(
     servers_from_root(read_nbt_file(path).await?)
 }
 
-pub(super) fn servers_from_bytes(
-    bytes: Vec<u8>,
+pub(super) fn servers_from_root(
+    root: NbtCompound,
 ) -> crate::Result<Vec<NbtCompound>> {
-    servers_from_root(nbt_from_bytes(bytes)?)
-}
-
-fn servers_from_root(root: NbtCompound) -> crate::Result<Vec<NbtCompound>> {
     let list =
         root.get::<_, &NbtList>("servers")
             .context(ErrorKind::InputError(
@@ -42,10 +37,8 @@ pub(crate) async fn write_servers(
     path: &Path,
     servers: &[NbtCompound],
 ) -> crate::Result<()> {
-    if let Some(parent) = path.parent() {
-        crate::util::io::create_dir_all(parent).await?;
-    }
-    crate::util::io::write(path, servers_to_bytes(servers)?).await?;
+    let bytes = servers_to_bytes(servers)?;
+    io::commit(|fs| fs.write_atomic(path, &bytes)).await?;
     Ok(())
 }
 

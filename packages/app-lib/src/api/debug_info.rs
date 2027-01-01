@@ -469,7 +469,7 @@ async fn write_archive(
     + Send
     + 'static,
 ) -> crate::Result<bool> {
-    io::write_batch(move |fs| {
+    let temporary = io::write_batch(move |fs| -> crate::Result<_> {
         let mut buffer = vec![0; io::BUFFER_SIZE];
         let _source_files = source_files;
         let mut temporary = fs.temporary_for(&export_path)?;
@@ -481,7 +481,7 @@ async fn write_archive(
         let mut files = Vec::new();
         collect(&mut files, &excluded_paths, &cancel)?;
         if cancel.is_cancelled() {
-            return Ok(false);
+            return Ok(None);
         }
 
         let total_bytes = files.iter().map(|file| file.length).sum();
@@ -496,7 +496,7 @@ async fn write_archive(
             ZipWriter::new(BufWriter::new(temporary.as_file_mut()));
         for file in files {
             if cancel.is_cancelled() {
-                return Ok(false);
+                return Ok(None);
             }
             let Some(input) = io::optional(fs.open(&file.path))? else {
                 progress.total_bytes =
@@ -536,7 +536,7 @@ async fn write_archive(
                 let mut line = Vec::new();
                 loop {
                     if cancel.is_cancelled() {
-                        return Ok(false);
+                        return Ok(None);
                     }
                     match reader.read_until(b'\n', &mut line) {
                         Ok(0) => break,
@@ -571,7 +571,7 @@ async fn write_archive(
             let mut copied = 0;
             loop {
                 if cancel.is_cancelled() {
-                    return Ok(false);
+                    return Ok(None);
                 }
                 let count = input
                     .read(&mut buffer)
@@ -592,7 +592,7 @@ async fn write_archive(
                 .map(|total| total - (file.length - copied));
         }
         if cancel.is_cancelled() {
-            return Ok(false);
+            return Ok(None);
         }
         progress.stage = DebugInfoExportStage::Finishing;
         on_progress(progress);
@@ -602,10 +602,17 @@ async fn write_archive(
         }
         archive.finish()?.flush()?;
         temporary.as_file().sync_all()?;
+        Ok(Some((temporary.into_temp_path(), export_path, cancel)))
+    })
+    .await?;
+    let Some((temporary, export_path, cancel)) = temporary else {
+        return Ok(false);
+    };
+    io::commit(|fs| {
         if cancel.is_cancelled() {
             return Ok(false);
         }
-        fs.persist(temporary.into_temp_path(), &export_path, false)?;
+        fs.persist(temporary, &export_path, false)?;
         Ok(true)
     })
     .await

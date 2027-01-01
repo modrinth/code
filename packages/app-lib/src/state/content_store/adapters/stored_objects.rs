@@ -1,4 +1,4 @@
-use super::filesystem::validate_parent_directories;
+use super::filesystem::{mark_readonly, validate_parent_directories};
 use crate::ErrorKind;
 use crate::state::content_store::{
     StoredFileMetadata, StoredFileStatus, validate_digest,
@@ -122,16 +122,14 @@ async fn adopt(
         return Ok(None);
     }
 
-    let mut permissions = metadata.permissions();
-    permissions.set_readonly(true);
-    fs::set_permissions(&path, permissions).await?;
+    let modified_as = mark_readonly(&path, metadata).await?;
     Ok(Some(StoredFileMetadata {
         sha512,
         size: size.try_into().context(ErrorKind::ContentStoreError(
             "content file is too large".into(),
         ))?,
         status: StoredFileStatus::Ready,
-        modified_as: crate::state::file_modified_at_ns(&metadata)? as i64,
+        modified_as,
         last_used_at: chrono::Utc::now().timestamp(),
         sources: "[]".to_string(),
     }))

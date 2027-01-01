@@ -191,8 +191,7 @@ pub async fn export_screenshots(
         screenshots.push((archive_name, get_screenshot_path(key).await?));
     }
 
-    io::write_batch(move |fs| -> crate::Result<()> {
-        let file = fs.create(&export_path)?;
+    io::write_export(export_path, move |file| {
         let mut writer = ZipWriter::new(file);
         let options = SimpleFileOptions::default()
             .compression_method(CompressionMethod::Stored);
@@ -200,7 +199,7 @@ pub async fn export_screenshots(
         for (archive_name, path) in screenshots {
             writer.start_file(archive_name, options)?;
 
-            let mut source = fs.open(&path)?;
+            let mut source = io::ReadIo.open(&path)?;
 
             copy(&mut source, &mut writer)?;
         }
@@ -245,7 +244,7 @@ pub async fn move_screenshots(
     let instance_dir =
         state.directories.instances_dir().join(target_source.path);
 
-    let target_dir = io::write_batch(move |fs| -> crate::Result<_> {
+    let target_dir = io::commit(|fs| -> crate::Result<_> {
         let target = source_screenshots_dir(&instance_dir)?;
 
         fs.create_dir_all(&target)?;
@@ -270,11 +269,9 @@ pub async fn move_screenshots(
         let target_path =
             io::read_batch(move |_| available_target_path(&dir, &name)).await?;
 
-        io::rename_or_move(&source_path, &target_path)
-            .await
-            .context(ErrorKind::InputError(
-                "could not move screenshot".to_string(),
-            ))?;
+        io::move_file(&source_path, &target_path).await.context(
+            ErrorKind::InputError("could not move screenshot".to_string()),
+        )?;
 
         let file_name = target_path
             .file_name()
@@ -444,15 +441,14 @@ pub async fn save_edited_screenshot(
 
     let path = target_path.clone();
 
-    let hash = io::write_batch(move |fs| {
-        fs.write(&path, &png_bytes)?;
-
-        Ok::<_, crate::Error>(
-            (!copy_group)
-                .then(|| (png_bytes.len(), io::sha1_bytes(&png_bytes))),
-        )
+    let (temporary, hash) = io::write_batch(move |fs| {
+        let temporary = fs.stage_bytes(&path, &png_bytes)?;
+        let hash = (!copy_group)
+            .then(|| (png_bytes.len(), io::sha1_bytes(&png_bytes)));
+        Ok::<_, crate::Error>((temporary, hash))
     })
     .await?;
+    io::persist(temporary, &target_path, copy_group).await?;
 
     if let Some((file_size, content_hash)) = hash {
         let file_size =

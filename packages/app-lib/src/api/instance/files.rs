@@ -5,9 +5,10 @@ use crate::state::content_store::{
 use crate::state::instances::adapters::sqlite::{content_rows, instance_rows};
 use crate::util::io;
 use crate::{ErrorKind, State};
-use anyhow::bail;
+use anyhow::{Context, bail};
 use serde::Serialize;
 use std::collections::HashSet;
+use std::io::{ErrorKind as IoErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -330,14 +331,6 @@ pub async fn read_instance_file(
     Ok(io::read(content.path()).await?)
 }
 
-pub async fn validate_instance_file_write(
-    instance_id: &str,
-    path: &str,
-) -> crate::Result<PathBuf> {
-    let state = State::get().await?;
-    instance_file_write_path(&state, instance_id, path).await
-}
-
 async fn instance_file_write_path(
     state: &State,
     instance_id: &str,
@@ -347,6 +340,92 @@ async fn instance_file_write_path(
         .await?
         .path()
         .to_path_buf())
+}
+
+/// Checks every destination before extracting. A dry run only returns conflicts.
+pub async fn extract_instance_zip(
+    instance_id: &str,
+    path: &str,
+    override_conflicts: bool,
+    dry_run: bool,
+) -> crate::Result<Option<Vec<String>>> {
+    let state = State::get().await?;
+    let source = instance_file_write_path(&state, instance_id, path).await?;
+    let mut archive = io::ZipReader::open(&source)
+        .await
+        .context("failed to read zip file")?;
+    let parent = normalized(path)
+        .rsplit_once('/')
+        .map_or("", |(parent, _)| parent);
+    let writer = InstanceFileWriter::new(&state, instance_id).await?;
+    let mut entries = Vec::new();
+    let mut conflicts = Vec::new();
+
+    for (index, entry) in archive.entries().iter().enumerate() {
+        if entry.name.ends_with('/') {
+            continue;
+        }
+        validate_relative(&entry.name)?;
+        let target = if parent.is_empty() {
+            entry.name.clone()
+        } else {
+            format!("{parent}/{}", entry.name)
+        };
+        let destination = writer.destination(&state, &target).await?;
+        if dry_run {
+            if io::exists(&destination).await? {
+                conflicts.push(target);
+            }
+        } else {
+            entries.push((index, target));
+        }
+    }
+    if dry_run {
+        return Ok(Some(conflicts));
+    }
+
+    for (index, target) in entries {
+        let file = {
+            let _instance =
+                state.instance_locks.lock_content(instance_id).await;
+            let _files = state.content_store.files_lock.lock().await;
+            let destination =
+                instance_file_write_path(&state, instance_id, &target).await?;
+            io::commit(|fs| {
+                if !override_conflicts && fs.exists(&destination)? {
+                    return Ok(None);
+                }
+                fs.temporary_for_with_parents(&destination).map(Some)
+            })
+            .await?
+        };
+        let Some(mut file) = file else {
+            continue;
+        };
+        let temporary = archive
+            .write_entry(index, None, move |_, entry, sender| {
+                let mut buffer = vec![0; io::BUFFER_SIZE];
+                io::read_chunks(entry, &mut buffer, |chunk, _| {
+                    if sender.is_closed() {
+                        return Err(std::io::Error::other(
+                            "extraction cancelled",
+                        ));
+                    }
+                    file.write_all(chunk)
+                })?;
+                file.as_file().sync_all()?;
+                Ok(file.into_temp_path())
+            })
+            .await
+            .with_context(|| format!("extracting {target}"))?;
+
+        let _instance = state.instance_locks.lock_content(instance_id).await;
+        let _files = state.content_store.files_lock.lock().await;
+        let destination =
+            instance_file_write_path(&state, instance_id, &target).await?;
+        io::persist(temporary, &destination, !override_conflicts).await?;
+    }
+    Ok(None)
 }
 
 pub async fn write_instance_file(
@@ -415,15 +494,15 @@ pub async fn rename_instance_file(
     let source = resolve(&state, instance_id, source, true).await?;
     let destination = resolve(&state, instance_id, destination, true).await?;
 
-    if io::symlink_metadata(destination.path()).await.is_ok() {
-        bail!(ErrorKind::InputError(
-            "the destination already exists".to_string()
-        ));
+    match io::rename_noreplace(source.path(), destination.path()).await {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == IoErrorKind::AlreadyExists => {
+            bail!(ErrorKind::InputError(
+                "the destination already exists".to_string()
+            ))
+        }
+        Err(error) => Err(error.into()),
     }
-
-    io::rename(source.path(), destination.path()).await?;
-
-    Ok(())
 }
 
 pub async fn delete_instance_file(

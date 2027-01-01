@@ -313,12 +313,8 @@ async fn prepare_pack(
     } else {
         read_stored_file(pack, state).await?
     };
-    let bytes = bytes::Bytes::from(tokio::fs::read(&stored_file.path).await?);
-    let project_type = pack.item.project_type;
-    tokio::task::spawn_blocking(move || {
-        super::operations::validate_pack(&bytes, project_type)
-    })
-    .await??;
+    super::operations::validate_pack(&stored_file.path, pack.item.project_type)
+        .await?;
     prepared.stored_file = Some(stored_file);
     if let (Some(project), Some(version)) =
         (&pack.item.project, &prepared.version)

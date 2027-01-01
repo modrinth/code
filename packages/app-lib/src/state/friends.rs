@@ -25,7 +25,6 @@ use reqwest::header::HeaderValue;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::net::SocketAddr;
-use std::ops::Deref;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -217,24 +216,25 @@ impl FriendsSocket {
                                             ServerToClientMessage::FriendSocketStoppedListening { .. } => {}, // TODO
 
                                             ServerToClientMessage::SocketConnected { to_socket, new_socket } => {
-                                                if let Some(connected_to) = sockets.get(&to_socket)
-                                                    && let InternalTunnelSocket::Listening(local_addr) = *connected_to.value().clone()
-                                                        && let Ok(new_stream) = TcpStream::connect(local_addr).await {
-                                                            let (read, write) = new_stream.into_split();
-                                                            sockets.insert(new_socket, Arc::new(InternalTunnelSocket::Connected(Mutex::new(write))));
-                                                            Self::socket_read_loop(write_handle.clone(), read, new_socket);
-                                                            continue;
-                                                        }
+                                                let listener = sockets.get(&to_socket).map(|socket| socket.clone());
+                                                if let Some(InternalTunnelSocket::Listening(local_addr)) = listener.as_deref()
+                                                    && let Ok(new_stream) = TcpStream::connect(*local_addr).await
+                                                {
+                                                    let (read, write) = new_stream.into_split();
+                                                    sockets.insert(new_socket, Arc::new(InternalTunnelSocket::Connected(Mutex::new(write))));
+                                                    Self::socket_read_loop(write_handle.clone(), read, new_socket);
+                                                    continue;
+                                                }
                                                 let _ = Self::send_message(&write_handle, ClientToServerMessage::SocketClose { socket: new_socket }).await;
                                             },
                                             ServerToClientMessage::SocketClosed { socket } => {
                                                 sockets.remove_if(&socket, |_, x| matches!(*x.clone(), InternalTunnelSocket::Connected(_)));
                                             },
                                             ServerToClientMessage::SocketData { socket, data } => {
-                                                if let Some(mut socket) = sockets.get_mut(&socket)
-                                                    && let InternalTunnelSocket::Connected(ref stream) = *socket.value_mut().clone() {
-                                                        let _ = stream.lock().await.write_all(&data).await;
-                                                    }
+                                                let socket = sockets.get(&socket).map(|socket| socket.clone());
+                                                if let Some(InternalTunnelSocket::Connected(stream)) = socket.as_deref() {
+                                                    let _ = stream.lock().await.write_all(&data).await;
+                                                }
                                             },
                                         }
                                     }
@@ -451,35 +451,26 @@ impl FriendsSocket {
     #[tracing::instrument(skip(self))]
     pub async fn open_port(&self, port: u16) -> crate::Result<TunnelSocket> {
         let socket_id = Uuid::new_v4();
-        let socket = self.tunnel_sockets.entry(socket_id).insert(Arc::new(
-            InternalTunnelSocket::Listening(SocketAddr::new(
-                "127.0.0.1".parse().unwrap(),
-                port,
-            )),
+        let internal = Arc::new(InternalTunnelSocket::Listening(
+            SocketAddr::from(([127, 0, 0, 1], port)),
         ));
+        self.tunnel_sockets.insert(socket_id, internal.clone());
+        let socket = TunnelSocket {
+            socket_id,
+            write: self.write.clone(),
+            sockets: self.tunnel_sockets.clone(),
+            internal,
+        };
         Self::send_message(
             &self.write,
             ClientToServerMessage::SocketListen { socket: socket_id },
         )
         .await?;
-        self.create_tunnel_socket(socket_id, socket)
+        Ok(socket)
     }
 
     pub async fn is_connected(&self) -> bool {
         self.write.read().await.is_some()
-    }
-
-    fn create_tunnel_socket(
-        &self,
-        socket_id: Uuid,
-        socket: impl Deref<Target = Arc<InternalTunnelSocket>>,
-    ) -> crate::Result<TunnelSocket> {
-        Ok(TunnelSocket {
-            socket_id,
-            write: self.write.clone(),
-            sockets: self.tunnel_sockets.clone(),
-            internal: socket.clone(),
-        })
     }
 
     fn socket_read_loop(

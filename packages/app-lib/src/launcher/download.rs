@@ -30,7 +30,7 @@ use minecraft_meta_manifest::{
 use reqwest::Method;
 use std::{
     future::Future,
-    path::{MAIN_SEPARATOR, PathBuf},
+    path::{MAIN_SEPARATOR, Path, PathBuf},
     pin::Pin,
     sync::{
         Arc,
@@ -38,7 +38,6 @@ use std::{
     },
 };
 use tokio::sync::OnceCell;
-use zip::result::ZipError;
 
 const MINECRAFT_DOWNLOAD_CONCURRENCY: usize = 8;
 
@@ -228,7 +227,7 @@ fn should_download(path_exists: bool, force: bool) -> bool {
 
 /// Installed instances can outlive files in the shared runtime cache. Include
 /// processor-generated libraries so recovery also reruns the loader installer.
-pub(super) fn missing_runtime_file(
+pub(super) async fn missing_runtime_file(
     st: &State,
     version: &GameVersionInfo,
     java_arch: &str,
@@ -243,6 +242,7 @@ pub(super) fn missing_runtime_file(
         return Ok(Some(client_path));
     }
 
+    let mut needs_natives = false;
     for library in &version.libraries {
         if let Some(rules) = &library.rules
             && !parse_rules(
@@ -254,9 +254,15 @@ pub(super) fn missing_runtime_file(
         {
             continue;
         }
-        if !library.include_in_classpath
-            || library.native_classifier(java_arch).is_some()
-        {
+        if library.is_native() {
+            if library.downloadable
+                && library.native_classifier(java_arch).is_some()
+            {
+                needs_natives = true;
+            }
+            continue;
+        }
+        if !library.include_in_classpath {
             continue;
         }
         let path = st
@@ -271,6 +277,16 @@ pub(super) fn missing_runtime_file(
     let index_path = assets_index_path(st, version);
     if !index_path.try_exists()? {
         return Ok(Some(index_path));
+    }
+
+    if needs_natives {
+        let directory = st.directories.version_natives_dir(&version.id);
+        if !io::symlink_metadata_if_exists(&directory)
+            .await?
+            .is_some_and(|meta| meta.is_dir())
+        {
+            return Ok(Some(directory));
+        }
     }
 
     Ok(None)
@@ -908,21 +924,18 @@ pub async fn download_libraries(
 ) -> crate::Result<()> {
     tracing::debug!("Loading libraries");
 
-    tokio::try_join! {
-        io::create_dir_all(st.directories.libraries_dir()),
-        io::create_dir_all(st.directories.version_natives_dir(version))
-    }?;
-
+    io::create_dir_all(st.directories.libraries_dir()).await?;
     let num_files = libraries.len();
+    let mut natives = vec![None; num_files];
 
     loading_try_for_each_concurrent(
-        stream::iter(libraries.iter()).map(Ok::<&Library, crate::Error>),
+        stream::iter(libraries.iter().zip(&mut natives)).map(Ok::<_, crate::Error>),
         Some(MINECRAFT_DOWNLOAD_CONCURRENCY),
         loading_bar,
         loading_amount,
         num_files,
         None,
-        |library| {
+        |(library, native)| {
             let progress = progress.clone();
 
             async move {
@@ -966,15 +979,7 @@ pub async fn download_libraries(
                     )
                     .await?;
 
-                    match io::extract_zip(data.path(), &st.directories.version_natives_dir(version))
-                        .await
-                    {
-                        Ok(()) => tracing::debug!("Fetched native {}", &library.name),
-                        Err(err) if err.is::<ZipError>() => {
-                            tracing::error!("Failed extracting native {}: {err}", &library.name)
-                        }
-                        Err(err) => return Err(err),
-                    }
+                    *native = Some(data);
                 } else {
                     let artifact_path = d::util::get_path_from_artifact(&library.name)?;
 
@@ -1076,9 +1081,70 @@ pub async fn download_libraries(
     )
     .await?;
 
+    let natives: Vec<_> = natives.into_iter().flatten().collect();
+    if !natives.is_empty() {
+        extract_native_libraries(
+            &st.directories.natives_dir(),
+            version,
+            natives,
+        )
+        .await?;
+    }
+
     tracing::debug!("Done loading libraries!");
 
     Ok(())
+}
+
+/// Extract Minecraft's platform-specific JARs in manifest order so later
+/// entries consistently replace earlier files with the same name.
+async fn extract_native_libraries(
+    root: &Path,
+    version: &str,
+    jars: Vec<DownloadedFile>,
+) -> crate::Result<()> {
+    static PUBLISH_LOCK: tokio::sync::Mutex<()> =
+        tokio::sync::Mutex::const_new(());
+
+    if !path_util::is_safe_file_name(version) {
+        bail!("Invalid Minecraft version directory {version}");
+    }
+
+    let parent = root.to_owned();
+    let name = version.to_owned();
+    let staging = io::write_batch(move |fs| -> crate::Result<_> {
+        fs.create_dir_all(&parent)?;
+        let staging = fs.temporary_dir_in(&parent)?;
+        let package = staging.path().join(name);
+        let mut has_files = false;
+
+        for jar in jars {
+            let mut archive = fs.open_zip(jar.path())?;
+            for index in 0..archive.len() {
+                let entry = archive.by_index_data(index)?;
+                if entry.is_symlink() {
+                    bail!("Unexpected symlink in Minecraft library");
+                }
+                path_util::SafeRelativeUtf8UnixPathBuf::try_from(
+                    entry.name()?.into_owned(),
+                )
+                .context("invalid Minecraft library path")?;
+                has_files |= !entry.is_dir();
+            }
+            archive.extract(&package).with_context(|| {
+                format!("extracting Minecraft library {}", jar.path().display())
+            })?;
+        }
+
+        if !has_files {
+            bail!("No files in Minecraft native libraries");
+        }
+        Ok(staging)
+    })
+    .await?;
+
+    let _guard = PUBLISH_LOCK.lock().await;
+    io::publish_directory(staging, root, version).await
 }
 
 #[tracing::instrument(skip_all)]

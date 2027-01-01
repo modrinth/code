@@ -27,7 +27,7 @@ impl ContentStore {
         expected_sha1: Option<&str>,
         state: &State,
     ) -> crate::Result<StoredFileHandle> {
-        let staged = self.stage_bytes(bytes, true).await?;
+        let staged = self.stage_bytes(bytes).await?;
 
         if expected_sha1.is_some_and(|expected| staged.sha1 != expected) {
             bail!(ErrorKind::InputError(

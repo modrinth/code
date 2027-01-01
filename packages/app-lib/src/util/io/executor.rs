@@ -73,9 +73,15 @@ pub(crate) async fn persist(
     path: &Path,
     create_only: bool,
 ) -> Result<(), IOError> {
-    let fs = acquire_write().await?;
+    commit(|fs| fs.persist(temporary, path, create_only)).await
+}
 
-    let publish = || fs.persist(temporary, path, create_only);
+/// Runs a short filesystem mutation to completion before its caller can be dropped.
+pub(crate) async fn commit<T, E: From<IOError>>(
+    work: impl FnOnce(&WriteIo) -> Result<T, E>,
+) -> Result<T, E> {
+    let fs = acquire_write().await?;
+    let publish = || work(&fs);
 
     match Handle::current().runtime_flavor() {
         RuntimeFlavor::MultiThread => block_in_place(publish),

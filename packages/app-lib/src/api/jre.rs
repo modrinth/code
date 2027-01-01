@@ -235,11 +235,7 @@ fn macos_java_executable(install_dir: &Path) -> crate::Result<PathBuf> {
 
 const INCOMPLETE_INSTALL_MARKER: &str = ".modrinth-incomplete";
 
-/// Extracts a Java archive into place unless a complete, working copy of the
-/// same package is already installed.
-///
-/// A marker file inside the package directory flags an extraction in progress,
-/// so an install interrupted by a crash or a full disk is never reused.
+/// Reuses a working runtime or publishes a complete replacement from staging.
 async fn install_java_archive(
     file: Bytes,
     archive_type: &'static str,
@@ -256,50 +252,35 @@ async fn install_java_archive(
     {
         return Ok(java_path);
     }
-    if install_dir.exists() {
-        io::remove_dir_all(&install_dir).await?;
-    }
 
-    io::create_dir_all(&install_dir).await?;
-    io::write(&marker, b"").await?;
-    let result = extract_java_archive(
+    let staging = extract_java_archive(
         file,
         archive_type,
         directory_name,
         java_versions_dir,
-        &install_dir,
     )
-    .await;
-    match result {
-        Ok(java_path) => {
-            io::remove_file(&marker).await?;
-            Ok(java_path)
-        }
-        Err(err) => {
-            if let Err(cleanup_err) = io::remove_dir_all(&install_dir).await {
-                tracing::warn!(
-                    "Failed to remove incomplete Java install at {}: {cleanup_err}",
-                    install_dir.display()
-                );
-            }
-            Err(err)
-        }
-    }
+    .await?;
+    let package = staging.path().join(directory_name);
+    let executable = installed_java_executable(&package)?;
+    let relative = executable.strip_prefix(&package)?;
+
+    io::publish_directory(staging, java_versions_dir, directory_name).await?;
+    Ok(install_dir.join(relative))
 }
 
-/// Extracts a Java archive into `java_versions_dir`, after checking that every
-/// entry lies inside `directory_name` so no other installed package is touched.
+/// Checks that every archive entry lies inside the requested package.
 async fn extract_java_archive(
     file: Bytes,
     archive_type: &'static str,
     directory_name: &str,
     java_versions_dir: &Path,
-    install_dir: &Path,
-) -> crate::Result<PathBuf> {
-    let target = java_versions_dir.to_path_buf();
-    let directory_name = directory_name.to_string();
+) -> crate::Result<tempfile::TempDir> {
+    let parent = java_versions_dir.to_owned();
+    let directory_name = directory_name.to_owned();
 
-    io::write_batch(move |_| {
+    io::write_batch(move |fs| {
+        let staging = fs.temporary_dir_in(&parent)?;
+        let target = staging.path();
         if archive_type == "tar.gz" {
             let read_error = || {
                 ErrorKind::InputError("failed to read java tar.gz".to_string())
@@ -323,7 +304,7 @@ async fn extract_java_archive(
             }
 
             let decoder = flate2::read::GzDecoder::new(file.as_ref());
-            tar::Archive::new(decoder).unpack(&target).context(
+            tar::Archive::new(decoder).unpack(target).context(
                 ErrorKind::InputError(
                     "failed to extract java tar.gz".to_string(),
                 ),
@@ -347,16 +328,14 @@ async fn extract_java_archive(
                 ensure_entry_in_package(&path, &directory_name)?;
             }
 
-            archive.extract(&target).context(ErrorKind::InputError(
+            archive.extract(target).context(ErrorKind::InputError(
                 "failed to extract java zip".to_string(),
             ))?;
         }
 
-        crate::Result::Ok(())
+        Ok(staging)
     })
-    .await?;
-
-    installed_java_executable(install_dir)
+    .await
 }
 
 fn ensure_entry_in_package(

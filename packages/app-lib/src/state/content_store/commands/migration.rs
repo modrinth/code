@@ -37,9 +37,7 @@ async fn prepare_copy(path: &Path) -> crate::Result<PreparedCopy> {
         let mut source = fs.open(&path)?;
         let metadata = source.metadata()?;
 
-        if !metadata.is_file()
-            || fs::symlink_metadata(&path)?.file_type().is_symlink()
-        {
+        if !metadata.is_file() || fs.symlink_metadata(&path)?.is_symlink() {
             bail!(ErrorKind::ContentStoreError(
                 "managed content is not a regular file".into()
             ));
@@ -77,7 +75,7 @@ fn source_unchanged(
     prepared: &PreparedCopy,
     path: &Path,
 ) -> crate::Result<bool> {
-    let current = fs::symlink_metadata(path)?;
+    let current = io::ReadIo.symlink_metadata(path)?;
 
     if !current.is_file()
         || current.len() != prepared.metadata.len()
@@ -293,6 +291,7 @@ async fn migrate_file_copy(
                 store.restore_quarantined_hardlinks(&healthy).await?;
             }
         } else {
+            drop(_files);
             let mut sources = catalog::file_sources(&stored)?;
             if sources.is_empty() {
                 sources = downloads::repair_sources(
@@ -328,12 +327,7 @@ async fn migrate_file_copy(
     let bytes = prepared.hashes.size;
     let temporary = prepared.temporary;
     let publishing = Instant::now();
-    let destination = path.clone();
-
-    tokio::task::spawn_blocking(move || {
-        replace_file_copy(temporary, &destination)
-    })
-    .await??;
+    io::commit(|fs| replace_file_copy(fs, temporary, &path)).await?;
 
     io::sync_directory(parent).await?;
 
@@ -357,6 +351,7 @@ async fn migrate_file_copy(
 }
 
 fn replace_file_copy(
+    fs: &io::WriteIo,
     temporary: TempPath,
     destination: &Path,
 ) -> crate::Result<()> {
@@ -381,7 +376,7 @@ fn replace_file_copy(
         (file, permissions)
     };
 
-    let result = fs::rename(&temporary, destination);
+    let result = fs.rename(&temporary, destination);
 
     if result.is_ok() {
         temporary.disable_cleanup(true);
