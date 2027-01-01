@@ -100,7 +100,7 @@ use crate::{
 };
 
 use super::{
-    WindowsChild,
+    NamedSlotGuard, WindowsChild,
     acl::{AppliedAclLedger, Grant, GrantKind, PermissionType, paths_equal},
     drag_intercept::DragInterceptHandle,
     linking::try_link_from_real_to_sandbox,
@@ -150,8 +150,12 @@ fn spawn(
     env: &AppContainerEnv,
     mut command: SandboxCommand,
 ) -> Result<crate::SandboxChild> {
+    let (effective_sandbox_name, slot_guard) =
+        acquire_app_container_name(command.sandbox_name.as_os_str())
+            .context("acquiring AppContainer name")?;
+    command.on_finish.push(Box::new(move || drop(slot_guard)));
     let app_container_sid = create_app_container(
-        command.sandbox_name.as_os_str(),
+        effective_sandbox_name.as_os_str(),
         command.sandbox_description.as_os_str(),
     )
     .context("creating app container profile")?;
@@ -201,7 +205,9 @@ fn spawn(
 
     // Note: Windows itself will also change a few environment variables, notably: LOCALAPPDATA, TEMP and TMP
     // It might be tempting to try changing APPDATA to point to an isolated directory, but this is wrong
-    // Windows relies on the APPDATA variable in order to set up the appcontainer correctly
+    // Windows relies on the APPDATA variable in order to set up the appcontainer correctly.
+    // We redirect HOME since some mods might have dependencies which write temp files to home, e.g.
+    // Flashback's javacpp dependency writes to $HOME/.javacpp
     command.extra_environment.extend([
         ("HOME".into(), home.clone().into()),
         ("USERPROFILE".into(), home.clone().into()),
@@ -405,6 +411,16 @@ fn spawn(
     }
 
     let mut parents_to_add: HashSet<std::path::PathBuf> = HashSet::default();
+    if let Some(app_container_parent) = app_container_folder.parent() {
+        parents_to_add.insert(app_container_parent.to_path_buf());
+    }
+    if let Ok(canonical_app_container_folder) =
+        app_container_folder.canonicalize()
+        && let Some(canonical_app_container_parent) =
+            canonical_app_container_folder.parent()
+    {
+        parents_to_add.insert(canonical_app_container_parent.to_path_buf());
+    }
     for path in path_set.iter_topmost_read_or_write() {
         if is_named_pipe_path(path) {
             continue;
@@ -469,6 +485,22 @@ fn spawn(
     let mut prepared = locked_acl_ledger
         .prepare(instance_grants)
         .context("preparing AppContainer ACL instance")?;
+
+    // Now that we have the mutex, clean up temp folder if there are no other running instances
+    if prepared.is_only_alive_instance()
+        && let Ok(read_dir) = std::fs::read_dir(&temp)
+    {
+        for entry in read_dir {
+            let Ok(entry) = entry else {
+                break;
+            };
+            let path = entry.path();
+            if std::fs::remove_dir_all(&path).is_err() {
+                _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+
     let mut parents_to_elevate = Vec::new();
     let mut read_paths_to_elevate = Vec::new();
     let mut write_paths_to_elevate = Vec::new();
@@ -694,7 +726,7 @@ fn spawn(
         || need_set_network_isolation_elevated
     {
         let mut arguments = Vec::<SandboxArg>::new();
-        arguments.push(command.sandbox_name.clone());
+        arguments.push(effective_sandbox_name.clone());
         arguments.push(if need_set_network_isolation_elevated {
             "true".into()
         } else {
@@ -1062,6 +1094,27 @@ fn get_app_container_folder(app_container_sid: &OsStr) -> Result<PathBuf> {
     Ok(PathBuf::from(OsString::from_wide(unsafe {
         folder.as_wide()
     })))
+}
+
+fn acquire_app_container_name(
+    sandbox_name: &OsStr,
+) -> Result<(SandboxArg, NamedSlotGuard)> {
+    for slot in 0..16 {
+        let mut name = sandbox_name.to_owned();
+        if slot > 0 {
+            name.push(format!("-{slot}"));
+        }
+        let mut slot_name =
+            OsString::from(r"Global\MinecraftSandboxContainer-");
+        slot_name.push(&name);
+        if let Some(guard) = NamedSlotGuard::try_acquire(&to_wide(&slot_name))
+            .with_context(|| {
+            format!("acquiring AppContainer slot {slot}")
+        })? {
+            return Ok((name.into(), guard));
+        }
+    }
+    bail!("all AppContainers for {sandbox_name:?} are in use")
 }
 
 fn create_app_container(

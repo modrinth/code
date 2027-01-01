@@ -8,8 +8,6 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.ListIterator;
 
 public class Transformation {
@@ -74,24 +72,29 @@ public class Transformation {
 
     // Register a method to be unconditionally overwritten by a static handler with the same descriptor
     public static void registerOverwrite(TransformerMap transformerMap, String className, String method, String descriptor, Class<?> owner, String handlerName) {
-        transformerMap.registerMethod(className, method, descriptor, (it, isStatic) -> {
-            overwrite(it, isStatic, owner, handlerName, descriptor);
+        String ownerName = owner != null ? owner.getName() : className;
+        transformerMap.registerMethod(className, method, descriptor, (it, needsFrames, isStatic) -> {
+            it.instructions.clear();
+            it.tryCatchBlocks.clear();
+            it.localVariables.clear();
+            overwrite(it.instructions.iterator(), isStatic, ownerName, handlerName, descriptor);
             return true;
         });
     }
 
     // Register a method to be conditionally overwritten, see overwriteConditional for the handler's return type
     public static void registerOverwriteConditional(TransformerMap transformerMap, String className, String method, String descriptor, Class<?> owner, String handlerName) {
-        transformerMap.registerMethod(className, method, descriptor, (it, isStatic) -> {
-            overwriteConditional(it, isStatic, owner, handlerName, descriptor);
+        String ownerName = owner != null ? owner.getName() : className;
+        transformerMap.registerMethod(className, method, descriptor, (it, needsFrames, isStatic) -> {
+            overwriteConditional(it.instructions.iterator(), needsFrames, isStatic, ownerName, handlerName, descriptor);
             return true;
         });
     }
 
     // Unconditionally overwrite method by inserting an early return
-    public static void overwrite(ListIterator<AbstractInsnNode> it, boolean isStatic, Class<?> owner, String name, String descriptor) {
+    public static void overwrite(ListIterator<AbstractInsnNode> it, boolean isStatic, String ownerName, String name, String descriptor) {
+        ownerName = ownerName.replace('.', '/');
         Type methodType = Type.getMethodType(descriptor);
-        String ownerName = owner.getName().replace('.', '/');
 
         loadArguments(it, isStatic, methodType);
         it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ownerName, name, descriptor));
@@ -101,10 +104,10 @@ public class Transformation {
     // Conditionally overwrite method by inserting an early return depending on the handler's result
     // void methods: the handler returns a boolean, true to return early
     // int methods: the handler returns an OptionalInt, present to return early with that value
-    public static void overwriteConditional(ListIterator<AbstractInsnNode> it, boolean isStatic, Class<?> owner, String name, String descriptor) {
+    public static void overwriteConditional(ListIterator<AbstractInsnNode> it, boolean needsFrames, boolean isStatic, String ownerName, String name, String descriptor) {
+        ownerName = ownerName.replace('.', '/');
         Type methodType = Type.getMethodType(descriptor);
         Type returnType = methodType.getReturnType();
-        String ownerName = owner.getName().replace('.', '/');
         final LabelNode after = new LabelNode();
 
         if (returnType == Type.VOID_TYPE) {
@@ -127,23 +130,14 @@ public class Transformation {
             it.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, optionalInt, "getAsInt", "()I"));
             it.add(new InsnNode(Opcodes.IRETURN));
             it.add(empty);
+            if (needsFrames) it.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{optionalInt}));
             it.add(new InsnNode(Opcodes.POP));
         } else {
             throw new RuntimeException("overwriteConditional can only be used with void or int methods");
         }
 
         it.add(after);
-    }
-
-    // Creates an instance of the handler, which must be public and have a public constructor without arguments
-    // Classes loaded by the bootstrap class loader can't reference our classes directly, so this uses the
-    // system class loader and casts to an interface that they can reference
-    public static void createHandlerForSystemClassloader(ListIterator<AbstractInsnNode> it, Class<?> handler, Class<?> handlerInterface) {
-        it.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/ClassLoader", "getSystemClassLoader", "()Ljava/lang/ClassLoader;"));
-        it.add(new LdcInsnNode(handler.getName()));
-        it.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/ClassLoader", "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;"));
-        it.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "newInstance", "()Ljava/lang/Object;"));
-        it.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(handlerInterface)));
+        if (needsFrames) it.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
     }
 
     private static void loadArguments(ListIterator<AbstractInsnNode> it, boolean isStatic, Type methodType) {

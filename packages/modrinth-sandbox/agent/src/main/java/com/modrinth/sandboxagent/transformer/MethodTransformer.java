@@ -1,11 +1,9 @@
 package com.modrinth.sandboxagent.transformer;
 
-import org.objectweb.asm.tree.AbstractInsnNode;
-
-import java.util.ListIterator;
+import org.objectweb.asm.tree.MethodNode;
 
 public interface MethodTransformer {
 
-    boolean transformMethod(ListIterator<AbstractInsnNode> it, boolean isStatic);
+    boolean transformMethod(MethodNode methodNode, boolean needsFrames, boolean isStatic);
 
 }

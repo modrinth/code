@@ -1,6 +1,8 @@
-package com.modrinth.sandboxagent;
+package com.modrinth.sandboxagent.bootstrapimpl;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -84,7 +86,7 @@ public class SandboxApi {
                 System.err.println("Unable to use sandboxapi requestAccess, got error code " + responseCode);
                 return originalPath;
             }
-            return Paths.get(SandboxAgent.readInputStreamToString(conn.getInputStream()));
+            return Paths.get(readInputStreamToString(conn.getInputStream()));
         } catch (IOException e) {
             e.printStackTrace();
         } finally {
@@ -130,7 +132,7 @@ public class SandboxApi {
             }
 
             List<Path> paths = new ArrayList<>();
-            String result = SandboxAgent.readInputStreamToString(conn.getInputStream());
+            String result = readInputStreamToString(conn.getInputStream());
             for (String line : result.split("\n")) {
                 String path = line.trim();
                 if (!path.isEmpty()) {
@@ -157,6 +159,17 @@ public class SandboxApi {
         url.append(URLEncoder.encode(key, StandardCharsets.UTF_8.toString()));
         url.append('=');
         url.append(URLEncoder.encode(value, StandardCharsets.UTF_8.toString()));
+    }
+
+    public static String readInputStreamToString(InputStream is) throws IOException {
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] chunk = new byte[8192];
+            int read;
+            while ((read = is.read(chunk)) != -1) {
+                baos.write(chunk, 0, read);
+            }
+            return new String(baos.toByteArray(), StandardCharsets.UTF_8);
+        }
     }
 
 }

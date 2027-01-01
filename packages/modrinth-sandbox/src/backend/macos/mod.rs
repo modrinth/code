@@ -559,6 +559,7 @@ static BASE_PROFILE: &str = r#"
   (global-name "com.apple.window_proxies")
   (global-name "com.apple.dock.server")
   (global-name "com.apple.dock.fullscreen")
+  (global-name "com.apple.MenuBarAgent.systemservices")
   ; Fonts
   (global-name "com.apple.fonts")
   (global-name "com.apple.FontObjectsServer")

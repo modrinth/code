@@ -1,23 +1,46 @@
-package com.modrinth.sandboxagent.implementation;
+package com.modrinth.sandboxagent.bootstrapimpl;
 
-import com.modrinth.sandboxagent.SandboxApi;
-
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.concurrent.CompletableFuture;
 
-public class OpenCommand {
+public class ProcessBuilderImpl {
 
     // At least two characters, so that drive letters aren't detected as a scheme
     private static final Pattern HAS_SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]+:.*", Pattern.DOTALL);
     private static final Pattern RUNDLL32 = Pattern.compile("^\"?([^\",]+)\"?\\s*,\\s*(\\w+)\\s+(.+)$", Pattern.DOTALL);
+
+    // Called by ProcessBuilderTransformation
+    public static Process redirectProcessBuilder(ProcessBuilder processBuilder) {
+        try {
+            List<String> command = new ArrayList<>(processBuilder.command());
+            if (command.contains(null)) {
+                return null;
+            }
+
+            if (!run(command, processBuilder.directory())) {
+                return null;
+            }
+
+            System.out.println("Using launcher SandboxApi to handle open command: " + command.get(0));
+            return new CompletedProcess();
+        } catch (Throwable t) {
+            t.printStackTrace();
+            return null;
+        }
+    }
 
     // Returns true if the command was successfully parsed and run
     public static boolean run(List<String> command, File directory) {
@@ -192,6 +215,40 @@ public class OpenCommand {
             path = path.substring(0, path.length() - ".exe".length());
         }
         return path;
+    }
+
+    private static final class CompletedProcess extends Process {
+        private final OutputStream stdin = new ByteArrayOutputStream();
+        private final InputStream stdout = new ByteArrayInputStream(new byte[0]);
+        private final InputStream stderr = new ByteArrayInputStream(new byte[0]);
+
+        @Override
+        public OutputStream getOutputStream() {
+            return this.stdin;
+        }
+
+        @Override
+        public InputStream getInputStream() {
+            return this.stdout;
+        }
+
+        @Override
+        public InputStream getErrorStream() {
+            return this.stderr;
+        }
+
+        @Override
+        public int waitFor() {
+            return 0;
+        }
+
+        @Override
+        public int exitValue() {
+            return 0;
+        }
+
+        @Override
+        public void destroy() {}
     }
 
 }
